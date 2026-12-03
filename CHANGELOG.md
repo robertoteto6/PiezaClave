@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v0.12 — en desarrollo
+
+- La ASRock X570 Phantom Gaming-ITX/TB3 pasa de ficha informativa a seleccionable con datos oficiales de anclaje y almacenamiento. El zócalo de CPU AM4 y el anclaje Intel LGA115x se verifican por separado.
+- La compatibilidad distingue disipadores confirmados, descartados o pendientes de verificar. En esta placa se conserva el aviso de CPU y BIOS.
+- Tres placas Mini-ITX AM5 nuevas (ASUS, MSI y ASRock), con formatos M.2 y puertos SATA comprobados.
+
 ## v0.11 — en desarrollo
 
 - El montaje real, la comparación y la descarga de piezas muestran el margen nominal en milímetros para la gráfica, la fuente y el disipador de aire. Separan medidas ausentes, exceso y encaje al límite, sin prometer holguras de cables, radiadores o grosor. Las Pure Base documentadas muestran además cuánto espacio queda para la fuente con el ventilador inferior instalado.

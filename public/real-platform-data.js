@@ -62,7 +62,17 @@ export default [
   board('gigabyte-x570-aorus-elite-r10','Gigabyte','X570 AORUS ELITE (rev. 1.0)',giga('X570-AORUS-ELITE-rev-10'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2019),
   board('msi-b450-tomahawk-max','MSI','B450 TOMAHAWK MAX',msi('B450-TOMAHAWK-MAX'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
   // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
-  board('asrock-x570-phantom-gaming-itx-tb3','ASRock','X570 Phantom Gaming-ITX/TB3','https://www.asrock.com/MB/AMD/X570%20Phantom%20Gaming-ITXTB3/index.es.asp','AM4','DDR4','Mini-ITX',[2280],2019,true),
+  board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2),
+  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],undefined,false,undefined,4),
+  board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],undefined,false,undefined,2),
+  part('asrock-x570-phantom-gaming-itx-tb3','board','ASRock','X570 Phantom Gaming-ITX/TB3','X570 Phantom Gaming-ITX/TB3',
+    'https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/',
+    {socket:'AM4',memory:'DDR4',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:4,
+      coolerMount:['LGA1150','LGA1151','LGA1155','LGA1156'],
+      coolerFit:{confirmed:['noctua-nh-u9s-chromax-black','noctua-nh-d9l-chromax-black','noctua-nh-l9x65-chromax-black','noctua-nh-d15-chromax-black'],
+        rejected:['noctua-nh-u12s-redux','noctua-nh-u12a','noctua-nh-l12s','noctua-nh-d15-g2','noctua-nh-d15s-chromax-black']},
+      cpuBios:{'ryzen-5600':'P3.50'}},
+    'AM4 · Mini-ITX · DDR4 · M.2 NVMe 2280 · 4 SATA · anclaje de disipador Intel LGA115x, no AM4',2019),
   board('msi-h410m-a-pro','MSI','H410M-A PRO',msi('H410M-A-PRO'),'LGA1200','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-10-only'),
   board('asrock-b460m-pro4','ASRock','B460M Pro4','https://www.asrock.com/mb/Intel/B460M%20Pro4/index.asp','LGA1200','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-10-only',6),
   // ASUS también lista CPUs de 11.ª generación mediante actualización de BIOS (por ejemplo, i9-11900K desde 2207): https://www.asus.com/us/supportonly/tuf%20gaming%20z490-plus%20(wi-fi)/helpdesk_cpu/

@@ -205,6 +205,23 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await search.fill('X570 Phantom Gaming-ITX/TB3');
+  const select=catalog.getByRole('button',{name:/Elegir ASRock X570 Phantom Gaming-ITX/});
+  await expect(select).toHaveAccessibleDescription(/descarta el encaje/);
+  await select.click();
+  const status=catalog.locator('#real-checks');
+  await expect(status).toContainText('descarta el encaje con esta placa');
+  await expect(status).toContainText('P3.50');
+  await search.fill('NH-U9S chromax.black');
+  await catalog.getByRole('button',{name:/Elegir Noctua NH-U9S chromax.black/}).click();
+  await expect(status).not.toContainText('Incompatibilidades detectadas');
+  await expect(status).toContainText('P3.50');
+});
 test('el resumen señala la holgura exacta, un encaje justo y un exceso',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

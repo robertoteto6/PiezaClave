@@ -19,6 +19,10 @@ No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU ex
 
 La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
 
+## Placas con anclaje de disipador especial
+
+La [ASRock X570 Phantom Gaming-ITX/TB3](https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/) usa CPU AM4, pero el disipador requiere los orificios Intel LGA115x. Se distinguen los modelos con encaje confirmado o rechazado por [la tabla de Noctua](https://www.noctua.at/en/compatibility/by-components/motherboards/asrock-x570-phantom-gaming-itx-tb3) y los que aún requieren comprobar espacio alrededor del zócalo. La [lista de ASRock para el Ryzen 5 5600](https://www.asrock.com/support/cpu.asp?s=AM4&u=695) indica P3.50 para esta placa; no se presupone que una unidad ya la lleve instalada. Para otras CPU se pide comprobar la referencia y la BIOS. El resultado mecánico no certifica el rendimiento térmico.
+
 ## Espacio disponible en la caja
 
 El montaje, la comparación y la lista descargable muestran el margen nominal entre cada medida publicada y el límite de la caja: longitud de tarjeta gráfica y fuente, y altura de disipador de aire. Si el fabricante publica un segundo límite para la fuente con el ventilador inferior instalado, se muestra por separado y no se presume que el accesorio esté instalado. No se calcula margen para una fuente de formato no admitido, fichas informativas o medidas ausentes. Un margen de cero indica coincidencia con el límite, no encaje garantizado; comprueba el conector de la gráfica, el ancho, los ventiladores, los radiadores y la disposición concreta de la caja.

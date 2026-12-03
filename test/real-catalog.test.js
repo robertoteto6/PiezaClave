@@ -2,6 +2,36 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel} from '../public/real-catalog.js';
 
+test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
+  const models=[
+    ['asus-rog-strix-b650e-i-gaming-wifi',[2242,2260,2280],2],
+    ['msi-mpg-b650i-edge-wifi',[2260,2280],4],
+    ['asrock-b650e-pg-itx-wifi',[2280],2]
+  ];
+  for(const [board,lengths,sataPorts] of models){
+    const part=realProducts.find(p=>p.id===board), build={...realStarter,board};
+    assert.equal(part.spec.form,'Mini-ITX');
+    assert.deepEqual(part.spec.storage,lengths.map(size=>'NVMe '+size));
+    assert.equal(part.spec.sataPorts,sataPorts);
+    assert.deepEqual(realChecks(build).issues,[]);
+  }
+});
+test('una placa AM4 puede exigir anclaje Intel y tener exclusiones mecánicas',()=>{
+  const board='asrock-x570-phantom-gaming-itx-tb3';
+  const base={...realPresets.am4,board};
+  assert.equal(normalizeRealSelection(base).board,board);
+  assert.match(realChecks(base).issues.join(' '),/fabricante del disipador descarta/);
+  const known=realChecks({...base,cooler:'noctua-nh-u9s-chromax-black'});
+  assert.deepEqual(known.issues,[]);
+  assert.equal(known.warnings.length,1);
+  assert.match(known.warnings[0],/P3\.50/);
+  assert.match(realChecks({...base,cooler:'arctic-freezer36'}).issues.join(' '),/requiere anclaje.*LGA115x/);
+  const unknown=realChecks({...base,cooler:'deepcool-ak400-black'});
+  assert.deepEqual(unknown.issues,[]);
+  assert.match(unknown.warnings.join(' '),/espacio alrededor del zócalo/);
+  assert.match(realChecks({...base,cpu:'ryzen-7600'}).issues.join(' '),/zócalos distintos/);
+  assert.match(realChecks({...base,ssd:'seagate-st8000dm004',cooler:'noctua-nh-u9s-chromax-black'}).warnings.join(' '),/P3\.50/);
+});
 test('holguras nominales: margen positivo, justo, negativo con decimales y no documentado',()=>{
   const results=selection=>Object.fromEntries(realClearances(selection).map(row=>[row.type,row]));
   assert.deepEqual(results(realStarter).gpu,{type:'gpu',sizeMm:249,limitMm:405,marginMm:156,status:'medido'});

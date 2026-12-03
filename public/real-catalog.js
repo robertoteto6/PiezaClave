@@ -121,6 +121,11 @@ export function realChecks(selection){
   }
   if(cpu&&board&&cpu.socket==='LGA1151'&&board.socket==='LGA1151'&&(!cpu.platform||!board.platform))
     warnings.push('Confirma la generación y el chipset: hay plataformas incompatibles con el mismo zócalo LGA1151.');
+  if(cpu&&board?.cpuBios&&cpu.socket===board.socket){
+    const bios=board.cpuBios[selection.cpu];
+    warnings.push(bios?'Para esta placa y CPU, verifica que esté instalada la BIOS '+bios+' o una versión compatible posterior.':
+      'Esta placa requiere comprobar el procesador exacto y la BIOS en la lista de ASRock.');
+  }
   if(ram&&board&&ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
   if(ssd&&['SATA 3.5','SATA 2.5'].includes(ssd.storage)){
     if(board?.sataPorts===0)issues.push('La placa no dispone de un puerto SATA para esta unidad.');
@@ -135,7 +140,14 @@ export function realChecks(selection){
   if(box&&gpu&&gpu.length>box.maxGpu)issues.push('La gráfica supera la longitud admitida por la caja.');
   if(box&&psu&&(psu.form!==box.psuForm||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
   if(box&&cooler&&cooler.height>box.maxCooler)issues.push('El disipador supera la altura admitida por la caja.');
-  if(cooler&&cpu&&!cooler.sockets.includes(cpu.socket))issues.push('El disipador no incluye anclaje para ese zócalo.');
+  if(cooler&&board?.coolerMount){
+    const fit=board.coolerFit;
+    if(fit?.rejected?.includes(selection.cooler))issues.push('El fabricante del disipador descarta el encaje con esta placa.');
+    else if(!board.coolerMount.some(socket=>cooler.sockets.includes(socket)))
+      issues.push('La placa requiere anclaje de disipador Intel LGA115x aunque utilice un procesador AMD AM4.');
+    else if(!fit?.confirmed?.includes(selection.cooler))
+      warnings.push('El anclaje coincide; confirma el espacio alrededor del zócalo en la lista de compatibilidad de la placa o del disipador.');
+  }else if(cooler&&cpu&&!cooler.sockets.includes(cpu.socket))issues.push('El disipador no incluye anclaje para ese zócalo.');
   if(gpu&&psu&&psu.watts<gpu.psuMin)issues.push('La fuente queda por debajo de la recomendación de '+byId.get(selection.gpu).brand+' para esa gráfica.');
   if(gpu&&psu){
     const power=gpuPowerEvidence(gpu.connector,psu);
@@ -169,7 +181,7 @@ export const realCompareLimit=3;
 const compareFields={
   cpu:[['Zócalo','socket']],
   gpu:[['Longitud','length',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
-  board:[['Zócalo','socket'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Puertos SATA','sataPorts']],
+  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Puertos SATA','sataPorts']],
   ram:[['Tipo de memoria','memory']],
   ssd:[['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],

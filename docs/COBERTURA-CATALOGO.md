@@ -12,7 +12,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
 | Tarjetas gráficas | 159 | 71 | 88 | 33 | 43 | 74 | 9 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
-| Placas base | 51 | 48 | 3 | 9 | 4 | 14 | 24 | ASRock, ASUS, Gigabyte, MSI |
+| Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 32 | 32 | 0 | 1 | 0 | 3 | 28 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 79 | 79 | 0 | 5 | 21 | 17 | 36 | ADATA, Crucial, Kingston, Lexar, Patriot, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 31 | 28 | 3 | 1 | 0 | 9 | 21 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
@@ -37,6 +37,10 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Primer lote seleccionable de placas Mini-ITX
+
+Se incorpora soporte para la [ASRock X570 Phantom Gaming-ITX/TB3](https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/), antes informativa, y tres variantes AM5: [ASUS ROG STRIX B650E-I GAMING WIFI](https://rog.asus.com/es/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/), [MSI MPG B650I EDGE WIFI](https://www.msi.com/Motherboard/MPG-B650I-EDGE-WIFI/Specification) y [ASRock B650E PG-ITX WiFi](https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp). Las longitudes de M.2 y el número de puertos SATA se verifican modelo a modelo. La presencia de una ranura M.2 no garantiza su velocidad con todas las CPU o configuraciones PCIe.
 
 ## Lote de cajas Pure Base y refrigeración compacta
 
