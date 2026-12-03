@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('un radiador nominalmente admitido puede ser demasiado grueso con ventiladores',()=>{
+  const black='fractal-mood-black', gray='fractal-mood-light-gray', dan='lianli-a4-h2ox5-black';
+  const compact={...realPresets.sff,case:black,cooler:'arctic-liquid-freezer-iii-240-black'};
+  assert.match(realChecks(compact).warnings.join(' '),/frontal.*1 mm de margen nominal de grosor/);
+  const larger={...compact,case:gray,cooler:'arctic-liquid-freezer-iii-280-black'};
+  assert.match(realChecks(larger).issues.join(' '),/frontal.*68 mm frente a 67 mm/);
+  assert.match(realChecks({...compact,case:dan}).issues.join(' '),/superior.*66 mm frente a 55 mm/);
+  assert.match(realChecks({...compact,case:dan}).warnings.join(' '),/Confirma la longitud de la fuente/);
+  assert.match(realChecks({...compact,case:dan,cooler:'arctic-liquid-freezer-iii-240-argb-white'}).warnings.join(' '),/sin documentar grosor con ventiladores/);
+  assert.match(realChecks({...compact,case:dan,cooler:'arctic-liquid-freezer-iii-280-black'}).issues.join(' '),/no admite un radiador de 280 mm nominales/);
+});
+
 test('la altura de la RAM y el modo del ventilador se comprueban por separado',()=>{
   const tall='corsair-dominator-platinum-rgb-32-6000-cl30';
   const compact={...realStarter,cooler:'noctua-nh-l12sx77',ram:tall};
@@ -142,7 +154,7 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
         board:{socket:'string',memory:'string',form:'string',storage:'list'},
         ram:{memory:'string'},ssd:{storage:'string'},
         psu:{watts:'number',form:'string',length:'number',connectors:'list'},
-        case:{forms:'list',maxPsu:'number',maxGpu:'number',maxCooler:'number'},
+        case:{forms:'list',maxPsu:p.spec.maxPsu===null?'explicitUnknown':'number',maxGpu:'number',maxCooler:'number'},
         cooler:p.spec.radiatorClass?{sockets:'list',radiatorClass:'number',radiatorLength:'number',radiatorWidth:'number',radiatorThickness:'number'}:{sockets:'list',height:'number'}
       };
       if(p.type==='case'){
@@ -157,7 +169,7 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
       for(const [field,kind] of Object.entries(shape[p.type])){
         const value=p.spec[field];
         assert.ok(kind==='list'?Array.isArray(value)&&value.every(x=>typeof x==='string'&&x.length):
-          kind==='number'?Number.isFinite(value)&&value>0:typeof value==='string'&&value.length,p.id+' '+field);
+          kind==='number'?Number.isFinite(value)&&value>0:kind==='explicitUnknown'?value===null:typeof value==='string'&&value.length,p.id+' '+field);
       }
     }
     assert.ok(p.reference&&p.summary);

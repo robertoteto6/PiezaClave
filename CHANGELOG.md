@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.37 - en desarrollo
+
+- Tres cajas Mini-ITX nuevas: Fractal Mood gris y negra, y Lian Li A4-H2O X5. Cuando hay medidas oficiales, se comprueba el grosor real del radiador con ventiladores, no solo su clase nominal.
+
 ## v0.36 - en desarrollo
 
 - El configurador comprueba si la RAM cabe bajo el Noctua NH-L12Sx77 y el NH-D15 G2. Distingue montaje de serie, ajustes del ventilador y altura de la caja. Se añaden al catálogo el NH-L12Sx77 y un kit Corsair Dominator Platinum RGB de 56 mm.

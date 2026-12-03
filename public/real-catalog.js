@@ -97,8 +97,25 @@ function radiatorFit(cooler,box){
   if(!cooler?.radiatorClass||!box)return null;
   const size=cooler.radiatorClass, mounts=box.radiatorMounts;
   if(!mounts)return {size,status:'unknown',positions:[]};
-  const positions=Object.entries(radiatorPositionLabels).filter(([key])=>mounts[key]?.includes(size)).map(([,label])=>label);
-  return {size,status:positions.length?'positions':'unlisted',positions};
+  const candidates=Object.entries(radiatorPositionLabels).filter(([key])=>mounts[key]?.includes(size));
+  if(!candidates.length)return {size,status:'unlisted',positions:[]};
+  const failures=[], positions=[], fitNotes=[];
+  for(const [key,label] of candidates){
+    const limit=box.radiatorLimits?.[key], conflicts=[], remaining=[], verified=[];
+    if(limit){
+      const maxStack=limit.stackAboveLength!==undefined&&Number.isFinite(cooler.radiatorLength)&&cooler.radiatorLength<=limit.stackAboveLength?undefined:limit.maxStack;
+      for(const [actual,maximum,name] of [[cooler.radiatorLength,limit.maxLength,'longitud'],[cooler.radiatorWidth,limit.maxWidth,'anchura'],[cooler.radiatorStack,maxStack,'grosor con ventiladores']]){
+        if(!Number.isFinite(maximum))continue;
+        if(!Number.isFinite(actual))remaining.push(name);
+        else if(actual>maximum)conflicts.push(name+': '+formatRealMm(actual)+' frente a '+formatRealMm(maximum)+' de límite');
+        else if(name==='grosor con ventiladores')verified.push(formatRealMm(maximum-actual)+' de margen nominal de grosor con ventiladores');
+      }
+    }
+    if(conflicts.length){failures.push(label+' ('+conflicts.join('; ')+')');continue;}
+    positions.push(label);
+    if(verified.length||remaining.length)fitNotes.push(label+': '+[...verified,...(remaining.length?['sin documentar '+remaining.join(', ')]:[])].join('; '));
+  }
+  return {size,status:positions.length?'positions':'dimensions',positions,failures,fitNotes};
 }
 const casePsuForms=box=>box?.psuForms??(box?.psuForm?[box.psuForm]:[]);
 const clearanceFields=[
@@ -186,7 +203,11 @@ export function realChecks(selection){
     if(pending.length)warnings.push('Confirma las medidas pendientes de la gráfica ('+pending.join(' y ')+'): no están documentadas para esta variante.');
     if(gpu.connector!=='none')warnings.push('Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.');
   }
-  if(box&&psu&&(!casePsuForms(box).includes(psu.form)||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
+  if(box&&psu){
+    if(!casePsuForms(box).includes(psu.form)||(Number.isFinite(box.maxPsu)&&psu.length>box.maxPsu))
+      issues.push('El formato o la longitud de la fuente no encajan en la caja.');
+    else if(!Number.isFinite(box.maxPsu))warnings.push('Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.');
+  }
   if(box&&cooler&&!cooler.radiatorClass&&cooler.height>box.maxCooler)
     issues.push('El disipador supera la altura admitida por la caja.');
   if(ram&&Number.isFinite(cooler?.ramMax)){
@@ -205,7 +226,9 @@ export function realChecks(selection){
   const radiator=radiatorFit(cooler,box);
   if(radiator?.status==='unlisted')issues.push('La caja no admite un radiador de '+radiator.size+' mm nominales en las posiciones documentadas.');
   if(radiator?.status==='unknown')warnings.push('Confirma que la caja admita un radiador de '+radiator.size+' mm nominales; no hay posiciones verificadas.');
-  if(radiator?.status==='positions')warnings.push('Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
+  if(radiator?.status==='dimensions')issues.push('El radiador y su montaje de serie superan los límites de la caja: '+radiator.failures.join('; ')+'.');
+  if(radiator?.status==='positions')warnings.push('Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. '+(radiator.fitNotes.length?radiator.fitNotes.join('; ')+'. ':'')+'Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
+  if(box?.gpuSlotNote&&gpu)warnings.push(box.gpuSlotNote);
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;
     if(fit?.rejected?.includes(selection.cooler))issues.push('El fabricante del disipador descarta el encaje con esta placa.');
@@ -258,7 +281,7 @@ const compareFields={
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count'],['Terminales PCIe 6+2 documentados','pcie8Terminals']],
   case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Radiadores frontales','front'],['Radiadores superiores','top'],['Radiadores traseros','rear'],['Radiadores laterales','side']],
-  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm']]
+  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores de serie','radiatorStack',' mm']]
 };
 const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)

@@ -286,6 +286,21 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('la caja Mood descarta un radiador nominalmente válido por el grosor de conjunto',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:/Mini-ITX · RTX 5070/}).click();
+  await search.fill('FD-C-MOD1N-02');
+  await catalog.getByRole('button',{name:/Elegir Fractal Design Mood negra/}).click();
+  await search.fill('ACFRE00135A');
+  const tooThick=catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 280/});
+  await expect(tooThick).toHaveAccessibleDescription(/68 mm frente a 67 mm/);
+  await search.fill('ACFRE00134A');
+  const usable=catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 240/});
+  await expect(usable).toHaveAccessibleDescription(/1 mm de margen nominal/);
+});
+
 test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de serie',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
