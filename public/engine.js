@@ -59,6 +59,36 @@ export function baskets(build, channels=stores){
   candidates.sort((a,b)=>a.total-b.total || a.sellers.length-b.sellers.length);
   return {best:candidates[0]??null,single};
 }
+
+export function suggestBuild(maxCents,catalog=products,channels=stores){
+  const kinds=Object.keys(categories);
+  const pool=kinds.map(type=>catalog.filter(part=>part.type===type&&partOffers(part,channels).length));
+  const cases=pool.reduce((n,parts)=>n*parts.length,1);
+  // Evita convertir una búsqueda interactiva de la demo en una enumeración de un catálogo real.
+  if(cases>4096||channels.length>4)return {best:null,cheapest:null,limited:true};
+  if(!cases||!Number.isSafeInteger(maxCents)||maxCents<0)return {best:null,cheapest:null,limited:false};
+  let best=null, cheapest=null;
+  const outranks=(a,b)=>{
+    for(let i=0;i<a.rank.length;i++)if(a.rank[i]!==b.rank[i])return a.rank[i]>b.rank[i];
+    return a.total<b.total;
+  };
+  function visit(index,build){
+    if(index<kinds.length){
+      const type=kinds[index];
+      for(const part of pool[index]){build[type]=part;visit(index+1,build);}
+      return;
+    }
+    if(compatibilityIssues(build).length)return;
+    const {best:cost}=baskets(build,channels);
+    if(!cost)return;
+    const proposal={selection:Object.fromEntries(kinds.map(type=>[type,build[type].id])),
+      total:cost.total,rank:[build.gpu.spec.tier,build.cpu.spec.tier,build.ram.spec.gb,build.ssd.spec.gb]};
+    if(!cheapest||proposal.total<cheapest.total)cheapest=proposal;
+    if(proposal.total<=maxCents&&(!best||outranks(proposal,best)))best=proposal;
+  }
+  visit(0,{});
+  return {best,cheapest,limited:false};
+}
 const criteria={gpu:50,cpu:25,ram:15,ssd:10};
 export function prebuiltMatches(build, systems=prebuilts){
   const ref={gpu:build.gpu.spec.tier,cpu:build.cpu.spec.tier,ram:build.ram.spec.gb,ssd:build.ssd.spec.gb};

@@ -107,8 +107,17 @@
           <h2 id="cart-title">Tu cesta</h2>
           <a class="back-to-build" href="#montaje">Volver a elegir piezas ↑</a>
           <p class="subtle compact" id="build-summary" aria-live="polite"></p>
-          <div class="budget"><label for="budget">Presupuesto</label><div class="budget-input"><input id="budget" name="budget" type="number" min="300" max="10000" step="1" value="1000" inputmode="numeric" aria-describedby="budget-status"><span aria-hidden="true">€</span></div></div>
+          <div class="budget"><label for="budget">Presupuesto</label><div class="budget-input"><input id="budget" name="budget" type="number" min="300" max="10000" step="1" value="1000" inputmode="numeric" aria-describedby="budget-status budget-error"><span aria-hidden="true">€</span></div></div>
           <p id="budget-status" class="subtle compact" aria-live="polite"></p>
+          <p id="budget-error" class="warn compact" role="status"></p>
+          <details class="budget-helper">
+            <summary>No sé qué piezas elegir</summary>
+            <p class="subtle compact">Busca un montaje de ejemplo compatible y prioriza gráfica, procesador, memoria y SSD. Cuenta los envíos; no estima FPS ni recomienda una compra real.</p>
+            <button type="button" class="button muted" id="suggest-build">Sugerir para mi presupuesto</button>
+            <p id="budget-proposal-status" role="status" class="subtle compact"></p>
+            <p id="budget-proposal" class="budget-proposal" hidden></p>
+            <button type="button" class="button" id="apply-budget-proposal" hidden>Aplicar sugerencia</button>
+          </details>
           <p id="compat-announcement" class="visually-hidden" role="status"></p>
           <div id="compat" tabindex="-1"></div>
           <div id="baskets"></div>

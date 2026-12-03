@@ -1,5 +1,5 @@
 import {categories,products,presets} from './catalog.js';
-import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
+import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
@@ -118,6 +118,8 @@ function goToPart(type,showAll=false){
 }
 
 function changed(){
+  resetProposalIfNeeded();
+  $('#budget-error').textContent='';
   try{localStorage.setItem(STORAGE,JSON.stringify({selection,budget}));}catch{}
   if(new URLSearchParams(location.search).has('config')){
     history.replaceState(null,'',shareUrl(location.href,selection,budget));
@@ -133,7 +135,18 @@ for(const button of versions){
   button.querySelector('[data-preset-cost]').textContent=quote?'Desde '+fmt(quote.total)+' con envío':'Sin cesta completa de ejemplo';
   button.addEventListener('click',()=>{selection={...preset};changed();});
 }
-budgetField.addEventListener('change',()=>{budget=normalizeBudget(budgetField.value);budgetField.value=budget;changed();});
+budgetField.addEventListener('change',()=>{
+  const message=$('#budget-error');
+  if(!budgetField.value||!budgetField.validity.valid){
+    budgetField.value=budget;
+    message.textContent='Introduce un importe entero de 300 a 10.000 €. Se mantiene tu presupuesto anterior.';
+    return;
+  }
+  message.textContent='';
+  budget=normalizeBudget(Number(budgetField.value));
+  budgetField.value=budget;
+  changed();
+});
 $('#prebuilt-sort').addEventListener('change',render);
 $('#reset-build').addEventListener('click',()=>{
   if(!confirm('¿Volver a la configuración de ejemplo y al presupuesto inicial?'))return;
@@ -188,6 +201,44 @@ importFile.addEventListener('change',async()=>{
     feedback.textContent='Montaje importado y presupuesto recuperado.';
   }catch{feedback.textContent='No se ha podido leer el archivo. Tu montaje sigue igual.';}
   finally{importFile.disabled=false;}
+});
+
+
+const proposalStatus=$('#budget-proposal-status');
+const proposalSummary=$('#budget-proposal');
+const proposeButton=$('#suggest-build');
+const applyProposal=$('#apply-budget-proposal');
+let proposal=null, proposalBudget=null;
+function resetProposalIfNeeded(){
+  if(proposalBudget===null||proposalBudget===budget)return;
+  proposal=null;
+  proposalBudget=null;
+  proposalSummary.hidden=true;
+  applyProposal.hidden=true;
+  proposalStatus.textContent='Cambió el presupuesto. Vuelve a calcular la propuesta.';
+}
+proposeButton.addEventListener('click',()=>{
+  const {best,cheapest,limited}=suggestBuild(budget*100);
+  proposal=best;
+  proposalBudget=budget;
+  proposalSummary.hidden=!best;
+  applyProposal.hidden=!best;
+  applyProposal.disabled=false;
+  if(best){
+    const build=buildOf(best.selection);
+    proposalStatus.textContent='Hay una opción dentro de tu presupuesto.';
+    proposalSummary.textContent=fmt(best.total)+' con envío · '+build.gpu.name+' · '+build.cpu.name+' · '+build.ram.spec.gb+' GB de RAM.';
+  }else if(limited)proposalStatus.textContent='No hay cálculo automático disponible para este catálogo.';
+  else if(cheapest)proposalStatus.textContent='Ningún montaje de ejemplo cabe en ese presupuesto. El más barato cuesta '+fmt(cheapest.total)+' con envío.';
+  else proposalStatus.textContent='No hay un montaje de ejemplo completo que cumpla las reglas comprobadas.';
+});
+applyProposal.addEventListener('click',()=>{
+  if(!proposal||proposalBudget!==budget)return;
+  selection={...proposal.selection};
+  changed();
+  applyProposal.disabled=true;
+  proposalStatus.textContent='Propuesta aplicada. Puedes seguir cambiando piezas.';
+  proposeButton.focus();
 });
 
 const SAVED_BUILDS='piezaclave-builds-v1';

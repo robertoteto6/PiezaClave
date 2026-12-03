@@ -1,4 +1,4 @@
-# PiezaClave · v0.2
+# PiezaClave
 
 Configura un PC de gaming para España, compara el coste de las piezas y decide si te conviene un premontado similar. **La demo no muestra precios, disponibilidad ni tiendas reales.**
 
@@ -20,6 +20,7 @@ Si es tu primera vez, elige un montaje de ejemplo: las tarjetas muestran platafo
 
 - Elegir ocho tipos de piezas con tarjetas que muestran especificaciones y coste ilustrativo entregado. Busca por nombre, categoría o especificación (por ejemplo, AM5 o 32 GB) sin cambiar tu montaje.
 - Ver antes de elegir qué conflictos nuevos introduciría una pieza. Puedes ocultar esas alternativas sin perder la selección. Los avisos de la cesta enlazan a los componentes implicados y ofrecen una sustitución directa cuando resuelve el conflicto sin introducir otros. Prueba cambiar a la CPU AM5 del preset equilibrado.
+- Si no sabes qué elegir, pedir un montaje de ejemplo compatible para tu presupuesto. Prioriza el nivel de gráfica y procesador, y puedes revisarlo antes de aplicarlo.
 - Cambiar presupuesto y comparar cuánto se ahorra repartiendo la cesta frente a la mejor tienda única. Cada opción desglosa las piezas, los portes y el número de envíos; las cestas incompletas no muestran un total.
 - Guardar hasta seis montajes con nombre y presupuesto en el navegador, además de recuperar automáticamente el último montaje activo. Al servir la aplicación por HTTP/HTTPS puedes generar un enlace con la configuración. Los enlaces de localhost solo funcionan en tu equipo. Para llevar el montaje y el presupuesto a otro navegador sin depender de un enlace, usa **Descargar montaje** e **Importar montaje**. El archivo se lee localmente: no se sube a ningún servidor.
 - Ordenar premontados por similitud o precio y ver la diferencia frente al montaje por piezas. La similitud no estima FPS ni garantiza la calidad de la fuente, placa o refrigeración.
@@ -31,4 +32,4 @@ Si es tu primera vez, elige un montaje de ejemplo: las tarjetas muestran platafo
 3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un preset, fuerza una incompatibilidad y ajusta el presupuesto.
 4. `npm run build` genera `dist/PiezaClave-Demo.html`. GitHub Actions valida los cambios de forma automática, pero no publica la demo. También se incluye una configuración de CI para GitLab.
 
-[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Guía de mantenimiento](AGENTS.md)
+[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)

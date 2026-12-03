@@ -235,3 +235,34 @@ test('descarga e importa el mismo montaje sin aceptar archivos inválidos',async
   await expect(budget).toHaveValue('1375');
   await expect(page.locator('#build-feedback')).toContainText('Montaje importado');
 });
+
+test('sugiere un montaje compatible sin rebasar el presupuesto ni perder el límite',async ({page})=>{
+  await page.goto(url);
+  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
+  await budget.fill('250');
+  await budget.press('Tab');
+  await expect(page.locator('#budget-error')).toContainText('Se mantiene tu presupuesto anterior');
+  await expect(budget).toHaveValue('1000');
+  await budget.fill('300');
+  await budget.press('Tab');
+  await expect(page.locator('#budget-error')).toBeEmpty();
+  await page.getByText('No sé qué piezas elegir',{exact:true}).click();
+  const suggest=page.getByRole('button',{name:'Sugerir para mi presupuesto'});
+  const apply=page.getByRole('button',{name:'Aplicar sugerencia'});
+  await suggest.click();
+  await expect(page.locator('#budget-proposal-status')).toContainText(/más barato cuesta 697,90/);
+  await expect(apply).toBeHidden();
+  await budget.fill('1300');
+  await budget.press('Tab');
+  await suggest.click();
+  await expect(page.locator('#budget-proposal')).toContainText(/1092,90|1[.\s]092,90/);
+  await expect(page.getByRole('button',{name:'Equilibrado',exact:true})).toHaveAttribute('aria-pressed','true');
+  await apply.click();
+  await expect(page.getByRole('button',{name:'Mayor potencia',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#compat')).toContainText('Sin conflictos');
+  await expect(budget).toHaveValue('1300');
+  await budget.fill('1100');
+  await budget.press('Tab');
+  await expect(apply).toBeHidden();
+  await expect(page.locator('#budget-proposal-status')).toContainText('Vuelve a calcular');
+});

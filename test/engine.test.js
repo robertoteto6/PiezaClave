@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {presets,products,stores} from '../public/catalog.js';
-import {buildOf,compatibility,compatibilityIssues,compatibilityFixes,partOffers,baskets,prebuiltMatches} from '../public/engine.js';
+import {buildOf,compatibility,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches} from '../public/engine.js';
 import {server} from '../server.mjs';
 test('las dos configuraciones de ejemplo cumplen las reglas',()=>{
   for(const preset of Object.values(presets)) assert.deepEqual(compatibility(buildOf(preset)),[]);
@@ -56,4 +56,16 @@ test('el servidor entrega la interfaz y los módulos del prototipo',async t=>{
   assert.match(engine.headers.get('content-type'),/javascript/);
   assert.match(await engine.text(),/export function compatibility/);
   assert.equal((await fetch(base+'/missing')).status,404);
+});
+
+test('la sugerencia prioriza la gráfica dentro del total con portes y es compatible',()=>{
+  const tight=suggestBuild(30000);
+  assert.equal(tight.best,null);
+  assert.equal(tight.cheapest.total,69790);
+  const option=suggestBuild(130000).best;
+  assert.equal(option.selection.gpu,'gpu2');
+  assert.equal(option.total, baskets(buildOf(option.selection)).best.total);
+  assert.ok(option.total<=130000);
+  assert.deepEqual(compatibility(buildOf(option.selection)),[]);
+  assert.equal(suggestBuild(130000,[...products,...products,...products,...products]).limited,true);
 });
