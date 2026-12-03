@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.25 - en desarrollo
+
+- Diez tarjetas GTX 1650 y GTX 1660 verificadas por modelo de ASUS, Gigabyte y MSI. El configurador distingue las cuatro revisiones de la Gigabyte GTX 1650 D6 OC por medidas y cable de alimentación.
+
 ## v0.24 — en desarrollo
 
 - El resumen del montaje real muestra el SKU y da acceso a la ficha oficial y a alternativas de cada pieza. Buscar alternativas filtra la categoría y mantiene los avisos pendientes sin sustituir el montaje.

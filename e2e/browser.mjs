@@ -547,6 +547,25 @@ test('el resumen señala la holgura exacta, un encaje justo y un exceso',async (
     await expect(page.getByRole('link',{name:/Ver cesta demo/})).toBeVisible();
   }
 });
+test('el catálogo distingue las revisiones GTX 1650 D6 por SKU, medidas y cable',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('GV-N1656OC-4GD');
+  await expect(catalog.locator('#real-parts article')).toHaveCount(4);
+  const rev1=catalog.locator('#real-parts article').filter({hasText:'GV-N1656OC-4GD rev. 1.0'});
+  const rev4=catalog.locator('#real-parts article').filter({hasText:'GV-N1656OC-4GD rev. 4.0'});
+  await expect(rev1).toContainText('Sin conector de alimentación auxiliar');
+  await expect(rev4).toContainText('PCIe de 8 pines');
+  await expect(rev4.getByRole('link',{name:/Ficha oficial/})).toHaveAttribute('href',/rev-40\/sp$/);
+  for(const rev of [rev1,rev4]) await rev.getByRole('button',{name:/Comparar ficha/}).click();
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const cable=catalog.getByRole('row',{name:/Conector de alimentación/});
+  await expect(cable).toContainText('No requiere');
+  await expect(cable).toContainText('8-pin');
+  await expect(catalog.getByRole('row',{name:/^Longitud/})).toContainText('153 mm');
+});
+
 test('solo diferencias oculta datos idénticos, no las fuentes ni los avisos',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

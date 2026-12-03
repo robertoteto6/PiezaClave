@@ -11,7 +11,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
-| Tarjetas gráficas | 170 | 82 | 88 | 33 | 49 | 74 | 14 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
+| Tarjetas gráficas | 180 | 92 | 88 | 33 | 49 | 74 | 24 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 41 | 41 | 0 | 1 | 0 | 3 | 37 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
@@ -45,6 +45,10 @@ Se añaden 17 referencias NVMe PCIe 4.0 en formato 2230 o 2242. Se documentan [K
 ## Radiadores AIO y cajas con posiciones publicadas
 
 Se verifican seis referencias ARCTIC Liquid Freezer III a partir de sus fichas, por ejemplo [240 negra](https://www.arctic.de/en/Liquid-Freezer-III-240/ACFRE00134A), [280 negra](https://www.arctic.de/en/Liquid-Freezer-III-280/ACFRE00135A) y [360 A-RGB blanca](https://www.arctic.de/en/Liquid-Freezer-III-360-A-RGB-White/ACFRE00152A). Se añaden las posiciones documentadas de [Q300L](https://www.coolermaster.com/es-global/products/masterbox-q300l.html), [Pop Air](https://www.fractal-design.com/products/cases/pop-series/pop-air/pop-air-black-solid/), [4000D AIRFLOW](https://assets.corsair.com/image/upload/v1684779868/corsairmedia/sys_master/productcontent/WW_4000D_4000D_Airflow_QSG_AB.pdf#page=3) y [5000D AIRFLOW](https://assets.corsair.com/image/upload/corsairmedia/sys_master/productcontent/WW_5000D_5000D_Airflow_QSG_WEB_AA.pdf#page=3). En la 4000D, la posición superior de 280 mm requiere comprobar el perfil de la RAM. La 5000D no permite usar simultáneamente radiadores de 360 mm en frontal y bandeja lateral. La compatibilidad nominal no confirma que un radiador concreto con sus ventiladores quepa.
+
+## Variantes GeForce GTX 1650 y GTX 1660
+
+Diez tarjetas de ASUS, Gigabyte y MSI identificadas por modelo y, si consta, revisión exacta. La Gigabyte `GV-N1656OC-4GD` [rev. 1.0](https://www.gigabyte.com/es/Graphics-Card/GV-N1656OC-4GD-rev-10/sp) no requiere cable auxiliar; las [rev. 2.0](https://www.gigabyte.com/es/Graphics-Card/GV-N1656OC-4GD-rev-20/sp) y [rev. 3.0](https://www.gigabyte.com/eu/Graphics-Card/GV-N1656OC-4GD-rev-30/sp) requieren seis pines y la [rev. 4.0](https://www.gigabyte.com/es/Graphics-Card/GV-N1656OC-4GD-rev-40/sp) ocho. Aunque todas recomiendan 300 W y tienen 4 GB GDDR6, también cambian las dimensiones. Verifica la revisión impresa en la tarjeta si compras de segunda mano. No se asigna a una variante el año de lanzamiento del chip ni se deduce el conector si el fabricante lo omite.
 
 ## Variantes Radeon RDNA 2
 

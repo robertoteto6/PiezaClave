@@ -260,6 +260,28 @@ test('el ejemplo compacto distingue formato de fuente, grosor desconocido y cone
   assert.equal(realCandidateChecker(sff)('asus-5060-dual-oc').passes,false);
   assert.deepEqual(new Map(realComparison(['coolermaster-nr200-black','coolermaster-q300l']).rows).get('Formatos de fuente'),['SFX · SFX-L','ATX']);
 });
+test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por revisión',()=>{
+  const models=[['none',153,116,36],['6-pin',172,122,40],['6-pin',172,122,40],['8-pin',170,121.3,36.4]];
+  const noCable={connectors:[]};
+  const onlySix={connectors:['6-pin']};
+  const savedIds=[];
+  for(const [index,[connector,length,height,thickness]] of models.entries()){
+    const revision=index+1;
+    const id='gigabyte-gtx1650-d6-oc-rev'+revision;
+    const gpu=realProducts.find(p=>p.id===id);
+    assert.ok(gpu&&!gpu.browseOnly);
+    assert.equal(gpu.reference,'GV-N1656OC-4GD rev. '+revision+'.0');
+    assert.deepEqual(gpu.spec,{length,height,thickness,connector,psuMin:300});
+    assert.equal(gpuPowerEvidence(gpu.spec.connector,noCable),revision===1?'ok':'mismatch');
+    assert.equal(gpuPowerEvidence(gpu.spec.connector,onlySix),revision<4?'ok':'mismatch');
+    assert.equal(normalizeRealSelection({gpu:id}).gpu,id);
+    savedIds.push(id);
+  }
+  assert.match(realProducts.find(gpu=>gpu.id===savedIds[0]).summary,/Sin conector de alimentación auxiliar/);
+  const comparison=new Map(realComparison([savedIds[0],savedIds[3]]).rows);
+  assert.deepEqual(comparison.get('Conector de alimentación'),['No requiere','8-pin']);
+});
+
 test('la alimentación de GPU separa ausencia, cable no documentado y cantidad comprobada',()=>{
   const supply={connectors:['8-pin','16-pin']};
   assert.equal(gpuPowerEvidence('none',{connectors:[]}), 'ok');
