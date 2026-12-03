@@ -1,2 +1,26 @@
-# pc-gaming-es
-Configurador de PC gaming y comparador de componentes y equipos premontados para España.
+# PC Gaming ES · v0.2
+
+Configura un PC de gaming para España, compara el coste de las piezas y decide si te conviene un premontado similar. **La demo no muestra precios, disponibilidad ni tiendas reales.**
+
+## Probar
+
+- **Sin instalar nada:** descarga la vista HTML de la demo y ábrela en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
+- **Con el código:** en la carpeta del proyecto ejecuta `npm start` y abre `http://localhost:8080`. Requiere Node.js, pero el servidor local no necesita dependencias externas.
+- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la rama 22.
+
+## Qué puedes hacer
+
+- Elegir ocho tipos de piezas con tarjetas que muestran especificaciones y coste ilustrativo entregado.
+- Ver antes de elegir qué conflictos nuevos introduciría una pieza y, en la cesta, el detalle de incompatibilidades activas. Prueba cambiar a la CPU AM5 del preset equilibrado.
+- Cambiar presupuesto y comparar la cesta más barata repartida entre tiendas o en una sola. La cesta cobra un envío por tienda en el ejemplo.
+- Guardar el montaje en el navegador cuando ese navegador permita almacenamiento local. Al servir la aplicación por HTTP/HTTPS puedes generar un enlace con la configuración. Los enlaces de localhost solo funcionan en tu equipo.
+- Ordenar premontados por similitud o precio y ver la diferencia frente al montaje por piezas. La similitud no estima FPS ni garantiza la calidad de la fuente, placa o refrigeración.
+
+## Flujo de trabajo
+
+1. Cambia la interfaz en `public/` o las reglas en `public/engine.js` y añade una prueba si cambia el comportamiento.
+2. Ejecuta `npm run check`. Valida sintaxis, reglas, arranque HTTP, interacción en DOM y la demo sin servidor.
+3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un preset, fuerza una incompatibilidad y ajusta el presupuesto.
+4. `npm run build` genera `dist/PC-Gaming-ES-Demo.html`. GitHub Actions y GitLab CI tienen configuración de validación, no de publicación. Se activarán cuando el código se suba al repositorio correspondiente.
+
+[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Guía de mantenimiento](AGENTS.md)

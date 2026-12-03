@@ -1,0 +1,51 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {presets,products,stores} from '../public/catalog.js';
+import {buildOf,compatibility,partOffers,baskets,prebuiltMatches} from '../public/engine.js';
+import {server} from '../server.mjs';
+test('las dos configuraciones de ejemplo cumplen las reglas',()=>{
+  for(const preset of Object.values(presets)) assert.deepEqual(compatibility(buildOf(preset)),[]);
+});
+test('detecta incompatibilidades de plataforma, caja, fuente y disipador',()=>{
+  const build=buildOf({...presets.base,cpu:presets.alto.cpu,gpu:presets.alto.gpu});
+  assert.match(compatibility(build).join(' '),/zócalos .* gráfica .* umbral térmico .* potencia .* conectores/i);
+  assert.throws(()=>buildOf({...presets.base,cpu:presets.base.gpu}),/Pieza no válida/);
+});
+test('excluye artículos agotados y ordena la compra de una sola pieza con portes',()=>{
+  const all=partOffers(products.find(x=>x.id==='ssd2'));
+  assert.deepEqual(all.map(x=>x.store),['c','a']);
+  assert.equal(all[0].delivered,9895);
+});
+test('la cesta suma un envío por tienda y no presenta totales incompletos',()=>{
+  const {best,single}=baskets(buildOf(presets.alto));
+  assert.ok(best.total<=Math.min(...single.flatMap(x=>x.total===null?[]:[x.total])));
+  assert.equal(best.total,best.subtotal+best.sellers.reduce((n,id)=>n+stores.find(s=>s.id===id).shipping,0));
+  assert.equal(single.find(x=>x.store.id==='b').total,null);
+  assert.equal(baskets(buildOf(presets.alto),[stores[1]]).best,null);
+});
+test('optimiza la cesta aunque acumular las ofertas individuales tenga más portes',()=>{
+  const channels=[{id:'a',shipping:1000},{id:'b',shipping:1000}];
+  const a=(a,b)=>({offers:[{store:'a',cents:a,available:true},{store:'b',cents:b,available:true}]});
+  const {best}=baskets({p:a(1000,1050),q:a(1200,1150)},channels);
+  assert.equal(best.total,3200);
+  assert.equal(best.sellers.length,1);
+});
+test('encuentra el perfil equivalente y penaliza un SSD desconocido',()=>{
+  const matches=prebuiltMatches(buildOf(presets.base));
+  assert.equal(matches[0].id,'p1');
+  assert.equal(matches[0].score,100);
+  assert.ok(matches.find(x=>x.id==='p4').score<100);
+  assert.deepEqual(matches.find(x=>x.id==='p4').unknown,['ssd']);
+});
+test('el servidor entrega la interfaz y los módulos del prototipo',async t=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base='http://127.0.0.1:'+server.address().port;
+  const home=await fetch(base);
+  assert.equal(home.status,200);
+  assert.match(await home.text(),/Modo demo/);
+  const engine=await fetch(base+'/engine.js');
+  assert.match(engine.headers.get('content-type'),/javascript/);
+  assert.match(await engine.text(),/export function compatibility/);
+  assert.equal((await fetch(base+'/missing')).status,404);
+});
