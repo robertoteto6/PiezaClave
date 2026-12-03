@@ -17,7 +17,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 39 | 36 | 3 | 1 | 0 | 9 | 29 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 37 | 33 | 4 | 0 | 5 | 8 | 24 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
-| Disipadores | 38 | 37 | 1 | 3 | 7 | 10 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
+| Disipadores | 44 | 43 | 1 | 3 | 7 | 13 | 21 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, NZXT, Thermalright |
 
 <!-- coverage:end -->
 
@@ -93,6 +93,8 @@ Se añaden seis variantes Noctua a partir de sus fichas de especificaciones y de
 ## Radiadores en cajas Mini-ITX
 
 Las [Fractal Mood gris](https://www.fractal-design.com/products/cases/mood-series/mood/mood-light-gray/) y [negra](https://www.fractal-design.com/products/cases/mood-series/mood/mood-black/) admiten un [radiador frontal](https://support.fractal-design.com/support/solutions/articles/4000207810-mood-aio-compatibility) de hasta 328 × 148 mm; el conjunto con ventiladores no puede superar 67 mm de grosor si el radiador mide más de 178 mm. En la [Lian Li A4-H2O X5 negra](https://lian-li.com/product/a4h2o/) se documenta el radiador superior de clase 240 mm con 55 mm de grosor máximo entre ventiladores y radiador. No se asigna un grosor en mm a sus tres ranuras. Las cotas totales de los ARCTIC [240](https://support.arctic.de/products/liquid-freezer-iii-240/techdocs/Liquid%20Freezer%20III%20240%20-%202D%20Drawing.pdf#page=2) y [280](https://support.arctic.de/products/liquid-freezer-iii-280/techdocs/Liquid%20Freezer%20III%20280%20-%202D%20Drawing.pdf#page=2) provienen de los planos de conjunto, sin sumar por separado las cotas nominales de radiador y ventiladores.
+
+Se añaden [MasterLiquid 240 Atmos](https://www.coolermaster.com/es-global/products/masterliquid-240-atmos.html), [Atmos II 240 negra y blanca](https://www.coolermaster.com/es-global/products/masterliquid-atmos-ii-series.html) y tres variantes [NZXT Kraken 240 de 2023](https://support.nzxt.com/hc/es-es/articles/47207322896923-Especificaciones-de-Kraken-2023). Si solo constan las cotas por separado, se muestra la suma nominal y se mantiene el aviso de comprobar tornillos, salientes, bomba y tubos. No se toma la altura de la bomba como grosor del radiador.
 
 ## RAM bajo el disipador de aire
 

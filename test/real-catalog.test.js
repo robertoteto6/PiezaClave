@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('distingue la suma nominal del grosor medido en plano para los AIO de 240 mm',()=>{
+  const black='coolermaster-masterliquid-atmos-ii-240-black', white='coolermaster-masterliquid-atmos-ii-240-white';
+  const compact={...realPresets.sff,case:'lianli-a4-h2ox5-black',cooler:black};
+  assert.match(realChecks(compact).warnings.join(' '),/1,5 mm de margen calculado.*tornillos/);
+  assert.doesNotMatch(realChecks(compact).issues.join(' '),/grosor con ventiladores/);
+  assert.match(realChecks({...compact,cooler:'nzxt-kraken-240-2023-black'}).issues.join(' '),/56 mm frente a 55 mm.*herrajes/);
+  const comparison=realComparison([black,white,'arctic-liquid-freezer-iii-240-black']);
+  assert.deepEqual(comparison.rows.find(([label])=>label.startsWith('Grosor nominal'))[1],['53,5 mm','53,5 mm',null]);
+  assert.deepEqual(comparison.rows.find(([label])=>label.startsWith('Grosor total con'))[1],[null,null,'66 mm']);
+});
+
 test('un radiador nominalmente admitido puede ser demasiado grueso con ventiladores',()=>{
   const black='fractal-mood-black', gray='fractal-mood-light-gray', dan='lianli-a4-h2ox5-black';
   const compact={...realPresets.sff,case:black,cooler:'arctic-liquid-freezer-iii-240-black'};

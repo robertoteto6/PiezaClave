@@ -93,6 +93,10 @@ export function realBiosEvidence(selection){
   return {version,source,brand:byId.get(selection.board).brand};
 }
 const radiatorPositionLabels={front:'frontal',top:'superior',rear:'trasera',side:'lateral',bottom:'inferior'};
+function nominalRadiatorStack(cooler){
+  if(!Number.isFinite(cooler?.radiatorThickness)||!Number.isFinite(cooler?.radiatorFanThickness))return undefined;
+  return Number((cooler.radiatorThickness+cooler.radiatorFanThickness).toFixed(2));
+}
 function radiatorFit(cooler,box){
   if(!cooler?.radiatorClass||!box)return null;
   const size=cooler.radiatorClass, mounts=box.radiatorMounts;
@@ -100,15 +104,21 @@ function radiatorFit(cooler,box){
   const candidates=Object.entries(radiatorPositionLabels).filter(([key])=>mounts[key]?.includes(size));
   if(!candidates.length)return {size,status:'unlisted',positions:[]};
   const failures=[], positions=[], fitNotes=[];
+  const stackFromPlan=Number.isFinite(cooler.radiatorStack);
+  const stack=stackFromPlan?cooler.radiatorStack:nominalRadiatorStack(cooler);
   for(const [key,label] of candidates){
     const limit=box.radiatorLimits?.[key], conflicts=[], remaining=[], verified=[];
     if(limit){
       const maxStack=limit.stackAboveLength!==undefined&&Number.isFinite(cooler.radiatorLength)&&cooler.radiatorLength<=limit.stackAboveLength?undefined:limit.maxStack;
-      for(const [actual,maximum,name] of [[cooler.radiatorLength,limit.maxLength,'longitud'],[cooler.radiatorWidth,limit.maxWidth,'anchura'],[cooler.radiatorStack,maxStack,'grosor con ventiladores']]){
+      for(const [actual,maximum,name] of [[cooler.radiatorLength,limit.maxLength,'longitud'],[cooler.radiatorWidth,limit.maxWidth,'anchura'],[stack,maxStack,'grosor con ventiladores']]){
         if(!Number.isFinite(maximum))continue;
         if(!Number.isFinite(actual))remaining.push(name);
-        else if(actual>maximum)conflicts.push(name+': '+formatRealMm(actual)+' frente a '+formatRealMm(maximum)+' de límite');
-        else if(name==='grosor con ventiladores')verified.push(formatRealMm(maximum-actual)+' de margen nominal de grosor con ventiladores');
+        else if(actual>maximum)conflicts.push(name+': '+formatRealMm(actual)+' frente a '+formatRealMm(maximum)+' de límite'+(name==='grosor con ventiladores'&&!stackFromPlan?' incluso antes de contar herrajes':''));
+        else if(name==='grosor con ventiladores'){
+          const margin=formatRealMm(maximum-actual);
+          verified.push(stackFromPlan?margin+' de margen nominal de grosor con ventiladores':
+            margin+' de margen calculado sumando radiador y ventilador; revisa tornillos y salientes');
+        }
       }
     }
     if(conflicts.length){failures.push(label+' ('+conflicts.join('; ')+')');continue;}
@@ -281,7 +291,7 @@ const compareFields={
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count'],['Terminales PCIe 6+2 documentados','pcie8Terminals']],
   case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Radiadores frontales','front'],['Radiadores superiores','top'],['Radiadores traseros','rear'],['Radiadores laterales','side']],
-  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores de serie','radiatorStack',' mm']]
+  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores (plano)','radiatorStack',' mm'],['Grosor nominal (radiador más ventilador)','nominalRadiatorStack',' mm']]
 };
 const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
@@ -295,7 +305,7 @@ export function realComparison(ids){
   const rows=[
     ['Referencia',parts.map(part=>part.reference)],
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
-    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuBasis'&&part.spec?.psuMin?(part.spec.psuBasis??(part.brand==='XFX'?'Mínimo del fabricante':'Recomendación del fabricante')):key==='psuForms'?casePsuForms(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':Object.hasOwn(radiatorPositionLabels,key)?part.spec?.radiatorMounts?.[key]?.map(size=>size+' mm'):part.spec?.[key],unit))]),
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuBasis'&&part.spec?.psuMin?(part.spec.psuBasis??(part.brand==='XFX'?'Mínimo del fabricante':'Recomendación del fabricante')):key==='psuForms'?casePsuForms(part.spec):key==='nominalRadiatorStack'?nominalRadiatorStack(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':Object.hasOwn(radiatorPositionLabels,key)?part.spec?.radiatorMounts?.[key]?.map(size=>size+' mm'):part.spec?.[key],unit))]),
     ['Resumen de la ficha',parts.map(part=>part.summary)]
   ].filter(([,values])=>values.some(value=>value!==null));
   return {type,parts,rows};

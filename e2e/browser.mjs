@@ -286,6 +286,19 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('el configurador distingue el grosor nominal de 240 mm en una A4-H2O',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:/Mini-ITX · RTX 5070/}).click();
+  await search.fill('A4 H2OX5 BLACK');
+  await catalog.getByRole('button',{name:/Elegir Lian Li A4-H2O X5/}).click();
+  await search.fill('MLX-D24M-A25SZ-RW');
+  await expect(catalog.getByRole('button',{name:/Elegir Cooler Master MasterLiquid Atmos II 240 blanca/})).toHaveAccessibleDescription(/1,5 mm de margen calculado.*tornillos/);
+  await search.fill('RL-KN240-B1');
+  await expect(catalog.getByRole('button',{name:/Elegir NZXT Kraken 240 negra/})).toHaveAccessibleDescription(/56 mm frente a 55 mm/);
+});
+
 test('la caja Mood descarta un radiador nominalmente válido por el grosor de conjunto',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

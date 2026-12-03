@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.38 - en desarrollo
+
+- Se añaden seis AIO de 240 mm de Cooler Master y NZXT. El configurador distingue el grosor de conjunto publicado del que se calcula sumando radiador y ventilador, y avisa si faltan por contar tornillos o salientes.
+
 ## v0.37 - en desarrollo
 
 - Tres cajas Mini-ITX nuevas: Fractal Mood gris y negra, y Lian Li A4-H2O X5. Cuando hay medidas oficiales, se comprueba el grosor real del radiador con ventiladores, no solo su clase nominal.
