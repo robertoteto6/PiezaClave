@@ -10,6 +10,44 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
+async function showAdvancedFilters(catalog){
+  const panel=catalog.locator('#real-advanced');
+  if(await panel.getAttribute('open')===null)await panel.locator('summary').click();
+}
+
+test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los filtros activos',async ({page,isMobile})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const toggle=catalog.locator('#real-advanced-toggle');
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const brand=catalog.getByRole('combobox',{name:'Marca',exact:true});
+  await expect(search).toBeVisible();
+  await expect(type).toBeVisible();
+  if(isMobile){
+    await expect(brand).toBeHidden();
+    await expect(catalog.locator('#real-results')).toBeInViewport();
+    await toggle.press('Enter');
+  }
+  await expect(brand).toBeVisible();
+  await toggle.press('Tab');
+  await expect(brand).toBeFocused();
+  await brand.selectOption('Gigabyte');
+  await expect(toggle).toHaveText('Filtros avanzados 1 activo');
+  await toggle.press('Space');
+  await expect(brand).toBeHidden();
+  await expect(catalog.locator('#real-parts article').first()).toContainText('Gigabyte');
+  await catalog.getByRole('button',{name:'Quitar filtro Marca: Gigabyte'}).press('Enter');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveText('Filtros avanzados');
+  await type.selectOption('gpu');
+  await expect(catalog.getByRole('spinbutton',{name:/Longitud máxima/})).toBeHidden();
+  await toggle.press('Enter');
+  await expect(catalog.getByRole('spinbutton',{name:/Longitud máxima/})).toBeVisible();
+  await expect(catalog.locator('#real-gpu-case-limit')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('la portada prioriza el catálogo real y separa el simulador',async ({page,isMobile})=>{
   await page.goto(url);
   const hero=page.getByRole('region',{name:'Tu próximo PC gaming.'});
@@ -68,6 +106,7 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
 test('catálogo ampliado: paginación, marca, año y fichas que no se pueden añadir',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const first=catalog.getByRole('article').first();
   const firstName=await first.getByRole('heading').innerText();
   await catalog.getByRole('button',{name:'Siguiente',exact:true}).click();
@@ -130,6 +169,7 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
 test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y no cambia por sí solo el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
   await search.fill('GV-R9070GAMING OC-16GD');
@@ -241,7 +281,7 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
   await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
-  await expect(catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'})).toHaveValue('warn');
+  await expect(catalog.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)'})).toBeVisible();
   await expect(catalog.locator('#real-parts article').first()).toContainText('Tarjeta gráfica');
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
@@ -262,6 +302,7 @@ test('el kit Flare X5 GH2 muestra la restricción Intel solo para su referencia'
 test('el filtro puede copiar el límite nominal de la caja sin sustituir el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
   const length=catalog.getByRole('spinbutton',{name:'Longitud máxima de la gráfica (mm)'});
   const cable=catalog.getByRole('combobox',{name:'Conector de alimentación de la gráfica'});
@@ -286,6 +327,7 @@ test('el filtro puede copiar el límite nominal de la caja sin sustituir el mont
 test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const length=catalog.getByRole('spinbutton',{name:'Longitud máxima de la gráfica (mm)'});
@@ -317,6 +359,7 @@ test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async (
 test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
   const brand=catalog.getByRole('combobox',{name:'Marca'});
@@ -351,6 +394,7 @@ test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async 
 test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
   const cards=catalog.locator('#real-parts article');
@@ -372,6 +416,7 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
 test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await category.selectOption('ssd');
@@ -519,6 +564,7 @@ test('la Radeon exacta distingue mínimo de fuente y recomendación adicional',a
 test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de dos ranuras',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'}).click();
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('KF556C40BBK4-128');
@@ -575,6 +621,7 @@ test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',a
 test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('WDS100T3B0B');
   const card=catalog.locator('#real-parts article').first();

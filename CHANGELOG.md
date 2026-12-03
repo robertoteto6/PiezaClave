@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.35 - en desarrollo
+
+- En móvil, la búsqueda y el tipo de pieza quedan a mano sin pasar por todos los filtros. Los avanzados se pueden abrir con un toque y muestran cuántos están activos; también se pueden quitar desde los resultados.
+
 ## v0.34 - en desarrollo
 
 - Cuatro kits DDR5 G.Skill Flare X5 nuevos y fichas más detalladas para dos referencias existentes. Se distinguen módulos, perfiles y restricciones de plataforma del SKU concreto.

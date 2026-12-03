@@ -515,6 +515,8 @@ render();
 
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
+  const advanced=$('#real-advanced'), advancedToggle=$('#real-advanced-toggle'), advancedCount=$('#real-advanced-count');
+  advanced.open=document.defaultView?.matchMedia?.('(min-width: 701px)').matches??true;
   const storage=$('#real-storage'), storageFilter=$('#real-storage-filter');
   const gpuLength=$('#real-gpu-length'), gpuConnector=$('#real-gpu-connector');
   const gpuCaseAction=$('#real-gpu-case-action'), gpuCaseLimit=$('#real-gpu-case-limit');
@@ -1012,6 +1014,9 @@ function setupRealCatalog(){
       [selectable,'Selección',selectable.checked?'Solo piezas seleccionables':''],
       [order,'Orden',order.value&&option(order)]
     ].filter(([, ,value])=>value);
+    const extraCount=descriptors.filter(([control])=>advanced.contains(control)).length;
+    advancedCount.hidden=extraCount===0;
+    advancedCount.textContent=extraCount===0?'':extraCount===1?'1 activo':extraCount+' activos';
     filterPanel.hidden=descriptors.length===0;
     clear.hidden=filterPanel.hidden;
     filterChips.replaceChildren(...descriptors.map(([control,label,value],index)=>{
@@ -1029,7 +1034,8 @@ function setupRealCatalog(){
         if([search,category,brand].includes(control))clearSharedPartParam();
         resetPage();
         const remaining=filterChips.querySelectorAll('button');
-        (remaining[Math.min(index,remaining.length-1)]??control).focus();
+        const fallback=!advanced.open&&advanced.contains(control)?advancedToggle:control;
+        (remaining[Math.min(index,remaining.length-1)]??fallback).focus();
       });
       item.append(button);
       return item;
