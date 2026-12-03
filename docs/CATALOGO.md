@@ -24,6 +24,8 @@ La ficha de producto identifica variantes exactas. No se agrupan modelos por “
 4. Comprueba los dos montajes de referencia, añade una prueba para cualquier regla nueva y ejecuta `npm run check` y `npm run test:browser`.
 5. No añadas precios, disponibilidad ni comercios con estos datos. Una futura integración debe usar fuentes de comercio autorizadas y registrar precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».
 
+Para pasar de especificaciones a ofertas reales, consulta el [piloto de precios en España](PILOTO-PRECIOS.md).
+
 ## Referencias iniciales
 
 | Modelo | Referencia | Especificación para el usuario | Fuente |
