@@ -87,6 +87,48 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   if(isMobile)await expect(cartShort).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtros',async ({page})=>{
+  await page.goto(url);
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const am4=catalog.getByRole('button',{name:'AM4 · RTX 5060'});
+  const am5=catalog.getByRole('button',{name:'AM5 · RTX 5070'});
+  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
+  const undo=catalog.locator('#real-preset-undo');
+  const status=catalog.locator('#real-preset-status');
+  const setSsd=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  await expect(undo).toBeHidden();
+  await am5.click();
+  await expect(undo).toBeHidden();
+  await slots.getByRole('button',{name:/Cambiar Almacenamiento/}).click();
+  await search.fill('MZ-V9P2T0BW');
+  await setSsd.click();
+  const custom=await slots.getByRole('button').allTextContents();
+  await am4.click();
+  await expect(undo).toBeVisible();
+  await expect(status).toContainText('Ejemplo cargado');
+  await am4.click();
+  await undo.press('Enter');
+  await expect(am4).toBeFocused();
+  await expect(status).toHaveText('Montaje anterior recuperado.');
+  expect(await slots.getByRole('button').allTextContents()).toEqual(custom);
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('ssd');
+  await page.reload();
+  expect(await slots.getByRole('button').allTextContents()).toEqual(custom);
+  await am4.click();
+  await mini.click();
+  await undo.click();
+  await expect(am4).toHaveAttribute('aria-pressed','true');
+  await expect(undo).toBeHidden();
+  await am5.click();
+  await search.fill('MZ-V9P2T0BW');
+  await setSsd.click();
+  await expect(undo).toBeHidden();
+  await expect(status).toBeEmpty();
+});
+
 test('el estado del montaje enlaza a las alternativas de cada pieza incompatible',async ({page})=>{
   await page.goto(url);
   const health=page.locator('#real-builder-health');

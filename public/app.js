@@ -532,12 +532,18 @@ function setupRealCatalog(){
   for(const name of realBrands){const option=node('option',name);option.value=name;brand.append(option);}
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
+  const presetUndo=$('#real-preset-undo'), presetStatus=$('#real-preset-status');
+  let previousPresetSelection=null, lastPresetButton=null;
   let chosen=normalizeRealSelection();
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
   let checkCandidate=realCandidateChecker(chosen);
   const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
   function setSelection(next,fromCard=null){
     const focusedId=document.activeElement?.dataset?.realId;
+    if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
+      previousPresetSelection=null;lastPresetButton=null;
+      presetUndo.hidden=true;presetStatus.textContent='';
+    }
     const swap=fromCard && replacementType===fromCard && chosen[fromCard]!==next[fromCard];
     if(swap)lastSwap={type:fromCard,before:chosen[fromCard]};
     else if(!fromCard || fromCard!==replacementType)lastSwap=null;
@@ -1236,7 +1242,22 @@ function setupRealCatalog(){
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  for(const button of presetButtons)button.addEventListener('click',()=>setSelection({...realPresets[button.dataset.realPreset]}));
+  for(const button of presetButtons)button.addEventListener('click',()=>{
+    const preset=realPresets[button.dataset.realPreset];
+    if(Object.entries(preset).every(([type,id])=>chosen[type]===id))return;
+    const previous={...chosen};
+    setSelection({...preset});
+    previousPresetSelection=previous;lastPresetButton=button;
+    presetStatus.textContent='Ejemplo cargado: '+button.textContent+'.';
+    presetUndo.hidden=false;
+  });
+  presetUndo.addEventListener('click',()=>{
+    if(!previousPresetSelection)return;
+    const previous=previousPresetSelection, trigger=lastPresetButton;
+    setSelection(previous);
+    presetStatus.textContent='Montaje anterior recuperado.';
+    trigger.focus({preventScroll:true});
+  });
   if(sharedCompare){
     compareIds=sharedCompare;compareOpen=true;
     if(!sharedPart)category.value=realById.get(compareIds[0]).type;
