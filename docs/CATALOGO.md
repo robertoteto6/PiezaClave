@@ -8,6 +8,10 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 
 «Copiar enlace de mi montaje real» incluye las ocho referencias exactas y no adjunta precios, presupuestos ni datos de cuenta. Abrirlo permite revisar las piezas y sus comprobaciones básicas sin sobrescribir el montaje guardado. Solo el botón «Cargar montaje del enlace» aplica la selección en ese navegador. Si falta una pieza, ha cambiado de categoría o no es seleccionable, la aplicación no sustituye nada. El enlace necesita una URL HTTP o HTTPS de PiezaClave; desde el HTML local queda disponible la descarga de la lista.
 
+## Filtros activos
+
+Sobre los resultados puedes ver qué filtros estás usando y retirar solo el que sobra, también con el teclado. Quitar el tipo de almacenamiento elimina su filtro de interfaz, porque no aplica a otras categorías. Limpiar filtros los elimina todos; ninguna de las dos acciones modifica las piezas elegidas.
+
 ## Buscar alternativas para una pieza
 
 Abre «Ver las piezas seleccionadas» para consultar los modelos y referencias de tu montaje. Puedes abrir la ficha oficial de cualquier pieza o pulsar «Buscar alternativas». El catálogo selecciona la categoría y oculta los conflictos detectados, conservando los avisos pendientes; nada se sustituye hasta que elijas otra pieza.

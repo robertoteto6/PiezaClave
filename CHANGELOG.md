@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.27 - en desarrollo
+
+- El catálogo enseña qué filtros están activos justo encima de los resultados. Puedes retirar uno sin perder los demás ni cambiar las piezas del montaje.
+
 ## v0.26 - en desarrollo
 
 - Trece GTX de la serie 10 de Gigabyte y MSI, con variantes compactas y de perfil bajo. Los modelos con medidas iguales pueden tener distinta memoria o alimentación.

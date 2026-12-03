@@ -735,6 +735,7 @@ function setupRealCatalog(){
   });
   drawRealSaved();
   const clear=$('#real-clear'), shareStatus=$('#real-share-status'), shareLink=$('#real-share-link');
+  const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   async function copyPart(id){
     const url=catalogPartUrl(id,location.href);
     if(!url)return;
@@ -949,6 +950,41 @@ function setupRealCatalog(){
     $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),
       ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]));
   }
+  function showActiveFilters(){
+    const option=control=>control.selectedOptions[0]?.textContent??'';
+    const descriptors=[
+      [search,'Búsqueda',search.value.trim()],
+      [category,'Tipo',category.value&&option(category)],
+      [storage,'Interfaz',storage.value&&option(storage)],
+      [brand,'Marca',brand.value&&option(brand)],
+      [era,'Año',era.value&&option(era)],
+      [compatible,'Compatibilidad',compatible.value&&option(compatible)],
+      [selectable,'Selección',selectable.checked?'Solo piezas seleccionables':''],
+      [order,'Orden',order.value&&option(order)]
+    ].filter(([, ,value])=>value);
+    filterPanel.hidden=descriptors.length===0;
+    clear.hidden=filterPanel.hidden;
+    filterChips.replaceChildren(...descriptors.map(([control,label,value],index)=>{
+      const item=node('li');
+      const button=node('button','','button muted real-filter-chip');
+      button.type='button';
+      button.setAttribute('aria-label','Quitar filtro '+label+': '+value);
+      const text=node('span',label+': '+value);
+      const cross=node('span','×');
+      cross.setAttribute('aria-hidden','true');
+      button.append(text,cross);
+      button.addEventListener('click',()=>{
+        if(control===selectable)control.checked=false;
+        else control.value='';
+        if([search,category,brand].includes(control))clearSharedPartParam();
+        resetPage();
+        const remaining=filterChips.querySelectorAll('button');
+        (remaining[Math.min(index,remaining.length-1)]??control).focus();
+      });
+      item.append(button);
+      return item;
+    }));
+  }
   function showParts(){
     storageFilter.hidden=category.value!=='ssd';
     if(storageFilter.hidden)storage.value='';
@@ -966,7 +1002,7 @@ function setupRealCatalog(){
     const hiddenLabel=hiddenCount+(hiddenCount===1?' ficha oculta':' fichas ocultas');
     info.textContent=mode==='strict'?hiddenLabel+' por incompatibilidad, datos pendientes o ficha informativa. Tu montaje no cambia.':
       mode==='warn'?hiddenLabel+' por incompatibilidad o ficha informativa. '+pending+(pending===1?' ficha con avisos visible. ':' fichas con avisos visibles. ')+'Tu montaje no cambia.':'';
-    clear.hidden=!Boolean(search.value||category.value||brand.value||era.value||selectable.checked||compatible.value||order.value);
+    showActiveFilters();
     const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
     page=Math.min(page,pages);
     const offset=(page-1)*realPageSize;
@@ -1020,10 +1056,14 @@ function setupRealCatalog(){
   const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
   function clearCatalogFilters(){
     search.value='';category.value='';storage.value='';brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
-    if(sharedPart){
-      const url=new URL(location.href);url.searchParams.delete('pieza');
-      try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
-    }
+    clearSharedPartParam();
+  }
+  function clearSharedPartParam(){
+    if(!sharedPart)return;
+    const url=new URL(location.href);
+    if(!url.searchParams.has('pieza'))return;
+    url.searchParams.delete('pieza');
+    try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
   }
   function browseAlternatives(type){
     clearCatalogFilters();

@@ -246,6 +246,40 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const brand=catalog.getByRole('combobox',{name:'Marca'});
+  const chips=catalog.getByRole('list',{name:'Filtros activos'});
+  await type.selectOption('ssd');
+  const storage=catalog.getByRole('combobox',{name:'Interfaz de almacenamiento'});
+  await storage.selectOption('nvme-2230');
+  await brand.selectOption('Samsung');
+  await search.fill('Kingston NV3');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await expect(chips.getByRole('button')).toHaveCount(4);
+  await chips.getByRole('button',{name:'Quitar filtro Marca: Samsung'}).press('Enter');
+  await expect(chips.getByRole('button',{name:/Quitar filtro Interfaz/})).toBeFocused();
+  await expect(search).toHaveValue('Kingston NV3');
+  await expect(storage).toHaveValue('nvme-2230');
+  await expect(catalog.locator('#real-parts article').first()).toContainText('Kingston NV3');
+  await chips.getByRole('button',{name:/Quitar filtro Tipo/}).press('Enter');
+  await expect(type).toHaveValue('');
+  await expect(storage).toBeHidden();
+  await expect(chips.getByRole('button')).toHaveCount(1);
+  const queryChip=chips.getByRole('button',{name:'Quitar filtro Búsqueda: Kingston NV3'});
+  await expect(queryChip).toBeFocused();
+  await queryChip.press('Enter');
+  await expect(chips).toBeHidden();
+  await expect(search).toBeFocused();
+  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await search.fill('x'.repeat(160));
+  const fits=await chips.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+  expect(fits).toBeTruthy();
+});
+
 test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
