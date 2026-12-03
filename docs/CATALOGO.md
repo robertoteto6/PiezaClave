@@ -18,7 +18,7 @@ Sobre los resultados puedes ver qué filtros estás usando y retirar solo el que
 
 ## Filtrar gráficas por espacio y alimentación
 
-Elige Tarjeta gráfica para filtrar por longitud nominal máxima en milímetros y por conector de alimentación exacto. Sin cable auxiliar solo incluye variantes en las que consta esa ausencia; un conector no documentado no cuenta como ausencia. No se muestran tarjetas sin longitud documentada al aplicar el límite. Comprueba también altura, grosor, espacio del cable y que la caja no pierda espacio con radiadores.
+Elige Tarjeta gráfica para filtrar por longitud nominal máxima en milímetros y por conector de alimentación exacto. El botón Usar el límite nominal de mi caja copia la medida publicada al filtro para que puedas corregirla si hay un radiador u otro obstáculo; si después cambias de caja, aplica su nuevo límite si lo necesitas. Sin cable auxiliar solo incluye variantes en las que consta esa ausencia; un conector no documentado no cuenta como ausencia. No se muestran tarjetas sin longitud documentada al aplicar el límite. Comprueba también altura, grosor, espacio del cable y que la caja no pierda espacio con radiadores.
 
 ## Buscar alternativas para una pieza
 

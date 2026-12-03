@@ -246,6 +246,30 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('el filtro puede copiar el límite nominal de la caja sin sustituir el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const length=catalog.getByRole('spinbutton',{name:'Longitud máxima de la gráfica (mm)'});
+  const cable=catalog.getByRole('combobox',{name:'Conector de alimentación de la gráfica'});
+  const apply=catalog.getByRole('button',{name:/Usar el límite nominal de mi caja/});
+  await expect(apply).toBeHidden();
+  await type.selectOption('gpu');
+  await cable.selectOption('8-pin');
+  await expect(apply).toContainText('405 mm');
+  await apply.press('Enter');
+  await expect(length).toHaveValue('405');
+  await expect(length).toBeFocused();
+  await expect(cable).toHaveValue('8-pin');
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await expect(apply).toContainText('360 mm');
+  await expect(length).toHaveValue('405');
+  await apply.click();
+  await expect(length).toHaveValue('360');
+  await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
+  await type.selectOption('ssd');
+  await expect(apply).toBeHidden();
+});
 test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

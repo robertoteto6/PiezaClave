@@ -517,6 +517,7 @@ function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
   const storage=$('#real-storage'), storageFilter=$('#real-storage-filter');
   const gpuLength=$('#real-gpu-length'), gpuConnector=$('#real-gpu-connector');
+  const gpuCaseAction=$('#real-gpu-case-action'), gpuCaseLimit=$('#real-gpu-case-limit');
   const gpuFilterElements=['#real-gpu-length-filter','#real-gpu-connector-filter','#real-gpu-filter-note'].map($);
   const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
@@ -942,7 +943,14 @@ function setupRealCatalog(){
       return li;
     }));
   }
+  function caseGpuLimit(){
+    const limit=realById.get(chosen.case)?.spec?.maxGpu;
+    return Number.isFinite(limit)&&limit>0?limit:null;
+  }
   function showSelection(){
+    const caseLimit=category.value==='gpu'?caseGpuLimit():null;
+    gpuCaseAction.hidden=caseLimit===null;
+    if(caseLimit!==null)gpuCaseLimit.textContent='Usar el límite nominal de mi caja: '+formatRealMm(caseLimit);
     showComparison();
     showClearances();
     for(const button of presetButtons){
@@ -1120,6 +1128,13 @@ function setupRealCatalog(){
     compatible.value='warn';
     resetPage();search.focus();
   }
+  gpuCaseLimit.addEventListener('click',()=>{
+    const limit=category.value==='gpu'?caseGpuLimit():null;
+    if(limit===null)return;
+    gpuLength.value=String(limit);
+    resetPage();
+    gpuLength.focus();
+  });
   clear.addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
   for(const input of [search,gpuLength])input.addEventListener('input',resetPage);
   for(const control of [category,storage,gpuConnector,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);

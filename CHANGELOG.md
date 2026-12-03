@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.33 - en desarrollo
+
+- Al buscar gráficas, puedes rellenar la longitud máxima con el límite nominal de la caja elegida. Puedes ajustar esa medida y conservar los demás filtros.
+
 ## v0.32 - en desarrollo
 
 - Copia la lista del montaje real como texto o descárgala. Ambas opciones llevan los modelos exactos, las fichas y los avisos; si la BIOS está documentada, incluyen el enlace oficial.
