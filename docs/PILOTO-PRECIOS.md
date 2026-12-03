@@ -24,4 +24,20 @@ Comprobar que un usuario puede identificar la misma variante en dos comercios y 
 - Con una sola fuente válida, mostrar “oferta de una tienda”, no “la más barata”. Con ninguna, mostrar “sin ofertas verificadas”.
 - Tras validar componentes sueltos, probar por separado una cesta completa con portes por vendedor y premontados con piezas parcialmente conocidas.
 
-Estado: preparación; no hay conexión comercial activada ni precios reales en producción.
+## Prototipo local
+
+Ejecuta `npm run prices:pilot:demo` para simular las seis referencias. El informe declara los datos sintéticos, comprueba cobertura y separa filas rechazadas de observaciones que no pueden participar en la comparación. Ejecuta `node --test test/price-pilot.test.js` para las pruebas específicas.
+
+`comparePilot(lote, { sourcePolicy, asOf, zone })` vive fuera del frontend. La política operativa se pasa por separado como un mapa de ID de fuente a comercio, hosts HTTPS exactos permitidos, autorización, estado de salud y caducidad; una fila no puede concederse acceso por sí misma. El adaptador de la futura fuente debe mapear los IDs del vendedor y de la oferta a identificadores internos estables y normalizar sus fechas a UTC. El lote tiene un límite de 10 000 filas. Para cada comercio se conserva su mejor oferta apta manteniendo el vendedor efectivo; vendedores de un mismo marketplace no cuentan como dos tiendas distintas. Un empate no se anuncia como ganador único.
+
+### Auditoría de un lote autorizado
+
+Guarda los JSON operativos en `local-data/`, excluido de Git, y ejecuta:
+
+```sh
+npm run prices:pilot:report -- local-data/lote.json local-data/fuentes.json 2026-12-03T14:00:00Z ES-PENINSULA
+```
+
+Usa la fecha UTC de la comprobación real. El comando no se conecta a ningún servicio y el informe solo incluye cobertura y motivos de descarte, no precios, URLs ni filas originales. El lote es una lista de observaciones normalizadas; `scripts/price-fixtures.mjs` muestra el formato con dominios de prueba. Los campos `priceCents` y `shippingCents` son enteros o `null`, `vatIncluded` puede ser `true`, `false` o `null`, y la disponibilidad usa `in-stock`, `out-of-stock` o `unknown`. La política es un objeto separado por ID de fuente, administrado por el operador. No habilites una fuente, expongas credenciales ni guardes payloads de comercios en la aplicación.
+
+Estado: núcleo de comparación probado con datos sintéticos; no hay conexión comercial activada ni precios reales en producción. Cloudflare no sirve estos archivos. La siguiente integración requiere confirmar el formato real, licencias y alcance con las fuentes.

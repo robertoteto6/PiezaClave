@@ -58,6 +58,8 @@ test('el servidor entrega la interfaz y los módulos del prototipo',async t=>{
   const catalog=await fetch(base+'/real-catalog.js');
   assert.match(catalog.headers.get('content-type'),/javascript/);
   assert.match(await catalog.text(),/export const realProducts/);
+  assert.equal((await fetch(base+'/lib/price-pilot.mjs')).status,404);
+  assert.equal((await fetch(base+'/scripts/price-fixtures.mjs')).status,404);
   assert.equal((await fetch(base+'/missing')).status,404);
 });
 

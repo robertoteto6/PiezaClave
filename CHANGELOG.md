@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.5 — en desarrollo
+
+- Motor de precios preparado para validar variantes, stock, IVA, vigencia y coste entregado. El piloto utiliza datos sintéticos, sin efectuar consultas ni publicar ofertas.
+- Informe local de cobertura y descartes para auditar el primer lote autorizado sin mostrar datos de comercios.
+
 ## v0.4 — en desarrollo
 
 - Incorporadas 16 referencias reales en ocho categorías, con fichas oficiales de fabricante y búsqueda por modelo o referencia.
