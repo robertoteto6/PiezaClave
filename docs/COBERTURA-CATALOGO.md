@@ -15,7 +15,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 41 | 41 | 0 | 1 | 0 | 3 | 37 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 34 | 31 | 3 | 1 | 0 | 9 | 24 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
+| Fuentes | 39 | 36 | 3 | 1 | 0 | 9 | 29 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 34 | 30 | 4 | 0 | 5 | 6 | 23 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
 | Disipadores | 37 | 36 | 1 | 3 | 7 | 9 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
 
@@ -67,6 +67,10 @@ Se añaden nueve kits de sobremesa DDR4 y DDR5 con ficha del SKU, no de la famil
 ## Lote de SSD SATA
 
 Se añaden 27 SKU de 2,5 pulgadas y 10 M.2 SATA. Se contrastaron las tablas de variantes de [Samsung 870 EVO](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505081200.pdf#page=4), [870 QVO](https://semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1.pdf#page=6), [860 EVO 2,5 pulgadas](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6) y [860 EVO M.2](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_M2_Data_Sheet_Rev1.pdf#page=6), [Kingston A400](https://www.kingston.com/datasheets/sa400s37_es.pdf#page=2), [WD Blue SA510](https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2), [Crucial MX500](https://content.crucial.com/content/dam/crucial/ssd-products/mx500/flyer/crucial-mx500-ssd-productflyer-es_es.pdf#page=2) y [BX500](https://eu.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/b2c/crucial-bx500-b2c-product-flyer-en.pdf#page=2). No se mezclan las variantes aunque compartan marca, familia y capacidad.
+
+## Fuentes Corsair CX y CX-M de referencia europea
+
+Se cotejan las tablas de cableado de [CX550](https://www.corsair.com/es/es/p/psu/cp-9020277-eu/cx-series-cx550-550-watt-80-plus-bronze-atx-power-supply-eu-cp-9020277-eu), [CX650](https://www.corsair.com/es/es/p/psu/cp-9020278-eu/cx-series-cx650-650-watt-80-plus-bronze-atx-power-supply-eu-cp-9020278-eu), [CX750](https://www.corsair.com/es/es/p/psu/cp-9020279-eu/cx-series-cx750-750-watt-80-plus-bronze-atx-power-supply-eu-cp-9020279-eu), [CX650M](https://www.corsair.com/es/es/p/psu/cp-9020221-eu/cx-m-series-cx650m-650-watt-80-plus-bronze-semi-modular-atx-psu-eu-cp-9020221-eu) y [CX750M](https://www.corsair.com/es/es/p/psu/cp-9020222-eu/cx-m-series-cx750m-750-watt-80-plus-bronze-semi-modular-atx-psu-eu-cp-9020222-eu). La CX650 y la CX650M documentadas traen un cable con dos terminales, no dos cables. CX750 y CX750M traen dos cables pero tres y cuatro terminales, respectivamente. La comparación enseña ambas cifras cuando constan y no sustituye el cableado indicado por el fabricante de la gráfica.
 
 ## Cajas y fuentes compactas
 

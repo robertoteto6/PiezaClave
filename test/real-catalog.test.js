@@ -344,6 +344,24 @@ test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por re
   assert.deepEqual(comparison.get('Conector de alimentación'),['No requiere','8-pin']);
 });
 
+test('las Corsair CX y CX-M no cuentan terminales de un mismo cable como cables independientes',()=>{
+  const models=[['cx550',125,1,2],['cx650',125,1,2],['cx750',125,2,3],['cx650m',140,1,2],['cx750m',140,2,4]];
+  for(const [model,length,cables,heads] of models){
+    const psu=realProducts.find(p=>p.id==='corsair-'+model+'-eu');
+    assert.match(psu.reference,/-EU$/);
+    assert.deepEqual([psu.spec.length,psu.spec.pcie8Count,psu.spec.pcie8Terminals],[length,cables,heads]);
+    assert.equal(gpuPowerEvidence('2x8-pin',psu.spec),cables===2?'ok':'mismatch');
+    assert.equal(gpuPowerEvidence('6-pin',psu.spec),'ok');
+    assert.equal(gpuPowerEvidence('3x8-pin',psu.spec),'mismatch');
+    assert.equal(gpuPowerEvidence('16-pin',psu.spec),'mismatch');
+  }
+  const cards=new Map(realComparison(['corsair-cx650-eu','corsair-cx750m-eu']).rows);
+  assert.deepEqual(cards.get('Cables PCIe independientes documentados'),['1','2']);
+  assert.deepEqual(cards.get('Terminales PCIe 6+2 documentados'),['2','4']);
+  const build={...realStarter,gpu:'xfx-swft309-rx6700xt-core'};
+  assert.match(realChecks({...build,psu:'corsair-cx650-eu'}).issues.join(' '),/cables directos/);
+  assert.deepEqual(realChecks({...build,psu:'corsair-cx750m-eu'}).issues,[]);
+});
 test('la alimentación de GPU separa ausencia, cable no documentado y cantidad comprobada',()=>{
   const supply={connectors:['8-pin','16-pin']};
   assert.equal(gpuPowerEvidence('none',{connectors:[]}), 'ok');

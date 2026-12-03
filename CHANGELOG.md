@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.30 - en desarrollo
+
+- Cinco fuentes Corsair CX y CX-M europeas. La comparación muestra por separado los terminales PCIe 6+2 y la cantidad de cables independientes, que no siempre coincide.
+
 ## v0.29 - en desarrollo
 
 - El montaje muestra la BIOS a partir de la que el fabricante confirma ciertas combinaciones de procesador y placa, con enlace a su tabla oficial. Son cinco placas y catorce combinaciones documentadas; no se presume la BIOS instalada.

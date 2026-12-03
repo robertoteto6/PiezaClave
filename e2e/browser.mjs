@@ -442,6 +442,26 @@ test('elige un AIO solo por posiciones de radiador y conserva el aviso de holgur
   await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
   await expect(catalog.locator('#real-clearance-list')).toContainText('Para AIO, consulta las posiciones de radiador');
 });
+test('la comparación de fuentes distingue terminales de cables PCIe independientes',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('RX-67XTYJFDV');
+  await catalog.getByRole('button',{name:/Elegir XFX Speedster SWFT 309 Radeon RX 6700 XT/}).click();
+  await search.fill('CP-9020278-EU');
+  const cx650=catalog.getByRole('button',{name:/Elegir Corsair CX650 Bronze/});
+  await expect(cx650).toHaveAccessibleDescription(/no tiene todos los cables directos/);
+  await catalog.getByRole('button',{name:/Comparar ficha: Corsair CX650 Bronze/}).click();
+  await search.fill('CP-9020222-EU');
+  const cx750m=catalog.getByRole('button',{name:/Elegir Corsair CX750M Bronze/});
+  await expect(cx750m).not.toHaveAccessibleDescription(/no tiene todos los cables directos/);
+  await catalog.getByRole('button',{name:/Comparar ficha: Corsair CX750M Bronze/}).click();
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const cable=catalog.getByRole('row',{name:/Cables PCIe independientes documentados/});
+  const terminals=catalog.getByRole('row',{name:/Terminales PCIe 6\+2 documentados/});
+  await expect(cable.getByRole('cell')).toHaveText(['1','2']);
+  await expect(terminals.getByRole('cell')).toHaveText(['2','4']);
+});
 test('la Radeon exacta distingue mínimo de fuente y recomendación adicional',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
