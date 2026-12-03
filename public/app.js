@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -524,10 +524,28 @@ function setupRealCatalog(){
     showSelection();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
+  const sharedPart=realById.get(new URLSearchParams(location.search).get('pieza'));
+  const clear=$('#real-clear'), shareStatus=$('#real-share-status'), shareLink=$('#real-share-link');
+  async function copyPart(id){
+    const url=catalogPartUrl(id,location.href);
+    if(!url)return;
+    shareLink.hidden=true;
+    try{
+      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
+      await navigator.clipboard.writeText(url);
+      shareStatus.textContent='Enlace de la ficha copiado.';
+    }catch{
+      shareLink.value=url;shareLink.hidden=false;shareLink.focus();shareLink.select();
+      shareStatus.textContent='Copia el enlace seleccionado.';
+    }
+  }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
     option.value=type;
     category.append(option);
+  }
+  if(sharedPart){
+    search.value=sharedPart.reference;category.value=sharedPart.type;brand.value=sharedPart.brand;
   }
   function showSelection(){
     for(const button of presetButtons){
@@ -558,6 +576,7 @@ function setupRealCatalog(){
   }
   function showParts(){
     const matches=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value});
+    clear.hidden=!Boolean(search.value||category.value||brand.value||era.value||selectable.checked||order.value);
     const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
     page=Math.min(page,pages);
     const offset=(page-1)*realPageSize;
@@ -573,12 +592,19 @@ function setupRealCatalog(){
       const source=node('a','Ficha oficial de '+part.brand);
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+part.brand+' '+part.model+' (abre otra pestaña)');
+      const foot=node('div','','real-card-foot');foot.append(source);
+      if(catalogPartUrl(part.id,location.href)){
+        const share=node('button','Copiar enlace de ficha','button muted real-share');
+        share.type='button';
+        share.setAttribute('aria-label','Copiar enlace de ficha: '+part.brand+' '+part.model);
+        share.addEventListener('click',()=>copyPart(part.id));
+        foot.append(share);
+      }
       const row=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
       const detail=node('p',part.summary);
       const verifyDate=realCheckedOn.split('-').reverse().join('/');
       const checked=node('small','Ficha revisada el '+verifyDate);
       if(part.browseOnly){
-        const foot=node('div','','real-card-foot');foot.append(source);
         card.append(row,node('h3',part.brand+' '+part.model),detail,checked,
           node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'),foot);
         return card;
@@ -590,13 +616,21 @@ function setupRealCatalog(){
       const hint=node('small','','real-hint');
       hint.id='real-hint-'+part.id;
       select.setAttribute('aria-describedby',hint.id);
-      const foot=node('div','','real-card-foot');foot.append(source,select);
+      foot.append(select);
       card.append(row,node('h3',part.brand+' '+part.model),detail,checked,hint,foot);
       return card;
     }));
     showSelection();
   }
-  const resetPage=()=>{page=1;showParts();};
+  const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
+  clear.addEventListener('click',()=>{
+    search.value='';category.value='';brand.value='';era.value='';selectable.checked=false;order.value='';
+    if(sharedPart){
+      const url=new URL(location.href);url.searchParams.delete('pieza');
+      try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
+    }
+    resetPage();search.focus();
+  });
   search.addEventListener('input',resetPage);
   for(const control of [category,brand,era,selectable,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){

@@ -88,6 +88,24 @@ test('el montaje distingue una incompatibilidad de un cable de GPU por comprobar
   await catalog.getByRole('button',{name:/Elegir Seasonic VERTEX GX 750 W/}).click();
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
 });
+test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referencias sin guiones',async ({page})=>{
+  await page.goto(url+'/?pieza=samsung-990-pro-2tb#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await expect(catalog.getByRole('article').first()).toContainText('990 PRO 2 TB');
+  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await expect(page.locator('#real-summary')).toContainText('Samsung 990 PRO 1 TB');
+  await catalog.getByRole('button',{name:'Limpiar filtros',exact:true}).click();
+  await expect(search).toBeFocused();
+  await expect(page).not.toHaveURL(/pieza=/);
+  await search.fill('mzv9p2t0bw');
+  await expect(catalog.getByRole('article').first()).toContainText('990 PRO 2 TB');
+  await catalog.getByRole('button',{name:/Copiar enlace de ficha: Samsung 990 PRO 2 TB/}).click();
+  await expect(page.locator('#real-share-status')).toContainText(/Enlace de la ficha copiado|Copia el enlace seleccionado/);
+  const fallback=catalog.getByRole('textbox',{name:'Enlace a la ficha del componente'});
+  if(await fallback.isVisible())await expect(fallback).toHaveValue(new RegExp('pieza=samsung-990-pro-2tb'));
+});
 test.afterAll(async ()=>{
   if(server.listening)await new Promise((resolve,reject)=>{
     server.close(error=>error?reject(error):resolve());

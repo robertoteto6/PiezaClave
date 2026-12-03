@@ -77,6 +77,19 @@ export default [
   board('asrock-b860m-pro-rs-wifi','ASRock','B860M Pro RS WiFi','https://www.asrock.com/MB/Intel/B860M%20Pro%20RS%20WiFi/index.es.asp','LGA1851','DDR5','mATX',[2230,2242,2260,2280],2025,false,undefined,4),
   board('msi-pro-z890-a-wifi','MSI','PRO Z890-A WIFI',msi('PRO-Z890-A-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4),
 
+  // Tercera tanda: placas AM5 e Intel Core Ultra con especificaciones de almacenamiento.
+  board('asus-crosshair-x870e-dark-hero','ASUS','ROG CROSSHAIR X870E DARK HERO','https://rog.asus.com/es/motherboards/rog-crosshair/rog-crosshair-x870e-dark-hero/spec/','AM5','DDR5','ATX',[2242,2260,2280,22110],2026,false,undefined,4),
+  board('asrock-x870e-nova-wifi','ASRock','X870E Nova WiFi','https://download.asrock.com/Manual/X870E%20Nova%20WiFi.pdf#page=8','AM5','DDR5','ATX',[2280],2024),
+  board('gigabyte-b850-aorus-elite-wifi7-r1x','Gigabyte','B850 AORUS ELITE WIFI7 (rev. 1.x)',giga('B850-AORUS-ELITE-WIFI7-rev-1x'),'AM5','DDR5','ATX',[2280,2580,22110,25110],undefined,false,undefined,4),
+  board('gigabyte-x870e-aorus-master-x3d-ice','Gigabyte','X870E AORUS MASTER X3D ICE',giga('X870E-AORUS-MASTER-X3D-ICE'),'AM5','DDR5','ATX',[2280,2580],undefined,false,undefined,2),
+  board('msi-mag-x870-tomahawk-wifi','MSI','MAG X870 TOMAHAWK WIFI',msi('MAG-X870-TOMAHAWK-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],2024,false,undefined,4),
+  part('msi-mag-x870e-tomahawk-max-wifi-pz','board','MSI','MAG X870E TOMAHAWK MAX WIFI PZ','MAG X870E TOMAHAWK MAX WIFI PZ',msi('MAG-X870E-TOMAHAWK-MAX-WIFI-PZ'),{socket:'AM5',memory:'DDR5',form:'ATX',storage:['NVMe 2260','NVMe 2280','NVMe 22110'],sataPorts:4},'AM5 · DDR5 · ATX con conectores traseros · M.2 NVMe · 4 puertos SATA. Requiere una caja compatible con conectores traseros.',undefined,true),
+  board('asus-rog-strix-b850-e','ASUS','ROG STRIX B850-E GAMING WIFI','https://rog.asus.com/es/motherboards/rog-strix/rog-strix-b850-e-gaming-wifi/spec/','AM5','DDR5','ATX',[2242,2260,2280],2025,false,undefined,4),
+  board('asus-rog-strix-z890-f','ASUS','ROG STRIX Z890-F GAMING WIFI','https://dlcdnets.asus.com/pub/ASUS/mb/LGA1851/ROG_STRIX_Z890-F_GAMING_WIFI/E24219_ROG_STRIX_Z890-F_GAMING_WIFI_EM_WEB.pdf#page=9','LGA1851','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4),
+  board('msi-mpg-z890-carbon-wifi','MSI','MPG Z890 CARBON WIFI',msi('MPG-Z890-CARBON-WIFI'),'LGA1851','DDR5','ATX',[2260,2280,22110],2024,false,undefined,4),
+  board('gigabyte-b860m-ds3h-wifi6e-r20','Gigabyte','B860M DS3H WIFI6E (rev. 2.0)',giga('B860M-DS3H-WIFI6E-rev-20'),'LGA1851','DDR5','mATX',[2280],undefined,false,undefined,4),
+  board('asrock-z890-steel-legend-wifi','ASRock','Z890 Steel Legend WiFi','https://asrock.com/MB/Intel/Z890%20Steel%20Legend%20WiFi/index.es.asp','LGA1851','DDR5','ATX',[2230,2242,2260,2280],2024,false,undefined,4),
+
   ram('kingston-fury-32-3200','Kingston','FURY Beast 32 GB DDR4-3200','KF432C16BBK2/32',kpdf('KF432C16BBK2_32'),'DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL16'),
   ram('kingston-fury-32-5600','Kingston','FURY Beast 32 GB DDR5-5600','KF556C40BBK2-32',kpdf('KF556C40BBK2-32'),'DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL40'),
   ram('kingston-fury-32-6000-cl30','Kingston','FURY Beast 32 GB DDR5-6000 CL30','KF560C30BBEK2-32',kpdf('KF560C30BBEK2-32'),'DDR5','2 × 16 GB · DDR5 · EXPO de 6000 MT/s CL30'),
@@ -102,6 +115,15 @@ export default [
   ram('patriot-signature-premium-16-3200','Patriot','Signature Line Premium 16 GB DDR4-3200','PSP416G3200KH1','https://www.patriotmemory.com/products/signature-line-premium-ddr4','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL22'),
   ram('patriot-signature-32-4800','Patriot','Signature Line 32 GB DDR5-4800','PSD532G4800K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 16 GB · DDR5 · 4800 MT/s CL40'),
   ram('adata-xpg-lancer-blade-rgb-32-6000','ADATA','XPG LANCER BLADE RGB Black 32 GB DDR5-6000','AX5U6000C3016G-DTLABRBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_blade_rgb_ddr5_memory_20250318.pdf#page=2','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30'),
+
+  ram('teamgroup-vulcan-black-32-5600','TeamGroup','T-FORCE VULCAN Black 32 GB DDR5-5600','FLBD532G5600HC38JDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-ddr5-black/vulcan-ddr5-black-FLBD532G5600HC38JDC01/','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL38'),
+  ram('teamgroup-xtreem-black-32-7200','TeamGroup','T-FORCE XTREEM Black 32 GB DDR5-7200','FFXD532G7200HC34ADC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/xtreem-ddr5-black/xtreem-ddr5-black-FFXD532G7200HC34ADC01/','DDR5','2 × 16 GB · DDR5 · 7200 MT/s CL34'),
+  ram('patriot-signature-32-5600','Patriot','Signature Line 32 GB DDR5-5600','PSD532G5600K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL46'),
+  ram('patriot-signature-64-5600','Patriot','Signature Line 64 GB DDR5-5600','PSD564G5600K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 32 GB · DDR5 · 5600 MT/s CL46'),
+  ram('adata-xpg-lancer-rgb-32-6000','ADATA','XPG LANCER RGB Black 32 GB DDR5-6000','AX5U6000C3032G-CLARBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_rgb_ddr5_memory_20250816.pdf#page=2','DDR5','1 × 32 GB · DDR5 · 6000 MT/s CL30'),
+  ram('adata-xpg-spectrix-d35g-16-3200','ADATA','XPG SPECTRIX D35G Black 16 GB DDR4-3200','AX4U320016G16A-SBKD35G','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_spectrix_d35g_ddr4_rgb_memory_20250926.pdf#page=2','DDR4','1 × 16 GB · DDR4 · 3200 MT/s CL16'),
+  ram('crucial-pro-oc-32-6000','Crucial','Pro OC Black 32 GB DDR5-6000','CP2K16G60C36U5B','https://qa-cloud.crucial.com/memory/ddr5/cp2k16g60c36u5b','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL36',2024),
+  ram('crucial-pro-oc-white-64-6400','Crucial','Pro OC White 64 GB DDR5-6400','CP2K32G64C40U5W','https://qa-cloud.crucial.com/memory/ddr5/cp2k32g64c40u5w','DDR5','2 × 32 GB · DDR5 · 6400 MT/s CL40'),
 
   ssd('samsung-970-evo-500gb','Samsung','970 EVO 500 GB','MZ-V7E500BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-970-EVO-Data-Sheet_Rev.1.0.pdf#page=6','500 GB','3.0',2018),
   ssd('samsung-970-evo-plus-1tb','Samsung','970 EVO Plus 1 TB','MZ-V7S1T0BW','https://www.samsung.com/es/memory-storage/nvme-ssd/970-evo-plus-1tb-mz-v7s1t0bw/','1 TB','3.0',2019),
@@ -151,4 +173,10 @@ export default [
   // Referencia comercial exacta por capacidad; el fabricante no publica el MPN en la ficha enlazada.
   ssd('sk-hynix-gold-p31-1tb','SK hynix','Gold P31 1 TB','Gold P31 1TB','https://ssd.skhynix.com/gold_p31/','1 TB','3.0',2020),
   ssd('sk-hynix-platinum-p41-2tb','SK hynix','Platinum P41 2 TB','Platinum P41 2TB','https://ssd.skhynix.com/platinum_p41/','2 TB','4.0',2022),
+  part('samsung-990-evo-plus-1tb','ssd','Samsung','990 EVO Plus 1 TB','MZ-V9S1T0BW',samsung('MZ-V9S1T0BW'),{storage:'NVMe 2280'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-plus-2tb','ssd','Samsung','990 EVO Plus 2 TB','MZ-V9S2T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  ssd('western-digital-sn7100-1tb','Western Digital','WD_BLACK SN7100 1 TB','WDS100T4X0E-00CJA0','https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf#page=2','1 TB','4.0'),
+  ssd('crucial-t705-2tb','Crucial','T705 2 TB','CT2000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','2 TB','5.0',2024),
+  ssd('teamgroup-ge-pro-2tb','TeamGroup','T-FORCE GE PRO 2 TB','TM8FFS002T0C129','https://www.teamgroupinc.com/es/product-detail/ssd/t-force/ge-pro/ge-pro-TM8FFS002T0C129/','2 TB','5.0'),
+  ssd('patriot-p400-v4-1tb','Patriot','P400 V4 1 TB','P400VP1TBM28H','https://cross-reference.patriotmemory.com/','1 TB','4.0'),
 ];

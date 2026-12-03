@@ -61,12 +61,37 @@ const gpuBoardRows=[
   ["sapphire-pulse-rx9070xt","Sapphire","PULSE Radeon RX 9070 XT 16G","11348-03-20G",2025,320,750,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-xt-16g-gddr6"],
   ["sapphire-pulse-rx7800xt","Sapphire","PULSE Radeon RX 7800 XT 16G","11330-02-20G",2023,280,700,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7800-xt-16g-gddr6"],
   ["sapphire-pulse-rx7700xt","Sapphire","PULSE Radeon RX 7700 XT 12G","11335-04-20G",2023,280,700,"2x8-pin","12 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7700-xt-12g-gddr6"],
-  ["palit-5070-infinity3","Palit","GeForce RTX 5070 Infinity 3","NE75070019K9-GB2050S",2025,291.9,650,"16-pin","12 GB GDDR7","https://www.palit.com/palit/vgapro.php?id=5455&lang=esla&pn=NE75070019K9-GB2050S&tab=sp"]
+  ["palit-5070-infinity3","Palit","GeForce RTX 5070 Infinity 3","NE75070019K9-GB2050S",2025,291.9,650,"16-pin","12 GB GDDR7","https://www.palit.com/palit/vgapro.php?id=5455&lang=esla&pn=NE75070019K9-GB2050S&tab=sp"],
+  ["xfx-qick319-rx7800xt-core","XFX","Speedster QICK 319 Radeon RX 7800 XT Core Edition","RX-78TQICKF9",2023,335,700,"2x8-pin","16 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-speedster-qick-319-radeon-tm-rx-7800-xt-core-edition"],
+  ["xfx-swft210-rx6600-core","XFX","Speedster SWFT 210 Radeon RX 6600 Core 8 GB","RX-66XL8LFDR",2021,241,550,"8-pin","8 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-speedster-swft-210-amd-radeon-tm-rx-6600-core-gaming-graphics-card-with-8gb-gddr6-amd-rdna-tm-2"],
+  ["xfx-mercury-rx9070xt-rgb","XFX","Mercury Radeon RX 9070 XT OC Gaming Edition RGB","RX-97TRGBBB9",2025,360,850,"3x8-pin","16 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-mercury-amd-radeon-rx-9070xt-oc-gaming-edition-with-rgb"],
+  ["xfx-swift-rx9060xt-oc-16","XFX","Swift Radeon RX 9060 XT OC Gaming Edition 16 GB","RX-96TSW16BQ",2025,270,450,"8-pin","16 GB GDDR6","https://es.xfxforce.com/shop/xfx-swift-amd-radeon-rx-9060xt-oc-gaming-edition-16gb"],
+  ["xfx-swft210-rx6600xt-core","XFX","Speedster SWFT 210 Radeon RX 6600 XT Core 8 GB","RX-66XT8DFDQ",2021,241,650,"8-pin","8 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-speedster-swft210-amd-radeon-tm-rx-6600-xt-core-gaming"],
+  ["xfx-swft210-rx6650xt-core","XFX","Speedster SWFT 210 Radeon RX 6650 XT Core 8 GB","RX-665X8DFDY",2022,241,500,"8-pin","8 GB GDDR6","https://www.xfxforce.com/shop/xfx-speedster-swft210-amd-radeon-tm-rx-6650-xt-core"],
+  ["xfx-swift-rx9060xt-oc-triple-16","XFX","Swift Radeon RX 9060 XT OC Triple Fan Gaming Edition 16 GB","RX-96TS316B7",2025,290,450,"8-pin","16 GB GDDR6","https://www.xfxforce.com/shop/xfx-swift-amd-radeon-rx-9060xt-oc-triple-fan-gaming-edition-16gb"],
+  ["xfx-merc319-rx7800xt-black","XFX","Speedster MERC 319 Radeon RX 7800 XT Black Edition","RX-78TMERCB9",2023,326,700,"2x8-pin","16 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-speedster-merc319-radeon-tm-rx-7800-xt-black-edition"],
+  ["powercolor-hellhound-rx7800xt","PowerColor","Hellhound Radeon RX 7800 XT 16 GB","RX7800XT 16G-L/OC",2023,332,750,"2x8-pin","16 GB GDDR6","https://powercolor.com/product-detail31.htm"," con soporte"],
+  ["powercolor-hellhound-rx7800xt-white","PowerColor","Hellhound Spectral White Radeon RX 7800 XT 16 GB","RX7800XT 16G-L/OC/WHITE",2023,332,750,"2x8-pin","16 GB GDDR6","https://powercolor.com/product-detail36.htm"," con soporte"],
+  ["powercolor-reaper-rx9070xt","PowerColor","Reaper Radeon RX 9070 XT 16 GB","RX9070XT 16G-A",2025,304,750,"2x8-pin","16 GB GDDR6","https://www.powercolor.com/product-detail212.htm"," con soporte"],
+  ["powercolor-reaper-rx9070","PowerColor","Reaper Radeon RX 9070 16 GB","RX9070 16G-A",2025,304,650,"2x8-pin","16 GB GDDR6","https://www.powercolor.com/product-detail215.htm"," con soporte"],
+  ["powercolor-fighter-rx6600","PowerColor","Fighter Radeon RX 6600 8 GB","AXRX 6600 8GBD6-3DH",2021,200,500,"8-pin","8 GB GDDR6","https://www.powercolor.com/product-detail23.htm"],
+  ["powercolor-fighter-rx6600xt","PowerColor","Fighter Radeon RX 6600 XT 8 GB","AXRX 6600XT 8GBD6-3DH",2021,200,500,"8-pin","8 GB GDDR6","https://www.powercolor.com/product-detail198.htm"],
+  ["powercolor-hellhound-rx7900xt","PowerColor","Hellhound Radeon RX 7900 XT 20 GB","RX7900XT 20G-L/OC",2022,338,750,"2x8-pin","20 GB GDDR6","https://www.powercolor.com/product-detail120.htm"," con soporte"],
+  ["powercolor-reddevil-rx9070xt","PowerColor","Red Devil Radeon RX 9070 XT 16 GB","RX9070XT 16G-E/OC",2025,352,900,"3x8-pin","16 GB GDDR6","https://www.powercolor.com/product-detail210.htm"," con soporte"],
+  ["pny-4060-verto-dual","PNY","GeForce RTX 4060 8 GB VERTO Dual Fan","VCG40608DFXPB1",2023,210,550,"8-pin","8 GB GDDR6","https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/pny-geforce-rtx-4060-8gb-df-b-1.pdf#page=1"],
+  ["pny-4060-verto-dual-oc","PNY","GeForce RTX 4060 8 GB XLR8 VERTO Dual Fan OC","VCG40608DFXPB1-O",2023,210,550,"8-pin","8 GB GDDR6","https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/xlr8-geforce-rtx-4060-8gb-df-oc.pdf#page=1"],
+  ["pny-5060ti-verto-dual-16","PNY","GeForce RTX 5060 Ti 16 GB Dual Fan","VCG5060T16DFXPB1",2025,245,600,"8-pin","16 GB GDDR7","https://www.pny.com/File%20Library/Company/Support/Product%20Brochures/GeForce%20Graphics/English/rtx-5060-ti-16gb-dual-fan-brochure.pdf#page=2"],
+  ["pny-5060ti-verto-dual-16-oc","PNY","GeForce RTX 5060 Ti 16 GB Dual Fan OC","VCG5060T16DFXPB1-O",2025,245,600,"8-pin","16 GB GDDR7","https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-ti-16gb-dual-fan-oc-brochure.pdf#page=2"],
+  ["pny-5080-triple-argb-oc","PNY","GeForce RTX 5080 16 GB ARGB Triple Fan OC","VCG508016TFXXPB1-O",2025,328.7,850,"16-pin","16 GB GDDR7","https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5080-16gb-triple-fan-argb-oc-brochure.pdf#page=2"," (conversión de 12,94 pulgadas)"],
+  ["zotac-3060-twin-edge-12","Zotac","Gaming GeForce RTX 3060 Twin Edge 12 GB","ZT-A30600E-10M",2021,224.1,600,"8-pin","12 GB GDDR6","https://www.zotac.com/us/product/graphics_card/zotac-gaming-geforce-rtx-3060-twin-edge"],
+  ["zotac-5060-twin-edge-oc","Zotac","Gaming GeForce RTX 5060 Twin Edge OC 8 GB","ZT-B50600H-10A",2025,220.5,550,"8-pin","8 GB GDDR7","https://www.zotac.com/product/graphics_card/zotac-gaming-geforce-rtx-5060-twin-edge-oc"],
+  ["zotac-4070super-twin-edge-oc-white","Zotac","Gaming GeForce RTX 4070 SUPER Twin Edge OC White 12 GB","ZT-D40720Q-10M",2024,234.1,650,"16-pin","12 GB GDDR6X","https://www.zotac.com/ba/product/graphics_card/zotac-gaming-geforce-rtx-4070-super-twin-edge-oc-white-edition-12gb-gddr6x-0"],
+  ["zotac-5070-solid-oc","Zotac","Gaming GeForce RTX 5070 SOLID OC 12 GB","ZT-B50700J-10A",2025,304.4,650,"16-pin","12 GB GDDR7","https://www.zotac.com/id/product/graphics_card/zotac-gaming-geforce-rtx-5070-solid-oc"]
 ];
 const boardConnectorLabel={'8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
-const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source])=>board(
+const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote=''])=>board(
   id,brand,model,reference,source,{length,psuMin,connector},
-  memory+' · '+String(length).replace('.',',')+' mm · '+boardConnectorLabel[connector]+' · '+brand+' recomienda '+psuMin+' W',
+  memory+' · '+String(length).replace('.',',')+' mm'+lengthNote+' · '+boardConnectorLabel[connector]+' · '+(brand==='XFX'?'Mínimo de fuente según XFX: ':brand+' recomienda ')+psuMin+' W',
   year??undefined
 ));
 

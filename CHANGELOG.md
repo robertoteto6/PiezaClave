@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.8 — en desarrollo
+
+- Búsqueda tolerante a separadores, coincidencias exactas de referencia primero, limpieza de filtros y enlaces directos a modelos. Un enlace abre la ficha sin alterar el montaje.
+- Más variantes exactas de los fabricantes en las secciones de gráficas, placas, memoria y almacenamiento.
+
 ## v0.7 — en desarrollo
 
 - Ampliación de variantes verificadas de gráficas, placas, memoria, almacenamiento, fuentes, cajas, refrigeración y procesadores. Se incorporan discos mecánicos de sobremesa.

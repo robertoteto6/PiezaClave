@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl} from '../public/real-catalog.js';
 
 test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin ofertas simuladas',()=>{
   assert.equal(new Set(realProducts.map(p=>p.id)).size,realProducts.length);
@@ -100,6 +100,19 @@ test('la búsqueda no distingue mayúsculas y encuentra referencias exactas y pa
   assert.ok(filterRealParts('5070 ASUS','gpu').some(p=>p.id==='asus-5070-dual-oc'));
   assert.deepEqual(filterRealParts('MZ-V9P2T0BW','ssd').map(p=>p.id),['samsung-990-pro-2tb']);
   assert.deepEqual(filterRealParts('RTX','cpu'),[]);
+});
+test('buscador tolerante a separadores y con prioridad a la referencia exacta',()=>{
+  assert.equal(filterRealParts('mzv9p2t0bw')[0].id,'samsung-990-pro-2tb');
+  assert.equal(filterRealParts('DUAL RTX 5070 O12G','gpu')[0].id,'asus-5070-dual-oc');
+  assert.equal(filterRealParts('i5 12400f','cpu')[0].reference,'i5-12400F');
+  assert.ok(filterRealParts('990PRO','ssd').length>=2);
+  assert.deepEqual(filterRealParts('mzv9p2t0bw','cpu'),[]);
+});
+test('el enlace de una ficha no arrastra el montaje ni admite referencias inventadas',()=>{
+  const url=catalogPartUrl('samsung-990-pro-2tb','https://piezaclave.pages.dev/?budget=1200&gpu=gpu1#montaje');
+  assert.equal(url,'https://piezaclave.pages.dev/?pieza=samsung-990-pro-2tb#catalogo-real');
+  assert.equal(catalogPartUrl('producto-inventado','https://piezaclave.pages.dev/'),null);
+  assert.equal(catalogPartUrl('samsung-990-pro-2tb','file:///dist/PiezaClave-Demo.html'),null);
 });
 test('filtra por marca y época sin incorporar piezas solo informativas al montaje',()=>{
   assert.equal(realBrands.length,new Set(realProducts.map(p=>p.brand)).size);

@@ -135,16 +135,42 @@ export const realPageSize=12;
 export const realEras=Object.freeze({
   '2016-2019':[2016,2019],'2020-2022':[2020,2022],'2023-2026':[2023,2026]
 });
-const searchTextById=new Map(realProducts.map(p=>[p.id,normalize([p.brand,p.model,p.reference,p.summary,p.year].join(' '))]));
+const compact=value=>normalize(value).replace(/[^\p{L}\p{N}]+/gu,'');
+const searchIndex=new Map(realProducts.map(p=>[p.id,{
+  ref:compact(p.reference),model:compact(p.model),label:compact(p.brand+' '+p.model),
+  text:normalize([p.brand,p.model,p.reference,p.summary,p.year].join(' '))
+}]));
+function catalogScore(index,needle,phrase,terms){
+  if(!terms.length)return 0;
+  if(needle===index.ref)return 100;
+  if(needle===index.model||needle===index.label)return 90;
+  if(needle.length>=5&&(index.ref.startsWith(needle)||index.model.startsWith(needle)))return 70;
+  if(index.text.includes(phrase))return 50;
+  if(needle.length>=5&&(index.ref.includes(needle)||index.model.includes(needle)||index.label.includes(needle)))return 40;
+  return terms.every(term=>index.text.includes(term)||(term.length>=5&&(index.ref.includes(term)||index.model.includes(term))))?20:-1;
+}
 const orderByName=(a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'es',{numeric:true});
 export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order=''}={}){
-  const terms=normalize(query).trim().split(/\s+/).filter(Boolean);
+  const phrase=normalize(query).trim(), needle=compact(phrase);
+  const terms=phrase.split(/\s+/).filter(Boolean);
   const bounds=Object.hasOwn(realEras,era)?realEras[era]:null;
-  const matches=realProducts.filter(p=>
+  const candidates=realProducts.filter(p=>
     (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&
-    (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1]))&&
-    terms.every(term=>searchTextById.get(p.id).includes(term)));
-  if(order==='newest')return matches.sort((a,b)=>(b.year??0)-(a.year??0)||orderByName(a,b));
-  if(order==='name')return matches.sort(orderByName);
-  return matches;
+    (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1])));
+  const matches=candidates.map(part=>({part,score:catalogScore(searchIndex.get(part.id),needle,phrase,terms)})).filter(x=>x.score>=0);
+  if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
+  else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));
+  else if(terms.length)matches.sort((a,b)=>b.score-a.score);
+  return matches.map(x=>x.part);
+}
+export function catalogPartUrl(id,from){
+  if(!byId.has(id))return null;
+  try{
+    const url=new URL(from);
+    if(!['http:','https:'].includes(url.protocol))return null;
+    url.search='';
+    url.searchParams.set('pieza',id);
+    url.hash='catalogo-real';
+    return url.href;
+  }catch{return null;}
 }
