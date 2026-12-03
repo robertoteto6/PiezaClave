@@ -16,6 +16,10 @@ const ssd=(id,brand,model,reference,source,capacity,pcie,year,heatsink=false)=>p
 const sata=(id,brand,model,reference,source,capacity,year)=>part(
   id,'ssd',brand,model,reference,source,{storage:'SATA 2.5',capacity},capacity+' · 2,5 pulgadas · SATA',year
 );
+const compactNvme=(id,brand,model,reference,source,capacity,size,year)=>part(
+  id,'ssd',brand,model,reference,source,{storage:'NVMe '+size,capacity},
+  capacity+' · M.2 '+size+' · NVMe PCIe 4.0 · verifica el anclaje de '+(size===2230?'30':'42')+' mm',year
+);
 const sataM2=(id,brand,model,reference,source,capacity,year)=>part(
   id,'ssd',brand,model,reference,source,{storage:'M.2 SATA 2280',capacity},capacity+' · M.2 2280 SATA · requiere ranura SATA, no solo NVMe',year
 );
@@ -213,7 +217,24 @@ export default [
   ssd('kingston-nv3-1tb','Kingston','NV3 1 TB','SNV3S/1000G',kpdf('snv3s_es'),'1 TB','4.0',2024),
   ssd('kingston-nv3-2tb','Kingston','NV3 2 TB','SNV3S/2000G',kpdf('snv3s_es'),'2 TB','4.0',2024),
   ssd('kingston-nv3-4tb','Kingston','NV3 4 TB','SNV3S/4000G',kpdf('snv3s_es'),'4 TB','4.0'),
-  part('kingston-nv3-2230-1tb','ssd','Kingston','NV3 M.2 2230 1 TB','SNV3SM3/1000G',kpdf('snv3s_es'),{storage:'NVMe 2230'},'1 TB · M.2 2230 · NVMe PCIe 4.0',2025),
+  compactNvme('kingston-nv3-2230-1tb','Kingston','NV3 M.2 2230 1 TB','SNV3SM3/1T0',kpdf('snv3s_es'),'1 TB',2230,2025),
+  compactNvme("kingston-nv3-2230-500gb","Kingston","NV3 M.2 2230 500 GB","SNV3SM3/500G","https://www.kingston.com/datasheets/snv3s_es.pdf#page=2","500 GB",2230),
+  compactNvme("kingston-nv3-2230-2tb","Kingston","NV3 M.2 2230 2 TB","SNV3SM3/2T0","https://www.kingston.com/datasheets/snv3s_es.pdf#page=2","2 TB",2230),
+  compactNvme("western-digital-sn770m-500","Western Digital","WD_BLACK SN770M 500 GB","WDS500G3X0G","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn770m-nvme-ssd.pdf#page=2","500 GB",2230),
+  compactNvme("western-digital-sn770m-1000","Western Digital","WD_BLACK SN770M 1 TB","WDS100T3X0G","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn770m-nvme-ssd.pdf#page=2","1 TB",2230),
+  compactNvme("western-digital-sn770m-2000","Western Digital","WD_BLACK SN770M 2 TB","WDS200T3X0G","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn770m-nvme-ssd.pdf#page=2","2 TB",2230),
+  compactNvme("corsair-mp600-mini-1tb","Corsair","MP600 MINI 1 TB","CSSD-F1000GBMP600MN","https://www.corsair.com/es/es/p/data-storage/cssd-f1000gbmp600mn/mp600-mini-1tb-gen4-pcie-x4-nvme-m-2-2230-ssd-cssd-f1000gbmp600mn","1 TB",2230),
+  compactNvme("corsair-mp600-mini-r2-1tb","Corsair","MP600 MINI R2 1 TB","CSSD-F1000GBMP600MNR2","https://www.corsair.com/es/es/p/data-storage/cssd-f1000gbmp600mnr2/mp600-mini-1tb-gen4-pcie-x4-nvme-m-2-2230-ssd-cssd-f1000gbmp600mnr2","1 TB",2230),
+  compactNvme("corsair-mp600-mini-r2-2tb","Corsair","MP600 MINI R2 2 TB","CSSD-F2000GBMP600MNR2","https://www.corsair.com/es/es/p/data-storage/cssd-f2000gbmp600mnr2/mp600-mini-2tb-gen4-pcie-x4-nvme-m-2-2230-ssd-cssd-f2000gbmp600mnr2","2 TB",2230),
+  compactNvme("corsair-mp600-core-mini-1tb","Corsair","MP600 CORE MINI 1 TB","CSSD-F1000GBMP600CMN","https://www.corsair.com/es/es/explorer/diy-builder/storage/corsair-mp600-core-mini-everything-you-should-know/","1 TB",2230),
+  compactNvme("corsair-mp600-core-mini-2tb","Corsair","MP600 CORE MINI 2 TB","CSSD-F2000GBMP600CMN","https://www.corsair.com/es/es/p/data-storage/cssd-f2000gbmp600cmn/mp600-core-mini-2tb-pcie-4-0-gen4-x4-nvme-m-2-ssd-cssd-f2000gbmp600cmn","2 TB",2230),
+  compactNvme("corsair-mp600-micro-1tb","Corsair","MP600 MICRO 1 TB","CSSD-F1000GBMP600MCR","https://www.corsair.com/es/es/explorer/diy-builder/storage/everything-you-need-to-know-about-the-corsair-mp600-micro/","1 TB",2242),
+  compactNvme("corsair-mp600-micro-r2-1tb","Corsair","MP600 MICRO R2 1 TB","CSSD-F1000GBMP600MCR2","https://www.corsair.com/es/es/p/data-storage/cssd-f1000gbmp600mcr2/mp600-micro-1tb-pcie-4-0-gen4-x4-nvme-m-2-2242-ssd-cssd-f1000gbmp600mcr2","1 TB",2242),
+  compactNvme("corsair-mp600-micro-r2-2tb","Corsair","MP600 MICRO R2 2 TB","CSSD-F2000GBMP600MCR2","https://www.corsair.com/es/es/p/data-storage/cssd-f2000gbmp600mcr2/mp600-micro-2tb-pcie-4-0-gen4-x4-nvme-m-2-2242-ssd-cssd-f2000gbmp600mcr2","2 TB",2242),
+  compactNvme("sabrent-rocket-2230-256","Sabrent","Rocket 2230 256 GB","SB-2130-256","https://sabrent.com/products/sb-2130-256","256 GB",2230),
+  compactNvme("sabrent-rocket-2230-512","Sabrent","Rocket 2230 512 GB","SB-2130-512","https://sabrent.com/products/sb-2130-512","512 GB",2230),
+  compactNvme("sabrent-rocket-2230-1000","Sabrent","Rocket 2230 1 TB","SB-2130-1TB","https://sabrent.com/products/sb-2130-1tb","1 TB",2230),
+  compactNvme("sabrent-rocket-q4-2230-2tb","Sabrent","Rocket Q4 2230 2 TB","SB-213Q-2TB","https://sabrent.com/products/sb-213q-2tb","2 TB",2230),
   ssd('kingston-renegadeg5-2tb','Kingston','FURY Renegade G5 2 TB','SFYR2S/2T0',kpdf('SFYR2S_en'),'2 TB','5.0',2025),
   ssd('crucial-p3-plus-1tb','Crucial','P3 Plus 1 TB','CT1000P3PSSD8',p3plus,'1 TB','4.0',2022),
   ssd('crucial-p3-plus-2tb','Crucial','P3 Plus 2 TB','CT2000P3PSSD8',p3plus,'2 TB','4.0',2022),

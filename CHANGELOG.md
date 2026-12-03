@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.22 — en desarrollo
+
+- 17 referencias NVMe compactas de Kingston, Western Digital, Corsair y Sabrent. Se diferencian largos 2230 y 2242 y variantes R2.
+- Filtros por longitud para NVMe compacto y corrección de la referencia Kingston NV3 2230 de 1 TB sin romper enlaces de montaje guardados.
+
 ## v0.21 — en desarrollo
 
 - Compara dos montajes reales guardados, o uno favorito y el actual, sin cargar ninguno. Solo aparecen las categorías que cambian; los avisos de cada configuración se revisan por separado.

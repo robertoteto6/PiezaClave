@@ -135,6 +135,20 @@ test('los kits exactos distinguen tamaño, perfil y número de ranuras comprobad
   assert.deepEqual(metrics.get('Altura del módulo'),['34,9 mm','42,23 mm']);
   assert.deepEqual(metrics.get('Perfiles publicados'),['EXPO · XMP 3.0','EXPO · XMP 3.0']);
 });
+test('los NVMe compactos distinguen 2230, 2242 y 2280 sin cambiar el ID publicado',()=>{
+  const nv3=realProducts.find(part=>part.id==='kingston-nv3-2230-1tb');
+  assert.equal(nv3.reference,'SNV3SM3/1T0');
+  assert.equal(nv3.spec.storage,'NVMe 2230');
+  const micro='corsair-mp600-micro-r2-2tb';
+  const compact='western-digital-sn770m-2000';
+  assert.match(realChecks({...realStarter,ssd:micro}).issues.join(' '),/no admite el formato/);
+  assert.deepEqual(realChecks({...realStarter,ssd:micro,board:'asus-rog-strix-b650e-i-gaming-wifi'}).issues,[]);
+  assert.deepEqual(realChecks({...realStarter,ssd:compact,board:'asrock-b850-steel-legend-wifi'}).issues,[]);
+  assert.match(realChecks({...realStarter,ssd:micro,board:'asrock-b850-steel-legend-wifi'}).issues.join(' '),/no admite el formato/);
+  assert.equal(filterRealParts('MP600','ssd',{storage:'nvme-2242'}).length,3);
+  assert.equal(filterRealParts('MP600','ssd',{storage:'nvme-2230'}).length,5);
+  assert.deepEqual(new Map(realComparison([compact,micro]).rows).get('Interfaz y formato'),['NVMe 2230','NVMe 2242']);
+});
 test('comparar montajes devuelve solo los cambios exactos y sus propios avisos',()=>{
   const mini={...realPresets.sff}, am4={...realPresets.am4};
   const diff=realBuildDiff(am4,mini);

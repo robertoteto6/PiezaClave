@@ -2,7 +2,7 @@ import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
 import {server} from '../server.mjs';
-import {realProducts,realPageSize} from '../public/real-catalog.js';
+import {realProducts,realPageSize,realBrands} from '../public/real-catalog.js';
 
 let url;
 test.beforeAll(async ()=>{
@@ -21,7 +21,7 @@ test('la portada prioriza el catálogo real y separa el simulador',async ({page,
   expect(await notice.evaluate(el=>Boolean(document.querySelector('#catalogo-real').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await hero.getByRole('link',{name:'Explorar el catálogo real'}).click();
   await expect(page).toHaveURL(/#catalogo-real$/);
-  await expect(catalog.locator('#real-coverage')).toHaveText(/fichas documentadas · 41 marcas/);
+  await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
   await expect(cartShort).toBeHidden();
   await catalog.getByRole('link',{name:'Ir al resumen de mi montaje'}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
@@ -225,6 +225,25 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await page.reload();
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
+});
+test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await category.selectOption('ssd');
+  await catalog.getByRole('combobox',{name:'Interfaz de almacenamiento'}).selectOption('nvme-2242');
+  await search.fill('MP600');
+  await expect(catalog.locator('#real-parts article')).toHaveCount(3);
+  const drive=catalog.getByRole('button',{name:/Elegir Corsair MP600 MICRO R2 2 TB/});
+  await expect(drive).toHaveAccessibleDescription(/no admite el formato/);
+  await drive.click();
+  const status=catalog.locator('#real-checks');
+  await expect(status).toContainText('La placa no admite el formato');
+  await category.selectOption('board');
+  await search.fill('ROG STRIX B650E-I GAMING WIFI');
+  await catalog.getByRole('button',{name:/Elegir ASUS ROG STRIX B650E-I/}).click();
+  await expect(status).toContainText('Sin conflictos');
 });
 test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
   await page.goto(url+'/#real-build-title');

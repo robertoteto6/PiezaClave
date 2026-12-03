@@ -14,7 +14,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Tarjetas gráficas | 170 | 82 | 88 | 33 | 49 | 74 | 14 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 41 | 41 | 0 | 1 | 0 | 3 | 37 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
-| Almacenamiento | 116 | 116 | 0 | 12 | 29 | 17 | 58 | ADATA, Crucial, Kingston, Lexar, Patriot, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 34 | 31 | 3 | 1 | 0 | 9 | 24 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 34 | 30 | 4 | 0 | 5 | 6 | 23 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
 | Disipadores | 37 | 36 | 1 | 3 | 7 | 9 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
@@ -37,6 +37,10 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Almacenamiento NVMe compacto
+
+Se añaden 17 referencias NVMe PCIe 4.0 en formato 2230 o 2242. Se documentan [Kingston NV3 M.2 2230](https://www.kingston.com/datasheets/snv3s_es.pdf#page=2), [WD_BLACK SN770M](https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn770m-nvme-ssd.pdf#page=2), [Corsair MP600 MINI](https://www.corsair.com/es/es/p/data-storage/cssd-f1000gbmp600mn/mp600-mini-1tb-gen4-pcie-x4-nvme-m-2-2230-ssd-cssd-f1000gbmp600mn), [CORE MINI](https://www.corsair.com/es/es/explorer/diy-builder/storage/corsair-mp600-core-mini-everything-you-should-know/), [MICRO](https://www.corsair.com/es/es/explorer/diy-builder/storage/everything-you-need-to-know-about-the-corsair-mp600-micro/) y [Sabrent Rocket 2230](https://sabrent.com/products/sb-2130-1tb) y [Rocket Q4](https://sabrent.com/products/sb-213q-2tb). No se agrupan revisiones R2 con la original. El identificador de la ficha Kingston NV3 2230 de 1 TB se conserva y se corrige el SKU publicado a SNV3SM3/1T0.
 
 ## Radiadores AIO y cajas con posiciones publicadas
 

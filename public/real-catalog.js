@@ -295,6 +295,8 @@ function catalogScore(index,needle,phrase,terms){
 const orderByName=(a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'es',{numeric:true});
 const storageFilters={
   nvme:format=>format?.startsWith('NVMe '),
+  'nvme-2230':format=>format==='NVMe 2230',
+  'nvme-2242':format=>format==='NVMe 2242',
   'sata-m2':format=>format==='M.2 SATA 2280',
   'sata-25':format=>format==='SATA 2.5',
   'sata-35':format=>format==='SATA 3.5'

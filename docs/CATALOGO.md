@@ -38,7 +38,7 @@ Los kits documentados muestran capacidad total, número de módulos, altura y ve
 
 ## Diferencia entre M.2 SATA y NVMe
 
-M.2 2280 solo indica el formato físico. La [MSI B550M PRO-VDH WIFI](https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification) documenta SATA en M2_1; la [MSI PRO B650M-A WIFI](https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification) documenta únicamente PCIe en sus ranuras M.2. Además se documentan cinco placas con ranura SATA (MSI MAG B550, MSI PRO Z790-A, ASUS ROG B550-F WiFi II, ASRock B450M Pro4 y B550M Pro4) y la MSI MPG B650I, cuyas ranuras documentan solo PCIe. En placas sin evidencia explícita se pide comprobar el manual, aunque el conector coincida. No se presupone que una ranura esté libre ni se modelan las posibles combinaciones de puertos compartidos.
+M.2 2280 solo indica el formato físico. Los NVMe compactos 2230 y 2242 tienen longitudes de 30 y 42 mm; requieren que la posición de anclaje conste para una ranura NVMe de almacenamiento. Un conector M.2 para Wi-Fi no cuenta. El filtro separa ambos formatos del resto de NVMe. La [MSI B550M PRO-VDH WIFI](https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification) documenta SATA en M2_1; la [MSI PRO B650M-A WIFI](https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification) documenta únicamente PCIe en sus ranuras M.2. Además se documentan cinco placas con ranura SATA (MSI MAG B550, MSI PRO Z790-A, ASUS ROG B550-F WiFi II, ASRock B450M Pro4 y B550M Pro4) y la MSI MPG B650I, cuyas ranuras documentan solo PCIe. En placas sin evidencia explícita se pide comprobar el manual, aunque el conector coincida. No se presupone que una ranura esté libre ni se modelan las posibles combinaciones de puertos compartidos.
 
 ## Placas con anclaje de disipador especial
 
