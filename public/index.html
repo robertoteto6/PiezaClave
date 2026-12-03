@@ -154,6 +154,19 @@
               <button type="button" class="button muted" data-real-preset="sff">Mini-ITX · RTX 5070</button>
             </div>
             <details><summary>Ver las piezas seleccionadas</summary><ul id="real-summary"></ul></details>
+            <details class="real-saved" id="real-saved">
+              <summary>Mis montajes reales guardados <span id="real-saved-count" class="subtle"></span></summary>
+              <form id="real-saved-form" class="save-build-form">
+                <label for="real-saved-name">Nombre del montaje real</label>
+                <div class="save-build-fields">
+                  <input id="real-saved-name" type="text" maxlength="40" placeholder="Ej. PC pequeño" required>
+                  <button type="submit" class="button muted">Guardar montaje real</button>
+                </div>
+              </form>
+              <p class="subtle compact" id="real-saved-empty">Todavía no hay montajes reales guardados.</p>
+              <ul id="real-saved-list" class="saved-build-list" aria-label="Montajes reales guardados"></ul>
+              <p class="subtle compact" id="real-saved-status" role="status"></p>
+            </details>
             <div id="real-checks" role="status"></div>
             <details class="real-clearances">
               <summary>Ver qué espacio queda en la caja</summary>

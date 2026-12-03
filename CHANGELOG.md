@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.20 — en desarrollo
+
+- Hasta seis montajes reales guardados por nombre, con referencias exactas y carga explícita. No comparten los montajes ni presupuestos del simulador.
+- Se puede copiar un enlace de un montaje guardado sin cargarlo. Los nombres repetidos no reemplazan otro montaje y las entradas inválidas no se recuperan con sustituciones automáticas.
+
 ## v0.19 — en desarrollo
 
 - Seis ARCTIC Liquid Freezer III seleccionables, tres de ellos nuevos, con clase nominal y medidas reales del radiador por referencia.

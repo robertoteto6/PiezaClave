@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds} from '../public/real-catalog.js';
 
 test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
   const models=[
@@ -134,6 +134,16 @@ test('los kits exactos distinguen tamaño, perfil y número de ranuras comprobad
   assert.deepEqual(metrics.get('Velocidad del perfil'),['6000 MT/s','6000 MT/s']);
   assert.deepEqual(metrics.get('Altura del módulo'),['34,9 mm','42,23 mm']);
   assert.deepEqual(metrics.get('Perfiles publicados'),['EXPO · XMP 3.0','EXPO · XMP 3.0']);
+});
+test('los montajes reales guardados validan referencias y no reemplazan nombres repetidos',()=>{
+  const mini=serializeRealBuildCode(realPresets.sff), am5=serializeRealBuildCode(realPresets.am5);
+  assert.deepEqual(normalizeRealSavedBuilds(null),[]);
+  assert.deepEqual(normalizeRealSavedBuilds([
+    {name:'  PC   pequeño ',code:mini},{name:'pc pequeño',code:am5},
+    {name:'otro',code:'1.incompleto'},{name:'AM5',code:am5},{name:'',code:am5}
+  ]),[{name:'PC pequeño',code:mini},{name:'AM5',code:am5}]);
+  assert.equal(serializeRealBuildCode({...realPresets.sff,psu:'ryzen-7600'}),null);
+  assert.equal(normalizeRealSavedBuilds(Array.from({length:10},(_,i)=>({name:'PC '+i,code:mini}))).length,6);
 });
 test('el enlace real exige ocho IDs fiables y no transporta el estado demo',()=>{
   const href=catalogBuildUrl(realPresets.sff,'https://piezaclave.example/?pieza=ryzen-7600&build=demo#antiguo');

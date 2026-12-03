@@ -3,6 +3,7 @@ import cpuData from './real-cpu-data.js';
 import gpuData from './real-gpu-data.js';
 import platformData from './real-platform-data.js';
 import enclosureData from './real-enclosure-data.js';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './build-state.js';
 export const realCheckedOn='2026-12-03';
 const part=(id,type,brand,model,reference,source,spec,summary,year)=>({id,type,brand,model,reference,source,spec,summary,...(year?{year}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -324,9 +325,25 @@ export function parseRealBuildCode(code){
   }
   return Object.fromEntries(realBuildTypes.map((type,index)=>[type,ids[index]]));
 }
-export function catalogBuildUrl(selection,from){
+export function serializeRealBuildCode(selection){
   const code=['1',...realBuildTypes.map(type=>selection?.[type]??'')].join('.');
-  if(!parseRealBuildCode(code))return null;
+  return parseRealBuildCode(code)?code:null;
+}
+export function normalizeRealSavedBuilds(input){
+  if(!Array.isArray(input))return [];
+  const entries=[], names=new Set();
+  for(const entry of input.slice(0,50)){
+    const name=normalizeBuildName(entry?.name), key=buildNameKey(name);
+    if(!name||names.has(key)||!parseRealBuildCode(entry?.code))continue;
+    names.add(key);
+    entries.push({name,code:entry.code});
+    if(entries.length>=savedBuildLimit)break;
+  }
+  return entries;
+}
+export function catalogBuildUrl(selection,from){
+  const code=serializeRealBuildCode(selection);
+  if(!code)return null;
   try{
     const url=new URL(from);
     if(!['http:','https:'].includes(url.protocol))return null;

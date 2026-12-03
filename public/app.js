@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -598,19 +598,85 @@ function setupRealCatalog(){
     buildCopyLink.hidden=true;
     buildCopyStatus.textContent='Montaje del enlace cargado.';
   });
-  buildCopy.addEventListener('click',async ()=>{
-    const url=catalogBuildUrl(chosen,location.href);
+  async function copyRealBuild(selection,status=buildCopyStatus){
+    const url=catalogBuildUrl(selection,location.href);
     if(!url)return;
-    buildCopyLink.hidden=true;
+    buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     try{
       if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
       await navigator.clipboard.writeText(url);
-      buildCopyStatus.textContent='Enlace del montaje real copiado.';
+      status.textContent='Enlace del montaje real copiado.';
     }catch{
       buildCopyLink.value=url;buildCopyLink.hidden=false;buildCopyLink.focus();buildCopyLink.select();
-      buildCopyStatus.textContent='Copia el enlace seleccionado.';
+      status.textContent='Copia el enlace seleccionado.';
     }
+  }
+  buildCopy.addEventListener('click',()=>copyRealBuild(chosen));
+
+  const realSavedKey='piezaclave-real-builds-v1';
+  const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
+  let realSaved=[];
+  try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
+  function persistRealSaved(){
+    try{localStorage.setItem(realSavedKey,JSON.stringify(realSaved));return true;}catch{return false;}
+  }
+  function drawRealSaved(){
+    $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
+    $('#real-saved-empty').hidden=realSaved.length>0;
+    $('#real-saved-list').replaceChildren(...realSaved.map(entry=>{
+      const state=parseRealBuildCode(entry.code), line=node('li','','saved-build-row');
+      const info=node('div','','saved-build-info');
+      const board=realById.get(state.board), gpu=realById.get(state.gpu);
+      info.append(node('strong',entry.name),node('small',board.brand+' '+board.model+' · '+gpu.brand+' '+gpu.model));
+      const controls=node('div','','saved-build-controls');
+      const load=node('button','Cargar','part-jump');
+      load.type='button';
+      load.setAttribute('aria-label','Cargar montaje real: '+entry.name);
+      load.addEventListener('click',()=>{
+        setSelection({...state});
+        realSavedStatus.textContent='Montaje real cargado: '+entry.name+'.';
+      });
+      const copy=node('button','Enlace','part-jump');
+      copy.type='button';
+      copy.hidden=!catalogBuildUrl(state,location.href);
+      copy.setAttribute('aria-label','Copiar enlace de montaje real: '+entry.name);
+      copy.addEventListener('click',()=>copyRealBuild(state,realSavedStatus));
+      const remove=node('button','Eliminar','part-jump');
+      remove.type='button';
+      remove.setAttribute('aria-label','Eliminar montaje real: '+entry.name);
+      remove.addEventListener('click',()=>{
+        if(!confirm('¿Eliminar el montaje real guardado «'+entry.name+'»?'))return;
+        realSaved=realSaved.filter(item=>item!==entry);
+        const saved=persistRealSaved();
+        drawRealSaved();
+        realSavedName.focus();
+        realSavedStatus.textContent=saved?'Montaje real eliminado.':'Eliminado de esta sesión; no se pudo actualizar el guardado.';
+      });
+      controls.append(load,copy,remove);
+      line.append(info,controls);
+      return line;
+    }));
+  }
+  realSavedForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const name=normalizeBuildName(realSavedName.value), key=buildNameKey(name);
+    const code=serializeRealBuildCode(chosen);
+    if(!name){realSavedStatus.textContent='Escribe un nombre de hasta 40 caracteres.';return;}
+    if(!code){realSavedStatus.textContent='El montaje no tiene las ocho referencias válidas.';return;}
+    if(realSaved.some(entry=>buildNameKey(entry.name)===key)){
+      realSavedStatus.textContent='Ya existe un montaje real con ese nombre. Elige otro.';return;
+    }
+    if(realSaved.length>=savedBuildLimit){
+      realSavedStatus.textContent='Puedes guardar hasta '+savedBuildLimit+' montajes reales. Elimina uno para continuar.';return;
+    }
+    realSaved=[{name,code},...realSaved];
+    const saved=persistRealSaved();
+    drawRealSaved();
+    realSavedName.value='';
+    realSavedName.focus();
+    realSavedStatus.textContent=saved?'Montaje real guardado: '+name+'.':'Guardado solo para esta sesión: el navegador no permite guardarlo en el dispositivo.';
   });
+  drawRealSaved();
   const clear=$('#real-clear'), shareStatus=$('#real-share-status'), shareLink=$('#real-share-link');
   async function copyPart(id){
     const url=catalogPartUrl(id,location.href);

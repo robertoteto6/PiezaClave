@@ -226,6 +226,42 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async ({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
+  const am4=catalog.getByRole('button',{name:'AM4 · RTX 5060'});
+  await mini.click();
+  const panel=catalog.locator('#real-saved');
+  const name=panel.getByRole('textbox',{name:'Nombre del montaje real'});
+  const open=()=>panel.getByText('Mis montajes reales guardados',{exact:false}).first().click();
+  async function save(label){
+    await name.fill(label);
+    await panel.getByRole('button',{name:'Guardar montaje real'}).click();
+  }
+  await open();
+  await save('PC compacto');
+  await am4.click();
+  await save('Equipo AM4');
+  await save('pc compacto');
+  await expect(panel.getByRole('status')).toContainText('Ya existe un montaje real');
+  await expect(panel.getByRole('listitem')).toHaveCount(2);
+  await panel.getByRole('button',{name:'Copiar enlace de montaje real: PC compacto'}).click();
+  await expect(catalog.getByRole('textbox',{name:'Enlace a mi montaje real'})).toHaveValue(/coolermaster-nr200-black/);
+  await expect(panel.getByRole('status')).toContainText('Copia el enlace seleccionado.');
+  await expect(am4).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await open();
+  await panel.getByRole('button',{name:'Cargar montaje real: PC compacto'}).click();
+  await expect(mini).toHaveAttribute('aria-pressed','true');
+  const deletion=page.waitForEvent('dialog').then(dialog=>dialog.accept());
+  await Promise.all([deletion,panel.getByRole('button',{name:'Eliminar montaje real: Equipo AM4'}).click()]);
+  await expect(panel.getByRole('listitem')).toHaveCount(1);
+  await expect(mini).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#saved-build-list li')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
 test('elige un AIO solo por posiciones de radiador y conserva el aviso de holgura',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

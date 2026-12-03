@@ -47,7 +47,7 @@ h2{margin:0;color:#f2f3ee;letter-spacing:-.054em;font-size:clamp(1.6rem,3.1vw,2.
 .part-search{margin:0 0 18px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
 .part-search label{display:block;margin-bottom:6px;color:#e7efec;font-size:.86rem;font-weight:720}
 .part-search-controls{display:flex;align-items:stretch;gap:8px}
-.part-search input,#save-build-form input{flex:1;min-width:0;width:100%;min-height:44px;padding:8px 10px;color:inherit;background:#10171e;border:1px solid #576772;border-radius:7px;font-size:1rem}
+.part-search input,#save-build-form input,#real-saved-form input{flex:1;min-width:0;width:100%;min-height:44px;padding:8px 10px;color:inherit;background:#10171e;border:1px solid #576772;border-radius:7px;font-size:1rem}
 .part-search-controls button{flex:none;min-height:44px}
 #part-search-status{margin:7px 0 0}
 .part-search .safe-filter{display:flex;align-items:center;gap:8px;min-height:36px;margin:6px 0 0;cursor:pointer}
@@ -205,6 +205,16 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-clearance-list [data-clearance="sin-margen"] .real-clearance-label{color:var(--warn)}
 .real-compare-scroll .real-compare-clearance-list{margin-top:0}
 .real-check-label{font-weight:750}.real-pending{color:#ffd69b}
+.real-saved{padding-block:7px;border-block-start:1px solid var(--line);margin-block:10px}
+.real-saved summary{cursor:pointer;font-weight:700}
+.real-saved summary span{margin-inline-start:.35em}
+.real-saved .save-build-fields{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:6px}
+#real-saved-form label{display:block;color:var(--sub);margin:7px 0 5px}
+#real-saved-form button{min-height:44px}
+#real-saved-list{padding:0}
+.real-saved .saved-build-row{display:grid;gap:6px;overflow-wrap:anywhere}
+.real-saved .saved-build-controls{justify-content:flex-start}
+.real-saved .saved-build-controls .part-jump{min-height:44px}
 .real-build-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:6px}
 .real-build-actions .button{min-height:44px}
 .real-shared-build{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:#10171e;overflow-wrap:anywhere}
