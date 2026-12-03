@@ -524,6 +524,7 @@ function setupRealCatalog(){
   const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
   let compareIds=[], compareOpen=false;
+  let replacementType=null, lastSwap=null;
   const comparison=$('#real-comparison'), comparisonTitle=$('#real-comparison-title');
   const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status');
   const differences=$('#real-compare-differences'), differencesLabel=$('#real-compare-differences-label');
@@ -535,9 +536,14 @@ function setupRealCatalog(){
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
   let checkCandidate=realCandidateChecker(chosen);
   const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
-  function setSelection(next){
+  function setSelection(next,fromCard=null){
     const focusedId=document.activeElement?.dataset?.realId;
+    const swap=fromCard && replacementType===fromCard && chosen[fromCard]!==next[fromCard];
+    if(swap)lastSwap={type:fromCard,before:chosen[fromCard]};
+    else if(!fromCard || fromCard!==replacementType)lastSwap=null;
     chosen=next;
+    if(swap)replacementStatus.textContent='Pieza cambiada: '+partName(realById.get(chosen[fromCard]))+'.';
+    else if(!lastSwap)replacementStatus.textContent='';
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     copyListText.hidden=true;copyListText.value='';copyListStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
@@ -746,6 +752,25 @@ function setupRealCatalog(){
   drawRealSaved();
   const clear=$('#real-clear');
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
+  const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
+  const replacementCurrent=$('#real-replace-current'), replacementStatus=$('#real-replace-status');
+  const replacementUndo=$('#real-replace-undo');
+  function showReplacement(){
+    if(replacementType && category.value!==replacementType){
+      replacementType=null;
+      lastSwap=null;
+    }
+    replacementPanel.hidden=!replacementType;
+    if(!replacementType){
+      replacementStatus.textContent='';
+      return;
+    }
+    const model=partName(realById.get(chosen[replacementType]));
+    const title='Cambiar pieza: '+categories[replacementType];
+    if(replacementTitle.textContent!==title)replacementTitle.textContent=title;
+    if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
+    replacementUndo.hidden=!lastSwap;
+  }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
     option.value=type;
@@ -974,6 +999,7 @@ function setupRealCatalog(){
     }
     const current=realChecks(chosen);
     showBuildSlots();
+    showReplacement();
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));
@@ -1116,7 +1142,7 @@ function setupRealCatalog(){
         select.type='button';select.dataset.realId=part.id;
         select.setAttribute('aria-label','Elegir '+partName(part)+' para el montaje real');
         select.setAttribute('aria-describedby',hint.id);
-        select.addEventListener('click',()=>setSelection({...chosen,[part.type]:part.id}));
+        select.addEventListener('click',()=>setSelection({...chosen,[part.type]:part.id},part.type));
         actions.append(select);
       }
       actions.append(compare);
@@ -1129,6 +1155,7 @@ function setupRealCatalog(){
   }
   const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
+    replacementType=null;lastSwap=null;
     search.value='';category.value='';storage.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
@@ -1143,9 +1170,19 @@ function setupRealCatalog(){
   function browseAlternatives(type){
     clearCatalogFilters();
     category.value=type;
+    replacementType=type;
+    replacementStatus.textContent='';
     compatible.value='warn';
     resetPage();search.focus();
   }
+  $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
+  replacementUndo.addEventListener('click',()=>{
+    if(!lastSwap)return;
+    const {type,before}=lastSwap;
+    setSelection({...chosen,[type]:before});
+    replacementStatus.textContent='Cambio deshecho. Recuperada: '+partName(realById.get(before))+'.';
+    search.focus();
+  });
   gpuCaseLimit.addEventListener('click',()=>{
     const limit=category.value==='gpu'?caseGpuLimit():null;
     if(limit===null)return;

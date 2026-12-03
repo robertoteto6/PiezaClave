@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.40 - en desarrollo
+
+- Al pulsar «Cambiar» ves la pieza que lleva tu PC junto al catálogo. Puedes deshacer la sustitución sin perder los filtros, volver al montaje o salir al catálogo completo.
+
 ## v0.39 - en desarrollo
 
 - La portada da prioridad a «Monta tu PC». Las ocho piezas actuales se ven juntas y se pueden cambiar desde su propio botón, con el catálogo filtrado por categoría y por opciones sin conflictos conocidos.

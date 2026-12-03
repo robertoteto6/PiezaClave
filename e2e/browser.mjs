@@ -296,6 +296,37 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite deshacer sin perder filtros',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
+  const storage=slots.getByRole('button',{name:/Cambiar Almacenamiento/});
+  const gpu=slots.getByRole('button',{name:/Cambiar Tarjeta gráfica/});
+  const initialGpu=await gpu.innerText();
+  const panel=catalog.locator('#real-replace');
+  await expect(panel).toBeHidden();
+  await storage.press('Enter');
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await expect(search).toBeFocused();
+  await expect(panel).toContainText('Cambiar pieza: Almacenamiento');
+  await expect(panel).toContainText('Samsung 990 PRO 1 TB');
+  await search.fill('MZ-V9P2T0BW');
+  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).click();
+  await expect(panel.locator('#real-replace-current')).toHaveText('Samsung 990 PRO 2 TB');
+  await expect(panel.getByRole('status')).toContainText('Pieza cambiada');
+  await expect(storage).toContainText('Samsung 990 PRO 2 TB');
+  expect(await gpu.innerText()).toBe(initialGpu);
+  await panel.getByRole('button',{name:'Deshacer cambio'}).click();
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await expect(search).toBeFocused();
+  await expect(storage).toContainText('Samsung 990 PRO 1 TB');
+  await expect(panel.getByRole('status')).toContainText('Cambio deshecho');
+  await expect(panel.getByRole('button',{name:'Deshacer cambio'})).toBeHidden();
+  await panel.getByRole('button',{name:'Ver todo el catálogo'}).click();
+  await expect(panel).toBeHidden();
+  await expect(search).toHaveValue('');
+  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('');
+});
 test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#real-build-title');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

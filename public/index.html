@@ -103,6 +103,16 @@
         </nav>
         <div class="real-layout">
           <div class="real-browser">
+            <div class="real-replace" id="real-replace" hidden>
+              <p class="real-replace-title" id="real-replace-title"></p>
+              <p class="real-replace-current"><span>Pieza actual:</span> <strong id="real-replace-current"></strong></p>
+              <p class="real-replace-status" id="real-replace-status" role="status"></p>
+              <div class="real-replace-actions">
+                <button type="button" class="button muted" id="real-replace-undo" hidden>Deshacer cambio</button>
+                <a href="#real-builder">Volver a mi PC</a>
+                <button type="button" class="button muted" id="real-replace-all">Ver todo el catálogo</button>
+              </div>
+            </div>
             <div class="real-filters" role="search" aria-label="Catálogo real">
               <label for="real-search">Buscar por modelo o referencia<input id="real-search" type="search" placeholder="Ej. RTX 5070 o MZ-V9P2T0BW"></label>
               <label for="real-category">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>

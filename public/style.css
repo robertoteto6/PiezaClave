@@ -156,6 +156,14 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 }
 .real-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;align-items:start}
 .real-browser{min-width:0}
+.real-replace{padding:9px 11px;margin:0 0 12px;border:1px solid #536775;border-inline-start:3px solid var(--mint);border-radius:8px;background:#18242d;overflow-wrap:anywhere}
+.real-replace-title{margin:0 0 4px;color:var(--mint);font-size:.77rem;font-weight:720}
+.real-replace-current,.real-replace-status{margin:0;color:var(--sub);font-size:.85rem;line-height:1.35}
+.real-replace-current strong{color:#f2f3ee}
+.real-replace-status:not(:empty){margin-top:5px}
+.real-replace-actions{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;margin-top:4px}
+.real-replace-actions a,.real-replace-actions button{min-height:44px}
+.real-replace-actions a{display:inline-flex;align-items:center;padding-inline:5px;color:var(--mint);font-size:.82rem;text-underline-offset:3px}
 .real-coverage{color:var(--mint);font-weight:680;margin-block:8px 0}
 .real-entry-links{display:flex;flex-wrap:wrap;gap:2px 18px;margin-block:0 12px}
 .real-entry-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-size:.84rem;text-underline-offset:3px}
