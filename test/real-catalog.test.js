@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker} from '../public/real-catalog.js';
 
 test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin ofertas simuladas',()=>{
   assert.equal(new Set(realProducts.map(p=>p.id)).size,realProducts.length);
@@ -107,6 +107,22 @@ test('buscador tolerante a separadores y con prioridad a la referencia exacta',(
   assert.equal(filterRealParts('i5 12400f','cpu')[0].reference,'i5-12400F');
   assert.ok(filterRealParts('990PRO','ssd').length>=2);
   assert.deepEqual(filterRealParts('mzv9p2t0bw','cpu'),[]);
+});
+test('el filtro aísla los efectos de la pieza y no confunde un dato pendiente con compatibilidad',()=>{
+  const existing={...realStarter,ram:'kingston-fury-16-3200'};
+  const copy={...existing};
+  const check=realCandidateChecker(existing);
+  assert.equal(check('asus-5070-dual-oc').passes,true);
+  assert.equal(check('kingston-fury-16-3200').passes,false);
+  const otherDdr4=realProducts.find(p=>p.type==='ram'&&p.id!==existing.ram&&!p.browseOnly&&p.spec.memory==='DDR4');
+  assert.match(check(otherDdr4.id).issues.join(' '),/generación DDR/);
+  const gpu='gigabyte-rx9070-gaming-oc';
+  assert.match(check(gpu).warnings.join(' '),/cables PCIe independientes/);
+  assert.equal(check(gpu).passes,false);
+  assert.equal(realCandidateChecker({...existing,psu:'seasonic-vertex-gx31-750'})(gpu).passes,true);
+  assert.equal(check(realProducts.find(p=>p.browseOnly).id),null);
+  assert.equal(check('inventada'),null);
+  assert.deepEqual(existing,copy);
 });
 test('el enlace de una ficha no arrastra el montaje ni admite referencias inventadas',()=>{
   const url=catalogPartUrl('samsung-990-pro-2tb','https://piezaclave.pages.dev/?budget=1200&gpu=gpu1#montaje');

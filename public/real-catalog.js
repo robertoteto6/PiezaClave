@@ -114,6 +114,27 @@ export function realChecks(selection){
   }
   return {issues,warnings,count:[cpu,gpu,board,ram,ssd,psu,box,cooler].filter(Boolean).length};
 }
+export function realCandidateChecker(selection){
+  const snapshot={...selection};
+  const baselines=new Map(), evaluated=new Map();
+  return id=>{
+    if(evaluated.has(id))return evaluated.get(id);
+    const part=byId.get(id);
+    if(!part||part.browseOnly)return null;
+    const {type}=part;
+    if(!baselines.has(type)){
+      const cleared=realChecks({...snapshot,[type]:undefined});
+      baselines.set(type,{issues:new Set(cleared.issues),warnings:new Set(cleared.warnings)});
+    }
+    const before=baselines.get(type);
+    const after=realChecks({...snapshot,[type]:id});
+    const issues=after.issues.filter(issue=>!before.issues.has(issue));
+    const warnings=after.warnings.filter(note=>!before.warnings.has(note));
+    const evaluation={issues,warnings,passes:issues.length===0&&warnings.length===0};
+    evaluated.set(id,evaluation);
+    return evaluation;
+  };
+}
 export function realShoppingList(selection){
   const safe=normalizeRealSelection(selection);
   const items=Object.values(safe).map(id=>byId.get(id));

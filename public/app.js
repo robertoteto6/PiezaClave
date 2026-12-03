@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -511,17 +511,26 @@ render();
 
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
-  const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), order=$('#real-order');
+  const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
   for(const name of realBrands){const option=node('option',name);option.value=name;brand.append(option);}
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
   let chosen=normalizeRealSelection();
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
+  let checkCandidate=realCandidateChecker(chosen);
   function setSelection(next){
+    const focusedId=document.activeElement?.dataset?.realId;
     chosen=next;
+    checkCandidate=realCandidateChecker(chosen);
     try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
-    showSelection();
+    if(compatible.checked){
+      showParts();
+      if(focusedId){
+        const replacement=[...grid.querySelectorAll('button[data-real-id]')].find(button=>button.dataset.realId===focusedId);
+        (replacement??search).focus({preventScroll:true});
+      }
+    }else showSelection();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const sharedPart=realById.get(new URLSearchParams(location.search).get('pieza'));
@@ -552,15 +561,13 @@ function setupRealCatalog(){
       const preset=realPresets[button.dataset.realPreset];
       button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
     }
-    const current=realChecks(chosen), currentIssues=new Set(current.issues), currentWarnings=new Set(current.warnings);
+    const current=realChecks(chosen);
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));
-      const candidate=active?current:realChecks({...chosen,[part.type]:part.id});
-      const added=candidate.issues.filter(issue=>!currentIssues.has(issue));
-      const pending=candidate.warnings.filter(note=>!currentWarnings.has(note));
+      const {issues:added,warnings:pending}=checkCandidate(part.id);
       const hint=document.getElementById('real-hint-'+part.id);
-      hint.textContent=[added.length?'Si la eliges: '+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
+      hint.textContent=[added.length?(active?'En el montaje: ':'Si la eliges: ')+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
     }
     $('#real-summary').replaceChildren(...Object.entries(categories).map(([type,label])=>{
       const part=realById.get(chosen[type]);return node('li',label+': '+part.brand+' '+part.model);
@@ -575,8 +582,13 @@ function setupRealCatalog(){
       ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]));
   }
   function showParts(){
-    const matches=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value});
-    clear.hidden=!Boolean(search.value||category.value||brand.value||era.value||selectable.checked||order.value);
+    const found=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value});
+    const matches=compatible.checked?found.filter(part=>checkCandidate(part.id)?.passes):found;
+    const info=$('#real-compat-filter-status');
+    info.hidden=!compatible.checked;
+    const hiddenCount=found.length-matches.length;
+    info.textContent=compatible.checked?hiddenCount+(hiddenCount===1?' ficha oculta':' fichas ocultas')+' por incompatibilidad, datos pendientes o ficha informativa. Tu montaje no cambia.':'';
+    clear.hidden=!Boolean(search.value||category.value||brand.value||era.value||selectable.checked||compatible.checked||order.value);
     const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
     page=Math.min(page,pages);
     const offset=(page-1)*realPageSize;
@@ -624,7 +636,7 @@ function setupRealCatalog(){
   }
   const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
   clear.addEventListener('click',()=>{
-    search.value='';category.value='';brand.value='';era.value='';selectable.checked=false;order.value='';
+    search.value='';category.value='';brand.value='';era.value='';selectable.checked=false;compatible.checked=false;order.value='';
     if(sharedPart){
       const url=new URL(location.href);url.searchParams.delete('pieza');
       try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
@@ -632,7 +644,7 @@ function setupRealCatalog(){
     resetPage();search.focus();
   });
   search.addEventListener('input',resetPage);
-  for(const control of [category,brand,era,selectable,order])control.addEventListener('change',resetPage);
+  for(const control of [category,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});

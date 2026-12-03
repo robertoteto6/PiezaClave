@@ -42,6 +42,10 @@ Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba
 
 El buscador favorece la referencia exacta, también si se escribe sin guiones o espacios (por ejemplo `mzv9p2t0bw`), y después compara los nombres. Los filtros y el orden explícito se mantienen. Un enlace `?pieza=<id>#catalogo-real` abre la ficha documentada en esa instancia sin cambiar la selección del usuario. Mantén estables los IDs ya publicados.
 
+## Filtro según el montaje
+
+Activa **Sin conflictos ni avisos con mi montaje** para mostrar solo fichas seleccionables que pasan las reglas de la categoría de forma aislada. El cálculo quita temporalmente la pieza del mismo tipo y prueba la alternativa, sin cambiar tu selección ni confundir conflictos que ya afectan a otras categorías. Por ejemplo, una gráfica de dos conectores de ocho pines no aparece si el número de cables de la fuente no está documentado. Desactiva el filtro para consultar esas fichas y los datos pendientes. La comprobación no reemplaza BIOS/QVL, límites del ensamblador ni la revisión física.
+
 ## Principios de incorporación
 
 1. Una ficha por modelo y referencia verificables. Las fichas de chip se distinguen de las tarjetas de ensamblador y no se usan para cotejar precios.

@@ -106,6 +106,30 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   const fallback=catalog.getByRole('textbox',{name:'Enlace a la ficha del componente'});
   if(await fallback.isVisible())await expect(fallback).toHaveValue(new RegExp('pieza=samsung-990-pro-2tb'));
 });
+test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y no cambia por sí solo el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const filter=catalog.getByRole('checkbox',{name:/Sin conflictos ni avisos/});
+  await search.fill('GV-R9070GAMING OC-16GD');
+  await expect(catalog.getByRole('article')).toHaveCount(1);
+  await filter.check();
+  await expect(catalog.getByRole('article')).toHaveCount(0);
+  await expect(page.locator('#real-compat-filter-status')).toContainText('1 ficha oculta');
+  await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
+  await search.fill('VERTEX GX ATX 3.1 750 W');
+  const psu=catalog.getByRole('button',{name:/Elegir Seasonic VERTEX GX 750 W/});
+  await psu.focus();
+  await psu.press('Enter');
+  await expect(psu).toBeFocused();
+  await search.fill('GV-R9070GAMING OC-16GD');
+  await expect(catalog.getByRole('article')).toHaveCount(1);
+  await expect(catalog.getByRole('button',{name:/Elegir Gigabyte Radeon RX 9070/})).toHaveAttribute('aria-pressed','false');
+  await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
+  await expect(catalog.getByRole('article')).toHaveCount(0);
+  await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
+  await expect(filter).not.toBeChecked();
+});
 test.afterAll(async ()=>{
   if(server.listening)await new Promise((resolve,reject)=>{
     server.close(error=>error?reject(error):resolve());

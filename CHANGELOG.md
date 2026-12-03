@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.9 — en desarrollo
+
+- Filtro del catálogo real que muestra sustituciones sin conflictos ni avisos pendientes en las comprobaciones básicas. Se actualiza al cambiar piezas o cargar otro montaje.
+- Las fichas explican los avisos de una pieza aunque la selección anterior tenga un conflicto parecido. El filtro no altera el montaje ni oculta avisos del resumen.
+
 ## v0.8 — en desarrollo
 
 - Búsqueda tolerante a separadores, coincidencias exactas de referencia primero, limpieza de filtros y enlaces directos a modelos. Un enlace abre la ficha sin alterar el montaje.
