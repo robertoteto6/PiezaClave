@@ -6,3 +6,6 @@ coverage/
 .DS_Store
 
 dist/
+
+test-results/
+playwright-report/

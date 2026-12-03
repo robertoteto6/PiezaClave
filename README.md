@@ -8,6 +8,12 @@ Configura un PC de gaming para España, compara el coste de las piezas y decide 
 - **Con el código:** en la carpeta del proyecto ejecuta `npm start` y abre `http://localhost:8080`. Requiere Node.js, pero el servidor local no necesita dependencias externas.
 - **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la rama 22.
 
+## Pruebas en navegador real
+
+Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chromium dentro del proyecto y `npm run test:browser` para lanzar las pruebas. No es necesario arrancar el servidor a mano. Si ya hay un Chromium de Playwright instalado en otro lugar, se puede indicar con `PLAYWRIGHT_BROWSERS_PATH`.
+
+La suite comprueba escritorio (1440 px) y una vista móvil emulada (375 px): selección, aviso de incompatibilidad, presets, presupuesto y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. GitHub Actions ejecuta estas pruebas además de `npm run check`.
+
 ## Qué puedes hacer
 
 - Elegir ocho tipos de piezas con tarjetas que muestran especificaciones y coste ilustrativo entregado.
