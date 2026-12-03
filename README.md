@@ -25,6 +25,12 @@ Si es tu primera vez, elige un montaje de ejemplo: las tarjetas muestran platafo
 - Guardar hasta seis montajes con nombre y presupuesto en el navegador, además de recuperar automáticamente el último montaje activo. Al servir la aplicación por HTTP/HTTPS puedes generar un enlace con la configuración. Los enlaces de localhost solo funcionan en tu equipo. Para llevar el montaje y el presupuesto a otro navegador sin depender de un enlace, usa **Descargar montaje** e **Importar montaje**. El archivo se lee localmente: no se sube a ningún servidor.
 - Ordenar premontados por similitud o precio y ver la diferencia frente al montaje por piezas. La similitud no estima FPS ni garantiza la calidad de la fuente, placa o refrigeración.
 
+## Catálogo de modelos reales
+
+**Componentes reales** añade una segunda zona a la web: fichas oficiales por referencia exacta, buscador, categorías y dos montajes AM4/AM5 que puedes editar. Las comprobaciones técnicas son básicas. La selección queda en este navegador y puedes descargar una lista con las referencias y fichas; no se mezcla con la cesta, los precios ni los premontados ficticios.
+
+[Fuentes, referencias, reglas y guía de mantenimiento del catálogo](docs/CATALOGO.md)
+
 ## Flujo de trabajo
 
 1. Cambia la interfaz en `public/` o las reglas en `public/engine.js` y añade una prueba si cambia el comportamiento.

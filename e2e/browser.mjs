@@ -9,6 +9,40 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
+test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
+  await page.goto(url);
+  await page.getByRole('link',{name:/Explorar el catálogo/}).click();
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await expect(catalog.getByRole('article')).toHaveCount(16);
+  await expect(catalog.getByRole('link',{name:/Ficha oficial de ASUS Dual GeForce RTX 5070/})).toHaveAttribute('href',/^https:\/\/www\.asus\.com\//);
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('MZ-V9P2T0BW');
+  await expect(catalog.getByRole('article')).toHaveCount(1);
+  await expect(catalog.getByRole('article')).not.toContainText('€');
+  await search.fill('5600');
+  const alternate=catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/});
+  await expect(alternate).toHaveAccessibleDescription(/zócalos distintos/);
+  await alternate.click();
+  await expect(page.locator('#real-checks')).toContainText('zócalos distintos');
+  await expect(page.locator('#compat')).toContainText('Sin conflictos');
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
+  await page.reload();
+  await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
+  const download=page.waitForEvent('download');
+  await catalog.getByRole('button',{name:'Descargar lista de piezas'}).click();
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('PiezaClave-componentes-reales.txt');
+  const list=await readFile(await file.path(),'utf8');
+  expect(list).toMatch(/DUAL-RTX5060-O8G/);
+  expect(list).not.toContain('€');
+  await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('gpu');
+  await expect(catalog.getByRole('article')).toHaveCount(2);
+  await search.fill('inexistente');
+  await expect(page.locator('#real-results')).toContainText('No hay modelos');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
+
 test.afterAll(async ()=>{
   if(server.listening)await new Promise((resolve,reject)=>{
     server.close(error=>error?reject(error):resolve());

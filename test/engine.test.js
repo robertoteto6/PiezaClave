@@ -55,6 +55,9 @@ test('el servidor entrega la interfaz y los módulos del prototipo',async t=>{
   const engine=await fetch(base+'/engine.js');
   assert.match(engine.headers.get('content-type'),/javascript/);
   assert.match(await engine.text(),/export function compatibility/);
+  const catalog=await fetch(base+'/real-catalog.js');
+  assert.match(catalog.headers.get('content-type'),/javascript/);
+  assert.match(await catalog.text(),/export const realProducts/);
   assert.equal((await fetch(base+'/missing')).status,404);
 });
 

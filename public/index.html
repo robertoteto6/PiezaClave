@@ -13,7 +13,7 @@
   <div class="shell">
     <header class="masthead">
       <a href="/" class="brand" aria-label="PiezaClave, inicio"><span class="brand-mark" aria-hidden="true">↗</span> Pieza<span>Clave</span></a>
-      <nav class="top-nav" aria-label="Secciones"><a href="#montaje">Montaje</a><a href="#comparar">Precios</a><a href="#premontados">Premontados</a></nav>
+      <nav class="top-nav" aria-label="Secciones"><a href="#montaje">Montaje</a><a href="#comparar">Precios</a><a href="#premontados">Premontados</a><a href="#catalogo-real">Catálogo real</a></nav>
       <span class="tag"><i aria-hidden="true"></i> Modo demo</span>
     </header>
     <main>
@@ -72,7 +72,7 @@
           <figcaption><span></span> ILUSTRACIÓN · MONTAJE DE EJEMPLO</figcaption>
         </figure>
       </section>
-      <p class="notice"><strong>Modo demo.</strong> Piezas, tiendas, precios, stock y portes ficticios. No hay precios en directo.</p>
+      <p class="notice"><strong>Montaje y precios de demo.</strong> Piezas, tiendas, precios, stock y portes ficticios en el simulador. <a href="#catalogo-real">Explorar el catálogo de componentes reales ↓</a></p>
       <div class="workspace" id="montaje">
         <section class="builder" aria-labelledby="builder-title">
           <p class="eyebrow"><span aria-hidden="true"></span> 01 / MONTAJE</p>
@@ -154,6 +154,34 @@
         <div class="section-head"><h2 id="premade-title">Premontados similares</h2><label for="prebuilt-sort">Ordenar por <select id="prebuilt-sort"><option value="similarity">Similitud</option><option value="price">Menor precio</option></select></label></div>
         <p class="subtle">Compara GPU, CPU, memoria y SSD. Es una similitud de hardware de ejemplo; no estima FPS.</p>
         <div id="matches"></div>
+      </section>
+      <section class="premade" id="catalogo-real" aria-labelledby="real-title">
+        <p class="eyebrow"><span aria-hidden="true"></span> 04 / CATÁLOGO VERIFICADO</p>
+        <h2 id="real-title">Componentes reales</h2>
+        <p class="subtle">Explora modelos concretos con fichas oficiales. Aquí no se muestran precios ni disponibilidad. Tu selección real es independiente de la cesta de demo.</p>
+        <div class="real-layout">
+          <div class="real-browser">
+            <div class="real-filters" role="search" aria-label="Catálogo real">
+              <label for="real-search">Buscar por modelo o referencia<input id="real-search" type="search" placeholder="Ej. RTX 5070 o MZ-V9P2T0BW"></label>
+              <label for="real-category">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
+            </div>
+            <p class="subtle" id="real-results" role="status"></p>
+            <p class="subtle real-jump"><a href="#real-build-title">Ir al resumen del montaje real ↓</a></p>
+            <div class="real-grid" id="real-parts"></div>
+          </div>
+          <aside class="cart real-build" aria-labelledby="real-build-title">
+            <h3 id="real-build-title">Montaje con piezas reales</h3>
+            <p class="subtle">Empieza con un ejemplo o elige las piezas por separado. La selección se guarda en este navegador.</p>
+            <div class="real-preset-controls" role="group" aria-label="Montajes reales de ejemplo">
+              <button type="button" class="button muted" data-real-preset="am5">AM5 · RTX 5070</button>
+              <button type="button" class="button muted" data-real-preset="am4">AM4 · RTX 5060</button>
+            </div>
+            <details><summary>Ver las piezas seleccionadas</summary><ul id="real-summary"></ul></details>
+            <div id="real-checks" role="status"></div>
+            <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
+            <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
+          </aside>
+        </div>
       </section>
     </main>
     <footer><span>PiezaClave</span><span>Demostración sin precios en directo</span></footer>

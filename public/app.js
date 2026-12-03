@@ -2,6 +2,8 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList} from './real-catalog.js';
+
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
 const storeName=id=>storeMap.get(id).name;
@@ -506,3 +508,79 @@ function render(){
   drawParts(build,warnings);filterParts();drawWarnings(build,warnings);drawCurrentBuild(build);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
 }
 render();
+
+function setupRealCatalog(){
+  const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
+  const realKey='piezaclave-real-v1';
+  const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
+  let chosen=normalizeRealSelection();
+  try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
+  function setSelection(next){
+    chosen=next;
+    try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
+    showSelection();
+  }
+  const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
+  for(const [type,label] of Object.entries(categories)){
+    const option=node('option',label);
+    option.value=type;
+    category.append(option);
+  }
+  function showSelection(){
+    for(const button of presetButtons){
+      const preset=realPresets[button.dataset.realPreset];
+      button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
+    }
+    const currentIssues=new Set(realChecks(chosen).issues);
+    for(const button of grid.querySelectorAll('button[data-real-id]')){
+      const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
+      button.setAttribute('aria-pressed',String(active));
+      const added=active?[]:realChecks({...chosen,[part.type]:part.id}).issues.filter(issue=>!currentIssues.has(issue));
+      const hint=document.getElementById('real-hint-'+part.id);
+      hint.textContent=added.length?'Si la eliges: '+added.join(' '):'';
+    }
+    $('#real-summary').replaceChildren(...Object.entries(categories).map(([type,label])=>{
+      const part=realById.get(chosen[type]);return node('li',label+': '+part.brand+' '+part.model);
+    }));
+    const {issues,count}=realChecks(chosen);
+    const status=node('p',issues.length?'Incompatibilidades detectadas ('+issues.length+')':'Sin conflictos en las comprobaciones básicas.','real-check-label');
+    const list=node('ul');
+    list.append(...issues.map(issue=>node('li',issue)));
+    $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),...(issues.length?[list]:[]));
+  }
+  function showParts(){
+    const visible=filterRealParts(search.value,category.value);
+    $('#real-results').textContent=visible.length===0?'No hay modelos que coincidan. Prueba otra búsqueda.':visible.length+(visible.length===1?' modelo documentado.':' modelos documentados.');
+    grid.replaceChildren(...visible.map(part=>{
+      const card=node('article','','match real-card');
+      const source=node('a','Ficha oficial de '+part.brand);
+      source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
+      source.setAttribute('aria-label','Ficha oficial de '+part.brand+' '+part.model+' (abre otra pestaña)');
+      const select=node('button','Elegir para el montaje real','button muted real-select');
+      select.type='button';select.dataset.realId=part.id;
+      select.setAttribute('aria-label','Elegir '+part.brand+' '+part.model+' para el montaje real');
+      select.addEventListener('click',()=>setSelection({...chosen,[part.type]:part.id}));
+      const hint=node('small','','real-hint');
+      hint.id='real-hint-'+part.id;
+      select.setAttribute('aria-describedby',hint.id);
+      const foot=node('div','','real-card-foot');foot.append(source,select);
+      const verifyDate=realCheckedOn.split('-').reverse().join('/');
+      card.append(node('small',categories[part.type]+' · '+part.reference),node('h3',part.brand+' '+part.model),
+        node('p',part.summary),node('small','Ficha revisada el '+verifyDate),hint,foot);
+      return card;
+    }));
+    showSelection();
+  }
+  search.addEventListener('input',showParts);
+  category.addEventListener('change',showParts);
+  $('#real-download').addEventListener('click',()=>{
+    const url=URL.createObjectURL(new Blob([realShoppingList(chosen)],{type:'text/plain;charset=utf-8'}));
+    const link=node('a');
+    link.href=url;link.download='PiezaClave-componentes-reales.txt';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  for(const button of presetButtons)button.addEventListener('click',()=>setSelection({...realPresets[button.dataset.realPreset]}));
+  showParts();
+}
+setupRealCatalog();

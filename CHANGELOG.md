@@ -1,6 +1,12 @@
 # Cambios de PiezaClave
 
-## v0.3 — en desarrollo
+## v0.4 — en desarrollo
+
+- Incorporadas 16 referencias reales en ocho categorías, con fichas oficiales de fabricante y búsqueda por modelo o referencia.
+- Dos montajes editables AM4 y AM5, guardados en el navegador, con avisos antes de cambiar una pieza y descarga de la lista de referencias, separadas de la cesta ficticia.
+- [Documentadas las fuentes y los límites](docs/CATALOGO.md). Aún no se ofrecen cotizaciones, stock ni premontados comerciales.
+
+## v0.3
 
 - **Empezar:** los montajes de ejemplo muestran plataforma, memoria de vídeo y coste ilustrativo. También se puede ir directamente a los premontados.
 - **Elegir y corregir:** buscador, saltos por categoría, filtro de alternativas que no añaden conflictos, enlaces a las piezas implicadas y sugerencias de sustitución comprobadas.

@@ -1,0 +1,48 @@
+# Catálogo técnico de componentes reales
+
+Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. El montaje real y su selección local no comparten precios, persistencia, enlaces de montaje ni IDs con el simulador.
+
+## Qué se comprueba
+
+| Pareja | Comprobación automática |
+| --- | --- |
+| CPU / placa / disipador | Zócalo de CPU y soporte físico de anclaje |
+| Memoria / placa | Generación DDR, no velocidad garantizada ni QVL |
+| SSD / placa | Formato M.2 e interfaz NVMe declarados para las variantes incluidas |
+| Caja / placa, GPU, fuente, disipador | Formato o dimensiones máximas publicadas, en la disposición original |
+| Fuente / gráfica | Cable directo y potencia nominal frente a la recomendación de ASUS |
+
+No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU exacta y la BIOS mínima en la lista de soporte de la placa, el kit de RAM y el perfil EXPO/XMP, la capacidad térmica, la holgura de cables y la interferencia de ventiladores o radiadores. El Noctua NH-U12S redux queda a solo **1 mm nominal** del límite de la Q300L: comprueba tolerancias y configuración física. El TDP de una CPU no se toma como su consumo máximo. La potencia indicada por ASUS es para el sistema, no consumo de la GPU.
+
+La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
+
+## Cómo incorporar una referencia
+
+1. Confirma la variante concreta en una fuente del fabricante y registra marca, modelo, referencia, URL HTTPS y una descripción original de sus especificaciones.
+2. Usa un ID estable en `public/real-catalog.js`; no reutilices un ID si cambian la versión o características físicas del modelo. Conserva mm, vatios y formatos normalizados.
+3. No rellenes con supuestos parámetros que no aparecen en la ficha. Si un dato no está verificado, no lo utilices para decidir compatibilidad. Verifica los límites bajo condiciones reales (ventilador frontal, orientación, radiador, etc.).
+4. Comprueba los dos montajes de referencia, añade una prueba para cualquier regla nueva y ejecuta `npm run check` y `npm run test:browser`.
+5. No añadas precios, disponibilidad ni comercios con estos datos. Una futura integración debe usar fuentes de comercio autorizadas y registrar precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».
+
+## Referencias iniciales
+
+| Modelo | Referencia | Especificación para el usuario | Fuente |
+| --- | --- | --- | --- |
+| AMD Ryzen 5 7600 | 100-100001015BOX | 6 núcleos · AM5 · TDP nominal de 65 W | [Fabricante](https://www.amd.com/es/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html) |
+| AMD Ryzen 7 9700X | 100-100001404WOF | 8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto | [Fabricante](https://www.amd.com/es/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html) |
+| AMD Ryzen 5 5600 | 100-100000927BOX | 6 núcleos · AM4 · TDP nominal de 65 W | [Fabricante](https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html) |
+| ASUS Dual GeForce RTX 5060 8 GB OC | DUAL-RTX5060-O8G | 8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W | [Fabricante](https://www.asus.com/es/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g/techspec/) |
+| ASUS Dual GeForce RTX 5070 12 GB OC | DUAL-RTX5070-O12G | 12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W | [Fabricante](https://www.asus.com/es/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/) |
+| MSI PRO B650M-A WIFI | PRO B650M-A WIFI | AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280) | [Fabricante](https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification) |
+| MSI B550M PRO-VDH WIFI | B550M PRO-VDH WIFI | AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280 | [Fabricante](https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification) |
+| Kingston FURY Beast 16 GB DDR4-3200 | KF432C16BBK2/16 | 2 × 8 GB · DDR4 · perfil XMP de 3200 MT/s CL16 | [Fabricante](https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf) |
+| Kingston FURY Beast 32 GB DDR5-6000 | KF560C36BBEK2-32 | 2 × 16 GB · DDR5 · perfil EXPO de 6000 MT/s CL36 | [Fabricante](https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf) |
+| Samsung 990 PRO 1 TB | MZ-V9P1T0BW | 1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador | [Fabricante](https://www.samsung.com/es/support/model/MZ-V9P1T0BW/) |
+| Samsung 990 PRO 2 TB | MZ-V9P2T0BW | 2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador | [Fabricante](https://www.samsung.com/es/support/model/MZ-V9P2T0BW/) |
+| Corsair RM750e (2025) | CP-9020295-EU | 750 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2 | [Fabricante](https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu) |
+| Corsair RM650e (2025) | CP-9020302-EU | 650 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2 | [Fabricante](https://www.corsair.com/eu/en/p/psu/cp-9020302-eu/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-eu-cp-9020302-eu) |
+| Cooler Master MasterBox Q300L | MCB-Q300L-KANN-S00 | Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm | [Fabricante](https://www.coolermaster.com/es-global/products/masterbox-q300l.html) |
+| Fractal Design Pop Air Black Solid | FD-C-POA1A-01 | ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · disipador hasta 170 mm | [Fabricante](https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/) |
+| Noctua NH-U12S redux | NH-U12S redux | Anclaje AM4 y AM5 · 158 mm con ventilador | [Fabricante](https://www.noctua.at/en/products/nh-u12s-redux/specifications) |
+
+Fuentes complementarias: [cables Corsair RM-e 2025](https://www.corsair.com/es/es/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/), [límites de la fuente en Fractal Pop Air](https://support.fractal-design.com/support/solutions/articles/4000184330-pop-air-silent).
