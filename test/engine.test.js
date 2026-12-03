@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {presets,products,stores} from '../public/catalog.js';
-import {buildOf,compatibility,partOffers,baskets,prebuiltMatches} from '../public/engine.js';
+import {buildOf,compatibility,compatibilityIssues,compatibilityFixes,partOffers,baskets,prebuiltMatches} from '../public/engine.js';
 import {server} from '../server.mjs';
 test('las dos configuraciones de ejemplo cumplen las reglas',()=>{
   for(const preset of Object.values(presets)) assert.deepEqual(compatibility(buildOf(preset)),[]);
@@ -10,6 +10,14 @@ test('detecta incompatibilidades de plataforma, caja, fuente y disipador',()=>{
   const build=buildOf({...presets.base,cpu:presets.alto.cpu,gpu:presets.alto.gpu});
   assert.match(compatibility(build).join(' '),/zócalos .* gráfica .* umbral térmico .* potencia .* conectores/i);
   assert.throws(()=>buildOf({...presets.base,cpu:presets.base.gpu}),/Pieza no válida/);
+});
+test('sugiere sustituciones que resuelven sin abrir conflictos nuevos',()=>{
+  const build=buildOf({...presets.base,cpu:'cpu5'});
+  const issues=compatibilityIssues(build);
+  const socket=issues.find(x=>x.id==='cpu-socket');
+  assert.deepEqual(socket.types,['cpu','board']);
+  const fixes=compatibilityFixes(build,issues,socket);
+  assert.deepEqual(fixes.map(x=>[x.part.id,x.resolved]),[['cpu4',2]]);
 });
 test('excluye artículos agotados y ordena la compra de una sola pieza con portes',()=>{
   const all=partOffers(products.find(x=>x.id==='ssd2'));

@@ -1,5 +1,5 @@
 import {categories,products,presets} from './catalog.js';
-import {buildOf,compatibilityIssues,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
+import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit} from './build-state.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
@@ -31,6 +31,13 @@ const searchField=$('#part-search');
 const searchStatus=$('#part-search-status');
 const conflictFilter=$('#hide-conflicting');
 const partNav=$('#part-nav');
+if(typeof IntersectionObserver==='function'){
+  const shortcut=$('.mobile-cart');
+  const cartObserver=new IntersectionObserver(([entry])=>{
+    shortcut.classList.toggle('cart-in-view',entry.isIntersecting);
+  },{rootMargin:'-10px 0px -130px 0px'});
+  cartObserver.observe($('#comparar'));
+}
 const simplify=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/(\d)\s+(gb|tb|w|mm)\b/gu,'$1$2');
 const searchWords=value=>simplify(value).match(/[\p{L}\p{N}]+/gu)??[];
 const typeIcons={cpu:'CPU',gpu:'GPU',board:'MB',ram:'RAM',ssd:'SSD',psu:'PSU',case:'BOX',cooler:'AIR'};
@@ -118,7 +125,14 @@ function changed(){
   $('#build-feedback').textContent='';
   render();
 }
-for(const button of versions)button.addEventListener('click',()=>{selection={...presets[button.dataset.preset]};changed();});
+for(const button of versions){
+  const preset=presets[button.dataset.preset];
+  const example=buildOf(preset);
+  const quote=baskets(example).best;
+  button.querySelector('[data-preset-spec]').textContent=example.cpu.spec.socket+' · '+example.gpu.spec.vram+' GB de VRAM';
+  button.querySelector('[data-preset-cost]').textContent=quote?'Desde '+fmt(quote.total)+' con envío':'Sin cesta completa de ejemplo';
+  button.addEventListener('click',()=>{selection={...preset};changed();});
+}
 budgetField.addEventListener('change',()=>{budget=normalizeBudget(budgetField.value);budgetField.value=budget;changed();});
 $('#prebuilt-sort').addEventListener('change',render);
 $('#reset-build').addEventListener('click',()=>{
@@ -236,8 +250,11 @@ function drawParts(build,issues){
     row.offerList.replaceChildren(...costs.map((o,i)=>node('li',storeName(o.store)+' · '+fmt(o.delivered)+(i===0?' · Menor coste':''))));
   }
 }
-function drawWarnings(issues){
+function drawWarnings(build,issues){
   const container=$('#compat');
+  const announcement=$('#compat-announcement');
+  const summary=issues.length?'Conflictos en el montaje: '+issues.length+'.':'Sin conflictos en las reglas comprobadas.';
+  if(announcement.textContent!==summary)announcement.textContent=summary;
   if(issues.length){
     const list=node('ul','','warnings');
     for(const issue of issues){
@@ -248,6 +265,19 @@ function drawWarnings(issues){
         fix.type='button';
         fix.addEventListener('click',()=>goToPart(type,true));
         actions.append(fix);
+      }
+      const suggestion=compatibilityFixes(build,issues,issue)[0];
+      if(suggestion){
+        const {part,resolved}=suggestion;
+        const apply=node('button','Cambiar a '+part.name,'part-jump fix-option');
+        apply.type='button';
+        apply.title='Resuelve '+resolved+(resolved===1?' conflicto':' conflictos')+' sin añadir otros.';
+        apply.addEventListener('click',()=>{
+          selection[part.type]=part.id;
+          changed();
+          container.focus({preventScroll:true});
+        });
+        actions.append(apply);
       }
       item.append(actions);
       list.append(item);
@@ -296,7 +326,7 @@ function drawBaskets(best,single,warnings){
   if(best){
     const pack=node('section','','purchase-comparison');
     pack.setAttribute('aria-label','Comparación de compra por piezas');
-    pack.append(node('h3','Qué te conviene pagar'));
+    pack.append(node('h3','Una tienda o varias'));
     const options=node('div','','purchase-options');
     pack.append(options);
     if(best.sellers.length>1){
@@ -372,6 +402,6 @@ function render(){
   const build=buildOf(selection);
   const warnings=compatibilityIssues(build);
   const {best,single}=baskets(build);
-  drawParts(build,warnings);filterParts();drawWarnings(warnings);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
+  drawParts(build,warnings);filterParts();drawWarnings(build,warnings);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
 }
 render();

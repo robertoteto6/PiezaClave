@@ -24,6 +24,15 @@ export function compatibilityIssues(build) {
   ].filter(([ok])=>!ok).map(([,id,types,message])=>({id,types,message}));
 }
 export function compatibility(build){return compatibilityIssues(build).map(issue=>issue.message);}
+export function compatibilityFixes(build, issues, issue, catalog=products){
+  const active=new Set(issues.map(x=>x.id));
+  return catalog.flatMap(part=>{
+    if(!issue.types.includes(part.type)||build[part.type].id===part.id)return [];
+    const next=compatibilityIssues({...build,[part.type]:part});
+    if(next.some(x=>x.id===issue.id||!active.has(x.id)))return [];
+    return [{part,resolved:issues.length-next.length}];
+  }).sort((a,b)=>b.resolved-a.resolved||a.part.name.localeCompare(b.part.name,'es'));
+}
 export function partOffers(part, channels=stores) {
   const byId=new Map(channels.map(s=>[s.id,s]));
   return part.offers.filter(o=>o.available && byId.has(o.store)).map(o=>({

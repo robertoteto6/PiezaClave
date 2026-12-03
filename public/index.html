@@ -22,7 +22,10 @@
           <p class="eyebrow"><span aria-hidden="true"></span> EL CONFIGURADOR PARA ESPAÑA</p>
           <h1 id="hero-title">Tu próximo <em>PC gaming.</em></h1>
           <p class="lede">Elige las piezas, comprueba que encajan y compara cuánto cuesta montarlo o comprarlo hecho.</p>
-          <a class="cta" href="#montaje">Configurar mi PC <span aria-hidden="true">↘</span></a>
+          <div class="hero-actions">
+            <a class="cta" href="#montaje">Configurar mi PC <span aria-hidden="true">↘</span></a>
+            <a class="hero-secondary" href="#premontados">Ver premontados</a>
+          </div>
         </div>
         <figure class="hero-figure" aria-hidden="true">
           <svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" fill="none">
@@ -75,7 +78,18 @@
           <p class="eyebrow"><span aria-hidden="true"></span> 01 / MONTAJE</p>
           <h2 id="builder-title">Elige tus piezas</h2>
           <p class="subtle">Empieza con una configuración o cambia los componentes uno a uno.</p>
-          <div class="preset" role="group" aria-label="Configuraciones de ejemplo"><button type="button" data-preset="base">Equilibrado</button><button type="button" data-preset="alto">Mayor potencia</button></div>
+          <div class="preset" role="group" aria-label="Configuraciones de ejemplo">
+            <button type="button" class="preset-card" data-preset="base" aria-labelledby="preset-base-name" aria-describedby="preset-base-spec preset-base-cost">
+              <strong id="preset-base-name">Equilibrado</strong>
+              <span id="preset-base-spec" data-preset-spec></span>
+              <small id="preset-base-cost" data-preset-cost></small>
+            </button>
+            <button type="button" class="preset-card" data-preset="alto" aria-labelledby="preset-alto-name" aria-describedby="preset-alto-spec preset-alto-cost">
+              <strong id="preset-alto-name">Mayor potencia</strong>
+              <span id="preset-alto-spec" data-preset-spec></span>
+              <small id="preset-alto-cost" data-preset-cost></small>
+            </button>
+          </div>
           <div class="part-search" role="search" aria-label="Catálogo de componentes">
             <label for="part-search">Buscar componentes</label>
             <div class="part-search-controls">
@@ -88,14 +102,16 @@
           <nav id="part-nav" class="part-nav" aria-label="Ir a un tipo de componente"></nav>
           <div id="parts"></div>
         </section>
-        <aside class="cart" id="comparar" aria-labelledby="cart-title">
+        <aside class="cart" id="comparar" aria-labelledby="cart-title" tabindex="-1">
           <p class="eyebrow"><span aria-hidden="true"></span> 02 / RESUMEN</p>
           <h2 id="cart-title">Tu cesta</h2>
+          <a class="back-to-build" href="#montaje">Volver a elegir piezas ↑</a>
           <p class="subtle compact" id="build-summary" aria-live="polite"></p>
           <div class="budget"><label for="budget">Presupuesto</label><div class="budget-input"><input id="budget" name="budget" type="number" min="300" max="10000" step="1" value="1000" inputmode="numeric" aria-describedby="budget-status"><span aria-hidden="true">€</span></div></div>
           <p id="budget-status" class="subtle compact" aria-live="polite"></p>
-          <div id="compat" role="status"></div>
-          <div id="baskets" aria-live="polite"></div>
+          <p id="compat-announcement" class="visually-hidden" role="status"></p>
+          <div id="compat" tabindex="-1"></div>
+          <div id="baskets"></div>
           <div class="build-actions"><button type="button" class="button" id="copy-build">Copiar enlace</button><button type="button" class="button muted" id="reset-build">Restablecer</button></div>
           <p id="build-feedback" role="status"></p>
           <details class="saved-builds">

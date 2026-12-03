@@ -19,6 +19,7 @@ test('montaje, incompatibilidad, preset y presupuesto',async ({page,isMobile})=>
   await expect(page).toHaveTitle(/^PiezaClave/);
   await expect(page.locator('#parts fieldset')).toHaveCount(8);
   await expect(page.locator('#parts input:checked')).toHaveCount(8);
+  await expect(page.getByRole('button',{name:'Equilibrado',exact:true})).toHaveAccessibleDescription(/AM4.*8 GB.*697,90/);
   const compatibility=page.locator('#compat');
   await expect(compatibility).toContainText('Sin conflictos');
   await page.locator('.part-choice').filter({has:page.locator('input[name="part-cpu"][value="cpu5"]')}).click();
@@ -32,6 +33,8 @@ test('montaje, incompatibilidad, preset y presupuesto',async ({page,isMobile})=>
     await expect(cartLink).toBeVisible();
     await cartLink.click();
     await expect(page).toHaveURL(/#comparar$/);
+    await expect(cartLink).toBeHidden();
+    await expect(page.getByRole('link',{name:/Volver a elegir piezas/})).toBeVisible();
   }else await expect(cartLink).toBeHidden();
   const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
   await budget.click();
@@ -82,8 +85,9 @@ test('navegación por teclado y controles sin solapamiento',async ({page,isMobil
   if(isMobile){
     await expect.poll(()=>sorting.evaluate(el=>{
       const control=el.getBoundingClientRect();
-      const bar=document.querySelector('.mobile-cart').getBoundingClientRect();
-      return control.top>=0&&control.bottom<=bar.top;
+      const bar=document.querySelector('.mobile-cart');
+      const limit=bar.getClientRects().length?bar.getBoundingClientRect().top:window.innerHeight;
+      return control.top>=0&&control.bottom<=limit;
     })).toBe(true);
   }
   await sorting.press('End');
@@ -138,6 +142,11 @@ test('el filtro previene conflictos nuevos y los avisos llevan a la pieza',async
   await expect(page.locator('#part-board')).toBeVisible();
   await expect(page.locator('#part-board input:checked')).toBeFocused();
   await expect(compat).toContainText('zócalos distintos');
+  const issue=compat.locator('li').filter({hasText:'zócalos distintos'});
+  await issue.getByRole('button',{name:'Cambiar a Core Demo 4 · AM4',exact:true}).click();
+  await expect(compat).toContainText('Sin conflictos');
+  await expect(compat).toBeFocused();
+  await expect(page.locator('input[name="part-cpu"][value="cpu4"]')).toBeChecked();
 });
 test('compara coste entregado, envíos y datos ausentes de los premontados',async ({page})=>{
   await page.goto(url);

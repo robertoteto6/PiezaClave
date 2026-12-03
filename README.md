@@ -12,12 +12,14 @@ Configura un PC de gaming para España, compara el coste de las piezas y decide 
 
 Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chromium dentro del proyecto y `npm run test:browser` para lanzar las pruebas. No es necesario arrancar el servidor a mano. Si ya hay un Chromium de Playwright instalado en otro lugar, se puede indicar con `PLAYWRIGHT_BROWSERS_PATH`.
 
-La suite comprueba escritorio (1440 px) y una vista móvil emulada (375 px): selección, aviso de incompatibilidad, presets, presupuesto y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. GitHub Actions ejecuta estas pruebas además de `npm run check`.
+La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, presets, presupuesto y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. GitHub Actions ejecuta estas pruebas además de `npm run check`.
 
 ## Qué puedes hacer
 
+Si es tu primera vez, elige un montaje de ejemplo: las tarjetas muestran plataforma, memoria de vídeo y coste simulado con envío. Luego ajusta el presupuesto y modifica las piezas.
+
 - Elegir ocho tipos de piezas con tarjetas que muestran especificaciones y coste ilustrativo entregado. Busca por nombre, categoría o especificación (por ejemplo, AM5 o 32 GB) sin cambiar tu montaje.
-- Ver antes de elegir qué conflictos nuevos introduciría una pieza. Puedes ocultar esas alternativas sin perder la selección. Los avisos de la cesta enlazan a los componentes implicados. Prueba cambiar a la CPU AM5 del preset equilibrado.
+- Ver antes de elegir qué conflictos nuevos introduciría una pieza. Puedes ocultar esas alternativas sin perder la selección. Los avisos de la cesta enlazan a los componentes implicados y ofrecen una sustitución directa cuando resuelve el conflicto sin introducir otros. Prueba cambiar a la CPU AM5 del preset equilibrado.
 - Cambiar presupuesto y comparar cuánto se ahorra repartiendo la cesta frente a la mejor tienda única. Cada opción desglosa las piezas, los portes y el número de envíos; las cestas incompletas no muestran un total.
 - Guardar hasta seis montajes con nombre y presupuesto en el navegador, además de recuperar automáticamente el último montaje activo. Al servir la aplicación por HTTP/HTTPS puedes generar un enlace con la configuración. Los enlaces de localhost solo funcionan en tu equipo.
 - Ordenar premontados por similitud o precio y ver la diferencia frente al montaje por piezas. La similitud no estima FPS ni garantiza la calidad de la fuente, placa o refrigeración.
