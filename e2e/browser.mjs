@@ -246,6 +246,37 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const length=catalog.getByRole('spinbutton',{name:'Longitud máxima de la gráfica (mm)'});
+  const cable=catalog.getByRole('combobox',{name:'Conector de alimentación de la gráfica'});
+  const cards=catalog.locator('#real-parts article');
+  const chips=catalog.getByRole('list',{name:'Filtros activos'});
+  await expect(length).toBeHidden();
+  await type.selectOption('gpu');
+  await search.fill('GV-N1656OC-4GD');
+  await length.fill('170');
+  await expect(cards).toHaveCount(2);
+  await cable.selectOption('none');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('rev. 1.0');
+  await length.fill('152.9');
+  await expect(cards).toHaveCount(0);
+  await chips.getByRole('button',{name:/Quitar filtro Longitud máxima/}).press('Enter');
+  await expect(cable).toHaveValue('none');
+  await expect(cards.first()).toContainText('rev. 1.0');
+  await type.selectOption('ssd');
+  await expect(cable).toBeHidden();
+  await expect(chips.getByRole('button',{name:/Quitar filtro Conector/})).toHaveCount(0);
+  await type.selectOption('gpu');
+  await expect(cable).toHaveValue('');
+  await expect(length).toHaveValue('');
+  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+});
+
 test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

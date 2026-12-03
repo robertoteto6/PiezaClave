@@ -282,6 +282,21 @@ test('las Pascal compactas y de gama alta conservan la alimentación del modelo 
   assert.equal(gpuPowerEvidence('2x8-pin',twoEight),'ok');
 });
 
+test('el filtro de gráfica exige longitud documentada y distingue sin cable de sin datos',()=>{
+  const base='GV-N1656OC-4GD';
+  const by=(opts)=>filterRealParts(base,'gpu',opts).map(p=>p.id);
+  const id=rev=>'gigabyte-gtx1650-d6-oc-rev'+rev;
+  assert.deepEqual(by({gpuConnector:'none',gpuMaxLength:153}),[id(1)]);
+  assert.deepEqual(by({gpuConnector:'none',gpuMaxLength:152.9}),[]);
+  assert.deepEqual(by({gpuConnector:'8-pin',gpuMaxLength:170}),[id(4)]);
+  assert.deepEqual(by({gpuConnector:'6-pin',gpuMaxLength:171.9}),[]);
+  assert.deepEqual(by({gpuConnector:'6-pin',gpuMaxLength:172}),[id(2),id(3)]);
+  const general=filterRealParts('GTX 1650','gpu',{gpuConnector:'unknown'});
+  assert.ok(general.some(p=>p.browseOnly));
+  assert.ok(general.every(p=>p.spec.connector===undefined));
+  assert.ok(!filterRealParts('GTX 1650','gpu',{gpuMaxLength:500}).some(p=>p.browseOnly));
+  assert.deepEqual(filterRealParts('NV3','ssd',{gpuMaxLength:10,gpuConnector:'none'}),filterRealParts('NV3','ssd'));
+});
 test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por revisión',()=>{
   const models=[['none',153,116,36],['6-pin',172,122,40],['6-pin',172,122,40],['8-pin',170,121.3,36.4]];
   const noCable={connectors:[]};

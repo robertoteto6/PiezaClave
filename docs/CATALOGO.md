@@ -12,6 +12,10 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 
 Sobre los resultados puedes ver qué filtros estás usando y retirar solo el que sobra, también con el teclado. Quitar el tipo de almacenamiento elimina su filtro de interfaz, porque no aplica a otras categorías. Limpiar filtros los elimina todos; ninguna de las dos acciones modifica las piezas elegidas.
 
+## Filtrar gráficas por espacio y alimentación
+
+Elige Tarjeta gráfica para filtrar por longitud nominal máxima en milímetros y por conector de alimentación exacto. Sin cable auxiliar solo incluye variantes en las que consta esa ausencia; un conector no documentado no cuenta como ausencia. No se muestran tarjetas sin longitud documentada al aplicar el límite. Comprueba también altura, grosor, espacio del cable y que la caja no pierda espacio con radiadores.
+
 ## Buscar alternativas para una pieza
 
 Abre «Ver las piezas seleccionadas» para consultar los modelos y referencias de tu montaje. Puedes abrir la ficha oficial de cualquier pieza o pulsar «Buscar alternativas». El catálogo selecciona la categoría y oculta los conflictos detectados, conservando los avisos pendientes; nada se sustituye hasta que elijas otra pieza.

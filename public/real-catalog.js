@@ -301,14 +301,19 @@ const storageFilters={
   'sata-25':format=>format==='SATA 2.5',
   'sata-35':format=>format==='SATA 3.5'
 };
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage=''}={}){
+const gpuConnectorFilters=new Set(['none','6-pin','8-pin','8+6-pin','2x8-pin','3x8-pin','16-pin','unknown']);
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',gpuMaxLength,gpuConnector}={}){
   const storageMatch=type==='ssd'&&Object.hasOwn(storageFilters,storage)?storageFilters[storage]:null;
+  const maxLength=type==='gpu'&&Number.isFinite(gpuMaxLength)&&gpuMaxLength>=1?gpuMaxLength:null;
+  const connector=type==='gpu'&&gpuConnectorFilters.has(gpuConnector)?gpuConnector:null;
   const phrase=normalize(query).trim(), needle=compact(phrase);
   const terms=phrase.split(/\s+/).filter(Boolean);
   const bounds=Object.hasOwn(realEras,era)?realEras[era]:null;
   const candidates=realProducts.filter(p=>
     (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&(!storageMatch||storageMatch(p.spec?.storage))&&
-    (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1])));
+    (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1]))&&
+    (maxLength===null||(Number.isFinite(p.spec?.length)&&p.spec.length<=maxLength))&&
+    (connector===null||p.spec?.connector===(connector==='unknown'?undefined:connector)));
   const matches=candidates.map(part=>({part,score:catalogScore(searchIndex.get(part.id),needle,phrase,terms)})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));

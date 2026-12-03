@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.28 - en desarrollo
+
+- Filtra las tarjetas gráficas por longitud máxima en milímetros y conector auxiliar documentado, incluida la opción sin cable. Una gráfica sin medidas no supera el filtro de longitud.
+
 ## v0.27 - en desarrollo
 
 - El catálogo enseña qué filtros están activos justo encima de los resultados. Puedes retirar uno sin perder los demás ni cambiar las piezas del montaje.

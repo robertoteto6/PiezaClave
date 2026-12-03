@@ -89,6 +89,23 @@
               <label for="real-storage" id="real-storage-filter" hidden>Interfaz de almacenamiento
                 <select id="real-storage"><option value="">Todas las interfaces</option><option value="nvme">M.2 NVMe (todos)</option><option value="nvme-2230">M.2 NVMe 2230</option><option value="nvme-2242">M.2 NVMe 2242</option><option value="sata-m2">M.2 SATA</option><option value="sata-25">SATA de 2,5 pulgadas</option><option value="sata-35">SATA de 3,5 pulgadas</option></select>
               </label>
+              <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
+                <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
+              </label>
+              <label for="real-gpu-connector" id="real-gpu-connector-filter" hidden>Conector de alimentación de la gráfica
+                <select id="real-gpu-connector">
+                  <option value="">Cualquier conector</option>
+                  <option value="none">Sin cable auxiliar</option>
+                  <option value="6-pin">1 × 6 pines</option>
+                  <option value="8-pin">1 × 8 pines</option>
+                  <option value="8+6-pin">1 × 8 y 1 × 6 pines</option>
+                  <option value="2x8-pin">2 × 8 pines</option>
+                  <option value="3x8-pin">3 × 8 pines</option>
+                  <option value="16-pin">1 × 16 pines</option>
+                  <option value="unknown">Conector no documentado</option>
+                </select>
+              </label>
+              <small id="real-gpu-filter-note" class="subtle" hidden>La longitud filtra por la medida publicada de la tarjeta. Comprueba también el grosor, la altura y el espacio del cable.</small>
               <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
               <label for="real-era">Año de lanzamiento<select id="real-era"><option value="">Todos los años</option><option value="2023-2026">2023–2026</option><option value="2020-2022">2020–2022</option><option value="2016-2019">2016–2019</option><option value="unknown">Año no documentado</option></select></label>
               <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
