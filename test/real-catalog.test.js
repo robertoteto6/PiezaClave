@@ -87,9 +87,18 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
         board:{socket:'string',memory:'string',form:'string',storage:'list'},
         ram:{memory:'string'},ssd:{storage:'string'},
         psu:{watts:'number',form:'string',length:'number',connectors:'list'},
-        case:{forms:'list',psuForm:'string',maxPsu:'number',maxGpu:'number',maxCooler:'number'},
+        case:{forms:'list',maxPsu:'number',maxGpu:'number',maxCooler:'number'},
         cooler:{sockets:'list',height:'number'}
       };
+      if(p.type==='case'){
+        const formats=p.spec.psuForms??[p.spec.psuForm];
+        assert.ok(formats.length&&formats.every(form=>['ATX','SFX','SFX-L'].includes(form)),p.id);
+        assert.equal(new Set(formats).size,formats.length,p.id);
+      }
+      for(const field of p.type==='gpu'?['height','thickness']:p.type==='case'?['maxGpuHeight','maxGpuThickness']:[]){
+        const value=p.spec[field];
+        if(value!==undefined)assert.ok(Number.isFinite(value)&&value>0,p.id+' '+field);
+      }
       for(const [field,kind] of Object.entries(shape[p.type])){
         const value=p.spec[field];
         assert.ok(kind==='list'?Array.isArray(value)&&value.every(x=>typeof x==='string'&&x.length):
@@ -103,13 +112,34 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
 });
 
 test('ambos montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
-  for(const preset of Object.values(realPresets))assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
+  for(const preset of [realPresets.am4,realPresets.am5])assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
   assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/zócalos distintos/);
   assert.match(realChecks({...realStarter,ram:'kingston-fury-16-3200'}).issues.join(' '),/generación DDR/);
   assert.match(realChecks({...realStarter,psu:'corsair-rm650e-2025'}).issues.join(' '),/recomendación de ASUS/);
   assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
 });
 
+test('el ejemplo compacto distingue formato de fuente, grosor desconocido y conector pendiente',()=>{
+  const sff=realPresets.sff, base=realChecks(sff);
+  assert.deepEqual(normalizeRealSelection(sff),sff);
+  assert.equal(base.count,8);
+  assert.deepEqual(base.issues,[]);
+  assert.deepEqual(base.warnings,['Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.']);
+  assert.equal(realClearances(sff).find(p=>p.type==='psu').marginMm,30);
+  const atx={...sff,psu:'corsair-rm750e-2025'};
+  assert.match(realChecks(atx).issues.join(' '),/fuente no encajan/);
+  assert.equal(realClearances(atx).find(p=>p.type==='psu').status,'formato');
+  const large=realChecks({...sff,gpu:'asus-tuf-4090-o24g',psu:'corsair-sf850-atx31'});
+  assert.match(large.issues.join(' '),/supera la longitud/);
+  assert.match(large.issues.join(' '),/límite de grosor/);
+  const xt={...sff,gpu:'sapphire-pulse-rx9070xt'};
+  assert.equal(realClearances(xt).find(row=>row.type==='gpu').marginMm,10);
+  assert.deepEqual(realChecks(xt).issues,['La gráfica supera el límite de grosor de la caja.']);
+  assert.deepEqual(realChecks({...sff,gpu:'sapphire-pulse-rx9070'}).issues,[]);
+  assert.match(realChecks({...sff,gpu:'asrock-b580-challenger-oc'}).warnings.join(' '),/altura y grosor/);
+  assert.equal(realCandidateChecker(sff)('asus-5060-dual-oc').passes,false);
+  assert.deepEqual(new Map(realComparison(['coolermaster-nr200-black','coolermaster-q300l']).rows).get('Formatos de fuente'),['SFX · SFX-L','ATX']);
+});
 test('la alimentación de GPU separa ausencia, cable no documentado y cantidad comprobada',()=>{
   const supply={connectors:['8-pin','16-pin']};
   assert.equal(gpuPowerEvidence('none',{connectors:[]}), 'ok');

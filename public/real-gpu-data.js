@@ -24,8 +24,8 @@ const board=(id,brand,model,reference,source,spec,summary,year)=>({
 const gpuBoardRows=[
   ["msi-5090-gaming-trio-oc","MSI","GeForce RTX 5090 32G GAMING TRIO OC","GeForce RTX 5090 32G GAMING TRIO OC",2025,359,1000,"16-pin","32 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5090-32G-GAMING-TRIO-OC/Specification"],
   ["msi-5080-gaming-trio-oc","MSI","GeForce RTX 5080 16G GAMING TRIO OC","GeForce RTX 5080 16G GAMING TRIO OC",2025,338,850,"16-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5080-16G-GAMING-TRIO-OC/Specification"],
-  ["msi-5070ti-ventus-oc","MSI","GeForce RTX 5070 Ti 16G VENTUS 3X OC","GeForce RTX 5070 Ti 16G VENTUS 3X OC",2025,303,750,"16-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5070-Ti-16G-VENTUS-3X-OC/Specification"],
-  ["msi-5070-ventus-oc","MSI","GeForce RTX 5070 12G VENTUS 3X OC","GeForce RTX 5070 12G VENTUS 3X OC",2025,302,650,"16-pin","12 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5070-12G-VENTUS-3X-OC/Specification"],
+  ["msi-5070ti-ventus-oc","MSI","GeForce RTX 5070 Ti 16G VENTUS 3X OC","GeForce RTX 5070 Ti 16G VENTUS 3X OC",2025,303,750,"16-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5070-Ti-16G-VENTUS-3X-OC/Specification","",{height:121,thickness:49}],
+  ["msi-5070-ventus-oc","MSI","GeForce RTX 5070 12G VENTUS 3X OC","GeForce RTX 5070 12G VENTUS 3X OC",2025,302,650,"16-pin","12 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5070-12G-VENTUS-3X-OC/Specification","",{height:121,thickness:49}],
   ["msi-5060ti-ventus-oc-plus","MSI","GeForce RTX 5060 Ti 16G VENTUS 2X OC PLUS","GeForce RTX 5060 Ti 16G VENTUS 2X OC PLUS",2025,227,600,"8-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5060-Ti-16G-VENTUS-2X-OC-PLUS/Specification"],
   ["msi-4070super-ventus-oc","MSI","GeForce RTX 4070 SUPER 12G VENTUS 2X OC","GeForce RTX 4070 SUPER 12G VENTUS 2X OC",2024,242,650,"16-pin","12 GB GDDR6X","https://www.msi.com/Graphics-Card/GeForce-RTX-4070-SUPER-12G-VENTUS-2X-OC/Specification"],
   ["msi-3060-ventus-oc","MSI","GeForce RTX 3060 VENTUS 2X 12G OC","GeForce RTX 3060 VENTUS 2X 12G OC",2021,235,550,"8-pin","12 GB GDDR6","https://www.msi.com/Graphics-Card/GeForce-RTX-3060-VENTUS-2X-12G-OC/Specification"],
@@ -39,9 +39,9 @@ const gpuBoardRows=[
   ["asus-prime-5070ti-16g","ASUS","Prime GeForce RTX 5070 Ti 16 GB","PRIME-RTX5070TI-16G",2025,304,750,"16-pin","16 GB GDDR7","https://www.asus.com/uk/motherboards-components/graphics-cards/prime/prime-rtx5070ti-16g/techspec/"],
   ["asus-prime-5070ti-o16g","ASUS","Prime GeForce RTX 5070 Ti 16 GB OC","PRIME-RTX5070TI-O16G",2025,304,750,"16-pin","16 GB GDDR7","https://www.asus.com/uk/motherboards-components/graphics-cards/prime/prime-rtx5070ti-o16g/techspec/"],
   ["asus-tuf-5080-o16g","ASUS","TUF Gaming GeForce RTX 5080 16 GB OC","TUF-RTX5080-O16G-GAMING",2025,348,850,"16-pin","16 GB GDDR7","https://www.asus.com/uk/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5080-o16g-gaming/techspec/"],
-  ["asus-tuf-4090-o24g","ASUS","TUF Gaming GeForce RTX 4090 24 GB OC","TUF-RTX4090-O24G-GAMING",2022,348.2,850,"16-pin","24 GB GDDR6X","https://www.asus.com/es/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4090-o24g-gaming/techspec/"],
+  ["asus-tuf-4090-o24g","ASUS","TUF Gaming GeForce RTX 4090 24 GB OC","TUF-RTX4090-O24G-GAMING",2022,348.2,850,"16-pin","24 GB GDDR6X","https://www.asus.com/es/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4090-o24g-gaming/techspec/","",{height:150,thickness:72.6}],
   ["asus-dual-4070s-o12g","ASUS","Dual GeForce RTX 4070 SUPER 12 GB OC","DUAL-RTX4070S-O12G",2024,267.01,750,"16-pin","12 GB GDDR6X","https://www.asus.com/uk/motherboards-components/graphics-cards/dual/dual-rtx4070s-o12g/techspec/"],
-  ["gigabyte-5070-gaming-oc","Gigabyte","GeForce RTX 5070 GAMING OC 12G","GV-N5070GAMING OC-12GD",2025,327,750,"16-pin","12 GB GDDR7","https://www.gigabyte.com/es/Graphics-Card/GV-N5070GAMING-OC-12GD/sp"],
+  ["gigabyte-5070-gaming-oc","Gigabyte","GeForce RTX 5070 GAMING OC 12G","GV-N5070GAMING OC-12GD",2025,327,750,"16-pin","12 GB GDDR7","https://www.gigabyte.com/es/Graphics-Card/GV-N5070GAMING-OC-12GD/sp","",{height:132,thickness:56}],
   ["gigabyte-5060-gaming-oc","Gigabyte","GeForce RTX 5060 GAMING OC 8G","GV-N5060GAMING OC-8GD",2025,281,550,"8-pin","8 GB GDDR7","https://www.gigabyte.com/es/Graphics-Card/GV-N5060GAMING-OC-8GD/sp"],
   ["gigabyte-5060-gaming-oc-v2","Gigabyte","GeForce RTX 5060 GAMING OC V2 8G","GV-N5060GAMING OCV2-8GD",null,281,550,"8-pin","8 GB GDDR7","https://www.gigabyte.com/es/Graphics-Card/GV-N5060GAMING-OCV2-8GD/sp"],
   ["gigabyte-rx9070xt-gaming-oc","Gigabyte","Radeon RX 9070 XT GAMING OC 16G","GV-R9070XTGAMING OC-16GD",2025,288,850,"3x8-pin","16 GB GDDR6","https://www.gigabyte.com/es/Graphics-Card/GV-R9070XTGAMING-OC-16GD/sp"],
@@ -57,8 +57,8 @@ const gpuBoardRows=[
   ["asrock-rx9070xt-steel-legend","ASRock","Radeon RX 9070 XT Steel Legend 16GB","RX9070XT SL 16G",2025,298,800,"2x8-pin","16 GB GDDR6","https://www.asrock.com/Graphics-Card/AMD/Radeon%20RX%209070%20XT%20Steel%20Legend%2016GB/"],
   ["asrock-rx7900xtx-phantom-gaming","ASRock","Radeon RX 7900 XTX Phantom Gaming 24GB OC","RX7900XTX PG 24GO",null,330,1000,"3x8-pin","24 GB GDDR6","https://pg.asrock.com/Graphics-Card/AMD/Radeon%20RX%207900%20XTX%20Phantom%20Gaming%2024GB%20OC/"],
   ["asrock-a380-challenger-itx","ASRock","Intel Arc A380 Challenger ITX 6GB OC","A380 CLI 6GO",2022,190,500,"8-pin","6 GB GDDR6","https://www.asrock.com/Graphics-Card/Intel/Intel%20Arc%20A380%20Challenger%20ITX%206GB%20OC/"],
-  ["sapphire-pulse-rx9070","Sapphire","PULSE Radeon RX 9070 16G","11349-03-20G",2025,280,650,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-16g-gddr6"],
-  ["sapphire-pulse-rx9070xt","Sapphire","PULSE Radeon RX 9070 XT 16G","11348-03-20G",2025,320,750,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-xt-16g-gddr6"],
+  ["sapphire-pulse-rx9070","Sapphire","PULSE Radeon RX 9070 16G","11349-03-20G",2025,280,650,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-16g-gddr6","",{height:120.25,thickness:51.5}],
+  ["sapphire-pulse-rx9070xt","Sapphire","PULSE Radeon RX 9070 XT 16G","11348-03-20G",2025,320,750,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-xt-16g-gddr6","",{height:120.25,thickness:61.6}],
   ["sapphire-pulse-rx7800xt","Sapphire","PULSE Radeon RX 7800 XT 16G","11330-02-20G",2023,280,700,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7800-xt-16g-gddr6"],
   ["sapphire-pulse-rx7700xt","Sapphire","PULSE Radeon RX 7700 XT 12G","11335-04-20G",2023,280,700,"2x8-pin","12 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7700-xt-12g-gddr6"],
   ["palit-5070-infinity3","Palit","GeForce RTX 5070 Infinity 3","NE75070019K9-GB2050S",2025,291.9,650,"16-pin","12 GB GDDR7","https://www.palit.com/palit/vgapro.php?id=5455&lang=esla&pn=NE75070019K9-GB2050S&tab=sp"],
@@ -89,8 +89,8 @@ const gpuBoardRows=[
   ["zotac-5070-solid-oc","Zotac","Gaming GeForce RTX 5070 SOLID OC 12 GB","ZT-B50700J-10A",2025,304.4,650,"16-pin","12 GB GDDR7","https://www.zotac.com/id/product/graphics_card/zotac-gaming-geforce-rtx-5070-solid-oc"]
 ];
 const boardConnectorLabel={'8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
-const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote=''])=>board(
-  id,brand,model,reference,source,{length,psuMin,connector},
+const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote='',dimensions={}])=>board(
+  id,brand,model,reference,source,{length,psuMin,connector,...dimensions},
   memory+' · '+String(length).replace('.',',')+' mm'+lengthNote+' · '+boardConnectorLabel[connector]+' · '+(brand==='XFX'?'Mínimo de fuente según XFX: ':brand+' recomienda ')+psuMin+' W',
   year??undefined
 ));

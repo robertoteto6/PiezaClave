@@ -32,8 +32,8 @@ export const realProducts=[
   part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023),
   part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024),
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022),
-  part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,psuMin:550,connector:'8-pin'},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W'),
-  part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,psuMin:750,connector:'16-pin'},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W'),
+  part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,height:123,thickness:50,psuMin:550,connector:'8-pin'},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W'),
+  part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin'},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W'),
   part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
   part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
   part('kingston-fury-16-3200','ram','Kingston','FURY Beast 16 GB DDR4-3200','KF432C16BBK2/16','https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf',{memory:'DDR4'},'2 × 8 GB · DDR4 · perfil XMP de 3200 MT/s CL16'),
@@ -50,7 +50,8 @@ realProducts.push(...cpuData,...gpuData,...platformData,...enclosureData,...x300
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
 export const realPresets={
   am5:realStarter,
-  am4:{...realStarter,cpu:'ryzen-5600',gpu:'asus-5060-dual-oc',board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-16-3200',psu:'corsair-rm650e-2025',case:'coolermaster-q300l'}
+  am4:{...realStarter,cpu:'ryzen-5600',gpu:'asus-5060-dual-oc',board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-16-3200',psu:'corsair-rm650e-2025',case:'coolermaster-q300l'},
+  sff:{...realStarter,board:'msi-mpg-b650i-edge-wifi',psu:'corsair-sf750-atx31',case:'coolermaster-nr200-black',cooler:'noctua-nh-u9s-chromax-black'}
 };
 const byId=new Map(realProducts.map(p=>[p.id,p]));
 export const realBrands=[...new Set(realProducts.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'es'));
@@ -82,6 +83,7 @@ const selectedSpec=(selection,type)=>{
   const part=byId.get(selection?.[type]);
   return part?.type===type&&!part.browseOnly?part.spec:undefined;
 };
+const casePsuForms=box=>box?.psuForms??(box?.psuForm?[box.psuForm]:[]);
 const clearanceFields=[
   ['gpu','length','maxGpu'],
   ['psu','length','maxPsu'],
@@ -94,7 +96,8 @@ export function realClearances(selection,{bottomFan=false}={}){
     const spec=selectedSpec(selection,type);
     const sizeMm=millimeters(spec?.[sizeKey]);
     const limitMm=millimeters(box?.[bottomFan&&type==='psu'?'maxPsuWithBottomFan':limitKey]);
-    const status=type==='psu'&&spec?.form&&box?.psuForm&&spec.form!==box.psuForm?'formato':
+    const formats=casePsuForms(box);
+    const status=type==='psu'&&spec?.form&&formats.length&&!formats.includes(spec.form)?'formato':
       sizeMm===null||limitMm===null?'no-documentado':'medido';
     const marginMm=status==='medido'?Number((limitMm-sizeMm).toFixed(2)):null;
     return {type,sizeMm,limitMm,marginMm,status};
@@ -138,7 +141,17 @@ export function realChecks(selection){
   }else if(ssd&&board&&!board.storage.includes(ssd.storage))issues.push('La placa no admite el formato o la interfaz de este SSD.');
   if(box&&board&&!box.forms.includes(board.form))issues.push('El formato de la placa no cabe en la caja.');
   if(box&&gpu&&gpu.length>box.maxGpu)issues.push('La gráfica supera la longitud admitida por la caja.');
-  if(box&&psu&&(psu.form!==box.psuForm||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
+  if(box&&gpu&&(Number.isFinite(box.maxGpuHeight)||Number.isFinite(box.maxGpuThickness))){
+    const pending=[];
+    for(const [key,limit,label] of [['height',box.maxGpuHeight,'altura'],['thickness',box.maxGpuThickness,'grosor']]){
+      if(!Number.isFinite(limit))continue;
+      if(!Number.isFinite(gpu[key]))pending.push(label);
+      else if(gpu[key]>limit)issues.push('La gráfica supera el límite de '+label+' de la caja.');
+    }
+    if(pending.length)warnings.push('Confirma las medidas pendientes de la gráfica ('+pending.join(' y ')+'): no están documentadas para esta variante.');
+    if(gpu.connector!=='none')warnings.push('Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.');
+  }
+  if(box&&psu&&(!casePsuForms(box).includes(psu.form)||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
   if(box&&cooler&&cooler.height>box.maxCooler)issues.push('El disipador supera la altura admitida por la caja.');
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;
@@ -180,12 +193,12 @@ export function realCandidateChecker(selection){
 export const realCompareLimit=3;
 const compareFields={
   cpu:[['Zócalo','socket']],
-  gpu:[['Longitud','length',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
+  gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
   board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Puertos SATA','sataPorts']],
   ram:[['Tipo de memoria','memory']],
   ssd:[['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],
-  case:[['Formatos de placa','forms'],['Formato de fuente','psuForm'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
+  case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
   cooler:[['Zócalos documentados','sockets'],['Altura','height',' mm']]
 };
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
@@ -198,7 +211,7 @@ export function realComparison(ids){
   const rows=[
     ['Referencia',parts.map(part=>part.reference)],
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
-    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(part.spec?.[key],unit))]),
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuForms'?casePsuForms(part.spec):part.spec?.[key],unit))]),
     ['Resumen de la ficha',parts.map(part=>part.summary)]
   ].filter(([,values])=>values.some(value=>value!==null));
   return {type,parts,rows};
@@ -217,7 +230,7 @@ export function realShoppingList(selection){
     ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
     '',
     'Espacio nominal en la caja:',
-    ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica',psu:'Fuente',cooler:'Disipador'}[row.type])+': '+realClearanceLabel(row)),
+    ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica (longitud)',psu:'Fuente',cooler:'Disipador'}[row.type])+': '+realClearanceLabel(row)),
     ...realClearances(safe,{bottomFan:true}).filter(row=>row.type==='psu'&&row.limitMm!==null)
       .map(row=>'- Fuente con ventilador inferior: '+realClearanceLabel(row)),
     'Verifica BIOS, QVL, holguras con cables y refrigeración antes de comprar.',

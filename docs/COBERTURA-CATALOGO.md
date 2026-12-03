@@ -15,8 +15,8 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 32 | 32 | 0 | 1 | 0 | 3 | 28 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 79 | 79 | 0 | 5 | 21 | 17 | 36 | ADATA, Crucial, Kingston, Lexar, Patriot, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 31 | 28 | 3 | 1 | 0 | 9 | 21 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
-| Cajas | 33 | 29 | 4 | 0 | 5 | 6 | 22 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
+| Fuentes | 34 | 31 | 3 | 1 | 0 | 9 | 24 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
+| Cajas | 34 | 30 | 4 | 0 | 5 | 6 | 23 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
 | Disipadores | 34 | 30 | 4 | 3 | 7 | 6 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
 
 <!-- coverage:end -->
@@ -37,6 +37,10 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Cajas y fuentes compactas
+
+Se añaden la [Cooler Master MasterBox NR200 original](https://www.coolermaster.com/es-global/products/masterbox-nr200.html) y las [Corsair SF750/SF850/SF1000 Platinum ATX 3.1](https://www.corsair.com/es/es/explorer/diy-builder/power-supply-units/sf750sf850sf1000-platinum-atx-31-everything-you-need-to-know/) en referencias europeas. La NR200P V2 es una caja distinta y sigue siendo informativa. Los límites de la NR200 corresponden al montaje horizontal de fábrica; no se promete encaje con radiadores, cables o montaje vertical. El número de cables PCIe se refiere a cables independientes, no terminales. Se documenta altura y grosor en ocho gráficas de ASUS, MSI, Gigabyte y Sapphire. Por ejemplo, la [Sapphire PULSE Radeon RX 9070 XT](https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-xt-16g-gddr6) mide 320 mm de largo pero 61,6 mm de grosor, que supera el límite de 60 mm de la NR200.
 
 ## Primer lote seleccionable de placas Mini-ITX
 

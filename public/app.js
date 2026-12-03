@@ -700,7 +700,7 @@ function setupRealCatalog(){
     compareIds=[];showComparison(true);search.focus();
   });
   function clearanceEntries(selection){
-    const base=realClearances(selection).map(row=>({...row,label:categories[row.type]}));
+    const base=realClearances(selection).map(row=>({...row,label:row.type==='gpu'?'Tarjeta gráfica (longitud)':categories[row.type]}));
     const withFan=realClearances(selection,{bottomFan:true}).find(row=>row.type==='psu');
     if(withFan.limitMm!==null){
       base.splice(2,0,{...withFan,label:'Fuente con ventilador inferior'});

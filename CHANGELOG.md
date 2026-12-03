@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.13 — en desarrollo
+
+- Ejemplo compacto Mini-ITX con Cooler Master NR200, tres fuentes Corsair SF y piezas reales. Distingue SFX y SFX-L de ATX.
+- La caja compacta comprueba altura y grosor de la gráfica, documentados ya para ocho modelos exactos; el conector y las medidas ausentes quedan por confirmar.
+
 ## v0.12 — en desarrollo
 
 - La ASRock X570 Phantom Gaming-ITX/TB3 pasa de ficha informativa a seleccionable con datos oficiales de anclaje y almacenamiento. El zócalo de CPU AM4 y el anclaje Intel LGA115x se verifican por separado.

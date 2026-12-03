@@ -205,6 +205,28 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('el ejemplo Mini-ITX muestra el conector pendiente y rechaza fuente ATX',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const preset=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
+  await preset.click();
+  const status=catalog.locator('#real-checks');
+  await expect(preset).toHaveAttribute('aria-pressed','true');
+  await expect(status).toContainText('conector de alimentación juntos');
+  await expect(status).not.toContainText('Incompatibilidades detectadas');
+  await page.reload();
+  await expect(preset).toHaveAttribute('aria-pressed','true');
+  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await expect(catalog.locator('#real-clearance-list')).toContainText('30 mm de margen nominal');
+  await expect(catalog.locator('#real-clearance-list')).toContainText('Tarjeta gráfica (longitud)');
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('11348-03-20G');
+  await expect(catalog.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/})).toHaveAccessibleDescription(/límite de grosor/);
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('CP-9020295-EU');
+  const atx=catalog.getByRole('button',{name:/Elegir Corsair RM750e/});
+  await expect(atx).toHaveAccessibleDescription(/fuente no encajan/);
+  await atx.click();
+  await expect(status).toContainText('fuente no encajan');
+});
 test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
