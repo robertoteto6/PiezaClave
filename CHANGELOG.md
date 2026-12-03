@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.39 - en desarrollo
+
+- La portada da prioridad a «Monta tu PC». Las ocho piezas actuales se ven juntas y se pueden cambiar desde su propio botón, con el catálogo filtrado por categoría y por opciones sin conflictos conocidos.
+- Las tarjetas del catálogo ocupan menos altura: la fuente oficial y la fecha comparten fila, y Elegir y Comparar quedan lado a lado. Se quita el botón de copiar enlace de cada ficha; los enlaces ya compartidos siguen abriendo el modelo.
+
 ## v0.38 - en desarrollo
 
 - Se añaden seis AIO de 240 mm de Cooler Master y NZXT. El configurador distingue el grosor de conjunto publicado del que se calcula sumando radiador y ventilador, y avisa si faltan por contar tornillos o salientes.

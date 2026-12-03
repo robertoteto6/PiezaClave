@@ -48,20 +48,35 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('la portada prioriza el catálogo real y separa el simulador',async ({page,isMobile})=>{
+test('la portada prioriza montar el PC y separa el simulador',async ({page,isMobile})=>{
   await page.goto(url);
   const hero=page.getByRole('region',{name:'Tu próximo PC gaming.'});
-  await expect(hero).toContainText('aún no mostramos ofertas de tiendas');
+  await expect(hero).toContainText('Todavía no mostramos ofertas de tiendas');
   const cartShort=page.locator('.mobile-cart a');
   await expect(cartShort).toBeHidden();
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const notice=page.locator('#demo-precios');
   expect(await notice.evaluate(el=>Boolean(document.querySelector('#catalogo-real').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await hero.getByRole('link',{name:'Montar mi PC'}).click();
+  await expect(page).toHaveURL(/#real-builder$/);
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
+  await expect(slots.getByRole('button')).toHaveCount(8);
+  const gpu=slots.getByRole('button',{name:/Cambiar Tarjeta gráfica/});
+  await expect(gpu).toContainText('RTX 5070');
+  await gpu.click();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await expect(search).toBeFocused();
+  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
+  await expect(catalog.locator('#real-compatible')).toHaveValue('warn');
+  await expect(gpu).toContainText('RTX 5070');
+  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await expect(gpu).toContainText('RTX 5060');
+  await catalog.getByRole('button',{name:'Limpiar filtros',exact:true}).click();
   await hero.getByRole('link',{name:'Explorar el catálogo real'}).click();
   await expect(page).toHaveURL(/#catalogo-real$/);
   await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
   await expect(cartShort).toBeHidden();
-  await catalog.getByRole('link',{name:'Ir al resumen de mi montaje'}).click();
+  await catalog.getByRole('link',{name:'Ver comprobaciones'}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
   await hero.getByRole('link',{name:'Probar el simulador demo'}).click();
   await expect(page).toHaveURL(/#demo-precios$/);
@@ -161,10 +176,25 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   await expect(page).not.toHaveURL(/pieza=/);
   await search.fill('mzv9p2t0bw');
   await expect(catalog.getByRole('article').first()).toContainText('990 PRO 2 TB');
-  await catalog.getByRole('button',{name:/Copiar enlace de ficha: Samsung 990 PRO 2 TB/}).click();
-  await expect(page.locator('#real-share-status')).toContainText(/Enlace de la ficha copiado|Copia el enlace seleccionado/);
-  const fallback=catalog.getByRole('textbox',{name:'Enlace a la ficha del componente'});
-  if(await fallback.isVisible())await expect(fallback).toHaveValue(new RegExp('pieza=samsung-990-pro-2tb'));
+  const card=catalog.getByRole('article').first();
+  const source=card.getByRole('link',{name:/Ficha oficial de Samsung 990 PRO 2 TB/});
+  const select=card.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  const compare=card.getByRole('button',{name:/Comparar ficha: Samsung 990 PRO 2 TB/});
+  await expect(card.getByRole('button',{name:/Copiar enlace/i})).toHaveCount(0);
+  await expect(source).toHaveAttribute('href',/^https:\/\//);
+  await expect(source).toHaveAttribute('target','_blank');
+  await expect(card).toContainText('Revisada:');
+  const limits=await card.boundingBox(), add=await select.boundingBox(), cmp=await compare.boundingBox();
+  expect(Math.abs(add.y-cmp.y)).toBeLessThan(1);
+  expect(add.height).toBeGreaterThanOrEqual(44);
+  expect(cmp.height).toBeGreaterThanOrEqual(44);
+  expect(add.x+add.width).toBeLessThanOrEqual(cmp.x);
+  expect(cmp.x+cmp.width).toBeLessThanOrEqual(limits.x+limits.width);
+  await compare.click();
+  await expect(compare).toHaveAttribute('aria-pressed','true');
+  await select.click();
+  await expect(select).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('list',{name:'Piezas de mi PC'})).toContainText('Samsung 990 PRO 2 TB');
 });
 test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y no cambia por sí solo el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');

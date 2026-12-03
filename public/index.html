@@ -13,7 +13,7 @@
   <div class="shell">
     <header class="masthead">
       <a href="/" class="brand" aria-label="PiezaClave, inicio"><span class="brand-mark" aria-hidden="true">↗</span> Pieza<span>Clave</span></a>
-      <nav class="top-nav" aria-label="Secciones"><a href="#catalogo-real">Catálogo real</a><a href="#demo-precios">Simulador demo</a><a href="#premontados">Premontados demo</a></nav>
+      <nav class="top-nav" aria-label="Secciones"><a href="#real-builder">Monta tu PC</a><a href="#catalogo-real">Catálogo real</a><a href="#demo-precios">Simulador demo</a><a href="#premontados">Premontados demo</a></nav>
       <span class="tag"><i aria-hidden="true"></i> Catálogo técnico</span>
     </header>
     <main>
@@ -21,9 +21,10 @@
         <div class="hero-copy">
           <p class="eyebrow"><span aria-hidden="true"></span> EL CONFIGURADOR PARA ESPAÑA</p>
           <h1 id="hero-title">Tu próximo <em>PC gaming.</em></h1>
-          <p class="lede">Elige componentes reales y comprueba su compatibilidad básica. El simulador de precios usa datos ficticios: aún no mostramos ofertas de tiendas.</p>
+          <p class="lede">Configura tu equipo pieza a pieza y comprueba si encaja antes de comprar. Todavía no mostramos ofertas de tiendas.</p>
           <div class="hero-actions">
-            <a class="cta" href="#catalogo-real">Explorar el catálogo real <span aria-hidden="true">↘</span></a>
+            <a class="cta" href="#real-builder">Montar mi PC <span aria-hidden="true">↘</span></a>
+            <a class="hero-secondary" href="#catalogo-real">Explorar el catálogo real</a>
             <a class="hero-secondary" href="#demo-precios">Probar el simulador demo</a>
           </div>
         </div>
@@ -72,14 +73,33 @@
           <figcaption><span></span> ILUSTRACIÓN · MONTAJE DE EJEMPLO</figcaption>
         </figure>
       </section>
-      <section class="premade" id="catalogo-real" aria-labelledby="real-title" tabindex="-1">
-        <p class="eyebrow"><span aria-hidden="true"></span> 01 / CATÁLOGO REAL</p>
-        <h2 id="real-title">Componentes reales</h2>
+      <section class="premade real-workspace" aria-labelledby="real-title">
+        <div class="real-builder" id="real-builder" aria-labelledby="real-builder-title" tabindex="-1">
+          <div class="real-builder-head">
+            <div>
+              <p class="eyebrow"><span aria-hidden="true"></span> 01 / CONFIGURADOR</p>
+              <h2 id="real-builder-title">Monta tu PC</h2>
+            </div>
+            <a class="real-builder-check" href="#real-build-title">Comprobar el montaje</a>
+          </div>
+          <p class="subtle">Cambia cualquier pieza o empieza con un ejemplo. Tu selección se guarda en este navegador.</p>
+          <ul class="real-build-slots" id="real-build-slots" aria-label="Piezas de mi PC"></ul>
+          <div class="real-builder-presets"><span>Montajes de ejemplo</span>
+            <div class="real-preset-controls" role="group" aria-label="Montajes reales de ejemplo">
+              <button type="button" class="button muted" data-real-preset="am5">AM5 · RTX 5070</button>
+              <button type="button" class="button muted" data-real-preset="am4">AM4 · RTX 5060</button>
+              <button type="button" class="button muted" data-real-preset="sff">Mini-ITX · RTX 5070</button>
+            </div>
+          </div>
+        </div>
+        <div id="catalogo-real" class="real-catalog-anchor" tabindex="-1">
+          <h2 id="real-title">Componentes reales</h2>
+        </div>
         <p class="real-coverage subtle" id="real-coverage" hidden></p>
         <p class="subtle">Explora componentes actuales y de generaciones anteriores. Algunos modelos solo tienen ficha informativa: faltan datos de la variante para comprobar el montaje. No se muestran precios ni disponibilidad.</p>
         <nav class="real-entry-links" aria-label="Accesos del catálogo real">
-          <a href="#real-build-title">Ir al resumen de mi montaje</a>
-          <a href="#demo-precios">Ir al simulador demo</a>
+          <a href="#real-builder">Volver a mi montaje</a>
+          <a href="#real-build-title">Ver comprobaciones</a>
         </nav>
         <div class="real-layout">
           <div class="real-browser">
@@ -136,8 +156,6 @@
               <ul id="real-filter-chips" aria-labelledby="real-active-filters-label"></ul>
             </div>
             <p class="subtle" id="real-compat-filter-status" hidden></p>
-            <p class="subtle" id="real-share-status" role="status"></p>
-            <input id="real-share-link" type="url" aria-label="Enlace a la ficha del componente" readonly hidden>
             <nav class="real-paging" id="real-paging" aria-label="Páginas del catálogo" hidden>
               <button type="button" class="button muted" id="real-prev" aria-controls="real-parts">Anterior</button>
               <span id="real-page-label"></span>
@@ -172,8 +190,7 @@
             <div class="real-grid" id="real-parts"></div>
           </div>
           <aside class="cart real-build" aria-labelledby="real-build-title">
-            <h3 id="real-build-title" tabindex="-1">Montaje con piezas reales</h3>
-            <p class="subtle">Empieza con un ejemplo o elige las piezas por separado. La selección se guarda en este navegador.</p>
+            <h3 id="real-build-title" tabindex="-1">Comprueba tu montaje</h3>
             <div class="real-shared-build" id="real-shared-build" hidden>
               <p class="subtle" id="real-shared-description"></p>
               <details id="real-shared-preview" hidden>
@@ -185,11 +202,6 @@
                 <button type="button" class="button muted" id="real-shared-load" hidden>Cargar montaje del enlace</button>
                 <button type="button" class="button muted" id="real-shared-dismiss">Cerrar enlace</button>
               </div>
-            </div>
-            <div class="real-preset-controls" role="group" aria-label="Montajes reales de ejemplo">
-              <button type="button" class="button muted" data-real-preset="am5">AM5 · RTX 5070</button>
-              <button type="button" class="button muted" data-real-preset="am4">AM4 · RTX 5060</button>
-              <button type="button" class="button muted" data-real-preset="sff">Mini-ITX · RTX 5070</button>
             </div>
             <details><summary>Ver las piezas seleccionadas</summary><ul id="real-summary"></ul></details>
             <details class="real-saved" id="real-saved">

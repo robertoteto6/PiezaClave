@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -744,21 +744,8 @@ function setupRealCatalog(){
     realSavedStatus.textContent=saved?'Montaje real guardado: '+name+'.':'Guardado solo para esta sesión: el navegador no permite guardarlo en el dispositivo.';
   });
   drawRealSaved();
-  const clear=$('#real-clear'), shareStatus=$('#real-share-status'), shareLink=$('#real-share-link');
+  const clear=$('#real-clear');
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
-  async function copyPart(id){
-    const url=catalogPartUrl(id,location.href);
-    if(!url)return;
-    shareLink.hidden=true;
-    try{
-      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
-      await navigator.clipboard.writeText(url);
-      shareStatus.textContent='Enlace de la ficha copiado.';
-    }catch{
-      shareLink.value=url;shareLink.hidden=false;shareLink.focus();shareLink.select();
-      shareStatus.textContent='Copia el enlace seleccionado.';
-    }
-  }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
     option.value=type;
@@ -949,6 +936,32 @@ function setupRealCatalog(){
     const limit=realById.get(chosen.case)?.spec?.maxGpu;
     return Number.isFinite(limit)&&limit>0?limit:null;
   }
+  const buildSlots=$('#real-build-slots');
+  function showBuildSlots(){
+    if(!buildSlots.children.length){
+      for(const [type,categoryLabel] of Object.entries(categories)){
+        const item=node('li');
+        const change=node('button','','real-slot');
+        change.type='button';
+        change.dataset.type=type;
+        change.setAttribute('aria-controls','real-parts');
+        const head=node('span','','real-slot-top');
+        const arrow=node('span','Cambiar ↗','real-slot-action');
+        arrow.setAttribute('aria-hidden','true');
+        head.append(node('span',categoryLabel),arrow);
+        change.append(head,node('strong','','real-slot-model'));
+        change.addEventListener('click',()=>browseAlternatives(type));
+        item.append(change);
+        buildSlots.append(item);
+      }
+    }
+    for(const change of buildSlots.querySelectorAll('button')){
+      const type=change.dataset.type;
+      const model=partName(realById.get(chosen[type]));
+      change.querySelector('.real-slot-model').textContent=model;
+      change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model);
+    }
+  }
   function showSelection(){
     const caseLimit=category.value==='gpu'?caseGpuLimit():null;
     gpuCaseAction.hidden=caseLimit===null;
@@ -960,6 +973,7 @@ function setupRealCatalog(){
       button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
     }
     const current=realChecks(chosen);
+    showBuildSlots();
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));
@@ -1077,45 +1091,43 @@ function setupRealCatalog(){
     $('#real-next').disabled=page===pages;
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
-      const source=node('a','Ficha oficial de '+part.brand);
+      const meta=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
+      const title=node('h3',partName(part));
+      const detail=node('p',part.summary);
+      const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
-      source.setAttribute('aria-label','Ficha oficial de '+part.brand+' '+part.model+' (abre otra pestaña)');
-      const foot=node('div','','real-card-foot');foot.append(source);
-      if(catalogPartUrl(part.id,location.href)){
-        const share=node('button','Copiar enlace de ficha','button muted real-share');
-        share.type='button';
-        share.setAttribute('aria-label','Copiar enlace de ficha: '+part.brand+' '+part.model);
-        share.addEventListener('click',()=>copyPart(part.id));
-        foot.append(share);
-      }
-      const compare=node('button','Comparar ficha','button muted real-compare-toggle');
+      source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');
+      const verifyDate=realCheckedOn.split('-').reverse().join('/');
+      const evidence=node('div','','real-card-evidence');
+      evidence.append(source,node('small','Revisada: '+verifyDate));
+      const actions=node('div','','real-card-actions');
+      const compare=node('button','Comparar','button muted real-compare-toggle');
       compare.type='button';compare.dataset.compareId=part.id;
       compare.setAttribute('aria-label','Comparar ficha: '+partName(part));
       compare.addEventListener('click',()=>changeComparison(part.id));
-      foot.append(compare);
-      const row=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
-      const detail=node('p',part.summary);
-      const verifyDate=realCheckedOn.split('-').reverse().join('/');
-      const checked=node('small','Ficha revisada el '+verifyDate);
+      card.append(meta,title,detail);
       if(part.browseOnly){
-        card.append(row,node('h3',part.brand+' '+part.model),detail,checked,
-          node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'),foot);
-        return card;
+        card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));
+      }else{
+        const hint=node('small','','real-hint');
+        hint.id='real-hint-'+part.id;
+        card.append(hint);
+        const select=node('button','Elegir','button muted real-select');
+        select.type='button';select.dataset.realId=part.id;
+        select.setAttribute('aria-label','Elegir '+partName(part)+' para el montaje real');
+        select.setAttribute('aria-describedby',hint.id);
+        select.addEventListener('click',()=>setSelection({...chosen,[part.type]:part.id}));
+        actions.append(select);
       }
-      const select=node('button','Elegir para el montaje real','button muted real-select');
-      select.type='button';select.dataset.realId=part.id;
-      select.setAttribute('aria-label','Elegir '+part.brand+' '+part.model+' para el montaje real');
-      select.addEventListener('click',()=>setSelection({...chosen,[part.type]:part.id}));
-      const hint=node('small','','real-hint');
-      hint.id='real-hint-'+part.id;
-      select.setAttribute('aria-describedby',hint.id);
-      foot.append(select);
-      card.append(row,node('h3',part.brand+' '+part.model),detail,checked,hint,foot);
+      actions.append(compare);
+      const foot=node('div','','real-card-foot');
+      foot.append(evidence,actions);
+      card.append(foot);
       return card;
     }));
     showSelection();
   }
-  const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
+  const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
     search.value='';category.value='';storage.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
