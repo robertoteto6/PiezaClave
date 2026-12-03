@@ -24,7 +24,10 @@
               <p class="eyebrow"><span aria-hidden="true"></span> 01 / CONFIGURADOR</p>
               <h1 id="real-builder-title">Monta tu PC</h1>
             </div>
-            <a class="real-builder-check" href="#real-build-title">Comprobar el montaje</a>
+            <div class="real-builder-health-row">
+              <p class="real-builder-health" id="real-builder-health" role="status"></p>
+              <a class="real-builder-check" href="#real-build-title">Comprobar el montaje</a>
+            </div>
           </div>
           <p class="subtle">Cambia cualquier pieza o empieza con un ejemplo. Tu selección se guarda en este navegador.</p>
           <ul class="real-build-slots" id="real-build-slots" aria-label="Piezas de mi PC"></ul>
@@ -183,7 +186,7 @@
               <ul id="real-diff-parts" class="saved-build-list" aria-label="Piezas que cambian"></ul>
               <div id="real-diff-checks" aria-label="Comprobaciones por montaje"></div>
             </details>
-            <div id="real-checks" role="status"></div>
+            <div id="real-checks"></div>
             <details class="real-clearances">
               <summary>Ver qué espacio queda en la caja</summary>
               <p class="subtle">Restamos el tamaño de la pieza al límite publicado de la caja. Confirma la holgura real con cables, ventiladores y radiadores instalados. El grosor y la altura de la gráfica se revisan solo cuando ambas fichas publican las medidas necesarias.</p>

@@ -87,6 +87,28 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   if(isMobile)await expect(cartShort).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('el estado del montaje enlaza a las alternativas de cada pieza incompatible',async ({page})=>{
+  await page.goto(url);
+  const health=page.locator('#real-builder-health');
+  await expect(health).toHaveText('Sin conflictos detectados');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('100-100000927BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).click();
+  await expect(health).toContainText('conflicto');
+  await page.getByRole('link',{name:'Comprobar el montaje',exact:true}).click();
+  await expect(page).toHaveURL(/#real-build-title$/);
+  const issue=page.locator('#real-checks li').filter({hasText:'El procesador y la placa usan zócalos distintos.'});
+  await expect(issue.getByRole('button',{name:'Ver alternativas de Placa base'})).toBeVisible();
+  await issue.getByRole('button',{name:'Ver alternativas de Procesador'}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('cpu');
+  await expect(catalog.locator('#real-replace-current')).toHaveText('AMD Ryzen 5 5600');
+  await search.fill('100-100001015BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 7600/}).click();
+  await expect(health).toHaveText('Sin conflictos detectados');
+  await expect(issue).toHaveCount(0);
+});
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
   await page.goto(url);
   await page.getByRole('navigation',{name:'Secciones'}).getByRole('link',{name:'Catálogo real',exact:true}).click();

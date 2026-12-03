@@ -997,7 +997,7 @@ function setupRealCatalog(){
       const preset=realPresets[button.dataset.realPreset];
       button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
     }
-    const current=realChecks(chosen);
+    const current=realChecks(chosen,{includeIssueDetails:true});
     showBuildSlots();
     showReplacement();
     for(const button of grid.querySelectorAll('button[data-real-id]')){
@@ -1025,10 +1025,28 @@ function setupRealCatalog(){
       return row;
     }));
     const {issues,warnings,count}=current;
+    const health=$('#real-builder-health');
+    const summary=issues.length?(issues.length===1?'1 conflicto':issues.length+' conflictos'):
+      warnings.length?(warnings.length===1?'1 comprobación pendiente':warnings.length+' comprobaciones pendientes'):'Sin conflictos detectados';
+    health.dataset.level=issues.length?'issue':warnings.length?'pending':'ok';
+    if(health.textContent!==summary)health.textContent=summary;
     const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
       warnings.length?'Quedan datos por comprobar.':'Sin conflictos en las comprobaciones básicas.';
     const status=node('p',label,'real-check-label');
-    const list=node('ul');list.append(...issues.map(issue=>node('li',issue)));
+    const list=node('ul','','real-issue-list');
+    for(const {message,types} of current.issueDetails){
+      const item=node('li');
+      const actions=node('div','','real-issue-actions');
+      for(const type of types){
+        const button=node('button',categories[type],'button muted');
+        button.type='button';
+        button.setAttribute('aria-label','Ver alternativas de '+categories[type]);
+        button.addEventListener('click',()=>browseAlternatives(type));
+        actions.append(button);
+      }
+      item.append(node('span',message),actions);
+      list.append(item);
+    }
     const pending=node('ul','','real-pending');pending.append(...warnings.map(note=>node('li',note)));
     const bios=realBiosEvidence(chosen);
     const biosLink=node('p');

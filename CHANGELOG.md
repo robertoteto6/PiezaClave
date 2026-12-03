@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.42 - en desarrollo
+
+- El configurador muestra si hay incompatibilidades o comprobaciones pendientes. Cada conflicto ofrece acceso a las alternativas de las piezas implicadas sin sustituirlas automáticamente.
+
 ## v0.41 - en desarrollo
 
 - La portada abre directamente en «Monta tu PC», sin el banner de presentación. La navegación del encabezado sigue disponible también en móvil.

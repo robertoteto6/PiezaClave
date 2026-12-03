@@ -157,15 +157,19 @@ export function realClearanceLabel(row){
   if(row.marginMm===0)return 'Sin margen nominal';
   return row.marginMm<0?'Supera el límite en '+formatRealMm(-row.marginMm):formatRealMm(row.marginMm)+' de margen nominal';
 }
-export function realChecks(selection){
+export function realChecks(selection,{includeIssueDetails=false}={}){
   const piece=type=>selectedSpec(selection,type);
   const cpu=piece('cpu'), gpu=piece('gpu'), board=piece('board'), ram=piece('ram'), ssd=piece('ssd'), psu=piece('psu'), box=piece('case'), cooler=piece('cooler');
-  const issues=[], warnings=[];
-  if(cpu&&board&&cpu.socket!==board.socket)issues.push('El procesador y la placa usan zócalos distintos.');
+  const issues=[], warnings=[], issueDetails=includeIssueDetails?[]:null;
+  function addIssue(types,message){
+    issues.push(message);
+    if(issueDetails)issueDetails.push({message,types:types.filter(type=>piece(type))});
+  }
+  if(cpu&&board&&cpu.socket!==board.socket)addIssue(["cpu","board"],'El procesador y la placa usan zócalos distintos.');
   if(cpu&&board&&cpu.socket===board.socket&&cpu.platform&&board.platform&&board.platform!=='intel-10-only'&&cpu.platform!==board.platform)
-    issues.push('El chipset de la placa no corresponde a la generación del procesador.');
+    addIssue(["cpu","board"],'El chipset de la placa no corresponde a la generación del procesador.');
   if(cpu&&board&&cpu.socket===board.socket&&board.platform==='intel-10-only'){
-    if(cpu.generation>10)issues.push('La placa solo admite procesadores Intel de 10.ª generación.');
+    if(cpu.generation>10)addIssue(["cpu","board"],'La placa solo admite procesadores Intel de 10.ª generación.');
     if(!cpu.generation)warnings.push('Confirma que el procesador es compatible con la placa Intel de 10.ª generación.');
   }
   if(cpu&&board&&cpu.socket==='LGA1151'&&board.socket==='LGA1151'&&(!cpu.platform||!board.platform))
@@ -177,88 +181,88 @@ export function realChecks(selection){
     const boardModel=board?byId.get(selection.board)?.model??'':'';
     const cpuModel=cpu?byId.get(selection.cpu)?.model??'':'';
     if(/\b(?:H810|B860|Q870|W880|Z890)\b/i.test(boardModel)||/^Core Ultra [579] [12]\d{2}/i.test(cpuModel))
-      issues.push('G.Skill declara que esta referencia de RAM no es compatible con Intel Core Ultra 100/200 ni con chipsets Intel de la serie 800.');
+      addIssue(["ram","cpu","board"],'G.Skill declara que esta referencia de RAM no es compatible con Intel Core Ultra 100/200 ni con chipsets Intel de la serie 800.');
   }
   if(ram&&board){
-    if(ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
+    if(ram.memory!==board.memory)addIssue(["ram","board"],'La memoria no coincide con la generación DDR de la placa.');
     if(Number.isInteger(ram.moduleCount)){
       if(Number.isInteger(board.dimmSlots)&&ram.moduleCount>board.dimmSlots)
-        issues.push('El kit trae '+ram.moduleCount+' módulos de RAM, pero la placa solo dispone de '+board.dimmSlots+' ranuras.');
+        addIssue(["ram","board"],'El kit trae '+ram.moduleCount+' módulos de RAM, pero la placa solo dispone de '+board.dimmSlots+' ranuras.');
       else if(board.dimmSlots===undefined&&ram.moduleCount>2)
         warnings.push('Confirma que la placa tenga '+ram.moduleCount+' ranuras de RAM libres para este kit.');
     }
   }
   if(ssd&&['SATA 3.5','SATA 2.5'].includes(ssd.storage)){
-    if(board?.sataPorts===0)issues.push('La placa no dispone de un puerto SATA para esta unidad.');
+    if(board?.sataPorts===0)addIssue(["ssd","board"],'La placa no dispone de un puerto SATA para esta unidad.');
     else if(board&&board.sataPorts===undefined)warnings.push('Confirma que queda un puerto SATA libre en la placa.');
     const bays=ssd.storage==='SATA 3.5'?box?.driveBays35:box?.driveBays25;
-    if(bays===0)issues.push('La caja no admite el formato de esta unidad SATA.');
+    if(bays===0)addIssue(["ssd","case"],'La caja no admite el formato de esta unidad SATA.');
     else if(box&&bays===undefined)warnings.push('Confirma que la caja tiene una bahía adecuada para esta unidad SATA.');
-    if(psu?.sataPower===false)issues.push('La fuente no tiene alimentación SATA para esta unidad.');
+    if(psu?.sataPower===false)addIssue(["ssd","psu"],'La fuente no tiene alimentación SATA para esta unidad.');
     else if(psu&&psu.sataPower===undefined)warnings.push('Confirma que la fuente incluye un cable de alimentación SATA.');
   }else if(ssd?.storage==='M.2 SATA 2280'&&board){
     const support=board.sataM2Sizes;
     if(support===undefined)warnings.push('Confirma que una ranura M.2 de la placa admita SATA y formato 2280; el soporte NVMe no basta.');
-    else if(!support.includes(2280))issues.push('La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.');
-  }else if(ssd&&board&&!board.storage.includes(ssd.storage))issues.push('La placa no admite el formato o la interfaz de este SSD.');
-  if(box&&board&&!box.forms.includes(board.form))issues.push('El formato de la placa no cabe en la caja.');
-  if(box&&gpu&&gpu.length>box.maxGpu)issues.push('La gráfica supera la longitud admitida por la caja.');
+    else if(!support.includes(2280))addIssue(["ssd","board"],'La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.');
+  }else if(ssd&&board&&!board.storage.includes(ssd.storage))addIssue(["ssd","board"],'La placa no admite el formato o la interfaz de este SSD.');
+  if(box&&board&&!box.forms.includes(board.form))addIssue(["board","case"],'El formato de la placa no cabe en la caja.');
+  if(box&&gpu&&gpu.length>box.maxGpu)addIssue(["gpu","case"],'La gráfica supera la longitud admitida por la caja.');
   if(box&&gpu&&(Number.isFinite(box.maxGpuHeight)||Number.isFinite(box.maxGpuThickness))){
     const pending=[];
     for(const [key,limit,label] of [['height',box.maxGpuHeight,'altura'],['thickness',box.maxGpuThickness,'grosor']]){
       if(!Number.isFinite(limit))continue;
       if(!Number.isFinite(gpu[key]))pending.push(label);
-      else if(gpu[key]>limit)issues.push('La gráfica supera el límite de '+label+' de la caja.');
+      else if(gpu[key]>limit)addIssue(["gpu","case"],'La gráfica supera el límite de '+label+' de la caja.');
     }
     if(pending.length)warnings.push('Confirma las medidas pendientes de la gráfica ('+pending.join(' y ')+'): no están documentadas para esta variante.');
     if(gpu.connector!=='none')warnings.push('Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.');
   }
   if(box&&psu){
     if(!casePsuForms(box).includes(psu.form)||(Number.isFinite(box.maxPsu)&&psu.length>box.maxPsu))
-      issues.push('El formato o la longitud de la fuente no encajan en la caja.');
+      addIssue(["psu","case"],'El formato o la longitud de la fuente no encajan en la caja.');
     else if(!Number.isFinite(box.maxPsu))warnings.push('Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.');
   }
   if(box&&cooler&&!cooler.radiatorClass&&cooler.height>box.maxCooler)
-    issues.push('El disipador supera la altura admitida por la caja.');
+    addIssue(["cooler","case"],'El disipador supera la altura admitida por la caja.');
   if(ram&&Number.isFinite(cooler?.ramMax)){
     const moduleHeight=ram.heightMm;
     if(!Number.isFinite(moduleHeight))
       warnings.push('Confirma la altura de los módulos RAM: el montaje de serie del disipador admite hasta '+formatRealMm(cooler.ramMax)+'.');
     else if(moduleHeight>cooler.ramMax){
       if(moduleHeight>cooler.alternateRamMax)
-        issues.push('La RAM de '+formatRealMm(moduleHeight)+' supera los '+formatRealMm(cooler.alternateRamMax)+' del modo con más espacio documentado para este disipador.');
+        addIssue(["ram","cooler"],'La RAM de '+formatRealMm(moduleHeight)+' supera los '+formatRealMm(cooler.alternateRamMax)+' del modo con más espacio documentado para este disipador.');
       else if(Number.isFinite(box?.maxCooler)&&cooler.alternateHeight>box.maxCooler&&cooler.height<=box.maxCooler)
-        issues.push('La RAM de '+formatRealMm(moduleHeight)+' necesita otra posición del ventilador; ese montaje mide '+formatRealMm(cooler.alternateHeight)+' y supera la altura admitida por la caja.');
+        addIssue(["ram","cooler","case"],'La RAM de '+formatRealMm(moduleHeight)+' necesita otra posición del ventilador; ese montaje mide '+formatRealMm(cooler.alternateHeight)+' y supera la altura admitida por la caja.');
       else if(!Number.isFinite(box?.maxCooler)||cooler.height<=box.maxCooler)
         warnings.push('La RAM de '+formatRealMm(moduleHeight)+' no cabe con el ventilador de serie. Opción documentada: '+cooler.alternateFan+'. Altura resultante: '+formatRealMm(cooler.alternateHeight)+'. '+(Number.isFinite(box?.maxCooler)?'Comprueba el encaje en la placa.':'Confirma el espacio disponible en la caja y la placa.'));
     }
   }
   const radiator=radiatorFit(cooler,box);
-  if(radiator?.status==='unlisted')issues.push('La caja no admite un radiador de '+radiator.size+' mm nominales en las posiciones documentadas.');
+  if(radiator?.status==='unlisted')addIssue(["cooler","case"],'La caja no admite un radiador de '+radiator.size+' mm nominales en las posiciones documentadas.');
   if(radiator?.status==='unknown')warnings.push('Confirma que la caja admita un radiador de '+radiator.size+' mm nominales; no hay posiciones verificadas.');
-  if(radiator?.status==='dimensions')issues.push('El radiador y su montaje de serie superan los límites de la caja: '+radiator.failures.join('; ')+'.');
+  if(radiator?.status==='dimensions')addIssue(["cooler","case"],'El radiador y su montaje de serie superan los límites de la caja: '+radiator.failures.join('; ')+'.');
   if(radiator?.status==='positions')warnings.push('Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. '+(radiator.fitNotes.length?radiator.fitNotes.join('; ')+'. ':'')+'Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
   if(box?.gpuSlotNote&&gpu)warnings.push(box.gpuSlotNote);
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;
-    if(fit?.rejected?.includes(selection.cooler))issues.push('El fabricante del disipador descarta el encaje con esta placa.');
+    if(fit?.rejected?.includes(selection.cooler))addIssue(["cooler","board"],'El fabricante del disipador descarta el encaje con esta placa.');
     else if(!board.coolerMount.some(socket=>cooler.sockets.includes(socket)))
-      issues.push('La placa requiere anclaje de disipador Intel LGA115x aunque utilice un procesador AMD AM4.');
+      addIssue(["cooler","board"],'La placa requiere anclaje de disipador Intel LGA115x aunque utilice un procesador AMD AM4.');
     else if(!fit?.confirmed?.includes(selection.cooler))
       warnings.push('El anclaje coincide; confirma el espacio alrededor del zócalo en la lista de compatibilidad de la placa o del disipador.');
-  }else if(cooler&&cpu&&!cooler.sockets.includes(cpu.socket))issues.push('El disipador no incluye anclaje para ese zócalo.');
+  }else if(cooler&&cpu&&!cooler.sockets.includes(cpu.socket))addIssue(["cooler","cpu"],'El disipador no incluye anclaje para ese zócalo.');
   if(gpu&&psu){
     const brand=byId.get(selection.gpu).brand;
-    if(psu.watts<gpu.psuMin)issues.push('La fuente queda por debajo '+(gpu.psuBasis||brand==='XFX'?'del mínimo de ':'de la recomendación de ')+brand+' para esa gráfica.');
+    if(psu.watts<gpu.psuMin)addIssue(["psu","gpu"],'La fuente queda por debajo '+(gpu.psuBasis||brand==='XFX'?'del mínimo de ':'de la recomendación de ')+brand+' para esa gráfica.');
     else if(gpu.psuRecommended&&psu.watts<gpu.psuRecommended)
       warnings.push('La fuente alcanza el mínimo, pero '+brand+' recomienda '+gpu.psuRecommended+' W para esa gráfica.');
   }
   if(gpu&&psu){
     const power=gpuPowerEvidence(gpu.connector,psu);
-    if(power==='mismatch')issues.push('La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
+    if(power==='mismatch')addIssue(["psu","gpu"],'La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
     if(power==='unknown')warnings.push('Confirma el tipo y el número de cables PCIe independientes para esta gráfica.');
   }
-  return {issues,warnings,count:[cpu,gpu,board,ram,ssd,psu,box,cooler].filter(Boolean).length};
+  return {issues,warnings,...(issueDetails?{issueDetails}:{}),count:[cpu,gpu,board,ram,ssd,psu,box,cooler].filter(Boolean).length};
 }
 export function realCandidateChecker(selection){
   const snapshot={...selection};

@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('las comprobaciones indican las piezas implicadas sin cambiar el resultado anterior',()=>{
+  const chosen={...realStarter,cpu:'ryzen-5600'};
+  const plain=realChecks(chosen);
+  const detailed=realChecks(chosen,{includeIssueDetails:true});
+  assert.deepEqual(detailed.issues,plain.issues);
+  assert.deepEqual(detailed.issueDetails.map(issue=>issue.message),plain.issues);
+  const socket=detailed.issueDetails.find(issue=>issue.message.includes('zócalos distintos'));
+  assert.deepEqual(socket.types,['cpu','board']);
+  assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
+});
 test('distingue la suma nominal del grosor medido en plano para los AIO de 240 mm',()=>{
   const black='coolermaster-masterliquid-atmos-ii-240-black', white='coolermaster-masterliquid-atmos-ii-240-white';
   const compact={...realPresets.sff,case:'lianli-a4-h2ox5-black',cooler:black};
