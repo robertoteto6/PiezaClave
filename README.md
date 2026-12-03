@@ -29,7 +29,7 @@ Si es tu primera vez, elige un montaje de ejemplo: las tarjetas muestran platafo
 
 **Componentes reales** añade una segunda zona a la web: fichas oficiales por referencia exacta, buscador, categorías y dos montajes AM4/AM5 que puedes editar. Las comprobaciones técnicas son básicas. La selección queda en este navegador y puedes descargar una lista con las referencias y fichas; no se mezcla con la cesta, los precios ni los premontados ficticios.
 
-[Fuentes, referencias, reglas y guía de mantenimiento del catálogo](docs/CATALOGO.md)
+[Fuentes, referencias, reglas y guía de mantenimiento del catálogo](docs/CATALOGO.md) · [Cobertura por marca y años](docs/COBERTURA-CATALOGO.md)
 
 ## Flujo de trabajo
 

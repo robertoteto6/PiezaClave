@@ -13,4 +13,5 @@ for(const dir of ['public','lib','test','scripts']){
   for(const item of entries.filter(x=>/\.m?js$/.test(x)))run(['--check',dir+'/'+item]);
 }
 run(['--check','server.mjs']);
+run(['scripts/catalog-coverage.mjs','--check']);
 run(['--test']);

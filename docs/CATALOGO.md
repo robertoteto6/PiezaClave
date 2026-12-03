@@ -1,5 +1,7 @@
 # Catálogo técnico de componentes reales
 
+Consulta [la cobertura por marcas y años](COBERTURA-CATALOGO.md) para el inventario ampliado. Algunas fichas se publican solo para consulta porque no tienen datos suficientes para las comprobaciones del montaje.
+
 Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. El montaje real y su selección local no comparten precios, persistencia, enlaces de montaje ni IDs con el simulador.
 
 ## Qué se comprueba
@@ -10,7 +12,7 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 | Memoria / placa | Generación DDR, no velocidad garantizada ni QVL |
 | SSD / placa | Formato M.2 e interfaz NVMe declarados para las variantes incluidas |
 | Caja / placa, GPU, fuente, disipador | Formato o dimensiones máximas publicadas, en la disposición original |
-| Fuente / gráfica | Cable directo y potencia nominal frente a la recomendación de ASUS |
+| Fuente / gráfica | Cable directo y potencia nominal frente a la recomendación del ensamblador |
 
 No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU exacta y la BIOS mínima en la lista de soporte de la placa, el kit de RAM y el perfil EXPO/XMP, la capacidad térmica, la holgura de cables y la interferencia de ventiladores o radiadores. El Noctua NH-U12S redux queda a solo **1 mm nominal** del límite de la Q300L: comprueba tolerancias y configuración física. El TDP de una CPU no se toma como su consumo máximo. La potencia indicada por ASUS es para el sistema, no consumo de la GPU.
 
@@ -25,6 +27,8 @@ La ficha de producto identifica variantes exactas. No se agrupan modelos por “
 5. No añadas precios, disponibilidad ni comercios con estos datos. Una futura integración debe usar fuentes de comercio autorizadas y registrar precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».
 
 Para pasar de especificaciones a ofertas reales, consulta el [piloto de precios en España](PILOTO-PRECIOS.md).
+
+Para las fechas de lanzamiento de las referencias originales se usaron las fichas de AMD, el [anuncio de Samsung 990 PRO](https://news.samsung.com/es/samsung-electronics-presenta-la-ssd-990-pro-de-alto-rendimiento-optimizada-para-gaming-y-aplicaciones-creativas), el [manual Corsair RMe 2025](https://www.corsair.com/es/es/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/) y el [anuncio del Noctua NH-U12S redux](https://www.noctua.at/en/news/noctua-presents-redux-line-cpu-cooler-and-second-fan-kit).
 
 ## Referencias iniciales
 

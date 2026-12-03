@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.6 — en desarrollo
+
+- Ampliación del catálogo por marcas y generaciones, con filtros, paginación y fichas informativas diferenciadas de los componentes seleccionables.
+- [Cobertura por sección y década](docs/COBERTURA-CATALOGO.md) con inventario reproducible y plan de ampliación. Sin precios de tiendas.
+
 ## v0.5 — en desarrollo
 
 - Motor de precios preparado para validar variantes, stock, IVA, vigencia y coste entregado. El piloto utiliza datos sintéticos, sin efectuar consultas ni publicar ofertas.

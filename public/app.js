@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -511,6 +511,9 @@ render();
 
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
+  const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), order=$('#real-order');
+  let page=1;
+  for(const name of realBrands){const option=node('option',name);option.value=name;brand.append(option);}
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
   let chosen=normalizeRealSelection();
@@ -549,13 +552,32 @@ function setupRealCatalog(){
     $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),...(issues.length?[list]:[]));
   }
   function showParts(){
-    const visible=filterRealParts(search.value,category.value);
-    $('#real-results').textContent=visible.length===0?'No hay modelos que coincidan. Prueba otra búsqueda.':visible.length+(visible.length===1?' modelo documentado.':' modelos documentados.');
+    const matches=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value});
+    const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
+    page=Math.min(page,pages);
+    const offset=(page-1)*realPageSize;
+    const visible=matches.slice(offset,offset+realPageSize);
+    const result=matches.length===0?'No hay modelos que coincidan. Prueba otra búsqueda.':matches.length+(matches.length===1?' modelo documentado.':' modelos documentados.');
+    $('#real-results').textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
+    $('#real-paging').hidden=pages===1;
+    $('#real-page-label').textContent='Página '+page+' de '+pages;
+    $('#real-prev').disabled=page===1;
+    $('#real-next').disabled=page===pages;
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
       const source=node('a','Ficha oficial de '+part.brand);
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+part.brand+' '+part.model+' (abre otra pestaña)');
+      const row=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
+      const detail=node('p',part.summary);
+      const verifyDate=realCheckedOn.split('-').reverse().join('/');
+      const checked=node('small','Ficha revisada el '+verifyDate);
+      if(part.browseOnly){
+        const foot=node('div','','real-card-foot');foot.append(source);
+        card.append(row,node('h3',part.brand+' '+part.model),detail,checked,
+          node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'),foot);
+        return card;
+      }
       const select=node('button','Elegir para el montaje real','button muted real-select');
       select.type='button';select.dataset.realId=part.id;
       select.setAttribute('aria-label','Elegir '+part.brand+' '+part.model+' para el montaje real');
@@ -564,15 +586,18 @@ function setupRealCatalog(){
       hint.id='real-hint-'+part.id;
       select.setAttribute('aria-describedby',hint.id);
       const foot=node('div','','real-card-foot');foot.append(source,select);
-      const verifyDate=realCheckedOn.split('-').reverse().join('/');
-      card.append(node('small',categories[part.type]+' · '+part.reference),node('h3',part.brand+' '+part.model),
-        node('p',part.summary),node('small','Ficha revisada el '+verifyDate),hint,foot);
+      card.append(row,node('h3',part.brand+' '+part.model),detail,checked,hint,foot);
       return card;
     }));
     showSelection();
   }
-  search.addEventListener('input',showParts);
-  category.addEventListener('change',showParts);
+  const resetPage=()=>{page=1;showParts();};
+  search.addEventListener('input',resetPage);
+  for(const control of [category,brand,era,selectable,order])control.addEventListener('change',resetPage);
+  for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
+    const button=$(id);
+    button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
+  }
   $('#real-download').addEventListener('click',()=>{
     const url=URL.createObjectURL(new Blob([realShoppingList(chosen)],{type:'text/plain;charset=utf-8'}));
     const link=node('a');

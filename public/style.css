@@ -139,6 +139,12 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-filters{display:flex;flex-wrap:wrap;gap:12px}
 .real-filters label{display:grid;gap:5px;flex:1 1 173px;min-width:0;font-size:.85rem}
 .real-filters input{width:100%;min-height:42px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
+.real-filters .real-check-filter{display:flex;align-items:center;gap:8px;flex:1 1 100%}
+.real-filters .real-check-filter input{width:auto;min-height:auto;accent-color:var(--mint)}
+.real-paging{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.81rem}
+.real-paging[hidden]{display:none}
+.real-paging button:disabled{opacity:.5;cursor:default}
+.real-card .real-information{color:#c3d1db}
 .real-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
 .real-card{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .real-card p{color:var(--sub);font-size:.88rem}

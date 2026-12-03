@@ -2,6 +2,7 @@ import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
 import {server} from '../server.mjs';
+import {realProducts,realPageSize} from '../public/real-catalog.js';
 
 let url;
 test.beforeAll(async ()=>{
@@ -13,13 +14,13 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await page.goto(url);
   await page.getByRole('link',{name:/Explorar el catálogo/}).click();
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await expect(catalog.getByRole('article')).toHaveCount(16);
+  await expect(catalog.getByRole('article')).toHaveCount(realPageSize);
   await expect(catalog.getByRole('link',{name:/Ficha oficial de ASUS Dual GeForce RTX 5070/})).toHaveAttribute('href',/^https:\/\/www\.asus\.com\//);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
   await expect(catalog.getByRole('article')).toHaveCount(1);
   await expect(catalog.getByRole('article')).not.toContainText('€');
-  await search.fill('5600');
+  await search.fill('100-100000927BOX');
   const alternate=catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/});
   await expect(alternate).toHaveAccessibleDescription(/zócalos distintos/);
   await alternate.click();
@@ -37,12 +38,34 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   expect(list).toMatch(/DUAL-RTX5060-O8G/);
   expect(list).not.toContain('€');
   await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('gpu');
-  await expect(catalog.getByRole('article')).toHaveCount(2);
+  await expect(catalog.getByRole('article')).toHaveCount(Math.min(realPageSize,realProducts.filter(p=>p.type==='gpu').length));
   await search.fill('inexistente');
   await expect(page.locator('#real-results')).toContainText('No hay modelos');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
 
+test('catálogo ampliado: paginación, marca, año y fichas que no se pueden añadir',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const first=catalog.getByRole('article').first();
+  const firstName=await first.getByRole('heading').innerText();
+  await catalog.getByRole('button',{name:'Siguiente',exact:true}).click();
+  await expect(first.getByRole('heading')).not.toHaveText(firstName);
+  await catalog.getByRole('button',{name:'Anterior',exact:true}).click();
+  await expect(first.getByRole('heading')).toHaveText(firstName);
+  await catalog.getByRole('combobox',{name:'Año de lanzamiento'}).selectOption('2016-2019');
+  await catalog.getByRole('combobox',{name:'Marca',exact:true}).selectOption('Intel');
+  await expect(first.getByRole('heading')).toContainText('Intel');
+  const only=realProducts.find(p=>p.browseOnly);
+  await catalog.getByRole('combobox',{name:'Año de lanzamiento'}).selectOption('');
+  await catalog.getByRole('combobox',{name:'Marca',exact:true}).selectOption(only.brand);
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill(only.reference);
+  const informational=catalog.getByRole('article').filter({has:page.getByRole('heading',{name:only.brand+' '+only.model,exact:true})});
+  await expect(informational).toContainText('Solo ficha informativa');
+  await expect(informational.getByRole('button',{name:/Elegir/})).toHaveCount(0);
+  await catalog.getByRole('checkbox',{name:/Solo piezas/}).check();
+  await expect(informational).toHaveCount(0);
+});
 test.afterAll(async ()=>{
   if(server.listening)await new Promise((resolve,reject)=>{
     server.close(error=>error?reject(error):resolve());

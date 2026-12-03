@@ -158,15 +158,24 @@
       <section class="premade" id="catalogo-real" aria-labelledby="real-title">
         <p class="eyebrow"><span aria-hidden="true"></span> 04 / CATÁLOGO VERIFICADO</p>
         <h2 id="real-title">Componentes reales</h2>
-        <p class="subtle">Explora modelos concretos con fichas oficiales. Aquí no se muestran precios ni disponibilidad. Tu selección real es independiente de la cesta de demo.</p>
+        <p class="subtle">Explora componentes actuales y de generaciones anteriores. Algunos modelos solo tienen ficha informativa: faltan datos de la variante para comprobar el montaje. No se muestran precios ni disponibilidad.</p>
         <div class="real-layout">
           <div class="real-browser">
             <div class="real-filters" role="search" aria-label="Catálogo real">
               <label for="real-search">Buscar por modelo o referencia<input id="real-search" type="search" placeholder="Ej. RTX 5070 o MZ-V9P2T0BW"></label>
               <label for="real-category">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
+              <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
+              <label for="real-era">Año de lanzamiento<select id="real-era"><option value="">Todos los años</option><option value="2023-2026">2023–2026</option><option value="2020-2022">2020–2022</option><option value="2016-2019">2016–2019</option><option value="unknown">Año no documentado</option></select></label>
+              <label for="real-order">Ordenar<select id="real-order"><option value="">Orden del catálogo</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
+              <label class="real-check-filter" for="real-selectable"><input id="real-selectable" type="checkbox"> Solo piezas que puedes añadir al montaje</label>
             </div>
             <p class="subtle" id="real-results" role="status"></p>
             <p class="subtle real-jump"><a href="#real-build-title">Ir al resumen del montaje real ↓</a></p>
+            <nav class="real-paging" id="real-paging" aria-label="Páginas del catálogo" hidden>
+              <button type="button" class="button muted" id="real-prev" aria-controls="real-parts">Anterior</button>
+              <span id="real-page-label"></span>
+              <button type="button" class="button muted" id="real-next" aria-controls="real-parts">Siguiente</button>
+            </nav>
             <div class="real-grid" id="real-parts"></div>
           </div>
           <aside class="cart real-build" aria-labelledby="real-build-title">
