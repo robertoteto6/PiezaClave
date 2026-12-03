@@ -113,6 +113,11 @@
           <div id="compat" tabindex="-1"></div>
           <div id="baskets"></div>
           <div class="build-actions"><button type="button" class="button" id="copy-build">Copiar enlace</button><button type="button" class="button muted" id="reset-build">Restablecer</button></div>
+          <div class="build-actions">
+            <button type="button" class="button muted" id="download-build">Descargar montaje</button>
+            <button type="button" class="button muted" id="import-build">Importar montaje</button>
+            <input id="import-build-file" type="file" accept=".json,application/json" hidden>
+          </div>
           <p id="build-feedback" role="status"></p>
           <details class="saved-builds">
             <summary>Mis montajes guardados</summary>

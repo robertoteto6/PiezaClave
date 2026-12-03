@@ -1,6 +1,6 @@
 import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
-import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit} from './build-state.js';
+import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -156,6 +156,38 @@ $('#copy-build').addEventListener('click',async()=>{
     input.value=url;input.focus();input.select();
     $('#build-feedback').textContent='Copia el enlace seleccionado. Si estás en localhost, solo funciona en tu equipo.';
   }
+});
+
+const importFile=$('#import-build-file');
+$('#download-build').addEventListener('click',()=>{
+  const blob=new Blob([serializeBuild(selection,budget)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=node('a');
+  link.href=url;
+  link.download='PiezaClave-montaje.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('#build-feedback').textContent='Montaje preparado para descargar.';
+});
+$('#import-build').addEventListener('click',()=>importFile.click());
+importFile.addEventListener('change',async()=>{
+  const file=importFile.files?.[0];
+  importFile.value='';
+  if(!file)return;
+  const feedback=$('#build-feedback');
+  if(file.size>maxBuildFileBytes){feedback.textContent='El archivo supera el límite de 32 KB.';return;}
+  importFile.disabled=true;
+  try{
+    const imported=parseBuildFile(await file.text());
+    if(!imported){feedback.textContent='No se ha cambiado el montaje. Usa un archivo válido exportado desde PiezaClave.';return;}
+    ({selection,budget}=imported);
+    budgetField.value=budget;
+    changed();
+    feedback.textContent='Montaje importado y presupuesto recuperado.';
+  }catch{feedback.textContent='No se ha podido leer el archivo. Tu montaje sigue igual.';}
+  finally{importFile.disabled=false;}
 });
 
 const SAVED_BUILDS='piezaclave-builds-v1';

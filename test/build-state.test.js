@@ -40,3 +40,14 @@ test('los montajes guardados tienen nombres únicos y un tamaño limitado',async
   assert.equal(saved[1].budget,1000);
   assert.deepEqual(normalizeSavedBuilds({name:'no es una lista'}),[]);
 });
+
+test('la importación exige formato, versión, presupuesto y componentes válidos',async ()=>{
+  const {serializeBuild,parseBuildFile}=await import('../public/build-state.js');
+  const encoded=serializeBuild(presets.alto,1375);
+  assert.deepEqual(parseBuildFile(encoded),{selection:presets.alto,budget:1375});
+  const valid=JSON.parse(encoded);
+  assert.equal(parseBuildFile(JSON.stringify({...valid,version:2})),null);
+  assert.equal(parseBuildFile(JSON.stringify({...valid,budget:'1375'})),null);
+  assert.equal(parseBuildFile(JSON.stringify({...valid,selection:{...valid.selection,cpu:'gpu1'}})),null);
+  assert.equal(parseBuildFile('no json'),null);
+});

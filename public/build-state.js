@@ -54,3 +54,19 @@ export function normalizeSavedBuilds(entries){
   }
   return result;
 }
+
+
+export const maxBuildFileBytes=32768;
+const BUILD_FILE_FORMAT='PiezaClave-montaje';
+export function serializeBuild(selection,budget){
+  return JSON.stringify({format:BUILD_FILE_FORMAT,version:1,selection:normalizeSelection(selection),budget:normalizeBudget(budget)},null,2);
+}
+export function parseBuildFile(text){
+  if(typeof text!=='string'||text.length>maxBuildFileBytes)return null;
+  let input;
+  try{input=JSON.parse(text);}catch{return null;}
+  if(input?.format!==BUILD_FILE_FORMAT||input.version!==1||!Number.isInteger(input.budget)||
+    normalizeBudget(input.budget)!==input.budget)return null;
+  if(Object.keys(categories).some(type=>lookup.get(input.selection?.[type])?.type!==type))return null;
+  return {selection:normalizeSelection(input.selection),budget:input.budget};
+}

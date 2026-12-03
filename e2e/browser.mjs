@@ -1,4 +1,5 @@
 import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
 import {server} from '../server.mjs';
 
@@ -204,4 +205,33 @@ test('guarda dos montajes, recupera el presupuesto y no sobrescribe al repetir n
   await Promise.all([approve,panel.getByRole('button',{name:'Eliminar PC 1440p'}).click()]);
   await expect(panel.locator('li')).toHaveCount(1);
   await expect(budget).toHaveValue('1500');
+});
+
+test('descarga e importa el mismo montaje sin aceptar archivos inválidos',async ({page})=>{
+  await page.goto(url);
+  const preset=page.getByRole('button',{name:'Mayor potencia',exact:true});
+  await preset.click();
+  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
+  await budget.fill('1375');
+  await budget.press('Tab');
+  const [download]=await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button',{name:'Descargar montaje'}).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('PiezaClave-montaje.json');
+  const content=await readFile(await download.path());
+  await page.getByRole('button',{name:'Equilibrado',exact:true}).click();
+  await budget.fill('850');
+  await budget.press('Tab');
+  await page.locator('#import-build-file').setInputFiles({name:'invalido.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await expect(page.locator('#build-feedback')).toContainText('No se ha cambiado');
+  await expect(budget).toHaveValue('850');
+  const [picker]=await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button',{name:'Importar montaje'}).click()
+  ]);
+  await picker.setFiles({name:'PiezaClave-montaje.json',mimeType:'application/json',buffer:content});
+  await expect(preset).toHaveAttribute('aria-pressed','true');
+  await expect(budget).toHaveValue('1375');
+  await expect(page.locator('#build-feedback')).toContainText('Montaje importado');
 });
