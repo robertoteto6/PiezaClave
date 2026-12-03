@@ -146,6 +146,12 @@ export function realChecks(selection){
   const bios=realBiosEvidence(selection);
   if(bios)warnings.push(bios.version?'Para esta placa y CPU, '+bios.brand+' indica compatibilidad desde la BIOS '+bios.version+'. Comprueba la versión instalada.':
     'No hemos verificado la BIOS de esta combinación. Comprueba el procesador exacto en la lista oficial de '+bios.brand+'.');
+  if(ram?.excludeIntel800){
+    const boardModel=board?byId.get(selection.board)?.model??'':'';
+    const cpuModel=cpu?byId.get(selection.cpu)?.model??'':'';
+    if(/\b(?:H810|B860|Q870|W880|Z890)\b/i.test(boardModel)||/^Core Ultra [579] [12]\d{2}/i.test(cpuModel))
+      issues.push('G.Skill declara que esta referencia de RAM no es compatible con Intel Core Ultra 100/200 ni con chipsets Intel de la serie 800.');
+  }
   if(ram&&board){
     if(ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
     if(Number.isInteger(ram.moduleCount)){

@@ -246,6 +246,19 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('el kit Flare X5 GH2 muestra la restricción Intel solo para su referencia',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('Z890 AORUS ELITE WIFI7');
+  await catalog.getByRole('button',{name:'Elegir Gigabyte Z890 AORUS ELITE WIFI7 para el montaje real',exact:true}).click();
+  await search.fill('F5-6000J3038F16GH2-FX5');
+  const gh2=catalog.getByRole('button',{name:/Elegir G.Skill Flare X5.*GH2/});
+  await expect(gh2).toHaveAccessibleDescription(/G.Skill declara.*serie 800/);
+  await search.fill('F5-6000J3238F16GX2-FX5');
+  await expect(catalog.getByRole('button',{name:/Elegir G.Skill Flare X5.*CL32/})).not.toHaveAccessibleDescription(/serie 800/);
+});
+
 test('el filtro puede copiar el límite nominal de la caja sin sustituir el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

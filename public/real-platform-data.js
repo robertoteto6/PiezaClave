@@ -9,6 +9,16 @@ const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,plat
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
 );
+const profiledDdr5=(id,brand,model,reference,source,capacityGb,moduleCount,cas,heightMm,profiles,excludeIntel800=false)=>part(
+  id,'ram',brand,model,reference,source,
+  {memory:'DDR5',capacityGb,moduleCount,testedMt:6000,cas,heightMm,profiles,...(excludeIntel800?{excludeIntel800:true}:{})},
+  moduleCount+' × '+capacityGb/moduleCount+' GB · DDR5 · perfil 6000 MT/s CL'+cas+' · '+heightMm+' mm · '+profiles.join(' y ')+
+  (excludeIntel800?' · no compatible con Intel Core Ultra 100/200 ni chipset Intel serie 800':'')
+);
+const flare=(id,model,reference,slug,capacity,modules,cas,profiles,excludeIntel800)=>profiledDdr5(
+  id,'G.Skill',model,reference,'https://www.gskill.com/specification/165/396/'+slug+'/'+reference+'-Specification',
+  capacity,modules,cas,33,profiles,excludeIntel800
+);
 const ssd=(id,brand,model,reference,source,capacity,pcie,year,heatsink=false)=>part(
   id,'ssd',brand,model,reference,source,{storage:'NVMe 2280',capacity},
   capacity+' · M.2 2280 · NVMe PCIe '+pcie+(heatsink?' · con disipador':''),year
@@ -146,11 +156,15 @@ export default [
   kit('kingston-fury-32-6000-cl30','FURY Beast 32 GB DDR5-6000 CL30','KF560C30BBEK2-32','KF560C30BBEK2-32','DDR5',32,2,6000,30,34.9,['EXPO','XMP 3.0']),
   ram('kingston-fury-64-6000','Kingston','FURY Beast 64 GB DDR5-6000','KF560C36BBEK2-64',kpdf('KF560C36BBEK2-64'),'DDR5','2 × 32 GB · DDR5 · EXPO de 6000 MT/s CL36'),
   ram('corsair-vengeance-rgb-pro-sl-16-3600','Corsair','VENGEANCE RGB PRO SL 16 GB DDR4-3600','CMH16GX4M2D3600C18','https://www.corsair.com/es/es/p/memory/cmh16gx4m2d3600c18/vengeance-rgb-pro-sl-16gb-2x8gb-ddr4-dram-3600mhz-c18-memory-kit-a-black-cmh16gx4m2d3600c18','DDR4','2 × 8 GB · DDR4 · 3600 MT/s CL18'),
-  ram('corsair-vengeance-32-6000-cl30','Corsair','VENGEANCE 32 GB DDR5-6000 CL30','CMK32GX5M2B6000Z30','https://www.corsair.com/es/es/p/memory/cmk32gx5m2b6000z30/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-black-cmk32gx5m2b6000z30','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30 · EXPO y XMP'),
+  profiledDdr5('corsair-vengeance-32-6000-cl30','Corsair','VENGEANCE 32 GB DDR5-6000 CL30','CMK32GX5M2B6000Z30','https://www.corsair.com/es/es/p/memory/cmk32gx5m2b6000z30/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-black-cmk32gx5m2b6000z30',32,2,30,35,['EXPO','XMP 3.0']),
   ram('gskill-sniper-x-32-3600-cl18','G.Skill','Sniper X 32 GB DDR4-3600 CL18','F4-3600C18D-32GSXAS','https://www.gskill.com/specification/165/359/1599790199/F4-3600C18D-32GSXAS-Specification','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL18'),
   ram('kingston-fury-32-3600','Kingston','FURY Beast 32 GB DDR4-3600','KF436C18BBK2/32',kpdf('KF436C18BBK2_32'),'DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL18'),
   ram('gskill-trident-z-neo-32-3600','G.Skill','Trident Z Neo 32 GB DDR4-3600','F4-3600C16D-32GTZNC','https://www.gskill.com/cn/specification/204/328/1562840211/F4-3600C16D-32GTZNC-Specification','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL16'),
-  ram('gskill-flare-x5-32-6000','G.Skill','Flare X5 32 GB DDR5-6000','F5-6000J3636F16GX2-FX5','https://www.gskill.com/specification/165/396/1662622664/F5-6000J3636F16GX2-FX5-Specification','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL36 · EXPO'),
+  flare('gskill-flare-x5-32-6000','Flare X5 32 GB DDR5-6000 CL36','F5-6000J3636F16GX2-FX5','1662622664',32,2,36,['EXPO','XMP 3.0']),
+  flare('gskill-flare-x5-32-6000-cl32','Flare X5 32 GB DDR5-6000 CL32','F5-6000J3238F16GX2-FX5','1661410273',32,2,32,['EXPO','XMP 3.0']),
+  flare('gskill-flare-x5-32-6000-cl30-gh2','Flare X5 32 GB DDR5-6000 CL30 GH2','F5-6000J3038F16GH2-FX5','1765260340',32,2,30,['EXPO'],true),
+  flare('gskill-flare-x5-16-6000-cl36','Flare X5 16 GB DDR5-6000 CL36','F5-6000J3636F16GX1-FX5','1770272894',16,1,36,['EXPO','XMP 3.0']),
+  flare('gskill-flare-x5-64-6000-cl36','Flare X5 64 GB DDR5-6000 CL36','F5-6000J3636F32GX2-FX5','1730883223',64,2,36,['EXPO','XMP 3.0']),
   ram('gskill-trident-z5-neo-rgb-32-6000-cl30','G.Skill','Trident Z5 Neo RGB White 32 GB DDR5-6000 CL30','F5-6000J3036F16GX2-TZ5NRW','https://www.gskill.com/product/165/390/1692584545/F5-6000J3036F16GX2-TZ5NRW','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30 · EXPO'),
   // Date source (white 6400 CL32 32 GB): https://www.gskill.com/community/1502239313/1692699365/G.SKILL-Announces-New-DDR5-6400-Memory-Kits-for-AMD-AM5-Platform
   ram('gskill-trident-z5-neo-rgb-white-32-6400','G.Skill','Trident Z5 Neo RGB White 32 GB DDR5-6400','F5-6400J3239G16GX2-TZ5NRW','https://www.gskill.com/specification/165/390/1692585385/F5-6400J3239G16GX2-TZ5NRW-Specification','DDR5','2 × 16 GB · DDR5 · 6400 MT/s CL32 · EXPO',2023),

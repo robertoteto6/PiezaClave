@@ -13,7 +13,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
 | Tarjetas gráficas | 193 | 105 | 88 | 33 | 49 | 74 | 37 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
-| Memoria RAM | 41 | 41 | 0 | 1 | 0 | 3 | 37 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
+| Memoria RAM | 45 | 45 | 0 | 1 | 0 | 3 | 41 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 39 | 36 | 3 | 1 | 0 | 9 | 29 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 34 | 30 | 4 | 0 | 5 | 6 | 23 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
@@ -59,6 +59,10 @@ Diez tarjetas de ASUS, Gigabyte y MSI identificadas por modelo y, si consta, rev
 ## Variantes Radeon RDNA 2
 
 Se añaden once modelos concretos de Sapphire, PowerColor, Gigabyte y XFX, con geometría, conector y potencia de fuente por SKU. Se distingue el [mínimo de 650 W de XFX y su recomendación de 750 W](https://helpdesk.xfxforce.com/shop/xfx-speedster-swft309-amd-radeon-tm-rx-6700xt-core-gaming-graphics-card-with-12gb-gddr6-hdmi-3xdp-amd-rdna-tm-2-) y no se confunden conectores de modelos distintos. La [PowerColor Fighter RX 6700 XT](https://www.powercolor.com/product-detail69.htm) usa un conector de ocho pines y uno de seis, mientras la XFX SWFT 309 RX 6700 XT usa dos de ocho. Las entradas genéricas de GPU siguen siendo informativas.
+
+## Kits DDR5 Flare X5 y Vengeance
+
+Las fichas G.Skill distinguen [1 × 16 GB CL36](https://www.gskill.com/specification/165/396/1770272894/F5-6000J3636F16GX1-FX5-Specification), [2 × 16 GB CL32](https://www.gskill.com/specification/165/396/1661410273/F5-6000J3238F16GX2-FX5-Specification), [2 × 16 GB CL30 GH2](https://www.gskill.com/specification/165/396/1765260340/F5-6000J3038F16GH2-FX5-Specification) y [2 × 32 GB CL36](https://www.gskill.com/specification/165/396/1730883223/F5-6000J3636F32GX2-FX5-Specification). G.Skill excluye explícitamente Intel Core Ultra 100/200 y chipsets de la serie 800 de la referencia GH2, no de toda la familia. Añadimos detalle al Flare X5 CL36 de 32 GB ya existente y al Corsair DDR5 Vengeance CL30 de 32 GB; [Corsair documenta 35 mm](https://help.corsair.com/hc/es/articles/34381966388881-RAM-Dimensiones-del-M%C3%B3dulo-de-Memoria) para Vengeance DDR5 CMK. El perfil publicado no garantiza esa velocidad en cualquier placa.
 
 ## Lote de memoria Kingston FURY
 

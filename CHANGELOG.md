@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.34 - en desarrollo
+
+- Cuatro kits DDR5 G.Skill Flare X5 nuevos y fichas más detalladas para dos referencias existentes. Se distinguen módulos, perfiles y restricciones de plataforma del SKU concreto.
+
 ## v0.33 - en desarrollo
 
 - Al buscar gráficas, puedes rellenar la longitud máxima con el límite nominal de la caja elegida. Puedes ajustar esa medida y conservar los demás filtros.

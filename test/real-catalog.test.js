@@ -17,6 +17,18 @@ test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por varia
     assert.deepEqual(realChecks(build).issues,[]);
   }
 });
+test('los kits Flare X5 retienen módulos y exclusiones de la referencia exacta',()=>{
+  const gh2='gskill-flare-x5-32-6000-cl30-gh2';
+  const base={board:'gigabyte-z890-aorus-elite-wifi7'};
+  assert.match(realChecks({...base,ram:gh2}).issues.join(' '),/G.Skill declara.*serie 800/);
+  assert.match(realChecks({cpu:'intel-core-ultra-7-265k',ram:gh2}).issues.join(' '),/Intel Core Ultra 100\/200/);
+  assert.deepEqual(realChecks({...base,ram:'gskill-flare-x5-32-6000-cl32'}).issues,[]);
+  assert.deepEqual(realChecks({...realStarter,ram:gh2}).issues,[]);
+  const a=realProducts.find(p=>p.id==='gskill-flare-x5-16-6000-cl36');
+  const b=realProducts.find(p=>p.id==='gskill-flare-x5-64-6000-cl36');
+  const c=realProducts.find(p=>p.id==='corsair-vengeance-32-6000-cl30');
+  assert.deepEqual([a.spec.moduleCount,b.spec.moduleCount,b.spec.capacityGb,c.spec.heightMm],[1,2,64,35]);
+});
 test('la evidencia de BIOS usa modelo exacto, conserva ceros y enlaza su fuente',()=>{
   let total=0;
   for(const [board,record] of Object.entries(boardCpuEvidence)){
