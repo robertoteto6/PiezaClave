@@ -1,4 +1,4 @@
-# PC Gaming ES · v0.2
+# PiezaClave · v0.2
 
 Configura un PC de gaming para España, compara el coste de las piezas y decide si te conviene un premontado similar. **La demo no muestra precios, disponibilidad ni tiendas reales.**
 
@@ -21,6 +21,6 @@ Configura un PC de gaming para España, compara el coste de las piezas y decide 
 1. Cambia la interfaz en `public/` o las reglas en `public/engine.js` y añade una prueba si cambia el comportamiento.
 2. Ejecuta `npm run check`. Valida sintaxis, reglas, arranque HTTP, interacción en DOM y la demo sin servidor.
 3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un preset, fuerza una incompatibilidad y ajusta el presupuesto.
-4. `npm run build` genera `dist/PC-Gaming-ES-Demo.html`. GitHub Actions y GitLab CI tienen configuración de validación, no de publicación. Se activarán cuando el código se suba al repositorio correspondiente.
+4. `npm run build` genera `dist/PiezaClave-Demo.html`. GitHub Actions valida los cambios de forma automática, pero no publica la demo. También se incluye una configuración de CI para GitLab.
 
 [Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Guía de mantenimiento](AGENTS.md)

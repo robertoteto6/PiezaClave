@@ -1,4 +1,4 @@
-# PC Gaming ES: guía de mantenimiento
+# PiezaClave: guía de mantenimiento
 
 - Haz cambios pequeños y comprobables. Antes de cerrar, ejecuta `npm ci` (si cambió el archivo de bloqueo) y `npm run check`.
 - Al tocar el selector, prueba un preset, una pieza incompatible, un presupuesto bajo, la restauración y el orden de premontados. Las pruebas DOM cubren comportamiento, no sustituyen revisar el diseño en móvil y escritorio.

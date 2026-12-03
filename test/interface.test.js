@@ -20,6 +20,9 @@ test('la interfaz permite cambiar piezas, revisar avisos, ajustar presupuesto, o
   const dom=init(t);
   await import('../public/app.js');
   const q=s=>document.querySelector(s);
+  assert.match(document.title,/^PiezaClave\b/);
+  assert.equal(q('.brand').getAttribute('aria-label'),'PiezaClave, inicio');
+  assert.equal(q('footer span').textContent,'PiezaClave');
   assert.equal(document.querySelectorAll('#parts fieldset').length,8);
   assert.equal(document.querySelectorAll('#parts input:checked').length,8);
   assert.match(q('#compat').textContent,/Sin conflictos/);
@@ -46,10 +49,11 @@ test('la interfaz permite cambiar piezas, revisar avisos, ajustar presupuesto, o
 test('la vista HTML exportada funciona sin servidor ni recursos externos',async ()=>{
   const {execFileSync}=await import('node:child_process');
   execFileSync(process.execPath,['scripts/build.mjs'],{cwd:new URL('../',import.meta.url)});
-  const html=await readFile(new URL('../dist/PC-Gaming-ES-Demo.html',import.meta.url),'utf8');
+  const html=await readFile(new URL('../dist/PiezaClave-Demo.html',import.meta.url),'utf8');
   assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+rel="stylesheet"/);
-  const preview=new JSDOM(html,{url:'file:///demo/PC-Gaming-ES-Demo.html',runScripts:'dangerously'});
+  const preview=new JSDOM(html,{url:'file:///demo/PiezaClave-Demo.html',runScripts:'dangerously'});
   try{
+    assert.match(preview.window.document.title,/^PiezaClave\b/);
     assert.equal(preview.window.document.querySelectorAll('#parts input:checked').length,8);
     preview.window.document.querySelector('[data-preset="alto"]').click();
     assert.match(preview.window.document.querySelector('#matches h3').textContent,/Órbita/);
