@@ -31,3 +31,26 @@ export function remainingBudget(total, budget) {
 export function sortMatches(matches, mode) {
   return mode==='price'?[...matches].sort((a,b)=>a.total-b.total||b.score-a.score||a.id.localeCompare(b.id)):matches;
 }
+
+
+export const savedBuildLimit=6;
+export function normalizeBuildName(value){
+  if(typeof value!=='string')return '';
+  const name=value.normalize('NFC').trim().replace(/\s+/gu,' ');
+  return name.length<=40?name:'';
+}
+export const buildNameKey=name=>normalizeBuildName(name).toLocaleLowerCase('es');
+export function normalizeSavedBuilds(entries){
+  const result=[];
+  const names=new Set();
+  if(!Array.isArray(entries))return result;
+  for(const entry of entries.slice(0,50)){
+    const name=normalizeBuildName(entry?.name);
+    const key=buildNameKey(name);
+    if(!name||names.has(key)||!entry?.selection||typeof entry.selection!=='object')continue;
+    names.add(key);
+    result.push({name,selection:normalizeSelection(entry.selection),budget:normalizeBudget(entry.budget)});
+    if(result.length>=savedBuildLimit)break;
+  }
+  return result;
+}

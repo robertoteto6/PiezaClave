@@ -25,3 +25,18 @@ test('ordenar por precio no cambia el orden del listado de similitud original',(
   assert.deepEqual(sortMatches(matches,'price').map(x=>x.id),['b','a']);
   assert.deepEqual(sortMatches(matches,'similarity').map(x=>x.id),['a','b']);
 });
+
+test('los montajes guardados tienen nombres únicos y un tamaño limitado',async ()=>{
+  const {normalizeSavedBuilds,savedBuildLimit}=await import('../public/build-state.js');
+  const selection={cpu:'cpu5',board:'gpu1'};
+  const raw=[null,{name:' '},{name:'  PC   1440p ',selection,budget:1300},{name:'pc 1440p',selection,budget:600},
+    ...Array.from({length:10},(_,i)=>({name:'Montaje '+i,selection,budget:0}))];
+  const saved=normalizeSavedBuilds(raw);
+  assert.equal(saved.length,savedBuildLimit);
+  assert.equal(saved[0].name,'PC 1440p');
+  assert.equal(saved[0].selection.cpu,'cpu5');
+  assert.equal(saved[0].selection.board,'mb4');
+  assert.equal(saved[0].budget,1300);
+  assert.equal(saved[1].budget,1000);
+  assert.deepEqual(normalizeSavedBuilds({name:'no es una lista'}),[]);
+});

@@ -1,6 +1,6 @@
 import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
-import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches} from './build-state.js';
+import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit} from './build-state.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -143,6 +143,78 @@ $('#copy-build').addEventListener('click',async()=>{
     $('#build-feedback').textContent='Copia el enlace seleccionado. Si estás en localhost, solo funciona en tu equipo.';
   }
 });
+
+const SAVED_BUILDS='piezaclave-builds-v1';
+function readSavedBuilds(){
+  try{return normalizeSavedBuilds(JSON.parse(localStorage.getItem(SAVED_BUILDS)));}
+  catch{return [];}
+}
+let savedBuilds=readSavedBuilds();
+const saveForm=$('#save-build-form');
+const saveName=$('#save-build-name');
+const saveStatus=$('#save-build-status');
+
+function storeBuilds(){
+  try{localStorage.setItem(SAVED_BUILDS,JSON.stringify(savedBuilds));return true;}
+  catch{return false;}
+}
+function drawSavedBuilds(){
+  const list=$('#saved-build-list');
+  const items=savedBuilds.map(entry=>{
+    const item=node('li','','saved-build-row');
+    const info=node('div','','saved-build-info');
+    info.append(node('strong',entry.name),node('small','Presupuesto: '+fmt(entry.budget*100)));
+    const controls=node('div','','saved-build-controls');
+    const load=node('button','Cargar','part-jump');
+    load.type='button';
+    load.setAttribute('aria-label','Cargar '+entry.name);
+    load.addEventListener('click',()=>{
+      selection={...entry.selection};
+      budget=entry.budget;
+      budgetField.value=budget;
+      changed();
+      saveStatus.textContent='Montaje cargado: '+entry.name+'.';
+    });
+    const remove=node('button','Eliminar','part-jump');
+    remove.type='button';
+    remove.setAttribute('aria-label','Eliminar '+entry.name);
+    remove.addEventListener('click',()=>{
+      if(!confirm('¿Eliminar el montaje guardado «'+entry.name+'»?'))return;
+      savedBuilds=savedBuilds.filter(x=>buildNameKey(x.name)!==buildNameKey(entry.name));
+      const saved=storeBuilds();
+      drawSavedBuilds();
+      saveName.focus();
+      saveStatus.textContent=saved?'Montaje eliminado.':'Eliminado de esta sesión; el navegador no pudo actualizar el guardado.';
+    });
+    controls.append(load,remove);
+    item.append(info,controls);
+    return item;
+  });
+  list.replaceChildren(...items);
+  $('#saved-build-empty').hidden=items.length>0;
+}
+
+saveForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=normalizeBuildName(saveName.value);
+  const key=buildNameKey(name);
+  if(!name){saveStatus.textContent='Escribe un nombre de hasta 40 caracteres.';return;}
+  if(savedBuilds.some(x=>buildNameKey(x.name)===key)){
+    saveStatus.textContent='Ya existe un montaje con ese nombre. Elige otro.';
+    return;
+  }
+  if(savedBuilds.length>=savedBuildLimit){
+    saveStatus.textContent='Puedes guardar hasta '+savedBuildLimit+' montajes. Elimina uno para continuar.';
+    return;
+  }
+  savedBuilds=[{name,selection:{...selection},budget},...savedBuilds];
+  const saved=storeBuilds();
+  drawSavedBuilds();
+  saveName.value='';
+  saveStatus.textContent=saved?'Montaje guardado: '+name+'.':'Guardado solo para esta sesión: el navegador no permite guardarlo en el dispositivo.';
+  saveName.focus();
+});
+drawSavedBuilds();
 
 const warningText=count=>count===1?'Añade 1 conflicto':'Añade '+count+' conflictos';
 function drawParts(build,issues){

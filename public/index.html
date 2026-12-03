@@ -98,6 +98,20 @@
           <div id="baskets" aria-live="polite"></div>
           <div class="build-actions"><button type="button" class="button" id="copy-build">Copiar enlace</button><button type="button" class="button muted" id="reset-build">Restablecer</button></div>
           <p id="build-feedback" role="status"></p>
+          <details class="saved-builds">
+            <summary>Mis montajes guardados</summary>
+            <p class="subtle compact">Guarda hasta seis montajes con su presupuesto en este navegador. No necesitas una cuenta.</p>
+            <form id="save-build-form">
+              <label for="save-build-name">Nombre del montaje</label>
+              <div class="part-search-controls">
+                <input id="save-build-name" type="text" maxlength="40" placeholder="Ej. PC para 1440p" required>
+                <button type="submit" class="button muted">Guardar</button>
+              </div>
+            </form>
+            <p class="subtle compact" id="saved-build-empty">Aún no tienes montajes guardados.</p>
+            <ul id="saved-build-list" class="saved-build-list"></ul>
+            <p class="subtle compact" id="save-build-status" role="status"></p>
+          </details>
         </aside>
       </div>
       <div class="mobile-cart"><a href="#comparar"><span>Ver cesta <span aria-hidden="true">↘</span></span><strong id="mobile-summary">Calculando…</strong></a></div>

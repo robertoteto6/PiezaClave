@@ -161,3 +161,38 @@ test('compara coste entregado, envíos y datos ausentes de los premontados',asyn
   await page.getByText('Ver precio de la cesta por tienda',{exact:true}).click();
   await expect(page.locator('.all-store-prices li').filter({hasText:'Tienda demo B'})).toContainText('Incompleta: 1 sin stock');
 });
+
+test('guarda dos montajes, recupera el presupuesto y no sobrescribe al repetir nombre',async ({page})=>{
+  await page.goto(url);
+  const panel=page.locator('.saved-builds');
+  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
+  await budget.fill('850');
+  await budget.press('Tab');
+  await panel.getByText('Mis montajes guardados',{exact:true}).click();
+  const name=panel.getByRole('textbox',{name:'Nombre del montaje'});
+  const save=panel.getByRole('button',{name:'Guardar',exact:true});
+  await name.fill('PC 1080p');
+  await save.click();
+  await expect(panel.getByRole('status')).toContainText('Montaje guardado: PC 1080p');
+  await page.getByRole('button',{name:'Mayor potencia'}).click();
+  await budget.fill('1500');
+  await budget.press('Tab');
+  await name.fill('pc 1080p');
+  await save.click();
+  await expect(panel.getByRole('status')).toContainText('Ya existe');
+  await name.fill('PC 1440p');
+  await save.click();
+  await expect(panel.locator('li')).toHaveCount(2);
+  await page.reload();
+  await panel.getByText('Mis montajes guardados',{exact:true}).click();
+  await panel.getByRole('button',{name:'Cargar PC 1080p'}).click();
+  await expect(budget).toHaveValue('850');
+  await expect(page.getByRole('button',{name:'Equilibrado'})).toHaveAttribute('aria-pressed','true');
+  await panel.getByRole('button',{name:'Cargar PC 1440p'}).click();
+  await expect(budget).toHaveValue('1500');
+  await expect(page.getByRole('button',{name:'Mayor potencia'})).toHaveAttribute('aria-pressed','true');
+  const approve=page.waitForEvent('dialog').then(dialog=>dialog.accept());
+  await Promise.all([approve,panel.getByRole('button',{name:'Eliminar PC 1440p'}).click()]);
+  await expect(panel.locator('li')).toHaveCount(1);
+  await expect(budget).toHaveValue('1500');
+});
