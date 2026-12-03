@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.24 — en desarrollo
+
+- El resumen del montaje real muestra el SKU y da acceso a la ficha oficial y a alternativas de cada pieza. Buscar alternativas filtra la categoría y mantiene los avisos pendientes sin sustituir el montaje.
+
 ## v0.23 — en desarrollo
 
 - Dos formas de filtrar según tu montaje: ocultar solo incompatibilidades detectadas y conservar avisos, o mostrar solo piezas sin incompatibilidades ni avisos. El resultado indica cuántas opciones quedan pendientes de comprobar, sin cambiar tu selección.

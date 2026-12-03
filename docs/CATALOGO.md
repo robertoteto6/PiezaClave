@@ -8,6 +8,10 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 
 «Copiar enlace de mi montaje real» incluye las ocho referencias exactas y no adjunta precios, presupuestos ni datos de cuenta. Abrirlo permite revisar las piezas y sus comprobaciones básicas sin sobrescribir el montaje guardado. Solo el botón «Cargar montaje del enlace» aplica la selección en ese navegador. Si falta una pieza, ha cambiado de categoría o no es seleccionable, la aplicación no sustituye nada. El enlace necesita una URL HTTP o HTTPS de PiezaClave; desde el HTML local queda disponible la descarga de la lista.
 
+## Buscar alternativas para una pieza
+
+Abre «Ver las piezas seleccionadas» para consultar los modelos y referencias de tu montaje. Puedes abrir la ficha oficial de cualquier pieza o pulsar «Buscar alternativas». El catálogo selecciona la categoría y oculta los conflictos detectados, conservando los avisos pendientes; nada se sustituye hasta que elijas otra pieza.
+
 ## Guardar varios montajes reales
 
 En «Mis montajes reales guardados» puedes guardar hasta seis configuraciones por nombre en el navegador. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. Los montajes del simulador son independientes y no incluyen las piezas reales. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido. «Comparar montajes reales» permite enfrentar dos guardados, o uno guardado y el actual, sin cargar ninguno. Muestra únicamente variantes de pieza que cambian y los avisos de cada configuración.

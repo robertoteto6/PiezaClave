@@ -226,6 +226,26 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#real-build-title');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const gpu='ASUS Dual GeForce RTX 5070 12 GB OC';
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('filtro viejo');
+  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  const summary=catalog.locator('#real-summary');
+  const row=summary.getByRole('listitem').filter({hasText:gpu});
+  await expect(row).toContainText('DUAL-RTX5070-O12G');
+  await expect(row.getByRole('link',{name:/Ficha oficial/})).toHaveAttribute('href',/^https:\/\/www\.asus\.com\//);
+  await row.getByRole('button',{name:'Buscar alternativas para Tarjeta gráfica'}).press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
+  await expect(catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'})).toHaveValue('warn');
+  await expect(catalog.locator('#real-parts article').first()).toContainText('Tarjeta gráfica');
+  await expect(summary).toContainText(gpu);
+  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+});
 test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

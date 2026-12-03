@@ -924,7 +924,21 @@ function setupRealCatalog(){
       hint.textContent=[added.length?(active?'En el montaje: ':'Si la eliges: ')+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
     }
     $('#real-summary').replaceChildren(...Object.entries(categories).map(([type,label])=>{
-      const part=realById.get(chosen[type]);return node('li',label+': '+part.brand+' '+part.model);
+      const part=realById.get(chosen[type]);
+      const row=node('li','','real-summary-row');
+      const info=node('div','','real-summary-info');
+      info.append(node('strong',label),node('span',partName(part)),node('small',part.reference,'subtle'));
+      const actions=node('div','','real-summary-actions');
+      const alternatives=node('button','Buscar alternativas','button muted');
+      alternatives.type='button';
+      alternatives.setAttribute('aria-label','Buscar alternativas para '+label);
+      alternatives.addEventListener('click',()=>browseAlternatives(type));
+      const official=node('a','Ficha oficial');
+      official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
+      official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
+      actions.append(alternatives,official);
+      row.append(info,actions);
+      return row;
     }));
     const {issues,warnings,count}=current;
     const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
@@ -1004,14 +1018,20 @@ function setupRealCatalog(){
     showSelection();
   }
   const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
-  clear.addEventListener('click',()=>{
+  function clearCatalogFilters(){
     search.value='';category.value='';storage.value='';brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     if(sharedPart){
       const url=new URL(location.href);url.searchParams.delete('pieza');
       try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
     }
+  }
+  function browseAlternatives(type){
+    clearCatalogFilters();
+    category.value=type;
+    compatible.value='warn';
     resetPage();search.focus();
-  });
+  }
+  clear.addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
   search.addEventListener('input',resetPage);
   for(const control of [category,storage,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
