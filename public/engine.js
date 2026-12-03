@@ -8,21 +8,22 @@ export function buildOf(selection) {
     return [type,part];
   }));
 }
-export function compatibility(build) {
+export function compatibilityIssues(build) {
   const {cpu,gpu,board,ram,ssd,psu,case:box,cooler}=Object.fromEntries(Object.entries(build).map(([k,p])=>[k,p.spec]));
   return [
-    [cpu.socket===board.socket,'El procesador y la placa usan zócalos distintos.'],
-    [board.memory===ram.memory,'La memoria no coincide con la generación DDR de la placa.'],
-    [box.forms.includes(board.form),'La placa no cabe en la caja.'],
-    [gpu.length<=box.maxGpu,'La gráfica supera la longitud máxima de la caja.'],
-    [cooler.height<=box.maxCooler,'El disipador supera la altura máxima de la caja.'],
-    [cooler.sockets.includes(cpu.socket),'El disipador no admite el zócalo del procesador.'],
-    [cpu.watts<=cooler.maxWatts,'El disipador no cumple el umbral térmico orientativo de la CPU.'],
-    [ssd.bus!=='NVMe'||board.nvme,'La placa no admite el SSD NVMe.'],
-    [psu.watts>=gpu.psuMin,'La fuente no alcanza la potencia recomendada para esta gráfica.'],
-    [psu.connector.includes(gpu.connector),'La fuente no tiene la configuración de conectores requerida por la gráfica.']
-  ].filter(([ok])=>!ok).map(([,message])=>message);
+    [cpu.socket===board.socket,'cpu-socket',['cpu','board'],'El procesador y la placa usan zócalos distintos.'],
+    [board.memory===ram.memory,'memory-generation',['ram','board'],'La memoria no coincide con la generación DDR de la placa.'],
+    [box.forms.includes(board.form),'board-size',['case','board'],'La placa no cabe en la caja.'],
+    [gpu.length<=box.maxGpu,'gpu-length',['case','gpu'],'La gráfica supera la longitud máxima de la caja.'],
+    [cooler.height<=box.maxCooler,'cooler-height',['cooler','case'],'El disipador supera la altura máxima de la caja.'],
+    [cooler.sockets.includes(cpu.socket),'cooler-socket',['cooler','cpu'],'El disipador no admite el zócalo del procesador.'],
+    [cpu.watts<=cooler.maxWatts,'cooler-power',['cooler','cpu'],'El disipador no cumple el umbral térmico orientativo de la CPU.'],
+    [ssd.bus!=='NVMe'||board.nvme,'ssd-bus',['ssd','board'],'La placa no admite el SSD NVMe.'],
+    [psu.watts>=gpu.psuMin,'psu-power',['psu','gpu'],'La fuente no alcanza la potencia recomendada para esta gráfica.'],
+    [psu.connector.includes(gpu.connector),'psu-connectors',['psu','gpu'],'La fuente no tiene la configuración de conectores requerida por la gráfica.']
+  ].filter(([ok])=>!ok).map(([,id,types,message])=>({id,types,message}));
 }
+export function compatibility(build){return compatibilityIssues(build).map(issue=>issue.message);}
 export function partOffers(part, channels=stores) {
   const byId=new Map(channels.map(s=>[s.id,s]));
   return part.offers.filter(o=>o.available && byId.has(o.store)).map(o=>({

@@ -82,8 +82,10 @@
               <input id="part-search" type="search" placeholder="Ej. AM5, gráfica o 32 GB" autocomplete="off" aria-controls="parts">
               <button type="button" class="button muted" id="clear-part-search">Limpiar</button>
             </div>
+            <label class="safe-filter" for="hide-conflicting"><input type="checkbox" id="hide-conflicting"> Ocultar alternativas que añaden conflictos</label>
             <p class="subtle compact" id="part-search-status" role="status"></p>
           </div>
+          <nav id="part-nav" class="part-nav" aria-label="Ir a un tipo de componente"></nav>
           <div id="parts"></div>
         </section>
         <aside class="cart" id="comparar" aria-labelledby="cart-title">

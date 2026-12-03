@@ -65,6 +65,14 @@ test('navegación por teclado y controles sin solapamiento',async ({page,isMobil
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button',{name:'Limpiar',exact:true})).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('checkbox',{name:'Ocultar alternativas que añaden conflictos'})).toBeFocused();
+  const links=page.getByRole('navigation',{name:'Ir a un tipo de componente'}).getByRole('button');
+  await expect(links).toHaveCount(8);
+  for(let i=0;i<8;i++){
+    await page.keyboard.press('Tab');
+    await expect(links.nth(i)).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
   const cpu=page.locator('input[name="part-cpu"]:checked');
   await expect(cpu).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -109,4 +117,25 @@ test('buscar piezas por categoría o especificación no altera el montaje',async
   await expect(search).toHaveValue('');
   await expect(page.locator('#parts fieldset:visible')).toHaveCount(8);
   await expect(current).toBeChecked();
+});
+
+test('el filtro previene conflictos nuevos y los avisos llevan a la pieza',async ({page})=>{
+  await page.goto(url);
+  const filter=page.getByRole('checkbox',{name:'Ocultar alternativas que añaden conflictos'});
+  const alternative=page.getByText('Core Demo 5 · AM5',{exact:true});
+  await filter.check();
+  await expect(alternative).toBeHidden();
+  await expect(page.getByText('Core Demo 4 · AM4',{exact:true})).toBeVisible();
+  await filter.uncheck();
+  await alternative.click();
+  const compat=page.locator('#compat');
+  await expect(compat).toContainText('zócalos distintos');
+  const search=page.getByRole('searchbox',{name:'Buscar componentes'});
+  await search.fill('disipador');
+  await expect(page.locator('#part-board')).toBeHidden();
+  await compat.getByRole('button',{name:'Ver placa base',exact:true}).click();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#part-board')).toBeVisible();
+  await expect(page.locator('#part-board input:checked')).toBeFocused();
+  await expect(compat).toContainText('zócalos distintos');
 });

@@ -1,5 +1,5 @@
 import {categories,products,presets} from './catalog.js';
-import {buildOf,compatibility,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
+import {buildOf,compatibilityIssues,partOffers,baskets,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches} from './build-state.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
@@ -29,12 +29,19 @@ const versions=[...document.querySelectorAll('[data-preset]')];
 const partRows=new Map();
 const searchField=$('#part-search');
 const searchStatus=$('#part-search-status');
+const conflictFilter=$('#hide-conflicting');
+const partNav=$('#part-nav');
 const simplify=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/(\d)\s+(gb|tb|w|mm)\b/gu,'$1$2');
 const searchWords=value=>simplify(value).match(/[\p{L}\p{N}]+/gu)??[];
 const typeIcons={cpu:'CPU',gpu:'GPU',board:'MB',ram:'RAM',ssd:'SSD',psu:'PSU',case:'BOX',cooler:'AIR'};
 
 for(const [type,label] of Object.entries(categories)){
   const row=node('fieldset','','part');
+  row.id='part-'+type;
+  const jump=node('button',label,'part-jump');
+  jump.type='button';
+  jump.addEventListener('click',()=>goToPart(type));
+  partNav.append(jump);
   const legend=node('legend');
   legend.append(node('span',typeIcons[type],'part-icon'),node('span',label));
   const grid=node('div','','choice-grid');
@@ -55,7 +62,7 @@ for(const [type,label] of Object.entries(categories)){
     choice.append(input,copy);
     grid.append(choice);
     const searchText=simplify([p.name,label,typeIcons[type],specs[type](p.spec)].join(' '));
-    return {p,input,warning,choice,searchText};
+    return {p,input,warning,choice,searchText,addsConflict:false};
   });
   row.append(legend,grid,offerDetails);
   $('#parts').append(row);
@@ -67,7 +74,7 @@ function filterParts(){
   let total=0;
   let keptSelection=false;
   for(const row of partRows.values()){
-    const matches=row.options.filter(option=>words.every(word=>option.searchText.includes(word)));
+    const matches=row.options.filter(option=>words.every(word=>option.searchText.includes(word))&&(!conflictFilter.checked||!option.addsConflict));
     total+=matches.length;
     row.element.hidden=matches.length===0;
     for(const option of row.options){
@@ -77,17 +84,31 @@ function filterParts(){
       keptSelection||=keep;
     }
   }
-  const message=words.length===0?total+' piezas de demostración disponibles.':total===0?
-    'No hay coincidencias. Prueba otro término o limpia la búsqueda.':
+  const message=words.length===0&&!conflictFilter.checked?total+' piezas de demostración disponibles.':total===0?
+    'No hay coincidencias. Prueba otro término o desactiva los filtros.':
     (total===1?'1 coincidencia.':total+' coincidencias.')+(keptSelection?' También se muestran las piezas seleccionadas de esas categorías.':'');
   if(searchStatus.textContent!==message)searchStatus.textContent=message;
 }
 searchField.addEventListener('input',filterParts);
+conflictFilter.addEventListener('change',filterParts);
 $('#clear-part-search').addEventListener('click',()=>{
   searchField.value='';
+  conflictFilter.checked=false;
   filterParts();
   searchField.focus();
 });
+
+function goToPart(type,showAll=false){
+  const row=partRows.get(type);
+  if(!row)return;
+  if(showAll||row.element.hidden){
+    searchField.value='';
+    conflictFilter.checked=false;
+    filterParts();
+  }
+  row.element.scrollIntoView({block:'start'});
+  row.options.find(option=>option.input.checked)?.input.focus({preventScroll:true});
+}
 
 function changed(){
   try{localStorage.setItem(STORAGE,JSON.stringify({selection,budget}));}catch{}
@@ -124,12 +145,15 @@ $('#copy-build').addEventListener('click',async()=>{
 });
 
 const warningText=count=>count===1?'Añade 1 conflicto':'Añade '+count+' conflictos';
-function drawParts(build,warnings){
+function drawParts(build,issues){
+  const active=new Set(issues.map(issue=>issue.id));
   for(const [type,row] of partRows){
     const part=build[type];
-    for(const {p,input,warning} of row.options){
+    for(const option of row.options){
+      const {p,input,warning}=option;
       input.checked=p.id===part.id;
-      const problems=compatibility({...build,[type]:p}).filter(w=>!warnings.includes(w));
+      const problems=compatibilityIssues({...build,[type]:p}).filter(issue=>!active.has(issue.id)).map(issue=>issue.message);
+      option.addsConflict=problems.length>0;
       warning.textContent=problems.length?warningText(problems.length):'';
       warning.title=problems.join(' ');
       if(problems.length)warning.setAttribute('aria-label',problems.join(' '));
@@ -140,12 +164,23 @@ function drawParts(build,warnings){
     row.offerList.replaceChildren(...costs.map((o,i)=>node('li',storeName(o.store)+' · '+fmt(o.delivered)+(i===0?' · Menor coste':''))));
   }
 }
-function drawWarnings(warnings){
+function drawWarnings(issues){
   const container=$('#compat');
-  if(warnings.length){
+  if(issues.length){
     const list=node('ul','','warnings');
-    list.append(...warnings.map(w=>node('li',w)));
-    container.replaceChildren(node('p','Revisa '+warnings.length+(warnings.length===1?' conflicto.':' conflictos.'),'warn'),list);
+    for(const issue of issues){
+      const item=node('li',issue.message);
+      const actions=node('div','','issue-actions');
+      for(const type of issue.types){
+        const fix=node('button','Ver '+categories[type].toLowerCase(),'part-jump');
+        fix.type='button';
+        fix.addEventListener('click',()=>goToPart(type,true));
+        actions.append(fix);
+      }
+      item.append(actions);
+      list.append(item);
+    }
+    container.replaceChildren(node('p','Revisa '+issues.length+(issues.length===1?' conflicto.':' conflictos.'),'warn'),list);
   }else container.replaceChildren(node('p','Sin conflictos en las reglas comprobadas.','good'),
     node('p','Aún no comprueba BIOS, conectores secundarios ni holguras especiales.','subtle'));
 }
@@ -196,7 +231,7 @@ function drawMatches(build,best,warnings){
 function render(){
   for(const button of versions)button.setAttribute('aria-pressed',String(Object.entries(presets[button.dataset.preset]).every(([k,v])=>selection[k]===v)));
   const build=buildOf(selection);
-  const warnings=compatibility(build);
+  const warnings=compatibilityIssues(build);
   const {best,single}=baskets(build);
   drawParts(build,warnings);filterParts();drawWarnings(warnings);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
 }

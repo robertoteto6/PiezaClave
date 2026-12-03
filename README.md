@@ -17,7 +17,7 @@ La suite comprueba escritorio (1440 px) y una vista móvil emulada (375 px): sel
 ## Qué puedes hacer
 
 - Elegir ocho tipos de piezas con tarjetas que muestran especificaciones y coste ilustrativo entregado. Busca por nombre, categoría o especificación (por ejemplo, AM5 o 32 GB) sin cambiar tu montaje.
-- Ver antes de elegir qué conflictos nuevos introduciría una pieza y, en la cesta, el detalle de incompatibilidades activas. Prueba cambiar a la CPU AM5 del preset equilibrado.
+- Ver antes de elegir qué conflictos nuevos introduciría una pieza. Puedes ocultar esas alternativas sin perder la selección. Los avisos de la cesta enlazan a los componentes implicados. Prueba cambiar a la CPU AM5 del preset equilibrado.
 - Cambiar presupuesto y comparar la cesta más barata repartida entre tiendas o en una sola. La cesta cobra un envío por tienda en el ejemplo.
 - Guardar el montaje en el navegador cuando ese navegador permita almacenamiento local. Al servir la aplicación por HTTP/HTTPS puedes generar un enlace con la configuración. Los enlaces de localhost solo funcionan en tu equipo.
 - Ordenar premontados por similitud o precio y ver la diferencia frente al montaje por piezas. La similitud no estima FPS ni garantiza la calidad de la fuente, placa o refrigeración.

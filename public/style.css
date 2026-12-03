@@ -44,7 +44,13 @@ h2{margin:0;color:#f2f3ee;letter-spacing:-.054em;font-size:clamp(1.6rem,3.1vw,2.
 .part-search input{flex:1;min-width:0;width:100%;min-height:44px;padding:8px 10px;color:inherit;background:#10171e;border:1px solid #576772;border-radius:7px;font-size:1rem}
 .part-search-controls button{flex:none;min-height:44px}
 #part-search-status{margin:7px 0 0}
-.part{display:block;min-width:0;margin:0 0 17px;padding:12px 0 0;border:0;border-top:1px solid var(--line)}
+.part-search .safe-filter{display:flex;align-items:center;gap:8px;min-height:36px;margin:6px 0 0;cursor:pointer}
+.safe-filter input{width:17px;height:17px;flex:none;accent-color:var(--mint)}
+.part-nav,.issue-actions{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 16px}
+.issue-actions{margin:5px 0 8px}
+.part-jump{min-height:32px;padding:4px 8px;border:1px solid #51616e;border-radius:6px;background:#1a2530;color:#e7efec;font-size:.75rem;line-height:1.2}
+.part-jump:hover{border-color:var(--mint);color:var(--mint)}
+.part{display:block;min-width:0;scroll-margin-top:16px;margin:0 0 17px;padding:12px 0 0;border:0;border-top:1px solid var(--line)}
 .part legend{padding-right:9px;font-size:.9rem;font-weight:760;color:#e7efec}
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
 .part-choice{display:flex;position:relative;align-items:flex-start;gap:8px;min-width:0;min-height:85px;padding:11px;background:#151e26;border:1px solid #3a4652;border-radius:10px;cursor:pointer;transition:background .18s,border-color .18s}
