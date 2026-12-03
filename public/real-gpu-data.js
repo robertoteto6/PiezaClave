@@ -22,6 +22,17 @@ const board=(id,brand,model,reference,source,spec,summary,year)=>({
 // Variantes ensambladas: referencias, geometría, recomendaciones de fuente y conectores
 // de la ficha del ensamblador; las capacidades son de la tarjeta concreta.
 const gpuBoardRows=[
+  ["sapphire-pulse-rx6600","Sapphire","PULSE Radeon RX 6600 8 GB","11310-01-20G",2021,193,500,"8-pin","8 GB GDDR6","https://www.sapphiretech.com/en/news/sapphire-pulse-rx-6600","",{psuBasis:"Mínimo del fabricante",height:120.05,thickness:40.05}],
+  ["sapphire-pulse-rx6650xt","Sapphire","PULSE Radeon RX 6650 XT 8 GB","11319-03-20G",2022,240,500,"8-pin","8 GB GDDR6","https://www.sapphiretech.com/es-es/consumer/pulse-radeon-rx-6650-xt-8g-gddr6","",{psuBasis:"Mínimo del fabricante",height:119.85,thickness:44.75}],
+  ["sapphire-pulse-rx6700xt","Sapphire","PULSE Radeon RX 6700 XT 12 GB","11306-02-20G",2021,260,650,"8+6-pin","12 GB GDDR6","https://www.sapphiretech.com/es-es/consumer/pulse-radeon-rx-6700-xt-12g-gddr6","",{psuBasis:"Mínimo del fabricante",height:119.85,thickness:49}],
+  ["sapphire-pulse-rx6750xt","Sapphire","PULSE Radeon RX 6750 XT 12 GB","11318-03-20G",2022,280,650,"8+6-pin","12 GB GDDR6","https://www.sapphiretech.com/es-es/consumer/pulse-radeon-rx-6750-xt-12g-gddr6","",{psuBasis:"Mínimo del fabricante",height:122.75,thickness:50.47}],
+  ["powercolor-fighter-rx6500xt-itx","PowerColor","Fighter Radeon RX 6500 XT ITX 4 GB","AXRX 6500XT 4GBD6-DH",null,165,400,"6-pin","4 GB GDDR6","https://www.powercolor.com/product-detail49.htm"," con soporte",{psuBasis:"Mínimo del fabricante",height:125,thickness:40}],
+  ["powercolor-fighter-rx6650xt","PowerColor","Fighter Radeon RX 6650 XT 8 GB","AXRX 6650XT 8GBD6-3DH",null,212,600,"8-pin","8 GB GDDR6","https://www.powercolor.com/product-detail25.htm"," con soporte",{psuBasis:"Mínimo del fabricante",height:129,thickness:39}],
+  ["powercolor-fighter-rx6700","PowerColor","Fighter Radeon RX 6700 10 GB","AXRX 6700 10GBD6-3DH/OC",null,228,650,"8+6-pin","10 GB GDDR6","https://www.powercolor.com/product-detail119.htm"," de tarjeta",{psuBasis:"Mínimo del fabricante",height:109,thickness:32}],
+  ["powercolor-fighter-rx6700xt","PowerColor","Fighter Radeon RX 6700 XT 12 GB","AXRX 6700XT 12GBD6-3DH",null,228,650,"8+6-pin","12 GB GDDR6","https://www.powercolor.com/product-detail69.htm"," de tarjeta",{psuBasis:"Mínimo del fabricante",height:109,thickness:39}],
+  ["gigabyte-rx6700xt-gaming-oc","Gigabyte","Radeon RX 6700 XT GAMING OC 12G","GV-R67XTGAMING OC-12GD",null,281,650,"8+6-pin","12 GB GDDR6","https://www.gigabyte.com/us/Graphics-Card/GV-R67XTGAMING-OC-12GD/sp","",{height:115,thickness:49}],
+  ["xfx-swft309-rx6700-core","XFX","Speedster SWFT 309 Radeon RX 6700 Core 10 GB","RX-67XLKWFDV",2022,304,650,"2x8-pin","10 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-speedster-swft-309-amd-radeon-tm-rx-6700-core-gaming-graphics","",{psuBasis:"Mínimo del fabricante",psuRecommended:750,height:123,thickness:42}],
+  ["xfx-swft309-rx6700xt-core","XFX","Speedster SWFT 309 Radeon RX 6700 XT Core 12 GB","RX-67XTYJFDV",2021,304,650,"2x8-pin","12 GB GDDR6","https://helpdesk.xfxforce.com/shop/xfx-speedster-swft309-amd-radeon-tm-rx-6700xt-core-gaming-graphics-card-with-12gb-gddr6-hdmi-3xdp-amd-rdna-tm-2-","",{psuBasis:"Mínimo del fabricante",psuRecommended:750,height:123,thickness:42}],
   ["msi-5090-gaming-trio-oc","MSI","GeForce RTX 5090 32G GAMING TRIO OC","GeForce RTX 5090 32G GAMING TRIO OC",2025,359,1000,"16-pin","32 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5090-32G-GAMING-TRIO-OC/Specification"],
   ["msi-5080-gaming-trio-oc","MSI","GeForce RTX 5080 16G GAMING TRIO OC","GeForce RTX 5080 16G GAMING TRIO OC",2025,338,850,"16-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5080-16G-GAMING-TRIO-OC/Specification"],
   ["msi-5070ti-ventus-oc","MSI","GeForce RTX 5070 Ti 16G VENTUS 3X OC","GeForce RTX 5070 Ti 16G VENTUS 3X OC",2025,303,750,"16-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5070-Ti-16G-VENTUS-3X-OC/Specification","",{height:121,thickness:49}],
@@ -88,10 +99,10 @@ const gpuBoardRows=[
   ["zotac-4070super-twin-edge-oc-white","Zotac","Gaming GeForce RTX 4070 SUPER Twin Edge OC White 12 GB","ZT-D40720Q-10M",2024,234.1,650,"16-pin","12 GB GDDR6X","https://www.zotac.com/ba/product/graphics_card/zotac-gaming-geforce-rtx-4070-super-twin-edge-oc-white-edition-12gb-gddr6x-0"],
   ["zotac-5070-solid-oc","Zotac","Gaming GeForce RTX 5070 SOLID OC 12 GB","ZT-B50700J-10A",2025,304.4,650,"16-pin","12 GB GDDR7","https://www.zotac.com/id/product/graphics_card/zotac-gaming-geforce-rtx-5070-solid-oc"]
 ];
-const boardConnectorLabel={'8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
+const boardConnectorLabel={'6-pin':'1 × PCIe de 6 pines','8+6-pin':'1 × PCIe de 8 pines y 1 × PCIe de 6 pines','8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
 const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote='',dimensions={}])=>board(
   id,brand,model,reference,source,{length,psuMin,connector,...dimensions},
-  memory+' · '+String(length).replace('.',',')+' mm'+lengthNote+' · '+boardConnectorLabel[connector]+' · '+(brand==='XFX'?'Mínimo de fuente según XFX: ':brand+' recomienda ')+psuMin+' W',
+  memory+' · '+String(length).replace('.',',')+' mm'+lengthNote+' · '+boardConnectorLabel[connector]+' · '+(dimensions.psuBasis||brand==='XFX'?'Mínimo de fuente según '+brand+': ':brand+' recomienda ')+psuMin+' W'+(dimensions.psuRecommended?' · recomienda '+dimensions.psuRecommended+' W':''),
   year??undefined
 ));
 

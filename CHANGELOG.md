@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.18 — en desarrollo
+
+- Once variantes Radeon RX 6000 de Sapphire, PowerColor, Gigabyte y XFX, con dimensiones y conectores documentados por SKU.
+- La ficha y las comprobaciones distinguen el mínimo de fuente de la recomendación adicional que publica XFX. Se muestran correctamente los conectores mixtos de ocho y seis pines.
+
 ## v0.17 — en desarrollo
 
 - Nueve kits Kingston FURY con capacidad, módulos, velocidad del perfil, latencia, altura y datos de fabricante en la comparación.

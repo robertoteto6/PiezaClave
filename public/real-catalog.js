@@ -173,7 +173,12 @@ export function realChecks(selection){
     else if(!fit?.confirmed?.includes(selection.cooler))
       warnings.push('El anclaje coincide; confirma el espacio alrededor del zócalo en la lista de compatibilidad de la placa o del disipador.');
   }else if(cooler&&cpu&&!cooler.sockets.includes(cpu.socket))issues.push('El disipador no incluye anclaje para ese zócalo.');
-  if(gpu&&psu&&psu.watts<gpu.psuMin)issues.push('La fuente queda por debajo de la recomendación de '+byId.get(selection.gpu).brand+' para esa gráfica.');
+  if(gpu&&psu){
+    const brand=byId.get(selection.gpu).brand;
+    if(psu.watts<gpu.psuMin)issues.push('La fuente queda por debajo '+(gpu.psuBasis||brand==='XFX'?'del mínimo de ':'de la recomendación de ')+brand+' para esa gráfica.');
+    else if(gpu.psuRecommended&&psu.watts<gpu.psuRecommended)
+      warnings.push('La fuente alcanza el mínimo, pero '+brand+' recomienda '+gpu.psuRecommended+' W para esa gráfica.');
+  }
   if(gpu&&psu){
     const power=gpuPowerEvidence(gpu.connector,psu);
     if(power==='mismatch')issues.push('La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
@@ -205,7 +210,7 @@ export function realCandidateChecker(selection){
 export const realCompareLimit=3;
 const compareFields={
   cpu:[['Zócalo','socket']],
-  gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
+  gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector']],
   board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Formatos NVMe documentados','storage'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts']],
   ram:[['Tipo de memoria','memory'],['Capacidad del kit','capacityGb',' GB'],['Módulos','moduleCount'],
     ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm']],
@@ -226,7 +231,7 @@ export function realComparison(ids){
   const rows=[
     ['Referencia',parts.map(part=>part.reference)],
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
-    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuForms'?casePsuForms(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':part.spec?.[key],unit))]),
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuBasis'&&part.spec?.psuMin?(part.spec.psuBasis??(part.brand==='XFX'?'Mínimo del fabricante':'Recomendación del fabricante')):key==='psuForms'?casePsuForms(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':part.spec?.[key],unit))]),
     ['Resumen de la ficha',parts.map(part=>part.summary)]
   ].filter(([,values])=>values.some(value=>value!==null));
   return {type,parts,rows};

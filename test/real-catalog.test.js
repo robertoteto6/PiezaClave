@@ -57,7 +57,7 @@ test('comparación técnica: conserva variantes, unidades y huecos documentales'
   assert.deepEqual(comparison.parts.map(p=>p.id),ids);
   const rows=new Map(comparison.rows);
   assert.deepEqual(rows.get('Longitud'),['228 mm','249 mm']);
-  assert.deepEqual(rows.get('Fuente recomendada por el fabricante'),['550 W','750 W']);
+  assert.deepEqual(rows.get('Potencia de fuente publicada'),['550 W','750 W']);
   assert.deepEqual(rows.get('Referencia'),['DUAL-RTX5060-O8G','DUAL-RTX5070-O12G']);
   assert.equal(rows.has('Año de lanzamiento'),false);
   const only=realProducts.find(p=>p.type==='psu'&&p.browseOnly);
@@ -170,6 +170,22 @@ test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
   assert.deepEqual(filterRealParts('SA510','ssd',{storage:'sata-m2'}).map(x=>x.spec.storage),Array(4).fill('M.2 SATA 2280'));
   assert.equal(filterRealParts('SA510','ssd',{storage:'nvme'}).length,0);
   assert.equal(filterRealParts('DUAL-RTX5070-O12G','gpu',{storage:'sata-m2'})[0]?.id,'asus-5070-dual-oc');
+});
+test('las variantes RDNA 2 conservan conectores y distintos umbrales de fuente',()=>{
+  const fighter='powercolor-fighter-rx6700xt', swft='xfx-swft309-rx6700xt-core';
+  const compact={...realPresets.sff};
+  const cards=new Map(realComparison([fighter,swft]).rows);
+  assert.deepEqual(cards.get('Conector de alimentación'),['8+6-pin','2x8-pin']);
+  assert.deepEqual(cards.get('Potencia de fuente publicada'),['650 W','650 W']);
+  assert.deepEqual(cards.get('Fuente recomendada adicional'),[null,'750 W']);
+  assert.deepEqual(realChecks({...compact,gpu:fighter}).issues,[]);
+  assert.deepEqual(realChecks({...compact,gpu:swft}).issues,[]);
+  const low={...realPresets.am4,gpu:swft};
+  assert.match(realChecks(low).warnings.join(' '),/XFX recomienda 750 W/);
+  const six={...compact,gpu:'powercolor-fighter-rx6500xt-itx'};
+  assert.deepEqual(realChecks(six).issues,[]);
+  assert.notEqual(realProducts.find(p=>p.id===swft)?.reference,
+    realProducts.find(p=>p.id==='xfx-swft309-rx6700-core')?.reference);
 });
 test('el ejemplo compacto distingue formato de fuente, grosor desconocido y conector pendiente',()=>{
   const sff=realPresets.sff, base=realChecks(sff);
