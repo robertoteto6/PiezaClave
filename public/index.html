@@ -143,11 +143,14 @@
               <div class="real-compare-header">
                 <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
                 <div class="real-compare-actions">
+                  <button type="button" class="button muted" id="real-compare-share" hidden>Copiar enlace de comparación</button>
                   <button type="button" class="button muted" id="real-compare-clear">Vaciar comparación</button>
                   <button type="button" class="button muted" id="real-compare-close">Cerrar</button>
                 </div>
               </div>
               <p class="subtle" id="real-compare-note">Compara las fichas y las comprobaciones básicas con tu montaje actual. No cambia tu selección ni estima precios o rendimiento.</p>
+              <p class="subtle" id="real-compare-share-status" role="status"></p>
+              <input id="real-compare-share-link" type="url" aria-label="Enlace a la comparación de piezas" readonly hidden>
               <label class="real-compare-differences" id="real-compare-differences-label" hidden>
                 <input type="checkbox" id="real-compare-differences"> Solo diferencias de especificación
               </label>

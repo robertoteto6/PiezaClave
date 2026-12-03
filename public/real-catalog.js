@@ -375,6 +375,27 @@ export function catalogBuildUrl(selection,from){
     return url.href;
   }catch{return null;}
 }
+export const realCompareParam='comparar-piezas';
+export function parseRealCompareCode(code){
+  if(typeof code!=='string'||code.length>360)return null;
+  const [version,...ids]=code.split('.');
+  if(version!=='1'||ids.length<2||ids.length>realCompareLimit||new Set(ids).size!==ids.length)return null;
+  const type=byId.get(ids[0])?.type;
+  return type&&ids.every(id=>byId.get(id)?.type===type)?ids:null;
+}
+export function catalogComparisonUrl(ids,from){
+  if(!Array.isArray(ids)||ids.length<2||ids.length>realCompareLimit||!ids.every(id=>typeof id==='string'))return null;
+  const code=['1',...ids].join('.');
+  if(!parseRealCompareCode(code))return null;
+  try{
+    const url=new URL(from);
+    if(!['http:','https:'].includes(url.protocol))return null;
+    url.search='';
+    url.searchParams.set(realCompareParam,code);
+    url.hash='real-comparison';
+    return url.href;
+  }catch{return null;}
+}
 export function catalogPartUrl(id,from){
   if(!byId.has(id))return null;
   try{

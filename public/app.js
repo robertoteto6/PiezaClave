@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -553,6 +553,9 @@ function setupRealCatalog(){
   coverage.hidden=false;
   const catalogParams=new URLSearchParams(location.search);
   const sharedPart=realById.get(catalogParams.get('pieza'));
+  const compareCodes=catalogParams.getAll(realCompareParam);
+  const sharedCompare=compareCodes.length===1?parseRealCompareCode(compareCodes[0]):null;
+  const compareShare=$('#real-compare-share'), compareShareStatus=$('#real-compare-share-status'), compareShareLink=$('#real-compare-share-link');
   const sharedCodes=catalogParams.getAll(realBuildParam);
   const sharedBuild=sharedCodes.length===1?parseRealBuildCode(sharedCodes[0]):null;
   const buildCopy=$('#real-build-copy'), buildCopyStatus=$('#real-build-copy-status'), buildCopyLink=$('#real-build-copy-link');
@@ -775,11 +778,36 @@ function setupRealCatalog(){
       else button.removeAttribute('aria-description');
     }
   }
+  function clearComparisonShare(){
+    compareShareLink.hidden=true;
+    compareShareLink.value='';
+    compareShareStatus.textContent='';
+    if(!sharedCompare)return;
+    const url=new URL(location.href);
+    if(!url.searchParams.has(realCompareParam))return;
+    url.searchParams.delete(realCompareParam);
+    try{history.replaceState(null,'',url);}catch{/* la comparación funciona también sin cambiar la URL */}
+  }
+  compareShare.addEventListener('click',async ()=>{
+    const href=catalogComparisonUrl(compareIds,location.href);
+    if(!href)return;
+    compareShareLink.hidden=true;
+    try{
+      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
+      await navigator.clipboard.writeText(href);
+      if(href===catalogComparisonUrl(compareIds,location.href))compareShareStatus.textContent='Enlace de comparación copiado.';
+    }catch{
+      if(href!==catalogComparisonUrl(compareIds,location.href))return;
+      compareShareLink.value=href;compareShareLink.hidden=false;compareShareLink.focus();compareShareLink.select();
+      compareShareStatus.textContent='Copia el enlace seleccionado.';
+    }
+  });
   function changeComparison(id){
     const part=realById.get(id);
     const restriction=compareRestriction(part);
     if(restriction){compareStatus.textContent=restriction;return;}
     compareIds=compareIds.includes(id)?compareIds.filter(item=>item!==id):[...compareIds,id];
+    clearComparisonShare();
     showComparison(true);
   }
   function showComparison(announce=false){
@@ -791,6 +819,7 @@ function setupRealCatalog(){
       ?compareIds.length+' de 3 piezas para comparar · '+categories[data.type]+'.'
       :'Marca hasta 3 piezas del mismo tipo para comparar sus fichas.';
     differencesLabel.hidden=compareIds.length<2;
+    compareShare.hidden=!catalogComparisonUrl(compareIds,location.href);
     if(!data){compareOpen=false;differences.checked=false;compareTable.replaceChildren();updateCompareNav();return;}
     if(!compareOpen)return;
     comparisonTitle.textContent='Comparación técnica · '+categories[data.type];
@@ -890,7 +919,7 @@ function setupRealCatalog(){
   $('#real-compare-close').addEventListener('click',()=>setCompareOpen(false));
   differences.addEventListener('change',()=>showComparison());
   $('#real-compare-clear').addEventListener('click',()=>{
-    compareIds=[];showComparison(true);search.focus();
+    compareIds=[];clearComparisonShare();showComparison(true);search.focus();
   });
   function clearanceEntries(selection){
     const base=realClearances(selection).map(row=>({...row,label:row.type==='gpu'?'Tarjeta gráfica (longitud)':categories[row.type]}));
@@ -1104,6 +1133,16 @@ function setupRealCatalog(){
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   for(const button of presetButtons)button.addEventListener('click',()=>setSelection({...realPresets[button.dataset.realPreset]}));
+  if(sharedCompare){
+    compareIds=sharedCompare;compareOpen=true;
+    if(!sharedPart)category.value=realById.get(compareIds[0]).type;
+  }
   showParts();
+  if(sharedCompare){
+    showComparison(true);
+    if(location.hash==='#real-comparison')setCompareOpen(true);
+  }else if(compareCodes.length){
+    compareStatus.textContent='No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.';
+  }
 }
 setupRealCatalog();

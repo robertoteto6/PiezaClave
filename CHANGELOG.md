@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.31 - en desarrollo
+
+- Comparte dos o tres fichas técnicas del mismo tipo con un enlace. Quien lo abre ve esas piezas sin cargar tu montaje ni compartir tus datos guardados.
+
 ## v0.30 - en desarrollo
 
 - Cinco fuentes Corsair CX y CX-M europeas. La comparación muestra por separado los terminales PCIe 6+2 y la cantidad de cables independientes, que no siempre coincide.

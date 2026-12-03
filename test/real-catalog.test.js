@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
 test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
@@ -441,6 +441,21 @@ test('el filtro aísla los efectos de la pieza y no confunde un dato pendiente c
   assert.equal(check(realProducts.find(p=>p.browseOnly).id),null);
   assert.equal(check('inventada'),null);
   assert.deepEqual(existing,copy);
+});
+test('el enlace de comparación conserva solo referencias válidas del mismo tipo',()=>{
+  const models=['gigabyte-gtx1650-d6-oc-rev4','gigabyte-gtx1650-d6-oc-rev1','msi-gtx1650-d6-ventus-xs-ocv1'];
+  const href=catalogComparisonUrl(models,'https://piezaclave.example/?montaje-real=privado&pieza=1&utm_source=otra#demo');
+  const u=new URL(href);
+  assert.deepEqual([...u.searchParams.keys()],[realCompareParam]);
+  assert.equal(u.hash,'#real-comparison');
+  assert.deepEqual(parseRealCompareCode(u.searchParams.get(realCompareParam)),models);
+  assert.equal(catalogComparisonUrl(models,'file:///vista.html'),null);
+  assert.equal(catalogComparisonUrl([models[0]],href),null);
+  for(const ids of [[models[0],models[0]],[models[0],'ryzen-7600'],[models[0],'inexistente'],[...models,'a']]){
+    assert.equal(parseRealCompareCode(['1',...ids].join('.')),null);
+  }
+  assert.equal(parseRealCompareCode(['2',...models].join('.')),null);
+  assert.equal(parseRealCompareCode('1.'+'a'.repeat(360)),null);
 });
 test('el enlace de una ficha no arrastra el montaje ni admite referencias inventadas',()=>{
   const url=catalogPartUrl('samsung-990-pro-2tb','https://piezaclave.pages.dev/?budget=1200&gpu=gpu1#montaje');

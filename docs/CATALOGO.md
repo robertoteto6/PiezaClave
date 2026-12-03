@@ -72,6 +72,10 @@ En el ejemplo Mini-ITX, los límites físicos de la NR200 admiten SFX/SFX-L y di
 
 Marca hasta tres fichas de la misma categoría. La comparación conserva las piezas al buscar, filtrar o cambiar de página, pero es independiente del montaje y no se guarda al recargar. Los datos estructurados se toman del catálogo; un cero publicado no equivale a un campo sin documentar. «Solo diferencias de especificación» oculta filas con el mismo valor documentado en todas las piezas; las fuentes y las comprobaciones permanecen visibles. Las fichas informativas no reciben un resultado de compatibilidad. La fila «Con mi montaje actual» calcula qué introduce cada pieza por separado, no qué pasaría si se cambiaran varias a la vez.
 
+### Compartir una comparación de piezas
+
+Al comparar dos o tres fichas del mismo tipo puedes copiar un enlace con sus referencias internas. El enlace abre la tabla de especificaciones y no incluye el montaje, piezas guardadas ni precios. Los avisos de compatibilidad se calculan con el montaje del navegador que abre la comparación.
+
 ## Cómo incorporar una referencia
 
 1. Confirma la variante concreta en una fuente del fabricante y registra marca, modelo, referencia, URL HTTPS y una descripción original de sus especificaciones.

@@ -682,6 +682,39 @@ test('el catálogo distingue las revisiones GTX 1650 D6 por SKU, medidas y cable
   await expect(catalog.getByRole('row',{name:/^Longitud/})).toContainText('153 mm');
 });
 
+test('el enlace abre la comparación y no carga ni comparte el montaje',async ({page,context})=>{
+  await context.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true}));
+  await page.goto(url+'/?utm_source=prueba#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await search.fill('GV-N1656OC-4GD');
+  for(const name of [/D6 OC 4G rev\. 4\.0/,/D6 OC 4G rev\. 1\.0/]){
+    const card=catalog.locator('#real-parts article').filter({hasText:name});
+    await card.getByRole('button',{name:/Comparar ficha/}).click();
+  }
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  await panel.getByRole('button',{name:'Copiar enlace de comparación'}).click();
+  const link=panel.getByRole('textbox',{name:'Enlace a la comparación de piezas'});
+  await expect(link).toBeFocused();
+  const href=await link.inputValue(), u=new URL(href);
+  expect([...u.searchParams.keys()]).toEqual(['comparar-piezas']);
+  expect(u.hash).toBe('#real-comparison');
+  await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
+  await page.goto(href);
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('columnheader').nth(1)).toContainText('rev. 4.0');
+  await expect(panel.getByRole('columnheader').nth(2)).toContainText('rev. 1.0');
+  await expect(catalog.getByRole('button',{name:/AM5 · RTX 5070/})).toHaveAttribute('aria-pressed','true');
+  await panel.getByRole('button',{name:/Quitar de comparación.*rev\. 4\.0/}).click();
+  expect(new URL(page.url()).searchParams.has('comparar-piezas')).toBeFalsy();
+  u.searchParams.append('comparar-piezas',u.searchParams.get('comparar-piezas'));
+  await page.goto(u.href);
+  await expect(panel).toBeHidden();
+  await expect(catalog.locator('#real-compare-status')).toContainText('No se ha podido abrir este enlace');
+});
+
 test('solo diferencias oculta datos idénticos, no las fuentes ni los avisos',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
