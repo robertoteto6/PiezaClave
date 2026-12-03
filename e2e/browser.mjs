@@ -50,14 +50,17 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
 
 test('la portada prioriza montar el PC y separa el simulador',async ({page,isMobile})=>{
   await page.goto(url);
-  const hero=page.getByRole('region',{name:'Tu próximo PC gaming.'});
-  await expect(hero).toContainText('Todavía no mostramos ofertas de tiendas');
+  const nav=page.getByRole('navigation',{name:'Secciones'});
+  const builder=page.getByRole('heading',{name:'Monta tu PC',level:1});
+  await expect(builder).toBeVisible();
+  await expect(page.locator('.hero')).toHaveCount(0);
+  expect((await builder.boundingBox()).y).toBeLessThan(190);
   const cartShort=page.locator('.mobile-cart a');
   await expect(cartShort).toBeHidden();
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const notice=page.locator('#demo-precios');
   expect(await notice.evaluate(el=>Boolean(document.querySelector('#catalogo-real').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-  await hero.getByRole('link',{name:'Montar mi PC'}).click();
+  await nav.getByRole('link',{name:'Monta tu PC',exact:true}).click();
   await expect(page).toHaveURL(/#real-builder$/);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   await expect(slots.getByRole('button')).toHaveCount(8);
@@ -72,13 +75,13 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
   await expect(gpu).toContainText('RTX 5060');
   await catalog.getByRole('button',{name:'Limpiar filtros',exact:true}).click();
-  await hero.getByRole('link',{name:'Explorar el catálogo real'}).click();
+  await nav.getByRole('link',{name:'Catálogo real',exact:true}).click();
   await expect(page).toHaveURL(/#catalogo-real$/);
   await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
   await expect(cartShort).toBeHidden();
   await catalog.getByRole('link',{name:'Ver comprobaciones'}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
-  await hero.getByRole('link',{name:'Probar el simulador demo'}).click();
+  await nav.getByRole('link',{name:'Simulador demo',exact:true}).click();
   await expect(page).toHaveURL(/#demo-precios$/);
   await expect(notice).toContainText('precios, stock y portes ficticios');
   if(isMobile)await expect(cartShort).toBeVisible();
@@ -86,7 +89,7 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
 });
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
   await page.goto(url);
-  await page.getByRole('link',{name:/Explorar el catálogo/}).click();
+  await page.getByRole('navigation',{name:'Secciones'}).getByRole('link',{name:'Catálogo real',exact:true}).click();
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await expect(catalog.getByRole('article')).toHaveCount(realPageSize);
   await expect(catalog.getByRole('link',{name:/Ficha oficial de ASUS Dual GeForce RTX 5070/})).toHaveAttribute('href',/^https:\/\/www\.asus\.com\//);

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.41 - en desarrollo
+
+- La portada abre directamente en «Monta tu PC», sin el banner de presentación. La navegación del encabezado sigue disponible también en móvil.
+
 ## v0.40 - en desarrollo
 
 - Al pulsar «Cambiar» ves la pieza que lleva tu PC junto al catálogo. Puedes deshacer la sustitución sin perder los filtros, volver al montaje o salir al catálogo completo.
