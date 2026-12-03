@@ -205,6 +205,36 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('WDS100T3B0B');
+  const card=catalog.locator('#real-parts article').first();
+  const select=card.getByRole('button',{name:/Elegir Western Digital WD Blue SA510 M.2 1 TB/});
+  await expect(card).toContainText('requiere ranura SATA, no solo NVMe');
+  await expect(select).toHaveAccessibleDescription(/no admite una unidad SATA M.2/);
+  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await select.click();
+  await expect(catalog.locator('#real-checks')).toContainText('Sin conflictos');
+  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await expect(catalog.locator('#real-summary')).toContainText('WD Blue SA510 M.2 1 TB');
+  await search.fill('WDS100T3B0A');
+  await expect(card).toContainText('2,5 pulgadas');
+  await expect(card.getByRole('button',{name:/Elegir Western Digital WD Blue SA510 1 TB/})).toBeVisible();
+  const formats=catalog.getByRole('combobox',{name:'Interfaz de almacenamiento'});
+  const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  await expect(formats).toBeHidden();
+  await category.selectOption('ssd');
+  await formats.selectOption('sata-m2');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await search.fill('SA510');
+  await expect(catalog.locator('#real-parts article')).toHaveCount(4);
+  await category.selectOption('');
+  await expect(formats).toBeHidden();
+  await search.fill('WDS100T3B0A');
+  await expect(card).toContainText('2,5 pulgadas');
+});
 test('el ejemplo Mini-ITX muestra el conector pendiente y rechaza fuente ATX',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

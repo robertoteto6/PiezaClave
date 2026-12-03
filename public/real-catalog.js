@@ -10,7 +10,7 @@ const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-card
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
 const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack])=>
   part(brand.toLowerCase()+'-'+reference.toLowerCase(),'ssd',brand,family+' '+capacity+' TB'+(pack?' '+pack:''),reference,source,
-    {storage:'SATA 3.5'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB'));
+    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB'));
 const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/',[
   ['HDWR62AUZSVA',20,'Bulk'],['HDWR51JUZSVA',18,'Bulk'],['HDWR51GUZSVA',16,'Bulk'],
   ['HDWR51EEZSTA',14,'Retail'],['HDWR51EUZSVA',14,'Bulk'],['HDWR51CEZSTA',12,'Retail'],['HDWR51CUZSVA',12,'Bulk'],
@@ -34,12 +34,12 @@ export const realProducts=[
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022),
   part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,height:123,thickness:50,psuMin:550,connector:'8-pin'},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W'),
   part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin'},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W'),
-  part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
-  part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
+  part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[]},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
+  part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[2242,2260,2280]},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
   part('kingston-fury-16-3200','ram','Kingston','FURY Beast 16 GB DDR4-3200','KF432C16BBK2/16','https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf',{memory:'DDR4'},'2 × 8 GB · DDR4 · perfil XMP de 3200 MT/s CL16'),
   part('kingston-fury-32-6000','ram','Kingston','FURY Beast 32 GB DDR5-6000','KF560C36BBEK2-32','https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf',{memory:'DDR5'},'2 × 16 GB · DDR5 · perfil EXPO de 6000 MT/s CL36'),
-  part('samsung-990-pro-1tb','ssd','Samsung','990 PRO 1 TB','MZ-V9P1T0BW',samsung('MZ-V9P1T0BW'),{storage:'NVMe 2280'},'1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
-  part('samsung-990-pro-2tb','ssd','Samsung','990 PRO 2 TB','MZ-V9P2T0BW',samsung('MZ-V9P2T0BW'),{storage:'NVMe 2280'},'2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
+  part('samsung-990-pro-1tb','ssd','Samsung','990 PRO 1 TB','MZ-V9P1T0BW',samsung('MZ-V9P1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
+  part('samsung-990-pro-2tb','ssd','Samsung','990 PRO 2 TB','MZ-V9P2T0BW',samsung('MZ-V9P2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
   part('corsair-rm750e-2025','psu','Corsair','RM750e (2025)','CP-9020295-EU','https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu',{watts:750,form:'ATX',length:140,connectors:['8-pin','16-pin'],sataPower:true,has6Plus2:true},'750 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
   part('corsair-rm650e-2025','psu','Corsair','RM650e (2025)','CP-9020302-EU','https://www.corsair.com/eu/en/p/psu/cp-9020302-eu/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-eu-cp-9020302-eu',{watts:650,form:'ATX',length:140,connectors:['8-pin','16-pin'],sataPower:true,has6Plus2:true},'650 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
   part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159,driveBays35:1,driveBays25:2},'Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm'),
@@ -138,6 +138,10 @@ export function realChecks(selection){
     else if(box&&bays===undefined)warnings.push('Confirma que la caja tiene una bahía adecuada para esta unidad SATA.');
     if(psu?.sataPower===false)issues.push('La fuente no tiene alimentación SATA para esta unidad.');
     else if(psu&&psu.sataPower===undefined)warnings.push('Confirma que la fuente incluye un cable de alimentación SATA.');
+  }else if(ssd?.storage==='M.2 SATA 2280'&&board){
+    const support=board.sataM2Sizes;
+    if(support===undefined)warnings.push('Confirma que una ranura M.2 de la placa admita SATA y formato 2280; el soporte NVMe no basta.');
+    else if(!support.includes(2280))issues.push('La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.');
   }else if(ssd&&board&&!board.storage.includes(ssd.storage))issues.push('La placa no admite el formato o la interfaz de este SSD.');
   if(box&&board&&!box.forms.includes(board.form))issues.push('El formato de la placa no cabe en la caja.');
   if(box&&gpu&&gpu.length>box.maxGpu)issues.push('La gráfica supera la longitud admitida por la caja.');
@@ -194,9 +198,9 @@ export const realCompareLimit=3;
 const compareFields={
   cpu:[['Zócalo','socket']],
   gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
-  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Puertos SATA','sataPorts']],
+  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts']],
   ram:[['Tipo de memoria','memory']],
-  ssd:[['Interfaz y formato','storage']],
+  ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],
   case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
   cooler:[['Zócalos documentados','sockets'],['Altura','height',' mm']]
@@ -211,7 +215,7 @@ export function realComparison(ids){
   const rows=[
     ['Referencia',parts.map(part=>part.reference)],
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
-    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuForms'?casePsuForms(part.spec):part.spec?.[key],unit))]),
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuForms'?casePsuForms(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':part.spec?.[key],unit))]),
     ['Resumen de la ficha',parts.map(part=>part.summary)]
   ].filter(([,values])=>values.some(value=>value!==null));
   return {type,parts,rows};
@@ -257,12 +261,19 @@ function catalogScore(index,needle,phrase,terms){
   return terms.every(term=>index.text.includes(term)||(term.length>=5&&(index.ref.includes(term)||index.model.includes(term))))?20:-1;
 }
 const orderByName=(a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'es',{numeric:true});
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order=''}={}){
+const storageFilters={
+  nvme:format=>format?.startsWith('NVMe '),
+  'sata-m2':format=>format==='M.2 SATA 2280',
+  'sata-25':format=>format==='SATA 2.5',
+  'sata-35':format=>format==='SATA 3.5'
+};
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage=''}={}){
+  const storageMatch=type==='ssd'&&Object.hasOwn(storageFilters,storage)?storageFilters[storage]:null;
   const phrase=normalize(query).trim(), needle=compact(phrase);
   const terms=phrase.split(/\s+/).filter(Boolean);
   const bounds=Object.hasOwn(realEras,era)?realEras[era]:null;
   const candidates=realProducts.filter(p=>
-    (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&
+    (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&(!storageMatch||storageMatch(p.spec?.storage))&&
     (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1])));
   const matches=candidates.map(part=>({part,score:catalogScore(searchIndex.get(part.id),needle,phrase,terms)})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));

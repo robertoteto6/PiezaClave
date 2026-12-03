@@ -119,6 +119,27 @@ test('ambos montajes de referencia pasan los controles; mezclar plataformas o un
   assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
 });
 
+test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
+  const sata='western-digital-blue-sa510-m2-1tb';
+  const s25='western-digital-blue-sa510-1tb';
+  const p=realProducts.find(part=>part.id===sata);
+  assert.equal(p.reference,'WDS100T3B0B');
+  assert.equal(realProducts.find(part=>part.id===s25).reference,'WDS100T3B0A');
+  assert.deepEqual(realChecks({...realPresets.am4,ssd:sata}),{issues:[],warnings:[],count:8});
+  const am5=realChecks({...realStarter,ssd:sata});
+  assert.deepEqual(am5.issues,['La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.']);
+  assert.deepEqual(realChecks({...realStarter,ssd:s25}).issues,[]);
+  assert.match(realChecks({...realPresets.sff,ssd:sata}).issues.join(' '),/no admite una unidad SATA M.2/);
+  assert.deepEqual(realChecks({...realPresets.am4,board:'asrock-b450m-pro4',ssd:sata}).issues,[]);
+  const unknown=realChecks({...realStarter,board:'asrock-b650m-pro-rs',ssd:sata});
+  assert.match(unknown.warnings.join(' '),/el soporte NVMe no basta/);
+  const rows=new Map(realComparison([sata,s25,'samsung-990-pro-2tb']).rows);
+  assert.deepEqual(rows.get('Interfaz y formato'),['M.2 SATA 2280','SATA 2.5','NVMe 2280']);
+  assert.deepEqual(rows.get('Capacidad nominal'),['1 TB','1 TB','2 TB']);
+  assert.deepEqual(filterRealParts('SA510','ssd',{storage:'sata-m2'}).map(x=>x.spec.storage),Array(4).fill('M.2 SATA 2280'));
+  assert.equal(filterRealParts('SA510','ssd',{storage:'nvme'}).length,0);
+  assert.equal(filterRealParts('DUAL-RTX5070-O12G','gpu',{storage:'sata-m2'})[0]?.id,'asus-5070-dual-oc');
+});
 test('el ejemplo compacto distingue formato de fuente, grosor desconocido y conector pendiente',()=>{
   const sff=realPresets.sff, base=realChecks(sff);
   assert.deepEqual(normalizeRealSelection(sff),sff);

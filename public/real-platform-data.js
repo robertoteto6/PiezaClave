@@ -2,19 +2,22 @@
 const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=false)=>({
   id,type,brand,model,reference,source,spec,summary,...(year?{year}:{}),...(browseOnly?{browseOnly:true}:{})
 });
-const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts)=>part(
-  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts})},
-  socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA'),year,only
+const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes)=>part(
+  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes})},
+  socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only
 );
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
 );
 const ssd=(id,brand,model,reference,source,capacity,pcie,year,heatsink=false)=>part(
-  id,'ssd',brand,model,reference,source,{storage:'NVMe 2280'},
+  id,'ssd',brand,model,reference,source,{storage:'NVMe 2280',capacity},
   capacity+' · M.2 2280 · NVMe PCIe '+pcie+(heatsink?' · con disipador':''),year
 );
 const sata=(id,brand,model,reference,source,capacity,year)=>part(
-  id,'ssd',brand,model,reference,source,{storage:'SATA 2.5'},capacity+' · 2,5 pulgadas · SATA',year
+  id,'ssd',brand,model,reference,source,{storage:'SATA 2.5',capacity},capacity+' · 2,5 pulgadas · SATA',year
+);
+const sataM2=(id,brand,model,reference,source,capacity,year)=>part(
+  id,'ssd',brand,model,reference,source,{storage:'M.2 SATA 2280',capacity},capacity+' · M.2 2280 SATA · requiere ranura SATA, no solo NVMe',year
 );
 const msi=model=>'https://www.msi.com/Motherboard/'+model+'/Specification';
 const rog=model=>'https://rog.asus.com/es/motherboards/rog-strix/rog-strix-'+model+'-model/spec/';
@@ -36,20 +39,20 @@ export default [
   // Placas antiguas LGA1151: las familias del chipset se guardan por separado.
   board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200'),
   board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300'),
-  board('asrock-b450m-pro4','ASRock','B450M Pro4',asrock('B450M Pro4'),'AM4','DDR4','mATX',[2242,2260,2280]),
-  board('asrock-b550m-pro4','ASRock','B550M Pro4',asrock('B550M Pro4'),'AM4','DDR4','mATX',[2280]),
+  board('asrock-b450m-pro4','ASRock','B450M Pro4',asrock('B450M Pro4'),'AM4','DDR4','mATX',[2242,2260,2280],undefined,false,undefined,undefined,[2230,2242,2260,2280]),
+  board('asrock-b550m-pro4','ASRock','B550M Pro4',asrock('B550M Pro4'),'AM4','DDR4','mATX',[2280],undefined,false,undefined,undefined,[2280]),
   board('asrock-b650m-pro-rs','ASRock','B650M Pro RS',asrock('B650M Pro RS'),'AM5','DDR5','mATX',[2260,2280]),
   board('asrock-b850-steel-legend-wifi','ASRock','B850 Steel Legend WiFi',asrock('B850 Steel Legend WiFi'),'AM5','DDR5','ATX',[2230,2260,2280],2025),
-  board('asus-b550f-wifi-ii','ASUS','ROG STRIX B550-F GAMING WIFI II',rog('b550-f-gaming-wifi-ii'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
+  board('asus-b550f-wifi-ii','ASUS','ROG STRIX B550-F GAMING WIFI II',rog('b550-f-gaming-wifi-ii'),'AM4','DDR4','ATX',[2242,2260,2280,22110],undefined,false,undefined,6,[2242,2260,2280,22110]),
   board('asus-b650ef-wifi','ASUS','ROG STRIX B650E-F GAMING WIFI',asusB650,'AM5','DDR5','ATX',[2242,2260,2280,22110],2022),
   board('asus-tuf-b760-plus-wifi-d4','ASUS','TUF GAMING B760-PLUS WIFI D4',asusB760,'LGA1700','DDR4','ATX',[2242,2260,2280,22110],2023),
   board('gigabyte-b450-aorus-elite-v2','Gigabyte','B450 AORUS Elite V2 (rev. 1.x)',giga('B450-AORUS-Elite-V2-rev-1x'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
   board('gigabyte-b550-aorus-elite-ax-v2-r17','Gigabyte','B550 AORUS ELITE AX V2 (rev. 1.7)',giga('B550-AORUS-ELITE-AX-V2-rev-17'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
   board('gigabyte-b650-aorus-elite-ax-v2','Gigabyte','B650 AORUS ELITE AX V2',giga('B650-AORUS-ELITE-AX-V2'),'AM5','DDR5','ATX',[2280,2580,22110,25110]),
   board('gigabyte-z890-aorus-elite-wifi7','Gigabyte','Z890 AORUS ELITE WIFI7',giga('Z890-AORUS-ELITE-WIFI7'),'LGA1851','DDR5','ATX',[2280,2580,22110,25110],2024),
-  board('msi-b550-tomahawk-wifi','MSI','MAG B550 TOMAHAWK WIFI',msi('MAG-B550-TOMAHAWK-WIFI'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
+  board('msi-b550-tomahawk-wifi','MSI','MAG B550 TOMAHAWK WIFI',msi('MAG-B550-TOMAHAWK-WIFI'),'AM4','DDR4','ATX',[2242,2260,2280,22110],undefined,false,undefined,undefined,[2242,2260,2280,22110]),
   board('msi-b650-tomahawk-wifi','MSI','MAG B650 TOMAHAWK WIFI',msi('MAG-B650-TOMAHAWK-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],undefined,false,undefined,6),
-  board('msi-z790-a-wifi-ddr5','MSI','PRO Z790-A WIFI',msi('PRO-Z790-A-WIFI'),'LGA1700','DDR5','ATX',[2242,2260,2280,22110]),
+  board('msi-z790-a-wifi-ddr5','MSI','PRO Z790-A WIFI',msi('PRO-Z790-A-WIFI'),'LGA1700','DDR5','ATX',[2242,2260,2280,22110],undefined,false,undefined,undefined,[2242,2260,2280]),
   board('msi-b860-tomahawk-wifi','MSI','MAG B860 TOMAHAWK WIFI',msi('MAG-B860-TOMAHAWK-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],undefined,false,undefined,4),
 
   // Segunda tanda: más plataformas DDR4 históricas, AM5 y LGA1851.
@@ -63,7 +66,7 @@ export default [
   board('msi-b450-tomahawk-max','MSI','B450 TOMAHAWK MAX',msi('B450-TOMAHAWK-MAX'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
   // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
   board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2),
-  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],undefined,false,undefined,4),
+  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],undefined,false,undefined,4,[]),
   board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],undefined,false,undefined,2),
   part('asrock-x570-phantom-gaming-itx-tb3','board','ASRock','X570 Phantom Gaming-ITX/TB3','X570 Phantom Gaming-ITX/TB3',
     'https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/',
@@ -145,6 +148,43 @@ export default [
   sata('western-digital-blue-sa510-1tb','Western Digital','WD Blue SA510 1 TB','WDS100T3B0A','https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2','1 TB'),
   sata('kingston-a400-480gb','Kingston','A400 480 GB','SA400S37/480G','https://www.kingston.com/en/memory/search?partid=SA400S37%2F480G','480 GB'),
   sata('crucial-bx500-1tb','Crucial','BX500 1 TB','CT1000BX500SSD1','https://uk.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/b2c/crucial-bx500-b2c-product-flyer-en.pdf#page=2','1 TB'),
+  sata("samsung-870-evo-250gb","Samsung","870 EVO 250 GB","MZ-77E250BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505081200.pdf#page=4","250 GB",2021),
+  sata("samsung-870-evo-500gb","Samsung","870 EVO 500 GB","MZ-77E500BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505081200.pdf#page=4","500 GB",2021),
+  sata("samsung-870-evo-2tb","Samsung","870 EVO 2 TB","MZ-77E2T0BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505081200.pdf#page=4","2 TB",2021),
+  sata("samsung-870-evo-4tb","Samsung","870 EVO 4 TB","MZ-77E4T0BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505081200.pdf#page=4","4 TB",2021),
+  sata("samsung-870-qvo-1tb","Samsung","870 QVO 1 TB","MZ-77Q1T0BW","https://semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1.pdf#page=6","1 TB",2020),
+  sata("samsung-870-qvo-2tb","Samsung","870 QVO 2 TB","MZ-77Q2T0BW","https://semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1.pdf#page=6","2 TB",2020),
+  sata("samsung-870-qvo-4tb","Samsung","870 QVO 4 TB","MZ-77Q4T0BW","https://semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1.pdf#page=6","4 TB",2020),
+  sata("samsung-870-qvo-8tb","Samsung","870 QVO 8 TB","MZ-77Q8T0BW","https://semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_QVO_Data_Sheet_Rev1.1.pdf#page=6","8 TB",2020),
+  sata("samsung-860-evo-250gb","Samsung","860 EVO 250 GB","MZ-76E250BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6","250 GB",2018),
+  sata("samsung-860-evo-2tb","Samsung","860 EVO 2 TB","MZ-76E2T0BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6","2 TB",2018),
+  sata("samsung-860-evo-4tb","Samsung","860 EVO 4 TB","MZ-76E4T0BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6","4 TB",2018),
+  sataM2("samsung-860-evo-m2-250gb","Samsung","860 EVO M.2 250 GB","MZ-N6E250BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_M2_Data_Sheet_Rev1.pdf#page=6","250 GB",2018),
+  sataM2("samsung-860-evo-m2-500gb","Samsung","860 EVO M.2 500 GB","MZ-N6E500BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_M2_Data_Sheet_Rev1.pdf#page=6","500 GB",2018),
+  sataM2("samsung-860-evo-m2-1tb","Samsung","860 EVO M.2 1 TB","MZ-N6E1T0BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_M2_Data_Sheet_Rev1.pdf#page=6","1 TB",2018),
+  sataM2("samsung-860-evo-m2-2tb","Samsung","860 EVO M.2 2 TB","MZ-N6E2T0BW","https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_M2_Data_Sheet_Rev1.pdf#page=6","2 TB",2018),
+  sata("western-digital-blue-sa510-250gb","Western Digital","WD Blue SA510 250 GB","WDS250G3B0A","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","250 GB"),
+  sata("western-digital-blue-sa510-500gb","Western Digital","WD Blue SA510 500 GB","WDS500G3B0A","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","500 GB"),
+  sata("western-digital-blue-sa510-2tb","Western Digital","WD Blue SA510 2 TB","WDS200T3B0A","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","2 TB"),
+  sata("western-digital-blue-sa510-4tb","Western Digital","WD Blue SA510 4 TB","WDS400T3B0A","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","4 TB"),
+  sataM2("western-digital-blue-sa510-m2-250gb","Western Digital","WD Blue SA510 M.2 250 GB","WDS250G3B0B","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","250 GB"),
+  sataM2("western-digital-blue-sa510-m2-500gb","Western Digital","WD Blue SA510 M.2 500 GB","WDS500G3B0B","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","500 GB"),
+  sataM2("western-digital-blue-sa510-m2-1tb","Western Digital","WD Blue SA510 M.2 1 TB","WDS100T3B0B","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","1 TB"),
+  sataM2("western-digital-blue-sa510-m2-2tb","Western Digital","WD Blue SA510 M.2 2 TB","WDS200T3B0B","https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2","2 TB"),
+  sata("kingston-a400-120gb","Kingston","A400 120 GB","SA400S37/120G","https://www.kingston.com/datasheets/sa400s37_es.pdf#page=2","120 GB"),
+  sata("kingston-a400-240gb","Kingston","A400 240 GB","SA400S37/240G","https://www.kingston.com/datasheets/sa400s37_es.pdf#page=2","240 GB"),
+  sata("kingston-a400-960gb","Kingston","A400 960 GB","SA400S37/960G","https://www.kingston.com/datasheets/sa400s37_es.pdf#page=2","960 GB"),
+  sataM2("kingston-a400-m2-240gb","Kingston","A400 M.2 240 GB","SA400M8/240G","https://www.kingston.com/datasheets/sa400s37_es.pdf#page=2","240 GB"),
+  sataM2("kingston-a400-m2-480gb","Kingston","A400 M.2 480 GB","SA400M8/480G","https://www.kingston.com/datasheets/sa400s37_es.pdf#page=2","480 GB"),
+  sata("crucial-mx500-250gb","Crucial","MX500 250 GB","CT250MX500SSD1","https://content.crucial.com/content/dam/crucial/ssd-products/mx500/flyer/crucial-mx500-ssd-productflyer-es_es.pdf#page=2","250 GB"),
+  sata("crucial-mx500-500gb","Crucial","MX500 500 GB","CT500MX500SSD1","https://content.crucial.com/content/dam/crucial/ssd-products/mx500/flyer/crucial-mx500-ssd-productflyer-es_es.pdf#page=2","500 GB"),
+  sata("crucial-mx500-2tb","Crucial","MX500 2 TB","CT2000MX500SSD1","https://content.crucial.com/content/dam/crucial/ssd-products/mx500/flyer/crucial-mx500-ssd-productflyer-es_es.pdf#page=2","2 TB"),
+  sata("crucial-mx500-4tb","Crucial","MX500 4 TB","CT4000MX500SSD1","https://content.crucial.com/content/dam/crucial/ssd-products/mx500/flyer/crucial-mx500-ssd-productflyer-es_es.pdf#page=2","4 TB"),
+  sata("crucial-bx500-240gb","Crucial","BX500 240 GB","CT240BX500SSD1","https://eu.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/archive/crucial-bx500-ssd-productflyer.pdf#page=2","240 GB"),
+  sata("crucial-bx500-480gb","Crucial","BX500 480 GB","CT480BX500SSD1","https://eu.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/archive/crucial-bx500-ssd-productflyer.pdf#page=2","480 GB"),
+  sata("crucial-bx500-500gb","Crucial","BX500 500 GB","CT500BX500SSD1","https://eu.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/archive/crucial-bx500-ssd-productflyer.pdf#page=2","500 GB"),
+  sata("crucial-bx500-2tb","Crucial","BX500 2 TB","CT2000BX500SSD1","https://eu.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/archive/crucial-bx500-ssd-productflyer.pdf#page=2","2 TB"),
+  sata("crucial-bx500-4tb","Crucial","BX500 4 TB","CT4000BX500SSD1","https://eu.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/b2c/crucial-bx500-b2c-product-flyer-en.pdf#page=2","4 TB"),
   ssd('western-digital-sn750-1tb','Western Digital','WD_BLACK SN750 1 TB','WDS100T3X0C',wd('product-brief-wd-black-sn750-nvme-ssd'),'1 TB','3.0',2019),
   ssd('western-digital-sn770-1tb','Western Digital','WD_BLACK SN770 1 TB','WDS100T3X0E',wd('product-brief-wd-black-sn770-nvme-ssd'),'1 TB','4.0',2022),
   ssd('western-digital-sn770-2tb','Western Digital','WD_BLACK SN770 2 TB','WDS200T3X0E',wd('product-brief-wd-black-sn770-nvme-ssd'),'2 TB','4.0',2022),

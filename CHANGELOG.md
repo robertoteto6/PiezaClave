@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.14 — en desarrollo
+
+- 37 referencias de SSD SATA de Samsung, Crucial, Kingston y WD, con SKU y ficha oficial. El filtro de almacenamiento separa NVMe, M.2 SATA y SATA de bahía; la comparación muestra capacidad nominal e interfaz.
+- Las unidades SATA M.2 2280 se distinguen de NVMe y del SATA de 2,5 pulgadas. La comprobación de ranura diferencia soporte documentado, incompatibilidad y datos pendientes.
+
 ## v0.13 — en desarrollo
 
 - Ejemplo compacto Mini-ITX con Cooler Master NR200, tres fuentes Corsair SF y piezas reales. Distingue SFX y SFX-L de ATX.

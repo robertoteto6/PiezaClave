@@ -13,11 +13,16 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 | SSD / placa | Formato M.2 e interfaz NVMe declarados para las variantes incluidas |
 | Caja / placa, GPU, fuente, disipador | Formato o dimensiones máximas publicadas, en la disposición original |
 | Fuente / gráfica | Tipo de conector, número de cables independientes cuando se conoce y potencia nominal frente a la recomendación del ensamblador |
-| Disco SATA / placa, caja y fuente | Puerto SATA, bahía del tamaño indicado y alimentación SATA; si el dato falta se avisa en vez de asumir que encaja |
+| Disco SATA de bahía / placa, caja y fuente | Puerto SATA, bahía del tamaño indicado y alimentación SATA; si el dato falta se avisa en vez de asumir que encaja |
+| SSD SATA M.2 / placa | Ranura M.2 con protocolo SATA y longitud 2280. No requiere bahía, cable SATA ni alimentación desde la fuente |
 
 No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU exacta y la BIOS mínima en la lista de soporte de la placa, el kit de RAM y el perfil EXPO/XMP, la capacidad térmica, la holgura de cables y la interferencia de ventiladores o radiadores. El Noctua NH-U12S redux queda a solo **1 mm nominal** del límite de la Q300L: comprueba tolerancias y configuración física. El TDP de una CPU no se toma como su consumo máximo. La potencia indicada por ASUS es para el sistema, no consumo de la GPU.
 
 La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
+
+## Diferencia entre M.2 SATA y NVMe
+
+M.2 2280 solo indica el formato físico. La [MSI B550M PRO-VDH WIFI](https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification) documenta SATA en M2_1; la [MSI PRO B650M-A WIFI](https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification) documenta únicamente PCIe en sus ranuras M.2. Además se documentan cinco placas con ranura SATA (MSI MAG B550, MSI PRO Z790-A, ASUS ROG B550-F WiFi II, ASRock B450M Pro4 y B550M Pro4) y la MSI MPG B650I, cuyas ranuras documentan solo PCIe. En placas sin evidencia explícita se pide comprobar el manual, aunque el conector coincida. No se presupone que una ranura esté libre ni se modelan las posibles combinaciones de puertos compartidos.
 
 ## Placas con anclaje de disipador especial
 

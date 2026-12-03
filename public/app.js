@@ -515,6 +515,7 @@ render();
 
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
+  const storage=$('#real-storage'), storageFilter=$('#real-storage-filter');
   const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
   let compareIds=[], compareOpen=false;
@@ -746,7 +747,9 @@ function setupRealCatalog(){
       ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]));
   }
   function showParts(){
-    const found=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value});
+    storageFilter.hidden=category.value!=='ssd';
+    if(storageFilter.hidden)storage.value='';
+    const found=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value,storage:storage.value});
     const matches=compatible.checked?found.filter(part=>checkCandidate(part.id)?.passes):found;
     const info=$('#real-compat-filter-status');
     info.hidden=!compatible.checked;
@@ -805,7 +808,7 @@ function setupRealCatalog(){
   }
   const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
   clear.addEventListener('click',()=>{
-    search.value='';category.value='';brand.value='';era.value='';selectable.checked=false;compatible.checked=false;order.value='';
+    search.value='';category.value='';storage.value='';brand.value='';era.value='';selectable.checked=false;compatible.checked=false;order.value='';
     if(sharedPart){
       const url=new URL(location.href);url.searchParams.delete('pieza');
       try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
@@ -813,7 +816,7 @@ function setupRealCatalog(){
     resetPage();search.focus();
   });
   search.addEventListener('input',resetPage);
-  for(const control of [category,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
+  for(const control of [category,storage,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
