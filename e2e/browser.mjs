@@ -813,6 +813,22 @@ test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({pag
   await expect(catalog.locator('#real-summary')).toContainText('KC600 1024 GB');
 });
 
+test('compara por SKU el mismo tamaño en SATA y NVMe sin confundir formatos',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('MZ-76Q2T0BW');
+  await catalog.getByRole('button',{name:/Comparar ficha: Samsung 860 QVO 2 TB/}).click();
+  await search.fill('WDS200T2B0C');
+  await catalog.getByRole('button',{name:/Comparar ficha: Western Digital WD Blue SN550 2 TB/}).click();
+  await catalog.locator('#real-compare-jump').click();
+  const panel=catalog.locator('#real-comparison');
+  const formats=panel.getByRole('row').filter({hasText:'Interfaz y formato'});
+  await expect(formats).toContainText('SATA 2.5');
+  await expect(formats).toContainText('NVMe 2280');
+  await expect(panel.getByRole('row').filter({hasText:'Capacidad nominal'}).getByRole('cell')).toHaveText(['2 TB','2 TB']);
+});
+
 test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

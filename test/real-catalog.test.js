@@ -295,6 +295,22 @@ test('las familias Samsung 970 y Kingston KC600 conservan capacidad, referencia 
   assert.match(realChecks({...realStarter,case:unknown.id,ssd:sata.id}).warnings.join(' '),/bahía adecuada/);
 });
 
+test('el catálogo histórico distingue 860 QVO, A2000 y SN550 por referencia e interfaz',()=>{
+  const sata=filterRealParts('860 QVO','ssd',{storage:'sata-25'});
+  assert.equal(sata.length,3);
+  assert.ok(sata.every(p=>p.year===2018&&!p.browseOnly));
+  assert.equal(filterRealParts('A2000','ssd',{storage:'nvme'}).length,3);
+  const wd=filterRealParts('SN550','ssd',{storage:'nvme'});
+  assert.deepEqual(wd.map(p=>p.year).sort(),[2019,2019,2019,2020]);
+  const a=filterRealParts('SA2000M8/500G','ssd',{storage:'nvme'})[0];
+  const q=filterRealParts('MZ-76Q2T0BW','ssd',{storage:'sata-25'})[0];
+  const w=filterRealParts('WDS200T2B0C','ssd',{storage:'nvme'})[0];
+  const rows=new Map(realComparison([q.id,a.id,w.id]).rows);
+  assert.deepEqual(rows.get('Capacidad nominal'),['2 TB','500 GB','2 TB']);
+  assert.deepEqual(rows.get('Interfaz y formato'),['SATA 2.5','NVMe 2280','NVMe 2280']);
+  assert.deepEqual(filterRealParts('WDS200T2B0C','ssd',{storage:'sata-25'}),[]);
+});
+
 test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
   const sata='western-digital-blue-sa510-m2-1tb';
   const s25='western-digital-blue-sa510-1tb';

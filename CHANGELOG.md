@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.45 - en desarrollo
+
+- Diez SSD seleccionables de 2018–2020: Samsung 860 QVO, Kingston A2000 y Western Digital WD Blue SN550. Se documentan capacidades, referencias y la diferencia entre SATA de 2,5 pulgadas y M.2 NVMe.
+
 ## v0.44 - en desarrollo
 
 - Puedes probar un montaje de ejemplo y recuperar las ocho piezas que tenías justo antes, sin recargar la página ni perder los filtros del catálogo. Si sigues editando el montaje, no queda un botón que pueda deshacer esas ediciones.
