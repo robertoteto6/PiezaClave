@@ -13,7 +13,7 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 | Pareja | Comprobación automática |
 | --- | --- |
 | CPU / placa / disipador | Zócalo de CPU y soporte físico de anclaje |
-| Memoria / placa | Generación DDR, no velocidad garantizada ni QVL |
+| Memoria / placa | Generación DDR; número de módulos frente a ranuras cuando ambos datos se han verificado. No garantiza velocidad, capacidad máxima, QVL ni estabilidad de EXPO/XMP |
 | SSD / placa | Formato M.2 e interfaz NVMe declarados para las variantes incluidas |
 | Caja / placa, GPU, fuente, disipador | Formato o dimensiones máximas publicadas, en la disposición original |
 | Fuente / gráfica | Tipo de conector, número de cables independientes cuando se conoce y potencia nominal frente a la recomendación del ensamblador |
@@ -23,6 +23,10 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU exacta y la BIOS mínima en la lista de soporte de la placa, el kit de RAM y el perfil EXPO/XMP, la capacidad térmica, la holgura de cables y la interferencia de ventiladores o radiadores. El Noctua NH-U12S redux queda a solo **1 mm nominal** del límite de la Q300L: comprueba tolerancias y configuración física. El TDP de una CPU no se toma como su consumo máximo. La potencia indicada por ASUS es para el sistema, no consumo de la GPU.
 
 La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
+
+## Comparar módulos de memoria
+
+Los kits documentados muestran capacidad total, número de módulos, altura y velocidad/latencia del perfil probado por el fabricante. El perfil EXPO o XMP no es una velocidad garantizada con una placa o CPU concretas. Con cuatro módulos, si no consta el número de ranuras, la comprobación queda pendiente; si la placa solo tiene dos, se avisa del conflicto. La altura publicada facilita contrastar el disipador, pero no se deduce la holgura junto a un ventilador.
 
 ## Diferencia entre M.2 SATA y NVMe
 

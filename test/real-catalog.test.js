@@ -119,6 +119,22 @@ test('ambos montajes de referencia pasan los controles; mezclar plataformas o un
   assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
 });
 
+test('los kits exactos distinguen tamaño, perfil y número de ranuras comprobado',()=>{
+  const tall='kingston-fury-rgb-32-6000-cl30', low='kingston-fury-32-6000-cl30';
+  const compact={...realPresets.sff,ram:'kingston-fury-128-5600'};
+  assert.match(realChecks(compact).issues.join(' '),/4 módulos de RAM.*2 ranuras/);
+  assert.deepEqual(realChecks({...realStarter,ram:compact.ram}).issues,[]);
+  assert.match(realChecks({...realStarter,ram:compact.ram,board:'asrock-b650m-pro-rs'}).warnings.join(' '),/4 ranuras de RAM libres/);
+  const old={...realPresets.am4,ram:'kingston-fury-128-3200'};
+  assert.deepEqual(realChecks(old).issues,[]);
+  assert.match(realChecks({...old,board:'asrock-x570-phantom-gaming-itx-tb3'}).issues.join(' '),/4 módulos de RAM.*2 ranuras/);
+  const metrics=new Map(realComparison([low,tall]).rows);
+  assert.deepEqual(metrics.get('Capacidad del kit'),['32 GB','32 GB']);
+  assert.deepEqual(metrics.get('Módulos'),['2','2']);
+  assert.deepEqual(metrics.get('Velocidad del perfil'),['6000 MT/s','6000 MT/s']);
+  assert.deepEqual(metrics.get('Altura del módulo'),['34,9 mm','42,23 mm']);
+  assert.deepEqual(metrics.get('Perfiles publicados'),['EXPO · XMP 3.0','EXPO · XMP 3.0']);
+});
 test('el enlace real exige ocho IDs fiables y no transporta el estado demo',()=>{
   const href=catalogBuildUrl(realPresets.sff,'https://piezaclave.example/?pieza=ryzen-7600&build=demo#antiguo');
   const link=new URL(href);

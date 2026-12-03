@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.17 — en desarrollo
+
+- Nueve kits Kingston FURY con capacidad, módulos, velocidad del perfil, latencia, altura y datos de fabricante en la comparación.
+- Se comprueba el número de módulos frente a las ranuras documentadas; no se da por hecho que el perfil EXPO o XMP funcione con todas las placas y CPU.
+
 ## v0.16 — en desarrollo
 
 - El catálogo de componentes reales es la entrada principal de PiezaClave. El simulador de precios y premontados queda separado y señalado explícitamente como demo.

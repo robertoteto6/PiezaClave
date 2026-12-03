@@ -34,8 +34,8 @@ export const realProducts=[
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022),
   part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,height:123,thickness:50,psuMin:550,connector:'8-pin'},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W'),
   part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin'},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W'),
-  part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[]},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
-  part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[2242,2260,2280]},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
+  part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:4},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
+  part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[2242,2260,2280],dimmSlots:4},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
   part('kingston-fury-16-3200','ram','Kingston','FURY Beast 16 GB DDR4-3200','KF432C16BBK2/16','https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf',{memory:'DDR4'},'2 × 8 GB · DDR4 · perfil XMP de 3200 MT/s CL16'),
   part('kingston-fury-32-6000','ram','Kingston','FURY Beast 32 GB DDR5-6000','KF560C36BBEK2-32','https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf',{memory:'DDR5'},'2 × 16 GB · DDR5 · perfil EXPO de 6000 MT/s CL36'),
   part('samsung-990-pro-1tb','ssd','Samsung','990 PRO 1 TB','MZ-V9P1T0BW',samsung('MZ-V9P1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
@@ -129,7 +129,15 @@ export function realChecks(selection){
     warnings.push(bios?'Para esta placa y CPU, verifica que esté instalada la BIOS '+bios+' o una versión compatible posterior.':
       'Esta placa requiere comprobar el procesador exacto y la BIOS en la lista de ASRock.');
   }
-  if(ram&&board&&ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
+  if(ram&&board){
+    if(ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
+    if(Number.isInteger(ram.moduleCount)){
+      if(Number.isInteger(board.dimmSlots)&&ram.moduleCount>board.dimmSlots)
+        issues.push('El kit trae '+ram.moduleCount+' módulos de RAM, pero la placa solo dispone de '+board.dimmSlots+' ranuras.');
+      else if(board.dimmSlots===undefined&&ram.moduleCount>2)
+        warnings.push('Confirma que la placa tenga '+ram.moduleCount+' ranuras de RAM libres para este kit.');
+    }
+  }
   if(ssd&&['SATA 3.5','SATA 2.5'].includes(ssd.storage)){
     if(board?.sataPorts===0)issues.push('La placa no dispone de un puerto SATA para esta unidad.');
     else if(board&&board.sataPorts===undefined)warnings.push('Confirma que queda un puerto SATA libre en la placa.');
@@ -198,15 +206,18 @@ export const realCompareLimit=3;
 const compareFields={
   cpu:[['Zócalo','socket']],
   gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
-  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts']],
-  ram:[['Tipo de memoria','memory']],
+  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Formatos NVMe documentados','storage'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts']],
+  ram:[['Tipo de memoria','memory'],['Capacidad del kit','capacityGb',' GB'],['Módulos','moduleCount'],
+    ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm']],
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],
   case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
   cooler:[['Zócalos documentados','sockets'],['Altura','height',' mm']]
 };
+const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
-  ?null:Array.isArray(value)?[...value].sort().join(' · '):value==='none'?'No requiere':String(value)+unit;
+  ?null:Array.isArray(value)?[...value].sort((a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'es')).join(' · '):
+    value==='none'?'No requiere':(typeof value==='number'?compareNumber.format(value):String(value))+unit;
 export function realComparison(ids){
   if(!Array.isArray(ids)||ids.length===0||ids.length>realCompareLimit||new Set(ids).size!==ids.length)return null;
   const parts=ids.map(id=>byId.get(id));

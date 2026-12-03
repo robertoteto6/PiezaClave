@@ -226,6 +226,22 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de dos ranuras',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'}).click();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('KF556C40BBK4-128');
+  const kit=catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 128 GB DDR5-5600/});
+  await expect(kit).toHaveAccessibleDescription(/4 módulos de RAM.*2 ranuras/);
+  await catalog.getByRole('checkbox',{name:/Sin conflictos ni avisos/}).check();
+  await expect(kit).toHaveCount(0);
+  await catalog.getByRole('checkbox',{name:/Sin conflictos ni avisos/}).uncheck();
+  await kit.click();
+  await expect(catalog.locator('#real-checks')).toContainText('solo dispone de 2 ranuras');
+  await catalog.getByRole('button',{name:'AM5 · RTX 5070'}).click();
+  await expect(kit).not.toHaveAccessibleDescription(/4 módulos de RAM/);
+});
 test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');

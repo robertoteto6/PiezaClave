@@ -13,7 +13,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
 | Tarjetas gráficas | 159 | 71 | 88 | 33 | 43 | 74 | 9 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
-| Memoria RAM | 32 | 32 | 0 | 1 | 0 | 3 | 28 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
+| Memoria RAM | 41 | 41 | 0 | 1 | 0 | 3 | 37 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 116 | 116 | 0 | 12 | 29 | 17 | 58 | ADATA, Crucial, Kingston, Lexar, Patriot, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 34 | 31 | 3 | 1 | 0 | 9 | 24 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 34 | 30 | 4 | 0 | 5 | 6 | 23 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
@@ -37,6 +37,10 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Lote de memoria Kingston FURY
+
+Se añaden nueve kits de sobremesa DDR4 y DDR5 con ficha del SKU, no de la familia genérica. Ejemplos: [FURY Beast 128 GB DDR4 en cuatro módulos](https://www.kingston.com/datasheets/KF432C16BBK4_128.pdf), [FURY Beast 128 GB DDR5 en cuatro módulos](https://www.kingston.com/datasheets/KF556C40BBK4-128.pdf), [FURY Renegade 96 GB DDR5](https://www.kingston.com/datasheets/KF560C32RSK2-96.pdf) y [FURY Beast RGB 32 GB DDR5](https://www.kingston.com/datasheets/KF560C30BBEAK2-32.pdf). Quedan documentadas seis placas para la comprobación de ranuras, mediante sus fichas oficiales.
 
 ## Lote de SSD SATA
 

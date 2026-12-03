@@ -675,7 +675,7 @@ function setupRealCatalog(){
     if(data.parts.length>1)table.dataset.multiple='';
     if(data.parts.length===3)table.dataset.three='';
     const head=node('thead'), headings=node('tr');
-    const field=node('th','Característica');field.scope='col';
+    const field=node('th','Dato');field.scope='col';
     headings.append(field,...data.parts.map(part=>{
       const cell=node('th',partName(part));cell.scope='col';
       const remove=node('button','Quitar','button muted real-compare-remove');

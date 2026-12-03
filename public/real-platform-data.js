@@ -2,8 +2,8 @@
 const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=false)=>({
   id,type,brand,model,reference,source,spec,summary,...(year?{year}:{}),...(browseOnly?{browseOnly:true}:{})
 });
-const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes)=>part(
-  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes})},
+const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes,dimmSlots)=>part(
+  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots})},
   socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only
 );
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
@@ -24,6 +24,10 @@ const rog=model=>'https://rog.asus.com/es/motherboards/rog-strix/rog-strix-'+mod
 const asrock=model=>'https://www.asrock.com/MB/AMD/'+encodeURIComponent(model)+'/index.es.asp';
 const giga=model=>'https://www.gigabyte.com/es/Motherboard/'+model+'/sp';
 const kpdf=model=>'https://www.kingston.com/datasheets/'+model+'.pdf';
+const kit=(id,model,reference,doc,memory,capacityGb,moduleCount,testedMt,cas,heightMm,profiles)=>part(
+  id,'ram','Kingston',model,reference,kpdf(doc),{memory,capacityGb,moduleCount,testedMt,cas,heightMm,profiles},
+  moduleCount+' × '+(capacityGb/moduleCount)+' GB · '+memory+' · perfil de '+testedMt+' MT/s CL'+cas+' · '+profiles.join(' y ')+' · '+String(heightMm).replace('.',',')+' mm'
+);
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
 const wd=name=>'https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/western-digital/product/internal-drives/wd-black-ssd/'+name+'.pdf';
 const asusB760='https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI_D4/E21224_TUF_GAMING_B760-PLUS_WIFI_D4_UM_WEB.pdf';
@@ -65,12 +69,12 @@ export default [
   board('gigabyte-x570-aorus-elite-r10','Gigabyte','X570 AORUS ELITE (rev. 1.0)',giga('X570-AORUS-ELITE-rev-10'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2019),
   board('msi-b450-tomahawk-max','MSI','B450 TOMAHAWK MAX',msi('B450-TOMAHAWK-MAX'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
   // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
-  board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2),
-  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],undefined,false,undefined,4,[]),
-  board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],undefined,false,undefined,2),
+  board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2,[],2),
+  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],undefined,false,undefined,4,[],2),
+  board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],undefined,false,undefined,2,[],2),
   part('asrock-x570-phantom-gaming-itx-tb3','board','ASRock','X570 Phantom Gaming-ITX/TB3','X570 Phantom Gaming-ITX/TB3',
     'https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/',
-    {socket:'AM4',memory:'DDR4',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:4,
+    {socket:'AM4',memory:'DDR4',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:2,
       coolerMount:['LGA1150','LGA1151','LGA1155','LGA1156'],
       coolerFit:{confirmed:['noctua-nh-u9s-chromax-black','noctua-nh-d9l-chromax-black','noctua-nh-l9x65-chromax-black','noctua-nh-d15-chromax-black'],
         rejected:['noctua-nh-u12s-redux','noctua-nh-u12a','noctua-nh-l12s','noctua-nh-d15-g2','noctua-nh-d15s-chromax-black']},
@@ -103,9 +107,18 @@ export default [
   board('gigabyte-b860m-ds3h-wifi6e-r20','Gigabyte','B860M DS3H WIFI6E (rev. 2.0)',giga('B860M-DS3H-WIFI6E-rev-20'),'LGA1851','DDR5','mATX',[2280],undefined,false,undefined,4),
   board('asrock-z890-steel-legend-wifi','ASRock','Z890 Steel Legend WiFi','https://asrock.com/MB/Intel/Z890%20Steel%20Legend%20WiFi/index.es.asp','LGA1851','DDR5','ATX',[2230,2242,2260,2280],2024,false,undefined,4),
 
+  kit("kingston-fury-16-2666","FURY Beast 16 GB DDR4-2666","KF426C16BBK2/16","KF426C16BBK2_16","DDR4",16,2,2666,16,34,["XMP 2.0"]),
+  kit("kingston-fury-64-3200","FURY Beast 64 GB DDR4-3200","KF432C16BBK2/64","KF432C16BBK2_64","DDR4",64,2,3200,16,34,["XMP 2.0"]),
+  kit("kingston-fury-64-3600","FURY Beast 64 GB DDR4-3600","KF436C18BBK2/64","KF436C18BBK2_64","DDR4",64,2,3600,18,34,["XMP 2.0"]),
+  kit("kingston-fury-128-3200","FURY Beast 128 GB DDR4-3200","KF432C16BBK4/128","KF432C16BBK4_128","DDR4",128,4,3200,16,34,["XMP 2.0"]),
+  kit("kingston-fury-16-6000-cl36","FURY Beast 16 GB DDR5-6000 CL36","KF560C36BBEK2-16","KF560C36BBEK2-16","DDR5",16,2,6000,36,34.9,["EXPO","XMP 3.0"]),
+  kit("kingston-fury-64-6000-cl30","FURY Beast 64 GB DDR5-6000 CL30","KF560C30BBEK2-64","KF560C30BBEK2-64","DDR5",64,2,6000,30,34.9,["EXPO","XMP 3.0"]),
+  kit("kingston-fury-renegade-96-6000-cl32","FURY Renegade 96 GB DDR5-6000 CL32","KF560C32RSK2-96","KF560C32RSK2-96","DDR5",96,2,6000,32,39.2,["XMP 3.0"]),
+  kit("kingston-fury-rgb-32-6000-cl30","FURY Beast RGB 32 GB DDR5-6000 CL30","KF560C30BBEAK2-32","KF560C30BBEAK2-32","DDR5",32,2,6000,30,42.23,["EXPO","XMP 3.0"]),
+  kit("kingston-fury-128-5600","FURY Beast 128 GB DDR5-5600","KF556C40BBK4-128","KF556C40BBK4-128","DDR5",128,4,5600,40,34.9,["XMP 3.0"]),
   ram('kingston-fury-32-3200','Kingston','FURY Beast 32 GB DDR4-3200','KF432C16BBK2/32',kpdf('KF432C16BBK2_32'),'DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL16'),
   ram('kingston-fury-32-5600','Kingston','FURY Beast 32 GB DDR5-5600','KF556C40BBK2-32',kpdf('KF556C40BBK2-32'),'DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL40'),
-  ram('kingston-fury-32-6000-cl30','Kingston','FURY Beast 32 GB DDR5-6000 CL30','KF560C30BBEK2-32',kpdf('KF560C30BBEK2-32'),'DDR5','2 × 16 GB · DDR5 · EXPO de 6000 MT/s CL30'),
+  kit('kingston-fury-32-6000-cl30','FURY Beast 32 GB DDR5-6000 CL30','KF560C30BBEK2-32','KF560C30BBEK2-32','DDR5',32,2,6000,30,34.9,['EXPO','XMP 3.0']),
   ram('kingston-fury-64-6000','Kingston','FURY Beast 64 GB DDR5-6000','KF560C36BBEK2-64',kpdf('KF560C36BBEK2-64'),'DDR5','2 × 32 GB · DDR5 · EXPO de 6000 MT/s CL36'),
   ram('corsair-vengeance-rgb-pro-sl-16-3600','Corsair','VENGEANCE RGB PRO SL 16 GB DDR4-3600','CMH16GX4M2D3600C18','https://www.corsair.com/es/es/p/memory/cmh16gx4m2d3600c18/vengeance-rgb-pro-sl-16gb-2x8gb-ddr4-dram-3600mhz-c18-memory-kit-a-black-cmh16gx4m2d3600c18','DDR4','2 × 8 GB · DDR4 · 3600 MT/s CL18'),
   ram('corsair-vengeance-32-6000-cl30','Corsair','VENGEANCE 32 GB DDR5-6000 CL30','CMK32GX5M2B6000Z30','https://www.corsair.com/es/es/p/memory/cmk32gx5m2b6000z30/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-black-cmk32gx5m2b6000z30','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30 · EXPO y XMP'),
