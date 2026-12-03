@@ -205,6 +205,34 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('el resumen señala la holgura exacta, un encaje justo y un exceso',async ({page,isMobile})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  const clearance=catalog.locator('#real-clearance-list');
+  await expect(page.locator('.mobile-cart a')).toBeHidden();
+  await expect(clearance).toContainText('1 mm de margen nominal');
+  await expect(clearance).toContainText('158 mm de pieza · 159 mm de límite');
+  await search.fill('ACFRE00121A');
+  await catalog.getByRole('button',{name:/Elegir ARCTIC Freezer 36 para/}).click();
+  await expect(clearance).toContainText('Sin margen nominal');
+  await expect(catalog.locator('#real-checks')).toContainText('Sin conflictos');
+  await search.fill('NH-D15 G2');
+  await catalog.getByRole('button',{name:/Comparar ficha: Noctua NH-D15 G2/}).click();
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const row=catalog.getByRole('row',{name:/Espacio nominal en la caja/});
+  await expect(row).toContainText('Supera el límite en 9 mm');
+  await expect(clearance).toContainText('Sin margen nominal');
+  await catalog.getByRole('button',{name:/Elegir Noctua NH-D15 G2 para/}).click();
+  await expect(clearance).toContainText('Supera el límite en 9 mm');
+  await expect(catalog.locator('#real-checks')).toContainText('El disipador supera la altura admitida');
+  if(isMobile){
+    await page.goto(url+'/#montaje');
+    await expect(page.getByRole('link',{name:/Ver cesta demo/})).toBeVisible();
+  }
+});
 test('solo diferencias oculta datos idénticos, no las fuentes ni los avisos',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

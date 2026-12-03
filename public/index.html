@@ -148,7 +148,7 @@
           </details>
         </aside>
       </div>
-      <div class="mobile-cart"><a href="#comparar"><span>Ver cesta <span aria-hidden="true">↘</span></span><strong id="mobile-summary">Calculando…</strong></a></div>
+      <div class="mobile-cart"><a href="#comparar"><span>Ver cesta demo <span aria-hidden="true">↘</span></span><strong id="mobile-summary">Calculando…</strong></a></div>
       <section class="premade" id="premontados" aria-labelledby="premade-title">
         <p class="eyebrow"><span aria-hidden="true"></span> 03 / ALTERNATIVAS</p>
         <div class="section-head"><h2 id="premade-title">Premontados similares</h2><label for="prebuilt-sort">Ordenar por <select id="prebuilt-sort"><option value="similarity">Similitud</option><option value="price">Menor precio</option></select></label></div>
@@ -218,6 +218,11 @@
             </div>
             <details><summary>Ver las piezas seleccionadas</summary><ul id="real-summary"></ul></details>
             <div id="real-checks" role="status"></div>
+            <details class="real-clearances">
+              <summary>Ver qué espacio queda en la caja</summary>
+              <p class="subtle">Restamos el tamaño de la pieza al límite publicado de la caja. Confirma la holgura real con cables, ventiladores y radiadores instalados. No comprobamos el grosor de la gráfica.</p>
+              <ul id="real-clearance-list"></ul>
+            </details>
             <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
             <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
           </aside>

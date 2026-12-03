@@ -78,8 +78,38 @@ export function gpuPowerEvidence(connector,psu){
   }
   return !Number.isInteger(count)?'unknown':count>=need?'ok':'mismatch';
 }
+const selectedSpec=(selection,type)=>{
+  const part=byId.get(selection?.[type]);
+  return part?.type===type&&!part.browseOnly?part.spec:undefined;
+};
+const clearanceFields=[
+  ['gpu','length','maxGpu'],
+  ['psu','length','maxPsu'],
+  ['cooler','height','maxCooler']
+];
+const millimeters=value=>Number.isFinite(value)&&value>=0?value:null;
+export function realClearances(selection,{bottomFan=false}={}){
+  const box=selectedSpec(selection,'case');
+  return clearanceFields.map(([type,sizeKey,limitKey])=>{
+    const spec=selectedSpec(selection,type);
+    const sizeMm=millimeters(spec?.[sizeKey]);
+    const limitMm=millimeters(box?.[bottomFan&&type==='psu'?'maxPsuWithBottomFan':limitKey]);
+    const status=type==='psu'&&spec?.form&&box?.psuForm&&spec.form!==box.psuForm?'formato':
+      sizeMm===null||limitMm===null?'no-documentado':'medido';
+    const marginMm=status==='medido'?Number((limitMm-sizeMm).toFixed(2)):null;
+    return {type,sizeMm,limitMm,marginMm,status};
+  });
+}
+const clearanceNumber=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+export const formatRealMm=value=>clearanceNumber.format(value)+' mm';
+export function realClearanceLabel(row){
+  if(row.status==='formato')return 'Formato de fuente no admitido';
+  if(row.marginMm===null)return 'Medidas no documentadas';
+  if(row.marginMm===0)return 'Sin margen nominal';
+  return row.marginMm<0?'Supera el límite en '+formatRealMm(-row.marginMm):formatRealMm(row.marginMm)+' de margen nominal';
+}
 export function realChecks(selection){
-  const piece=type=>{const part=byId.get(selection[type]);return part?.type===type&&!part.browseOnly?part.spec:undefined;};
+  const piece=type=>selectedSpec(selection,type);
   const cpu=piece('cpu'), gpu=piece('gpu'), board=piece('board'), ram=piece('ram'), ssd=piece('ssd'), psu=piece('psu'), box=piece('case'), cooler=piece('cooler');
   const issues=[], warnings=[];
   if(cpu&&board&&cpu.socket!==board.socket)issues.push('El procesador y la placa usan zócalos distintos.');
@@ -143,7 +173,7 @@ const compareFields={
   ram:[['Tipo de memoria','memory']],
   ssd:[['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],
-  case:[['Formatos de placa','forms'],['Formato de fuente','psuForm'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
+  case:[['Formatos de placa','forms'],['Formato de fuente','psuForm'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
   cooler:[['Zócalos documentados','sockets'],['Altura','height',' mm']]
 };
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
@@ -173,7 +203,12 @@ export function realShoppingList(selection){
     '',
     ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Sin conflictos en las comprobaciones básicas.']),
     ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
-    'Verifica BIOS, QVL, holguras y refrigeración antes de comprar.',
+    '',
+    'Espacio nominal en la caja:',
+    ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica',psu:'Fuente',cooler:'Disipador'}[row.type])+': '+realClearanceLabel(row)),
+    ...realClearances(safe,{bottomFan:true}).filter(row=>row.type==='psu'&&row.limitMm!==null)
+      .map(row=>'- Fuente con ventilador inferior: '+realClearanceLabel(row)),
+    'Verifica BIOS, QVL, holguras con cables y refrigeración antes de comprar.',
     ''
   ].join('\n');
 }

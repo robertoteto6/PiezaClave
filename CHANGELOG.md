@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v0.11 — en desarrollo
+
+- El montaje real, la comparación y la descarga de piezas muestran el margen nominal en milímetros para la gráfica, la fuente y el disipador de aire. Separan medidas ausentes, exceso y encaje al límite, sin prometer holguras de cables, radiadores o grosor. Las Pure Base documentadas muestran además cuánto espacio queda para la fuente con el ventilador inferior instalado.
+- Se mantienen las reglas y los filtros de compatibilidad existentes. Las holguras son información para revisar la compra, no una garantía de encaje.
+- La cesta flotante de demostración se identifica como tal y se oculta en móvil al entrar en el catálogo real.
+
 ## v0.10 — en desarrollo
 
 - Comparación técnica de hasta tres referencias del mismo tipo, incluso entre búsquedas. Muestra las diferencias documentadas y el efecto de cada alternativa sobre el montaje real sin cambiarlo.

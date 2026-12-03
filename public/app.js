@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -35,10 +35,14 @@ const conflictFilter=$('#hide-conflicting');
 const partNav=$('#part-nav');
 if(typeof IntersectionObserver==='function'){
   const shortcut=$('.mobile-cart');
-  const cartObserver=new IntersectionObserver(([entry])=>{
-    shortcut.classList.toggle('cart-in-view',entry.isIntersecting);
+  const cartObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      const reason=entry.target.id==='comparar'?'cart-in-view':'real-catalog-in-view';
+      shortcut.classList.toggle(reason,entry.isIntersecting);
+    }
   },{rootMargin:'-10px 0px -130px 0px'});
   cartObserver.observe($('#comparar'));
+  cartObserver.observe($('#catalogo-real'));
 }
 const simplify=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/(\d)\s+(gb|tb|w|mm)\b/gu,'$1$2');
 const searchWords=value=>simplify(value).match(/[\p{L}\p{N}]+/gu)??[];
@@ -645,6 +649,16 @@ function setupRealCatalog(){
       }
       return item;
     }));
+    if(['case','gpu','psu','cooler'].includes(data.type)){
+      appendRow('Espacio nominal en la caja',data.parts.map(part=>{
+        if(part.browseOnly)return 'Ficha informativa: espacio sin comprobar.';
+        const rows=clearanceEntries({...chosen,[part.type]:part.id}).filter(row=>part.type==='case'||row.type===part.type);
+        if(rows.length===1)return realClearanceLabel(rows[0]);
+        const list=node('ul','','real-compare-clearance-list');
+        list.append(...rows.map(row=>node('li',row.label+': '+realClearanceLabel(row))));
+        return list;
+      }));
+    }
     appendRow('Fuente',data.parts.map(part=>{
       const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -685,8 +699,28 @@ function setupRealCatalog(){
   $('#real-compare-clear').addEventListener('click',()=>{
     compareIds=[];showComparison(true);search.focus();
   });
+  function clearanceEntries(selection){
+    const base=realClearances(selection).map(row=>({...row,label:categories[row.type]}));
+    const withFan=realClearances(selection,{bottomFan:true}).find(row=>row.type==='psu');
+    if(withFan.limitMm!==null){
+      base.splice(2,0,{...withFan,label:'Fuente con ventilador inferior'});
+    }
+    return base;
+  }
+  function showClearances(){
+    $('#real-clearance-list').replaceChildren(...clearanceEntries(chosen).map(row=>{
+      const li=node('li');
+      const limit=row.limitMm===null?'límite no documentado':formatRealMm(row.limitMm)+' de límite';
+      const size=row.sizeMm===null?'tamaño no documentado':formatRealMm(row.sizeMm)+' de pieza';
+      li.append(node('strong',row.label),node('span',realClearanceLabel(row),'real-clearance-label'),
+        node('small',size+' · '+limit,'subtle'));
+      li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':'neutro';
+      return li;
+    }));
+  }
   function showSelection(){
     showComparison();
+    showClearances();
     for(const button of presetButtons){
       const preset=realPresets[button.dataset.realPreset];
       button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));

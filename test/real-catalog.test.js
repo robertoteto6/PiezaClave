@@ -1,7 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel} from '../public/real-catalog.js';
 
+test('holguras nominales: margen positivo, justo, negativo con decimales y no documentado',()=>{
+  const results=selection=>Object.fromEntries(realClearances(selection).map(row=>[row.type,row]));
+  assert.deepEqual(results(realStarter).gpu,{type:'gpu',sizeMm:249,limitMm:405,marginMm:156,status:'medido'});
+  assert.equal(results(realPresets.am4).cooler.marginMm,1);
+  assert.equal(realClearanceLabel(results({...realPresets.am4,cooler:'arctic-freezer36'}).cooler),'Sin margen nominal');
+  const long=results({...realStarter,case:'fractal-meshify-c-dark-tg',gpu:'asus-tuf-4090-o24g'}).gpu;
+  assert.equal(long.marginMm,-33.2);
+  assert.equal(realClearanceLabel(long),'Supera el límite en 33,2 mm');
+  assert.equal(results({...realStarter,case:'nzxt-h510-black'}).gpu.status,'no-documentado');
+  assert.equal(results({...realStarter,case:'ryzen-7600'}).gpu.marginMm,null);
+  assert.equal(results({}).psu.sizeMm,null);
+  assert.match(realShoppingList(realPresets.am4),/Disipador: 1 mm de margen nominal/);
+  const optional={...realStarter,case:'bequiet-pure-base-501-dx-white'};
+  assert.equal(results(optional).psu.marginMm,60);
+  assert.equal(realClearances(optional,{bottomFan:true}).find(row=>row.type==='psu').marginMm,40);
+  assert.equal(realClearances(realStarter,{bottomFan:true}).find(row=>row.type==='psu').limitMm,null);
+  assert.match(realShoppingList(optional),/Fuente con ventilador inferior: 40 mm de margen nominal/);
+});
 test('comparación técnica: conserva variantes, unidades y huecos documentales',()=>{
   const ids=['asus-5060-dual-oc','asus-5070-dual-oc'];
   const comparison=realComparison(ids);
