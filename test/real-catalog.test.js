@@ -260,6 +260,28 @@ test('el ejemplo compacto distingue formato de fuente, grosor desconocido y cone
   assert.equal(realCandidateChecker(sff)('asus-5060-dual-oc').passes,false);
   assert.deepEqual(new Map(realComparison(['coolermaster-nr200-black','coolermaster-q300l']).rows).get('Formatos de fuente'),['SFX · SFX-L','ATX']);
 });
+test('las Pascal compactas y de gama alta conservan la alimentación del modelo exacto',()=>{
+  const models=[
+    ['gigabyte-gtx1050-oc-lp',167,68.9,'none',300],
+    ['gigabyte-gtx1050ti-oc-lp',167,68.9,'none',300],
+    ['msi-gtx1050ti-gaming-x-4g',229,131,'6-pin',300],
+    ['msi-gtx1060-aero-itx-3g-oc',175,115,'6-pin',400],
+    ['msi-gtx1060-aero-itx-6g-oc',175,115,'6-pin',400],
+    ['msi-gtx1080-gaming-x-8g',279,140,'8+6-pin',500],
+    ['msi-gtx1080ti-gaming-x-11g',290,140,'2x8-pin',600]
+  ];
+  for(const [id,length,height,connector,psuMin] of models){
+    const part=realProducts.find(p=>p.id===id);
+    assert.deepEqual([part.spec.length,part.spec.height,part.spec.connector,part.spec.psuMin],[length,height,connector,psuMin]);
+    assert.equal(normalizeRealSelection({gpu:id}).gpu,id);
+  }
+  assert.match(realProducts.find(p=>p.id===models[3][0]).summary,/^3 GB GDDR5/);
+  assert.match(realProducts.find(p=>p.id===models[4][0]).summary,/^6 GB GDDR5/);
+  const twoEight={connectors:['8-pin'],pcie8Count:2};
+  assert.equal(gpuPowerEvidence('8+6-pin',twoEight),'unknown');
+  assert.equal(gpuPowerEvidence('2x8-pin',twoEight),'ok');
+});
+
 test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por revisión',()=>{
   const models=[['none',153,116,36],['6-pin',172,122,40],['6-pin',172,122,40],['8-pin',170,121.3,36.4]];
   const noCable={connectors:[]};

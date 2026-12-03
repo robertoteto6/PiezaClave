@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.26 - en desarrollo
+
+- Trece GTX de la serie 10 de Gigabyte y MSI, con variantes compactas y de perfil bajo. Los modelos con medidas iguales pueden tener distinta memoria o alimentación.
+
 ## v0.25 - en desarrollo
 
 - Diez tarjetas GTX 1650 y GTX 1660 verificadas por modelo de ASUS, Gigabyte y MSI. El configurador distingue las cuatro revisiones de la Gigabyte GTX 1650 D6 OC por medidas y cable de alimentación.

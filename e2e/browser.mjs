@@ -547,6 +547,20 @@ test('el resumen señala la holgura exacta, un encaje justo y un exceso',async (
     await expect(page.getByRole('link',{name:/Ver cesta demo/})).toBeVisible();
   }
 });
+test('las GTX de perfil bajo muestran sus dimensiones y se añaden al montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('GV-N105TOC-4GL');
+  const card=catalog.locator('#real-parts article').filter({hasText:'GV-N105TOC-4GL'});
+  await expect(card).toContainText('167 mm');
+  await expect(card).toContainText('Sin conector de alimentación auxiliar');
+  await card.getByRole('button',{name:/^Elegir Gigabyte/}).click();
+  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await expect(catalog.locator('#real-summary')).toContainText('GV-N105TOC-4GL');
+  await expect(catalog.locator('#real-checks')).not.toContainText('conector de alimentación juntos');
+});
+
 test('el catálogo distingue las revisiones GTX 1650 D6 por SKU, medidas y cable',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
