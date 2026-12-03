@@ -407,6 +407,14 @@ test('la selección recuperada no admite IDs desconocidos ni piezas de otra cate
   assert.deepEqual(normalizeRealSelection({cpu:'asus-5060-dual-oc',gpu:'gpu1',ssd:'samsung-990-pro-2tb',bad:'x'}),
     {...realStarter,ssd:'samsung-990-pro-2tb'});
 });
+test('la lista de piezas escrita enlaza la BIOS documentada sin añadir precio ni stock',()=>{
+  const text=realShoppingList({...realPresets.am4,board:'asrock-b450m-pro4'});
+  assert.match(text,/BIOS P5\.30/);
+  assert.match(text,/Lista oficial de CPU y BIOS de ASRock: https:\/\/www\.asrock\.com\/support\/cpu\.es\.asp\?s=AM4&u=695/);
+  assert.match(text,/DUAL-RTX5060-O8G/);
+  assert.match(text,/Espacio nominal en la caja/);
+  assert.doesNotMatch(text,/\d\s*€|en stock/i);
+});
 test('la lista de compra conserva referencias, fuentes y advertencias, no inventa precios',()=>{
   const text=realShoppingList({...realStarter,psu:'corsair-rm650e-2025'});
   assert.match(text,/DUAL-RTX5070-O12G/);

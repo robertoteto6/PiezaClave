@@ -531,10 +531,12 @@ function setupRealCatalog(){
   let chosen=normalizeRealSelection();
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
   let checkCandidate=realCandidateChecker(chosen);
+  const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
   function setSelection(next){
     const focusedId=document.activeElement?.dataset?.realId;
     chosen=next;
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
+    copyListText.hidden=true;copyListText.value='';copyListStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
     try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
     if(compatible.value){
@@ -1125,6 +1127,20 @@ function setupRealCatalog(){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
   }
+  copyList.addEventListener('click',async ()=>{
+    const selection=chosen, list=realShoppingList(selection);
+    copyListStatus.textContent='';
+    copyListText.hidden=true;
+    try{
+      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
+      await navigator.clipboard.writeText(list);
+      if(selection===chosen)copyListStatus.textContent='Lista de piezas copiada.';
+    }catch{
+      if(selection!==chosen)return;
+      copyListText.value=list;copyListText.hidden=false;copyListText.focus();copyListText.select();
+      copyListStatus.textContent='Copia el texto seleccionado.';
+    }
+  });
   $('#real-download').addEventListener('click',()=>{
     const url=URL.createObjectURL(new Blob([realShoppingList(chosen)],{type:'text/plain;charset=utf-8'}));
     const link=node('a');

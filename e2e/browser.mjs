@@ -587,6 +587,37 @@ test('el ejemplo Mini-ITX muestra el conector pendiente y rechaza fuente ATX',as
   await atx.click();
   await expect(status).toContainText('fuente no encajan');
 });
+test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async ({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
+      if(window.__blockListCopy)throw Error('Permiso denegado');
+      window.__copiedListTest=text;
+    }},configurable:true});
+  });
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('B450M Pro4');
+  await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
+  const copy=catalog.getByRole('button',{name:'Copiar lista de piezas'});
+  await copy.click();
+  await expect(catalog.locator('#real-list-copy-status')).toContainText('Lista de piezas copiada');
+  const copied=await page.evaluate(()=>window.__copiedListTest);
+  expect(copied).toContain('BIOS P5.30');
+  expect(copied).toContain('u=695');
+  const event=page.waitForEvent('download');
+  await catalog.getByRole('button',{name:'Descargar lista de piezas'}).click();
+  expect(await readFile(await (await event).path(),'utf8')).toBe(copied);
+  await page.evaluate(()=>{window.__blockListCopy=true;});
+  await copy.click();
+  const manual=catalog.getByRole('textbox',{name:'Lista de piezas en texto'});
+  await expect(manual).toBeFocused();
+  await expect(manual).toHaveValue(copied);
+  await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
+  await expect(manual).toBeHidden();
+  await expect(catalog.locator('#real-list-copy-status')).toBeEmpty();
+});
+
 test('el montaje enlaza la BIOS oficial de la placa y CPU elegidas',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

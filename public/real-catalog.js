@@ -262,6 +262,7 @@ export function realShoppingList(selection){
   const safe=normalizeRealSelection(selection);
   const items=Object.values(safe).map(id=>byId.get(id));
   const {issues,warnings}=realChecks(safe);
+  const bios=realBiosEvidence(safe);
   return [
     'PiezaClave · Lista de componentes reales',
     'Sin precios ni disponibilidad de tiendas.',
@@ -270,6 +271,7 @@ export function realShoppingList(selection){
     '',
     ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Sin conflictos en las comprobaciones básicas.']),
     ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
+    ...(bios?['Lista oficial de CPU y BIOS de '+bios.brand+': '+bios.source]:[]),
     '',
     'Espacio nominal en la caja:',
     ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica (longitud)',psu:'Fuente',cooler:'Disipador'}[row.type])+': '+realClearanceLabel(row)),

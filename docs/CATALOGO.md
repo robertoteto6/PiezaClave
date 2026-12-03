@@ -4,6 +4,10 @@ Consulta [la cobertura por marcas y años](COBERTURA-CATALOGO.md) para el invent
 
 Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. El montaje real y su selección local no comparten precios, persistencia, enlaces de montaje ni IDs con el simulador.
 
+## Copiar o descargar la lista de piezas
+
+La lista en texto reúne referencias exactas, fichas oficiales, avisos, holguras y el enlace oficial de CPU y BIOS cuando está disponible. Sirve para enviar el resumen sin entregar el enlace editable del montaje. No incorpora precios, stock ni montajes guardados.
+
 ## Compartir un montaje real
 
 «Copiar enlace de mi montaje real» incluye las ocho referencias exactas y no adjunta precios, presupuestos ni datos de cuenta. Abrirlo permite revisar las piezas y sus comprobaciones básicas sin sobrescribir el montaje guardado. Solo el botón «Cargar montaje del enlace» aplica la selección en ese navegador. Si falta una pieza, ha cambiado de categoría o no es seleccionable, la aplicación no sustituye nada. El enlace necesita una URL HTTP o HTTPS de PiezaClave; desde el HTML local queda disponible la descarga de la lista.

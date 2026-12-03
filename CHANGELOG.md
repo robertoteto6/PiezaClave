@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.32 - en desarrollo
+
+- Copia la lista del montaje real como texto o descárgala. Ambas opciones llevan los modelos exactos, las fichas y los avisos; si la BIOS está documentada, incluyen el enlace oficial.
+
 ## v0.31 - en desarrollo
 
 - Comparte dos o tres fichas técnicas del mismo tipo con un enlace. Quien lo abre ve esas piezas sin cargar tu montaje ni compartir tus datos guardados.

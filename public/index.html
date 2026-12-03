@@ -216,9 +216,12 @@
               <ul id="real-clearance-list"></ul>
             </details>
             <div class="real-build-actions">
+              <button type="button" class="button muted" id="real-list-copy">Copiar lista de piezas</button>
               <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
               <button type="button" class="button muted" id="real-build-copy" hidden>Copiar enlace de mi montaje real</button>
             </div>
+            <p class="subtle" id="real-list-copy-status" role="status"></p>
+            <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>
             <p class="subtle" id="real-build-copy-status" role="status"></p>
             <input id="real-build-copy-link" type="url" aria-label="Enlace a mi montaje real" readonly hidden>
             <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
