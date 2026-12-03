@@ -131,10 +131,10 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  const filter=catalog.getByRole('checkbox',{name:/Sin conflictos ni avisos/});
+  const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
   await search.fill('GV-R9070GAMING OC-16GD');
   await expect(catalog.getByRole('article')).toHaveCount(1);
-  await filter.check();
+  await filter.selectOption('strict');
   await expect(catalog.getByRole('article')).toHaveCount(0);
   await expect(page.locator('#real-compat-filter-status')).toContainText('1 ficha oculta');
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
@@ -149,7 +149,7 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
   await expect(catalog.getByRole('article')).toHaveCount(0);
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
-  await expect(filter).not.toBeChecked();
+  await expect(filter).toHaveValue('');
 });
 test('comparación técnica: conserva tres fichas entre búsquedas y actualiza la compatibilidad',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
@@ -225,6 +225,27 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await page.reload();
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
+});
+test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const cards=catalog.locator('#real-parts article');
+  const filterStatus=catalog.locator('#real-compat-filter-status');
+  await search.fill('GV-R9070GAMING OC-16GD');
+  await filter.selectOption('warn');
+  await expect(cards).toHaveCount(1);
+  await expect(filterStatus).toContainText('1 ficha con avisos visible');
+  await expect(cards.first()).toContainText('cables PCIe independientes');
+  await filter.selectOption('strict');
+  await expect(cards).toHaveCount(0);
+  await filter.selectOption('warn');
+  await search.fill('TUF-RTX4090-O24G-GAMING');
+  await expect(cards).toHaveCount(0);
+  await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
+  await expect(filter).toHaveValue('');
+  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
 test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
@@ -361,9 +382,9 @@ test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de
   await search.fill('KF556C40BBK4-128');
   const kit=catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 128 GB DDR5-5600/});
   await expect(kit).toHaveAccessibleDescription(/4 módulos de RAM.*2 ranuras/);
-  await catalog.getByRole('checkbox',{name:/Sin conflictos ni avisos/}).check();
+  await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('strict');
   await expect(kit).toHaveCount(0);
-  await catalog.getByRole('checkbox',{name:/Sin conflictos ni avisos/}).uncheck();
+  await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('');
   await kit.click();
   await expect(catalog.locator('#real-checks')).toContainText('solo dispone de 2 ranuras');
   await catalog.getByRole('button',{name:'AM5 · RTX 5070'}).click();

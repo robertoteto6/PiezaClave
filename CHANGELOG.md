@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.23 — en desarrollo
+
+- Dos formas de filtrar según tu montaje: ocultar solo incompatibilidades detectadas y conservar avisos, o mostrar solo piezas sin incompatibilidades ni avisos. El resultado indica cuántas opciones quedan pendientes de comprobar, sin cambiar tu selección.
+
 ## v0.22 — en desarrollo
 
 - 17 referencias NVMe compactas de Kingston, Western Digital, Corsair y Sabrent. Se diferencian largos 2230 y 2242 y variantes R2.

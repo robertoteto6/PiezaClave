@@ -535,7 +535,7 @@ function setupRealCatalog(){
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
     try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
-    if(compatible.checked){
+    if(compatible.value){
       showParts();
       if(focusedId){
         const replacement=[...grid.querySelectorAll('button[data-real-id]')].find(button=>button.dataset.realId===focusedId);
@@ -939,12 +939,20 @@ function setupRealCatalog(){
     storageFilter.hidden=category.value!=='ssd';
     if(storageFilter.hidden)storage.value='';
     const found=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value,storage:storage.value});
-    const matches=compatible.checked?found.filter(part=>checkCandidate(part.id)?.passes):found;
+    const mode=compatible.value;
+    const matches=mode?found.filter(part=>{
+      const evidence=checkCandidate(part.id);
+      if(!evidence)return false;
+      return mode==='strict'?evidence.passes:evidence.issues.length===0;
+    }):found;
     const info=$('#real-compat-filter-status');
-    info.hidden=!compatible.checked;
+    info.hidden=!mode;
     const hiddenCount=found.length-matches.length;
-    info.textContent=compatible.checked?hiddenCount+(hiddenCount===1?' ficha oculta':' fichas ocultas')+' por incompatibilidad, datos pendientes o ficha informativa. Tu montaje no cambia.':'';
-    clear.hidden=!Boolean(search.value||category.value||brand.value||era.value||selectable.checked||compatible.checked||order.value);
+    const pending=mode==='warn'?matches.filter(part=>checkCandidate(part.id).warnings.length).length:0;
+    const hiddenLabel=hiddenCount+(hiddenCount===1?' ficha oculta':' fichas ocultas');
+    info.textContent=mode==='strict'?hiddenLabel+' por incompatibilidad, datos pendientes o ficha informativa. Tu montaje no cambia.':
+      mode==='warn'?hiddenLabel+' por incompatibilidad o ficha informativa. '+pending+(pending===1?' ficha con avisos visible. ':' fichas con avisos visibles. ')+'Tu montaje no cambia.':'';
+    clear.hidden=!Boolean(search.value||category.value||brand.value||era.value||selectable.checked||compatible.value||order.value);
     const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
     page=Math.min(page,pages);
     const offset=(page-1)*realPageSize;
@@ -997,7 +1005,7 @@ function setupRealCatalog(){
   }
   const resetPage=()=>{page=1;shareLink.hidden=true;shareStatus.textContent='';showParts();};
   clear.addEventListener('click',()=>{
-    search.value='';category.value='';storage.value='';brand.value='';era.value='';selectable.checked=false;compatible.checked=false;order.value='';
+    search.value='';category.value='';storage.value='';brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     if(sharedPart){
       const url=new URL(location.href);url.searchParams.delete('pieza');
       try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}

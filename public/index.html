@@ -93,8 +93,14 @@
               <label for="real-era">Año de lanzamiento<select id="real-era"><option value="">Todos los años</option><option value="2023-2026">2023–2026</option><option value="2020-2022">2020–2022</option><option value="2016-2019">2016–2019</option><option value="unknown">Año no documentado</option></select></label>
               <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
               <label class="real-check-filter" for="real-selectable"><input id="real-selectable" type="checkbox"> Solo piezas que puedes añadir al montaje</label>
-              <label class="real-check-filter" for="real-compatible"><input id="real-compatible" type="checkbox" aria-describedby="real-compatible-note"> Sin conflictos ni avisos con mi montaje</label>
-              <small id="real-compatible-note" class="subtle">Al sustituir una pieza, aplica las comprobaciones básicas a ese cambio. No borra avisos de las demás piezas ni sustituye la ficha del fabricante.</small>
+              <label for="real-compatible">Compatibilidad con mi montaje
+                <select id="real-compatible" aria-describedby="real-compatible-note">
+                  <option value="">Todas las fichas</option>
+                  <option value="warn">Sin conflictos (con avisos)</option>
+                  <option value="strict">Sin conflictos ni avisos</option>
+                </select>
+              </label>
+              <small id="real-compatible-note" class="subtle">El filtro comprueba la sustitución sin cambiar tu montaje. Puedes conservar las piezas con datos pendientes o mostrar solo las que pasan todas las comprobaciones básicas.</small>
             </div>
             <div class="real-results-bar">
               <p class="subtle" id="real-results" role="status"></p>

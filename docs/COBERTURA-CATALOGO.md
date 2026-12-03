@@ -78,7 +78,7 @@ El buscador favorece la referencia exacta, también si se escribe sin guiones o 
 
 ## Filtro según el montaje
 
-Activa **Sin conflictos ni avisos con mi montaje** para mostrar solo fichas seleccionables que pasan las reglas de la categoría de forma aislada. El cálculo quita temporalmente la pieza del mismo tipo y prueba la alternativa, sin cambiar tu selección ni confundir conflictos que ya afectan a otras categorías. Por ejemplo, una gráfica de dos conectores de ocho pines no aparece si el número de cables de la fuente no está documentado. Desactiva el filtro para consultar esas fichas y los datos pendientes. La comprobación no reemplaza BIOS/QVL, límites del ensamblador ni la revisión física.
+Elige **Sin conflictos ni avisos** para mostrar solo fichas seleccionables que pasan las reglas de la categoría de forma aislada. **Sin conflictos (con avisos)** mantiene las fichas con comprobaciones pendientes, pero oculta los conflictos detectados y las fichas solo informativas. El cálculo quita temporalmente la pieza del mismo tipo y prueba la alternativa, sin cambiar tu selección ni confundir conflictos que ya afectan a otras categorías. Por ejemplo, una gráfica de dos conectores de ocho pines no aparece si el número de cables de la fuente no está documentado. Elige el modo que permite avisos para consultar esos datos, o **Todas las fichas** para incluir también incompatibles e informativas. La comprobación no reemplaza BIOS/QVL, límites del ensamblador ni la revisión física.
 
 ## Principios de incorporación
 
