@@ -73,6 +73,16 @@
                   <label for="real-storage" id="real-storage-filter" hidden>Interfaz de almacenamiento
                     <select id="real-storage"><option value="">Todas las interfaces</option><option value="nvme">M.2 NVMe (todos)</option><option value="nvme-2230">M.2 NVMe 2230</option><option value="nvme-2242">M.2 NVMe 2242</option><option value="sata-m2">M.2 SATA</option><option value="sata-25">SATA de 2,5 pulgadas</option><option value="sata-35">SATA de 3,5 pulgadas</option></select>
                   </label>
+                  <label for="real-storage-capacity" id="real-storage-capacity-filter" hidden>Capacidad mínima de almacenamiento
+                    <select id="real-storage-capacity">
+                      <option value="">Cualquier capacidad</option>
+                      <option value="500">500 GB o más</option>
+                      <option value="1000">1 TB o más</option>
+                      <option value="2000">2 TB o más</option>
+                      <option value="4000">4 TB o más</option>
+                      <option value="8000">8 TB o más</option>
+                    </select>
+                  </label>
                   <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
                     <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
                   </label>

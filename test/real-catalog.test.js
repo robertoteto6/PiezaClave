@@ -295,6 +295,19 @@ test('las familias Samsung 970 y Kingston KC600 conservan capacidad, referencia 
   assert.match(realChecks({...realStarter,case:unknown.id,ssd:sata.id}).warnings.join(' '),/bahía adecuada/);
 });
 
+test('capacidad mínima: GB y TB nominales, límites exactos y combinación por interfaz',()=>{
+  const results=(q,minStorageGb,storage='')=>filterRealParts(q,'ssd',{storage,minStorageGb}).map(p=>p.id);
+  assert.deepEqual(results('MZ-V9S1T0BW',1000),['samsung-990-evo-plus-1tb']);
+  assert.deepEqual(results('MZ-V9S1T0BW',1001),[]);
+  assert.deepEqual(results('MZ-V9S2T0BW',2000,'nvme'),['samsung-990-evo-plus-2tb']);
+  assert.deepEqual(results('MZ-V9S2T0BW',2000,'sata-25'),[]);
+  assert.deepEqual(results('SKC600/1024G',1024,'sata-25'),['kingston-kc600-1024gb']);
+  assert.deepEqual(results('SKC600/1024G',1025),[]);
+  assert.deepEqual(results('SA400S37/960G',1000,'sata-25'),[]);
+  assert.ok(results('ST8000DM004',8000,'sata-35').length);
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{minStorageGb:8000})[0]?.id,'ryzen-7600');
+});
+
 test('el catálogo histórico distingue 860 QVO, A2000 y SN550 por referencia e interfaz',()=>{
   const sata=filterRealParts('860 QVO','ssd',{storage:'sata-25'});
   assert.equal(sata.length,3);

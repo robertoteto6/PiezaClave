@@ -813,6 +813,37 @@ test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({pag
   await expect(catalog.locator('#real-summary')).toContainText('KC600 1024 GB');
 });
 
+test('filtra discos por capacidad e interfaz sin modificar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const before=await slots.allTextContents();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const capacity=catalog.getByRole('combobox',{name:'Capacidad mínima de almacenamiento'});
+  const storage=catalog.getByRole('combobox',{name:'Interfaz de almacenamiento'});
+  await showAdvancedFilters(catalog);
+  await expect(capacity).toBeHidden();
+  await type.selectOption('ssd');
+  await storage.selectOption('nvme');
+  await capacity.selectOption('2000');
+  await search.fill('MZ-V9S1T0BW');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await search.fill('MZ-V9S2T0BW');
+  await expect(catalog.getByRole('button',{name:/Elegir Samsung 990 EVO Plus 2 TB/})).toBeVisible();
+  const chip=catalog.getByRole('button',{name:'Quitar filtro Capacidad: 2 TB o más'});
+  await chip.click();
+  await expect(capacity).toHaveValue('');
+  await expect(storage).toHaveValue('nvme');
+  await capacity.selectOption('2000');
+  await type.selectOption('gpu');
+  await expect(capacity).toBeHidden();
+  await expect(chip).toHaveCount(0);
+  await type.selectOption('ssd');
+  await expect(capacity).toHaveValue('');
+  expect(await slots.allTextContents()).toEqual(before);
+});
+
 test('compara por SKU el mismo tamaño en SATA y NVMe sin confundir formatos',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

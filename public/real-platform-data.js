@@ -315,8 +315,8 @@ export default [
   // Referencia comercial exacta por capacidad; el fabricante no publica el MPN en la ficha enlazada.
   ssd('sk-hynix-gold-p31-1tb','SK hynix','Gold P31 1 TB','Gold P31 1TB','https://ssd.skhynix.com/gold_p31/','1 TB','3.0',2020),
   ssd('sk-hynix-platinum-p41-2tb','SK hynix','Platinum P41 2 TB','Platinum P41 2TB','https://ssd.skhynix.com/platinum_p41/','2 TB','4.0',2022),
-  part('samsung-990-evo-plus-1tb','ssd','Samsung','990 EVO Plus 1 TB','MZ-V9S1T0BW',samsung('MZ-V9S1T0BW'),{storage:'NVMe 2280'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
-  part('samsung-990-evo-plus-2tb','ssd','Samsung','990 EVO Plus 2 TB','MZ-V9S2T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-plus-1tb','ssd','Samsung','990 EVO Plus 1 TB','MZ-V9S1T0BW',samsung('MZ-V9S1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-plus-2tb','ssd','Samsung','990 EVO Plus 2 TB','MZ-V9S2T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
   ssd('western-digital-sn7100-1tb','Western Digital','WD_BLACK SN7100 1 TB','WDS100T4X0E-00CJA0','https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf#page=2','1 TB','4.0'),
   ssd('crucial-t705-2tb','Crucial','T705 2 TB','CT2000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','2 TB','5.0',2024),
   ssd('teamgroup-ge-pro-2tb','TeamGroup','T-FORCE GE PRO 2 TB','TM8FFS002T0C129','https://www.teamgroupinc.com/es/product-detail/ssd/t-force/ge-pro/ge-pro-TM8FFS002T0C129/','2 TB','5.0'),

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.46 - en desarrollo
+
+- El catálogo filtra SSD y HDD por capacidad nominal mínima, combinable con la interfaz y la compatibilidad. Quitar el filtro no cambia el montaje. Se documenta el campo de capacidad en dos Samsung 990 EVO Plus ya presentes.
+
 ## v0.45 - en desarrollo
 
 - Diez SSD seleccionables de 2018–2020: Samsung 860 QVO, Kingston A2000 y Western Digital WD Blue SN550. Se documentan capacidades, referencias y la diferencia entre SATA de 2,5 pulgadas y M.2 NVMe.
