@@ -286,6 +286,22 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(summary).toContainText(gpu);
   await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
 });
+test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de serie',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('NH-L12Sx77');
+  await catalog.getByRole('button',{name:/Elegir Noctua NH-L12Sx77/}).click();
+  await search.fill('CMT32GX5M2B6000Z30');
+  const tall=catalog.getByRole('button',{name:/Elegir Corsair DOMINATOR PLATINUM RGB/});
+  await expect(tall).toHaveAccessibleDescription(/56 mm.*encima.*93 mm/);
+  await tall.click();
+  await expect(catalog.locator('#real-checks')).toContainText('Altura resultante: 93 mm');
+  await search.fill('CMK32GX5M2B6000Z30');
+  await catalog.getByRole('button',{name:/Elegir Corsair VENGEANCE 32 GB DDR5-6000 CL30/}).click();
+  await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
+});
+
 test('el kit Flare X5 GH2 muestra la restricción Intel solo para su referencia',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

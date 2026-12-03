@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.36 - en desarrollo
+
+- El configurador comprueba si la RAM cabe bajo el Noctua NH-L12Sx77 y el NH-D15 G2. Distingue montaje de serie, ajustes del ventilador y altura de la caja. Se añaden al catálogo el NH-L12Sx77 y un kit Corsair Dominator Platinum RGB de 56 mm.
+
 ## v0.35 - en desarrollo
 
 - En móvil, la búsqueda y el tipo de pieza quedan a mano sin pasar por todos los filtros. Los avanzados se pueden abrir con un toque y muestran cuántos están activos; también se pueden quitar desde los resultados.

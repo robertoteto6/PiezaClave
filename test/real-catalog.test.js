@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('la altura de la RAM y el modo del ventilador se comprueban por separado',()=>{
+  const tall='corsair-dominator-platinum-rgb-32-6000-cl30';
+  const compact={...realStarter,cooler:'noctua-nh-l12sx77',ram:tall};
+  assert.equal(realProducts.find(p=>p.id===tall).spec.heightMm,56);
+  assert.equal(realClearances(compact).find(row=>row.type==='cooler').sizeMm,77);
+  assert.match(realChecks(compact).warnings.join(' '),/56 mm.*encima.*93 mm/);
+  assert.match(realChecks({...compact,case:undefined}).warnings.join(' '),/93 mm.*espacio disponible en la caja/);
+  assert.doesNotMatch(realChecks({...compact,ram:'corsair-vengeance-32-6000-cl30'}).warnings.join(' '),/ventilador de serie/);
+  assert.match(realChecks({...compact,ram:realStarter.ram}).warnings.join(' '),/Confirma la altura.*44 mm/);
+  const tower={...compact,cooler:'noctua-nh-d15-g2',case:'corsair-4000d-airflow-black'};
+  assert.match(realChecks(tower).warnings.join(' '),/retirar el ventilador frontal.*168 mm/);
+  const small=realChecks({...tower,case:'coolermaster-q300l'});
+  assert.match(small.issues.join(' '),/disipador supera la altura/);
+  assert.doesNotMatch(small.warnings.join(' '),/Opción documentada/);
+  assert.equal(realCandidateChecker(compact)(tall).passes,false);
+  assert.equal(realCandidateChecker(compact)('corsair-vengeance-32-6000-cl30').passes,true);
+});
+
 test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
   const models=[
     ['asus-rog-strix-b650e-i-gaming-wifi',[2242,2260,2280],2],

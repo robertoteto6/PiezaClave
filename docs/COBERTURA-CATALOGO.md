@@ -13,11 +13,11 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
 | Tarjetas gráficas | 193 | 105 | 88 | 33 | 49 | 74 | 37 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
-| Memoria RAM | 45 | 45 | 0 | 1 | 0 | 3 | 41 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
+| Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 39 | 36 | 3 | 1 | 0 | 9 | 29 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 34 | 30 | 4 | 0 | 5 | 6 | 23 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
-| Disipadores | 37 | 36 | 1 | 3 | 7 | 9 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
+| Disipadores | 38 | 37 | 1 | 3 | 7 | 10 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
 
 <!-- coverage:end -->
 
@@ -89,6 +89,10 @@ Se incorpora soporte para la [ASRock X570 Phantom Gaming-ITX/TB3](https://pg.asr
 Se documentan cinco variantes be quiet! de las familias [500DX](https://www.bequiet.com/es/lp/purebase500dx), [500 FX](https://www.bequiet.com/es/lp/anniversary01) y 501 DX ([negra](https://www.bequiet.com/en-eu/products/pure-base-501-dx-black), [blanca](https://www.bequiet.com/en-uk/products/pure-base-501-dx-white)). Los límites de la fuente en el selector corresponden al montaje sin ventilador inferior; la ficha muestra también el límite si se instala. Un radiador frontal u otros accesorios pueden alterar las holguras.
 
 Se añaden seis variantes Noctua a partir de sus fichas de especificaciones y de los anuncios de [2020 (NH-D15S y NH-U9S negros)](https://www.noctua.at/en/news/noctua-expands-chromax-black-line-of-cpu-coolers), [2021 (NH-L9i-17xx)](https://www.noctua.at/en/news/noctua-introduces-nh-l9i-low-profile-cpu-coolers-for-lga1700-and-na-fd1-fan-duct) y [2023 (NH-D9L y NH-L9x65 negros)](https://www.noctua.at/en/news/noctua-presents-chromax-black-versions-of-nh-d9l-and-nh-l9x65). El soporte publicado no garantiza que unidades antiguas de segunda mano incluyan el kit actualizado ni que un disipador de perfil bajo sea suficiente para cualquier procesador.
+
+## RAM bajo el disipador de aire
+
+El [NH-L12Sx77](https://www.noctua.at/en/products/nh-l12sx77/features) admite 44 mm de RAM en el modo de serie (77 mm de altura) y 56 mm con el ventilador encima (93 mm según la [ficha de medidas](https://www.noctua.at/en/products/nh-l12sx77/specifications)). Para el [NH-D15 G2](https://www.noctua.at/en/support/faqs/how-can-i-ensure-both-case-and-ram-compatibility-with-my-nh-d15), se comprueban 32 mm de RAM con ambos ventiladores de serie y 59 mm sin el frontal; en ambos casos la altura es de 168 mm. No se evalúan aquí ventiladores de recambio o desplazamientos a medida. Las holguras de caja que se muestran en el resumen corresponden al montaje de serie. Un ajuste documentado queda como aviso, no como compatibilidad confirmada. La altura del [kit Corsair CMT32GX5M2B6000Z30](https://www.corsair.com/ww/es/p/memory/cmt32gx5m2b6000z30/dominator-platinum-rgb-32gb-2x16gb-ddr5-dram-6000mt-s-c30-amd-expo-memory-kit-cmt32gx5m2b6000z30) se verifica con la [tabla de dimensiones DDR5 de Corsair](https://help.corsair.com/hc/es/articles/34381966388881-RAM-Dimensiones-del-M%C3%B3dulo-de-Memoria).
 
 ## Búsqueda y enlaces de ficha
 

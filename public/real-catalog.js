@@ -189,6 +189,19 @@ export function realChecks(selection){
   if(box&&psu&&(!casePsuForms(box).includes(psu.form)||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
   if(box&&cooler&&!cooler.radiatorClass&&cooler.height>box.maxCooler)
     issues.push('El disipador supera la altura admitida por la caja.');
+  if(ram&&Number.isFinite(cooler?.ramMax)){
+    const moduleHeight=ram.heightMm;
+    if(!Number.isFinite(moduleHeight))
+      warnings.push('Confirma la altura de los módulos RAM: el montaje de serie del disipador admite hasta '+formatRealMm(cooler.ramMax)+'.');
+    else if(moduleHeight>cooler.ramMax){
+      if(moduleHeight>cooler.alternateRamMax)
+        issues.push('La RAM de '+formatRealMm(moduleHeight)+' supera los '+formatRealMm(cooler.alternateRamMax)+' del modo con más espacio documentado para este disipador.');
+      else if(Number.isFinite(box?.maxCooler)&&cooler.alternateHeight>box.maxCooler&&cooler.height<=box.maxCooler)
+        issues.push('La RAM de '+formatRealMm(moduleHeight)+' necesita otra posición del ventilador; ese montaje mide '+formatRealMm(cooler.alternateHeight)+' y supera la altura admitida por la caja.');
+      else if(!Number.isFinite(box?.maxCooler)||cooler.height<=box.maxCooler)
+        warnings.push('La RAM de '+formatRealMm(moduleHeight)+' no cabe con el ventilador de serie. Opción documentada: '+cooler.alternateFan+'. Altura resultante: '+formatRealMm(cooler.alternateHeight)+'. '+(Number.isFinite(box?.maxCooler)?'Comprueba el encaje en la placa.':'Confirma el espacio disponible en la caja y la placa.'));
+    }
+  }
   const radiator=radiatorFit(cooler,box);
   if(radiator?.status==='unlisted')issues.push('La caja no admite un radiador de '+radiator.size+' mm nominales en las posiciones documentadas.');
   if(radiator?.status==='unknown')warnings.push('Confirma que la caja admita un radiador de '+radiator.size+' mm nominales; no hay posiciones verificadas.');
@@ -245,7 +258,7 @@ const compareFields={
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count'],['Terminales PCIe 6+2 documentados','pcie8Terminals']],
   case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Radiadores frontales','front'],['Radiadores superiores','top'],['Radiadores traseros','rear'],['Radiadores laterales','side']],
-  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire','height',' mm'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm']]
+  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm']]
 };
 const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
