@@ -14,7 +14,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Tarjetas gráficas | 193 | 105 | 88 | 33 | 49 | 74 | 37 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
-| Almacenamiento | 133 | 133 | 0 | 12 | 29 | 17 | 75 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Almacenamiento | 145 | 145 | 0 | 22 | 29 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 39 | 36 | 3 | 1 | 0 | 9 | 29 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 37 | 33 | 4 | 0 | 5 | 8 | 24 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
 | Disipadores | 44 | 43 | 1 | 3 | 7 | 13 | 21 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, NZXT, Thermalright |
@@ -37,6 +37,12 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Samsung 970 y Kingston KC600
+
+Quedan representadas las cuatro capacidades de [970 EVO](https://images.samsung.com/is/content/samsung/p5/at/pdf/display_datenblaetter/Datenblatt_SSD_970_EVO.PDF#page=2), dos de [970 PRO](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_970_PRO_Data_Sheet_Rev.1.0.pdf#page=6) y cuatro de [970 EVO Plus](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_970_EVO_Plus_Data_Sheet_Rev.3.0_10129514071343.pdf#page=4). Los años se apoyan en los anuncios de [EVO y PRO](https://news.samsung.com/es/samsung-redefine-el-estandar-en-el-rendimiento-de-las-unidades-ssd-con-las-nuevas-970-pro-y-evo-tipo-nvme) (2018) y [EVO Plus](https://news.samsung.com/es/samsung-electronics-mejora-el-rendimiento-de-sus-memorias-ssd-nvme-con-970-evo-plus) (2019). Son unidades NVMe PCIe 3.0 en formato M.2 2280, no M.2 SATA.
+
+La [ficha de Kingston](https://www.kingston.com/datasheets/KC600_es.pdf#page=2) enumera cuatro KC600 SATA de 2,5 pulgadas. El [anuncio de octubre de 2019](https://www.kingston.com/en/company/press/article/58609) confirma la salida de 256 y 512 GB y anuncia el resto sin dar fecha, por lo que 1024 y 2048 GB quedan sin año. No se incluyen los kits de actualización (misma unidad con accesorios) ni se presentan las variantes mSATA como compatibles con ranuras M.2.
 
 ## Almacenamiento NVMe compacto
 

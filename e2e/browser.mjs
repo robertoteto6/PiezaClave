@@ -748,6 +748,29 @@ test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',a
   await expect(load).toBeHidden();
   await expect(mini).toHaveAttribute('aria-pressed','true');
 });
+test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await showAdvancedFilters(catalog);
+  await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('ssd');
+  const formats=catalog.getByRole('combobox',{name:'Interfaz de almacenamiento'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await formats.selectOption('nvme');
+  await search.fill('MZ-V7P1T0BW');
+  const pro=catalog.getByRole('button',{name:'Elegir Samsung 970 PRO 1 TB'});
+  await expect(pro).toBeVisible();
+  await pro.click();
+  await expect(catalog.locator('#real-checks')).toContainText('Sin conflictos');
+  await search.fill('SKC600/1024G');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await formats.selectOption('sata-25');
+  const kc=catalog.getByRole('button',{name:'Elegir Kingston KC600 1024 GB'});
+  await expect(kc).toBeVisible();
+  await kc.click();
+  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await expect(catalog.locator('#real-summary')).toContainText('KC600 1024 GB');
+});
+
 test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

@@ -276,6 +276,25 @@ test('el enlace real exige ocho IDs fiables y no transporta el estado demo',()=>
   assert.equal(catalogBuildUrl({...realStarter,psu:'ryzen-7600'},href),null);
   assert.equal(catalogBuildUrl(realStarter,'file:///tmp/index.html'),null);
 });
+test('las familias Samsung 970 y Kingston KC600 conservan capacidad, referencia e interfaz',()=>{
+  const nvme=filterRealParts('970','ssd',{brand:'Samsung',storage:'nvme'});
+  assert.equal(nvme.length,10);
+  assert.deepEqual(nvme.filter(p=>p.model.startsWith('970 EVO ')).map(p=>p.year).sort(),[2018,2018,2018,2018,2019,2019,2019,2019]);
+  const pro=filterRealParts('MZ-V7P1T0BW','ssd',{storage:'nvme'})[0];
+  const sata=filterRealParts('SKC600/1024G','ssd',{storage:'sata-25'})[0];
+  assert.equal(pro?.spec.capacity,'1 TB');
+  assert.equal(sata?.spec.capacity,'1024 GB');
+  assert.deepEqual(filterRealParts('SKC600','ssd',{storage:'nvme'}),[]);
+  assert.deepEqual(filterRealParts('KC600','ssd',{storage:'sata-m2'}),[]);
+  assert.equal(filterRealParts('KC600','ssd',{storage:'sata-25'}).length,4);
+  const rows=new Map(realComparison([pro.id,sata.id]).rows);
+  assert.deepEqual(rows.get('Interfaz y formato'),['NVMe 2280','SATA 2.5']);
+  assert.deepEqual(realChecks({...realStarter,ssd:pro.id}).issues,[]);
+  const unknown=realProducts.find(p=>p.type==='case'&&!p.browseOnly&&p.spec.driveBays25===undefined&&p.spec.forms.includes('mATX'));
+  assert.ok(unknown);
+  assert.match(realChecks({...realStarter,case:unknown.id,ssd:sata.id}).warnings.join(' '),/bahía adecuada/);
+});
+
 test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
   const sata='western-digital-blue-sa510-m2-1tb';
   const s25='western-digital-blue-sa510-1tb';

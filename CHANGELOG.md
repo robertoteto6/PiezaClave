@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.43 - en desarrollo
+
+- Doce SSD seleccionables con referencia oficial: Samsung 970 EVO, PRO y EVO Plus de 2018–2019, y Kingston KC600 de 2,5 pulgadas. El selector distingue el NVMe 2280 de los discos SATA que requieren bahía y cables.
+
 ## v0.42 - en desarrollo
 
 - El configurador muestra si hay incompatibilidades o comprobaciones pendientes. Cada conflicto ofrece acceso a las alternativas de las piezas implicadas sin sustituirlas automáticamente.
