@@ -27,6 +27,10 @@ const budgetField=$('#budget');
 budgetField.value=budget;
 const versions=[...document.querySelectorAll('[data-preset]')];
 const partRows=new Map();
+const searchField=$('#part-search');
+const searchStatus=$('#part-search-status');
+const simplify=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/(\d)\s+(gb|tb|w|mm)\b/gu,'$1$2');
+const searchWords=value=>simplify(value).match(/[\p{L}\p{N}]+/gu)??[];
 const typeIcons={cpu:'CPU',gpu:'GPU',board:'MB',ram:'RAM',ssd:'SSD',psu:'PSU',case:'BOX',cooler:'AIR'};
 
 for(const [type,label] of Object.entries(categories)){
@@ -50,12 +54,40 @@ for(const [type,label] of Object.entries(categories)){
     input.addEventListener('change',()=>{if(input.checked){selection[type]=p.id;changed();}});
     choice.append(input,copy);
     grid.append(choice);
-    return {p,input,warning};
+    const searchText=simplify([p.name,label,typeIcons[type],specs[type](p.spec)].join(' '));
+    return {p,input,warning,choice,searchText};
   });
   row.append(legend,grid,offerDetails);
   $('#parts').append(row);
-  partRows.set(type,{options,summary,offerList});
+  partRows.set(type,{options,summary,offerList,element:row});
 }
+
+function filterParts(){
+  const words=searchWords(searchField.value);
+  let total=0;
+  let keptSelection=false;
+  for(const row of partRows.values()){
+    const matches=row.options.filter(option=>words.every(word=>option.searchText.includes(word)));
+    total+=matches.length;
+    row.element.hidden=matches.length===0;
+    for(const option of row.options){
+      const matched=matches.includes(option);
+      const keep=!matched&&matches.length>0&&option.input.checked;
+      option.choice.hidden=!matched&&!keep;
+      keptSelection||=keep;
+    }
+  }
+  const message=words.length===0?total+' piezas de demostración disponibles.':total===0?
+    'No hay coincidencias. Prueba otro término o limpia la búsqueda.':
+    (total===1?'1 coincidencia.':total+' coincidencias.')+(keptSelection?' También se muestran las piezas seleccionadas de esas categorías.':'');
+  if(searchStatus.textContent!==message)searchStatus.textContent=message;
+}
+searchField.addEventListener('input',filterParts);
+$('#clear-part-search').addEventListener('click',()=>{
+  searchField.value='';
+  filterParts();
+  searchField.focus();
+});
 
 function changed(){
   try{localStorage.setItem(STORAGE,JSON.stringify({selection,budget}));}catch{}
@@ -166,6 +198,6 @@ function render(){
   const build=buildOf(selection);
   const warnings=compatibility(build);
   const {best,single}=baskets(build);
-  drawParts(build,warnings);drawWarnings(warnings);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
+  drawParts(build,warnings);filterParts();drawWarnings(warnings);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
 }
 render();

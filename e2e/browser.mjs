@@ -61,6 +61,10 @@ test('navegación por teclado y controles sin solapamiento',async ({page,isMobil
   const preset=page.getByRole('button',{name:'Mayor potencia'});
   await preset.focus();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('searchbox',{name:'Buscar componentes'})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button',{name:'Limpiar',exact:true})).toBeFocused();
+  await page.keyboard.press('Tab');
   const cpu=page.locator('input[name="part-cpu"]:checked');
   await expect(cpu).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -76,4 +80,33 @@ test('navegación por teclado y controles sin solapamiento',async ({page,isMobil
   }
   await sorting.press('End');
   await expect(sorting).toHaveValue('price');
+});
+
+test('buscar piezas por categoría o especificación no altera el montaje',async ({page})=>{
+  await page.goto(url);
+  const search=page.getByRole('searchbox',{name:'Buscar componentes'});
+  const results=page.locator('#part-search-status');
+  const current=page.locator('input[name="part-cpu"][value="cpu4"]');
+  await search.fill('grafica');
+  await expect(results).toHaveText('2 coincidencias.');
+  await expect(page.locator('#parts fieldset:visible')).toHaveCount(1);
+  await expect(page.getByText('Pixel 16 Demo',{exact:true})).toBeVisible();
+  await search.fill('32gb');
+  await expect(results).toContainText('1 coincidencia.');
+  await expect(page.getByText('Kit Demo 32 GB',{exact:true})).toBeVisible();
+  await search.fill('AM5 105');
+  await expect(results).toContainText('1 coincidencia.');
+  await expect(page.getByText('Core Demo 5 · AM5',{exact:true})).toBeVisible();
+  await expect(current).toBeVisible();
+  await expect(current).toBeChecked();
+  const total=await page.locator('#build-summary').textContent();
+  await search.fill('modelo inexistente');
+  await expect(results).toContainText('No hay coincidencias');
+  await expect(page.locator('#parts fieldset:visible')).toHaveCount(0);
+  await expect(page.locator('#build-summary')).toHaveText(total);
+  await page.getByRole('button',{name:'Limpiar',exact:true}).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#parts fieldset:visible')).toHaveCount(8);
+  await expect(current).toBeChecked();
 });

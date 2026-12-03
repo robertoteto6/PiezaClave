@@ -76,6 +76,14 @@
           <h2 id="builder-title">Elige tus piezas</h2>
           <p class="subtle">Empieza con una configuración o cambia los componentes uno a uno.</p>
           <div class="preset" role="group" aria-label="Configuraciones de ejemplo"><button type="button" data-preset="base">Equilibrado</button><button type="button" data-preset="alto">Mayor potencia</button></div>
+          <div class="part-search" role="search" aria-label="Catálogo de componentes">
+            <label for="part-search">Buscar componentes</label>
+            <div class="part-search-controls">
+              <input id="part-search" type="search" placeholder="Ej. AM5, gráfica o 32 GB" autocomplete="off" aria-controls="parts">
+              <button type="button" class="button muted" id="clear-part-search">Limpiar</button>
+            </div>
+            <p class="subtle compact" id="part-search-status" role="status"></p>
+          </div>
           <div id="parts"></div>
         </section>
         <aside class="cart" id="comparar" aria-labelledby="cart-title">
