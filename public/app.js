@@ -37,12 +37,12 @@ if(typeof IntersectionObserver==='function'){
   const shortcut=$('.mobile-cart');
   const cartObserver=new IntersectionObserver(entries=>{
     for(const entry of entries){
-      const reason=entry.target.id==='comparar'?'cart-in-view':'real-catalog-in-view';
+      const reason=entry.target.id==='comparar'?'cart-in-view':'demo-in-view';
       shortcut.classList.toggle(reason,entry.isIntersecting);
     }
   },{rootMargin:'-10px 0px -130px 0px'});
   cartObserver.observe($('#comparar'));
-  cartObserver.observe($('#catalogo-real'));
+  cartObserver.observe($('#montaje'));
 }
 const simplify=value=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/(\d)\s+(gb|tb|w|mm)\b/gu,'$1$2');
 const searchWords=value=>simplify(value).match(/[\p{L}\p{N}]+/gu)??[];
@@ -544,6 +544,9 @@ function setupRealCatalog(){
     }else showSelection();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
+  const coverage=$('#real-coverage');
+  coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
+  coverage.hidden=false;
   const catalogParams=new URLSearchParams(location.search);
   const sharedPart=realById.get(catalogParams.get('pieza'));
   const sharedCodes=catalogParams.getAll(realBuildParam);

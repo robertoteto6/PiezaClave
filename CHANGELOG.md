@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.16 — en desarrollo
+
+- El catálogo de componentes reales es la entrada principal de PiezaClave. El simulador de precios y premontados queda separado y señalado explícitamente como demo.
+- La cesta flotante solo aparece al navegar por el montaje de demostración. La portada explica que todavía no hay precios de tiendas.
+
 ## v0.15 — en desarrollo
 
 - Enlaces a montajes reales con ocho referencias exactas. Quien abre un enlace puede ver sus piezas y avisos antes de cargarlo; su montaje guardado no cambia hasta que lo elige.

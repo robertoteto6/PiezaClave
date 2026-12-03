@@ -10,6 +10,27 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
+test('la portada prioriza el catálogo real y separa el simulador',async ({page,isMobile})=>{
+  await page.goto(url);
+  const hero=page.getByRole('region',{name:'Tu próximo PC gaming.'});
+  await expect(hero).toContainText('aún no mostramos ofertas de tiendas');
+  const cartShort=page.locator('.mobile-cart a');
+  await expect(cartShort).toBeHidden();
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const notice=page.locator('#demo-precios');
+  expect(await notice.evaluate(el=>Boolean(document.querySelector('#catalogo-real').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await hero.getByRole('link',{name:'Explorar el catálogo real'}).click();
+  await expect(page).toHaveURL(/#catalogo-real$/);
+  await expect(catalog.locator('#real-coverage')).toHaveText(/fichas documentadas · 41 marcas/);
+  await expect(cartShort).toBeHidden();
+  await catalog.getByRole('link',{name:'Ir al resumen de mi montaje'}).click();
+  await expect(page).toHaveURL(/#real-build-title$/);
+  await hero.getByRole('link',{name:'Probar el simulador demo'}).click();
+  await expect(page).toHaveURL(/#demo-precios$/);
+  await expect(notice).toContainText('precios, stock y portes ficticios');
+  if(isMobile)await expect(cartShort).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
   await page.goto(url);
   await page.getByRole('link',{name:/Explorar el catálogo/}).click();
