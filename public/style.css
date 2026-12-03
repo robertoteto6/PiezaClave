@@ -201,6 +201,15 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-clearance-list [data-clearance="sin-margen"] .real-clearance-label{color:var(--warn)}
 .real-compare-scroll .real-compare-clearance-list{margin-top:0}
 .real-check-label{font-weight:750}.real-pending{color:#ffd69b}
+.real-build-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:6px}
+.real-build-actions .button{min-height:44px}
+.real-shared-build{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:#10171e;overflow-wrap:anywhere}
+.real-shared-build p{margin-block:4px 8px}
+.real-build #real-shared-parts{list-style:none;padding-inline-start:0;margin-block:8px}
+#real-shared-parts li{display:grid;gap:2px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+#real-shared-evidence{color:var(--warn);font-size:.84rem;margin-block:10px}
+#real-build-copy-status:empty{display:none}
+#real-build-copy-link{width:100%;margin-bottom:10px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
 .real-preset-controls{display:flex;flex-wrap:wrap;gap:8px}.real-jump{display:none}.real-jump a{color:var(--mint)}
 @media(max-width:700px){.real-jump{display:block}}
 @media(max-width:700px){.real-layout{grid-template-columns:minmax(0,1fr)}.real-build{position:static}}

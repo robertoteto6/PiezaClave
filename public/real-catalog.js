@@ -281,6 +281,30 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   else if(terms.length)matches.sort((a,b)=>b.score-a.score);
   return matches.map(x=>x.part);
 }
+export const realBuildParam='montaje-real';
+const realBuildTypes=Object.keys(realStarter);
+export function parseRealBuildCode(code){
+  if(typeof code!=='string'||code.length>512)return null;
+  const [version,...ids]=code.split('.');
+  if(version!=='1'||ids.length!==realBuildTypes.length)return null;
+  for(const [index,type] of realBuildTypes.entries()){
+    const part=byId.get(ids[index]);
+    if(part?.type!==type||part.browseOnly)return null;
+  }
+  return Object.fromEntries(realBuildTypes.map((type,index)=>[type,ids[index]]));
+}
+export function catalogBuildUrl(selection,from){
+  const code=['1',...realBuildTypes.map(type=>selection?.[type]??'')].join('.');
+  if(!parseRealBuildCode(code))return null;
+  try{
+    const url=new URL(from);
+    if(!['http:','https:'].includes(url.protocol))return null;
+    url.search='';
+    url.searchParams.set(realBuildParam,code);
+    url.hash='real-build-title';
+    return url.href;
+  }catch{return null;}
+}
 export function catalogPartUrl(id,from){
   if(!byId.has(id))return null;
   try{

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam} from '../public/real-catalog.js';
 
 test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
   const models=[
@@ -119,6 +119,21 @@ test('ambos montajes de referencia pasan los controles; mezclar plataformas o un
   assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
 });
 
+test('el enlace real exige ocho IDs fiables y no transporta el estado demo',()=>{
+  const href=catalogBuildUrl(realPresets.sff,'https://piezaclave.example/?pieza=ryzen-7600&build=demo#antiguo');
+  const link=new URL(href);
+  assert.equal(link.hash,'#real-build-title');
+  assert.deepEqual([...link.searchParams.keys()],[realBuildParam]);
+  const code=link.searchParams.get(realBuildParam);
+  assert.deepEqual(parseRealBuildCode(code),realPresets.sff);
+  assert.equal(parseRealBuildCode(code.replace('asus-5070-dual-oc','nvidia-geforce-rtx-5070')),null);
+  assert.equal(parseRealBuildCode(code.replace('asus-5070-dual-oc','ryzen-7600')),null);
+  assert.equal(parseRealBuildCode('2'+code.slice(1)),null);
+  assert.equal(parseRealBuildCode(code.split('.').slice(0,-1).join('.')),null);
+  assert.equal(parseRealBuildCode('1.'+'a'.repeat(512)),null);
+  assert.equal(catalogBuildUrl({...realStarter,psu:'ryzen-7600'},href),null);
+  assert.equal(catalogBuildUrl(realStarter,'file:///tmp/index.html'),null);
+});
 test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
   const sata='western-digital-blue-sa510-m2-1tb';
   const s25='western-digital-blue-sa510-1tb';

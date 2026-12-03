@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.15 — en desarrollo
+
+- Enlaces a montajes reales con ocho referencias exactas. Quien abre un enlace puede ver sus piezas y avisos antes de cargarlo; su montaje guardado no cambia hasta que lo elige.
+- Un enlace incompleto o inválido no carga piezas de sustitución. Permanece disponible la descarga de la lista.
+
 ## v0.14 — en desarrollo
 
 - 37 referencias de SSD SATA de Samsung, Crucial, Kingston y WD, con SKU y ficha oficial. El filtro de almacenamiento separa NVMe, M.2 SATA y SATA de bahía; la comparación muestra capacidad nominal e interfaz.

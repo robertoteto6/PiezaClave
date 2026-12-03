@@ -213,8 +213,20 @@
             <div class="real-grid" id="real-parts"></div>
           </div>
           <aside class="cart real-build" aria-labelledby="real-build-title">
-            <h3 id="real-build-title">Montaje con piezas reales</h3>
+            <h3 id="real-build-title" tabindex="-1">Montaje con piezas reales</h3>
             <p class="subtle">Empieza con un ejemplo o elige las piezas por separado. La selección se guarda en este navegador.</p>
+            <div class="real-shared-build" id="real-shared-build" hidden>
+              <p class="subtle" id="real-shared-description"></p>
+              <details id="real-shared-preview" hidden>
+                <summary>Ver las piezas del enlace</summary>
+                <ul id="real-shared-parts"></ul>
+                <div id="real-shared-evidence"></div>
+              </details>
+              <div class="real-build-actions">
+                <button type="button" class="button muted" id="real-shared-load" hidden>Cargar montaje del enlace</button>
+                <button type="button" class="button muted" id="real-shared-dismiss">Cerrar enlace</button>
+              </div>
+            </div>
             <div class="real-preset-controls" role="group" aria-label="Montajes reales de ejemplo">
               <button type="button" class="button muted" data-real-preset="am5">AM5 · RTX 5070</button>
               <button type="button" class="button muted" data-real-preset="am4">AM4 · RTX 5060</button>
@@ -227,7 +239,12 @@
               <p class="subtle">Restamos el tamaño de la pieza al límite publicado de la caja. Confirma la holgura real con cables, ventiladores y radiadores instalados. El grosor y la altura de la gráfica se revisan solo cuando ambas fichas publican las medidas necesarias.</p>
               <ul id="real-clearance-list"></ul>
             </details>
-            <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
+            <div class="real-build-actions">
+              <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
+              <button type="button" class="button muted" id="real-build-copy" hidden>Copiar enlace de mi montaje real</button>
+            </div>
+            <p class="subtle" id="real-build-copy-status" role="status"></p>
+            <input id="real-build-copy-link" type="url" aria-label="Enlace a mi montaje real" readonly hidden>
             <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
           </aside>
         </div>

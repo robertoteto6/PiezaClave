@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -532,6 +532,7 @@ function setupRealCatalog(){
   function setSelection(next){
     const focusedId=document.activeElement?.dataset?.realId;
     chosen=next;
+    buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
     try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
     if(compatible.checked){
@@ -543,7 +544,70 @@ function setupRealCatalog(){
     }else showSelection();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
-  const sharedPart=realById.get(new URLSearchParams(location.search).get('pieza'));
+  const catalogParams=new URLSearchParams(location.search);
+  const sharedPart=realById.get(catalogParams.get('pieza'));
+  const sharedCodes=catalogParams.getAll(realBuildParam);
+  const sharedBuild=sharedCodes.length===1?parseRealBuildCode(sharedCodes[0]):null;
+  const buildCopy=$('#real-build-copy'), buildCopyStatus=$('#real-build-copy-status'), buildCopyLink=$('#real-build-copy-link');
+  const sharedPanel=$('#real-shared-build'), sharedDescription=$('#real-shared-description');
+  const sharedLoad=$('#real-shared-load'), sharedDismiss=$('#real-shared-dismiss');
+  const sharedPreview=$('#real-shared-preview'), sharedParts=$('#real-shared-parts');
+  buildCopy.hidden=!catalogBuildUrl(chosen,location.href);
+  if(sharedCodes.length){
+    sharedPanel.hidden=false;
+    sharedDescription.textContent=sharedBuild
+      ?'Este enlace contiene un montaje de 8 piezas. Cárgalo solo si quieres reemplazar tu selección actual en este navegador.'
+      :'Este enlace no contiene un montaje válido. Tu selección no ha cambiado.';
+    if(sharedBuild){
+      sharedLoad.hidden=false;sharedPreview.hidden=false;
+      sharedParts.replaceChildren(...Object.entries(categories).map(([type,label])=>{
+        const part=realById.get(sharedBuild[type]);
+        const item=node('li');
+        item.append(node('strong',label),node('span',part.brand+' '+part.model));
+        if(part.reference!==part.model)item.append(node('small',part.reference,'subtle'));
+        return item;
+      }));
+      const {issues,warnings}=realChecks(sharedBuild);
+      const evidence=$('#real-shared-evidence');
+      evidence.append(node('strong',issues.length?'Incompatibilidades en el montaje del enlace':
+        warnings.length?'Datos por comprobar en el montaje del enlace':'Sin conflictos en las comprobaciones básicas del enlace'));
+      if(issues.length||warnings.length){
+        const list=node('ul');
+        list.append(...[...issues,...warnings].map(note=>node('li',note)));
+        evidence.append(list);
+      }
+    }
+  }
+  function finishSharedBuild(){
+    sharedPanel.hidden=true;
+    try{
+      const url=new URL(location.href);
+      url.searchParams.delete(realBuildParam);
+      history.replaceState(null,'',url);
+    }catch{/* se puede cerrar sin modificar la URL */}
+    $('#real-build-title').focus();
+  }
+  sharedDismiss.addEventListener('click',finishSharedBuild);
+  sharedLoad.addEventListener('click',()=>{
+    if(!sharedBuild)return;
+    setSelection({...sharedBuild});
+    finishSharedBuild();
+    buildCopyLink.hidden=true;
+    buildCopyStatus.textContent='Montaje del enlace cargado.';
+  });
+  buildCopy.addEventListener('click',async ()=>{
+    const url=catalogBuildUrl(chosen,location.href);
+    if(!url)return;
+    buildCopyLink.hidden=true;
+    try{
+      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
+      await navigator.clipboard.writeText(url);
+      buildCopyStatus.textContent='Enlace del montaje real copiado.';
+    }catch{
+      buildCopyLink.value=url;buildCopyLink.hidden=false;buildCopyLink.focus();buildCopyLink.select();
+      buildCopyStatus.textContent='Copia el enlace seleccionado.';
+    }
+  });
   const clear=$('#real-clear'), shareStatus=$('#real-share-status'), shareLink=$('#real-share-link');
   async function copyPart(id){
     const url=catalogPartUrl(id,location.href);

@@ -4,6 +4,10 @@ Consulta [la cobertura por marcas y años](COBERTURA-CATALOGO.md) para el invent
 
 Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. El montaje real y su selección local no comparten precios, persistencia, enlaces de montaje ni IDs con el simulador.
 
+## Compartir un montaje real
+
+«Copiar enlace de mi montaje real» incluye las ocho referencias exactas y no adjunta precios, presupuestos ni datos de cuenta. Abrirlo permite revisar las piezas y sus comprobaciones básicas sin sobrescribir el montaje guardado. Solo el botón «Cargar montaje del enlace» aplica la selección en ese navegador. Si falta una pieza, ha cambiado de categoría o no es seleccionable, la aplicación no sustituye nada. El enlace necesita una URL HTTP o HTTPS de PiezaClave; desde el HTML local queda disponible la descarga de la lista.
+
 ## Qué se comprueba
 
 | Pareja | Comprobación automática |
