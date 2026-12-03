@@ -43,6 +43,29 @@ const fire530='https://www.seagate.com/files/www-content/datasheets/pdfs/firecud
 const fire540='https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/firecuda-540-ssd/firecuda-540-ssd-DS2120-2-2304-en_US.pdf#page=3';
 const sn8100='https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf#page=2';
 
+// Solo combinaciones verificadas de esta revisión; las tablas de fabricante son más extensas.
+const asrockCpuList=id=>'https://www.asrock.com/support/cpu.es.asp?s=AM4&u='+id;
+const asrockBios=(model,for5600,for5700x3d)=>({
+  source:asrock(model)+'#CPU',
+  versions:{'ryzen-5600':for5600,'ryzen-5700x3d':for5700x3d},
+  cpuSources:{'ryzen-5600':asrockCpuList(695),'ryzen-5700x3d':asrockCpuList(759)}
+});
+export const boardCpuEvidence={
+  'asrock-b450m-pro4':asrockBios('B450M Pro4','P5.30','P8.01'),
+  'asrock-b550m-pro4':asrockBios('B550M Pro4','P2.30','P3.20'),
+  'asrock-x570-phantom-gaming-itx-tb3':{
+    ...asrockBios('X570 Phantom Gaming-ITX/TB3','P3.50','P5.50'),
+    source:'https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/#CPU'
+  },
+  'asus-tuf-z490-plus-wifi':{
+    source:'https://www.asus.com/us/supportonly/tuf%20gaming%20z490-plus%20%28wi-fi%29/helpdesk_cpu/',
+    versions:{'intel-core-i5-11600k':'2207','intel-core-i7-11700k':'2207','intel-core-i9-11900k':'2207','intel-core-i9-10900k':'0321'}
+  },
+  'asus-b650ef-wifi':{
+    source:'https://www.asus.com/uk/supportonly/rog%20strix%20b650e-f%20gaming%20wifi/helpdesk_cpu/',
+    versions:{'ryzen-7600':'0602','ryzen-7800x3d':'1409','ryzen-9700x':'2613','ryzen-9800x3d':'2613'}
+  }
+};
 export default [
   // Placas antiguas LGA1151: las familias del chipset se guardan por separado.
   board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200'),
@@ -81,12 +104,10 @@ export default [
     {socket:'AM4',memory:'DDR4',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:2,
       coolerMount:['LGA1150','LGA1151','LGA1155','LGA1156'],
       coolerFit:{confirmed:['noctua-nh-u9s-chromax-black','noctua-nh-d9l-chromax-black','noctua-nh-l9x65-chromax-black','noctua-nh-d15-chromax-black'],
-        rejected:['noctua-nh-u12s-redux','noctua-nh-u12a','noctua-nh-l12s','noctua-nh-d15-g2','noctua-nh-d15s-chromax-black']},
-      cpuBios:{'ryzen-5600':'P3.50'}},
+        rejected:['noctua-nh-u12s-redux','noctua-nh-u12a','noctua-nh-l12s','noctua-nh-d15-g2','noctua-nh-d15s-chromax-black']}},
     'AM4 · Mini-ITX · DDR4 · M.2 NVMe 2280 · 4 SATA · anclaje de disipador Intel LGA115x, no AM4',2019),
   board('msi-h410m-a-pro','MSI','H410M-A PRO',msi('H410M-A-PRO'),'LGA1200','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-10-only'),
   board('asrock-b460m-pro4','ASRock','B460M Pro4','https://www.asrock.com/mb/Intel/B460M%20Pro4/index.asp','LGA1200','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-10-only',6),
-  // ASUS también lista CPUs de 11.ª generación mediante actualización de BIOS (por ejemplo, i9-11900K desde 2207): https://www.asus.com/us/supportonly/tuf%20gaming%20z490-plus%20(wi-fi)/helpdesk_cpu/
   board('asus-tuf-z490-plus-wifi','ASUS','TUF GAMING Z490-PLUS (WI-FI)','https://www.asus.com/es/motherboards-components/motherboards/all-series/tuf-gaming-z490-plus-wi-fi/techspec/','LGA1200','DDR4','ATX',[2280]),
   board('msi-mag-z490-tomahawk','MSI','MAG Z490 TOMAHAWK',msi('MAG-Z490-TOMAHAWK'),'LGA1200','DDR4','ATX',[2280],undefined,true),
   board('asus-prime-h510m-a','ASUS','PRIME H510M-A','https://dlcdnets.asus.com/pub/ASUS/mb/LGA1200/PRIME_H510M-A/E17772_PRIME_H510M-A_UM_WEB.pdf#page=11','LGA1200','DDR4','mATX',[2280],2021),

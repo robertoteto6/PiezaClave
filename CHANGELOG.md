@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.29 - en desarrollo
+
+- El montaje muestra la BIOS a partir de la que el fabricante confirma ciertas combinaciones de procesador y placa, con enlace a su tabla oficial. Son cinco placas y catorce combinaciones documentadas; no se presume la BIOS instalada.
+
 ## v0.28 - en desarrollo
 
 - Filtra las tarjetas gráficas por longitud máxima en milímetros y conector auxiliar documentado, incluida la opción sin cable. Una gráfica sin medidas no supera el filtro de longitud.

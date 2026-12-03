@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -949,8 +949,15 @@ function setupRealCatalog(){
     const status=node('p',label,'real-check-label');
     const list=node('ul');list.append(...issues.map(issue=>node('li',issue)));
     const pending=node('ul','','real-pending');pending.append(...warnings.map(note=>node('li',note)));
+    const bios=realBiosEvidence(chosen);
+    const biosLink=node('p');
+    if(bios){
+      const table=node('a','Consultar lista oficial de CPU y BIOS de '+bios.brand);
+      table.href=bios.source;table.target='_blank';table.rel='noopener noreferrer';
+      biosLink.append(table);
+    }
     $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),
-      ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]));
+      ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]),...(bios?[biosLink]:[]));
   }
   function showActiveFilters(){
     const option=control=>control.selectedOptions[0]?.textContent??'';

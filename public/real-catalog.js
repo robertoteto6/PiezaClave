@@ -1,7 +1,7 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
 import cpuData from './real-cpu-data.js';
 import gpuData from './real-gpu-data.js';
-import platformData from './real-platform-data.js';
+import platformData,{boardCpuEvidence} from './real-platform-data.js';
 import enclosureData from './real-enclosure-data.js';
 import {normalizeBuildName,buildNameKey,savedBuildLimit} from './build-state.js';
 export const realCheckedOn='2026-12-03';
@@ -84,6 +84,14 @@ const selectedSpec=(selection,type)=>{
   const part=byId.get(selection?.[type]);
   return part?.type===type&&!part.browseOnly?part.spec:undefined;
 };
+export function realBiosEvidence(selection){
+  const cpu=selectedSpec(selection,'cpu'), board=selectedSpec(selection,'board');
+  if(!cpu||!board||cpu.socket!==board.socket||!Object.hasOwn(boardCpuEvidence,selection.board))return null;
+  const item=boardCpuEvidence[selection.board];
+  const version=Object.hasOwn(item.versions,selection.cpu)?item.versions[selection.cpu]:null;
+  const source=(version&&item.cpuSources?.[selection.cpu])||item.source;
+  return {version,source,brand:byId.get(selection.board).brand};
+}
 const radiatorPositionLabels={front:'frontal',top:'superior',rear:'trasera',side:'lateral',bottom:'inferior'};
 function radiatorFit(cooler,box){
   if(!cooler?.radiatorClass||!box)return null;
@@ -135,11 +143,9 @@ export function realChecks(selection){
   }
   if(cpu&&board&&cpu.socket==='LGA1151'&&board.socket==='LGA1151'&&(!cpu.platform||!board.platform))
     warnings.push('Confirma la generación y el chipset: hay plataformas incompatibles con el mismo zócalo LGA1151.');
-  if(cpu&&board?.cpuBios&&cpu.socket===board.socket){
-    const bios=board.cpuBios[selection.cpu];
-    warnings.push(bios?'Para esta placa y CPU, verifica que esté instalada la BIOS '+bios+' o una versión compatible posterior.':
-      'Esta placa requiere comprobar el procesador exacto y la BIOS en la lista de ASRock.');
-  }
+  const bios=realBiosEvidence(selection);
+  if(bios)warnings.push(bios.version?'Para esta placa y CPU, '+bios.brand+' indica compatibilidad desde la BIOS '+bios.version+'. Comprueba la versión instalada.':
+    'No hemos verificado la BIOS de esta combinación. Comprueba el procesador exacto en la lista oficial de '+bios.brand+'.');
   if(ram&&board){
     if(ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
     if(Number.isInteger(ram.moduleCount)){

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence} from '../public/real-catalog.js';
+import {boardCpuEvidence} from '../public/real-platform-data.js';
 
 test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
   const models=[
@@ -15,6 +16,30 @@ test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por varia
     assert.equal(part.spec.sataPorts,sataPorts);
     assert.deepEqual(realChecks(build).issues,[]);
   }
+});
+test('la evidencia de BIOS usa modelo exacto, conserva ceros y enlaza su fuente',()=>{
+  let total=0;
+  for(const [board,record] of Object.entries(boardCpuEvidence)){
+    for(const [cpu,version] of Object.entries(record.versions)){
+      total++;
+      const evidence=realBiosEvidence({board,cpu});
+      assert.equal(evidence?.version,version);
+      assert.equal(new URL(evidence.source).protocol,'https:');
+      assert.ok(realChecks({board,cpu}).warnings.some(w=>w.includes('BIOS '+version+'.')));
+    }
+  }
+  assert.equal(total,14);
+  assert.equal(realBiosEvidence({cpu:'ryzen-7600',board:'asus-b650ef-wifi'}).version,'0602');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asrock-b450m-pro4'}).version,'P5.30');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asrock-b550m-pro4'}).version,'P2.30');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5700x3d',board:'asrock-b450m-pro4'}).version,'P8.01');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asus-b650ef-wifi'}),null);
+  const unlisted={cpu:'intel-core-i7-11700f',board:'asus-tuf-z490-plus-wifi'};
+  assert.equal(realBiosEvidence(unlisted).version,null);
+  assert.match(realChecks(unlisted).warnings.join(' '),/No hemos verificado la BIOS/);
+  assert.deepEqual(realChecks(unlisted).issues,[]);
+  assert.equal(realBiosEvidence({...unlisted,board:'msi-h410m-a-pro'}),null);
+  assert.match(realChecks({...unlisted,board:'msi-h410m-a-pro'}).issues.join(' '),/10.ª generación/);
 });
 test('una placa AM4 puede exigir anclaje Intel y tener exclusiones mecánicas',()=>{
   const board='asrock-x570-phantom-gaming-itx-tb3';

@@ -567,6 +567,23 @@ test('el ejemplo Mini-ITX muestra el conector pendiente y rechaza fuente ATX',as
   await atx.click();
   await expect(status).toContainText('fuente no encajan');
 });
+test('el montaje enlaza la BIOS oficial de la placa y CPU elegidas',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  const checks=catalog.locator('#real-checks');
+  await search.fill('B450M Pro4');
+  await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
+  await expect(checks).toContainText('BIOS P5.30');
+  const table=checks.getByRole('link',{name:'Consultar lista oficial de CPU y BIOS de ASRock'});
+  await expect(table).toHaveAttribute('href',/u=695$/);
+  await search.fill('5700X3D');
+  await catalog.getByRole('button',{name:'Elegir AMD Ryzen 7 5700X3D para el montaje real',exact:true}).click();
+  await expect(checks).toContainText('BIOS P8.01');
+  await expect(table).toHaveAttribute('href',/u=759$/);
+  await expect(checks).not.toContainText('Incompatibilidades detectadas');
+});
 test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

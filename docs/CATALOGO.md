@@ -40,6 +40,12 @@ No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU ex
 
 La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
 
+## Compatibilidad de procesador y BIOS
+
+El resumen indica la primera BIOS documentada para combinaciones verificadas de CPU y placa y enlaza su fuente oficial. Para otros procesadores de una de estas placas se pide consultar la lista: no estar documentado en PiezaClave no significa incompatible. Comprueba la revisión física de la placa y la versión instalada; que el zócalo coincida no es una garantía.
+
+Primer conjunto: [ASUS TUF GAMING Z490-PLUS (WI-FI)](https://www.asus.com/us/supportonly/tuf%20gaming%20z490-plus%20%28wi-fi%29/helpdesk_cpu/), [ROG STRIX B650E-F GAMING WIFI](https://www.asus.com/uk/supportonly/rog%20strix%20b650e-f%20gaming%20wifi/helpdesk_cpu/) y ASRock B450M Pro4, B550M Pro4 y X570 Phantom Gaming-ITX/TB3. Las versiones ASRock del [Ryzen 5 5600](https://www.asrock.com/support/cpu.es.asp?s=AM4&u=695) y el [Ryzen 7 5700X3D](https://www.asrock.com/support/cpu.es.asp?s=AM4&u=759) se guardan por placa.
+
 ## Refrigeración líquida AIO
 
 La clase nominal (240, 280 o 360 mm) designa el patrón de montaje, no la longitud física del radiador. Las fichas ARCTIC documentan también largo, ancho y grosor del radiador sin ventiladores. Cuando una caja publica una posición de ese tamaño, la aplicación indica dónde podría montarse y exige verificar módulos de RAM, gráfica, placa y ventiladores. Si falta información de la caja, el resultado es pendiente; no se transforma el tamaño del radiador en altura de disipador de aire. No se modelan radiadores simultáneos ni adaptadores opcionales.
