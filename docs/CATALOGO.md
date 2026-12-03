@@ -19,6 +19,10 @@ No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU ex
 
 La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
 
+## Comparación técnica
+
+Marca hasta tres fichas de la misma categoría. La comparación conserva las piezas al buscar, filtrar o cambiar de página, pero es independiente del montaje y no se guarda al recargar. Los datos estructurados se toman del catálogo; un cero publicado no equivale a un campo sin documentar. «Solo diferencias de especificación» oculta filas con el mismo valor documentado en todas las piezas; las fuentes y las comprobaciones permanecen visibles. Las fichas informativas no reciben un resultado de compatibilidad. La fila «Con mi montaje actual» calcula qué introduce cada pieza por separado, no qué pasaría si se cambiaran varias a la vez.
+
 ## Cómo incorporar una referencia
 
 1. Confirma la variante concreta en una fuente del fabricante y registra marca, modelo, referencia, URL HTTPS y una descripción original de sus especificaciones.

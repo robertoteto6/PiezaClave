@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v0.10 — en desarrollo
+
+- Comparación técnica de hasta tres referencias del mismo tipo, incluso entre búsquedas. Muestra las diferencias documentadas y el efecto de cada alternativa sobre el montaje real sin cambiarlo.
+- Las fichas informativas se pueden comparar, pero no se presentan como compatibles. La opción de ver solo diferencias conserva las fuentes y los avisos; no se estiman precios ni rendimiento.
+- Once nuevas referencias oficiales: cinco cajas be quiet! Pure Base y seis disipadores Noctua.
+
 ## v0.9 — en desarrollo
 
 - Filtro del catálogo real que muestra sustituciones sin conflictos ni avisos pendientes en las comprobaciones básicas. Se actualiza al cambiar piezas o cargar otro montaje.

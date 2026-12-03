@@ -16,8 +16,8 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Memoria RAM | 32 | 32 | 0 | 1 | 0 | 3 | 28 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 79 | 79 | 0 | 5 | 21 | 17 | 36 | ADATA, Crucial, Kingston, Lexar, Patriot, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 31 | 28 | 3 | 1 | 0 | 9 | 21 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
-| Cajas | 28 | 24 | 4 | 0 | 2 | 4 | 22 | Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
-| Disipadores | 28 | 24 | 4 | 3 | 3 | 4 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
+| Cajas | 33 | 29 | 4 | 0 | 5 | 6 | 22 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
+| Disipadores | 34 | 30 | 4 | 3 | 7 | 6 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
 
 <!-- coverage:end -->
 
@@ -37,6 +37,12 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Lote de cajas Pure Base y refrigeración compacta
+
+Se documentan cinco variantes be quiet! de las familias [500DX](https://www.bequiet.com/es/lp/purebase500dx), [500 FX](https://www.bequiet.com/es/lp/anniversary01) y 501 DX ([negra](https://www.bequiet.com/en-eu/products/pure-base-501-dx-black), [blanca](https://www.bequiet.com/en-uk/products/pure-base-501-dx-white)). Los límites de la fuente en el selector corresponden al montaje sin ventilador inferior; la ficha muestra también el límite si se instala. Un radiador frontal u otros accesorios pueden alterar las holguras.
+
+Se añaden seis variantes Noctua a partir de sus fichas de especificaciones y de los anuncios de [2020 (NH-D15S y NH-U9S negros)](https://www.noctua.at/en/news/noctua-expands-chromax-black-line-of-cpu-coolers), [2021 (NH-L9i-17xx)](https://www.noctua.at/en/news/noctua-introduces-nh-l9i-low-profile-cpu-coolers-for-lga1700-and-na-fd1-fan-duct) y [2023 (NH-D9L y NH-L9x65 negros)](https://www.noctua.at/en/news/noctua-presents-chromax-black-versions-of-nh-d9l-and-nh-l9x65). El soporte publicado no garantiza que unidades antiguas de segunda mano incluyan el kit actualizado ni que un disipador de perfil bajo sea suficiente para cualquier procesador.
 
 ## Búsqueda y enlaces de ficha
 

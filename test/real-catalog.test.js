@@ -1,7 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison} from '../public/real-catalog.js';
 
+test('comparación técnica: conserva variantes, unidades y huecos documentales',()=>{
+  const ids=['asus-5060-dual-oc','asus-5070-dual-oc'];
+  const comparison=realComparison(ids);
+  assert.equal(comparison.type,'gpu');
+  assert.deepEqual(comparison.parts.map(p=>p.id),ids);
+  const rows=new Map(comparison.rows);
+  assert.deepEqual(rows.get('Longitud'),['228 mm','249 mm']);
+  assert.deepEqual(rows.get('Fuente recomendada por el fabricante'),['550 W','750 W']);
+  assert.deepEqual(rows.get('Referencia'),['DUAL-RTX5060-O8G','DUAL-RTX5070-O12G']);
+  assert.equal(rows.has('Año de lanzamiento'),false);
+  const only=realProducts.find(p=>p.type==='psu'&&p.browseOnly);
+  assert.ok(only);
+  const sourceRows=new Map(realComparison(['corsair-rm750e-2025',only.id]).rows);
+  assert.deepEqual(sourceRows.get('Potencia nominal'),['750 W',only.spec.watts===undefined?null:only.spec.watts+' W']);
+  assert.equal(realComparison(['intel-core-i9-10900x']).parts[0].browseOnly,true);
+  for(const invalid of [null,[],['no-existe'],['ryzen-7600','asus-5070-dual-oc'],['ryzen-7600','ryzen-7600'],[...ids,...ids]])assert.equal(realComparison(invalid),null);
+  for(const part of realProducts)assert.equal(realComparison([part.id]).type,part.type);
+});
 test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin ofertas simuladas',()=>{
   assert.equal(new Set(realProducts.map(p=>p.id)).size,realProducts.length);
   assert.equal(new Set(realProducts.map(p=>p.type)).size,8);

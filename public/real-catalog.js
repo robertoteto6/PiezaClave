@@ -135,6 +135,32 @@ export function realCandidateChecker(selection){
     return evaluation;
   };
 }
+export const realCompareLimit=3;
+const compareFields={
+  cpu:[['Zócalo','socket']],
+  gpu:[['Longitud','length',' mm'],['Fuente recomendada por el fabricante','psuMin',' W'],['Conector de alimentación','connector']],
+  board:[['Zócalo','socket'],['Formato','form'],['Tipo de memoria','memory'],['Formatos NVMe documentados','storage'],['Puertos SATA','sataPorts']],
+  ram:[['Tipo de memoria','memory']],
+  ssd:[['Interfaz y formato','storage']],
+  psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],
+  case:[['Formatos de placa','forms'],['Formato de fuente','psuForm'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
+  cooler:[['Zócalos documentados','sockets'],['Altura','height',' mm']]
+};
+const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
+  ?null:Array.isArray(value)?[...value].sort().join(' · '):value==='none'?'No requiere':String(value)+unit;
+export function realComparison(ids){
+  if(!Array.isArray(ids)||ids.length===0||ids.length>realCompareLimit||new Set(ids).size!==ids.length)return null;
+  const parts=ids.map(id=>byId.get(id));
+  const type=parts[0]?.type;
+  if(!type||!parts.every(part=>part?.type===type))return null;
+  const rows=[
+    ['Referencia',parts.map(part=>part.reference)],
+    ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(part.spec?.[key],unit))]),
+    ['Resumen de la ficha',parts.map(part=>part.summary)]
+  ].filter(([,values])=>values.some(value=>value!==null));
+  return {type,parts,rows};
+}
 export function realShoppingList(selection){
   const safe=normalizeRealSelection(selection);
   const items=Object.values(safe).map(id=>byId.get(id));

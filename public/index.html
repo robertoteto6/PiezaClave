@@ -184,6 +184,29 @@
               <span id="real-page-label"></span>
               <button type="button" class="button muted" id="real-next" aria-controls="real-parts">Siguiente</button>
             </nav>
+            <div class="real-compare-bar">
+              <p class="subtle" id="real-compare-status" role="status">Marca hasta 3 piezas del mismo tipo para comparar sus fichas.</p>
+              <button type="button" class="button muted" id="real-compare-jump" aria-controls="real-comparison" aria-expanded="false" hidden>Ver comparación</button>
+            </div>
+            <section class="real-comparison" id="real-comparison" aria-labelledby="real-comparison-title" hidden>
+              <div class="real-compare-header">
+                <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
+                <div class="real-compare-actions">
+                  <button type="button" class="button muted" id="real-compare-clear">Vaciar comparación</button>
+                  <button type="button" class="button muted" id="real-compare-close">Cerrar</button>
+                </div>
+              </div>
+              <p class="subtle" id="real-compare-note">Compara las fichas y las comprobaciones básicas con tu montaje actual. No cambia tu selección ni estima precios o rendimiento.</p>
+              <label class="real-compare-differences" id="real-compare-differences-label" hidden>
+                <input type="checkbox" id="real-compare-differences"> Solo diferencias de especificación
+              </label>
+              <div class="real-compare-nav" id="real-compare-nav" role="group" aria-label="Desplazar columnas de la comparación" hidden>
+                <span class="subtle">Desliza para ver más piezas.</span>
+                <button type="button" class="button muted" id="real-compare-left" aria-label="Desplazar tabla a la izquierda" aria-controls="real-compare-table">←</button>
+                <button type="button" class="button muted" id="real-compare-right" aria-label="Desplazar tabla a la derecha" aria-controls="real-compare-table">→</button>
+              </div>
+              <div class="real-compare-scroll" id="real-compare-table" role="region" aria-label="Tabla de especificaciones" tabindex="0"></div>
+            </section>
             <div class="real-grid" id="real-parts"></div>
           </div>
           <aside class="cart real-build" aria-labelledby="real-build-title">

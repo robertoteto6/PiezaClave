@@ -130,6 +130,105 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
   await expect(filter).not.toBeChecked();
 });
+test('comparación técnica: conserva tres fichas entre búsquedas y actualiza la compatibilidad',async ({page,isMobile})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  async function compare(ref,id){
+    await search.fill(ref);
+    const button=catalog.locator('[data-compare-id="'+id+'"]');
+    await button.focus();
+    await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    await expect(button).toBeFocused();
+  }
+  await compare('100-100001015BOX','ryzen-7600');
+  await compare('100-100000927BOX','ryzen-5600');
+  await compare('i9-10900X','intel-core-i9-10900x');
+  await expect(catalog.getByRole('status').filter({hasText:'3 de 3 piezas'})).toBeVisible();
+  await search.fill('100-100001404WOF');
+  await expect(catalog.locator('[data-compare-id="ryzen-9700x"]')).toBeDisabled();
+  await search.fill('DUAL-RTX5070-O12G');
+  await expect(catalog.locator('[data-compare-id="asus-5070-dual-oc"]')).toBeDisabled();
+  await expect(catalog.locator('[data-compare-id="asus-5070-dual-oc"]')).toHaveAccessibleDescription(/mismo tipo/);
+  const jump=catalog.getByRole('button',{name:'Ver comparación'});
+  await jump.scrollIntoViewIfNeeded();
+  if(isMobile)await jump.tap({timeout:5000});else await jump.click();
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  await expect(panel.getByRole('heading',{name:/Comparación técnica/})).toBeFocused();
+  const table=panel.getByRole('table');
+  await expect(jump).toHaveAttribute('aria-expanded','true');
+  await expect(table.getByRole('columnheader')).toHaveCount(4);
+  await expect(table.getByRole('row',{name:/Zócalo/}).getByRole('cell')).toHaveText(['AM5','AM4','LGA2066']);
+  const evidence=table.getByRole('row',{name:/Con mi montaje actual/}).getByRole('cell');
+  await expect(evidence.nth(0)).toContainText('En tu montaje');
+  await expect(evidence.nth(1)).toContainText('zócalos distintos');
+  await expect(evidence.nth(2)).toContainText('Ficha informativa');
+  await expect(table.getByRole('link')).toHaveCount(3);
+  const viewport=panel.getByRole('region',{name:'Tabla de especificaciones'});
+  if(isMobile){
+    await viewport.focus();
+    await expect(viewport).toBeFocused();
+    expect(await viewport.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+    await viewport.press('ArrowRight');
+    await expect.poll(()=>viewport.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+    const nav=panel.getByRole('group',{name:'Desplazar columnas de la comparación'});
+    const right=nav.getByRole('button',{name:'Desplazar tabla a la derecha'});
+    const left=nav.getByRole('button',{name:'Desplazar tabla a la izquierda'});
+    const before=await viewport.evaluate(el=>el.scrollLeft);
+    await right.tap();
+    await expect.poll(()=>viewport.evaluate(el=>el.scrollLeft)).toBeGreaterThan(before);
+    const after=await viewport.evaluate(el=>el.scrollLeft);
+    await left.tap();
+    await expect.poll(()=>viewport.evaluate(el=>el.scrollLeft)).toBeLessThan(after);
+    expect(await table.getByRole('rowheader',{name:'Zócalo'}).evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+  await expect(catalog.getByRole('button',{name:/AM5 · RTX 5070/})).toHaveAttribute('aria-pressed','true');
+  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await expect(evidence.nth(0)).toContainText('zócalos distintos');
+  await expect(evidence.nth(1)).toContainText('En tu montaje');
+  const remove=panel.getByRole('button',{name:/Quitar de comparación: AMD Ryzen 5 5600/});
+  await remove.click();
+  await expect(panel.getByRole('button',{name:/Quitar de comparación: Intel Core i9-10900X/})).toBeFocused();
+  await expect(table.getByRole('columnheader')).toHaveCount(3);
+  await panel.getByRole('button',{name:'Cerrar',exact:true}).click();
+  await expect(panel).toBeHidden();
+  await expect(jump).toBeFocused();
+  await expect(jump).toHaveAttribute('aria-expanded','false');
+  await jump.press('Enter');
+  await expect(table.getByRole('columnheader')).toHaveCount(3);
+  await panel.getByRole('button',{name:'Vaciar comparación'}).click();
+  await expect(panel).toBeHidden();
+  await expect(search).toBeFocused();
+  await page.reload();
+  await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
+  await expect(panel).toBeHidden();
+});
+test('solo diferencias oculta datos idénticos, no las fuentes ni los avisos',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  for(const [ref,id] of [['MZ-V9P1T0BW','samsung-990-pro-1tb'],['MZ-V9P2T0BW','samsung-990-pro-2tb']]){
+    await search.fill(ref);
+    const button=catalog.locator('[data-compare-id="'+id+'"]');
+    await button.focus();
+    await button.press('Enter');
+  }
+  const jump=catalog.getByRole('button',{name:'Ver comparación'});
+  await jump.focus();await jump.press('Enter');
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  const table=panel.getByRole('table');
+  await expect(table.getByRole('row',{name:/Interfaz y formato/})).toBeVisible();
+  const only=panel.getByRole('checkbox',{name:'Solo diferencias de especificación'});
+  await only.focus();await only.press('Space');
+  await expect(only).toBeChecked();
+  await expect(only).toBeFocused();
+  await expect(table.getByRole('row',{name:/Interfaz y formato/})).toHaveCount(0);
+  await expect(table.getByRole('row',{name:/Resumen de la ficha/}).getByRole('cell')).toHaveText([/1 TB/,/2 TB/]);
+  await expect(table.getByRole('row',{name:/Con mi montaje actual/})).toBeVisible();
+  await expect(table.getByRole('link')).toHaveCount(2);
+});
 test.afterAll(async ()=>{
   if(server.listening)await new Promise((resolve,reject)=>{
     server.close(error=>error?reject(error):resolve());
