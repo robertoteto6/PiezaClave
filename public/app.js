@@ -19,8 +19,9 @@ const specs={
   case:s=>s.forms.join(' / ')+' · GPU hasta '+s.maxGpu+' mm',
   cooler:s=>s.height+' mm · '+s.sockets.join(' / ')
 };
-const STORAGE='pc-gaming-es-v2';
-function savedState(){try{return JSON.parse(localStorage.getItem(STORAGE));}catch{return null;}}
+const STORAGE='piezaclave-v2';
+const LEGACY_STORAGE='pc-gaming-es-v2';
+function savedState(){try{return JSON.parse(localStorage.getItem(STORAGE)??localStorage.getItem(LEGACY_STORAGE));}catch{return null;}}
 let {selection,budget}=readState(location.search,savedState());
 const budgetField=$('#budget');
 budgetField.value=budget;
