@@ -18,9 +18,11 @@ function init(context){
 }
 test('la interfaz permite cambiar piezas, revisar avisos, ajustar presupuesto, ordenar y compartir',async t=>{
   const dom=init(t);
+  localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950}));
   await import('../public/app.js');
   const q=s=>document.querySelector(s);
   assert.match(document.title,/^PiezaClave\b/);
+  assert.equal(q('#budget').value,'950');
   assert.equal(q('.brand').getAttribute('aria-label'),'PiezaClave, inicio');
   assert.equal(q('footer span').textContent,'PiezaClave');
   assert.equal(document.querySelectorAll('#parts fieldset').length,8);
@@ -30,7 +32,7 @@ test('la interfaz permite cambiar piezas, revisar avisos, ajustar presupuesto, o
   assert.match(alt.closest('label').textContent,/Añade \d+ conflictos?/);
   alt.click();
   assert.match(q('#compat').textContent,/zócalos distintos/);
-  assert.equal(JSON.parse(localStorage.getItem('pc-gaming-es-v2')).selection.cpu,'cpu5');
+  assert.equal(JSON.parse(localStorage.getItem('piezaclave-v2')).selection.cpu,'cpu5');
   q('[data-preset="alto"]').click();
   assert.match(q('#compat').textContent,/Sin conflictos/);
   assert.equal(q('[data-preset="alto"]').getAttribute('aria-pressed'),'true');
