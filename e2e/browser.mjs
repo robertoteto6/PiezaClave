@@ -127,10 +127,10 @@ test('buscar piezas por categoría o especificación no altera el montaje',async
 test('el filtro previene conflictos nuevos y los avisos llevan a la pieza',async ({page})=>{
   await page.goto(url);
   const filter=page.getByRole('checkbox',{name:'Ocultar alternativas que añaden conflictos'});
-  const alternative=page.getByText('Core Demo 5 · AM5',{exact:true});
+  const alternative=page.locator('#parts').getByText('Core Demo 5 · AM5',{exact:true});
   await filter.check();
   await expect(alternative).toBeHidden();
-  await expect(page.getByText('Core Demo 4 · AM4',{exact:true})).toBeVisible();
+  await expect(page.locator('#parts').getByText('Core Demo 4 · AM4',{exact:true})).toBeVisible();
   await filter.uncheck();
   await alternative.click();
   const compat=page.locator('#compat');
@@ -158,6 +158,12 @@ test('compara coste entregado, envíos y datos ausentes de los premontados',asyn
   await expect(split).toContainText('2 tiendas · 2 envíos');
   await expect(single).toContainText('Todo en Tienda demo B');
   await expect(single).toContainText('1 tienda · 1 envío');
+  const current=page.locator('.current-build');
+  await current.getByText('Ver las piezas de mi montaje',{exact:true}).click();
+  await expect(current.locator('li:visible')).toHaveCount(8);
+  await current.getByRole('button',{name:'Cambiar tarjeta gráfica',exact:true}).click();
+  await expect(page.locator('#part-gpu input:checked')).toBeFocused();
+  await expect(current.locator('li')).toHaveCount(8);
   await split.getByText('Ver piezas y envío por tienda',{exact:true}).click();
   await expect(split.locator('.order-group:visible')).toHaveCount(2);
   await expect(split.locator('li:visible')).toHaveCount(8);

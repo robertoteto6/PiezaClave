@@ -95,6 +95,13 @@ details > summary:hover{color:var(--accent)}
 .build-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.button{background:var(--accent);border:1px solid transparent;min-height:38px;color:var(--ink);padding:8px 10px;font-size:.82rem}.button.muted{font-size:.82rem;padding:8px 10px}
 #build-feedback{font-size:.8rem;margin:7px 0 0;color:var(--mint)}
 
+.current-build{margin:10px 0 0;padding-top:7px;border-top:1px solid var(--line);font-size:.82rem}
+.current-build>summary{font-weight:690}
+.current-build-list{padding:0;margin:6px 0;list-style:none}
+.current-build-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.current-build-info{min-width:0;overflow-wrap:anywhere}
+.current-build-info small{display:block;color:var(--sub)}
+.current-build-info strong{display:block;font-size:.81rem}
 .purchase-comparison{margin:14px 0}
 .purchase-comparison h3{margin:0 0 8px;font-size:1.04rem;letter-spacing:-.02em}
 .purchase-options{display:grid;gap:7px}

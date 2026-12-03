@@ -333,6 +333,24 @@ function drawParts(build,issues){
     row.offerList.replaceChildren(...costs.map((o,i)=>node('li',storeName(o.store)+' · '+fmt(o.delivered)+(i===0?' · Menor coste':''))));
   }
 }
+function drawCurrentBuild(build){
+  const list=$('#current-build-list');
+  const signature=Object.values(build).map(part=>part.id).join('|');
+  if(list.dataset.selection===signature)return;
+  list.dataset.selection=signature;
+  list.replaceChildren(...Object.entries(build).map(([type,part])=>{
+    const row=node('li','','current-build-row');
+    const info=node('div','','current-build-info');
+    info.append(node('small',categories[type]),node('strong',part.name));
+    const edit=node('button','Cambiar','part-jump');
+    edit.type='button';
+    edit.setAttribute('aria-label','Cambiar '+categories[type].toLowerCase());
+    edit.addEventListener('click',()=>goToPart(type,true));
+    row.append(info,edit);
+    return row;
+  }));
+}
+
 function drawWarnings(build,issues){
   const container=$('#compat');
   const announcement=$('#compat-announcement');
@@ -485,6 +503,6 @@ function render(){
   const build=buildOf(selection);
   const warnings=compatibilityIssues(build);
   const {best,single}=baskets(build);
-  drawParts(build,warnings);filterParts();drawWarnings(build,warnings);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
+  drawParts(build,warnings);filterParts();drawWarnings(build,warnings);drawCurrentBuild(build);drawBaskets(best,single,warnings);drawMatches(build,best,warnings);
 }
 render();
