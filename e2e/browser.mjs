@@ -226,6 +226,43 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
+  await page.goto(url+'/#real-build-title');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
+  const am4=catalog.getByRole('button',{name:'AM4 · RTX 5060'});
+  await mini.click();
+  const saved=catalog.locator('#real-saved');
+  const diff=catalog.locator('#real-build-difference');
+  await expect(diff).toBeHidden();
+  await saved.getByText('Mis montajes reales guardados',{exact:false}).first().click();
+  async function save(label){
+    await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill(label);
+    await saved.getByRole('button',{name:'Guardar montaje real'}).click();
+  }
+  await save('PC compacto');
+  await am4.click();
+  await save('Equipo AM4');
+  await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).click();
+  const a=diff.getByRole('combobox',{name:'Montaje A (base)'});
+  const b=diff.getByRole('combobox',{name:'Montaje B',exact:true});
+  await a.selectOption('saved:pc compacto');
+  await b.selectOption('saved:equipo am4');
+  await expect(diff.locator('#real-diff-summary')).toContainText('7 de 8');
+  await expect(diff.getByRole('list',{name:'Piezas que cambian'}).getByRole('listitem')).toHaveCount(7);
+  await expect(diff.locator('#real-diff-checks')).toContainText('Guardado: PC compacto: 0 incompatibilidades, 1 aviso');
+  await expect(am4).toHaveAttribute('aria-pressed','true');
+  await a.selectOption('current');
+  await expect(diff.locator('#real-diff-summary')).toHaveText('No cambia ninguna pieza.');
+  await mini.click();
+  await expect(diff.locator('#real-diff-summary')).toContainText('7 de 8');
+  await expect(mini).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await expect(mini).toHaveAttribute('aria-pressed','true');
+  await diff.getByText('Comparar montajes reales',{exact:true}).click();
+  await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
 test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');

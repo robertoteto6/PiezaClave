@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.21 — en desarrollo
+
+- Compara dos montajes reales guardados, o uno favorito y el actual, sin cargar ninguno. Solo aparecen las categorías que cambian; los avisos de cada configuración se revisan por separado.
+
 ## v0.20 — en desarrollo
 
 - Hasta seis montajes reales guardados por nombre, con referencias exactas y carga explícita. No comparten los montajes ni presupuestos del simulador.

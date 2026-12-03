@@ -10,7 +10,7 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 
 ## Guardar varios montajes reales
 
-En «Mis montajes reales guardados» puedes guardar hasta seis configuraciones por nombre en el navegador. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. Los montajes del simulador son independientes y no incluyen las piezas reales. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido.
+En «Mis montajes reales guardados» puedes guardar hasta seis configuraciones por nombre en el navegador. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. Los montajes del simulador son independientes y no incluyen las piezas reales. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido. «Comparar montajes reales» permite enfrentar dos guardados, o uno guardado y el actual, sin cargar ninguno. Muestra únicamente variantes de pieza que cambian y los avisos de cada configuración.
 
 ## Qué se comprueba
 

@@ -166,6 +166,18 @@
               <p class="subtle compact" id="real-saved-empty">Todavía no hay montajes reales guardados.</p>
               <ul id="real-saved-list" class="saved-build-list" aria-label="Montajes reales guardados"></ul>
               <p class="subtle compact" id="real-saved-status" role="status"></p>
+              <a class="real-compare-saved-link" href="#real-build-difference" id="real-compare-saved-link" hidden>Comparar configuraciones guardadas</a>
+            </details>
+            <details class="real-saved real-build-difference" id="real-build-difference" hidden>
+              <summary id="real-build-difference-title">Comparar montajes reales</summary>
+              <p class="subtle compact">Consulta qué cambia y qué avisos tiene cada montaje sin cargar ninguno.</p>
+              <div class="real-difference-controls">
+                <label for="real-diff-base">Montaje A (base)<select id="real-diff-base"></select></label>
+                <label for="real-diff-target">Montaje B<select id="real-diff-target"></select></label>
+              </div>
+              <p class="subtle" id="real-diff-summary" aria-live="polite"></p>
+              <ul id="real-diff-parts" class="saved-build-list" aria-label="Piezas que cambian"></ul>
+              <div id="real-diff-checks" aria-label="Comprobaciones por montaje"></div>
             </details>
             <div id="real-checks" role="status"></div>
             <details class="real-clearances">

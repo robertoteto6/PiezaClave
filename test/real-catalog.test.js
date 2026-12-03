@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff} from '../public/real-catalog.js';
 
 test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
   const models=[
@@ -134,6 +134,20 @@ test('los kits exactos distinguen tamaño, perfil y número de ranuras comprobad
   assert.deepEqual(metrics.get('Velocidad del perfil'),['6000 MT/s','6000 MT/s']);
   assert.deepEqual(metrics.get('Altura del módulo'),['34,9 mm','42,23 mm']);
   assert.deepEqual(metrics.get('Perfiles publicados'),['EXPO · XMP 3.0','EXPO · XMP 3.0']);
+});
+test('comparar montajes devuelve solo los cambios exactos y sus propios avisos',()=>{
+  const mini={...realPresets.sff}, am4={...realPresets.am4};
+  const diff=realBuildDiff(am4,mini);
+  assert.equal(diff.total,8);
+  assert.deepEqual(diff.differences.map(x=>x.type),['cpu','gpu','board','ram','psu','case','cooler']);
+  const graphics=diff.differences.find(x=>x.type==='gpu');
+  assert.equal(graphics.from.reference,'DUAL-RTX5060-O8G');
+  assert.equal(graphics.to.reference,'DUAL-RTX5070-O12G');
+  assert.deepEqual(diff.checksA.warnings,[]);
+  assert.match(diff.checksB.warnings.join(' '),/conector de alimentación juntos/);
+  assert.deepEqual(realBuildDiff(mini,mini).differences,[]);
+  assert.equal(realBuildDiff(mini,{...am4,gpu:'ryzen-7600'}),null);
+  assert.deepEqual([mini,am4],[realPresets.sff,realPresets.am4]);
 });
 test('los montajes reales guardados validan referencias y no reemplazan nombres repetidos',()=>{
   const mini=serializeRealBuildCode(realPresets.sff), am5=serializeRealBuildCode(realPresets.am5);

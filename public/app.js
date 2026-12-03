@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,catalogPartUrl,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -542,8 +542,10 @@ function setupRealCatalog(){
         (replacement??search).focus({preventScroll:true});
       }
     }else showSelection();
+    drawRealBuildDifference();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
+  const partName=part=>part.brand+' '+part.model;
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
   coverage.hidden=false;
@@ -617,6 +619,60 @@ function setupRealCatalog(){
   const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
+  const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');
+  const diffBase=$('#real-diff-base'), diffTarget=$('#real-diff-target');
+  const diffSummary=$('#real-diff-summary'), diffParts=$('#real-diff-parts'), diffChecks=$('#real-diff-checks');
+  const diffOptions=()=>[
+    {value:'current',name:'Mi montaje actual',state:chosen},
+    ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),name:'Guardado: '+entry.name,state:parseRealBuildCode(entry.code)}))
+  ];
+  function updateRealBuildDifferenceOptions(){
+    diffPanel.hidden=diffLink.hidden=realSaved.length===0;
+    const choices=diffOptions();
+    for(const [select,fallback] of [[diffBase,'current'],[diffTarget,choices[1]?.value??'current']]){
+      const remembered=select.value;
+      select.replaceChildren(...choices.map(choice=>{const option=node('option',choice.name);option.value=choice.value;return option;}));
+      select.value=choices.some(p=>p.value===remembered)?remembered:fallback;
+    }
+    drawRealBuildDifference();
+  }
+  function drawRealBuildDifference(){
+    if(diffPanel.hidden)return;
+    const choices=diffOptions();
+    const a=choices.find(p=>p.value===diffBase.value), b=choices.find(p=>p.value===diffTarget.value);
+    const diff=a&&b?realBuildDiff(a.state,b.state):null;
+    if(!diff)return;
+    const count=diff.differences.length;
+    diffSummary.textContent=count?count+' de '+diff.total+' categorías cambian.':'No cambia ninguna pieza.';
+    diffParts.replaceChildren(...diff.differences.map(({type,from,to})=>{
+      const item=node('li'), pair=node('dl','','real-diff-pair');
+      for(const [side,part] of [['A',from],['B',to]]){
+        const column=node('div');
+        const value=node('dd',partName(part));
+        if(part.reference!==part.model)value.append(node('small',part.reference,'subtle'));
+        column.append(node('dt',side),value);
+        pair.append(column);
+      }
+      item.append(node('strong',categories[type]),pair);
+      return item;
+    }));
+    diffChecks.replaceChildren(...[['A',a,diff.checksA],['B',b,diff.checksB]].map(([side,choice,checks])=>{
+      const result=node('details');
+      const issueText=checks.issues.length===1?'1 incompatibilidad':checks.issues.length+' incompatibilidades';
+      const warningText=checks.warnings.length===1?'1 aviso':checks.warnings.length+' avisos';
+      result.append(node('summary',side+' · '+choice.name+': '+issueText+', '+warningText));
+      if(checks.issues.length||checks.warnings.length){
+        const list=node('ul');
+        list.append(...[...checks.issues,...checks.warnings].map(note=>node('li',note)));
+        result.append(list);
+      }else result.append(node('p','Sin conflictos en las comprobaciones básicas.','subtle compact'));
+      return result;
+    }));
+  }
+  diffBase.addEventListener('change',drawRealBuildDifference);
+  diffTarget.addEventListener('change',drawRealBuildDifference);
+  diffLink.addEventListener('click',()=>{diffPanel.open=true;});
+
   function persistRealSaved(){
     try{localStorage.setItem(realSavedKey,JSON.stringify(realSaved));return true;}catch{return false;}
   }
@@ -656,6 +712,7 @@ function setupRealCatalog(){
       line.append(info,controls);
       return line;
     }));
+    updateRealBuildDifferenceOptions();
   }
   realSavedForm.addEventListener('submit',event=>{
     event.preventDefault();
@@ -699,7 +756,6 @@ function setupRealCatalog(){
   if(sharedPart){
     search.value=sharedPart.reference;category.value=sharedPart.type;brand.value=sharedPart.brand;
   }
-  const partName=part=>part.brand+' '+part.model;
   function compareRestriction(part){
     if(compareIds.includes(part.id))return '';
     if(compareIds.length&&realById.get(compareIds[0]).type!==part.type)return 'La comparación solo admite piezas del mismo tipo. Vacíala para cambiar de categoría.';

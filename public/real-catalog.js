@@ -329,6 +329,15 @@ export function serializeRealBuildCode(selection){
   const code=['1',...realBuildTypes.map(type=>selection?.[type]??'')].join('.');
   return parseRealBuildCode(code)?code:null;
 }
+export function realBuildDiff(first,second){
+  const a=parseRealBuildCode(serializeRealBuildCode(first));
+  const b=parseRealBuildCode(serializeRealBuildCode(second));
+  if(!a||!b)return null;
+  const differences=realBuildTypes.filter(type=>a[type]!==b[type]).map(type=>({
+    type,from:byId.get(a[type]),to:byId.get(b[type])
+  }));
+  return {differences,total:realBuildTypes.length,checksA:realChecks(a),checksB:realChecks(b)};
+}
 export function normalizeRealSavedBuilds(input){
   if(!Array.isArray(input))return [];
   const entries=[], names=new Set();
