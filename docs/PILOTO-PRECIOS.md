@@ -7,7 +7,9 @@ Comprobar que un usuario puede identificar la misma variante en dos comercios y 
 ## Fuentes a validar
 
 - **PcComponentes ES:** su [programa de afiliación](https://www.pccomponentes.com/landings/afiliados) usa [Awin](https://ui.awin.com/merchant-profile/20982). La [FAQ de PcComponentes](https://help.pccomponentes.com/hc/es-es/articles/21057190055197-faq-afiliados) menciona comparadores y catálogo, pero revisa la admisión y la actividad de cada soporte. Es el primer candidato, no un acceso concedido. Confirmar autorización de reutilización, campos disponibles, límites de actualización y condiciones sobre enlaces y almacenamiento.
-- **Segundo comercio:** sin fuente autorizada comprobada. No asumir que una ficha pública, un programa de referidos o un marketplace permite copiar y republicar ofertas. Buscar un feed, API o acuerdo que cubra España. No abrir cuentas ni solicitar acceso en nombre del titular sin autorización.
+- **Coolmod ES:** su [programa en Awin](https://ui.awin.com/merchant-profile/124624) enumera comparadores entre las colaboraciones permitidas y está enfocado en hardware. Es el segundo candidato para el piloto. Confirmar si el catálogo descargable incluye las seis referencias, vendedor, portes, stock y fecha. No hay acceso ni permiso de publicación concedido a PiezaClave.
+- **Powerplanet ES:** su [programa en Awin](https://ui.awin.com/merchant-profile/77138) anuncia un feed de productos y admite comparadores. Alternativa si se confirma cobertura de los modelos concretos y uso permitido. No extrapolar de categorías de electrónica a referencias de componentes.
+- **Antes de contactar o solicitar acceso:** no asumir que una ficha pública, un programa de referidos o un marketplace permite publicar ofertas. No abrir cuentas ni solicitar acceso en nombre del titular sin autorización.
 
 ## Ingestión y publicación propuestas
 
