@@ -139,3 +139,25 @@ test('el filtro previene conflictos nuevos y los avisos llevan a la pieza',async
   await expect(page.locator('#part-board input:checked')).toBeFocused();
   await expect(compat).toContainText('zócalos distintos');
 });
+test('compara coste entregado, envíos y datos ausentes de los premontados',async ({page})=>{
+  await page.goto(url);
+  const plan=page.getByRole('region',{name:'Comparación de compra por piezas'});
+  const split=plan.locator('[data-option="split"]');
+  const single=plan.locator('[data-option="single"]');
+  await expect(plan).toContainText(/Repartir ahorra 4,05/);
+  await expect(split).toContainText('2 tiendas · 2 envíos');
+  await expect(single).toContainText('Todo en Tienda demo B');
+  await expect(single).toContainText('1 tienda · 1 envío');
+  await split.getByText('Ver piezas y envío por tienda',{exact:true}).click();
+  await expect(split.locator('.order-group:visible')).toHaveCount(2);
+  await expect(split.locator('li:visible')).toHaveCount(8);
+  const delta=page.locator('.match').filter({has:page.getByRole('heading',{name:'PC Delta (demo)'})});
+  await delta.getByText('Ver diferencias con mi montaje',{exact:true}).click();
+  await expect(delta.locator('.spec-diff:visible')).toHaveCount(4);
+  await expect(delta.getByText('No indicado en la ficha')).toBeVisible();
+  await page.getByRole('combobox',{name:'Ordenar por'}).selectOption('price');
+  await expect(delta.getByText('No indicado en la ficha')).toBeVisible();
+  await page.getByRole('button',{name:'Mayor potencia'}).click();
+  await page.getByText('Ver precio de la cesta por tienda',{exact:true}).click();
+  await expect(page.locator('.all-store-prices li').filter({hasText:'Tienda demo B'})).toContainText('Incompleta: 1 sin stock');
+});

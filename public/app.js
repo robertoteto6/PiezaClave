@@ -184,27 +184,75 @@ function drawWarnings(issues){
   }else container.replaceChildren(node('p','Sin conflictos en las reglas comprobadas.','good'),
     node('p','Aún no comprueba BIOS, conectores secundarios ni holguras especiales.','subtle'));
 }
+function groupedOrder(quote,key,openDetails){
+  const detail=node('details','','order-breakdown');
+  detail.dataset.detail=key;
+  detail.open=openDetails.has(key);
+  detail.append(node('summary','Ver piezas y envío por tienda'));
+  for(const id of quote.sellers){
+    const store=storeMap.get(id);
+    const lines=quote.lines.filter(line=>line.offer?.store===id);
+    const group=node('div','','order-group');
+    const subtotal=lines.reduce((sum,line)=>sum+line.offer.cents,0);
+    group.append(node('h4',store.name),node('p',fmt(subtotal)+' en piezas + '+fmt(store.shipping)+' de envío','compact subtle'));
+    const items=node('ul','','lines');
+    items.append(...lines.map(line=>node('li',line.part.name+' · '+fmt(line.offer.cents))));
+    group.append(items);
+    detail.append(group);
+  }
+  return detail;
+}
+
+function purchaseOption(title,quote,key,openDetails){
+  const card=node('article','','purchase-option');
+  card.dataset.option=key;
+  const count=quote.sellers.length;
+  card.append(node('h4',title),node('strong',fmt(quote.total),'total'),
+    node('p',fmt(quote.subtotal)+' en piezas + '+fmt(quote.shipping)+' en envíos','option-cost'),
+    node('p',count===1?'1 tienda · 1 envío':count+' tiendas · '+count+' envíos','option-cost'),
+    groupedOrder(quote,key,openDetails));
+  return card;
+}
+
 function drawBaskets(best,single,warnings){
+  const container=$('#baskets');
+  const openDetails=new Set([...container.querySelectorAll('details[open]')].map(x=>x.dataset.detail));
   const blocks=[];
   if(warnings.length)blocks.push(node('p','Precio orientativo. Corrige la compatibilidad antes de comprar.','warn'));
+  const sorted=[...single].sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)||a.store.name.localeCompare(b.store.name,'es'));
+  const bestSingle=sorted.find(x=>x.total!==null);
   if(best){
-    const highlight=node('div','Cesta completa más barata','highlight');
-    highlight.append(node('strong',fmt(best.total),'total'),
-      node('small',fmt(best.subtotal)+' en piezas + '+fmt(best.shipping)+' en portes · '+best.sellers.length+(best.sellers.length===1?' tienda':' tiendas')));
-    const detail=node('details');
-    const lines=node('ul','','lines');
-    lines.append(...best.lines.map(x=>node('li',x.part.name+' · '+storeName(x.offer.store)+' · '+fmt(x.offer.cents))));
-    detail.append(node('summary','Ver reparto por tienda'),lines);
-    blocks.push(highlight,detail);
+    const pack=node('section','','purchase-comparison');
+    pack.setAttribute('aria-label','Comparación de compra por piezas');
+    pack.append(node('h3','Qué te conviene pagar'));
+    const options=node('div','','purchase-options');
+    pack.append(options);
+    if(best.sellers.length>1){
+      options.append(purchaseOption('Repartir la compra',best,'split',openDetails));
+      if(bestSingle){
+        options.append(purchaseOption('Todo en '+bestSingle.store.name,bestSingle,'single',openDetails));
+        const saving=bestSingle.total-best.total;
+        if(saving>0)pack.append(node('p','Repartir ahorra '+fmt(saving)+' frente a la mejor tienda única.','purchase-saving'));
+        else pack.append(node('p','Repartir cuesta lo mismo que la mejor tienda única.','purchase-saving'));
+      }else pack.append(node('p','Ninguna tienda tiene todas las piezas.','option-cost'));
+    }else{
+      options.append(purchaseOption('Todo en '+storeName(best.sellers[0]),best,'single',openDetails));
+      pack.append(node('p','El mejor precio ya está en una sola tienda. No hace falta repartir.','purchase-saving'));
+    }
+    blocks.push(pack);
   }else blocks.push(node('p','No hay stock para completar esta cesta.'));
+  const all=node('details','','all-store-prices');
+  all.dataset.detail='all';
+  all.open=openDetails.has('all');
   const list=node('ul','','list');
-  for(const x of single){
+  for(const x of sorted){
     const li=node('li');
-    li.append(node('span',x.store.name),node('span',x.total===null?'Incompleta: '+x.missing.length+' sin stock':fmt(x.total)));
+    li.append(node('span',x.store.name),node('span',x.total===null?'Incompleta: '+x.missing.length+' sin stock':fmt(x.total)+' con envío'));
     list.append(li);
   }
-  blocks.push(list);
-  $('#baskets').replaceChildren(...blocks);
+  all.append(node('summary','Ver precio de la cesta por tienda'),list);
+  if(sorted.length)blocks.push(all);
+  container.replaceChildren(...blocks);
   const left=remainingBudget(best?.total,budget);
   const status=$('#budget-status');
   status.className=left===null?'subtle':left>=0?'good':'warn';
@@ -213,20 +261,39 @@ function drawBaskets(best,single,warnings){
   $('#mobile-summary').textContent=best?fmt(best.total)+(warnings.length?' · Revisar':''):'Cesta incompleta';
   $('#build-summary').textContent=best?fmt(best.total)+' · '+(warnings.length?'Compatibilidad por revisar':'Sin conflictos detectados'):'Cesta incompleta';
 }
+function compareSpec(label,current,other,format){
+  const row=node('div','','spec-diff');
+  const known=Number.isFinite(other)&&other>0;
+  row.append(node('dt',label),node('dd',!known?'No indicado en la ficha':
+    other===current?'Igual · '+format(current):
+    format(other)+' frente a '+format(current)));
+  return row;
+}
+
 function drawMatches(build,best,warnings){
+  const container=$('#matches');
+  const openDetails=new Set([...container.querySelectorAll('details[open]')].map(x=>x.dataset.prebuilt));
   const grid=node('div','','match-grid');
   const matches=sortMatches(prebuiltMatches(build),$('#prebuilt-sort').value);
   for(const x of matches){
     const priceDiff=best&&!warnings.length?x.total-best.total:null;
     const diff=priceDiff===null?'':priceDiff===0?'Mismo coste que por piezas':fmt(Math.abs(priceDiff))+(priceDiff>0?' más que por piezas':' menos que por piezas');
     const card=node('article','','match');
+    const detail=node('details','','match-details');
+    detail.dataset.prebuilt=x.id;
+    detail.open=openDetails.has(x.id);
+    const specs=node('dl');
+    specs.append(compareSpec('Gráfica',build.gpu.spec.tier,x.gpu,n=>'nivel demo '+n),
+      compareSpec('Procesador',build.cpu.spec.tier,x.cpu,n=>'nivel demo '+n),
+      compareSpec('Memoria',build.ram.spec.gb,x.ram,n=>n+' GB'),
+      compareSpec('SSD',build.ssd.spec.gb,x.ssd,n=>n/1000+' TB'));
+    detail.append(node('summary','Ver diferencias con mi montaje'),specs);
     card.append(node('small',storeName(x.store)),node('h3',x.name),node('p',x.score+' % de similitud','match-score'),
-      node('p',fmt(x.total)+' con envío'),node('small',diff,'match-delta'),
-      node('small','GPU nivel '+x.gpu+' · CPU nivel '+x.cpu),
-      node('small',x.ram+' GB RAM · '+(x.ssd?x.ssd/1000+' TB SSD':'SSD sin especificar')));
+      node('p',fmt(x.total)+' con envío','prebuilt-total'),node('small',fmt(x.cents)+' + '+fmt(x.total-x.cents)+' de envío'),
+      node('small',diff,'match-delta'),detail);
     grid.append(card);
   }
-  $('#matches').replaceChildren(grid);
+  container.replaceChildren(grid);
 }
 function render(){
   for(const button of versions)button.setAttribute('aria-pressed',String(Object.entries(presets[button.dataset.preset]).every(([k,v])=>selection[k]===v)));
