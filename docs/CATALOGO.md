@@ -24,6 +24,10 @@ No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU ex
 
 La ficha de producto identifica variantes exactas. No se agrupan modelos por “RTX 5070”, “RM750e” o “990 PRO” cuando esa etiqueta podría ocultar diferencias de fabricante, capacidad, revisión o disipador. Como excepción, cuando el fabricante no destaca un SKU único universal, se usa el modelo exacto que publica.
 
+## Refrigeración líquida AIO
+
+La clase nominal (240, 280 o 360 mm) designa el patrón de montaje, no la longitud física del radiador. Las fichas ARCTIC documentan también largo, ancho y grosor del radiador sin ventiladores. Cuando una caja publica una posición de ese tamaño, la aplicación indica dónde podría montarse y exige verificar módulos de RAM, gráfica, placa y ventiladores. Si falta información de la caja, el resultado es pendiente; no se transforma el tamaño del radiador en altura de disipador de aire. No se modelan radiadores simultáneos ni adaptadores opcionales.
+
 ## Comparar módulos de memoria
 
 Los kits documentados muestran capacidad total, número de módulos, altura y velocidad/latencia del perfil probado por el fabricante. El perfil EXPO o XMP no es una velocidad garantizada con una placa o CPU concretas. Con cuatro módulos, si no consta el número de ranuras, la comprobación queda pendiente; si la placa solo tiene dos, se avisa del conflicto. La altura publicada facilita contrastar el disipador, pero no se deduce la holgura junto a un ventilador.

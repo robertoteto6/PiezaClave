@@ -42,8 +42,8 @@ export const realProducts=[
   part('samsung-990-pro-2tb','ssd','Samsung','990 PRO 2 TB','MZ-V9P2T0BW',samsung('MZ-V9P2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
   part('corsair-rm750e-2025','psu','Corsair','RM750e (2025)','CP-9020295-EU','https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu',{watts:750,form:'ATX',length:140,connectors:['8-pin','16-pin'],sataPower:true,has6Plus2:true},'750 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
   part('corsair-rm650e-2025','psu','Corsair','RM650e (2025)','CP-9020302-EU','https://www.corsair.com/eu/en/p/psu/cp-9020302-eu/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-eu-cp-9020302-eu',{watts:650,form:'ATX',length:140,connectors:['8-pin','16-pin'],sataPower:true,has6Plus2:true},'650 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
-  part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159,driveBays35:1,driveBays25:2},'Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm'),
-  part('fractal-pop-air-solid','case','Fractal Design','Pop Air Black Solid','FD-C-POA1A-01','https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/',{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxPsu:170,maxGpu:405,maxCooler:170,driveBays35:2,driveBays25:2},'ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · disipador hasta 170 mm'),
+  part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159,driveBays35:1,driveBays25:2,radiatorMounts:{front:[120,240],rear:[120]} },'Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm'),
+  part('fractal-pop-air-solid','case','Fractal Design','Pop Air Black Solid','FD-C-POA1A-01','https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/',{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxPsu:170,maxGpu:405,maxCooler:170,driveBays35:2,driveBays25:2,radiatorMounts:{front:[120,240,280],top:[120,240],rear:[120]} },'ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · disipador hasta 170 mm'),
   part('noctua-nh-u12s-redux','cooler','Noctua','NH-U12S redux','NH-U12S redux','https://www.noctua.at/en/products/nh-u12s-redux/specifications',{sockets:['AM4','AM5'],height:158},'Anclaje AM4 y AM5 · 158 mm con ventilador',2021)
 ];
 realProducts.push(...cpuData,...gpuData,...platformData,...enclosureData,...x300,...barracuda);
@@ -83,6 +83,14 @@ const selectedSpec=(selection,type)=>{
   const part=byId.get(selection?.[type]);
   return part?.type===type&&!part.browseOnly?part.spec:undefined;
 };
+const radiatorPositionLabels={front:'frontal',top:'superior',rear:'trasera',side:'lateral',bottom:'inferior'};
+function radiatorFit(cooler,box){
+  if(!cooler?.radiatorClass||!box)return null;
+  const size=cooler.radiatorClass, mounts=box.radiatorMounts;
+  if(!mounts)return {size,status:'unknown',positions:[]};
+  const positions=Object.entries(radiatorPositionLabels).filter(([key])=>mounts[key]?.includes(size)).map(([,label])=>label);
+  return {size,status:positions.length?'positions':'unlisted',positions};
+}
 const casePsuForms=box=>box?.psuForms??(box?.psuForm?[box.psuForm]:[]);
 const clearanceFields=[
   ['gpu','length','maxGpu'],
@@ -94,6 +102,7 @@ export function realClearances(selection,{bottomFan=false}={}){
   const box=selectedSpec(selection,'case');
   return clearanceFields.map(([type,sizeKey,limitKey])=>{
     const spec=selectedSpec(selection,type);
+    if(type==='cooler'&&spec?.radiatorClass)return {type,sizeMm:null,limitMm:null,marginMm:null,status:'radiador'};
     const sizeMm=millimeters(spec?.[sizeKey]);
     const limitMm=millimeters(box?.[bottomFan&&type==='psu'?'maxPsuWithBottomFan':limitKey]);
     const formats=casePsuForms(box);
@@ -107,6 +116,7 @@ const clearanceNumber=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
 export const formatRealMm=value=>clearanceNumber.format(value)+' mm';
 export function realClearanceLabel(row){
   if(row.status==='formato')return 'Formato de fuente no admitido';
+  if(row.status==='radiador')return 'Para AIO, consulta las posiciones de radiador en las comprobaciones.';
   if(row.marginMm===null)return 'Medidas no documentadas';
   if(row.marginMm===0)return 'Sin margen nominal';
   return row.marginMm<0?'Supera el límite en '+formatRealMm(-row.marginMm):formatRealMm(row.marginMm)+' de margen nominal';
@@ -164,7 +174,12 @@ export function realChecks(selection){
     if(gpu.connector!=='none')warnings.push('Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.');
   }
   if(box&&psu&&(!casePsuForms(box).includes(psu.form)||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
-  if(box&&cooler&&cooler.height>box.maxCooler)issues.push('El disipador supera la altura admitida por la caja.');
+  if(box&&cooler&&!cooler.radiatorClass&&cooler.height>box.maxCooler)
+    issues.push('El disipador supera la altura admitida por la caja.');
+  const radiator=radiatorFit(cooler,box);
+  if(radiator?.status==='unlisted')issues.push('La caja no admite un radiador de '+radiator.size+' mm nominales en las posiciones documentadas.');
+  if(radiator?.status==='unknown')warnings.push('Confirma que la caja admita un radiador de '+radiator.size+' mm nominales; no hay posiciones verificadas.');
+  if(radiator?.status==='positions')warnings.push('Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;
     if(fit?.rejected?.includes(selection.cooler))issues.push('El fabricante del disipador descarta el encaje con esta placa.');
@@ -216,8 +231,8 @@ const compareFields={
     ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm']],
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count']],
-  case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35']],
-  cooler:[['Zócalos documentados','sockets'],['Altura','height',' mm']]
+  case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Radiadores frontales','front'],['Radiadores superiores','top'],['Radiadores traseros','rear'],['Radiadores laterales','side']],
+  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire','height',' mm'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm']]
 };
 const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
@@ -231,7 +246,7 @@ export function realComparison(ids){
   const rows=[
     ['Referencia',parts.map(part=>part.reference)],
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
-    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuBasis'&&part.spec?.psuMin?(part.spec.psuBasis??(part.brand==='XFX'?'Mínimo del fabricante':'Recomendación del fabricante')):key==='psuForms'?casePsuForms(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':part.spec?.[key],unit))]),
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(key==='psuBasis'&&part.spec?.psuMin?(part.spec.psuBasis??(part.brand==='XFX'?'Mínimo del fabricante':'Recomendación del fabricante')):key==='psuForms'?casePsuForms(part.spec):key==='sataM2Sizes'&&part.spec?.sataM2Sizes?.length===0?'No admite M.2 SATA':Object.hasOwn(radiatorPositionLabels,key)?part.spec?.radiatorMounts?.[key]?.map(size=>size+' mm'):part.spec?.[key],unit))]),
     ['Resumen de la ficha',parts.map(part=>part.summary)]
   ].filter(([,values])=>values.some(value=>value!==null));
   return {type,parts,rows};

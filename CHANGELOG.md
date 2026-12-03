@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.19 — en desarrollo
+
+- Seis ARCTIC Liquid Freezer III seleccionables, tres de ellos nuevos, con clase nominal y medidas reales del radiador por referencia.
+- Cuatro cajas con posiciones documentadas: separa un tamaño no admitido de una posición posible o de datos por comprobar. El selector no da por resuelto el grosor ni las interferencias.
+
 ## v0.18 — en desarrollo
 
 - Once variantes Radeon RX 6000 de Sapphire, PowerColor, Gigabyte y XFX, con dimensiones y conectores documentados por SKU.

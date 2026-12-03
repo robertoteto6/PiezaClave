@@ -226,6 +226,24 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('elige un AIO solo por posiciones de radiador y conserva el aviso de holgura',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('ACFRE00136A');
+  const big=catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 360 negra/});
+  await expect(big).toHaveAccessibleDescription(/no admite un radiador de 360 mm nominales/);
+  await search.fill('ACFRE00134A');
+  const small=catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 240 negra/});
+  await expect(small).toHaveAccessibleDescription(/240 mm nominales: posición frontal/);
+  await small.click();
+  const output=catalog.locator('#real-checks');
+  await expect(output).toContainText('Confirma el espacio de radiador y ventiladores');
+  await expect(output).not.toContainText('Incompatibilidades detectadas');
+  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await expect(catalog.locator('#real-clearance-list')).toContainText('Para AIO, consulta las posiciones de radiador');
+});
 test('la Radeon exacta distingue mínimo de fuente y recomendación adicional',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

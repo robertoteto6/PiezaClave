@@ -780,8 +780,8 @@ function setupRealCatalog(){
       const li=node('li');
       const limit=row.limitMm===null?'límite no documentado':formatRealMm(row.limitMm)+' de límite';
       const size=row.sizeMm===null?'tamaño no documentado':formatRealMm(row.sizeMm)+' de pieza';
-      li.append(node('strong',row.label),node('span',realClearanceLabel(row),'real-clearance-label'),
-        node('small',size+' · '+limit,'subtle'));
+      li.append(node('strong',row.label),node('span',realClearanceLabel(row),'real-clearance-label'));
+      if(row.status!=='radiador')li.append(node('small',size+' · '+limit,'subtle'));
       li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':'neutro';
       return li;
     }));

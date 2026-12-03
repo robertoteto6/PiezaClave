@@ -88,7 +88,7 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
         ram:{memory:'string'},ssd:{storage:'string'},
         psu:{watts:'number',form:'string',length:'number',connectors:'list'},
         case:{forms:'list',maxPsu:'number',maxGpu:'number',maxCooler:'number'},
-        cooler:{sockets:'list',height:'number'}
+        cooler:p.spec.radiatorClass?{sockets:'list',radiatorClass:'number',radiatorLength:'number',radiatorWidth:'number',radiatorThickness:'number'}:{sockets:'list',height:'number'}
       };
       if(p.type==='case'){
         const formats=p.spec.psuForms??[p.spec.psuForm];
@@ -170,6 +170,20 @@ test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
   assert.deepEqual(filterRealParts('SA510','ssd',{storage:'sata-m2'}).map(x=>x.spec.storage),Array(4).fill('M.2 SATA 2280'));
   assert.equal(filterRealParts('SA510','ssd',{storage:'nvme'}).length,0);
   assert.equal(filterRealParts('DUAL-RTX5070-O12G','gpu',{storage:'sata-m2'})[0]?.id,'asus-5070-dual-oc');
+});
+test('los AIO distinguen el tamaño nominal de la longitud real y no heredan la altura de aire',()=>{
+  const mini={...realPresets.am4};
+  const rad240='arctic-liquid-freezer-iii-240-black', rad360='arctic-liquid-freezer-iii-360-black';
+  assert.match(realChecks({...mini,cooler:rad240}).warnings.join(' '),/240 mm nominales: posición frontal/);
+  assert.deepEqual(realChecks({...mini,cooler:rad240}).issues,[]);
+  assert.deepEqual(realChecks({...mini,cooler:rad360}).issues,['La caja no admite un radiador de 360 mm nominales en las posiciones documentadas.']);
+  assert.doesNotMatch(realChecks({...mini,cooler:rad360}).issues.join(' '),/altura admitida/);
+  assert.match(realChecks({...realStarter,case:'corsair-5000d-airflow-black',cooler:rad360}).warnings.join(' '),/frontal, superior, lateral/);
+  assert.match(realChecks({...realPresets.sff,cooler:rad240}).warnings.join(' '),/no hay posiciones verificadas/);
+  const rows=new Map(realComparison([rad240,rad360]).rows);
+  assert.deepEqual(rows.get('Longitud real del radiador'),['277 mm','398 mm']);
+  assert.equal(realClearances({...mini,cooler:rad240}).find(row=>row.type==='cooler').status,'radiador');
+  assert.equal(realCandidateChecker(mini)(rad240).passes,false);
 });
 test('las variantes RDNA 2 conservan conectores y distintos umbrales de fuente',()=>{
   const fighter='powercolor-fighter-rx6700xt', swft='xfx-swft309-rx6700xt-core';
