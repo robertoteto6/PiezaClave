@@ -2,9 +2,9 @@
 const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=false)=>({
   id,type,brand,model,reference,source,spec,summary,...(year?{year}:{}),...(browseOnly?{browseOnly:true}:{})
 });
-const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false)=>part(
-  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size)},
-  socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/'),year,only
+const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts)=>part(
+  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts})},
+  socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA'),year,only
 );
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
@@ -14,7 +14,7 @@ const ssd=(id,brand,model,reference,source,capacity,pcie,year,heatsink=false)=>p
   capacity+' · M.2 2280 · NVMe PCIe '+pcie+(heatsink?' · con disipador':''),year
 );
 const sata=(id,brand,model,reference,source,capacity,year)=>part(
-  id,'ssd',brand,model,reference,source,{},capacity+' · 2,5 pulgadas · SATA',year,true
+  id,'ssd',brand,model,reference,source,{storage:'SATA 2.5'},capacity+' · 2,5 pulgadas · SATA',year
 );
 const msi=model=>'https://www.msi.com/Motherboard/'+model+'/Specification';
 const rog=model=>'https://rog.asus.com/es/motherboards/rog-strix/rog-strix-'+model+'-model/spec/';
@@ -33,9 +33,9 @@ const fire540='https://www.seagate.com/content/dam/seagate/en/content-fragments/
 const sn8100='https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf#page=2';
 
 export default [
-  // Placas antiguas LGA1151: el encaje físico no basta para decidir la generación de CPU.
-  board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,true),
-  board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,true),
+  // Placas antiguas LGA1151: las familias del chipset se guardan por separado.
+  board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200'),
+  board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300'),
   board('asrock-b450m-pro4','ASRock','B450M Pro4',asrock('B450M Pro4'),'AM4','DDR4','mATX',[2242,2260,2280]),
   board('asrock-b550m-pro4','ASRock','B550M Pro4',asrock('B550M Pro4'),'AM4','DDR4','mATX',[2280]),
   board('asrock-b650m-pro-rs','ASRock','B650M Pro RS',asrock('B650M Pro RS'),'AM5','DDR5','mATX',[2260,2280]),
@@ -48,9 +48,34 @@ export default [
   board('gigabyte-b650-aorus-elite-ax-v2','Gigabyte','B650 AORUS ELITE AX V2',giga('B650-AORUS-ELITE-AX-V2'),'AM5','DDR5','ATX',[2280,2580,22110,25110]),
   board('gigabyte-z890-aorus-elite-wifi7','Gigabyte','Z890 AORUS ELITE WIFI7',giga('Z890-AORUS-ELITE-WIFI7'),'LGA1851','DDR5','ATX',[2280,2580,22110,25110],2024),
   board('msi-b550-tomahawk-wifi','MSI','MAG B550 TOMAHAWK WIFI',msi('MAG-B550-TOMAHAWK-WIFI'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
-  board('msi-b650-tomahawk-wifi','MSI','MAG B650 TOMAHAWK WIFI',msi('MAG-B650-TOMAHAWK-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110]),
+  board('msi-b650-tomahawk-wifi','MSI','MAG B650 TOMAHAWK WIFI',msi('MAG-B650-TOMAHAWK-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],undefined,false,undefined,6),
   board('msi-z790-a-wifi-ddr5','MSI','PRO Z790-A WIFI',msi('PRO-Z790-A-WIFI'),'LGA1700','DDR5','ATX',[2242,2260,2280,22110]),
-  board('msi-b860-tomahawk-wifi','MSI','MAG B860 TOMAHAWK WIFI',msi('MAG-B860-TOMAHAWK-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110]),
+  board('msi-b860-tomahawk-wifi','MSI','MAG B860 TOMAHAWK WIFI',msi('MAG-B860-TOMAHAWK-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],undefined,false,undefined,4),
+
+  // Segunda tanda: más plataformas DDR4 históricas, AM5 y LGA1851.
+  board('asus-prime-z370-a','ASUS','PRIME Z370-A','https://www.asus.com/es/motherboards-components/motherboards/prime/prime-z370-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-300'),
+  board('asrock-b365m-pro4','ASRock','B365M Pro4','https://download.asrock.com/Manual/B365M%20Pro4.pdf#page=8','LGA1151','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-300'),
+  board('gigabyte-ga-ab350-gaming-3','Gigabyte','GA-AB350-Gaming 3 (rev. 1.x)',giga('GA-AB350-Gaming-3-rev-1x'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2017),
+  board('msi-x370-gaming-pro-carbon','MSI','X370 GAMING PRO CARBON',msi('X370-GAMING-PRO-CARBON'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2017),
+  board('asrock-ab350-pro4','ASRock','AB350 Pro4',asrock('AB350 Pro4'),'AM4','DDR4','ATX',[2242,2260,2280],2017),
+  board('asus-crosshair-vii-hero','ASUS','ROG CROSSHAIR VII HERO','https://rog.asus.com/es/motherboards/rog-crosshair/rog-crosshair-vii-hero-model/spec/','AM4','DDR4','ATX',[2242,2260,2280,22110],2018),
+  board('gigabyte-x570-aorus-elite-r10','Gigabyte','X570 AORUS ELITE (rev. 1.0)',giga('X570-AORUS-ELITE-rev-10'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2019),
+  board('msi-b450-tomahawk-max','MSI','B450 TOMAHAWK MAX',msi('B450-TOMAHAWK-MAX'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
+  // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
+  board('asrock-x570-phantom-gaming-itx-tb3','ASRock','X570 Phantom Gaming-ITX/TB3','https://www.asrock.com/MB/AMD/X570%20Phantom%20Gaming-ITXTB3/index.es.asp','AM4','DDR4','Mini-ITX',[2280],2019,true),
+  board('msi-h410m-a-pro','MSI','H410M-A PRO',msi('H410M-A-PRO'),'LGA1200','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-10-only'),
+  board('asrock-b460m-pro4','ASRock','B460M Pro4','https://www.asrock.com/mb/Intel/B460M%20Pro4/index.asp','LGA1200','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-10-only',6),
+  // ASUS también lista CPUs de 11.ª generación mediante actualización de BIOS (por ejemplo, i9-11900K desde 2207): https://www.asus.com/us/supportonly/tuf%20gaming%20z490-plus%20(wi-fi)/helpdesk_cpu/
+  board('asus-tuf-z490-plus-wifi','ASUS','TUF GAMING Z490-PLUS (WI-FI)','https://www.asus.com/es/motherboards-components/motherboards/all-series/tuf-gaming-z490-plus-wi-fi/techspec/','LGA1200','DDR4','ATX',[2280]),
+  board('msi-mag-z490-tomahawk','MSI','MAG Z490 TOMAHAWK',msi('MAG-Z490-TOMAHAWK'),'LGA1200','DDR4','ATX',[2280],undefined,true),
+  board('asus-prime-h510m-a','ASUS','PRIME H510M-A','https://dlcdnets.asus.com/pub/ASUS/mb/LGA1200/PRIME_H510M-A/E17772_PRIME_H510M-A_UM_WEB.pdf#page=11','LGA1200','DDR4','mATX',[2280],2021),
+  board('asus-strix-b560-f-wifi','ASUS','ROG STRIX B560-F GAMING WIFI',rog('b560-f-gaming-wifi'),'LGA1200','DDR4','ATX',[2242,2260,2280],2021),
+  board('gigabyte-b560m-ds3h-v2','Gigabyte','B560M DS3H V2 (rev. 1.x)',giga('B560M-DS3H-V2-rev-1x'),'LGA1200','DDR4','mATX',[2260,2280]),
+  board('asrock-b560m-steel-legend','ASRock','B560M Steel Legend','https://www.asrock.com/MB/Intel/B560M%20Steel%20Legend/index.asp','LGA1200','DDR4','mATX',[2242,2260,2280,22110],2021,false,undefined,6),
+  board('asus-proart-x870e-creator-wifi','ASUS','ProArt X870E-CREATOR WIFI','https://www.asus.com/es/motherboards-components/motherboards/proart/proart-x870e-creator-wifi/techspec/','AM5','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4),
+  board('gigabyte-x870e-aorus-elite-wifi7-r10','Gigabyte','X870E AORUS ELITE WIFI7 (rev. 1.0/1.1)',giga('X870E-AORUS-ELITE-WIFI7-rev-10-11'),'AM5','DDR5','ATX',[2280,2580,22110,25110],2024,false,undefined,4),
+  board('asrock-b860m-pro-rs-wifi','ASRock','B860M Pro RS WiFi','https://www.asrock.com/MB/Intel/B860M%20Pro%20RS%20WiFi/index.es.asp','LGA1851','DDR5','mATX',[2230,2242,2260,2280],2025,false,undefined,4),
+  board('msi-pro-z890-a-wifi','MSI','PRO Z890-A WIFI',msi('PRO-Z890-A-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4),
 
   ram('kingston-fury-32-3200','Kingston','FURY Beast 32 GB DDR4-3200','KF432C16BBK2/32',kpdf('KF432C16BBK2_32'),'DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL16'),
   ram('kingston-fury-32-5600','Kingston','FURY Beast 32 GB DDR5-5600','KF556C40BBK2-32',kpdf('KF556C40BBK2-32'),'DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL40'),
@@ -71,11 +96,23 @@ export default [
   ram('gskill-trident-z5-rgb-32-6000','G.Skill','Trident Z5 RGB 32 GB DDR5-6000','F5-6000J3636F16GX2-TZ5RK','https://www.gskill.com/product/165/374/1640229752/F5-6000J3636F16GX2-TZ5RK-F5-6000J3636F16GA2-TZ5RK','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL36'),
   ram('crucial-ddr5-32-5600','Crucial','UDIMM 32 GB DDR5-5600','CT2K16G56C46U5','https://stage-uk.crucial.com/memory/ddr5/ct2k16g56c46u5','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL46'),
 
+  ram('teamgroup-vulcan-z-16-3200','TeamGroup','T-FORCE VULCAN Z Grey 16 GB DDR4-3200','TLZGD416G3200HC16FDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-z-ddr4-gray/vulcan-z-ddr4-gray-TLZGD416G3200HC16FDC01/','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL16'),
+  ram('teamgroup-delta-rgb-32-5200','TeamGroup','T-FORCE DELTA RGB Black 32 GB DDR5-5200','FF3D532G5200HC40CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf#page=4','DDR5','2 × 16 GB · DDR5 · 5200 MT/s CL40'),
+  ram('teamgroup-expert-32-6000','TeamGroup','T-CREATE EXPERT Black 32 GB DDR5-6000','CTCED532G6000HC30DC01','https://www.teamgroupinc.com/es/product-detail/memory/T-CREATE/expert-u-dimm-ddr5-black/expert-u-dimm-ddr5-black-CTCED532G6000HC30DC01/','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30'),
+  ram('patriot-signature-premium-16-3200','Patriot','Signature Line Premium 16 GB DDR4-3200','PSP416G3200KH1','https://www.patriotmemory.com/products/signature-line-premium-ddr4','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL22'),
+  ram('patriot-signature-32-4800','Patriot','Signature Line 32 GB DDR5-4800','PSD532G4800K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 16 GB · DDR5 · 4800 MT/s CL40'),
+  ram('adata-xpg-lancer-blade-rgb-32-6000','ADATA','XPG LANCER BLADE RGB Black 32 GB DDR5-6000','AX5U6000C3016G-DTLABRBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_blade_rgb_ddr5_memory_20250318.pdf#page=2','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30'),
+
   ssd('samsung-970-evo-500gb','Samsung','970 EVO 500 GB','MZ-V7E500BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-970-EVO-Data-Sheet_Rev.1.0.pdf#page=6','500 GB','3.0',2018),
   ssd('samsung-970-evo-plus-1tb','Samsung','970 EVO Plus 1 TB','MZ-V7S1T0BW','https://www.samsung.com/es/memory-storage/nvme-ssd/970-evo-plus-1tb-mz-v7s1t0bw/','1 TB','3.0',2019),
   ssd('samsung-980-pro-1tb','Samsung','980 PRO 1 TB','MZ-V8P1T0BW',samsung('MZ-V8P1T0BW'),'1 TB','4.0',2020),
   ssd('samsung-9100-pro-2tb','Samsung','9100 PRO 2 TB','MZ-VAP2T0BW','https://www.samsung.com/es/support/model.MZ-VAP2T0BW/','2 TB','5.0',2025),
   sata('samsung-870-evo-1tb','Samsung','870 EVO 1 TB','MZ-77E1T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505074839.pdf#page=4','1 TB',2021),
+  sata('samsung-860-evo-500gb','Samsung','860 EVO 500 GB','MZ-76E500BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6','500 GB',2018),
+  sata('samsung-860-evo-1tb','Samsung','860 EVO 1 TB','MZ-76E1T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6','1 TB',2018),
+  sata('western-digital-blue-sa510-1tb','Western Digital','WD Blue SA510 1 TB','WDS100T3B0A','https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/western-digital/product/internal-drives/wd-blue-ssd/product-brief-wd-blue-sa510-sata-ssd.pdf#page=2','1 TB'),
+  sata('kingston-a400-480gb','Kingston','A400 480 GB','SA400S37/480G','https://www.kingston.com/en/memory/search?partid=SA400S37%2F480G','480 GB'),
+  sata('crucial-bx500-1tb','Crucial','BX500 1 TB','CT1000BX500SSD1','https://uk.crucial.com/content/dam/crucial/ssd-products/bx500/flyer/b2c/crucial-bx500-b2c-product-flyer-en.pdf#page=2','1 TB'),
   ssd('western-digital-sn750-1tb','Western Digital','WD_BLACK SN750 1 TB','WDS100T3X0C',wd('product-brief-wd-black-sn750-nvme-ssd'),'1 TB','3.0',2019),
   ssd('western-digital-sn770-1tb','Western Digital','WD_BLACK SN770 1 TB','WDS100T3X0E',wd('product-brief-wd-black-sn770-nvme-ssd'),'1 TB','4.0',2022),
   ssd('western-digital-sn770-2tb','Western Digital','WD_BLACK SN770 2 TB','WDS200T3X0E',wd('product-brief-wd-black-sn770-nvme-ssd'),'2 TB','4.0',2022),
@@ -102,5 +139,16 @@ export default [
   ssd('seagate-firecuda-530-1tb','Seagate','FireCuda 530 1 TB','ZP1000GM30013',fire530,'1 TB','4.0',2021),
   ssd('seagate-firecuda-530-2tb','Seagate','FireCuda 530 2 TB','ZP2000GM30013',fire530,'2 TB','4.0',2021),
   ssd('seagate-firecuda-540-1tb','Seagate','FireCuda 540 1 TB','ZP1000GM30004',fire540,'1 TB','5.0',2023),
-  ssd('seagate-firecuda-540-2tb','Seagate','FireCuda 540 2 TB','ZP2000GM30004',fire540,'2 TB','5.0',2023)
+  ssd('seagate-firecuda-540-2tb','Seagate','FireCuda 540 2 TB','ZP2000GM30004',fire540,'2 TB','5.0',2023),
+  ssd('teamgroup-mp44-2tb','TeamGroup','MP44 2 TB','TM8FPW002T0C101','https://www.teamgroupinc.com/es/product-detail/ssd/teamgroup/mp44/mp44-TM8FPW002T0C101/','2 TB','4.0'),
+  ssd('teamgroup-cardea-a440-pro-1tb','TeamGroup','T-FORCE CARDEA A440 PRO 1 TB','TM8FPR001T0C128','https://www.teamgroupinc.com/es/product-detail/ssd/T-FORCE/cardea-a440-pro/cardea-a440-pro-TM8FPR001T0C128/','1 TB','4.0',2021,true),
+  ssd('lexar-nm790-2tb','Lexar','NM790 2 TB','LNM790X002T-RNNNG','https://resources.lexar.com/download/1048/documents/13165/lexar-productsheet-ssd-nm790-en-202410.pdf','2 TB','4.0'),
+  ssd('lexar-nm790-4tb','Lexar','NM790 4 TB','LNM790X004T-RNNNG','https://resources.lexar.com/download/1048/documents/13165/lexar-productsheet-ssd-nm790-en-202410.pdf','4 TB','4.0'),
+  ssd('adata-xpg-s70-blade-1tb','ADATA','XPG GAMMIX S70 BLADE 1 TB','AGAMMIXS70B-1T-CS','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_gammix_s70_blade_pcie_gen4_x4_m2_ssd_20240531.pdf','1 TB','4.0',2021,true),
+  ssd('solidigm-p44-pro-1tb','Solidigm','P44 Pro 1 TB','SSDPFKKW010X7X1','https://www.solidigm.com/content/dam/solidigm/en/site/products/documents/pcn/PCN0000019775-00.pdf','1 TB','4.0',2022),
+  ssd('solidigm-p44-pro-2tb','Solidigm','P44 Pro 2 TB','SSDPFKKW020X7X1','https://www.solidigm.com/content/dam/solidigm/en/site/products/documents/pcn/PCN0000019775-00.pdf','2 TB','4.0',2022),
+  ssd('solidigm-p41-plus-2tb','Solidigm','P41 Plus 2 TB','SSDPFKNU020TZX1','https://www.solidigm.com/content/dam/solidigm/en/site/products/documents/pcn/PCN0000019685-01.pdf#page=2','2 TB','4.0',2022),
+  // Referencia comercial exacta por capacidad; el fabricante no publica el MPN en la ficha enlazada.
+  ssd('sk-hynix-gold-p31-1tb','SK hynix','Gold P31 1 TB','Gold P31 1TB','https://ssd.skhynix.com/gold_p31/','1 TB','3.0',2020),
+  ssd('sk-hynix-platinum-p41-2tb','SK hynix','Platinum P41 2 TB','Platinum P41 2TB','https://ssd.skhynix.com/platinum_p41/','2 TB','4.0',2022),
 ];

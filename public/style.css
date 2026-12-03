@@ -154,7 +154,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-select[aria-pressed="true"],.real-preset-controls button[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
 .real-select[aria-pressed="true"]::before{content:"✓ ";color:var(--mint)}
 .real-build h3{margin-top:0}.real-build details{margin-top:10px}.real-build ul{padding-left:19px}
-.real-check-label{font-weight:750}
+.real-check-label{font-weight:750}.real-pending{color:#ffd69b}
 .real-preset-controls{display:flex;flex-wrap:wrap;gap:8px}.real-jump{display:none}.real-jump a{color:var(--mint)}
 @media(max-width:700px){.real-jump{display:block}}
 @media(max-width:700px){.real-layout{grid-template-columns:1fr}.real-build{position:static}}

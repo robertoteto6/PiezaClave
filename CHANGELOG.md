@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v0.7 — en desarrollo
+
+- Ampliación de variantes verificadas de gráficas, placas, memoria, almacenamiento, fuentes, cajas, refrigeración y procesadores. Se incorporan discos mecánicos de sobremesa.
+- Para HDD SATA se comprueban puerto, bahía y alimentación. Se separan incompatibilidades de datos por confirmar, también cuando falta el número de cables PCIe que requiere la gráfica.
+
 ## v0.6 — en desarrollo
 
 - Ampliación del catálogo por marcas y generaciones, con filtros, paginación y fichas informativas diferenciadas de los componentes seleccionables.

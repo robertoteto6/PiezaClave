@@ -8,25 +8,45 @@ const part=(id,type,brand,model,reference,source,spec,summary,year)=>({id,type,b
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
+const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack])=>
+  part(brand.toLowerCase()+'-'+reference.toLowerCase(),'ssd',brand,family+' '+capacity+' TB'+(pack?' '+pack:''),reference,source,
+    {storage:'SATA 3.5'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB'));
+const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/',[
+  ['HDWR62AUZSVA',20,'Bulk'],['HDWR51JUZSVA',18,'Bulk'],['HDWR51GUZSVA',16,'Bulk'],
+  ['HDWR51EEZSTA',14,'Retail'],['HDWR51EUZSVA',14,'Bulk'],['HDWR51CEZSTA',12,'Retail'],['HDWR51CUZSVA',12,'Bulk'],
+  ['HDWR71AEZSTA',10,'Retail'],['HDWR71AUZSVA',10,'Bulk'],['HDWR780EZSTA',8,'Retail'],['HDWR780UZSVA',8,'Bulk'],
+  ['HDWR760EZSTA',6,'Retail'],['HDWR760UZSVA',6,'Bulk'],['HDWR740EZSTA',4,'Retail'],['HDWR740UZSVA',4,'Bulk']
+]);
+const barracuda=[
+  ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf',[
+    ['ST8000DM004',8],['ST6000DM003',6],['ST4000DM004',4],['ST3000DM007',3],['ST2000DM005',2]
+  ]),
+  ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/es_es/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-1-2501US-es_ES.pdf',[
+    ['ST2000DM008',2],['ST1000DM014',1]
+  ]),
+  ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf',[
+    ['ST24000DM001',24],['ST20000DM001',20],['ST16000DM001',16]
+  ])
+];
 export const realProducts=[
   part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023),
   part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024),
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022),
   part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,psuMin:550,connector:'8-pin'},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W'),
   part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,psuMin:750,connector:'16-pin'},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W'),
-  part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280']},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
-  part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280']},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
+  part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)'),
+  part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280'),
   part('kingston-fury-16-3200','ram','Kingston','FURY Beast 16 GB DDR4-3200','KF432C16BBK2/16','https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf',{memory:'DDR4'},'2 × 8 GB · DDR4 · perfil XMP de 3200 MT/s CL16'),
   part('kingston-fury-32-6000','ram','Kingston','FURY Beast 32 GB DDR5-6000','KF560C36BBEK2-32','https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf',{memory:'DDR5'},'2 × 16 GB · DDR5 · perfil EXPO de 6000 MT/s CL36'),
   part('samsung-990-pro-1tb','ssd','Samsung','990 PRO 1 TB','MZ-V9P1T0BW',samsung('MZ-V9P1T0BW'),{storage:'NVMe 2280'},'1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
   part('samsung-990-pro-2tb','ssd','Samsung','990 PRO 2 TB','MZ-V9P2T0BW',samsung('MZ-V9P2T0BW'),{storage:'NVMe 2280'},'2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022),
-  part('corsair-rm750e-2025','psu','Corsair','RM750e (2025)','CP-9020295-EU','https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu',{watts:750,form:'ATX',length:140,connectors:['8-pin','16-pin']},'750 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
-  part('corsair-rm650e-2025','psu','Corsair','RM650e (2025)','CP-9020302-EU','https://www.corsair.com/eu/en/p/psu/cp-9020302-eu/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-eu-cp-9020302-eu',{watts:650,form:'ATX',length:140,connectors:['8-pin','16-pin']},'650 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
-  part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159},'Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm'),
-  part('fractal-pop-air-solid','case','Fractal Design','Pop Air Black Solid','FD-C-POA1A-01','https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/',{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxPsu:170,maxGpu:405,maxCooler:170},'ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · disipador hasta 170 mm'),
+  part('corsair-rm750e-2025','psu','Corsair','RM750e (2025)','CP-9020295-EU','https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu',{watts:750,form:'ATX',length:140,connectors:['8-pin','16-pin'],sataPower:true,has6Plus2:true},'750 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
+  part('corsair-rm650e-2025','psu','Corsair','RM650e (2025)','CP-9020302-EU','https://www.corsair.com/eu/en/p/psu/cp-9020302-eu/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-eu-cp-9020302-eu',{watts:650,form:'ATX',length:140,connectors:['8-pin','16-pin'],sataPower:true,has6Plus2:true},'650 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2',2025),
+  part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159,driveBays35:1,driveBays25:2},'Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm'),
+  part('fractal-pop-air-solid','case','Fractal Design','Pop Air Black Solid','FD-C-POA1A-01','https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/',{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxPsu:170,maxGpu:405,maxCooler:170,driveBays35:2,driveBays25:2},'ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · disipador hasta 170 mm'),
   part('noctua-nh-u12s-redux','cooler','Noctua','NH-U12S redux','NH-U12S redux','https://www.noctua.at/en/products/nh-u12s-redux/specifications',{sockets:['AM4','AM5'],height:158},'Anclaje AM4 y AM5 · 158 mm con ventilador',2021)
 ];
-realProducts.push(...cpuData,...gpuData,...platformData,...enclosureData);
+realProducts.push(...cpuData,...gpuData,...platformData,...enclosureData,...x300,...barracuda);
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
 export const realPresets={
   am5:realStarter,
@@ -39,28 +59,65 @@ export function normalizeRealSelection(value){
     const id=value?.[type];const part=byId.get(id);return [type,part?.type===type&&!part.browseOnly?id:fallback];
   }));
 }
+export function gpuPowerEvidence(connector,psu){
+  const has8=psu.connectors.includes('8-pin')||psu.connectors.includes('6+2-pin');
+  const has6=psu.connectors.includes('6-pin')||psu.connectors.includes('6+2-pin')||psu.has6Plus2===true;
+  const count=psu.pcie8Count;
+  if(connector==='none')return 'ok';
+  if(connector==='16-pin')return psu.connectors.includes('16-pin')?'ok':'mismatch';
+  if(connector==='8-pin')return has8?'ok':'mismatch';
+  if(connector==='6-pin')return has6?'ok':has8?'unknown':'mismatch';
+  const need=connector==='8+6-pin'?2:connector==='2x8-pin'?2:connector==='3x8-pin'?3:null;
+  if(need===null)return 'unknown';
+  if(!has8)return 'mismatch';
+  if(connector==='8+6-pin'){
+    const separate6=psu.connectors.includes('6-pin');
+    if(separate6)return 'ok';
+    if(Number.isInteger(count)&&count<need)return 'mismatch';
+    return has6&&Number.isInteger(count)?'ok':'unknown';
+  }
+  return !Number.isInteger(count)?'unknown':count>=need?'ok':'mismatch';
+}
 export function realChecks(selection){
   const piece=type=>{const part=byId.get(selection[type]);return part?.type===type&&!part.browseOnly?part.spec:undefined;};
   const cpu=piece('cpu'), gpu=piece('gpu'), board=piece('board'), ram=piece('ram'), ssd=piece('ssd'), psu=piece('psu'), box=piece('case'), cooler=piece('cooler');
-  const issues=[];
+  const issues=[], warnings=[];
   if(cpu&&board&&cpu.socket!==board.socket)issues.push('El procesador y la placa usan zócalos distintos.');
-  if(cpu&&board&&cpu.socket===board.socket&&cpu.platform&&board.platform&&cpu.platform!==board.platform)
+  if(cpu&&board&&cpu.socket===board.socket&&cpu.platform&&board.platform&&board.platform!=='intel-10-only'&&cpu.platform!==board.platform)
     issues.push('El chipset de la placa no corresponde a la generación del procesador.');
+  if(cpu&&board&&cpu.socket===board.socket&&board.platform==='intel-10-only'){
+    if(cpu.generation>10)issues.push('La placa solo admite procesadores Intel de 10.ª generación.');
+    if(!cpu.generation)warnings.push('Confirma que el procesador es compatible con la placa Intel de 10.ª generación.');
+  }
+  if(cpu&&board&&cpu.socket==='LGA1151'&&board.socket==='LGA1151'&&(!cpu.platform||!board.platform))
+    warnings.push('Confirma la generación y el chipset: hay plataformas incompatibles con el mismo zócalo LGA1151.');
   if(ram&&board&&ram.memory!==board.memory)issues.push('La memoria no coincide con la generación DDR de la placa.');
-  if(ssd&&board&&!board.storage.includes(ssd.storage))issues.push('La placa no admite el formato o la interfaz de este SSD.');
+  if(ssd&&['SATA 3.5','SATA 2.5'].includes(ssd.storage)){
+    if(board?.sataPorts===0)issues.push('La placa no dispone de un puerto SATA para esta unidad.');
+    else if(board&&board.sataPorts===undefined)warnings.push('Confirma que queda un puerto SATA libre en la placa.');
+    const bays=ssd.storage==='SATA 3.5'?box?.driveBays35:box?.driveBays25;
+    if(bays===0)issues.push('La caja no admite el formato de esta unidad SATA.');
+    else if(box&&bays===undefined)warnings.push('Confirma que la caja tiene una bahía adecuada para esta unidad SATA.');
+    if(psu?.sataPower===false)issues.push('La fuente no tiene alimentación SATA para esta unidad.');
+    else if(psu&&psu.sataPower===undefined)warnings.push('Confirma que la fuente incluye un cable de alimentación SATA.');
+  }else if(ssd&&board&&!board.storage.includes(ssd.storage))issues.push('La placa no admite el formato o la interfaz de este SSD.');
   if(box&&board&&!box.forms.includes(board.form))issues.push('El formato de la placa no cabe en la caja.');
   if(box&&gpu&&gpu.length>box.maxGpu)issues.push('La gráfica supera la longitud admitida por la caja.');
   if(box&&psu&&(psu.form!==box.psuForm||psu.length>box.maxPsu))issues.push('El formato o la longitud de la fuente no encajan en la caja.');
   if(box&&cooler&&cooler.height>box.maxCooler)issues.push('El disipador supera la altura admitida por la caja.');
   if(cooler&&cpu&&!cooler.sockets.includes(cpu.socket))issues.push('El disipador no incluye anclaje para ese zócalo.');
   if(gpu&&psu&&psu.watts<gpu.psuMin)issues.push('La fuente queda por debajo de la recomendación de '+byId.get(selection.gpu).brand+' para esa gráfica.');
-  if(gpu&&psu&&!psu.connectors.includes(gpu.connector))issues.push('La fuente no tiene el cable directo de alimentación que pide la gráfica.');
-  return {issues,count:[cpu,gpu,board,ram,ssd,psu,box,cooler].filter(Boolean).length};
+  if(gpu&&psu){
+    const power=gpuPowerEvidence(gpu.connector,psu);
+    if(power==='mismatch')issues.push('La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
+    if(power==='unknown')warnings.push('Confirma el tipo y el número de cables PCIe independientes para esta gráfica.');
+  }
+  return {issues,warnings,count:[cpu,gpu,board,ram,ssd,psu,box,cooler].filter(Boolean).length};
 }
 export function realShoppingList(selection){
   const safe=normalizeRealSelection(selection);
   const items=Object.values(safe).map(id=>byId.get(id));
-  const {issues}=realChecks(safe);
+  const {issues,warnings}=realChecks(safe);
   return [
     'PiezaClave · Lista de componentes reales',
     'Sin precios ni disponibilidad de tiendas.',
@@ -68,6 +125,7 @@ export function realShoppingList(selection){
     ...items.flatMap(p=>['- '+p.brand+' '+p.model+' · '+p.reference,'  '+p.source]),
     '',
     ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Sin conflictos en las comprobaciones básicas.']),
+    ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
     'Verifica BIOS, QVL, holguras y refrigeración antes de comprar.',
     ''
   ].join('\n');

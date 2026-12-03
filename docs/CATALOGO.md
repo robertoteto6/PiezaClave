@@ -12,7 +12,8 @@ Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos exis
 | Memoria / placa | Generación DDR, no velocidad garantizada ni QVL |
 | SSD / placa | Formato M.2 e interfaz NVMe declarados para las variantes incluidas |
 | Caja / placa, GPU, fuente, disipador | Formato o dimensiones máximas publicadas, en la disposición original |
-| Fuente / gráfica | Cable directo y potencia nominal frente a la recomendación del ensamblador |
+| Fuente / gráfica | Tipo de conector, número de cables independientes cuando se conoce y potencia nominal frente a la recomendación del ensamblador |
+| Disco SATA / placa, caja y fuente | Puerto SATA, bahía del tamaño indicado y alimentación SATA; si el dato falta se avisa en vez de asumir que encaja |
 
 No se garantiza la compatibilidad completa: antes de comprar, verifica la CPU exacta y la BIOS mínima en la lista de soporte de la placa, el kit de RAM y el perfil EXPO/XMP, la capacidad térmica, la holgura de cables y la interferencia de ventiladores o radiadores. El Noctua NH-U12S redux queda a solo **1 mm nominal** del límite de la Q300L: comprueba tolerancias y configuración física. El TDP de una CPU no se toma como su consumo máximo. La potencia indicada por ASUS es para el sistema, no consumo de la GPU.
 

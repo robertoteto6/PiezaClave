@@ -10,14 +10,14 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Procesadores | 282 | 282 | 0 | 83 | 107 | 92 | 0 | AMD, Intel |
-| Tarjetas gráficas | 94 | 6 | 88 | 27 | 32 | 30 | 5 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Sapphire |
-| Placas base | 19 | 17 | 2 | 2 | 1 | 3 | 13 | ASRock, ASUS, Gigabyte, MSI |
-| Memoria RAM | 18 | 18 | 0 | 1 | 0 | 2 | 15 | Corsair, Crucial, G.Skill, Kingston |
-| Almacenamiento | 33 | 31 | 2 | 3 | 14 | 14 | 2 | Crucial, Kingston, Samsung, Sandisk, Seagate, Western Digital |
-| Fuentes | 18 | 18 | 0 | 1 | 0 | 9 | 8 | be quiet!, Corsair, MSI, Seasonic |
-| Cajas | 13 | 11 | 2 | 0 | 2 | 2 | 9 | Cooler Master, Corsair, Fractal Design, NZXT |
-| Disipadores | 15 | 13 | 2 | 3 | 3 | 2 | 7 | ARCTIC, be quiet!, DeepCool, Noctua |
+| Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
+| Tarjetas gráficas | 134 | 46 | 88 | 33 | 36 | 56 | 9 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, Sapphire |
+| Placas base | 40 | 38 | 2 | 9 | 4 | 7 | 20 | ASRock, ASUS, Gigabyte, MSI |
+| Memoria RAM | 24 | 24 | 0 | 1 | 0 | 2 | 21 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
+| Almacenamiento | 73 | 73 | 0 | 5 | 21 | 14 | 33 | ADATA, Crucial, Kingston, Lexar, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Fuentes | 31 | 28 | 3 | 1 | 0 | 9 | 21 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
+| Cajas | 28 | 24 | 4 | 0 | 2 | 4 | 22 | Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
+| Disipadores | 28 | 24 | 4 | 3 | 3 | 4 | 18 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, Thermalright |
 
 <!-- coverage:end -->
 
@@ -34,7 +34,9 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Cajas | Fractal, Cooler Master, Corsair, NZXT, Lian Li, Phanteks y be quiet! | Límites condicionados por radiadores, ventiladores, jaulas y configuraciones de fábrica |
 | Refrigeración | Noctua, Arctic, be quiet!, Thermalright, DeepCool, Cooler Master y Corsair | Montaje y espesores de radiador/ventilador; no usar la altura de una bomba como altura de disipador de aire |
 
-En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 sin esa comprobación efectiva se muestran como fichas informativas.
+En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
+
+Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
 
 ## Principios de incorporación
 

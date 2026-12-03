@@ -66,6 +66,28 @@ test('catálogo ampliado: paginación, marca, año y fichas que no se pueden añ
   await catalog.getByRole('checkbox',{name:/Solo piezas/}).check();
   await expect(informational).toHaveCount(0);
 });
+test('los HDD aparecen y se añaden al montaje con resumen SATA',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('ST8000DM004');
+  await expect(catalog.getByRole('article')).toHaveCount(1);
+  await catalog.getByRole('button',{name:/Elegir Seagate BarraCuda 8 TB/}).click();
+  await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
+  await catalog.getByText('Ver las piezas seleccionadas', {exact:true}).click();
+  await expect(page.locator('#real-summary')).toContainText('Seagate BarraCuda 8 TB');
+});
+test('el montaje distingue una incompatibilidad de un cable de GPU por comprobar',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('GV-R9070GAMING OC-16GD');
+  await catalog.getByRole('button',{name:/Elegir Gigabyte Radeon RX 9070/}).click();
+  await expect(page.locator('#real-checks')).toContainText('Quedan datos por comprobar');
+  await expect(page.locator('#real-checks')).toContainText('cables PCIe independientes');
+  await search.fill('VERTEX GX ATX 3.1 750 W');
+  await catalog.getByRole('button',{name:/Elegir Seasonic VERTEX GX 750 W/}).click();
+  await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
+});
 test.afterAll(async ()=>{
   if(server.listening)await new Promise((resolve,reject)=>{
     server.close(error=>error?reject(error):resolve());

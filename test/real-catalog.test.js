@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence} from '../public/real-catalog.js';
 
 test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin ofertas simuladas',()=>{
   assert.equal(new Set(realProducts.map(p=>p.id)).size,realProducts.length);
@@ -13,6 +13,9 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
     if(p.year!==undefined)assert.ok(Number.isInteger(p.year)&&p.year>=2016&&p.year<=2026,p.id);
     assert.ok(p.spec&&typeof p.spec==='object'&&!Array.isArray(p.spec),p.id);
     if(!p.browseOnly){
+      if(p.type==='gpu')assert.ok(['8-pin','16-pin','2x8-pin','3x8-pin','6-pin','8+6-pin','none'].includes(p.spec.connector),p.id);
+      if(p.type==='board'&&p.spec.socket==='LGA1151')assert.ok(['intel-100-200','intel-300'].includes(p.spec.platform),p.id);
+      if(p.type==='psu'&&p.spec.pcie8Count!==undefined)assert.ok(Number.isInteger(p.spec.pcie8Count)&&p.spec.pcie8Count>=0,p.id);
       const shape={
         cpu:{socket:'string'},gpu:{length:'number',psuMin:'number',connector:'string'},
         board:{socket:'string',memory:'string',form:'string',storage:'list'},
@@ -34,13 +37,53 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
 });
 
 test('ambos montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
-  for(const preset of Object.values(realPresets))assert.deepEqual(realChecks(preset),{issues:[],count:8});
+  for(const preset of Object.values(realPresets))assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
   assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/zócalos distintos/);
   assert.match(realChecks({...realStarter,ram:'kingston-fury-16-3200'}).issues.join(' '),/generación DDR/);
   assert.match(realChecks({...realStarter,psu:'corsair-rm650e-2025'}).issues.join(' '),/recomendación de ASUS/);
-  assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],count:0});
+  assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
 });
 
+test('la alimentación de GPU separa ausencia, cable no documentado y cantidad comprobada',()=>{
+  const supply={connectors:['8-pin','16-pin']};
+  assert.equal(gpuPowerEvidence('none',{connectors:[]}), 'ok');
+  assert.equal(gpuPowerEvidence('16-pin',supply), 'ok');
+  assert.equal(gpuPowerEvidence('8-pin',supply), 'ok');
+  assert.equal(gpuPowerEvidence('6-pin',supply), 'unknown');
+  assert.equal(gpuPowerEvidence('6-pin',{...supply,has6Plus2:true}), 'ok');
+  assert.equal(gpuPowerEvidence('2x8-pin',supply), 'unknown');
+  assert.equal(gpuPowerEvidence('2x8-pin',{...supply,pcie8Count:1}), 'mismatch');
+  assert.equal(gpuPowerEvidence('2x8-pin',{...supply,pcie8Count:2}), 'ok');
+  assert.equal(gpuPowerEvidence('3x8-pin',{...supply,pcie8Count:2}), 'mismatch');
+  assert.equal(gpuPowerEvidence('8+6-pin',{...supply,pcie8Count:2}), 'unknown');
+  assert.equal(gpuPowerEvidence('8+6-pin',{...supply,pcie8Count:2,has6Plus2:true}), 'ok');
+  assert.equal(gpuPowerEvidence('8+6-pin',{...supply,connectors:['8-pin','6-pin'],pcie8Count:1}), 'ok');
+  assert.equal(gpuPowerEvidence('2x8-pin',{connectors:['16-pin']}), 'mismatch');
+});
+test('el montaje real diferencia chipsets Intel y verifica cables GPU si consta su número',()=>{
+  const find=(type,ref)=>realProducts.find(p=>p.type===type&&p.reference===ref).id;
+  const legacy=find('cpu','i7-7700K'), newer=find('cpu','i9-9900K');
+  const z390=find('board','Z390-A PRO');
+  assert.match(realChecks({cpu:legacy,board:z390}).issues.join(' '),/chipset/);
+  assert.deepEqual(realChecks({cpu:newer,board:z390}).issues,[]);
+  const gen11=find('cpu','i7-11700K'), gen10=find('cpu','i5-10400F');
+  const h410=find('board','H410M-A PRO');
+  assert.match(realChecks({cpu:gen11,board:h410}).issues.join(' '),/10.ª generación/);
+  assert.deepEqual(realChecks({cpu:gen10,board:h410}).issues,[]);
+  const selection={...realStarter,gpu:'gigabyte-rx9070-gaming-oc'};
+  assert.match(realChecks(selection).warnings.join(' '),/cables PCIe independientes/);
+  assert.deepEqual(realChecks({...selection,psu:'seasonic-vertex-gx31-750'}).warnings,[]);
+});
+test('un HDD SATA exige puerto, alimentación y bahía; los datos ausentes no son compatibilidad verificada',()=>{
+  const hdd=realProducts.find(p=>p.reference==='ST8000DM004');
+  assert.ok(hdd);
+  const known={...realStarter,ssd:hdd.id};
+  assert.deepEqual(realChecks(known),{issues:[],warnings:[],count:8});
+  const unknown=realProducts.find(p=>p.type==='case'&&!p.browseOnly&&!p.spec.driveBays35&&p.spec.forms.includes('mATX'));
+  assert.ok(unknown);
+  assert.match(realChecks({...known,case:unknown.id}).warnings.join(' '),/bahía adecuada/);
+  assert.match(realShoppingList({...known,case:unknown.id}),/Datos por comprobar/);
+});
 test('la selección recuperada no admite IDs desconocidos ni piezas de otra categoría',()=>{
   assert.deepEqual(normalizeRealSelection(null),realStarter);
   assert.deepEqual(normalizeRealSelection({cpu:'asus-5060-dual-oc',gpu:'gpu1',ssd:'samsung-990-pro-2tb',bad:'x'}),

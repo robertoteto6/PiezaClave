@@ -534,22 +534,27 @@ function setupRealCatalog(){
       const preset=realPresets[button.dataset.realPreset];
       button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
     }
-    const currentIssues=new Set(realChecks(chosen).issues);
+    const current=realChecks(chosen), currentIssues=new Set(current.issues), currentWarnings=new Set(current.warnings);
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));
-      const added=active?[]:realChecks({...chosen,[part.type]:part.id}).issues.filter(issue=>!currentIssues.has(issue));
+      const candidate=active?current:realChecks({...chosen,[part.type]:part.id});
+      const added=candidate.issues.filter(issue=>!currentIssues.has(issue));
+      const pending=candidate.warnings.filter(note=>!currentWarnings.has(note));
       const hint=document.getElementById('real-hint-'+part.id);
-      hint.textContent=added.length?'Si la eliges: '+added.join(' '):'';
+      hint.textContent=[added.length?'Si la eliges: '+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
     }
     $('#real-summary').replaceChildren(...Object.entries(categories).map(([type,label])=>{
       const part=realById.get(chosen[type]);return node('li',label+': '+part.brand+' '+part.model);
     }));
-    const {issues,count}=realChecks(chosen);
-    const status=node('p',issues.length?'Incompatibilidades detectadas ('+issues.length+')':'Sin conflictos en las comprobaciones básicas.','real-check-label');
-    const list=node('ul');
-    list.append(...issues.map(issue=>node('li',issue)));
-    $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),...(issues.length?[list]:[]));
+    const {issues,warnings,count}=current;
+    const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
+      warnings.length?'Quedan datos por comprobar.':'Sin conflictos en las comprobaciones básicas.';
+    const status=node('p',label,'real-check-label');
+    const list=node('ul');list.append(...issues.map(issue=>node('li',issue)));
+    const pending=node('ul','','real-pending');pending.append(...warnings.map(note=>node('li',note)));
+    $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),
+      ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]));
   }
   function showParts(){
     const matches=filterRealParts(search.value,category.value,{brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value});
