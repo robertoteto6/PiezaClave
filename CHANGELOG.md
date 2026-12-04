@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.88 - en desarrollo
+
+- Al cargar una copia guardada puedes recuperar el montaje anterior con «Deshacer carga», aunque no estuviera guardado. No se pierde la búsqueda o comparación; si después cambias piezas, la opción desaparece para no sobrescribir esos cambios.
+
 ## v0.87 - en desarrollo
 
 - Las tarjetas de montajes guardados muestran procesador, gráfica y caja. La etiqueta «En uso» indica qué copia coincide con las ocho piezas actuales y se actualiza al cambiar de configuración.

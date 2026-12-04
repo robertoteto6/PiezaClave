@@ -402,7 +402,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-saved-specs dt::after{content:":"}
 .real-saved-specs dd{margin:0;min-inline-size:0}
 .real-saved .saved-build-controls{justify-content:flex-start}
-.real-saved .saved-build-controls .part-jump{min-height:44px}
+.real-saved .saved-build-controls .part-jump,#real-saved-undo{min-height:44px}
+#real-saved-undo{max-inline-size:100%;overflow-wrap:anywhere;font-size:.81rem}
 .real-build-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:6px}
 .real-build-actions .button{min-height:44px}
 .real-shared-build{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:#10171e;overflow-wrap:anywhere}

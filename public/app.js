@@ -566,7 +566,7 @@ function setupRealCatalog(){
   const presetChoice=$('#real-preset-preview-choice'), presetPreviewCount=$('#real-preset-preview-count');
   const presetPreviewParts=$('#real-preset-preview-parts'), presetPreviewChecks=$('#real-preset-preview-checks');
   const presetPreviewApply=$('#real-preset-preview-apply');
-  let previousPresetSelection=null, lastPresetButton=null;
+  let previousPresetSelection=null, lastPresetButton=null, previousSavedLoad=null;
   let chosen=normalizeRealSelection();
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
   let checkCandidate=realCandidateChecker(chosen);
@@ -576,6 +576,7 @@ function setupRealCatalog(){
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       previousPresetSelection=null;lastPresetButton=null;
       presetUndo.hidden=true;presetStatus.textContent='';
+      if(previousSavedLoad){previousSavedLoad=null;syncSavedLoadUndo();realSavedStatus.textContent='';}
     }
     const swap=fromCard && replacementType===fromCard && chosen[fromCard]!==next[fromCard];
     if(swap)lastSwap={type:fromCard,before:chosen[fromCard],fromComparison};
@@ -733,7 +734,24 @@ function setupRealCatalog(){
   function persistRealSaved(){
     try{localStorage.setItem(realSavedKey,JSON.stringify(realSaved));return true;}catch{return false;}
   }
-  const realSavedList=$('#real-saved-list');
+  const realSavedList=$('#real-saved-list'), savedUndoHome=$('#real-saved-undo-home');
+  const savedUndo=$('#real-saved-undo');
+  function savedLoadRow(entry){
+    return [...realSavedList.children].find(row=>row.dataset.buildName===entry.name&&row.dataset.buildCode===entry.code);
+  }
+  function syncSavedLoadUndo(){
+    const row=previousSavedLoad?savedLoadRow(previousSavedLoad.entry):null;
+    const destination=row?.querySelector('.saved-build-controls')??savedUndoHome;
+    if(savedUndo.parentElement!==destination)destination.append(savedUndo);
+    savedUndo.hidden=!previousSavedLoad;
+  }
+  savedUndo.addEventListener('click',()=>{
+    if(!previousSavedLoad)return;
+    const {before,entry}=previousSavedLoad;
+    setSelection(before);
+    realSavedStatus.textContent='Montaje anterior recuperado.';
+    (savedLoadRow(entry)?.querySelector('.real-saved-load')??realSavedName).focus();
+  });
   function markCurrentRealSaved(){
     if(!realSavedList.children.length)return;
     const currentCode=serializeRealBuildCode(chosen);
@@ -749,6 +767,7 @@ function setupRealCatalog(){
     realSavedList.replaceChildren(...realSaved.map(entry=>{
       const state=parseRealBuildCode(entry.code), line=node('li','','saved-build-row');
       line.dataset.buildCode=entry.code;
+      line.dataset.buildName=entry.name;
       const info=node('div','','saved-build-info');
       const identity=node('div','','real-saved-identity');
       const active=node('span','En uso','real-saved-current');
@@ -762,12 +781,19 @@ function setupRealCatalog(){
       }
       info.append(identity,parts);
       const controls=node('div','','saved-build-controls');
-      const load=node('button','Cargar','part-jump');
+      const load=node('button','Cargar','part-jump real-saved-load');
       load.type='button';
       load.setAttribute('aria-label','Cargar montaje real: '+entry.name);
       load.addEventListener('click',()=>{
+        if(serializeRealBuildCode(chosen)===entry.code){
+          realSavedStatus.textContent='Ya estás usando este montaje.';
+          return;
+        }
+        const before={...chosen};
         setSelection({...state});
-        realSavedStatus.textContent='Montaje real cargado: '+entry.name+'.';
+        previousSavedLoad={before,entry};
+        syncSavedLoadUndo();
+        realSavedStatus.textContent='Montaje real cargado: '+entry.name+'. Puedes deshacer la carga.';
       });
       const copy=node('button','Enlace','part-jump');
       copy.type='button';
@@ -790,6 +816,7 @@ function setupRealCatalog(){
       return line;
     }));
     markCurrentRealSaved();
+    syncSavedLoadUndo();
     updateRealBuildDifferenceOptions();
   }
   realSavedForm.addEventListener('submit',event=>{

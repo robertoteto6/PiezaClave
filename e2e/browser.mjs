@@ -1312,6 +1312,46 @@ test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',a
   await catalog.getByRole('button',{name:/Elegir ASUS ROG STRIX B650E-I/}).click();
   await expect(status).toContainText('Sin conflictos');
 });
+test('deshacer una carga guardada recupera las piezas anteriores sin perder el contexto',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const saved=catalog.locator('#real-saved');
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto de prueba');
+  await saved.getByRole('button',{name:'Guardar montaje real',exact:true}).press('Enter');
+  const load=saved.getByRole('button',{name:'Cargar montaje real: Compacto de prueba'});
+  const undo=saved.getByRole('button',{name:'Deshacer carga',exact:true});
+  await load.press('Enter');
+  await expect(undo).toHaveCount(0);
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
+  await search.fill('MZ-V9P2T0BW');
+  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  const old=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
+  const compare=catalog.getByRole('button',{name:/Comparar ficha: Samsung 990 PRO 2 TB/});
+  await compare.press('Enter');
+  await load.press('Enter');
+  await expect(undo).toBeVisible();
+  await expect(load).toBeFocused();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await expect(compare).toHaveAttribute('aria-pressed','true');
+  await load.press('Enter');
+  await expect(undo).toBeVisible();
+  await undo.press('Enter');
+  await expect(load).toBeFocused();
+  await expect(undo).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'))).toBe(old);
+  await load.press('Enter');
+  await expect(undo).toBeVisible();
+  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  await expect(undo).toHaveCount(0);
+  await expect(compare).toHaveAttribute('aria-pressed','true');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
+
 test('las fichas guardadas identifican la caja, las piezas principales y el montaje en uso',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
