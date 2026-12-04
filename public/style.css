@@ -341,6 +341,9 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-summary-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .real-summary-actions button,.real-summary-actions a{min-height:44px}
 .real-summary-actions a{color:var(--mint);display:inline-flex;align-items:center;text-underline-offset:3px}
+.real-review-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.real-review-heading h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.real-review-heading .button{display:inline-flex;align-items:center;min-height:44px;font-size:.81rem;max-width:100%;overflow-wrap:anywhere}
 .real-checks{display:grid;gap:8px;margin-block:8px 14px}
 .real-check-head{display:grid;gap:2px;min-width:0;padding:10px 11px;border:1px solid #477268;border-radius:9px;background:#1a302f}
 .real-check-head .subtle{font-size:.77rem}

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.83 - en desarrollo
+
+- Desde la revisión del montaje puedes volver al catálogo conservando búsqueda, filtros y comparación. Si la ficha o el control anterior sigue disponible, recupera el foco; si no, vuelve al buscador.
+
 ## v0.82 - en desarrollo
 
 - El panel «Verifica antes de comprar» enlaza cada aviso con las fichas oficiales de las piezas implicadas o con la tabla de CPU y BIOS. Los datos pendientes siguen distinguiéndose de los conflictos.

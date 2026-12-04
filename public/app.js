@@ -515,6 +515,17 @@ render();
 
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
+  let lastCatalogFocus=null;
+  $('.real-browser').addEventListener('focusin',event=>{lastCatalogFocus=event.target;});
+  $('#real-review-return').addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const target=lastCatalogFocus?.isConnected&&lastCatalogFocus.getClientRects().length&&
+      !lastCatalogFocus.matches(':disabled')&&!lastCatalogFocus.closest('[inert]')?lastCatalogFocus:search;
+    try{history.replaceState(history.state,'','#real-search');}catch{return;}
+    event.preventDefault();
+    target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+    target.focus({preventScroll:true});
+  });
   const advanced=$('#real-advanced'), advancedToggle=$('#real-advanced-toggle'), advancedCount=$('#real-advanced-count');
   advanced.open=document.defaultView?.matchMedia?.('(min-width: 701px)').matches??true;
   const storage=$('#real-storage'), storageFilter=$('#real-storage-filter');

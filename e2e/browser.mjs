@@ -150,6 +150,39 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await review.press('Enter');
   await expect(page).toHaveURL(/#real-build-title$/);
 });
+test('volver de la revisión recupera el punto del catálogo y conserva la selección',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('MZ-V9P2T0BW');
+  const card=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  await card.press('Enter');
+  await card.focus();
+  const original=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
+  const check=catalog.getByRole('link',{name:'Ver comprobaciones',exact:true});
+  const back=catalog.getByRole('link',{name:'Volver al catálogo',exact:true});
+  await check.press('Enter');
+  await expect(page).toHaveURL(/#real-build-title$/);
+  await back.press('Enter');
+  await expect(card).toBeFocused();
+  await expect(card).toBeInViewport();
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  expect(await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'))).toBe(original);
+});
+
+test('la revisión abierta por enlace vuelve al buscador sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#real-build-title');
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByText(/1052 fichas documentadas/).waitFor();
+  await catalog.getByRole('link',{name:'Volver al catálogo',exact:true}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toBeInViewport();
+  await expect(page).toHaveURL(/#real-search$/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
+
 test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
