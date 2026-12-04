@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.49 - en desarrollo
+
+- Cinco cajas Fractal Design Meshify C y Define C más, incluidas variantes Mini, con límites por modelo. Un radiador superior puede exigir que RAM, disipadores y otros componentes sobre la placa no superen los 40 mm.
+
 ## v0.48 - en desarrollo
 
 - Las fuentes se pueden filtrar por formato físico y potencia nominal mínima. Se combinan con el filtro de compatibilidad; los vatios nominales por sí solos no confirman el encaje ni el cableado.

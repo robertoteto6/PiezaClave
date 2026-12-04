@@ -13,6 +13,16 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('las Fractal Mini no aceptan radiador frontal de 360 ni placa ATX',()=>{
+  const mini='fractal-define-mini-c-tg', large='fractal-define-c-tg';
+  const base={...realStarter,board:'msi-b550m-pro-vdh-wifi',cpu:'ryzen-5600',ram:'kingston-fury-16-3200',case:mini};
+  const front360='arctic-liquid-freezer-iii-360-black', aio240='arctic-liquid-freezer-iii-240-black';
+  assert.match(realChecks({...base,cooler:front360}).issues.join(' '),/no admite un radiador de 360 mm/);
+  assert.doesNotMatch(realChecks({...base,case:large,cooler:front360}).issues.join(' '),/no admite un radiador/);
+  assert.match(realChecks({...base,cooler:aio240}).warnings.join(' '),/superior: hasta 40 mm de altura para componentes en la placa/);
+  assert.match(realChecks({...base,board:'msi-b650-tomahawk-wifi',cooler:aio240}).issues.join(' '),/formato de la placa no cabe/);
+  assert.equal(filterRealParts('FD-CA-MESH-C-MINI-BKO-TGD','case')[0]?.spec.maxGpu,315);
+});
 test('distingue la suma nominal del grosor medido en plano para los AIO de 240 mm',()=>{
   const black='coolermaster-masterliquid-atmos-ii-240-black', white='coolermaster-masterliquid-atmos-ii-240-white';
   const compact={...realPresets.sff,case:'lianli-a4-h2ox5-black',cooler:black};

@@ -678,6 +678,17 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await expect(page.locator('#saved-build-list li')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('la caja Define Mini C muestra las condiciones de montaje superior',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('FD-CA-DEF-MINI-C-BK-TG');
+  await catalog.getByRole('button',{name:/Elegir Fractal Design Define Mini C Tempered Glass/}).click();
+  await search.fill('ACFRE00134A');
+  await catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 240/}).click();
+  await expect(catalog.locator('#real-checks')).toContainText('superior: hasta 40 mm de altura para componentes en la placa');
+});
 test('elige un AIO solo por posiciones de radiador y conserva el aviso de holgura',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

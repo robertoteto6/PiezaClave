@@ -123,6 +123,7 @@ function radiatorFit(cooler,box){
     }
     if(conflicts.length){failures.push(label+' ('+conflicts.join('; ')+')');continue;}
     positions.push(label);
+    if(box.radiatorPositionNotes?.[key])verified.push(box.radiatorPositionNotes[key]);
     if(verified.length||remaining.length)fitNotes.push(label+': '+[...verified,...(remaining.length?['sin documentar '+remaining.join(', ')]:[])].join('; '));
   }
   return {size,status:positions.length?'positions':'dimensions',positions,failures,fitNotes};
