@@ -546,6 +546,7 @@ function setupRealCatalog(){
   const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status');
   const differences=$('#real-compare-differences'), differencesLabel=$('#real-compare-differences-label');
   const compareNav=$('#real-compare-nav'), compareLeft=$('#real-compare-left'), compareRight=$('#real-compare-right');
+  const compareCurrent=$('#real-compare-current'),compareSwipe=$('#real-compare-swipe');
   for(const name of realBrands){const option=node('option',name);option.value=name;brand.append(option);}
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
@@ -891,6 +892,10 @@ function setupRealCatalog(){
     const field=node('th','Dato');field.scope='col';
     headings.append(field,...data.parts.map(part=>{
       const cell=node('th',partName(part));cell.scope='col';
+      if(chosen[part.type]===part.id){
+        cell.dataset.currentPart='';cell.tabIndex=-1;
+        cell.append(node('span','En mi montaje','real-compare-current-tag'));
+      }
       const remove=node('button','Quitar','button muted real-compare-remove');
       remove.type='button';remove.dataset.compareRemove=part.id;
       remove.setAttribute('aria-label','Quitar de comparación: '+partName(part));
@@ -955,6 +960,8 @@ function setupRealCatalog(){
   function updateCompareNav(){
     const remaining=compareTable.scrollWidth-compareTable.clientWidth;
     compareNav.hidden=comparison.hidden||remaining<2;
+    compareCurrent.hidden=!compareTable.querySelector('thead [data-current-part]');
+    compareSwipe.hidden=!compareCurrent.hidden;
     compareLeft.setAttribute('aria-disabled',String(compareTable.scrollLeft<2));
     compareRight.setAttribute('aria-disabled',String(remaining-compareTable.scrollLeft<2));
   }
@@ -966,6 +973,16 @@ function setupRealCatalog(){
       updateCompareNav();
     });
   }
+  compareCurrent.addEventListener('click',()=>{
+    const column=compareTable.querySelector('thead [data-current-part]');
+    const labels=compareTable.querySelector('thead th:first-child');
+    if(!column||!labels)return;
+    const inset=getComputedStyle(labels).position==='sticky'?labels.offsetWidth:0;
+    const left=column.getBoundingClientRect().left-compareTable.getBoundingClientRect().left-compareTable.clientLeft;
+    column.focus({preventScroll:true});
+    compareTable.scrollLeft+=left-inset;
+    updateCompareNav();
+  });
   compareTable.addEventListener('scroll',updateCompareNav,{passive:true});
   document.defaultView?.addEventListener('resize',updateCompareNav,{passive:true});
   function setCompareOpen(open){

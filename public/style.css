@@ -260,6 +260,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-compare-scroll table[data-three]{min-width:560px}
 .real-compare-nav{display:flex;align-items:center;gap:6px;margin-block:4px;padding-top:4px}
 .real-compare-nav span{margin-inline-end:auto;font-size:.81rem}
+#real-compare-current{margin-inline-end:auto;white-space:normal;text-align:start}
 .real-compare-nav .button{min-width:44px;min-height:44px}
 .real-compare-nav .button[aria-disabled="true"]{opacity:.55;cursor:default}
 .real-compare-scroll th,.real-compare-scroll td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
@@ -271,6 +272,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
   .real-compare-scroll table[data-multiple] thead tr>:first-child{background:#18232c}
 }
 .real-compare-scroll thead th{background:#18232c}
+.real-compare-scroll thead th[data-current-part]{background:#20332f}
+.real-compare-current-tag{display:block;width:fit-content;margin-top:5px;padding:2px 6px;border:1px solid #5a8b7b;border-radius:6px;color:var(--mint);font-size:.73rem;font-weight:700}
 .real-compare-scroll tbody tr:last-child>*{border-bottom:0}
 .real-compare-scroll a{color:var(--mint)}
 .real-compare-scroll ul{padding-inline-start:1.15rem;margin:6px 0 0}

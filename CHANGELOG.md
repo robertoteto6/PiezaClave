@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.77 - en desarrollo
+
+- La comparación marca la columna de la pieza que está en tu montaje. En pantallas estrechas puedes saltar directamente a ella sin reordenar ni cambiar las piezas.
+
 ## v0.76 - en desarrollo
 
 - Al buscar alternativas puedes añadir la pieza actual a la comparación aunque tus filtros no la muestren. No modifica tu montaje ni borra las piezas que ya estabas comparando.

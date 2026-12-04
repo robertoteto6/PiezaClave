@@ -447,10 +447,27 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
   await expect(evidence.nth(0)).toContainText('zócalos distintos');
   await expect(evidence.nth(1)).toContainText('En tu montaje');
+  const currentHeading=table.getByRole('columnheader',{name:/Ryzen 5 5600/});
+  await expect(currentHeading.getByText('En mi montaje',{exact:true})).toBeVisible();
+  await expect(table.getByText('En mi montaje',{exact:true})).toHaveCount(1);
+  if(isMobile){
+    const find=panel.getByRole('button',{name:'Ir a mi pieza',exact:true});
+    await find.press('Enter');
+    await expect(currentHeading).toBeFocused();
+    expect(await viewport.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+    const aligned=await viewport.evaluate(el=>{
+      const active=el.querySelector('[data-current-part]').getBoundingClientRect();
+      const labels=el.querySelector('thead th:first-child').getBoundingClientRect();
+      return active.left>=labels.right-1&&active.right<=el.getBoundingClientRect().right+1;
+    });
+    expect(aligned).toBe(true);
+  }
   const remove=panel.getByRole('button',{name:/Quitar de comparación: AMD Ryzen 5 5600/});
   await remove.click();
   await expect(panel.getByRole('button',{name:/Quitar de comparación: Intel Core i9-10900X/})).toBeFocused();
   await expect(table.getByRole('columnheader')).toHaveCount(3);
+  await expect(table.getByText('En mi montaje',{exact:true})).toHaveCount(0);
+  await expect(panel.getByRole('button',{name:'Ir a mi pieza',exact:true})).toBeHidden();
   await panel.getByRole('button',{name:'Cerrar',exact:true}).click();
   await expect(panel).toBeHidden();
   await expect(jump).toBeFocused();
