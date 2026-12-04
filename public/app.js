@@ -773,7 +773,7 @@ function setupRealCatalog(){
     realSavedStatus.textContent=saved?'Montaje real guardado: '+name+'.':'Guardado solo para esta sesión: el navegador no permite guardarlo en el dispositivo.';
   });
   drawRealSaved();
-  const clear=$('#real-clear');
+  const clear=$('#real-clear'), results=$('#real-results'), emptyAction=$('#real-empty-action');
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const replacementCurrent=$('#real-replace-current'), replacementStatus=$('#real-replace-status');
@@ -1249,8 +1249,32 @@ function setupRealCatalog(){
     page=Math.min(page,pages);
     const offset=(page-1)*realPageSize;
     const visible=matches.slice(offset,offset+realPageSize);
-    const result=matches.length===0?'No hay modelos que coincidan. Prueba otra búsqueda.':matches.length+(matches.length===1?' modelo documentado.':' modelos documentados.');
-    $('#real-results').textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
+    let result=matches.length+(matches.length===1?' modelo documentado.':' modelos documentados.');
+    let action='', actionLabel='';
+    if(!matches.length){
+      if(mode&&found.length){
+        const recoverable=mode==='strict'?found.filter(part=>checkCandidate(part.id)?.issues.length===0).length:0;
+        result='No hay modelos que pasen el filtro de compatibilidad. ';
+        if(recoverable){
+          result+=recoverable===1?'Una ficha no tiene conflictos detectados, pero quedan datos por comprobar.':
+            recoverable+' fichas no tienen conflictos detectados, pero quedan datos por comprobar.';
+          action='warn';actionLabel='Mostrar fichas con avisos';
+        }else{
+          result+=found.length===1?'Puedes consultar la ficha excluida y sus avisos.':
+            'Puedes consultar las '+found.length+' fichas excluidas y sus avisos.';
+          action='all';actionLabel='Ver también fichas excluidas';
+        }
+      }else if(search.value.trim()){
+        result='No hay modelos que coincidan. Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
+        action='query';actionLabel='Borrar solo la búsqueda';
+      }else{
+        result='No hay modelos con estos filtros. Quita un filtro activo o limpia todos para ampliar los resultados.';
+      }
+    }
+    emptyAction.hidden=!action;
+    emptyAction.dataset.action=action;
+    emptyAction.textContent=actionLabel;
+    results.textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
     $('#real-paging').hidden=pages===1;
     $('#real-page-label').textContent='Página '+page+' de '+pages;
     $('#real-prev').disabled=page===1;
@@ -1331,6 +1355,11 @@ function setupRealCatalog(){
     gpuLength.focus();
   });
   clear.addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
+  emptyAction.addEventListener('click',()=>{
+    const action=emptyAction.dataset.action;
+    if(action==='query'){search.value='';resetPage();search.focus();}
+    else if(action==='warn'||action==='all'){compatible.value=action==='warn'?'warn':'';resetPage();results.focus();}
+  });
   caseBuildFit.addEventListener('click',()=>{
     if(category.value!=='case')return;
     const {board,gpu}=caseBuildRequirements();

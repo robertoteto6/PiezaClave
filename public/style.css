@@ -186,7 +186,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-active-filters .real-filter-chip{display:flex;align-items:center;gap:.45rem;min-height:36px;padding:4px 10px;border-radius:20px;max-width:100%;font-size:.8rem;text-align:left}
 .real-filter-chip span:first-child{min-width:0;overflow-wrap:anywhere}
 .real-filter-chip span:last-child{flex:none;font-size:1.05rem}
-#real-clear[hidden]{display:none}
+#real-clear[hidden],#real-empty-action[hidden]{display:none}
+#real-empty-action{min-height:44px;text-align:left;white-space:normal}
 #real-compare-share-status:empty{display:none}
 #real-compare-share-link{width:100%;margin-bottom:10px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
 .real-paging{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.81rem}

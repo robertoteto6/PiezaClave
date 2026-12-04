@@ -84,6 +84,8 @@ Marca hasta tres fichas de la misma categoría. La comparación conserva las pie
 
 En las cajas, separa los tamaños nominales admitidos de los límites físicos y las condiciones de cada posición. Por ejemplo, ver 280 mm en la fila de radiadores superiores no confirma que quepa cualquier conjunto de ese tamaño. Si una ficha no publica el grosor con ventiladores, no se interpreta como espacio ilimitado. También se muestran las condiciones conocidas para la gráfica.
 
+Si no hay coincidencias, el catálogo distingue entre una búsqueda sin modelos y fichas ocultas por compatibilidad. «Mostrar fichas con avisos» conserva las que no presentan conflictos detectados, pero mantienen datos por comprobar. «Ver también fichas excluidas» desactiva solo la restricción de compatibilidad y conserva los avisos. «Borrar solo la búsqueda» no cambia los filtros ni tu montaje.
+
 ### Compartir una comparación de piezas
 
 Al comparar dos o tres fichas del mismo tipo puedes copiar un enlace con sus referencias internas. El enlace abre la tabla de especificaciones y no incluye el montaje, piezas guardadas ni precios. Los avisos de compatibilidad se calculan con el montaje del navegador que abre la comparación.

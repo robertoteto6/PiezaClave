@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.66 - en desarrollo
+
+- Cuando el catálogo se queda sin resultados, explica si los ocultó la comprobación de compatibilidad y permite ampliar solo ese filtro. También se puede borrar solo la búsqueda, sin perder categoría, otros filtros ni montaje.
+
 ## v0.65 - en desarrollo
 
 - Cuatro referencias NZXT H5 y H5 RGB+ de 2026 con datos oficiales. El configurador distingue el techo de malla del de cristal y comprueba por separado el grosor del radiador y del ventilador en el lateral.

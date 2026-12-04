@@ -817,6 +817,36 @@ test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async 
   expect(fits).toBeTruthy();
 });
 
+test('el estado sin resultados amplía solo la compatibilidad o la búsqueda',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:'AM5 · RTX 5070'}).click();
+  await showAdvancedFilters(catalog);
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const results=catalog.locator('#real-results');
+  const current=catalog.locator('#real-summary');
+  const original=await current.textContent();
+  await search.fill('GV-R9070GAMING OC-16GD');
+  await filter.selectOption('strict');
+  await expect(results).toContainText('Una ficha no tiene conflictos detectados');
+  await catalog.getByRole('button',{name:'Mostrar fichas con avisos',exact:true}).click();
+  await expect(filter).toHaveValue('warn');
+  await expect(results).toBeFocused();
+  await expect(search).toHaveValue('GV-R9070GAMING OC-16GD');
+  await expect(catalog.locator('#real-parts article')).toHaveCount(1);
+  await search.fill('TUF-RTX4090-O24G-GAMING');
+  await catalog.getByRole('button',{name:'Ver también fichas excluidas',exact:true}).click();
+  await expect(filter).toHaveValue('');
+  await expect(catalog.locator('#real-parts article').first()).toContainText(/no tiene todos|longitud|fuente/i);
+  await filter.selectOption('warn');
+  await search.fill('xyz-no-existe-prueba');
+  await catalog.getByRole('button',{name:'Borrar solo la búsqueda',exact:true}).click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(filter).toHaveValue('warn');
+  await expect(current).toHaveText(original);
+});
 test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
