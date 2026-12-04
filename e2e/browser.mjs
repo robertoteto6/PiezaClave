@@ -931,6 +931,29 @@ test('la comparación de fuentes distingue terminales de cables PCIe independien
   await expect(cable.getByRole('cell')).toHaveText(['1','2']);
   await expect(terminals.getByRole('cell')).toHaveText(['2','4']);
 });
+test('el filtro de fuente usa hueco y formato de la caja sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const before=await slots.allTextContents();
+  await showAdvancedFilters(catalog);
+  await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('psu');
+  const mode=catalog.getByRole('combobox',{name:'Hueco de la fuente en mi caja'});
+  const length=catalog.getByRole('spinbutton',{name:'Longitud máxima de la fuente (mm)'});
+  await mode.selectOption({label:'Formatos de mi caja · hasta 130 mm'});
+  await expect(mode.locator('option[value="bottom"]')).toBeDisabled();
+  await search.fill('ROG-LOKI-850P-SFX-L-GAMING');
+  const loki=catalog.getByText(/850 W · SFX-L modular · 125 mm/);
+  await expect(loki).toBeVisible();
+  await length.fill('124');
+  await expect(loki).toHaveCount(0);
+  await length.fill('125');
+  await expect(loki).toBeVisible();
+  expect(await slots.allTextContents()).toEqual(before);
+});
+
 test('el filtro SFX-L encuentra la Loki y separa SFX de 100 mm',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

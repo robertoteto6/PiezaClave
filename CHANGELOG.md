@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.62 - en desarrollo
+
+- El selector de fuentes filtra por longitud máxima y puede usar el formato y el hueco de tu caja. Si la ficha da un límite distinto con ventilador inferior, puedes aplicarlo. La medida del cuerpo no incluye el espacio que necesitan los cables.
+
 ## v0.61 - en desarrollo
 
 - Nueve fuentes compactas Lian Li SP y ASUS ROG Loki, con referencias, fondo y conectores documentados. El catálogo distingue SFX de SFX-L y no cuenta dos conectores de un mismo cable como dos cables independientes.

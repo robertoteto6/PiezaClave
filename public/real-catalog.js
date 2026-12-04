@@ -129,6 +129,11 @@ function radiatorFit(cooler,box){
   return {size,status:positions.length?'positions':'dimensions',positions,failures,fitNotes};
 }
 const casePsuForms=box=>box?.psuForms??(box?.psuForm?[box.psuForm]:[]);
+export function realPsuCaseLimits(selection){
+  const box=selectedSpec(selection,'case');
+  const positive=value=>Number.isFinite(value)&&value>0?value:null;
+  return {forms:casePsuForms(box),length:positive(box?.maxPsu),withBottomFan:positive(box?.maxPsuWithBottomFan)};
+}
 const clearanceFields=[
   ['gpu','length','maxGpu'],
   ['psu','length','maxPsu'],
@@ -376,7 +381,7 @@ function nominalStorageGb(part){
   const amount=Number(parsed[1].replace(',','.'))*(parsed[2].toUpperCase()==='TB'?1000:1);
   return Number.isFinite(amount)&&amount>0?amount:null;
 }
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules}={}){
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules,maxPsuLength,casePsuMode,casePsuLimit}={}){
   const validBoardForms=['ATX','mATX','Mini-ITX'];
   const formats=type==='board'&&Array.isArray(boardForms)?boardForms.filter(form=>validBoardForms.includes(form)):[];
   const socket=type==='board'&&['AM4','AM5','LGA1151','LGA1200','LGA1700','LGA1851'].includes(boardSocket)?boardSocket:null;
@@ -393,6 +398,10 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   const minGpuRoom=type==='case'&&Number.isFinite(caseMinGpuRoom)&&caseMinGpuRoom>=1?caseMinGpuRoom:null;
   const minWatts=type==='psu'&&Number.isFinite(minPsuWatts)&&minPsuWatts>0?minPsuWatts:null;
   const form=type==='psu'&&['ATX','SFX','SFX-L'].includes(psuForm)?psuForm:null;
+  const psuCase=type==='psu'&&['case','bottom'].includes(casePsuMode)?casePsuLimit:null;
+  const psuCaseForms=psuCase?.forms??[];
+  const validLength=value=>Number.isFinite(value)&&value>0?value:Infinity;
+  const psuMax=type==='psu'?Math.min(validLength(maxPsuLength),validLength(casePsuMode==='bottom'?psuCase?.withBottomFan:psuCase?.length)):Infinity;
   const minCapacity=type==='ssd'&&Number.isFinite(minStorageGb)&&minStorageGb>0?minStorageGb:null;
   const storageMatch=type==='ssd'&&Object.hasOwn(storageFilters,storage)?storageFilters[storage]:null;
   const maxLength=type==='gpu'&&Number.isFinite(gpuMaxLength)&&gpuMaxLength>=1?gpuMaxLength:null;
@@ -405,6 +414,8 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
     (minCapacity===null||(nominalStorageGb(p)??0)>=minCapacity)&&
     (minWatts===null||(Number.isFinite(p.spec?.watts)&&p.spec.watts>=minWatts))&&
     (form===null||p.spec?.form===form)&&
+    (!psuCaseForms.length||psuCaseForms.includes(p.spec?.form))&&
+    (psuMax===Infinity||(Number.isFinite(p.spec?.length)&&p.spec.length<=psuMax))&&
     (caseForm===null||p.spec?.forms?.includes(caseForm))&&
     (socket===null||p.spec?.socket===socket)&&(memory===null||p.spec?.memory===memory)&&
     (!formats.length||formats.includes(p.spec?.form))&&

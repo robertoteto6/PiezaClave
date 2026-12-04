@@ -93,6 +93,13 @@
                       <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
                     </select>
                   </label>
+                  <label id="real-psu-length-filter" hidden>Longitud máxima de la fuente (mm)
+                    <input id="real-psu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 125" aria-describedby="real-psu-fit-note">
+                  </label>
+                  <label id="real-psu-case-filter" hidden>Hueco de la fuente en mi caja
+                    <select id="real-psu-case" aria-describedby="real-psu-fit-note"><option value="">No usar medidas de la caja</option><option value="case" disabled>Usar formatos y límite nominal</option><option value="bottom" disabled>Con ventilador inferior</option></select>
+                  </label>
+                  <p id="real-psu-fit-note" class="subtle" hidden>El filtro usa las medidas publicadas del cuerpo de la fuente. Comprueba también el espacio que necesitan los cables.</p>
                   <label hidden id="real-board-socket-filter">Zócalo de la placa
                     <select id="real-board-socket"><option value="">Cualquier zócalo</option><option>AM4</option><option>AM5</option><option>LGA1151</option><option>LGA1200</option><option>LGA1700</option><option>LGA1851</option></select>
                   </label>

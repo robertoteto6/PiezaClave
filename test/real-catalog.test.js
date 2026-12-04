@@ -1,7 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
+
+test('el filtro de fuente combina longitud manual, formatos de caja y ventilador inferior',()=>{
+  const mini=realPsuCaseLimits({case:'coolermaster-nr200-black'});
+  assert.deepEqual(mini,{forms:['SFX','SFX-L'],length:130,withBottomFan:null});
+  const options={casePsuMode:'case',casePsuLimit:mini,minPsuWatts:850};
+  const ids=opts=>filterRealParts('','psu',opts).map(p=>p.id);
+  assert.ok(ids(options).includes('asus-rog-loki-850p'));
+  assert.ok(!ids(options).includes('corsair-rm850x-2024'));
+  assert.ok(!ids({...options,psuForm:'ATX'}).length);
+  assert.ok(!ids({...options,maxPsuLength:124.9}).includes('asus-rog-loki-850p'));
+  assert.ok(ids({...options,maxPsuLength:125}).includes('asus-rog-loki-850p'));
+  const box=realPsuCaseLimits({case:'bequiet-pure-base-501-dx-black'});
+  assert.deepEqual(box,{forms:['ATX'],length:200,withBottomFan:180});
+  const unknown=realPsuCaseLimits({case:'lianli-a4-h2ox5-black'});
+  assert.equal(unknown.length,null);
+  assert.ok(ids({casePsuMode:'case',casePsuLimit:unknown}).includes('asus-rog-loki-850p'));
+  assert.ok(!ids({casePsuMode:'case',casePsuLimit:unknown}).includes('corsair-rm850x-2024'));
+  const fixture={...box,length:165,withBottomFan:150};
+  assert.ok(ids({casePsuMode:'case',casePsuLimit:fixture}).includes('bequiet-pure-power-13m-850'));
+  assert.ok(!ids({casePsuMode:'bottom',casePsuLimit:fixture}).includes('bequiet-pure-power-13m-850'));
+});
 
 test('las fuentes compactas distinguen fondo, formato y el cable de 16 pines',()=>{
   const models=[

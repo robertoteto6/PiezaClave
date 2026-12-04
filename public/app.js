@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -520,7 +520,8 @@ function setupRealCatalog(){
   const storage=$('#real-storage'), storageFilter=$('#real-storage-filter');
   const storageCapacity=$('#real-storage-capacity'), storageCapacityFilter=$('#real-storage-capacity-filter');
   const psuForm=$('#real-psu-form'), psuWatts=$('#real-psu-watts');
-  const psuFilterElements=['#real-psu-form-filter','#real-psu-watts-filter'].map($);
+  const psuLength=$('#real-psu-length'), psuCase=$('#real-psu-case');
+  const psuFilterElements=['#real-psu-form-filter','#real-psu-watts-filter','#real-psu-length-filter','#real-psu-case-filter','#real-psu-fit-note'].map($);
   const boardSocket=$('#real-board-socket'), boardMemory=$('#real-board-memory'), boardForm=$('#real-board-form');
   const boardFit=$('#real-board-build-fit'), boardFitAction=$('#real-board-build-action');
   const boardFilterElements=['#real-board-socket-filter','#real-board-memory-filter','#real-board-form-filter','#real-board-filter-note'].map($);
@@ -1124,6 +1125,8 @@ function setupRealCatalog(){
       [storageCapacity,'Capacidad',storageCapacity.value&&option(storageCapacity)],
       [psuForm,'Formato de fuente',psuForm.value&&option(psuForm)],
       [psuWatts,'Potencia nominal',psuWatts.value&&option(psuWatts)],
+      [psuLength,'Longitud de fuente',psuLength.valueAsNumber>=1?formatRealMm(psuLength.valueAsNumber):''],
+      [psuCase,'Caja de mi PC',psuCase.value&&option(psuCase)],
       [gpuLength,'Longitud máxima',gpuLength.valueAsNumber>=1?formatRealMm(gpuLength.valueAsNumber):''],
       [boardSocket,'Zócalo de placa',boardSocket.value&&option(boardSocket)],
       [boardMemory,'Memoria de placa',boardMemory.value&&option(boardMemory)],
@@ -1177,7 +1180,14 @@ function setupRealCatalog(){
     if(storageFilter.hidden){storage.value='';storageCapacity.value='';}
     const isPsu=category.value==='psu';
     for(const element of psuFilterElements)element.hidden=!isPsu;
-    if(!isPsu){psuForm.value='';psuWatts.value='';}
+    const psuLimits=isPsu?realPsuCaseLimits(chosen):null;
+    const nominal=psuCase.querySelector('option[value="case"]'), bottom=psuCase.querySelector('option[value="bottom"]');
+    nominal.disabled=!psuLimits||(!psuLimits.forms.length&&psuLimits.length===null);
+    bottom.disabled=!psuLimits||psuLimits.withBottomFan===null;
+    nominal.textContent=psuLimits?.length?'Formatos de mi caja · hasta '+formatRealMm(psuLimits.length):'Solo formatos de mi caja (sin longitud documentada)';
+    bottom.textContent=psuLimits?.withBottomFan?'Con ventilador inferior · hasta '+formatRealMm(psuLimits.withBottomFan):'Con ventilador inferior (sin longitud documentada)';
+    if(!isPsu){psuForm.value='';psuWatts.value='';psuLength.value='';psuCase.value='';}
+    else if(psuCase.selectedOptions[0]?.disabled)psuCase.value='';
     const isBoard=category.value==='board';
     for(const element of boardFilterElements)element.hidden=!isBoard;
     const req=isBoard?boardBuildRequirements():{forms:[]};
@@ -1212,6 +1222,7 @@ function setupRealCatalog(){
       brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value,storage:storage.value,
       minStorageGb:storageCapacity.value?Number(storageCapacity.value):undefined,
       psuForm:psuForm.value,minPsuWatts:psuWatts.value?Number(psuWatts.value):undefined,
+      maxPsuLength:psuLength.valueAsNumber,casePsuMode:psuCase.value,casePsuLimit:psuLimits,
       gpuMaxLength:gpuLength.valueAsNumber,gpuConnector:gpuConnector.value,
       caseBoardForm:caseBoard.value,caseMinGpuRoom:caseGpu.valueAsNumber,
       boardSocket:boardSocket.value,boardMemory:boardMemory.value,
@@ -1285,7 +1296,7 @@ function setupRealCatalog(){
   const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
     replacementType=null;lastSwap=null;
-    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramModules.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
+    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';psuLength.value='';psuCase.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramModules.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
   }
@@ -1353,8 +1364,8 @@ function setupRealCatalog(){
     resetPage();
     ramHeight.focus();
   });
-  for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight])input.addEventListener('input',resetPage);
-  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
+  for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight,psuLength])input.addEventListener('input',resetPage);
+  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
