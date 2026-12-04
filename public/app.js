@@ -551,6 +551,10 @@ function setupRealCatalog(){
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
   const presetUndo=$('#real-preset-undo'), presetStatus=$('#real-preset-status');
+  const presetPreview=$('#real-preset-preview'), presetPreviewToggle=$('#real-preset-preview-toggle');
+  const presetChoice=$('#real-preset-preview-choice'), presetPreviewCount=$('#real-preset-preview-count');
+  const presetPreviewParts=$('#real-preset-preview-parts'), presetPreviewChecks=$('#real-preset-preview-checks');
+  const presetPreviewApply=$('#real-preset-preview-apply');
   let previousPresetSelection=null, lastPresetButton=null;
   let chosen=normalizeRealSelection();
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
@@ -1160,6 +1164,7 @@ function setupRealCatalog(){
       button.setAttribute('aria-pressed',String(active));
       button.querySelector('.real-preset-current').hidden=!active;
     }
+    if(presetPreview.open)showPresetPreview();
     const current=realChecks(chosen,{includeIssueDetails:true});
     showReplacement();
     showBuildSlots(current.issueDetails);
@@ -1555,13 +1560,62 @@ function setupRealCatalog(){
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
+  const presetName=button=>button.querySelector('strong').textContent;
+  function showPresetPreview(){
+    const diff=realBuildDiff(chosen,realPresets[presetChoice.value]);
+    if(!diff)return;
+    const {differences,total,checksB}=diff, count=differences.length;
+    presetPreviewCount.textContent=count===0?'Ya usas esta configuración.':
+      count===1?'Cambiaría 1 de '+total+' piezas.':'Cambiarían '+count+' de '+total+' piezas.';
+    presetPreviewParts.hidden=!count;
+    presetPreviewParts.replaceChildren(...differences.map(({type,from,to})=>{
+      const item=node('li'), values=node('div','','real-preset-preview-models');
+      for(const [label,part] of [['Actual',from],['Ejemplo',to]]){
+        const line=node('p');
+        line.append(node('span',label),node('span',partName(part)));
+        values.append(line);
+      }
+      item.append(node('strong',categories[type]),values);
+      return item;
+    }));
+    presetPreviewChecks.replaceChildren();
+    if(checksB.issues.length||checksB.warnings.length){
+      presetPreviewChecks.append(node('strong','Antes de montar este ejemplo'));
+      const list=node('ul');
+      list.append(...checksB.issues.map(note=>node('li','Incompatibilidad: '+note)),
+        ...checksB.warnings.map(note=>node('li','Por comprobar: '+note)));
+      presetPreviewChecks.append(list);
+    }
+    presetPreviewChecks.hidden=!presetPreviewChecks.childElementCount;
+    presetPreviewApply.disabled=!count||Boolean(checksB.issues.length);
+  }
+  for(const button of presetButtons){
+    const option=node('option',presetName(button));
+    option.value=button.dataset.realPreset;
+    presetChoice.append(option);
+  }
+  presetChoice.value='sff';
+  presetChoice.addEventListener('change',showPresetPreview);
+  presetPreview.addEventListener('toggle',()=>{if(presetPreview.open)showPresetPreview();});
+  $('#real-preset-preview-close').addEventListener('click',()=>{
+    presetPreview.open=false;
+    presetPreviewToggle.focus();
+  });
+  presetPreviewApply.addEventListener('click',()=>{
+    const button=presetButtons.find(item=>item.dataset.realPreset===presetChoice.value);
+    if(!button||presetPreviewApply.disabled)return;
+    presetPreview.open=false;
+    button.click();
+    button.focus();
+  });
+  presetPreview.hidden=false;
   for(const button of presetButtons)button.addEventListener('click',()=>{
     const preset=realPresets[button.dataset.realPreset];
     if(Object.entries(preset).every(([type,id])=>chosen[type]===id))return;
     const previous={...chosen};
     setSelection({...preset});
     previousPresetSelection=previous;lastPresetButton=button;
-    presetStatus.textContent='Ejemplo cargado: '+button.querySelector('strong').textContent+'.';
+    presetStatus.textContent='Ejemplo cargado: '+presetName(button)+'.';
     presetUndo.hidden=false;
   });
   presetUndo.addEventListener('click',()=>{

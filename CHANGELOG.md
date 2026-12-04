@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.81 - en desarrollo
+
+- La vista previa de montajes de ejemplo muestra qué piezas cambiarían y qué queda por comprobar, sin modificar la selección hasta que confirmas la carga.
+
 ## v0.80 - en desarrollo
 
 - Los ejemplos de montaje tienen nombres claros, muestran sus diferencias técnicas antes de cargarlos y marcan qué ejemplo está en uso. Cargar un ejemplo sigue siendo reversible.
