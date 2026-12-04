@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.73 - en desarrollo
+
+- «Volver a mi PC» te lleva a la tarjeta exacta de la pieza que estabas mirando. Si vuelves a abrir esa categoría, conservas la búsqueda y puedes deshacer el último cambio.
+
 ## v0.72 - en desarrollo
 
 - Las ocho tarjetas de montaje distinguen categoría, modelo y acción con iconos y una cuadrícula compacta. Marcan únicamente las piezas implicadas en un conflicto detectado.

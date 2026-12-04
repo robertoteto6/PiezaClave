@@ -777,7 +777,8 @@ function setupRealCatalog(){
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
-  const replacementUndo=$('#real-replace-undo');
+  const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back');
+  const slotId=type=>'real-slot-'+type;
   function showReplacement(){
     if(replacementType && category.value!==replacementType){
       replacementType=null;
@@ -792,6 +793,7 @@ function setupRealCatalog(){
     if(replacementReference.textContent!==part.reference)replacementReference.textContent=part.reference;
     const title='Cambiar pieza: '+categories[replacementType];
     if(replacementTitle.textContent!==title)replacementTitle.textContent=title;
+    replacementBack.setAttribute('href','#'+slotId(replacementType));
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
     replacementUndo.hidden=!lastSwap;
   }
@@ -1042,6 +1044,7 @@ function setupRealCatalog(){
         const change=node('button','','real-slot');
         change.type='button';
         change.dataset.type=type;
+        change.id=slotId(type);
         change.setAttribute('aria-controls','real-parts');
         const head=node('span','','real-slot-top');
         head.append(makeSlotIcon(type),node('span',categoryLabel));
@@ -1391,6 +1394,10 @@ function setupRealCatalog(){
     try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
   }
   function browseAlternatives(type){
+    if(replacementType===type&&category.value===type){
+      search.focus();
+      return;
+    }
     clearCatalogFilters();
     category.value=type;
     replacementType=type;

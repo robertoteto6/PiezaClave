@@ -137,7 +137,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-issue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px}
 .real-issue-actions .button{min-height:44px}
 .real-build-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 10px}
-.real-slot{display:grid;grid-template-rows:auto 1fr auto;gap:5px;min-height:92px;height:100%;width:100%;padding:8px 10px;border:1px solid #435260;border-radius:10px;background:#121b23;color:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}
+.real-slot{scroll-margin-block:14px;display:grid;grid-template-rows:auto 1fr auto;gap:5px;min-height:92px;height:100%;width:100%;padding:8px 10px;border:1px solid #435260;border-radius:10px;background:#121b23;color:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}
 .real-slot[aria-describedby]{border-color:#ad7462}
 .real-slot:hover,.real-slot:focus-visible,.real-slot[aria-current=true]{border-color:var(--mint);background:#192830}
 .real-slot[aria-current=true]{box-shadow:inset 3px 0 var(--mint)}
