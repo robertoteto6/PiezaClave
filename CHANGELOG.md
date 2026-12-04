@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.79 - en desarrollo
+
+- La navegación, el catálogo y los controles de montaje se redistribuyen con el texto ampliado. En móvil se evita el desplazamiento horizontal de la página sin quitar el de la tabla de comparación.
+
 ## v0.78 - en desarrollo
 
 - Al cambiar una pieza, puedes elegir una alternativa directamente desde la comparación y deshacer el cambio en la misma columna. La tabla distingue conflictos y comprobaciones pendientes sin borrar los filtros.

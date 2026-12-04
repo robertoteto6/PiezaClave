@@ -481,6 +481,52 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('el texto al 200% no ensancha la página ni atrapa los controles del montaje',async ({page,isMobile})=>{
+  await page.goto(url);
+  const skip=page.getByRole('link',{name:'Saltar al configurador'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const storage=catalog.getByRole('button',{name:/Cambiar Almacenamiento/});
+  await expect(storage).toBeVisible();
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  const fit=()=>page.evaluate(()=>{
+    const root=document.documentElement;
+    const clipped=[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>root.clientWidth+1&&!e.closest('.real-compare-scroll')).slice(0,8).map(e=>e.id||e.className||e.tagName);
+    return {extra:root.scrollWidth-root.clientWidth,clipped};
+  });
+  const expectFit=async()=>expect(await fit()).toEqual({extra:0,clipped:[]});
+  await expectFit();
+  if(isMobile){
+    const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
+    expect(await slots.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    const health=await catalog.locator('#real-builder-health').boundingBox();
+    const review=await catalog.getByRole('link',{name:'Comprobar el montaje',exact:true}).boundingBox();
+    expect(review.y).toBeGreaterThanOrEqual(health.y+health.height);
+  }
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await skip.press('Enter');
+  await expect(page).toHaveURL(/#real-builder$/);
+  await storage.press('Enter');
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const dock=catalog.getByRole('navigation',{name:'Accesos del catálogo real'});
+  await expect(search).toBeFocused();
+  const searchBox=await search.boundingBox(), dockBox=await dock.boundingBox();
+  expect(searchBox.y).toBeGreaterThanOrEqual(dockBox.y+dockBox.height);
+  await catalog.getByRole('button',{name:'Comparar pieza actual',exact:true}).press('Enter');
+  await search.fill('MZ-V9P2T0BW');
+  await catalog.getByRole('button',{name:/Comparar ficha: Samsung 990 PRO 2 TB/}).press('Enter');
+  await catalog.getByRole('button',{name:'Ver comparación',exact:true}).press('Enter');
+  await expectFit();
+  const comparison=catalog.getByRole('region',{name:/Comparación técnica/});
+  if(isMobile)expect(await comparison.getByRole('region',{name:'Tabla de especificaciones'}).evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+  const choose=comparison.getByRole('button',{name:'Elegir esta pieza: Samsung 990 PRO 2 TB',exact:true});
+  if(isMobile)await choose.tap({timeout:5000});else await choose.press('Enter');
+  await expect(storage).toContainText('Samsung 990 PRO 2 TB');
+  await comparison.getByRole('button',{name:'Deshacer cambio',exact:true}).press('Enter');
+  await expect(storage).toContainText('Samsung 990 PRO 1 TB');
+  await expect(choose).toBeFocused();
+  await expectFit();
+});
 test('elige y deshace desde la comparación sin perder el contexto',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
