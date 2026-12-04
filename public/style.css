@@ -133,6 +133,13 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-builder-health{margin:0;padding:4px 7px;border:1px solid var(--line);border-radius:6px;color:var(--mint);font-size:.77rem;font-weight:720}
 .real-builder-health[data-level="issue"]{color:#ffb59e;border-color:#78554a;background:#342623}
 .real-builder-health[data-level="pending"]{color:var(--warn);border-color:#705c43;background:#29251f}
+@media(max-width:540px){
+  .real-builder-head{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  .real-builder-health-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px;align-items:center}
+  .real-builder-health{width:fit-content;max-width:100%;overflow-wrap:anywhere;line-height:1.2}
+  .real-builder-check{justify-content:end;text-align:end;line-height:1.18;overflow-wrap:anywhere}
+  .real-builder>.subtle{margin-top:0;font-size:.81rem;line-height:1.3}
+}
 .real-issue-list{display:grid;gap:9px}
 .real-issue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px}
 .real-issue-actions .button{min-height:44px}

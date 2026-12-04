@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.75 - en desarrollo
+
+- La cabecera móvil deja más espacio a las ocho piezas. El estado del montaje y el acceso a la revisión van juntos, también si hay avisos o conflictos.
+
 ## v0.74 - en desarrollo
 
 - Acceso a guardar y cargar configuraciones desde «Monta tu PC», sin recorrer el catálogo. Las copias con nombre no se modifican al cambiar el montaje actual.

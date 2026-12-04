@@ -122,6 +122,34 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   if(isMobile)await expect(cartShort).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('la cabecera de montaje deja espacio para las piezas y mantiene visibles los avisos',async ({page,isMobile})=>{
+  await page.goto(url+'/#real-builder');
+  const health=page.locator('#real-builder-health');
+  const review=page.getByRole('link',{name:'Comprobar el montaje',exact:true});
+  await expect(health).toHaveText('Sin conflictos detectados');
+  async function checkLayout(){
+    const a=await health.boundingBox(), b=await review.boundingBox();
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    if(isMobile){
+      expect(a.x+a.width).toBeLessThanOrEqual(b.x);
+      expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThan(2);
+    }
+  }
+  await checkLayout();
+  const slots=page.getByRole('list',{name:'Piezas de mi PC'});
+  const bottom=slots.getByRole('button',{name:/Cambiar Disipador/});
+  await expect(bottom).toBeInViewport();
+  await page.getByRole('button',{name:/Mini-ITX · RTX 5070/}).click();
+  await expect(health).toHaveAttribute('data-level','pending');
+  await checkLayout();
+  const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('100-100000927BOX');
+  await page.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).click();
+  await expect(health).toHaveAttribute('data-level','issue');
+  await checkLayout();
+  await review.press('Enter');
+  await expect(page).toHaveURL(/#real-build-title$/);
+});
 test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
