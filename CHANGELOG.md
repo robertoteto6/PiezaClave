@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.67 - en desarrollo
+
+- Nueve variantes seleccionables Radeon RX 5500 XT, 5600 XT y 5700 XT de Gigabyte, MSI y Sapphire. Distingue dimensiones y conectores por modelo, y separa mínimo y recomendación de fuente en la Sapphire PULSE.
+
 ## v0.66 - en desarrollo
 
 - Cuando el catálogo se queda sin resultados, explica si los ocultó la comprobación de compatibilidad y permite ampliar solo ese filtro. También se puede borrar solo la búsqueda, sin perder categoría, otros filtros ni montaje.

@@ -11,7 +11,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
-| Tarjetas gráficas | 193 | 105 | 88 | 33 | 49 | 74 | 37 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
+| Tarjetas gráficas | 202 | 114 | 88 | 33 | 49 | 74 | 46 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
 | Placas base | 68 | 66 | 2 | 9 | 4 | 14 | 41 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 155 | 155 | 0 | 31 | 30 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |

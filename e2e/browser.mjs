@@ -1428,6 +1428,20 @@ test('las GTX de perfil bajo muestran sus dimensiones y se añaden al montaje',a
   await expect(catalog.locator('#real-checks')).not.toContainText('conector de alimentación juntos');
 });
 
+test('las Gigabyte RX 5600 XT conservan medidas distintas según la revisión',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('GV-R56XTGAMING OC-6GD');
+  await expect(catalog.locator('#real-parts article')).toHaveCount(2);
+  for(const id of ['gigabyte-rx5600xt-gaming-oc','gigabyte-rx5600xt-gaming-oc-r2']){
+    await catalog.locator('[data-compare-id="'+id+'"]').click();
+  }
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  await expect(panel.getByRole('row',{name:/^Grosor/}).getByRole('cell')).toHaveText(['49,55 mm','40,4 mm']);
+  await expect(panel.getByRole('row',{name:/^Longitud/}).getByRole('cell')).toHaveText(['279,85 mm','279,82 mm']);
+});
 test('el catálogo distingue las revisiones GTX 1650 D6 por SKU, medidas y cable',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

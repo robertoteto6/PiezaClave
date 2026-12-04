@@ -139,6 +139,18 @@ test('la comparación de cajas separa tamaños nominales de condiciones document
   assert.match(rows.get('Condiciones de espacio para gráfica')[0],/sin ventiladores ni radiador frontal/);
   assert.match(new Map(realComparison(['fractal-mood-black']).rows).get('Límites y condiciones · posición frontal')[0],/328 mm.*148 mm.*67 mm si el radiador mide más de 178 mm/);
 });
+test('las Radeon RX 5000 diferencian revisión, fuente y conector del ensamblador',()=>{
+  const models=['gigabyte-rx5600xt-gaming-oc','gigabyte-rx5600xt-gaming-oc-r2','sapphire-rx5700xt-pulse'];
+  const rows=new Map(realComparison(models).rows);
+  assert.deepEqual(rows.get('Grosor'),['49,55 mm','40,4 mm','46,5 mm']);
+  assert.deepEqual(rows.get('Conector de alimentación'),['8-pin','8-pin','8+6-pin']);
+  assert.deepEqual(rows.get('Criterio de esa potencia'),['Recomendación del fabricante','Recomendación del fabricante','Mínimo del fabricante']);
+  assert.equal(rows.get('Fuente recomendada adicional')[2],'650 W');
+  for(const [length, expected] of [[279.81,[]],[279.82,[models[1]]],[279.85,models.slice(0,2).reverse()]]){
+    assert.deepEqual(filterRealParts('GV-R56XTGAMING OC-6GD','gpu',{gpuMaxLength:length}).map(p=>p.id).sort(),[...expected].sort());
+  }
+  assert.equal(realProducts.find(p=>p.id==='msi-rx5700xt-gaming-x').spec.thickness,undefined);
+});
 test('las H5 de 2026 no confunden el techo de malla, el de cristal ni las dos cotas laterales',()=>{
   const models=['CC-H53FB-01','CC-H53FW-01','CC-H53FB-P1','CC-H53FW-P1'].map(ref=>realProducts.find(p=>p.reference===ref));
   assert.ok(models.every(p=>p.year===2026&&p.spec.maxGpu===420&&p.spec.maxCooler===172));
