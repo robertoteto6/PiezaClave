@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.84 - en desarrollo
+
+- La revisión de espacio y la comparación muestran el margen por altura y grosor de la gráfica, además del largo, cuando la caja documenta esos límites. Si falta la medida de la gráfica, no se presume que encaje. El espacio para el conector sigue pendiente de comprobación.
+
 ## v0.83 - en desarrollo
 
 - Desde la revisión del montaje puedes volver al catálogo conservando búsqueda, filtros y comparación. Si la ficha o el control anterior sigue disponible, recupera el foco; si no, vuelve al buscador.

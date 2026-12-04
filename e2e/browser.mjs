@@ -1800,6 +1800,34 @@ test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',
   await expect(status).not.toContainText('Incompatibilidades detectadas');
   await expect(status).toContainText('P3.50');
 });
+test('la revisión y la comparación distinguen los tres márgenes de GPU y los datos pendientes',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).press('Enter');
+  const list=catalog.locator('#real-clearance-list');
+  const thickness=list.getByRole('listitem').filter({hasText:'Tarjeta gráfica (grosor)'});
+  const height=list.getByRole('listitem').filter({hasText:'Tarjeta gráfica (altura)'});
+  await expect(height).toContainText('30 mm de margen nominal');
+  await expect(thickness).toContainText('9,4 mm de margen nominal');
+  await expect(thickness).toContainText('50,6 mm de pieza · 60 mm de límite');
+  await expect(catalog.locator('#real-checks')).toContainText('la gráfica y su conector de alimentación juntos');
+  await search.fill('11348-03-20G');
+  await catalog.getByRole('button',{name:/Comparar ficha: Sapphire PULSE Radeon RX 9070 XT/}).press('Enter');
+  await catalog.getByRole('button',{name:'Ver comparación',exact:true}).press('Enter');
+  await expect(catalog.getByRole('row',{name:/Espacio nominal en la caja/})).toContainText('Tarjeta gráfica (grosor): Supera el límite en 1,6 mm');
+  await catalog.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/}).press('Enter');
+  await expect(thickness).toContainText('Supera el límite en 1,6 mm');
+  await expect(thickness).toHaveAttribute('data-clearance','conflicto');
+  await search.fill('VENTUS 2X OC PLUS');
+  await catalog.getByRole('button',{name:/Elegir MSI GeForce RTX 5060 Ti 16G VENTUS 2X OC PLUS/}).press('Enter');
+  await expect(height).toContainText('Medidas no documentadas');
+  await expect(height).toContainText('156 mm de límite');
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).press('Enter');
+  await expect(height).toHaveCount(0);
+});
+
 test('el resumen señala la holgura exacta, un encaje justo y un exceso',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendientes',()=>{
+  const base=realPresets.sff, gpuRows=selection=>realClearances(selection,{gpuDimensions:true}).filter(row=>row.type==='gpu');
+  assert.equal(realClearances(base).length,3);
+  assert.deepEqual(gpuRows(base).map(row=>[row.dimension??'length',row.sizeMm,row.limitMm,row.marginMm]),[
+    ['length',249,330,81],['height',126,156,30],['thickness',50.6,60,9.4]
+  ]);
+  assert.equal(gpuRows(realPresets.am5).length,1);
+  const pending=gpuRows({...base,gpu:'msi-5060ti-ventus-oc-plus'}).find(row=>row.dimension==='height');
+  assert.equal(pending.limitMm,156);
+  assert.equal(pending.sizeMm,null);
+  assert.equal(pending.marginMm,null);
+  assert.equal(pending.status,'no-documentado');
+  assert.equal(gpuRows({...base,gpu:'sapphire-pulse-rx9070xt'}).find(row=>row.dimension==='thickness').marginMm,-1.6);
+});
+
 test('los avisos detallados mantienen mensaje y orden y apuntan a las piezas elegidas',()=>{
   const build={...realPresets.sff};
   const plain=realChecks(build);

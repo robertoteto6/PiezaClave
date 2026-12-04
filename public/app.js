@@ -1045,10 +1045,11 @@ function setupRealCatalog(){
     compareIds=[];clearComparisonShare();showComparison(true);search.focus();
   });
   function clearanceEntries(selection){
-    const base=realClearances(selection).map(row=>({...row,label:row.type==='gpu'?'Tarjeta gráfica (longitud)':categories[row.type]}));
+    const base=realClearances(selection,{gpuDimensions:true}).map(row=>({...row,label:row.type==='gpu'
+      ?'Tarjeta gráfica ('+({height:'altura',thickness:'grosor'}[row.dimension]??'longitud')+')':categories[row.type]}));
     const withFan=realClearances(selection,{bottomFan:true}).find(row=>row.type==='psu');
     if(withFan.limitMm!==null){
-      base.splice(2,0,{...withFan,label:'Fuente con ventilador inferior'});
+      base.splice(base.findIndex(row=>row.type==='psu')+1,0,{...withFan,label:'Fuente con ventilador inferior'});
     }
     return base;
   }

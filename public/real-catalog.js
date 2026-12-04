@@ -141,9 +141,14 @@ const clearanceFields=[
   ['cooler','height','maxCooler']
 ];
 const millimeters=value=>Number.isFinite(value)&&value>=0?value:null;
-export function realClearances(selection,{bottomFan=false}={}){
+export function realClearances(selection,{bottomFan=false,gpuDimensions=false}={}){
   const box=selectedSpec(selection,'case');
-  return clearanceFields.map(([type,sizeKey,limitKey])=>{
+  const gpuFields=gpuDimensions?[
+    ['gpu','height','maxGpuHeight'],
+    ['gpu','thickness','maxGpuThickness']
+  ].filter(([, ,limit])=>millimeters(box?.[limit])!==null):[];
+  const fields=[clearanceFields[0],...gpuFields,...clearanceFields.slice(1)];
+  return fields.map(([type,sizeKey,limitKey])=>{
     const spec=selectedSpec(selection,type);
     if(type==='cooler'&&spec?.radiatorClass)return {type,sizeMm:null,limitMm:null,marginMm:null,status:'radiador'};
     const sizeMm=millimeters(spec?.[sizeKey]);
@@ -152,7 +157,7 @@ export function realClearances(selection,{bottomFan=false}={}){
     const status=type==='psu'&&spec?.form&&formats.length&&!formats.includes(spec.form)?'formato':
       sizeMm===null||limitMm===null?'no-documentado':'medido';
     const marginMm=status==='medido'?Number((limitMm-sizeMm).toFixed(2)):null;
-    return {type,sizeMm,limitMm,marginMm,status};
+    return {type,sizeMm,limitMm,marginMm,status,...(type==='gpu'&&sizeKey!=='length'?{dimension:sizeKey}:{})};
   });
 }
 const clearanceNumber=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
