@@ -93,6 +93,16 @@
                       <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
                     </select>
                   </label>
+                  <label for="real-case-board" id="real-case-board-filter" hidden>Formato de placa que admite la caja
+                    <select id="real-case-board"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option></select>
+                  </label>
+                  <label for="real-case-gpu" id="real-case-gpu-filter" hidden>Espacio mínimo para la gráfica (mm)
+                    <input id="real-case-gpu" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 320" aria-describedby="real-case-filter-note">
+                  </label>
+                  <div id="real-case-build-action" hidden>
+                    <button id="real-case-build-fit" type="button" class="button muted" aria-describedby="real-case-filter-note">Usar medidas de mi PC</button>
+                  </div>
+                  <p id="real-case-filter-note" class="subtle" hidden>El hueco indicado es el máximo documentado. Un radiador frontal u otros accesorios pueden reducirlo. Comprueba también el alto y el grosor de la gráfica.</p>
                   <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
                     <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
                   </label>

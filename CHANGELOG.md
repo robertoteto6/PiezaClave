@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.50 - en desarrollo
+
+- Las cajas se pueden filtrar por el formato de placa admitido y la longitud de gráfica que necesitas. Puedes tomar ambas medidas de tu montaje sin cambiar ninguna pieza. El límite es nominal: revisa radiadores y otras dimensiones antes de comprar.
+
 ## v0.49 - en desarrollo
 
 - Cinco cajas Fractal Design Meshify C y Define C más, incluidas variantes Mini, con límites por modelo. Un radiador superior puede exigir que RAM, disipadores y otros componentes sobre la placa no superen los 40 mm.

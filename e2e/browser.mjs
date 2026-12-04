@@ -756,6 +756,37 @@ test('el filtro de fuente combina potencia y formato sin cambiar las piezas',asy
   await expect(watts).toHaveValue('');
   expect(await slots.allTextContents()).toEqual(initial);
 });
+test('la caja se filtra con las medidas del montaje sin modificar sus piezas',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const initial=await slots.allTextContents();
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const form=catalog.getByRole('combobox',{name:'Formato de placa que admite la caja'});
+  const room=catalog.getByRole('spinbutton',{name:'Espacio mínimo para la gráfica (mm)'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await showAdvancedFilters(catalog);
+  await expect(form).toBeHidden();
+  await type.selectOption('case');
+  await catalog.getByRole('button',{name:'Usar medidas de mi PC'}).click();
+  await expect(form).toHaveValue('mATX');
+  await expect(room).toHaveValue('249');
+  await expect(room).toBeFocused();
+  await search.fill('FD-CA-MESH-C-MINI-BKO-TGD');
+  await expect(catalog.getByRole('button',{name:/Elegir Fractal Design Meshify C Mini/})).toBeVisible();
+  await room.fill('315.1');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await catalog.getByRole('button',{name:/Quitar filtro Hueco mínimo para gráfica/}).click();
+  await expect(catalog.getByRole('button',{name:/Elegir Fractal Design Meshify C Mini/})).toBeVisible();
+  await form.selectOption('ATX');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await type.selectOption('ssd');
+  await expect(form).toBeHidden();
+  await type.selectOption('case');
+  await expect(form).toHaveValue('');
+  await expect(room).toHaveValue('');
+  expect(await slots.allTextContents()).toEqual(initial);
+});
 test('dos fuentes con cuatro terminales muestran distinta evidencia de cables independientes',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

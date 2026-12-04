@@ -475,6 +475,15 @@ test('potencia mínima y formato solo acotan fuentes con esos datos documentados
   assert.ok(all.length>1&&all.every(p=>p.spec.form==='ATX'&&Number.isFinite(p.spec.watts)&&p.spec.watts>=850));
   assert.equal(filterRealParts('ryzen 5 7600','cpu',{psuForm:'SFX',minPsuWatts:1500})[0]?.id,'ryzen-7600');
 });
+test('el filtro de caja combina formato documentado y hueco nominal sin redondear',()=>{
+  const models=(query,filters)=>filterRealParts(query,'case',filters).map(part=>part.id);
+  const mini='FD-CA-MESH-C-MINI-BKO-TGD';
+  assert.deepEqual(models(mini,{caseBoardForm:'ATX',caseMinGpuRoom:300}),[]);
+  assert.deepEqual(models(mini,{caseBoardForm:'mATX',caseMinGpuRoom:315}),['fractal-meshify-c-mini-dark-tg']);
+  assert.deepEqual(models(mini,{caseBoardForm:'mATX',caseMinGpuRoom:315.1}),[]);
+  assert.deepEqual(models(mini,{caseBoardForm:'Mini-ITX',caseMinGpuRoom:0}),['fractal-meshify-c-mini-dark-tg']);
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{caseBoardForm:'ATX',caseMinGpuRoom:999})[0]?.id,'ryzen-7600');
+});
 test('las fuentes modulares distinguen cuatro terminales de cuatro cables independientes',()=>{
   const models=['corsair-rm750x-2024','corsair-rm850x-2024','corsair-rm1000x-2024','bequiet-pure-power-13m-1000'].map(id=>realProducts.find(p=>p.id===id));
   const specs=models.map(p=>p.spec);
