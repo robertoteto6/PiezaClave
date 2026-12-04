@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.74 - en desarrollo
+
+- Acceso a guardar y cargar configuraciones desde «Monta tu PC», sin recorrer el catálogo. Las copias con nombre no se modifican al cambiar el montaje actual.
+
 ## v0.73 - en desarrollo
 
 - «Volver a mi PC» te lleva a la tarjeta exacta de la pieza que estabas mirando. Si vuelves a abrir esa categoría, conservas la búsqueda y puedes deshacer el último cambio.

@@ -656,6 +656,8 @@ function setupRealCatalog(){
 
   const realSavedKey='piezaclave-real-builds-v1';
   const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
+  const realSavedPanel=$('#real-saved');
+  $('#real-saved-jump').addEventListener('click',()=>{realSavedPanel.open=true;});
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
   const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');

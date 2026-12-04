@@ -149,6 +149,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-slot-status{color:#ffb59e;font-weight:650}
 .real-builder-presets{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;font-size:.8rem;color:var(--sub)}
 .real-builder-presets .button,.real-preset-feedback .button{min-height:44px}
+.real-builder-saved,.real-saved-return{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-size:.82rem;text-underline-offset:3px}
+.real-builder-saved{margin-inline-start:auto;scroll-margin-block:14px}
+.real-saved-return{margin-inline-end:10px}
+@media(max-width:750px){.real-builder-saved{margin-inline-start:0}}
 .real-preset-feedback{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:.8rem}
 .real-preset-feedback p{margin:0}
 .real-workspace{margin-top:8px}

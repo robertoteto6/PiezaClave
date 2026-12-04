@@ -122,6 +122,34 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   if(isMobile)await expect(cartShort).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',async ({page,isMobile})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const shortcut=catalog.getByRole('link',{name:'Guardar o cargar un montaje'});
+  const saved=catalog.locator('#real-saved'), title=saved.locator('summary');
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('RTX 5070');
+  if(isMobile)await shortcut.tap();
+  else await shortcut.press('Enter');
+  await expect(page).toHaveURL(/#real-saved-title$/);
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
+  await page.keyboard.press('Tab');
+  await expect(name).toBeFocused();
+  await name.fill('Mi configuración AM5');
+  await saved.getByRole('button',{name:'Guardar montaje real'}).click();
+  const load=saved.getByRole('button',{name:'Cargar montaje real: Mi configuración AM5'});
+  await expect(load).toBeVisible();
+  await saved.getByRole('link',{name:'Volver a Monta tu PC'}).press('Enter');
+  await expect(shortcut).toBeFocused();
+  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await shortcut.press('Enter');
+  await load.click();
+  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(search).toHaveValue('RTX 5070');
+  await expect(saved.getByRole('link',{name:'Comparar configuraciones guardadas'})).toBeVisible();
+});
 test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtros',async ({page})=>{
   await page.goto(url);
   const catalog=page.getByRole('region',{name:'Componentes reales'});
