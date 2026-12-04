@@ -521,6 +521,10 @@ function setupRealCatalog(){
   const storageCapacity=$('#real-storage-capacity'), storageCapacityFilter=$('#real-storage-capacity-filter');
   const psuForm=$('#real-psu-form'), psuWatts=$('#real-psu-watts');
   const psuFilterElements=['#real-psu-form-filter','#real-psu-watts-filter'].map($);
+  const coolingKind=$('#real-cooling-kind'), coolerHeight=$('#real-cooler-height'), radiatorSize=$('#real-radiator-size');
+  const coolingKindFilter=$('#real-cooling-kind-filter'), coolerHeightFilter=$('#real-cooler-height-filter');
+  const radiatorFilters=['#real-radiator-size-filter','#real-radiator-size-note'].map($);
+  const coolerCaseAction=$('#real-cooler-case-action'), coolerCaseLimit=$('#real-cooler-case-limit'), coolerHeightNote=$('#real-cooler-height-note');
   const caseBoard=$('#real-case-board'), caseGpu=$('#real-case-gpu');
   const caseBuildAction=$('#real-case-build-action'), caseBuildFit=$('#real-case-build-fit');
   const caseFilterElements=['#real-case-board-filter','#real-case-gpu-filter','#real-case-filter-note'].map($);
@@ -977,6 +981,10 @@ function setupRealCatalog(){
       gpu:Number.isFinite(length)&&length>=1?length:null
     };
   }
+  function caseCoolerLimit(){
+    const limit=realById.get(chosen.case)?.spec?.maxCooler;
+    return Number.isFinite(limit)&&limit>0?limit:null;
+  }
   function caseGpuLimit(){
     const limit=realById.get(chosen.case)?.spec?.maxGpu;
     return Number.isFinite(limit)&&limit>0?limit:null;
@@ -1010,6 +1018,10 @@ function setupRealCatalog(){
   function showSelection(){
     const caseLimit=category.value==='gpu'?caseGpuLimit():null;
     gpuCaseAction.hidden=caseLimit===null;
+    const coolerLimit=category.value==='cooler'&&coolingKind.value!=='liquid'?caseCoolerLimit():null;
+    coolerCaseAction.hidden=coolerLimit===null;
+    coolerHeightNote.hidden=coolerHeightFilter.hidden&&coolerCaseAction.hidden;
+    if(coolerLimit!==null)coolerCaseLimit.textContent='Usar el límite de altura de mi caja: '+formatRealMm(coolerLimit);
     const {board,gpu}=caseBuildRequirements();
     caseBuildAction.hidden=category.value!=='case'||(!board&&gpu===null);
     if(caseLimit!==null)gpuCaseLimit.textContent='Usar el límite nominal de mi caja: '+formatRealMm(caseLimit);
@@ -1090,6 +1102,9 @@ function setupRealCatalog(){
       [psuForm,'Formato de fuente',psuForm.value&&option(psuForm)],
       [psuWatts,'Potencia nominal',psuWatts.value&&option(psuWatts)],
       [gpuLength,'Longitud máxima',gpuLength.valueAsNumber>=1?formatRealMm(gpuLength.valueAsNumber):''],
+      [coolingKind,'Refrigeración',coolingKind.value&&option(coolingKind)],
+      [coolerHeight,'Altura de serie',coolerHeight.valueAsNumber>=1?formatRealMm(coolerHeight.valueAsNumber):''],
+      [radiatorSize,'Radiador',radiatorSize.value&&option(radiatorSize)],
       [caseBoard,'Placa admitida',caseBoard.value&&option(caseBoard)],
       [caseGpu,'Hueco mínimo para gráfica',caseGpu.valueAsNumber>=1?formatRealMm(caseGpu.valueAsNumber):''],
       [gpuConnector,'Conector',gpuConnector.value&&option(gpuConnector)],
@@ -1133,6 +1148,14 @@ function setupRealCatalog(){
     const isPsu=category.value==='psu';
     for(const element of psuFilterElements)element.hidden=!isPsu;
     if(!isPsu){psuForm.value='';psuWatts.value='';}
+    const isCooler=category.value==='cooler';
+    coolingKindFilter.hidden=!isCooler;
+    if(!isCooler)coolingKind.value='';
+    coolerHeightFilter.hidden=coolingKind.value!=='air';
+    if(coolerHeightFilter.hidden)coolerHeight.value='';
+    const liquid=coolingKind.value==='liquid';
+    for(const element of radiatorFilters)element.hidden=!liquid;
+    if(!liquid)radiatorSize.value='';
     const isCase=category.value==='case';
     for(const element of caseFilterElements)element.hidden=!isCase;
     if(!isCase){caseBoard.value='';caseGpu.value='';}
@@ -1144,7 +1167,8 @@ function setupRealCatalog(){
       minStorageGb:storageCapacity.value?Number(storageCapacity.value):undefined,
       psuForm:psuForm.value,minPsuWatts:psuWatts.value?Number(psuWatts.value):undefined,
       gpuMaxLength:gpuLength.valueAsNumber,gpuConnector:gpuConnector.value,
-      caseBoardForm:caseBoard.value,caseMinGpuRoom:caseGpu.valueAsNumber
+      caseBoardForm:caseBoard.value,caseMinGpuRoom:caseGpu.valueAsNumber,
+      coolingKind:coolingKind.value,maxAirHeight:coolerHeight.valueAsNumber,radiatorSize:Number(radiatorSize.value)
     });
     const mode=compatible.value;
     const matches=mode?found.filter(part=>{
@@ -1211,7 +1235,7 @@ function setupRealCatalog(){
   const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
     replacementType=null;lastSwap=null;
-    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';caseBoard.value='';caseGpu.value='';gpuLength.value='';gpuConnector.value='';
+    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
   }
@@ -1255,8 +1279,16 @@ function setupRealCatalog(){
     resetPage();
     (gpu===null?caseBoard:caseGpu).focus();
   });
-  for(const input of [search,gpuLength,caseGpu])input.addEventListener('input',resetPage);
-  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
+  coolerCaseLimit.addEventListener('click',()=>{
+    const limit=category.value==='cooler'&&coolingKind.value!=='liquid'?caseCoolerLimit():null;
+    if(limit===null)return;
+    coolingKind.value='air';
+    coolerHeight.value=String(limit);
+    resetPage();
+    coolerHeight.focus();
+  });
+  for(const input of [search,gpuLength,caseGpu,coolerHeight])input.addEventListener('input',resetPage);
+  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});

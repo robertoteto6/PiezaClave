@@ -93,6 +93,20 @@
                       <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
                     </select>
                   </label>
+                  <label id="real-cooling-kind-filter" hidden>Tipo de refrigeración
+                    <select id="real-cooling-kind"><option value="">Cualquier tipo</option><option value="air">Aire</option><option value="liquid">Líquida (AIO)</option></select>
+                  </label>
+                  <label id="real-cooler-height-filter" hidden>Altura máxima de serie (mm)
+                    <input id="real-cooler-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 155" aria-describedby="real-cooler-height-note">
+                  </label>
+                  <div id="real-cooler-case-action" hidden>
+                    <button id="real-cooler-case-limit" class="button muted" type="button" aria-describedby="real-cooler-height-note">Usar el límite de altura de mi caja</button>
+                  </div>
+                  <p id="real-cooler-height-note" class="subtle" hidden>La altura es la del montaje de serie. Si tienes que subir un ventilador para dejar sitio a la RAM, el disipador ocupará más.</p>
+                  <label id="real-radiator-size-filter" hidden>Tamaño nominal del radiador
+                    <select id="real-radiator-size" aria-describedby="real-radiator-size-note"><option value="">Cualquier tamaño</option><option value="240">240 mm</option><option value="280">280 mm</option><option value="360">360 mm</option></select>
+                  </label>
+                  <p id="real-radiator-size-note" class="subtle" hidden>El tamaño nominal no es la longitud real. Comprueba el espacio de montaje y el grosor con ventiladores.</p>
                   <label for="real-case-board" id="real-case-board-filter" hidden>Formato de placa que admite la caja
                     <select id="real-case-board"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option></select>
                   </label>

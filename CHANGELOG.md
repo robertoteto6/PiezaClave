@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.52 - en desarrollo
+
+- El selector de refrigeración separa aire y líquida. Puedes filtrar por altura de serie, tomar el límite de altura de tu caja o buscar radiadores por su tamaño nominal. El configurador mantiene las comprobaciones de RAM y de montaje de radiadores.
+
 ## v0.51 - en desarrollo
 
 - Siete disipadores de aire configurables más: be quiet! Pure Rock 3, Pro 3 y Slim 3, y dos Noctua chromax.black. La altura y los zócalos se comprueban por referencia: el Slim 3 mide 127 mm y no hereda los anclajes Intel del Slim 2.

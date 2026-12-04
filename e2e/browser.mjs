@@ -458,6 +458,43 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('los filtros de refrigeración usan la altura de la caja y separan los radiadores',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const initial=await slots.allTextContents();
+  const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const kind=catalog.getByRole('combobox',{name:'Tipo de refrigeración'});
+  const height=catalog.getByRole('spinbutton',{name:'Altura máxima de serie (mm)'});
+  const size=catalog.getByRole('combobox',{name:'Tamaño nominal del radiador'});
+  await showAdvancedFilters(catalog);
+  await expect(kind).toBeHidden();
+  await category.selectOption('cooler');
+  await catalog.getByRole('button',{name:'Usar el límite de altura de mi caja: 155 mm'}).click();
+  await expect(kind).toHaveValue('air');
+  await expect(height).toHaveValue('155');
+  await expect(height).toBeFocused();
+  await search.fill('BK043');
+  await expect(catalog.getByRole('button',{name:/Elegir be quiet! Pure Rock Pro 3 LX/})).toBeVisible();
+  await search.fill('NH-U12A chromax.black');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await kind.selectOption('liquid');
+  await expect(height).toBeHidden();
+  await size.selectOption('280');
+  await search.fill('ACFRE00135A');
+  await expect(catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 280 negra/})).toBeVisible();
+  await size.selectOption('240');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await kind.selectOption('air');
+  await expect(height).toHaveValue('');
+  await expect(size).toBeHidden();
+  await category.selectOption('case');
+  await category.selectOption('cooler');
+  await expect(kind).toHaveValue('');
+  expect(await slots.allTextContents()).toEqual(initial);
+});
 test('el montaje compacto distingue un disipador al límite de otro demasiado alto',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

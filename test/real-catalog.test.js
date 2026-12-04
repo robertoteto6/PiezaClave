@@ -13,6 +13,15 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('separa cotas de aire de la clase nominal de radiador',()=>{
+  const models=(query,filters)=>filterRealParts(query,'cooler',filters).map(part=>part.reference);
+  assert.deepEqual(models('BK043',{coolingKind:'air',maxAirHeight:155}),['BK043']);
+  assert.deepEqual(models('BK043',{coolingKind:'air',maxAirHeight:154.9}),[]);
+  assert.deepEqual(models('ACFRE00135A',{coolingKind:'air',maxAirHeight:360}),[]);
+  assert.deepEqual(models('ACFRE00135A',{coolingKind:'liquid',radiatorSize:280}),['ACFRE00135A']);
+  assert.deepEqual(models('ACFRE00135A',{coolingKind:'liquid',radiatorSize:240}),[]);
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{coolingKind:'air',maxAirHeight:1})[0]?.id,'ryzen-7600');
+});
 test('los Pure Rock y Noctua usan cotas y zócalos de la referencia exacta',()=>{
   const models=['BK039','BK040','BK042','BK043','BK047','NH-D12L chromax.black','NH-U12A chromax.black'];
   const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));
