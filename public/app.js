@@ -704,7 +704,7 @@ function setupRealCatalog(){
     const diff=a&&b?realBuildDiff(a.state,b.state):null;
     if(!diff)return;
     const count=diff.differences.length;
-    diffSummary.textContent=count?count+' de '+diff.total+' categorías cambian.':'No cambia ninguna pieza.';
+    diffSummary.textContent=count===0?'No cambia ninguna pieza.':count===1?'Cambia 1 de '+diff.total+' categorías.':count+' de '+diff.total+' categorías cambian.';
     const shortcuts=[];
     diffParts.replaceChildren(...diff.differences.map(({type,from,to})=>{
       const item=node('li'), pair=node('dl','','real-diff-pair');

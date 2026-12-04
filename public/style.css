@@ -386,11 +386,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-diff-part-title:focus{outline:2px solid var(--mint);outline-offset:2px;border-radius:3px}
 #real-diff-parts li{padding:7px 0;border-bottom:1px solid var(--line);font-size:.85rem;overflow-wrap:anywhere}
 .real-diff-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 0}
-.real-diff-pair dt{color:var(--sub);font-weight:700}
+.real-diff-pair dt{color:var(--sub);font-weight:700;overflow-wrap:anywhere}
 .real-diff-pair dd{margin:0;overflow-wrap:anywhere}
 .real-diff-pair dd small{display:block;margin:2px 0 0}
 #real-diff-checks>details{padding:6px 0;border-bottom:1px solid var(--line);font-size:.84rem}
-#real-diff-checks ul{overflow-wrap:anywhere}
+#real-diff-checks summary,#real-diff-checks ul{overflow-wrap:anywhere}
 .real-saved .save-build-fields{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:6px}
 #real-saved-form label{display:block;color:var(--sub);margin:7px 0 5px}
 #real-saved-form button{min-height:44px}

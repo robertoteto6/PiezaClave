@@ -1425,10 +1425,15 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await mini.click();
   await expect(diff.locator('#real-diff-summary')).toContainText('7 de 8');
   await expect(mini).toHaveAttribute('aria-pressed','true');
+  const longName='P'.repeat(40);
+  await save(longName);
+  await a.selectOption('saved:'+longName.toLowerCase());
+  await expect(diff.getByRole('heading',{name:'Caja',exact:true}).locator('..')).toContainText(longName);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
   await page.reload();
   await expect(mini).toHaveAttribute('aria-pressed','true');
   await diff.getByText('Comparar montajes reales',{exact:true}).click();
-  await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(3);
+  await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
 test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async ({page})=>{
