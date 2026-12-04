@@ -567,6 +567,25 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('el encabezado demo y el enlace de salto caben con una fuente ancha',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url);
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const skip=page.getByRole('link',{name:'Saltar al configurador',exact:true});
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  const fit=await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    const elements=['.skip','#premade-title'];
+    return {extra:document.documentElement.scrollWidth-width,
+      contains:elements.every(selector=>{
+        const el=document.querySelector(selector);
+        return el.getBoundingClientRect().right<=width&&el.scrollWidth<=el.clientWidth;
+      })};
+  });
+  expect(fit).toEqual({extra:0,contains:true});
+});
+
 test('el texto al 200% no ensancha la página ni atrapa los controles del montaje',async ({page,isMobile})=>{
   await page.goto(url);
   const skip=page.getByRole('link',{name:'Saltar al configurador'});

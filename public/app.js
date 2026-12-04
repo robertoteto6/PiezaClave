@@ -1158,7 +1158,8 @@ function setupRealCatalog(){
         change.id=slotId(type);
         change.setAttribute('aria-controls','real-parts');
         const head=node('span','','real-slot-top');
-        head.append(makeSlotIcon(type),node('span',categoryLabel));
+        const shortLabel={gpu:'Gráfica',ram:'RAM',ssd:'SSD / HDD'}[type]??categoryLabel;
+        head.append(makeSlotIcon(type),node('span',shortLabel));
         const foot=node('span','','real-slot-footer');
         const arrow=node('span','Cambiar ↗','real-slot-action');
         arrow.setAttribute('aria-hidden','true');

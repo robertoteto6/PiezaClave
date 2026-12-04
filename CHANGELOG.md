@@ -3,6 +3,7 @@
 ## v0.86 - en desarrollo
 
 - Las medidas de la gráfica aparecen juntas en una sola tarjeta en la revisión, con longitud, altura y grosor en filas breves. Los datos no documentados se distinguen del margen positivo y los atajos siguen abriendo la fila concreta.
+- El encabezado de premontados y el enlace de salto se ajustan al ancho disponible aunque la fuente sea más ancha. Las etiquetas cortas del montaje conservan su nombre completo para lectores de pantalla.
 
 ## v0.85 - en desarrollo
 
