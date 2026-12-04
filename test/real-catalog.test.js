@@ -18,6 +18,17 @@ test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendi
   assert.equal(gpuRows({...base,gpu:'sapphire-pulse-rx9070xt'}).find(row=>row.dimension==='thickness').marginMm,-1.6);
 });
 
+test('los atajos de espacio tienen una medida específica y no se añaden a un conflicto ajeno',()=>{
+  const base=realPresets.sff, review=selection=>realChecks(selection,{includeIssueDetails:true,includeWarningDetails:true});
+  const compact=review(base);
+  assert.equal(compact.warningDetails.find(({clearance})=>clearance==='gpu-length')?.clearanceAction,'Ver medidas de la gráfica');
+  const pending=review({...base,gpu:'msi-5060ti-ventus-oc-plus'});
+  assert.equal(pending.warningDetails.find(({message})=>message.includes('medidas pendientes'))?.clearance,'gpu-height');
+  const mismatch=review({...base,gpu:'sapphire-pulse-rx9070xt',cpu:realPresets.am4.cpu});
+  assert.equal(mismatch.issueDetails.find(({message})=>message.includes('grosor'))?.clearance,'gpu-thickness');
+  assert.equal(mismatch.issueDetails.find(({message})=>message.includes('zócalos'))?.clearance,undefined);
+});
+
 test('los avisos detallados mantienen mensaje y orden y apuntan a las piezas elegidas',()=>{
   const build={...realPresets.sff};
   const plain=realChecks(build);

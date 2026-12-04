@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.85 - en desarrollo
+
+- Los avisos y conflictos de espacio llevan directamente a la medida y al límite correspondientes. El aviso del cable lleva a las dimensiones de la gráfica sin dar por comprobado el conector.
+
 ## v0.84 - en desarrollo
 
 - La revisión de espacio y la comparación muestran el margen por altura y grosor de la gráfica, además del largo, cuando la caja documenta esos límites. Si falta la medida de la gráfica, no se presume que encaje. El espacio para el conector sigue pendiente de comprobación.

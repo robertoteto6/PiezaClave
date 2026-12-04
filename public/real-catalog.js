@@ -174,13 +174,13 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
   const cpu=piece('cpu'), gpu=piece('gpu'), board=piece('board'), ram=piece('ram'), ssd=piece('ssd'), psu=piece('psu'), box=piece('case'), cooler=piece('cooler');
   const issues=[], warnings=[], issueDetails=includeIssueDetails?[]:null;
   const warningDetails=includeWarningDetails?[]:null;
-  function addWarning(types,message,evidence){
+  function addWarning(types,message,details){
     warnings.push(message);
-    if(warningDetails)warningDetails.push({message,types:types.filter(type=>piece(type)),...(evidence?{evidence}:{})});
+    if(warningDetails)warningDetails.push({message,types:types.filter(type=>piece(type)),...details});
   }
-  function addIssue(types,message){
+  function addIssue(types,message,clearance){
     issues.push(message);
-    if(issueDetails)issueDetails.push({message,types:types.filter(type=>piece(type))});
+    if(issueDetails)issueDetails.push({message,types:types.filter(type=>piece(type)),...(clearance?{clearance}:{})});
   }
   if(cpu&&board&&cpu.socket!==board.socket)addIssue(["cpu","board"],'El procesador y la placa usan zócalos distintos.');
   if(cpu&&board&&cpu.socket===board.socket&&cpu.platform&&board.platform&&board.platform!=='intel-10-only'&&cpu.platform!==board.platform)
@@ -193,7 +193,7 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     addWarning(["board","cpu"],'Confirma la generación y el chipset: hay plataformas incompatibles con el mismo zócalo LGA1151.');
   const bios=realBiosEvidence(selection);
   if(bios)addWarning([],bios.version?'Para esta placa y CPU, '+bios.brand+' indica compatibilidad desde la BIOS '+bios.version+'. Comprueba la versión instalada.':
-    'No hemos verificado la BIOS de esta combinación. Comprueba el procesador exacto en la lista oficial de '+bios.brand+'.',bios);
+    'No hemos verificado la BIOS de esta combinación. Comprueba el procesador exacto en la lista oficial de '+bios.brand+'.',{evidence:bios});
   if(ram?.excludeIntel800){
     const boardModel=board?byId.get(selection.board)?.model??'':'';
     const cpuModel=cpu?byId.get(selection.cpu)?.model??'':'';
@@ -224,24 +224,24 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     else if(board.sataM2DisabledPort)addWarning(["board"],'Al ocupar M2_2 con un SSD M.2 SATA, la placa desactiva el puerto '+board.sataM2DisabledPort+'. Usa otro puerto para cualquier unidad SATA adicional.');
   }else if(ssd&&board&&!board.storage.includes(ssd.storage))addIssue(["ssd","board"],'La placa no admite el formato o la interfaz de este SSD.');
   if(box&&board&&!box.forms.includes(board.form))addIssue(["board","case"],'El formato de la placa no cabe en la caja.');
-  if(box&&gpu&&gpu.length>box.maxGpu)addIssue(["gpu","case"],'La gráfica supera la longitud admitida por la caja.');
+  if(box&&gpu&&gpu.length>box.maxGpu)addIssue(["gpu","case"],'La gráfica supera la longitud admitida por la caja.','gpu-length');
   if(box&&gpu&&(Number.isFinite(box.maxGpuHeight)||Number.isFinite(box.maxGpuThickness))){
     const pending=[];
     for(const [key,limit,label] of [['height',box.maxGpuHeight,'altura'],['thickness',box.maxGpuThickness,'grosor']]){
       if(!Number.isFinite(limit))continue;
-      if(!Number.isFinite(gpu[key]))pending.push(label);
-      else if(gpu[key]>limit)addIssue(["gpu","case"],'La gráfica supera el límite de '+label+' de la caja.');
+      if(!Number.isFinite(gpu[key]))pending.push([key,label]);
+      else if(gpu[key]>limit)addIssue(["gpu","case"],'La gráfica supera el límite de '+label+' de la caja.','gpu-'+key);
     }
-    if(pending.length)addWarning(["gpu","case"],'Confirma las medidas pendientes de la gráfica ('+pending.join(' y ')+'): no están documentadas para esta variante.');
-    if(gpu.connector!=='none')addWarning(["gpu","case"],'Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.');
+    if(pending.length)addWarning(["gpu","case"],'Confirma las medidas pendientes de la gráfica ('+pending.map(([,label])=>label).join(' y ')+'): no están documentadas para esta variante.',{clearance:'gpu-'+pending[0][0]});
+    if(gpu.connector!=='none')addWarning(["gpu","case"],'Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.',{clearance:'gpu-length',clearanceAction:'Ver medidas de la gráfica'});
   }
   if(box&&psu){
     if(!casePsuForms(box).includes(psu.form)||(Number.isFinite(box.maxPsu)&&psu.length>box.maxPsu))
-      addIssue(["psu","case"],'El formato o la longitud de la fuente no encajan en la caja.');
-    else if(!Number.isFinite(box.maxPsu))addWarning(["psu","case"],'Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.');
+      addIssue(["psu","case"],'El formato o la longitud de la fuente no encajan en la caja.','psu');
+    else if(!Number.isFinite(box.maxPsu))addWarning(["psu","case"],'Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.',{clearance:'psu'});
   }
   if(box&&cooler&&!cooler.radiatorClass&&cooler.height>box.maxCooler)
-    addIssue(["cooler","case"],'El disipador supera la altura admitida por la caja.');
+    addIssue(["cooler","case"],'El disipador supera la altura admitida por la caja.','cooler');
   if(ram&&Number.isFinite(cooler?.ramMax)){
     const moduleHeight=ram.heightMm;
     if(!Number.isFinite(moduleHeight))

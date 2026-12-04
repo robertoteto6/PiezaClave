@@ -1056,6 +1056,9 @@ function setupRealCatalog(){
   function showClearances(){
     $('#real-clearance-list').replaceChildren(...clearanceEntries(chosen).map(row=>{
       const li=node('li');
+      const key=row.type==='gpu'?'gpu-'+(row.dimension??'length'):row.label==='Fuente con ventilador inferior'?'psu-bottom':row.type;
+      li.id='real-clearance-'+key;
+      li.tabIndex=-1;
       const limit=row.limitMm===null?'límite no documentado':formatRealMm(row.limitMm)+' de límite';
       const size=row.sizeMm===null?'tamaño no documentado':formatRealMm(row.sizeMm)+' de pieza';
       li.append(node('strong',row.label),node('span',realClearanceLabel(row),'real-clearance-label'));
@@ -1063,6 +1066,21 @@ function setupRealCatalog(){
       li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':'neutro';
       return li;
     }));
+  }
+  function clearanceShortcut(key,label='Ver medida y límite'){
+    if(!key)return null;
+    const target=document.getElementById('real-clearance-'+key);
+    if(!target)return null;
+    const button=node('button',label,'button muted real-clearance-shortcut');
+    button.type='button';
+    button.setAttribute('aria-controls','real-clearances');
+    if(label==='Ver medida y límite')button.setAttribute('aria-label',label+': '+target.firstElementChild.textContent);
+    button.addEventListener('click',()=>{
+      $('#real-clearances').open=true;
+      target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+      target.focus({preventScroll:true});
+    });
+    return button;
   }
   function boardBuildRequirements(){
     const socket=realById.get(chosen.cpu)?.spec?.socket;
@@ -1223,7 +1241,7 @@ function setupRealCatalog(){
     const headline=node('div','','real-check-head');
     headline.append(status,node('span',count+' de 8 categorías seleccionadas.','subtle'));
     const list=node('ul','','real-issue-list');
-    for(const {message,types} of current.issueDetails){
+    for(const {message,types,clearance} of current.issueDetails){
       const item=node('li');
       const actions=node('div','','real-issue-actions');
       for(const type of types){
@@ -1233,12 +1251,14 @@ function setupRealCatalog(){
         button.addEventListener('click',()=>browseAlternatives(type));
         actions.append(button);
       }
+      const shortcut=clearanceShortcut(clearance);
+      if(shortcut)actions.append(shortcut);
       item.append(node('span',message),actions);
       list.append(item);
     }
     const pending=node('ul','','real-pending');
     pending.setAttribute('role','list');
-    for(const {message,types,evidence} of current.warningDetails){
+    for(const {message,types,evidence,clearance,clearanceAction} of current.warningDetails){
       const item=node('li');
       const actions=node('div','','real-pending-sources');
       const addSource=(label,href,description)=>{
@@ -1252,6 +1272,8 @@ function setupRealCatalog(){
         const part=realById.get(chosen[type]);
         addSource(categories[type]+': ficha oficial',part.source,categories[type]+': ficha oficial de '+partName(part));
       }
+      const shortcut=clearanceShortcut(clearance,clearanceAction);
+      if(shortcut)actions.append(shortcut);
       item.append(node('span',message),actions);
       pending.append(item);
     }

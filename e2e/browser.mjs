@@ -1800,6 +1800,33 @@ test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',
   await expect(status).not.toContainText('Incompatibilidades detectadas');
   await expect(status).toContainText('P3.50');
 });
+test('un aviso de espacio abre y enfoca la medida exacta sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  const checks=catalog.getByRole('region',{name:'Resultado de la revisión'});
+  const panel=catalog.locator('#real-clearances');
+  await expect(panel).not.toHaveAttribute('open','');
+  await checks.getByRole('button',{name:'Ver medidas de la gráfica',exact:true}).press('Enter');
+  await expect(panel).toHaveAttribute('open','');
+  const length=panel.locator('#real-clearance-gpu-length');
+  await expect(length).toBeFocused();
+  await expect(length).toBeInViewport();
+  await expect(checks).toContainText('su conector de alimentación juntos');
+  await search.fill('11348-03-20G');
+  await catalog.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/}).press('Enter');
+  const storage=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
+  const item=checks.getByRole('listitem').filter({hasText:'La gráfica supera el límite de grosor'});
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  await item.getByRole('button',{name:'Ver medida y límite: Tarjeta gráfica (grosor)',exact:true}).press('Enter');
+  const thickness=panel.locator('#real-clearance-gpu-thickness');
+  await expect(thickness).toBeFocused();
+  await expect(thickness).toContainText('Supera el límite en 1,6 mm');
+  expect(await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'))).toBe(storage);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
+
 test('la revisión y la comparación distinguen los tres márgenes de GPU y los datos pendientes',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
