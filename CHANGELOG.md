@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.70 - en desarrollo
+
+- Al cambiar una pieza, su categoría queda marcada, la pieza actual se distingue con su referencia y cada alternativa indica si introduce un conflicto, deja datos por comprobar o no añade conflictos detectados. Conserva la opción de deshacer.
+
 ## v0.69 - en desarrollo
 
 - El catálogo mantiene visible el acceso a tu montaje con su estado y dos acciones: volver a las piezas o revisar comprobaciones. En móvil se adapta sin tapar controles al navegar hacia ellos. No cambia la selección ni los filtros.

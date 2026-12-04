@@ -396,9 +396,15 @@ test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite 
   await expect(search).toBeFocused();
   await expect(panel).toContainText('Cambiar pieza: Almacenamiento');
   await expect(panel).toContainText('Samsung 990 PRO 1 TB');
+  await expect(storage).toHaveAttribute('aria-current','true');
+  await expect(panel.locator('#real-replace-reference')).toHaveText('MZ-V9P1T0BW');
   await search.fill('MZ-V9P2T0BW');
-  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).click();
+  const next=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  await expect(catalog.locator('#real-parts article').first().locator('.real-candidate-badge')).toHaveText('Sin conflictos nuevos detectados');
+  await next.click();
   await expect(panel.locator('#real-replace-current')).toHaveText('Samsung 990 PRO 2 TB');
+  await expect(panel.locator('#real-replace-reference')).toHaveText('MZ-V9P2T0BW');
+  await expect(catalog.locator('#real-parts article').first().locator('.real-candidate-badge')).toHaveText('Pieza actual');
   await expect(panel.getByRole('status')).toContainText('Pieza cambiada');
   await expect(storage).toContainText('Samsung 990 PRO 2 TB');
   expect(await gpu.innerText()).toBe(initialGpu);
@@ -412,6 +418,24 @@ test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite 
   await expect(panel).toBeHidden();
   await expect(search).toHaveValue('');
   await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('');
+});
+test('las alternativas explican avisos y conflictos antes de elegir una gráfica',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const gpu=catalog.getByRole('button',{name:/Cambiar Tarjeta gráfica/});
+  await gpu.click();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('GV-R9070GAMING OC-16GD');
+  const badge=catalog.locator('#real-parts article').first().locator('.real-candidate-badge');
+  await expect(badge).toHaveText('Quedan datos por comprobar');
+  await showAdvancedFilters(catalog);
+  await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('');
+  await search.fill('TUF-RTX4090-O24G-GAMING');
+  await expect(badge).toHaveText('Introduce un conflicto');
+  await expect(gpu).toContainText('RTX 5070');
+  await catalog.getByRole('button',{name:'Ver todo el catálogo'}).click();
+  await expect(gpu).not.toHaveAttribute('aria-current','true');
+  await expect(catalog.locator('.real-candidate-badge:visible')).toHaveCount(0);
 });
 test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#real-build-title');

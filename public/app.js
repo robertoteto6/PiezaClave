@@ -776,7 +776,7 @@ function setupRealCatalog(){
   const clear=$('#real-clear'), results=$('#real-results'), emptyAction=$('#real-empty-action');
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
-  const replacementCurrent=$('#real-replace-current'), replacementStatus=$('#real-replace-status');
+  const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo');
   function showReplacement(){
     if(replacementType && category.value!==replacementType){
@@ -788,7 +788,8 @@ function setupRealCatalog(){
       replacementStatus.textContent='';
       return;
     }
-    const model=partName(realById.get(chosen[replacementType]));
+    const part=realById.get(chosen[replacementType]), model=partName(part);
+    if(replacementReference.textContent!==part.reference)replacementReference.textContent=part.reference;
     const title='Cambiar pieza: '+categories[replacementType];
     if(replacementTitle.textContent!==title)replacementTitle.textContent=title;
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
@@ -1033,6 +1034,8 @@ function setupRealCatalog(){
       const type=change.dataset.type;
       const model=partName(realById.get(chosen[type]));
       change.querySelector('.real-slot-model').textContent=model;
+      if(type===replacementType)change.setAttribute('aria-current','true');
+      else change.removeAttribute('aria-current');
       change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model);
     }
   }
@@ -1056,12 +1059,16 @@ function setupRealCatalog(){
       button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
     }
     const current=realChecks(chosen,{includeIssueDetails:true});
-    showBuildSlots();
     showReplacement();
+    showBuildSlots();
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));
       const {issues:added,warnings:pending}=checkCandidate(part.id);
+      const badge=button.closest('.real-card').querySelector('.real-candidate-badge');
+      badge.hidden=replacementType!==part.type;
+      badge.dataset.level=added.length?'issue':pending.length?'pending':'ok';
+      badge.textContent=active?'Pieza actual':added.length?'Introduce un conflicto':pending.length?'Quedan datos por comprobar':'Sin conflictos nuevos detectados';
       const hint=document.getElementById('real-hint-'+part.id);
       hint.textContent=[added.length?(active?'En el montaje: ':'Si la eliges: ')+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
     }
@@ -1302,6 +1309,8 @@ function setupRealCatalog(){
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));
       }else{
+        const badge=node('span','','real-candidate-badge');
+        badge.hidden=true;card.append(badge);
         const hint=node('small','','real-hint');
         hint.id='real-hint-'+part.id;
         card.append(hint);
