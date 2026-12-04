@@ -455,6 +455,16 @@ test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por re
   assert.deepEqual(comparison.get('Conector de alimentación'),['No requiere','8-pin']);
 });
 
+test('potencia mínima y formato solo acotan fuentes con esos datos documentados',()=>{
+  const models=(q,opts)=>filterRealParts(q,'psu',opts).map(p=>p.id);
+  assert.deepEqual(models('CP-9020284-EU',{psuForm:'SFX',minPsuWatts:750}),['corsair-sf750-atx31']);
+  assert.deepEqual(models('CP-9020284-EU',{psuForm:'ATX',minPsuWatts:750}),[]);
+  assert.deepEqual(models('CP-9020284-EU',{psuForm:'SFX',minPsuWatts:751}),[]);
+  assert.deepEqual(models('CP-9020271-EU',{psuForm:'ATX',minPsuWatts:1000}),['corsair-rm1000x-2024']);
+  const all=filterRealParts('','psu',{psuForm:'ATX',minPsuWatts:850});
+  assert.ok(all.length>1&&all.every(p=>p.spec.form==='ATX'&&Number.isFinite(p.spec.watts)&&p.spec.watts>=850));
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{psuForm:'SFX',minPsuWatts:1500})[0]?.id,'ryzen-7600');
+});
 test('las fuentes modulares distinguen cuatro terminales de cuatro cables independientes',()=>{
   const models=['corsair-rm750x-2024','corsair-rm850x-2024','corsair-rm1000x-2024','bequiet-pure-power-13m-1000'].map(id=>realProducts.find(p=>p.id===id));
   const specs=models.map(p=>p.spec);

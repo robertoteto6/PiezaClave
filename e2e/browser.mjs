@@ -716,6 +716,35 @@ test('la comparación de fuentes distingue terminales de cables PCIe independien
   await expect(cable.getByRole('cell')).toHaveText(['1','2']);
   await expect(terminals.getByRole('cell')).toHaveText(['2','4']);
 });
+test('el filtro de fuente combina potencia y formato sin cambiar las piezas',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const initial=await slots.allTextContents();
+  const type=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const form=catalog.getByRole('combobox',{name:'Formato de la fuente'});
+  const watts=catalog.getByRole('combobox',{name:'Potencia nominal mínima de la fuente'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await showAdvancedFilters(catalog);
+  await expect(form).toBeHidden();
+  await type.selectOption('psu');
+  await form.selectOption('SFX');
+  await watts.selectOption('850');
+  await search.fill('CP-9020284-EU');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await search.fill('CP-9020256-EU');
+  await expect(catalog.getByRole('button',{name:/Elegir Corsair SF850/})).toBeVisible();
+  await search.fill('CP-9020271-EU');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await catalog.getByRole('button',{name:'Quitar filtro Formato de fuente: SFX'}).click();
+  await expect(catalog.getByRole('button',{name:/Elegir Corsair RM1000x/})).toBeVisible();
+  await expect(watts).toHaveValue('850');
+  await type.selectOption('ssd');
+  await expect(watts).toBeHidden();
+  await type.selectOption('psu');
+  await expect(watts).toHaveValue('');
+  expect(await slots.allTextContents()).toEqual(initial);
+});
 test('dos fuentes con cuatro terminales muestran distinta evidencia de cables independientes',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

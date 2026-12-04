@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.48 - en desarrollo
+
+- Las fuentes se pueden filtrar por formato físico y potencia nominal mínima. Se combinan con el filtro de compatibilidad; los vatios nominales por sí solos no confirman el encaje ni el cableado.
+
 ## v0.47 - en desarrollo
 
 - Siete fuentes configurables más: Corsair RMx 2024 y be quiet! Pure Power 13 M. Se separan cables independientes y conectores 6+2 por referencia y se completa la ficha de la Pure Power 13 M de 850 W.

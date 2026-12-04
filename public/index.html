@@ -83,6 +83,16 @@
                       <option value="8000">8 TB o más</option>
                     </select>
                   </label>
+                  <label for="real-psu-form" id="real-psu-form-filter" hidden>Formato de la fuente
+                    <select id="real-psu-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="SFX">SFX</option></select>
+                  </label>
+                  <label for="real-psu-watts" id="real-psu-watts-filter" hidden>Potencia nominal mínima de la fuente
+                    <select id="real-psu-watts">
+                      <option value="">Cualquier potencia</option><option value="550">550 W o más</option>
+                      <option value="650">650 W o más</option><option value="750">750 W o más</option>
+                      <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
+                    </select>
+                  </label>
                   <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
                     <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
                   </label>
