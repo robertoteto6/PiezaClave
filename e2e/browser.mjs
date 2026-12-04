@@ -458,6 +458,22 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('el montaje compacto distingue un disipador al límite de otro demasiado alto',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await search.fill('BK043');
+  await catalog.getByRole('button',{name:/Elegir be quiet! Pure Rock Pro 3 LX/}).click();
+  const clearance=catalog.locator('#real-clearance-list');
+  await expect(clearance).toContainText('155 mm de pieza · 155 mm de límite');
+  await expect(clearance).toContainText('Sin margen nominal');
+  await search.fill('NH-U12A chromax.black');
+  await catalog.getByRole('button',{name:/Elegir Noctua NH-U12A chromax.black/}).click();
+  await expect(clearance).toContainText('Supera el límite en 3 mm');
+  await expect(catalog.locator('#real-checks')).toContainText('El disipador supera la altura admitida');
+});
 test('el kit Flare X5 GH2 muestra la restricción Intel solo para su referencia',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

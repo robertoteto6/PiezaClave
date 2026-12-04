@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.51 - en desarrollo
+
+- Siete disipadores de aire configurables más: be quiet! Pure Rock 3, Pro 3 y Slim 3, y dos Noctua chromax.black. La altura y los zócalos se comprueban por referencia: el Slim 3 mide 127 mm y no hereda los anclajes Intel del Slim 2.
+
 ## v0.50 - en desarrollo
 
 - Las cajas se pueden filtrar por el formato de placa admitido y la longitud de gráfica que necesitas. Puedes tomar ambas medidas de tu montaje sin cambiar ninguna pieza. El límite es nominal: revisa radiadores y otras dimensiones antes de comprar.

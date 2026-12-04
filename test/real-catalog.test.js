@@ -13,6 +13,16 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('los Pure Rock y Noctua usan cotas y zócalos de la referencia exacta',()=>{
+  const models=['BK039','BK040','BK042','BK043','BK047','NH-D12L chromax.black','NH-U12A chromax.black'];
+  const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));
+  assert.deepEqual(parts.map(part=>part.spec.height),[154,154,155,155,127,145,158]);
+  assert.ok(parts.every(part=>part.type==='cooler'&&!part.browseOnly&&part.spec.sockets.includes('AM5')));
+  assert.deepEqual(parts[4].spec.sockets,['AM4','AM5','LGA1700','LGA1851']);
+  const compare=realClearances({...realPresets.sff,cooler:parts[3].id}).find(row=>row.type==='cooler');
+  assert.equal(compare.marginMm,0);
+  assert.match(realChecks({...realPresets.sff,cooler:parts[6].id}).issues.join(' '),/disipador supera la altura/);
+});
 test('las Fractal Mini no aceptan radiador frontal de 360 ni placa ATX',()=>{
   const mini='fractal-define-mini-c-tg', large='fractal-define-c-tg';
   const base={...realStarter,board:'msi-b550m-pro-vdh-wifi',cpu:'ryzen-5600',ram:'kingston-fury-16-3200',case:mini};
