@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.78 - en desarrollo
+
+- Al cambiar una pieza, puedes elegir una alternativa directamente desde la comparación y deshacer el cambio en la misma columna. La tabla distingue conflictos y comprobaciones pendientes sin borrar los filtros.
+
 ## v0.77 - en desarrollo
 
 - La comparación marca la columna de la pieza que está en tu montaje. En pantallas estrechas puedes saltar directamente a ella sin reordenar ni cambiar las piezas.

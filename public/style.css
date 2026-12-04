@@ -278,6 +278,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-compare-scroll a{color:var(--mint)}
 .real-compare-scroll ul{padding-inline-start:1.15rem;margin:6px 0 0}
 .real-compare-remove{display:block;margin-top:8px}
+.real-compare-choice.button{display:block;min-height:44px;max-width:100%;margin-top:8px;white-space:normal}
+.real-compare-choice-note{display:block;margin-top:5px;color:var(--warn);font-size:.77rem;line-height:1.35}
 .real-compare-remove,.real-compare-toggle{max-width:100%;white-space:normal}
 .real-compare-toggle[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
 .real-compare-toggle[aria-pressed="true"]::before{content:"✓ "}

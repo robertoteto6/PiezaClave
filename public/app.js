@@ -556,14 +556,14 @@ function setupRealCatalog(){
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
   let checkCandidate=realCandidateChecker(chosen);
   const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
-  function setSelection(next,fromCard=null){
+  function setSelection(next,fromCard=null,fromComparison=false){
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       previousPresetSelection=null;lastPresetButton=null;
       presetUndo.hidden=true;presetStatus.textContent='';
     }
     const swap=fromCard && replacementType===fromCard && chosen[fromCard]!==next[fromCard];
-    if(swap)lastSwap={type:fromCard,before:chosen[fromCard]};
+    if(swap)lastSwap={type:fromCard,before:chosen[fromCard],fromComparison};
     else if(!fromCard || fromCard!==replacementType)lastSwap=null;
     chosen=next;
     if(swap)replacementStatus.textContent='Pieza cambiada: '+partName(realById.get(chosen[fromCard]))+'.';
@@ -869,6 +869,10 @@ function setupRealCatalog(){
     clearComparisonShare();
     showComparison(true);
   }
+  function focusComparisonPart(id,action=false){
+    const cell=[...compareTable.querySelectorAll('thead [data-compare-part]')].find(item=>item.dataset.comparePart===id);
+    (action?cell?.querySelector('[data-compare-choose]')??cell:cell)?.focus({preventScroll:true});
+  }
   function showComparison(announce=false){
     const data=realComparison(compareIds);
     comparison.hidden=!(data&&compareOpen);compareJump.hidden=!data;
@@ -890,11 +894,39 @@ function setupRealCatalog(){
     if(data.parts.length===3)table.dataset.three='';
     const head=node('thead'), headings=node('tr');
     const field=node('th','Dato');field.scope='col';
+    const replacing=replacementType===data.type&&category.value===data.type;
     headings.append(field,...data.parts.map(part=>{
-      const cell=node('th',partName(part));cell.scope='col';
-      if(chosen[part.type]===part.id){
+      const cell=node('th',partName(part));cell.scope='col';cell.dataset.comparePart=part.id;
+      const active=chosen[part.type]===part.id;
+      if(active){
         cell.dataset.currentPart='';cell.tabIndex=-1;
         cell.append(node('span','En mi montaje','real-compare-current-tag'));
+      }
+      if(replacing){
+        const evidence=checkCandidate(part.id);
+        if(active&&lastSwap?.fromComparison&&lastSwap.type===part.type){
+          const undo=node('button','Deshacer cambio','button muted real-compare-choice');
+          undo.type='button';
+          undo.addEventListener('click',()=>undoReplacement(part.id));
+          cell.append(undo);
+        }else if(!active&&evidence&&!evidence.issues.length){
+          const choose=node('button','Elegir esta pieza','button real-compare-choice');
+          choose.type='button';choose.dataset.compareChoose='';
+          choose.setAttribute('aria-label','Elegir esta pieza: '+partName(part));
+          choose.addEventListener('click',()=>{
+            setSelection({...chosen,[part.type]:part.id},part.type,true);
+            focusComparisonPart(part.id);
+          });
+          cell.append(choose);
+          if(evidence.warnings.length){
+            const pending=node('span','Hay comprobaciones pendientes','real-compare-choice-note');
+            pending.id='real-compare-pending-'+part.id;
+            choose.setAttribute('aria-describedby',pending.id);
+            cell.append(pending);
+          }
+        }else if(!active){
+          cell.append(node('span',evidence?'No se puede elegir: incompatibilidad':'Solo ficha informativa','real-compare-choice-note'));
+        }
       }
       const remove=node('button','Quitar','button muted real-compare-remove');
       remove.type='button';remove.dataset.compareRemove=part.id;
@@ -1439,13 +1471,15 @@ function setupRealCatalog(){
     resetPage();search.focus();
   }
   $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
-  replacementUndo.addEventListener('click',()=>{
+  function undoReplacement(comparisonId=null){
     if(!lastSwap)return;
     const {type,before}=lastSwap;
     setSelection({...chosen,[type]:before});
     replacementStatus.textContent='Cambio deshecho. Recuperada: '+partName(realById.get(before))+'.';
-    search.focus();
-  });
+    if(comparisonId)focusComparisonPart(comparisonId,true);
+    else search.focus();
+  }
+  replacementUndo.addEventListener('click',()=>undoReplacement());
   gpuCaseLimit.addEventListener('click',()=>{
     const limit=category.value==='gpu'?caseGpuLimit():null;
     if(limit===null)return;
