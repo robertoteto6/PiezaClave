@@ -1312,6 +1312,36 @@ test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',a
   await catalog.getByRole('button',{name:/Elegir ASUS ROG STRIX B650E-I/}).click();
   await expect(status).toContainText('Sin conflictos');
 });
+test('las fichas guardadas identifican la caja, las piezas principales y el montaje en uso',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const saved=catalog.locator('#real-saved');
+  const rows=saved.getByRole('list',{name:'Montajes reales guardados'});
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  await mini.press('Enter');
+  await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
+  await name.fill('Equipo de prueba en formato compacto');
+  await saved.getByRole('button',{name:'Guardar montaje real',exact:true}).press('Enter');
+  const card=rows.getByRole('listitem').filter({hasText:'Equipo de prueba en formato compacto'});
+  const active=card.getByText('En uso',{exact:true});
+  await expect(active).toBeVisible();
+  await expect(card).toContainText('Ryzen 5 7600');
+  await expect(card).toContainText('RTX 5070');
+  await expect(card).toContainText('MasterBox NR200');
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).press('Enter');
+  await expect(active).toBeHidden();
+  const load=card.getByRole('button',{name:'Cargar montaje real: Equipo de prueba en formato compacto'});
+  await load.press('Enter');
+  await expect(active).toBeVisible();
+  await expect(load).toBeFocused();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await page.reload();
+  await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  await expect(active).toBeVisible();
+});
+
 test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
   await page.goto(url+'/#real-build-title');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

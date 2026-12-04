@@ -733,14 +733,34 @@ function setupRealCatalog(){
   function persistRealSaved(){
     try{localStorage.setItem(realSavedKey,JSON.stringify(realSaved));return true;}catch{return false;}
   }
+  const realSavedList=$('#real-saved-list');
+  function markCurrentRealSaved(){
+    if(!realSavedList.children.length)return;
+    const currentCode=serializeRealBuildCode(chosen);
+    for(const row of realSavedList.children){
+      const active=row.dataset.buildCode===currentCode;
+      row.dataset.current=String(active);
+      row.querySelector('.real-saved-current').hidden=!active;
+    }
+  }
   function drawRealSaved(){
     $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
     $('#real-saved-empty').hidden=realSaved.length>0;
-    $('#real-saved-list').replaceChildren(...realSaved.map(entry=>{
+    realSavedList.replaceChildren(...realSaved.map(entry=>{
       const state=parseRealBuildCode(entry.code), line=node('li','','saved-build-row');
+      line.dataset.buildCode=entry.code;
       const info=node('div','','saved-build-info');
-      const board=realById.get(state.board), gpu=realById.get(state.gpu);
-      info.append(node('strong',entry.name),node('small',board.brand+' '+board.model+' · '+gpu.brand+' '+gpu.model));
+      const identity=node('div','','real-saved-identity');
+      const active=node('span','En uso','real-saved-current');
+      active.hidden=true;
+      identity.append(node('strong',entry.name),active);
+      const parts=node('dl','','real-saved-specs');
+      for(const type of ['cpu','gpu','case']){
+        const pair=node('div');
+        pair.append(node('dt',categories[type]),node('dd',partName(realById.get(state[type]))));
+        parts.append(pair);
+      }
+      info.append(identity,parts);
       const controls=node('div','','saved-build-controls');
       const load=node('button','Cargar','part-jump');
       load.type='button';
@@ -769,6 +789,7 @@ function setupRealCatalog(){
       line.append(info,controls);
       return line;
     }));
+    markCurrentRealSaved();
     updateRealBuildDifferenceOptions();
   }
   realSavedForm.addEventListener('submit',event=>{
@@ -1208,6 +1229,7 @@ function setupRealCatalog(){
       button.querySelector('.real-preset-current').hidden=!active;
     }
     if(presetPreview.open)showPresetPreview();
+    markCurrentRealSaved();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
     showReplacement();
     showBuildSlots(current.issueDetails);

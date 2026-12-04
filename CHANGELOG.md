@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.87 - en desarrollo
+
+- Las tarjetas de montajes guardados muestran procesador, gráfica y caja. La etiqueta «En uso» indica qué copia coincide con las ocho piezas actuales y se actualiza al cambiar de configuración.
+
 ## v0.86 - en desarrollo
 
 - Las medidas de la gráfica aparecen juntas en una sola tarjeta en la revisión, con longitud, altura y grosor en filas breves. Los datos no documentados se distinguen del margen positivo y los atajos siguen abriendo la fila concreta.
