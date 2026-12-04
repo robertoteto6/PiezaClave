@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.90 - en desarrollo
+
+- La comparación de montajes guardados permite saltar a las categorías que cambian y recuerda el nombre de ambos montajes al lado de cada pieza, sin cargar ninguno.
+
 ## v0.89 - en desarrollo
 
 - En la revisión del PC, guardar una copia en el navegador se distingue de exportar. «Exportar o compartir» separa la lista en texto del enlace que permite revisar y cargar una copia en otro navegador.

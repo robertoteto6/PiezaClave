@@ -682,9 +682,10 @@ function setupRealCatalog(){
   const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');
   const diffBase=$('#real-diff-base'), diffTarget=$('#real-diff-target');
   const diffSummary=$('#real-diff-summary'), diffParts=$('#real-diff-parts'), diffChecks=$('#real-diff-checks');
+  const diffNav=$('#real-diff-nav');
   const diffOptions=()=>[
-    {value:'current',name:'Mi montaje actual',state:chosen},
-    ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),name:'Guardado: '+entry.name,state:parseRealBuildCode(entry.code)}))
+    {value:'current',name:'Mi montaje actual',shortName:'Montaje actual',state:chosen},
+    ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),name:'Guardado: '+entry.name,shortName:entry.name,state:parseRealBuildCode(entry.code)}))
   ];
   function updateRealBuildDifferenceOptions(){
     diffPanel.hidden=diffLink.hidden=realSaved.length===0;
@@ -704,18 +705,34 @@ function setupRealCatalog(){
     if(!diff)return;
     const count=diff.differences.length;
     diffSummary.textContent=count?count+' de '+diff.total+' categorías cambian.':'No cambia ninguna pieza.';
+    const shortcuts=[];
     diffParts.replaceChildren(...diff.differences.map(({type,from,to})=>{
       const item=node('li'), pair=node('dl','','real-diff-pair');
-      for(const [side,part] of [['A',from],['B',to]]){
+      const heading=node('h4',categories[type],'real-diff-part-title');
+      heading.tabIndex=-1;
+      heading.id='real-diff-part-'+type;
+      for(const [side,choice,part] of [['A',a,from],['B',b,to]]){
         const column=node('div');
         const value=node('dd',partName(part));
         if(part.reference!==part.model)value.append(node('small',part.reference,'subtle'));
-        column.append(node('dt',side),value);
+        column.append(node('dt',side+' · '+choice.shortName),value);
         pair.append(column);
       }
-      item.append(node('strong',categories[type]),pair);
+      if(count>1){
+        const shortcut=node('button',categories[type],'button muted');
+        shortcut.type='button';
+        shortcut.setAttribute('aria-controls',heading.id);
+        shortcut.addEventListener('click',()=>{
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'start'});
+        });
+        shortcuts.push(shortcut);
+      }
+      item.append(heading,pair);
       return item;
     }));
+    diffNav.replaceChildren(...shortcuts);
+    diffNav.hidden=shortcuts.length===0;
     diffChecks.replaceChildren(...[['A',a,diff.checksA],['B',b,diff.checksB]].map(([side,choice,checks])=>{
       const result=node('details');
       const issueText=checks.issues.length===1?'1 incompatibilidad':checks.issues.length+' incompatibilidades';
