@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -1165,7 +1165,7 @@ function setupRealCatalog(){
       button.querySelector('.real-preset-current').hidden=!active;
     }
     if(presetPreview.open)showPresetPreview();
-    const current=realChecks(chosen,{includeIssueDetails:true});
+    const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
     showReplacement();
     showBuildSlots(current.issueDetails);
     for(const button of grid.querySelectorAll('button[data-real-id]')){
@@ -1224,13 +1224,24 @@ function setupRealCatalog(){
       item.append(node('span',message),actions);
       list.append(item);
     }
-    const pending=node('ul','','real-pending');pending.append(...warnings.map(note=>node('li',note)));
-    const bios=realBiosEvidence(chosen);
-    const biosLink=node('p');
-    if(bios){
-      const table=node('a','Consultar lista oficial de CPU y BIOS de '+bios.brand);
-      table.href=bios.source;table.target='_blank';table.rel='noopener noreferrer';
-      biosLink.append(table);
+    const pending=node('ul','','real-pending');
+    pending.setAttribute('role','list');
+    for(const {message,types,evidence} of current.warningDetails){
+      const item=node('li');
+      const actions=node('div','','real-pending-sources');
+      const addSource=(label,href,description)=>{
+        const link=node('a',label);
+        link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+        link.setAttribute('aria-label',(description??label)+' (abre otra pestaña)');
+        actions.append(link);
+      };
+      if(evidence)addSource('Consultar lista oficial de CPU y BIOS de '+evidence.brand,evidence.source);
+      for(const type of types){
+        const part=realById.get(chosen[type]);
+        addSource(categories[type]+': ficha oficial',part.source,categories[type]+': ficha oficial de '+partName(part));
+      }
+      item.append(node('span',message),actions);
+      pending.append(item);
     }
     const checks=$('#real-checks');
     checks.dataset.level=health.dataset.level;
@@ -1245,7 +1256,6 @@ function setupRealCatalog(){
       verify.append(node('h4','Verifica antes de comprar ('+warnings.length+')'),pending);
       sections.push(verify);
     }
-    if(bios){biosLink.className='real-check-bios';sections.push(biosLink);}
     checks.replaceChildren(headline,...sections);
   }
   function showActiveFilters(){

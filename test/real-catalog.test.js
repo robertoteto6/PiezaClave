@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('los avisos detallados mantienen mensaje y orden y apuntan a las piezas elegidas',()=>{
+  const build={...realPresets.sff};
+  const plain=realChecks(build);
+  const review=realChecks(build,{includeIssueDetails:true,includeWarningDetails:true});
+  assert.equal(plain.warningDetails,undefined);
+  assert.deepEqual(review.warningDetails.map(warning=>warning.message),plain.warnings);
+  const clearance=review.warningDetails.find(({message})=>message.startsWith('Comprueba que la gráfica y su conector'));
+  assert.deepEqual(clearance.types,['gpu','case']);
+  assert.ok(review.warningDetails.every(({types})=>types.every(type=>build[type])));
+  const biosBuild={...realPresets.am4,board:'asrock-b450m-pro4'};
+  const bios=realBiosEvidence(biosBuild);
+  assert.ok(bios);
+  const biosWarnings=realChecks(biosBuild,{includeWarningDetails:true}).warningDetails;
+  assert.deepEqual(biosWarnings.find(({evidence})=>evidence)?.evidence,bios);
+});
+
 test('el filtro de fuente combina longitud manual, formatos de caja y ventilador inferior',()=>{
   const mini=realPsuCaseLimits({case:'coolermaster-nr200-black'});
   assert.deepEqual(mini,{forms:['SFX','SFX-L'],length:130,withBottomFan:null});

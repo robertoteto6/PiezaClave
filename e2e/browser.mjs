@@ -1710,6 +1710,28 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   await expect(catalog.locator('#real-list-copy-status')).toBeEmpty();
 });
 
+test('los avisos del montaje enlazan las fichas exactas sin modificar la selección',async ({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  const checks=catalog.locator('#real-checks');
+  const warning=checks.getByRole('listitem').filter({hasText:'Comprueba que la gráfica y su conector'});
+  const gpu=warning.getByRole('link',{name:/^Tarjeta gráfica: ficha oficial de /});
+  const box=warning.getByRole('link',{name:/^Caja: ficha oficial de Cooler Master MasterBox NR200/});
+  await expect(gpu).toHaveAttribute('href',/^https:\/\//);
+  await expect(box).toHaveAttribute('href',/coolermaster/);
+  await expect(box).toHaveAttribute('target','_blank');
+  const saved=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
+  await box.focus();
+  await expect(box).toBeFocused();
+  expect(await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'))).toBe(saved);
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).press('Enter');
+  await expect(warning).toHaveCount(0);
+});
+
 test('el montaje enlaza la BIOS oficial de la placa y CPU elegidas',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -1719,12 +1741,13 @@ test('el montaje enlaza la BIOS oficial de la placa y CPU elegidas',async ({page
   await search.fill('B450M Pro4');
   await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
   await expect(checks).toContainText('BIOS P5.30');
-  const table=checks.getByRole('link',{name:'Consultar lista oficial de CPU y BIOS de ASRock'});
+  const table=checks.getByRole('listitem').filter({hasText:'BIOS P5.30'}).getByRole('link',{name:/^Consultar lista oficial de CPU y BIOS de ASRock/});
+  const currentTable=checks.getByRole('link',{name:/^Consultar lista oficial de CPU y BIOS de ASRock/});
   await expect(table).toHaveAttribute('href',/u=695$/);
   await search.fill('5700X3D');
   await catalog.getByRole('button',{name:'Elegir AMD Ryzen 7 5700X3D para el montaje real',exact:true}).click();
   await expect(checks).toContainText('BIOS P8.01');
-  await expect(table).toHaveAttribute('href',/u=759$/);
+  await expect(currentTable).toHaveAttribute('href',/u=759$/);
   await expect(checks).not.toContainText('Incompatibilidades detectadas');
 });
 test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',async ({page})=>{

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.82 - en desarrollo
+
+- El panel «Verifica antes de comprar» enlaza cada aviso con las fichas oficiales de las piezas implicadas o con la tabla de CPU y BIOS. Los datos pendientes siguen distinguiéndose de los conflictos.
+
 ## v0.81 - en desarrollo
 
 - La vista previa de montajes de ejemplo muestra qué piezas cambiarían y qué queda por comprobar, sin modificar la selección hasta que confirmas la carga.
