@@ -1156,7 +1156,9 @@ function setupRealCatalog(){
     showClearances();
     for(const button of presetButtons){
       const preset=realPresets[button.dataset.realPreset];
-      button.setAttribute('aria-pressed',String(Object.entries(preset).every(([type,id])=>chosen[type]===id)));
+      const active=Object.entries(preset).every(([type,id])=>chosen[type]===id);
+      button.setAttribute('aria-pressed',String(active));
+      button.querySelector('.real-preset-current').hidden=!active;
     }
     const current=realChecks(chosen,{includeIssueDetails:true});
     showReplacement();
@@ -1559,7 +1561,7 @@ function setupRealCatalog(){
     const previous={...chosen};
     setSelection({...preset});
     previousPresetSelection=previous;lastPresetButton=button;
-    presetStatus.textContent='Ejemplo cargado: '+button.textContent+'.';
+    presetStatus.textContent='Ejemplo cargado: '+button.querySelector('strong').textContent+'.';
     presetUndo.hidden=false;
   });
   presetUndo.addEventListener('click',()=>{

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.80 - en desarrollo
+
+- Los ejemplos de montaje tienen nombres claros, muestran sus diferencias técnicas antes de cargarlos y marcan qué ejemplo está en uso. Cargar un ejemplo sigue siendo reversible.
+
 ## v0.79 - en desarrollo
 
 - La navegación, el catálogo y los controles de montaje se redistribuyen con el texto ampliado. En móvil se evita el desplazamiento horizontal de la página sin quitar el de la tabla de comparación.

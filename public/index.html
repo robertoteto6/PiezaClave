@@ -31,13 +31,29 @@
           </div>
           <p class="subtle">Tu selección se guarda en este navegador.</p>
           <ul class="real-build-slots" id="real-build-slots" aria-label="Piezas de mi PC"></ul>
-          <div class="real-builder-presets"><span>Montajes de ejemplo</span>
-            <div class="real-preset-controls" role="group" aria-label="Montajes reales de ejemplo">
-              <button type="button" class="button muted" data-real-preset="am5">AM5 · RTX 5070</button>
-              <button type="button" class="button muted" data-real-preset="am4">AM4 · RTX 5060</button>
-              <button type="button" class="button muted" data-real-preset="sff">Mini-ITX · RTX 5070</button>
+          <div class="real-builder-presets">
+            <div class="real-preset-heading">
+              <h2 id="real-presets-title">Montajes de ejemplo</h2>
+              <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title">Guardar o cargar un montaje</a>
             </div>
-            <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title">Guardar o cargar un montaje</a>
+            <p class="subtle" id="real-presets-help">Cargar un ejemplo aplica una configuración completa. Puedes deshacerlo.</p>
+            <div class="real-preset-controls" role="group" aria-labelledby="real-presets-title" aria-describedby="real-presets-help">
+              <button type="button" class="button muted real-preset-card" data-real-preset="am5" aria-labelledby="real-preset-am5-name" aria-describedby="real-preset-am5-spec">
+                <strong id="real-preset-am5-name">Torre con 32 GB</strong>
+                <span id="real-preset-am5-spec">RTX 5070 · AM5 y DDR5</span>
+                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              </button>
+              <button type="button" class="button muted real-preset-card" data-real-preset="am4" aria-labelledby="real-preset-am4-name" aria-describedby="real-preset-am4-spec">
+                <strong id="real-preset-am4-name">Torre con 16 GB</strong>
+                <span id="real-preset-am4-spec">RTX 5060 · AM4 y DDR4</span>
+                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              </button>
+              <button type="button" class="button muted real-preset-card" data-real-preset="sff" aria-labelledby="real-preset-sff-name" aria-describedby="real-preset-sff-spec">
+                <strong id="real-preset-sff-name">PC compacto</strong>
+                <span id="real-preset-sff-spec">RTX 5070 · 32 GB · Mini-ITX</span>
+                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              </button>
+            </div>
           </div>
           <div class="real-preset-feedback">
             <p class="subtle" id="real-preset-status" role="status"></p>

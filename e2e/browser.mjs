@@ -65,7 +65,7 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
   await expect(page).toHaveURL(/#real-build-title$/);
   await expect(catalog.getByRole('heading',{name:'Comprueba tu montaje'})).toBeInViewport();
   await expect(search).toHaveValue('RTX 5070');
-  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 test('la portada prioriza montar el PC y separa el simulador',async ({page,isMobile})=>{
   await page.goto(url);
@@ -107,7 +107,7 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
   await expect(catalog.locator('#real-compatible')).toHaveValue('warn');
   await expect(gpu).toContainText('RTX 5070');
-  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(gpu).toContainText('RTX 5060');
   await catalog.getByRole('button',{name:'Limpiar filtros',exact:true}).click();
   await nav.getByRole('link',{name:'Catálogo real',exact:true}).click();
@@ -139,7 +139,7 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   const slots=page.getByRole('list',{name:'Piezas de mi PC'});
   const bottom=slots.getByRole('button',{name:/Cambiar Disipador/});
   await expect(bottom).toBeInViewport();
-  await page.getByRole('button',{name:/Mini-ITX · RTX 5070/}).click();
+  await page.getByRole('button',{name:'PC compacto',exact:true}).click();
   await expect(health).toHaveAttribute('data-level','pending');
   await checkLayout();
   const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
@@ -171,10 +171,10 @@ test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',a
   await expect(load).toBeVisible();
   await saved.getByRole('link',{name:'Volver a Monta tu PC'}).press('Enter');
   await expect(shortcut).toBeFocused();
-  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await shortcut.press('Enter');
   await load.click();
-  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(search).toHaveValue('RTX 5070');
   await expect(saved.getByRole('link',{name:'Comparar configuraciones guardadas'})).toBeVisible();
 });
@@ -183,12 +183,19 @@ test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtro
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  const am4=catalog.getByRole('button',{name:'AM4 · RTX 5060'});
-  const am5=catalog.getByRole('button',{name:'AM5 · RTX 5070'});
-  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
+  const am4=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
+  const am5=catalog.getByRole('button',{name:'Torre con 32 GB',exact:true});
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
   const undo=catalog.locator('#real-preset-undo');
   const status=catalog.locator('#real-preset-status');
   const setSsd=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  const presets=catalog.getByRole('group',{name:'Montajes de ejemplo'});
+  await expect(presets).toHaveAccessibleDescription(/aplica una configuración completa/);
+  await expect(am5).toHaveAccessibleDescription('RTX 5070 · AM5 y DDR5');
+  await expect(am4).toHaveAccessibleDescription('RTX 5060 · AM4 y DDR4');
+  await expect(mini).toHaveAccessibleDescription('RTX 5070 · 32 GB · Mini-ITX');
+  await expect(am5.getByText('En uso',{exact:true})).toBeVisible();
+  await expect(am4.getByText('En uso',{exact:true})).toBeHidden();
   await expect(undo).toBeHidden();
   await am5.click();
   await expect(undo).toBeHidden();
@@ -198,11 +205,14 @@ test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtro
   const custom=await slots.getByRole('button').allTextContents();
   await am4.click();
   await expect(undo).toBeVisible();
-  await expect(status).toContainText('Ejemplo cargado');
+  await expect(status).toHaveText('Ejemplo cargado: Torre con 16 GB.');
+  await expect(am4.getByText('En uso',{exact:true})).toBeVisible();
+  await expect(presets.getByText('En uso',{exact:true}).filter({visible:true})).toHaveCount(1);
   await am4.click();
   await undo.press('Enter');
   await expect(am4).toBeFocused();
   await expect(status).toHaveText('Montaje anterior recuperado.');
+  await expect(presets.getByText('En uso',{exact:true}).filter({visible:true})).toHaveCount(0);
   expect(await slots.getByRole('button').allTextContents()).toEqual(custom);
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('ssd');
@@ -268,10 +278,10 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await alternate.click();
   await expect(page.locator('#real-checks')).toContainText('zócalos distintos');
   await expect(page.locator('#compat')).toContainText('Sin conflictos');
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
   await page.reload();
-  await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   const download=page.waitForEvent('download');
   await catalog.getByRole('button',{name:'Descargar lista de piezas'}).click();
   const file=await download;
@@ -384,7 +394,7 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await search.fill('GV-R9070GAMING OC-16GD');
   await expect(catalog.getByRole('article')).toHaveCount(1);
   await expect(catalog.getByRole('button',{name:/Elegir Gigabyte Radeon RX 9070/})).toHaveAttribute('aria-pressed','false');
-  await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await expect(catalog.getByRole('article')).toHaveCount(0);
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
   await expect(filter).toHaveValue('');
@@ -443,8 +453,8 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
     expect(await table.getByRole('rowheader',{name:'Zócalo'}).evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
-  await expect(catalog.getByRole('button',{name:/AM5 · RTX 5070/})).toHaveAttribute('aria-pressed','true');
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(evidence.nth(0)).toContainText('zócalos distintos');
   await expect(evidence.nth(1)).toContainText('En tu montaje');
   const currentHeading=table.getByRole('columnheader',{name:/Ryzen 5 5600/});
@@ -478,7 +488,7 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(panel).toBeHidden();
   await expect(search).toBeFocused();
   await page.reload();
-  await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
 test('el texto al 200% no ensancha la página ni atrapa los controles del montaje',async ({page,isMobile})=>{
@@ -717,13 +727,13 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await expect(catalog.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)'})).toBeVisible();
   await expect(catalog.locator('#real-parts article').first()).toContainText('Tarjeta gráfica');
   await expect(summary).toContainText(gpu);
-  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 test('el configurador distingue el grosor nominal de 240 mm en una A4-H2O',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:/Mini-ITX · RTX 5070/}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   await search.fill('A4 H2OX5 BLACK');
   await catalog.getByRole('button',{name:/Elegir Lian Li A4-H2O X5/}).click();
   await search.fill('MLX-D24M-A25SZ-RW');
@@ -786,7 +796,7 @@ test('la caja Mood descarta un radiador nominalmente válido por el grosor de co
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:/Mini-ITX · RTX 5070/}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   await search.fill('FD-C-MOD1N-02');
   await catalog.getByRole('button',{name:/Elegir Fractal Design Mood negra/}).click();
   await search.fill('ACFRE00135A');
@@ -817,7 +827,7 @@ test('en una placa de dos ranuras el filtro de RAM esconde kits de cuatro módul
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
   const before=await slots.allTextContents();
   await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('ram');
@@ -909,7 +919,7 @@ test('la MSI B760I avisa del puerto compartido solo con un M.2 SATA',async ({pag
 test('el filtro de placas toma CPU, RAM y caja sin sustituir el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
   const initial=await slots.allTextContents();
   const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
@@ -952,7 +962,7 @@ test('las variantes IS-55 se distinguen en una caja con límite de 55 mm',async 
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   await search.fill('A4 H2OX5 BLACK');
   await catalog.getByRole('button',{name:/Elegir Lian Li A4-H2O X5/}).click();
   await search.fill('IS-55 ARGB');
@@ -968,7 +978,7 @@ test('los filtros de refrigeración usan la altura de la caja y separan los radi
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
   const initial=await slots.allTextContents();
   const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
@@ -1005,7 +1015,7 @@ test('el montaje compacto distingue un disipador al límite de otro demasiado al
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
   await search.fill('BK043');
   await catalog.getByRole('button',{name:/Elegir be quiet! Pure Rock Pro 3 LX/}).click();
@@ -1046,12 +1056,12 @@ test('el filtro puede copiar el límite nominal de la caja sin sustituir el mont
   await expect(length).toHaveValue('405');
   await expect(length).toBeFocused();
   await expect(cable).toHaveValue('8-pin');
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(apply).toContainText('360 mm');
   await expect(length).toHaveValue('405');
   await apply.click();
   await expect(length).toHaveValue('360');
-  await expect(catalog.getByRole('button',{name:/AM4 · RTX 5060/})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await type.selectOption('ssd');
   await expect(apply).toBeHidden();
 });
@@ -1084,7 +1094,7 @@ test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async (
   await type.selectOption('gpu');
   await expect(cable).toHaveValue('');
   await expect(length).toHaveValue('');
-  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
 test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async ({page})=>{
@@ -1116,7 +1126,7 @@ test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async 
   await queryChip.press('Enter');
   await expect(chips).toBeHidden();
   await expect(search).toBeFocused();
-  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await search.fill('x'.repeat(160));
   const fits=await chips.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
   expect(fits).toBeTruthy();
@@ -1125,7 +1135,7 @@ test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async 
 test('el estado sin resultados amplía solo la compatibilidad o la búsqueda',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await catalog.getByRole('button',{name:'AM5 · RTX 5070'}).click();
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
@@ -1172,7 +1182,7 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   await expect(cards).toHaveCount(0);
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
   await expect(filter).toHaveValue('');
-  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
@@ -1197,8 +1207,8 @@ test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',a
 test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
   await page.goto(url+'/#real-build-title');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
-  const am4=catalog.getByRole('button',{name:'AM4 · RTX 5060'});
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  const am4=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
   await mini.click();
   const saved=catalog.locator('#real-saved');
   const diff=catalog.locator('#real-build-difference');
@@ -1235,8 +1245,8 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
-  const am4=catalog.getByRole('button',{name:'AM4 · RTX 5060'});
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  const am4=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
   await mini.click();
   const panel=catalog.locator('#real-saved');
   const name=panel.getByRole('textbox',{name:'Nombre del montaje real'});
@@ -1270,7 +1280,7 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
 test('la caja Define Mini C muestra las condiciones de montaje superior',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('FD-CA-DEF-MINI-C-BK-TG');
   await catalog.getByRole('button',{name:/Elegir Fractal Design Define Mini C Tempered Glass/}).click();
@@ -1281,7 +1291,7 @@ test('la caja Define Mini C muestra las condiciones de montaje superior',async (
 test('elige un AIO solo por posiciones de radiador y conserva el aviso de holgura',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('ACFRE00136A');
   const big=catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 360 negra/});
@@ -1320,7 +1330,7 @@ test('el filtro de fuente usa hueco y formato de la caja sin cambiar el montaje'
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
   const before=await slots.allTextContents();
   await showAdvancedFilters(catalog);
@@ -1432,7 +1442,7 @@ test('dos fuentes con cuatro terminales muestran distinta evidencia de cables in
 test('la Radeon exacta distingue mínimo de fuente y recomendación adicional',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('RX-67XTYJFDV');
   const card=catalog.locator('#real-parts article').first();
@@ -1440,7 +1450,7 @@ test('la Radeon exacta distingue mínimo de fuente y recomendación adicional',a
   await expect(card).toContainText('recomienda 750 W');
   const select=card.getByRole('button',{name:/Elegir XFX Speedster SWFT 309 Radeon RX 6700 XT/});
   await expect(select).toHaveAccessibleDescription(/alcanza el mínimo.*recomienda 750 W/);
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   await select.click();
   const status=catalog.locator('#real-checks');
   await expect(status).not.toContainText('recomienda 750 W');
@@ -1450,7 +1460,7 @@ test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await showAdvancedFilters(catalog);
-  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'}).click();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('KF556C40BBK4-128');
   const kit=catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 128 GB DDR5-5600/});
@@ -1460,15 +1470,15 @@ test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de
   await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('');
   await kit.click();
   await expect(catalog.locator('#real-checks')).toContainText('solo dispone de 2 ranuras');
-  await catalog.getByRole('button',{name:'AM5 · RTX 5070'}).click();
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await expect(kit).not.toHaveAccessibleDescription(/4 módulos de RAM/);
 });
 test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  const mini=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
-  const am5=catalog.getByRole('button',{name:'AM5 · RTX 5070'});
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  const am5=catalog.getByRole('button',{name:'Torre con 32 GB',exact:true});
   await mini.click();
   await catalog.getByRole('button',{name:'Copiar enlace de mi montaje real'}).click();
   const field=catalog.getByRole('textbox',{name:'Enlace a mi montaje real'});
@@ -1583,7 +1593,7 @@ test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',asy
   const select=card.getByRole('button',{name:/Elegir Western Digital WD Blue SA510 M.2 1 TB/});
   await expect(card).toContainText('requiere ranura SATA, no solo NVMe');
   await expect(select).toHaveAccessibleDescription(/no admite una unidad SATA M.2/);
-  await catalog.getByRole('button',{name:'AM4 · RTX 5060'}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await select.click();
   await expect(catalog.locator('#real-checks')).toContainText('Sin conflictos');
   await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
@@ -1607,7 +1617,7 @@ test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',asy
 test('el ejemplo Mini-ITX muestra el conector pendiente y rechaza fuente ATX',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  const preset=catalog.getByRole('button',{name:'Mini-ITX · RTX 5070'});
+  const preset=catalog.getByRole('button',{name:'PC compacto',exact:true});
   await preset.click();
   const status=catalog.locator('#real-checks');
   await expect(preset).toHaveAttribute('aria-pressed','true');
@@ -1635,7 +1645,7 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   });
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('B450M Pro4');
   await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
   const copy=catalog.getByRole('button',{name:'Copiar lista de piezas'});
@@ -1652,7 +1662,7 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   const manual=catalog.getByRole('textbox',{name:'Lista de piezas en texto'});
   await expect(manual).toBeFocused();
   await expect(manual).toHaveValue(copied);
-  await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await expect(manual).toBeHidden();
   await expect(catalog.locator('#real-list-copy-status')).toBeEmpty();
 });
@@ -1661,7 +1671,7 @@ test('el montaje enlaza la BIOS oficial de la placa y CPU elegidas',async ({page
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   const checks=catalog.locator('#real-checks');
   await search.fill('B450M Pro4');
   await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
@@ -1678,7 +1688,7 @@ test('la placa AM4 mini-ITX exige un anclaje distinto y advierte sobre la BIOS',
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await search.fill('X570 Phantom Gaming-ITX/TB3');
   const select=catalog.getByRole('button',{name:/Elegir ASRock X570 Phantom Gaming-ITX/});
   await expect(select).toHaveAccessibleDescription(/descarta el encaje/);
@@ -1695,7 +1705,7 @@ test('el resumen señala la holgura exacta, un encaje justo y un exceso',async (
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
   const clearance=catalog.locator('#real-clearance-list');
   await expect(page.locator('.mobile-cart a')).toBeHidden();
@@ -1784,7 +1794,7 @@ test('el enlace abre la comparación y no carga ni comparte el montaje',async ({
   await page.goto(url+'/?utm_source=prueba#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByRole('button',{name:/AM4 · RTX 5060/}).click();
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await search.fill('GV-N1656OC-4GD');
   for(const name of [/D6 OC 4G rev\. 4\.0/,/D6 OC 4G rev\. 1\.0/]){
     const card=catalog.locator('#real-parts article').filter({hasText:name});
@@ -1798,12 +1808,12 @@ test('el enlace abre la comparación y no carga ni comparte el montaje',async ({
   const href=await link.inputValue(), u=new URL(href);
   expect([...u.searchParams.keys()]).toEqual(['comparar-piezas']);
   expect(u.hash).toBe('#real-comparison');
-  await catalog.getByRole('button',{name:/AM5 · RTX 5070/}).click();
+  await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await page.goto(href);
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('columnheader').nth(1)).toContainText('rev. 4.0');
   await expect(panel.getByRole('columnheader').nth(2)).toContainText('rev. 1.0');
-  await expect(catalog.getByRole('button',{name:/AM5 · RTX 5070/})).toHaveAttribute('aria-pressed','true');
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await panel.getByRole('button',{name:/Quitar de comparación.*rev\. 4\.0/}).click();
   expect(new URL(page.url()).searchParams.has('comparar-piezas')).toBeFalsy();
   u.searchParams.append('comparar-piezas',u.searchParams.get('comparar-piezas'));
