@@ -458,6 +458,36 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('el filtro de placas toma CPU, RAM y caja sin sustituir el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const initial=await slots.allTextContents();
+  const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  const socket=catalog.getByRole('combobox',{name:'Zócalo de la placa'});
+  const memory=catalog.getByRole('combobox',{name:'Memoria de la placa'});
+  const form=catalog.getByRole('combobox',{name:'Formato de la placa'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await showAdvancedFilters(catalog);
+  await expect(socket).toBeHidden();
+  await category.selectOption('board');
+  await catalog.getByRole('button',{name:'Usar procesador, RAM y caja de mi PC'}).click();
+  await expect(socket).toHaveValue('AM5');
+  await expect(memory).toHaveValue('DDR5');
+  await expect(form).toHaveValue('case');
+  await expect(socket).toBeFocused();
+  await search.fill('PRO B650M-A WIFI');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await catalog.getByRole('button',{name:/Quitar filtro Formato de placa/}).click();
+  await expect(catalog.getByRole('button',{name:/Elegir MSI PRO B650M-A WIFI/})).toBeVisible();
+  await expect(memory).toHaveValue('DDR5');
+  await category.selectOption('ssd');
+  await category.selectOption('board');
+  await expect(socket).toHaveValue('');
+  await expect(memory).toHaveValue('');
+  expect(await slots.allTextContents()).toEqual(initial);
+});
 test('la comparación Mini-ITX separa el número de SSD del módulo Wi-Fi',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

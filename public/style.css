@@ -175,8 +175,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-filters label{display:grid;grid-template-rows:1fr auto;gap:5px;flex:1 1 173px;min-width:0;font-size:.85rem}
 .real-filters input{width:100%;min-height:42px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
 .real-filters .real-check-filter{display:flex;align-items:center;gap:8px;flex:1 1 100%}
-.real-filters #real-compatible-note,.real-filters #real-gpu-filter-note,.real-filters #real-gpu-case-action,.real-filters #real-case-filter-note,.real-filters #real-case-build-action,.real-filters #real-cooler-case-action,.real-filters #real-cooler-height-note,.real-filters #real-radiator-size-note{flex-basis:100%}
-#real-gpu-case-limit,#real-cooler-case-limit{min-height:44px;text-align:left;white-space:normal}
+.real-filters #real-compatible-note,.real-filters #real-gpu-filter-note,.real-filters #real-gpu-case-action,.real-filters #real-case-filter-note,.real-filters #real-case-build-action,.real-filters #real-cooler-case-action,.real-filters #real-cooler-height-note,.real-filters #real-radiator-size-note,.real-filters #real-board-build-action,.real-filters #real-board-filter-note{flex-basis:100%}
+#real-gpu-case-limit,#real-cooler-case-limit,#real-board-build-fit{min-height:44px;text-align:left;white-space:normal}
 .real-filters .real-check-filter input{width:auto;min-height:auto;accent-color:var(--mint)}
 .real-results-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .real-active-filters{margin:.35rem 0 .8rem;min-width:0}

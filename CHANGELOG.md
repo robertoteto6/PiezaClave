@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.55 - en desarrollo
+
+- Las placas se filtran por zócalo, memoria DDR y formato. Un atajo usa el procesador, la RAM y los formatos admitidos por la caja del montaje sin cambiar ninguna pieza. No sustituye las comprobaciones de chipset y BIOS.
+
 ## v0.54 - en desarrollo
 
 - Seis placas Mini-ITX AM5 más, de ASRock, MSI y Gigabyte. La comparación distingue las revisiones de la B650I AX y muestra el Wi-Fi y las ranuras NVMe documentadas por modelo.

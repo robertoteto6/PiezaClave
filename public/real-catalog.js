@@ -375,7 +375,11 @@ function nominalStorageGb(part){
   const amount=Number(parsed[1].replace(',','.'))*(parsed[2].toUpperCase()==='TB'?1000:1);
   return Number.isFinite(amount)&&amount>0?amount:null;
 }
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize}={}){
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms}={}){
+  const validBoardForms=['ATX','mATX','Mini-ITX'];
+  const formats=type==='board'&&Array.isArray(boardForms)?boardForms.filter(form=>validBoardForms.includes(form)):[];
+  const socket=type==='board'&&['AM4','AM5','LGA1151','LGA1200','LGA1700','LGA1851'].includes(boardSocket)?boardSocket:null;
+  const memory=type==='board'&&['DDR4','DDR5'].includes(boardMemory)?boardMemory:null;
   const cooling=type==='cooler'&&['air','liquid'].includes(coolingKind)?coolingKind:null;
   const maxHeight=cooling==='air'&&Number.isFinite(maxAirHeight)&&maxAirHeight>=1?maxAirHeight:null;
   const radiatorClass=cooling==='liquid'&&[240,280,360].includes(radiatorSize)?radiatorSize:null;
@@ -396,6 +400,8 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
     (minWatts===null||(Number.isFinite(p.spec?.watts)&&p.spec.watts>=minWatts))&&
     (form===null||p.spec?.form===form)&&
     (caseForm===null||p.spec?.forms?.includes(caseForm))&&
+    (socket===null||p.spec?.socket===socket)&&(memory===null||p.spec?.memory===memory)&&
+    (!formats.length||formats.includes(p.spec?.form))&&
     (cooling!=='air'||(!p.spec?.radiatorClass&&Number.isFinite(p.spec?.height)&&p.spec.height>0))&&
     (cooling!=='liquid'||(Number.isFinite(p.spec?.radiatorClass)&&p.spec.radiatorClass>0))&&
     (maxHeight===null||p.spec.height<=maxHeight)&&

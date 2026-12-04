@@ -13,6 +13,14 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('los filtros de placa acotan formato, zócalo y DDR sin deducir BIOS',()=>{
+  const mini=filterRealParts('','board',{boardSocket:'AM5',boardMemory:'DDR5',boardForms:['Mini-ITX']});
+  assert.ok(mini.length>0&&mini.every(part=>part.spec.socket==='AM5'&&part.spec.memory==='DDR5'&&part.spec.form==='Mini-ITX'));
+  const twoFormats=filterRealParts('','board',{boardSocket:'AM5',boardMemory:'DDR5',boardForms:['mATX','Mini-ITX']});
+  assert.ok(twoFormats.length>mini.length&&twoFormats.every(part=>part.spec.form!=='ATX'));
+  assert.ok(filterRealParts('Z270','board',{boardSocket:'LGA1151'}).some(part=>part.spec.platform==='intel-100-200'));
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{boardSocket:'AM4',boardForms:['ATX']})[0]?.id,'ryzen-7600');
+});
 test('las Mini-ITX AM5 cuentan solo ranuras M.2 de almacenamiento y conservan la revisión',()=>{
   const revs=[0,1,2].map(n=>realProducts.find(part=>part.id==='gigabyte-b650i-ax-r1'+n));
   assert.equal(new Set(revs.map(part=>part.reference)).size,3);

@@ -93,6 +93,17 @@
                       <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
                     </select>
                   </label>
+                  <label hidden id="real-board-socket-filter">Zócalo de la placa
+                    <select id="real-board-socket"><option value="">Cualquier zócalo</option><option>AM4</option><option>AM5</option><option>LGA1151</option><option>LGA1200</option><option>LGA1700</option><option>LGA1851</option></select>
+                  </label>
+                  <label hidden id="real-board-memory-filter">Memoria de la placa
+                    <select id="real-board-memory"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
+                  </label>
+                  <label hidden id="real-board-form-filter">Formato de la placa
+                    <select id="real-board-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option><option value="case">Los que admite mi caja</option></select>
+                  </label>
+                  <div hidden id="real-board-build-action"><button type="button" class="button muted" id="real-board-build-fit" aria-describedby="real-board-filter-note">Usar procesador, RAM y caja de mi PC</button></div>
+                  <p hidden id="real-board-filter-note" class="subtle">Tener el mismo zócalo no basta: comprueba también el chipset y la versión de BIOS para tu procesador.</p>
                   <label id="real-cooling-kind-filter" hidden>Tipo de refrigeración
                     <select id="real-cooling-kind"><option value="">Cualquier tipo</option><option value="air">Aire</option><option value="liquid">Líquida (AIO)</option></select>
                   </label>

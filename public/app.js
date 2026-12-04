@@ -521,6 +521,9 @@ function setupRealCatalog(){
   const storageCapacity=$('#real-storage-capacity'), storageCapacityFilter=$('#real-storage-capacity-filter');
   const psuForm=$('#real-psu-form'), psuWatts=$('#real-psu-watts');
   const psuFilterElements=['#real-psu-form-filter','#real-psu-watts-filter'].map($);
+  const boardSocket=$('#real-board-socket'), boardMemory=$('#real-board-memory'), boardForm=$('#real-board-form');
+  const boardFit=$('#real-board-build-fit'), boardFitAction=$('#real-board-build-action');
+  const boardFilterElements=['#real-board-socket-filter','#real-board-memory-filter','#real-board-form-filter','#real-board-filter-note'].map($);
   const coolingKind=$('#real-cooling-kind'), coolerHeight=$('#real-cooler-height'), radiatorSize=$('#real-radiator-size');
   const coolingKindFilter=$('#real-cooling-kind-filter'), coolerHeightFilter=$('#real-cooler-height-filter');
   const radiatorFilters=['#real-radiator-size-filter','#real-radiator-size-note'].map($);
@@ -973,6 +976,16 @@ function setupRealCatalog(){
       return li;
     }));
   }
+  function boardBuildRequirements(){
+    const socket=realById.get(chosen.cpu)?.spec?.socket;
+    const memory=realById.get(chosen.ram)?.spec?.memory;
+    const forms=(realById.get(chosen.case)?.spec?.forms??[]).filter(form=>['ATX','mATX','Mini-ITX'].includes(form));
+    return {
+      socket:[...boardSocket.options].some(option=>option.value===socket)?socket:'',
+      memory:[...boardMemory.options].some(option=>option.value===memory)?memory:'',
+      forms
+    };
+  }
   function caseBuildRequirements(){
     const form=realById.get(chosen.board)?.spec?.form;
     const length=realById.get(chosen.gpu)?.spec?.length;
@@ -1102,6 +1115,9 @@ function setupRealCatalog(){
       [psuForm,'Formato de fuente',psuForm.value&&option(psuForm)],
       [psuWatts,'Potencia nominal',psuWatts.value&&option(psuWatts)],
       [gpuLength,'Longitud máxima',gpuLength.valueAsNumber>=1?formatRealMm(gpuLength.valueAsNumber):''],
+      [boardSocket,'Zócalo de placa',boardSocket.value&&option(boardSocket)],
+      [boardMemory,'Memoria de placa',boardMemory.value&&option(boardMemory)],
+      [boardForm,'Formato de placa',boardForm.value&&option(boardForm)],
       [coolingKind,'Refrigeración',coolingKind.value&&option(coolingKind)],
       [coolerHeight,'Altura de serie',coolerHeight.valueAsNumber>=1?formatRealMm(coolerHeight.valueAsNumber):''],
       [radiatorSize,'Radiador',radiatorSize.value&&option(radiatorSize)],
@@ -1148,6 +1164,13 @@ function setupRealCatalog(){
     const isPsu=category.value==='psu';
     for(const element of psuFilterElements)element.hidden=!isPsu;
     if(!isPsu){psuForm.value='';psuWatts.value='';}
+    const isBoard=category.value==='board';
+    for(const element of boardFilterElements)element.hidden=!isBoard;
+    const req=isBoard?boardBuildRequirements():{forms:[]};
+    boardFitAction.hidden=!isBoard||(!req.socket&&!req.memory&&!req.forms.length);
+    boardForm.querySelector('option[value="case"]').disabled=!req.forms.length;
+    if(!isBoard){boardSocket.value='';boardMemory.value='';boardForm.value='';}
+    else if(boardForm.value==='case'&&!req.forms.length)boardForm.value='';
     const isCooler=category.value==='cooler';
     coolingKindFilter.hidden=!isCooler;
     if(!isCooler)coolingKind.value='';
@@ -1168,6 +1191,8 @@ function setupRealCatalog(){
       psuForm:psuForm.value,minPsuWatts:psuWatts.value?Number(psuWatts.value):undefined,
       gpuMaxLength:gpuLength.valueAsNumber,gpuConnector:gpuConnector.value,
       caseBoardForm:caseBoard.value,caseMinGpuRoom:caseGpu.valueAsNumber,
+      boardSocket:boardSocket.value,boardMemory:boardMemory.value,
+      boardForms:boardForm.value==='case'?req.forms:[boardForm.value],
       coolingKind:coolingKind.value,maxAirHeight:coolerHeight.valueAsNumber,radiatorSize:Number(radiatorSize.value)
     });
     const mode=compatible.value;
@@ -1235,7 +1260,7 @@ function setupRealCatalog(){
   const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
     replacementType=null;lastSwap=null;
-    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
+    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
   }
@@ -1279,6 +1304,15 @@ function setupRealCatalog(){
     resetPage();
     (gpu===null?caseBoard:caseGpu).focus();
   });
+  boardFit.addEventListener('click',()=>{
+    if(category.value!=='board')return;
+    const {socket,memory,forms}=boardBuildRequirements();
+    boardSocket.value=socket;
+    boardMemory.value=memory;
+    boardForm.value=forms.length?'case':'';
+    resetPage();
+    (socket?boardSocket:memory?boardMemory:boardForm).focus();
+  });
   coolerCaseLimit.addEventListener('click',()=>{
     const limit=category.value==='cooler'&&coolingKind.value!=='liquid'?caseCoolerLimit():null;
     if(limit===null)return;
@@ -1288,7 +1322,7 @@ function setupRealCatalog(){
     coolerHeight.focus();
   });
   for(const input of [search,gpuLength,caseGpu,coolerHeight])input.addEventListener('input',resetPage);
-  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
+  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
