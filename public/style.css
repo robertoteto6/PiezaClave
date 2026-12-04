@@ -406,6 +406,15 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-saved-undo{max-inline-size:100%;overflow-wrap:anywhere;font-size:.81rem}
 .real-build-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:6px}
 .real-build-actions .button{min-height:44px}
+.real-saved.real-saved-primary{padding:0 10px;border:1px solid #477268;border-radius:8px;background:#172923;overflow-wrap:anywhere}
+.real-saved-primary[open]{padding-block-end:8px}
+.real-output{margin-block:10px;border:1px solid var(--line);border-radius:8px;padding-inline:10px;overflow-wrap:anywhere}
+.real-saved-primary>summary,.real-output>summary{min-height:44px;padding-block:10px;font-weight:720;cursor:pointer}
+.real-saved-primary>summary{color:var(--mint)}
+.real-output-group{padding-block:8px;border-block-start:1px solid var(--line);min-inline-size:0}
+.real-output-group h4{margin:0 0 4px;font-size:.86rem}
+.real-output-group p{margin-block:4px}
+.real-output-group .button,#real-saved-form .button{max-width:100%;text-align:start;overflow-wrap:anywhere;white-space:normal}
 .real-shared-build{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:#10171e;overflow-wrap:anywhere}
 .real-shared-build p{margin-block:4px 8px}
 .real-build #real-shared-parts{list-style:none;padding-inline-start:0;margin-block:8px}
@@ -413,7 +422,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-shared-evidence{color:var(--warn);font-size:.84rem;margin-block:10px}
 #real-build-copy-status:empty,#real-list-copy-status:empty{display:none}
 #real-list-copy-text{width:100%;min-height:8rem;margin-bottom:10px;padding:8px;resize:vertical;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px;font:inherit}
-#real-build-copy-link{width:100%;margin-bottom:10px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
+#real-build-copy-link,#real-saved-copy-link{width:100%;min-width:0;margin-bottom:10px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
 .real-preset-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(9.5rem,calc((100% - 16px)/3)),100%),1fr));gap:8px}
 @media(max-width:700px){.real-layout{grid-template-columns:minmax(0,1fr)}.real-build{position:static}}
 footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:16px 0 24px;border-top:1px solid var(--line);font-size:.77rem;color:var(--sub)}

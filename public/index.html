@@ -296,19 +296,20 @@
             </div>
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
             <details><summary>Ver las piezas seleccionadas</summary><ul id="real-summary"></ul></details>
-            <details class="real-saved" id="real-saved">
+            <details class="real-saved real-saved-primary" id="real-saved">
               <summary id="real-saved-title">Mis montajes reales guardados <span id="real-saved-count" class="subtle"></span></summary>
               <p class="subtle compact">Guarda una copia con nombre en este navegador. Cambiar las piezas del montaje actual no modifica tus copias.</p>
               <form id="real-saved-form" class="save-build-form">
                 <label for="real-saved-name">Nombre del montaje real</label>
                 <div class="save-build-fields">
                   <input id="real-saved-name" type="text" maxlength="40" placeholder="Ej. PC pequeño" required>
-                  <button type="submit" class="button muted">Guardar montaje real</button>
+                  <button type="submit" class="button">Guardar montaje real</button>
                 </div>
               </form>
               <p class="subtle compact" id="real-saved-empty">Todavía no hay montajes reales guardados.</p>
               <ul id="real-saved-list" class="saved-build-list" role="list" aria-label="Montajes reales guardados"></ul>
               <p class="subtle compact" id="real-saved-status" role="status"></p>
+              <input id="real-saved-copy-link" type="url" aria-label="Enlace al montaje guardado" readonly hidden>
               <div id="real-saved-undo-home"><button type="button" class="button muted" id="real-saved-undo" hidden>Deshacer carga</button></div>
               <a class="real-compare-saved-link" href="#real-build-difference" id="real-compare-saved-link" hidden>Comparar configuraciones guardadas</a>
               <a class="real-saved-return" href="#real-saved-jump">Volver a Monta tu PC</a>
@@ -329,15 +330,28 @@
               <p class="subtle">Restamos el tamaño de la pieza al límite publicado de la caja. Confirma la holgura real con cables, ventiladores y radiadores instalados. Si la caja publica un límite de altura o grosor para la gráfica, lo verás aquí. Si falta la medida de la gráfica, no calculamos el margen.</p>
               <ul id="real-clearance-list" role="list"></ul>
             </details>
-            <div class="real-build-actions">
-              <button type="button" class="button muted" id="real-list-copy">Copiar lista de piezas</button>
-              <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
-              <button type="button" class="button muted" id="real-build-copy" hidden>Copiar enlace de mi montaje real</button>
-            </div>
-            <p class="subtle" id="real-list-copy-status" role="status"></p>
-            <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>
-            <p class="subtle" id="real-build-copy-status" role="status"></p>
-            <input id="real-build-copy-link" type="url" aria-label="Enlace a mi montaje real" readonly hidden>
+            <details class="real-output" id="real-output">
+              <summary>Exportar o compartir</summary>
+              <section class="real-output-group" aria-labelledby="real-output-list-title">
+                <h4 id="real-output-list-title">Lista de piezas</h4>
+                <p class="subtle compact">Para pegarla en un mensaje o guardarla como archivo .txt.</p>
+                <div class="real-build-actions">
+                  <button type="button" class="button muted" id="real-list-copy">Copiar lista de piezas</button>
+                  <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
+                </div>
+                <p class="subtle" id="real-list-copy-status" role="status"></p>
+                <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>
+              </section>
+              <section class="real-output-group" id="real-output-share" aria-labelledby="real-output-share-title" hidden>
+                <h4 id="real-output-share-title">Enlace al configurador</h4>
+                <p class="subtle compact">Quien lo abra podrá revisar tus piezas y cargar una copia en su navegador.</p>
+                <div class="real-build-actions">
+                  <button type="button" class="button muted" id="real-build-copy" hidden>Copiar enlace de mi montaje real</button>
+                </div>
+                <p class="subtle" id="real-build-copy-status" role="status"></p>
+                <input id="real-build-copy-link" type="url" aria-label="Enlace a mi montaje real" readonly hidden>
+              </section>
+            </details>
             <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
           </aside>
         </div>

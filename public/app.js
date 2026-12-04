@@ -613,7 +613,7 @@ function setupRealCatalog(){
   const sharedPanel=$('#real-shared-build'), sharedDescription=$('#real-shared-description');
   const sharedLoad=$('#real-shared-load'), sharedDismiss=$('#real-shared-dismiss');
   const sharedPreview=$('#real-shared-preview'), sharedParts=$('#real-shared-parts');
-  buildCopy.hidden=!catalogBuildUrl(chosen,location.href);
+  $('#real-output-share').hidden=buildCopy.hidden=!catalogBuildUrl(chosen,location.href);
   if(sharedCodes.length){
     sharedPanel.hidden=false;
     sharedDescription.textContent=sharedBuild
@@ -656,16 +656,18 @@ function setupRealCatalog(){
     buildCopyLink.hidden=true;
     buildCopyStatus.textContent='Montaje del enlace cargado.';
   });
-  async function copyRealBuild(selection,status=buildCopyStatus){
+  async function copyRealBuild(selection,status=buildCopyStatus,field=buildCopyLink){
     const url=catalogBuildUrl(selection,location.href);
     if(!url)return;
-    buildCopyLink.hidden=true;buildCopyStatus.textContent='';
+    const isCurrent=field===buildCopyLink;
+    field.hidden=true;status.textContent='';
     try{
       if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
       await navigator.clipboard.writeText(url);
-      status.textContent='Enlace del montaje real copiado.';
+      if(!isCurrent||selection===chosen)status.textContent='Enlace del montaje real copiado.';
     }catch{
-      buildCopyLink.value=url;buildCopyLink.hidden=false;buildCopyLink.focus();buildCopyLink.select();
+      if(isCurrent&&selection!==chosen)return;
+      field.value=url;field.hidden=false;field.focus();field.select();
       status.textContent='Copia el enlace seleccionado.';
     }
   }
@@ -673,7 +675,7 @@ function setupRealCatalog(){
 
   const realSavedKey='piezaclave-real-builds-v1';
   const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
-  const realSavedPanel=$('#real-saved');
+  const realSavedPanel=$('#real-saved'), realSavedCopyLink=$('#real-saved-copy-link');
   $('#real-saved-jump').addEventListener('click',()=>{realSavedPanel.open=true;});
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
@@ -762,6 +764,7 @@ function setupRealCatalog(){
     }
   }
   function drawRealSaved(){
+    realSavedCopyLink.hidden=true;
     $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
     $('#real-saved-empty').hidden=realSaved.length>0;
     realSavedList.replaceChildren(...realSaved.map(entry=>{
@@ -799,7 +802,7 @@ function setupRealCatalog(){
       copy.type='button';
       copy.hidden=!catalogBuildUrl(state,location.href);
       copy.setAttribute('aria-label','Copiar enlace de montaje real: '+entry.name);
-      copy.addEventListener('click',()=>copyRealBuild(state,realSavedStatus));
+      copy.addEventListener('click',()=>copyRealBuild(state,realSavedStatus,realSavedCopyLink));
       const remove=node('button','Eliminar','part-jump');
       remove.type='button';
       remove.setAttribute('aria-label','Eliminar montaje real: '+entry.name);

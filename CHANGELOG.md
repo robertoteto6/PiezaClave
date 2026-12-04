@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.89 - en desarrollo
+
+- En la revisión del PC, guardar una copia en el navegador se distingue de exportar. «Exportar o compartir» separa la lista en texto del enlace que permite revisar y cargar una copia en otro navegador.
+
 ## v0.88 - en desarrollo
 
 - Al cargar una copia guardada puedes recuperar el montaje anterior con «Deshacer carga», aunque no estuviera guardado. No se pierde la búsqueda o comparación; si después cambias piezas, la opción desaparece para no sobrescribir esos cambios.

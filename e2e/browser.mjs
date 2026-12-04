@@ -358,6 +358,7 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
   await page.reload();
   await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
+  await catalog.getByText('Exportar o compartir',{exact:true}).click();
   const download=page.waitForEvent('download');
   await catalog.getByRole('button',{name:'Descargar lista de piezas'}).click();
   const file=await download;
@@ -1441,7 +1442,10 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await expect(panel.getByRole('status')).toContainText('Ya existe un montaje real');
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   await panel.getByRole('button',{name:'Copiar enlace de montaje real: PC compacto'}).click();
-  await expect(catalog.getByRole('textbox',{name:'Enlace a mi montaje real'})).toHaveValue(/coolermaster-nr200-black/);
+  const savedLink=panel.getByRole('textbox',{name:'Enlace al montaje guardado'});
+  await expect(savedLink).toBeFocused();
+  await expect(savedLink).toHaveValue(/coolermaster-nr200-black/);
+  await expect(catalog.locator('#real-output')).not.toHaveAttribute('open','');
   await expect(panel.getByRole('status')).toContainText('Copia el enlace seleccionado.');
   await expect(am4).toHaveAttribute('aria-pressed','true');
   await page.reload();
@@ -1658,6 +1662,7 @@ test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',a
   const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
   const am5=catalog.getByRole('button',{name:'Torre con 32 GB',exact:true});
   await mini.click();
+  await catalog.getByText('Exportar o compartir',{exact:true}).click();
   await catalog.getByRole('button',{name:'Copiar enlace de mi montaje real'}).click();
   const field=catalog.getByRole('textbox',{name:'Enlace a mi montaje real'});
   await expect(field).toBeFocused();
@@ -1826,6 +1831,7 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('B450M Pro4');
   await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
+  await catalog.getByText('Exportar o compartir',{exact:true}).click();
   const copy=catalog.getByRole('button',{name:'Copiar lista de piezas'});
   await copy.click();
   await expect(catalog.locator('#real-list-copy-status')).toContainText('Lista de piezas copiada');
@@ -2369,4 +2375,33 @@ test('sugiere un montaje compatible sin rebasar el presupuesto ni perder el lím
   await budget.press('Tab');
   await expect(apply).toBeHidden();
   await expect(page.locator('#budget-proposal-status')).toContainText('Vuelve a calcular');
+});
+
+test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const exportControl=catalog.locator('#real-output > summary');
+  const share=catalog.getByRole('region',{name:'Enlace al configurador'});
+  const save=catalog.locator('#real-saved > summary');
+  await expect(save).toBeVisible();
+  await expect(catalog.getByRole('button',{name:'Copiar lista de piezas'})).toBeHidden();
+  await expect(share).toBeHidden();
+  await exportControl.focus();
+  await exportControl.press('Space');
+  await expect(catalog.getByRole('region',{name:'Lista de piezas',exact:true})).toBeVisible();
+  await expect(share).toBeVisible();
+  await exportControl.press('Enter');
+  await expect(share).toBeHidden();
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
+  await exportControl.focus();
+  await exportControl.press('Enter');
+  await expect(share).toBeVisible();
+  await expect(share.getByRole('button',{name:'Copiar enlace de mi montaje real'})).toBeVisible();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await save.focus();
+  await save.press('Enter');
+  await expect(catalog.getByRole('button',{name:'Guardar montaje real'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
