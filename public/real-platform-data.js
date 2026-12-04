@@ -21,6 +21,11 @@ const intelMiniItx=(id,brand,model,source,socket,memory,sizes,sataPorts,nvmeLink
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
 );
+const ramMeasured=(id,brand,model,reference,source,memory,summary,capacityGb,moduleCount,heightMm,testedMt,cas,profiles)=>part(
+  id,'ram',brand,model,reference,source,
+  {memory,capacityGb,moduleCount,heightMm,testedMt,cas,...(profiles?.length?{profiles}:{})},
+  summary+' · '+String(heightMm).replace('.',',')+' mm'+(profiles?.length?' · '+profiles.join(' y '):'')
+);
 const profiledDdr5=(id,brand,model,reference,source,capacityGb,moduleCount,cas,heightMm,profiles,excludeIntel800=false)=>part(
   id,'ram',brand,model,reference,source,
   {memory:'DDR5',capacityGb,moduleCount,testedMt:6000,cas,heightMm,profiles,...(excludeIntel800?{excludeIntel800:true}:{})},
@@ -181,7 +186,7 @@ export default [
   kit('kingston-fury-32-5600','FURY Beast 32 GB DDR5-5600','KF556C40BBK2-32','KF556C40BBK2-32','DDR5',32,2,5600,40,34.9,['XMP 3.0']),
   kit('kingston-fury-32-6000-cl30','FURY Beast 32 GB DDR5-6000 CL30','KF560C30BBEK2-32','KF560C30BBEK2-32','DDR5',32,2,6000,30,34.9,['EXPO','XMP 3.0']),
   kit('kingston-fury-64-6000','FURY Beast 64 GB DDR5-6000','KF560C36BBEK2-64','KF560C36BBEK2-64','DDR5',64,2,6000,36,34.9,['EXPO','XMP 3.0']),
-  ram('corsair-vengeance-rgb-pro-sl-16-3600','Corsair','VENGEANCE RGB PRO SL 16 GB DDR4-3600','CMH16GX4M2D3600C18','https://www.corsair.com/es/es/p/memory/cmh16gx4m2d3600c18/vengeance-rgb-pro-sl-16gb-2x8gb-ddr4-dram-3600mhz-c18-memory-kit-a-black-cmh16gx4m2d3600c18','DDR4','2 × 8 GB · DDR4 · 3600 MT/s CL18'),
+  ramMeasured('corsair-vengeance-rgb-pro-sl-16-3600','Corsair','VENGEANCE RGB PRO SL 16 GB DDR4-3600','CMH16GX4M2D3600C18','https://www.corsair.com/es/es/p/memory/cmh16gx4m2d3600c18/vengeance-rgb-pro-sl-16gb-2x8gb-ddr4-dram-3600mhz-c18-memory-kit-a-black-cmh16gx4m2d3600c18','DDR4','2 × 8 GB · DDR4 · 3600 MT/s CL18',16,2,44,3600,18,["XMP 2.0"]),
   profiledDdr5('corsair-dominator-platinum-rgb-32-6000-cl30','Corsair','DOMINATOR PLATINUM RGB 32 GB DDR5-6000 CL30','CMT32GX5M2B6000Z30','https://www.corsair.com/ww/es/p/memory/cmt32gx5m2b6000z30/dominator-platinum-rgb-32gb-2x16gb-ddr5-dram-6000mt-s-c30-amd-expo-memory-kit-cmt32gx5m2b6000z30',32,2,30,56,['EXPO']),
   profiledDdr5('corsair-vengeance-32-6000-cl30','Corsair','VENGEANCE 32 GB DDR5-6000 CL30','CMK32GX5M2B6000Z30','https://www.corsair.com/es/es/p/memory/cmk32gx5m2b6000z30/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-black-cmk32gx5m2b6000z30',32,2,30,35,['EXPO','XMP 3.0']),
   ram('gskill-sniper-x-32-3600-cl18','G.Skill','Sniper X 32 GB DDR4-3600 CL18','F4-3600C18D-32GSXAS','https://www.gskill.com/specification/165/359/1599790199/F4-3600C18D-32GSXAS-Specification','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL18'),
@@ -201,18 +206,18 @@ export default [
   ram('gskill-trident-z5-rgb-32-6000','G.Skill','Trident Z5 RGB 32 GB DDR5-6000','F5-6000J3636F16GX2-TZ5RK','https://www.gskill.com/product/165/374/1640229752/F5-6000J3636F16GX2-TZ5RK-F5-6000J3636F16GA2-TZ5RK','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL36'),
   ram('crucial-ddr5-32-5600','Crucial','UDIMM 32 GB DDR5-5600','CT2K16G56C46U5','https://stage-uk.crucial.com/memory/ddr5/ct2k16g56c46u5','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL46'),
 
-  ram('teamgroup-vulcan-z-16-3200','TeamGroup','T-FORCE VULCAN Z Grey 16 GB DDR4-3200','TLZGD416G3200HC16FDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-z-ddr4-gray/vulcan-z-ddr4-gray-TLZGD416G3200HC16FDC01/','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL16'),
-  ram('teamgroup-delta-rgb-32-5200','TeamGroup','T-FORCE DELTA RGB Black 32 GB DDR5-5200','FF3D532G5200HC40CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf#page=4','DDR5','2 × 16 GB · DDR5 · 5200 MT/s CL40'),
-  ram('teamgroup-expert-32-6000','TeamGroup','T-CREATE EXPERT Black 32 GB DDR5-6000','CTCED532G6000HC30DC01','https://www.teamgroupinc.com/es/product-detail/memory/T-CREATE/expert-u-dimm-ddr5-black/expert-u-dimm-ddr5-black-CTCED532G6000HC30DC01/','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30'),
+  ramMeasured('teamgroup-vulcan-z-16-3200','TeamGroup','T-FORCE VULCAN Z Grey 16 GB DDR4-3200','TLZGD416G3200HC16FDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr4/vulcan-z/edm/vulcan-z-en.pdf#page=5','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL16',16,2,32,3200,16,[]),
+  ramMeasured('teamgroup-delta-rgb-32-5200','TeamGroup','T-FORCE DELTA RGB Black 32 GB DDR5-5200','FF3D532G5200HC40CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf#page=4','DDR5','2 × 16 GB · DDR5 · 5200 MT/s CL40',32,2,46.1,5200,40,[]),
+  ramMeasured('teamgroup-expert-32-6000','TeamGroup','T-CREATE EXPERT Black 32 GB DDR5-6000','CTCED532G6000HC30DC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/expert/spec-sheet/expert-en.pdf#page=9','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30',32,2,32,6000,30,["XMP 3.0","EXPO"]),
   ram('patriot-signature-premium-16-3200','Patriot','Signature Line Premium 16 GB DDR4-3200','PSP416G3200KH1','https://www.patriotmemory.com/products/signature-line-premium-ddr4','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL22'),
   ram('patriot-signature-32-4800','Patriot','Signature Line 32 GB DDR5-4800','PSD532G4800K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 16 GB · DDR5 · 4800 MT/s CL40'),
-  ram('adata-xpg-lancer-blade-rgb-32-6000','ADATA','XPG LANCER BLADE RGB Black 32 GB DDR5-6000','AX5U6000C3016G-DTLABRBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_blade_rgb_ddr5_memory_20250318.pdf#page=2','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30'),
+  ramMeasured('adata-xpg-lancer-blade-rgb-32-6000','ADATA','XPG LANCER BLADE RGB Black 32 GB DDR5-6000','AX5U6000C3016G-DTLABRBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_blade_rgb_ddr5_memory_20250318.pdf#page=2','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30',32,2,40,6000,30,["XMP 3.0","EXPO"]),
 
-  ram('teamgroup-vulcan-black-32-5600','TeamGroup','T-FORCE VULCAN Black 32 GB DDR5-5600','FLBD532G5600HC38JDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-ddr5-black/vulcan-ddr5-black-FLBD532G5600HC38JDC01/','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL38'),
-  ram('teamgroup-xtreem-black-32-7200','TeamGroup','T-FORCE XTREEM Black 32 GB DDR5-7200','FFXD532G7200HC34ADC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/xtreem-ddr5-black/xtreem-ddr5-black-FFXD532G7200HC34ADC01/','DDR5','2 × 16 GB · DDR5 · 7200 MT/s CL34'),
+  ramMeasured('teamgroup-vulcan-black-32-5600','TeamGroup','T-FORCE VULCAN Black 32 GB DDR5-5600','FLBD532G5600HC38JDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-ddr5-black/vulcan-ddr5-black-FLBD532G5600HC38JDC01/','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL38',32,2,32.7,5600,38,[]),
+  ramMeasured('teamgroup-xtreem-black-32-7200','TeamGroup','T-FORCE XTREEM Black 32 GB DDR5-7200','FFXD532G7200HC34ADC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/xtreem-ddr5-black/xtreem-ddr5-black-FFXD532G7200HC34ADC01/','DDR5','2 × 16 GB · DDR5 · 7200 MT/s CL34',32,2,48.8,7200,34,["XMP 3.0","EXPO"]),
   ram('patriot-signature-32-5600','Patriot','Signature Line 32 GB DDR5-5600','PSD532G5600K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL46'),
   ram('patriot-signature-64-5600','Patriot','Signature Line 64 GB DDR5-5600','PSD564G5600K','https://www.patriotmemory.com/products/signature-line-ddr5','DDR5','2 × 32 GB · DDR5 · 5600 MT/s CL46'),
-  ram('adata-xpg-lancer-rgb-32-6000','ADATA','XPG LANCER RGB Black 32 GB DDR5-6000','AX5U6000C3032G-CLARBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_rgb_ddr5_memory_20250816.pdf#page=2','DDR5','1 × 32 GB · DDR5 · 6000 MT/s CL30'),
+  ramMeasured('adata-xpg-lancer-rgb-32-6000','ADATA','XPG LANCER RGB Black 32 GB DDR5-6000','AX5U6000C3032G-CLARBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_rgb_ddr5_memory_20250916.pdf#page=2','DDR5','1 × 32 GB · DDR5 · 6000 MT/s CL30',32,1,43.56,6000,30,["XMP 3.0","EXPO"]),
   ram('adata-xpg-spectrix-d35g-16-3200','ADATA','XPG SPECTRIX D35G Black 16 GB DDR4-3200','AX4U320016G16A-SBKD35G','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_spectrix_d35g_ddr4_rgb_memory_20250926.pdf#page=2','DDR4','1 × 16 GB · DDR4 · 3200 MT/s CL16'),
   ram('crucial-pro-oc-32-6000','Crucial','Pro OC Black 32 GB DDR5-6000','CP2K16G60C36U5B','https://qa-cloud.crucial.com/memory/ddr5/cp2k16g60c36u5b','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL36',2024),
   ram('crucial-pro-oc-white-64-6400','Crucial','Pro OC White 64 GB DDR5-6400','CP2K32G64C40U5W','https://qa-cloud.crucial.com/memory/ddr5/cp2k32g64c40u5w','DDR5','2 × 32 GB · DDR5 · 6400 MT/s CL40'),

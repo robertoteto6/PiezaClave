@@ -157,6 +157,29 @@ test('la RAM combina generación, capacidad y altura sin asumir medidas que falt
   assert.deepEqual(filterRealParts('','board',opts),filterRealParts('','board'));
 });
 
+test('las medidas de RAM verifican módulos, decimales y diferencias entre variantes',()=>{
+  const models=[
+    ["corsair-vengeance-rgb-pro-sl-16-3600","CMH16GX4M2D3600C18",16,2,44],
+    ["teamgroup-vulcan-z-16-3200","TLZGD416G3200HC16FDC01",16,2,32],
+    ["teamgroup-delta-rgb-32-5200","FF3D532G5200HC40CDC01",32,2,46.1],
+    ["teamgroup-expert-32-6000","CTCED532G6000HC30DC01",32,2,32],
+    ["adata-xpg-lancer-blade-rgb-32-6000","AX5U6000C3016G-DTLABRBK",32,2,40],
+    ["teamgroup-vulcan-black-32-5600","FLBD532G5600HC38JDC01",32,2,32.7],
+    ["teamgroup-xtreem-black-32-7200","FFXD532G7200HC34ADC01",32,2,48.8],
+    ["adata-xpg-lancer-rgb-32-6000","AX5U6000C3032G-CLARBK",32,1,43.56]
+  ];
+  for(const [id,reference,capacityGb,moduleCount,heightMm] of models){
+    const p=realProducts.find(part=>part.id===id);
+    assert.equal(p.reference,reference);
+    assert.deepEqual([p.spec.capacityGb,p.spec.moduleCount,p.spec.heightMm],[capacityGb,moduleCount,heightMm]);
+    assert.ok(filterRealParts(reference,'ram',{minRamGb:capacityGb,maxRamHeight:heightMm}).includes(p));
+    assert.ok(!filterRealParts(reference,'ram',{minRamGb:capacityGb,maxRamHeight:heightMm-0.01}).includes(p));
+  }
+  const cooler='noctua-nh-l12sx77';
+  assert.match(realChecks({cooler,ram:'teamgroup-delta-rgb-32-5200'}).warnings.join(' '),/46,1 mm.*encima/);
+  assert.doesNotMatch(realChecks({cooler,ram:'corsair-vengeance-rgb-pro-sl-16-3600'}).warnings.join(' '),/ventilador de serie|Confirma la altura/);
+});
+
 test('los kits Kingston tienen altura y perfiles por referencia exacta',()=>{
   const models=[
     ["kingston-fury-16-3200","KF432C16BBK2/16","DDR4",16,3200,16,34,["XMP 2.0"]],

@@ -458,6 +458,16 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('las fichas XPG de 32 GB se distinguen por altura y número de módulos',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('AX5U6000C3016G-DTLABRBK');
+  await expect(catalog.getByText(/2 × 16 GB.*40 mm/)).toBeVisible();
+  await search.fill('AX5U6000C3032G-CLARBK');
+  await expect(catalog.getByText(/1 × 32 GB.*43,56 mm/)).toBeVisible();
+});
+
 test('el filtro de RAM usa el hueco de serie sin modificar el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

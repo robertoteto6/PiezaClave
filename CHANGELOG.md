@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.59 - en desarrollo
+
+- Ocho fichas de RAM de Corsair, TeamGroup y ADATA incorporan altura y número de módulos con datos del fabricante. Distingue el XPG LANCER RGB de 32 GB en un solo módulo del LANCER BLADE RGB de 32 GB en dos.
+
 ## v0.58 - en desarrollo
 
 - El selector de RAM combina filtros de DDR4/DDR5, capacidad mínima y altura máxima. Un atajo usa el espacio que deja el ventilador de serie del disipador. Los filtros de medidas no dan por buenos datos ausentes.
