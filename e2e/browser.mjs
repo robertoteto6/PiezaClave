@@ -122,6 +122,37 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   if(isMobile)await expect(cartShort).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fija',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const search=page.locator('#real-search');
+  const slot=page.locator('#real-slot-gpu');
+  const current=page.locator('#real-replace-current');
+  async function fit(){
+    return search.evaluate(field=>{
+      const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+      const input=field.getBoundingClientRect();
+      const label=field.labels[0].getBoundingClientRect();
+      const panel=document.querySelector('#real-replace').getBoundingClientRect();
+      const title=document.querySelector('#real-replace-title').getBoundingClientRect();
+      const together=input.bottom-panel.top<=innerHeight-dock.height-(parseFloat(getComputedStyle(document.querySelector('.real-entry-links')).top)||0)-16;
+      return label.top>=dock.bottom&&input.bottom<=innerHeight&&(!together||title.top>=dock.bottom);
+    });
+  }
+  await slot.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAccessibleDescription(/Cambiar pieza: Tarjeta gráfica.*RTX 5070/);
+  await expect(current).toBeInViewport();
+  await expect.poll(fit).toBe(true);
+  await search.fill('RTX 5070');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await slot.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('RTX 5070');
+  await expect.poll(fit).toBe(true);
+  await page.locator('#real-replace-all').press('Enter');
+  await expect(search).not.toHaveAttribute('aria-describedby',/real-replace/);
+});
+
 test('la cabecera de montaje deja espacio para las piezas y mantiene visibles los avisos',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const health=page.locator('#real-builder-health');

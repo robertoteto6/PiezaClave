@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.93 - en desarrollo
+
+- Al cambiar una pieza, el selector mantiene el modelo actual y la búsqueda por debajo de la barra fija si caben juntos. Con texto ampliado, prioriza que se vean el campo y su etiqueta, y anuncia por voz qué pieza se está cambiando.
+
 ## v0.92 - en desarrollo
 
 - Tras cambiar una pieza, se muestra el resultado actualizado de la revisión y un atajo para volver a comprobar el montaje. No se pierde la búsqueda al regresar al catálogo.

@@ -912,6 +912,8 @@ function setupRealCatalog(){
       lastSwap=null;
     }
     replacementPanel.hidden=!replacementType;
+    if(replacementType)search.setAttribute('aria-describedby','real-replace-title real-replace-current');
+    else search.removeAttribute('aria-describedby');
     if(!replacementType){
       replacementStatus.textContent='';
       return;
@@ -1623,9 +1625,23 @@ function setupRealCatalog(){
     url.searchParams.delete('pieza');
     try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
   }
+  function focusReplacementSearch(){
+    const view=document.defaultView;
+    if(!view||!replacementPanel.getClientRects().length){search.focus();return;}
+    const dock=$('.real-entry-links');
+    const gap=8;
+    const top=(parseFloat(view.getComputedStyle(dock).top)||0)+dock.getBoundingClientRect().height+gap;
+    const panel=replacementPanel.getBoundingClientRect();
+    const field=search.getBoundingClientRect();
+    const label=search.labels[0]?.getBoundingClientRect()??field;
+    // Keep the installed part in sight if the panel and search fit together.
+    const start=field.bottom-panel.top<=view.innerHeight-top-gap?panel.top:label.top;
+    view.scrollBy({top:start-top,behavior:'instant'});
+    search.focus({preventScroll:true});
+  }
   function browseAlternatives(type){
     if(replacementType===type&&category.value===type){
-      search.focus();
+      focusReplacementSearch();
       return;
     }
     clearCatalogFilters();
@@ -1633,7 +1649,7 @@ function setupRealCatalog(){
     replacementType=type;
     replacementStatus.textContent='';
     compatible.value='warn';
-    resetPage();search.focus();
+    resetPage();focusReplacementSearch();
   }
   $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
   function undoReplacement(comparisonId=null){
