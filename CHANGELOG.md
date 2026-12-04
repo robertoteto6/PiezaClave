@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.60 - en desarrollo
+
+- El filtro de RAM distingue entre uno, dos y cuatro módulos. También admite filtrar por el número de ranuras documentado de la placa del montaje. No cambia piezas, ni da por hecha la velocidad de la memoria.
+
 ## v0.59 - en desarrollo
 
 - Ocho fichas de RAM de Corsair, TeamGroup y ADATA incorporan altura y número de módulos con datos del fabricante. Distingue el XPG LANCER RGB de 32 GB en un solo módulo del LANCER BLADE RGB de 32 GB en dos.

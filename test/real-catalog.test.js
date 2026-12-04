@@ -143,6 +143,21 @@ test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por varia
     assert.deepEqual(realChecks(build).issues,[]);
   }
 });
+test('el filtro por módulos distingue cantidad exacta y ranuras máximas',()=>{
+  const results=opts=>filterRealParts('','ram',{ramGeneration:'DDR5',minRamGb:32,...opts}).map(p=>p.id);
+  const one='adata-xpg-lancer-rgb-32-6000', two='adata-xpg-lancer-blade-rgb-32-6000', four='kingston-fury-128-5600';
+  assert.ok(results({ramModuleCount:1}).includes(one));
+  assert.ok(!results({ramModuleCount:1}).includes(two));
+  assert.ok(results({ramModuleCount:2}).includes(two));
+  assert.ok(!results({ramModuleCount:2}).includes(one));
+  assert.ok(results({ramModuleCount:4}).includes(four));
+  assert.ok(results({maxRamModules:2}).includes(one));
+  assert.ok(results({maxRamModules:2}).includes(two));
+  assert.ok(!results({maxRamModules:2}).includes(four));
+  assert.ok(!filterRealParts('CT2K16G56C46U5','ram',{maxRamModules:2}).length);
+  assert.deepEqual(filterRealParts('','board',{ramModuleCount:2,maxRamModules:2}),filterRealParts('','board'));
+});
+
 test('la RAM combina generación, capacidad y altura sin asumir medidas que faltan',()=>{
   const results=opts=>filterRealParts('','ram',opts).map(p=>p.id);
   const opts={ramGeneration:'DDR5',minRamGb:32,maxRamHeight:34.9};

@@ -376,13 +376,15 @@ function nominalStorageGb(part){
   const amount=Number(parsed[1].replace(',','.'))*(parsed[2].toUpperCase()==='TB'?1000:1);
   return Number.isFinite(amount)&&amount>0?amount:null;
 }
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight}={}){
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules}={}){
   const validBoardForms=['ATX','mATX','Mini-ITX'];
   const formats=type==='board'&&Array.isArray(boardForms)?boardForms.filter(form=>validBoardForms.includes(form)):[];
   const socket=type==='board'&&['AM4','AM5','LGA1151','LGA1200','LGA1700','LGA1851'].includes(boardSocket)?boardSocket:null;
   const memory=type==='board'&&['DDR4','DDR5'].includes(boardMemory)?boardMemory:null;
   const ramDdr=type==='ram'&&['DDR4','DDR5'].includes(ramGeneration)?ramGeneration:null;
   const minRam=type==='ram'&&Number.isFinite(minRamGb)&&minRamGb>=1?minRamGb:null;
+  const ramModules=type==='ram'&&[1,2,4].includes(ramModuleCount)?ramModuleCount:null;
+  const ramModuleLimit=type==='ram'&&Number.isInteger(maxRamModules)&&maxRamModules>0?maxRamModules:null;
   const ramHeight=type==='ram'&&Number.isFinite(maxRamHeight)&&maxRamHeight>=1?maxRamHeight:null;
   const cooling=type==='cooler'&&['air','liquid'].includes(coolingKind)?coolingKind:null;
   const maxHeight=cooling==='air'&&Number.isFinite(maxAirHeight)&&maxAirHeight>=1?maxAirHeight:null;
@@ -407,6 +409,8 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
     (socket===null||p.spec?.socket===socket)&&(memory===null||p.spec?.memory===memory)&&
     (!formats.length||formats.includes(p.spec?.form))&&
     (ramDdr===null||p.spec?.memory===ramDdr)&&
+    (ramModules===null||p.spec?.moduleCount===ramModules)&&
+    (ramModuleLimit===null||(Number.isInteger(p.spec?.moduleCount)&&p.spec.moduleCount>0&&p.spec.moduleCount<=ramModuleLimit))&&
     (minRam===null||(Number.isFinite(p.spec?.capacityGb)&&p.spec.capacityGb>=minRam))&&
     (ramHeight===null||(Number.isFinite(p.spec?.heightMm)&&p.spec.heightMm<=ramHeight))&&
     (cooling!=='air'||(!p.spec?.radiatorClass&&Number.isFinite(p.spec?.height)&&p.spec.height>0))&&

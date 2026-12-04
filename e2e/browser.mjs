@@ -458,6 +458,30 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('en una placa de dos ranuras el filtro de RAM esconde kits de cuatro módulos',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const before=await slots.allTextContents();
+  await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('ram');
+  const modules=catalog.getByRole('combobox',{name:'Módulos de RAM'});
+  if(!await modules.isVisible())await catalog.locator('#real-advanced-toggle').click();
+  await search.fill('KF556C40BBK4-128');
+  const four=catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 128 GB DDR5-5600/});
+  await expect(four).toBeVisible();
+  await expect(modules.locator('option[value="board"]')).toHaveText('Hasta las ranuras de mi placa (2)');
+  await modules.selectOption('board');
+  await expect(four).toHaveCount(0);
+  await search.fill('AX5U6000C3032G-CLARBK');
+  const one=catalog.getByRole('button',{name:/Elegir ADATA XPG LANCER RGB Black 32 GB/});
+  await expect(one).toBeVisible();
+  await modules.selectOption('2');
+  await expect(one).toHaveCount(0);
+  expect(await slots.allTextContents()).toEqual(before);
+});
+
 test('las fichas XPG de 32 GB se distinguen por altura y número de módulos',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

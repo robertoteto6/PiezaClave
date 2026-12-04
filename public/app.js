@@ -524,9 +524,9 @@ function setupRealCatalog(){
   const boardSocket=$('#real-board-socket'), boardMemory=$('#real-board-memory'), boardForm=$('#real-board-form');
   const boardFit=$('#real-board-build-fit'), boardFitAction=$('#real-board-build-action');
   const boardFilterElements=['#real-board-socket-filter','#real-board-memory-filter','#real-board-form-filter','#real-board-filter-note'].map($);
-  const ramGeneration=$('#real-ram-generation'), ramCapacity=$('#real-ram-capacity'), ramHeight=$('#real-ram-height');
+  const ramGeneration=$('#real-ram-generation'), ramCapacity=$('#real-ram-capacity'), ramModules=$('#real-ram-modules'), ramHeight=$('#real-ram-height');
   const ramFitAction=$('#real-ram-fit-action'), ramFit=$('#real-ram-fit');
-  const ramFilterElements=['#real-ram-generation-filter','#real-ram-capacity-filter','#real-ram-height-filter','#real-ram-filter-note'].map($);
+  const ramFilterElements=['#real-ram-generation-filter','#real-ram-capacity-filter','#real-ram-modules-filter','#real-ram-height-filter','#real-ram-filter-note'].map($);
   const coolingKind=$('#real-cooling-kind'), coolerHeight=$('#real-cooler-height'), radiatorSize=$('#real-radiator-size');
   const coolingKindFilter=$('#real-cooling-kind-filter'), coolerHeightFilter=$('#real-cooler-height-filter');
   const radiatorFilters=['#real-radiator-size-filter','#real-radiator-size-note'].map($);
@@ -1130,6 +1130,7 @@ function setupRealCatalog(){
       [boardForm,'Formato de placa',boardForm.value&&option(boardForm)],
       [ramGeneration,'Generación de RAM',ramGeneration.value&&option(ramGeneration)],
       [ramCapacity,'Capacidad de RAM',ramCapacity.value&&option(ramCapacity)],
+      [ramModules,'Módulos de RAM',ramModules.value&&option(ramModules)],
       [ramHeight,'Altura de RAM',ramHeight.valueAsNumber>=1?formatRealMm(ramHeight.valueAsNumber):''],
       [coolingKind,'Refrigeración',coolingKind.value&&option(coolingKind)],
       [coolerHeight,'Altura de serie',coolerHeight.valueAsNumber>=1?formatRealMm(coolerHeight.valueAsNumber):''],
@@ -1186,7 +1187,13 @@ function setupRealCatalog(){
     else if(boardForm.value==='case'&&!req.forms.length)boardForm.value='';
     const isRam=category.value==='ram';
     for(const element of ramFilterElements)element.hidden=!isRam;
-    if(!isRam){ramGeneration.value='';ramCapacity.value='';ramHeight.value='';}
+    const slots=isRam?realById.get(chosen.board)?.spec?.dimmSlots:undefined;
+    const knownSlots=Number.isInteger(slots)&&slots>0;
+    const ramBoardOption=ramModules.querySelector('option[value="board"]');
+    ramBoardOption.disabled=!knownSlots;
+    ramBoardOption.textContent=knownSlots?'Hasta las ranuras de mi placa ('+slots+')':'Hasta las ranuras de mi placa';
+    if(!isRam){ramGeneration.value='';ramCapacity.value='';ramModules.value='';ramHeight.value='';}
+    else if(ramModules.value==='board'&&!knownSlots)ramModules.value='';
     const isCooler=category.value==='cooler';
     coolingKindFilter.hidden=!isCooler;
     if(!isCooler)coolingKind.value='';
@@ -1210,6 +1217,7 @@ function setupRealCatalog(){
       boardSocket:boardSocket.value,boardMemory:boardMemory.value,
       boardForms:boardForm.value==='case'?req.forms:[boardForm.value],
       ramGeneration:ramGeneration.value,minRamGb:Number(ramCapacity.value),maxRamHeight:ramHeight.valueAsNumber,
+      ramModuleCount:Number(ramModules.value),maxRamModules:ramModules.value==='board'?slots:undefined,
       coolingKind:coolingKind.value,maxAirHeight:coolerHeight.valueAsNumber,radiatorSize:Number(radiatorSize.value)
     });
     const mode=compatible.value;
@@ -1277,7 +1285,7 @@ function setupRealCatalog(){
   const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
     replacementType=null;lastSwap=null;
-    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
+    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramModules.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
   }
@@ -1346,7 +1354,7 @@ function setupRealCatalog(){
     ramHeight.focus();
   });
   for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight])input.addEventListener('input',resetPage);
-  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
+  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
