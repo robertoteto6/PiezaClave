@@ -139,6 +139,20 @@ test('la comparación de cajas separa tamaños nominales de condiciones document
   assert.match(rows.get('Condiciones de espacio para gráfica')[0],/sin ventiladores ni radiador frontal/);
   assert.match(new Map(realComparison(['fractal-mood-black']).rows).get('Límites y condiciones · posición frontal')[0],/328 mm.*148 mm.*67 mm si el radiador mide más de 178 mm/);
 });
+test('las H5 de 2026 no confunden el techo de malla, el de cristal ni las dos cotas laterales',()=>{
+  const models=['CC-H53FB-01','CC-H53FW-01','CC-H53FB-P1','CC-H53FW-P1'].map(ref=>realProducts.find(p=>p.reference===ref));
+  assert.ok(models.every(p=>p.year===2026&&p.spec.maxGpu===420&&p.spec.maxCooler===172));
+  assert.deepEqual(models.map(p=>Boolean(p.spec.radiatorMounts.top)),[true,true,false,false]);
+  const check=(part,cooler)=>realChecks({...realStarter,case:part.id,cooler});
+  const large='arctic-liquid-freezer-iii-240-black', kraken='nzxt-kraken-240-2023-black';
+  assert.match(check(models[2],large).issues.join(' '),/lateral.*radiador sin ventiladores: 38 mm frente a 30 mm/);
+  assert.match(check(models[0],kraken).warnings.join(' '),/posición superior, lateral.*0 mm de margen/);
+  assert.match(check(models[2],kraken).warnings.join(' '),/posición lateral\./);
+  assert.doesNotMatch(check(models[2],kraken).warnings.join(' '),/posición superior/);
+  const rows=new Map(realComparison([models[0].id,models[2].id]).rows);
+  assert.ok(rows.get('Límites y condiciones · posición lateral').every(s=>/radiador sin ventiladores: 30 mm.*ventilador: 30 mm/.test(s)));
+  assert.match(rows.get('Límites y condiciones · posición superior')[1],/cristal no admite radiadores/);
+});
 test('las referencias NZXT H5 y H7 conservan su revisión y sus cotas',()=>{
   const models=['CC-H51FB-01','CC-H51FW-R1','CC-H52FW-R1','CM-H72FW-01'];
   const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));

@@ -461,6 +461,22 @@ test('la comparación de cajas muestra el grosor publicado y no inventa el que f
   await expect(table.getByRole('link')).toHaveCount(3);
 });
 
+test('la H5 RGB+ de 2026 no toma prestado el hueco superior de la H5 base',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('CC-H53FB-P1');
+  await catalog.getByRole('button',{name:/Elegir NZXT H5 RGB\+ negra \(2026\)/}).click();
+  await search.fill('ACFRE00134A');
+  await expect(catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 240/})).toHaveAccessibleDescription(/lateral.*38 mm frente a 30 mm/);
+  await search.fill('RL-KN240-B1');
+  await expect(catalog.getByRole('button',{name:/Elegir NZXT Kraken 240 negra/})).toHaveAccessibleDescription(/posición lateral\./);
+  await search.fill('CC-H53FB-01');
+  await catalog.getByRole('button',{name:/Elegir NZXT H5 negra \(2026\)/}).click();
+  await search.fill('RL-KN240-B1');
+  await expect(catalog.getByRole('button',{name:/Elegir NZXT Kraken 240 negra/})).toHaveAccessibleDescription(/posición superior, lateral/);
+});
+
 test('la caja Mood descarta un radiador nominalmente válido por el grosor de conjunto',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

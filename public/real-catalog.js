@@ -110,7 +110,7 @@ function radiatorFit(cooler,box){
     const limit=box.radiatorSizeLimits?.[key]?.[size]??box.radiatorLimits?.[key], conflicts=[], remaining=[], verified=[];
     if(limit){
       const maxStack=limit.stackAboveLength!==undefined&&Number.isFinite(cooler.radiatorLength)&&cooler.radiatorLength<=limit.stackAboveLength?undefined:limit.maxStack;
-      for(const [actual,maximum,name] of [[cooler.radiatorLength,limit.maxLength,'longitud'],[cooler.radiatorWidth,limit.maxWidth,'anchura'],[stack,maxStack,'grosor con ventiladores']]){
+      for(const [actual,maximum,name] of [[cooler.radiatorLength,limit.maxLength,'longitud'],[cooler.radiatorWidth,limit.maxWidth,'anchura'],[cooler.radiatorThickness,limit.maxRadiatorThickness,'grosor del radiador sin ventiladores'],[cooler.radiatorFanThickness,limit.maxFanThickness,'grosor del ventilador'],[stack,maxStack,'grosor con ventiladores']]){
         if(!Number.isFinite(maximum))continue;
         if(!Number.isFinite(actual))remaining.push(name);
         else if(actual>maximum)conflicts.push(name+': '+formatRealMm(actual)+' frente a '+formatRealMm(maximum)+' de límite'+(name==='grosor con ventiladores'&&!stackFromPlan?' incluso antes de contar herrajes':''));
@@ -319,6 +319,8 @@ function radiatorConditionText(spec,position){
     return [
       Number.isFinite(limit.maxLength)?'Longitud máxima del radiador: '+formatRealMm(limit.maxLength):null,
       Number.isFinite(limit.maxWidth)?'Anchura máxima del radiador: '+formatRealMm(limit.maxWidth):null,
+      Number.isFinite(limit.maxRadiatorThickness)?'Grosor máximo del radiador sin ventiladores: '+formatRealMm(limit.maxRadiatorThickness):null,
+      Number.isFinite(limit.maxFanThickness)?'Grosor máximo del ventilador: '+formatRealMm(limit.maxFanThickness):null,
       Number.isFinite(limit.maxStack)?'Grosor máximo con ventiladores: '+formatRealMm(limit.maxStack)+
         (Number.isFinite(limit.stackAboveLength)?' si el radiador mide más de '+formatRealMm(limit.stackAboveLength):''):null
     ].filter(Boolean);

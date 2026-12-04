@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.65 - en desarrollo
+
+- Cuatro referencias NZXT H5 y H5 RGB+ de 2026 con datos oficiales. El configurador distingue el techo de malla del de cristal y comprueba por separado el grosor del radiador y del ventilador en el lateral.
+
 ## v0.64 - en desarrollo
 
 - La comparación de cajas muestra los grosores máximos con ventiladores y otras condiciones por posición del radiador, además del espacio para gráficas. Una cota no publicada se queda como «No documentado».
