@@ -1101,6 +1101,8 @@ function setupRealCatalog(){
     const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
       warnings.length?'Quedan datos por comprobar.':'Sin conflictos en las comprobaciones básicas.';
     const status=node('p',label,'real-check-label');
+    const headline=node('div','','real-check-head');
+    headline.append(status,node('span',count+' de 8 categorías seleccionadas.','subtle'));
     const list=node('ul','','real-issue-list');
     for(const {message,types} of current.issueDetails){
       const item=node('li');
@@ -1123,8 +1125,21 @@ function setupRealCatalog(){
       table.href=bios.source;table.target='_blank';table.rel='noopener noreferrer';
       biosLink.append(table);
     }
-    $('#real-checks').replaceChildren(status,node('p',count+' de 8 categorías seleccionadas.','subtle'),
-      ...(issues.length?[list]:[]),...(warnings.length?[node('p','Verifica antes de comprar:'),pending]:[]),...(bios?[biosLink]:[]));
+    const checks=$('#real-checks');
+    checks.dataset.level=health.dataset.level;
+    const sections=[];
+    if(issues.length){
+      const fix=node('section','','real-check-group real-check-conflicts');
+      fix.append(node('h4','Qué corregir primero'),list);
+      sections.push(fix);
+    }
+    if(warnings.length){
+      const verify=node('section','','real-check-group real-check-pending');
+      verify.append(node('h4','Verifica antes de comprar ('+warnings.length+')'),pending);
+      sections.push(verify);
+    }
+    if(bios){biosLink.className='real-check-bios';sections.push(biosLink);}
+    checks.replaceChildren(headline,...sections);
   }
   function showActiveFilters(){
     const option=control=>control.selectedOptions[0]?.textContent??'';

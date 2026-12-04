@@ -159,7 +159,11 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(health).toContainText('conflicto');
   await page.getByRole('link',{name:'Comprobar el montaje',exact:true}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
-  const issue=page.locator('#real-checks li').filter({hasText:'El procesador y la placa usan zócalos distintos.'});
+  const checks=page.locator('#real-checks');
+  await expect(checks).toHaveAttribute('data-level','issue');
+  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeInViewport();
+  expect(await checks.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#real-summary'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  const issue=checks.locator('li').filter({hasText:'El procesador y la placa usan zócalos distintos.'});
   await expect(issue.getByRole('button',{name:'Ver alternativas de Placa base'})).toBeVisible();
   await issue.getByRole('button',{name:'Ver alternativas de Procesador'}).press('Enter');
   await expect(search).toBeFocused();

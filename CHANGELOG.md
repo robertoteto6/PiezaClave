@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.71 - en desarrollo
+
+- «Comprueba tu montaje» muestra primero los conflictos y sus accesos a alternativas. Separa las verificaciones pendientes del resto de opciones, como ver piezas, guardar o exportar.
+
 ## v0.70 - en desarrollo
 
 - Al cambiar una pieza, su categoría queda marcada, la pieza actual se distingue con su referencia y cada alternativa indica si introduce un conflicto, deja datos por comprobar o no añade conflictos detectados. Conserva la opción de deshacer.
