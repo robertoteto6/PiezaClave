@@ -583,7 +583,16 @@ test('el encabezado demo y el enlace de salto caben con una fuente ancha',async 
         return el.getBoundingClientRect().right<=width&&el.scrollWidth<=el.clientWidth;
       })};
   });
-  expect(fit).toEqual({extra:0,contains:true});
+  const diagnostic=fit.extra?await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    return [...document.querySelectorAll('body *')].flatMap(el=>{
+      const r=el.getBoundingClientRect();
+      if(r.right<=width&&r.left+el.scrollWidth<=width)return [];
+      if(getComputedStyle(el).overflowX!=='visible')return [];
+      return [[el.id||el.className?.baseVal||el.className||el.tagName,Math.round(r.right),Math.round(r.left+el.scrollWidth)]];
+    }).slice(0,12);
+  }):[];
+  expect(fit,JSON.stringify(diagnostic)).toEqual({extra:0,contains:true});
 });
 
 test('el texto al 200% no ensancha la página ni atrapa los controles del montaje',async ({page,isMobile})=>{
