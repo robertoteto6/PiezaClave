@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.53 - en desarrollo
+
+- Catorce disipadores de perfil bajo para cajas compactas: Thermalright AXP90, ID-COOLING IS y be quiet! Pure Rock LP. Las variantes IS-55 BLACK y ARGB no comparten altura: 57 y 55 mm según sus fichas.
+
 ## v0.52 - en desarrollo
 
 - El selector de refrigeración separa aire y líquida. Puedes filtrar por altura de serie, tomar el límite de altura de tu caja o buscar radiadores por su tamaño nominal. El configurador mantiene las comprobaciones de RAM y de montaje de radiadores.

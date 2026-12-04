@@ -458,6 +458,22 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('las variantes IS-55 se distinguen en una caja con límite de 55 mm',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await catalog.getByRole('button',{name:'Mini-ITX · RTX 5070',exact:true}).click();
+  await search.fill('A4 H2OX5 BLACK');
+  await catalog.getByRole('button',{name:/Elegir Lian Li A4-H2O X5/}).click();
+  await search.fill('IS-55 ARGB');
+  await catalog.getByRole('button',{name:'Elegir ID-COOLING IS-55 ARGB para el montaje real',exact:true}).click();
+  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  const clearance=catalog.locator('#real-clearance-list');
+  await expect(clearance).toContainText('55 mm de pieza · 55 mm de límite');
+  await search.fill('IS-55 BLACK');
+  await catalog.getByRole('button',{name:'Elegir ID-COOLING IS-55 BLACK para el montaje real',exact:true}).click();
+  await expect(clearance).toContainText('Supera el límite en 2 mm');
+});
 test('los filtros de refrigeración usan la altura de la caja y separan los radiadores',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

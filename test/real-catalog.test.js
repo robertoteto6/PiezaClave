@@ -13,6 +13,19 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('la altura de los IS-55 la determina cada ficha, no el nombre de familia',()=>{
+  const black=realProducts.find(part=>part.reference==='IS-55 BLACK');
+  const argb=realProducts.find(part=>part.reference==='IS-55 ARGB');
+  const white=realProducts.find(part=>part.reference==='IS-55 ARGB WHITE');
+  assert.deepEqual([black,argb,white].map(part=>part.spec.height),[57,55,55]);
+  const options=filterRealParts('','cooler',{brand:'ID-COOLING',coolingKind:'air',maxAirHeight:55});
+  assert.ok(!options.includes(black)&&options.includes(argb)&&options.includes(white));
+  const box={...realPresets.sff,case:'lianli-a4-h2ox5-black'};
+  assert.match(realChecks({...box,cooler:black.id}).issues.join(' '),/disipador supera la altura/);
+  assert.equal(realClearances({...box,cooler:argb.id}).find(row=>row.type==='cooler').marginMm,0);
+  assert.equal(realProducts.find(part=>part.reference==='AXP90-X36').spec.height,36);
+  assert.ok(!realProducts.find(part=>part.reference==='BK034').spec.sockets.includes('LGA1851'));
+});
 test('separa cotas de aire de la clase nominal de radiador',()=>{
   const models=(query,filters)=>filterRealParts(query,'cooler',filters).map(part=>part.reference);
   assert.deepEqual(models('BK043',{coolingKind:'air',maxAirHeight:155}),['BK043']);

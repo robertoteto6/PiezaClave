@@ -17,7 +17,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Almacenamiento | 155 | 155 | 0 | 31 | 30 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 46 | 43 | 3 | 1 | 0 | 17 | 28 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 42 | 38 | 4 | 0 | 5 | 8 | 29 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
-| Disipadores | 51 | 50 | 1 | 3 | 8 | 14 | 26 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, NZXT, Thermalright |
+| Disipadores | 65 | 64 | 1 | 3 | 8 | 14 | 40 | ARCTIC, be quiet!, Cooler Master, DeepCool, ID-COOLING, Noctua, NZXT, Thermalright |
 
 <!-- coverage:end -->
 
@@ -37,6 +37,12 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Disipadores de perfil bajo de 36 a 57 mm
+
+Los Thermalright [AXP90-X36](https://www.thermalright.com/tw/product/axp90-x36/), [AXP90-X47](https://www.thermalright.com/product/axp90-x47/) y [AXP90-X53](https://www.thermalright.com/product/axp90-x53/) se registran con el ventilador de serie: 21, 32 o 38 mm de disipador más 15 mm de ventilador. Las variantes BLACK, WHITE y FULL consultadas llevan su propia ficha. Los zócalos reflejan el kit que indica la página de cada modelo; las unidades antiguas pueden traer anclajes diferentes.
+
+ID-COOLING documenta 47 mm de altura tanto en el [IS-47-XT](https://www.idcooling.com/product/detail?id=335) como en el [V2](https://www.idcooling.com/product/detail?id=558), aunque la ficha cambia el grosor del ventilador de 15 a 17 mm. Para el [IS-55 BLACK](https://www.idcooling.com/product/detail?id=326) declara 57 mm de altura total; el [IS-55 ARGB](https://www.idcooling.com/product/detail?id=307) y el [ARGB WHITE](https://www.idcooling.com/product/detail?id=308) figuran con 55 mm. El [be quiet! Pure Rock LP BK034](https://www.bequiet.com/en-eu/products/pure-rock-lp) mide 45 mm. Estas cotas no acreditan holgura de RAM ni capacidad térmica para un procesador concreto. No se asigna año de lanzamiento si la ficha no lo acredita.
 
 ## Disipadores be quiet! Pure Rock y Noctua chromax.black
 
