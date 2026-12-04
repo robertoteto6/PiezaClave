@@ -455,6 +455,16 @@ test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por re
   assert.deepEqual(comparison.get('Conector de alimentación'),['No requiere','8-pin']);
 });
 
+test('las fuentes modulares distinguen cuatro terminales de cuatro cables independientes',()=>{
+  const models=['corsair-rm750x-2024','corsair-rm850x-2024','corsair-rm1000x-2024','bequiet-pure-power-13m-1000'].map(id=>realProducts.find(p=>p.id===id));
+  const specs=models.map(p=>p.spec);
+  assert.deepEqual(specs.map(p=>p.length),[160,160,160,160]);
+  assert.deepEqual(specs.map(p=>p.pcie8Count),[2,3,4,undefined]);
+  assert.deepEqual(specs.map(p=>p.pcie8Terminals),[2,3,4,4]);
+  assert.deepEqual(specs.map(p=>gpuPowerEvidence('3x8-pin',p)),['mismatch','ok','ok','unknown']);
+  assert.ok(specs.every(p=>gpuPowerEvidence('16-pin',p)==='ok'&&p.sataPower));
+  assert.equal(filterRealParts('BP024EU','psu')[0]?.spec.pcie8Terminals,2);
+});
 test('las Corsair CX y CX-M no cuentan terminales de un mismo cable como cables independientes',()=>{
   const models=[['cx550',125,1,2],['cx650',125,1,2],['cx750',125,2,3],['cx650m',140,1,2],['cx750m',140,2,4]];
   for(const [model,length,cables,heads] of models){

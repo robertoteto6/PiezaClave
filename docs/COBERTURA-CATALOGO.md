@@ -15,7 +15,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Placas base | 54 | 52 | 2 | 9 | 4 | 14 | 27 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 155 | 155 | 0 | 31 | 30 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 39 | 36 | 3 | 1 | 0 | 9 | 29 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
+| Fuentes | 46 | 43 | 3 | 1 | 0 | 17 | 28 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
 | Cajas | 37 | 33 | 4 | 0 | 5 | 8 | 24 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
 | Disipadores | 44 | 43 | 1 | 3 | 7 | 13 | 21 | ARCTIC, be quiet!, Cooler Master, DeepCool, Noctua, NZXT, Thermalright |
 
@@ -37,6 +37,10 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Fuentes Corsair RMx 2024 y be quiet! Pure Power 13 M
+
+Las fuentes [Corsair RMx ATX 3.1 de 2024](https://www.corsair.com/es/es/explorer/diy-builder/power-supply-units/rmx-atx-31-psus-cable-compatibility/) incluyen 2, 3 y 4 cables PCIe 6+2 independientes en 750, 850 y 1000 W respectivamente. Son referencias EU, no las revisiones anteriores ni RMx SHIFT. La [Pure Power 13 M](https://www.bequiet.com/en/press/34050) se documenta en 550, 650, 750, 850 y 1000 W, con 2 o 4 terminales PCIe 6+2. No se contabilizan esos terminales como cables independientes cuando el número no está indicado en la ficha. Las dos series incorporan 12V-2x6 y las variantes añadidas miden 160 mm de fondo.
 
 ## SSD Samsung 860 QVO, Kingston A2000 y WD Blue SN550
 

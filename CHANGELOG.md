@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.47 - en desarrollo
+
+- Siete fuentes configurables más: Corsair RMx 2024 y be quiet! Pure Power 13 M. Se separan cables independientes y conectores 6+2 por referencia y se completa la ficha de la Pure Power 13 M de 850 W.
+
 ## v0.46 - en desarrollo
 
 - El catálogo filtra SSD y HDD por capacidad nominal mínima, combinable con la interfaz y la compatibilidad. Quitar el filtro no cambia el montaje. Se documenta el campo de capacidad en dos Samsung 990 EVO Plus ya presentes.

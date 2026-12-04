@@ -716,6 +716,20 @@ test('la comparación de fuentes distingue terminales de cables PCIe independien
   await expect(cable.getByRole('cell')).toHaveText(['1','2']);
   await expect(terminals.getByRole('cell')).toHaveText(['2','4']);
 });
+test('dos fuentes con cuatro terminales muestran distinta evidencia de cables independientes',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('CP-9020271-EU');
+  await catalog.getByRole('button',{name:/Comparar ficha: Corsair RM1000x/}).click();
+  await search.fill('BP028EU');
+  await catalog.getByRole('button',{name:/Comparar ficha: be quiet! Pure Power 13 M 1000 W/}).click();
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const cable=catalog.getByRole('row',{name:/Cables PCIe independientes documentados/});
+  const terminals=catalog.getByRole('row',{name:/Terminales PCIe 6\+2 documentados/});
+  await expect(cable.getByRole('cell')).toHaveText(['4','No documentado']);
+  await expect(terminals.getByRole('cell')).toHaveText(['4','4']);
+});
 test('la Radeon exacta distingue mínimo de fuente y recomendación adicional',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
