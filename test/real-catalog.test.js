@@ -13,6 +13,17 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('las Mini-ITX AM5 cuentan solo ranuras M.2 de almacenamiento y conservan la revisión',()=>{
+  const revs=[0,1,2].map(n=>realProducts.find(part=>part.id==='gigabyte-b650i-ax-r1'+n));
+  assert.equal(new Set(revs.map(part=>part.reference)).size,3);
+  assert.ok(revs.every(part=>part.spec.nvmeSlots===1&&part.spec.wifi==='Wi-Fi 6E'&&part.spec.form==='Mini-ITX'));
+  const msi='msi-mpg-b850i-edge-ti-wifi';
+  const rows=new Map(realComparison([revs[0].id,msi]).rows);
+  assert.deepEqual(rows.get('Ranuras para SSD NVMe documentadas'),['1','2']);
+  assert.deepEqual(rows.get('Wi-Fi integrado documentado'),['Wi-Fi 6E','Wi-Fi 7']);
+  assert.match(realChecks({...realPresets.sff,board:msi,ssd:'western-digital-sn770m-1000'}).issues.join(' '),/no admite el formato o la interfaz/);
+  assert.equal(realChecks({...realPresets.sff,board:msi}).issues.length,0);
+});
 test('la altura de los IS-55 la determina cada ficha, no el nombre de familia',()=>{
   const black=realProducts.find(part=>part.reference==='IS-55 BLACK');
   const argb=realProducts.find(part=>part.reference==='IS-55 ARGB');

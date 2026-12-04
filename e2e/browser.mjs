@@ -458,6 +458,18 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('la comparación Mini-ITX separa el número de SSD del módulo Wi-Fi',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('B650I AX rev 1.2');
+  await catalog.getByRole('button',{name:'Comparar ficha: Gigabyte B650I AX (rev. 1.2)',exact:true}).click();
+  await search.fill('MPG B850I EDGE TI WIFI');
+  await catalog.getByRole('button',{name:'Comparar ficha: MSI MPG B850I EDGE TI WIFI',exact:true}).click();
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  await expect(catalog.getByRole('row',{name:/Ranuras para SSD NVMe documentadas/}).getByRole('cell')).toHaveText(['1','2']);
+  await expect(catalog.getByRole('row',{name:/Wi-Fi integrado documentado/}).getByRole('cell')).toHaveText(['Wi-Fi 6E','Wi-Fi 7']);
+});
 test('las variantes IS-55 se distinguen en una caja con límite de 55 mm',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

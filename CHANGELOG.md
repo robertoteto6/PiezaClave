@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.54 - en desarrollo
+
+- Seis placas Mini-ITX AM5 más, de ASRock, MSI y Gigabyte. La comparación distingue las revisiones de la B650I AX y muestra el Wi-Fi y las ranuras NVMe documentadas por modelo.
+
 ## v0.53 - en desarrollo
 
 - Catorce disipadores de perfil bajo para cajas compactas: Thermalright AXP90, ID-COOLING IS y be quiet! Pure Rock LP. Las variantes IS-55 BLACK y ARGB no comparten altura: 57 y 55 mm según sus fichas.

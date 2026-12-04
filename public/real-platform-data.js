@@ -6,6 +6,11 @@ const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,plat
   id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots})},
   socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only
 );
+const miniItxAm5=(id,brand,model,source,nvmeLinks,wifi)=>part(
+  id,'board',brand,model,model,source,
+  {socket:'AM5',memory:'DDR5',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:2,sataM2Sizes:[],dimmSlots:2,nvmeSlots:nvmeLinks.length,nvmeLinks,wifi},
+  'AM5 · Mini-ITX · 2 DDR5 · '+nvmeLinks.length+' M.2 NVMe 2280 · 2 SATA · '+wifi
+);
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
 );
@@ -105,10 +110,16 @@ export default [
   board('asus-crosshair-vii-hero','ASUS','ROG CROSSHAIR VII HERO','https://rog.asus.com/es/motherboards/rog-crosshair/rog-crosshair-vii-hero-model/spec/','AM4','DDR4','ATX',[2242,2260,2280,22110],2018),
   board('gigabyte-x570-aorus-elite-r10','Gigabyte','X570 AORUS ELITE (rev. 1.0)',giga('X570-AORUS-ELITE-rev-10'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2019),
   board('msi-b450-tomahawk-max','MSI','B450 TOMAHAWK MAX',msi('B450-TOMAHAWK-MAX'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
-  // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
+  miniItxAm5("asrock-a620i-lightning-wifi","ASRock","A620I Lightning WiFi","https://pg.asrock.com/MB/AMD/A620I%20Lightning%20WiFi/index.es.asp",["PCIe 4.0 ×4","PCIe 3.0 ×4"],"Wi-Fi 6E"),
+  miniItxAm5("asrock-b850i-lightning-wifi","ASRock","B850I Lightning WiFi","https://download.asrock.com/Manual/B850I%20Lightning%20WiFi_Spanish.pdf#page=8",["Hasta PCIe 5.0 ×4 según CPU","PCIe 4.0 ×4"],"Wi-Fi 6E"),
+  miniItxAm5("msi-mpg-b850i-edge-ti-wifi","MSI","MPG B850I EDGE TI WIFI","https://es.msi.com/Motherboard/MPG-B850I-EDGE-TI-WIFI/Specification",["Hasta PCIe 5.0 ×4 según CPU","PCIe 4.0 ×4"],"Wi-Fi 7"),
+  miniItxAm5("gigabyte-b650i-ax-r10","Gigabyte","B650I AX (rev. 1.0)","https://www.gigabyte.com/es/Motherboard/B650I-AX-rev-10/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E"),
+  miniItxAm5("gigabyte-b650i-ax-r11","Gigabyte","B650I AX (rev. 1.1)","https://www.gigabyte.com/Motherboard/B650I-AX-rev-11/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E"),
+  miniItxAm5("gigabyte-b650i-ax-r12","Gigabyte","B650I AX (rev. 1.2)","https://www.gigabyte.com/es/Motherboard/B650I-AX-rev-12/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E"),
   board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2,[],2),
   board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],undefined,false,undefined,4,[],2),
   board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],undefined,false,undefined,2,[],2),
+  // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
   part('asrock-x570-phantom-gaming-itx-tb3','board','ASRock','X570 Phantom Gaming-ITX/TB3','X570 Phantom Gaming-ITX/TB3',
     'https://pg.asrock.com/mb/AMD/X570%20Phantom%20Gaming-ITXTB3/',
     {socket:'AM4',memory:'DDR4',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:2,
