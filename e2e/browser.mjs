@@ -931,6 +931,22 @@ test('la comparación de fuentes distingue terminales de cables PCIe independien
   await expect(cable.getByRole('cell')).toHaveText(['1','2']);
   await expect(terminals.getByRole('cell')).toHaveText(['2','4']);
 });
+test('el filtro SFX-L encuentra la Loki y separa SFX de 100 mm',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await showAdvancedFilters(catalog);
+  await catalog.getByRole('combobox',{name:'Tipo de pieza'}).selectOption('psu');
+  const format=catalog.getByRole('combobox',{name:'Formato de la fuente'});
+  await format.selectOption('SFX-L');
+  await search.fill('ROG-LOKI-850P-SFX-L-GAMING');
+  await expect(catalog.getByText(/850 W · SFX-L modular · 125 mm/)).toBeVisible();
+  await search.fill('SP850 BLACK');
+  await expect(catalog.locator('#real-results')).toContainText('No hay modelos');
+  await format.selectOption('SFX');
+  await expect(catalog.getByText(/850 W · SFX modular · 100 mm · 12VHPWR/)).toBeVisible();
+});
+
 test('el filtro de fuente combina potencia y formato sin cambiar las piezas',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

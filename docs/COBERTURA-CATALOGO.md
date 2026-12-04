@@ -15,7 +15,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Placas base | 68 | 66 | 2 | 9 | 4 | 14 | 41 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 155 | 155 | 0 | 31 | 30 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 46 | 43 | 3 | 1 | 0 | 17 | 28 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
+| Fuentes | 55 | 52 | 3 | 1 | 0 | 17 | 37 | ASUS, be quiet!, Cooler Master, Corsair, Lian Li, MSI, Seasonic, Super Flower |
 | Cajas | 42 | 38 | 4 | 0 | 5 | 8 | 29 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
 | Disipadores | 65 | 64 | 1 | 3 | 8 | 14 | 40 | ARCTIC, be quiet!, Cooler Master, DeepCool, ID-COOLING, Noctua, NZXT, Thermalright |
 

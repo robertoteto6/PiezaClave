@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.61 - en desarrollo
+
+- Nueve fuentes compactas Lian Li SP y ASUS ROG Loki, con referencias, fondo y conectores documentados. El catálogo distingue SFX de SFX-L y no cuenta dos conectores de un mismo cable como dos cables independientes.
+
 ## v0.60 - en desarrollo
 
 - El filtro de RAM distingue entre uno, dos y cuatro módulos. También admite filtrar por el número de ranuras documentado de la placa del montaje. No cambia piezas, ni da por hecha la velocidad de la memoria.

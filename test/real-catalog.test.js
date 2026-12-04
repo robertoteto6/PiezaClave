@@ -3,6 +3,34 @@ import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
+test('las fuentes compactas distinguen fondo, formato y el cable de 16 pines',()=>{
+  const models=[
+    ["lianli-sp750-black","SP750 BLACK","SFX",100],
+    ["lianli-sp750-white","SP750 WHITE","SFX",100],
+    ["lianli-sp850-black","SP850 BLACK","SFX",100],
+    ["lianli-sp850-white","SP850 WHITE","SFX",100],
+    ["lianli-sp850p","SP0850P","SFX",100],
+    ["lianli-sp1000p","SP1000P","SFX",100],
+    ["asus-rog-loki-750p","ROG-LOKI-750P-SFX-L-GAMING","SFX-L",125],
+    ["asus-rog-loki-850p","ROG-LOKI-850P-SFX-L-GAMING","SFX-L",125],
+    ["asus-rog-loki-1000p","ROG-LOKI-1000P-SFX-L-GAMING","SFX-L",125]
+  ];
+  for(const [id,reference,form,length] of models){
+    const p=realProducts.find(part=>part.id===id);
+    assert.deepEqual([p.reference,p.spec.form,p.spec.length],[reference,form,length]);
+    assert.ok(filterRealParts(reference,'psu',{psuForm:form}).includes(p));
+    assert.ok(!filterRealParts(reference,'psu',{psuForm:form==='SFX'?'SFX-L':'SFX'}).includes(p));
+  }
+  const spec=id=>realProducts.find(p=>p.id===id).spec;
+  assert.equal(gpuPowerEvidence('16-pin',spec('lianli-sp750-black')),'mismatch');
+  assert.equal(gpuPowerEvidence('16-pin',spec('lianli-sp850-black')),'ok');
+  assert.equal(gpuPowerEvidence('3x8-pin',spec('lianli-sp850-black')),'mismatch');
+  assert.equal(gpuPowerEvidence('3x8-pin',spec('asus-rog-loki-850p')),'unknown');
+  const box='coolermaster-nr200-black';
+  assert.equal(realClearances({case:box,psu:'asus-rog-loki-850p'}).find(x=>x.type==='psu').marginMm,5);
+  assert.equal(realClearances({case:box,psu:'lianli-sp850-black'}).find(x=>x.type==='psu').marginMm,30);
+});
+
 test('las comprobaciones indican las piezas implicadas sin cambiar el resultado anterior',()=>{
   const chosen={...realStarter,cpu:'ryzen-5600'};
   const plain=realChecks(chosen);
