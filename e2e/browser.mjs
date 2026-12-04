@@ -1850,7 +1850,7 @@ test('un aviso de espacio abre y enfoca la medida exacta sin cambiar el montaje'
   await catalog.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/}).press('Enter');
   const storage=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
   const item=checks.getByRole('listitem').filter({hasText:'La gráfica supera el límite de grosor'});
-  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   await item.getByRole('button',{name:'Ver medida y límite: Tarjeta gráfica (grosor)',exact:true}).press('Enter');
   const thickness=panel.locator('#real-clearance-gpu-thickness');
   await expect(thickness).toBeFocused();
