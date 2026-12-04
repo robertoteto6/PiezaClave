@@ -576,7 +576,7 @@ test('el encabezado demo y el enlace de salto caben con una fuente ancha',async 
   await expect(skip).toBeFocused();
   const fit=await page.evaluate(()=>{
     const width=document.documentElement.clientWidth;
-    const elements=['.skip','#premade-title'];
+    const elements=['.skip','#real-title','#premade-title'];
     return {extra:document.documentElement.scrollWidth-width,
       contains:elements.every(selector=>{
         const el=document.querySelector(selector);
@@ -604,7 +604,11 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
   await page.addStyleTag({content:'html {font-size:200% !important}'});
   const fit=()=>page.evaluate(()=>{
     const root=document.documentElement;
-    const clipped=[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>root.clientWidth+1&&!e.closest('.real-compare-scroll')).slice(0,8).map(e=>e.id||e.className||e.tagName);
+    const clipped=[...document.querySelectorAll('body *')].filter(e=>{
+      if(e.closest('.real-compare-scroll'))return false;
+      const rect=e.getBoundingClientRect();
+      return rect.right>root.clientWidth+1||(getComputedStyle(e).overflowX==='visible'&&rect.left+e.scrollWidth>root.clientWidth+1);
+    }).slice(0,12).map(e=>e.id||e.className||e.tagName);
     return {extra:root.scrollWidth-root.clientWidth,clipped};
   });
   const expectFit=async()=>expect(await fit()).toEqual({extra:0,clipped:[]});
