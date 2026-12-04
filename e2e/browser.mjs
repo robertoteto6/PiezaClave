@@ -384,6 +384,43 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(checkAgain).toBeHidden();
   await expect(checks).toHaveAttribute('data-level','issue');
 });
+test('la revisión mixta separa conflictos de comprobaciones y permite saltar entre ellos',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const checks=page.locator('#real-checks');
+  const jumps=checks.getByRole('group',{name:'Ir a los resultados de la revisión'});
+  await expect(jumps).toHaveCount(0);
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).click();
+  await expect(jumps).toHaveCount(0);
+  await expect(checks).toContainText('Quedan datos por comprobar');
+  await search.fill('100-100000927BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).click();
+  await catalog.getByRole('link',{name:'Ver comprobaciones',exact:true}).click();
+  await expect(checks).toHaveAttribute('data-level','issue');
+  const pending=jumps.getByRole('button',{name:'1 comprobación pendiente'});
+  const issue=jumps.getByRole('button',{name:'1 conflicto'});
+  await pending.press('Enter');
+  const pendingTitle=checks.getByRole('heading',{name:'Verifica antes de comprar (1)'});
+  await expect(pendingTitle).toBeFocused();
+  await expect(pendingTitle).toBeInViewport();
+  await expect(pendingTitle.locator('..')).toContainText('conector de alimentación');
+  await expect(search).toHaveValue('100-100000927BOX');
+  await issue.press('Enter');
+  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeFocused();
+  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeInViewport();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await pending.press('Enter');
+  await expect(pendingTitle).toBeFocused();
+  await expect(pendingTitle).toBeInViewport();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>innerWidth));
+  await search.fill('100-100001015BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 7600/}).click();
+  await expect(jumps).toHaveCount(0);
+  await expect(pendingTitle).toBeVisible();
+  await expect(checks).toHaveAttribute('data-level','pending');
+});
+
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
   await page.goto(url);
   await page.getByRole('navigation',{name:'Secciones'}).getByRole('link',{name:'Catálogo real',exact:true}).click();

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.94 - en desarrollo
+
+- Si el montaje tiene conflictos y comprobaciones pendientes a la vez, la revisión cuenta cada grupo por separado y permite ir directamente a él sin cambiar las piezas ni la búsqueda.
+
 ## v0.93 - en desarrollo
 
 - Al cambiar una pieza, el selector mantiene el modelo actual y la búsqueda por debajo de la barra fija si caben juntos. Con texto ampliado, prioriza que se vean el campo y su etiqueta, y anuncia por voz qué pieza se está cambiando.

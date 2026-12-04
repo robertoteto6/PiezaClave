@@ -1396,15 +1396,34 @@ function setupRealCatalog(){
     const checks=$('#real-checks');
     checks.dataset.level=health.dataset.level;
     const sections=[];
-    if(issues.length){
-      const fix=node('section','','real-check-group real-check-conflicts');
-      fix.append(node('h4','Qué corregir primero'),list);
-      sections.push(fix);
+    const checkGroups=node('div','','real-check-jumps');
+    const mixed=issues.length>0&&warnings.length>0;
+    function addCheckGroup(kind,title,items,shortcutLabel){
+      const group=node('section','','real-check-group real-check-'+kind);
+      const heading=node('h4',title);
+      group.id='real-review-'+kind;
+      heading.id=group.id+'-title';
+      heading.tabIndex=-1;
+      group.setAttribute('aria-labelledby',heading.id);
+      group.append(heading,items);
+      sections.push(group);
+      if(!mixed)return;
+      const button=node('button',shortcutLabel,'button muted');
+      button.type='button';
+      button.setAttribute('aria-controls',group.id);
+      button.addEventListener('click',()=>{
+        heading.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+        heading.focus({preventScroll:true});
+      });
+      checkGroups.append(button);
     }
-    if(warnings.length){
-      const verify=node('section','','real-check-group real-check-pending');
-      verify.append(node('h4','Verifica antes de comprar ('+warnings.length+')'),pending);
-      sections.push(verify);
+    if(issues.length)addCheckGroup('conflicts','Qué corregir primero',list,issues.length===1?'1 conflicto':issues.length+' conflictos');
+    if(warnings.length)addCheckGroup('pending','Verifica antes de comprar ('+warnings.length+')',pending,warnings.length===1?'1 comprobación pendiente':warnings.length+' comprobaciones pendientes');
+    if(mixed){
+      status.textContent='Corrige los conflictos y revisa lo pendiente.';
+      checkGroups.setAttribute('role','group');
+      checkGroups.setAttribute('aria-label','Ir a los resultados de la revisión');
+      headline.append(checkGroups);
     }
     checks.replaceChildren(headline,...sections);
   }
