@@ -337,6 +337,21 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(health).toHaveText('Sin conflictos detectados');
   await expect(issue).toHaveCount(0);
   await expect(cpuSlot).not.toHaveAttribute('aria-describedby');
+  const panel=catalog.locator('#real-replace');
+  await expect(panel.getByRole('status')).toContainText('Sin conflictos detectados');
+  const checkAgain=panel.getByRole('link',{name:'Revisar el montaje tras el cambio'});
+  await checkAgain.press('Enter');
+  await expect(page).toHaveURL(/#real-build-title$/);
+  await expect(catalog.getByRole('heading',{name:'Comprueba tu montaje'})).toBeFocused();
+  await expect(checks).toContainText('Sin conflictos en las comprobaciones básicas.');
+  await catalog.getByRole('link',{name:'Volver al catálogo',exact:true}).press('Enter');
+  await expect(checkAgain).toBeFocused();
+  await expect(search).toHaveValue('100-100001015BOX');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await panel.getByRole('button',{name:'Deshacer cambio',exact:true}).press('Enter');
+  await expect(checkAgain).toBeHidden();
+  await expect(checks).toHaveAttribute('data-level','issue');
 });
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
   await page.goto(url);

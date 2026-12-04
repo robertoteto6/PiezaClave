@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.92 - en desarrollo
+
+- Tras cambiar una pieza, se muestra el resultado actualizado de la revisión y un atajo para volver a comprobar el montaje. No se pierde la búsqueda al regresar al catálogo.
+
 ## v0.91 - en desarrollo
 
 - Cada montaje guardado se puede comparar directamente con el actual sin cargarlo. La comparación permite volver a la tarjeta exacta, también con el teclado.

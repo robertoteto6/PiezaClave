@@ -582,8 +582,7 @@ function setupRealCatalog(){
     if(swap)lastSwap={type:fromCard,before:chosen[fromCard],fromComparison};
     else if(!fromCard || fromCard!==replacementType)lastSwap=null;
     chosen=next;
-    if(swap)replacementStatus.textContent='Pieza cambiada: '+partName(realById.get(chosen[fromCard]))+'.';
-    else if(!lastSwap)replacementStatus.textContent='';
+    if(!lastSwap)replacementStatus.textContent='';
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     copyListText.hidden=true;copyListText.value='';copyListStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
@@ -888,7 +887,7 @@ function setupRealCatalog(){
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
-  const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back');
+  const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
   const slotId=type=>'real-slot-'+type;
   const replacementCompare=$('#real-replace-compare'), replacementCompareNote=$('#real-replace-compare-note');
   replacementCompare.addEventListener('click',()=>{
@@ -902,7 +901,12 @@ function setupRealCatalog(){
     replacementCompare.setAttribute('aria-disabled',String(Boolean(restriction)));
     replacementCompareNote.textContent=restriction || (active?'Incluida en la comparación.':'Añádela sin cambiar tu montaje.');
   }
-  function showReplacement(){
+  function reviewCountLabel(issues,warnings){
+    if(issues.length)return issues.length===1?'1 conflicto':issues.length+' conflictos';
+    if(warnings.length)return warnings.length===1?'1 comprobación pendiente':warnings.length+' comprobaciones pendientes';
+    return 'Sin conflictos detectados';
+  }
+  function showReplacement(current){
     if(replacementType && category.value!==replacementType){
       replacementType=null;
       lastSwap=null;
@@ -918,7 +922,11 @@ function setupRealCatalog(){
     if(replacementTitle.textContent!==title)replacementTitle.textContent=title;
     replacementBack.setAttribute('href','#'+slotId(replacementType));
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
-    replacementUndo.hidden=!lastSwap;
+    replacementUndo.hidden=replacementReview.hidden=!lastSwap;
+    if(lastSwap){
+      const message='Pieza cambiada: '+model+'. '+reviewCountLabel(current.issues,current.warnings)+'.';
+      if(replacementStatus.textContent!==message)replacementStatus.textContent=message;
+    }
     showReplacementCompare();
   }
   for(const [type,label] of Object.entries(categories)){
@@ -1303,7 +1311,7 @@ function setupRealCatalog(){
     if(presetPreview.open)showPresetPreview();
     markCurrentRealSaved();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
-    showReplacement();
+    showReplacement(current);
     showBuildSlots(current.issueDetails);
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
@@ -1335,8 +1343,7 @@ function setupRealCatalog(){
     }));
     const {issues,warnings,count}=current;
     const health=$('#real-builder-health');
-    const summary=issues.length?(issues.length===1?'1 conflicto':issues.length+' conflictos'):
-      warnings.length?(warnings.length===1?'1 comprobación pendiente':warnings.length+' comprobaciones pendientes'):'Sin conflictos detectados';
+    const summary=reviewCountLabel(issues,warnings);
     health.dataset.level=issues.length?'issue':warnings.length?'pending':'ok';
     if(health.textContent!==summary)health.textContent=summary;
     const dockState=$('#real-dock-state');
