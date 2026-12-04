@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.58 - en desarrollo
+
+- El selector de RAM combina filtros de DDR4/DDR5, capacidad mínima y altura máxima. Un atajo usa el espacio que deja el ventilador de serie del disipador. Los filtros de medidas no dan por buenos datos ausentes.
+
 ## v0.57 - en desarrollo
 
 - Seis kits Kingston FURY Beast ahora muestran altura, capacidad, módulos y perfiles por referencia. El configurador puede contrastar la RAM con la holgura del disipador, incluso en los kits de los montajes iniciales.

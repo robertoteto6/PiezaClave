@@ -143,6 +143,20 @@ test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por varia
     assert.deepEqual(realChecks(build).issues,[]);
   }
 });
+test('la RAM combina generación, capacidad y altura sin asumir medidas que faltan',()=>{
+  const results=opts=>filterRealParts('','ram',opts).map(p=>p.id);
+  const opts={ramGeneration:'DDR5',minRamGb:32,maxRamHeight:34.9};
+  assert.ok(results(opts).includes('kingston-fury-32-6000'));
+  assert.ok(results(opts).includes('kingston-fury-64-6000'));
+  assert.ok(!results({...opts,maxRamHeight:34.8}).includes('kingston-fury-32-6000'));
+  assert.ok(!results(opts).includes('kingston-fury-32-3200'));
+  assert.ok(!results(opts).includes('kingston-fury-16-6000-cl36'));
+  assert.ok(!results(opts).includes('corsair-dominator-platinum-rgb-32-6000-cl30'));
+  assert.ok(results({ramGeneration:'DDR5'}).includes('crucial-ddr5-32-5600'));
+  assert.ok(!results(opts).includes('crucial-ddr5-32-5600'));
+  assert.deepEqual(filterRealParts('','board',opts),filterRealParts('','board'));
+});
+
 test('los kits Kingston tienen altura y perfiles por referencia exacta',()=>{
   const models=[
     ["kingston-fury-16-3200","KF432C16BBK2/16","DDR4",16,3200,16,34,["XMP 2.0"]],

@@ -104,6 +104,19 @@
                   </label>
                   <div hidden id="real-board-build-action"><button type="button" class="button muted" id="real-board-build-fit" aria-describedby="real-board-filter-note">Usar procesador, RAM y caja de mi PC</button></div>
                   <p hidden id="real-board-filter-note" class="subtle">Tener el mismo zócalo no basta: comprueba también el chipset y la versión de BIOS para tu procesador.</p>
+                  <label id="real-ram-generation-filter" hidden>Generación de RAM
+                    <select id="real-ram-generation"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
+                  </label>
+                  <label id="real-ram-capacity-filter" hidden>Capacidad mínima de RAM
+                    <select id="real-ram-capacity" aria-describedby="real-ram-filter-note"><option value="">Cualquier capacidad</option><option value="16">16 GB o más</option><option value="32">32 GB o más</option><option value="64">64 GB o más</option><option value="96">96 GB o más</option></select>
+                  </label>
+                  <label id="real-ram-height-filter" hidden>Altura máxima de la RAM (mm)
+                    <input id="real-ram-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 35" aria-describedby="real-ram-filter-note">
+                  </label>
+                  <div id="real-ram-fit-action" hidden>
+                    <button id="real-ram-fit" class="button muted" type="button" aria-describedby="real-ram-filter-note">Usar el límite de serie del disipador</button>
+                  </div>
+                  <p id="real-ram-filter-note" class="subtle" hidden>Los filtros de capacidad y altura solo muestran kits con ese dato documentado. El límite del disipador corresponde al ventilador de serie.</p>
                   <label id="real-cooling-kind-filter" hidden>Tipo de refrigeración
                     <select id="real-cooling-kind"><option value="">Cualquier tipo</option><option value="air">Aire</option><option value="liquid">Líquida (AIO)</option></select>
                   </label>

@@ -524,6 +524,9 @@ function setupRealCatalog(){
   const boardSocket=$('#real-board-socket'), boardMemory=$('#real-board-memory'), boardForm=$('#real-board-form');
   const boardFit=$('#real-board-build-fit'), boardFitAction=$('#real-board-build-action');
   const boardFilterElements=['#real-board-socket-filter','#real-board-memory-filter','#real-board-form-filter','#real-board-filter-note'].map($);
+  const ramGeneration=$('#real-ram-generation'), ramCapacity=$('#real-ram-capacity'), ramHeight=$('#real-ram-height');
+  const ramFitAction=$('#real-ram-fit-action'), ramFit=$('#real-ram-fit');
+  const ramFilterElements=['#real-ram-generation-filter','#real-ram-capacity-filter','#real-ram-height-filter','#real-ram-filter-note'].map($);
   const coolingKind=$('#real-cooling-kind'), coolerHeight=$('#real-cooler-height'), radiatorSize=$('#real-radiator-size');
   const coolingKindFilter=$('#real-cooling-kind-filter'), coolerHeightFilter=$('#real-cooler-height-filter');
   const radiatorFilters=['#real-radiator-size-filter','#real-radiator-size-note'].map($);
@@ -994,6 +997,10 @@ function setupRealCatalog(){
       gpu:Number.isFinite(length)&&length>=1?length:null
     };
   }
+  function coolerRamLimit(){
+    const limit=realById.get(chosen.cooler)?.spec?.ramMax;
+    return Number.isFinite(limit)&&limit>=1?limit:null;
+  }
   function caseCoolerLimit(){
     const limit=realById.get(chosen.case)?.spec?.maxCooler;
     return Number.isFinite(limit)&&limit>0?limit:null;
@@ -1035,6 +1042,9 @@ function setupRealCatalog(){
     coolerCaseAction.hidden=coolerLimit===null;
     coolerHeightNote.hidden=coolerHeightFilter.hidden&&coolerCaseAction.hidden;
     if(coolerLimit!==null)coolerCaseLimit.textContent='Usar el límite de altura de mi caja: '+formatRealMm(coolerLimit);
+    const ramLimit=category.value==='ram'?coolerRamLimit():null;
+    ramFitAction.hidden=ramLimit===null;
+    if(ramLimit!==null)ramFit.textContent='Usar el límite de serie del disipador: '+formatRealMm(ramLimit);
     const {board,gpu}=caseBuildRequirements();
     caseBuildAction.hidden=category.value!=='case'||(!board&&gpu===null);
     if(caseLimit!==null)gpuCaseLimit.textContent='Usar el límite nominal de mi caja: '+formatRealMm(caseLimit);
@@ -1118,6 +1128,9 @@ function setupRealCatalog(){
       [boardSocket,'Zócalo de placa',boardSocket.value&&option(boardSocket)],
       [boardMemory,'Memoria de placa',boardMemory.value&&option(boardMemory)],
       [boardForm,'Formato de placa',boardForm.value&&option(boardForm)],
+      [ramGeneration,'Generación de RAM',ramGeneration.value&&option(ramGeneration)],
+      [ramCapacity,'Capacidad de RAM',ramCapacity.value&&option(ramCapacity)],
+      [ramHeight,'Altura de RAM',ramHeight.valueAsNumber>=1?formatRealMm(ramHeight.valueAsNumber):''],
       [coolingKind,'Refrigeración',coolingKind.value&&option(coolingKind)],
       [coolerHeight,'Altura de serie',coolerHeight.valueAsNumber>=1?formatRealMm(coolerHeight.valueAsNumber):''],
       [radiatorSize,'Radiador',radiatorSize.value&&option(radiatorSize)],
@@ -1171,6 +1184,9 @@ function setupRealCatalog(){
     boardForm.querySelector('option[value="case"]').disabled=!req.forms.length;
     if(!isBoard){boardSocket.value='';boardMemory.value='';boardForm.value='';}
     else if(boardForm.value==='case'&&!req.forms.length)boardForm.value='';
+    const isRam=category.value==='ram';
+    for(const element of ramFilterElements)element.hidden=!isRam;
+    if(!isRam){ramGeneration.value='';ramCapacity.value='';ramHeight.value='';}
     const isCooler=category.value==='cooler';
     coolingKindFilter.hidden=!isCooler;
     if(!isCooler)coolingKind.value='';
@@ -1193,6 +1209,7 @@ function setupRealCatalog(){
       caseBoardForm:caseBoard.value,caseMinGpuRoom:caseGpu.valueAsNumber,
       boardSocket:boardSocket.value,boardMemory:boardMemory.value,
       boardForms:boardForm.value==='case'?req.forms:[boardForm.value],
+      ramGeneration:ramGeneration.value,minRamGb:Number(ramCapacity.value),maxRamHeight:ramHeight.valueAsNumber,
       coolingKind:coolingKind.value,maxAirHeight:coolerHeight.valueAsNumber,radiatorSize:Number(radiatorSize.value)
     });
     const mode=compatible.value;
@@ -1260,7 +1277,7 @@ function setupRealCatalog(){
   const resetPage=()=>{page=1;showParts();};
   function clearCatalogFilters(){
     replacementType=null;lastSwap=null;
-    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
+    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
   }
@@ -1321,8 +1338,15 @@ function setupRealCatalog(){
     resetPage();
     coolerHeight.focus();
   });
-  for(const input of [search,gpuLength,caseGpu,coolerHeight])input.addEventListener('input',resetPage);
-  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
+  ramFit.addEventListener('click',()=>{
+    const limit=category.value==='ram'?coolerRamLimit():null;
+    if(limit===null)return;
+    ramHeight.value=String(limit);
+    resetPage();
+    ramHeight.focus();
+  });
+  for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight])input.addEventListener('input',resetPage);
+  for(const control of [category,storage,storageCapacity,psuForm,psuWatts,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
     button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});

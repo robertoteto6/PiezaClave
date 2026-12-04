@@ -458,6 +458,38 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('el filtro de RAM usa el hueco de serie sin modificar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('NH-L12Sx77');
+  await catalog.getByRole('button',{name:/Elegir Noctua NH-L12Sx77/}).click();
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button');
+  const before=await slots.allTextContents();
+  await search.fill('');
+  const category=catalog.getByRole('combobox',{name:'Tipo de pieza'});
+  await category.selectOption('ram');
+  const ddr=catalog.getByRole('combobox',{name:'Generación de RAM'});
+  const capacity=catalog.getByRole('combobox',{name:'Capacidad mínima de RAM'});
+  const height=catalog.getByRole('spinbutton',{name:'Altura máxima de la RAM (mm)'});
+  const advanced=catalog.locator('details').filter({hasText:'Filtros avanzados'}).first();
+  if(!await ddr.isVisible())await advanced.locator('summary').click();
+  await ddr.selectOption('DDR5');
+  await capacity.selectOption('32');
+  await catalog.getByRole('button',{name:'Usar el límite de serie del disipador: 44 mm',exact:true}).click();
+  await expect(height).toHaveValue('44');
+  await search.fill('KF560C36BBEK2-32');
+  await expect(catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 32 GB DDR5-6000/})).toBeVisible();
+  await height.fill('34');
+  await expect(catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 32 GB DDR5-6000/})).toHaveCount(0);
+  expect(await slots.allTextContents()).toEqual(before);
+  await category.selectOption('gpu');
+  await expect(height).toBeHidden();
+  await category.selectOption('ram');
+  await expect(height).toHaveValue('');
+  await expect(ddr).toHaveValue('');
+});
+
 test('el configurador comprueba la holgura de los kits Kingston por referencia',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
