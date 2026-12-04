@@ -56,6 +56,8 @@ La clase nominal (240, 280 o 360 mm) designa el patrón de montaje, no la longit
 
 ## Comparar módulos de memoria
 
+Se comprobó la altura de seis kits Kingston FURY Beast en la ficha de cada referencia: 34 mm en [KF432C16BBK2/16](https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf), [KF432C16BBK2/32](https://www.kingston.com/datasheets/KF432C16BBK2_32.pdf) y [KF436C18BBK2/32](https://www.kingston.com/datasheets/KF436C18BBK2_32.pdf); 34,9 mm en [KF556C40BBK2-32](https://www.kingston.com/datasheets/KF556C40BBK2-32.pdf), [KF560C36BBEK2-32](https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf) y [KF560C36BBEK2-64](https://www.kingston.com/datasheets/KF560C36BBEK2-64.pdf).
+
 Los kits documentados muestran capacidad total, número de módulos, altura y velocidad/latencia del perfil probado por el fabricante. El perfil EXPO o XMP no es una velocidad garantizada con una placa o CPU concretas. Con cuatro módulos, si no consta el número de ranuras, la comprobación queda pendiente; si la placa solo tiene dos, se avisa del conflicto. La altura publicada facilita contrastar el disipador, pero no se deduce la holgura junto a un ventilador.
 
 ## Diferencia entre M.2 SATA y NVMe
@@ -103,8 +105,8 @@ Para las fechas de lanzamiento de las referencias originales se usaron las ficha
 | ASUS Dual GeForce RTX 5070 12 GB OC | DUAL-RTX5070-O12G | 12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W | [Fabricante](https://www.asus.com/es/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/) |
 | MSI PRO B650M-A WIFI | PRO B650M-A WIFI | AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280) | [Fabricante](https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification) |
 | MSI B550M PRO-VDH WIFI | B550M PRO-VDH WIFI | AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280 | [Fabricante](https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification) |
-| Kingston FURY Beast 16 GB DDR4-3200 | KF432C16BBK2/16 | 2 × 8 GB · DDR4 · perfil XMP de 3200 MT/s CL16 | [Fabricante](https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf) |
-| Kingston FURY Beast 32 GB DDR5-6000 | KF560C36BBEK2-32 | 2 × 16 GB · DDR5 · perfil EXPO de 6000 MT/s CL36 | [Fabricante](https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf) |
+| Kingston FURY Beast 16 GB DDR4-3200 | KF432C16BBK2/16 | 2 × 8 GB · DDR4 · perfil de 3200 MT/s CL16 · XMP 2.0 · 34 mm | [Fabricante](https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf) |
+| Kingston FURY Beast 32 GB DDR5-6000 | KF560C36BBEK2-32 | 2 × 16 GB · DDR5 · perfil de 6000 MT/s CL36 · EXPO y XMP 3.0 · 34,9 mm | [Fabricante](https://www.kingston.com/datasheets/KF560C36BBEK2-32.pdf) |
 | Samsung 990 PRO 1 TB | MZ-V9P1T0BW | 1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador | [Fabricante](https://www.samsung.com/es/support/model/MZ-V9P1T0BW/) |
 | Samsung 990 PRO 2 TB | MZ-V9P2T0BW | 2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador | [Fabricante](https://www.samsung.com/es/support/model/MZ-V9P2T0BW/) |
 | Corsair RM750e (2025) | CP-9020295-EU | 750 W · ATX 3.1 · 140 mm de longitud · cable 12V-2x6 y PCIe 6+2 | [Fabricante](https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu) |

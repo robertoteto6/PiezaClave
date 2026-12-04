@@ -119,7 +119,7 @@ test('la altura de la RAM y el modo del ventilador se comprueban por separado',(
   assert.match(realChecks(compact).warnings.join(' '),/56 mm.*encima.*93 mm/);
   assert.match(realChecks({...compact,case:undefined}).warnings.join(' '),/93 mm.*espacio disponible en la caja/);
   assert.doesNotMatch(realChecks({...compact,ram:'corsair-vengeance-32-6000-cl30'}).warnings.join(' '),/ventilador de serie/);
-  assert.match(realChecks({...compact,ram:realStarter.ram}).warnings.join(' '),/Confirma la altura.*44 mm/);
+  assert.doesNotMatch(realChecks({...compact,ram:realStarter.ram}).warnings.join(' '),/Confirma la altura.*44 mm|ventilador de serie/);
   const tower={...compact,cooler:'noctua-nh-d15-g2',case:'corsair-4000d-airflow-black'};
   assert.match(realChecks(tower).warnings.join(' '),/retirar el ventilador frontal.*168 mm/);
   const small=realChecks({...tower,case:'coolermaster-q300l'});
@@ -143,6 +143,26 @@ test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por varia
     assert.deepEqual(realChecks(build).issues,[]);
   }
 });
+test('los kits Kingston tienen altura y perfiles por referencia exacta',()=>{
+  const models=[
+    ["kingston-fury-16-3200","KF432C16BBK2/16","DDR4",16,3200,16,34,["XMP 2.0"]],
+    ["kingston-fury-32-6000","KF560C36BBEK2-32","DDR5",32,6000,36,34.9,["EXPO","XMP 3.0"]],
+    ["kingston-fury-32-3200","KF432C16BBK2/32","DDR4",32,3200,16,34,["XMP 2.0"]],
+    ["kingston-fury-32-5600","KF556C40BBK2-32","DDR5",32,5600,40,34.9,["XMP 3.0"]],
+    ["kingston-fury-64-6000","KF560C36BBEK2-64","DDR5",64,6000,36,34.9,["EXPO","XMP 3.0"]],
+    ["kingston-fury-32-3600","KF436C18BBK2/32","DDR4",32,3600,18,34,["XMP 2.0"]]
+  ];
+  for(const [id,reference,memory,capacityGb,testedMt,cas,heightMm,profiles] of models){
+    const p=realProducts.find(part=>part.id===id);
+    assert.equal(p.reference,reference);
+    assert.deepEqual(p.spec,{memory,capacityGb,moduleCount:2,testedMt,cas,heightMm,profiles});
+    assert.equal(new URL(p.source).hostname,'www.kingston.com');
+    assert.doesNotMatch(realChecks({ram:id,cooler:'noctua-nh-l12sx77'}).warnings.join(' '),/Confirma la altura de los módulos RAM|no cabe con el ventilador/);
+    assert.match(realChecks({ram:id,cooler:'noctua-nh-d15-g2'}).warnings.join(' '),/no cabe con el ventilador de serie.*retirar el ventilador frontal/);
+  }
+  assert.match(realChecks({ram:'gskill-trident-z-neo-32-3600',cooler:'noctua-nh-l12sx77'}).warnings.join(' '),/Confirma la altura de los módulos RAM/);
+});
+
 test('los kits Flare X5 retienen módulos y exclusiones de la referencia exacta',()=>{
   const gh2='gskill-flare-x5-32-6000-cl30-gh2';
   const base={board:'gigabyte-z890-aorus-elite-wifi7'};

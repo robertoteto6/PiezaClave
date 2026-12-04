@@ -458,6 +458,20 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('el configurador comprueba la holgura de los kits Kingston por referencia',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('KF560C36BBEK2-32');
+  await catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 32 GB DDR5-6000/}).click();
+  await search.fill('NH-D15 G2');
+  await catalog.getByRole('button',{name:'Elegir Noctua NH-D15 G2 para el montaje real',exact:true}).click();
+  await expect(catalog.locator('#real-checks')).toContainText(/34,9 mm.*retirar el ventilador frontal/);
+  await search.fill('NH-L12Sx77');
+  await catalog.getByRole('button',{name:/Elegir Noctua NH-L12Sx77/}).click();
+  await expect(catalog.locator('#real-checks')).not.toContainText(/retirar el ventilador frontal|Confirma la altura de los módulos RAM/);
+});
+
 test('la MSI B760I avisa del puerto compartido solo con un M.2 SATA',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

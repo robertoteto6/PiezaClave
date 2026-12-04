@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.57 - en desarrollo
+
+- Seis kits Kingston FURY Beast ahora muestran altura, capacidad, módulos y perfiles por referencia. El configurador puede contrastar la RAM con la holgura del disipador, incluso en los kits de los montajes iniciales.
+
 ## v0.56 - en desarrollo
 
 - Ocho placas Intel Mini-ITX LGA1700/LGA1851, con variantes DDR4 y DDR5. En dos MSI B760I, el configurador avisa de que un SSD M.2 SATA desactiva el puerto SATA8.
