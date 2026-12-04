@@ -1703,7 +1703,7 @@ test('el ejemplo Mini-ITX muestra el conector pendiente y rechaza fuente ATX',as
   await expect(preset).toHaveAttribute('aria-pressed','true');
   await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
   await expect(catalog.locator('#real-clearance-list')).toContainText('30 mm de margen nominal');
-  await expect(catalog.locator('#real-clearance-list')).toContainText('Tarjeta gráfica (longitud)');
+  await expect(catalog.locator('#real-clearance-gpu-length')).toContainText('Longitud');
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('11348-03-20G');
   await expect(catalog.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/})).toHaveAccessibleDescription(/límite de grosor/);
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('CP-9020295-EU');
@@ -1834,8 +1834,12 @@ test('la revisión y la comparación distinguen los tres márgenes de GPU y los 
   await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).press('Enter');
   const list=catalog.locator('#real-clearance-list');
-  const thickness=list.getByRole('listitem').filter({hasText:'Tarjeta gráfica (grosor)'});
-  const height=list.getByRole('listitem').filter({hasText:'Tarjeta gráfica (altura)'});
+  const gpu=list.getByRole('list',{name:'Medidas de la tarjeta gráfica',exact:true});
+  await expect(gpu.getByRole('listitem')).toHaveCount(3);
+  const thickness=gpu.locator('#real-clearance-gpu-thickness');
+  const height=gpu.locator('#real-clearance-gpu-height');
+  await expect(thickness.locator('strong')).toHaveText('Grosor');
+  await expect(height.locator('strong')).toHaveText('Altura');
   await expect(height).toContainText('30 mm de margen nominal');
   await expect(thickness).toContainText('9,4 mm de margen nominal');
   await expect(thickness).toContainText('50,6 mm de pieza · 60 mm de límite');
@@ -1851,6 +1855,7 @@ test('la revisión y la comparación distinguen los tres márgenes de GPU y los 
   await catalog.getByRole('button',{name:/Elegir MSI GeForce RTX 5060 Ti 16G VENTUS 2X OC PLUS/}).press('Enter');
   await expect(height).toContainText('Medidas no documentadas');
   await expect(height).toContainText('156 mm de límite');
+  await expect(height).toHaveAttribute('data-clearance','pendiente');
   await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).press('Enter');
   await expect(height).toHaveCount(0);
 });

@@ -1044,9 +1044,10 @@ function setupRealCatalog(){
   $('#real-compare-clear').addEventListener('click',()=>{
     compareIds=[];clearComparisonShare();showComparison(true);search.focus();
   });
+  const gpuAxisLabels={length:'Longitud',height:'Altura',thickness:'Grosor'};
   function clearanceEntries(selection){
     const base=realClearances(selection,{gpuDimensions:true}).map(row=>({...row,label:row.type==='gpu'
-      ?'Tarjeta gráfica ('+({height:'altura',thickness:'grosor'}[row.dimension]??'longitud')+')':categories[row.type]}));
+      ?'Tarjeta gráfica ('+gpuAxisLabels[row.dimension??'length'].toLowerCase()+')':categories[row.type]}));
     const withFan=realClearances(selection,{bottomFan:true}).find(row=>row.type==='psu');
     if(withFan.limitMm!==null){
       base.splice(base.findIndex(row=>row.type==='psu')+1,0,{...withFan,label:'Fuente con ventilador inferior'});
@@ -1054,18 +1055,29 @@ function setupRealCatalog(){
     return base;
   }
   function showClearances(){
-    $('#real-clearance-list').replaceChildren(...clearanceEntries(chosen).map(row=>{
-      const li=node('li');
-      const key=row.type==='gpu'?'gpu-'+(row.dimension??'length'):row.label==='Fuente con ventilador inferior'?'psu-bottom':row.type;
+    const gpuGroup=node('li','','real-clearance-gpu');
+    const gpuAxes=node('ul','','real-clearance-axes');
+    gpuAxes.setAttribute('role','list');
+    gpuAxes.setAttribute('aria-label','Medidas de la tarjeta gráfica');
+    gpuGroup.append(node('strong','Tarjeta gráfica','real-clearance-part-title'),gpuAxes);
+    const others=[];
+    for(const row of clearanceEntries(chosen)){
+      const isGpu=row.type==='gpu';
+      const li=node('li','','real-clearance-row');
+      const key=isGpu?'gpu-'+(row.dimension??'length'):row.label==='Fuente con ventilador inferior'?'psu-bottom':row.type;
       li.id='real-clearance-'+key;
       li.tabIndex=-1;
+      li.dataset.clearanceLabel=row.label;
       const limit=row.limitMm===null?'límite no documentado':formatRealMm(row.limitMm)+' de límite';
       const size=row.sizeMm===null?'tamaño no documentado':formatRealMm(row.sizeMm)+' de pieza';
-      li.append(node('strong',row.label),node('span',realClearanceLabel(row),'real-clearance-label'));
+      li.append(node('strong',isGpu?gpuAxisLabels[row.dimension??'length']:row.label),
+        node('span',realClearanceLabel(row),'real-clearance-label'));
       if(row.status!=='radiador')li.append(node('small',size+' · '+limit,'subtle'));
-      li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':'neutro';
-      return li;
-    }));
+      li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':row.status==='no-documentado'?'pendiente':'neutro';
+      if(isGpu)gpuAxes.append(li);
+      else others.push(li);
+    }
+    $('#real-clearance-list').replaceChildren(gpuGroup,...others);
   }
   function clearanceShortcut(key,label='Ver medida y límite'){
     if(!key)return null;
@@ -1074,7 +1086,7 @@ function setupRealCatalog(){
     const button=node('button',label,'button muted real-clearance-shortcut');
     button.type='button';
     button.setAttribute('aria-controls','real-clearances');
-    if(label==='Ver medida y límite')button.setAttribute('aria-label',label+': '+target.firstElementChild.textContent);
+    if(label==='Ver medida y límite')button.setAttribute('aria-label',label+': '+target.dataset.clearanceLabel);
     button.addEventListener('click',()=>{
       $('#real-clearances').open=true;
       target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});

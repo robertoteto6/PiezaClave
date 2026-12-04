@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.86 - en desarrollo
+
+- Las medidas de la gráfica aparecen juntas en una sola tarjeta en la revisión, con longitud, altura y grosor en filas breves. Los datos no documentados se distinguen del margen positivo y los atajos siguen abriendo la fila concreta.
+
 ## v0.85 - en desarrollo
 
 - Los avisos y conflictos de espacio llevan directamente a la medida y al límite correspondientes. El aviso del cable lleva a las dimensiones de la gráfica sin dar por comprobado el conector.
