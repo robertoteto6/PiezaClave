@@ -516,6 +516,36 @@ test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite 
   await expect(search).toHaveValue('');
   await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('');
 });
+test('compara la pieza actual aunque no aparezca en los resultados, sin reemplazar el montaje',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
+  const ssd=slots.getByRole('button',{name:/Cambiar Almacenamiento/});
+  await ssd.press('Enter');
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('MZ-V9P2T0BW');
+  const grid=catalog.locator('#real-parts');
+  await expect(grid.getByRole('heading',{name:'Samsung 990 PRO 1 TB',exact:true})).toHaveCount(0);
+  await grid.getByRole('button',{name:/Comparar ficha: Samsung 990 PRO 2 TB/}).click();
+  const current=catalog.getByRole('button',{name:'Comparar pieza actual'});
+  await current.press('Enter');
+  await expect(current).toHaveAttribute('aria-pressed','true');
+  await expect(current).toHaveAccessibleDescription('Incluida en la comparación.');
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const compare=catalog.getByRole('region',{name:/Comparación técnica/});
+  await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 1 TB/})).toBeVisible();
+  await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
+  await expect(ssd).toContainText('Samsung 990 PRO 1 TB');
+  await slots.getByRole('button',{name:/Cambiar Procesador/}).click();
+  await expect(current).toHaveAttribute('aria-disabled','true');
+  await expect(current).toHaveAccessibleDescription(/mismo tipo/);
+  await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
+  await ssd.press('Enter');
+  await current.press('Enter');
+  await expect(current).toHaveAttribute('aria-pressed','false');
+  await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 1 TB/})).toHaveCount(0);
+  await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
+});
 test('las alternativas explican avisos y conflictos antes de elegir una gráfica',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

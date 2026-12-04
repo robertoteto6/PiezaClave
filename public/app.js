@@ -781,6 +781,18 @@ function setupRealCatalog(){
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back');
   const slotId=type=>'real-slot-'+type;
+  const replacementCompare=$('#real-replace-compare'), replacementCompareNote=$('#real-replace-compare-note');
+  replacementCompare.addEventListener('click',()=>{
+    if(replacementType&&category.value===replacementType)changeComparison(chosen[replacementType]);
+  });
+  function showReplacementCompare(){
+    if(!replacementType||category.value!==replacementType)return;
+    const part=realById.get(chosen[replacementType]), active=compareIds.includes(part.id);
+    const restriction=compareRestriction(part);
+    replacementCompare.setAttribute('aria-pressed',String(active));
+    replacementCompare.setAttribute('aria-disabled',String(Boolean(restriction)));
+    replacementCompareNote.textContent=restriction || (active?'Incluida en la comparación.':'Añádela sin cambiar tu montaje.');
+  }
   function showReplacement(){
     if(replacementType && category.value!==replacementType){
       replacementType=null;
@@ -798,6 +810,7 @@ function setupRealCatalog(){
     replacementBack.setAttribute('href','#'+slotId(replacementType));
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
     replacementUndo.hidden=!lastSwap;
+    showReplacementCompare();
   }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
@@ -860,6 +873,7 @@ function setupRealCatalog(){
     comparison.hidden=!(data&&compareOpen);compareJump.hidden=!data;
     compareJump.setAttribute('aria-expanded',String(!comparison.hidden));
     showCompareButtons();
+    showReplacementCompare();
     if(announce)compareStatus.textContent=data
       ?compareIds.length+' de 3 piezas para comparar · '+categories[data.type]+'.'
       :'Marca hasta 3 piezas del mismo tipo para comparar sus fichas.';

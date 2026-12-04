@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.76 - en desarrollo
+
+- Al buscar alternativas puedes añadir la pieza actual a la comparación aunque tus filtros no la muestren. No modifica tu montaje ni borra las piezas que ya estabas comparando.
+
 ## v0.75 - en desarrollo
 
 - La cabecera móvil deja más espacio a las ocho piezas. El estado del montaje y el acceso a la revisión van juntos, también si hay avisos o conflictos.
