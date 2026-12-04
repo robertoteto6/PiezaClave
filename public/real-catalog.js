@@ -107,7 +107,7 @@ function radiatorFit(cooler,box){
   const stackFromPlan=Number.isFinite(cooler.radiatorStack);
   const stack=stackFromPlan?cooler.radiatorStack:nominalRadiatorStack(cooler);
   for(const [key,label] of candidates){
-    const limit=box.radiatorLimits?.[key], conflicts=[], remaining=[], verified=[];
+    const limit=box.radiatorSizeLimits?.[key]?.[size]??box.radiatorLimits?.[key], conflicts=[], remaining=[], verified=[];
     if(limit){
       const maxStack=limit.stackAboveLength!==undefined&&Number.isFinite(cooler.radiatorLength)&&cooler.radiatorLength<=limit.stackAboveLength?undefined:limit.maxStack;
       for(const [actual,maximum,name] of [[cooler.radiatorLength,limit.maxLength,'longitud'],[cooler.radiatorWidth,limit.maxWidth,'anchura'],[stack,maxStack,'grosor con ventiladores']]){
@@ -124,6 +124,7 @@ function radiatorFit(cooler,box){
     if(conflicts.length){failures.push(label+' ('+conflicts.join('; ')+')');continue;}
     positions.push(label);
     if(box.radiatorPositionNotes?.[key])verified.push(box.radiatorPositionNotes[key]);
+    if(box.radiatorSizeNotes?.[key]?.[size])verified.push(box.radiatorSizeNotes[key][size]);
     if(verified.length||remaining.length)fitNotes.push(label+': '+[...verified,...(remaining.length?['sin documentar '+remaining.join(', ')]:[])].join('; '));
   }
   return {size,status:positions.length?'positions':'dimensions',positions,failures,fitNotes};
@@ -248,7 +249,7 @@ export function realChecks(selection,{includeIssueDetails=false}={}){
   if(radiator?.status==='unlisted')addIssue(["cooler","case"],'La caja no admite un radiador de '+radiator.size+' mm nominales en las posiciones documentadas.');
   if(radiator?.status==='unknown')warnings.push('Confirma que la caja admita un radiador de '+radiator.size+' mm nominales; no hay posiciones verificadas.');
   if(radiator?.status==='dimensions')addIssue(["cooler","case"],'El radiador y su montaje de serie superan los límites de la caja: '+radiator.failures.join('; ')+'.');
-  if(radiator?.status==='positions')warnings.push('Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. '+(radiator.fitNotes.length?radiator.fitNotes.join('; ')+'. ':'')+'Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
+  if(radiator?.status==='positions')warnings.push('Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. '+(radiator.fitNotes.length?radiator.fitNotes.join('; ')+'. ':'')+(radiator.failures.length?'Posiciones descartadas por medidas: '+radiator.failures.join('; ')+'. ':'')+'Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
   if(box?.gpuSlotNote&&gpu)warnings.push(box.gpuSlotNote);
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.63 - en desarrollo
+
+- Diez variantes nuevas de cajas NZXT H5 y H7 con referencias exactas y dos fichas ya existentes ampliadas. El montaje distingue los límites por posición/tamaño del radiador y muestra por qué se descarta una posición aunque quede otra.
+
 ## v0.62 - en desarrollo
 
 - El selector de fuentes filtra por longitud máxima y puede usar el formato y el hueco de tu caja. Si la ficha da un límite distinto con ventilador inferior, puedes aplicarlo. La medida del cuerpo no incluye el espacio que necesitan los cables.

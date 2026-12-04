@@ -427,6 +427,21 @@ test('el configurador distingue el grosor nominal de 240 mm en una A4-H2O',async
   await expect(catalog.getByRole('button',{name:/Elegir NZXT Kraken 240 negra/})).toHaveAccessibleDescription(/56 mm frente a 55 mm/);
 });
 
+test('las NZXT H5 distinguen revisiones y explican dónde cabe el radiador',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('CC-H51FB-01');
+  await catalog.getByRole('button',{name:/Elegir NZXT H5 Flow negra \(2022\)/}).click();
+  await search.fill('ACFRE00135A');
+  const aio=catalog.getByRole('button',{name:/Elegir ARCTIC Liquid Freezer III 280/});
+  await expect(aio).toHaveAccessibleDescription(/frontal.*68 mm frente a 45 mm/);
+  await search.fill('CC-H52FW-R1');
+  await catalog.getByRole('button',{name:/Elegir NZXT H5 Flow RGB blanca \(2024\)/}).click();
+  await search.fill('ACFRE00135A');
+  await expect(aio).toHaveAccessibleDescription(/posición frontal.*superior.*68 mm frente a 55 mm/);
+});
+
 test('la caja Mood descarta un radiador nominalmente válido por el grosor de conjunto',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

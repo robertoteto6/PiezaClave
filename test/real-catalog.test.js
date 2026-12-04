@@ -127,6 +127,26 @@ test('los Pure Rock y Noctua usan cotas y zócalos de la referencia exacta',()=>
   assert.equal(compare.marginMm,0);
   assert.match(realChecks({...realPresets.sff,cooler:parts[6].id}).issues.join(' '),/disipador supera la altura/);
 });
+test('las referencias NZXT H5 y H7 conservan su revisión y sus cotas',()=>{
+  const models=['CC-H51FB-01','CC-H51FW-R1','CC-H52FW-R1','CM-H72FW-01'];
+  const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));
+  assert.deepEqual(parts.map(part=>part.year),[2022,2023,2024,2024]);
+  assert.deepEqual(parts.map(part=>part.spec.maxGpu),[365,365,410,410]);
+  assert.deepEqual(parts.map(part=>part.spec.maxCooler),[165,165,170,185]);
+  assert.ok(parts.every(part=>!part.browseOnly));
+});
+test('el filtro físico distingue posición, grosor y clase nominal en cajas NZXT',()=>{
+  const check=(box, cooler)=>realChecks({...realStarter,case:box,cooler});
+  const old='nzxt-h5-flow-2022-black', h5='nzxt-h5-flow-rgb-2024-white', h7='nzxt-h7-flow-2024-white';
+  const aio280='arctic-liquid-freezer-iii-280-black', aio240='arctic-liquid-freezer-iii-240-black';
+  assert.match(check(old,aio280).issues.join(' '),/frontal.*68 mm frente a 45 mm/);
+  const recent=check(h5,aio280).warnings.join(' ');
+  assert.match(recent,/posición frontal\./);
+  assert.match(recent,/superior.*68 mm frente a 55 mm/);
+  assert.match(check(h7,aio280).warnings.join(' '),/superior.*68 mm frente a 57 mm/);
+  assert.match(check(h7,aio240).warnings.join(' '),/posición frontal, superior\./);
+  assert.match(check(h5,'coolermaster-masterliquid-atmos-ii-240-white').warnings.join(' '),/superior: 1,5 mm de margen/);
+});
 test('las Fractal Mini no aceptan radiador frontal de 360 ni placa ATX',()=>{
   const mini='fractal-define-mini-c-tg', large='fractal-define-c-tg';
   const base={...realStarter,board:'msi-b550m-pro-vdh-wifi',cpu:'ryzen-5600',ram:'kingston-fury-16-3200',case:mini};
