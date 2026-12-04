@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.91 - en desarrollo
+
+- Cada montaje guardado se puede comparar directamente con el actual sin cargarlo. La comparación permite volver a la tarjeta exacta, también con el teclado.
+
 ## v0.90 - en desarrollo
 
 - La comparación de montajes guardados permite saltar a las categorías que cambian y recuerda el nombre de ambos montajes al lado de cada pieza, sin cargar ninguno.

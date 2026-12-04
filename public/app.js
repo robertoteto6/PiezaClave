@@ -748,7 +748,27 @@ function setupRealCatalog(){
   }
   diffBase.addEventListener('change',drawRealBuildDifference);
   diffTarget.addEventListener('change',drawRealBuildDifference);
-  diffLink.addEventListener('click',()=>{diffPanel.open=true;});
+  const diffReturn=$('#real-diff-return'), diffHeading=$('#real-build-difference-title');
+  let diffReturnEntry=null;
+  function showSavedComparison(entry){
+    diffReturnEntry=entry;
+    diffReturn.hidden=!entry;
+    if(entry){
+      diffBase.value='current';
+      diffTarget.value='saved:'+buildNameKey(entry.name);
+      drawRealBuildDifference();
+    }
+    diffPanel.open=true;
+    diffHeading.focus({preventScroll:true});
+    diffHeading.scrollIntoView({block:'start'});
+  }
+  diffLink.addEventListener('click',event=>{event.preventDefault();showSavedComparison(null);});
+  diffReturn.addEventListener('click',()=>{
+    realSavedPanel.open=true;
+    const target=(diffReturnEntry?savedLoadRow(diffReturnEntry)?.querySelector('.real-saved-compare'):null)??$('#real-saved-title');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  });
 
   function persistRealSaved(){
     try{localStorage.setItem(realSavedKey,JSON.stringify(realSaved));return true;}catch{return false;}
@@ -815,6 +835,11 @@ function setupRealCatalog(){
         syncSavedLoadUndo();
         realSavedStatus.textContent='Montaje real cargado: '+entry.name+'. Puedes deshacer la carga.';
       });
+      const compareSaved=node('button','Comparar','part-jump real-saved-compare');
+      compareSaved.type='button';
+      compareSaved.setAttribute('aria-label','Comparar con mi montaje actual: '+entry.name);
+      compareSaved.setAttribute('aria-controls',diffPanel.id);
+      compareSaved.addEventListener('click',()=>showSavedComparison(entry));
       const copy=node('button','Enlace','part-jump');
       copy.type='button';
       copy.hidden=!catalogBuildUrl(state,location.href);
@@ -831,7 +856,7 @@ function setupRealCatalog(){
         realSavedName.focus();
         realSavedStatus.textContent=saved?'Montaje real eliminado.':'Eliminado de esta sesión; no se pudo actualizar el guardado.';
       });
-      controls.append(load,copy,remove);
+      controls.append(load,compareSaved,copy,remove);
       line.append(info,controls);
       return line;
     }));

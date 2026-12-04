@@ -1436,6 +1436,43 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const saved=catalog.locator('#real-saved');
+  const diff=catalog.locator('#real-build-difference');
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  const am4=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
+  await mini.click();
+  await saved.locator('summary').press('Enter');
+  async function save(label){
+    await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill(label);
+    await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  }
+  await save('Compacto');
+  await am4.click();
+  await save('Torre');
+  const compact=saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'});
+  const tower=saved.getByRole('button',{name:'Comparar con mi montaje actual: Torre'});
+  await compact.press('Enter');
+  await expect(diff.locator('summary').first()).toBeFocused();
+  await expect(diff.locator('#real-diff-base')).toHaveValue('current');
+  await expect(diff.locator('#real-diff-target')).toHaveValue('saved:compacto');
+  await expect(diff.locator('#real-diff-summary')).toContainText('7 de 8');
+  await expect(am4).toHaveAttribute('aria-pressed','true');
+  await expect(saved.locator('#real-saved-undo')).toBeHidden();
+  const back=diff.getByRole('button',{name:'Volver a la copia guardada'});
+  await back.press('Enter');
+  await expect(compact).toBeFocused();
+  await tower.press('Enter');
+  await expect(diff.locator('#real-diff-target')).toHaveValue('saved:torre');
+  await expect(diff.locator('#real-diff-summary')).toHaveText('No cambia ninguna pieza.');
+  await back.press('Enter');
+  await expect(tower).toBeFocused();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
 test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');
