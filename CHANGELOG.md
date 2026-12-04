@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.72 - en desarrollo
+
+- Las ocho tarjetas de montaje distinguen categoría, modelo y acción con iconos y una cuadrícula compacta. Marcan únicamente las piezas implicadas en un conflicto detectado.
+
 ## v0.71 - en desarrollo
 
 - «Comprueba tu montaje» muestra primero los conflictos y sus accesos a alternativas. Separa las verificaciones pendientes del resto de opciones, como ver piezas, guardar o exportar.

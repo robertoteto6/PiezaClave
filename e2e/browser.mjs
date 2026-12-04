@@ -83,9 +83,25 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   await expect(page).toHaveURL(/#real-builder$/);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   await expect(slots.getByRole('button')).toHaveCount(8);
+  await expect(slots.locator('svg[aria-hidden="true"]')).toHaveCount(8);
+  const grid=await slots.evaluate(el=>{
+    const cards=[...el.querySelectorAll('button')];
+    return {columns:cards.filter(card=>card.offsetTop===cards[0].offsetTop).length,
+      fits:cards.every(card=>card.scrollWidth<=card.clientWidth&&card.scrollHeight<=card.clientHeight),
+      tapTargets:cards.every(card=>card.offsetHeight>=44),
+      categoryLabelsFit:cards.every(card=>{
+        const text=card.querySelector('.real-slot-top span');
+        const range=document.createRange();
+        range.selectNodeContents(text);
+        return range.getClientRects().length===1;
+      })};
+  });
+  expect(grid).toEqual({columns:isMobile?2:4,fits:true,tapTargets:true,categoryLabelsFit:true});
   const gpu=slots.getByRole('button',{name:/Cambiar Tarjeta gráfica/});
   await expect(gpu).toContainText('RTX 5070');
-  await gpu.click();
+  await expect(gpu.getByText('Cambiar ↗',{exact:true})).toBeVisible();
+  await gpu.press('Enter');
+  await expect(gpu).toHaveAttribute('aria-current','true');
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await expect(search).toBeFocused();
   await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
@@ -157,6 +173,11 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await search.fill('100-100000927BOX');
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).click();
   await expect(health).toContainText('conflicto');
+  const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
+  const cpuSlot=slots.getByRole('button',{name:/Cambiar Procesador/});
+  await expect(cpuSlot).toHaveAccessibleDescription('En conflicto');
+  await expect(slots.getByRole('button',{name:/Cambiar Placa base/})).toHaveAccessibleDescription('En conflicto');
+  await expect(slots.getByRole('button',{name:/Cambiar Almacenamiento/})).not.toHaveAttribute('aria-describedby');
   await page.getByRole('link',{name:'Comprobar el montaje',exact:true}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
   const checks=page.locator('#real-checks');
@@ -173,6 +194,7 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 7600/}).click();
   await expect(health).toHaveText('Sin conflictos detectados');
   await expect(issue).toHaveCount(0);
+  await expect(cpuSlot).not.toHaveAttribute('aria-describedby');
 });
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
   await page.goto(url);

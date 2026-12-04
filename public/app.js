@@ -1012,7 +1012,30 @@ function setupRealCatalog(){
     return Number.isFinite(limit)&&limit>0?limit:null;
   }
   const buildSlots=$('#real-build-slots');
-  function showBuildSlots(){
+  const slotIconPaths={
+    cpu:'M8 3v3m4-3v3m4-3v3M8 18v3m4-3v3m4-3v3M3 8h3m-3 4h3m-3 4h3m12-8h3m-3 4h3m-3 4h3M6 6h12v12H6zM9 9h6v6H9z',
+    gpu:'M3 6h18v11H3zM6 17v2h9v-2m-12-3H1m0-7v10M11 11.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm7 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    board:'M4 3h16v18H4zM7 6h6v6H7zm9 0v8M7 16h6m-6 2h10',
+    ram:'M3 7h18v9H3zM6 16v2m3-2v2m6-2v2m3-2v2M7 10v3m3-3v3m4-3v3m3-3v3',
+    ssd:'M3 8h18v8H3zM6 10v4m4-4h5v4h-5zM18 11h3',
+    psu:'M3 5h18v14H3zM14 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm3-2h1m-1 4h1',
+    case:'M6 3h12v18H6zM9 7h6m-6 4h6m-6 6h1',
+    cooler:'M4 5h12v11H4zM7 8v5m3-5v5m3-5v5m3-6h3v7h-3m-6 2v3m-4 0h8'
+  };
+  function makeSlotIcon(type){
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('class','real-slot-icon');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',slotIconPaths[type]);
+    svg.append(path);
+    return svg;
+  }
+  function showBuildSlots(issueDetails){
+    const conflictingTypes=new Set(issueDetails.flatMap(({types})=>types));
     if(!buildSlots.children.length){
       for(const [type,categoryLabel] of Object.entries(categories)){
         const item=node('li');
@@ -1021,10 +1044,15 @@ function setupRealCatalog(){
         change.dataset.type=type;
         change.setAttribute('aria-controls','real-parts');
         const head=node('span','','real-slot-top');
+        head.append(makeSlotIcon(type),node('span',categoryLabel));
+        const foot=node('span','','real-slot-footer');
         const arrow=node('span','Cambiar ↗','real-slot-action');
         arrow.setAttribute('aria-hidden','true');
-        head.append(node('span',categoryLabel),arrow);
-        change.append(head,node('strong','','real-slot-model'));
+        const status=node('span','En conflicto','real-slot-status');
+        status.id='real-slot-conflict-'+type;
+        status.hidden=true;
+        foot.append(arrow,status);
+        change.append(head,node('strong','','real-slot-model'),foot);
         change.addEventListener('click',()=>browseAlternatives(type));
         item.append(change);
         buildSlots.append(item);
@@ -1034,6 +1062,10 @@ function setupRealCatalog(){
       const type=change.dataset.type;
       const model=partName(realById.get(chosen[type]));
       change.querySelector('.real-slot-model').textContent=model;
+      const status=change.querySelector('.real-slot-status');
+      status.hidden=!conflictingTypes.has(type);
+      if(status.hidden)change.removeAttribute('aria-describedby');
+      else change.setAttribute('aria-describedby',status.id);
       if(type===replacementType)change.setAttribute('aria-current','true');
       else change.removeAttribute('aria-current');
       change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model);
@@ -1060,7 +1092,7 @@ function setupRealCatalog(){
     }
     const current=realChecks(chosen,{includeIssueDetails:true});
     showReplacement();
-    showBuildSlots();
+    showBuildSlots(current.issueDetails);
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));
