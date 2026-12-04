@@ -442,6 +442,25 @@ test('las NZXT H5 distinguen revisiones y explican dónde cabe el radiador',asyn
   await expect(aio).toHaveAccessibleDescription(/posición frontal.*superior.*68 mm frente a 55 mm/);
 });
 
+test('la comparación de cajas muestra el grosor publicado y no inventa el que falta',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  for(const [ref,id] of [['CC-H51FB-01','nzxt-h5-flow-2022-black'],['CC-H52FW-R1','nzxt-h5-flow-rgb-2024-white'],['CM-H72FW-01','nzxt-h7-flow-2024-white']]){
+    await search.fill(ref);
+    await catalog.locator('[data-compare-id="'+id+'"]').click();
+  }
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  const table=panel.getByRole('table');
+  await expect(table.getByRole('row',{name:/Límites y condiciones · posición frontal/}).getByRole('cell')).toHaveText([/45 mm/,'No documentado','No documentado']);
+  const limits=table.getByRole('row',{name:/Límites y condiciones · posición superior/});
+  await expect(limits.getByRole('cell')).toHaveText(['No documentado',/55 mm.*RAM/,/280 mm nominales.*57 mm/]);
+  await panel.getByRole('checkbox',{name:'Solo diferencias de especificación'}).check();
+  await expect(limits).toBeVisible();
+  await expect(table.getByRole('link')).toHaveCount(3);
+});
+
 test('la caja Mood descarta un radiador nominalmente válido por el grosor de conjunto',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

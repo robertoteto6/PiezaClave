@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.64 - en desarrollo
+
+- La comparación de cajas muestra los grosores máximos con ventiladores y otras condiciones por posición del radiador, además del espacio para gráficas. Una cota no publicada se queda como «No documentado».
+
 ## v0.63 - en desarrollo
 
 - Diez variantes nuevas de cajas NZXT H5 y H7 con referencias exactas y dos fichas ya existentes ampliadas. El montaje distingue los límites por posición/tamaño del radiador y muestra por qué se descarta una posición aunque quede otra.

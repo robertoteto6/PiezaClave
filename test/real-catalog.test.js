@@ -127,6 +127,18 @@ test('los Pure Rock y Noctua usan cotas y zócalos de la referencia exacta',()=>
   assert.equal(compare.marginMm,0);
   assert.match(realChecks({...realPresets.sff,cooler:parts[6].id}).issues.join(' '),/disipador supera la altura/);
 });
+test('la comparación de cajas separa tamaños nominales de condiciones documentadas',()=>{
+  const models=['nzxt-h5-flow-2022-black','nzxt-h5-flow-rgb-2024-white','nzxt-h7-flow-2024-white'];
+  const rows=new Map(realComparison(models).rows);
+  assert.deepEqual(rows.get('Límites y condiciones · posición frontal'),['Grosor máximo con ventiladores: 45 mm',null,null]);
+  const top=rows.get('Límites y condiciones · posición superior');
+  assert.equal(top[0],null);
+  assert.match(top[1],/55 mm.*280 mm nominales.*memoria de perfil bajo/);
+  assert.match(top[2],/Para 140 mm nominales:.*57 mm.*Para 280 mm nominales:.*57 mm/);
+  assert.doesNotMatch(top[2],/240|360/);
+  assert.match(rows.get('Condiciones de espacio para gráfica')[0],/sin ventiladores ni radiador frontal/);
+  assert.match(new Map(realComparison(['fractal-mood-black']).rows).get('Límites y condiciones · posición frontal')[0],/328 mm.*148 mm.*67 mm si el radiador mide más de 178 mm/);
+});
 test('las referencias NZXT H5 y H7 conservan su revisión y sus cotas',()=>{
   const models=['CC-H51FB-01','CC-H51FW-R1','CC-H52FW-R1','CM-H72FW-01'];
   const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));
