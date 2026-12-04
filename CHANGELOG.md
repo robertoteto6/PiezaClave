@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.56 - en desarrollo
+
+- Ocho placas Intel Mini-ITX LGA1700/LGA1851, con variantes DDR4 y DDR5. En dos MSI B760I, el configurador avisa de que un SSD M.2 SATA desactiva el puerto SATA8.
+
 ## v0.55 - en desarrollo
 
 - Las placas se filtran por zócalo, memoria DDR y formato. Un atajo usa el procesador, la RAM y los formatos admitidos por la caja del montaje sin cambiar ninguna pieza. No sustituye las comprobaciones de chipset y BIOS.

@@ -205,6 +205,7 @@ export function realChecks(selection,{includeIssueDetails=false}={}){
     const support=board.sataM2Sizes;
     if(support===undefined)warnings.push('Confirma que una ranura M.2 de la placa admita SATA y formato 2280; el soporte NVMe no basta.');
     else if(!support.includes(2280))addIssue(["ssd","board"],'La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.');
+    else if(board.sataM2DisabledPort)warnings.push('Al ocupar M2_2 con un SSD M.2 SATA, la placa desactiva el puerto '+board.sataM2DisabledPort+'. Usa otro puerto para cualquier unidad SATA adicional.');
   }else if(ssd&&board&&!board.storage.includes(ssd.storage))addIssue(["ssd","board"],'La placa no admite el formato o la interfaz de este SSD.');
   if(box&&board&&!box.forms.includes(board.form))addIssue(["board","case"],'El formato de la placa no cabe en la caja.');
   if(box&&gpu&&gpu.length>box.maxGpu)addIssue(["gpu","case"],'La gráfica supera la longitud admitida por la caja.');
@@ -290,7 +291,7 @@ export const realCompareLimit=3;
 const compareFields={
   cpu:[['Zócalo','socket']],
   gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector']],
-  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts']],
+  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts'],['Puerto que se desactiva con M.2 SATA','sataM2DisabledPort']],
   ram:[['Tipo de memoria','memory'],['Capacidad del kit','capacityGb',' GB'],['Módulos','moduleCount'],
     ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm']],
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],

@@ -12,7 +12,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
 | Tarjetas gráficas | 193 | 105 | 88 | 33 | 49 | 74 | 37 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
-| Placas base | 60 | 58 | 2 | 9 | 4 | 14 | 33 | ASRock, ASUS, Gigabyte, MSI |
+| Placas base | 68 | 66 | 2 | 9 | 4 | 14 | 41 | ASRock, ASUS, Gigabyte, MSI |
 | Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 155 | 155 | 0 | 31 | 30 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 46 | 43 | 3 | 1 | 0 | 17 | 28 | be quiet!, Cooler Master, Corsair, MSI, Seasonic, Super Flower |
@@ -37,6 +37,12 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 En Intel, no se toma el zócalo como prueba de soporte de la generación: Intel distingue [las plataformas LGA1151](https://www.intel.com/content/www/us/en/support/articles/000017400/processors.html) y documenta [restricciones de chipset y BIOS en LGA1200](https://www.intel.com/content/www/us/en/support/articles/000056574/processors.html). Las placas LGA1151 con una plataforma verificada distinguen las series Intel 100/200 y 300; sin esa comprobación se muestran como fichas informativas. Algunas placas LGA1200 solo admiten procesadores de 10.ª generación y se marcan de forma explícita.
 
 Esta iteración incorpora HDD de 3,5 pulgadas: las [referencias X300 que Toshiba lista actualmente](https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/) y referencias BarraCuda de [la ficha de Seagate](https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf) y [su manual de los modelos de mayor capacidad](https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf). Es un inventario de modelos documentados, no un listado de disponibilidad. La tabla X300 de Toshiba queda representada en sus 15 referencias publicadas, incluidas variantes Retail y Bulk. La cobertura de BarraCuda se limita a los modelos enumerados y no incluye variantes OEM sin ficha.
+
+## Placas Intel Mini-ITX: B760 y B860
+
+Se documentan la [ASRock B760M-ITX/D4 WiFi](https://www.asrock.com/mb/Intel/B760M-ITXD4%20WiFi/index.es.asp), la [ASUS ROG STRIX B760-I](https://rog.asus.com/es/motherboards/rog-strix/rog-strix-b760-i-gaming-wifi-model/spec/), las [MSI MPG B760I EDGE WIFI DDR4](https://jp.msi.com/Motherboard/MPG-B760I-EDGE-WIFI-DDR4/Specification) y [DDR5](https://www.msi.com/Motherboard/MPG-B760I-EDGE-WIFI/Specification), y dos revisiones de la [Gigabyte B760I AORUS PRO DDR4](https://www.gigabyte.com/es/Motherboard/B760I-AORUS-PRO-DDR4-rev-1x/sp): 1.0 con Wi-Fi 6 y 1.1 con Wi-Fi 6E. Los manuales de MSI [DDR4](https://download-2.msi.com/archive/mnu_exe/mb/MPGB760IEDGEWIFIDDR4.pdf#page=16) y [DDR5](https://download.msi.com/archive/mnu_exe/mb/MPGB760IEDGEWIFI.pdf#page=16) indican que ocupar M2_2 con una unidad M.2 SATA desactiva SATA8. Ese aviso no se activa con un NVMe.
+
+En LGA1851 se añaden la [ASUS ROG STRIX B860-I](https://rog.asus.com/es/motherboards/rog-strix/rog-strix-b860-i-gaming-wifi/spec/) y la [ASRock B860I Lightning WiFi](https://pg.asrock.com/mb/Intel/B860I%20Lightning%20WiFi/index.es.asp). Las dos tienen dos ranuras NVMe: ASUS admite 2242/2260 en las indicadas y ASRock documenta 2280. La cifra de ranuras para SSD excluye el M.2 para Wi-Fi. No se asigna un año o una versión mínima de BIOS sin respaldo por modelo.
 
 ## Placas Mini-ITX AM5 con Wi-Fi integrado
 

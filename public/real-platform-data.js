@@ -11,6 +11,13 @@ const miniItxAm5=(id,brand,model,source,nvmeLinks,wifi)=>part(
   {socket:'AM5',memory:'DDR5',form:'Mini-ITX',storage:['NVMe 2280'],sataPorts:2,sataM2Sizes:[],dimmSlots:2,nvmeSlots:nvmeLinks.length,nvmeLinks,wifi},
   'AM5 · Mini-ITX · 2 DDR5 · '+nvmeLinks.length+' M.2 NVMe 2280 · 2 SATA · '+wifi
 );
+const intelMiniItx=(id,brand,model,source,socket,memory,sizes,sataPorts,nvmeLinks,wifi,sataSharingSource)=>part(
+  id,'board',brand,model,model,source,
+  {socket,memory,form:'Mini-ITX',storage:sizes.map(size=>'NVMe '+size),sataPorts,sataM2Sizes:sataSharingSource?[2280]:[],dimmSlots:2,nvmeSlots:nvmeLinks.length,nvmeLinks,wifi,
+    ...(sataSharingSource?{sataM2DisabledPort:'SATA8',sataSharingSource}:{})},
+  socket+' · Mini-ITX · 2 '+memory+' · '+nvmeLinks.length+' M.2 NVMe '+sizes.join('/')+' · '+sataPorts+' SATA · '+wifi+
+    (sataSharingSource?' · M.2 SATA 2280 en M2_2 desactiva SATA8':'')
+);
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
 );
@@ -110,6 +117,14 @@ export default [
   board('asus-crosshair-vii-hero','ASUS','ROG CROSSHAIR VII HERO','https://rog.asus.com/es/motherboards/rog-crosshair/rog-crosshair-vii-hero-model/spec/','AM4','DDR4','ATX',[2242,2260,2280,22110],2018),
   board('gigabyte-x570-aorus-elite-r10','Gigabyte','X570 AORUS ELITE (rev. 1.0)',giga('X570-AORUS-ELITE-rev-10'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2019),
   board('msi-b450-tomahawk-max','MSI','B450 TOMAHAWK MAX',msi('B450-TOMAHAWK-MAX'),'AM4','DDR4','ATX',[2242,2260,2280,22110]),
+  intelMiniItx("asrock-b760m-itx-d4-wifi","ASRock","B760M-ITX/D4 WiFi","https://www.asrock.com/mb/Intel/B760M-ITXD4%20WiFi/index.es.asp","LGA1700","DDR4",[2280],4,["PCIe 4.0 ×4"],"Wi-Fi 6E"),
+  intelMiniItx("msi-mpg-b760i-edge-wifi-ddr4","MSI","MPG B760I EDGE WIFI DDR4","https://jp.msi.com/Motherboard/MPG-B760I-EDGE-WIFI-DDR4/Specification","LGA1700","DDR4",[2280],4,["PCIe 4.0 ×4","PCIe 4.0 ×4"],"Wi-Fi 6E","https://download-2.msi.com/archive/mnu_exe/mb/MPGB760IEDGEWIFIDDR4.pdf#page=16"),
+  intelMiniItx("msi-mpg-b760i-edge-wifi","MSI","MPG B760I EDGE WIFI","https://www.msi.com/Motherboard/MPG-B760I-EDGE-WIFI/Specification","LGA1700","DDR5",[2280],4,["PCIe 4.0 ×4","PCIe 4.0 ×4"],"Wi-Fi 6E","https://download.msi.com/archive/mnu_exe/mb/MPGB760IEDGEWIFI.pdf#page=16"),
+  intelMiniItx("asus-rog-strix-b760-i-gaming-wifi","ASUS","ROG STRIX B760-I GAMING WIFI","https://rog.asus.com/es/motherboards/rog-strix/rog-strix-b760-i-gaming-wifi-model/spec/","LGA1700","DDR5",[2242,2260,2280],4,["PCIe 4.0 ×4","PCIe 4.0 ×4"],"Wi-Fi 6E"),
+  intelMiniItx("gigabyte-b760i-aorus-pro-ddr4-r10","Gigabyte","B760I AORUS PRO DDR4 (rev. 1.0)","https://www.gigabyte.com/es/Motherboard/B760I-AORUS-PRO-DDR4-rev-1x/sp","LGA1700","DDR4",[2280],4,["PCIe 4.0 ×4/×2","PCIe 4.0 ×4/×2"],"Wi-Fi 6"),
+  intelMiniItx("gigabyte-b760i-aorus-pro-ddr4-r11","Gigabyte","B760I AORUS PRO DDR4 (rev. 1.1)","https://www.gigabyte.com/es/Motherboard/B760I-AORUS-PRO-DDR4-rev-1x/sp","LGA1700","DDR4",[2280],4,["PCIe 4.0 ×4/×2","PCIe 4.0 ×4/×2"],"Wi-Fi 6E"),
+  intelMiniItx("asus-rog-strix-b860-i-gaming-wifi","ASUS","ROG STRIX B860-I GAMING WIFI","https://rog.asus.com/es/motherboards/rog-strix/rog-strix-b860-i-gaming-wifi/spec/","LGA1851","DDR5",[2242,2260,2280],4,["PCIe 5.0 ×4","PCIe 4.0 ×4"],"Wi-Fi 7"),
+  intelMiniItx("asrock-b860i-lightning-wifi","ASRock","B860I Lightning WiFi","https://pg.asrock.com/mb/Intel/B860I%20Lightning%20WiFi/index.es.asp","LGA1851","DDR5",[2280],3,["PCIe 5.0 ×4","PCIe 4.0 ×4"],"Wi-Fi 6E"),
   miniItxAm5("asrock-a620i-lightning-wifi","ASRock","A620I Lightning WiFi","https://pg.asrock.com/MB/AMD/A620I%20Lightning%20WiFi/index.es.asp",["PCIe 4.0 ×4","PCIe 3.0 ×4"],"Wi-Fi 6E"),
   miniItxAm5("asrock-b850i-lightning-wifi","ASRock","B850I Lightning WiFi","https://download.asrock.com/Manual/B850I%20Lightning%20WiFi_Spanish.pdf#page=8",["Hasta PCIe 5.0 ×4 según CPU","PCIe 4.0 ×4"],"Wi-Fi 6E"),
   miniItxAm5("msi-mpg-b850i-edge-ti-wifi","MSI","MPG B850I EDGE TI WIFI","https://es.msi.com/Motherboard/MPG-B850I-EDGE-TI-WIFI/Specification",["Hasta PCIe 5.0 ×4 según CPU","PCIe 4.0 ×4"],"Wi-Fi 7"),

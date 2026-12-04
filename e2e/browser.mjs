@@ -458,6 +458,19 @@ test('los disipadores muestran un ajuste pendiente si la RAM supera su altura de
   await expect(catalog.locator('#real-checks')).not.toContainText('Altura resultante: 93 mm');
 });
 
+test('la MSI B760I avisa del puerto compartido solo con un M.2 SATA',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('MPG B760I EDGE WIFI DDR4');
+  await catalog.getByRole('button',{name:'Elegir MSI MPG B760I EDGE WIFI DDR4 para el montaje real',exact:true}).click();
+  await search.fill('MZ-N6E500BW');
+  await catalog.getByRole('button',{name:/Elegir Samsung 860 EVO M.2 500 GB/}).click();
+  await expect(catalog.locator('#real-checks')).toContainText('desactiva el puerto SATA8');
+  await search.fill('MZ-V9P1T0BW');
+  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 1 TB/}).click();
+  await expect(catalog.locator('#real-checks')).not.toContainText('SATA8');
+});
 test('el filtro de placas toma CPU, RAM y caja sin sustituir el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

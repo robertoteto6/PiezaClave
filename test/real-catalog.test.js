@@ -13,6 +13,20 @@ test('las comprobaciones indican las piezas implicadas sin cambiar el resultado 
   assert.deepEqual(socket.types,['cpu','board']);
   assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
 });
+test('las MSI B760I comparten SATA8 solo al instalar M.2 SATA y distinguen la RAM',()=>{
+  const sata='samsung-860-evo-m2-500gb';
+  const d4='msi-mpg-b760i-edge-wifi-ddr4', d5='msi-mpg-b760i-edge-wifi';
+  for(const board of [d4,d5]){
+    const withSata=realChecks({...realStarter,board,ssd:sata});
+    assert.ok(withSata.warnings.some(w=>w.includes('desactiva el puerto SATA8')));
+    assert.ok(!withSata.issues.some(w=>w.includes('no admite una unidad SATA M.2')));
+    assert.ok(!realChecks({...realStarter,board}).warnings.some(w=>w.includes('SATA8')));
+  }
+  assert.deepEqual(new Map(realComparison([d4,d5]).rows).get('Tipo de memoria'),['DDR4','DDR5']);
+  assert.match(realChecks({...realStarter,board:'asus-rog-strix-b760-i-gaming-wifi',ssd:sata}).issues.join(' '),/no admite una unidad SATA M.2/);
+  const gigabyte=new Map(realComparison(['gigabyte-b760i-aorus-pro-ddr4-r10','gigabyte-b760i-aorus-pro-ddr4-r11']).rows);
+  assert.deepEqual(gigabyte.get('Wi-Fi integrado documentado'),['Wi-Fi 6','Wi-Fi 6E']);
+});
 test('los filtros de placa acotan formato, zócalo y DDR sin deducir BIOS',()=>{
   const mini=filterRealParts('','board',{boardSocket:'AM5',boardMemory:'DDR5',boardForms:['Mini-ITX']});
   assert.ok(mini.length>0&&mini.every(part=>part.spec.socket==='AM5'&&part.spec.memory==='DDR5'&&part.spec.form==='Mini-ITX'));
