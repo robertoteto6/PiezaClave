@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.68 - en desarrollo
+
+- Siete variantes seleccionables RTX 2060 SUPER y RTX 2070 SUPER de Zotac, MSI y Gigabyte. Conservan modelo y revisión al comparar las dimensiones de tarjeta y los conectores que necesita cada fuente.
+
 ## v0.67 - en desarrollo
 
 - Nueve variantes seleccionables Radeon RX 5500 XT, 5600 XT y 5700 XT de Gigabyte, MSI y Sapphire. Distingue dimensiones y conectores por modelo, y separa mínimo y recomendación de fuente en la Sapphire PULSE.

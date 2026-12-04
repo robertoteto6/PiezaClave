@@ -139,6 +139,16 @@ test('la comparación de cajas separa tamaños nominales de condiciones document
   assert.match(rows.get('Condiciones de espacio para gráfica')[0],/sin ventiladores ni radiador frontal/);
   assert.match(new Map(realComparison(['fractal-mood-black']).rows).get('Límites y condiciones · posición frontal')[0],/328 mm.*148 mm.*67 mm si el radiador mide más de 178 mm/);
 });
+test('las RTX 2060 y 2070 SUPER distinguen tamaño, cable y revisión',()=>{
+  const mini='zotac-rtx2060super-mini', ventus='msi-rtx2070super-ventus-oc';
+  assert.deepEqual(filterRealParts('RTX 2060 SUPER','gpu',{selectableOnly:true,gpuMaxLength:209.59}).map(p=>p.id),[]);
+  assert.deepEqual(filterRealParts('RTX 2060 SUPER','gpu',{selectableOnly:true,gpuMaxLength:209.6}).map(p=>p.id),[mini]);
+  const rows=new Map(realComparison([mini,ventus]).rows);
+  assert.deepEqual(rows.get('Longitud'),['209,6 mm','257 mm']);
+  assert.deepEqual(rows.get('Conector de alimentación'),['8-pin','8+6-pin']);
+  assert.deepEqual(rows.get('Potencia de fuente publicada'),['550 W','650 W']);
+  assert.deepEqual(filterRealParts('GV-N206SWF2OC-8GD','gpu').map(p=>p.reference),['GV-N206SWF2OC-8GD rev. 1.0/1.1','GV-N206SWF2OC-8GD rev. 2.0']);
+});
 test('las Radeon RX 5000 diferencian revisión, fuente y conector del ensamblador',()=>{
   const models=['gigabyte-rx5600xt-gaming-oc','gigabyte-rx5600xt-gaming-oc-r2','sapphire-rx5700xt-pulse'];
   const rows=new Map(realComparison(models).rows);

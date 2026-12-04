@@ -1428,6 +1428,19 @@ test('las GTX de perfil bajo muestran sus dimensiones y se añaden al montaje',a
   await expect(catalog.locator('#real-checks')).not.toContainText('conector de alimentación juntos');
 });
 
+test('la RTX 2060 SUPER MINI y la 2070 SUPER VENTUS comparan medidas y conectores',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('ZT-T20610E-10M');
+  await catalog.locator('[data-compare-id="zotac-rtx2060super-mini"]').click();
+  await search.fill('RTX 2070 SUPER VENTUS OC');
+  await catalog.locator('[data-compare-id="msi-rtx2070super-ventus-oc"]').click();
+  await catalog.getByRole('button',{name:'Ver comparación'}).click();
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  await expect(panel.getByRole('row',{name:/^Longitud/}).getByRole('cell')).toHaveText(['209,6 mm','257 mm']);
+  await expect(panel.getByRole('row',{name:/Conector de alimentación/}).getByRole('cell')).toHaveText(['8-pin','8+6-pin']);
+});
 test('las Gigabyte RX 5600 XT conservan medidas distintas según la revisión',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
