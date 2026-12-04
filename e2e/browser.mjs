@@ -48,6 +48,25 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y selección',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const dock=catalog.getByRole('navigation',{name:'Accesos del catálogo real'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  await search.fill('RTX 5070');
+  await expect(catalog.locator('#real-results')).toContainText('modelos documentados');
+  await catalog.locator('#real-parts article').last().scrollIntoViewIfNeeded();
+  await expect(dock).toBeInViewport();
+  await expect(dock.locator('#real-dock-state')).toHaveText(await catalog.locator('#real-builder-health').innerText());
+  const geometry=await dock.evaluate(el=>({width:el.scrollWidth,client:el.clientWidth,top:el.getBoundingClientRect().top}));
+  expect(geometry.width).toBeLessThanOrEqual(geometry.client+1);
+  expect(geometry.top).toBeLessThan(30);
+  await dock.getByRole('link',{name:'Ver comprobaciones',exact:true}).click();
+  await expect(page).toHaveURL(/#real-build-title$/);
+  await expect(catalog.getByRole('heading',{name:'Comprueba tu montaje'})).toBeInViewport();
+  await expect(search).toHaveValue('RTX 5070');
+  await expect(catalog.getByRole('button',{name:'AM5 · RTX 5070'})).toHaveAttribute('aria-pressed','true');
+});
 test('la portada prioriza montar el PC y separa el simulador',async ({page,isMobile})=>{
   await page.goto(url);
   const nav=page.getByRole('navigation',{name:'Secciones'});

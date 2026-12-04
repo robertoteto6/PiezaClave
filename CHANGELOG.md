@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.69 - en desarrollo
+
+- El catálogo mantiene visible el acceso a tu montaje con su estado y dos acciones: volver a las piezas o revisar comprobaciones. En móvil se adapta sin tapar controles al navegar hacia ellos. No cambia la selección ni los filtros.
+
 ## v0.68 - en desarrollo
 
 - Siete variantes seleccionables RTX 2060 SUPER y RTX 2070 SUPER de Zotac, MSI y Gigabyte. Conservan modelo y revisión al comparar las dimensiones de tarjeta y los conectores que necesita cada fuente.

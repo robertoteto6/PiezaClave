@@ -1088,6 +1088,9 @@ function setupRealCatalog(){
       warnings.length?(warnings.length===1?'1 comprobación pendiente':warnings.length+' comprobaciones pendientes'):'Sin conflictos detectados';
     health.dataset.level=issues.length?'issue':warnings.length?'pending':'ok';
     if(health.textContent!==summary)health.textContent=summary;
+    const dockState=$('#real-dock-state');
+    dockState.dataset.level=health.dataset.level;
+    if(dockState.textContent!==summary)dockState.textContent=summary;
     const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
       warnings.length?'Quedan datos por comprobar.':'Sin conflictos en las comprobaciones básicas.';
     const status=node('p',label,'real-check-label');

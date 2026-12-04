@@ -49,8 +49,17 @@
         <p class="real-coverage subtle" id="real-coverage" hidden></p>
         <p class="subtle">Explora componentes actuales y de generaciones anteriores. Algunos modelos solo tienen ficha informativa: faltan datos de la variante para comprobar el montaje. No se muestran precios ni disponibilidad.</p>
         <nav class="real-entry-links" aria-label="Accesos del catálogo real">
-          <a href="#real-builder">Volver a mi montaje</a>
-          <a href="#real-build-title">Ver comprobaciones</a>
+          <div class="real-dock-context">
+            <span class="real-dock-icon" aria-hidden="true">▦</span>
+            <div class="real-dock-copy">
+              <strong>Mi montaje</strong>
+              <span class="real-dock-state" id="real-dock-state">Comprobando piezas</span>
+            </div>
+          </div>
+          <div class="real-dock-links">
+            <a href="#real-builder">Volver al montaje</a>
+            <a href="#real-build-title" class="real-dock-review">Ver comprobaciones</a>
+          </div>
         </nav>
         <div class="real-layout">
           <div class="real-browser">
