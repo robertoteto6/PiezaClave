@@ -551,7 +551,7 @@ function setupRealCatalog(){
   const gpuFilterElements=['#real-gpu-length-filter','#real-gpu-connector-filter','#real-gpu-filter-note'].map($);
   const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
-  let compareIds=[], compareOpen=false;
+  let compareIds=[], compareOpen=false, lastComparedCard=null;
   let replacementType=null, lastSwap=null;
   const comparison=$('#real-comparison'), comparisonTitle=$('#real-comparison-title');
   const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status');
@@ -1019,7 +1019,7 @@ function setupRealCatalog(){
       :'Marca hasta 3 piezas del mismo tipo para comparar sus fichas.';
     differencesLabel.hidden=compareIds.length<2;
     compareShare.hidden=!catalogComparisonUrl(compareIds,location.href);
-    if(!data){compareOpen=false;differences.checked=false;compareTable.replaceChildren();updateCompareNav();return;}
+    if(!data){compareOpen=false;lastComparedCard=null;differences.checked=false;compareTable.replaceChildren();updateCompareNav();return;}
     if(!compareOpen)return;
     comparisonTitle.textContent='Comparación técnica · '+categories[data.type];
     const table=node('table');
@@ -1177,14 +1177,16 @@ function setupRealCatalog(){
   compareColumn.addEventListener('change',()=>goToCompareColumn([...compareTable.querySelectorAll('thead [data-compare-part]')].find(col=>col.dataset.comparePart===compareColumn.value)));
   compareTable.addEventListener('scroll',updateCompareNav,{passive:true});
   document.defaultView?.addEventListener('resize',updateCompareNav,{passive:true});
-  function setCompareOpen(open){
+  function setCompareOpen(open,returnToCard=false){
     compareOpen=open;showComparison();
-    const target=open?comparisonTitle:compareJump;
+    const cardButton=returnToCard&&lastComparedCard?[...grid.querySelectorAll('button[data-compare-id]')].find(button=>
+      button.dataset.compareId===lastComparedCard&&button.getClientRects().length&&button.getAttribute('aria-disabled')!=='true'):null;
+    const target=open?comparisonTitle:cardButton??compareJump;
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'nearest'});
+    target.scrollIntoView({behavior:cardButton?'instant':'auto',block:cardButton?'center':'nearest',inline:'nearest'});
   }
   compareJump.addEventListener('click',()=>setCompareOpen(!compareOpen));
-  $('#real-compare-close').addEventListener('click',()=>setCompareOpen(false));
+  $('#real-compare-close').addEventListener('click',()=>setCompareOpen(false,true));
   differences.addEventListener('change',()=>showComparison());
   $('#real-compare-clear').addEventListener('click',()=>{
     compareIds=[];clearComparisonShare();showComparison(true);search.focus();
@@ -1647,7 +1649,10 @@ function setupRealCatalog(){
       const compare=node('button','Comparar','button muted real-compare-toggle');
       compare.type='button';compare.dataset.compareId=part.id;
       compare.setAttribute('aria-label','Comparar ficha: '+partName(part));
-      compare.addEventListener('click',()=>changeComparison(part.id));
+      compare.addEventListener('click',()=>{
+        if(!compareRestriction(part))lastComparedCard=part.id;
+        changeComparison(part.id);
+      });
       card.append(meta,title,detail);
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));

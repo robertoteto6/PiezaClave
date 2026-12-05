@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.97 - en desarrollo
+
+- Al cerrar una comparación, el catálogo vuelve a enfocar la última ficha marcada si sigue en los resultados. Se conservan las piezas comparadas, la búsqueda y los filtros.
+
 ## v0.96 - en desarrollo
 
 - Cuando la tabla de comparación no cabe, se puede ir directamente a la pieza por nombre y volver a la que está en el montaje. El selector sigue la columna visible al desplazarse.

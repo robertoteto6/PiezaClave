@@ -660,6 +660,39 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('cerrar la comparación recupera la última ficha si sigue entre los resultados',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const compare=ref=>catalog.locator('[data-compare-id="'+ref+'"]');
+  await page.locator('#real-category').selectOption('ssd');
+  await search.fill('MZ-V9P1T0BW');
+  await compare('samsung-990-pro-1tb').press('Enter');
+  await search.fill('MZ-V9P2T0BW');
+  await compare('samsung-990-pro-2tb').press('Enter');
+  const jump=catalog.getByRole('button',{name:'Ver comparación',exact:true});
+  const panel=catalog.getByRole('region',{name:/Comparación técnica/});
+  await jump.press('Enter');
+  await expect(panel).toBeVisible();
+  await search.fill('MZ-V9P2T0BW ');
+  await panel.getByRole('button',{name:'Cerrar',exact:true}).press('Enter');
+  const exact=compare('samsung-990-pro-2tb');
+  await expect(panel).toBeHidden();
+  await expect(exact).toBeFocused();
+  await expect(exact).toBeInViewport();
+  await expect(search).toHaveValue('MZ-V9P2T0BW ');
+  await expect(page.locator('#real-category')).toHaveValue('ssd');
+  await expect(exact).toHaveAttribute('aria-pressed','true');
+  await jump.press('Enter');
+  await search.fill('MZ-V9P1T0BW');
+  await panel.getByRole('button',{name:'Cerrar',exact:true}).press('Enter');
+  await expect(exact).toHaveCount(0);
+  await expect(jump).toBeFocused();
+  await expect(search).toHaveValue('MZ-V9P1T0BW');
+  await jump.press('Enter');
+  await expect(panel.getByRole('columnheader')).toHaveCount(3);
+});
+
 test('el encabezado demo y el enlace de salto caben con una fuente ancha',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url);
