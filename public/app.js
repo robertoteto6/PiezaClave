@@ -549,7 +549,8 @@ function setupRealCatalog(){
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
     replacementUndo.hidden=replacementReview.hidden=!lastSwap;
     if(lastSwap){
-      const message='Pieza cambiada: '+model+'. '+reviewCountLabel(current.issues,current.warnings)+'.';
+      const changed=partName(realById.get(chosen[lastSwap.type]));
+      const message='Pieza cambiada: '+categories[lastSwap.type]+' · '+changed+'. '+reviewCountLabel(current.issues,current.warnings)+'.';
       if(replacementStatus.textContent!==message)replacementStatus.textContent=message;
     }
     showReplacementCompare();
@@ -1285,8 +1286,9 @@ function setupRealCatalog(){
     showSelection();
   }
   const resetPage=()=>{page=1;showParts();};
-  function clearCatalogFilters(){
-    replacementType=null;lastSwap=null;
+  function clearCatalogFilters({keepSwap=false}={}){
+    replacementType=null;
+    if(!keepSwap)lastSwap=null;
     search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';psuLength.value='';psuCase.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramModules.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
     brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
     clearSharedPartParam();
@@ -1317,7 +1319,7 @@ function setupRealCatalog(){
       focusReplacementSearch();
       return;
     }
-    clearCatalogFilters();
+    clearCatalogFilters({keepSwap:true});
     category.value=type;
     replacementType=type;
     replacementStatus.textContent='';

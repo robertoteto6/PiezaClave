@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.6 - 5 de diciembre de 2026
+
+- Al navegar a las alternativas de otra pieza, «Deshacer cambio» sigue disponible e indica qué componente recupera. No borra la búsqueda nueva ni cambia las otras piezas.
+
 ## v1.5 - 5 de diciembre de 2026
 
 - El panel de sustitución permite abrir alternativas para otra categoría sin volver a las ocho tarjetas ni cambiar las piezas del montaje. La búsqueda se ajusta a la nueva categoría y vuelve a recibir el foco.

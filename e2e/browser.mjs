@@ -168,6 +168,31 @@ test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirl
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
 
+test('deshace la última sustitución al explorar otra categoría sin borrar su búsqueda',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const panel=page.locator('#real-replace'), search=page.locator('#real-search');
+  const ssd=page.locator('#real-slot-ssd'), ram=page.locator('#real-slot-ram');
+  const installedRam=await ram.locator('.real-slot-model').innerText();
+  await ssd.press('Enter');
+  await search.fill('MZ-V9P2T0BW');
+  await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).click();
+  await expect(ssd).toContainText('Samsung 990 PRO 2 TB');
+  const jump=page.locator('#real-replace-jump');
+  await jump.getByLabel('Alternativas para otra pieza').selectOption('ram');
+  await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  await search.fill('Kingston');
+  const undo=panel.getByRole('button',{name:'Deshacer cambio',exact:true});
+  await expect(undo).toHaveAccessibleDescription(/Almacenamiento.*Samsung 990 PRO 2 TB/);
+  await undo.press('Enter');
+  await expect(ssd).toContainText('Samsung 990 PRO 1 TB');
+  await expect(ram.locator('.real-slot-model')).toHaveText(installedRam);
+  await expect(search).toHaveValue('Kingston');
+  await expect(search).toBeFocused();
+  await expect(page.locator('#real-category')).toHaveValue('ram');
+  await expect(panel.getByRole('status')).toContainText('Recuperada: Samsung 990 PRO 1 TB');
+  await expect(undo).toBeHidden();
+});
+
 test('la cabecera de montaje deja espacio para las piezas y mantiene visibles los avisos',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const health=page.locator('#real-builder-health');
@@ -2499,7 +2524,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.5');
+  await expect(page.locator('footer')).toContainText('v1.6');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
