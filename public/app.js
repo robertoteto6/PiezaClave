@@ -100,13 +100,27 @@ function setupRealCatalog(){
     priceRows.hidden=priceRows.childElementCount===0;
   }
   let lastCatalogFocus=null;
+  const reviewReturn=$('#real-review-return'), builderReviewLink=$('.real-builder-check');
+  function setReviewReturn(fromBuilder){
+    reviewReturn.setAttribute('href',fromBuilder?'#real-builder':'#real-search');
+    reviewReturn.textContent=fromBuilder?'Volver a mi montaje':'Volver al catálogo';
+  }
+  function isPlainLinkActivation(event){
+    return !event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey;
+  }
+  document.defaultView?.addEventListener('hashchange',()=>{
+    if(location.hash!=='#real-build-title')setReviewReturn(false);
+  });
   $('.real-browser').addEventListener('focusin',event=>{lastCatalogFocus=event.target;});
-  $('#real-review-return').addEventListener('click',event=>{
-    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    const target=lastCatalogFocus?.isConnected&&lastCatalogFocus.getClientRects().length&&
-      !lastCatalogFocus.matches(':disabled')&&!lastCatalogFocus.closest('[inert]')?lastCatalogFocus:search;
-    try{history.replaceState(history.state,'','#real-search');}catch{return;}
+  reviewReturn.addEventListener('click',event=>{
+    if(!isPlainLinkActivation(event))return;
+    const hash=reviewReturn.getAttribute('href');
+    const last=hash==='#real-builder'?builderReviewLink:lastCatalogFocus;
+    const target=last?.isConnected&&last.getClientRects().length&&
+      !last.matches(':disabled')&&!last.closest('[inert]')?last:search;
+    try{history.replaceState(history.state,'',hash);}catch{return;}
     event.preventDefault();
+    setReviewReturn(false);
     target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     target.focus({preventScroll:true});
   });
@@ -231,7 +245,11 @@ function setupRealCatalog(){
   }
   const buildTitle=$('#real-build-title');
   for(const link of document.querySelectorAll('a[href="#real-build-title"]')){
-    link.addEventListener('click',()=>updateRealAnchorOffset(buildTitle));
+    link.addEventListener('click',event=>{
+      if(!isPlainLinkActivation(event))return;
+      setReviewReturn(link===builderReviewLink);
+      updateRealAnchorOffset(buildTitle);
+    });
   }
   function finishSharedBuild(){
     sharedPanel.hidden=true;

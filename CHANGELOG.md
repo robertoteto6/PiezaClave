@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.87 - 5 de diciembre de 2026
+
+- Si abres las comprobaciones desde «Monta tu PC», puedes volver al mismo control sin pasar por el catálogo. Desde el catálogo se sigue recuperando el punto donde estabas, sin perder filtros ni piezas.
+
 ## v1.86 - 5 de diciembre de 2026
 
 - Los accesos a las comprobaciones dejan el título del montaje visible bajo la barra fija, incluso en móvil con texto al 200 %. Al entrar con teclado conservan el foco y no cambian las piezas seleccionadas.
