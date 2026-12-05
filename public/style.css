@@ -373,7 +373,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-check-head .subtle{font-size:.77rem}
 .real-check-jumps{display:flex;flex-wrap:wrap;gap:4px 6px;margin-block-start:5px;min-width:0}
 .real-check-jumps .button{min-height:44px;max-inline-size:100%;text-align:start;font-size:.81rem;white-space:normal;overflow-wrap:anywhere}
-.real-review-inline-return{display:inline-flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;margin-block:5px;font-size:.81rem;white-space:normal;overflow-wrap:anywhere}
+.real-review-inline-actions{display:flex;flex-wrap:wrap;gap:4px 6px;min-width:0;margin-block:5px}
+.real-review-inline-actions .button{display:inline-flex;align-items:center;max-width:100%;min-height:44px;font-size:.81rem;white-space:normal;overflow-wrap:anywhere}
 .real-check-group h4:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:3px}
 .real-check-label{margin:0;color:var(--mint);font-size:.94rem;font-weight:750}
 .real-checks[data-level=issue] .real-check-head{border-color:#79584f;background:#342623}

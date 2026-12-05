@@ -101,12 +101,21 @@ function setupRealCatalog(){
   }
   let lastCatalogFocus=null, lastBuilderReviewFocus=null;
   const reviewReturn=$('#real-review-return'), builderReviewLink=$('.real-builder-check');
-  const inlineReviewReturn=node('a','Volver a mi montaje','button muted real-review-inline-return');
+  const inlineReviewReturn=node('a','Volver a mi montaje','button muted');
   inlineReviewReturn.href='#real-builder';
-  function setReviewReturn(fromBuilder,inlineTarget=null){
+  const inlineReviewNext=node('button','','button muted');
+  inlineReviewNext.type='button';
+  const inlineReviewActions=node('div','','real-review-inline-actions');
+  inlineReviewActions.append(inlineReviewReturn,inlineReviewNext);
+  let onNextReview=null;
+  inlineReviewNext.addEventListener('click',()=>onNextReview?.());
+  function setReviewReturn(fromBuilder,inlineTarget=null,next=null){
     lastBuilderReviewFocus=fromBuilder||null;
-    if(inlineTarget)inlineTarget.after(inlineReviewReturn);
-    else inlineReviewReturn.remove();
+    onNextReview=next?.activate??null;
+    inlineReviewNext.hidden=!next;
+    inlineReviewNext.textContent=next?.label??'';
+    if(inlineTarget)inlineTarget.after(inlineReviewActions);
+    else inlineReviewActions.remove();
     reviewReturn.setAttribute('href',fromBuilder?'#real-builder':'#real-search');
     reviewReturn.textContent=fromBuilder?'Volver a mi montaje':'Volver al catálogo';
   }
@@ -1024,12 +1033,38 @@ function setupRealCatalog(){
     svg.append(path);
     return svg;
   }
+  const slotReviewTargets=new Map();
+  function openSlotReview(review,index=0){
+    const options=slotReviewTargets.get(review.dataset.reviewType)??[];
+    const target=document.getElementById(options[index]?.id);
+    if(!target)return;
+    const advance=(index+1)%options.length;
+    const next=options.length>1?{
+      label:(advance?'Siguiente aviso':'Volver al primer aviso')+' ('+(index+1)+' de '+options.length+')',
+      activate:()=>openSlotReview(review,advance)
+    }:null;
+    setReviewReturn(review,target,next);
+    updateRealAnchorOffset(target);
+    target.scrollIntoView({behavior:'instant',block:'start',inline:'nearest'});
+    target.focus({preventScroll:true});
+    // The dock can grow once it becomes sticky.
+    const view=document.defaultView;
+    view?.requestAnimationFrame?.(()=>{
+      if(document.activeElement!==target)return;
+      const top=Math.max(8,$('.real-entry-links').getBoundingClientRect().bottom+8);
+      const {top:current}=target.getBoundingClientRect();
+      if(top<view.innerHeight-20&&(current<top||current>=view.innerHeight-20)){
+        view.scrollBy({top:current-top,behavior:'instant'});
+      }
+    });
+  }
   function showBuildSlots(issueDetails,warningDetails){
-    const reviewTargets=new Map();
+    slotReviewTargets.clear();
     for(const [kind,details] of [['issue',issueDetails],['warning',warningDetails]]){
       details.forEach(({types},i)=>{
         for(const type of types){
-          if(!reviewTargets.has(type))reviewTargets.set(type,{kind,id:reviewItemId(kind,i)});
+          if(!slotReviewTargets.has(type))slotReviewTargets.set(type,[]);
+          slotReviewTargets.get(type).push({kind,id:reviewItemId(kind,i)});
         }
       });
     }
@@ -1052,25 +1087,9 @@ function setupRealCatalog(){
         const review=node('button','','real-slot-review');
         review.type='button';
         review.hidden=true;
+        review.dataset.reviewType=type;
         review.append(status);
-        review.addEventListener('click',()=>{
-          const target=document.getElementById(review.getAttribute('aria-controls'));
-          if(!target)return;
-          setReviewReturn(review,target);
-          updateRealAnchorOffset(target);
-          target.scrollIntoView({behavior:'instant',block:'start',inline:'nearest'});
-          target.focus({preventScroll:true});
-          // The dock can grow once it becomes sticky.
-          const view=document.defaultView;
-          view?.requestAnimationFrame?.(()=>{
-            if(document.activeElement!==target)return;
-            const top=Math.max(8,$('.real-entry-links').getBoundingClientRect().bottom+8);
-            const {top:current}=target.getBoundingClientRect();
-            if(top<view.innerHeight-20&&(current<top||current>=view.innerHeight-20)){
-              view.scrollBy({top:current-top,behavior:'instant'});
-            }
-          });
-        });
+        review.addEventListener('click',()=>openSlotReview(review));
         foot.append(arrow);
         change.append(head,node('strong','','real-slot-model'),foot);
         change.addEventListener('click',()=>browseAlternatives(type));
@@ -1084,14 +1103,17 @@ function setupRealCatalog(){
       change.querySelector('.real-slot-model').textContent=model;
       const review=change.nextElementSibling;
       const status=review.firstElementChild;
-      const target=reviewTargets.get(type);
+      const targets=slotReviewTargets.get(type)??[];
+      const target=targets[0];
+      const multiple=targets.length>1;
       const level=target?.kind==='issue'?'issue':target?'pending':'';
       status.dataset.level=level;
-      status.textContent=level==='issue'?'En conflicto':level==='pending'?'Por comprobar':'';
+      status.textContent=(level==='issue'?'En conflicto':level==='pending'?'Por comprobar':'')+(multiple?' · '+targets.length+' avisos':'');
       review.hidden=!target;
       if(target){
         review.setAttribute('aria-controls',target.id);
-        review.setAttribute('aria-label',(level==='issue'?'Ver conflicto de ':'Ver qué comprobar en ')+categories[type]);
+        const label=multiple?'Ver los '+targets.length+' avisos de ':level==='issue'?'Ver conflicto de ':'Ver qué comprobar en ';
+        review.setAttribute('aria-label',label+categories[type]);
         change.setAttribute('aria-describedby',status.id);
       }else{
         review.removeAttribute('aria-controls');

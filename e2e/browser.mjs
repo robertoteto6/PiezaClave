@@ -418,6 +418,41 @@ test('cada aviso de pieza abre su comprobación exacta y permite volver',async (
   await expect(cpu).toHaveCount(0);
 });
 
+test('recorre los avisos de una pieza sin mezclar conflictos ni cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  const search=page.locator('#real-search');
+  await search.fill('A4 H2OX5 BLACK');
+  await page.getByRole('button',{name:/Elegir Lian Li A4-H2O X5 negra/}).press('Enter');
+  const slots=page.getByRole('list',{name:'Piezas de mi PC'});
+  const selected=slots.locator('.real-slot-model');
+  const original=await selected.allTextContents();
+  const opener=slots.getByRole('button',{name:'Ver los 3 avisos de Caja',exact:true});
+  await expect(opener).toHaveText('En conflicto · 3 avisos');
+  await opener.press('Enter');
+  const checks=page.locator('#real-checks');
+  const back=checks.getByRole('link',{name:'Volver a mi montaje',exact:true});
+  const messages=['El disipador supera la altura admitida por la caja.','Confirma la longitud de la fuente','Hasta tres ranuras'];
+  for(const [i,msg] of messages.entries()){
+    await expect(checks.locator('.real-review-message:focus')).toContainText(msg);
+    await page.keyboard.press('Tab');
+    await expect(back).toBeFocused();
+    await page.keyboard.press('Tab');
+    const nav=checks.getByRole('button',{name:(i<2?'Siguiente aviso':'Volver al primer aviso')+' ('+(i+1)+' de 3)',exact:true});
+    await expect(nav).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(checks.locator('.real-review-message:focus')).toContainText(messages[0]);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(opener).toBeFocused();
+  await expect(back).toHaveCount(0);
+  expect(await selected.allTextContents()).toEqual(original);
+  await expect(search).toHaveValue('A4 H2OX5 BLACK');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('volver de la revisión recupera el punto del catálogo y conserva la selección',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -2951,7 +2986,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.91');
+  await expect(page.locator('footer')).toContainText('v1.92');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.92 - 5 de diciembre de 2026
+
+- Las piezas con varios avisos muestran cuántos tienen. La revisión recorre solo los avisos de esa pieza, con los conflictos confirmados primero, y permite volver al montaje sin cambiar la selección.
+
 ## v1.91 - 5 de diciembre de 2026
 
 - Cuando abres un aviso desde una pieza, «Volver a mi montaje» aparece junto a la explicación. Con teclado basta pulsar Tab y Enter para volver al mismo aviso sin perder tu selección.
