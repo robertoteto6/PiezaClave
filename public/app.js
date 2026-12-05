@@ -907,10 +907,22 @@ function setupRealCatalog(){
   function goToCompareColumn(column,focus=false){
     if(!column)return;
     const {left}=compareViewport();
-    if(focus)column.focus({preventScroll:true});
     compareColumn.value=column.dataset.comparePart;
     compareTable.scrollLeft+=column.getBoundingClientRect().left-left;
     updateCompareNav();
+    if(!focus)return;
+    column.focus({preventScroll:true});
+    const view=document.defaultView;
+    if(!view)return;
+    // Keep the horizontal alignment; only adjust the page's vertical scroll.
+    const top=Math.max(8,$('.real-entry-links').getBoundingClientRect().bottom+8);
+    const available=view.innerHeight-top-8;
+    if(available<=0)return;
+    const rect=column.getBoundingClientRect();
+    const visibleStart=Math.min(rect.height,72,available);
+    if(rect.top<top||rect.top+visibleStart>view.innerHeight-8){
+      view.scrollBy({top:rect.top-top,behavior:'instant'});
+    }
   }
   compareCurrent.addEventListener('click',()=>goToCompareColumn(compareTable.querySelector('thead [data-current-part]'),true));
   compareColumn.addEventListener('change',()=>goToCompareColumn([...compareTable.querySelectorAll('thead [data-compare-part]')].find(col=>col.dataset.comparePart===compareColumn.value)));

@@ -453,6 +453,34 @@ test('recorre los avisos de una pieza sin mezclar conflictos ni cambiar el monta
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('ir a mi pieza deja su cabecera visible incluso en una pantalla baja',async ({page})=>{
+  await page.setViewportSize({width:320,height:520});
+  await page.goto(url+'/#catalogo-real');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const search=page.locator('#real-search');
+  for(const [ref,id] of [['100-100000927BOX','ryzen-5600'],['100-100001015BOX','ryzen-7600'],['i9-10900X','intel-core-i9-10900x']]){
+    await search.fill(ref);
+    await page.locator('[data-compare-id="'+id+'"]').press('Enter');
+  }
+  await page.locator('#real-compare-jump').press('Enter');
+  const panel=page.getByRole('region',{name:/Comparación técnica/});
+  const button=panel.getByRole('button',{name:'Ir a mi pieza',exact:true});
+  await button.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().bottom-innerHeight+4,behavior:'instant'}));
+  await button.press('Enter');
+  const current=panel.getByRole('columnheader',{name:/Ryzen 5 7600/});
+  await expect(current).toBeFocused();
+  await expect.poll(()=>current.evaluate(el=>{
+    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    const region=el.closest('.real-compare-scroll').getBoundingClientRect();
+    const labels=el.parentElement.firstElementChild.getBoundingClientRect();
+    return {visible:rect.top>=Math.max(0,bar.bottom)&&rect.top<innerHeight-24,
+      horizontal:Math.min(rect.right,region.right)>Math.max(rect.left,labels.right)+50};
+  })).toEqual({visible:true,horizontal:true});
+  await expect(search).toHaveValue('i9-10900X');
+  await expect(page.getByRole('button',{name:/Cambiar Procesador/})).toContainText('Ryzen 5 7600');
+});
+
 test('volver de la revisión recupera el punto del catálogo y conserva la selección',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -2986,7 +3014,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.92');
+  await expect(page.locator('footer')).toContainText('v1.93');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

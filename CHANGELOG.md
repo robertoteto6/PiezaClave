@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.93 - 5 de diciembre de 2026
+
+- En la comparación técnica, «Ir a mi pieza» deja visible la cabecera de la pieza instalada, también en pantallas bajas con texto ampliado. No cambia la selección ni mueve la tabla más de lo necesario.
+
 ## v1.92 - 5 de diciembre de 2026
 
 - Las piezas con varios avisos muestran cuántos tienen. La revisión recorre solo los avisos de esa pieza, con los conflictos confirmados primero, y permite volver al montaje sin cambiar la selección.
