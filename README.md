@@ -1,6 +1,6 @@
 # PiezaClave
 
-Configura un PC de gaming para España, compara el coste de las piezas y decide si te conviene un premontado similar. **La demo no muestra precios, disponibilidad ni tiendas reales.**
+[PiezaClave v1.0](https://piezaclave.pages.dev/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. No muestra ofertas de compra verificadas. El simulador separado usa exclusivamente datos ficticios.
 
 ## Probar
 

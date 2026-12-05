@@ -2650,6 +2650,38 @@ test('exporta desde el constructor y vuelve al mismo punto',async ({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
 });
 
+test('flujo v1.0: ajustar una pieza, resolver un conflicto y exportar la lista actual',async ({page})=>{
+  await page.goto(url);
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
+  await expect(page.locator('footer')).toContainText('v1.0');
+  await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
+  await cpu.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(catalog.locator('#real-category')).toHaveValue('cpu');
+  await expect(catalog.locator('#real-replace-current')).toContainText('Ryzen 5 7600');
+  await catalog.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  await search.fill('100-100000927BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
+  await catalog.getByRole('link',{name:'Ver comprobaciones',exact:true}).press('Enter');
+  const issue=catalog.locator('#real-checks li').filter({hasText:'El procesador y la placa usan zócalos distintos.'});
+  await issue.getByRole('button',{name:'Ver alternativas de Procesador'}).press('Enter');
+  await search.fill('100-100001015BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 7600/}).press('Enter');
+  await expect(catalog.locator('#real-builder-health')).toHaveText('Sin conflictos detectados');
+  await catalog.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  const download=page.waitForEvent('download');
+  await catalog.getByRole('button',{name:'Descargar lista de piezas',exact:true}).press('Enter');
+  const file=await download;
+  const contents=await readFile(await file.path(),'utf8');
+  expect(contents).toContain('100-100001015BOX');
+  expect(contents).not.toContain('100-100000927BOX');
+  expect(contents).not.toMatch(/\d\s*€/);
+  await page.reload();
+  await expect(cpu).toContainText('Ryzen 5 7600');
+});
+
 test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');

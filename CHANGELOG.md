@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v1.0 - 5 de diciembre de 2026
+
+- Primera versión estable del flujo de montaje: elección de ocho piezas, búsqueda por referencia, revisión de compatibilidad, comparaciones y copias guardadas, con exportación de lista y archivo recuperable.
+- La portada indica cómo cambiar una pieza y que la configuración se conserva en el navegador. La prueba de publicación recorre una sustitución, detecta y corrige un conflicto y verifica que la lista exportada contiene las referencias elegidas.
+- El configurador técnico aún no presenta precios de compra. El simulador separado conserva sus importes ficticios etiquetados hasta su retirada en la próxima versión.
+
 ## v0.99 - en desarrollo
 
 - «Exportar mi montaje» abre la lista, el archivo recuperable y el enlace desde Monta tu PC. El acceso de vuelta devuelve el foco al mismo punto sin cambiar el montaje.
