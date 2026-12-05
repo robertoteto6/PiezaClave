@@ -2,7 +2,7 @@ import {categories,products,presets} from './catalog.js';
 import {buildOf,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches,storeMap} from './engine.js';
 import {readState,defaultBudget,normalizeBudget,shareUrl,remainingBudget,sortMatches,normalizeBuildName,buildNameKey,normalizeSavedBuilds,savedBuildLimit,serializeBuild,parseBuildFile,maxBuildFileBytes} from './build-state.js';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
 
 const money=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
 const fmt=c=>money.format(c/100);
@@ -571,10 +571,13 @@ function setupRealCatalog(){
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
   let checkCandidate=realCandidateChecker(chosen);
   const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
+  const fileUndo=$('#real-file-undo'), fileStatus=$('#real-file-status');
+  let previousFileLoad=null;
   function setSelection(next,fromCard=null,fromComparison=false){
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       previousPresetSelection=null;lastPresetButton=null;
+      if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       presetUndo.hidden=true;presetStatus.textContent='';
       if(previousSavedLoad){previousSavedLoad=null;syncSavedLoadUndo();realSavedStatus.textContent='';}
     }
@@ -1793,12 +1796,58 @@ function setupRealCatalog(){
       copyListStatus.textContent='Copia el texto seleccionado.';
     }
   });
-  $('#real-download').addEventListener('click',()=>{
-    const url=URL.createObjectURL(new Blob([realShoppingList(chosen)],{type:'text/plain;charset=utf-8'}));
-    const link=node('a');
-    link.href=url;link.download='PiezaClave-componentes-reales.txt';
+  function downloadLocalFile(content,mime,name){
+    const url=URL.createObjectURL(new Blob([content],{type:mime}));
+    const link=node('a');link.href=url;link.download=name;
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $('#real-download').addEventListener('click',()=>downloadLocalFile(realShoppingList(chosen),'text/plain;charset=utf-8','PiezaClave-componentes-reales.txt'));
+  $('#real-file-download').addEventListener('click',()=>{
+    const data=serializeRealBuildFile(chosen);
+    if(data)downloadLocalFile(data,'application/json','PiezaClave-montaje-real.json');
+  });
+  const fileChoose=$('#real-file-choose'),fileInput=$('#real-file-input'),filePreview=$('#real-file-preview');
+  let fileSelection=null,fileRead=0;
+  function closeFilePreview(){fileSelection=null;filePreview.hidden=true;}
+  fileChoose.addEventListener('click',()=>fileInput.click());
+  fileInput.addEventListener('change',async()=>{
+    const file=fileInput.files[0];fileInput.value='';
+    if(!file)return;
+    const read=++fileRead;
+    closeFilePreview();fileStatus.textContent='';
+    let next=null;
+    if(file.size<=realBuildFileLimit){
+      try{next=parseRealBuildFile(await file.text());}catch{/* error local, no aplicar cambios */}
+    }
+    if(read!==fileRead)return;
+    if(!next){fileStatus.textContent='Archivo de montaje no válido. Tu selección no ha cambiado.';return;}
+    fileSelection=next;
+    $('#real-file-parts').replaceChildren(...Object.entries(categories).map(([type,label])=>{
+      const part=realById.get(next[type]);
+      return node('li',label+': '+partName(part)+' · '+part.reference);
+    }));
+    const checks=realChecks(next);
+    $('#real-file-checks').textContent=reviewCountLabel(checks.issues,checks.warnings)+'.';
+    filePreview.hidden=false;
+    const heading=$('#real-file-preview-title');
+    heading.scrollIntoView({behavior:'instant',block:'center'});heading.focus({preventScroll:true});
+  });
+  $('#real-file-cancel').addEventListener('click',()=>{closeFilePreview();fileStatus.textContent='No se ha cambiado el montaje.';fileChoose.focus();});
+  $('#real-file-load').addEventListener('click',()=>{
+    if(!fileSelection)return;
+    if(serializeRealBuildCode(chosen)===serializeRealBuildCode(fileSelection)){
+      closeFilePreview();fileStatus.textContent='Ya estás usando el montaje de este archivo.';fileChoose.focus();return;
+    }
+    const before={...chosen};
+    setSelection({...fileSelection});closeFilePreview();
+    previousFileLoad=before;fileUndo.hidden=false;
+    fileStatus.textContent='Montaje del archivo cargado.';fileUndo.focus();
+  });
+  fileUndo.addEventListener('click',()=>{
+    if(!previousFileLoad)return;
+    setSelection(previousFileLoad);
+    fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
   const presetName=button=>button.querySelector('strong').textContent;
   function showPresetPreview(){

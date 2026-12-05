@@ -345,6 +345,27 @@
                 <p class="subtle" id="real-list-copy-status" role="status"></p>
                 <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>
               </section>
+              <section class="real-output-group" aria-labelledby="real-output-file-title">
+                <h4 id="real-output-file-title">Archivo del montaje</h4>
+                <p class="subtle compact">Guarda una copia para recuperarla aquí o en otro navegador. El archivo no se sube a ningún sitio.</p>
+                <div class="real-build-actions">
+                  <button type="button" class="button muted" id="real-file-download">Descargar montaje (.json)</button>
+                  <button type="button" class="button muted" id="real-file-choose">Abrir archivo de montaje</button>
+                  <input id="real-file-input" type="file" accept=".json,application/json" hidden>
+                  <button type="button" class="button muted" id="real-file-undo" hidden>Deshacer carga de archivo</button>
+                </div>
+                <p class="subtle" id="real-file-status" role="status"></p>
+                <div class="real-shared-build" id="real-file-preview" aria-labelledby="real-file-preview-title" role="region" hidden>
+                  <h5 tabindex="-1" id="real-file-preview-title">Revisa las piezas del archivo</h5>
+                  <ul id="real-file-parts"></ul>
+                  <p class="subtle" id="real-file-checks"></p>
+                  <p class="subtle compact">Si lo cargas, sustituirá tu selección actual sin modificar las copias guardadas.</p>
+                  <div class="real-build-actions">
+                    <button type="button" class="button" id="real-file-load">Cargar montaje del archivo</button>
+                    <button type="button" class="button muted" id="real-file-cancel">Cancelar</button>
+                  </div>
+                </div>
+              </section>
               <section class="real-output-group" id="real-output-share" aria-labelledby="real-output-share-title" hidden>
                 <h4 id="real-output-share-title">Enlace al configurador</h4>
                 <p class="subtle compact">Quien lo abra podrá revisar tus piezas y cargar una copia en su navegador.</p>

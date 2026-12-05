@@ -431,6 +431,9 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-output-group{padding-block:8px;border-block-start:1px solid var(--line);min-inline-size:0}
 .real-output-group h4{margin:0 0 4px;font-size:.86rem}
 .real-output-group p{margin-block:4px}
+#real-file-status:empty{display:none}
+#real-file-preview h5{margin:0 0 6px;font-size:.88rem}
+#real-file-parts{margin-block:6px;padding-inline-start:1.15rem;font-size:.82rem;overflow-wrap:anywhere}
 .real-output-group .button,#real-saved-form .button{max-width:100%;text-align:start;overflow-wrap:anywhere;white-space:normal}
 .real-shared-build{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:#10171e;overflow-wrap:anywhere}
 .real-shared-build p{margin-block:4px 8px}

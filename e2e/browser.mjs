@@ -2590,6 +2590,45 @@ test('sugiere un montaje compatible sin rebasar el presupuesto ni perder el lím
   await expect(page.locator('#budget-proposal-status')).toContainText('Vuelve a calcular');
 });
 
+test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisar',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const panel=catalog.locator('#real-output');
+  const name=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  const tower=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
+  await name.press('Enter');
+  await panel.locator(':scope > summary').press('Enter');
+  const backup=page.waitForEvent('download');
+  await panel.getByRole('button',{name:'Descargar montaje (.json)',exact:true}).press('Enter');
+  const download=await backup;
+  expect(download.suggestedFilename()).toBe('PiezaClave-montaje-real.json');
+  const content=await readFile(await download.path());
+  await tower.press('Enter');
+  const input=panel.locator('#real-file-input');
+  const file={name:'montaje.json',mimeType:'application/json',buffer:content};
+  const preview=panel.getByRole('region',{name:'Revisa las piezas del archivo'});
+  await input.setInputFiles({...file,buffer:Buffer.from('{}')});
+  await expect(panel.locator('#real-file-status')).toContainText('no válido');
+  await expect(preview).toBeHidden();
+  await input.setInputFiles(file);
+  await expect(preview.getByRole('heading')).toBeFocused();
+  await expect(preview.getByRole('listitem')).toHaveCount(8);
+  await expect(preview).toContainText('MasterBox NR200');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await expect(tower).toHaveAttribute('aria-pressed','true');
+  await preview.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
+  await expect(tower).toHaveAttribute('aria-pressed','true');
+  await input.setInputFiles(file);
+  await preview.getByRole('button',{name:'Cargar montaje del archivo',exact:true}).press('Enter');
+  await expect(name).toHaveAttribute('aria-pressed','true');
+  const undo=panel.getByRole('button',{name:'Deshacer carga de archivo'});
+  await expect(undo).toBeFocused();
+  await undo.press('Enter');
+  await expect(tower).toHaveAttribute('aria-pressed','true');
+  await expect(undo).toBeHidden();
+});
+
 test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');

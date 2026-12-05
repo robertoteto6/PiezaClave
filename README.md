@@ -31,6 +31,8 @@ Si es tu primera vez, elige un montaje de ejemplo: las tarjetas muestran platafo
 
 [Fuentes, referencias, reglas y guía de mantenimiento del catálogo](docs/CATALOGO.md) · [Cobertura por marca y años](docs/COBERTURA-CATALOGO.md)
 
+Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o compartir → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
+
 ## Flujo de trabajo
 
 1. Cambia la interfaz en `public/` o las reglas en `public/engine.js` y añade una prueba si cambia el comportamiento.

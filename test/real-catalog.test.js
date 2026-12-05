@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-platform-data.js';
 
 test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendientes',()=>{
@@ -932,4 +932,16 @@ test('filtra por marca y época sin incorporar piezas solo informativas al monta
   assert.ok(filterRealParts(card.reference,card.type,{brand:card.brand}).some(x=>x.id===card.id));
   assert.ok(!filterRealParts(card.reference,card.type,{selectableOnly:true}).some(x=>x.id===card.id));
   assert.equal(normalizeRealSelection({[card.type]:card.id})[card.type],realStarter[card.type]);
+});
+
+test('la copia en archivo valida el formato y las ocho referencias antes de restaurar',()=>{
+  const file=serializeRealBuildFile(realPresets.sff);
+  assert.deepEqual(parseRealBuildFile(file),realPresets.sff);
+  const data=JSON.parse(file);
+  assert.equal(parseRealBuildFile(JSON.stringify({...data,version:2})),null);
+  assert.equal(parseRealBuildFile(JSON.stringify({...data,format:'PiezaClave-montaje'})),null);
+  assert.equal(parseRealBuildFile(file.replace('asus-5070-dual-oc','ryzen-7600')),null);
+  assert.equal(parseRealBuildFile(file+' '.repeat(realBuildFileLimit)),null);
+  assert.equal(parseRealBuildFile('not-json'),null);
+  assert.equal(serializeRealBuildFile({...realPresets.sff,gpu:'ryzen-7600'}),null);
 });

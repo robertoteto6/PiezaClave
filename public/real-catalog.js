@@ -502,6 +502,20 @@ export function serializeRealBuildCode(selection){
   const code=['1',...realBuildTypes.map(type=>selection?.[type]??'')].join('.');
   return parseRealBuildCode(code)?code:null;
 }
+const realBuildFileFormat='PiezaClave-montaje-real';
+export const realBuildFileLimit=4096;
+export function serializeRealBuildFile(selection){
+  const code=serializeRealBuildCode(selection);
+  return code?JSON.stringify({format:realBuildFileFormat,version:1,code},null,2):null;
+}
+export function parseRealBuildFile(text){
+  if(typeof text!=='string'||text.length>realBuildFileLimit)return null;
+  try{
+    const data=JSON.parse(text);
+    if(data?.format!==realBuildFileFormat||data.version!==1)return null;
+    return parseRealBuildCode(data.code);
+  }catch{return null;}
+}
 export function realBuildDiff(first,second){
   const a=parseRealBuildCode(serializeRealBuildCode(first));
   const b=parseRealBuildCode(serializeRealBuildCode(second));

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.98 - en desarrollo
+
+- El configurador real exporta una copia recuperable del montaje en un archivo JSON. Puedes revisar las ocho piezas antes de cargarlo, deshacer la carga y guardar el archivo sin enviarlo a un servidor.
+
 ## v0.97 - en desarrollo
 
 - Al cerrar una comparación, el catálogo vuelve a enfocar la última ficha marcada si sigue en los resultados. Se conservan las piezas comparadas, la búsqueda y los filtros.
