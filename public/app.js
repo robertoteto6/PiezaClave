@@ -493,6 +493,18 @@ function setupRealCatalog(){
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
+  const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
+  let jumpContext=null;
+  for(const [type,label] of Object.entries(categories)){
+    const option=node('option',label);
+    option.value=type;
+    jumpTarget.append(option);
+  }
+  jump.addEventListener('submit',event=>{
+    event.preventDefault();
+    const type=jumpTarget.value;
+    if(replacementType&&Object.hasOwn(categories,type)&&type!==replacementType)browseAlternatives(type);
+  });
   const slotId=type=>'real-slot-'+type;
   const replacementCompare=$('#real-replace-compare'), replacementCompareNote=$('#real-replace-compare-note');
   replacementCompare.addEventListener('click',()=>{
@@ -517,6 +529,11 @@ function setupRealCatalog(){
       lastSwap=null;
     }
     replacementPanel.hidden=!replacementType;
+    if(jumpContext!==replacementType){
+      jumpContext=replacementType;
+      jumpTarget.value='';
+      for(const option of jumpTarget.options)option.disabled=option.value!==''&&option.value===replacementType;
+    }
     if(replacementType)search.setAttribute('aria-describedby','real-replace-title real-replace-current');
     else search.removeAttribute('aria-describedby');
     if(!replacementType){

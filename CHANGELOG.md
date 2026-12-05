@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.5 - 5 de diciembre de 2026
+
+- El panel de sustitución permite abrir alternativas para otra categoría sin volver a las ocho tarjetas ni cambiar las piezas del montaje. La búsqueda se ajusta a la nueva categoría y vuelve a recibir el foco.
+
 ## v1.4 - 5 de diciembre de 2026
 
 - El montaje muestra qué piezas tienen coste con IVA y envío, y separa el subtotal verificado de una estimación con las ocho piezas cubiertas. No equivale al coste de un carrito conjunto. Precios por pieza visibles en catálogo y resumen cuando hay ofertas vigentes.

@@ -146,6 +146,27 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
   await expect(search).not.toHaveAttribute('aria-describedby',/real-replace/);
 });
 
+test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirla',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const panel=page.locator('#real-replace');
+  const target=panel.getByLabel('Alternativas para otra pieza');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  await page.locator('#real-slot-gpu').press('Enter');
+  await page.locator('#real-search').fill('RTX 5070');
+  await target.selectOption('ram');
+  await expect(page.locator('#real-category')).toHaveValue('gpu');
+  await panel.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  await expect(page.locator('#real-category')).toHaveValue('ram');
+  await expect(page.locator('#real-search')).toHaveValue('');
+  await expect(page.locator('#real-search')).toBeFocused();
+  await expect(panel.locator('#real-replace-current')).toHaveText(before[3]);
+  await expect(panel.getByRole('link',{name:'Volver a mi PC'})).toHaveAttribute('href','#real-slot-ram');
+  await expect(target).toHaveValue('');
+  expect(await models.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
+
 test('la cabecera de montaje deja espacio para las piezas y mantiene visibles los avisos',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const health=page.locator('#real-builder-health');
@@ -2477,7 +2498,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.4');
+  await expect(page.locator('footer')).toContainText('v1.5');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
