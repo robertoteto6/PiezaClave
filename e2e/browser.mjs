@@ -2,7 +2,7 @@ import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
 import {server} from '../server.mjs';
-import {realProducts,realPageSize,realBrands} from '../public/real-catalog.js';
+import {realProducts,realPageSize,realBrands,realPresets} from '../public/real-catalog.js';
 
 let url;
 test.beforeAll(async ()=>{
@@ -2366,6 +2366,52 @@ test('el catálogo y el montaje no presentan precios ni tiendas inventadas',asyn
   await expect(page.locator('#real-build-slots button')).toHaveCount(8);
 });
 
+test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta con el diálogo abierto',async ({page})=>{
+  const now=new Date('2026-12-05T08:30:00Z');
+  await page.clock.install({time:now});
+  const iso=offset=>new Date(+now+offset).toISOString();
+  const ids=Object.values(realPresets.am5);
+  const target=realPresets.am5.ssd;
+  const rows=ids.map(id=>{
+    const {reference,brand}=realProducts.find(part=>part.id===id);
+    return {productId:id,reference,brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,stock:'in-stock',condition:'new',
+      merchantId:'test-one',merchant:'Comercio de prueba A',seller:'Vendedor de prueba',url:'https://test-one.example/'+id,
+      priceCents:10000,shippingCents:399,observedAt:iso(-60000),expiresAt:iso(id===target?120000:3600000)};
+  });
+  rows.push({...rows.find(row=>row.productId===target),merchantId:'test-two',merchant:'Comercio de prueba B',
+    url:'https://test-two.example/ssd',shippingCents:null,expiresAt:iso(3600000)});
+  await page.route('**/price-data.js',r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
+  await page.goto(url);
+  const price=page.locator('#real-build-price');
+  await expect(price).toContainText('Estimación del montaje: 831,92');
+  await expect(price).toContainText('8 de 8');
+  await expect(price).toContainText('no es un precio de carrito');
+  await page.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
+  await expect(price).toContainText('Subtotal verificado: 207,98');
+  await expect(price).toContainText('Sin oferta: 6.');
+  await page.getByRole('button',{name:'Recuperar mi montaje anterior'}).click();
+  await expect(price).toContainText('8 de 8');
+
+  await page.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  const partStatus=page.locator('#real-summary [data-price-part="'+target+'"]');
+  await expect(partStatus).toContainText('103,99');
+  const opener=partStatus.locator('xpath=../..').getByRole('button',{name:/Comparar precios/});
+  await opener.click();
+  const dialog=page.getByRole('dialog',{name:'Comparar precios',exact:true});
+  await expect(dialog.getByRole('link')).toHaveCount(2);
+  await dialog.getByRole('link',{name:/Comercio de prueba A/}).focus();
+  await page.clock.fastForward(121000);
+  await expect(dialog.getByRole('link')).toHaveCount(1);
+  await expect(dialog.getByRole('button',{name:'Cerrar comparación de precios'})).toBeFocused();
+  await expect(dialog).toContainText('falta el envío');
+  await expect(price).toContainText('Subtotal verificado: 727,93');
+  await expect(price).toContainText('Con envío por confirmar: 1.');
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await expect(partStatus).toHaveText('Envío por confirmar');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
+
 test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisar',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -2431,7 +2477,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.3');
+  await expect(page.locator('footer')).toContainText('v1.4');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

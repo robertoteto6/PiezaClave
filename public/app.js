@@ -1,4 +1,4 @@
-import {pricesFor} from './price-view.js';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js';
 import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js';
 
 import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js';
@@ -15,10 +15,54 @@ function setupRealCatalog(){
   const priceDialog=$('#real-price-dialog'), priceRows=$('#real-price-offers'), priceMessage=$('#real-price-message');
   const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
   const checkedAt=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'});
-  function priceState(part){
-    const active=pricesFor(part);
-    return active.ranked.length?active.ranked.length+' '+(active.ranked.length===1?'tienda con total verificado':'tiendas con total verificado'):
-      active.unranked.length?'Envío por confirmar':noVerifiedPrice;
+  const priceHeading=$('#real-build-price strong'), priceDetail=$('#real-build-price span');
+  let dialogPart=null, priceTimer=null;
+  function setText(el,copy){if(el.textContent!==copy)el.textContent=copy;}
+  function priceState(part,now){
+    const active=pricesFor(part,undefined,now);
+    if(active.ranked.length){
+      const amount=eur.format(active.ranked[0].total/100);
+      return active.ranked.length===1?amount+' con envío · 1 tienda': 'Desde '+amount+' con envío · '+active.ranked.length+' tiendas';
+    }
+    return active.unranked.length?'Envío por confirmar':noVerifiedPrice;
+  }
+  function priceStateNode(part){
+    const element=node('small',priceState(part),'real-price-state');
+    element.dataset.pricePart=part.id;
+    return element;
+  }
+  function showBuildPrices(now=Date.now()){
+    const {count,covered,shippingPending,missing,subtotal}=summarizeBuildPrices(Object.keys(categories).map(type=>realById.get(chosen[type])),undefined,now);
+    const unavailable=shippingPending===0&&covered===0;
+    const complete=covered===count&&count>0;
+    const heading=covered===0?'Total no disponible.':(complete?'Estimación del montaje: ':'Subtotal verificado: ')+eur.format(subtotal/100)+'.';
+    const details=unavailable?['No hay precios verificados para las piezas de este montaje.']:['Con coste completo: '+covered+' de '+count+' piezas.'];
+    if(shippingPending)details.push('Con envío por confirmar: '+shippingPending+'.');
+    if(missing&&!unavailable)details.push('Sin oferta: '+missing+'.');
+    if(covered)details.push('España peninsular. Suma de ofertas por pieza con IVA y envío individual; no es un precio de carrito.');
+    setText(priceHeading,heading);setText(priceDetail,details.join(' '));
+  }
+  function refreshPrices(){
+    const now=Date.now();
+    showBuildPrices(now);
+    for(const element of document.querySelectorAll('[data-price-part]')){
+      setText(element,priceState(realById.get(element.dataset.pricePart),now));
+    }
+    if(priceDialog.open&&dialogPart){
+      const focused=document.activeElement;
+      const link=priceRows.contains(focused)?focused.closest('a'):null;
+      renderPriceDialog(dialogPart,now);
+      if(link){
+        const replacement=[...priceRows.querySelectorAll('a')].find(a=>a.href===link.href);
+        (replacement??priceDialog.querySelector('[autofocus]')).focus();
+      }
+    }
+    schedulePriceRefresh();
+  }
+  function schedulePriceRefresh(){
+    const win=document.defaultView, now=Date.now(), next=nextPriceChange(undefined,now);
+    if(priceTimer!==null)win.clearTimeout(priceTimer);
+    priceTimer=next===null?null:win.setTimeout(refreshPrices,Math.max(1,next-now));
   }
   function priceAction(part){
     const button=node('button','Comparar precios','button muted real-price-action');
@@ -26,30 +70,34 @@ function setupRealCatalog(){
     button.setAttribute('aria-label','Comparar precios de '+partName(part));
     button.setAttribute('aria-haspopup','dialog');
     button.addEventListener('click',()=>{
-      const {ranked,unranked,status}=pricesFor(part);
-      $('#real-price-part').textContent=partName(part)+' · '+part.reference;
-      priceMessage.textContent=status==='empty'?(unranked.length?'Hay precios verificados, pero falta el envío. No se pueden ordenar por total.':'No hay ofertas verificadas para esta referencia. No podemos calcular un precio todavía.'):
-        status==='one'?'Solo una tienda tiene un total verificado. Aún no se puede comparar entre tiendas.':
-        status==='tie'?'Hay un empate en el menor coste total.':'Ofertas con envío ordenadas por coste total.';
-      priceRows.replaceChildren(...[...ranked,...unranked].map(offer=>{
-        const item=node('li','','real-price-offer');
-        const link=node('a',offer.merchant);
-        link.href=offer.url;link.target='_blank';link.rel=offer.affiliate===true?'sponsored noopener noreferrer':'noopener noreferrer';
-        link.setAttribute('aria-label',offer.merchant+' (abre otra pestaña)');
-        item.append(link,node('span','Vendido por '+offer.seller));
-        const values=node('dl');
-        const fmt=c=>eur.format(c/100);
-        for(const [label,value] of [['Producto (IVA incluido)',fmt(offer.priceCents)],['Envío',offer.shippingCents===null?'Por confirmar':fmt(offer.shippingCents)],['Total',offer.total===null?'No disponible':fmt(offer.total)]]){
-          const group=node('div');group.append(node('dt',label),node('dd',value));values.append(group);
-        }
-        item.append(values,node('small','En stock · Consultado: '+checkedAt.format(offer.at)));
-        if(offer.affiliate===true)item.append(node('small','Enlace de afiliado'));
-        return item;
-      }));
-      priceRows.hidden=priceRows.childElementCount===0;
+      dialogPart=part;
+      renderPriceDialog(part,Date.now());
       priceDialog.showModal();
     });
     return button;
+  }
+  function renderPriceDialog(part,now){
+    const {ranked,unranked,status}=pricesFor(part,undefined,now);
+    $('#real-price-part').textContent=partName(part)+' · '+part.reference;
+    priceMessage.textContent=status==='empty'?(unranked.length?'Hay precios verificados, pero falta el envío. No se pueden ordenar por total.':'No hay ofertas verificadas para esta referencia. No podemos calcular un precio todavía.'):
+      status==='one'?'Solo una tienda tiene un total verificado. Aún no se puede comparar entre tiendas.':
+      status==='tie'?'Hay un empate en el menor coste total.':'Ofertas con envío ordenadas por coste total.';
+    priceRows.replaceChildren(...[...ranked,...unranked].map(offer=>{
+      const item=node('li','','real-price-offer');
+      const link=node('a',offer.merchant);
+      link.href=offer.url;link.target='_blank';link.rel=offer.affiliate===true?'sponsored noopener noreferrer':'noopener noreferrer';
+      link.setAttribute('aria-label',offer.merchant+' (abre otra pestaña)');
+      item.append(link,node('span','Vendido por '+offer.seller));
+      const values=node('dl');
+      const fmt=c=>eur.format(c/100);
+      for(const [label,value] of [['Producto (IVA incluido)',fmt(offer.priceCents)],['Envío',offer.shippingCents===null?'Por confirmar':fmt(offer.shippingCents)],['Total',offer.total===null?'No disponible':fmt(offer.total)]]){
+        const group=node('div');group.append(node('dt',label),node('dd',value));values.append(group);
+      }
+      item.append(values,node('small','En stock · Consultado: '+checkedAt.format(offer.at)));
+      if(offer.affiliate===true)item.append(node('small','Enlace de afiliado'));
+      return item;
+    }));
+    priceRows.hidden=priceRows.childElementCount===0;
   }
   let lastCatalogFocus=null;
   $('.real-browser').addEventListener('focusin',event=>{lastCatalogFocus=event.target;});
@@ -910,11 +958,12 @@ function setupRealCatalog(){
       const hint=document.getElementById('real-hint-'+part.id);
       hint.textContent=[added.length?(active?'En el montaje: ':'Si la eliges: ')+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
     }
+    showBuildPrices();
     $('#real-summary').replaceChildren(...Object.entries(categories).map(([type,label])=>{
       const part=realById.get(chosen[type]);
       const row=node('li','','real-summary-row');
       const info=node('div','','real-summary-info');
-      info.append(node('strong',label),node('span',partName(part)),node('small',part.reference,'subtle'),node('small',priceState(part),'real-price-state'));
+      info.append(node('strong',label),node('span',partName(part)),node('small',part.reference,'subtle'),priceStateNode(part));
       const actions=node('div','','real-summary-actions');
       const alternatives=node('button','Buscar alternativas','button muted');
       alternatives.type='button';
@@ -1193,7 +1242,7 @@ function setupRealCatalog(){
         if(!compareRestriction(part))lastComparedCard=part.id;
         changeComparison(part.id);
       });
-      card.append(meta,title,detail,node('small',priceState(part),'real-price-state'));
+      card.append(meta,title,detail,priceStateNode(part));
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));
       }else{
@@ -1456,6 +1505,8 @@ function setupRealCatalog(){
     if(!sharedPart)category.value=realById.get(compareIds[0]).type;
   }
   showParts();
+  schedulePriceRefresh();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
   if(sharedCompare){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);

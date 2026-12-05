@@ -28,3 +28,23 @@ export function pricesFor(part,rows=publishedPrices,now=Date.now()){
   const unranked=[...partial.values()].filter(o=>!complete.has(o.merchantId)).sort((a,b)=>a.merchant.localeCompare(b.merchant,'es'));
   return {ranked,unranked,status:ranked.length===0?'empty':ranked.length===1?'one':ranked[0].total===ranked[1].total?'tie':'compared'};
 }
+
+// An estimate from individual deliveries, never an optimized checkout basket.
+export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
+  let covered=0,shippingPending=0,subtotal=0;
+  for(const part of parts){
+    const {ranked,unranked}=pricesFor(part,rows,now);
+    if(ranked.length){covered++;subtotal+=ranked[0].total;}
+    else if(unranked.length)shippingPending++;
+  }
+  return {count:parts.length,covered,shippingPending,missing:parts.length-covered-shippingPending,subtotal:covered?subtotal:null};
+}
+
+export function nextPriceChange(rows=publishedPrices,now=Date.now()){
+  let next=Infinity;
+  for(const row of rows){
+    const at=utc(row?.observedAt), expires=utc(row?.expiresAt);
+    if(at<expires&&expires-at<=7*86400000&&now<expires)next=Math.min(next,now<at?at:expires);
+  }
+  return Number.isFinite(next)?next:null;
+}

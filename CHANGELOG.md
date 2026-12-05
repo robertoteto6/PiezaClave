@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v1.4 - 5 de diciembre de 2026
+
+- El montaje muestra qué piezas tienen coste con IVA y envío, y separa el subtotal verificado de una estimación con las ocho piezas cubiertas. No equivale al coste de un carrito conjunto. Precios por pieza visibles en catálogo y resumen cuando hay ofertas vigentes.
+- Una pestaña abierta retira los importes caducados y actualiza las piezas cubiertas sin cambiar el montaje. No se han publicado precios de prueba.
+
 ## v1.3 - 5 de diciembre de 2026
 
 - Generación local de un lote de precios para revisión: excluye fuentes sin permiso de publicación y deja fuera enlaces no aptos, datos vencidos y variantes ambiguas. Los portes desconocidos se conservan aparte. No activa fuentes ni publica automáticamente.
