@@ -102,7 +102,7 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await expect(gpu).toHaveAttribute('aria-current','true');
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await expect(search).toBeFocused();
-  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
+  await expect(catalog.locator('#real-replace-title')).toHaveText('Cambiar pieza: Tarjeta gráfica');
   await expect(catalog.locator('#real-compatible')).toHaveValue('warn');
   await expect(gpu).toContainText('RTX 5070');
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
@@ -144,6 +144,40 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
   await expect.poll(fit).toBe(true);
   await page.locator('#real-replace-all').press('Enter');
   await expect(search).not.toHaveAttribute('aria-describedby',/real-replace/);
+});
+
+test('muestra un solo selector de pieza y recupera el filtro al salir de alternativas',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const filter=page.getByRole('combobox',{name:'Tipo de pieza',exact:true});
+  const target=page.getByRole('combobox',{name:'Alternativas para otra pieza',exact:true});
+  const search=page.locator('#real-search');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const original=await models.allTextContents();
+  await expect(filter).toBeVisible();
+  await expect(target).toHaveCount(0);
+  await page.locator('#real-slot-gpu').press('Enter');
+  await expect(filter).toHaveCount(0);
+  await expect(target).toBeVisible();
+  expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await page.getByRole('button',{name:'Ver alternativas',exact:true}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await search.fill('RTX 5070');
+  await search.press('Tab');
+  await expect(target).toBeFocused();
+  await target.selectOption('ram');
+  await page.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(filter).toHaveCount(0);
+  await expect(page.locator('#real-replace-title')).toContainText('RAM');
+  await target.selectOption('gpu');
+  await page.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  await expect(search).toHaveValue('RTX 5070');
+  await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  await expect(target).toHaveCount(0);
+  await expect(filter).toBeVisible();
+  await expect(search).toBeFocused();
+  await filter.selectOption('ssd');
+  await expect(page.locator('#real-replace')).toBeHidden();
+  expect(await models.allTextContents()).toEqual(original);
 });
 
 test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirla',async ({page})=>{
@@ -413,7 +447,7 @@ test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtro
   await expect(presets.getByText('En uso',{exact:true}).filter({visible:true})).toHaveCount(0);
   expect(await slots.getByRole('button').allTextContents()).toEqual(custom);
   await expect(search).toHaveValue('MZ-V9P2T0BW');
-  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('ssd');
+  await expect(catalog.locator('#real-replace-title')).toHaveText('Cambiar pieza: Almacenamiento');
   await page.reload();
   expect(await slots.getByRole('button').allTextContents()).toEqual(custom);
   await am4.click();
@@ -495,7 +529,7 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(issue.getByRole('button',{name:'Ver alternativas de Placa base'})).toBeVisible();
   await issue.getByRole('button',{name:'Ver alternativas de Procesador'}).press('Enter');
   await expect(search).toBeFocused();
-  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('cpu');
+  await expect(catalog.locator('#real-replace-title')).toHaveText('Cambiar pieza: Procesador');
   await expect(catalog.locator('#real-replace-current')).toHaveText('AMD Ryzen 5 5600');
   await search.fill('100-100001015BOX');
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 7600/}).click();
@@ -1169,7 +1203,7 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   await row.getByRole('button',{name:'Buscar alternativas para Tarjeta gráfica'}).press('Enter');
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
-  await expect(catalog.getByRole('combobox',{name:'Tipo de pieza'})).toHaveValue('gpu');
+  await expect(catalog.locator('#real-replace-title')).toHaveText('Cambiar pieza: Tarjeta gráfica');
   await expect(catalog.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)'})).toBeVisible();
   await expect(catalog.locator('#real-parts article').first()).toContainText('Tarjeta gráfica');
   await expect(summary).toContainText(gpu);
@@ -2696,7 +2730,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.82');
+  await expect(page.locator('footer')).toContainText('v1.83');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

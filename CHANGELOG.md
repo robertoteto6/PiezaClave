@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.83 - 5 de diciembre de 2026
+
+- Al cambiar una pieza solo se muestra «Alternativas para otra pieza». Pasar a otra categoría conserva las búsquedas y el montaje. El filtro general vuelve a aparecer al pulsar «Ver todo el catálogo».
+
 ## v1.82 - 5 de diciembre de 2026
 
 - El catálogo permite avanzar o retroceder también al final de las fichas. Al cambiar de página desde cualquiera de los dos controles vuelven a quedar a la vista las fichas del nuevo resultado, con la búsqueda y el montaje intactos.

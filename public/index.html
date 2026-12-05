@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=1.82">
-  <script type="module" src="/app.js?v=1.82"></script>
+  <link rel="stylesheet" href="/style.css?v=1.83">
+  <script type="module" src="/app.js?v=1.83"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -118,7 +118,7 @@
             </div>
             <div class="real-filters" role="search" aria-label="Catálogo real">
               <label for="real-search">Buscar por modelo o referencia<input id="real-search" type="search" placeholder="Ej. RTX 5070 o MZ-V9P2T0BW"></label>
-              <label for="real-category">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
+              <label for="real-category" id="real-category-filter">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
               <form class="real-replace-jump" id="real-replace-jump" hidden>
                 <label for="real-replace-target">Alternativas para otra pieza</label>
                 <select id="real-replace-target" required><option value="">Elige una categoría</option></select>
@@ -405,7 +405,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v1.82 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v1.83 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

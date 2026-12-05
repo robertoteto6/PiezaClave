@@ -499,6 +499,7 @@ function setupRealCatalog(){
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
   const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
+  const categoryFilter=$('#real-category-filter');
   let jumpContext=null;
   const alternativeDrafts=new Map();
   const defaultAlternativeCompatibility='warn';
@@ -553,6 +554,7 @@ function setupRealCatalog(){
     }
     replacementPanel.hidden=!replacementType;
     jump.hidden=!replacementType;
+    categoryFilter.hidden=Boolean(replacementType);
     if(jumpContext!==replacementType){
       jumpContext=replacementType;
       jumpTarget.value='';
