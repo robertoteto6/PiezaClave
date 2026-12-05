@@ -1918,6 +1918,36 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await expect(page.locator('#saved-build-list li')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('los accesos a guardar y exportar quedan bajo la barra fija con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const original=await models.allTextContents();
+  async function checkLinks(){
+    for(const [start,title,back] of [
+      ['#real-saved-jump','#real-saved-title','#real-saved .real-saved-return'],
+      ['#real-output-jump','#real-output-title','#real-output .real-saved-return']
+    ]){
+      const link=page.locator(start), heading=page.locator(title);
+      await link.press('Enter');
+      await expect(page).toHaveURL(new RegExp(title+'$'));
+      await expect(heading).toBeFocused();
+      await expect.poll(()=>heading.evaluate(el=>{
+        const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+        const rect=el.getBoundingClientRect();
+        return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
+      })).toBe(true);
+      await page.locator(back).press('Enter');
+      await expect(link).toBeFocused();
+      await expect(page).toHaveURL(new RegExp(start+'$'));
+      await expect(link).toBeInViewport();
+    }
+  }
+  await checkLinks();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await checkLinks();
+  expect(await models.allTextContents()).toEqual(original);
+});
+
 test('renombra una copia sin cambiar piezas y mantiene comparación, detalles y deshacer',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#real-saved'), diff=page.locator('#real-build-difference');
@@ -2789,7 +2819,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.84');
+  await expect(page.locator('footer')).toContainText('v1.85');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

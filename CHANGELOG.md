@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.85 - 5 de diciembre de 2026
+
+- Los accesos a Guardar y Exportar dejan el título a la vista bajo la barra fija, también con texto ampliado. Al volver, el foco regresa al enlace del montaje.
+
 ## v1.84 - 5 de diciembre de 2026
 
 - Ya puedes renombrar un montaje guardado sin cargarlo ni cambiar ninguna pieza. El cambio conserva la comparación, la ficha abierta y la opción de deshacer una carga.

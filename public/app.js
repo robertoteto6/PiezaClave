@@ -262,8 +262,13 @@ function setupRealCatalog(){
   const realSavedKey='piezaclave-real-builds-v1';
   const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
   const realSavedPanel=$('#real-saved'), realSavedCopyLink=$('#real-saved-copy-link');
-  $('#real-saved-jump').addEventListener('click',()=>{realSavedPanel.open=true;});
-  $('#real-output-jump').addEventListener('click',()=>{$('#real-output').open=true;});
+  for(const [link,panel] of [[$('#real-saved-jump'),realSavedPanel],[$('#real-output-jump'),$('#real-output')]]){
+    link.addEventListener('click',()=>{
+      panel.open=true;
+      const view=document.defaultView;
+      if(view)panel.querySelector('summary').style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
+    });
+  }
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
   const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');
