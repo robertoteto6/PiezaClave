@@ -217,9 +217,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-candidate-badge[data-level=pending]{background:#29251f;color:var(--warn)}
 .real-replace-status:not(:empty){margin-top:5px}
 .real-replace-actions{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;margin-top:4px}
-.real-replace-jump{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:end;margin-top:8px}
-.real-replace-jump label{grid-column:1/-1;color:var(--sub);font-size:.8rem}
-.real-replace-jump select,.real-replace-jump button{min-width:0;min-height:44px;max-inline-size:100%}
+.real-replace-jump{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:end;margin-top:8px}
+.real-filters .real-replace-jump label{display:block;grid-column:1/-1;color:var(--sub);font-size:.8rem}
+.real-replace-jump[hidden]{display:none}
+.real-filters .real-replace-jump select,.real-replace-jump button{min-width:0;min-height:44px;max-inline-size:100%}
 .real-replace-jump button{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:360px){.real-replace-jump{grid-template-columns:minmax(0,1fr)}}
 .real-replace-actions a,.real-replace-actions button{min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}

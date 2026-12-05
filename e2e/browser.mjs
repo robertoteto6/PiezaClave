@@ -149,14 +149,15 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
 test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirla',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#real-replace');
-  const target=panel.getByLabel('Alternativas para otra pieza');
+  const jump=page.locator('#real-replace-jump');
+  const target=jump.getByLabel('Alternativas para otra pieza');
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
   await page.locator('#real-slot-gpu').press('Enter');
   await page.locator('#real-search').fill('RTX 5070');
   await target.selectOption('ram');
   await expect(page.locator('#real-category')).toHaveValue('gpu');
-  await panel.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   await expect(page.locator('#real-category')).toHaveValue('ram');
   await expect(page.locator('#real-search')).toHaveValue('');
   await expect(page.locator('#real-search')).toBeFocused();

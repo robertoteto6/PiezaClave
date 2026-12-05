@@ -529,6 +529,7 @@ function setupRealCatalog(){
       lastSwap=null;
     }
     replacementPanel.hidden=!replacementType;
+    jump.hidden=!replacementType;
     if(jumpContext!==replacementType){
       jumpContext=replacementType;
       jumpTarget.value='';
