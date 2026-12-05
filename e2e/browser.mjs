@@ -349,6 +349,32 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await review.press('Enter');
   await expect(page).toHaveURL(/#real-build-title$/);
 });
+test('las piezas distinguen los avisos pendientes de los conflictos',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const gpu=page.locator('#real-build-slots button[data-type="gpu"]');
+  const box=page.locator('#real-build-slots button[data-type="case"]');
+  const cpu=page.locator('#real-build-slots button[data-type="cpu"]');
+  const health=page.locator('#real-builder-health');
+  await expect(gpu).not.toHaveAttribute('aria-describedby');
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await expect(health).toHaveAttribute('data-level','pending');
+  await expect(gpu).toHaveAccessibleDescription('Por comprobar');
+  await expect(box).toHaveAccessibleDescription('Por comprobar');
+  await expect(cpu).not.toHaveAttribute('aria-describedby');
+  const search=page.locator('#real-search');
+  await search.fill('100-100000927BOX');
+  await page.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
+  await expect(health).toHaveAttribute('data-level','issue');
+  await expect(cpu).toHaveAccessibleDescription('En conflicto');
+  await expect(gpu).toHaveAccessibleDescription('Por comprobar');
+  const pageWidth=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+  expect(pageWidth[0]).toBeLessThanOrEqual(pageWidth[1]);
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await expect(cpu).not.toHaveAttribute('aria-describedby');
+  await expect(gpu).toHaveAccessibleDescription('Por comprobar');
+});
+
 test('volver de la revisión recupera el punto del catálogo y conserva la selección',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -2882,7 +2908,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.88');
+  await expect(page.locator('footer')).toContainText('v1.89');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

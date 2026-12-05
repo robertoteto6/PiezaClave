@@ -1017,8 +1017,9 @@ function setupRealCatalog(){
     svg.append(path);
     return svg;
   }
-  function showBuildSlots(issueDetails){
+  function showBuildSlots(issueDetails,warningDetails){
     const conflictingTypes=new Set(issueDetails.flatMap(({types})=>types));
+    const pendingTypes=new Set(warningDetails.flatMap(({types})=>types));
     if(!buildSlots.children.length){
       for(const [type,categoryLabel] of Object.entries(categories)){
         const item=node('li');
@@ -1033,8 +1034,8 @@ function setupRealCatalog(){
         const foot=node('span','','real-slot-footer');
         const arrow=node('span','Cambiar ↗','real-slot-action');
         arrow.setAttribute('aria-hidden','true');
-        const status=node('span','En conflicto','real-slot-status');
-        status.id='real-slot-conflict-'+type;
+        const status=node('span','','real-slot-status');
+        status.id='real-slot-status-'+type;
         status.hidden=true;
         foot.append(arrow,status);
         change.append(head,node('strong','','real-slot-model'),foot);
@@ -1048,7 +1049,10 @@ function setupRealCatalog(){
       const model=partName(realById.get(chosen[type]));
       change.querySelector('.real-slot-model').textContent=model;
       const status=change.querySelector('.real-slot-status');
-      status.hidden=!conflictingTypes.has(type);
+      const level=conflictingTypes.has(type)?'issue':pendingTypes.has(type)?'pending':'';
+      status.dataset.level=level;
+      status.textContent=level==='issue'?'En conflicto':level==='pending'?'Por comprobar':'';
+      status.hidden=!level;
       if(status.hidden)change.removeAttribute('aria-describedby');
       else change.setAttribute('aria-describedby',status.id);
       if(type===replacementType)change.setAttribute('aria-current','true');
@@ -1081,7 +1085,7 @@ function setupRealCatalog(){
     markCurrentRealSaved();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
     showReplacement(current);
-    showBuildSlots(current.issueDetails);
+    showBuildSlots(current.issueDetails,current.warningDetails);
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), active=chosen[part.type]===part.id;
       button.setAttribute('aria-pressed',String(active));

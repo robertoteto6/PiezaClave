@@ -153,6 +153,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-slot-footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;font-size:.74rem;line-height:1.2}
 .real-slot-action{color:var(--mint);font-weight:700;white-space:nowrap}
 .real-slot-status{color:#ffb59e;font-weight:650}
+.real-slot-status[data-level=pending]{color:var(--warn)}
 .real-builder-presets{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);color:var(--sub)}
 .real-preset-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
 .real-preset-heading h2{font-size:.98rem;line-height:1.3;letter-spacing:normal}

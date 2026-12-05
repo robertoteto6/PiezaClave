@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.89 - 5 de diciembre de 2026
+
+- Las tarjetas de «Monta tu PC» señalan las piezas con datos por comprobar, sin confundirlas con conflictos confirmados. Al cambiar una pieza, las etiquetas se actualizan con los resultados del montaje.
+
 ## v1.88 - 5 de diciembre de 2026
 
 - Los enlaces directos a las comprobaciones dejan el título por debajo de la barra fija, también con texto al 200 % en móvil. El enlace, el foco y el regreso al catálogo mantienen su comportamiento.
