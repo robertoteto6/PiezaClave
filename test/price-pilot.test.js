@@ -73,3 +73,12 @@ test('sin fuentes configuradas el sistema queda inactivo por defecto',()=>{
   assert.throws(()=>comparePilot([],{}),TypeError);
   assert.throws(()=>run(new Array(10001)),RangeError);
 });
+
+test('un código que se comparte con otra revisión no se asigna a la ficha original',()=>{
+  const rows=[offer('a',id,{brand:'Gigabyte',reference:'GV-R56XTGAMING OC-6GD'})];
+  const result=run(rows);
+  assert.equal(result.rejected['revision-unconfirmed'],1);
+  assert.equal(result.products['gigabyte-rx5600xt-gaming-oc'].ranked.length,0);
+  const exact=run([offer('a',id,{brand:'Gigabyte',reference:'GV-R56XTGAMING OC-6GD rev. 2.0'})]);
+  assert.equal(exact.products['gigabyte-rx5600xt-gaming-oc-r2'].status,'one-merchant');
+});

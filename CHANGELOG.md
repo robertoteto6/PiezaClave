@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v1.2 - 5 de diciembre de 2026
+
+- Comparación por referencia exacta accesible desde catálogo y montaje. Solo las ofertas con IVA, stock y envío conocidos pueden ordenarse por coste total; las caducadas quedan fuera.
+- Se rechazan códigos ambiguos cuando existen varias revisiones. El comparador se publica sin importes hasta contar con acceso y permiso para una fuente.
+
 ## v1.1 - 5 de diciembre de 2026
 
 - Retirados del sitio y del HTML sin servidor el simulador, sus tiendas y ofertas, los totales y los premontados de prueba. Los datos sintéticos quedan en pruebas locales.

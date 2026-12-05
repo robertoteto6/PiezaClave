@@ -2320,6 +2320,30 @@ test.afterAll(async ()=>{
   });
 });
 
+test('consulta precios por referencia desde catálogo y montaje, sin inventar una oferta',async ({page})=>{
+  await page.goto(url);
+  await page.locator('#real-search').fill('MZ-V9P2T0BW');
+  const card=page.locator('#real-parts article').filter({hasText:'MZ-V9P2T0BW'});
+  const opener=card.getByRole('button',{name:/Comparar precios de Samsung/});
+  await opener.press('Enter');
+  const dialog=page.getByRole('dialog',{name:'Comparar precios',exact:true});
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('MZ-V9P2T0BW');
+  await expect(dialog).toContainText('España peninsular');
+  await expect(dialog).toContainText('No hay ofertas verificadas');
+  await expect(dialog.getByRole('link')).toHaveCount(0);
+  await expect(dialog).not.toContainText('€');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await page.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await page.locator('#real-summary .real-summary-row').first().getByRole('button',{name:/Comparar precios/}).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toContainText('MZ-V9P2T0BW');
+  await dialog.getByRole('button',{name:'Cerrar comparación de precios'}).click();
+  await expect(dialog).toBeHidden();
+});
+
 test('el catálogo y el montaje no presentan precios ni tiendas inventadas',async ({page})=>{
   await page.goto(url+'/?config=1&cpu=cpu5&budget=300#demo-precios');
   await expect(page.getByRole('heading',{name:'Monta tu PC',level:1})).toBeVisible();
@@ -2407,7 +2431,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.1');
+  await expect(page.locator('footer')).toContainText('v1.2');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

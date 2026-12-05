@@ -457,3 +457,16 @@ footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding
 .real-build-price{margin:8px 0 0;font-size:.81rem;line-height:1.45;color:var(--sub)}
 .real-build-price strong{color:inherit}
 .real-price-state{display:block;color:var(--sub);font-size:.77rem;line-height:1.35}
+
+.real-price-dialog{width:min(42rem,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:clamp(12px,4vw,25px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;overflow-wrap:anywhere}
+.real-price-dialog::backdrop{background:#090c12c9}
+.real-price-dialog h2{font-size:clamp(1.3rem,4vw,2rem)}
+.real-price-dialog form{margin-top:12px}
+.real-price-action{min-height:44px}
+.real-price-offers{list-style:none;padding:0;display:grid;gap:8px}
+.real-price-offers[hidden]{display:none}
+.real-price-offer{display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:8px}
+.real-price-offer dl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
+.real-price-offer dd{margin:0;color:var(--mint);font-weight:700}
+.real-price-offer a{font-weight:750;color:var(--mint)}
+.real-price-offer span,.real-price-offer small,.real-price-offer dt{color:var(--sub);font-size:.84rem}
