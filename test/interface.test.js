@@ -32,6 +32,17 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.doesNotMatch(q('main').textContent,/Tienda demo|PC Delta|PC Órbita|€/);
 });
 
+test('la portada solicita el CSS y el script de su misma versión',()=>{
+  const dom=new JSDOM(markup);
+  try{
+    const d=dom.window.document;
+    const version=d.querySelector('footer').textContent.match(/v([0-9.]+)/)?.[1];
+    assert.ok(version);
+    assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'),'/style.css?v='+version);
+    assert.equal(d.querySelector('script[type=module]').getAttribute('src'),'/app.js?v='+version);
+  }finally{dom.window.close();}
+});
+
 test('la vista HTML exportada funciona sin servidor ni recursos externos',async ()=>{
   const {execFileSync}=await import('node:child_process');
   execFileSync(process.execPath,['scripts/build.mjs'],{cwd:new URL('../',import.meta.url)});

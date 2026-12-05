@@ -10,11 +10,13 @@ const [template,css,js]=await Promise.all([
       builder.onLoad({filter:/[/\\]public[/\\]price-data\.js$/},()=>({contents:'export const publishedPrices=Object.freeze([]);',loader:'js'}));
     }}]})
 ]);
+const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
+const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
+if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
-  .replace('<link rel="stylesheet" href="/style.css">',()=>'<style>'+css+'</style>')
-  .replace('  <script type="module" src="/app.js"></script>','')
+  .replace(cssTag,()=>'<style>'+css+'</style>')
+  .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
-if(html===template||html.includes('src="/app.js"'))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 await mkdir(new URL('dist/',root),{recursive:true});
 await writeFile(new URL('dist/PiezaClave.html',root),html);
 console.log('Vista sin servidor: dist/PiezaClave.html');
