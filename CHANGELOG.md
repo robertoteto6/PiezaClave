@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.96 - en desarrollo
+
+- Cuando la tabla de comparación no cabe, se puede ir directamente a la pieza por nombre y volver a la que está en el montaje. El selector sigue la columna visible al desplazarse.
+
 ## v0.95 - en desarrollo
 
 - Cada montaje guardado permite desplegar sus ocho piezas y abrir la ficha oficial de la referencia exacta, sin cargar la copia ni alterar el PC actual.

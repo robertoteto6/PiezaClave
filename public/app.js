@@ -557,7 +557,7 @@ function setupRealCatalog(){
   const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status');
   const differences=$('#real-compare-differences'), differencesLabel=$('#real-compare-differences-label');
   const compareNav=$('#real-compare-nav'), compareLeft=$('#real-compare-left'), compareRight=$('#real-compare-right');
-  const compareCurrent=$('#real-compare-current'),compareSwipe=$('#real-compare-swipe');
+  const compareCurrent=$('#real-compare-current'),compareColumn=$('#real-compare-column');
   for(const name of realBrands){const option=node('option',name);option.value=name;brand.append(option);}
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
@@ -1121,6 +1121,14 @@ function setupRealCatalog(){
     table.append(head,body);
     const scroll=compareTable.scrollLeft;
     compareTable.replaceChildren(table);
+    const previousColumn=compareColumn.value;
+    compareColumn.replaceChildren(...data.parts.map((part,index)=>{
+      const name=partName(part);
+      const label=(index+1)+'. '+name+(chosen[part.type]===part.id?' · En mi montaje':'');
+      const option=node('option',label);option.value=part.id;
+      return option;
+    }));
+    if(data.parts.some(part=>part.id===previousColumn))compareColumn.value=previousColumn;
     compareTable.scrollLeft=scroll;
     updateCompareNav();
   }
@@ -1128,7 +1136,18 @@ function setupRealCatalog(){
     const remaining=compareTable.scrollWidth-compareTable.clientWidth;
     compareNav.hidden=comparison.hidden||remaining<2;
     compareCurrent.hidden=!compareTable.querySelector('thead [data-current-part]');
-    compareSwipe.hidden=!compareCurrent.hidden;
+    if(!compareNav.hidden){
+      const {left,right}=compareViewport();
+      const cols=[...compareTable.querySelectorAll('thead [data-compare-part]')];
+      let best=null, max=-1;
+      for(const col of cols){
+        const rect=col.getBoundingClientRect();
+        const visible=Math.min(right,rect.right)-Math.max(left,rect.left);
+        if(visible>=Math.min(right-left,rect.width)-2&&col.dataset.comparePart===compareColumn.value){best=col;break;}
+        if(visible>max){best=col;max=visible;}
+      }
+      if(best)compareColumn.value=best.dataset.comparePart;
+    }
     compareLeft.setAttribute('aria-disabled',String(compareTable.scrollLeft<2));
     compareRight.setAttribute('aria-disabled',String(remaining-compareTable.scrollLeft<2));
   }
@@ -1140,16 +1159,22 @@ function setupRealCatalog(){
       updateCompareNav();
     });
   }
-  compareCurrent.addEventListener('click',()=>{
-    const column=compareTable.querySelector('thead [data-current-part]');
+  function compareViewport(){
     const labels=compareTable.querySelector('thead th:first-child');
-    if(!column||!labels)return;
-    const inset=getComputedStyle(labels).position==='sticky'?labels.offsetWidth:0;
-    const left=column.getBoundingClientRect().left-compareTable.getBoundingClientRect().left-compareTable.clientLeft;
-    column.focus({preventScroll:true});
-    compareTable.scrollLeft+=left-inset;
+    const inset=labels&&getComputedStyle(labels).position==='sticky'?labels.offsetWidth:0;
+    const origin=compareTable.getBoundingClientRect().left+compareTable.clientLeft;
+    return {left:origin+inset,right:origin+compareTable.clientWidth};
+  }
+  function goToCompareColumn(column,focus=false){
+    if(!column)return;
+    const {left}=compareViewport();
+    if(focus)column.focus({preventScroll:true});
+    compareColumn.value=column.dataset.comparePart;
+    compareTable.scrollLeft+=column.getBoundingClientRect().left-left;
     updateCompareNav();
-  });
+  }
+  compareCurrent.addEventListener('click',()=>goToCompareColumn(compareTable.querySelector('thead [data-current-part]'),true));
+  compareColumn.addEventListener('change',()=>goToCompareColumn([...compareTable.querySelectorAll('thead [data-compare-part]')].find(col=>col.dataset.comparePart===compareColumn.value)));
   compareTable.addEventListener('scroll',updateCompareNav,{passive:true});
   document.defaultView?.addEventListener('resize',updateCompareNav,{passive:true});
   function setCompareOpen(open){

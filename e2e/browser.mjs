@@ -611,6 +611,15 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
     await left.tap();
     await expect.poll(()=>viewport.evaluate(el=>el.scrollLeft)).toBeLessThan(after);
     expect(await table.getByRole('rowheader',{name:'Zócalo'}).evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
+    const column=nav.getByRole('combobox',{name:'Ir a una pieza'});
+    await expect(column.locator('option')).toHaveText([/Ryzen 5 7600.*En mi montaje/,/Ryzen 5 5600/,/Core i9-10900X/]);
+    await column.selectOption('intel-core-i9-10900x');
+    await expect(column).toHaveValue('intel-core-i9-10900x');
+    await expect.poll(()=>viewport.evaluate(el=>Math.abs(el.scrollWidth-el.clientWidth-el.scrollLeft))).toBeLessThan(3);
+    await nav.getByRole('button',{name:'Ir a mi pieza'}).press('Enter');
+    await expect(column).toHaveValue('ryzen-7600');
+    await expect(table.getByRole('columnheader',{name:/Ryzen 5 7600/})).toBeFocused();
+    await expect.poll(()=>viewport.evaluate(el=>el.scrollLeft)).toBeLessThan(3);
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
   await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');

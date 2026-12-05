@@ -286,7 +286,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-compare-scroll table[data-multiple]{min-width:400px}
 .real-compare-scroll table[data-three]{min-width:560px}
 .real-compare-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:4px;padding-top:4px}
-.real-compare-nav span{margin-inline-end:auto;font-size:.81rem}
+.real-compare-column-label{display:grid;grid-template-columns:minmax(0,1fr);flex:1 0 100%;min-inline-size:0;gap:3px;font-size:.81rem;color:var(--sub)}
+.real-compare-column-label select{width:100%;min-inline-size:0;max-inline-size:100%;min-height:44px;text-overflow:ellipsis}
 #real-compare-current{margin-inline-end:auto;white-space:normal;text-align:start}
 .real-compare-nav .button{min-width:44px;min-height:44px}
 .real-compare-nav .button[aria-disabled="true"]{opacity:.55;cursor:default}
