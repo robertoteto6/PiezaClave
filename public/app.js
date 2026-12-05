@@ -244,6 +244,21 @@ function setupRealCatalog(){
     if(view)target.style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
   }
   const buildTitle=$('#real-build-title');
+  function alignLinkedReview(){
+    const view=document.defaultView;
+    if(!view||location.hash!=='#real-build-title')return;
+    updateRealAnchorOffset(buildTitle);
+    view.requestAnimationFrame?.(()=>{
+      if(location.hash!=='#real-build-title')return;
+      updateRealAnchorOffset(buildTitle);
+      const title=buildTitle.getBoundingClientRect();
+      const dock=$('.real-entry-links').getBoundingClientRect();
+      // Respect the native fragment and focus; adjust only a covered title.
+      if(title.bottom>0&&title.top<dock.bottom&&dock.bottom<view.innerHeight){
+        buildTitle.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    });
+  }
   for(const link of document.querySelectorAll('a[href="#real-build-title"]')){
     link.addEventListener('click',event=>{
       if(!isPlainLinkActivation(event))return;
@@ -1665,6 +1680,8 @@ function setupRealCatalog(){
   }
   showParts();
   schedulePriceRefresh();
+  alignLinkedReview();
+  document.defaultView?.addEventListener('hashchange',alignLinkedReview);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
   if(sharedCompare){
     showComparison(true);

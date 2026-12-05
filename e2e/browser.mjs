@@ -1969,6 +1969,26 @@ test('los accesos a comprobaciones mantienen visible y enfocado el título del m
   }
 });
 
+test('un enlace directo a la revisión deja el título a la vista con texto ampliado',async ({page})=>{
+  await page.route(url+'/',async route=>{
+    const response=await route.fetch();
+    const html=(await response.text()).replace('</head>','<style>html {font-size:200% !important} body {font-family:monospace !important}</style></head>');
+    await route.fulfill({response,body:html});
+  });
+  await page.goto(url+'/#real-build-title');
+  await expect(page.locator('#real-dock-state')).not.toHaveText('');
+  await expect(page).toHaveURL(/#real-build-title$/);
+  const title=page.locator('#real-build-title');
+  await expect.poll(()=>title.evaluate(el=>{
+    const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bounds=el.getBoundingClientRect();
+    return bounds.top>=Math.max(0,dock.bottom)&&bounds.bottom<=innerHeight;
+  })).toBe(true);
+  await page.locator('#real-review-return').press('Enter');
+  await expect(page.locator('#real-search')).toBeFocused();
+  await expect(page).toHaveURL(/#real-search$/);
+});
+
 test('volver de las comprobaciones regresa al montaje si se abrió desde allí',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -2862,7 +2882,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.87');
+  await expect(page.locator('footer')).toContainText('v1.88');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

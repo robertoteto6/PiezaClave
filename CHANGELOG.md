@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.88 - 5 de diciembre de 2026
+
+- Los enlaces directos a las comprobaciones dejan el título por debajo de la barra fija, también con texto al 200 % en móvil. El enlace, el foco y el regreso al catálogo mantienen su comportamiento.
+
 ## v1.87 - 5 de diciembre de 2026
 
 - Si abres las comprobaciones desde «Monta tu PC», puedes volver al mismo control sin pasar por el catálogo. Desde el catálogo se sigue recuperando el punto donde estabas, sin perder filtros ni piezas.
