@@ -402,6 +402,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-difference-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
 .real-difference-controls label{display:grid;min-width:0;gap:4px;font-size:.82rem}
 .real-difference-controls select{width:100%;min-width:0}
+#real-diff-swap{min-height:44px;margin-block-start:7px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+#real-diff-swap:disabled{opacity:.55;cursor:default}
 #real-diff-summary{font-weight:680}
 #real-diff-parts{padding:0}
 .real-diff-nav{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}

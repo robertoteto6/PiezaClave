@@ -330,6 +330,7 @@ function setupRealCatalog(){
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
   const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');
   const diffBase=$('#real-diff-base'), diffTarget=$('#real-diff-target');
+  const diffSwap=$('#real-diff-swap'), diffSwapStatus=$('#real-diff-swap-status');
   const diffSummary=$('#real-diff-summary'), diffParts=$('#real-diff-parts'), diffChecks=$('#real-diff-checks');
   const diffNav=$('#real-diff-nav');
   const diffOptions=()=>[
@@ -347,10 +348,12 @@ function setupRealCatalog(){
     drawRealBuildDifference();
   }
   function drawRealBuildDifference(){
+    diffSwapStatus.textContent='';
     if(diffPanel.hidden)return;
     const choices=diffOptions();
     const a=choices.find(p=>p.value===diffBase.value), b=choices.find(p=>p.value===diffTarget.value);
     const diff=a&&b?realBuildDiff(a.state,b.state):null;
+    diffSwap.disabled=!diff||a.value===b.value;
     if(!diff)return;
     const count=diff.differences.length;
     diffSummary.textContent=count===0?'No cambia ninguna pieza.':count===1?'Cambia 1 de '+diff.total+' categorías.':count+' de '+diff.total+' categorías cambian.';
@@ -394,6 +397,20 @@ function setupRealCatalog(){
   }
   diffBase.addEventListener('change',drawRealBuildDifference);
   diffTarget.addEventListener('change',drawRealBuildDifference);
+  diffSwap.addEventListener('click',()=>{
+    if(diffSwap.disabled)return;
+    const checksOpen=[...diffChecks.children].map(section=>section.open);
+    const before=diffBase.value;
+    diffBase.value=diffTarget.value;
+    diffTarget.value=before;
+    drawRealBuildDifference();
+    // Disclosures follow their builds when the columns switch sides.
+    [...diffChecks.children].forEach((section,index)=>{section.open=checksOpen[1-index]??false;});
+    const choices=diffOptions();
+    const a=choices.find(choice=>choice.value===diffBase.value);
+    const b=choices.find(choice=>choice.value===diffTarget.value);
+    if(a&&b)diffSwapStatus.textContent='Orden invertido. A: '+a.shortName+'. B: '+b.shortName+'.';
+  });
   const diffReturn=$('#real-diff-return'), diffHeading=$('#real-build-difference-title');
   let diffReturnEntry=null;
   function setSavedComparisonReturn(entry){

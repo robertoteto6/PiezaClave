@@ -2017,6 +2017,48 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
+  const tower=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
+  const saved=catalog.locator('#real-saved');
+  const diff=catalog.locator('#real-build-difference');
+  await mini.press('Enter');
+  await saved.locator('#real-saved-title').press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto');
+  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await tower.press('Enter');
+  await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
+  const swap=diff.getByRole('button',{name:'Invertir A y B',exact:true});
+  const base=diff.locator('#real-diff-base'), target=diff.locator('#real-diff-target');
+  const cpu=diff.locator('#real-diff-part-cpu').locator('..');
+  await expect(swap).toBeEnabled();
+  await expect(cpu).toContainText('A · Montaje actual');
+  await expect(cpu).toContainText('B · Compacto');
+  await diff.locator('#real-diff-checks details').nth(1).locator('summary').press('Enter');
+  await swap.press('Enter');
+  await expect(swap).toBeFocused();
+  await expect(base).toHaveValue('saved:compacto');
+  await expect(target).toHaveValue('current');
+  await expect(cpu).toContainText('A · Compacto');
+  await expect(cpu).toContainText('B · Montaje actual');
+  await expect(diff.locator('#real-diff-checks details').nth(0)).toHaveAttribute('open','');
+  await expect(diff.locator('#real-diff-swap-status')).toContainText('A: Compacto. B: Montaje actual.');
+  await expect(tower).toHaveAttribute('aria-pressed','true');
+  await expect(saved.locator('#real-saved-undo')).toBeHidden();
+  await swap.press('Enter');
+  await expect(base).toHaveValue('current');
+  await expect(target).toHaveValue('saved:compacto');
+  await target.selectOption('current');
+  await expect(swap).toBeDisabled();
+  await expect(diff.locator('#real-diff-summary')).toHaveText('No cambia ninguna pieza.');
+  await expect(diff.getByRole('button',{name:'Volver a la copia guardada'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('la comparación general vuelve al mismo enlace sin perder las opciones',async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
@@ -3133,7 +3175,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.96');
+  await expect(page.locator('footer')).toContainText('v1.97');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

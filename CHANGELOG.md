@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.97 - 6 de diciembre de 2026
+
+- «Invertir A y B» intercambia los montajes comparados con un solo paso. Las comprobaciones abiertas siguen junto a su montaje y no se cambia ninguna pieza en uso.
+
 ## v1.96 - 5 de diciembre de 2026
 
 - La comparación general incluye «Volver a mis montajes». Regresa al enlace desde el que entraste y conserva las dos configuraciones comparadas sin cargar ninguna.

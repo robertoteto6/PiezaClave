@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=1.96">
-  <script type="module" src="/app.js?v=1.96"></script>
+  <link rel="stylesheet" href="/style.css?v=1.97">
+  <script type="module" src="/app.js?v=1.97"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -337,6 +337,8 @@
                 <label for="real-diff-base">Montaje A (base)<select id="real-diff-base"></select></label>
                 <label for="real-diff-target">Montaje B<select id="real-diff-target"></select></label>
               </div>
+              <button type="button" class="button muted" id="real-diff-swap" aria-controls="real-diff-parts real-diff-checks" disabled>Invertir A y B</button>
+              <p class="visually-hidden" id="real-diff-swap-status" role="status"></p>
               <p class="subtle" id="real-diff-summary" aria-live="polite"></p>
               <div id="real-diff-nav" class="real-diff-nav" role="group" aria-label="Ir a una pieza que cambia" hidden></div>
               <ul id="real-diff-parts" class="saved-build-list" aria-label="Piezas que cambian"></ul>
@@ -418,7 +420,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v1.96 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v1.97 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
