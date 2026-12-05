@@ -57,3 +57,18 @@ El HTML sin servidor no incluye ningún precio comercial, incluso cuando la web 
 ### Coste del montaje (v1.4)
 
 Se suma la menor oferta vigente con IVA y envío por referencia exacta para España peninsular. Un precio sin envío y una pieza sin oferta no cuentan en el subtotal. Si hay coste para menos de ocho piezas, se muestra un subtotal y el número que falta, no una estimación del montaje completo. Con ocho piezas cubiertas se muestra una estimación con portes individuales, no un carrito ni un mínimo garantizado para varias compras en la misma tienda. El configurador actualiza la cobertura al cambiar una pieza y al caducar los datos.
+
+
+### Piloto de importación Awin Enhanced (sin conexión)
+
+El adaptador admite el extracto local JSONL plano que muestra [la especificación de Awin Enhanced](https://help.awin.com/apidocs/retail-publisher-productapidocumentation-1). Rechaza envoltorios, formatos distintos y errores al final del archivo: no continúes con un lote descargado a medias. Legacy CSV no es equivalente. No se ha comprobado qué formato entregan los comercios candidatos ni hay afiliación o permiso concedidos por el hecho de implementar el adaptador.
+
+Trabaja solo con un extracto autorizado de un único comercio y **solo sus ventas directas**, no un marketplace mixto. La política privada añade `format: "awin-enhanced-flat-v1"`, `zone: "ES-PENINSULA"`, `firstPartyOnly`, `vatConfirmed` y `sellerId`, además de los campos habituales de comercio, hosts HTTPS, salud y antigüedad máxima. Confirma la venta directa y el IVA en la ficha antes de habilitar esos campos. Solo se mapean enlaces directos sin parámetros; el adaptador no genera enlaces de afiliación. Si consta para toda la Península un servicio estándar con IVA y sin condiciones, añade su nombre exacto en `peninsulaShippingService`; en caso contrario, el envío queda por confirmar. Un servicio aplicable a una provincia o código postal no cubre toda la Península.
+
+Guarda el extracto, el manifiesto y la política en `local-data/`. El manifiesto declara `sourceId`, `feedUpdatedAt` (fecha UTC de actualización de origen, nunca la de una nueva lectura) y `productIds` (de 1 a 100 IDs internos seleccionables). El adaptador solo mapea marcas y referencias exactas de esa selección. Ofertas no nuevas, sin stock, con descuentos condicionados, caducidad específica o packs no forman parte del piloto; no se convierten en el supuesto precio normal.
+
+```sh
+npm run prices:pilot:import:awin -- local-data/feed.jsonl local-data/manifiesto.json local-data/fuentes.json
+```
+
+El comando no usa la red, no modifica `public/` y deja `local-data/lote-awin-para-revisar.json` solo si hay observaciones aptas para revisar. No sobrescribe el lote anterior ni imprime filas, claves o enlaces. Pasa el lote por el informe de cobertura y comprueba la ficha del comercio antes de publicar. Sustituye el lote anterior de esa fuente; no mezcles sus filas antiguas con las del extracto nuevo. El permiso de importación no concede permiso de publicación.
