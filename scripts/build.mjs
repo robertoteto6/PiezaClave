@@ -5,7 +5,10 @@ const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
 const [template,css,js]=await Promise.all([
   read('public/index.html'),read('public/style.css'),
-  build({entryPoints:[fileURLToPath(new URL('public/app.js',root))],bundle:true,write:false,format:'iife',minify:true,target:'es2022'})
+  build({entryPoints:[fileURLToPath(new URL('public/app.js',root))],bundle:true,write:false,format:'iife',minify:true,target:'es2022',
+    plugins:[{name:'precios-solo-en-la-web',setup(builder){
+      builder.onLoad({filter:/[/\\]public[/\\]price-data\.js$/},()=>({contents:'export const publishedPrices=Object.freeze([]);',loader:'js'}));
+    }}]})
 ]);
 const html=template
   .replace('<link rel="stylesheet" href="/style.css">',()=>'<style>'+css+'</style>')

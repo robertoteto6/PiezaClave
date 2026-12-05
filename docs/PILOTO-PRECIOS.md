@@ -47,3 +47,9 @@ Estado: núcleo de comparación probado con datos sintéticos; no hay conexión 
 ## Comparador en la web
 
 Desde v1.2 se puede abrir «Comparar precios» en el catálogo o en el montaje. No hay observaciones publicadas. El visor no consulta tiendas ni almacena credenciales. Para publicar un primer lote se necesita un origen autorizado y un exportador que compruebe la referencia y revisión, autorización, tienda y vendedor, IVA, stock, destino, fecha y caducidad. La vista solo admite España peninsular, y nunca ordena portes desconocidos como gratis. Idealo iPN investiga el acceso para editores; publicar datos necesitará confirmar que España y el uso de comparador están incluidos.
+
+### Vista previa de salida (v1.3)
+
+Con un lote normalizado y una política privada, ejecuta npm run prices:pilot:preview -- local-data/lote.json local-data/fuentes.json FECHA_UTC. Usa la fecha real de revisión. La política debe añadir publishAllowed:true solo cuando se haya confirmado el permiso, publicMerchant, publicSellers (mapa de IDs a nombres comerciales), y publicQueryKeys si añade parámetros no sensibles autorizados. No reutilices URLs de descarga de feeds: un enlace público debe ser una ficha de compra apta para visitantes. El resultado solo se escribe en local-data/precios-para-revisar.js, no reemplaza un archivo existente ni se copia solo a la web. Revisa cada resultado antes de habilitar una fuente en public/price-data.js. Al caducar el dato se deja de mostrar, incluso si el sitio sigue sirviendo la versión anterior.
+
+El HTML sin servidor no incluye ningún precio comercial, incluso cuando la web sí dispone de ofertas autorizadas. Así no se redistribuye un archivo con precios que pueden caducar ni se confunde su uso con la publicación web.

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.3 - 5 de diciembre de 2026
+
+- Generación local de un lote de precios para revisión: excluye fuentes sin permiso de publicación y deja fuera enlaces no aptos, datos vencidos y variantes ambiguas. Los portes desconocidos se conservan aparte. No activa fuentes ni publica automáticamente.
+
 ## v1.2 - 5 de diciembre de 2026
 
 - Comparación por referencia exacta accesible desde catálogo y montaje. Solo las ofertas con IVA, stock y envío conocidos pueden ordenarse por coste total; las caducadas quedan fuera.
