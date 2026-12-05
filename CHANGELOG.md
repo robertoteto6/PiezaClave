@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.96 - 5 de diciembre de 2026
+
+- La comparación general incluye «Volver a mis montajes». Regresa al enlace desde el que entraste y conserva las dos configuraciones comparadas sin cargar ninguna.
+
 ## v1.95 - 5 de diciembre de 2026
 
 - Al comparar montajes guardados o saltar a una pieza que cambia, su título queda por debajo de la barra fija, también con texto ampliado. Volver a la copia no cambia el montaje en uso.

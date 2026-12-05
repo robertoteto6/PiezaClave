@@ -396,9 +396,12 @@ function setupRealCatalog(){
   diffTarget.addEventListener('change',drawRealBuildDifference);
   const diffReturn=$('#real-diff-return'), diffHeading=$('#real-build-difference-title');
   let diffReturnEntry=null;
-  function showSavedComparison(entry){
+  function setSavedComparisonReturn(entry){
     diffReturnEntry=entry;
-    diffReturn.hidden=!entry;
+    diffReturn.textContent=entry?'Volver a la copia guardada':'Volver a mis montajes';
+  }
+  function showSavedComparison(entry){
+    setSavedComparisonReturn(entry);
     if(entry){
       diffBase.value='current';
       diffTarget.value='saved:'+buildNameKey(entry.name);
@@ -415,9 +418,8 @@ function setupRealCatalog(){
   diffLink.addEventListener('click',event=>{event.preventDefault();showSavedComparison(null);});
   diffReturn.addEventListener('click',()=>{
     realSavedPanel.open=true;
-    const target=(diffReturnEntry?savedLoadRow(diffReturnEntry)?.querySelector('.real-saved-compare'):null)??$('#real-saved-title');
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:'center'});
+    const rowAction=diffReturnEntry&&savedLoadRow(diffReturnEntry)?.querySelector('.real-saved-compare');
+    focusSavedDifferenceAnchor(rowAction||(diffLink.hidden?$('#real-saved-title'):diffLink));
   });
 
   function persistRealSaved(){
@@ -491,6 +493,7 @@ function setupRealCatalog(){
   });
 
   function drawRealSaved(rename=null){
+    if(diffReturnEntry&&!realSaved.includes(diffReturnEntry))setSavedComparisonReturn(null);
     realSavedCopyLink.hidden=true;
     $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
     $('#real-saved-empty').hidden=realSaved.length>0;
