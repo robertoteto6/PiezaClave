@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.99 - en desarrollo
+
+- «Exportar mi montaje» abre la lista, el archivo recuperable y el enlace desde Monta tu PC. El acceso de vuelta devuelve el foco al mismo punto sin cambiar el montaje.
+
 ## v0.98 - en desarrollo
 
 - El configurador real exporta una copia recuperable del montaje en un archivo JSON. Puedes revisar las ocho piezas antes de cargarlo, deshacer la carga y guardar el archivo sin enviarlo a un servidor.

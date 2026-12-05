@@ -165,9 +165,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-preset-card[aria-pressed=true]{background:#20332f}
 .real-builder-presets .button,.real-preset-feedback .button{min-height:44px}
 .real-builder-saved,.real-saved-return{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-size:.82rem;text-underline-offset:3px}
-.real-builder-saved{margin-inline-start:auto;scroll-margin-block:14px}
+.real-builder-tools{display:flex;flex-wrap:wrap;gap:0 12px;min-width:0;margin-inline-start:auto}
+.real-builder-saved{max-width:100%;overflow-wrap:anywhere;scroll-margin-block:14px}
 .real-saved-return{margin-inline-end:10px}
-@media(max-width:750px){.real-builder-saved{margin-inline-start:0}}
+@media(max-width:750px){.real-builder-tools{margin-inline-start:0}}
 .real-preset-feedback{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:.8rem}
 .real-preset-feedback p{margin:0}
 .real-preset-preview{margin-top:8px;padding:4px 10px 6px;border:1px solid var(--line);border-radius:8px;background:#18232c;font-size:.85rem;overflow-wrap:anywhere}

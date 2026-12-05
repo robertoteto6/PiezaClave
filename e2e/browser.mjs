@@ -2629,6 +2629,27 @@ test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisa
   await expect(undo).toBeHidden();
 });
 
+test('exporta desde el constructor y vuelve al mismo punto',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.locator('#real-build-slots button');
+  const before=await slots.allTextContents();
+  const jump=catalog.getByRole('link',{name:'Exportar mi montaje',exact:true});
+  const output=catalog.locator('#real-output');
+  await expect(output.locator('#real-file-download')).toBeHidden();
+  await jump.press('Enter');
+  await expect(page).toHaveURL(/#real-output-title$/);
+  await expect(output.locator(':scope > summary')).toBeFocused();
+  await expect(output.getByRole('button',{name:'Descargar montaje (.json)'})).toBeVisible();
+  await expect(output.getByRole('button',{name:'Copiar lista de piezas'})).toBeVisible();
+  await output.getByRole('link',{name:'Volver a mi montaje',exact:true}).press('Enter');
+  await expect(page).toHaveURL(/#real-output-jump$/);
+  await expect(jump).toBeFocused();
+  expect(await slots.allTextContents()).toEqual(before);
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
+
 test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');

@@ -34,7 +34,10 @@
           <div class="real-builder-presets">
             <div class="real-preset-heading">
               <h2 id="real-presets-title">Montajes de ejemplo</h2>
-              <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title">Guardar o cargar un montaje</a>
+              <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
+                <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title">Guardar o cargar un montaje</a>
+                <a class="real-builder-saved" id="real-output-jump" href="#real-output-title">Exportar mi montaje</a>
+              </div>
             </div>
             <p class="subtle" id="real-presets-help">Cargar un ejemplo aplica una configuración completa. Puedes deshacerlo.</p>
             <div class="real-preset-controls" role="group" aria-labelledby="real-presets-title" aria-describedby="real-presets-help">
@@ -334,7 +337,8 @@
               <ul id="real-clearance-list" role="list"></ul>
             </details>
             <details class="real-output" id="real-output">
-              <summary>Exportar o compartir</summary>
+              <summary id="real-output-title">Exportar o compartir</summary>
+              <a class="real-saved-return" href="#real-output-jump">Volver a mi montaje</a>
               <section class="real-output-group" aria-labelledby="real-output-list-title">
                 <h4 id="real-output-list-title">Lista de piezas</h4>
                 <p class="subtle compact">Para pegarla en un mensaje o guardarla como archivo .txt.</p>

@@ -679,6 +679,7 @@ function setupRealCatalog(){
   const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
   const realSavedPanel=$('#real-saved'), realSavedCopyLink=$('#real-saved-copy-link');
   $('#real-saved-jump').addEventListener('click',()=>{realSavedPanel.open=true;});
+  $('#real-output-jump').addEventListener('click',()=>{$('#real-output').open=true;});
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
   const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');
