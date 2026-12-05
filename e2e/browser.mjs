@@ -596,9 +596,10 @@ test('catálogo ampliado: paginación, marca, año y fichas que no se pueden añ
   await showAdvancedFilters(catalog);
   const first=catalog.getByRole('article').first();
   const firstName=await first.getByRole('heading').innerText();
-  await catalog.getByRole('button',{name:'Siguiente',exact:true}).click();
+  const paging=catalog.getByRole('navigation',{name:'Páginas del catálogo',exact:true});
+  await paging.getByRole('button',{name:'Siguiente',exact:true}).click();
   await expect(first.getByRole('heading')).not.toHaveText(firstName);
-  await catalog.getByRole('button',{name:'Anterior',exact:true}).click();
+  await paging.getByRole('button',{name:'Anterior',exact:true}).click();
   await expect(first.getByRole('heading')).toHaveText(firstName);
   await catalog.getByRole('combobox',{name:'Año de lanzamiento'}).selectOption('2016-2019');
   await catalog.getByRole('combobox',{name:'Marca',exact:true}).selectOption('Intel');
@@ -651,6 +652,43 @@ test('al paginar mantiene el montaje y deja el inicio de los resultados a la vis
   await checkPosition();
   await expect(search).toHaveValue('RTX');
   expect(await models.allTextContents()).toEqual(before);
+});
+
+test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#real-slot-gpu').press('Enter');
+  const search=page.locator('#real-search'), models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  await search.fill('RTX');
+  const top=page.getByRole('navigation',{name:'Páginas del catálogo',exact:true});
+  const end=page.getByRole('navigation',{name:'Páginas del catálogo al final de las fichas',exact:true});
+  const topLabel=top.locator('[data-page-label]'), bottomLabel=end.locator('[data-page-label]');
+  const back=end.getByRole('button',{name:'Anterior',exact:true});
+  const next=end.getByRole('button',{name:'Siguiente',exact:true});
+  const last=page.locator('#real-parts article').last();
+  await expect(topLabel).toHaveText(/^Página 1 de /);
+  await expect(back).toBeDisabled();
+  await expect(bottomLabel).toHaveText(await topLabel.innerText());
+  await last.getByRole('button',{name:/Comparar precios/}).press('Tab');
+  await expect(next).toBeFocused();
+  await expect(next).toBeInViewport();
+  await next.press('Enter');
+  await expect(topLabel).toBeFocused();
+  await expect(topLabel).toHaveText(/^Página 2 de /);
+  await expect(bottomLabel).toHaveText(await topLabel.innerText());
+  const total=Number((await topLabel.innerText()).split(' de ')[1]);
+  for(let n=2;n<total;n++)await next.press('Enter');
+  await expect(next).toBeDisabled();
+  await expect(top.getByRole('button',{name:'Siguiente',exact:true})).toBeDisabled();
+  await expect(bottomLabel).toHaveText('Página '+total+' de '+total);
+  await back.press('Enter');
+  await expect(topLabel).toBeFocused();
+  await expect(bottomLabel).toHaveText('Página '+(total-1)+' de '+total);
+  await expect(search).toHaveValue('RTX');
+  expect(await models.allTextContents()).toEqual(before);
+  await search.fill('MZ-V9P2T0BW');
+  await expect(top).toBeHidden();
+  await expect(end).toBeHidden();
 });
 
 test('los HDD aparecen y se añaden al montaje con resumen SATA',async ({page})=>{
@@ -2658,7 +2696,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.81');
+  await expect(page.locator('footer')).toContainText('v1.82');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

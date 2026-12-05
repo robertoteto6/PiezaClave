@@ -490,6 +490,10 @@ function setupRealCatalog(){
   drawRealSaved();
   const clear=$('#real-clear'), results=$('#real-results'), emptyAction=$('#real-empty-action');
   const paging=$('#real-paging'), pageLabel=$('#real-page-label');
+  const pagers=[paging,$('#real-paging-bottom')].map(nav=>({
+    nav,label:nav.querySelector('[data-page-label]'),
+    previous:nav.querySelector('[data-page-step="-1"]'),next:nav.querySelector('[data-page-step="1"]')
+  }));
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
@@ -1263,10 +1267,12 @@ function setupRealCatalog(){
     emptyAction.dataset.action=action;
     emptyAction.textContent=actionLabel;
     results.textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
-    paging.hidden=pages===1;
-    pageLabel.textContent='Página '+page+' de '+pages;
-    $('#real-prev').disabled=page===1;
-    $('#real-next').disabled=page===pages;
+    for(const {nav,label,previous,next} of pagers){
+      nav.hidden=pages===1;
+      label.textContent='Página '+page+' de '+pages;
+      previous.disabled=page===1;
+      next.disabled=page===pages;
+    }
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
       const meta=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
@@ -1430,17 +1436,18 @@ function setupRealCatalog(){
   });
   for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight,psuLength])input.addEventListener('input',resetPage);
   for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
-  for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
-    const button=$(id);
-    button.addEventListener('click',()=>{
-      page+=delta;
-      showParts();
-      const view=document.defaultView;
-      if(view&&paging.getClientRects().length){
-        view.scrollBy({top:paging.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});
-      }
-      pageLabel.focus({preventScroll:true});
-    });
+  function turnPage(delta){
+    page+=delta;
+    showParts();
+    const view=document.defaultView;
+    if(view&&paging.getClientRects().length){
+      view.scrollBy({top:paging.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});
+    }
+    pageLabel.focus({preventScroll:true});
+  }
+  for(const {previous,next} of pagers){
+    previous.addEventListener('click',()=>turnPage(-1));
+    next.addEventListener('click',()=>turnPage(1));
   }
   copyList.addEventListener('click',async ()=>{
     const selection=chosen, list=realShoppingList(selection);

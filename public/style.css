@@ -279,6 +279,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-paging{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.81rem}
 .real-paging[hidden]{display:none}
 .real-paging button:disabled{opacity:.5;cursor:default}
+.real-paging-bottom button{min-height:44px}
 .real-compare-bar,.real-compare-header,.real-compare-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .real-compare-bar{margin:8px 0}
 .real-compare-bar p,.real-compare-header h3{min-width:0;margin:0;overflow-wrap:anywhere}

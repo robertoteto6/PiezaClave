@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=1.81">
-  <script type="module" src="/app.js?v=1.81"></script>
+  <link rel="stylesheet" href="/style.css?v=1.82">
+  <script type="module" src="/app.js?v=1.82"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -281,11 +281,16 @@
               <div class="real-compare-scroll" id="real-compare-table" role="region" aria-label="Tabla de especificaciones" tabindex="0"></div>
             </section>
             <nav class="real-paging" id="real-paging" aria-label="Páginas del catálogo" hidden>
-              <button type="button" class="button muted" id="real-prev" aria-controls="real-parts">Anterior</button>
-              <span id="real-page-label" tabindex="-1"></span>
-              <button type="button" class="button muted" id="real-next" aria-controls="real-parts">Siguiente</button>
+              <button type="button" class="button muted" id="real-prev" data-page-step="-1" aria-controls="real-parts">Anterior</button>
+              <span id="real-page-label" data-page-label tabindex="-1"></span>
+              <button type="button" class="button muted" id="real-next" data-page-step="1" aria-controls="real-parts">Siguiente</button>
             </nav>
             <div class="real-grid" id="real-parts"></div>
+            <nav class="real-paging real-paging-bottom" id="real-paging-bottom" aria-label="Páginas del catálogo al final de las fichas" hidden>
+              <button type="button" class="button muted" data-page-step="-1" aria-controls="real-parts">Anterior</button>
+              <span data-page-label></span>
+              <button type="button" class="button muted" data-page-step="1" aria-controls="real-parts">Siguiente</button>
+            </nav>
           </div>
           <aside class="cart real-build" aria-labelledby="real-build-title">
             <div class="real-review-heading">
@@ -400,7 +405,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v1.81 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v1.82 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

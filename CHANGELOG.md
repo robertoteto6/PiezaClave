@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.82 - 5 de diciembre de 2026
+
+- El catálogo permite avanzar o retroceder también al final de las fichas. Al cambiar de página desde cualquiera de los dos controles vuelven a quedar a la vista las fichas del nuevo resultado, con la búsqueda y el montaje intactos.
+
 ## v1.81 - 5 de diciembre de 2026
 
 - Al pasar de página, el catálogo vuelve al inicio de las fichas y enfoca el número de página. Los controles quedan junto a las fichas incluso con la comparación técnica abierta, sin perder filtros ni piezas del montaje.
