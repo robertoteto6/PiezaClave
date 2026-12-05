@@ -489,6 +489,7 @@ function setupRealCatalog(){
   });
   drawRealSaved();
   const clear=$('#real-clear'), results=$('#real-results'), emptyAction=$('#real-empty-action');
+  const paging=$('#real-paging'), pageLabel=$('#real-page-label');
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
@@ -1262,8 +1263,8 @@ function setupRealCatalog(){
     emptyAction.dataset.action=action;
     emptyAction.textContent=actionLabel;
     results.textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
-    $('#real-paging').hidden=pages===1;
-    $('#real-page-label').textContent='Página '+page+' de '+pages;
+    paging.hidden=pages===1;
+    pageLabel.textContent='Página '+page+' de '+pages;
     $('#real-prev').disabled=page===1;
     $('#real-next').disabled=page===pages;
     grid.replaceChildren(...visible.map(part=>{
@@ -1331,12 +1332,15 @@ function setupRealCatalog(){
     url.searchParams.delete('pieza');
     try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
   }
+  function resultsDockOffset(view){
+    const dock=$('.real-entry-links');
+    return (parseFloat(view.getComputedStyle(dock).top)||0)+dock.getBoundingClientRect().height+8;
+  }
   function focusReplacementSearch(){
     const view=document.defaultView;
     if(!view||!replacementPanel.getClientRects().length){search.focus();return;}
-    const dock=$('.real-entry-links');
     const gap=8;
-    const top=(parseFloat(view.getComputedStyle(dock).top)||0)+dock.getBoundingClientRect().height+gap;
+    const top=resultsDockOffset(view);
     const panel=replacementPanel.getBoundingClientRect();
     const field=search.getBoundingClientRect();
     const label=search.labels[0]?.getBoundingClientRect()??field;
@@ -1428,7 +1432,15 @@ function setupRealCatalog(){
   for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   for(const [id,delta] of [['#real-prev',-1],['#real-next',1]]){
     const button=$(id);
-    button.addEventListener('click',()=>{page+=delta;showParts();if(button.disabled)$(delta<0?'#real-next':'#real-prev').focus();});
+    button.addEventListener('click',()=>{
+      page+=delta;
+      showParts();
+      const view=document.defaultView;
+      if(view&&paging.getClientRects().length){
+        view.scrollBy({top:paging.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});
+      }
+      pageLabel.focus({preventScroll:true});
+    });
   }
   copyList.addEventListener('click',async ()=>{
     const selection=chosen, list=realShoppingList(selection);

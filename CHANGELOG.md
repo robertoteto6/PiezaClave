@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.81 - 5 de diciembre de 2026
+
+- Al pasar de página, el catálogo vuelve al inicio de las fichas y enfoca el número de página. Los controles quedan junto a las fichas incluso con la comparación técnica abierta, sin perder filtros ni piezas del montaje.
+
 ## v1.8 - 5 de diciembre de 2026
 
 - «Restablecer filtros de esta pieza» recupera las alternativas de la categoría actual sin salir del montador ni perder «Deshacer cambio». Las búsquedas de otras piezas no se borran. «Ver todo el catálogo» sigue disponible como acción separada.
