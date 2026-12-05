@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.91 - 5 de diciembre de 2026
+
+- Cuando abres un aviso desde una pieza, «Volver a mi montaje» aparece junto a la explicación. Con teclado basta pulsar Tab y Enter para volver al mismo aviso sin perder tu selección.
+
 ## v1.90 - 5 de diciembre de 2026
 
 - En «Monta tu PC», abre el motivo de un conflicto o de una comprobación pendiente desde el aviso de la pieza. Puedes volver al mismo control sin cambiar piezas ni filtros.

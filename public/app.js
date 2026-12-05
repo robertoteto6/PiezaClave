@@ -101,8 +101,12 @@ function setupRealCatalog(){
   }
   let lastCatalogFocus=null, lastBuilderReviewFocus=null;
   const reviewReturn=$('#real-review-return'), builderReviewLink=$('.real-builder-check');
-  function setReviewReturn(fromBuilder){
+  const inlineReviewReturn=node('a','Volver a mi montaje','button muted real-review-inline-return');
+  inlineReviewReturn.href='#real-builder';
+  function setReviewReturn(fromBuilder,inlineTarget=null){
     lastBuilderReviewFocus=fromBuilder||null;
+    if(inlineTarget)inlineTarget.after(inlineReviewReturn);
+    else inlineReviewReturn.remove();
     reviewReturn.setAttribute('href',fromBuilder?'#real-builder':'#real-search');
     reviewReturn.textContent=fromBuilder?'Volver a mi montaje':'Volver al catálogo';
   }
@@ -113,9 +117,9 @@ function setupRealCatalog(){
     if(location.hash!=='#real-build-title')setReviewReturn(false);
   });
   $('.real-browser').addEventListener('focusin',event=>{lastCatalogFocus=event.target;});
-  reviewReturn.addEventListener('click',event=>{
+  function returnFromReview(event){
     if(!isPlainLinkActivation(event))return;
-    const hash=reviewReturn.getAttribute('href');
+    const hash=event.currentTarget.getAttribute('href');
     const last=hash==='#real-builder'?lastBuilderReviewFocus:lastCatalogFocus;
     const target=last?.isConnected&&last.getClientRects().length&&
       !last.matches(':disabled')&&!last.closest('[inert]')?last:hash==='#real-builder'?builderReviewLink:search;
@@ -124,7 +128,9 @@ function setupRealCatalog(){
     setReviewReturn(false);
     target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     target.focus({preventScroll:true});
-  });
+  }
+  reviewReturn.addEventListener('click',returnFromReview);
+  inlineReviewReturn.addEventListener('click',returnFromReview);
   const advanced=$('#real-advanced'), advancedToggle=$('#real-advanced-toggle'), advancedCount=$('#real-advanced-count');
   advanced.open=document.defaultView?.matchMedia?.('(min-width: 701px)').matches??true;
   const storage=$('#real-storage'), storageFilter=$('#real-storage-filter');
@@ -1050,7 +1056,7 @@ function setupRealCatalog(){
         review.addEventListener('click',()=>{
           const target=document.getElementById(review.getAttribute('aria-controls'));
           if(!target)return;
-          setReviewReturn(review);
+          setReviewReturn(review,target);
           updateRealAnchorOffset(target);
           target.scrollIntoView({behavior:'instant',block:'start',inline:'nearest'});
           target.focus({preventScroll:true});

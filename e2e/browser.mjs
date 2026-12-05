@@ -403,8 +403,12 @@ test('cada aviso de pieza abre su comprobación exacta y permite volver',async (
       });
       return geometry.top>=Math.max(0,geometry.dock)&&geometry.top<geometry.height-20;
     }).toBe(true).catch(error=>{throw new Error(kind+' '+JSON.stringify(geometry),{cause:error});});
-    const back=page.getByRole('link',{name:'Volver a mi montaje',exact:true}).first();
-    await back.press('Enter');
+    const back=page.locator('#real-checks').getByRole('link',{name:'Volver a mi montaje',exact:true});
+    await page.keyboard.press('Tab');
+    await expect(back).toBeFocused();
+    await expect(back).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(back).toHaveCount(0);
     await expect(shortcut).toBeFocused();
     await expect(shortcut).toBeInViewport();
   }
@@ -2947,7 +2951,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.90');
+  await expect(page.locator('footer')).toContainText('v1.91');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
