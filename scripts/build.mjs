@@ -13,5 +13,5 @@ const html=template
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
 if(html===template||html.includes('src="/app.js"'))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 await mkdir(new URL('dist/',root),{recursive:true});
-await writeFile(new URL('dist/PiezaClave-Demo.html',root),html);
-console.log('Vista sin servidor: dist/PiezaClave-Demo.html');
+await writeFile(new URL('dist/PiezaClave.html',root),html);
+console.log('Vista sin servidor: dist/PiezaClave.html');

@@ -67,18 +67,16 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
   await expect(search).toHaveValue('RTX 5070');
   await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
-test('la portada prioriza montar el PC y separa el simulador',async ({page,isMobile})=>{
+test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await page.goto(url);
   const nav=page.getByRole('navigation',{name:'Secciones'});
   const builder=page.getByRole('heading',{name:'Monta tu PC',level:1});
   await expect(builder).toBeVisible();
   await expect(page.locator('.hero')).toHaveCount(0);
   expect((await builder.boundingBox()).y).toBeLessThan(190);
-  const cartShort=page.locator('.mobile-cart a');
-  await expect(cartShort).toBeHidden();
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  const notice=page.locator('#demo-precios');
-  expect(await notice.evaluate(el=>Boolean(document.querySelector('#catalogo-real').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(nav.getByRole('link')).toHaveCount(2);
+  await expect(page.locator('#demo-precios, #premontados, .mobile-cart')).toHaveCount(0);
   await nav.getByRole('link',{name:'Monta tu PC',exact:true}).click();
   await expect(page).toHaveURL(/#real-builder$/);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
@@ -113,13 +111,8 @@ test('la portada prioriza montar el PC y separa el simulador',async ({page,isMob
   await nav.getByRole('link',{name:'Catálogo real',exact:true}).click();
   await expect(page).toHaveURL(/#catalogo-real$/);
   await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
-  await expect(cartShort).toBeHidden();
   await catalog.getByRole('link',{name:'Ver comprobaciones'}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
-  await nav.getByRole('link',{name:'Simulador demo',exact:true}).click();
-  await expect(page).toHaveURL(/#demo-precios$/);
-  await expect(notice).toContainText('precios, stock y portes ficticios');
-  if(isMobile)await expect(cartShort).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
 test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fija',async ({page})=>{
@@ -436,7 +429,7 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await expect(alternate).toHaveAccessibleDescription(/zócalos distintos/);
   await alternate.click();
   await expect(page.locator('#real-checks')).toContainText('zócalos distintos');
-  await expect(page.locator('#compat')).toContainText('Sin conflictos');
+  await expect(page.locator('#compat')).toHaveCount(0);
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
   await page.reload();
@@ -693,7 +686,7 @@ test('cerrar la comparación recupera la última ficha si sigue entre los result
   await expect(panel.getByRole('columnheader')).toHaveCount(3);
 });
 
-test('el encabezado demo y el enlace de salto caben con una fuente ancha',async ({page})=>{
+test('el encabezado y el enlace de salto caben con una fuente ancha',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -702,7 +695,7 @@ test('el encabezado demo y el enlace de salto caben con una fuente ancha',async 
   await expect(skip).toBeFocused();
   const fit=await page.evaluate(()=>{
     const width=document.documentElement.clientWidth;
-    const elements=['.skip','#real-title','#premade-title'];
+    const elements=['.skip','#real-title','#real-builder-title'];
     return {extra:document.documentElement.scrollWidth-width,
       contains:elements.every(selector=>{
         const el=document.querySelector(selector);
@@ -2181,14 +2174,13 @@ test('la revisión y la comparación distinguen los tres márgenes de GPU y los 
   await expect(height).toHaveCount(0);
 });
 
-test('el resumen señala la holgura exacta, un encaje justo y un exceso',async ({page,isMobile})=>{
+test('el resumen señala la holgura exacta, un encaje justo y un exceso',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
   const clearance=catalog.locator('#real-clearance-list');
-  await expect(page.locator('.mobile-cart a')).toBeHidden();
   await expect(clearance).toContainText('1 mm de margen nominal');
   await expect(clearance).toContainText('158 mm de pieza · 159 mm de límite');
   await search.fill('ACFRE00121A');
@@ -2204,10 +2196,6 @@ test('el resumen señala la holgura exacta, un encaje justo y un exceso',async (
   await catalog.getByRole('button',{name:/Elegir Noctua NH-D15 G2 para/}).click();
   await expect(clearance).toContainText('Supera el límite en 9 mm');
   await expect(catalog.locator('#real-checks')).toContainText('El disipador supera la altura admitida');
-  if(isMobile){
-    await page.goto(url+'/#montaje');
-    await expect(page.getByRole('link',{name:/Ver cesta demo/})).toBeVisible();
-  }
 });
 test('las GTX de perfil bajo muestran sus dimensiones y se añaden al montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
@@ -2332,262 +2320,26 @@ test.afterAll(async ()=>{
   });
 });
 
-test('montaje, incompatibilidad, preset y presupuesto',async ({page,isMobile})=>{
-  await page.goto(url);
-  await expect(page).toHaveTitle(/^PiezaClave/);
-  await expect(page.locator('#parts fieldset')).toHaveCount(8);
-  await expect(page.locator('#parts input:checked')).toHaveCount(8);
-  await expect(page.getByRole('button',{name:'Equilibrado',exact:true})).toHaveAccessibleDescription(/AM4.*8 GB.*697,90/);
-  const compatibility=page.locator('#compat');
-  await expect(compatibility).toContainText('Sin conflictos');
-  await page.locator('.part-choice').filter({has:page.locator('input[name="part-cpu"][value="cpu5"]')}).click();
-  await expect(compatibility).toContainText(/zócalos distintos/);
-  const preset=page.getByRole('button',{name:'Mayor potencia'});
-  await preset.click();
-  await expect(preset).toHaveAttribute('aria-pressed','true');
-  await expect(compatibility).toContainText('Sin conflictos');
-  const cartLink=page.locator('.mobile-cart a');
-  if(isMobile){
-    await expect(cartLink).toBeVisible();
-    await cartLink.click();
-    await expect(page).toHaveURL(/#comparar$/);
-    await expect(cartLink).toBeHidden();
-    await expect(page.getByRole('link',{name:/Volver a elegir piezas/})).toBeVisible();
-  }else await expect(cartLink).toBeHidden();
-  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
-  await budget.click();
-  await budget.fill('300');
-  await budget.press('Tab');
-  await expect(page.locator('#budget-status')).toContainText('por encima');
-  const reset=page.getByRole('button',{name:'Restablecer'});
-  const cancelled=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
-  await Promise.all([cancelled,reset.click()]);
-  await expect(budget).toHaveValue('300');
-  const confirmed=page.waitForEvent('dialog').then(async dialog=>{
-    const message=dialog.message();
-    await dialog.accept();
-    return message;
-  });
-  const [resetPrompt]=await Promise.all([confirmed,reset.click()]);
-  expect(resetPrompt).toMatch(/presupuesto inicial/);
-  await expect(budget).toHaveValue('1000');
-  await expect(compatibility).toContainText('Sin conflictos');
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-});
-
-test('navegación por teclado y controles sin solapamiento',async ({page,isMobile})=>{
-  await page.goto(url);
-  await page.keyboard.press('Tab');
-  await expect(page.locator('a.skip')).toBeFocused();
-  const preset=page.getByRole('button',{name:'Mayor potencia'});
-  await preset.focus();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('searchbox',{name:'Buscar componentes'})).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button',{name:'Limpiar',exact:true})).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('checkbox',{name:'Ocultar alternativas que añaden conflictos'})).toBeFocused();
-  const links=page.getByRole('navigation',{name:'Ir a un tipo de componente'}).getByRole('button');
-  await expect(links).toHaveCount(8);
-  for(let i=0;i<8;i++){
-    await page.keyboard.press('Tab');
-    await expect(links.nth(i)).toBeFocused();
-  }
-  await page.keyboard.press('Tab');
-  const cpu=page.locator('input[name="part-cpu"]:checked');
-  await expect(cpu).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('input[name="part-cpu"][value="cpu5"]')).toBeChecked();
-  const sorting=page.getByRole('combobox',{name:'Ordenar por'});
-  await sorting.focus();
-  if(isMobile){
-    await expect.poll(()=>sorting.evaluate(el=>{
-      const control=el.getBoundingClientRect();
-      const bar=document.querySelector('.mobile-cart');
-      const limit=bar.getClientRects().length?bar.getBoundingClientRect().top:window.innerHeight;
-      return control.top>=0&&control.bottom<=limit;
-    })).toBe(true);
-  }
-  await sorting.press('End');
-  await expect(sorting).toHaveValue('price');
-});
-
-test('buscar piezas por categoría o especificación no altera el montaje',async ({page})=>{
-  await page.goto(url);
-  const search=page.getByRole('searchbox',{name:'Buscar componentes'});
-  const results=page.locator('#part-search-status');
-  const current=page.locator('input[name="part-cpu"][value="cpu4"]');
-  await search.fill('grafica');
-  await expect(results).toHaveText('2 coincidencias.');
-  await expect(page.locator('#parts fieldset:visible')).toHaveCount(1);
-  await expect(page.getByText('Pixel 16 Demo',{exact:true})).toBeVisible();
-  await search.fill('32gb');
-  await expect(results).toContainText('1 coincidencia.');
-  await expect(page.getByText('Kit Demo 32 GB',{exact:true})).toBeVisible();
-  await search.fill('AM5 105');
-  await expect(results).toContainText('1 coincidencia.');
-  await expect(page.getByText('Core Demo 5 · AM5',{exact:true})).toBeVisible();
-  await expect(current).toBeVisible();
-  await expect(current).toBeChecked();
-  const total=await page.locator('#build-summary').textContent();
-  await search.fill('modelo inexistente');
-  await expect(results).toContainText('No hay coincidencias');
-  await expect(page.locator('#parts fieldset:visible')).toHaveCount(0);
-  await expect(page.locator('#build-summary')).toHaveText(total);
-  await page.getByRole('button',{name:'Limpiar',exact:true}).click();
-  await expect(search).toBeFocused();
-  await expect(search).toHaveValue('');
-  await expect(page.locator('#parts fieldset:visible')).toHaveCount(8);
-  await expect(current).toBeChecked();
-});
-
-test('el filtro previene conflictos nuevos y los avisos llevan a la pieza',async ({page})=>{
-  await page.goto(url);
-  const filter=page.getByRole('checkbox',{name:'Ocultar alternativas que añaden conflictos'});
-  const alternative=page.locator('#parts').getByText('Core Demo 5 · AM5',{exact:true});
-  await filter.check();
-  await expect(alternative).toBeHidden();
-  await expect(page.locator('#parts').getByText('Core Demo 4 · AM4',{exact:true})).toBeVisible();
-  await filter.uncheck();
-  await alternative.click();
-  const compat=page.locator('#compat');
-  await expect(compat).toContainText('zócalos distintos');
-  const search=page.getByRole('searchbox',{name:'Buscar componentes'});
-  await search.fill('disipador');
-  await expect(page.locator('#part-board')).toBeHidden();
-  await compat.getByRole('button',{name:'Ver placa base',exact:true}).click();
-  await expect(search).toHaveValue('');
-  await expect(page.locator('#part-board')).toBeVisible();
-  await expect(page.locator('#part-board input:checked')).toBeFocused();
-  await expect(compat).toContainText('zócalos distintos');
-  const issue=compat.locator('li').filter({hasText:'zócalos distintos'});
-  await issue.getByRole('button',{name:'Cambiar a Core Demo 4 · AM4',exact:true}).click();
-  await expect(compat).toContainText('Sin conflictos');
-  await expect(compat).toBeFocused();
-  await expect(page.locator('input[name="part-cpu"][value="cpu4"]')).toBeChecked();
-});
-test('compara coste entregado, envíos y datos ausentes de los premontados',async ({page})=>{
-  await page.goto(url);
-  const plan=page.getByRole('region',{name:'Comparación de compra por piezas'});
-  const split=plan.locator('[data-option="split"]');
-  const single=plan.locator('[data-option="single"]');
-  await expect(plan).toContainText(/Repartir ahorra 4,05/);
-  await expect(split).toContainText('2 tiendas · 2 envíos');
-  await expect(single).toContainText('Todo en Tienda demo B');
-  await expect(single).toContainText('1 tienda · 1 envío');
-  const current=page.locator('.current-build');
-  await current.getByText('Ver las piezas de mi montaje',{exact:true}).click();
-  await expect(current.locator('li:visible')).toHaveCount(8);
-  await current.getByRole('button',{name:'Cambiar tarjeta gráfica',exact:true}).click();
-  await expect(page.locator('#part-gpu input:checked')).toBeFocused();
-  await expect(current.locator('li')).toHaveCount(8);
-  await split.getByText('Ver piezas y envío por tienda',{exact:true}).click();
-  await expect(split.locator('.order-group:visible')).toHaveCount(2);
-  await expect(split.locator('li:visible')).toHaveCount(8);
-  const delta=page.locator('.match').filter({has:page.getByRole('heading',{name:'PC Delta (demo)'})});
-  await delta.getByText('Ver diferencias con mi montaje',{exact:true}).click();
-  await expect(delta.locator('.spec-diff:visible')).toHaveCount(4);
-  await expect(delta.getByText('No indicado en la ficha')).toBeVisible();
-  await page.getByRole('combobox',{name:'Ordenar por'}).selectOption('price');
-  await expect(delta.getByText('No indicado en la ficha')).toBeVisible();
-  await page.getByRole('button',{name:'Mayor potencia'}).click();
-  await page.getByText('Ver precio de la cesta por tienda',{exact:true}).click();
-  await expect(page.locator('.all-store-prices li').filter({hasText:'Tienda demo B'})).toContainText('Incompleta: 1 sin stock');
-});
-
-test('guarda dos montajes, recupera el presupuesto y no sobrescribe al repetir nombre',async ({page})=>{
-  await page.goto(url);
-  const panel=page.locator('.saved-builds');
-  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
-  await budget.fill('850');
-  await budget.press('Tab');
-  await panel.getByText('Mis montajes guardados',{exact:true}).click();
-  const name=panel.getByRole('textbox',{name:'Nombre del montaje'});
-  const save=panel.getByRole('button',{name:'Guardar',exact:true});
-  await name.fill('PC 1080p');
-  await save.click();
-  await expect(panel.getByRole('status')).toContainText('Montaje guardado: PC 1080p');
-  await page.getByRole('button',{name:'Mayor potencia'}).click();
-  await budget.fill('1500');
-  await budget.press('Tab');
-  await name.fill('pc 1080p');
-  await save.click();
-  await expect(panel.getByRole('status')).toContainText('Ya existe');
-  await name.fill('PC 1440p');
-  await save.click();
-  await expect(panel.locator('li')).toHaveCount(2);
-  await page.reload();
-  await panel.getByText('Mis montajes guardados',{exact:true}).click();
-  await panel.getByRole('button',{name:'Cargar PC 1080p'}).click();
-  await expect(budget).toHaveValue('850');
-  await expect(page.getByRole('button',{name:'Equilibrado'})).toHaveAttribute('aria-pressed','true');
-  await panel.getByRole('button',{name:'Cargar PC 1440p'}).click();
-  await expect(budget).toHaveValue('1500');
-  await expect(page.getByRole('button',{name:'Mayor potencia'})).toHaveAttribute('aria-pressed','true');
-  const approve=page.waitForEvent('dialog').then(dialog=>dialog.accept());
-  await Promise.all([approve,panel.getByRole('button',{name:'Eliminar PC 1440p'}).click()]);
-  await expect(panel.locator('li')).toHaveCount(1);
-  await expect(budget).toHaveValue('1500');
-});
-
-test('descarga e importa el mismo montaje sin aceptar archivos inválidos',async ({page})=>{
-  await page.goto(url);
-  const preset=page.getByRole('button',{name:'Mayor potencia',exact:true});
-  await preset.click();
-  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
-  await budget.fill('1375');
-  await budget.press('Tab');
-  const [download]=await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button',{name:'Descargar montaje'}).click()
-  ]);
-  expect(download.suggestedFilename()).toBe('PiezaClave-montaje.json');
-  const content=await readFile(await download.path());
-  await page.getByRole('button',{name:'Equilibrado',exact:true}).click();
-  await budget.fill('850');
-  await budget.press('Tab');
-  await page.locator('#import-build-file').setInputFiles({name:'invalido.json',mimeType:'application/json',buffer:Buffer.from('{}')});
-  await expect(page.locator('#build-feedback')).toContainText('No se ha cambiado');
-  await expect(budget).toHaveValue('850');
-  const [picker]=await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.getByRole('button',{name:'Importar montaje'}).click()
-  ]);
-  await picker.setFiles({name:'PiezaClave-montaje.json',mimeType:'application/json',buffer:content});
-  await expect(preset).toHaveAttribute('aria-pressed','true');
-  await expect(budget).toHaveValue('1375');
-  await expect(page.locator('#build-feedback')).toContainText('Montaje importado');
-});
-
-test('sugiere un montaje compatible sin rebasar el presupuesto ni perder el límite',async ({page})=>{
-  await page.goto(url);
-  const budget=page.getByRole('spinbutton',{name:'Presupuesto'});
-  await budget.fill('250');
-  await budget.press('Tab');
-  await expect(page.locator('#budget-error')).toContainText('Se mantiene tu presupuesto anterior');
-  await expect(budget).toHaveValue('1000');
-  await budget.fill('300');
-  await budget.press('Tab');
-  await expect(page.locator('#budget-error')).toBeEmpty();
-  await page.getByText('No sé qué piezas elegir',{exact:true}).click();
-  const suggest=page.getByRole('button',{name:'Sugerir para mi presupuesto'});
-  const apply=page.getByRole('button',{name:'Aplicar sugerencia'});
-  await suggest.click();
-  await expect(page.locator('#budget-proposal-status')).toContainText(/más barato cuesta 697,90/);
-  await expect(apply).toBeHidden();
-  await budget.fill('1300');
-  await budget.press('Tab');
-  await suggest.click();
-  await expect(page.locator('#budget-proposal')).toContainText(/1092,90|1[.\s]092,90/);
-  await expect(page.getByRole('button',{name:'Equilibrado',exact:true})).toHaveAttribute('aria-pressed','true');
-  await apply.click();
-  await expect(page.getByRole('button',{name:'Mayor potencia',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('#compat')).toContainText('Sin conflictos');
-  await expect(budget).toHaveValue('1300');
-  await budget.fill('1100');
-  await budget.press('Tab');
-  await expect(apply).toBeHidden();
-  await expect(page.locator('#budget-proposal-status')).toContainText('Vuelve a calcular');
+test('el catálogo y el montaje no presentan precios ni tiendas inventadas',async ({page})=>{
+  await page.goto(url+'/?config=1&cpu=cpu5&budget=300#demo-precios');
+  await expect(page.getByRole('heading',{name:'Monta tu PC',level:1})).toBeVisible();
+  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await expect(page.locator('#real-build-price')).not.toContainText('€');
+  await expect(page.locator('#parts, #demo-precios, #premontados, #budget, .mobile-cart')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/Tienda demo|PC Delta|PC Órbita|€/);
+  const search=page.locator('#real-search');
+  await search.fill('MZ-V9P2T0BW');
+  const card=page.locator('#real-parts article').filter({hasText:'MZ-V9P2T0BW'});
+  await expect(card.getByText('Sin precio verificado',{exact:true})).toBeVisible();
+  await card.getByRole('button',{name:/^Elegir /}).click();
+  await page.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  const summary=page.locator('#real-summary');
+  await expect(summary.getByText('Sin precio verificado',{exact:true})).toHaveCount(8);
+  await expect(summary).toContainText('MZ-V9P2T0BW');
+  await expect(summary).not.toContainText('€');
+  await page.goto(url+'/#premontados');
+  await expect(page.locator('#premontados, .prebuilt-total')).toHaveCount(0);
+  await expect(page.locator('#real-build-slots button')).toHaveCount(8);
 });
 
 test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisar',async ({page})=>{
@@ -2650,12 +2402,12 @@ test('exporta desde el constructor y vuelve al mismo punto',async ({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
 });
 
-test('flujo v1.0: ajustar una pieza, resolver un conflicto y exportar la lista actual',async ({page})=>{
+test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar la lista actual',async ({page})=>{
   await page.goto(url);
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.0');
+  await expect(page.locator('footer')).toContainText('v1.1');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

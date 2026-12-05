@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {presets} from '../public/catalog.js';
-import {normalizeBudget,readState,shareUrl,remainingBudget,sortMatches} from '../public/build-state.js';
+import {presets} from '../lib/legacy-demo-catalog.js';
+import {normalizeBudget,readState,shareUrl,remainingBudget,sortMatches} from '../lib/legacy-demo-build-state.js';
 test('restaura la configuración guardada y valida que cada pieza pertenece a su categoría',()=>{
   const state=readState('',{selection:{cpu:'gpu1',gpu:'gpu2',case:'desconocida'},budget:900});
   assert.deepEqual(state.selection,{...presets.base,gpu:'gpu2'});
@@ -27,7 +27,7 @@ test('ordenar por precio no cambia el orden del listado de similitud original',(
 });
 
 test('los montajes guardados tienen nombres únicos y un tamaño limitado',async ()=>{
-  const {normalizeSavedBuilds,savedBuildLimit}=await import('../public/build-state.js');
+  const {normalizeSavedBuilds,savedBuildLimit}=await import('../lib/legacy-demo-build-state.js');
   const selection={cpu:'cpu5',board:'gpu1'};
   const raw=[null,{name:' '},{name:'  PC   1440p ',selection,budget:1300},{name:'pc 1440p',selection,budget:600},
     ...Array.from({length:10},(_,i)=>({name:'Montaje '+i,selection,budget:0}))];
@@ -42,7 +42,7 @@ test('los montajes guardados tienen nombres únicos y un tamaño limitado',async
 });
 
 test('la importación exige formato, versión, presupuesto y componentes válidos',async ()=>{
-  const {serializeBuild,parseBuildFile}=await import('../public/build-state.js');
+  const {serializeBuild,parseBuildFile}=await import('../lib/legacy-demo-build-state.js');
   const encoded=serializeBuild(presets.alto,1375);
   assert.deepEqual(parseBuildFile(encoded),{selection:presets.alto,budget:1375});
   const valid=JSON.parse(encoded);

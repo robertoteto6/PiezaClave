@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v1.1 - 5 de diciembre de 2026
+
+- Retirados del sitio y del HTML sin servidor el simulador, sus tiendas y ofertas, los totales y los premontados de prueba. Los datos sintéticos quedan en pruebas locales.
+- Las fichas y la lista de piezas indican «Sin precio verificado»; el total se muestra como no disponible, nunca como cero. Se conservan el catálogo técnico, el selector, las comprobaciones y la exportación.
+
 ## v1.0 - 5 de diciembre de 2026
 
 - Primera versión estable del flujo de montaje: elección de ocho piezas, búsqueda por referencia, revisión de compatibilidad, comparaciones y copias guardadas, con exportación de lista y archivo recuperable.

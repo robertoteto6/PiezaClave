@@ -915,7 +915,7 @@ test('el enlace de una ficha no arrastra el montaje ni admite referencias invent
   const url=catalogPartUrl('samsung-990-pro-2tb','https://piezaclave.pages.dev/?budget=1200&gpu=gpu1#montaje');
   assert.equal(url,'https://piezaclave.pages.dev/?pieza=samsung-990-pro-2tb#catalogo-real');
   assert.equal(catalogPartUrl('producto-inventado','https://piezaclave.pages.dev/'),null);
-  assert.equal(catalogPartUrl('samsung-990-pro-2tb','file:///dist/PiezaClave-Demo.html'),null);
+  assert.equal(catalogPartUrl('samsung-990-pro-2tb','file:///dist/PiezaClave.html'),null);
 });
 test('filtra por marca y época sin incorporar piezas solo informativas al montaje',()=>{
   assert.equal(realBrands.length,new Set(realProducts.map(p=>p.brand)).size);

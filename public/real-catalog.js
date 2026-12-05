@@ -3,7 +3,7 @@ import cpuData from './real-cpu-data.js';
 import gpuData from './real-gpu-data.js';
 import platformData,{boardCpuEvidence} from './real-platform-data.js';
 import enclosureData from './real-enclosure-data.js';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './build-state.js';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js';
 export const realCheckedOn='2026-12-03';
 const part=(id,type,brand,model,reference,source,spec,summary,year)=>({id,type,brand,model,reference,source,spec,summary,...(year?{year}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';

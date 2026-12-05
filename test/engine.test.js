@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {presets,products,stores} from '../public/catalog.js';
-import {buildOf,compatibility,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches} from '../public/engine.js';
+import {presets,products,stores} from '../lib/legacy-demo-catalog.js';
+import {buildOf,compatibility,compatibilityIssues,compatibilityFixes,partOffers,baskets,suggestBuild,prebuiltMatches} from '../lib/legacy-demo-engine.js';
 import {server} from '../server.mjs';
 test('las dos configuraciones de ejemplo cumplen las reglas',()=>{
   for(const preset of Object.values(presets)) assert.deepEqual(compatibility(buildOf(preset)),[]);
@@ -45,16 +45,23 @@ test('encuentra el perfil equivalente y penaliza un SSD desconocido',()=>{
   assert.ok(matches.find(x=>x.id==='p4').score<100);
   assert.deepEqual(matches.find(x=>x.id==='p4').unknown,['ssd']);
 });
-test('el servidor entrega la interfaz y los módulos del prototipo',async t=>{
+test('el servidor entrega el catálogo técnico pero no los datos de prueba',async t=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
   const home=await fetch(base);
   assert.equal(home.status,200);
-  assert.match(await home.text(),/Modo demo/);
-  const engine=await fetch(base+'/engine.js');
-  assert.match(engine.headers.get('content-type'),/javascript/);
-  assert.match(await engine.text(),/export function compatibility/);
+  const markup=await home.text();
+  assert.match(markup,/Monta tu PC/);
+  assert.match(markup,/Total no disponible/);
+  assert.doesNotMatch(markup,/Modo demo|Tienda demo|PC Delta|id="premontados"/);
+  for(const name of ['catalog','engine','build-state','lib/legacy-demo-catalog','lib/legacy-demo-engine','lib/legacy-demo-build-state']){
+    const retired=await fetch(base+'/'+name+'.js');
+    assert.equal(retired.status,404,name);
+  }
+  const common=await fetch(base+'/builder-common.js');
+  assert.match(common.headers.get('content-type'),/javascript/);
+  assert.match(await common.text(),/Sin precio verificado/);
   const catalog=await fetch(base+'/real-catalog.js');
   assert.match(catalog.headers.get('content-type'),/javascript/);
   assert.match(await catalog.text(),/export const realProducts/);

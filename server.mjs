@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const resources = new Map([
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
-  ...['app','catalog','engine','build-state','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','builder-common','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
 export const server = createServer(async (req, res)=>{
   const resource=resources.get(req.url?.split('?')[0]);
