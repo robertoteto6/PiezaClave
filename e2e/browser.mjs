@@ -1948,6 +1948,27 @@ test('los accesos a guardar y exportar quedan bajo la barra fija con texto ampli
   expect(await models.allTextContents()).toEqual(original);
 });
 
+test('los accesos a comprobaciones mantienen visible y enfocado el título del montaje',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const original=await models.allTextContents();
+  const heading=page.locator('#real-build-title');
+  for(const start of ['.real-builder-check','.real-dock-review']){
+    await page.goto(url+'/#real-builder');
+    await page.locator(start).press('Enter');
+    await expect(page).toHaveURL(/#real-build-title$/);
+    await expect(heading).toBeFocused();
+    await expect.poll(()=>heading.evaluate(el=>{
+      const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+      const bounds=el.getBoundingClientRect();
+      return bounds.top>=Math.max(0,dock.bottom)&&bounds.bottom<=innerHeight;
+    })).toBe(true);
+    expect(await models.allTextContents()).toEqual(original);
+  }
+});
+
 test('renombra una copia sin cambiar piezas y mantiene comparación, detalles y deshacer',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#real-saved'), diff=page.locator('#real-build-difference');
@@ -2819,7 +2840,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.85');
+  await expect(page.locator('footer')).toContainText('v1.86');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -254,8 +254,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
   .real-entry-links a{font-size:.76rem;padding-inline:3px}
   .real-layout :is(a,button,input,select,summary,[tabindex]){scroll-margin-block-start:max(110px,5rem)}
 }
-#real-saved-title,#real-output-title{scroll-margin-block-start:max(82px,var(--real-anchor-dock-offset,0px))}
-@media(max-width:700px){#real-saved-title,#real-output-title{scroll-margin-block-start:max(110px,5rem,var(--real-anchor-dock-offset,0px))}}
+#real-build-title,#real-saved-title,#real-output-title{scroll-margin-block-start:max(82px,var(--real-anchor-dock-offset,0px))}
+@media(max-width:700px){#real-build-title,#real-saved-title,#real-output-title{scroll-margin-block-start:max(110px,5rem,var(--real-anchor-dock-offset,0px))}}
 .real-filters,.real-advanced-fields{display:flex;flex-wrap:wrap;gap:12px}
 .real-advanced{flex:1 1 100%;min-width:0;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#18232c}
 .real-advanced>summary{min-height:44px;padding-block:10px;font-size:.88rem;font-weight:680;line-height:24px}

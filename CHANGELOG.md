@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.86 - 5 de diciembre de 2026
+
+- Los accesos a las comprobaciones dejan el título del montaje visible bajo la barra fija, incluso en móvil con texto al 200 %. Al entrar con teclado conservan el foco y no cambian las piezas seleccionadas.
+
 ## v1.85 - 5 de diciembre de 2026
 
 - Los accesos a Guardar y Exportar dejan el título a la vista bajo la barra fija, también con texto ampliado. Al volver, el foco regresa al enlace del montaje.

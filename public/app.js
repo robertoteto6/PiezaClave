@@ -225,6 +225,14 @@ function setupRealCatalog(){
       }
     }
   }
+  function updateRealAnchorOffset(target){
+    const view=document.defaultView;
+    if(view)target.style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
+  }
+  const buildTitle=$('#real-build-title');
+  for(const link of document.querySelectorAll('a[href="#real-build-title"]')){
+    link.addEventListener('click',()=>updateRealAnchorOffset(buildTitle));
+  }
   function finishSharedBuild(){
     sharedPanel.hidden=true;
     try{
@@ -232,7 +240,8 @@ function setupRealCatalog(){
       url.searchParams.delete(realBuildParam);
       history.replaceState(null,'',url);
     }catch{/* se puede cerrar sin modificar la URL */}
-    $('#real-build-title').focus();
+    updateRealAnchorOffset(buildTitle);
+    buildTitle.focus();
   }
   sharedDismiss.addEventListener('click',finishSharedBuild);
   sharedLoad.addEventListener('click',()=>{
@@ -265,8 +274,7 @@ function setupRealCatalog(){
   for(const [link,panel] of [[$('#real-saved-jump'),realSavedPanel],[$('#real-output-jump'),$('#real-output')]]){
     link.addEventListener('click',()=>{
       panel.open=true;
-      const view=document.defaultView;
-      if(view)panel.querySelector('summary').style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
+      updateRealAnchorOffset(panel.querySelector('summary'));
     });
   }
   let realSaved=[];
