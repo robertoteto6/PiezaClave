@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.98 - 6 de diciembre de 2026
+
+- En la comparación de montajes, los avisos y las incompatibilidades de A y B se pueden consultar antes de la lista de piezas, sin tener que recorrer todas las diferencias.
+
 ## v1.97 - 6 de diciembre de 2026
 
 - «Invertir A y B» intercambia los montajes comparados con un solo paso. Las comprobaciones abiertas siguen junto a su montaje y no se cambia ninguna pieza en uso.
