@@ -496,6 +496,7 @@ function setupRealCatalog(){
   const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
   let jumpContext=null;
   const alternativeDrafts=new Map();
+  const defaultAlternativeCompatibility='warn';
   const catalogFilterFields=[search,storage,storageCapacity,psuForm,psuWatts,psuLength,psuCase,
     boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,ramHeight,caseBoard,
     caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector,brand,era,compatible,order];
@@ -507,7 +508,7 @@ function setupRealCatalog(){
   }
   function applyAlternativeDraft(type){
     const draft=alternativeDrafts.get(type);
-    if(!draft){compatible.value='warn';return;}
+    if(!draft){compatible.value=defaultAlternativeCompatibility;return;}
     catalogFilterFields.forEach((field,index)=>{field.value=draft.values[index];});
     selectable.checked=draft.selectable;
   }
@@ -1131,7 +1132,11 @@ function setupRealCatalog(){
     advancedCount.hidden=extraCount===0;
     advancedCount.textContent=extraCount===0?'':extraCount===1?'1 activo':extraCount+' activos';
     filterPanel.hidden=descriptors.length===0;
-    clear.hidden=filterPanel.hidden;
+    const replacing=replacementType&&category.value===replacementType;
+    clear.textContent=replacing?'Restablecer filtros de esta pieza':'Limpiar filtros';
+    clear.hidden=replacing
+      ?compatible.value===defaultAlternativeCompatibility&&descriptors.every(([control])=>control===category||control===compatible)
+      :filterPanel.hidden;
     filterChips.replaceChildren(...descriptors.map(([control,label,value],index)=>{
       const item=node('li');
       const button=node('button','','button muted real-filter-chip');
@@ -1248,7 +1253,9 @@ function setupRealCatalog(){
         result='No hay modelos que coincidan. Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
         action='query';actionLabel='Borrar solo la búsqueda';
       }else{
-        result='No hay modelos con estos filtros. Quita un filtro activo o limpia todos para ampliar los resultados.';
+        result=replacementType&&category.value===replacementType
+          ?'No hay modelos con estos filtros. Quita un filtro activo o restablece los filtros de esta pieza.'
+          :'No hay modelos con estos filtros. Quita un filtro activo o limpia todos para ampliar los resultados.';
       }
     }
     emptyAction.hidden=!action;
@@ -1303,16 +1310,19 @@ function setupRealCatalog(){
     showSelection();
   }
   const resetPage=()=>{page=1;showParts();};
+  function clearFilterValues(){
+    for(const field of catalogFilterFields)field.value='';
+    selectable.checked=false;
+    clearSharedPartParam();
+  }
   function clearCatalogFilters({switchingAlternative=false}={}){
     replacementType=null;
     if(!switchingAlternative){
       lastSwap=null;
       alternativeDrafts.clear();
     }
-    for(const field of catalogFilterFields)field.value='';
     category.value='';
-    selectable.checked=false;
-    clearSharedPartParam();
+    clearFilterValues();
   }
   function clearSharedPartParam(){
     if(!sharedPart)return;
@@ -1365,7 +1375,17 @@ function setupRealCatalog(){
     resetPage();
     gpuLength.focus();
   });
-  clear.addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
+  clear.addEventListener('click',()=>{
+    if(replacementType&&category.value===replacementType){
+      clearFilterValues();
+      alternativeDrafts.delete(replacementType);
+      compatible.value=defaultAlternativeCompatibility;
+      resetPage();
+      focusReplacementSearch();
+      return;
+    }
+    clearCatalogFilters();resetPage();search.focus();
+  });
   emptyAction.addEventListener('click',()=>{
     const action=emptyAction.dataset.action;
     if(action==='query'){search.value='';resetPage();search.focus();}

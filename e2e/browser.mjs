@@ -107,7 +107,7 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await expect(gpu).toContainText('RTX 5070');
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(gpu).toContainText('RTX 5060');
-  await catalog.getByRole('button',{name:'Limpiar filtros',exact:true}).click();
+  await catalog.getByRole('button',{name:'Ver todo el catálogo',exact:true}).click();
   await nav.getByRole('link',{name:'Catálogo real',exact:true}).click();
   await expect(page).toHaveURL(/#catalogo-real$/);
   await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
@@ -214,6 +214,52 @@ test('recupera búsquedas y filtros independientes sin cambiar el montaje al vol
   await expect(search).toHaveValue('');
   await expect(ssdCapacity).toHaveValue('');
   await expect(brand).toHaveValue('');
+});
+
+test('restablece filtros de esta pieza sin salir del montaje ni perder deshacer',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const search=page.locator('#real-search'), category=page.locator('#real-category');
+  const panel=page.locator('#real-replace');
+  const clear=page.getByRole('button',{name:'Restablecer filtros de esta pieza',exact:true});
+  const jump=page.locator('#real-replace-jump');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const initial=await models.allTextContents();
+  async function switchTo(type){
+    await jump.getByLabel('Alternativas para otra pieza').selectOption(type);
+    await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  }
+  await page.locator('#real-slot-ssd').press('Enter');
+  await expect(clear).toBeHidden();
+  await search.fill('MZ-V9P2T0BW');
+  await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  const afterSwap=await models.allTextContents();
+  await switchTo('ram');
+  await showAdvancedFilters(page);
+  await search.fill('modelo-sin-coincidencias-xyz');
+  await page.locator('#real-ram-capacity').selectOption('32');
+  await page.locator('#real-compatible').selectOption('strict');
+  await expect(page.locator('#real-parts article')).toHaveCount(0);
+  await clear.press('Enter');
+
+  await expect(category).toHaveValue('ram');
+  await expect(panel).toBeVisible();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(page.locator('#real-ram-capacity')).toHaveValue('');
+  await expect(page.locator('#real-compatible')).toHaveValue('warn');
+  await expect(page.locator('#real-parts article').first()).toBeVisible();
+  await expect(clear).toBeHidden();
+  expect(await models.allTextContents()).toEqual(afterSwap);
+
+  await switchTo('ssd');
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await switchTo('ram');
+  await expect(search).toHaveValue('');
+  await panel.getByRole('button',{name:'Deshacer cambio',exact:true}).press('Enter');
+  expect(await models.allTextContents()).toEqual(initial);
+  await panel.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  await expect(category).toHaveValue('');
+  await expect(panel).toBeHidden();
 });
 
 test('deshace la última sustitución al explorar otra categoría sin borrar su búsqueda',async ({page})=>{
@@ -2572,7 +2618,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.7');
+  await expect(page.locator('footer')).toContainText('v1.8');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

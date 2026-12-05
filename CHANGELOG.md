@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.8 - 5 de diciembre de 2026
+
+- «Restablecer filtros de esta pieza» recupera las alternativas de la categoría actual sin salir del montador ni perder «Deshacer cambio». Las búsquedas de otras piezas no se borran. «Ver todo el catálogo» sigue disponible como acción separada.
+
 ## v1.7 - 5 de diciembre de 2026
 
 - Al pasar de una categoría de alternativas a otra, cada pieza conserva su propia búsqueda y sus filtros hasta salir al catálogo general. Volver a una categoría no cambia el montaje.
