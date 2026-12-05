@@ -1149,6 +1149,49 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
   await expect(choose).toBeFocused();
   await expectFit();
 });
+test('elegir y deshacer dejan visible el foco de comparación con texto al 200%',async ({page})=>{
+  await page.setViewportSize({width:320,height:520});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const storage=page.getByRole('button',{name:/Cambiar Almacenamiento/});
+  await storage.press('Enter');
+  const search=page.locator('#real-search');
+  await page.locator('#real-replace-compare').press('Enter');
+  await search.fill('MZ-V9P2T0BW');
+  await page.locator('[data-compare-id="samsung-990-pro-2tb"]').press('Enter');
+  await page.locator('#real-compare-jump').press('Enter');
+  const panel=page.getByRole('region',{name:/Comparación técnica/});
+  const column=panel.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/});
+  const choose=column.getByRole('button',{name:/Elegir esta pieza/});
+  const undo=column.getByRole('button',{name:'Deshacer cambio',exact:true});
+  const table=panel.getByRole('region',{name:'Tabla de especificaciones'});
+  await choose.focus();
+  const left=await table.evaluate(el=>el.scrollLeft);
+  const positionAction=async control=>control.evaluate(el=>{
+    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    window.scrollBy({top:el.getBoundingClientRect().top-Math.max(8,bar.bottom+12),behavior:'instant'});
+  });
+  const comfortablyVisible=async control=>control.evaluate(el=>{
+    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    const minimum=Math.min(rect.height,56,innerHeight-Math.max(8,bar.bottom+12)-8);
+    return minimum>0&&rect.top>=Math.max(0,bar.bottom)&&rect.top+minimum<=innerHeight;
+  });
+  await positionAction(choose);
+  await choose.press('Enter');
+  await expect(column).toBeFocused();
+  await expect.poll(()=>comfortablyVisible(column)).toBe(true);
+  await expect(storage).toContainText('Samsung 990 PRO 2 TB');
+  await undo.focus();
+  await positionAction(undo);
+  await undo.press('Enter');
+  await expect(choose).toBeFocused();
+  await expect.poll(()=>comfortablyVisible(choose)).toBe(true);
+  await expect(storage).toContainText('Samsung 990 PRO 1 TB');
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  expect(await table.evaluate(el=>el.scrollLeft)).toBe(left);
+});
+
 test('elige y deshace desde la comparación sin perder el contexto',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3014,7 +3057,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.93');
+  await expect(page.locator('footer')).toContainText('v1.94');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

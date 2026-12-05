@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.94 - 5 de diciembre de 2026
+
+- Al elegir una pieza o deshacer el cambio desde la comparación técnica, la cabecera o el botón con foco quedan visibles. La tabla conserva su posición horizontal y el catálogo mantiene la búsqueda.
+
 ## v1.93 - 5 de diciembre de 2026
 
 - En la comparación técnica, «Ir a mi pieza» deja visible la cabecera de la pieza instalada, también en pantallas bajas con texto ampliado. No cambia la selección ni mueve la tabla más de lo necesario.

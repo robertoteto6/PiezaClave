@@ -745,7 +745,7 @@ function setupRealCatalog(){
   }
   function focusComparisonPart(id,action=false){
     const cell=[...compareTable.querySelectorAll('thead [data-compare-part]')].find(item=>item.dataset.comparePart===id);
-    (action?cell?.querySelector('[data-compare-choose]')??cell:cell)?.focus({preventScroll:true});
+    focusVisibleComparisonTarget(action?cell?.querySelector('[data-compare-choose]')??cell:cell);
   }
   function showComparison(announce=false){
     const data=realComparison(compareIds);
@@ -910,15 +910,18 @@ function setupRealCatalog(){
     compareColumn.value=column.dataset.comparePart;
     compareTable.scrollLeft+=column.getBoundingClientRect().left-left;
     updateCompareNav();
-    if(!focus)return;
-    column.focus({preventScroll:true});
+    if(focus)focusVisibleComparisonTarget(column);
+  }
+  function focusVisibleComparisonTarget(target){
+    if(!target)return;
+    target.focus({preventScroll:true});
     const view=document.defaultView;
     if(!view)return;
     // Keep the horizontal alignment; only adjust the page's vertical scroll.
     const top=Math.max(8,$('.real-entry-links').getBoundingClientRect().bottom+8);
     const available=view.innerHeight-top-8;
     if(available<=0)return;
-    const rect=column.getBoundingClientRect();
+    const rect=target.getBoundingClientRect();
     const visibleStart=Math.min(rect.height,72,available);
     if(rect.top<top||rect.top+visibleStart>view.innerHeight-8){
       view.scrollBy({top:rect.top-top,behavior:'instant'});
