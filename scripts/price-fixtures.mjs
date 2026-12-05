@@ -1,8 +1,9 @@
 // Exclusivamente sintético. Se usan dominios reservados .example; no representa comercios.
 import {realProducts} from '../public/real-catalog.js';
+import {pilotIds} from '../lib/price-public-readiness.mjs';
+export {pilotIds};
 
 export const asOf='2026-12-03T14:00:00Z';
-export const pilotIds=['asus-5060-dual-oc','asus-5070-dual-oc','kingston-fury-16-3200','kingston-fury-32-6000','samsung-990-pro-1tb','samsung-990-pro-2tb'];
 const catalogs=new Map(realProducts.map(p=>[p.id,p]));
 export const policy=()=>new Map(['a','b'].map(id=>[id,{allowed:true,healthy:true,merchantId:id,hosts:[id+'.example'],maxAgeMinutes:60}]));
 export function offer(sourceId,productId=pilotIds[0],patch={}){

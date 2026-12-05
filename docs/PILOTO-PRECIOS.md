@@ -72,3 +72,10 @@ npm run prices:pilot:import:awin -- local-data/feed.jsonl local-data/manifiesto.
 ```
 
 El comando no usa la red, no modifica `public/` y deja `local-data/lote-awin-para-revisar.json` solo si hay observaciones aptas para revisar. No sobrescribe el lote anterior ni imprime filas, claves o enlaces. Pasa el lote por el informe de cobertura y comprueba la ficha del comercio antes de publicar. Sustituye el lote anterior de esa fuente; no mezcles sus filas antiguas con las del extracto nuevo. El permiso de importación no concede permiso de publicación.
+
+
+### Distinguir auditoría de catálogo y cobertura publicable
+
+El informe de `prices:pilot:report` separa la validación privada de la sección `publication`, que vuelve a calcular la cobertura usando únicamente las ofertas que superarían la política de publicación y las reglas de la web. No imprime importes, enlaces ni comercios. Una referencia se clasifica como comparable si tiene coste con IVA y envío en al menos dos comercios distintos; varios vendedores del mismo marketplace no cuentan como dos comercios. Se separan las piezas con un solo comercio, con envío pendiente (ningún coste completo) y sin oferta utilizable. En `pilot` aparecen las seis referencias iniciales; `byCategory` solo cuenta fichas seleccionables. Canarias y otras zonas no se presentan como compatibles con esta publicación limitada a la Península.
+
+Que un lote supere esta auditoría no lo publica. Revisa antes el origen, la vigencia, la coincidencia en tienda y los permisos. Un anuncio independiente con enlace válido puede seguir disponible si se descarta otro más barato de la misma tienda; una observación reciente inválida de **la misma ficha** no recupera un importe antiguo.

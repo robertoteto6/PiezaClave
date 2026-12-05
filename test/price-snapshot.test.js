@@ -49,3 +49,13 @@ test('la serialización mantiene datos como texto y no crea marcas HTML',async()
   const result=await import('data:text/javascript,'+encodeURIComponent(contents));
   assert.deepEqual(result.publishedPrices,out);
 });
+
+test('una ficha barata no publicable no oculta otra oferta independiente de la misma tienda',()=>{
+  const unauthorized=row({offerId:'independent-1',priceCents:10000,url:link+'?dato-no-publico=1'});
+  const valid=row({offerId:'independent-2',priceCents:11000,url:link+'/otra-ficha'});
+  const out=preparePriceSnapshot([unauthorized,valid],opts());
+  assert.equal(out.length,1);
+  assert.equal(out[0].url,valid.url);
+  assert.equal(out[0].priceCents,11000);
+  assert.deepEqual(preparePriceSnapshot([valid,{...unauthorized,offerId:valid.offerId,observedAt:asOf}],opts()),[]);
+});
