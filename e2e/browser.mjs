@@ -1918,6 +1918,65 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await expect(page.locator('#saved-build-list li')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+test('renombra una copia sin cambiar piezas y mantiene comparación, detalles y deshacer',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const panel=page.locator('#real-saved'), diff=page.locator('#real-build-difference');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const original=await models.allTextContents();
+  await panel.locator('summary').first().press('Enter');
+  const saveName=panel.getByRole('textbox',{name:'Nombre del montaje real'});
+  async function save(name){
+    await saveName.fill(name);
+    await panel.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  }
+  await save('Torre');
+  await page.getByRole('button',{name:'PC compacto',exact:true}).click();
+  const compact=await models.allTextContents();
+  expect(compact).not.toEqual(original);
+  await save('Compacto');
+  await panel.getByRole('button',{name:'Cargar montaje real: Torre',exact:true}).press('Enter');
+  expect(await models.allTextContents()).toEqual(original);
+  await panel.getByRole('button',{name:'Comparar con mi montaje actual: Torre',exact:true}).press('Enter');
+  await diff.getByRole('button',{name:'Volver a la copia guardada',exact:true}).press('Enter');
+  const rename=panel.getByRole('button',{name:'Renombrar montaje: Torre',exact:true});
+  await panel.getByLabel('Ver las 8 piezas de Torre',{exact:true}).press('Enter');
+  await rename.press('Enter');
+  const dialog=page.getByRole('dialog',{name:'Renombrar montaje',exact:true}), field=dialog.getByRole('textbox',{name:'Nuevo nombre',exact:true});
+  const submit=dialog.getByRole('button',{name:'Guardar nombre',exact:true});
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Torre');
+  await field.fill('  compacto ');
+  await submit.press('Enter');
+  await expect(dialog.getByRole('status')).toContainText('Ya existe');
+  await expect(field).toHaveAttribute('aria-invalid','true');
+  await field.fill('   ');
+  await submit.press('Enter');
+  await expect(dialog.getByRole('status')).toContainText('Escribe un nombre');
+  await field.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(rename).toBeFocused();
+
+  await rename.press('Enter');
+  await field.fill('  Torre   azul ');
+  await submit.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(panel.getByRole('button',{name:'Renombrar montaje: Torre azul',exact:true})).toBeFocused();
+  await expect(panel.getByRole('status')).toContainText('Montaje renombrado: Torre azul');
+  await expect(panel.getByLabel('Ver las 8 piezas de Torre azul',{exact:true})).toHaveAttribute('aria-label','Ver las 8 piezas de Torre azul');
+  await expect(panel.locator('.saved-build-row').filter({hasText:'Torre azul'}).locator('.real-saved-parts')).toHaveAttribute('open','');
+  await expect(diff.locator('#real-diff-target')).toHaveValue('saved:torre azul');
+  await diff.getByRole('button',{name:'Volver a la copia guardada',exact:true}).press('Enter');
+  await expect(panel.getByRole('button',{name:'Comparar con mi montaje actual: Torre azul',exact:true})).toBeFocused();
+  expect(await models.allTextContents()).toEqual(original);
+  await panel.getByRole('button',{name:'Deshacer carga',exact:true}).press('Enter');
+  expect(await models.allTextContents()).toEqual(compact);
+  await page.reload();
+  await panel.locator('summary').first().press('Enter');
+  await expect(panel.getByRole('button',{name:'Renombrar montaje: Torre',exact:true})).toHaveCount(0);
+  await panel.getByRole('button',{name:'Cargar montaje real: Torre azul',exact:true}).press('Enter');
+  expect(await models.allTextContents()).toEqual(original);
+});
+
 test('la caja Define Mini C muestra las condiciones de montaje superior',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -2730,7 +2789,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.83');
+  await expect(page.locator('footer')).toContainText('v1.84');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

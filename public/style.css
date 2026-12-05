@@ -465,10 +465,14 @@ footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding
 .real-build-price strong{color:inherit}
 .real-price-state{display:block;color:var(--sub);font-size:.77rem;line-height:1.35}
 
-.real-price-dialog{width:min(42rem,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:clamp(12px,4vw,25px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;overflow-wrap:anywhere}
-.real-price-dialog::backdrop{background:#090c12c9}
-.real-price-dialog h2{font-size:clamp(1.3rem,4vw,2rem)}
-.real-price-dialog form{margin-top:12px}
+.real-price-dialog,.real-rename-dialog{width:min(42rem,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:clamp(12px,4vw,25px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;overflow-wrap:anywhere}
+.real-price-dialog::backdrop,.real-rename-dialog::backdrop{background:#090c12c9}
+.real-price-dialog h2,.real-rename-dialog h2{font-size:clamp(1.3rem,4vw,2rem)}
+.real-price-dialog form,.real-rename-dialog form{margin-top:12px}
+.real-rename-dialog{max-inline-size:26rem}
+.real-rename-dialog label{display:block;color:var(--sub);margin-block-end:5px}
+.real-rename-dialog input{width:100%;min-height:44px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
+.real-rename-dialog input[aria-invalid=true]{border-color:#ffb29c}
 .real-price-action{min-height:44px}
 .real-price-offers{list-style:none;padding:0;display:grid;gap:8px}
 .real-price-offers[hidden]{display:none}

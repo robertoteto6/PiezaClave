@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=1.83">
-  <script type="module" src="/app.js?v=1.83"></script>
+  <link rel="stylesheet" href="/style.css?v=1.84">
+  <script type="module" src="/app.js?v=1.84"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -396,6 +396,19 @@
         </div>
       </section>
 
+      <dialog class="real-rename-dialog" id="real-rename-dialog" aria-labelledby="real-rename-title" aria-describedby="real-rename-note">
+        <h2 id="real-rename-title">Renombrar montaje</h2>
+        <p id="real-rename-note" class="subtle">Solo cambia el nombre de la copia. Sus piezas y tu montaje actual se mantienen.</p>
+        <form id="real-rename-form" novalidate>
+          <label for="real-rename-name">Nuevo nombre</label>
+          <input id="real-rename-name" type="text" maxlength="40" required autofocus aria-describedby="real-rename-error">
+          <p id="real-rename-error" class="subtle compact" role="status"></p>
+          <div class="real-build-actions">
+            <button type="submit" class="button">Guardar nombre</button>
+            <button type="button" class="button muted" id="real-rename-cancel">Cancelar</button>
+          </div>
+        </form>
+      </dialog>
       <dialog class="real-price-dialog" id="real-price-dialog" aria-labelledby="real-price-title" aria-describedby="real-price-part real-price-scope">
         <h2 id="real-price-title">Comparar precios</h2>
         <p id="real-price-part"></p>
@@ -405,7 +418,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v1.83 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v1.84 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

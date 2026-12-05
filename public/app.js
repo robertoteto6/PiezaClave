@@ -274,11 +274,11 @@ function setupRealCatalog(){
     {value:'current',name:'Mi montaje actual',shortName:'Montaje actual',state:chosen},
     ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),name:'Guardado: '+entry.name,shortName:entry.name,state:parseRealBuildCode(entry.code)}))
   ];
-  function updateRealBuildDifferenceOptions(){
+  function updateRealBuildDifferenceOptions(rename=null){
     diffPanel.hidden=diffLink.hidden=realSaved.length===0;
     const choices=diffOptions();
     for(const [select,fallback] of [[diffBase,'current'],[diffTarget,choices[1]?.value??'current']]){
-      const remembered=select.value;
+      const remembered=rename&&select.value==='saved:'+buildNameKey(rename.before)?'saved:'+buildNameKey(rename.after):select.value;
       select.replaceChildren(...choices.map(choice=>{const option=node('option',choice.name);option.value=choice.value;return option;}));
       select.value=choices.some(p=>p.value===remembered)?remembered:fallback;
     }
@@ -387,11 +387,51 @@ function setupRealCatalog(){
       row.querySelector('.real-saved-current').hidden=!active;
     }
   }
-  function drawRealSaved(){
+  const renameDialog=$('#real-rename-dialog'), renameName=$('#real-rename-name'), renameError=$('#real-rename-error');
+  let renamingEntry=null;
+  function resetRenameError(){
+    renameName.removeAttribute('aria-invalid');
+    renameError.textContent='';
+  }
+  function showRenameError(message){
+    renameName.setAttribute('aria-invalid','true');
+    renameError.textContent=message;
+    renameName.focus();
+  }
+  function startRename(entry){
+    renamingEntry=entry;
+    renameName.value=entry.name;
+    resetRenameError();
+    renameDialog.showModal();
+    renameName.select();
+  }
+  $('#real-rename-cancel').addEventListener('click',()=>renameDialog.close());
+  renameDialog.addEventListener('close',()=>{if(!renameDialog.open)renamingEntry=null;});
+  renameName.addEventListener('input',resetRenameError);
+  $('#real-rename-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const entry=renamingEntry, name=normalizeBuildName(renameName.value), key=buildNameKey(name);
+    if(!entry||!realSaved.includes(entry)){renameDialog.close();return;}
+    if(!name){showRenameError('Escribe un nombre de hasta 40 caracteres.');return;}
+    if(realSaved.some(item=>item!==entry&&buildNameKey(item.name)===key)){
+      showRenameError('Ya existe un montaje con ese nombre. Elige otro.');
+      return;
+    }
+    const before=entry.name;
+    renameDialog.close();
+    if(before===name)return;
+    entry.name=name;
+    const saved=persistRealSaved();
+    drawRealSaved({before,after:name});
+    (savedLoadRow(entry)?.querySelector('.real-saved-rename')??realSavedName).focus();
+    realSavedStatus.textContent=saved?'Montaje renombrado: '+name+'.':'Renombrado solo en esta sesión; no se pudo actualizar el guardado.';
+  });
+
+  function drawRealSaved(rename=null){
     realSavedCopyLink.hidden=true;
     $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
     $('#real-saved-empty').hidden=realSaved.length>0;
-    const expanded=new Set([...realSavedList.children].filter(row=>row.querySelector('.real-saved-parts')?.open).map(row=>row.dataset.buildName));
+    const expanded=new Set([...realSavedList.children].filter(row=>row.querySelector('.real-saved-parts')?.open).map(row=>rename&&row.dataset.buildName===rename.before?rename.after:row.dataset.buildName));
     realSavedList.replaceChildren(...realSaved.map(entry=>{
       const state=parseRealBuildCode(entry.code), line=node('li','','saved-build-row');
       line.dataset.buildCode=entry.code;
@@ -449,6 +489,11 @@ function setupRealCatalog(){
       copy.hidden=!catalogBuildUrl(state,location.href);
       copy.setAttribute('aria-label','Copiar enlace de montaje real: '+entry.name);
       copy.addEventListener('click',()=>copyRealBuild(state,realSavedStatus,realSavedCopyLink));
+      const renameButton=node('button','Renombrar','part-jump real-saved-rename');
+      renameButton.type='button';
+      renameButton.setAttribute('aria-label','Renombrar montaje: '+entry.name);
+      renameButton.setAttribute('aria-haspopup','dialog');
+      renameButton.addEventListener('click',()=>startRename(entry));
       const remove=node('button','Eliminar','part-jump');
       remove.type='button';
       remove.setAttribute('aria-label','Eliminar montaje real: '+entry.name);
@@ -460,13 +505,13 @@ function setupRealCatalog(){
         realSavedName.focus();
         realSavedStatus.textContent=saved?'Montaje real eliminado.':'Eliminado de esta sesión; no se pudo actualizar el guardado.';
       });
-      controls.append(load,compareSaved,copy,remove);
+      controls.append(load,compareSaved,copy,renameButton,remove);
       line.append(info,controls);
       return line;
     }));
     markCurrentRealSaved();
     syncSavedLoadUndo();
-    updateRealBuildDifferenceOptions();
+    updateRealBuildDifferenceOptions(rename);
   }
   realSavedForm.addEventListener('submit',event=>{
     event.preventDefault();

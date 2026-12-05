@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.84 - 5 de diciembre de 2026
+
+- Ya puedes renombrar un montaje guardado sin cargarlo ni cambiar ninguna pieza. El cambio conserva la comparación, la ficha abierta y la opción de deshacer una carga.
+
 ## v1.83 - 5 de diciembre de 2026
 
 - Al cambiar una pieza solo se muestra «Alternativas para otra pieza». Pasar a otra categoría conserva las búsquedas y el montaje. El filtro general vuelve a aparecer al pulsar «Ver todo el catálogo».
