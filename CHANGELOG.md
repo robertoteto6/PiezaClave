@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v0.95 - en desarrollo
+
+- Cada montaje guardado permite desplegar sus ocho piezas y abrir la ficha oficial de la referencia exacta, sin cargar la copia ni alterar el PC actual.
+
 ## v0.94 - en desarrollo
 
 - Si el montaje tiene conflictos y comprobaciones pendientes a la vez, la revisión cuenta cada grupo por separado y permite ir directamente a él sin cambiar las piezas ni la búsqueda.

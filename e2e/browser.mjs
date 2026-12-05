@@ -1466,6 +1466,41 @@ test('las fichas guardadas identifican la caja, las piezas principales y el mont
   await expect(active).toBeVisible();
 });
 
+test('consulta las ocho referencias de una copia sin cargarla',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const saved=catalog.locator('#real-saved');
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
+  const save=saved.getByRole('button',{name:'Guardar montaje real',exact:true});
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  await name.fill('Copia para consultar');await save.press('Enter');
+  await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
+  const current=catalog.locator('#real-build-slots button');
+  const before=await current.allTextContents();
+  const card=saved.locator('li[data-build-name="Copia para consultar"]');
+  const expand=card.locator('summary');
+  await expect(expand).toHaveAccessibleName('Ver las 8 piezas de Copia para consultar');
+  await expect(card.getByRole('link')).toHaveCount(0);
+  await expand.press('Enter');
+  await expect(card.getByRole('link')).toHaveCount(8);
+  await expand.press('Tab');
+  await expect(card.getByRole('link').first()).toBeFocused();
+  const exact=realProducts.find(p=>p.id==='msi-mpg-b650i-edge-wifi');
+  const board=card.getByRole('link',{name:/Ficha oficial de MSI.*B650I/});
+  await expect(board).toHaveAttribute('href',exact.source);
+  await expect(board).toHaveAttribute('target','_blank');
+  expect(await current.allTextContents()).toEqual(before);
+  await name.fill('Otra copia');await save.press('Enter');
+  await expect(card.getByRole('link')).toHaveCount(8);
+  await expect(saved.locator('li[data-build-name="Otra copia"]').getByRole('link')).toHaveCount(0);
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await expand.press('Space');
+  await expect(card.getByRole('link')).toHaveCount(0);
+  await expect(expand).toBeFocused();
+});
+
 test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
   await page.goto(url+'/#real-build-title');
   const catalog=page.getByRole('region',{name:'Componentes reales'});

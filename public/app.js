@@ -803,6 +803,7 @@ function setupRealCatalog(){
     realSavedCopyLink.hidden=true;
     $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
     $('#real-saved-empty').hidden=realSaved.length>0;
+    const expanded=new Set([...realSavedList.children].filter(row=>row.querySelector('.real-saved-parts')?.open).map(row=>row.dataset.buildName));
     realSavedList.replaceChildren(...realSaved.map(entry=>{
       const state=parseRealBuildCode(entry.code), line=node('li','','saved-build-row');
       line.dataset.buildCode=entry.code;
@@ -818,7 +819,23 @@ function setupRealCatalog(){
         pair.append(node('dt',categories[type]),node('dd',partName(realById.get(state[type]))));
         parts.append(pair);
       }
-      info.append(identity,parts);
+      const full=node('details','','real-saved-parts');
+      full.open=expanded.has(entry.name);
+      const disclosure=node('summary','Ver las 8 piezas');
+      disclosure.setAttribute('aria-label','Ver las 8 piezas de '+entry.name);
+      const list=node('dl','','real-saved-parts-list');
+      for(const [type,label] of Object.entries(categories)){
+        const part=realById.get(state[type]), name=partName(part);
+        const row=node('div'), term=node('dt',label), value=node('dd');
+        const official=node('a',name);
+        official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
+        official.setAttribute('aria-label','Ficha oficial de '+name+' (abre otra pestaña)');
+        value.append(official);
+        if(part.reference!==name)value.append(node('small',part.reference,'subtle'));
+        row.append(term,value);list.append(row);
+      }
+      full.append(disclosure,list);
+      info.append(identity,parts,full);
       const controls=node('div','','saved-build-controls');
       const load=node('button','Cargar','part-jump real-saved-load');
       load.type='button';
