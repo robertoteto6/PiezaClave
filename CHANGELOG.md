@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.95 - 5 de diciembre de 2026
+
+- Al comparar montajes guardados o saltar a una pieza que cambia, su título queda por debajo de la barra fija, también con texto ampliado. Volver a la copia no cambia el montaje en uso.
+
 ## v1.94 - 5 de diciembre de 2026
 
 - Al elegir una pieza o deshacer el cambio desde la comparación técnica, la cabecera o el botón con foco quedan visibles. La tabla conserva su posición horizontal y el catálogo mantiene la búsqueda.

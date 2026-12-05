@@ -251,7 +251,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-layout :is(a,button,input,select,summary,[tabindex]){scroll-margin-block-start:82px}
 .real-layout .real-build{top:80px}
 /* Long open panels must be able to scroll past the height of the sidebar. */
-.real-layout .real-build:has(#real-saved[open],#real-output[open]){position:static}
+.real-layout .real-build:has(#real-saved[open],#real-build-difference[open],#real-output[open]){position:static}
 @media(max-width:700px){
   .real-entry-links{align-items:stretch;flex-direction:column;gap:4px;top:0;padding:5px 7px}
   .real-dock-icon{width:26px;height:26px;font-size:.9rem}
@@ -397,7 +397,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-saved summary{cursor:pointer;font-weight:700}
 .real-saved summary span{margin-inline-start:.35em}
 .real-compare-saved-link{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-size:.84rem;text-underline-offset:3px}
-.real-build-difference,#real-build-difference-title{scroll-margin-top:14px}
+.real-build-difference{scroll-margin-top:14px}
 #real-diff-return{min-height:44px;margin-block:7px 2px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
 .real-difference-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
 .real-difference-controls label{display:grid;min-width:0;gap:4px;font-size:.82rem}
@@ -406,7 +406,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-diff-parts{padding:0}
 .real-diff-nav{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
 .real-diff-nav .button{min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
-.real-diff-part-title{margin:0;font-size:.92em;scroll-margin-block-start:18px}
+.real-diff-part-title{margin:0;font-size:.92em}
+#real-build-difference-title,.real-layout .real-diff-part-title{scroll-margin-block-start:max(18px,var(--real-anchor-dock-offset,0px))}
 .real-diff-part-title:focus{outline:2px solid var(--mint);outline-offset:2px;border-radius:3px}
 #real-diff-parts li{padding:7px 0;border-bottom:1px solid var(--line);font-size:.85rem;overflow-wrap:anywhere}
 .real-diff-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 0}

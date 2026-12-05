@@ -371,10 +371,7 @@ function setupRealCatalog(){
         const shortcut=node('button',categories[type],'button muted');
         shortcut.type='button';
         shortcut.setAttribute('aria-controls',heading.id);
-        shortcut.addEventListener('click',()=>{
-          heading.focus({preventScroll:true});
-          heading.scrollIntoView({block:'start'});
-        });
+        shortcut.addEventListener('click',()=>focusSavedDifferenceAnchor(heading));
         shortcuts.push(shortcut);
       }
       item.append(heading,pair);
@@ -408,8 +405,12 @@ function setupRealCatalog(){
       drawRealBuildDifference();
     }
     diffPanel.open=true;
-    diffHeading.focus({preventScroll:true});
-    diffHeading.scrollIntoView({block:'start'});
+    focusSavedDifferenceAnchor(diffHeading);
+  }
+  function focusSavedDifferenceAnchor(target){
+    updateRealAnchorOffset(target);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
   }
   diffLink.addEventListener('click',event=>{event.preventDefault();showSavedComparison(null);});
   diffReturn.addEventListener('click',()=>{
