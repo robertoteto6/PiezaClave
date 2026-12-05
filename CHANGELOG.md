@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.90 - 5 de diciembre de 2026
+
+- En «Monta tu PC», abre el motivo de un conflicto o de una comprobación pendiente desde el aviso de la pieza. Puedes volver al mismo control sin cambiar piezas ni filtros.
+
 ## v1.89 - 5 de diciembre de 2026
 
 - Las tarjetas de «Monta tu PC» señalan las piezas con datos por comprobar, sin confundirlas con conflictos confirmados. Al cambiar una pieza, las etiquetas se actualizan con los resultados del montaje.

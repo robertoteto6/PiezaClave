@@ -23,7 +23,7 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   const q=s=>document.querySelector(s);
   assert.match(document.title,/^PiezaClave\b/);
   assert.equal(q('#real-builder h1').textContent,'Monta tu PC');
-  assert.equal(document.querySelectorAll('#real-build-slots button').length,8);
+  assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8);
   assert.match(q('#real-build-price').textContent,/Total no disponible/);
   assert.equal(document.querySelectorAll('#real-summary .real-price-state').length,8);
   assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent==='Sin precio verificado'));
@@ -52,7 +52,7 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
   try{
     assert.match(preview.window.document.title,/^PiezaClave\b/);
     const d=preview.window.document;
-    assert.equal(d.querySelectorAll('#real-build-slots button').length,8);
+    assert.equal(d.querySelectorAll('#real-build-slots .real-slot').length,8);
     assert.equal(d.querySelector('#demo-precios,#premontados,#budget'),null);
     assert.match(d.querySelector('#real-build-price').textContent,/Total no disponible/);
     d.querySelector('[data-real-preset="am4"]').click();

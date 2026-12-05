@@ -143,6 +143,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-issue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px}
 .real-issue-actions .button{min-height:44px}
 .real-build-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 10px}
+.real-build-slots>li{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+.real-slot-review{width:fit-content;max-width:100%;margin-inline-start:4px;padding:4px 6px;min-height:32px;border:0;border-radius:4px;background:none;text-align:start;font:inherit;font-size:.74rem;line-height:1.2;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}
+.real-slot-review:hover,.real-slot-review:focus-visible{background:#263743}
+.real-review-message{display:block;scroll-margin-block-start:max(16px,var(--real-anchor-dock-offset,0px))}
+.real-review-message:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .real-slot{scroll-margin-block:14px;display:grid;grid-template-rows:auto 1fr auto;gap:5px;min-height:92px;height:100%;width:100%;padding:8px 10px;border:1px solid #435260;border-radius:10px;background:#121b23;color:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}
 .real-slot[aria-describedby]{border-color:#ad7462}
 .real-slot:hover,.real-slot:focus-visible,.real-slot[aria-current=true]{border-color:var(--mint);background:#192830}
