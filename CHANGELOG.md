@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.7 - 5 de diciembre de 2026
+
+- Al pasar de una categoría de alternativas a otra, cada pieza conserva su propia búsqueda y sus filtros hasta salir al catálogo general. Volver a una categoría no cambia el montaje.
+
 ## v1.6 - 5 de diciembre de 2026
 
 - Al navegar a las alternativas de otra pieza, «Deshacer cambio» sigue disponible e indica qué componente recupera. No borra la búsqueda nueva ni cambia las otras piezas.

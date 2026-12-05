@@ -168,6 +168,54 @@ test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirl
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
 
+test('recupera búsquedas y filtros independientes sin cambiar el montaje al volver a una pieza',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const search=page.locator('#real-search'), category=page.locator('#real-category');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  const jump=page.locator('#real-replace-jump');
+  async function switchTo(type){
+    await jump.getByLabel('Alternativas para otra pieza').selectOption(type);
+    await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+    await expect(search).toBeFocused();
+    await expect(category).toHaveValue(type);
+  }
+  await page.locator('#real-slot-ssd').press('Enter');
+  await search.fill('Samsung');
+  const advanced=page.locator('#real-advanced');
+  await showAdvancedFilters(page);
+  const ssdCapacity=page.locator('#real-storage-capacity'), brand=page.locator('#real-brand');
+  await ssdCapacity.selectOption('2000');
+  await brand.selectOption('Samsung');
+  await switchTo('ram');
+  await expect(search).toHaveValue('');
+  await expect(brand).toHaveValue('');
+  await expect(ssdCapacity).toBeHidden();
+  await search.fill('Kingston');
+  await brand.selectOption('Kingston');
+  const ramCapacity=page.locator('#real-ram-capacity');
+  await ramCapacity.selectOption('32');
+
+  await switchTo('ssd');
+  await expect(search).toHaveValue('Samsung');
+  await expect(ssdCapacity).toHaveValue('2000');
+  await expect(brand).toHaveValue('Samsung');
+  await expect(page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Elegir Samsung 990 PRO 1 TB/})).toHaveCount(0);
+  await switchTo('ram');
+  await expect(search).toHaveValue('Kingston');
+  await expect(brand).toHaveValue('Kingston');
+  await expect(ramCapacity).toHaveValue('32');
+  await expect(advanced).toHaveAttribute('open','');
+  expect(await models.allTextContents()).toEqual(before);
+
+  await page.locator('#real-replace-all').press('Enter');
+  await page.locator('#real-slot-ssd').press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(ssdCapacity).toHaveValue('');
+  await expect(brand).toHaveValue('');
+});
+
 test('deshace la última sustitución al explorar otra categoría sin borrar su búsqueda',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#real-replace'), search=page.locator('#real-search');
@@ -2524,7 +2572,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.6');
+  await expect(page.locator('footer')).toContainText('v1.7');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

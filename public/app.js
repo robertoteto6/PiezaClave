@@ -495,6 +495,22 @@ function setupRealCatalog(){
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
   const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
   let jumpContext=null;
+  const alternativeDrafts=new Map();
+  const catalogFilterFields=[search,storage,storageCapacity,psuForm,psuWatts,psuLength,psuCase,
+    boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,ramHeight,caseBoard,
+    caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector,brand,era,compatible,order];
+  function saveAlternativeDraft(type){
+    alternativeDrafts.set(type,{
+      values:catalogFilterFields.map(field=>field.value),
+      selectable:selectable.checked
+    });
+  }
+  function applyAlternativeDraft(type){
+    const draft=alternativeDrafts.get(type);
+    if(!draft){compatible.value='warn';return;}
+    catalogFilterFields.forEach((field,index)=>{field.value=draft.values[index];});
+    selectable.checked=draft.selectable;
+  }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
     option.value=type;
@@ -527,6 +543,7 @@ function setupRealCatalog(){
     if(replacementType && category.value!==replacementType){
       replacementType=null;
       lastSwap=null;
+      alternativeDrafts.clear();
     }
     replacementPanel.hidden=!replacementType;
     jump.hidden=!replacementType;
@@ -1286,11 +1303,15 @@ function setupRealCatalog(){
     showSelection();
   }
   const resetPage=()=>{page=1;showParts();};
-  function clearCatalogFilters({keepSwap=false}={}){
+  function clearCatalogFilters({switchingAlternative=false}={}){
     replacementType=null;
-    if(!keepSwap)lastSwap=null;
-    search.value='';category.value='';storage.value='';storageCapacity.value='';psuForm.value='';psuWatts.value='';psuLength.value='';psuCase.value='';boardSocket.value='';boardMemory.value='';boardForm.value='';ramGeneration.value='';ramCapacity.value='';ramModules.value='';ramHeight.value='';caseBoard.value='';caseGpu.value='';coolingKind.value='';coolerHeight.value='';radiatorSize.value='';gpuLength.value='';gpuConnector.value='';
-    brand.value='';era.value='';selectable.checked=false;compatible.value='';order.value='';
+    if(!switchingAlternative){
+      lastSwap=null;
+      alternativeDrafts.clear();
+    }
+    for(const field of catalogFilterFields)field.value='';
+    category.value='';
+    selectable.checked=false;
     clearSharedPartParam();
   }
   function clearSharedPartParam(){
@@ -1319,11 +1340,12 @@ function setupRealCatalog(){
       focusReplacementSearch();
       return;
     }
-    clearCatalogFilters({keepSwap:true});
+    if(replacementType)saveAlternativeDraft(replacementType);
+    clearCatalogFilters({switchingAlternative:true});
     category.value=type;
     replacementType=type;
     replacementStatus.textContent='';
-    compatible.value='warn';
+    applyAlternativeDraft(type);
     resetPage();focusReplacementSearch();
   }
   $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
