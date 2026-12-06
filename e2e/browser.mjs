@@ -2113,6 +2113,37 @@ test('las fichas guardadas identifican la caja, las piezas principales y el mont
   await expect(active).toBeVisible();
 });
 
+test('las copias guardadas indican cuántas piezas cambiarían antes de cargarlas',async ({page})=>{
+  await page.setViewportSize({width:320,height:590});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const saved=catalog.locator('#real-saved');
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
+  const save=saved.getByRole('button',{name:'Guardar montaje real',exact:true});
+  await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  await name.fill('Mi torre');await save.press('Enter');
+  const tower=saved.locator('li[data-build-name="Mi torre"]');
+  await expect(tower.getByText('En uso',{exact:true})).toBeVisible();
+  await expect(tower.getByText(/piezas? distintas?/)).toHaveCount(0);
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await expect(tower.getByText('4 piezas distintas',{exact:true})).toBeVisible();
+  const load=tower.getByRole('button',{name:'Cargar montaje real: Mi torre'});
+  await expect(load).toHaveAccessibleDescription('4 piezas distintas');
+  await load.press('Enter');
+  await expect(tower.getByText('En uso',{exact:true})).toBeVisible();
+  await expect(load).toHaveAccessibleDescription('En uso');
+  await showAdvancedFilters(catalog);
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('MZ-V9P2T0BW');
+  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  await expect(tower.getByText('1 pieza distinta',{exact:true})).toBeVisible();
+  await expect(load).toHaveAccessibleDescription('1 pieza distinta');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+  await page.reload();
+  await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  await expect(tower.getByText('1 pieza distinta',{exact:true})).toBeVisible();
+});
+
 test('consulta las ocho referencias de una copia sin cargarla',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3602,7 +3633,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.09');
+  await expect(page.locator('footer')).toContainText('v2.10');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

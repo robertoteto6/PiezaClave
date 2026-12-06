@@ -521,7 +521,11 @@ function setupRealCatalog(){
     for(const row of realSavedList.children){
       const active=row.dataset.buildCode===currentCode;
       row.dataset.current=String(active);
-      row.querySelector('.real-saved-current').hidden=!active;
+      const status=row.querySelector('.real-saved-state');
+      const saved=parseRealBuildCode(row.dataset.buildCode);
+      const count=saved?incomingBuildEntries(saved,true).length:0;
+      const label=active?'En uso':count===1?'1 pieza distinta':count+' piezas distintas';
+      if(status.textContent!==label)status.textContent=label;
     }
   }
   const renameDialog=$('#real-rename-dialog'), renameName=$('#real-rename-name'), renameError=$('#real-rename-error');
@@ -570,15 +574,15 @@ function setupRealCatalog(){
     $('#real-saved-count').textContent=realSaved.length+' de '+savedBuildLimit;
     $('#real-saved-empty').hidden=realSaved.length>0;
     const expanded=new Set([...realSavedList.children].filter(row=>row.querySelector('.real-saved-parts')?.open).map(row=>rename&&row.dataset.buildName===rename.before?rename.after:row.dataset.buildName));
-    realSavedList.replaceChildren(...realSaved.map(entry=>{
+    realSavedList.replaceChildren(...realSaved.map((entry,index)=>{
       const state=parseRealBuildCode(entry.code), line=node('li','','saved-build-row');
       line.dataset.buildCode=entry.code;
       line.dataset.buildName=entry.name;
       const info=node('div','','saved-build-info');
       const identity=node('div','','real-saved-identity');
-      const active=node('span','En uso','real-saved-current');
-      active.hidden=true;
-      identity.append(node('strong',entry.name),active);
+      const status=node('span','','real-saved-state');
+      status.id='real-saved-state-'+index;
+      identity.append(node('strong',entry.name),status);
       const parts=node('dl','','real-saved-specs');
       for(const type of ['cpu','gpu','case']){
         const pair=node('div');
@@ -606,6 +610,7 @@ function setupRealCatalog(){
       const load=node('button','Cargar','part-jump real-saved-load');
       load.type='button';
       load.setAttribute('aria-label','Cargar montaje real: '+entry.name);
+      load.setAttribute('aria-describedby',status.id);
       load.addEventListener('click',()=>{
         if(serializeRealBuildCode(chosen)===entry.code){
           realSavedStatus.textContent='Ya estás usando este montaje.';

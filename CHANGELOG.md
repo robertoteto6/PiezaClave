@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.10 - 6 de diciembre de 2026
+
+- Las tarjetas de montajes guardados indican cuántas piezas son distintas de las del montaje actual, sin tener que abrir la comparación ni cargar la copia. Si coinciden las ocho, aparece «En uso».
+
 ## v2.09 - 6 de diciembre de 2026
 
 - Las vistas previas de enlaces y archivos tienen la opción «Solo piezas que cambiarían». Oculta las que ya coinciden, pero deja visibles el resumen y las comprobaciones de compatibilidad. No cambia el montaje.
