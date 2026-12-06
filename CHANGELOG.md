@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.14 - 6 de diciembre de 2026
+
+- El panel de alternativas da más peso a la pieza instalada y a su título. La acción de comparar queda a un lado en escritorio y debajo de la ficha en móvil, con espacio para texto ampliado.
+- «Volver a mi búsqueda» destaca cuando hay una consulta previa y recupera sus filtros, orden y página. «Ver todo el catálogo» sigue abriendo una búsqueda en blanco.
+
 ## v2.13 - 6 de diciembre de 2026
 
 - «Monta tu PC» indica junto a las piezas si está activo un ejemplo y cuál es, o si el montaje ya es personalizado. La etiqueta se actualiza al cambiar, deshacer o recuperar la selección, sin añadir un banner.

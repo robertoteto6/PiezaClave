@@ -180,6 +180,52 @@ test('muestra un solo selector de pieza y recupera el filtro al salir de alterna
   expect(await models.allTextContents()).toEqual(original);
 });
 
+test('vuelve a la búsqueda y página del catálogo tras explorar alternativas',async ({page},testInfo)=>{
+  if(testInfo.project.name==='movil-estrecho')await page.setViewportSize({width:320,height:590});
+  await page.goto(url+'/#catalogo-real');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const search=page.locator('#real-search'), category=page.locator('#real-category'), brand=page.locator('#real-brand'), order=page.locator('#real-order');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  await expect(models).toHaveCount(8);
+  const original=await models.allTextContents();
+  await category.selectOption('cpu');
+  await search.fill('Intel Core');
+  await showAdvancedFilters(catalog);
+  await brand.selectOption('Intel');
+  await order.selectOption('newest');
+  await page.locator('#real-paging [data-page-step="1"]').press('Enter');
+  const pageLabel=page.locator('#real-page-label');
+  await expect(pageLabel).toContainText('Página 2');
+  const firstModel=await page.locator('#real-parts h3').first().textContent();
+  await page.locator('#real-slot-gpu').press('Enter');
+  await expect(search).toHaveValue('');
+  await search.fill('RTX 5070');
+  await page.locator('#real-replace-target').selectOption('ram');
+  await page.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  const back=page.getByRole('button',{name:'Volver a mi búsqueda',exact:true});
+  await expect(back).toBeVisible();
+  await back.press('Enter');
+  await expect(page.locator('#real-replace')).toBeHidden();
+  await expect(search).toHaveValue('Intel Core');
+  await expect(category).toHaveValue('cpu');
+  await expect(brand).toHaveValue('Intel');
+  await expect(order).toHaveValue('newest');
+  await expect(pageLabel).toContainText('Página 2');
+  await expect(pageLabel).toBeFocused();
+  await expect(pageLabel).toBeInViewport();
+  await expect(page.locator('#real-parts h3').first()).toHaveText(firstModel);
+  expect(await models.allTextContents()).toEqual(original);
+  await page.locator('#real-slot-gpu').press('Enter');
+  await expect(back).toBeVisible();
+  await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(category).toHaveValue('');
+  await page.locator('#real-slot-gpu').press('Enter');
+  await expect(back).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirla',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#real-replace');
@@ -3720,7 +3766,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.13');
+  await expect(page.locator('footer')).toContainText('v2.14');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

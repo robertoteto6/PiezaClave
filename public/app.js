@@ -707,6 +707,8 @@ function setupRealCatalog(){
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
   const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
+  const returnToCatalog=$('#real-replace-catalog');
+  let generalCatalogDraft=null;
   const categoryFilter=$('#real-category-filter');
   let jumpContext=null;
   const alternativeDrafts=new Map();
@@ -714,19 +716,18 @@ function setupRealCatalog(){
   const catalogFilterFields=[search,storage,storageCapacity,psuForm,psuWatts,psuLength,psuCase,
     boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,ramHeight,caseBoard,
     caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector,brand,era,compatible,order];
-  function saveAlternativeDraft(type){
-    alternativeDrafts.set(type,{
-      page,
-      values:catalogFilterFields.map(field=>field.value),
-      selectable:selectable.checked
-    });
+  function readCatalogDraft(){
+    return {page,values:catalogFilterFields.map(field=>field.value),selectable:selectable.checked};
+  }
+  function applyCatalogDraft(draft){
+    page=draft.page;
+    catalogFilterFields.forEach((field,index)=>{field.value=draft.values[index];});
+    selectable.checked=draft.selectable;
   }
   function applyAlternativeDraft(type){
     const draft=alternativeDrafts.get(type);
-    page=draft?.page??1;
-    if(!draft){compatible.value=defaultAlternativeCompatibility;return;}
-    catalogFilterFields.forEach((field,index)=>{field.value=draft.values[index];});
-    selectable.checked=draft.selectable;
+    if(draft)applyCatalogDraft(draft);
+    else{page=1;compatible.value=defaultAlternativeCompatibility;}
   }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
@@ -761,12 +762,14 @@ function setupRealCatalog(){
       replacementType=null;
       lastSwap=null;
       alternativeDrafts.clear();
+      generalCatalogDraft=null;
     }
     const backHref=replacementType?'#'+slotId(replacementType):'#real-builder';
     const backLabel=replacementType?'Volver a mi pieza':'Volver al montaje';
     if(dockBack.getAttribute('href')!==backHref)dockBack.setAttribute('href',backHref);
     if(dockBack.textContent!==backLabel)dockBack.textContent=backLabel;
     replacementPanel.hidden=!replacementType;
+    returnToCatalog.hidden=!replacementType||!generalCatalogDraft;
     jump.hidden=!replacementType;
     categoryFilter.hidden=Boolean(replacementType);
     if(jumpContext!==replacementType){
@@ -1636,6 +1639,7 @@ function setupRealCatalog(){
     if(!switchingAlternative){
       lastSwap=null;
       alternativeDrafts.clear();
+      generalCatalogDraft=null;
     }
     category.value='';
     clearFilterValues();
@@ -1670,7 +1674,13 @@ function setupRealCatalog(){
       focusCatalogSearch();
       return;
     }
-    if(replacementType)saveAlternativeDraft(replacementType);
+    if(replacementType)alternativeDrafts.set(replacementType,readCatalogDraft());
+    else{
+      const draft=readCatalogDraft();
+      if(category.value||draft.page>1||draft.selectable||draft.values.some(Boolean)){
+        generalCatalogDraft={...draft,category:category.value,advancedOpen:advanced.open};
+      }
+    }
     clearCatalogFilters({switchingAlternative:true});
     category.value=type;
     replacementType=type;
@@ -1680,6 +1690,17 @@ function setupRealCatalog(){
     if(page>1)focusCatalogPage();
     else focusCatalogSearch();
   }
+  returnToCatalog.addEventListener('click',()=>{
+    if(!replacementType||!generalCatalogDraft)return;
+    const draft=generalCatalogDraft;
+    clearCatalogFilters();
+    category.value=draft.category;
+    advanced.open=draft.advancedOpen;
+    applyCatalogDraft(draft);
+    showParts();
+    if(page>1)focusCatalogPage();
+    else focusCatalogSearch();
+  });
   $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
   function undoReplacement(comparisonId=null){
     if(!lastSwap)return;
