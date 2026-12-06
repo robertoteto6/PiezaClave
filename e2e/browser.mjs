@@ -97,7 +97,7 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   expect(grid).toEqual({columns:isMobile?2:4,fits:true,tapTargets:true,categoryLabelsFit:true});
   const gpu=slots.getByRole('button',{name:/Cambiar Tarjeta gráfica/});
   await expect(gpu).toContainText('RTX 5070');
-  await expect(gpu.getByText('Cambiar ↗',{exact:true})).toBeVisible();
+  await expect(gpu.getByText('Cambiar',{exact:true})).toBeVisible();
   await gpu.press('Enter');
   await expect(gpu).toHaveAttribute('aria-current','true');
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
@@ -434,7 +434,15 @@ test('cada aviso de pieza abre su comprobación exacta y permite volver',async (
   await page.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
   const models=slots.locator('.real-slot-model');
   const original=await models.allTextContents();
+  expect(await slots.locator('.real-slot').evaluateAll(cards=>cards.every(card=>{
+    const model=card.querySelector('.real-slot-model');
+    const footer=card.querySelector('.real-slot-footer');
+    return card.scrollWidth<=card.clientWidth+1&&card.scrollHeight<=card.clientHeight+1&&
+      model.getBoundingClientRect().bottom<=footer.getBoundingClientRect().top&&
+      parseFloat(getComputedStyle(model).fontSize)>parseFloat(getComputedStyle(card.querySelector('.real-slot-top')).fontSize);
+  }))).toBe(true);
   for(const [shortcut,kind] of [[gpu,'warning'],[cpu,'issue']]){
+    expect(await shortcut.evaluate(el=>el.offsetHeight>=44&&el.scrollWidth<=el.clientWidth+1)).toBe(true);
     const target=page.locator('#'+await shortcut.getAttribute('aria-controls'));
     await expect(target).toHaveAttribute('id',new RegExp('^real-review-'+kind+'-'));
     await expect(target).toContainText(kind==='warning'?'Comprueba que la gráfica y su conector':'zócalos distintos');
@@ -3766,7 +3774,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.14');
+  await expect(page.locator('footer')).toContainText('v2.15');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

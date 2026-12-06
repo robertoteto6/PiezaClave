@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.15 - 6 de diciembre de 2026
+
+- Rediseño de las ocho tarjetas de «Monta tu PC»: el modelo gana tamaño, los iconos ayudan a identificar las piezas y «Cambiar» ocupa una franja clara en cada tarjeta. Los avisos de compatibilidad tienen su propio botón con más espacio para pulsar.
+- Se conserva el montaje y la navegación con teclado; el texto puede crecer sin ocultar el modelo.
+
 ## v2.14 - 6 de diciembre de 2026
 
 - El panel de alternativas da más peso a la pieza instalada y a su título. La acción de comparar queda a un lado en escritorio y debajo de la ficha en móvil, con espacio para texto ampliado.

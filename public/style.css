@@ -145,19 +145,26 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-issue-actions .button{min-height:44px}
 .real-build-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 10px}
 .real-build-slots>li{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
-.real-slot-review{width:fit-content;max-width:100%;margin-inline-start:4px;padding:4px 6px;min-height:32px;border:0;border-radius:4px;background:none;text-align:start;font:inherit;font-size:.74rem;line-height:1.2;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}
-.real-slot-review:hover,.real-slot-review:focus-visible{background:#263743}
+.real-slot-review{display:flex;align-items:center;width:100%;max-width:100%;min-height:44px;margin-block-start:4px;padding:4px 8px;border:1px solid #735449;border-radius:8px;background:#28221f;text-align:start;font:inherit;font-size:.76rem;line-height:1.2;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}
+.real-slot-review[hidden]{display:none}
+.real-slot-review:hover,.real-slot-review:focus-visible{background:#393028;border-color:var(--warn)}
 .real-review-message{display:block;scroll-margin-block-start:max(16px,var(--real-anchor-dock-offset,0px))}
 .real-review-message:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-.real-slot{scroll-margin-block:14px;display:grid;grid-template-rows:auto 1fr auto;gap:5px;min-height:92px;height:100%;width:100%;padding:8px 10px;border:1px solid #435260;border-radius:10px;background:#121b23;color:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}
+.real-slot{--slot-icon:#70e8cf;--slot-tile:#203b3d;scroll-margin-block:14px;display:grid;grid-template-rows:auto 1fr auto;gap:7px;min-height:100px;height:100%;width:100%;padding:10px 12px 6px;border:1px solid #455765;border-radius:12px;background:linear-gradient(145deg,#1d2b37,#131c25 75%);color:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}
+.real-slot:is([data-type=gpu],[data-type=ssd]){--slot-icon:#a4cafb;--slot-tile:#263950}
+.real-slot:is([data-type=board],[data-type=ram]){--slot-icon:#cfc1ff;--slot-tile:#39334f}
+.real-slot:is([data-type=psu],[data-type=cooler]){--slot-icon:#ffcf9c;--slot-tile:#47392e}
 .real-slot[aria-describedby]{border-color:#ad7462}
-.real-slot:hover,.real-slot:focus-visible,.real-slot[aria-current=true]{border-color:var(--mint);background:#192830}
+.real-slot:hover,.real-slot:focus-visible,.real-slot[aria-current=true]{border-color:var(--mint);background:linear-gradient(145deg,#213b41,#172730 75%)}
+.real-slot:focus-visible,.real-slot-review:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .real-slot[aria-current=true]{box-shadow:inset 3px 0 var(--mint)}
-.real-slot-top{display:flex;align-items:center;gap:6px;line-height:1.2;font-size:.76rem;color:var(--sub)}
-.real-slot-icon{width:24px;height:24px;flex:none;padding:3px;border-radius:6px;background:#263743;color:var(--mint);fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-.real-slot-model{font-size:.88rem;line-height:1.24}
-.real-slot-footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;font-size:.74rem;line-height:1.2}
-.real-slot-action{color:var(--mint);font-weight:700;white-space:nowrap}
+.real-slot-top{display:flex;align-items:center;gap:7px;line-height:1.2;font-size:.79rem;font-weight:650;color:var(--sub)}
+.real-slot-icon{width:26px;height:26px;flex:none;padding:4px;border-radius:7px;background:var(--slot-tile);color:var(--slot-icon);fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.real-slot-model{min-width:0;color:#f4f7fb;font-size:.97rem;font-weight:740;line-height:1.24}
+.real-slot-footer{display:block;border-top:1px solid #435766;padding-block-start:4px;font-size:.75rem;line-height:1.2}
+.real-slot-action{display:flex;justify-content:space-between;align-items:center;gap:4px;color:var(--mint);font-weight:700}
+.real-slot-arrow{display:grid;place-items:center;flex:none;width:1.5em;height:1.5em;border-radius:4px;background:#20383e}
+.real-slot:hover .real-slot-arrow,.real-slot:focus-visible .real-slot-arrow,.real-slot[aria-current=true] .real-slot-arrow{background:var(--mint);color:#102321}
 .real-slot-status{color:#ffb59e;font-weight:650}
 .real-slot-status[data-level=pending]{color:var(--warn)}
 .real-builder-presets{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);color:var(--sub)}
@@ -196,10 +203,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-catalog-anchor{scroll-margin-top:12px}
 @media(max-width:750px){
   .real-build-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .real-slot{padding:7px 8px}
-  .real-slot-icon{width:21px;height:21px}
-  .real-slot-top,.real-slot-footer{font-size:.72rem}
-  .real-slot-model{font-size:.83rem}
+  .real-slot{gap:6px;padding:7px 8px 5px}
+  .real-slot-icon{width:22px;height:22px;padding:3px}
+  .real-slot-top,.real-slot-footer{font-size:.74rem}
+  .real-slot-model{font-size:.89rem}
 }
 @media(max-width:540px){
   .real-build-slots{grid-template-columns:repeat(auto-fit,minmax(min(max(7.5rem,calc((100% - 8px)/2)),100%),1fr))}
@@ -207,7 +214,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 @media(max-width:360px){
   .real-slot{padding-inline:7px}
   .real-slot-top{gap:4px}
-  .real-slot-icon{width:17px;height:17px;padding:2px}
+  .real-slot-icon{width:20px;height:20px;padding:3px}
 }
 .real-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;align-items:start}
 .real-browser{min-width:0}
