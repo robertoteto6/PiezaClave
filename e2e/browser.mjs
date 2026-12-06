@@ -1311,6 +1311,32 @@ test('comparación técnica: conserva tres fichas entre búsquedas y actualiza l
   await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(panel).toBeHidden();
 });
+test('la comparación distingue los controles de la tabla y los mantiene usables con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const search=page.locator('#real-search');
+  for(const [ref,id] of [['100-100001015BOX','ryzen-7600'],['100-100000927BOX','ryzen-5600']]){
+    await search.fill(ref);
+    await page.locator('[data-compare-id="'+id+'"]').press('Enter');
+  }
+  await page.locator('#real-compare-jump').press('Enter');
+  const panel=page.getByRole('region',{name:/Comparación técnica/});
+  await expect(panel.getByRole('heading')).toBeFocused();
+  const only=panel.getByRole('checkbox',{name:'Solo diferencias de especificación'});
+  await only.press('Space');
+  await expect(only).toBeChecked();
+  await expect(only).toBeFocused();
+  await expect(panel.getByRole('row',{name:/Zócalo/})).toBeVisible();
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await panel.evaluate(el=>{
+    const tools=el.querySelector('.real-compare-tools').getBoundingClientRect();
+    const header=el.querySelector('.real-compare-header').getBoundingClientRect();
+    const table=el.querySelector('#real-compare-table').getBoundingClientRect();
+    return header.bottom<=tools.top&&tools.bottom<=table.top&&
+      document.documentElement.scrollWidth<=innerWidth&&
+      [...el.querySelectorAll('.real-compare-actions button:not([hidden]), #real-compare-differences-label')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
+  })).toBe(true);
+});
+
 test('cerrar la comparación recupera la última ficha si sigue entre los resultados',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3887,7 +3913,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.20');
+  await expect(page.locator('footer')).toContainText('v2.21');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.20">
-  <script type="module" src="/app.js?v=2.20"></script>
+  <link rel="stylesheet" href="/style.css?v=2.21">
+  <script type="module" src="/app.js?v=2.21"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -269,24 +269,28 @@
             </div>
             <section class="real-comparison" id="real-comparison" aria-labelledby="real-comparison-title" hidden>
               <div class="real-compare-header">
-                <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
+                <div class="real-compare-intro">
+                  <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
+                  <p class="subtle" id="real-compare-note">Compara las especificaciones y su compatibilidad con tu montaje. No cambia tus piezas ni estima precios o rendimiento.</p>
+                </div>
                 <div class="real-compare-actions">
                   <button type="button" class="button muted" id="real-compare-share" hidden>Copiar enlace de comparación</button>
                   <button type="button" class="button muted" id="real-compare-clear">Vaciar comparación</button>
                   <button type="button" class="button muted" id="real-compare-close">Cerrar</button>
                 </div>
               </div>
-              <p class="subtle" id="real-compare-note">Compara las fichas y las comprobaciones básicas con tu montaje actual. No cambia tu selección ni estima precios o rendimiento.</p>
               <p class="subtle" id="real-compare-share-status" role="status"></p>
               <input id="real-compare-share-link" type="url" aria-label="Enlace a la comparación de piezas" readonly hidden>
-              <label class="real-compare-differences" id="real-compare-differences-label" hidden>
-                <input type="checkbox" id="real-compare-differences"> Solo diferencias de especificación
-              </label>
-              <div class="real-compare-nav" id="real-compare-nav" role="group" aria-label="Desplazar columnas de la comparación" hidden>
-                <label class="real-compare-column-label" for="real-compare-column">Ir a una pieza<select id="real-compare-column" aria-controls="real-compare-table"></select></label>
-                <button type="button" class="button muted" id="real-compare-current" aria-controls="real-compare-table" hidden>Ir a mi pieza</button>
-                <button type="button" class="button muted" id="real-compare-left" aria-label="Desplazar tabla a la izquierda" aria-controls="real-compare-table">←</button>
-                <button type="button" class="button muted" id="real-compare-right" aria-label="Desplazar tabla a la derecha" aria-controls="real-compare-table">→</button>
+              <div class="real-compare-tools">
+                <label class="real-compare-differences" id="real-compare-differences-label" hidden>
+                  <input type="checkbox" id="real-compare-differences"> Solo diferencias de especificación
+                </label>
+                <div class="real-compare-nav" id="real-compare-nav" role="group" aria-label="Desplazar columnas de la comparación" hidden>
+                  <label class="real-compare-column-label" for="real-compare-column">Ir a una pieza<select id="real-compare-column" aria-controls="real-compare-table"></select></label>
+                  <button type="button" class="button muted" id="real-compare-current" aria-controls="real-compare-table" hidden>Ir a mi pieza</button>
+                  <button type="button" class="button muted" id="real-compare-left" aria-label="Desplazar tabla a la izquierda" aria-controls="real-compare-table">←</button>
+                  <button type="button" class="button muted" id="real-compare-right" aria-label="Desplazar tabla a la derecha" aria-controls="real-compare-table">→</button>
+                </div>
               </div>
               <div class="real-compare-scroll" id="real-compare-table" role="region" aria-label="Tabla de especificaciones" tabindex="0"></div>
             </section>
@@ -446,7 +450,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.20 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.21 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

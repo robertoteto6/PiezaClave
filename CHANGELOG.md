@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.21 - 6 de diciembre de 2026
+
+- Rediseña la comparación técnica: el título y la explicación quedan juntos, y el filtro de diferencias y los controles para ir a una pieza tienen su propio panel sobre la tabla.
+- Las filas alternan el fondo para poder seguir la misma especificación entre columnas. Se conserva la etiqueta de la pieza montada y la navegación con teclado.
+
 ## v2.20 - 6 de diciembre de 2026
 
 - El buscador del catálogo gana protagonismo, con un campo ancho y un icono que lo distingue del selector de pieza y los filtros avanzados.
