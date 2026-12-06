@@ -371,6 +371,11 @@ function setupRealCatalog(){
       updateRealAnchorOffset(panel.querySelector('summary'));
     });
   }
+  $('#real-saved-file-jump').addEventListener('click',event=>{
+    if(!isPlainLinkActivation(event))return;
+    $('#real-output').open=true;
+    updateRealAnchorOffset($('#real-file-choose'));
+  });
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
   const diffPanel=$('#real-build-difference'), diffLink=$('#real-compare-saved-link');

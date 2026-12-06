@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.11 - 6 de diciembre de 2026
+
+- «Recuperar desde un archivo» lleva desde los montajes guardados directamente al control para abrir una copia. En móvil, queda visible bajo la barra fija y conserva el flujo de revisión antes de aplicar cambios.
+
 ## v2.10 - 6 de diciembre de 2026
 
 - Las tarjetas de montajes guardados indican cuántas piezas son distintas de las del montaje actual, sin tener que abrir la comparación ni cargar la copia. Si coinciden las ocho, aparece «En uso».

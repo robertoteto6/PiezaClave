@@ -2563,6 +2563,37 @@ test('los accesos a guardar y exportar quedan bajo la barra fija con texto ampli
   expect(await models.allTextContents()).toEqual(original);
 });
 
+test('mis montajes enlaza directamente al selector de archivos sin cambiar piezas',async ({page})=>{
+  await page.setViewportSize({width:320,height:590});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  const shortcut=page.getByRole('link',{name:'Recuperar desde un archivo',exact:true});
+  await expect(shortcut).toBeVisible();
+  await shortcut.press('Enter');
+  const choose=page.getByRole('button',{name:'Abrir archivo de montaje',exact:true});
+  await expect(page).toHaveURL(/#real-file-choose$/);
+  await expect(choose).toBeFocused();
+  await expect.poll(()=>choose.evaluate(el=>{
+    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
+  })).toBe(true);
+  const dialog=page.waitForEvent('filechooser');
+  await choose.press('Enter');
+  await (await dialog).setFiles({
+    name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))
+  });
+  const preview=page.getByRole('region',{name:'Revisa las piezas del archivo'});
+  await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
+  await preview.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
+  await expect(choose).toBeFocused();
+  expect(await slots.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('los accesos a comprobaciones mantienen visible y enfocado el título del montaje',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -3633,7 +3664,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.10');
+  await expect(page.locator('footer')).toContainText('v2.11');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
