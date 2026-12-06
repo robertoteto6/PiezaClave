@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.33 - 6 de diciembre de 2026
+
+- Separa «Alternativas para otra pieza» de los filtros del catálogo y aclara que cambiar de categoría no modifica el montaje.
+- El selector y su botón se apilan cuando falta espacio; al volver a una pieza se conserva la búsqueda.
+
 ## v2.32 - 6 de diciembre de 2026
 
 - Unifica los encabezados desplegables de la revisión: piezas, espacio en la caja, montajes guardados y exportación tienen iconos propios y un indicador común de apertura.

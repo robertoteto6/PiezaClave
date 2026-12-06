@@ -244,12 +244,18 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-candidate-badge[data-level=pending]{background:#29251f;color:var(--warn)}
 .real-replace-status:not(:empty){margin-top:5px}
 .real-replace-actions{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;margin-top:4px}
-.real-replace-jump{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:end;margin-top:8px}
-.real-filters .real-replace-jump label{display:block;grid-column:1/-1;color:var(--sub);font-size:.8rem}
+.real-replace-jump{flex:1 1 100%;display:grid;min-width:0;gap:8px;margin:0;padding:clamp(8px,1.4vw,12px);border:1px solid #40565f;border-radius:10px;background:#101a22}
 .real-replace-jump[hidden]{display:none}
+.real-replace-jump-head{display:flex;align-items:flex-start;gap:7px;min-width:0}
+.real-replace-jump-head svg{flex:none;width:24px;height:24px;padding:4px;border-radius:6px;background:#283744;color:#c5ddec}
+.real-replace-jump-copy{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.real-filters .real-replace-jump label{display:block;color:#eaf1f3;font-size:.88rem;font-weight:720;line-height:1.26}
+.real-replace-jump-copy p{margin:3px 0 0;color:var(--sub);font-size:.77rem;line-height:1.36}
+.real-replace-jump-controls{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .real-filters .real-replace-jump select,.real-filters .real-replace-jump button{min-width:0;min-height:44px;max-inline-size:100%}
-.real-replace-jump button{white-space:normal;overflow-wrap:anywhere}
-@media(max-width:360px){.real-replace-jump{grid-template-columns:minmax(0,1fr)}}
+.real-replace-jump select{flex:2 1 10em;text-overflow:ellipsis}
+.real-replace-jump .button{flex:1 1 8em;border-color:#587771;background:#1a302d;color:#ddf4ed;white-space:normal;overflow-wrap:anywhere}
+.real-replace-jump .button:hover{border-color:var(--mint);background:#285247}
 .real-replace-actions a,.real-replace-actions button{min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
 #real-replace-review{padding:7px 9px;background:#24413d;color:var(--mint);border-color:#477268;text-decoration:none}
 .real-current-compare{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}

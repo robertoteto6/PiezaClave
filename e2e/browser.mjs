@@ -236,6 +236,30 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
   await expect(search).not.toHaveAttribute('aria-describedby',/real-replace/);
 });
 
+test('el selector de otra pieza se distingue de los filtros con letra ampliada',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url+'/#real-builder');
+  await page.locator('#real-slot-gpu').press('Enter');
+  const search=page.locator('#real-search');
+  const panel=page.locator('#real-replace-jump');
+  const picker=panel.getByRole('combobox',{name:'Alternativas para otra pieza',exact:true});
+  await expect(picker).toHaveAccessibleDescription('Tu montaje no cambia y puedes retomar la búsqueda anterior.');
+  await search.fill('RTX 5070');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await panel.evaluate(el=>{
+    const help=el.querySelector('.real-replace-jump-head').getBoundingClientRect();
+    const [picker,go]=[...el.querySelectorAll('select,button')].map(e=>e.getBoundingClientRect());
+    return help.bottom<=picker.top&&picker.bottom<=go.top&&Math.abs(picker.width-go.width)<1&&
+      picker.height>=44&&go.height>=44&&go.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth;
+  })).toBe(true);
+  await search.press('Tab');
+  await expect(picker).toBeFocused();
+  await picker.selectOption('ram');
+  await panel.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(page.locator('#real-replace-title')).toContainText('RAM');
+});
+
 test('muestra un solo selector de pieza y recupera el filtro al salir de alternativas',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const filter=page.getByRole('combobox',{name:'Tipo de pieza',exact:true});
@@ -4043,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.32');
+  await expect(page.locator('footer')).toContainText('v2.33');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
