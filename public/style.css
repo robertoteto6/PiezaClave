@@ -344,10 +344,22 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-empty-action{min-height:44px;text-align:left;white-space:normal}
 #real-compare-share-status:empty{display:none}
 #real-compare-share-link{width:100%;margin-bottom:10px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
-.real-paging{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.81rem}
+.real-paging{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin:10px 0;padding:clamp(6px,1vw,10px);min-width:0;border:1px solid #40565f;border-radius:10px;background:#141e27;font-size:.81rem}
 .real-paging[hidden]{display:none}
-.real-paging button:disabled{opacity:.5;cursor:default}
-.real-paging-bottom button{min-height:44px}
+.real-paging [data-page-label]{justify-self:center;max-inline-size:100%;padding:.28em .62em;border-radius:999px;background:#21343e;color:#edf6f3;text-align:center;font-weight:720;line-height:1.28;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.real-paging [data-page-step]{min-height:44px;min-width:0;max-inline-size:100%;padding:5px .72em;white-space:normal;overflow-wrap:anywhere;font-size:inherit;line-height:1.2}
+.real-paging [data-page-step="-1"]{justify-self:start}
+.real-paging [data-page-step="1"]{justify-self:end}
+.real-paging [data-page-step="1"]:not(:disabled){border-color:#6fa598;background:#1a3b33;color:#d4f5ea}
+.real-paging [data-page-step="1"]:not(:disabled):hover{background:#285247}
+.real-paging [data-page-step]:disabled{opacity:.55;cursor:default}
+.real-page-arrow{font-weight:750}
+@media(max-width:540px){
+  .real-paging{grid-template-columns:repeat(auto-fit,minmax(min(100%,10em),1fr))}
+  .real-paging [data-page-label]{grid-column:1/-1;grid-row:1}
+  .real-paging [data-page-step]{justify-self:stretch}
+  .real-page-arrow{display:none}
+}
 #real-back-to-search{min-height:44px;margin-block:8px 0;max-inline-size:100%;overflow-wrap:anywhere}
 .real-compare-bar,.real-compare-header,.real-compare-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .real-compare-bar{margin:8px 0}

@@ -1118,6 +1118,33 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await expect(end).toBeHidden();
 });
 
+test('la página actual es legible y ambos botones encajan con texto ampliado',async ({page})=>{
+  await page.setViewportSize({width:320,height:620});
+  await page.goto(url+'/#catalogo-real');
+  const search=page.locator('#real-search');
+  await search.fill('RTX');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  for(const id of ['#real-paging','#real-paging-bottom']){
+    const nav=page.locator(id);
+    await expect(nav.locator('[data-page-label]')).toHaveText(/^Página 1 de /);
+    await expect(nav.getByRole('button',{name:'Anterior',exact:true})).toBeDisabled();
+    expect(await nav.evaluate(el=>{
+      const label=el.querySelector('[data-page-label]').getBoundingClientRect();
+      const buttons=[...el.querySelectorAll('button')];
+      const [a,b]=buttons.map(button=>button.getBoundingClientRect());
+      return label.bottom<=a.top&&a.bottom<=b.top&&Math.abs(a.width-b.width)<1&&
+        buttons.every(button=>button.offsetHeight>=44&&button.scrollWidth<=button.clientWidth+1)&&
+        document.documentElement.scrollWidth<=innerWidth;
+    })).toBe(true);
+  }
+  await page.locator('#real-paging-bottom').getByRole('button',{name:'Siguiente',exact:true}).press('Enter');
+  const current=page.locator('#real-page-label');
+  await expect(current).toHaveText(/^Página 2 de /);
+  await expect(current).toBeFocused();
+  await expect(current).toBeInViewport();
+  await expect(search).toHaveValue('RTX');
+});
+
 test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaje',async ({page,isMobile})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
@@ -3990,7 +4017,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.30');
+  await expect(page.locator('footer')).toContainText('v2.31');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

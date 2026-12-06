@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.31 - 6 de diciembre de 2026
+
+- Rediseña la navegación al principio y al final del catálogo: distingue la página actual, el avance y las acciones no disponibles.
+- En móvil, coloca el indicador sobre los dos botones de cambio de página y conserva el foco, la búsqueda y el montaje.
+
 ## v2.30 - 6 de diciembre de 2026
 
 - Agrupa los filtros activos en un panel con contador, separa el nombre y valor de cada filtro y deja visible cómo quitarlo.
