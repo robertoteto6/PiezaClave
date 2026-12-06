@@ -2182,6 +2182,29 @@ test('el estado sin resultados amplía solo la compatibilidad o la búsqueda',as
   await expect(filter).toHaveValue('warn');
   await expect(current).toHaveText(original);
 });
+test('el mensaje sin resultados distingue la explicación de los botones con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const search=page.locator('#real-search');
+  const results=page.locator('.real-results-bar');
+  await search.fill('referencia-que-no-existe-piezaclave');
+  await expect(results).toHaveAttribute('data-empty','');
+  await expect(results.locator('.real-empty-title')).toHaveText('No hay modelos que coincidan.');
+  await expect(results.locator('.real-empty-detail')).toContainText('sin quitar los filtros');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await results.evaluate(el=>{
+    const title=el.querySelector('.real-empty-title').getBoundingClientRect();
+    const detail=el.querySelector('.real-empty-detail').getBoundingClientRect();
+    const action=el.querySelector('#real-empty-action');
+    return title.bottom<=detail.top&&detail.bottom<=action.getBoundingClientRect().top&&
+      action.offsetHeight>=44&&action.scrollWidth<=action.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth;
+  })).toBe(true);
+  await results.getByRole('button',{name:'Borrar solo la búsqueda',exact:true}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(results).not.toHaveAttribute('data-empty','');
+  await expect(results.getByRole('status')).toContainText('modelos documentados');
+  await expect(results.locator('.real-empty-title')).toHaveCount(0);
+});
+
 test('sin resultados al buscar una referencia propone quitar solo el filtro que la excluye',async ({page,isMobile})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
@@ -3939,7 +3962,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.22');
+  await expect(page.locator('footer')).toContainText('v2.23');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

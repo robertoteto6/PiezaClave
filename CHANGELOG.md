@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.23 - 6 de diciembre de 2026
+
+- Cuando no hay resultados, el catálogo separa el motivo de la solución y destaca el ajuste que permite seguir buscando sin limpiar todo.
+- Solo se destaca la acción específica cuando existe. Se conservan los filtros, el foco y el montaje según la acción elegida, también con texto ampliado.
+
 ## v2.22 - 6 de diciembre de 2026
 
 - Las tarjetas de «Mis montajes» destacan nombre, estado y piezas principales. «Cargar» y «Comparar» ocupan una fila propia; compartir, renombrar o eliminar quedan separados.

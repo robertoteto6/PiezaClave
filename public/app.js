@@ -1560,17 +1560,17 @@ function setupRealCatalog(){
     const offset=(page-1)*realPageSize;
     const visible=matches.slice(offset,offset+realPageSize);
     let result=matches.length+(matches.length===1?' modelo documentado.':' modelos documentados.');
-    let action='', actionLabel='';
+    let action='', actionLabel='', emptyDetail='';
     if(!matches.length){
       if(mode&&found.length){
         const recoverable=mode==='strict'?found.filter(part=>checkCandidate(part.id)?.issues.length===0).length:0;
-        result='No hay modelos que pasen el filtro de compatibilidad. ';
+        result='No hay modelos que pasen el filtro de compatibilidad.';
         if(recoverable){
-          result+=recoverable===1?'Una ficha no tiene conflictos detectados, pero quedan datos por comprobar.':
+          emptyDetail=recoverable===1?'Una ficha no tiene conflictos detectados, pero quedan datos por comprobar.':
             recoverable+' fichas no tienen conflictos detectados, pero quedan datos por comprobar.';
           action='warn';actionLabel='Mostrar fichas con avisos';
         }else{
-          result+=found.length===1?'Puedes consultar la ficha excluida y sus avisos.':
+          emptyDetail=found.length===1?'Puedes consultar la ficha excluida y sus avisos.':
             'Puedes consultar las '+found.length+' fichas excluidas y sus avisos.';
           action='all';actionLabel='Ver también fichas excluidas';
         }
@@ -1579,22 +1579,30 @@ function setupRealCatalog(){
           filterRealParts(search.value,category.value,{...filters,[key]:''}).some(passes));
         if(narrower){
           const label=narrower==='brand'?'marca':'año';
-          result='No hay modelos con estos filtros. Quitar el filtro de '+label+' recupera resultados sin borrar tu búsqueda.';
+          result='No hay modelos con estos filtros.';
+          emptyDetail='Quitar el filtro de '+label+' recupera resultados sin borrar tu búsqueda.';
           action=narrower;actionLabel='Quitar solo el filtro de '+label;
         }else{
-          result='No hay modelos que coincidan. Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
+          result='No hay modelos que coincidan.';
+          emptyDetail='Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
           action='query';actionLabel='Borrar solo la búsqueda';
         }
       }else{
-        result=replacementType&&category.value===replacementType
-          ?'No hay modelos con estos filtros. Quita un filtro activo o restablece los filtros de esta pieza.'
-          :'No hay modelos con estos filtros. Quita un filtro activo o limpia todos para ampliar los resultados.';
+        result='No hay modelos con estos filtros.';
+        emptyDetail=replacementType&&category.value===replacementType
+          ?'Quita un filtro activo o restablece los filtros de esta pieza.'
+          :'Quita un filtro activo o limpia todos para ampliar los resultados.';
       }
     }
     emptyAction.hidden=!action;
     emptyAction.dataset.action=action;
     emptyAction.textContent=actionLabel;
-    results.textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
+    results.parentElement.toggleAttribute('data-empty',!matches.length);
+    if(emptyDetail){
+      results.replaceChildren(node('strong',result,'real-empty-title'),' ',node('span',emptyDetail,'real-empty-detail'));
+    }else{
+      results.textContent=result+(pages>1?' Mostrando '+(offset+1)+'–'+(offset+visible.length)+'.':'');
+    }
     for(const {nav,label,previous,next} of pagers){
       nav.hidden=pages===1;
       label.textContent='Página '+page+' de '+pages;
