@@ -704,6 +704,7 @@ function setupRealCatalog(){
   const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const dockBack=$('#real-dock-back');
+  const dockBackLong=dockBack.querySelector('.real-dock-label'),dockBackShort=dockBack.querySelector('.real-dock-short');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
   const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
@@ -767,7 +768,11 @@ function setupRealCatalog(){
     const backHref=replacementType?'#'+slotId(replacementType):'#real-builder';
     const backLabel=replacementType?'Volver a mi pieza':'Volver al montaje';
     if(dockBack.getAttribute('href')!==backHref)dockBack.setAttribute('href',backHref);
-    if(dockBack.textContent!==backLabel)dockBack.textContent=backLabel;
+    if(dockBackLong.textContent!==backLabel){
+      dockBack.setAttribute('aria-label',backLabel);
+      dockBackLong.textContent=backLabel;
+      dockBackShort.textContent=replacementType?'Mi pieza':'Montaje';
+    }
     replacementPanel.hidden=!replacementType;
     returnToCatalog.hidden=!replacementType||!generalCatalogDraft;
     jump.hidden=!replacementType;

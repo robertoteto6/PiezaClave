@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.19 - 6 de diciembre de 2026
+
+- La barra fija de «Mi montaje» deja más espacio al catálogo en móvil: mantiene el estado a la vista y acorta los rótulos de los dos accesos sin encoger el área de pulsación.
+- Los nombres accesibles y el foco al volver al montaje o abrir la revisión siguen describiendo el destino. Probado con texto ampliado y teclado.
+
 ## v2.18 - 6 de diciembre de 2026
 
 - Rediseño de las fichas del catálogo: categoría y referencia separadas, compatibilidad junto al nombre de la alternativa y «Elegir» como acción principal. La ficha oficial y las dos formas de comparar siguen disponibles.

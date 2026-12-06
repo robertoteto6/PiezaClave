@@ -83,12 +83,29 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
   const geometry=await dock.evaluate(el=>({width:el.scrollWidth,client:el.clientWidth,top:el.getBoundingClientRect().top}));
   expect(geometry.width).toBeLessThanOrEqual(geometry.client+1);
   expect(geometry.top).toBeLessThan(30);
-  await dock.getByRole('link',{name:'Ver comprobaciones',exact:true}).click();
+  await dock.getByRole('link',{name:'Revisar el montaje',exact:true}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
   await expect(catalog.getByRole('heading',{name:'Comprueba tu montaje'})).toBeInViewport();
   await expect(search).toHaveValue('RTX 5070');
   await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
+test('la barra del montaje conserva sus dos accesos sin tapar la revisión con letra grande',async ({page,isMobile})=>{
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await page.locator('#real-slot-gpu').press('Enter');
+  const dock=page.getByRole('navigation',{name:'Accesos del catálogo real'});
+  const backward=dock.getByRole('link',{name:'Volver a mi pieza',exact:true});
+  const review=dock.getByRole('link',{name:'Revisar el montaje',exact:true});
+  await expect(backward).toHaveAttribute('href','#real-slot-gpu');
+  await expect(backward.locator(isMobile?'.real-dock-short':'.real-dock-label')).toBeVisible();
+  expect(await dock.evaluate(el=>({height:el.offsetHeight,links:[...el.querySelectorAll('a')].every(a=>a.offsetHeight>=44&&a.scrollWidth<=a.clientWidth+1),fits:el.scrollWidth<=el.clientWidth+1}))).toMatchObject({height:expect.any(Number),links:true,fits:true});
+  if(isMobile)expect((await dock.boundingBox()).height).toBeLessThanOrEqual(125);
+  await review.press('Enter');
+  const heading=page.getByRole('heading',{name:'Comprueba tu montaje'});
+  await expect(heading).toBeFocused();
+  await expect.poll(()=>heading.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.real-entry-links').getBoundingClientRect().bottom-1)).toBe(true);
+});
+
 test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await page.goto(url);
   const nav=page.getByRole('navigation',{name:'Secciones'});
@@ -133,7 +150,7 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await nav.getByRole('link',{name:'Catálogo real',exact:true}).click();
   await expect(page).toHaveURL(/#catalogo-real$/);
   await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
-  await catalog.getByRole('link',{name:'Ver comprobaciones'}).click();
+  await catalog.getByRole('link',{name:'Revisar el montaje'}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
@@ -566,7 +583,7 @@ test('volver de la revisión recupera el punto del catálogo y conserva la selec
   await card.press('Enter');
   await card.focus();
   const original=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
-  const check=catalog.getByRole('link',{name:'Ver comprobaciones',exact:true});
+  const check=catalog.getByRole('link',{name:'Revisar el montaje',exact:true});
   const back=catalog.getByRole('link',{name:'Volver al catálogo',exact:true});
   await check.press('Enter');
   await expect(page).toHaveURL(/#real-build-title$/);
@@ -825,7 +842,7 @@ test('la revisión mixta separa conflictos de comprobaciones y permite saltar en
   await expect(checks).toContainText('Quedan datos por comprobar');
   await search.fill('100-100000927BOX');
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).click();
-  await catalog.getByRole('link',{name:'Ver comprobaciones',exact:true}).click();
+  await catalog.getByRole('link',{name:'Revisar el montaje',exact:true}).click();
   await expect(checks).toHaveAttribute('data-level','issue');
   const pending=jumps.getByRole('button',{name:'1 comprobación pendiente'});
   const issue=jumps.getByRole('button',{name:'1 conflicto'});
@@ -2834,7 +2851,7 @@ test('volver de las comprobaciones regresa al montaje si se abrió desde allí',
   await expect(open).toBeFocused();
   await expect(open).toBeInViewport();
   expect(await models.allTextContents()).toEqual(original);
-  await page.getByRole('link',{name:'Ver comprobaciones',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Revisar el montaje',exact:true}).press('Enter');
   await expect(back).toHaveText('Volver al catálogo');
   await back.press('Enter');
   await expect(page.locator('#real-search')).toBeFocused();
@@ -3847,7 +3864,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.18');
+  await expect(page.locator('footer')).toContainText('v2.19');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -3856,7 +3873,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   await catalog.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
   await search.fill('100-100000927BOX');
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
-  await catalog.getByRole('link',{name:'Ver comprobaciones',exact:true}).press('Enter');
+  await catalog.getByRole('link',{name:'Revisar el montaje',exact:true}).press('Enter');
   const issue=catalog.locator('#real-checks li').filter({hasText:'El procesador y la placa usan zócalos distintos.'});
   await issue.getByRole('button',{name:'Ver alternativas de Procesador'}).press('Enter');
   await search.fill('100-100001015BOX');
