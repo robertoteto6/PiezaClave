@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.09 - 6 de diciembre de 2026
+
+- Las vistas previas de enlaces y archivos tienen la opción «Solo piezas que cambiarían». Oculta las que ya coinciden, pero deja visibles el resumen y las comprobaciones de compatibilidad. No cambia el montaje.
+
 ## v2.08 - 6 de diciembre de 2026
 
 - Después de aplicar un montaje compartido por enlace, se puede recuperar al instante el montaje anterior desde la revisión. Si se cambia una pieza después, ese botón desaparece para no sobrescribir la nueva selección.

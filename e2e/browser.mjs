@@ -2956,6 +2956,48 @@ test('deshace la carga de un enlace desde la revisión y no pisa cambios posteri
   expect(await slots.allTextContents()).toEqual(before);
 });
 
+test('las vistas previas permiten ver solo las piezas que cambiarían',async ({page})=>{
+  await page.setViewportSize({width:320,height:590});
+  await page.goto(catalogBuildUrl(realPresets.sff,url));
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const compact=page.getByRole('button',{name:'PC compacto',exact:true});
+  const tower=page.getByRole('button',{name:'Torre con 32 GB',exact:true});
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  const link=page.locator('#real-shared-build');
+  await link.getByText('Ver las piezas del enlace',{exact:true}).press('Enter');
+  const linkFilter=link.getByRole('checkbox',{name:'Solo piezas que cambiarían'});
+  const linkRows=link.getByRole('listitem').filter({has:page.locator('small')});
+  await expect(linkRows).toHaveCount(8);
+  await linkFilter.press('Space');
+  await expect(linkFilter).toBeChecked();
+  await expect(linkFilter).toBeFocused();
+  await expect(linkRows).toHaveCount(4);
+  await expect(link.locator('#real-shared-evidence')).toBeVisible();
+  expect(await slots.allTextContents()).toEqual(before);
+  await compact.press('Enter');
+  await expect(linkRows).toHaveCount(0);
+  await expect(link.getByRole('status')).toContainText('Las 8 piezas ya coinciden');
+  await tower.press('Enter');
+  await expect(linkRows).toHaveCount(4);
+  await link.getByRole('button',{name:'Cerrar enlace'}).press('Enter');
+  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  const file=page.getByRole('region',{name:'Revisa las piezas del archivo'});
+  const fixture={name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))};
+  await page.locator('#real-file-input').setInputFiles(fixture);
+  const fileFilter=file.getByRole('checkbox',{name:'Solo piezas que cambiarían'});
+  await expect(file.getByRole('listitem')).toHaveCount(8);
+  await fileFilter.press('Space');
+  await expect(file.getByRole('listitem')).toHaveCount(4);
+  await expect(file.locator('#real-file-checks')).toBeVisible();
+  expect(await slots.allTextContents()).toEqual(before);
+  await file.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
+  await page.locator('#real-file-input').setInputFiles(fixture);
+  await expect(fileFilter).not.toBeChecked();
+  await expect(file.getByRole('listitem')).toHaveCount(8);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3560,7 +3602,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.08');
+  await expect(page.locator('footer')).toContainText('v2.09');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -235,7 +235,10 @@ function setupRealCatalog(){
   const sharedUndo=$('#real-shared-undo'), sharedStatus=$('#real-shared-load-status');
   let previousSharedLoad=null;
   const sharedPreview=$('#real-shared-preview'), sharedParts=$('#real-shared-parts');
-  const sharedDifferences=$('#real-shared-differences');
+  const sharedDifferences=$('#real-shared-differences'), sharedFilter=$('#real-shared-difference-filter');
+  function incomingBuildEntries(incoming,onlyChanges){
+    return Object.entries(categories).filter(([type])=>!onlyChanges||chosen[type]!==incoming[type]);
+  }
   function incomingBuildChangeLabel(incoming){
     const types=Object.keys(categories);
     const changed=types.filter(type=>chosen[type]!==incoming[type]).length;
@@ -249,7 +252,9 @@ function setupRealCatalog(){
   function showSharedDifferences(){
     const label=incomingBuildChangeLabel(sharedBuild);
     if(sharedDifferences.textContent!==label)sharedDifferences.textContent=label;
-    sharedParts.replaceChildren(...Object.entries(categories).map(([type,categoryLabel])=>{
+    const entries=incomingBuildEntries(sharedBuild,sharedFilter.checked);
+    sharedParts.hidden=!entries.length;
+    sharedParts.replaceChildren(...entries.map(([type,categoryLabel])=>{
       const part=realById.get(sharedBuild[type]);
       const item=node('li');
       item.append(node('strong',categoryLabel),node('span',partName(part)));
@@ -267,6 +272,7 @@ function setupRealCatalog(){
     if(sharedBuild){
       sharedLoad.hidden=false;sharedPreview.hidden=false;
       sharedDifferences.hidden=false;showSharedDifferences();
+      sharedFilter.addEventListener('change',showSharedDifferences);
       const {issues,warnings}=realChecks(sharedBuild);
       const evidence=$('#real-shared-evidence');
       evidence.append(node('strong',issues.length?'Incompatibilidades en el montaje del enlace':
@@ -1762,12 +1768,14 @@ function setupRealCatalog(){
     if(data)downloadLocalFile(data,'application/json','PiezaClave-montaje-real.json');
   });
   const fileChoose=$('#real-file-choose'),fileInput=$('#real-file-input'),filePreview=$('#real-file-preview');
+  const fileFilter=$('#real-file-difference-filter'), fileParts=$('#real-file-parts');
   let fileSelection=null,fileRead=0;
-  function closeFilePreview(){fileSelection=null;filePreview.hidden=true;}
+  function closeFilePreview(){fileSelection=null;filePreview.hidden=true;fileFilter.checked=false;}
   function showFilePreview(){
-    const entries=Object.entries(categories);
+    const entries=incomingBuildEntries(fileSelection,fileFilter.checked);
+    fileParts.hidden=!entries.length;
     $('#real-file-differences').textContent=incomingBuildChangeLabel(fileSelection);
-    $('#real-file-parts').replaceChildren(...entries.map(([type,label])=>{
+    fileParts.replaceChildren(...entries.map(([type,label])=>{
       const part=realById.get(fileSelection[type]);
       const item=node('li',label+': '+partName(part)+' · '+part.reference);
       item.append(node('small',incomingBuildPartNote(type,part.id),'subtle real-file-part-note'));
@@ -1776,6 +1784,7 @@ function setupRealCatalog(){
     const checks=realChecks(fileSelection);
     $('#real-file-checks').textContent=reviewCountLabel(checks.issues,checks.warnings)+'.';
   }
+  fileFilter.addEventListener('change',()=>{if(fileSelection)showFilePreview();});
   fileChoose.addEventListener('click',()=>fileInput.click());
   fileInput.addEventListener('change',async()=>{
     const file=fileInput.files[0];fileInput.value='';
