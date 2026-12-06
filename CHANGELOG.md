@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.27 - 6 de diciembre de 2026
+
+- Separa los accesos de guardar y exportar del total y los ejemplos. Cada tarjeta explica si sirve para recuperar montajes en el navegador o para llevarte una lista, un archivo o un enlace.
+- Las tarjetas se apilan cuando falta espacio y conservan la navegación de ida y vuelta con teclado.
+
 ## v2.26 - 6 de diciembre de 2026
 
 - Al cambiar una pieza, distingue la ficha del modelo instalado de los filtros para elegir una alternativa. La referencia y la acción de comparar quedan juntas en la ficha.

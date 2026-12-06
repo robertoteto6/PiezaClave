@@ -3962,7 +3962,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.26');
+  await expect(page.locator('footer')).toContainText('v2.27');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4090,5 +4090,29 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
     await expect(step).toHaveCount(0);
     await expect(search).toBeFocused();
     expect(await slots.allTextContents()).toEqual(before);
+  }
+});
+
+test('guardar y exportar explican su destino y conservan la navegación de ida y vuelta',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    const tools=page.getByRole('group',{name:'Acciones de mi montaje'});
+    const save=tools.getByRole('link',{name:'Guardar o cargar un montaje',exact:true});
+    const output=tools.getByRole('link',{name:'Exportar mi montaje',exact:true});
+    await expect(save).toHaveAccessibleDescription('Montajes guardados en este navegador.');
+    await expect(output).toHaveAccessibleDescription('Lista de piezas o copia para otro navegador.');
+    if(width===1440)expect((await save.boundingBox()).y).toBe((await output.boundingBox()).y);
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    if(width<540)expect((await output.boundingBox()).y).toBeGreaterThan((await save.boundingBox()).y);
+    await save.press('Enter');
+    await expect(page.locator('#real-saved-title')).toBeFocused();
+    await page.locator('#real-saved .real-saved-return').press('Enter');
+    await expect(save).toBeFocused();
+    await output.press('Enter');
+    await expect(page.locator('#real-output-title')).toBeFocused();
+    await page.locator('#real-output a[href="#real-output-jump"]').press('Enter');
+    await expect(output).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
 });
