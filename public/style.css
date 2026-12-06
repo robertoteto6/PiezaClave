@@ -368,8 +368,16 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 }
 #real-back-to-search{min-height:44px;margin-block:8px 0;max-inline-size:100%;overflow-wrap:anywhere}
 .real-compare-bar,.real-compare-header,.real-compare-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.real-compare-bar{margin:8px 0}
+.real-compare-bar{margin:10px 0;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:#141e26}
+.real-compare-overview{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:8px;flex:1 1 11rem;min-inline-size:0}
+.real-compare-bar-icon{width:30px;height:30px;padding:5px;border:1px solid var(--line);border-radius:7px;background:#1e2c36;color:var(--sub)}
+.real-compare-bar-title{display:block;color:inherit;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
 .real-compare-bar p,.real-compare-header h3{min-width:0;margin:0;overflow-wrap:anywhere}
+.real-compare-bar p{margin-block-start:3px;font-size:.81rem;line-height:1.32}
+.real-compare-bar:has(#real-compare-jump:not([hidden])){background:#1b2c2d;border-color:#487166}
+.real-compare-bar:has(#real-compare-jump:not([hidden])) .real-compare-bar-icon,.real-compare-bar #real-compare-jump{background:#263e3a;border-color:#487166;color:var(--mint)}
+.real-compare-bar #real-compare-jump{max-inline-size:100%;overflow-wrap:anywhere;text-align:start}
+.real-compare-bar #real-compare-jump:hover{background:#304d46;border-color:var(--mint)}
 .real-comparison{min-width:0;margin:0 0 16px;padding:clamp(10px,1.35vw,16px);border:1px solid var(--line);border-radius:14px;background:#10171e;scroll-margin-top:12px}
 .real-compare-header{align-items:start;gap:10px;margin-block-end:10px}
 .real-compare-intro{flex:1 1 270px;min-width:0}

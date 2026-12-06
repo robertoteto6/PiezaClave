@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.35 - 7 de diciembre de 2026
+
+- La bandeja «Comparar fichas» explica cómo empezar y destaca la acción para abrir la comparación cuando ya hay piezas marcadas.
+- Vaciar la comparación devuelve el estado inicial sin cambiar el montaje.
+
 ## v2.34 - 6 de diciembre de 2026
 
 - La revisión del montaje destaca qué comprueba y separa el acceso de vuelta al catálogo de los resultados.

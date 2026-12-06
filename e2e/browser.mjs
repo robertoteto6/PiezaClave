@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.34');
+  await expect(page.locator('footer')).toContainText('v2.35');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4305,4 +4305,32 @@ for(const width of [320,390,1440])test(`la revisión explica su contenido y cons
   await catalog.press('Enter');
   await expect(page.locator('#real-search')).toBeFocused();
   expect(await parts.allTextContents()).toEqual(before);
+});
+
+for(const width of [320,1440])test(`la bandeja de comparación distingue su estado a ${width} px con texto al 200%`,async ({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const tray=page.getByRole('group',{name:'Comparar fichas',exact:true});
+  const status=tray.getByRole('status');
+  const jump=tray.getByRole('button',{name:'Ver comparación',exact:true});
+  const button=page.locator('#real-parts .real-compare-toggle').first();
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  await expect(status).toContainText('Marca hasta 3 piezas');
+  await expect(jump).toBeHidden();
+  const rest=await tray.evaluate(el=>getComputedStyle(el).backgroundColor);
+  await button.press('Enter');
+  await expect(status).toContainText('1 de 3 piezas para comparar');
+  await expect(jump).toHaveAttribute('aria-expanded','false');
+  await expect.poll(()=>tray.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(rest);
+  expect((await jump.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await jump.press('Enter');
+  await expect(page.locator('#real-comparison-title')).toBeFocused();
+  await page.getByRole('button',{name:'Vaciar comparación',exact:true}).press('Enter');
+  await expect(jump).toBeHidden();
+  await expect(status).toContainText('Marca hasta 3 piezas');
+  expect(await tray.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(rest);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  expect(await slots.allTextContents()).toEqual(before);
 });
