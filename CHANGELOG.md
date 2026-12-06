@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.25 - 6 de diciembre de 2026
+
+- Separa el ejemplo activo o montaje personalizado del estado de compatibilidad en la cabecera de «Monta tu PC».
+- El panel de compatibilidad destaca el estado y el acceso a la revisión. El color acompaña al texto y los controles se reorganizan con texto ampliado.
+
 ## v2.24 - 6 de diciembre de 2026
 
 - Rediseña «Exportar o compartir» con tarjetas e indicadores de formato. Se distingue la lista legible, el archivo para recuperar el montaje y el enlace al configurador.

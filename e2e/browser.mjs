@@ -435,7 +435,7 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   const review=page.getByRole('link',{name:'Comprobar el montaje',exact:true});
   await expect(health).toHaveText('Sin conflictos detectados');
   async function checkLayout(){
-    const a=await health.boundingBox(), b=await review.boundingBox();
+    const a=await page.locator('.real-builder-health-copy').boundingBox(), b=await review.boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
     if(isMobile){
       expect(a.x+a.width).toBeLessThanOrEqual(b.x);
@@ -3962,7 +3962,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.24');
+  await expect(page.locator('footer')).toContainText('v2.25');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4044,4 +4044,26 @@ for(const width of [320,390,1440])test(`formato y acciones de exportación se di
     }
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});
+
+test('la cabecera separa el montaje activo de la revisión sin tapar controles',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const header=page.locator('.real-builder-head');
+    const active=header.locator('.real-builder-current #real-builder-identity');
+    const review=header.locator('.real-builder-health-row');
+    const link=review.getByRole('link',{name:'Comprobar el montaje',exact:true});
+    await expect(active).toHaveText('Ejemplo activo: Torre con 32 GB.');
+    await expect(review.getByText('Compatibilidad',{exact:true})).toBeVisible();
+    await expect(review.locator('[role=status]')).toHaveAttribute('data-level','ok');
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    if(width<540)expect((await active.boundingBox()).y).toBeLessThan((await review.boundingBox()).y);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await link.press('Enter');
+    await expect(page).toHaveURL(/#real-build-title$/);
+    await page.locator('#real-review-return').press('Enter');
+    await expect(link).toBeFocused();
+  }
 });

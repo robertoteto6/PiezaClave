@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.24">
-  <script type="module" src="/app.js?v=2.24"></script>
+  <link rel="stylesheet" href="/style.css?v=2.25">
+  <script type="module" src="/app.js?v=2.25"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -23,13 +23,17 @@
             <div>
               <p class="eyebrow"><span aria-hidden="true"></span> 01 / CONFIGURADOR</p>
               <h1 id="real-builder-title">Monta tu PC</h1>
+              <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
             </div>
             <div class="real-builder-health-row">
-              <p class="real-builder-health" id="real-builder-health" role="status"></p>
+              <div class="real-builder-health-copy">
+                <span class="real-builder-health-label">Compatibilidad</span>
+                <p class="real-builder-health" id="real-builder-health" role="status"></p>
+              </div>
               <a class="real-builder-check" href="#real-build-title">Comprobar el montaje</a>
             </div>
           </div>
-          <p class="subtle"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong> Elige una pieza para cambiarla. Tu montaje se guarda en este navegador.</p>
+          <p class="subtle">Elige una pieza para cambiarla. Tu montaje se guarda en este navegador.</p>
           <ul class="real-build-slots" id="real-build-slots" aria-label="Piezas de mi PC"></ul>
           <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
           <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
@@ -468,7 +472,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.24 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.25 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
