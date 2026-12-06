@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.05 - 6 de diciembre de 2026
+
+- Al buscar alternativas para una pieza, su categoría ya no se muestra como un filtro que se pueda quitar por error. Sigue disponible el selector de otra pieza y la salida explícita «Ver todo el catálogo».
+
 ## v2.04 - 6 de diciembre de 2026
 
 - Al final de las fichas, «Volver al buscador» permite retocar la consulta sin subir manualmente ni perder la página, los filtros o el montaje. Disponible también si solo hay una ficha.

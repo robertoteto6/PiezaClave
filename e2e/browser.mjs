@@ -1865,6 +1865,38 @@ test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async (
   await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
+test('la categoría de alternativas no se quita como un filtro normal',async ({page,isMobile})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const slots=catalog.locator('#real-build-slots .real-slot-model');
+  const original=await slots.allTextContents();
+  const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  const chips=catalog.getByRole('list',{name:'Filtros activos'});
+  const typeChip=chips.getByRole('button',{name:/Quitar filtro Tipo/});
+  const panel=catalog.locator('#real-replace');
+  await catalog.locator('#real-slot-ssd').press('Enter');
+  await expect(typeChip).toHaveCount(0);
+  await search.fill('MZ-V9P2T0BW');
+  await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  expect(await slots.allTextContents()).not.toEqual(original);
+  const queryChip=chips.getByRole('button',{name:/Quitar filtro Búsqueda/});
+  if(isMobile)await queryChip.tap();else await queryChip.press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(panel).toBeVisible();
+  await expect(chips.getByRole('button',{name:/Quitar filtro Compatibilidad/})).toBeFocused();
+  await panel.getByRole('button',{name:'Deshacer cambio',exact:true}).press('Enter');
+  expect(await slots.allTextContents()).toEqual(original);
+  await panel.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  await expect(panel).toBeHidden();
+  await catalog.getByRole('combobox',{name:'Tipo de pieza',exact:true}).selectOption('ssd');
+  await expect(typeChip).toBeVisible();
+  await typeChip.press('Enter');
+  await expect(typeChip).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('los filtros activos se quitan de uno en uno sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3434,7 +3466,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.04');
+  await expect(page.locator('footer')).toContainText('v2.05');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1328,10 +1328,11 @@ function setupRealCatalog(){
     checks.replaceChildren(headline,...sections);
   }
   function showActiveFilters(){
+    const replacing=replacementType&&category.value===replacementType;
     const option=control=>control.selectedOptions[0]?.textContent??'';
     const descriptors=[
       [search,'Búsqueda',search.value.trim()],
-      [category,'Tipo',category.value&&option(category)],
+      [category,'Tipo',!replacing&&category.value&&option(category)],
       [storage,'Interfaz',storage.value&&option(storage)],
       [storageCapacity,'Capacidad',storageCapacity.value&&option(storageCapacity)],
       [psuForm,'Formato de fuente',psuForm.value&&option(psuForm)],
@@ -1362,10 +1363,9 @@ function setupRealCatalog(){
     advancedCount.hidden=extraCount===0;
     advancedCount.textContent=extraCount===0?'':extraCount===1?'1 activo':extraCount+' activos';
     filterPanel.hidden=descriptors.length===0;
-    const replacing=replacementType&&category.value===replacementType;
     clear.textContent=replacing?'Restablecer filtros de esta pieza':'Limpiar filtros';
     clear.hidden=replacing
-      ?compatible.value===defaultAlternativeCompatibility&&descriptors.every(([control])=>control===category||control===compatible)
+      ?compatible.value===defaultAlternativeCompatibility&&descriptors.every(([control])=>control===compatible)
       :filterPanel.hidden;
     filterChips.replaceChildren(...descriptors.map(([control,label,value],index)=>{
       const item=node('li');
