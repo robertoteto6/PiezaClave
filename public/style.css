@@ -127,6 +127,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-builder-head{display:flex;align-items:end;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 .real-builder .eyebrow{margin-bottom:6px}
 .real-builder>.subtle{margin:5px 0 10px}
+.real-builder-identity{color:var(--mint)}
 .real-builder-check{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-size:.83rem;text-underline-offset:3px}
 .real-builder-health-row{display:flex;align-items:center;gap:4px 11px;flex-wrap:wrap}
 .real-builder-health{margin:0;padding:4px 7px;border:1px solid var(--line);border-radius:6px;color:var(--mint);font-size:.77rem;font-weight:720}

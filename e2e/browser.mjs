@@ -542,6 +542,33 @@ test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',a
   await expect(search).toHaveValue('RTX 5070');
   await expect(saved.getByRole('link',{name:'Comparar configuraciones guardadas'})).toBeVisible();
 });
+test('la cabecera identifica el ejemplo activo y el montaje personalizado sin cambiar las piezas',async ({page},testInfo)=>{
+  if(testInfo.project.name==='movil-estrecho')await page.setViewportSize({width:320,height:590});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const label=page.locator('#real-builder-identity');
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  await expect(label).toHaveText('Ejemplo activo: Torre con 32 GB.');
+  await expect(slots).toHaveCount(8);
+  const initial=await slots.allTextContents();
+  await expect(label).toBeInViewport();
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await expect(label).toHaveText('Ejemplo activo: PC compacto.');
+  await page.locator('#real-preset-undo').press('Enter');
+  await expect(label).toHaveText('Ejemplo activo: Torre con 32 GB.');
+  expect(await slots.allTextContents()).toEqual(initial);
+  await page.getByRole('button',{name:/Cambiar Almacenamiento/}).press('Enter');
+  await page.locator('#real-search').fill('MZ-V9P2T0BW');
+  await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  await expect(label).toHaveText('Montaje personalizado.');
+  const custom=await slots.allTextContents();
+  expect(custom).not.toEqual(initial);
+  await page.reload();
+  await expect(label).toHaveText('Montaje personalizado.');
+  expect(await slots.allTextContents()).toEqual(custom);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtros',async ({page})=>{
   await page.goto(url);
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3693,7 +3720,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.12');
+  await expect(page.locator('footer')).toContainText('v2.13');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

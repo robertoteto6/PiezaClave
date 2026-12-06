@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.13 - 6 de diciembre de 2026
+
+- «Monta tu PC» indica junto a las piezas si está activo un ejemplo y cuál es, o si el montaje ya es personalizado. La etiqueta se actualiza al cambiar, deshacer o recuperar la selección, sin añadir un banner.
+
 ## v2.12 - 6 de diciembre de 2026
 
 - Al abrir un archivo desde «Mis montajes», el acceso «Volver a mis montajes» devuelve el foco al enlace de recuperación. No cambia ninguna pieza y no aparece al abrir «Exportar o compartir» por separado.

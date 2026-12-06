@@ -175,6 +175,8 @@ function setupRealCatalog(){
   for(const name of realBrands){const option=node('option',name);option.value=name;brand.append(option);}
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
+  const builderIdentity=$('#real-builder-identity');
+  const presetName=button=>button.querySelector('strong').textContent;
   const presetUndo=$('#real-preset-undo'), presetStatus=$('#real-preset-status');
   const presetPreview=$('#real-preset-preview'), presetPreviewToggle=$('#real-preset-preview-toggle');
   const presetChoice=$('#real-preset-preview-choice'), presetPreviewCount=$('#real-preset-preview-count');
@@ -1269,12 +1271,16 @@ function setupRealCatalog(){
     if(caseLimit!==null)gpuCaseLimit.textContent='Usar el límite nominal de mi caja: '+formatRealMm(caseLimit);
     showComparison();
     showClearances();
+    let activePreset=null;
     for(const button of presetButtons){
       const preset=realPresets[button.dataset.realPreset];
       const active=Object.entries(preset).every(([type,id])=>chosen[type]===id);
+      if(active)activePreset=button;
       button.setAttribute('aria-pressed',String(active));
       button.querySelector('.real-preset-current').hidden=!active;
     }
+    const identity=activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado.';
+    if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     if(presetPreview.open)showPresetPreview();
     markCurrentRealSaved();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
@@ -1841,7 +1847,6 @@ function setupRealCatalog(){
     setSelection(previousFileLoad);
     fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
-  const presetName=button=>button.querySelector('strong').textContent;
   function showPresetPreview(){
     const diff=realBuildDiff(chosen,realPresets[presetChoice.value]);
     if(!diff)return;
