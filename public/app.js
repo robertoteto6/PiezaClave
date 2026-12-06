@@ -709,7 +709,7 @@ function setupRealCatalog(){
     nav,label:nav.querySelector('[data-page-label]'),
     previous:nav.querySelector('[data-page-step="-1"]'),next:nav.querySelector('[data-page-step="1"]')
   }));
-  const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips');
+  const filterPanel=$('#real-active-filters'), filterChips=$('#real-filter-chips'), activeFilterCount=$('#real-active-filters-count');
   const replacementPanel=$('#real-replace'), replacementTitle=$('#real-replace-title');
   const dockBack=$('#real-dock-back');
   const dockBackLong=dockBack.querySelector('.real-dock-label'),dockBackShort=dockBack.querySelector('.real-dock-short');
@@ -1456,6 +1456,7 @@ function setupRealCatalog(){
     advancedCount.hidden=extraCount===0;
     advancedCount.textContent=extraCount===0?'':extraCount===1?'1 activo':extraCount+' activos';
     filterPanel.hidden=descriptors.length===0;
+    activeFilterCount.textContent=descriptors.length;
     clear.textContent=replacing?'Restablecer filtros de esta pieza':'Limpiar filtros';
     clear.hidden=replacing
       ?compatible.value===defaultAlternativeCompatibility&&descriptors.every(([control])=>control===compatible)
@@ -1465,8 +1466,9 @@ function setupRealCatalog(){
       const button=node('button','','button muted real-filter-chip');
       button.type='button';
       button.setAttribute('aria-label','Quitar filtro '+label+': '+value);
-      const text=node('span',label+': '+value);
-      const cross=node('span','×');
+      const text=node('span','','real-filter-chip-copy');
+      text.append(node('span',label,'real-filter-chip-label'),node('span',value,'real-filter-chip-value'));
+      const cross=node('span','×','real-filter-chip-remove');
       cross.setAttribute('aria-hidden','true');
       button.append(text,cross);
       button.addEventListener('click',()=>{

@@ -71,6 +71,34 @@ test('el buscador y los filtros se distinguen sin desbordar con texto ampliado',
   })).toBe(true);
 });
 
+test('los filtros activos muestran nombre, valor y contador sin alterar el montaje',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const panel=page.locator('#real-active-filters');
+  const search=page.locator('#real-search');
+  const type=page.locator('#real-category');
+  const before=await page.locator('#real-build-slots').innerText();
+  await expect(panel).toBeHidden();
+  await type.selectOption('gpu');
+  await search.fill('RTX 5070');
+  await expect(panel.locator('#real-active-filters-count')).toHaveText('2');
+  const query=panel.getByRole('button',{name:'Quitar filtro Búsqueda: RTX 5070'});
+  const category=panel.getByRole('button',{name:/Quitar filtro Tipo:/});
+  await expect(query.locator('.real-filter-chip-label')).toHaveText('Búsqueda');
+  await expect(query.locator('.real-filter-chip-value')).toHaveText('RTX 5070');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await panel.evaluate(el=>[...el.querySelectorAll('button')].every(button=>
+    button.offsetHeight>=44&&button.scrollWidth<=button.clientWidth+1&&button.getBoundingClientRect().right<=innerWidth
+  )&&document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await query.press('Enter');
+  await expect(category).toBeFocused();
+  await expect(panel.locator('#real-active-filters-count')).toHaveText('1');
+  await expect(type).toHaveValue('gpu');
+  await category.press('Enter');
+  await expect(panel).toBeHidden();
+  await expect(type).toBeFocused();
+  await expect(page.locator('#real-build-slots')).toHaveText(before,{useInnerText:true});
+});
+
 test('la ficha separa compatibilidad y elección de las acciones secundarias',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.locator('#real-slot-gpu').press('Enter');
@@ -3962,7 +3990,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.29');
+  await expect(page.locator('footer')).toContainText('v2.30');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

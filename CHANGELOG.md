@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.30 - 6 de diciembre de 2026
+
+- Agrupa los filtros activos en un panel con contador, separa el nombre y valor de cada filtro y deja visible cómo quitarlo.
+- Conserva la búsqueda, los filtros restantes y el montaje al quitar un criterio, también con teclado y texto ampliado.
+
 ## v2.29 - 6 de diciembre de 2026
 
 - Rediseña «Ver las piezas seleccionadas»: las tarjetas separan la categoría, el modelo y su referencia, y agrupan los accesos sin abrir fichas.
