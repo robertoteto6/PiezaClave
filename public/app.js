@@ -1331,8 +1331,11 @@ function setupRealCatalog(){
       warnings.length?'Quedan datos por comprobar.':'Sin conflictos en las comprobaciones básicas.';
     const status=node('p',label,'real-check-label');
     const headline=node('div','','real-check-head');
-    headline.append(status,node('span',count+' de 8 categorías seleccionadas.','subtle'));
+    const icon=node('span',issues.length?'!':warnings.length?'?':'✓','real-check-icon');
+    icon.setAttribute('aria-hidden','true');
+    headline.append(icon,status,node('span',count+' de 8 categorías seleccionadas.','real-check-count'));
     const list=node('ul','','real-issue-list');
+    list.setAttribute('role','list');
     for(const [i,{message,types,clearance}] of current.issueDetails.entries()){
       const item=node('li');
       const actions=node('div','','real-issue-actions');
@@ -1384,7 +1387,7 @@ function setupRealCatalog(){
       group.append(heading,items);
       sections.push(group);
       if(!mixed)return;
-      const button=node('button',shortcutLabel,'button muted');
+      const button=node('button',shortcutLabel,'button muted real-check-jump-'+kind);
       button.type='button';
       button.setAttribute('aria-controls',group.id);
       button.addEventListener('click',()=>{

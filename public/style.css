@@ -140,9 +140,6 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
   .real-builder-check{justify-content:end;text-align:end;line-height:1.18;overflow-wrap:anywhere}
   .real-builder>.subtle{margin-top:0;font-size:.81rem;line-height:1.3}
 }
-.real-issue-list{display:grid;gap:9px}
-.real-issue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px}
-.real-issue-actions .button{min-height:44px}
 .real-build-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 10px}
 .real-build-slots>li{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
 .real-slot-review{display:flex;align-items:center;width:100%;max-width:100%;min-height:44px;margin-block-start:4px;padding:4px 8px;border:1px solid #735449;border-radius:8px;background:#28221f;text-align:start;font:inherit;font-size:.76rem;line-height:1.2;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}
@@ -384,28 +381,27 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-review-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
 .real-review-heading h3{margin:0;min-width:0;overflow-wrap:anywhere}
 .real-review-heading .button{display:inline-flex;align-items:center;min-height:44px;font-size:.81rem;max-width:100%;overflow-wrap:anywhere}
-.real-checks{display:grid;gap:8px;margin-block:8px 14px}
-.real-check-head{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;gap:2px;min-width:0;padding:10px 11px;border:1px solid #477268;border-radius:9px;background:#1a302f}
-.real-check-head .subtle{font-size:.77rem}
-.real-check-jumps{display:flex;flex-wrap:wrap;gap:4px 6px;margin-block-start:5px;min-width:0}
-.real-check-jumps .button{min-height:44px;max-inline-size:100%;text-align:start;font-size:.81rem;white-space:normal;overflow-wrap:anywhere}
+.real-checks{--check-ink:var(--mint);--check-edge:#477268;--check-tile:#203f3c;display:grid;gap:10px;margin-block:8px 14px}
+.real-checks[data-level=issue]{--check-ink:#ffb59e;--check-edge:#916254;--check-tile:#49312d}
+.real-checks[data-level=pending]{--check-ink:var(--warn);--check-edge:#88704d;--check-tile:#433626}
+.real-check-head{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:6px 8px;min-width:0;padding:10px;border:1px solid var(--check-edge);border-radius:11px;background:linear-gradient(145deg,var(--check-tile),#18232b 92%);overflow-wrap:anywhere}
+.real-check-icon{display:grid;place-items:center;min-block-size:30px;border-radius:7px;background:#151e26;color:var(--check-ink);font-weight:780;line-height:1}
+.real-check-label{margin:0;color:var(--check-ink);font-size:.96rem;font-weight:750;line-height:1.28}
+.real-check-count{grid-column:1/-1;justify-self:start;max-width:100%;border-radius:5px;padding:2px 6px;background:#151e26;color:#d9e3ec;font-size:.73rem;line-height:1.3}
+.real-check-jumps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.real-check-jumps .button,.real-issue-actions .button{min-height:44px;max-inline-size:100%;text-align:start;font-size:.81rem;white-space:normal;overflow-wrap:anywhere}
+.real-check-jumps .real-check-jump-conflicts{border-color:#916254;color:#ffd2c5}
+.real-check-jumps .real-check-jump-pending{border-color:#88704d;color:var(--warn)}
 .real-review-inline-actions{display:flex;flex-wrap:wrap;gap:4px 6px;min-width:0;margin-block:5px}
 .real-review-inline-actions .button{display:inline-flex;align-items:center;max-width:100%;min-height:44px;font-size:.81rem;white-space:normal;overflow-wrap:anywhere}
+.real-check-group{--check-group-ink:var(--warn);--check-group-edge:#88704d;display:grid;gap:7px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:11px;background:#121b23;overflow-wrap:anywhere}
+.real-check-conflicts{--check-group-ink:#ffb59e;--check-group-edge:#916254}
+.real-check-group h4{margin:1px 2px;color:var(--check-group-ink);font-size:.86rem;line-height:1.27}
 .real-check-group h4:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:3px}
-.real-check-label{margin:0;color:var(--mint);font-size:.94rem;font-weight:750}
-.real-checks[data-level=issue] .real-check-head{border-color:#79584f;background:#342623}
-.real-checks[data-level=issue] .real-check-label{color:#ffb59e}
-.real-checks[data-level=pending] .real-check-head{border-color:#705c43;background:#29251f}
-.real-checks[data-level=pending] .real-check-label{color:var(--warn)}
-.real-check-group{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#121b23;overflow-wrap:anywhere}
-.real-check-group h4{margin:0 0 6px;font-size:.81rem}
-.real-check-conflicts h4{color:#ffb59e}
-.real-check-pending h4{color:var(--warn)}
-.real-check-group ul{margin:0;font-size:.83rem}
-.real-check-group .real-pending{display:grid;gap:8px;list-style:none;padding:0;color:#ffd69b}
-.real-pending li{display:grid;gap:2px;min-width:0}
-.real-pending li+li{border-block-start:1px solid var(--line);padding-block-start:8px}
-.real-pending-sources{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.real-check-group :is(.real-issue-list,.real-pending){display:grid;gap:6px;list-style:none;padding:0;margin:0;font-size:.86rem}
+.real-check-group :is(.real-issue-list,.real-pending)>li{display:grid;gap:6px;min-width:0;padding:8px;border:1px solid #394955;border-inline-start:3px solid var(--check-group-edge);border-radius:8px;background:#1a2631;color:#eef3f8}
+.real-check-group .real-review-message{line-height:1.38}
+.real-issue-actions,.real-pending-sources{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-width:0;padding-block-start:5px;border-block-start:1px solid #3c4b57}
 .real-clearance-shortcut{min-height:44px;font-size:.81rem;overflow-wrap:anywhere}
 #real-clearance-list li:focus{outline:2px solid var(--mint);outline-offset:-2px;border-radius:4px}
 .real-pending-sources a{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);text-underline-offset:3px;text-decoration:underline;font-size:.8rem}

@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.16 - 6 de diciembre de 2026
+
+- «Comprueba tu montaje» separa visualmente el estado general, los conflictos que hay que corregir y los datos pendientes de verificar. Cada aviso tiene una tarjeta con el mensaje primero y sus acciones o fuentes debajo.
+- Se conservan las comprobaciones y los atajos con teclado. Se verificó la legibilidad con texto ampliado.
+
 ## v2.15 - 6 de diciembre de 2026
 
 - Rediseño de las ocho tarjetas de «Monta tu PC»: el modelo gana tamaño, los iconos ayudan a identificar las piezas y «Cambiar» ocupa una franja clara en cada tarjeta. Los avisos de compatibilidad tienen su propio botón con más espacio para pulsar.
