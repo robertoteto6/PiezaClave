@@ -213,6 +213,7 @@ function setupRealCatalog(){
     }else showSelection();
     drawRealBuildDifference();
     if(fileSelection)showFilePreview();
+    if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const partName=part=>part.brand+' '+part.model;
@@ -230,6 +231,29 @@ function setupRealCatalog(){
   const sharedPanel=$('#real-shared-build'), sharedDescription=$('#real-shared-description');
   const sharedLoad=$('#real-shared-load'), sharedDismiss=$('#real-shared-dismiss');
   const sharedPreview=$('#real-shared-preview'), sharedParts=$('#real-shared-parts');
+  const sharedDifferences=$('#real-shared-differences');
+  function incomingBuildChangeLabel(incoming){
+    const types=Object.keys(categories);
+    const changed=types.filter(type=>chosen[type]!==incoming[type]).length;
+    return changed===0?'Las '+types.length+' piezas ya coinciden con tu montaje.':
+      changed===1?'Cambiaría 1 de '+types.length+' piezas.':'Cambiarían '+changed+' de '+types.length+' piezas.';
+  }
+  function incomingBuildPartNote(type,incomingId){
+    const current=realById.get(chosen[type]);
+    return incomingId===current.id?'Sin cambios':'Ahora: '+partName(current)+' · '+current.reference;
+  }
+  function showSharedDifferences(){
+    const label=incomingBuildChangeLabel(sharedBuild);
+    if(sharedDifferences.textContent!==label)sharedDifferences.textContent=label;
+    sharedParts.replaceChildren(...Object.entries(categories).map(([type,categoryLabel])=>{
+      const part=realById.get(sharedBuild[type]);
+      const item=node('li');
+      item.append(node('strong',categoryLabel),node('span',partName(part)));
+      if(part.reference!==part.model)item.append(node('small',part.reference,'subtle'));
+      item.append(node('small',incomingBuildPartNote(type,part.id),'subtle'));
+      return item;
+    }));
+  }
   $('#real-output-share').hidden=buildCopy.hidden=!catalogBuildUrl(chosen,location.href);
   if(sharedCodes.length){
     sharedPanel.hidden=false;
@@ -238,13 +262,7 @@ function setupRealCatalog(){
       :'Este enlace no contiene un montaje válido. Tu selección no ha cambiado.';
     if(sharedBuild){
       sharedLoad.hidden=false;sharedPreview.hidden=false;
-      sharedParts.replaceChildren(...Object.entries(categories).map(([type,label])=>{
-        const part=realById.get(sharedBuild[type]);
-        const item=node('li');
-        item.append(node('strong',label),node('span',part.brand+' '+part.model));
-        if(part.reference!==part.model)item.append(node('small',part.reference,'subtle'));
-        return item;
-      }));
+      sharedDifferences.hidden=false;showSharedDifferences();
       const {issues,warnings}=realChecks(sharedBuild);
       const evidence=$('#real-shared-evidence');
       evidence.append(node('strong',issues.length?'Incompatibilidades en el montaje del enlace':
@@ -1728,13 +1746,11 @@ function setupRealCatalog(){
   function closeFilePreview(){fileSelection=null;filePreview.hidden=true;}
   function showFilePreview(){
     const entries=Object.entries(categories);
-    const changed=entries.filter(([type])=>chosen[type]!==fileSelection[type]).length;
-    $('#real-file-differences').textContent=changed===0?'Las '+entries.length+' piezas ya coinciden con tu montaje.':
-      changed===1?'Cambiaría 1 de '+entries.length+' piezas.':'Cambiarían '+changed+' de '+entries.length+' piezas.';
+    $('#real-file-differences').textContent=incomingBuildChangeLabel(fileSelection);
     $('#real-file-parts').replaceChildren(...entries.map(([type,label])=>{
-      const part=realById.get(fileSelection[type]), current=realById.get(chosen[type]);
+      const part=realById.get(fileSelection[type]);
       const item=node('li',label+': '+partName(part)+' · '+part.reference);
-      item.append(node('small',part.id===current.id?'Sin cambios':'Ahora: '+partName(current)+' · '+current.reference,'subtle real-file-part-note'));
+      item.append(node('small',incomingBuildPartNote(type,part.id),'subtle real-file-part-note'));
       return item;
     }));
     const checks=realChecks(fileSelection);

@@ -2,7 +2,7 @@ import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
 import {server} from '../server.mjs';
-import {realProducts,realPageSize,realBrands,realPresets,serializeRealBuildFile} from '../public/real-catalog.js';
+import {realProducts,realPageSize,realBrands,realPresets,serializeRealBuildFile,catalogBuildUrl} from '../public/real-catalog.js';
 
 let url;
 test.beforeAll(async ()=>{
@@ -2891,6 +2891,34 @@ test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',a
   await expect(load).toBeHidden();
   await expect(mini).toHaveAttribute('aria-pressed','true');
 });
+test('el enlace muestra qué piezas cambiarían sin tocar el montaje a 320 px',async ({page})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(catalogBuildUrl(realPresets.sff,url));
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const compact=page.getByRole('button',{name:'PC compacto',exact:true});
+  const tower=page.getByRole('button',{name:'Torre con 32 GB',exact:true});
+  const panel=page.locator('#real-shared-build');
+  const summary=panel.getByRole('status');
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  await expect(summary).toHaveText('Cambiarían 4 de 8 piezas.');
+  await panel.getByText('Ver las piezas del enlace',{exact:true}).press('Enter');
+  const rows=panel.locator('#real-shared-parts li');
+  await expect(rows).toHaveCount(8);
+  await expect(rows.filter({hasText:'MasterBox NR200'})).toContainText('Ahora: Fractal Design Pop Air Black Solid');
+  await expect(rows.filter({hasText:'Sin cambios'})).toHaveCount(4);
+  expect(await slots.allTextContents()).toEqual(before);
+  await compact.press('Enter');
+  await expect(summary).toHaveText('Las 8 piezas ya coinciden con tu montaje.');
+  await expect(rows.filter({hasText:'Sin cambios'})).toHaveCount(8);
+  await tower.press('Enter');
+  await expect(summary).toHaveText('Cambiarían 4 de 8 piezas.');
+  await panel.getByRole('button',{name:'Cerrar enlace'}).press('Enter');
+  await expect(panel).toBeHidden();
+  expect(await slots.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3495,7 +3523,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.06');
+  await expect(page.locator('footer')).toContainText('v2.07');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

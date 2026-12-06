@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.07 - 6 de diciembre de 2026
+
+- Los enlaces de montaje muestran cuántas piezas cambiarían antes de cargar nada. Al desplegar las piezas, se distingue el modelo actual de las que ya coinciden. Si cambias tu montaje, la vista previa se actualiza sin aplicar el enlace.
+
 ## v2.06 - 6 de diciembre de 2026
 
 - Antes de cargar un archivo, la vista previa indica cuántas piezas cambiarían. Cada pieza muestra el modelo actual si es distinto, o «Sin cambios» si coincide. La comparación se actualiza sin modificar el montaje.
