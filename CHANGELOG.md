@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.17 - 6 de diciembre de 2026
+
+- Separa las acciones de guardar, cargar y exportar el montaje actual de las tarjetas de ejemplo. Las tres plantillas tienen icono, especificaciones y un estado «En uso» visible.
+- En pantallas estrechas los ejemplos forman una lista sin huecos. Se conservan la vista previa, la recuperación del montaje anterior y los atajos con teclado.
+
 ## v2.16 - 6 de diciembre de 2026
 
 - «Comprueba tu montaje» separa visualmente el estado general, los conflictos que hay que corregir y los datos pendientes de verificar. Cada aviso tiene una tarjeta con el mensaje primero y sus acciones o fuentes debajo.

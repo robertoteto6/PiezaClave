@@ -623,6 +623,32 @@ test('la cabecera identifica el ejemplo activo y el montaje personalizado sin ca
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('los ejemplos forman su propio bloque y no se confunden con guardar o exportar',async ({page,isMobile})=>{
+  await page.goto(url+'/#real-builder');
+  const builder=page.locator('#real-builder');
+  const tools=builder.getByRole('group',{name:'Acciones de mi montaje'});
+  const examples=builder.getByRole('group',{name:'Montajes de ejemplo'});
+  await expect(tools.getByRole('link')).toHaveCount(2);
+  await expect(tools.getByRole('button')).toHaveCount(0);
+  await expect(examples.getByRole('button')).toHaveCount(3);
+  await expect(examples.getByRole('link')).toHaveCount(0);
+  await expect(examples.locator('svg[aria-hidden="true"]')).toHaveCount(3);
+  expect(await builder.evaluate(el=>{
+    const tools=el.querySelector('.real-builder-tools');
+    const examples=el.querySelector('.real-builder-presets');
+    return tools.getBoundingClientRect().bottom<=examples.getBoundingClientRect().top;
+  })).toBe(true);
+  expect(await examples.getByRole('button').evaluateAll(cards=>cards.filter(c=>c.offsetTop===cards[0].offsetTop).length)).toBe(isMobile?1:3);
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await builder.evaluate(el=>document.documentElement.scrollWidth<=innerWidth&&
+    [...el.querySelectorAll('.real-preset-card,.real-builder-tools a')].every(c=>
+      c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1&&c.scrollHeight<=c.clientHeight+1))).toBe(true);
+  const load=examples.getByRole('button',{name:'PC compacto',exact:true});
+  await load.press('Enter');
+  await expect(load).toHaveAttribute('aria-pressed','true');
+  await expect(examples.getByText('En uso',{exact:true}).filter({visible:true})).toHaveCount(1);
+});
+
 test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtros',async ({page})=>{
   await page.goto(url);
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3798,7 +3824,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.16');
+  await expect(page.locator('footer')).toContainText('v2.17');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
