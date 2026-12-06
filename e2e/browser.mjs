@@ -2540,7 +2540,7 @@ test('los accesos a guardar y exportar quedan bajo la barra fija con texto ampli
   async function checkLinks(){
     for(const [start,title,back] of [
       ['#real-saved-jump','#real-saved-title','#real-saved .real-saved-return'],
-      ['#real-output-jump','#real-output-title','#real-output .real-saved-return']
+      ['#real-output-jump','#real-output-title','#real-output a[href="#real-output-jump"]']
     ]){
       const link=page.locator(start), heading=page.locator(title);
       await link.press('Enter');
@@ -2590,6 +2590,35 @@ test('mis montajes enlaza directamente al selector de archivos sin cambiar pieza
   await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
   await preview.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
   await expect(choose).toBeFocused();
+  expect(await slots.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
+test('el regreso desde un archivo solo aparece si se partió de mis montajes',async ({page},testInfo)=>{
+  if(testInfo.project.name==='movil-estrecho')await page.setViewportSize({width:320,height:590});
+  await page.goto(url+'/#real-builder');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  const output=page.locator('#real-output');
+  const back=output.getByRole('link',{name:'Volver a mis montajes',exact:true});
+  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await expect(output).toHaveAttribute('open','');
+  await expect(back).toBeHidden();
+  await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  const shortcut=page.getByRole('link',{name:'Recuperar desde un archivo',exact:true});
+  await shortcut.press('Enter');
+  await expect(back).toBeVisible();
+  await back.press('Enter');
+  await expect(page).toHaveURL(/#real-saved-file-jump$/);
+  await expect(shortcut).toBeFocused();
+  await expect.poll(()=>shortcut.evaluate(el=>{
+    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
+  })).toBe(true);
+  await expect(back).toBeHidden();
   expect(await slots.allTextContents()).toEqual(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
@@ -3664,7 +3693,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.11');
+  await expect(page.locator('footer')).toContainText('v2.12');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

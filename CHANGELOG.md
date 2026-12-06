@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.12 - 6 de diciembre de 2026
+
+- Al abrir un archivo desde «Mis montajes», el acceso «Volver a mis montajes» devuelve el foco al enlace de recuperación. No cambia ninguna pieza y no aparece al abrir «Exportar o compartir» por separado.
+
 ## v2.11 - 6 de diciembre de 2026
 
 - «Recuperar desde un archivo» lleva desde los montajes guardados directamente al control para abrir una copia. En móvil, queda visible bajo la barra fija y conserva el flujo de revisión antes de aplicar cambios.

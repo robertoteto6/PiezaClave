@@ -365,16 +365,27 @@ function setupRealCatalog(){
   const realSavedKey='piezaclave-real-builds-v1';
   const realSavedForm=$('#real-saved-form'), realSavedName=$('#real-saved-name'), realSavedStatus=$('#real-saved-status');
   const realSavedPanel=$('#real-saved'), realSavedCopyLink=$('#real-saved-copy-link');
-  for(const [link,panel] of [[$('#real-saved-jump'),realSavedPanel],[$('#real-output-jump'),$('#real-output')]]){
-    link.addEventListener('click',()=>{
+  const realOutputPanel=$('#real-output');
+  const savedFileJump=$('#real-saved-file-jump'), savedFileReturn=$('#real-file-saved-return');
+  for(const [link,panel] of [[$('#real-saved-jump'),realSavedPanel],[$('#real-output-jump'),realOutputPanel]]){
+    link.addEventListener('click',event=>{
+      if(!isPlainLinkActivation(event))return;
+      if(panel===realOutputPanel)savedFileReturn.hidden=true;
       panel.open=true;
       updateRealAnchorOffset(panel.querySelector('summary'));
     });
   }
-  $('#real-saved-file-jump').addEventListener('click',event=>{
+  savedFileJump.addEventListener('click',event=>{
     if(!isPlainLinkActivation(event))return;
-    $('#real-output').open=true;
+    realOutputPanel.open=true;
+    savedFileReturn.hidden=false;
     updateRealAnchorOffset($('#real-file-choose'));
+  });
+  savedFileReturn.addEventListener('click',event=>{
+    if(!isPlainLinkActivation(event))return;
+    realSavedPanel.open=true;
+    updateRealAnchorOffset(savedFileJump);
+    savedFileReturn.hidden=true;
   });
   let realSaved=[];
   try{realSaved=normalizeRealSavedBuilds(JSON.parse(localStorage.getItem(realSavedKey)));}catch{/* solo sesión */}
