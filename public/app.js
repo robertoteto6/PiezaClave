@@ -1097,7 +1097,7 @@ function setupRealCatalog(){
       li.append(node('strong',isGpu?gpuAxisLabels[row.dimension??'length']:row.label),
         node('span',realClearanceLabel(row),'real-clearance-label'));
       if(row.status!=='radiador')li.append(node('small',size+' · '+limit,'subtle'));
-      li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':row.status==='no-documentado'?'pendiente':'neutro';
+      li.dataset.clearance=row.status==='formato'||row.marginMm<0?'conflicto':row.marginMm===0?'sin-margen':row.status==='no-documentado'?'pendiente':row.status==='radiador'?'orientacion':'neutro';
       if(isGpu)gpuAxes.append(li);
       else others.push(li);
     }

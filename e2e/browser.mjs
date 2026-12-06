@@ -3962,7 +3962,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.27');
+  await expect(page.locator('footer')).toContainText('v2.28');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4115,4 +4115,40 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
     await expect(output).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test('las medidas distinguen el resultado y los datos de referencia con texto ampliado',async ({page})=>{
+  await page.setViewportSize({width:320,height:780});
+  await page.goto(url+'/#real-builder');
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  const panel=page.locator('#real-clearances');
+  await panel.locator('summary').press('Enter');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const thickness=panel.locator('#real-clearance-gpu-thickness');
+  const label=thickness.locator('.real-clearance-label');
+  const measures=thickness.locator('small');
+  await expect(label).toHaveText('9,4 mm de margen nominal');
+  await expect(measures).toHaveText('50,6 mm de pieza · 60 mm de límite');
+  expect((await label.boundingBox()).y).toBeLessThan((await measures.boundingBox()).y);
+  const fittingColor=await label.evaluate(el=>getComputedStyle(el).backgroundColor);
+  const search=page.locator('#real-search');
+  await search.fill('11348-03-20G');
+  await page.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/}).press('Enter');
+  await expect(label).toHaveText('Supera el límite en 1,6 mm');
+  expect(await label.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(fittingColor);
+  await page.getByRole('button',{name:'Ver medida y límite: Tarjeta gráfica (grosor)',exact:true}).press('Enter');
+  await expect(thickness).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('el atajo a las holguras desplaza al dato en escritorio con texto al 200%',async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await page.getByRole('button',{name:'Ver medidas de la gráfica',exact:true}).press('Enter');
+  const length=page.locator('#real-clearance-gpu-length');
+  await expect(length).toBeFocused();
+  await expect(length).toBeInViewport();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(1440);
 });

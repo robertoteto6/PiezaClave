@@ -276,7 +276,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-layout :is(a,button,input,select,summary,[tabindex]){scroll-margin-block-start:82px}
 .real-layout .real-build{top:80px}
 /* Long open panels must be able to scroll past the height of the sidebar. */
-.real-layout .real-build:has(#real-saved[open],#real-build-difference[open],#real-output[open]){position:static}
+.real-layout .real-build:has(#real-saved[open],#real-build-difference[open],#real-output[open],#real-clearances[open]){position:static}
 @media(max-width:700px){
   .real-entry-links{align-items:stretch;flex-direction:column;gap:3px;top:0;padding:4px 6px;border-radius:10px}
   .real-dock-context{gap:6px;padding-inline:1px}
@@ -422,19 +422,20 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-select[aria-pressed="true"],.real-preset-controls button[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
 .real-select[aria-pressed="true"]::before{content:"✓ ";color:var(--mint)}
 .real-build h3{margin-top:0}.real-build details{margin-top:10px}.real-build ul{padding-left:19px}
-.real-clearances{padding-block:8px;border-block-start:1px solid var(--line);margin-block:12px}
-.real-clearances summary{cursor:pointer;font-weight:700}
-.real-build #real-clearance-list{padding:0;list-style:none;margin:0}
-#real-clearance-list .real-clearance-row{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.87rem;overflow-wrap:anywhere}
-#real-clearance-list .real-clearance-row:last-child{border-bottom:0}
-.real-clearance-gpu{padding:9px 10px 4px;border:1px solid var(--line);border-radius:8px;background:#121b23}
-.real-clearance-part-title{display:block;color:var(--mint);font-size:.88rem}
-.real-build .real-clearance-axes{margin:0;padding:0;list-style:none}
-#real-clearance-list .real-clearance-axes .real-clearance-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 9px;padding-block:6px}
-#real-clearance-list .real-clearance-row small{margin:0;font-size:.81rem;line-height:1.35}
-.real-clearance-axes small{flex:0 0 100%;min-width:0}
-#real-clearance-list [data-clearance="conflicto"] .real-clearance-label{color:var(--accent)}
-#real-clearance-list :is([data-clearance="sin-margen"],[data-clearance="pendiente"]) .real-clearance-label{color:var(--warn)}
+.real-clearances{margin-block:12px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.real-clearances[open]{padding-block-end:10px;background:#131a21}
+.real-clearances>summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:720}
+.real-clearances[open]>summary{border-block-end:1px solid var(--line)}
+.real-build #real-clearance-list{display:grid;gap:7px;min-width:0;padding:0;list-style:none;margin:0}
+#real-clearance-list .real-clearance-row{--clearance-ink:#bfdfd7;--clearance-bg:#213834;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));align-items:start;gap:5px 8px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#151e26;font-size:.87rem;line-height:1.28;overflow-wrap:anywhere}
+.real-clearance-gpu{min-inline-size:0;padding:9px 8px 8px;border:1px solid #455963;border-radius:9px;background:#101b23}
+.real-clearance-part-title{display:block;margin:0 0 7px;color:#e5efee;font-size:.93rem}
+.real-build .real-clearance-axes{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+#real-clearance-list .real-clearance-label{justify-self:start;max-inline-size:100%;padding:3px 6px;border-radius:5px;background:var(--clearance-bg);color:var(--clearance-ink);font-size:.77rem;font-weight:720}
+#real-clearance-list .real-clearance-row[data-clearance="conflicto"]{--clearance-ink:#ffb59e;--clearance-bg:#382925;border-inline-start:3px solid var(--clearance-ink)}
+#real-clearance-list .real-clearance-row:is([data-clearance="sin-margen"],[data-clearance="pendiente"]){--clearance-ink:var(--warn);--clearance-bg:#322b20;border-inline-start:3px solid var(--clearance-ink)}
+#real-clearance-list .real-clearance-row[data-clearance="orientacion"]{--clearance-ink:#d1dce4;--clearance-bg:#28343f}
+#real-clearance-list .real-clearance-row small{grid-column:1/-1;margin:0;font:500 .78rem/1.35 var(--mono)}
 .real-compare-scroll .real-compare-clearance-list{margin-top:0}
 #real-summary{list-style:none;padding-inline-start:0;margin-block:8px}
 .real-summary-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding-block:9px;border-bottom:1px solid var(--line);font-size:.85rem}

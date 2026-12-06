@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.28 - 6 de diciembre de 2026
+
+- Rediseña la revisión del espacio en la caja: el margen, el exceso y los datos pendientes se distinguen en etiquetas separadas de las medidas.
+- Conserva longitud, altura y grosor agrupados en la gráfica. No calcula holguras si falta un dato publicado y mantiene los atajos desde los avisos.
+
 ## v2.27 - 6 de diciembre de 2026
 
 - Separa los accesos de guardar y exportar del total y los ejemplos. Cada tarjeta explica si sirve para recuperar montajes en el navegador o para llevarte una lista, un archivo o un enlace.
