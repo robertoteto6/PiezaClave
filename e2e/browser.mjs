@@ -48,6 +48,28 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('la ficha separa compatibilidad y elección de las acciones secundarias',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#real-slot-gpu').press('Enter');
+  await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
+  const card=page.locator('#real-parts article').first();
+  await expect(card.locator('.real-card-category')).toHaveText('Tarjeta gráfica');
+  await expect(card.locator('.real-card-reference')).toContainText('DUAL-RTX5070-O12G');
+  await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
+  await expect(card.getByRole('button',{name:/Elegir ASUS Dual GeForce RTX 5070/})).toHaveAttribute('aria-pressed','true');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await card.evaluate(el=>{
+    const choose=el.querySelector('.real-select').getBoundingClientRect();
+    const actions=el.querySelector('.real-card-actions').getBoundingClientRect();
+    const compare=el.querySelector('.real-compare-toggle').getBoundingClientRect();
+    const badge=el.querySelector('.real-candidate-badge').getBoundingClientRect();
+    const detail=el.querySelector('p').getBoundingClientRect();
+    return Math.abs(choose.width-actions.width)<1&&choose.bottom<=compare.top&&badge.bottom<=detail.top&&
+      document.documentElement.scrollWidth<=innerWidth&&
+      [...el.querySelectorAll('button,a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
+  })).toBe(true);
+});
+
 test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y selección',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -1111,10 +1133,11 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   await expect(source).toHaveAttribute('target','_blank');
   await expect(card).toContainText('Revisada:');
   const limits=await card.boundingBox(), add=await select.boundingBox(), cmp=await compare.boundingBox();
-  expect(Math.abs(add.y-cmp.y)).toBeLessThan(1);
+  expect(add.y+add.height).toBeLessThanOrEqual(cmp.y);
   expect(add.height).toBeGreaterThanOrEqual(44);
   expect(cmp.height).toBeGreaterThanOrEqual(44);
-  expect(add.x+add.width).toBeLessThanOrEqual(cmp.x);
+  expect(add.x).toBeLessThanOrEqual(cmp.x);
+  expect(add.x+add.width).toBeLessThanOrEqual(limits.x+limits.width);
   expect(cmp.x+cmp.width).toBeLessThanOrEqual(limits.x+limits.width);
   await compare.click();
   await expect(compare).toHaveAttribute('aria-pressed','true');
@@ -3824,7 +3847,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.17');
+  await expect(page.locator('footer')).toContainText('v2.18');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

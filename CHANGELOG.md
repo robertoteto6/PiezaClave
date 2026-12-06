@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.18 - 6 de diciembre de 2026
+
+- Rediseño de las fichas del catálogo: categoría y referencia separadas, compatibilidad junto al nombre de la alternativa y «Elegir» como acción principal. La ficha oficial y las dos formas de comparar siguen disponibles.
+- Se conserva el estado de precios sin datos inventados. Las acciones de las fichas mantienen un área de pulsación amplia y se adaptan al texto ampliado.
+
 ## v2.17 - 6 de diciembre de 2026
 
 - Separa las acciones de guardar, cargar y exportar el montaje actual de las tarjetas de ejemplo. Las tres plantillas tienen icono, especificaciones y un estado «En uso» visible.

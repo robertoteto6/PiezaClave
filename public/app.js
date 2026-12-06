@@ -1591,7 +1591,8 @@ function setupRealCatalog(){
     backToSearch.hidden=!visible.length;
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
-      const meta=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
+      const meta=node('div','','real-card-meta');
+      meta.append(node('small',categories[part.type],'real-card-category'),node('small',part.reference+(part.year?' · '+part.year:''),'real-card-reference'));
       const title=node('h3',partName(part));
       const detail=node('p',part.summary);
       const source=node('a','Ficha oficial');
@@ -1608,7 +1609,7 @@ function setupRealCatalog(){
         if(!compareRestriction(part))lastComparedCard=part.id;
         changeComparison(part.id);
       });
-      card.append(meta,title,detail,priceStateNode(part));
+      card.append(meta,title);
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));
       }else{
@@ -1624,9 +1625,10 @@ function setupRealCatalog(){
         select.addEventListener('click',()=>setSelection({...chosen,[part.type]:part.id},part.type));
         actions.append(select);
       }
+      card.append(detail);
       actions.append(compare,priceAction(part));
       const foot=node('div','','real-card-foot');
-      foot.append(evidence,actions);
+      foot.append(priceStateNode(part),evidence,actions);
       card.append(foot);
       return card;
     }));
