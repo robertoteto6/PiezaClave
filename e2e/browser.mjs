@@ -897,6 +897,45 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await expect(end).toBeHidden();
 });
 
+test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaje',async ({page,isMobile})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
+  const back=page.getByRole('button',{name:'Volver al buscador',exact:true});
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const original=await models.allTextContents();
+  async function returnToSearch(){
+    if(isMobile)await back.tap();else await back.press('Enter');
+    await expect(search).toBeFocused();
+    const position=await page.evaluate(()=>({
+      dock:document.querySelector('.real-entry-links').getBoundingClientRect().bottom,
+      search:document.querySelector('#real-search').getBoundingClientRect().top,
+      viewport:innerHeight,
+      width:innerWidth,documentWidth:document.documentElement.scrollWidth
+    }));
+    expect(position.search).toBeGreaterThanOrEqual(position.dock+4);
+    expect(position.search).toBeLessThan(position.viewport);
+    expect(position.documentWidth).toBeLessThanOrEqual(position.width);
+  }
+  await search.fill('MZ-V9P2T0BW');
+  await expect(page.locator('#real-parts article')).toHaveCount(1);
+  await expect(page.locator('#real-paging-bottom')).toBeHidden();
+  await page.locator('#real-parts article').getByRole('button',{name:/Comparar precios/}).press('Tab');
+  await expect(back).toBeFocused();
+  await returnToSearch();
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await page.locator('#real-slot-gpu').press('Enter');
+  await search.fill('RTX');
+  await page.locator('#real-next').press('Enter');
+  await returnToSearch();
+  await expect(search).toHaveValue('RTX');
+  await expect(page.locator('#real-page-label')).toHaveText(/^Página 2 de /);
+  expect(await models.allTextContents()).toEqual(original);
+  await search.fill('sin-coincidencias-xyz');
+  await expect(back).toBeHidden();
+});
+
 test('los HDD aparecen y se añaden al montaje con resumen SATA',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3395,7 +3434,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.03');
+  await expect(page.locator('footer')).toContainText('v2.04');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.04 - 6 de diciembre de 2026
+
+- Al final de las fichas, «Volver al buscador» permite retocar la consulta sin subir manualmente ni perder la página, los filtros o el montaje. Disponible también si solo hay una ficha.
+
 ## v2.03 - 6 de diciembre de 2026
 
 - Al volver a las alternativas de una pieza, se recupera la página de resultados junto con la búsqueda y los filtros. Si cambias la búsqueda o los filtros, vuelves a la primera página.

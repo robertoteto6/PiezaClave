@@ -628,6 +628,7 @@ function setupRealCatalog(){
   drawRealSaved();
   const clear=$('#real-clear'), results=$('#real-results'), emptyAction=$('#real-empty-action');
   const paging=$('#real-paging'), pageLabel=$('#real-page-label');
+  const backToSearch=$('#real-back-to-search');
   const pagers=[paging,$('#real-paging-bottom')].map(nav=>({
     nav,label:nav.querySelector('[data-page-label]'),
     previous:nav.querySelector('[data-page-step="-1"]'),next:nav.querySelector('[data-page-step="1"]')
@@ -1508,6 +1509,7 @@ function setupRealCatalog(){
       previous.disabled=page===1;
       next.disabled=page===pages;
     }
+    backToSearch.hidden=!visible.length;
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
       const meta=node('small',categories[part.type]+' · '+part.reference+(part.year?' · '+part.year:''));
@@ -1577,22 +1579,23 @@ function setupRealCatalog(){
     const dock=$('.real-entry-links');
     return (parseFloat(view.getComputedStyle(dock).top)||0)+dock.getBoundingClientRect().height+8;
   }
-  function focusReplacementSearch(){
+  function focusCatalogSearch(){
     const view=document.defaultView;
-    if(!view||!replacementPanel.getClientRects().length){search.focus();return;}
+    if(!view){search.focus();return;}
     const gap=8;
     const top=resultsDockOffset(view);
     const panel=replacementPanel.getBoundingClientRect();
     const field=search.getBoundingClientRect();
     const label=search.labels[0]?.getBoundingClientRect()??field;
     // Keep the installed part in sight if the panel and search fit together.
-    const start=field.bottom-panel.top<=view.innerHeight-top-gap?panel.top:label.top;
+    const start=!replacementPanel.hidden&&field.bottom-panel.top<=view.innerHeight-top-gap?panel.top:label.top;
     view.scrollBy({top:start-top,behavior:'instant'});
     search.focus({preventScroll:true});
   }
+  backToSearch.addEventListener('click',focusCatalogSearch);
   function browseAlternatives(type){
     if(replacementType===type&&category.value===type){
-      focusReplacementSearch();
+      focusCatalogSearch();
       return;
     }
     if(replacementType)saveAlternativeDraft(replacementType);
@@ -1603,7 +1606,7 @@ function setupRealCatalog(){
     applyAlternativeDraft(type);
     showParts();
     if(page>1)focusCatalogPage();
-    else focusReplacementSearch();
+    else focusCatalogSearch();
   }
   $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
   function undoReplacement(comparisonId=null){
@@ -1628,7 +1631,7 @@ function setupRealCatalog(){
       alternativeDrafts.delete(replacementType);
       compatible.value=defaultAlternativeCompatibility;
       resetPage();
-      focusReplacementSearch();
+      focusCatalogSearch();
       return;
     }
     clearCatalogFilters();resetPage();search.focus();
