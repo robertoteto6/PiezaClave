@@ -482,9 +482,14 @@ details[open]>.real-disclosure-toggle .real-disclosure-chevron{transform:rotate(
 .real-summary-actions .real-summary-alternatives{grid-column:1/-1;color:var(--mint);background:#223734;border-color:#487166}
 .real-summary-actions .real-summary-alternatives:hover{border-color:var(--mint);background:#2b4942}
 .real-summary-actions a{color:var(--mint);display:inline-flex;align-items:center;padding-inline:7px;text-underline-offset:3px}
-.real-review-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
-.real-review-heading h3{margin:0;min-width:0;overflow-wrap:anywhere}
-.real-review-heading .button{display:inline-flex;align-items:center;min-height:44px;font-size:.81rem;max-width:100%;overflow-wrap:anywhere}
+.real-review-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding-block-end:10px;border-block-end:1px solid var(--line);margin-block-end:10px}
+.real-review-intro{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:10px;flex:1 1 11rem;min-inline-size:0}
+.real-review-icon{display:block;width:34px;height:34px;padding:7px;color:var(--mint);background:#223734;border:1px solid #487166;border-radius:9px}
+.real-review-heading h3{margin:0;min-width:0;line-height:1.13;font-size:1.16rem;overflow-wrap:anywhere}
+.real-review-heading p{margin:4px 0 0;color:var(--sub);font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}
+.real-review-heading .button{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.81rem;max-width:100%;text-align:start;overflow-wrap:anywhere}
+.real-review-heading .button svg{width:1em;height:1em;flex:none}
+.real-review-heading .button span{min-inline-size:0}
 .real-checks{--check-ink:var(--mint);--check-edge:#477268;--check-tile:#203f3c;display:grid;gap:10px;margin-block:8px 14px}
 .real-checks[data-level=issue]{--check-ink:#ffb59e;--check-edge:#916254;--check-tile:#49312d}
 .real-checks[data-level=pending]{--check-ink:var(--warn);--check-edge:#88704d;--check-tile:#433626}

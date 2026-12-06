@@ -117,7 +117,7 @@ function setupRealCatalog(){
     if(inlineTarget)inlineTarget.after(inlineReviewActions);
     else inlineReviewActions.remove();
     reviewReturn.setAttribute('href',fromBuilder?'#real-builder':'#real-search');
-    reviewReturn.textContent=fromBuilder?'Volver a mi montaje':'Volver al catálogo';
+    reviewReturn.querySelector('span').textContent=fromBuilder?'Volver a mi montaje':'Volver al catálogo';
   }
   function isPlainLinkActivation(event){
     return !event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey;

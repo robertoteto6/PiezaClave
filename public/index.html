@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.33">
-  <script type="module" src="/app.js?v=2.33"></script>
+  <link rel="stylesheet" href="/style.css?v=2.34">
+  <script type="module" src="/app.js?v=2.34"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -338,8 +338,14 @@
           </div>
           <aside class="cart real-build" aria-labelledby="real-build-title">
             <div class="real-review-heading">
-              <h3 id="real-build-title" tabindex="-1">Comprueba tu montaje</h3>
-              <a href="#real-search" id="real-review-return" class="button muted">Volver al catálogo</a>
+              <div class="real-review-intro">
+                <svg class="real-review-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22c4-2 8-5.5 8-10V5l-8-3-8 3v7c0 4.5 4 8 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <div>
+                  <h3 id="real-build-title" tabindex="-1">Comprueba tu montaje</h3>
+                  <p>Compatibilidad y espacio de tus piezas.</p>
+                </div>
+              </div>
+              <a href="#real-search" id="real-review-return" class="button muted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Volver al catálogo</span></a>
             </div>
             <div class="real-shared-build" id="real-shared-build" hidden>
               <p class="subtle" id="real-shared-description"></p>
@@ -500,7 +506,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.33 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.34 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

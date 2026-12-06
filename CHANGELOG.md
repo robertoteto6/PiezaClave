@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.34 - 6 de diciembre de 2026
+
+- La revisión del montaje destaca qué comprueba y separa el acceso de vuelta al catálogo de los resultados.
+- Conserva el foco y las piezas al volver; cabecera probada en móvil y escritorio con texto ampliado.
+
 ## v2.33 - 6 de diciembre de 2026
 
 - Separa «Alternativas para otra pieza» de los filtros del catálogo y aclara que cambiar de categoría no modifica el montaje.

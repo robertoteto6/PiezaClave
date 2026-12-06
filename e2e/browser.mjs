@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.33');
+  await expect(page.locator('footer')).toContainText('v2.34');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4276,4 +4276,33 @@ test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con 
   await next.press('Enter');
   await expect(page.locator('#real-search')).toBeFocused();
   await expect(page.locator('#real-replace-reference')).toHaveText('DUAL-RTX5070-O12G');
+});
+
+for(const width of [320,390,1440])test(`la revisión explica su contenido y conserva el regreso a ${width} px con texto al 200%`,async ({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const jump=page.getByRole('link',{name:'Comprobar el montaje',exact:true});
+  const parts=page.locator('#real-build-slots .real-slot-model');
+  const before=await parts.allTextContents();
+  await jump.press('Enter');
+  const review=page.getByRole('complementary',{name:'Comprueba tu montaje'});
+  const title=review.getByRole('heading',{name:'Comprueba tu montaje'});
+  const back=review.getByRole('link',{name:'Volver a mi montaje',exact:true});
+  await expect(back.locator('svg')).toBeVisible();
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  await expect(review.getByText('Compatibilidad y espacio de tus piezas.')).toBeVisible();
+  expect((await back.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await page.keyboard.press('Tab');
+  await expect(back).toBeFocused();
+  await back.press('Enter');
+  await expect(jump).toBeFocused();
+  await page.getByRole('link',{name:'Revisar el montaje',exact:true}).press('Enter');
+  const catalog=review.getByRole('link',{name:'Volver al catálogo',exact:true});
+  await expect(catalog.locator('svg')).toBeVisible();
+  await catalog.press('Enter');
+  await expect(page.locator('#real-search')).toBeFocused();
+  expect(await parts.allTextContents()).toEqual(before);
 });
