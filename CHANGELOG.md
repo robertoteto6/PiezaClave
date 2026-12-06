@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.36 - 7 de diciembre de 2026
+
+- El catálogo tiene una cabecera propia y se distingue de la vista para sustituir una pieza.
+- El buscador conserva el foco al entrar y salir de las alternativas sin tocar las piezas elegidas.
+
 ## v2.35 - 7 de diciembre de 2026
 
 - La bandeja «Comparar fichas» explica cómo empezar y destaca la acción para abrir la comparación cuando ya hay piezas marcadas.

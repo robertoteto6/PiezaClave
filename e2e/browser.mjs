@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.35');
+  await expect(page.locator('footer')).toContainText('v2.36');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4333,4 +4333,31 @@ for(const width of [320,1440])test(`la bandeja de comparación distingue su esta
   expect(await tray.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(rest);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   expect(await slots.allTextContents()).toEqual(before);
+});
+
+test('el catálogo y las alternativas tienen una sola cabecera visible y conservan el montaje',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const catalog=page.getByRole('heading',{name:'Catálogo de componentes',exact:true});
+    const alternative=page.getByRole('heading',{name:'Elige una alternativa',exact:true});
+    const search=page.locator('#real-search');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await expect(catalog).toBeVisible();
+    await expect(alternative).toHaveCount(0);
+    expect((await catalog.boundingBox()).y).toBeLessThan((await search.boundingBox()).y);
+    await page.locator('#real-slot-gpu').press('Enter');
+    await expect(catalog).toHaveCount(0);
+    await expect(alternative).toBeVisible();
+    await expect(search).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+    await expect(catalog).toBeVisible();
+    await expect(alternative).toHaveCount(0);
+    await expect(search).toBeFocused();
+    expect(await slots.allTextContents()).toEqual(before);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
 });
