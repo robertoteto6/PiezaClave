@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.24 - 6 de diciembre de 2026
+
+- Rediseña «Exportar o compartir» con tarjetas e indicadores de formato. Se distingue la lista legible, el archivo para recuperar el montaje y el enlace al configurador.
+- Las acciones se adaptan al espacio disponible sin cambiar qué se exporta ni cómo se recupera una copia.
+
 ## v2.23 - 6 de diciembre de 2026
 
 - Cuando no hay resultados, el catálogo separa el motivo de la solución y destaca el ajuste que permite seguir buscando sin limpiar todo.

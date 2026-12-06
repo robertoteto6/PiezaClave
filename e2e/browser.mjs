@@ -3962,7 +3962,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.23');
+  await expect(page.locator('footer')).toContainText('v2.24');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4016,4 +4016,32 @@ test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',asyn
   await save.press('Enter');
   await expect(catalog.getByRole('button',{name:'Guardar montaje real'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});
+
+for(const width of [320,390,1440])test(`formato y acciones de exportación se distinguen a ${width} px con texto al 200%`,async ({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  const output=page.locator('#real-output');
+  await expect(output.locator('summary')).toBeFocused();
+  const options=[
+    ['Lista de piezas','.txt',['#real-list-copy','#real-download']],
+    ['Archivo del montaje','.json',['#real-file-download','#real-file-choose']],
+    ['Enlace al configurador','URL',['#real-build-copy']]
+  ];
+  for(const [name,format,actions] of options){
+    const card=output.getByRole('region',{name,exact:true});
+    await expect(card.locator('.real-output-format')).toHaveText(format);
+    const outer=await card.boundingBox();
+    expect(outer).not.toBeNull();
+    for(const id of actions){
+      const box=await card.locator(id).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThan(outer.x);
+      expect(box.x+box.width).toBeLessThan(outer.x+outer.width);
+    }
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });

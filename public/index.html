@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.23">
-  <script type="module" src="/app.js?v=2.23"></script>
+  <link rel="stylesheet" href="/style.css?v=2.24">
+  <script type="module" src="/app.js?v=2.24"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -378,8 +378,14 @@
               <summary id="real-output-title">Exportar o compartir</summary>
               <a class="real-saved-return" href="#real-output-jump">Volver a mi montaje</a>
               <section class="real-output-group" aria-labelledby="real-output-list-title">
-                <h4 id="real-output-list-title">Lista de piezas</h4>
-                <p class="subtle compact">Para pegarla en un mensaje o guardarla como archivo .txt.</p>
+                <div class="real-output-group-head">
+                  <div class="real-output-heading">
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+                    <h4 id="real-output-list-title">Lista de piezas</h4>
+                  </div>
+                  <span class="real-output-format" aria-hidden="true">.txt</span>
+                </div>
+                <p class="subtle compact">Comparte una lista legible. No sirve para recuperar el montaje.</p>
                 <div class="real-build-actions">
                   <button type="button" class="button muted" id="real-list-copy">Copiar lista de piezas</button>
                   <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
@@ -388,8 +394,14 @@
                 <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>
               </section>
               <section class="real-output-group" aria-labelledby="real-output-file-title">
-                <h4 id="real-output-file-title">Archivo del montaje</h4>
-                <p class="subtle compact">Guarda una copia para recuperarla aquí o en otro navegador. El archivo no se sube a ningún sitio.</p>
+                <div class="real-output-group-head">
+                  <div class="real-output-heading">
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 15h8M8 18h5"/></svg></span>
+                    <h4 id="real-output-file-title">Archivo del montaje</h4>
+                  </div>
+                  <span class="real-output-format" aria-hidden="true">.json</span>
+                </div>
+                <p class="subtle compact">Guarda una copia para volver a abrirla en PiezaClave. El archivo no se sube a ningún sitio.</p>
                 <div class="real-build-actions">
                   <button type="button" class="button muted" id="real-file-download">Descargar montaje (.json)</button>
                   <button type="button" class="button muted" id="real-file-choose">Abrir archivo de montaje</button>
@@ -414,7 +426,13 @@
                 </div>
               </section>
               <section class="real-output-group" id="real-output-share" aria-labelledby="real-output-share-title" hidden>
-                <h4 id="real-output-share-title">Enlace al configurador</h4>
+                <div class="real-output-group-head">
+                  <div class="real-output-heading">
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m10 13 4-4M7 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m7 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(2 2) scale(.83)"/></svg></span>
+                    <h4 id="real-output-share-title">Enlace al configurador</h4>
+                  </div>
+                  <span class="real-output-format" aria-hidden="true">URL</span>
+                </div>
                 <p class="subtle compact">Quien lo abra podrá revisar tus piezas y cargar una copia en su navegador.</p>
                 <div class="real-build-actions">
                   <button type="button" class="button muted" id="real-build-copy" hidden>Copiar enlace de mi montaje real</button>
@@ -450,7 +468,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.23 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.24 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

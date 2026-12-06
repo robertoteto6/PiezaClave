@@ -536,9 +536,23 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-output{margin-block:10px;border:1px solid var(--line);border-radius:8px;padding-inline:10px;overflow-wrap:anywhere}
 .real-saved-primary>summary,.real-output>summary{min-height:44px;padding-block:10px;font-weight:720;cursor:pointer}
 .real-saved-primary>summary{color:var(--mint)}
-.real-output-group{padding-block:8px;border-block-start:1px solid var(--line);min-inline-size:0}
-.real-output-group h4{margin:0 0 4px;font-size:.86rem}
-.real-output-group p{margin-block:4px}
+.real-output[open]{background:#131a21;padding-block-end:10px}
+.real-output[open]>summary{border-block-end:1px solid var(--line)}
+.real-output-group{min-inline-size:0;padding:clamp(10px,2vw,14px);border:1px solid var(--line);border-radius:11px;background:var(--card)}
+.real-output-group+.real-output-group{margin-block-start:8px}
+.real-output-group-head,.real-output-heading{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.real-output-group-head{justify-content:space-between;flex-wrap:wrap}
+.real-output-heading{flex:1 1 10rem}
+.real-output-group h4{margin:0;font-size:.95rem;line-height:1.28}
+.real-output-icon{display:inline-grid;flex:none;place-items:center;inline-size:1.85rem;block-size:1.85rem;border-radius:8px;background:#283744;color:#c5ddec}
+#real-output-share .real-output-icon{background:#203d39;color:var(--mint)}
+.real-output-icon svg{inline-size:1rem;block-size:1rem}
+.real-output-format{padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:var(--sub);font:650 .72rem/1.2 var(--mono)}
+.real-output-group p{margin-block:8px}
+.real-output-group>.real-build-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.25rem),1fr));margin-block:10px 0}
+.real-output-group>.real-build-actions .button{min-inline-size:0}
+#real-list-copy:not(:hover),#real-file-download:not(:hover),#real-build-copy:not(:hover){background:#233934;border-color:#50786d;color:var(--mint)}
+.real-output-group .real-shared-build{margin-block:10px 0}
 #real-file-status:empty{display:none}
 #real-file-preview h5{margin:0 0 6px;font-size:.88rem}
 #real-file-parts{margin-block:6px;padding-inline-start:1.15rem;font-size:.82rem;overflow-wrap:anywhere}
