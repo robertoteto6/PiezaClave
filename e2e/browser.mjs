@@ -48,6 +48,29 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('el buscador y los filtros se distinguen sin desbordar con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const panel=page.locator('.real-discovery');
+  const search=panel.getByRole('searchbox',{name:'Buscar por modelo o referencia'});
+  const type=panel.getByRole('combobox',{name:'Tipo de pieza'});
+  const toggle=panel.locator('#real-advanced-toggle');
+  await search.focus();
+  await page.keyboard.press('Tab');
+  await expect(type).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(toggle).toBeFocused();
+  await search.fill('RTX 5070');
+  await expect(panel.getByRole('status')).toContainText('modelos documentados');
+  await expect(panel.locator('#real-filter-chips')).toContainText('RTX 5070');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await panel.evaluate(el=>{
+    const [search,type,toggle,count,chip]=['#real-search','#real-category','#real-advanced-toggle','#real-results','.real-filter-chip'].map(sel=>el.querySelector(sel).getBoundingClientRect());
+    return search.width>type.width-1&&count.top>=toggle.bottom&&chip.top>=count.bottom&&
+      [search,type,toggle,chip].every(rect=>rect.height>=44&&rect.left>=0&&rect.right<=innerWidth)&&
+      document.documentElement.scrollWidth<=innerWidth;
+  })).toBe(true);
+});
+
 test('la ficha separa compatibilidad y elección de las acciones secundarias',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.locator('#real-slot-gpu').press('Enter');
@@ -3864,7 +3887,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.19');
+  await expect(page.locator('footer')).toContainText('v2.20');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

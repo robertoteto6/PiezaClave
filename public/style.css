@@ -283,7 +283,26 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 }
 #real-build-title,#real-saved-title,#real-output-title,#real-compare-saved-link,.real-layout .real-saved-compare,.real-layout #real-shared-undo,.real-layout #real-file-choose,.real-layout #real-saved-file-jump{scroll-margin-block-start:max(82px,var(--real-anchor-dock-offset,0px))}
 @media(max-width:700px){#real-build-title,#real-saved-title,#real-output-title,#real-compare-saved-link,.real-layout .real-saved-compare,.real-layout #real-shared-undo,.real-layout #real-file-choose,.real-layout #real-saved-file-jump{scroll-margin-block-start:max(110px,5rem,var(--real-anchor-dock-offset,0px))}}
+.real-discovery{display:grid;gap:9px;min-width:0;padding:clamp(10px,1.6vw,16px);border:1px solid var(--line);border-radius:14px;background:#141e27}
 .real-filters,.real-advanced-fields{display:flex;flex-wrap:wrap;gap:12px}
+.real-discovery .real-primary-search{flex:2 1 235px;font-weight:720}
+.real-search-field{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+.real-search-field svg{position:absolute;inset-inline-start:10px;width:1em;height:1em;color:var(--mint);pointer-events:none}
+.real-discovery #real-search{min-height:44px;padding-inline-start:calc(18px + 1em);border-color:#6b878a;background:#0d171f}
+.real-discovery #real-search::placeholder{color:#a1afb9}
+.real-discovery #real-category{min-height:44px;max-inline-size:100%;text-overflow:ellipsis}
+.real-discovery .real-results-bar{border-block-start:1px solid var(--line);padding-block-start:8px}
+.real-discovery #real-results{margin:0;color:#e5ebe8;font-weight:690}
+.real-discovery #real-clear{min-height:44px;white-space:normal;text-align:start}
+.real-discovery .real-active-filters{margin:0}
+.real-discovery .real-active-filters .real-filter-chip{min-height:44px}
+.real-discovery #real-compat-filter-status{margin:0}
+@media(max-width:540px){
+  .real-discovery{gap:7px}
+  .real-discovery .real-filters{gap:7px}
+  .real-discovery .real-primary-search,.real-discovery #real-category-filter{flex-basis:100%}
+  .real-discovery #real-search,.real-discovery #real-category{font-size:max(16px,1rem)}
+}
 .real-advanced{flex:1 1 100%;min-width:0;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#18232c}
 .real-advanced>summary{min-height:44px;padding-block:10px;font-size:.88rem;font-weight:680;line-height:24px}
 .real-advanced>summary span{margin-inline-start:.35em;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--mint);font-size:.76rem;white-space:nowrap}

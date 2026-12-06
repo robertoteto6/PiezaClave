@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.20 - 6 de diciembre de 2026
+
+- El buscador del catálogo gana protagonismo, con un campo ancho y un icono que lo distingue del selector de pieza y los filtros avanzados.
+- El recuento y los filtros activos quedan juntos. En móvil se apilan los controles y aumenta la zona táctil de los filtros activos sin cambiar cómo se buscan y eligen piezas.
+
 ## v2.19 - 6 de diciembre de 2026
 
 - La barra fija de «Mi montaje» deja más espacio al catálogo en móvil: mantiene el estado a la vista y acorta los rótulos de los dos accesos sin encoger el área de pulsación.
