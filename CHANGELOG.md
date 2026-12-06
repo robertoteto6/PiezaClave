@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.01 - 6 de diciembre de 2026
+
+- La barra fija de resultados vuelve a la pieza que estás cambiando, sin perder filtros ni modificar el montaje. Fuera de las alternativas, vuelve al configurador general.
+
 ## v2.00 - 6 de diciembre de 2026
 
 - Al cambiar uno de los dos montajes comparados, las comprobaciones del otro se mantienen abiertas. También permanecen abiertas al actualizar piezas del montaje actual.
