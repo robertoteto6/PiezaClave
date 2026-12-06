@@ -647,12 +647,14 @@ function setupRealCatalog(){
     caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector,brand,era,compatible,order];
   function saveAlternativeDraft(type){
     alternativeDrafts.set(type,{
+      page,
       values:catalogFilterFields.map(field=>field.value),
       selectable:selectable.checked
     });
   }
   function applyAlternativeDraft(type){
     const draft=alternativeDrafts.get(type);
+    page=draft?.page??1;
     if(!draft){compatible.value=defaultAlternativeCompatibility;return;}
     catalogFilterFields.forEach((field,index)=>{field.value=draft.values[index];});
     selectable.checked=draft.selectable;
@@ -1599,7 +1601,9 @@ function setupRealCatalog(){
     replacementType=type;
     replacementStatus.textContent='';
     applyAlternativeDraft(type);
-    resetPage();focusReplacementSearch();
+    showParts();
+    if(page>1)focusCatalogPage();
+    else focusReplacementSearch();
   }
   $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
   function undoReplacement(comparisonId=null){
@@ -1674,14 +1678,17 @@ function setupRealCatalog(){
   });
   for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight,psuLength])input.addEventListener('input',resetPage);
   for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
-  function turnPage(delta){
-    page+=delta;
-    showParts();
+  function focusCatalogPage(){
     const view=document.defaultView;
     if(view&&paging.getClientRects().length){
       view.scrollBy({top:paging.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});
     }
     pageLabel.focus({preventScroll:true});
+  }
+  function turnPage(delta){
+    page+=delta;
+    showParts();
+    focusCatalogPage();
   }
   for(const {previous,next} of pagers){
     previous.addEventListener('click',()=>turnPage(-1));

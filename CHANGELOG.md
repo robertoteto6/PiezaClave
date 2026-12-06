@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.03 - 6 de diciembre de 2026
+
+- Al volver a las alternativas de una pieza, se recupera la página de resultados junto con la búsqueda y los filtros. Si cambias la búsqueda o los filtros, vuelves a la primera página.
+
 ## v2.02 - 6 de diciembre de 2026
 
 - Si quitar solo el filtro de marca o de año recupera resultados, el catálogo ofrece un atajo que conserva la búsqueda, los demás filtros y el montaje.
