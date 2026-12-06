@@ -2,7 +2,7 @@ import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
 import {server} from '../server.mjs';
-import {realProducts,realPageSize,realBrands,realPresets} from '../public/real-catalog.js';
+import {realProducts,realPageSize,realBrands,realPresets,serializeRealBuildFile} from '../public/real-catalog.js';
 
 let url;
 test.beforeAll(async ()=>{
@@ -3440,6 +3440,35 @@ test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisa
   await expect(undo).toBeHidden();
 });
 
+test('la vista previa de archivo distingue cambios y se actualiza sin cargarlo',async ({page})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const compact=page.getByRole('button',{name:'PC compacto',exact:true});
+  const tower=page.getByRole('button',{name:'Torre con 32 GB',exact:true});
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await page.locator('#real-file-input').setInputFiles({
+    name:'montaje.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))
+  });
+  const preview=page.getByRole('region',{name:'Revisa las piezas del archivo'});
+  await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
+  const box=preview.getByRole('listitem').filter({hasText:'MasterBox NR200'});
+  await expect(box).toContainText('Ahora: Fractal Design Pop Air Black Solid');
+  await expect(preview.getByRole('listitem').filter({hasText:'Sin cambios'})).toHaveCount(4);
+  expect(await slots.allTextContents()).toEqual(before);
+  await compact.press('Enter');
+  await expect(preview).toContainText('Las 8 piezas ya coinciden con tu montaje');
+  await expect(preview.getByRole('listitem').filter({hasText:'Sin cambios'})).toHaveCount(8);
+  await tower.press('Enter');
+  await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
+  await preview.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
+  await expect(preview).toBeHidden();
+  expect(await slots.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('exporta desde el constructor y vuelve al mismo punto',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3466,7 +3495,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.05');
+  await expect(page.locator('footer')).toContainText('v2.06');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

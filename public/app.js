@@ -212,6 +212,7 @@ function setupRealCatalog(){
       }
     }else showSelection();
     drawRealBuildDifference();
+    if(fileSelection)showFilePreview();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const partName=part=>part.brand+' '+part.model;
@@ -1725,6 +1726,20 @@ function setupRealCatalog(){
   const fileChoose=$('#real-file-choose'),fileInput=$('#real-file-input'),filePreview=$('#real-file-preview');
   let fileSelection=null,fileRead=0;
   function closeFilePreview(){fileSelection=null;filePreview.hidden=true;}
+  function showFilePreview(){
+    const entries=Object.entries(categories);
+    const changed=entries.filter(([type])=>chosen[type]!==fileSelection[type]).length;
+    $('#real-file-differences').textContent=changed===0?'Las '+entries.length+' piezas ya coinciden con tu montaje.':
+      changed===1?'Cambiaría 1 de '+entries.length+' piezas.':'Cambiarían '+changed+' de '+entries.length+' piezas.';
+    $('#real-file-parts').replaceChildren(...entries.map(([type,label])=>{
+      const part=realById.get(fileSelection[type]), current=realById.get(chosen[type]);
+      const item=node('li',label+': '+partName(part)+' · '+part.reference);
+      item.append(node('small',part.id===current.id?'Sin cambios':'Ahora: '+partName(current)+' · '+current.reference,'subtle real-file-part-note'));
+      return item;
+    }));
+    const checks=realChecks(fileSelection);
+    $('#real-file-checks').textContent=reviewCountLabel(checks.issues,checks.warnings)+'.';
+  }
   fileChoose.addEventListener('click',()=>fileInput.click());
   fileInput.addEventListener('change',async()=>{
     const file=fileInput.files[0];fileInput.value='';
@@ -1738,13 +1753,8 @@ function setupRealCatalog(){
     if(read!==fileRead)return;
     if(!next){fileStatus.textContent='Archivo de montaje no válido. Tu selección no ha cambiado.';return;}
     fileSelection=next;
-    $('#real-file-parts').replaceChildren(...Object.entries(categories).map(([type,label])=>{
-      const part=realById.get(next[type]);
-      return node('li',label+': '+partName(part)+' · '+part.reference);
-    }));
-    const checks=realChecks(next);
-    $('#real-file-checks').textContent=reviewCountLabel(checks.issues,checks.warnings)+'.';
     filePreview.hidden=false;
+    showFilePreview();
     const heading=$('#real-file-preview-title');
     heading.scrollIntoView({behavior:'instant',block:'center'});heading.focus({preventScroll:true});
   });
@@ -1755,7 +1765,8 @@ function setupRealCatalog(){
       closeFilePreview();fileStatus.textContent='Ya estás usando el montaje de este archivo.';fileChoose.focus();return;
     }
     const before={...chosen};
-    setSelection({...fileSelection});closeFilePreview();
+    const next={...fileSelection};
+    closeFilePreview();setSelection(next);
     previousFileLoad=before;fileUndo.hidden=false;
     fileStatus.textContent='Montaje del archivo cargado.';fileUndo.focus();
   });

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.06 - 6 de diciembre de 2026
+
+- Antes de cargar un archivo, la vista previa indica cuántas piezas cambiarían. Cada pieza muestra el modelo actual si es distinto, o «Sin cambios» si coincide. La comparación se actualiza sin modificar el montaje.
+
 ## v2.05 - 6 de diciembre de 2026
 
 - Al buscar alternativas para una pieza, su categoría ya no se muestra como un filtro que se pueda quitar por error. Sigue disponible el selector de otra pieza y la salida explícita «Ver todo el catálogo».
