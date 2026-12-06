@@ -666,7 +666,15 @@ function setupRealCatalog(){
         realSavedName.focus();
         realSavedStatus.textContent=saved?'Montaje real eliminado.':'Eliminado de esta sesión; no se pudo actualizar el guardado.';
       });
-      controls.append(load,compareSaved,copy,renameButton,remove);
+      const use=node('div','','real-saved-use');
+      use.setAttribute('role','group');
+      use.setAttribute('aria-label','Usar el montaje');
+      use.append(load,compareSaved);
+      const manage=node('div','','real-saved-manage');
+      manage.setAttribute('role','group');
+      manage.setAttribute('aria-label','Gestionar la copia');
+      manage.append(copy,renameButton,remove);
+      controls.append(use,manage);
       line.append(info,controls);
       return line;
     }));

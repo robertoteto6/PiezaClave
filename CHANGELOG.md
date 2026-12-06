@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.22 - 6 de diciembre de 2026
+
+- Las tarjetas de «Mis montajes» destacan nombre, estado y piezas principales. «Cargar» y «Comparar» ocupan una fila propia; compartir, renombrar o eliminar quedan separados.
+- La acción de cargar solo resalta cuando la copia difiere del montaje actual. Se mantiene la navegación con teclado y los controles se reorganizan con texto ampliado.
+
 ## v2.21 - 6 de diciembre de 2026
 
 - Rediseña la comparación técnica: el título y la explicación quedan juntos, y el filtro de diferencias y los controles para ir a una pieza tienen su propio panel sobre la tabla.

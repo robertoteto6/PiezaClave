@@ -2333,6 +2333,32 @@ test('las fichas guardadas identifican la caja, las piezas principales y el mont
   await expect(active).toBeVisible();
 });
 
+test('las tarjetas guardadas separan cargar y comparar de las opciones de la copia',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#real-saved-jump').press('Enter');
+  const label='Mi torre del salón';
+  await page.locator('#real-saved-name').fill(label);
+  await page.locator('#real-saved-form button').press('Enter');
+  const row=page.locator('#real-saved-list li').filter({hasText:label});
+  const use=row.getByRole('group',{name:'Usar el montaje',exact:true});
+  const manage=row.getByRole('group',{name:'Gestionar la copia',exact:true});
+  const load=use.getByRole('button',{name:'Cargar montaje real: '+label});
+  await expect(use.getByRole('button',{name:'Comparar con mi montaje actual: '+label})).toBeVisible();
+  await expect(manage.getByRole('button',{name:'Renombrar montaje: '+label})).toBeVisible();
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await expect(row).toHaveAttribute('data-current','false');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await row.evaluate(el=>{
+    const use=el.querySelector('.real-saved-use').getBoundingClientRect();
+    const manage=el.querySelector('.real-saved-manage').getBoundingClientRect();
+    return use.bottom<=manage.top&&document.documentElement.scrollWidth<=innerWidth&&
+      [...el.querySelectorAll('.saved-build-controls button:not([hidden])')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
+  })).toBe(true);
+  await load.press('Enter');
+  await expect(row).toHaveAttribute('data-current','true');
+  await expect(load).toBeFocused();
+});
+
 test('las copias guardadas indican cuántas piezas cambiarían antes de cargarlas',async ({page})=>{
   await page.setViewportSize({width:320,height:590});
   await page.goto(url+'/#real-builder');
@@ -3913,7 +3939,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.21');
+  await expect(page.locator('footer')).toContainText('v2.22');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

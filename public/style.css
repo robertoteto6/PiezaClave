@@ -492,17 +492,18 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-saved-form label{display:block;color:var(--sub);margin:7px 0 5px}
 #real-saved-form button{min-height:44px}
 #real-saved-list{padding:0}
-.real-saved .saved-build-row{display:grid;gap:7px;min-inline-size:0;overflow-wrap:anywhere;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#121b23}
-.real-saved .saved-build-row + .saved-build-row{margin-block-start:6px}
-.real-saved .saved-build-row[data-current=true]{border-color:#477268}
-.real-saved-identity{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;line-height:1.25}
+.real-saved .saved-build-row{display:grid;gap:6px;min-inline-size:0;overflow-wrap:anywhere;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#131d25}
+.real-saved .saved-build-row + .saved-build-row{margin-block-start:8px}
+.real-saved .saved-build-row[data-current=true]{border-color:#5a8b7b}
+.real-saved-identity{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;line-height:1.23}
+.real-saved-identity strong{font-size:1.02rem;letter-spacing:-.02em}
 .real-saved-state{max-inline-size:100%;color:var(--sub);background:#1b2631;border:1px solid var(--line);border-radius:99px;padding:2px 6px;font-size:.73rem;font-weight:700}
 .saved-build-row[data-current=true] .real-saved-state{color:var(--mint);background:#24413d;border-color:#477268}
-.real-saved-specs{display:grid;gap:2px;margin:6px 0 0;font-size:.82rem;line-height:1.3}
-.real-saved-specs div{display:flex;align-items:baseline;gap:1px 5px;flex-wrap:wrap;min-inline-size:0}
+.real-saved-specs{display:grid;gap:5px;margin:8px 0 0;padding:7px 8px;border-radius:8px;background:#10181f;font-size:.81rem;line-height:1.28}
+.real-saved-specs div{display:flex;align-items:baseline;gap:1px 6px;flex-wrap:wrap;min-inline-size:0}
 .real-saved-specs dt{color:var(--sub)}
 .real-saved-specs dt::after{content:":"}
-.real-saved-specs dd{margin:0;min-inline-size:0}
+.real-saved-specs dd{margin:0;min-inline-size:0;font-weight:630}
 .real-saved-parts{margin-block:5px 0;min-inline-size:0}
 .real-saved-parts summary{display:list-item;min-height:44px;padding-block:10px;font-size:.81rem;color:var(--mint);overflow-wrap:anywhere;cursor:pointer}
 .real-saved-parts-list{display:grid;gap:6px;margin:0 0 7px;font-size:.82rem;line-height:1.35}
@@ -510,8 +511,15 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-saved-parts-list dt{color:var(--sub)}
 .real-saved-parts-list dd{margin:0}
 .real-saved-parts-list a{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);text-underline-offset:3px;overflow-wrap:anywhere}
-.real-saved .saved-build-controls{justify-content:flex-start}
+.real-saved .saved-build-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.real-saved-use{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.3em),1fr));gap:6px}
+.real-saved-manage{display:flex;flex-wrap:wrap;gap:2px 6px;min-width:0;border-block-start:1px solid var(--line)}
 .real-saved .saved-build-controls .part-jump,#real-saved-undo{min-height:44px}
+.real-saved .saved-build-controls .part-jump{max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+.real-saved-use .part-jump{font-weight:720}
+.real-saved .saved-build-row[data-current=false] .real-saved-load{border-color:var(--mint);background:var(--mint);color:var(--ink)}
+.real-saved .saved-build-row[data-current=false] .real-saved-load:hover{background:#c1efe2}
+.real-saved-manage .part-jump:not(:hover){background:transparent;border-color:transparent;color:var(--sub)}
 #real-saved-undo{max-inline-size:100%;overflow-wrap:anywhere;font-size:.81rem}
 .real-build-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:6px}
 .real-build-actions .button{min-height:44px}
