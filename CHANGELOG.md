@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.08 - 6 de diciembre de 2026
+
+- Después de aplicar un montaje compartido por enlace, se puede recuperar al instante el montaje anterior desde la revisión. Si se cambia una pieza después, ese botón desaparece para no sobrescribir la nueva selección.
+
 ## v2.07 - 6 de diciembre de 2026
 
 - Los enlaces de montaje muestran cuántas piezas cambiarían antes de cargar nada. Al desplegar las piezas, se distingue el modelo actual de las que ya coinciden. Si cambias tu montaje, la vista previa se actualiza sin aplicar el enlace.

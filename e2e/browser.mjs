@@ -2919,6 +2919,43 @@ test('el enlace muestra qué piezas cambiarían sin tocar el montaje a 320 px',a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('deshace la carga de un enlace desde la revisión y no pisa cambios posteriores',async ({page})=>{
+  await page.setViewportSize({width:320,height:590});
+  const link=catalogBuildUrl(realPresets.sff,url);
+  await page.goto(link);
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  const undo=page.getByRole('button',{name:'Deshacer carga del enlace',exact:true});
+  const load=page.getByRole('button',{name:'Cargar montaje del enlace',exact:true});
+  const review=page.getByRole('heading',{name:'Comprueba tu montaje'});
+  const notice=page.locator('#real-shared-load-status');
+  await load.press('Enter');
+  await expect(notice).toHaveText('Montaje del enlace cargado.');
+  await expect(undo).toBeFocused();
+  expect(await slots.allTextContents()).not.toEqual(before);
+  await expect(page).not.toHaveURL(/montaje-real=/);
+  await undo.press('Enter');
+  await expect(notice).toHaveText('Montaje anterior recuperado.');
+  await expect(undo).toBeHidden();
+  await expect(review).toBeFocused();
+  expect(await slots.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+  await page.reload();
+  expect(await slots.allTextContents()).toEqual(before);
+  await page.goto(link);
+  await load.press('Enter');
+  await page.getByRole('button',{name:'Torre con 32 GB',exact:true}).press('Enter');
+  await expect(undo).toBeHidden();
+  await expect(notice).toBeEmpty();
+  await page.goto(catalogBuildUrl(realPresets.am5,url));
+  await load.press('Enter');
+  await expect(notice).toHaveText('Ya estás usando el montaje de este enlace.');
+  await expect(undo).toBeHidden();
+  await expect(review).toBeFocused();
+  expect(await slots.allTextContents()).toEqual(before);
+});
+
 test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3523,7 +3560,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.07');
+  await expect(page.locator('footer')).toContainText('v2.08');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

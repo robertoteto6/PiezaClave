@@ -192,6 +192,8 @@ function setupRealCatalog(){
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
+      previousSharedLoad=null;
+      sharedUndo.hidden=true;sharedStatus.textContent='';
       presetUndo.hidden=true;presetStatus.textContent='';
       if(previousSavedLoad){previousSavedLoad=null;syncSavedLoadUndo();realSavedStatus.textContent='';}
     }
@@ -230,6 +232,8 @@ function setupRealCatalog(){
   const buildCopy=$('#real-build-copy'), buildCopyStatus=$('#real-build-copy-status'), buildCopyLink=$('#real-build-copy-link');
   const sharedPanel=$('#real-shared-build'), sharedDescription=$('#real-shared-description');
   const sharedLoad=$('#real-shared-load'), sharedDismiss=$('#real-shared-dismiss');
+  const sharedUndo=$('#real-shared-undo'), sharedStatus=$('#real-shared-load-status');
+  let previousSharedLoad=null;
   const sharedPreview=$('#real-shared-preview'), sharedParts=$('#real-shared-parts');
   const sharedDifferences=$('#real-shared-differences');
   function incomingBuildChangeLabel(incoming){
@@ -313,11 +317,27 @@ function setupRealCatalog(){
   }
   sharedDismiss.addEventListener('click',finishSharedBuild);
   sharedLoad.addEventListener('click',()=>{
-    if(!sharedBuild)return;
+    if(!sharedBuild||sharedPanel.hidden)return;
+    if(Object.keys(categories).every(type=>chosen[type]===sharedBuild[type])){
+      finishSharedBuild();
+      sharedStatus.textContent='Ya estás usando el montaje de este enlace.';
+      return;
+    }
+    const before={...chosen};
     setSelection({...sharedBuild});
     finishSharedBuild();
-    buildCopyLink.hidden=true;
-    buildCopyStatus.textContent='Montaje del enlace cargado.';
+    previousSharedLoad=before;
+    sharedUndo.hidden=false;
+    sharedStatus.textContent='Montaje del enlace cargado.';
+    updateRealAnchorOffset(sharedUndo);
+    sharedUndo.focus();
+  });
+  sharedUndo.addEventListener('click',()=>{
+    if(!previousSharedLoad)return;
+    setSelection(previousSharedLoad);
+    sharedStatus.textContent='Montaje anterior recuperado.';
+    updateRealAnchorOffset(buildTitle);
+    buildTitle.focus();
   });
   async function copyRealBuild(selection,status=buildCopyStatus,field=buildCopyLink){
     const url=catalogBuildUrl(selection,location.href);
