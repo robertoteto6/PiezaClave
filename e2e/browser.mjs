@@ -3962,7 +3962,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.28');
+  await expect(page.locator('footer')).toContainText('v2.29');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4151,4 +4151,24 @@ test('el atajo a las holguras desplaza al dato en escritorio con texto al 200%',
   await expect(length).toBeFocused();
   await expect(length).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(1440);
+});
+
+test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con texto al 200%',async ({page})=>{
+  await page.setViewportSize({width:320,height:780});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await page.locator('#real-summary-title').press('Enter');
+  const summary=page.getByRole('list',{name:'Ver las piezas seleccionadas',exact:true});
+  await expect(summary.getByRole('listitem')).toHaveCount(8);
+  const gpu=summary.getByRole('listitem').filter({hasText:'DUAL-RTX5070-O12G'});
+  await expect(gpu.locator('.real-summary-model')).toHaveText('ASUS Dual GeForce RTX 5070 12 GB OC');
+  await expect(gpu.locator('.real-summary-category')).toHaveText('Tarjeta gráfica');
+  await expect(gpu.locator('.real-summary-reference')).toHaveText('DUAL-RTX5070-O12G');
+  await expect(gpu.getByRole('link',{name:/Ficha oficial/})).toBeVisible();
+  const next=gpu.getByRole('button',{name:'Buscar alternativas para Tarjeta gráfica',exact:true});
+  expect((await next.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await next.press('Enter');
+  await expect(page.locator('#real-search')).toBeFocused();
+  await expect(page.locator('#real-replace-reference')).toHaveText('DUAL-RTX5070-O12G');
 });

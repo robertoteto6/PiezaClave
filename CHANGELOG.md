@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.29 - 6 de diciembre de 2026
+
+- Rediseña «Ver las piezas seleccionadas»: las tarjetas separan la categoría, el modelo y su referencia, y agrupan los accesos sin abrir fichas.
+- Destaca «Buscar alternativas» y mantiene el enlace al fabricante y la comprobación de precios sin cambiar el montaje.
+
 ## v2.28 - 6 de diciembre de 2026
 
 - Rediseña la revisión del espacio en la caja: el margen, el exceso y los datos pendientes se distinguen en etiquetas separadas de las medidas.

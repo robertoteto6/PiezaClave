@@ -1319,9 +1319,10 @@ function setupRealCatalog(){
       const part=realById.get(chosen[type]);
       const row=node('li','','real-summary-row');
       const info=node('div','','real-summary-info');
-      info.append(node('strong',label),node('span',partName(part)),node('small',part.reference,'subtle'),priceStateNode(part));
+      info.append(node('span',label,'real-summary-category'),node('strong',partName(part),'real-summary-model'),
+        node('small',part.reference,'subtle real-summary-reference'),priceStateNode(part));
       const actions=node('div','','real-summary-actions');
-      const alternatives=node('button','Buscar alternativas','button muted');
+      const alternatives=node('button','Buscar alternativas','button muted real-summary-alternatives');
       alternatives.type='button';
       alternatives.setAttribute('aria-label','Buscar alternativas para '+label);
       alternatives.addEventListener('click',()=>browseAlternatives(type));
