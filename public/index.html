@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.25">
-  <script type="module" src="/app.js?v=2.25"></script>
+  <link rel="stylesheet" href="/style.css?v=2.26">
+  <script type="module" src="/app.js?v=2.26"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -101,18 +101,19 @@
         </nav>
         <div class="real-layout">
           <div class="real-browser">
-            <div class="real-replace" id="real-replace" hidden>
-              <p class="real-replace-title" id="real-replace-title"></p>
+            <section class="real-replace" id="real-replace" aria-labelledby="real-replace-title" hidden>
+              <h3 class="real-replace-title" id="real-replace-title"></h3>
               <div class="real-replace-current">
-                <span>Pieza actual</span>
-                <strong id="real-replace-current"></strong>
-                <small class="subtle" id="real-replace-reference"></small>
+                <div class="real-current-part">
+                  <span>Pieza actual</span>
+                  <strong id="real-replace-current"></strong>
+                  <small class="subtle" id="real-replace-reference"></small>
+                </div>
                 <div class="real-current-compare">
                   <button type="button" class="button muted" id="real-replace-compare" aria-pressed="false" aria-describedby="real-replace-compare-note">Comparar pieza actual</button>
                   <small class="subtle" id="real-replace-compare-note"></small>
                 </div>
               </div>
-              <p class="real-replace-help">Al elegir una alternativa solo cambia esta pieza. Revisa los avisos de la tarjeta antes de elegir.</p>
               <p class="real-replace-status" id="real-replace-status" role="status"></p>
               <div class="real-replace-actions">
                 <a class="button muted" id="real-replace-review" href="#real-build-title" hidden>Revisar el montaje tras el cambio</a>
@@ -121,8 +122,12 @@
                 <button type="button" class="button muted" id="real-replace-catalog" aria-controls="real-parts" hidden>Volver a mi búsqueda</button>
                 <button type="button" class="button muted" id="real-replace-all">Ver todo el catálogo</button>
               </div>
-            </div>
+            </section>
             <div class="real-discovery">
+              <div class="real-alternatives-heading">
+                <h3>Elige una alternativa</h3>
+                <p class="subtle compact">Solo se sustituye esta pieza. Revisa los avisos antes de elegir.</p>
+              </div>
               <div class="real-filters" role="search" aria-label="Catálogo real">
                 <label class="real-primary-search" for="real-search">
                   <span>Buscar por modelo o referencia</span>
@@ -472,7 +477,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.25 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.26 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.26 - 6 de diciembre de 2026
+
+- Al cambiar una pieza, distingue la ficha del modelo instalado de los filtros para elegir una alternativa. La referencia y la acción de comparar quedan juntas en la ficha.
+- La vista general del catálogo conserva su buscador y filtros sin el encabezado específico de alternativas.
+
 ## v2.25 - 6 de diciembre de 2026
 
 - Separa el ejemplo activo o montaje personalizado del estado de compatibilidad en la cabecera de «Monta tu PC».

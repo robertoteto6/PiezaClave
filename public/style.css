@@ -222,13 +222,17 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;align-items:start}
 .real-browser{min-width:0}
 .real-replace{padding:clamp(10px,1.3vw,16px);margin:0 0 12px;border:1px solid #4f696e;border-inline-start:3px solid var(--mint);border-radius:12px;background:linear-gradient(135deg,#1d3139,#17242d 65%);overflow-wrap:anywhere}
-.real-replace-title{margin:0 0 8px;color:var(--mint);font-size:.93rem;font-weight:760;line-height:1.24}
+.real-replace-title{margin:0 0 8px;color:#e5efee;font-size:1.02rem;font-weight:760;line-height:1.24}
 .real-replace-current,.real-replace-status{margin:0;color:var(--sub);font-size:.85rem;line-height:1.35}
-.real-replace-current{display:grid;gap:2px;padding:8px 10px;background:#101b23;border:1px solid #405662;border-radius:8px}
-.real-replace-current span{font-size:.73rem;font-weight:720}
-.real-replace-current #real-replace-reference{margin:0;min-width:0}
+.real-replace-current{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:center;gap:6px 12px;padding:8px 10px;background:#101b23;border:1px solid #405662;border-radius:8px}
+.real-current-part{display:grid;gap:2px;min-inline-size:0}
+.real-current-part span{justify-self:start;padding:2px 6px;border-radius:5px;background:#273944;color:#d9e8ef;font-size:.73rem;font-weight:720}
+.real-replace-current #real-replace-reference{margin:0;min-width:0;font:500 .78rem/1.35 var(--mono)}
 .real-replace-current strong{color:#f2f3ee;font-size:.95rem}
-.real-replace-help{margin:6px 0 0;color:var(--sub);font-size:.8rem}
+.real-alternatives-heading{min-inline-size:0;border-block-end:1px solid var(--line);padding-block-end:7px;overflow-wrap:anywhere}
+.real-alternatives-heading h3{margin:0;color:var(--mint);font-size:1rem;line-height:1.22}
+.real-alternatives-heading p{margin:3px 0 0;line-height:1.32}
+#real-replace[hidden]+.real-discovery .real-alternatives-heading{display:none}
 .real-candidate-badge{align-self:start;justify-self:start;max-width:100%;padding:3px 7px;border-radius:6px;background:#24413d;color:var(--mint);font-size:.74rem;line-height:1.3;font-weight:720;overflow-wrap:anywhere}
 .real-candidate-badge[hidden]{display:none}
 .real-candidate-badge[data-level=issue]{background:#342623;color:#ffb59e}
@@ -245,10 +249,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-replace-review{padding:7px 9px;background:#24413d;color:var(--mint);border-color:#477268;text-decoration:none}
 .real-current-compare{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .real-current-compare button{min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal;text-align:start}
-@media(min-width:1000px){
-  .real-replace-current{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:12px;align-items:center}
-  .real-current-compare{grid-column:2;grid-row:1 / span 3;justify-content:flex-end}
-}
+.real-current-compare{min-inline-size:0}
 #real-replace-catalog{background:#24413d;color:var(--mint);border-color:#477268}
 #real-replace-catalog:hover{background:#31564d;border-color:#76a99b}
 .real-current-compare button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
