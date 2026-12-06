@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.31">
-  <script type="module" src="/app.js?v=2.31"></script>
+  <link rel="stylesheet" href="/style.css?v=2.32">
+  <script type="module" src="/app.js?v=2.32"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -353,11 +353,11 @@
             <button type="button" class="button muted" id="real-shared-undo" aria-describedby="real-shared-load-status" hidden>Deshacer carga del enlace</button>
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
             <details class="real-summary-panel" id="real-summary-panel">
-              <summary id="real-summary-title">Ver las piezas seleccionadas</summary>
+              <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Ver las piezas seleccionadas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <ul id="real-summary" role="list" aria-labelledby="real-summary-title"></ul>
             </details>
             <details class="real-saved real-saved-primary" id="real-saved">
-              <summary id="real-saved-title">Mis montajes reales guardados <span id="real-saved-count" class="subtle"></span></summary>
+              <summary id="real-saved-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="real-disclosure-copy"><span>Mis montajes reales guardados</span> <span id="real-saved-count" class="real-disclosure-count"></span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <p class="subtle compact">Guarda una copia con nombre en este navegador. Cambiar las piezas del montaje actual no modifica tus copias.</p>
               <form id="real-saved-form" class="save-build-form">
                 <label for="real-saved-name">Nombre del montaje real</label>
@@ -394,12 +394,12 @@
               <ul id="real-diff-parts" class="saved-build-list" aria-label="Piezas que cambian"></ul>
             </details>
             <details class="real-clearances" id="real-clearances">
-              <summary>Ver qué espacio queda en la caja</summary>
+              <summary class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h18v8H3zM7 8v3m5-3v3m5-3v3"/></svg><span class="real-disclosure-copy"><span>Ver qué espacio queda en la caja</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <p class="subtle">Restamos el tamaño de la pieza al límite publicado de la caja. Confirma la holgura real con cables, ventiladores y radiadores instalados. Si la caja publica un límite de altura o grosor para la gráfica, lo verás aquí. Si falta la medida de la gráfica, no calculamos el margen.</p>
               <ul id="real-clearance-list" role="list"></ul>
             </details>
             <details class="real-output" id="real-output">
-              <summary id="real-output-title">Exportar o compartir</summary>
+              <summary id="real-output-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="real-disclosure-copy"><span>Exportar o compartir</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <a class="real-saved-return" href="#real-output-jump">Volver a mi montaje</a>
               <section class="real-output-group" aria-labelledby="real-output-list-title">
                 <div class="real-output-group-head">
@@ -492,7 +492,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.31 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.32 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

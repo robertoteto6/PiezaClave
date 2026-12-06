@@ -1118,6 +1118,32 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await expect(end).toBeHidden();
 });
 
+test('los desplegables de revisión comparten estructura y se abren con texto ampliado',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const selectors=['#real-summary-panel','#real-saved','#real-clearances','#real-output'];
+  const slots=await page.locator('#real-build-slots .real-slot-model').allTextContents();
+  for(const id of selectors){
+    const details=page.locator(id);
+    const toggle=details.locator(':scope > summary.real-disclosure-toggle');
+    await expect(toggle.locator('.real-disclosure-icon')).toHaveAttribute('aria-hidden','true');
+    await expect(toggle.locator('.real-disclosure-chevron')).toHaveAttribute('aria-hidden','true');
+    expect(await toggle.evaluate(el=>{
+      const [icon,copy,chevron]=[...el.children].map(c=>c.getBoundingClientRect());
+      return icon.width<=28&&icon.right<=copy.left&&copy.right<=chevron.left&&el.offsetHeight>=44&&
+        chevron.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth;
+    })).toBe(true);
+    await toggle.press('Enter');
+    await expect(details).toHaveAttribute('open','');
+    await expect(toggle).toBeFocused();
+    expect(await toggle.locator('.real-disclosure-chevron').evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+    await toggle.press('Space');
+    await expect(details).not.toHaveAttribute('open','');
+  }
+  expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(slots);
+});
+
 test('la página actual es legible y ambos botones encajan con texto ampliado',async ({page})=>{
   await page.setViewportSize({width:320,height:620});
   await page.goto(url+'/#catalogo-real');
@@ -3657,7 +3683,7 @@ test('la revisión y la comparación distinguen los tres márgenes de GPU y los 
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
-  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).press('Enter');
+  await catalog.locator('#real-clearances > summary').press('Enter');
   const list=catalog.locator('#real-clearance-list');
   const gpu=list.getByRole('list',{name:'Medidas de la tarjeta gráfica',exact:true});
   await expect(gpu.getByRole('listitem')).toHaveCount(3);
@@ -4017,7 +4043,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.31');
+  await expect(page.locator('footer')).toContainText('v2.32');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.32 - 6 de diciembre de 2026
+
+- Unifica los encabezados desplegables de la revisión: piezas, espacio en la caja, montajes guardados y exportación tienen iconos propios y un indicador común de apertura.
+- El contador de montajes guardados se distingue del título y los encabezados siguen abriéndose con teclado o toque.
+
 ## v2.31 - 6 de diciembre de 2026
 
 - Rediseña la navegación al principio y al final del catálogo: distingue la página actual, el avance y las acciones no disponibles.
