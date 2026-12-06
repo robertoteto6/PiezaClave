@@ -2051,6 +2051,38 @@ test('la comparación presenta primero las comprobaciones sin cargar ninguna con
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('la comparación distingue incompatibilidades y avisos pendientes de cada montaje',async ({page})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const saved=catalog.locator('#real-saved');
+  const diff=catalog.locator('#real-build-difference');
+  await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await saved.locator('#real-saved-title').press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto');
+  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('100-100000927BOX');
+  await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
+  await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
+  const checks=diff.locator('#real-diff-checks details');
+  const a=checks.nth(0), b=checks.nth(1);
+  await a.locator('summary').press('Enter');
+  await b.locator('summary').press('Enter');
+  const issueList=a.getByRole('list',{name:'Incompatibilidades',exact:true});
+  await expect(issueList).toContainText('El procesador y la placa usan zócalos distintos.');
+  await expect(a.getByRole('list',{name:'Avisos pendientes',exact:true})).toBeVisible();
+  await expect(b.getByRole('heading',{name:'Incompatibilidades',exact:true})).toHaveCount(0);
+  await expect(b.getByRole('list',{name:'Avisos pendientes',exact:true}).getByRole('listitem')).toHaveCount(1);
+  const titleOrder=await a.getByRole('heading',{level:5}).allTextContents();
+  expect(titleOrder).toEqual(['Incompatibilidades','Avisos pendientes']);
+  await diff.getByRole('button',{name:'Invertir A y B',exact:true}).press('Enter');
+  await expect(b.getByRole('list',{name:'Incompatibilidades',exact:true})).toBeVisible();
+  await expect(a.getByRole('list',{name:'Avisos pendientes',exact:true})).toBeVisible();
+  await expect(page.locator('#real-builder-health')).toHaveAttribute('data-level','issue');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
@@ -3209,7 +3241,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v1.98');
+  await expect(page.locator('footer')).toContainText('v1.99');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

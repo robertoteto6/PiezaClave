@@ -422,6 +422,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-diff-checks>details{font-size:.84rem}
 #real-diff-checks summary{min-height:44px;padding-block:8px}
 #real-diff-checks summary,#real-diff-checks ul{overflow-wrap:anywhere}
+.real-diff-check-group{margin:4px 0 8px;padding:4px 0 4px 8px;border-inline-start:2px solid currentColor;color:var(--warn)}
+.real-diff-check-group[data-kind=issue]{color:var(--accent)}
+.real-diff-check-group h5{margin:0;font-size:1em;overflow-wrap:anywhere}
+.real-diff-check-group ul{margin:4px 0 0;padding-inline-start:1.2em;color:inherit}
+.real-diff-check-group li{color:#f2f3ee}
 .real-saved .save-build-fields{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:6px}
 #real-saved-form label{display:block;color:var(--sub);margin:7px 0 5px}
 #real-saved-form button{min-height:44px}

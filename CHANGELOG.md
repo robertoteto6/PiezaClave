@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v1.99 - 6 de diciembre de 2026
+
+- Las comprobaciones de cada montaje comparado separan las incompatibilidades de los avisos pendientes. Los conflictos aparecen primero y se omiten los grupos vacíos.
+
 ## v1.98 - 6 de diciembre de 2026
 
 - En la comparación de montajes, los avisos y las incompatibilidades de A y B se pueden consultar antes de la lista de piezas, sin tener que recorrer todas las diferencias.

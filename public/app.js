@@ -387,11 +387,18 @@ function setupRealCatalog(){
       const issueText=checks.issues.length===1?'1 incompatibilidad':checks.issues.length+' incompatibilidades';
       const warningText=checks.warnings.length===1?'1 aviso':checks.warnings.length+' avisos';
       result.append(node('summary',side+' · '+choice.name+': '+issueText+', '+warningText));
-      if(checks.issues.length||checks.warnings.length){
-        const list=node('ul');
-        list.append(...[...checks.issues,...checks.warnings].map(note=>node('li',note)));
-        result.append(list);
-      }else result.append(node('p','Sin conflictos en las comprobaciones básicas.','subtle compact'));
+      for(const [kind,label,notes] of [['issue','Incompatibilidades',checks.issues],['warning','Avisos pendientes',checks.warnings]]){
+        if(!notes.length)continue;
+        const group=node('div','','real-diff-check-group');
+        group.dataset.kind=kind;
+        const heading=node('h5',label), list=node('ul');
+        heading.id='real-diff-'+side.toLowerCase()+'-'+kind;
+        list.setAttribute('aria-labelledby',heading.id);
+        list.append(...notes.map(note=>node('li',note)));
+        group.append(heading,list);
+        result.append(group);
+      }
+      if(!checks.issues.length&&!checks.warnings.length)result.append(node('p','Sin conflictos en las comprobaciones básicas.','subtle compact'));
       return result;
     }));
   }
