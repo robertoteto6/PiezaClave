@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.02 - 6 de diciembre de 2026
+
+- Si quitar solo el filtro de marca o de año recupera resultados, el catálogo ofrece un atajo que conserva la búsqueda, los demás filtros y el montaje.
+
 ## v2.01 - 6 de diciembre de 2026
 
 - La barra fija de resultados vuelve a la pieza que estás cambiando, sin perder filtros ni modificar el montaje. Fuera de las alternativas, vuelve al configurador general.

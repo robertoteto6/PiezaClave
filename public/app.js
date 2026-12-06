@@ -1430,7 +1430,7 @@ function setupRealCatalog(){
     const isGpu=category.value==='gpu';
     for(const element of gpuFilterElements)element.hidden=!isGpu;
     if(!isGpu){gpuLength.value='';gpuConnector.value='';}
-    const found=filterRealParts(search.value,category.value,{
+    const filters={
       brand:brand.value,era:era.value,selectableOnly:selectable.checked,order:order.value,storage:storage.value,
       minStorageGb:storageCapacity.value?Number(storageCapacity.value):undefined,
       psuForm:psuForm.value,minPsuWatts:psuWatts.value?Number(psuWatts.value):undefined,
@@ -1442,13 +1442,16 @@ function setupRealCatalog(){
       ramGeneration:ramGeneration.value,minRamGb:Number(ramCapacity.value),maxRamHeight:ramHeight.valueAsNumber,
       ramModuleCount:Number(ramModules.value),maxRamModules:ramModules.value==='board'?slots:undefined,
       coolingKind:coolingKind.value,maxAirHeight:coolerHeight.valueAsNumber,radiatorSize:Number(radiatorSize.value)
-    });
+    };
+    const found=filterRealParts(search.value,category.value,filters);
     const mode=compatible.value;
-    const matches=mode?found.filter(part=>{
+    const passes=part=>{
+      if(!mode)return true;
       const evidence=checkCandidate(part.id);
       if(!evidence)return false;
       return mode==='strict'?evidence.passes:evidence.issues.length===0;
-    }):found;
+    };
+    const matches=mode?found.filter(passes):found;
     const info=$('#real-compat-filter-status');
     info.hidden=!mode;
     const hiddenCount=found.length-matches.length;
@@ -1477,8 +1480,16 @@ function setupRealCatalog(){
           action='all';actionLabel='Ver también fichas excluidas';
         }
       }else if(search.value.trim()){
-        result='No hay modelos que coincidan. Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
-        action='query';actionLabel='Borrar solo la búsqueda';
+        const narrower=['brand','era'].find(key=>filters[key]&&
+          filterRealParts(search.value,category.value,{...filters,[key]:''}).some(passes));
+        if(narrower){
+          const label=narrower==='brand'?'marca':'año';
+          result='No hay modelos con estos filtros. Quitar el filtro de '+label+' recupera resultados sin borrar tu búsqueda.';
+          action=narrower;actionLabel='Quitar solo el filtro de '+label;
+        }else{
+          result='No hay modelos que coincidan. Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
+          action='query';actionLabel='Borrar solo la búsqueda';
+        }
       }else{
         result=replacementType&&category.value===replacementType
           ?'No hay modelos con estos filtros. Quita un filtro activo o restablece los filtros de esta pieza.'
@@ -1622,6 +1633,11 @@ function setupRealCatalog(){
     const action=emptyAction.dataset.action;
     if(action==='query'){search.value='';resetPage();search.focus();}
     else if(action==='warn'||action==='all'){compatible.value=action==='warn'?'warn':'';resetPage();results.focus();}
+    else if(action==='brand'||action==='era'){
+      (action==='brand'?brand:era).value='';
+      if(action==='brand')clearSharedPartParam();
+      resetPage();results.focus();
+    }
   });
   caseBuildFit.addEventListener('click',()=>{
     if(category.value!=='case')return;

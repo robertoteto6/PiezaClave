@@ -1851,6 +1851,45 @@ test('el estado sin resultados amplía solo la compatibilidad o la búsqueda',as
   await expect(filter).toHaveValue('warn');
   await expect(current).toHaveText(original);
 });
+test('sin resultados al buscar una referencia propone quitar solo el filtro que la excluye',async ({page,isMobile})=>{
+  await page.setViewportSize({width:320,height:560});
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const catalog=page.getByRole('region',{name:'Componentes reales'});
+  const ssd=catalog.locator('#real-slot-ssd');
+  const search=catalog.locator('#real-search');
+  const brand=catalog.getByRole('combobox',{name:'Marca',exact:true});
+  const era=catalog.getByRole('combobox',{name:'Año de lanzamiento',exact:true});
+  const compat=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const results=catalog.locator('#real-results');
+  const original=await ssd.innerText();
+  await ssd.press('Enter');
+  await showAdvancedFilters(catalog);
+  await search.fill('MZ-V9P2T0BW');
+  await era.selectOption('2020-2022');
+  await brand.selectOption('Western Digital');
+  await expect(results).toContainText('Quitar el filtro de marca');
+  const removeBrand=catalog.getByRole('button',{name:'Quitar solo el filtro de marca',exact:true});
+  if(isMobile)await removeBrand.tap(); else await removeBrand.press('Enter');
+  await expect(results).toBeFocused();
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await expect(brand).toHaveValue('');
+  await expect(era).toHaveValue('2020-2022');
+  await expect(compat).toHaveValue('warn');
+  await expect(catalog.getByRole('heading',{name:'Samsung 990 PRO 2 TB',exact:true})).toBeVisible();
+  await brand.selectOption('Samsung');
+  await era.selectOption('2023-2026');
+  await catalog.getByRole('button',{name:'Quitar solo el filtro de año',exact:true}).press('Enter');
+  await expect(results).toBeFocused();
+  await expect(brand).toHaveValue('Samsung');
+  await expect(era).toHaveValue('');
+  await expect(catalog.getByRole('heading',{name:'Samsung 990 PRO 2 TB',exact:true})).toBeVisible();
+  await search.fill('referencia-que-no-existe-piezaclave');
+  await expect(catalog.getByRole('button',{name:'Borrar solo la búsqueda',exact:true})).toBeVisible();
+  await expect(ssd).toHaveText(original,{useInnerText:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
+});
+
 test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -3316,7 +3355,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.01');
+  await expect(page.locator('footer')).toContainText('v2.02');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
