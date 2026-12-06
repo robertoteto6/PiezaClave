@@ -349,7 +349,7 @@ function setupRealCatalog(){
   }
   function drawRealBuildDifference(){
     diffSwapStatus.textContent='';
-    if(diffPanel.hidden)return;
+    if(diffPanel.hidden){diffChecks.replaceChildren();return;}
     const choices=diffOptions();
     const a=choices.find(p=>p.value===diffBase.value), b=choices.find(p=>p.value===diffTarget.value);
     const diff=a&&b?realBuildDiff(a.state,b.state):null;
@@ -382,8 +382,11 @@ function setupRealCatalog(){
     }));
     diffNav.replaceChildren(...shortcuts);
     diffNav.hidden=shortcuts.length===0;
-    diffChecks.replaceChildren(...[['A',a,diff.checksA],['B',b,diff.checksB]].map(([side,choice,checks])=>{
-      const result=node('details');
+    const previousChecks=[...diffChecks.children];
+    diffChecks.replaceChildren(...[['A',a,diff.checksA],['B',b,diff.checksB]].map(([side,choice,checks],index)=>{
+      const result=node('details'), previous=previousChecks[index];
+      result.dataset.build=choice.value;
+      if(previous?.dataset.build===choice.value)result.open=previous.open;
       const issueText=checks.issues.length===1?'1 incompatibilidad':checks.issues.length+' incompatibilidades';
       const warningText=checks.warnings.length===1?'1 aviso':checks.warnings.length+' avisos';
       result.append(node('summary',side+' · '+choice.name+': '+issueText+', '+warningText));

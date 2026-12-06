@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.00 - 6 de diciembre de 2026
+
+- Al cambiar uno de los dos montajes comparados, las comprobaciones del otro se mantienen abiertas. También permanecen abiertas al actualizar piezas del montaje actual.
+
 ## v1.99 - 6 de diciembre de 2026
 
 - Las comprobaciones de cada montaje comparado separan las incompatibilidades de los avisos pendientes. Los conflictos aparecen primero y se omiten los grupos vacíos.
