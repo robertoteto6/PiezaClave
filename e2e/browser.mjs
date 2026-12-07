@@ -1284,7 +1284,10 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await expect(topLabel).toHaveText(/^Página 1 de /);
   await expect(back).toBeDisabled();
   await expect(bottomLabel).toHaveText(await topLabel.innerText());
+  const lastSource=last.getByRole('link',{name:/Ficha oficial/});
   await last.getByRole('button',{name:/Comparar precios/}).press('Tab');
+  await expect(lastSource).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(next).toBeFocused();
   await expect(next).toBeInViewport();
   await next.press('Enter');
@@ -1383,7 +1386,11 @@ test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaj
   await search.fill('MZ-V9P2T0BW');
   await expect(page.locator('#real-parts article')).toHaveCount(1);
   await expect(page.locator('#real-paging-bottom')).toBeHidden();
-  await page.locator('#real-parts article').getByRole('button',{name:/Comparar precios/}).press('Tab');
+  const card=page.locator('#real-parts article');
+  const source=card.getByRole('link',{name:/Ficha oficial/});
+  await card.getByRole('button',{name:/Comparar precios/}).press('Tab');
+  await expect(source).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(back).toBeFocused();
   await returnToSearch();
   await expect(search).toHaveValue('MZ-V9P2T0BW');
