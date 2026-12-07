@@ -905,6 +905,34 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(checkAgain).toBeHidden();
   await expect(checks).toHaveAttribute('data-level','issue');
 });
+test('la confirmación de cambio agrupa revisar y deshacer antes de la navegación',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const panel=page.locator('#real-replace');
+  const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
+  await page.getByRole('button',{name:/Cambiar Almacenamiento/}).press('Enter');
+  const actions=panel.getByRole('group',{name:'Acciones del cambio'});
+  const status=panel.getByRole('status');
+  await expect(actions).toBeHidden();
+  await expect(status).toBeEmpty();
+  await search.fill('MZ-V9P2T0BW');
+  await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  await expect(status).toContainText('Samsung 990 PRO 2 TB');
+  await expect(status).toContainText('Sin conflictos detectados');
+  await expect(actions).toBeVisible();
+  const review=actions.getByRole('link',{name:'Revisar el montaje tras el cambio'});
+  const undo=actions.getByRole('button',{name:'Deshacer cambio',exact:true});
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await review.focus();
+  await page.keyboard.press('Tab');
+  await expect(undo).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(panel.locator('#real-replace-back')).toBeFocused();
+  await undo.press('Enter');
+  await expect(status).toContainText('Cambio deshecho');
+  await expect(actions).toBeHidden();
+  await expect(search).toBeFocused();
+});
 test('la revisión mixta separa conflictos de comprobaciones y permite saltar entre ellos',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -4067,7 +4095,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.43');
+  await expect(page.locator('footer')).toContainText('v2.44');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

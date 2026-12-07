@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.43">
-  <script type="module" src="/app.js?v=2.43"></script>
+  <link rel="stylesheet" href="/style.css?v=2.44">
+  <script type="module" src="/app.js?v=2.44"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -141,10 +141,17 @@
                   <small class="subtle" id="real-replace-compare-note"></small>
                 </div>
               </div>
-              <p class="real-replace-status" id="real-replace-status" role="status"></p>
+              <div class="real-replace-feedback">
+                <div class="real-replace-feedback-message">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h12m-4-4 4 4-4 4M17 17H5m4-4-4 4 4 4"/></svg>
+                  <p class="real-replace-status" id="real-replace-status" role="status"></p>
+                </div>
+                <div class="real-replace-feedback-actions" role="group" aria-label="Acciones del cambio">
+                  <a class="button muted" id="real-replace-review" href="#real-build-title" aria-label="Revisar el montaje tras el cambio" hidden>Revisar el montaje</a>
+                  <button type="button" class="button muted" id="real-replace-undo" aria-describedby="real-replace-status" hidden>Deshacer cambio</button>
+                </div>
+              </div>
               <div class="real-replace-actions">
-                <a class="button muted" id="real-replace-review" href="#real-build-title" hidden>Revisar el montaje tras el cambio</a>
-                <button type="button" class="button muted" id="real-replace-undo" aria-describedby="real-replace-status" hidden>Deshacer cambio</button>
                 <a id="real-replace-back" href="#real-builder">Volver a mi PC</a>
                 <button type="button" class="button muted" id="real-replace-catalog" aria-controls="real-parts" hidden>Volver a mi búsqueda</button>
                 <button type="button" class="button muted" id="real-replace-all">Ver todo el catálogo</button>
@@ -533,7 +540,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.43 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.44 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

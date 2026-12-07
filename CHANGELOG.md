@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.44 - 7 de diciembre de 2026
+
+- La confirmación de una pieza cambiada reúne «Revisar el montaje» y «Deshacer cambio» en una tarjeta separada de la navegación.
+- Al deshacer, solo queda la confirmación de la pieza recuperada.
+
 ## v2.43 - 7 de diciembre de 2026
 
 - El catálogo muestra el número de fichas y marcas junto a su cabecera.
