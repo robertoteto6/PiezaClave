@@ -1678,7 +1678,7 @@ function setupRealCatalog(){
       card.append(detail);
       actions.append(compare,priceAction(part));
       const foot=node('div','','real-card-foot');
-      foot.append(priceStateNode(part),evidence,actions);
+      foot.append(actions,priceStateNode(part),evidence);
       card.append(foot);
       return card;
     }));

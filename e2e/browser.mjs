@@ -170,6 +170,17 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
       document.documentElement.scrollWidth<=innerWidth&&
       [...el.querySelectorAll('button,a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
   })).toBe(true);
+  const choose=card.locator('.real-select'), compare=card.locator('.real-compare-toggle');
+  const pricing=card.locator('.real-price-action'), source=card.locator('.real-card-evidence a');
+  const actions=await card.locator('.real-card-actions').boundingBox();
+  const status=card.locator('.real-price-state');
+  await expect(status).toHaveText('Sin precio verificado');
+  expect((await status.boundingBox()).y).toBeGreaterThan(actions.y+actions.height);
+  await choose.focus();
+  for(const control of [compare,pricing,source]){
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+  }
 });
 
 test('el catálogo y la revisión comparten espacio solo cuando ambas columnas caben',async ({page})=>{
@@ -4306,7 +4317,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.54');
+  await expect(page.locator('footer')).toContainText('v2.55');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

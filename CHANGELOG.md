@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.55 - 7 de diciembre de 2026
+
+- «Elegir» aparece justo después de las especificaciones y los avisos. El estado del precio y la ficha oficial quedan debajo de las acciones, sin perder acceso por teclado.
+
 ## v2.54 - 7 de diciembre de 2026
 
 - Las fichas aparecen antes: la bandeja de comparación solo ocupa espacio al marcar una pieza o cuando debe avisar de un enlace no válido.
