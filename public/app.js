@@ -762,6 +762,7 @@ function setupRealCatalog(){
     replacementCompare.setAttribute('aria-pressed',String(active));
     replacementCompare.setAttribute('aria-disabled',String(Boolean(restriction)));
     replacementCompareNote.textContent=restriction || (active?'Incluida en la comparación.':'Añádela sin cambiar tu montaje.');
+    replacementCompareNote.classList.toggle('visually-hidden',!restriction);
   }
   function reviewCountLabel(issues,warnings){
     if(issues.length)return issues.length===1?'1 conflicto':issues.length+' conflictos';

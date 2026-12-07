@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.61 - 7 de diciembre de 2026
+
+- «Comparar pieza actual» muestra una marca cuando está activa. El texto se reserva para los casos en que no se puede comparar y explica el motivo; se conserva la ayuda accesible.
+
 ## v2.60 - 7 de diciembre de 2026
 
 - «Alternativas para otra pieza» queda plegado hasta que lo necesitas, dejando más espacio para el catálogo. Al saltar a otra pieza, no cambia el montaje y puedes recuperar la búsqueda anterior.

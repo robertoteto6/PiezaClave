@@ -312,11 +312,13 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-replace-review{background:#24413d;color:var(--mint);border-color:#477268;text-decoration:none}
 #real-replace-review:hover{background:#31564d;border-color:#76a99b}
 .real-current-compare{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.real-current-compare button{min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal;text-align:start}
+.real-current-compare .button{display:inline-flex;align-items:center;gap:.45em;min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal;text-align:start}
 .real-current-compare{min-inline-size:0}
 #real-replace-catalog{background:#24413d;color:var(--mint);border-color:#477268}
 #real-replace-catalog:hover{background:#31564d;border-color:#76a99b}
+.real-current-compare-check{display:none;flex:none;width:1em;height:1em}
 .real-current-compare button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.real-current-compare button[aria-pressed=true] .real-current-compare-check{display:block}
 .real-current-compare button[aria-disabled=true]{opacity:.75}
 .real-replace-actions a{display:inline-flex;align-items:center;padding-inline:5px;color:var(--mint);font-size:.82rem;text-underline-offset:3px}
 .real-catalog-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}

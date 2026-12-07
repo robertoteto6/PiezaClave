@@ -2019,9 +2019,17 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   await expect(grid.getByRole('heading',{name:'Samsung 990 PRO 1 TB',exact:true})).toHaveCount(0);
   await grid.getByRole('button',{name:/Comparar ficha: Samsung 990 PRO 2 TB/}).click();
   const current=catalog.getByRole('button',{name:'Comparar pieza actual'});
+  const note=catalog.locator('#real-replace-compare-note');
+  const check=current.locator('.real-current-compare-check');
+  expect((await current.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(note).toHaveClass(/visually-hidden/);
+  await expect(current).toHaveAccessibleDescription('Añádela sin cambiar tu montaje.');
+  await expect(check).toBeHidden();
   await current.press('Enter');
   await expect(current).toHaveAttribute('aria-pressed','true');
   await expect(current).toHaveAccessibleDescription('Incluida en la comparación.');
+  await expect(check).toBeVisible();
+  await expect(note).toHaveClass(/visually-hidden/);
   await catalog.getByRole('button',{name:'Ver comparación'}).click();
   const compare=catalog.getByRole('region',{name:/Comparación técnica/});
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 1 TB/})).toBeVisible();
@@ -2030,6 +2038,9 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   await slots.getByRole('button',{name:/Cambiar Procesador/}).click();
   await expect(current).toHaveAttribute('aria-disabled','true');
   await expect(current).toHaveAccessibleDescription(/mismo tipo/);
+  await expect(note).not.toHaveClass(/visually-hidden/);
+  await expect(note).toBeVisible();
+  await expect(check).toBeHidden();
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
   await ssd.press('Enter');
   await current.press('Enter');
@@ -4410,7 +4421,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.60');
+  await expect(page.locator('footer')).toContainText('v2.61');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
