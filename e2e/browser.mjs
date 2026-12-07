@@ -4434,7 +4434,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.66');
+  await expect(page.locator('footer')).toContainText('v2.67');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4799,8 +4799,10 @@ test('las fichas conservan los datos técnicos completos separados de sus accion
       await search.fill(query);
       const card=page.locator('#real-parts .real-card');
       await expect(card).toHaveCount(1);
-      const spec=card.locator('.real-card-specs');
-      await expect(spec.getByText('Especificaciones',{exact:true})).toBeVisible();
+      const spec=card.getByRole('group',{name:'Especificaciones',exact:true});
+      await expect(spec).toBeVisible();
+      await expect(spec.getByText('Especificaciones',{exact:true})).toHaveCount(0);
+      await expect(spec.locator('p')).toBeVisible();
       await expect(spec.locator('p')).toHaveText(detail);
       const actions=await card.locator('.real-card-actions').boundingBox();
       const specs=await spec.boundingBox();

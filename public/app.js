@@ -1654,7 +1654,9 @@ function setupRealCatalog(){
       meta.append(node('small',categories[part.type],'real-card-category'),node('small',part.reference+(part.year?' · '+part.year:''),'real-card-reference'));
       const title=node('h3',partName(part));
       const detail=node('div','','real-card-specs');
-      detail.append(node('span','Especificaciones','real-card-specs-label'),node('p',part.summary));
+      detail.setAttribute('role','group');
+      detail.setAttribute('aria-label','Especificaciones');
+      detail.append(node('p',part.summary));
       const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');

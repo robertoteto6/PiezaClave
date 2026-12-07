@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.67 - 7 de diciembre de 2026
+
+- Las fichas muestran directamente los datos técnicos sin repetir «Especificaciones». El resumen completo sigue junto al modelo, conserva su etiqueta para lectores de pantalla y deja más cerca las acciones de elegir y comparar.
+
 ## v2.66 - 7 de diciembre de 2026
 
 - El catálogo muestra un solo título y da paso directo a la búsqueda y los filtros. Al cambiar una pieza, las alternativas conservan su propio encabezado y el montaje no cambia al volver al catálogo.
