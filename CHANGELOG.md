@@ -3,7 +3,7 @@
 ## v2.54 - 7 de diciembre de 2026
 
 - Las fichas aparecen antes: la bandeja de comparación solo ocupa espacio al marcar una pieza o cuando debe avisar de un enlace no válido.
-- Se conservan las acciones de comparación, sus avisos y los anuncios accesibles al marcar y vaciar.
+- Marcar o desmarcar una ficha conserva el botón en la misma zona de la pantalla. Se mantienen los avisos y los anuncios accesibles.
 
 ## v2.53 - 7 de diciembre de 2026
 

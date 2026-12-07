@@ -864,13 +864,21 @@ function setupRealCatalog(){
     compareBar.toggleAttribute('data-idle',idle);
     compareStatus.textContent=message;
   }
-  function changeComparison(id){
+  function changeComparison(id,cardButton){
     const part=realById.get(id);
     const restriction=compareRestriction(part);
     if(restriction){setCompareStatus(restriction);return;}
+    const view=document.defaultView;
+    const before=cardButton?.getBoundingClientRect();
+    const idle=compareBar.hasAttribute('data-idle');
     compareIds=compareIds.includes(id)?compareIds.filter(item=>item!==id):[...compareIds,id];
     clearComparisonShare();
     showComparison(true);
+    // Keep the pressed card button in place when the tray above it changes height.
+    if(view&&before&&before.top>=0&&before.bottom<=view.innerHeight&&idle!==compareBar.hasAttribute('data-idle')){
+      const shift=cardButton.getBoundingClientRect().top-before.top;
+      if(Math.abs(shift)>=1)view.scrollBy({top:shift,behavior:'instant'});
+    }
   }
   function focusComparisonPart(id,action=false){
     const cell=[...compareTable.querySelectorAll('thead [data-compare-part]')].find(item=>item.dataset.comparePart===id);
@@ -1649,7 +1657,7 @@ function setupRealCatalog(){
       compare.setAttribute('aria-label','Comparar ficha: '+partName(part));
       compare.addEventListener('click',()=>{
         if(!compareRestriction(part))lastComparedCard=part.id;
-        changeComparison(part.id);
+        changeComparison(part.id,compare);
       });
       card.append(meta,title);
       if(part.browseOnly){

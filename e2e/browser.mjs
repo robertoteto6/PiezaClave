@@ -4562,7 +4562,16 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   expect((await tray.boundingBox()).height).toBeLessThanOrEqual(1);
   const cardOffset=()=>button.evaluate(el=>el.closest('article').getBoundingClientRect().top + scrollY);
   const beforeOffset=await cardOffset();
+  const buttonPosition=()=>button.evaluate(el=>el.getBoundingClientRect().top);
+  await button.evaluate(el=>{
+    el.scrollIntoView({block:'end',behavior:'instant'});
+    window.scrollBy({top:12,behavior:'instant'});
+    el.focus({preventScroll:true});
+  });
+  const onScreen=await buttonPosition();
   await button.press('Enter');
+  await expect(button).toBeFocused();
+  expect(Math.abs((await buttonPosition())-onScreen)).toBeLessThan(2);
   await expect(status).toContainText('1 de 3 piezas para comparar');
   await expect(jump).toHaveAttribute('aria-expanded','false');
   await expect(tray).not.toHaveAttribute('data-idle','');
