@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.44">
-  <script type="module" src="/app.js?v=2.44"></script>
+  <link rel="stylesheet" href="/style.css?v=2.45">
+  <script type="module" src="/app.js?v=2.45"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -192,7 +192,11 @@
                   </div>
                 </form>
                 <details class="real-advanced" id="real-advanced">
-                  <summary id="real-advanced-toggle">Filtros avanzados <span id="real-advanced-count" hidden></span></summary>
+                  <summary id="real-advanced-toggle">
+                    <svg class="real-advanced-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+                    <span class="real-advanced-summary-copy"><span>Filtros avanzados</span> <span id="real-advanced-count" hidden></span></span>
+                    <svg class="real-advanced-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
                   <div class="real-advanced-fields">
                     <label for="real-storage" id="real-storage-filter" hidden>Interfaz de almacenamiento
                       <select id="real-storage"><option value="">Todas las interfaces</option><option value="nvme">M.2 NVMe (todos)</option><option value="nvme-2230">M.2 NVMe 2230</option><option value="nvme-2242">M.2 NVMe 2242</option><option value="sata-m2">M.2 SATA</option><option value="sata-25">SATA de 2,5 pulgadas</option><option value="sata-35">SATA de 3,5 pulgadas</option></select>
@@ -540,7 +544,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.44 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.45 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

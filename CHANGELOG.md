@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.45 - 7 de diciembre de 2026
+
+- Los filtros avanzados muestran una cabecera más clara: contador visible incluso al plegarlos, icono de filtros e indicador de apertura.
+- Los controles técnicos se distinguen en un área propia, sin perder los filtros aplicados al plegarla.
+
 ## v2.44 - 7 de diciembre de 2026
 
 - La confirmación de una pieza cambiada reúne «Revisar el montaje» y «Deshacer cambio» en una tarjeta separada de la navegación.

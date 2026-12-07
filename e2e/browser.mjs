@@ -48,6 +48,32 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('los filtros avanzados conservan el contador y la selección con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const panel=page.locator('#real-advanced');
+  const toggle=panel.locator('#real-advanced-toggle');
+  const count=panel.locator('#real-advanced-count');
+  const brand=panel.getByRole('combobox',{name:'Marca',exact:true});
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const original=await page.locator('#real-build-slots .real-slot-model').allTextContents();
+  if(await panel.getAttribute('open')===null)await toggle.press('Enter');
+  await toggle.press('Tab');
+  await expect(brand).toBeFocused();
+  await brand.selectOption('Gigabyte');
+  await expect(count).toHaveText('1 activo');
+  await toggle.press('Space');
+  await expect(brand).toBeHidden();
+  await expect(count).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  const box=await toggle.boundingBox();
+  const badge=await count.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(badge.x+badge.width).toBeLessThan(box.x+box.width);
+  await toggle.press('Enter');
+  await expect(brand).toHaveValue('Gigabyte');
+  expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(original);
+});
+
 test('el buscador y los filtros se distinguen sin desbordar con texto ampliado',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const panel=page.locator('.real-discovery');
@@ -4095,7 +4121,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.44');
+  await expect(page.locator('footer')).toContainText('v2.45');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
