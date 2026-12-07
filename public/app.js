@@ -1582,12 +1582,13 @@ function setupRealCatalog(){
     };
     const matches=mode?found.filter(passes):found;
     const info=$('#real-compat-filter-status');
-    info.hidden=!mode;
     const hiddenCount=found.length-matches.length;
     const pending=mode==='warn'?matches.filter(part=>checkCandidate(part.id).warnings.length).length:0;
-    const hiddenLabel=hiddenCount+(hiddenCount===1?' ficha oculta':' fichas ocultas');
-    info.textContent=mode==='strict'?hiddenLabel+' por incompatibilidad, datos pendientes o ficha informativa. Tu montaje no cambia.':
-      mode==='warn'?hiddenLabel+' por incompatibilidad o ficha informativa. '+pending+(pending===1?' ficha con avisos visible. ':' fichas con avisos visibles. ')+'Tu montaje no cambia.':'';
+    const summary=[];
+    if(hiddenCount)summary.push(hiddenCount+(hiddenCount===1?' ficha oculta':' fichas ocultas'));
+    if(pending)summary.push(pending+(pending===1?' ficha con avisos':' fichas con avisos'));
+    info.hidden=!summary.length;
+    info.textContent=summary.join(' · ');
     showActiveFilters();
     const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
     page=Math.min(page,pages);

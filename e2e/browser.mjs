@@ -2616,13 +2616,17 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   await search.fill('GV-R9070GAMING OC-16GD');
   await filter.selectOption('warn');
   await expect(cards).toHaveCount(1);
-  await expect(filterStatus).toContainText('1 ficha con avisos visible');
+  await expect(filterStatus).toHaveText('1 ficha con avisos');
+  await expect(filter).toHaveAccessibleDescription(/ocultan fichas informativas y piezas con conflictos.*comprobaciones pendientes/);
   await expect(cards.first()).toContainText('cables PCIe independientes');
   await filter.selectOption('strict');
   await expect(cards).toHaveCount(0);
   await filter.selectOption('warn');
   await search.fill('TUF-RTX4090-O24G-GAMING');
   await expect(cards).toHaveCount(0);
+  await expect(filterStatus).toHaveText('1 ficha oculta');
+  await search.fill('no-existe-9y7x2');
+  await expect(filterStatus).toBeHidden();
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
   await expect(filter).toHaveValue('');
   await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -4382,7 +4386,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.58');
+  await expect(page.locator('footer')).toContainText('v2.59');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

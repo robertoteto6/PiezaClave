@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.59 - 7 de diciembre de 2026
+
+- El filtro de compatibilidad resume antes de las fichas cuántas quedan ocultas y cuántas muestran avisos. Los motivos siguen junto al control y los avisos concretos en cada pieza.
+
 ## v2.58 - 7 de diciembre de 2026
 
 - Al buscar alternativas para una pieza, los filtros avanzados empiezan plegados. La vista recuerda si los abriste para esa pieza y recupera el estado del catálogo general al volver.
