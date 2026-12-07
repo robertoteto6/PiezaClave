@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.52 - 7 de diciembre de 2026
+
+- Los filtros de compatibilidad y de piezas seleccionables tienen un bloque propio dentro de Filtros avanzados, separado de marca, año y orden.
+- Las etiquetas de filtros y su área interactiva ganan espacio con el texto ampliado. Plegar los filtros conserva los ajustes y no modifica las piezas.
+
 ## v2.51 - 7 de diciembre de 2026
 
 - La vista previa de un montaje de ejemplo indica que comparar no cambia las piezas e identifica visualmente cuándo el panel está abierto.

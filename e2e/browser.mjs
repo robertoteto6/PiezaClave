@@ -48,6 +48,31 @@ test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
+test('los filtros de montaje se distinguen de los de catálogo y mantienen las piezas',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const panel=page.locator('#real-advanced');
+  const toggle=page.locator('#real-advanced-toggle');
+  const original=await page.locator('#real-build-slots .real-slot-model').allTextContents();
+  if(await panel.getAttribute('open')===null)await toggle.press('Enter');
+  const section=panel.getByRole('group',{name:'Filtros de montaje',exact:true});
+  const selectable=section.getByRole('checkbox',{name:'Solo piezas que puedes añadir al montaje',exact:true});
+  const fit=section.getByRole('combobox',{name:'Compatibilidad con mi montaje',exact:true});
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await selectable.press('Space');
+  await expect(selectable).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(fit).toBeFocused();
+  await fit.selectOption('warn');
+  await expect(toggle).toHaveText('Filtros avanzados 2 activos');
+  expect(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.querySelector('label').offsetHeight>=44)).toBe(true);
+  await toggle.press('Enter');
+  await expect(section).toBeHidden();
+  await toggle.press('Enter');
+  await expect(selectable).toBeChecked();
+  await expect(fit).toHaveValue('warn');
+  expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(original);
+});
+
 test('los filtros avanzados conservan el contador y la selección con texto ampliado',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const panel=page.locator('#real-advanced');
@@ -4253,7 +4278,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.51');
+  await expect(page.locator('footer')).toContainText('v2.52');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

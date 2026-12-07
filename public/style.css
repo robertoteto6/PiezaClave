@@ -389,7 +389,16 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-advanced-summary-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-inline-size:0;overflow-wrap:anywhere}
 #real-advanced-count{max-inline-size:100%;padding:2px 7px;border:1px solid #527d72;border-radius:999px;background:#1a3531;color:#bceee1;font-size:.76rem;font-variant-numeric:tabular-nums}
 .real-advanced-fields{padding:10px;border-block-start:1px solid #405561;background:#121d27;border-radius:0 0 9px 9px}
-.real-advanced-fields>label{color:#e0eaf0}
+.real-advanced-fields>label{color:#e0eaf0;flex-basis:max(173px,11rem);overflow-wrap:anywhere}
+.real-fit-filters{flex:1 1 100%;min-inline-size:0;margin:0;padding:5px 8px 8px;border:1px solid #49665f;border-radius:8px;background:#172825}
+.real-fit-filters legend{max-inline-size:100%;padding-inline:5px;color:#c5eadd;font-size:.81rem;font-weight:720;overflow-wrap:anywhere}
+.real-fit-filter-fields{display:grid;min-width:0;gap:7px;overflow-wrap:anywhere}
+.real-fit-filter-fields .real-check-filter{min-height:44px;padding:4px 7px;border-radius:6px;border:1px solid #3d5853;background:#15221f;cursor:pointer}
+.real-fit-filter-fields .real-check-filter:has(input:checked){border-color:#6b9b8e;background:#203a35}
+.real-fit-filter-fields .real-check-filter:focus-within{outline:2px solid var(--mint);outline-offset:1px}
+.real-fit-filter-fields #real-selectable{flex:none;inline-size:1.04em;block-size:1.04em;margin:0}
+.real-fit-filter-fields #real-compatible{min-height:44px;width:100%;max-inline-size:100%;background:#1b2a34;text-overflow:ellipsis}
+.real-fit-filter-fields #real-compatible-note{margin:0;line-height:1.4}
 .real-advanced-fields>label select,.real-advanced-fields>label input:not([type=checkbox]){min-height:44px;max-inline-size:100%;background:#1b2a34}
 @media(max-width:360px){.real-advanced>summary{grid-template-columns:24px minmax(0,1fr) 16px;gap:6px;padding-inline:8px}.real-advanced-icon{width:24px;height:24px}.real-advanced-chevron{width:16px;height:16px}}
 .real-filters select{min-width:0;min-height:42px}
