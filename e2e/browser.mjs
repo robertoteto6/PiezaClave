@@ -1507,7 +1507,7 @@ test('los HDD aparecen y se añaden al montaje con resumen SATA',async ({page})=
   await expect(catalog.getByRole('article')).toHaveCount(1);
   await catalog.getByRole('button',{name:/Elegir Seagate BarraCuda 8 TB/}).click();
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
-  await catalog.getByText('Ver las piezas seleccionadas', {exact:true}).click();
+  await catalog.getByText('Tus piezas', {exact:true}).click();
   await expect(page.locator('#real-summary')).toContainText('Seagate BarraCuda 8 TB');
 });
 test('el montaje distingue una incompatibilidad de un cable de GPU por comprobar',async ({page})=>{
@@ -1528,7 +1528,7 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   await expect(catalog.getByRole('article').first()).toContainText('990 PRO 2 TB');
-  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await catalog.getByText('Tus piezas',{exact:true}).click();
   await expect(page.locator('#real-summary')).toContainText('Samsung 990 PRO 1 TB');
   await catalog.getByRole('button',{name:'Limpiar filtros',exact:true}).click();
   await expect(search).toBeFocused();
@@ -2109,7 +2109,7 @@ test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({
   const gpu='ASUS Dual GeForce RTX 5070 12 GB OC';
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('filtro viejo');
-  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await catalog.getByText('Tus piezas',{exact:true}).click();
   const summary=catalog.locator('#real-summary');
   const row=summary.getByRole('listitem').filter({hasText:gpu});
   await expect(row).toContainText('DUAL-RTX5070-O12G');
@@ -3848,7 +3848,7 @@ test('elige un SSD Samsung 970 o un KC600 por referencia e interfaz',async ({pag
   const kc=catalog.getByRole('button',{name:'Elegir Kingston KC600 1024 GB'});
   await expect(kc).toBeVisible();
   await kc.click();
-  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await catalog.getByText('Tus piezas',{exact:true}).click();
   await expect(catalog.locator('#real-summary')).toContainText('KC600 1024 GB');
 });
 
@@ -3912,7 +3912,7 @@ test('distingue referencias WD SATA y muestra cuándo el M.2 no admite SATA',asy
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await select.click();
   await expect(catalog.locator('#real-checks')).toContainText('Sin conflictos');
-  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await catalog.getByText('Tus piezas',{exact:true}).click();
   await expect(catalog.locator('#real-summary')).toContainText('WD Blue SA510 M.2 1 TB');
   await search.fill('WDS100T3B0A');
   await expect(card).toContainText('2,5 pulgadas');
@@ -4133,7 +4133,7 @@ test('las GTX de perfil bajo muestran sus dimensiones y se añaden al montaje',a
   await expect(card).toContainText('167 mm');
   await expect(card).toContainText('Sin conector de alimentación auxiliar');
   await card.getByRole('button',{name:/^Elegir Gigabyte/}).click();
-  await catalog.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await catalog.getByText('Tus piezas',{exact:true}).click();
   await expect(catalog.locator('#real-summary')).toContainText('GV-N105TOC-4GL');
   await expect(catalog.locator('#real-checks')).not.toContainText('conector de alimentación juntos');
 });
@@ -4264,7 +4264,7 @@ test('consulta precios por referencia desde catálogo y montaje, sin inventar un
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
-  await page.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await page.getByText('Tus piezas',{exact:true}).click();
   await page.locator('#real-summary .real-summary-row').first().getByRole('button',{name:/Comparar precios/}).click();
   await expect(dialog).toBeVisible();
   await expect(dialog).not.toContainText('MZ-V9P2T0BW');
@@ -4284,7 +4284,7 @@ test('el catálogo y el montaje no presentan precios ni tiendas inventadas',asyn
   const card=page.locator('#real-parts article').filter({hasText:'MZ-V9P2T0BW'});
   await expect(card.getByText('Sin precio verificado',{exact:true})).toBeVisible();
   await card.getByRole('button',{name:/^Elegir /}).click();
-  await page.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await page.getByText('Tus piezas',{exact:true}).click();
   const summary=page.locator('#real-summary');
   await expect(summary.getByText('Sin precio verificado',{exact:true})).toHaveCount(8);
   await expect(summary).toContainText('MZ-V9P2T0BW');
@@ -4320,7 +4320,7 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await page.getByRole('button',{name:'Recuperar mi montaje anterior'}).click();
   await expect(price).toContainText('8 de 8');
 
-  await page.getByText('Ver las piezas seleccionadas',{exact:true}).click();
+  await page.getByText('Tus piezas',{exact:true}).click();
   const partStatus=page.locator('#real-summary [data-price-part="'+target+'"]');
   await expect(partStatus).toContainText('103,99');
   const opener=partStatus.locator('xpath=../..').getByRole('button',{name:/Comparar precios/});
@@ -4434,7 +4434,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.68');
+  await expect(page.locator('footer')).toContainText('v2.69');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4637,8 +4637,12 @@ test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con 
   await page.setViewportSize({width:320,height:780});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  await page.locator('#real-summary-title').press('Enter');
-  const summary=page.getByRole('list',{name:'Ver las piezas seleccionadas',exact:true});
+  const toggle=page.locator('#real-summary-title');
+  await expect(toggle).toHaveAccessibleName('Tus piezas');
+  await expect(page.locator('#real-summary')).toBeHidden();
+  await toggle.press('Enter');
+  await expect(toggle).toBeFocused();
+  const summary=page.getByRole('list',{name:'Tus piezas',exact:true});
   await expect(summary.getByRole('listitem')).toHaveCount(8);
   const gpu=summary.getByRole('listitem').filter({hasText:'DUAL-RTX5070-O12G'});
   await expect(gpu.locator('.real-summary-model')).toHaveText('ASUS Dual GeForce RTX 5070 12 GB OC');

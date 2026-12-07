@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.69 - 7 de diciembre de 2026
+
+- «Tus piezas» abre la lista del montaje con una etiqueta más corta. Se conservan las referencias, fichas oficiales y accesos a alternativas de cada pieza.
+
 ## v2.68 - 7 de diciembre de 2026
 
 - «Comprueba tu montaje» da paso directo al resultado de compatibilidad sin un subtítulo repetido. Los límites, avisos y enlaces de vuelta siguen disponibles.

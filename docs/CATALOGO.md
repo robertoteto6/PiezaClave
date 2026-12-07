@@ -22,7 +22,7 @@ Elige Tarjeta gráfica para filtrar por longitud nominal máxima en milímetros 
 
 ## Buscar alternativas para una pieza
 
-Abre «Ver las piezas seleccionadas» para consultar los modelos y referencias de tu montaje. Puedes abrir la ficha oficial de cualquier pieza o pulsar «Buscar alternativas». El catálogo selecciona la categoría y oculta los conflictos detectados, conservando los avisos pendientes; nada se sustituye hasta que elijas otra pieza.
+Abre «Tus piezas» para consultar los modelos y referencias de tu montaje. Puedes abrir la ficha oficial de cualquier pieza o pulsar «Buscar alternativas». El catálogo selecciona la categoría y oculta los conflictos detectados, conservando los avisos pendientes; nada se sustituye hasta que elijas otra pieza.
 
 ## Guardar varios montajes reales
 
