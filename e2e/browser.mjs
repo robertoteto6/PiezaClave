@@ -27,6 +27,43 @@ async function showAdvancedFilters(catalog){
   if(await panel.getAttribute('open')===null)await panel.locator('summary').click();
 }
 
+test('las alternativas dejan a la vista las fichas y recuerdan los filtros abiertos en cada pieza',async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(url+'/#catalogo-real');
+  const advanced=page.locator('#real-advanced'), toggle=advanced.locator('summary');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const original=await models.allTextContents();
+  await expect(advanced).toHaveAttribute('open','');
+  await page.locator('#real-slot-gpu').press('Enter');
+  await expect(advanced).not.toHaveAttribute('open','');
+  await expect(toggle).toHaveText('Filtros avanzados 1 activo');
+  await expect(page.locator('#real-parts article').first()).toBeVisible();
+  await toggle.press('Enter');
+  const length=advanced.getByRole('spinbutton',{name:/Longitud máxima de la gráfica/});
+  await length.fill('350');
+  const switchTo=async type=>{
+    await page.locator('#real-replace-target').selectOption(type);
+    await page.locator('#real-replace-jump').getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
+    await expect(page.locator('#real-search')).toBeFocused();
+  };
+  await switchTo('ram');
+  await expect(advanced).not.toHaveAttribute('open','');
+  await switchTo('gpu');
+  await expect(advanced).toHaveAttribute('open','');
+  await expect(length).toHaveValue('350');
+  await expect(page.locator('#real-replace-catalog')).toBeHidden();
+  await page.locator('#real-replace-all').press('Enter');
+  await expect(advanced).toHaveAttribute('open','');
+  await toggle.press('Enter');
+  await page.locator('#real-search').fill('RTX 5070');
+  await page.locator('#real-slot-ssd').press('Enter');
+  await toggle.press('Enter');
+  await page.locator('#real-replace-catalog').press('Enter');
+  await expect(advanced).not.toHaveAttribute('open','');
+  await expect(page.locator('#real-search')).toHaveValue('RTX 5070');
+  expect(await models.allTextContents()).toEqual(original);
+});
+
 test('los filtros avanzados se pliegan en móvil sin ocultar la búsqueda ni los filtros activos',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -490,6 +527,7 @@ test('recupera búsquedas y filtros independientes sin cambiar el montaje al vol
   await expect(brand).toHaveValue('');
   await expect(ssdCapacity).toBeHidden();
   await search.fill('Kingston');
+  await showAdvancedFilters(page);
   await brand.selectOption('Kingston');
   const ramCapacity=page.locator('#real-ram-capacity');
   await ramCapacity.selectOption('32');
@@ -4344,7 +4382,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.57');
+  await expect(page.locator('footer')).toContainText('v2.58');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.58 - 7 de diciembre de 2026
+
+- Al buscar alternativas para una pieza, los filtros avanzados empiezan plegados. La vista recuerda si los abriste para esa pieza y recupera el estado del catálogo general al volver.
+
 ## v2.57 - 7 de diciembre de 2026
 
 - Las alternativas eliminan instrucciones repetidas para que las piezas queden más arriba. El selector mantiene su descripción accesible.

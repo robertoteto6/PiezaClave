@@ -718,7 +718,7 @@ function setupRealCatalog(){
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
   const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
   const returnToCatalog=$('#real-replace-catalog');
-  let generalCatalogDraft=null;
+  let generalCatalogDraft=null, generalAdvancedOpen=null;
   const categoryFilter=$('#real-category-filter');
   let jumpContext=null;
   const alternativeDrafts=new Map();
@@ -727,17 +727,18 @@ function setupRealCatalog(){
     boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,ramHeight,caseBoard,
     caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector,brand,era,compatible,order];
   function readCatalogDraft(){
-    return {page,values:catalogFilterFields.map(field=>field.value),selectable:selectable.checked};
+    return {page,values:catalogFilterFields.map(field=>field.value),selectable:selectable.checked,advancedOpen:advanced.open};
   }
   function applyCatalogDraft(draft){
     page=draft.page;
+    advanced.open=draft.advancedOpen;
     catalogFilterFields.forEach((field,index)=>{field.value=draft.values[index];});
     selectable.checked=draft.selectable;
   }
   function applyAlternativeDraft(type){
     const draft=alternativeDrafts.get(type);
     if(draft)applyCatalogDraft(draft);
-    else{page=1;compatible.value=defaultAlternativeCompatibility;}
+    else{page=1;compatible.value=defaultAlternativeCompatibility;advanced.open=false;}
   }
   for(const [type,label] of Object.entries(categories)){
     const option=node('option',label);
@@ -767,8 +768,13 @@ function setupRealCatalog(){
     if(warnings.length)return warnings.length===1?'1 comprobación pendiente':warnings.length+' comprobaciones pendientes';
     return 'Sin conflictos detectados';
   }
+  function restoreGeneralAdvanced(){
+    if(generalAdvancedOpen!==null)advanced.open=generalAdvancedOpen;
+    generalAdvancedOpen=null;
+  }
   function showReplacement(current){
     if(replacementType && category.value!==replacementType){
+      restoreGeneralAdvanced();
       replacementType=null;
       lastSwap=null;
       alternativeDrafts.clear();
@@ -1694,6 +1700,7 @@ function setupRealCatalog(){
   function clearCatalogFilters({switchingAlternative=false}={}){
     replacementType=null;
     if(!switchingAlternative){
+      restoreGeneralAdvanced();
       lastSwap=null;
       alternativeDrafts.clear();
       generalCatalogDraft=null;
@@ -1734,8 +1741,9 @@ function setupRealCatalog(){
     if(replacementType)alternativeDrafts.set(replacementType,readCatalogDraft());
     else{
       const draft=readCatalogDraft();
+      generalAdvancedOpen=draft.advancedOpen;
       if(category.value||draft.page>1||draft.selectable||draft.values.some(Boolean)){
-        generalCatalogDraft={...draft,category:category.value,advancedOpen:advanced.open};
+        generalCatalogDraft={...draft,category:category.value};
       }
     }
     clearCatalogFilters({switchingAlternative:true});
@@ -1752,7 +1760,6 @@ function setupRealCatalog(){
     const draft=generalCatalogDraft;
     clearCatalogFilters();
     category.value=draft.category;
-    advanced.open=draft.advancedOpen;
     applyCatalogDraft(draft);
     showParts();
     if(page>1)focusCatalogPage();
