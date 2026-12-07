@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.47 - 7 de diciembre de 2026
+
+- Al comparar montajes guardados, las piezas de A y B tienen tarjetas separadas con nombre del montaje, modelo y referencia.
+- Si no caben juntas, las tarjetas se apilan para que las referencias no queden en dos columnas estrechas.
+
 ## v2.46 - 7 de diciembre de 2026
 
 - «Piezas de mi PC» encabeza la cuadrícula del montaje y explica dónde ver alternativas para cada componente.

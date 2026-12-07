@@ -2626,6 +2626,36 @@ test('consulta las ocho referencias de una copia sin cargarla',async ({page})=>{
   await expect(expand).toBeFocused();
 });
 
+test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url+'/#real-builder');
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  const saved=page.locator('#real-saved');
+  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto para la sala');
+  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await page.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
+  await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).press('Enter');
+  const diff=page.locator('#real-build-difference');
+  await diff.getByRole('combobox',{name:'Montaje A (base)'}).selectOption('saved:compacto para la sala');
+  await diff.getByRole('combobox',{name:'Montaje B',exact:true}).selectOption('current');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const box=diff.getByRole('heading',{name:'Caja',exact:true}).locator('..');
+  const a=box.locator('[data-side=A]'), b=box.locator('[data-side=B]');
+  await expect(a).toContainText('A · Compacto para la sala');
+  await expect(a.locator('dd small')).toHaveText('MCB-NR200-KNNN-S00');
+  await expect(b).toContainText('B · Montaje actual');
+  await expect(b.locator('dd small')).toHaveText('MCB-Q300L-KANN-S00');
+  const first=await a.boundingBox(), second=await b.boundingBox();
+  expect(first.y+first.height).toBeLessThan(second.y);
+  expect(first.width).toBe(second.width);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  const models=await page.locator('#real-build-slots .real-slot-model').allTextContents();
+  await diff.getByRole('button',{name:'Invertir A y B',exact:true}).press('Enter');
+  await expect(a.locator('dd small')).toHaveText('MCB-Q300L-KANN-S00');
+  await expect(b.locator('dd small')).toHaveText('MCB-NR200-KNNN-S00');
+  expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(models);
+});
 test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
   await page.goto(url+'/#real-build-title');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -4140,7 +4170,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.46');
+  await expect(page.locator('footer')).toContainText('v2.47');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

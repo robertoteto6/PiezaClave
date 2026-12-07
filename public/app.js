@@ -427,7 +427,8 @@ function setupRealCatalog(){
       heading.tabIndex=-1;
       heading.id='real-diff-part-'+type;
       for(const [side,choice,part] of [['A',a,from],['B',b,to]]){
-        const column=node('div');
+        const column=node('div','','real-diff-side');
+        column.dataset.side=side;
         const value=node('dd',partName(part));
         if(part.reference!==part.model)value.append(node('small',part.reference,'subtle'));
         column.append(node('dt',side+' · '+choice.shortName),value);
