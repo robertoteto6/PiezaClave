@@ -401,6 +401,13 @@ test('el selector de otra pieza se distingue de los filtros con letra ampliada',
   const toggle=panel.locator('summary');
   const picker=panel.getByRole('combobox',{name:'Alternativas para otra pieza',exact:true});
   await expect(picker).toHaveCount(0);
+  await expect(toggle).toHaveText('Otra pieza');
+  await expect(toggle).toHaveAccessibleName('Alternativas para otra pieza');
+  const filters=page.locator('#real-advanced-toggle');
+  await expect(filters).toHaveAccessibleName('Filtros avanzados 1 activo');
+  const hiddenLabel=filters.locator('.visually-hidden');
+  await expect(hiddenLabel).toHaveText('avanzados');
+  expect((await hiddenLabel.boundingBox()).height).toBeLessThanOrEqual(1);
   await search.press('Tab');
   await expect(toggle).toBeFocused();
   await toggle.press('Enter');
@@ -4441,7 +4448,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.71');
+  await expect(page.locator('footer')).toContainText('v2.72');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
