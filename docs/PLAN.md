@@ -6,15 +6,13 @@
 3. Un premontado similar no equivale a un premontado idéntico. Explica la comparación por CPU, GPU, RAM y SSD, y muestra por separado placa, calidad de fuente, refrigeración, ampliación, garantía y Windows cuando se conozcan. Si falta un dato, muéstralo. No premies un dato desconocido ni conviertas el índice en FPS.
 4. Precio histórico, lista compartible, alertas y estimaciones de rendimiento por juego no son requisitos del primer MVP.
 
-## Estructura inicial
-- `public/catalog.js`: datos controlados de ejemplo, tarifas en céntimos, inventario y presets.
-- `public/engine.js`: reglas puras, precios y similitud. La cesta usa enumeración de subconjuntos para pocas tiendas con tarifa fija, un envío por vendedor y sin promociones cruzadas. La tarifa y el stock de la demo no son verificaciones de mercado.
-- `public/app.js`: interfaz adaptable con avisos y desglose. Crea nodos de texto para piezas y ofertas; verifica URLs antes de añadir enlaces de vendedores externos.
-- `server.mjs`: servidor local, sin base de datos y con una lista cerrada de rutas.
-- `public/build-state.js`: validación del estado local, enlaces reproducibles, presupuesto y orden de resultados.
-- `test/`: pruebas del motor, HTTP, DOM simulado y exportación portátil.
-- `scripts/`: comprobación y compilación de la demo en un solo HTML.
-- CI en GitHub y GitLab: valida cada cambio sin publicar.
+## Estructura actual
+- `public/`: configurador, fichas oficiales, comparación técnica, comprobaciones y exportación. Sin ofertas, muestra el estado «Sin precio verificado» y no calcula el total.
+- `server.mjs`: servidor local con lista cerrada de rutas públicas.
+- `lib/legacy-demo-*.js` y `scripts/price-fixtures.mjs`: casos sintéticos de prueba que no se entregan en la web ni en el HTML portátil.
+- `lib/price-pilot.mjs`: contrato local de normalización y validación de ofertas; no alimenta la interfaz pública.
+- `test/` y `e2e/`: pruebas del motor, HTTP, DOM, exportación y recorrido en Chromium.
+- `scripts/`: comprobación y compilación del configurador en un solo HTML. La CI valida sin publicar.
 
 ## Modelo de datos para la integración real
 - `Product`: identificador estable, categoría, fabricante, referencia MPN exacta, GTIN/EAN cuando exista, condición y especificaciones normalizadas. No fusionar variantes (p. ej. memoria, revisión, con caja/sin caja, reacondicionado).
@@ -23,7 +21,7 @@
 - En el backend separar adaptadores de fuente → catálogo normalizado → observaciones de precio → API de comparación. Clasificar coincidencias por GTIN/MPN primero y someter los emparejamientos ambiguos a revisión; medir precisión con un conjunto manual de variantes.
 
 ## Hoja de ruta por fases
-1. **Base (este repositorio):** validar el flujo con datos de demostración y establecer los contratos de datos. Criterio: es ejecutable localmente y la cesta no se presenta como compatible si incumple una regla.
+1. **Base (v1.1):** publicar solo el catálogo técnico y el flujo de montaje. El simulador antiguo se conserva únicamente para pruebas; no hay una cesta comercial publicada.
 2. **Primeros precios reales:** hacer un piloto para España peninsular con 30–50 referencias de CPU, GPU y RAM, dos fuentes con acceso y reutilización autorizados, y comprobación manual de SKU, vendedor, IVA, stock, portes y vigencia. Candidatas a evaluar, sin integración ni permiso verificado aún: PcComponentes, Coolmod, Amazon España, MediaMarkt y Alternate. Priorizar feeds aprobados, programa de afiliación o API oficial; consultar condiciones, cuota, caché y licencia antes de activar cada adaptador. Sin credenciales en el navegador ni en Git, sin saltar restricciones ni acceso automatizado prohibido.
 3. **Premontados:** añadir unas decenas de fichas verificadas de las fuentes habilitadas, mostrar diferencias y cobertura de ficha, distinguir buena equivalencia de una alternativa simplemente más potente. Usar grupos de rendimiento verificables y validarlos contra comparaciones manuales.
 4. **Compra utilizable:** añadir configuración guardable sin cuenta, pruebas de compatibilidad de más casuística, estados y advertencias de frescura, y un filtro por resolución/presupuesto. Antes de publicar, ejercicios completos móvil/escritorio, pruebas de integración, privacidad y prueba de precios contra el checkout sin iniciar compras.

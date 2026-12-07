@@ -8,9 +8,10 @@ function run(args){
   if(result.error)throw result.error;
   if(result.status!==0)process.exit(result.status??1);
 }
-for(const dir of ['public','test','scripts']){
+for(const dir of ['public','lib','test','scripts']){
   const entries=readdirSync(new URL('../'+dir+'/',import.meta.url));
   for(const item of entries.filter(x=>/\.m?js$/.test(x)))run(['--check',dir+'/'+item]);
 }
 run(['--check','server.mjs']);
+run(['scripts/catalog-coverage.mjs','--check']);
 run(['--test']);

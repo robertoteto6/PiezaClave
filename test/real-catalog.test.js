@@ -1,0 +1,947 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
+import {boardCpuEvidence} from '../public/real-platform-data.js';
+
+test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendientes',()=>{
+  const base=realPresets.sff, gpuRows=selection=>realClearances(selection,{gpuDimensions:true}).filter(row=>row.type==='gpu');
+  assert.equal(realClearances(base).length,3);
+  assert.deepEqual(gpuRows(base).map(row=>[row.dimension??'length',row.sizeMm,row.limitMm,row.marginMm]),[
+    ['length',249,330,81],['height',126,156,30],['thickness',50.6,60,9.4]
+  ]);
+  assert.equal(gpuRows(realPresets.am5).length,1);
+  const pending=gpuRows({...base,gpu:'msi-5060ti-ventus-oc-plus'}).find(row=>row.dimension==='height');
+  assert.equal(pending.limitMm,156);
+  assert.equal(pending.sizeMm,null);
+  assert.equal(pending.marginMm,null);
+  assert.equal(pending.status,'no-documentado');
+  assert.equal(gpuRows({...base,gpu:'sapphire-pulse-rx9070xt'}).find(row=>row.dimension==='thickness').marginMm,-1.6);
+});
+
+test('los atajos de espacio tienen una medida específica y no se añaden a un conflicto ajeno',()=>{
+  const base=realPresets.sff, review=selection=>realChecks(selection,{includeIssueDetails:true,includeWarningDetails:true});
+  const compact=review(base);
+  assert.equal(compact.warningDetails.find(({clearance})=>clearance==='gpu-length')?.clearanceAction,'Ver medidas de la gráfica');
+  const pending=review({...base,gpu:'msi-5060ti-ventus-oc-plus'});
+  assert.equal(pending.warningDetails.find(({message})=>message.includes('medidas pendientes'))?.clearance,'gpu-height');
+  const mismatch=review({...base,gpu:'sapphire-pulse-rx9070xt',cpu:realPresets.am4.cpu});
+  assert.equal(mismatch.issueDetails.find(({message})=>message.includes('grosor'))?.clearance,'gpu-thickness');
+  assert.equal(mismatch.issueDetails.find(({message})=>message.includes('zócalos'))?.clearance,undefined);
+});
+
+test('los avisos detallados mantienen mensaje y orden y apuntan a las piezas elegidas',()=>{
+  const build={...realPresets.sff};
+  const plain=realChecks(build);
+  const review=realChecks(build,{includeIssueDetails:true,includeWarningDetails:true});
+  assert.equal(plain.warningDetails,undefined);
+  assert.deepEqual(review.warningDetails.map(warning=>warning.message),plain.warnings);
+  const clearance=review.warningDetails.find(({message})=>message.startsWith('Comprueba que la gráfica y su conector'));
+  assert.deepEqual(clearance.types,['gpu','case']);
+  assert.ok(review.warningDetails.every(({types})=>types.every(type=>build[type])));
+  const biosBuild={...realPresets.am4,board:'asrock-b450m-pro4'};
+  const bios=realBiosEvidence(biosBuild);
+  assert.ok(bios);
+  const biosWarnings=realChecks(biosBuild,{includeWarningDetails:true}).warningDetails;
+  assert.deepEqual(biosWarnings.find(({evidence})=>evidence)?.evidence,bios);
+});
+
+test('el filtro de fuente combina longitud manual, formatos de caja y ventilador inferior',()=>{
+  const mini=realPsuCaseLimits({case:'coolermaster-nr200-black'});
+  assert.deepEqual(mini,{forms:['SFX','SFX-L'],length:130,withBottomFan:null});
+  const options={casePsuMode:'case',casePsuLimit:mini,minPsuWatts:850};
+  const ids=opts=>filterRealParts('','psu',opts).map(p=>p.id);
+  assert.ok(ids(options).includes('asus-rog-loki-850p'));
+  assert.ok(!ids(options).includes('corsair-rm850x-2024'));
+  assert.ok(!ids({...options,psuForm:'ATX'}).length);
+  assert.ok(!ids({...options,maxPsuLength:124.9}).includes('asus-rog-loki-850p'));
+  assert.ok(ids({...options,maxPsuLength:125}).includes('asus-rog-loki-850p'));
+  const box=realPsuCaseLimits({case:'bequiet-pure-base-501-dx-black'});
+  assert.deepEqual(box,{forms:['ATX'],length:200,withBottomFan:180});
+  const unknown=realPsuCaseLimits({case:'lianli-a4-h2ox5-black'});
+  assert.equal(unknown.length,null);
+  assert.ok(ids({casePsuMode:'case',casePsuLimit:unknown}).includes('asus-rog-loki-850p'));
+  assert.ok(!ids({casePsuMode:'case',casePsuLimit:unknown}).includes('corsair-rm850x-2024'));
+  const fixture={...box,length:165,withBottomFan:150};
+  assert.ok(ids({casePsuMode:'case',casePsuLimit:fixture}).includes('bequiet-pure-power-13m-850'));
+  assert.ok(!ids({casePsuMode:'bottom',casePsuLimit:fixture}).includes('bequiet-pure-power-13m-850'));
+});
+
+test('las fuentes compactas distinguen fondo, formato y el cable de 16 pines',()=>{
+  const models=[
+    ["lianli-sp750-black","SP750 BLACK","SFX",100],
+    ["lianli-sp750-white","SP750 WHITE","SFX",100],
+    ["lianli-sp850-black","SP850 BLACK","SFX",100],
+    ["lianli-sp850-white","SP850 WHITE","SFX",100],
+    ["lianli-sp850p","SP0850P","SFX",100],
+    ["lianli-sp1000p","SP1000P","SFX",100],
+    ["asus-rog-loki-750p","ROG-LOKI-750P-SFX-L-GAMING","SFX-L",125],
+    ["asus-rog-loki-850p","ROG-LOKI-850P-SFX-L-GAMING","SFX-L",125],
+    ["asus-rog-loki-1000p","ROG-LOKI-1000P-SFX-L-GAMING","SFX-L",125]
+  ];
+  for(const [id,reference,form,length] of models){
+    const p=realProducts.find(part=>part.id===id);
+    assert.deepEqual([p.reference,p.spec.form,p.spec.length],[reference,form,length]);
+    assert.ok(filterRealParts(reference,'psu',{psuForm:form}).includes(p));
+    assert.ok(!filterRealParts(reference,'psu',{psuForm:form==='SFX'?'SFX-L':'SFX'}).includes(p));
+  }
+  const spec=id=>realProducts.find(p=>p.id===id).spec;
+  assert.equal(gpuPowerEvidence('16-pin',spec('lianli-sp750-black')),'mismatch');
+  assert.equal(gpuPowerEvidence('16-pin',spec('lianli-sp850-black')),'ok');
+  assert.equal(gpuPowerEvidence('3x8-pin',spec('lianli-sp850-black')),'mismatch');
+  assert.equal(gpuPowerEvidence('3x8-pin',spec('asus-rog-loki-850p')),'unknown');
+  const box='coolermaster-nr200-black';
+  assert.equal(realClearances({case:box,psu:'asus-rog-loki-850p'}).find(x=>x.type==='psu').marginMm,5);
+  assert.equal(realClearances({case:box,psu:'lianli-sp850-black'}).find(x=>x.type==='psu').marginMm,30);
+});
+
+test('las comprobaciones indican las piezas implicadas sin cambiar el resultado anterior',()=>{
+  const chosen={...realStarter,cpu:'ryzen-5600'};
+  const plain=realChecks(chosen);
+  const detailed=realChecks(chosen,{includeIssueDetails:true});
+  assert.deepEqual(detailed.issues,plain.issues);
+  assert.deepEqual(detailed.issueDetails.map(issue=>issue.message),plain.issues);
+  const socket=detailed.issueDetails.find(issue=>issue.message.includes('zócalos distintos'));
+  assert.deepEqual(socket.types,['cpu','board']);
+  assert.deepEqual(realChecks(realStarter,{includeIssueDetails:true}).issueDetails,[]);
+});
+test('las MSI B760I comparten SATA8 solo al instalar M.2 SATA y distinguen la RAM',()=>{
+  const sata='samsung-860-evo-m2-500gb';
+  const d4='msi-mpg-b760i-edge-wifi-ddr4', d5='msi-mpg-b760i-edge-wifi';
+  for(const board of [d4,d5]){
+    const withSata=realChecks({...realStarter,board,ssd:sata});
+    assert.ok(withSata.warnings.some(w=>w.includes('desactiva el puerto SATA8')));
+    assert.ok(!withSata.issues.some(w=>w.includes('no admite una unidad SATA M.2')));
+    assert.ok(!realChecks({...realStarter,board}).warnings.some(w=>w.includes('SATA8')));
+  }
+  assert.deepEqual(new Map(realComparison([d4,d5]).rows).get('Tipo de memoria'),['DDR4','DDR5']);
+  assert.match(realChecks({...realStarter,board:'asus-rog-strix-b760-i-gaming-wifi',ssd:sata}).issues.join(' '),/no admite una unidad SATA M.2/);
+  const gigabyte=new Map(realComparison(['gigabyte-b760i-aorus-pro-ddr4-r10','gigabyte-b760i-aorus-pro-ddr4-r11']).rows);
+  assert.deepEqual(gigabyte.get('Wi-Fi integrado documentado'),['Wi-Fi 6','Wi-Fi 6E']);
+});
+test('los filtros de placa acotan formato, zócalo y DDR sin deducir BIOS',()=>{
+  const mini=filterRealParts('','board',{boardSocket:'AM5',boardMemory:'DDR5',boardForms:['Mini-ITX']});
+  assert.ok(mini.length>0&&mini.every(part=>part.spec.socket==='AM5'&&part.spec.memory==='DDR5'&&part.spec.form==='Mini-ITX'));
+  const twoFormats=filterRealParts('','board',{boardSocket:'AM5',boardMemory:'DDR5',boardForms:['mATX','Mini-ITX']});
+  assert.ok(twoFormats.length>mini.length&&twoFormats.every(part=>part.spec.form!=='ATX'));
+  assert.ok(filterRealParts('Z270','board',{boardSocket:'LGA1151'}).some(part=>part.spec.platform==='intel-100-200'));
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{boardSocket:'AM4',boardForms:['ATX']})[0]?.id,'ryzen-7600');
+});
+test('las Mini-ITX AM5 cuentan solo ranuras M.2 de almacenamiento y conservan la revisión',()=>{
+  const revs=[0,1,2].map(n=>realProducts.find(part=>part.id==='gigabyte-b650i-ax-r1'+n));
+  assert.equal(new Set(revs.map(part=>part.reference)).size,3);
+  assert.ok(revs.every(part=>part.spec.nvmeSlots===1&&part.spec.wifi==='Wi-Fi 6E'&&part.spec.form==='Mini-ITX'));
+  const msi='msi-mpg-b850i-edge-ti-wifi';
+  const rows=new Map(realComparison([revs[0].id,msi]).rows);
+  assert.deepEqual(rows.get('Ranuras para SSD NVMe documentadas'),['1','2']);
+  assert.deepEqual(rows.get('Wi-Fi integrado documentado'),['Wi-Fi 6E','Wi-Fi 7']);
+  assert.match(realChecks({...realPresets.sff,board:msi,ssd:'western-digital-sn770m-1000'}).issues.join(' '),/no admite el formato o la interfaz/);
+  assert.equal(realChecks({...realPresets.sff,board:msi}).issues.length,0);
+});
+test('la altura de los IS-55 la determina cada ficha, no el nombre de familia',()=>{
+  const black=realProducts.find(part=>part.reference==='IS-55 BLACK');
+  const argb=realProducts.find(part=>part.reference==='IS-55 ARGB');
+  const white=realProducts.find(part=>part.reference==='IS-55 ARGB WHITE');
+  assert.deepEqual([black,argb,white].map(part=>part.spec.height),[57,55,55]);
+  const options=filterRealParts('','cooler',{brand:'ID-COOLING',coolingKind:'air',maxAirHeight:55});
+  assert.ok(!options.includes(black)&&options.includes(argb)&&options.includes(white));
+  const box={...realPresets.sff,case:'lianli-a4-h2ox5-black'};
+  assert.match(realChecks({...box,cooler:black.id}).issues.join(' '),/disipador supera la altura/);
+  assert.equal(realClearances({...box,cooler:argb.id}).find(row=>row.type==='cooler').marginMm,0);
+  assert.equal(realProducts.find(part=>part.reference==='AXP90-X36').spec.height,36);
+  assert.ok(!realProducts.find(part=>part.reference==='BK034').spec.sockets.includes('LGA1851'));
+});
+test('separa cotas de aire de la clase nominal de radiador',()=>{
+  const models=(query,filters)=>filterRealParts(query,'cooler',filters).map(part=>part.reference);
+  assert.deepEqual(models('BK043',{coolingKind:'air',maxAirHeight:155}),['BK043']);
+  assert.deepEqual(models('BK043',{coolingKind:'air',maxAirHeight:154.9}),[]);
+  assert.deepEqual(models('ACFRE00135A',{coolingKind:'air',maxAirHeight:360}),[]);
+  assert.deepEqual(models('ACFRE00135A',{coolingKind:'liquid',radiatorSize:280}),['ACFRE00135A']);
+  assert.deepEqual(models('ACFRE00135A',{coolingKind:'liquid',radiatorSize:240}),[]);
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{coolingKind:'air',maxAirHeight:1})[0]?.id,'ryzen-7600');
+});
+test('los Pure Rock y Noctua usan cotas y zócalos de la referencia exacta',()=>{
+  const models=['BK039','BK040','BK042','BK043','BK047','NH-D12L chromax.black','NH-U12A chromax.black'];
+  const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));
+  assert.deepEqual(parts.map(part=>part.spec.height),[154,154,155,155,127,145,158]);
+  assert.ok(parts.every(part=>part.type==='cooler'&&!part.browseOnly&&part.spec.sockets.includes('AM5')));
+  assert.deepEqual(parts[4].spec.sockets,['AM4','AM5','LGA1700','LGA1851']);
+  const compare=realClearances({...realPresets.sff,cooler:parts[3].id}).find(row=>row.type==='cooler');
+  assert.equal(compare.marginMm,0);
+  assert.match(realChecks({...realPresets.sff,cooler:parts[6].id}).issues.join(' '),/disipador supera la altura/);
+});
+test('la comparación de cajas separa tamaños nominales de condiciones documentadas',()=>{
+  const models=['nzxt-h5-flow-2022-black','nzxt-h5-flow-rgb-2024-white','nzxt-h7-flow-2024-white'];
+  const rows=new Map(realComparison(models).rows);
+  assert.deepEqual(rows.get('Límites y condiciones · posición frontal'),['Grosor máximo con ventiladores: 45 mm',null,null]);
+  const top=rows.get('Límites y condiciones · posición superior');
+  assert.equal(top[0],null);
+  assert.match(top[1],/55 mm.*280 mm nominales.*memoria de perfil bajo/);
+  assert.match(top[2],/Para 140 mm nominales:.*57 mm.*Para 280 mm nominales:.*57 mm/);
+  assert.doesNotMatch(top[2],/240|360/);
+  assert.match(rows.get('Condiciones de espacio para gráfica')[0],/sin ventiladores ni radiador frontal/);
+  assert.match(new Map(realComparison(['fractal-mood-black']).rows).get('Límites y condiciones · posición frontal')[0],/328 mm.*148 mm.*67 mm si el radiador mide más de 178 mm/);
+});
+test('las RTX 2060 y 2070 SUPER distinguen tamaño, cable y revisión',()=>{
+  const mini='zotac-rtx2060super-mini', ventus='msi-rtx2070super-ventus-oc';
+  assert.deepEqual(filterRealParts('RTX 2060 SUPER','gpu',{selectableOnly:true,gpuMaxLength:209.59}).map(p=>p.id),[]);
+  assert.deepEqual(filterRealParts('RTX 2060 SUPER','gpu',{selectableOnly:true,gpuMaxLength:209.6}).map(p=>p.id),[mini]);
+  const rows=new Map(realComparison([mini,ventus]).rows);
+  assert.deepEqual(rows.get('Longitud'),['209,6 mm','257 mm']);
+  assert.deepEqual(rows.get('Conector de alimentación'),['8-pin','8+6-pin']);
+  assert.deepEqual(rows.get('Potencia de fuente publicada'),['550 W','650 W']);
+  assert.deepEqual(filterRealParts('GV-N206SWF2OC-8GD','gpu').map(p=>p.reference),['GV-N206SWF2OC-8GD rev. 1.0/1.1','GV-N206SWF2OC-8GD rev. 2.0']);
+});
+test('las Radeon RX 5000 diferencian revisión, fuente y conector del ensamblador',()=>{
+  const models=['gigabyte-rx5600xt-gaming-oc','gigabyte-rx5600xt-gaming-oc-r2','sapphire-rx5700xt-pulse'];
+  const rows=new Map(realComparison(models).rows);
+  assert.deepEqual(rows.get('Grosor'),['49,55 mm','40,4 mm','46,5 mm']);
+  assert.deepEqual(rows.get('Conector de alimentación'),['8-pin','8-pin','8+6-pin']);
+  assert.deepEqual(rows.get('Criterio de esa potencia'),['Recomendación del fabricante','Recomendación del fabricante','Mínimo del fabricante']);
+  assert.equal(rows.get('Fuente recomendada adicional')[2],'650 W');
+  for(const [length, expected] of [[279.81,[]],[279.82,[models[1]]],[279.85,models.slice(0,2).reverse()]]){
+    assert.deepEqual(filterRealParts('GV-R56XTGAMING OC-6GD','gpu',{gpuMaxLength:length}).map(p=>p.id).sort(),[...expected].sort());
+  }
+  assert.equal(realProducts.find(p=>p.id==='msi-rx5700xt-gaming-x').spec.thickness,undefined);
+});
+test('las H5 de 2026 no confunden el techo de malla, el de cristal ni las dos cotas laterales',()=>{
+  const models=['CC-H53FB-01','CC-H53FW-01','CC-H53FB-P1','CC-H53FW-P1'].map(ref=>realProducts.find(p=>p.reference===ref));
+  assert.ok(models.every(p=>p.year===2026&&p.spec.maxGpu===420&&p.spec.maxCooler===172));
+  assert.deepEqual(models.map(p=>Boolean(p.spec.radiatorMounts.top)),[true,true,false,false]);
+  const check=(part,cooler)=>realChecks({...realStarter,case:part.id,cooler});
+  const large='arctic-liquid-freezer-iii-240-black', kraken='nzxt-kraken-240-2023-black';
+  assert.match(check(models[2],large).issues.join(' '),/lateral.*radiador sin ventiladores: 38 mm frente a 30 mm/);
+  assert.match(check(models[0],kraken).warnings.join(' '),/posición superior, lateral.*0 mm de margen/);
+  assert.match(check(models[2],kraken).warnings.join(' '),/posición lateral\./);
+  assert.doesNotMatch(check(models[2],kraken).warnings.join(' '),/posición superior/);
+  const rows=new Map(realComparison([models[0].id,models[2].id]).rows);
+  assert.ok(rows.get('Límites y condiciones · posición lateral').every(s=>/radiador sin ventiladores: 30 mm.*ventilador: 30 mm/.test(s)));
+  assert.match(rows.get('Límites y condiciones · posición superior')[1],/cristal no admite radiadores/);
+});
+test('las referencias NZXT H5 y H7 conservan su revisión y sus cotas',()=>{
+  const models=['CC-H51FB-01','CC-H51FW-R1','CC-H52FW-R1','CM-H72FW-01'];
+  const parts=models.map(ref=>realProducts.find(part=>part.reference===ref));
+  assert.deepEqual(parts.map(part=>part.year),[2022,2023,2024,2024]);
+  assert.deepEqual(parts.map(part=>part.spec.maxGpu),[365,365,410,410]);
+  assert.deepEqual(parts.map(part=>part.spec.maxCooler),[165,165,170,185]);
+  assert.ok(parts.every(part=>!part.browseOnly));
+});
+test('el filtro físico distingue posición, grosor y clase nominal en cajas NZXT',()=>{
+  const check=(box, cooler)=>realChecks({...realStarter,case:box,cooler});
+  const old='nzxt-h5-flow-2022-black', h5='nzxt-h5-flow-rgb-2024-white', h7='nzxt-h7-flow-2024-white';
+  const aio280='arctic-liquid-freezer-iii-280-black', aio240='arctic-liquid-freezer-iii-240-black';
+  assert.match(check(old,aio280).issues.join(' '),/frontal.*68 mm frente a 45 mm/);
+  const recent=check(h5,aio280).warnings.join(' ');
+  assert.match(recent,/posición frontal\./);
+  assert.match(recent,/superior.*68 mm frente a 55 mm/);
+  assert.match(check(h7,aio280).warnings.join(' '),/superior.*68 mm frente a 57 mm/);
+  assert.match(check(h7,aio240).warnings.join(' '),/posición frontal, superior\./);
+  assert.match(check(h5,'coolermaster-masterliquid-atmos-ii-240-white').warnings.join(' '),/superior: 1,5 mm de margen/);
+});
+test('las Fractal Mini no aceptan radiador frontal de 360 ni placa ATX',()=>{
+  const mini='fractal-define-mini-c-tg', large='fractal-define-c-tg';
+  const base={...realStarter,board:'msi-b550m-pro-vdh-wifi',cpu:'ryzen-5600',ram:'kingston-fury-16-3200',case:mini};
+  const front360='arctic-liquid-freezer-iii-360-black', aio240='arctic-liquid-freezer-iii-240-black';
+  assert.match(realChecks({...base,cooler:front360}).issues.join(' '),/no admite un radiador de 360 mm/);
+  assert.doesNotMatch(realChecks({...base,case:large,cooler:front360}).issues.join(' '),/no admite un radiador/);
+  assert.match(realChecks({...base,cooler:aio240}).warnings.join(' '),/superior: hasta 40 mm de altura para componentes en la placa/);
+  assert.match(realChecks({...base,board:'msi-b650-tomahawk-wifi',cooler:aio240}).issues.join(' '),/formato de la placa no cabe/);
+  assert.equal(filterRealParts('FD-CA-MESH-C-MINI-BKO-TGD','case')[0]?.spec.maxGpu,315);
+});
+test('distingue la suma nominal del grosor medido en plano para los AIO de 240 mm',()=>{
+  const black='coolermaster-masterliquid-atmos-ii-240-black', white='coolermaster-masterliquid-atmos-ii-240-white';
+  const compact={...realPresets.sff,case:'lianli-a4-h2ox5-black',cooler:black};
+  assert.match(realChecks(compact).warnings.join(' '),/1,5 mm de margen calculado.*tornillos/);
+  assert.doesNotMatch(realChecks(compact).issues.join(' '),/grosor con ventiladores/);
+  assert.match(realChecks({...compact,cooler:'nzxt-kraken-240-2023-black'}).issues.join(' '),/56 mm frente a 55 mm.*herrajes/);
+  const comparison=realComparison([black,white,'arctic-liquid-freezer-iii-240-black']);
+  assert.deepEqual(comparison.rows.find(([label])=>label.startsWith('Grosor nominal'))[1],['53,5 mm','53,5 mm',null]);
+  assert.deepEqual(comparison.rows.find(([label])=>label.startsWith('Grosor total con'))[1],[null,null,'66 mm']);
+});
+
+test('un radiador nominalmente admitido puede ser demasiado grueso con ventiladores',()=>{
+  const black='fractal-mood-black', gray='fractal-mood-light-gray', dan='lianli-a4-h2ox5-black';
+  const compact={...realPresets.sff,case:black,cooler:'arctic-liquid-freezer-iii-240-black'};
+  assert.match(realChecks(compact).warnings.join(' '),/frontal.*1 mm de margen nominal de grosor/);
+  const larger={...compact,case:gray,cooler:'arctic-liquid-freezer-iii-280-black'};
+  assert.match(realChecks(larger).issues.join(' '),/frontal.*68 mm frente a 67 mm/);
+  assert.match(realChecks({...compact,case:dan}).issues.join(' '),/superior.*66 mm frente a 55 mm/);
+  assert.match(realChecks({...compact,case:dan}).warnings.join(' '),/Confirma la longitud de la fuente/);
+  assert.match(realChecks({...compact,case:dan,cooler:'arctic-liquid-freezer-iii-240-argb-white'}).warnings.join(' '),/sin documentar grosor con ventiladores/);
+  assert.match(realChecks({...compact,case:dan,cooler:'arctic-liquid-freezer-iii-280-black'}).issues.join(' '),/no admite un radiador de 280 mm nominales/);
+});
+
+test('la altura de la RAM y el modo del ventilador se comprueban por separado',()=>{
+  const tall='corsair-dominator-platinum-rgb-32-6000-cl30';
+  const compact={...realStarter,cooler:'noctua-nh-l12sx77',ram:tall};
+  assert.equal(realProducts.find(p=>p.id===tall).spec.heightMm,56);
+  assert.equal(realClearances(compact).find(row=>row.type==='cooler').sizeMm,77);
+  assert.match(realChecks(compact).warnings.join(' '),/56 mm.*encima.*93 mm/);
+  assert.match(realChecks({...compact,case:undefined}).warnings.join(' '),/93 mm.*espacio disponible en la caja/);
+  assert.doesNotMatch(realChecks({...compact,ram:'corsair-vengeance-32-6000-cl30'}).warnings.join(' '),/ventilador de serie/);
+  assert.doesNotMatch(realChecks({...compact,ram:realStarter.ram}).warnings.join(' '),/Confirma la altura.*44 mm|ventilador de serie/);
+  const tower={...compact,cooler:'noctua-nh-d15-g2',case:'corsair-4000d-airflow-black'};
+  assert.match(realChecks(tower).warnings.join(' '),/retirar el ventilador frontal.*168 mm/);
+  const small=realChecks({...tower,case:'coolermaster-q300l'});
+  assert.match(small.issues.join(' '),/disipador supera la altura/);
+  assert.doesNotMatch(small.warnings.join(' '),/Opción documentada/);
+  assert.equal(realCandidateChecker(compact)(tall).passes,false);
+  assert.equal(realCandidateChecker(compact)('corsair-vengeance-32-6000-cl30').passes,true);
+});
+
+test('las placas Mini-ITX AM5 conservan longitudes NVMe y puertos SATA por variante',()=>{
+  const models=[
+    ['asus-rog-strix-b650e-i-gaming-wifi',[2242,2260,2280],2],
+    ['msi-mpg-b650i-edge-wifi',[2260,2280],4],
+    ['asrock-b650e-pg-itx-wifi',[2280],2]
+  ];
+  for(const [board,lengths,sataPorts] of models){
+    const part=realProducts.find(p=>p.id===board), build={...realStarter,board};
+    assert.equal(part.spec.form,'Mini-ITX');
+    assert.deepEqual(part.spec.storage,lengths.map(size=>'NVMe '+size));
+    assert.equal(part.spec.sataPorts,sataPorts);
+    assert.deepEqual(realChecks(build).issues,[]);
+  }
+});
+test('el filtro por módulos distingue cantidad exacta y ranuras máximas',()=>{
+  const results=opts=>filterRealParts('','ram',{ramGeneration:'DDR5',minRamGb:32,...opts}).map(p=>p.id);
+  const one='adata-xpg-lancer-rgb-32-6000', two='adata-xpg-lancer-blade-rgb-32-6000', four='kingston-fury-128-5600';
+  assert.ok(results({ramModuleCount:1}).includes(one));
+  assert.ok(!results({ramModuleCount:1}).includes(two));
+  assert.ok(results({ramModuleCount:2}).includes(two));
+  assert.ok(!results({ramModuleCount:2}).includes(one));
+  assert.ok(results({ramModuleCount:4}).includes(four));
+  assert.ok(results({maxRamModules:2}).includes(one));
+  assert.ok(results({maxRamModules:2}).includes(two));
+  assert.ok(!results({maxRamModules:2}).includes(four));
+  assert.ok(!filterRealParts('CT2K16G56C46U5','ram',{maxRamModules:2}).length);
+  assert.deepEqual(filterRealParts('','board',{ramModuleCount:2,maxRamModules:2}),filterRealParts('','board'));
+});
+
+test('la RAM combina generación, capacidad y altura sin asumir medidas que faltan',()=>{
+  const results=opts=>filterRealParts('','ram',opts).map(p=>p.id);
+  const opts={ramGeneration:'DDR5',minRamGb:32,maxRamHeight:34.9};
+  assert.ok(results(opts).includes('kingston-fury-32-6000'));
+  assert.ok(results(opts).includes('kingston-fury-64-6000'));
+  assert.ok(!results({...opts,maxRamHeight:34.8}).includes('kingston-fury-32-6000'));
+  assert.ok(!results(opts).includes('kingston-fury-32-3200'));
+  assert.ok(!results(opts).includes('kingston-fury-16-6000-cl36'));
+  assert.ok(!results(opts).includes('corsair-dominator-platinum-rgb-32-6000-cl30'));
+  assert.ok(results({ramGeneration:'DDR5'}).includes('crucial-ddr5-32-5600'));
+  assert.ok(!results(opts).includes('crucial-ddr5-32-5600'));
+  assert.deepEqual(filterRealParts('','board',opts),filterRealParts('','board'));
+});
+
+test('las medidas de RAM verifican módulos, decimales y diferencias entre variantes',()=>{
+  const models=[
+    ["corsair-vengeance-rgb-pro-sl-16-3600","CMH16GX4M2D3600C18",16,2,44],
+    ["teamgroup-vulcan-z-16-3200","TLZGD416G3200HC16FDC01",16,2,32],
+    ["teamgroup-delta-rgb-32-5200","FF3D532G5200HC40CDC01",32,2,46.1],
+    ["teamgroup-expert-32-6000","CTCED532G6000HC30DC01",32,2,32],
+    ["adata-xpg-lancer-blade-rgb-32-6000","AX5U6000C3016G-DTLABRBK",32,2,40],
+    ["teamgroup-vulcan-black-32-5600","FLBD532G5600HC38JDC01",32,2,32.7],
+    ["teamgroup-xtreem-black-32-7200","FFXD532G7200HC34ADC01",32,2,48.8],
+    ["adata-xpg-lancer-rgb-32-6000","AX5U6000C3032G-CLARBK",32,1,43.56]
+  ];
+  for(const [id,reference,capacityGb,moduleCount,heightMm] of models){
+    const p=realProducts.find(part=>part.id===id);
+    assert.equal(p.reference,reference);
+    assert.deepEqual([p.spec.capacityGb,p.spec.moduleCount,p.spec.heightMm],[capacityGb,moduleCount,heightMm]);
+    assert.ok(filterRealParts(reference,'ram',{minRamGb:capacityGb,maxRamHeight:heightMm}).includes(p));
+    assert.ok(!filterRealParts(reference,'ram',{minRamGb:capacityGb,maxRamHeight:heightMm-0.01}).includes(p));
+  }
+  const cooler='noctua-nh-l12sx77';
+  assert.match(realChecks({cooler,ram:'teamgroup-delta-rgb-32-5200'}).warnings.join(' '),/46,1 mm.*encima/);
+  assert.doesNotMatch(realChecks({cooler,ram:'corsair-vengeance-rgb-pro-sl-16-3600'}).warnings.join(' '),/ventilador de serie|Confirma la altura/);
+});
+
+test('los kits Kingston tienen altura y perfiles por referencia exacta',()=>{
+  const models=[
+    ["kingston-fury-16-3200","KF432C16BBK2/16","DDR4",16,3200,16,34,["XMP 2.0"]],
+    ["kingston-fury-32-6000","KF560C36BBEK2-32","DDR5",32,6000,36,34.9,["EXPO","XMP 3.0"]],
+    ["kingston-fury-32-3200","KF432C16BBK2/32","DDR4",32,3200,16,34,["XMP 2.0"]],
+    ["kingston-fury-32-5600","KF556C40BBK2-32","DDR5",32,5600,40,34.9,["XMP 3.0"]],
+    ["kingston-fury-64-6000","KF560C36BBEK2-64","DDR5",64,6000,36,34.9,["EXPO","XMP 3.0"]],
+    ["kingston-fury-32-3600","KF436C18BBK2/32","DDR4",32,3600,18,34,["XMP 2.0"]]
+  ];
+  for(const [id,reference,memory,capacityGb,testedMt,cas,heightMm,profiles] of models){
+    const p=realProducts.find(part=>part.id===id);
+    assert.equal(p.reference,reference);
+    assert.deepEqual(p.spec,{memory,capacityGb,moduleCount:2,testedMt,cas,heightMm,profiles});
+    assert.equal(new URL(p.source).hostname,'www.kingston.com');
+    assert.doesNotMatch(realChecks({ram:id,cooler:'noctua-nh-l12sx77'}).warnings.join(' '),/Confirma la altura de los módulos RAM|no cabe con el ventilador/);
+    assert.match(realChecks({ram:id,cooler:'noctua-nh-d15-g2'}).warnings.join(' '),/no cabe con el ventilador de serie.*retirar el ventilador frontal/);
+  }
+  assert.match(realChecks({ram:'gskill-trident-z-neo-32-3600',cooler:'noctua-nh-l12sx77'}).warnings.join(' '),/Confirma la altura de los módulos RAM/);
+});
+
+test('los kits Flare X5 retienen módulos y exclusiones de la referencia exacta',()=>{
+  const gh2='gskill-flare-x5-32-6000-cl30-gh2';
+  const base={board:'gigabyte-z890-aorus-elite-wifi7'};
+  assert.match(realChecks({...base,ram:gh2}).issues.join(' '),/G.Skill declara.*serie 800/);
+  assert.match(realChecks({cpu:'intel-core-ultra-7-265k',ram:gh2}).issues.join(' '),/Intel Core Ultra 100\/200/);
+  assert.deepEqual(realChecks({...base,ram:'gskill-flare-x5-32-6000-cl32'}).issues,[]);
+  assert.deepEqual(realChecks({...realStarter,ram:gh2}).issues,[]);
+  const a=realProducts.find(p=>p.id==='gskill-flare-x5-16-6000-cl36');
+  const b=realProducts.find(p=>p.id==='gskill-flare-x5-64-6000-cl36');
+  const c=realProducts.find(p=>p.id==='corsair-vengeance-32-6000-cl30');
+  assert.deepEqual([a.spec.moduleCount,b.spec.moduleCount,b.spec.capacityGb,c.spec.heightMm],[1,2,64,35]);
+});
+test('la evidencia de BIOS usa modelo exacto, conserva ceros y enlaza su fuente',()=>{
+  let total=0;
+  for(const [board,record] of Object.entries(boardCpuEvidence)){
+    for(const [cpu,version] of Object.entries(record.versions)){
+      total++;
+      const evidence=realBiosEvidence({board,cpu});
+      assert.equal(evidence?.version,version);
+      assert.equal(new URL(evidence.source).protocol,'https:');
+      assert.ok(realChecks({board,cpu}).warnings.some(w=>w.includes('BIOS '+version+'.')));
+    }
+  }
+  assert.equal(total,14);
+  assert.equal(realBiosEvidence({cpu:'ryzen-7600',board:'asus-b650ef-wifi'}).version,'0602');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asrock-b450m-pro4'}).version,'P5.30');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asrock-b550m-pro4'}).version,'P2.30');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5700x3d',board:'asrock-b450m-pro4'}).version,'P8.01');
+  assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asus-b650ef-wifi'}),null);
+  const unlisted={cpu:'intel-core-i7-11700f',board:'asus-tuf-z490-plus-wifi'};
+  assert.equal(realBiosEvidence(unlisted).version,null);
+  assert.match(realChecks(unlisted).warnings.join(' '),/No hemos verificado la BIOS/);
+  assert.deepEqual(realChecks(unlisted).issues,[]);
+  assert.equal(realBiosEvidence({...unlisted,board:'msi-h410m-a-pro'}),null);
+  assert.match(realChecks({...unlisted,board:'msi-h410m-a-pro'}).issues.join(' '),/10.ª generación/);
+});
+test('una placa AM4 puede exigir anclaje Intel y tener exclusiones mecánicas',()=>{
+  const board='asrock-x570-phantom-gaming-itx-tb3';
+  const base={...realPresets.am4,board};
+  assert.equal(normalizeRealSelection(base).board,board);
+  assert.match(realChecks(base).issues.join(' '),/fabricante del disipador descarta/);
+  const known=realChecks({...base,cooler:'noctua-nh-u9s-chromax-black'});
+  assert.deepEqual(known.issues,[]);
+  assert.equal(known.warnings.length,1);
+  assert.match(known.warnings[0],/P3\.50/);
+  assert.match(realChecks({...base,cooler:'arctic-freezer36'}).issues.join(' '),/requiere anclaje.*LGA115x/);
+  const unknown=realChecks({...base,cooler:'deepcool-ak400-black'});
+  assert.deepEqual(unknown.issues,[]);
+  assert.match(unknown.warnings.join(' '),/espacio alrededor del zócalo/);
+  assert.match(realChecks({...base,cpu:'ryzen-7600'}).issues.join(' '),/zócalos distintos/);
+  assert.match(realChecks({...base,ssd:'seagate-st8000dm004',cooler:'noctua-nh-u9s-chromax-black'}).warnings.join(' '),/P3\.50/);
+});
+test('holguras nominales: margen positivo, justo, negativo con decimales y no documentado',()=>{
+  const results=selection=>Object.fromEntries(realClearances(selection).map(row=>[row.type,row]));
+  assert.deepEqual(results(realStarter).gpu,{type:'gpu',sizeMm:249,limitMm:405,marginMm:156,status:'medido'});
+  assert.equal(results(realPresets.am4).cooler.marginMm,1);
+  assert.equal(realClearanceLabel(results({...realPresets.am4,cooler:'arctic-freezer36'}).cooler),'Sin margen nominal');
+  const long=results({...realStarter,case:'fractal-meshify-c-dark-tg',gpu:'asus-tuf-4090-o24g'}).gpu;
+  assert.equal(long.marginMm,-33.2);
+  assert.equal(realClearanceLabel(long),'Supera el límite en 33,2 mm');
+  assert.equal(results({...realStarter,case:'nzxt-h510-black'}).gpu.status,'no-documentado');
+  assert.equal(results({...realStarter,case:'ryzen-7600'}).gpu.marginMm,null);
+  assert.equal(results({}).psu.sizeMm,null);
+  assert.match(realShoppingList(realPresets.am4),/Disipador: 1 mm de margen nominal/);
+  const optional={...realStarter,case:'bequiet-pure-base-501-dx-white'};
+  assert.equal(results(optional).psu.marginMm,60);
+  assert.equal(realClearances(optional,{bottomFan:true}).find(row=>row.type==='psu').marginMm,40);
+  assert.equal(realClearances(realStarter,{bottomFan:true}).find(row=>row.type==='psu').limitMm,null);
+  assert.match(realShoppingList(optional),/Fuente con ventilador inferior: 40 mm de margen nominal/);
+});
+test('comparación técnica: conserva variantes, unidades y huecos documentales',()=>{
+  const ids=['asus-5060-dual-oc','asus-5070-dual-oc'];
+  const comparison=realComparison(ids);
+  assert.equal(comparison.type,'gpu');
+  assert.deepEqual(comparison.parts.map(p=>p.id),ids);
+  const rows=new Map(comparison.rows);
+  assert.deepEqual(rows.get('Longitud'),['228 mm','249 mm']);
+  assert.deepEqual(rows.get('Potencia de fuente publicada'),['550 W','750 W']);
+  assert.deepEqual(rows.get('Referencia'),['DUAL-RTX5060-O8G','DUAL-RTX5070-O12G']);
+  assert.equal(rows.has('Año de lanzamiento'),false);
+  const only=realProducts.find(p=>p.type==='psu'&&p.browseOnly);
+  assert.ok(only);
+  const sourceRows=new Map(realComparison(['corsair-rm750e-2025',only.id]).rows);
+  assert.deepEqual(sourceRows.get('Potencia nominal'),['750 W',only.spec.watts===undefined?null:only.spec.watts+' W']);
+  assert.equal(realComparison(['intel-core-i9-10900x']).parts[0].browseOnly,true);
+  for(const invalid of [null,[],['no-existe'],['ryzen-7600','asus-5070-dual-oc'],['ryzen-7600','ryzen-7600'],[...ids,...ids]])assert.equal(realComparison(invalid),null);
+  for(const part of realProducts)assert.equal(realComparison([part.id]).type,part.type);
+});
+test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin ofertas simuladas',()=>{
+  assert.equal(new Set(realProducts.map(p=>p.id)).size,realProducts.length);
+  assert.equal(new Set(realProducts.map(p=>p.type)).size,8);
+  const identity=p=>JSON.stringify([p.brand.toUpperCase(),p.reference.toUpperCase()]);
+  const selectable=realProducts.filter(p=>!p.browseOnly);
+  assert.equal(new Set(selectable.map(identity)).size,selectable.length);
+  for(const p of realProducts){
+    assert.match(p.id,/^[a-z0-9][a-z0-9-]+$/);
+    if(p.year!==undefined)assert.ok(Number.isInteger(p.year)&&p.year>=2016&&p.year<=2026,p.id);
+    assert.ok(p.spec&&typeof p.spec==='object'&&!Array.isArray(p.spec),p.id);
+    if(!p.browseOnly){
+      if(p.type==='gpu')assert.ok(['8-pin','16-pin','2x8-pin','3x8-pin','6-pin','8+6-pin','none'].includes(p.spec.connector),p.id);
+      if(p.type==='board'&&p.spec.socket==='LGA1151')assert.ok(['intel-100-200','intel-300'].includes(p.spec.platform),p.id);
+      if(p.type==='psu'&&p.spec.pcie8Count!==undefined)assert.ok(Number.isInteger(p.spec.pcie8Count)&&p.spec.pcie8Count>=0,p.id);
+      const shape={
+        cpu:{socket:'string'},gpu:{length:'number',psuMin:'number',connector:'string'},
+        board:{socket:'string',memory:'string',form:'string',storage:'list'},
+        ram:{memory:'string'},ssd:{storage:'string'},
+        psu:{watts:'number',form:'string',length:'number',connectors:'list'},
+        case:{forms:'list',maxPsu:p.spec.maxPsu===null?'explicitUnknown':'number',maxGpu:'number',maxCooler:'number'},
+        cooler:p.spec.radiatorClass?{sockets:'list',radiatorClass:'number',radiatorLength:'number',radiatorWidth:'number',radiatorThickness:'number'}:{sockets:'list',height:'number'}
+      };
+      if(p.type==='case'){
+        const formats=p.spec.psuForms??[p.spec.psuForm];
+        assert.ok(formats.length&&formats.every(form=>['ATX','SFX','SFX-L'].includes(form)),p.id);
+        assert.equal(new Set(formats).size,formats.length,p.id);
+      }
+      for(const field of p.type==='gpu'?['height','thickness']:p.type==='case'?['maxGpuHeight','maxGpuThickness']:[]){
+        const value=p.spec[field];
+        if(value!==undefined)assert.ok(Number.isFinite(value)&&value>0,p.id+' '+field);
+      }
+      for(const [field,kind] of Object.entries(shape[p.type])){
+        const value=p.spec[field];
+        assert.ok(kind==='list'?Array.isArray(value)&&value.every(x=>typeof x==='string'&&x.length):
+          kind==='number'?Number.isFinite(value)&&value>0:kind==='explicitUnknown'?value===null:typeof value==='string'&&value.length,p.id+' '+field);
+      }
+    }
+    assert.ok(p.reference&&p.summary);
+    assert.equal(new URL(p.source).protocol,'https:');
+    assert.ok(!('offers' in p)&&!('stock' in p)&&!('price' in p));
+  }
+});
+
+test('ambos montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
+  for(const preset of [realPresets.am4,realPresets.am5])assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
+  assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/zócalos distintos/);
+  assert.match(realChecks({...realStarter,ram:'kingston-fury-16-3200'}).issues.join(' '),/generación DDR/);
+  assert.match(realChecks({...realStarter,psu:'corsair-rm650e-2025'}).issues.join(' '),/recomendación de ASUS/);
+  assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
+});
+
+test('los kits exactos distinguen tamaño, perfil y número de ranuras comprobado',()=>{
+  const tall='kingston-fury-rgb-32-6000-cl30', low='kingston-fury-32-6000-cl30';
+  const compact={...realPresets.sff,ram:'kingston-fury-128-5600'};
+  assert.match(realChecks(compact).issues.join(' '),/4 módulos de RAM.*2 ranuras/);
+  assert.deepEqual(realChecks({...realStarter,ram:compact.ram}).issues,[]);
+  assert.match(realChecks({...realStarter,ram:compact.ram,board:'asrock-b650m-pro-rs'}).warnings.join(' '),/4 ranuras de RAM libres/);
+  const old={...realPresets.am4,ram:'kingston-fury-128-3200'};
+  assert.deepEqual(realChecks(old).issues,[]);
+  assert.match(realChecks({...old,board:'asrock-x570-phantom-gaming-itx-tb3'}).issues.join(' '),/4 módulos de RAM.*2 ranuras/);
+  const metrics=new Map(realComparison([low,tall]).rows);
+  assert.deepEqual(metrics.get('Capacidad del kit'),['32 GB','32 GB']);
+  assert.deepEqual(metrics.get('Módulos'),['2','2']);
+  assert.deepEqual(metrics.get('Velocidad del perfil'),['6000 MT/s','6000 MT/s']);
+  assert.deepEqual(metrics.get('Altura del módulo'),['34,9 mm','42,23 mm']);
+  assert.deepEqual(metrics.get('Perfiles publicados'),['EXPO · XMP 3.0','EXPO · XMP 3.0']);
+});
+test('los NVMe compactos distinguen 2230, 2242 y 2280 sin cambiar el ID publicado',()=>{
+  const nv3=realProducts.find(part=>part.id==='kingston-nv3-2230-1tb');
+  assert.equal(nv3.reference,'SNV3SM3/1T0');
+  assert.equal(nv3.spec.storage,'NVMe 2230');
+  const micro='corsair-mp600-micro-r2-2tb';
+  const compact='western-digital-sn770m-2000';
+  assert.match(realChecks({...realStarter,ssd:micro}).issues.join(' '),/no admite el formato/);
+  assert.deepEqual(realChecks({...realStarter,ssd:micro,board:'asus-rog-strix-b650e-i-gaming-wifi'}).issues,[]);
+  assert.deepEqual(realChecks({...realStarter,ssd:compact,board:'asrock-b850-steel-legend-wifi'}).issues,[]);
+  assert.match(realChecks({...realStarter,ssd:micro,board:'asrock-b850-steel-legend-wifi'}).issues.join(' '),/no admite el formato/);
+  assert.equal(filterRealParts('MP600','ssd',{storage:'nvme-2242'}).length,3);
+  assert.equal(filterRealParts('MP600','ssd',{storage:'nvme-2230'}).length,5);
+  assert.deepEqual(new Map(realComparison([compact,micro]).rows).get('Interfaz y formato'),['NVMe 2230','NVMe 2242']);
+});
+test('comparar montajes devuelve solo los cambios exactos y sus propios avisos',()=>{
+  const mini={...realPresets.sff}, am4={...realPresets.am4};
+  const diff=realBuildDiff(am4,mini);
+  assert.equal(diff.total,8);
+  assert.deepEqual(diff.differences.map(x=>x.type),['cpu','gpu','board','ram','psu','case','cooler']);
+  const graphics=diff.differences.find(x=>x.type==='gpu');
+  assert.equal(graphics.from.reference,'DUAL-RTX5060-O8G');
+  assert.equal(graphics.to.reference,'DUAL-RTX5070-O12G');
+  assert.deepEqual(diff.checksA.warnings,[]);
+  assert.match(diff.checksB.warnings.join(' '),/conector de alimentación juntos/);
+  assert.deepEqual(realBuildDiff(mini,mini).differences,[]);
+  assert.equal(realBuildDiff(mini,{...am4,gpu:'ryzen-7600'}),null);
+  assert.deepEqual([mini,am4],[realPresets.sff,realPresets.am4]);
+});
+test('los montajes reales guardados validan referencias y no reemplazan nombres repetidos',()=>{
+  const mini=serializeRealBuildCode(realPresets.sff), am5=serializeRealBuildCode(realPresets.am5);
+  assert.deepEqual(normalizeRealSavedBuilds(null),[]);
+  assert.deepEqual(normalizeRealSavedBuilds([
+    {name:'  PC   pequeño ',code:mini},{name:'pc pequeño',code:am5},
+    {name:'otro',code:'1.incompleto'},{name:'AM5',code:am5},{name:'',code:am5}
+  ]),[{name:'PC pequeño',code:mini},{name:'AM5',code:am5}]);
+  assert.equal(serializeRealBuildCode({...realPresets.sff,psu:'ryzen-7600'}),null);
+  assert.equal(normalizeRealSavedBuilds(Array.from({length:10},(_,i)=>({name:'PC '+i,code:mini}))).length,6);
+});
+test('el enlace real exige ocho IDs fiables y no transporta el estado demo',()=>{
+  const href=catalogBuildUrl(realPresets.sff,'https://piezaclave.example/?pieza=ryzen-7600&build=demo#antiguo');
+  const link=new URL(href);
+  assert.equal(link.hash,'#real-build-title');
+  assert.deepEqual([...link.searchParams.keys()],[realBuildParam]);
+  const code=link.searchParams.get(realBuildParam);
+  assert.deepEqual(parseRealBuildCode(code),realPresets.sff);
+  assert.equal(parseRealBuildCode(code.replace('asus-5070-dual-oc','nvidia-geforce-rtx-5070')),null);
+  assert.equal(parseRealBuildCode(code.replace('asus-5070-dual-oc','ryzen-7600')),null);
+  assert.equal(parseRealBuildCode('2'+code.slice(1)),null);
+  assert.equal(parseRealBuildCode(code.split('.').slice(0,-1).join('.')),null);
+  assert.equal(parseRealBuildCode('1.'+'a'.repeat(512)),null);
+  assert.equal(catalogBuildUrl({...realStarter,psu:'ryzen-7600'},href),null);
+  assert.equal(catalogBuildUrl(realStarter,'file:///tmp/index.html'),null);
+});
+test('las familias Samsung 970 y Kingston KC600 conservan capacidad, referencia e interfaz',()=>{
+  const nvme=filterRealParts('970','ssd',{brand:'Samsung',storage:'nvme'});
+  assert.equal(nvme.length,10);
+  assert.deepEqual(nvme.filter(p=>p.model.startsWith('970 EVO ')).map(p=>p.year).sort(),[2018,2018,2018,2018,2019,2019,2019,2019]);
+  const pro=filterRealParts('MZ-V7P1T0BW','ssd',{storage:'nvme'})[0];
+  const sata=filterRealParts('SKC600/1024G','ssd',{storage:'sata-25'})[0];
+  assert.equal(pro?.spec.capacity,'1 TB');
+  assert.equal(sata?.spec.capacity,'1024 GB');
+  assert.deepEqual(filterRealParts('SKC600','ssd',{storage:'nvme'}),[]);
+  assert.deepEqual(filterRealParts('KC600','ssd',{storage:'sata-m2'}),[]);
+  assert.equal(filterRealParts('KC600','ssd',{storage:'sata-25'}).length,4);
+  const rows=new Map(realComparison([pro.id,sata.id]).rows);
+  assert.deepEqual(rows.get('Interfaz y formato'),['NVMe 2280','SATA 2.5']);
+  assert.deepEqual(realChecks({...realStarter,ssd:pro.id}).issues,[]);
+  const unknown=realProducts.find(p=>p.type==='case'&&!p.browseOnly&&p.spec.driveBays25===undefined&&p.spec.forms.includes('mATX'));
+  assert.ok(unknown);
+  assert.match(realChecks({...realStarter,case:unknown.id,ssd:sata.id}).warnings.join(' '),/bahía adecuada/);
+});
+
+test('capacidad mínima: GB y TB nominales, límites exactos y combinación por interfaz',()=>{
+  const results=(q,minStorageGb,storage='')=>filterRealParts(q,'ssd',{storage,minStorageGb}).map(p=>p.id);
+  assert.deepEqual(results('MZ-V9S1T0BW',1000),['samsung-990-evo-plus-1tb']);
+  assert.deepEqual(results('MZ-V9S1T0BW',1001),[]);
+  assert.deepEqual(results('MZ-V9S2T0BW',2000,'nvme'),['samsung-990-evo-plus-2tb']);
+  assert.deepEqual(results('MZ-V9S2T0BW',2000,'sata-25'),[]);
+  assert.deepEqual(results('SKC600/1024G',1024,'sata-25'),['kingston-kc600-1024gb']);
+  assert.deepEqual(results('SKC600/1024G',1025),[]);
+  assert.deepEqual(results('SA400S37/960G',1000,'sata-25'),[]);
+  assert.ok(results('ST8000DM004',8000,'sata-35').length);
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{minStorageGb:8000})[0]?.id,'ryzen-7600');
+});
+
+test('el catálogo histórico distingue 860 QVO, A2000 y SN550 por referencia e interfaz',()=>{
+  const sata=filterRealParts('860 QVO','ssd',{storage:'sata-25'});
+  assert.equal(sata.length,3);
+  assert.ok(sata.every(p=>p.year===2018&&!p.browseOnly));
+  assert.equal(filterRealParts('A2000','ssd',{storage:'nvme'}).length,3);
+  const wd=filterRealParts('SN550','ssd',{storage:'nvme'});
+  assert.deepEqual(wd.map(p=>p.year).sort(),[2019,2019,2019,2020]);
+  const a=filterRealParts('SA2000M8/500G','ssd',{storage:'nvme'})[0];
+  const q=filterRealParts('MZ-76Q2T0BW','ssd',{storage:'sata-25'})[0];
+  const w=filterRealParts('WDS200T2B0C','ssd',{storage:'nvme'})[0];
+  const rows=new Map(realComparison([q.id,a.id,w.id]).rows);
+  assert.deepEqual(rows.get('Capacidad nominal'),['2 TB','500 GB','2 TB']);
+  assert.deepEqual(rows.get('Interfaz y formato'),['SATA 2.5','NVMe 2280','NVMe 2280']);
+  assert.deepEqual(filterRealParts('WDS200T2B0C','ssd',{storage:'sata-25'}),[]);
+});
+
+test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
+  const sata='western-digital-blue-sa510-m2-1tb';
+  const s25='western-digital-blue-sa510-1tb';
+  const p=realProducts.find(part=>part.id===sata);
+  assert.equal(p.reference,'WDS100T3B0B');
+  assert.equal(realProducts.find(part=>part.id===s25).reference,'WDS100T3B0A');
+  assert.deepEqual(realChecks({...realPresets.am4,ssd:sata}),{issues:[],warnings:[],count:8});
+  const am5=realChecks({...realStarter,ssd:sata});
+  assert.deepEqual(am5.issues,['La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.']);
+  assert.deepEqual(realChecks({...realStarter,ssd:s25}).issues,[]);
+  assert.match(realChecks({...realPresets.sff,ssd:sata}).issues.join(' '),/no admite una unidad SATA M.2/);
+  assert.deepEqual(realChecks({...realPresets.am4,board:'asrock-b450m-pro4',ssd:sata}).issues,[]);
+  const unknown=realChecks({...realStarter,board:'asrock-b650m-pro-rs',ssd:sata});
+  assert.match(unknown.warnings.join(' '),/el soporte NVMe no basta/);
+  const rows=new Map(realComparison([sata,s25,'samsung-990-pro-2tb']).rows);
+  assert.deepEqual(rows.get('Interfaz y formato'),['M.2 SATA 2280','SATA 2.5','NVMe 2280']);
+  assert.deepEqual(rows.get('Capacidad nominal'),['1 TB','1 TB','2 TB']);
+  assert.deepEqual(filterRealParts('SA510','ssd',{storage:'sata-m2'}).map(x=>x.spec.storage),Array(4).fill('M.2 SATA 2280'));
+  assert.equal(filterRealParts('SA510','ssd',{storage:'nvme'}).length,0);
+  assert.equal(filterRealParts('DUAL-RTX5070-O12G','gpu',{storage:'sata-m2'})[0]?.id,'asus-5070-dual-oc');
+});
+test('los AIO distinguen el tamaño nominal de la longitud real y no heredan la altura de aire',()=>{
+  const mini={...realPresets.am4};
+  const rad240='arctic-liquid-freezer-iii-240-black', rad360='arctic-liquid-freezer-iii-360-black';
+  assert.match(realChecks({...mini,cooler:rad240}).warnings.join(' '),/240 mm nominales: posición frontal/);
+  assert.deepEqual(realChecks({...mini,cooler:rad240}).issues,[]);
+  assert.deepEqual(realChecks({...mini,cooler:rad360}).issues,['La caja no admite un radiador de 360 mm nominales en las posiciones documentadas.']);
+  assert.doesNotMatch(realChecks({...mini,cooler:rad360}).issues.join(' '),/altura admitida/);
+  assert.match(realChecks({...realStarter,case:'corsair-5000d-airflow-black',cooler:rad360}).warnings.join(' '),/frontal, superior, lateral/);
+  assert.match(realChecks({...realPresets.sff,cooler:rad240}).warnings.join(' '),/no hay posiciones verificadas/);
+  const rows=new Map(realComparison([rad240,rad360]).rows);
+  assert.deepEqual(rows.get('Longitud real del radiador'),['277 mm','398 mm']);
+  assert.equal(realClearances({...mini,cooler:rad240}).find(row=>row.type==='cooler').status,'radiador');
+  assert.equal(realCandidateChecker(mini)(rad240).passes,false);
+});
+test('las variantes RDNA 2 conservan conectores y distintos umbrales de fuente',()=>{
+  const fighter='powercolor-fighter-rx6700xt', swft='xfx-swft309-rx6700xt-core';
+  const compact={...realPresets.sff};
+  const cards=new Map(realComparison([fighter,swft]).rows);
+  assert.deepEqual(cards.get('Conector de alimentación'),['8+6-pin','2x8-pin']);
+  assert.deepEqual(cards.get('Potencia de fuente publicada'),['650 W','650 W']);
+  assert.deepEqual(cards.get('Fuente recomendada adicional'),[null,'750 W']);
+  assert.deepEqual(realChecks({...compact,gpu:fighter}).issues,[]);
+  assert.deepEqual(realChecks({...compact,gpu:swft}).issues,[]);
+  const low={...realPresets.am4,gpu:swft};
+  assert.match(realChecks(low).warnings.join(' '),/XFX recomienda 750 W/);
+  const six={...compact,gpu:'powercolor-fighter-rx6500xt-itx'};
+  assert.deepEqual(realChecks(six).issues,[]);
+  assert.notEqual(realProducts.find(p=>p.id===swft)?.reference,
+    realProducts.find(p=>p.id==='xfx-swft309-rx6700-core')?.reference);
+});
+test('el ejemplo compacto distingue formato de fuente, grosor desconocido y conector pendiente',()=>{
+  const sff=realPresets.sff, base=realChecks(sff);
+  assert.deepEqual(normalizeRealSelection(sff),sff);
+  assert.equal(base.count,8);
+  assert.deepEqual(base.issues,[]);
+  assert.deepEqual(base.warnings,['Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.']);
+  assert.equal(realClearances(sff).find(p=>p.type==='psu').marginMm,30);
+  const atx={...sff,psu:'corsair-rm750e-2025'};
+  assert.match(realChecks(atx).issues.join(' '),/fuente no encajan/);
+  assert.equal(realClearances(atx).find(p=>p.type==='psu').status,'formato');
+  const large=realChecks({...sff,gpu:'asus-tuf-4090-o24g',psu:'corsair-sf850-atx31'});
+  assert.match(large.issues.join(' '),/supera la longitud/);
+  assert.match(large.issues.join(' '),/límite de grosor/);
+  const xt={...sff,gpu:'sapphire-pulse-rx9070xt'};
+  assert.equal(realClearances(xt).find(row=>row.type==='gpu').marginMm,10);
+  assert.deepEqual(realChecks(xt).issues,['La gráfica supera el límite de grosor de la caja.']);
+  assert.deepEqual(realChecks({...sff,gpu:'sapphire-pulse-rx9070'}).issues,[]);
+  assert.match(realChecks({...sff,gpu:'asrock-b580-challenger-oc'}).warnings.join(' '),/altura y grosor/);
+  assert.equal(realCandidateChecker(sff)('asus-5060-dual-oc').passes,false);
+  assert.deepEqual(new Map(realComparison(['coolermaster-nr200-black','coolermaster-q300l']).rows).get('Formatos de fuente'),['SFX · SFX-L','ATX']);
+});
+test('las Pascal compactas y de gama alta conservan la alimentación del modelo exacto',()=>{
+  const models=[
+    ['gigabyte-gtx1050-oc-lp',167,68.9,'none',300],
+    ['gigabyte-gtx1050ti-oc-lp',167,68.9,'none',300],
+    ['msi-gtx1050ti-gaming-x-4g',229,131,'6-pin',300],
+    ['msi-gtx1060-aero-itx-3g-oc',175,115,'6-pin',400],
+    ['msi-gtx1060-aero-itx-6g-oc',175,115,'6-pin',400],
+    ['msi-gtx1080-gaming-x-8g',279,140,'8+6-pin',500],
+    ['msi-gtx1080ti-gaming-x-11g',290,140,'2x8-pin',600]
+  ];
+  for(const [id,length,height,connector,psuMin] of models){
+    const part=realProducts.find(p=>p.id===id);
+    assert.deepEqual([part.spec.length,part.spec.height,part.spec.connector,part.spec.psuMin],[length,height,connector,psuMin]);
+    assert.equal(normalizeRealSelection({gpu:id}).gpu,id);
+  }
+  assert.match(realProducts.find(p=>p.id===models[3][0]).summary,/^3 GB GDDR5/);
+  assert.match(realProducts.find(p=>p.id===models[4][0]).summary,/^6 GB GDDR5/);
+  const twoEight={connectors:['8-pin'],pcie8Count:2};
+  assert.equal(gpuPowerEvidence('8+6-pin',twoEight),'unknown');
+  assert.equal(gpuPowerEvidence('2x8-pin',twoEight),'ok');
+});
+
+test('el filtro de gráfica exige longitud documentada y distingue sin cable de sin datos',()=>{
+  const base='GV-N1656OC-4GD';
+  const by=(opts)=>filterRealParts(base,'gpu',opts).map(p=>p.id);
+  const id=rev=>'gigabyte-gtx1650-d6-oc-rev'+rev;
+  assert.deepEqual(by({gpuConnector:'none',gpuMaxLength:153}),[id(1)]);
+  assert.deepEqual(by({gpuConnector:'none',gpuMaxLength:152.9}),[]);
+  assert.deepEqual(by({gpuConnector:'8-pin',gpuMaxLength:170}),[id(4)]);
+  assert.deepEqual(by({gpuConnector:'6-pin',gpuMaxLength:171.9}),[]);
+  assert.deepEqual(by({gpuConnector:'6-pin',gpuMaxLength:172}),[id(2),id(3)]);
+  const general=filterRealParts('GTX 1650','gpu',{gpuConnector:'unknown'});
+  assert.ok(general.some(p=>p.browseOnly));
+  assert.ok(general.every(p=>p.spec.connector===undefined));
+  assert.ok(!filterRealParts('GTX 1650','gpu',{gpuMaxLength:500}).some(p=>p.browseOnly));
+  assert.deepEqual(filterRealParts('NV3','ssd',{gpuMaxLength:10,gpuConnector:'none'}),filterRealParts('NV3','ssd'));
+});
+test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por revisión',()=>{
+  const models=[['none',153,116,36],['6-pin',172,122,40],['6-pin',172,122,40],['8-pin',170,121.3,36.4]];
+  const noCable={connectors:[]};
+  const onlySix={connectors:['6-pin']};
+  const savedIds=[];
+  for(const [index,[connector,length,height,thickness]] of models.entries()){
+    const revision=index+1;
+    const id='gigabyte-gtx1650-d6-oc-rev'+revision;
+    const gpu=realProducts.find(p=>p.id===id);
+    assert.ok(gpu&&!gpu.browseOnly);
+    assert.equal(gpu.reference,'GV-N1656OC-4GD rev. '+revision+'.0');
+    assert.deepEqual(gpu.spec,{length,height,thickness,connector,psuMin:300});
+    assert.equal(gpuPowerEvidence(gpu.spec.connector,noCable),revision===1?'ok':'mismatch');
+    assert.equal(gpuPowerEvidence(gpu.spec.connector,onlySix),revision<4?'ok':'mismatch');
+    assert.equal(normalizeRealSelection({gpu:id}).gpu,id);
+    savedIds.push(id);
+  }
+  assert.match(realProducts.find(gpu=>gpu.id===savedIds[0]).summary,/Sin conector de alimentación auxiliar/);
+  const comparison=new Map(realComparison([savedIds[0],savedIds[3]]).rows);
+  assert.deepEqual(comparison.get('Conector de alimentación'),['No requiere','8-pin']);
+});
+
+test('potencia mínima y formato solo acotan fuentes con esos datos documentados',()=>{
+  const models=(q,opts)=>filterRealParts(q,'psu',opts).map(p=>p.id);
+  assert.deepEqual(models('CP-9020284-EU',{psuForm:'SFX',minPsuWatts:750}),['corsair-sf750-atx31']);
+  assert.deepEqual(models('CP-9020284-EU',{psuForm:'ATX',minPsuWatts:750}),[]);
+  assert.deepEqual(models('CP-9020284-EU',{psuForm:'SFX',minPsuWatts:751}),[]);
+  assert.deepEqual(models('CP-9020271-EU',{psuForm:'ATX',minPsuWatts:1000}),['corsair-rm1000x-2024']);
+  const all=filterRealParts('','psu',{psuForm:'ATX',minPsuWatts:850});
+  assert.ok(all.length>1&&all.every(p=>p.spec.form==='ATX'&&Number.isFinite(p.spec.watts)&&p.spec.watts>=850));
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{psuForm:'SFX',minPsuWatts:1500})[0]?.id,'ryzen-7600');
+});
+test('el filtro de caja combina formato documentado y hueco nominal sin redondear',()=>{
+  const models=(query,filters)=>filterRealParts(query,'case',filters).map(part=>part.id);
+  const mini='FD-CA-MESH-C-MINI-BKO-TGD';
+  assert.deepEqual(models(mini,{caseBoardForm:'ATX',caseMinGpuRoom:300}),[]);
+  assert.deepEqual(models(mini,{caseBoardForm:'mATX',caseMinGpuRoom:315}),['fractal-meshify-c-mini-dark-tg']);
+  assert.deepEqual(models(mini,{caseBoardForm:'mATX',caseMinGpuRoom:315.1}),[]);
+  assert.deepEqual(models(mini,{caseBoardForm:'Mini-ITX',caseMinGpuRoom:0}),['fractal-meshify-c-mini-dark-tg']);
+  assert.equal(filterRealParts('ryzen 5 7600','cpu',{caseBoardForm:'ATX',caseMinGpuRoom:999})[0]?.id,'ryzen-7600');
+});
+test('las fuentes modulares distinguen cuatro terminales de cuatro cables independientes',()=>{
+  const models=['corsair-rm750x-2024','corsair-rm850x-2024','corsair-rm1000x-2024','bequiet-pure-power-13m-1000'].map(id=>realProducts.find(p=>p.id===id));
+  const specs=models.map(p=>p.spec);
+  assert.deepEqual(specs.map(p=>p.length),[160,160,160,160]);
+  assert.deepEqual(specs.map(p=>p.pcie8Count),[2,3,4,undefined]);
+  assert.deepEqual(specs.map(p=>p.pcie8Terminals),[2,3,4,4]);
+  assert.deepEqual(specs.map(p=>gpuPowerEvidence('3x8-pin',p)),['mismatch','ok','ok','unknown']);
+  assert.ok(specs.every(p=>gpuPowerEvidence('16-pin',p)==='ok'&&p.sataPower));
+  assert.equal(filterRealParts('BP024EU','psu')[0]?.spec.pcie8Terminals,2);
+});
+test('las Corsair CX y CX-M no cuentan terminales de un mismo cable como cables independientes',()=>{
+  const models=[['cx550',125,1,2],['cx650',125,1,2],['cx750',125,2,3],['cx650m',140,1,2],['cx750m',140,2,4]];
+  for(const [model,length,cables,heads] of models){
+    const psu=realProducts.find(p=>p.id==='corsair-'+model+'-eu');
+    assert.match(psu.reference,/-EU$/);
+    assert.deepEqual([psu.spec.length,psu.spec.pcie8Count,psu.spec.pcie8Terminals],[length,cables,heads]);
+    assert.equal(gpuPowerEvidence('2x8-pin',psu.spec),cables===2?'ok':'mismatch');
+    assert.equal(gpuPowerEvidence('6-pin',psu.spec),'ok');
+    assert.equal(gpuPowerEvidence('3x8-pin',psu.spec),'mismatch');
+    assert.equal(gpuPowerEvidence('16-pin',psu.spec),'mismatch');
+  }
+  const cards=new Map(realComparison(['corsair-cx650-eu','corsair-cx750m-eu']).rows);
+  assert.deepEqual(cards.get('Cables PCIe independientes documentados'),['1','2']);
+  assert.deepEqual(cards.get('Terminales PCIe 6+2 documentados'),['2','4']);
+  const build={...realStarter,gpu:'xfx-swft309-rx6700xt-core'};
+  assert.match(realChecks({...build,psu:'corsair-cx650-eu'}).issues.join(' '),/cables directos/);
+  assert.deepEqual(realChecks({...build,psu:'corsair-cx750m-eu'}).issues,[]);
+});
+test('la alimentación de GPU separa ausencia, cable no documentado y cantidad comprobada',()=>{
+  const supply={connectors:['8-pin','16-pin']};
+  assert.equal(gpuPowerEvidence('none',{connectors:[]}), 'ok');
+  assert.equal(gpuPowerEvidence('16-pin',supply), 'ok');
+  assert.equal(gpuPowerEvidence('8-pin',supply), 'ok');
+  assert.equal(gpuPowerEvidence('6-pin',supply), 'unknown');
+  assert.equal(gpuPowerEvidence('6-pin',{...supply,has6Plus2:true}), 'ok');
+  assert.equal(gpuPowerEvidence('2x8-pin',supply), 'unknown');
+  assert.equal(gpuPowerEvidence('2x8-pin',{...supply,pcie8Count:1}), 'mismatch');
+  assert.equal(gpuPowerEvidence('2x8-pin',{...supply,pcie8Count:2}), 'ok');
+  assert.equal(gpuPowerEvidence('3x8-pin',{...supply,pcie8Count:2}), 'mismatch');
+  assert.equal(gpuPowerEvidence('8+6-pin',{...supply,pcie8Count:2}), 'unknown');
+  assert.equal(gpuPowerEvidence('8+6-pin',{...supply,pcie8Count:2,has6Plus2:true}), 'ok');
+  assert.equal(gpuPowerEvidence('8+6-pin',{...supply,connectors:['8-pin','6-pin'],pcie8Count:1}), 'ok');
+  assert.equal(gpuPowerEvidence('2x8-pin',{connectors:['16-pin']}), 'mismatch');
+});
+test('el montaje real diferencia chipsets Intel y verifica cables GPU si consta su número',()=>{
+  const find=(type,ref)=>realProducts.find(p=>p.type===type&&p.reference===ref).id;
+  const legacy=find('cpu','i7-7700K'), newer=find('cpu','i9-9900K');
+  const z390=find('board','Z390-A PRO');
+  assert.match(realChecks({cpu:legacy,board:z390}).issues.join(' '),/chipset/);
+  assert.deepEqual(realChecks({cpu:newer,board:z390}).issues,[]);
+  const gen11=find('cpu','i7-11700K'), gen10=find('cpu','i5-10400F');
+  const h410=find('board','H410M-A PRO');
+  assert.match(realChecks({cpu:gen11,board:h410}).issues.join(' '),/10.ª generación/);
+  assert.deepEqual(realChecks({cpu:gen10,board:h410}).issues,[]);
+  const selection={...realStarter,gpu:'gigabyte-rx9070-gaming-oc'};
+  assert.match(realChecks(selection).warnings.join(' '),/cables PCIe independientes/);
+  assert.deepEqual(realChecks({...selection,psu:'seasonic-vertex-gx31-750'}).warnings,[]);
+});
+test('un HDD SATA exige puerto, alimentación y bahía; los datos ausentes no son compatibilidad verificada',()=>{
+  const hdd=realProducts.find(p=>p.reference==='ST8000DM004');
+  assert.ok(hdd);
+  const known={...realStarter,ssd:hdd.id};
+  assert.deepEqual(realChecks(known),{issues:[],warnings:[],count:8});
+  const unknown=realProducts.find(p=>p.type==='case'&&!p.browseOnly&&!p.spec.driveBays35&&p.spec.forms.includes('mATX'));
+  assert.ok(unknown);
+  assert.match(realChecks({...known,case:unknown.id}).warnings.join(' '),/bahía adecuada/);
+  assert.match(realShoppingList({...known,case:unknown.id}),/Datos por comprobar/);
+});
+test('la selección recuperada no admite IDs desconocidos ni piezas de otra categoría',()=>{
+  assert.deepEqual(normalizeRealSelection(null),realStarter);
+  assert.deepEqual(normalizeRealSelection({cpu:'asus-5060-dual-oc',gpu:'gpu1',ssd:'samsung-990-pro-2tb',bad:'x'}),
+    {...realStarter,ssd:'samsung-990-pro-2tb'});
+});
+test('la lista de piezas escrita enlaza la BIOS documentada sin añadir precio ni stock',()=>{
+  const text=realShoppingList({...realPresets.am4,board:'asrock-b450m-pro4'});
+  assert.match(text,/BIOS P5\.30/);
+  assert.match(text,/Lista oficial de CPU y BIOS de ASRock: https:\/\/www\.asrock\.com\/support\/cpu\.es\.asp\?s=AM4&u=695/);
+  assert.match(text,/DUAL-RTX5060-O8G/);
+  assert.match(text,/Espacio nominal en la caja/);
+  assert.doesNotMatch(text,/\d\s*€|en stock/i);
+});
+test('la lista de compra conserva referencias, fuentes y advertencias, no inventa precios',()=>{
+  const text=realShoppingList({...realStarter,psu:'corsair-rm650e-2025'});
+  assert.match(text,/DUAL-RTX5070-O12G/);
+  assert.match(text,/https:\/\/www\.asus\.com\//);
+  assert.match(text,/recomendación de ASUS/);
+  assert.doesNotMatch(text,/€/);
+});
+test('la búsqueda no distingue mayúsculas y encuentra referencias exactas y palabras en distinto orden',()=>{
+  assert.ok(filterRealParts('5070 ASUS','gpu').some(p=>p.id==='asus-5070-dual-oc'));
+  assert.deepEqual(filterRealParts('MZ-V9P2T0BW','ssd').map(p=>p.id),['samsung-990-pro-2tb']);
+  assert.deepEqual(filterRealParts('RTX','cpu'),[]);
+});
+test('buscador tolerante a separadores y con prioridad a la referencia exacta',()=>{
+  assert.equal(filterRealParts('mzv9p2t0bw')[0].id,'samsung-990-pro-2tb');
+  assert.equal(filterRealParts('DUAL RTX 5070 O12G','gpu')[0].id,'asus-5070-dual-oc');
+  assert.equal(filterRealParts('i5 12400f','cpu')[0].reference,'i5-12400F');
+  assert.ok(filterRealParts('990PRO','ssd').length>=2);
+  assert.deepEqual(filterRealParts('mzv9p2t0bw','cpu'),[]);
+});
+test('el filtro aísla los efectos de la pieza y no confunde un dato pendiente con compatibilidad',()=>{
+  const existing={...realStarter,ram:'kingston-fury-16-3200'};
+  const copy={...existing};
+  const check=realCandidateChecker(existing);
+  assert.equal(check('asus-5070-dual-oc').passes,true);
+  assert.equal(check('kingston-fury-16-3200').passes,false);
+  const otherDdr4=realProducts.find(p=>p.type==='ram'&&p.id!==existing.ram&&!p.browseOnly&&p.spec.memory==='DDR4');
+  assert.match(check(otherDdr4.id).issues.join(' '),/generación DDR/);
+  const gpu='gigabyte-rx9070-gaming-oc';
+  assert.match(check(gpu).warnings.join(' '),/cables PCIe independientes/);
+  assert.equal(check(gpu).passes,false);
+  assert.equal(realCandidateChecker({...existing,psu:'seasonic-vertex-gx31-750'})(gpu).passes,true);
+  assert.equal(check(realProducts.find(p=>p.browseOnly).id),null);
+  assert.equal(check('inventada'),null);
+  assert.deepEqual(existing,copy);
+});
+test('el enlace de comparación conserva solo referencias válidas del mismo tipo',()=>{
+  const models=['gigabyte-gtx1650-d6-oc-rev4','gigabyte-gtx1650-d6-oc-rev1','msi-gtx1650-d6-ventus-xs-ocv1'];
+  const href=catalogComparisonUrl(models,'https://piezaclave.example/?montaje-real=privado&pieza=1&utm_source=otra#demo');
+  const u=new URL(href);
+  assert.deepEqual([...u.searchParams.keys()],[realCompareParam]);
+  assert.equal(u.hash,'#real-comparison');
+  assert.deepEqual(parseRealCompareCode(u.searchParams.get(realCompareParam)),models);
+  assert.equal(catalogComparisonUrl(models,'file:///vista.html'),null);
+  assert.equal(catalogComparisonUrl([models[0]],href),null);
+  for(const ids of [[models[0],models[0]],[models[0],'ryzen-7600'],[models[0],'inexistente'],[...models,'a']]){
+    assert.equal(parseRealCompareCode(['1',...ids].join('.')),null);
+  }
+  assert.equal(parseRealCompareCode(['2',...models].join('.')),null);
+  assert.equal(parseRealCompareCode('1.'+'a'.repeat(360)),null);
+});
+test('el enlace de una ficha no arrastra el montaje ni admite referencias inventadas',()=>{
+  const url=catalogPartUrl('samsung-990-pro-2tb','https://piezaclave.pages.dev/?budget=1200&gpu=gpu1#montaje');
+  assert.equal(url,'https://piezaclave.pages.dev/?pieza=samsung-990-pro-2tb#catalogo-real');
+  assert.equal(catalogPartUrl('producto-inventado','https://piezaclave.pages.dev/'),null);
+  assert.equal(catalogPartUrl('samsung-990-pro-2tb','file:///dist/PiezaClave.html'),null);
+});
+test('filtra por marca y época sin incorporar piezas solo informativas al montaje',()=>{
+  assert.equal(realBrands.length,new Set(realProducts.map(p=>p.brand)).size);
+  for(const [era,[min,max]] of Object.entries(realEras)){
+    const parts=filterRealParts('','',{era});
+    assert.ok(parts.length>0,era);
+    assert.ok(parts.every(p=>p.year>=min&&p.year<=max));
+  }
+  assert.ok(filterRealParts('','',{era:'unknown'}).every(p=>!p.year));
+  const sorted=filterRealParts('','',{order:'newest'});
+  assert.ok(sorted.every((p,i)=>i===0||(sorted[i-1].year??0)>=(p.year??0)));
+  const card=realProducts.find(p=>p.browseOnly);
+  assert.ok(card);
+  assert.ok(filterRealParts(card.reference,card.type,{brand:card.brand}).some(x=>x.id===card.id));
+  assert.ok(!filterRealParts(card.reference,card.type,{selectableOnly:true}).some(x=>x.id===card.id));
+  assert.equal(normalizeRealSelection({[card.type]:card.id})[card.type],realStarter[card.type]);
+});
+
+test('la copia en archivo valida el formato y las ocho referencias antes de restaurar',()=>{
+  const file=serializeRealBuildFile(realPresets.sff);
+  assert.deepEqual(parseRealBuildFile(file),realPresets.sff);
+  const data=JSON.parse(file);
+  assert.equal(parseRealBuildFile(JSON.stringify({...data,version:2})),null);
+  assert.equal(parseRealBuildFile(JSON.stringify({...data,format:'PiezaClave-montaje'})),null);
+  assert.equal(parseRealBuildFile(file.replace('asus-5070-dual-oc','ryzen-7600')),null);
+  assert.equal(parseRealBuildFile(file+' '.repeat(realBuildFileLimit)),null);
+  assert.equal(parseRealBuildFile('not-json'),null);
+  assert.equal(serializeRealBuildFile({...realPresets.sff,gpu:'ryzen-7600'}),null);
+});

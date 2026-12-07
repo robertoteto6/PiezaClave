@@ -5,100 +5,544 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/style.css?v=2.71">
+  <script type="module" src="/app.js?v=2.71"></script>
 </head>
 <body>
-  <a class="skip" href="#montaje">Saltar al configurador</a>
+  <a class="skip" href="#real-builder">Saltar al configurador</a>
   <div class="shell">
     <header class="masthead">
-      <a href="/" class="brand" aria-label="PiezaClave, inicio"><span class="brand-mark" aria-hidden="true">↗</span> Pieza<span>Clave</span></a>
-      <nav class="top-nav" aria-label="Secciones"><a href="#montaje">Montaje</a><a href="#comparar">Precios</a><a href="#premontados">Premontados</a></nav>
-      <span class="tag"><i aria-hidden="true"></i> Modo demo</span>
+      <a href="/" class="brand" aria-label="PiezaClave, inicio">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 21 8v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg>
+        <span class="brand-name">Pieza<span>Clave</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Secciones">
+        <a class="top-nav-primary" href="#real-builder">Monta tu PC</a>
+        <a href="#catalogo-real">Catálogo real</a>
+      </nav>
     </header>
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span aria-hidden="true"></span> EL CONFIGURADOR PARA ESPAÑA</p>
-          <h1 id="hero-title">Tu próximo <em>PC gaming.</em></h1>
-          <p class="lede">Elige las piezas, comprueba que encajan y compara cuánto cuesta montarlo o comprarlo hecho.</p>
-          <a class="cta" href="#montaje">Configurar mi PC <span aria-hidden="true">↘</span></a>
+      <section class="premade real-workspace" aria-labelledby="real-title">
+        <div class="real-builder" id="real-builder" aria-labelledby="real-builder-title" tabindex="-1">
+          <div class="real-builder-head">
+            <div>
+              <h1 id="real-builder-title">Monta tu PC</h1>
+              <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
+            </div>
+            <div class="real-builder-health-row">
+              <div class="real-builder-health-copy">
+                <span class="real-builder-health-label">Compatibilidad</span>
+                <p class="real-builder-health" id="real-builder-health" role="status"></p>
+              </div>
+              <a class="real-builder-check" href="#real-build-title" aria-label="Revisar montaje">Revisar</a>
+            </div>
+          </div>
+          <div class="real-builder-parts-head">
+            <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
+          </div>
+          <p class="visually-hidden" id="real-builder-parts-hint">Elige una pieza para ver alternativas.</p>
+          <ul class="real-build-slots" id="real-build-slots" aria-labelledby="real-builder-parts-title" aria-describedby="real-builder-parts-hint"></ul>
+          <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
+          <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
+            <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title" aria-labelledby="real-saved-jump-label" aria-describedby="real-saved-jump-hint">
+              <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="real-builder-tool-copy">
+                <strong id="real-saved-jump-label">Guardar o cargar un montaje</strong>
+                <span class="visually-hidden" id="real-saved-jump-hint">Montajes guardados en este navegador.</span>
+              </span>
+            </a>
+            <a class="real-builder-saved" id="real-output-jump" href="#real-output-title" aria-labelledby="real-output-jump-label" aria-describedby="real-output-jump-hint">
+              <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+              <span class="real-builder-tool-copy">
+                <strong id="real-output-jump-label">Exportar mi montaje</strong>
+                <span class="visually-hidden" id="real-output-jump-hint">Lista de piezas o copia para otro navegador.</span>
+              </span>
+            </a>
+          </div>
+          <div class="real-builder-presets">
+            <h2 id="real-presets-title">Montajes de ejemplo</h2>
+            <details class="real-preset-preview" id="real-preset-preview" hidden>
+              <summary id="real-preset-preview-toggle" aria-labelledby="real-preset-preview-label" aria-describedby="real-preset-preview-hint">
+                <svg class="real-preset-preview-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></svg>
+                <span class="real-preset-preview-copy"><strong id="real-preset-preview-label">Ver qué cambiaría</strong><span class="visually-hidden" id="real-preset-preview-hint">Compara sin cambiar tus piezas.</span></span>
+                <svg class="real-preset-preview-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 7 5 5 5-5"/></svg>
+              </summary>
+              <div class="real-preset-preview-toolbar">
+                <div>
+                  <label for="real-preset-preview-choice">Ejemplo para comparar</label>
+                  <select id="real-preset-preview-choice"></select>
+                </div>
+                <p id="real-preset-preview-count" role="status"></p>
+              </div>
+              <ul id="real-preset-preview-parts" aria-label="Piezas que cambiarían" hidden></ul>
+              <div id="real-preset-preview-checks" class="real-preset-preview-checks"></div>
+              <div class="real-preset-preview-actions">
+                <button type="button" class="button real-preset-preview-primary" id="real-preset-preview-apply">Cargar este ejemplo</button>
+                <button type="button" class="button muted" id="real-preset-preview-close">Cerrar vista previa</button>
+              </div>
+            </details>
+            <p class="subtle" id="real-presets-help">Cargar un ejemplo cambia el montaje completo.</p>
+            <div class="real-preset-controls" role="group" aria-labelledby="real-presets-title" aria-describedby="real-presets-help">
+              <button type="button" class="button muted real-preset-card" data-real-preset="am5" aria-labelledby="real-preset-am5-name" aria-describedby="real-preset-am5-spec">
+                <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v18H7zM10 7h4m-4 4h4m-4 6h1"/></svg>
+                <strong id="real-preset-am5-name">Torre con 32 GB</strong>
+                <span id="real-preset-am5-spec">RTX 5070 · AM5 y DDR5</span>
+                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              </button>
+              <button type="button" class="button muted real-preset-card" data-real-preset="am4" aria-labelledby="real-preset-am4-name" aria-describedby="real-preset-am4-spec">
+                <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10v16H7zM10 8h4m-4 3h4m-4 5h1"/></svg>
+                <strong id="real-preset-am4-name">Torre con 16 GB</strong>
+                <span id="real-preset-am4-spec">RTX 5060 · AM4 y DDR4</span>
+                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              </button>
+              <button type="button" class="button muted real-preset-card" data-real-preset="sff" aria-labelledby="real-preset-sff-name" aria-describedby="real-preset-sff-spec">
+                <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16v10H4zM7 10v4m3-4v4m3-4v4m3-1h1"/></svg>
+                <strong id="real-preset-sff-name">PC compacto</strong>
+                <span id="real-preset-sff-spec">RTX 5070 · 32 GB · Mini-ITX</span>
+                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              </button>
+            </div>
+            <div class="real-preset-feedback">
+              <p id="real-preset-status" role="status"></p>
+              <button type="button" class="button muted" id="real-preset-undo" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 6 5 11l5 5m-5-5h10a4 4 0 0 1 4 4v3"/></svg>
+                <span>Recuperar mi montaje anterior</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <figure class="hero-figure" aria-hidden="true">
-          <svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" fill="none">
-            <defs>
-              <linearGradient id="glass" x1="134" y1="98" x2="334" y2="297" gradientUnits="userSpaceOnUse"><stop stop-color="#21313b"/><stop offset="1" stop-color="#10161d"/></linearGradient>
-              <linearGradient id="edge" x1="146" y1="56" x2="391" y2="303" gradientUnits="userSpaceOnUse"><stop stop-color="#80939d"/><stop offset="1" stop-color="#283844"/></linearGradient>
-              <linearGradient id="fan" x1="0" y1="-1" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#faa27e"/><stop offset=".58" stop-color="#f27553"/><stop offset="1" stop-color="#16b9a8"/></linearGradient>
-              <radialGradient id="ground"><stop stop-color="#fb5f3c" stop-opacity=".32"/><stop offset="1" stop-color="#fb5f3c" stop-opacity="0"/></radialGradient>
-              <pattern id="grill" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#6b7f83" opacity=".4"/></pattern>
-              <g id="rotor">
-                <circle r="27" fill="#101419" stroke="#46535b" stroke-width="2"/>
-                <circle r="21" stroke="url(#fan)" stroke-width="3"/>
-                <circle r="16" fill="#181f26"/>
-                <path d="M0-15C8-15 12-9 8-3l-4 5C7-7 1-10 0-15Zm13 20c-2 7-10 10-16 5l-3-4C1 9 8 7 13 5Zm-16 9c-7-1-12-7-9-14l3-6c-1 8 2 13 6 20Z" fill="#4c5861"/>
-                <circle r="5" fill="#11161b" stroke="#75828b"/>
-              </g>
-            </defs>
-            <ellipse cx="271" cy="320" rx="234" ry="34" fill="url(#ground)"/>
-            <path d="M63 324h412M85 311l-32 13m405-11 34 11M92 81v-19h28m285 0h22v20M94 281v21h24m307-21v21h-24" stroke="#54646e" stroke-opacity=".45"/>
-            <path d="M112 324h313" stroke="#f58666" stroke-opacity=".62" stroke-dasharray="3 7"/>
-            <path d="m145 73 68-31h164l-59 43-173-12Z" fill="#23313b" stroke="url(#edge)" stroke-width="2"/>
-            <path d="m216 49 140 1-41 29-146-7 47-23Z" fill="url(#grill)" stroke="#4e626b"/>
-            <path d="m145 73 173 12v219l-173-24V73Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="2"/>
-            <path d="m318 85 59-43v220l-59 42V85Z" fill="#222e37" stroke="url(#edge)" stroke-width="2"/>
-            <path d="m319 90 56-41v206l-56 42V90Z" fill="url(#grill)"/>
-            <path d="m159 90 145 10v179l-145-19V90Z" stroke="#526776"/>
-            <path d="m166 102 126 11v132l-126-14V102Z" fill="#222e37" stroke="#354957"/>
-            <path d="M173 128v88m23-104v38m38-34v19m39-15v79m10-74v86m-105-90h10m55 13h24m-16 85h18" stroke="#384f59" stroke-width="2"/>
-            <path d="m179 171 98 9v34l-98-10v-33Z" fill="#11171b" stroke="#78918f"/>
-            <path d="m183 174 89 8" stroke="#6ae0c6" stroke-width="3"/>
-            <path d="m214 134 32 4v27l-32-4v-27Z" fill="#121a20" stroke="#a9b8b9"/>
-            <path d="m222 140 16 2v15l-16-2v-15Z" fill="#f78c67" opacity=".8"/>
-            <path d="m249 132 4 1v36l-4-1m8-35 4 1v36l-4-1" stroke="#64cbb7" stroke-width="2"/>
-            <path d="m171 224 121 14v27l-121-17v-24Z" fill="#18252d" stroke="#54656d"/>
-            <path d="m171 239 116 16" stroke="#f48c68" stroke-opacity=".5"/>
-            <path d="M329 96v166" stroke="#ef866a" stroke-width="2" opacity=".65"/>
-            <g transform="translate(350 115) skewY(-16) scale(.76)"><use href="#rotor"/></g>
-            <g transform="translate(350 177) skewY(-16) scale(.76)"><use href="#rotor"/></g>
-            <g transform="translate(350 239) skewY(-16) scale(.76)"><use href="#rotor"/></g>
-            <path d="m153 282 20 2v13l-20-3v-12Zm143 20 16 2v13l-16-2v-13Zm68-32 11-7v12l-11 9v-14Z" fill="#151e25" stroke="#536370"/>
-            <path d="m160 94 140 10m-140-5 138 10" stroke="#a9bfc3" opacity=".11"/>
-            <g fill="#a7b7be" font-family="monospace" font-size="9" letter-spacing="1.4"><text x="70" y="44">FIG. 01</text><text x="400" y="302">ATX / DEMO</text></g>
-          </svg>
-          <figcaption><span></span> ILUSTRACIÓN · MONTAJE DE EJEMPLO</figcaption>
-        </figure>
+        <div id="catalogo-real" class="real-catalog-anchor" tabindex="-1">
+          <div class="real-catalog-intro">
+            <h2 id="real-title">Componentes reales</h2>
+            <p class="real-coverage" id="real-coverage" hidden></p>
+          </div>
+        </div>
+        <nav class="real-entry-links" aria-label="Accesos del catálogo real">
+          <div class="real-dock-context">
+            <span class="real-dock-icon" aria-hidden="true">▦</span>
+            <div class="real-dock-copy">
+              <strong>Mi montaje</strong>
+              <span class="real-dock-state" id="real-dock-state">Comprobando piezas</span>
+            </div>
+          </div>
+          <div class="real-dock-links">
+            <a id="real-dock-back" href="#real-builder" aria-label="Volver al montaje"><span class="real-dock-label">Volver al montaje</span><span class="real-dock-short">Montaje</span></a>
+            <a href="#real-build-title" class="real-dock-review" aria-label="Revisar el montaje"><span class="real-dock-label">Revisar el montaje</span><span class="real-dock-short">Revisar</span></a>
+          </div>
+        </nav>
+        <div class="real-layout">
+          <div class="real-browser">
+            <section class="real-replace" id="real-replace" aria-labelledby="real-replace-title" hidden>
+              <h3 class="real-replace-title" id="real-replace-title"></h3>
+              <div class="real-replace-current">
+                <div class="real-current-part">
+                  <span>Pieza actual</span>
+                  <strong id="real-replace-current"></strong>
+                  <small class="subtle" id="real-replace-reference"></small>
+                </div>
+                <div class="real-current-compare">
+                  <button type="button" class="button muted" id="real-replace-compare" aria-pressed="false" aria-describedby="real-replace-compare-note"><svg class="real-current-compare-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 4 4 10-10"/></svg><span>Comparar pieza actual</span></button>
+                  <small class="subtle visually-hidden" id="real-replace-compare-note"></small>
+                </div>
+              </div>
+              <div class="real-replace-feedback">
+                <div class="real-replace-feedback-message">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h12m-4-4 4 4-4 4M17 17H5m4-4-4 4 4 4"/></svg>
+                  <p class="real-replace-status" id="real-replace-status" role="status"></p>
+                </div>
+                <div class="real-replace-feedback-actions" role="group" aria-label="Acciones del cambio">
+                  <a class="button muted" id="real-replace-review" href="#real-build-title" aria-label="Revisar el montaje tras el cambio" hidden>Revisar el montaje</a>
+                  <button type="button" class="button muted" id="real-replace-undo" aria-describedby="real-replace-status" hidden>Deshacer cambio</button>
+                </div>
+              </div>
+              <div class="real-replace-actions">
+                <a id="real-replace-back" href="#real-builder">Volver a mi PC</a>
+                <button type="button" class="button muted" id="real-replace-catalog" aria-controls="real-parts" hidden>Volver a mi búsqueda</button>
+                <button type="button" class="button muted" id="real-replace-all">Ver todo el catálogo</button>
+              </div>
+            </section>
+            <div class="real-discovery">
+              <h3 class="real-alternatives-heading visually-hidden">Elige una alternativa</h3>
+              <div class="real-filters" role="search" aria-label="Catálogo real">
+                <label class="real-primary-search" for="real-search">
+                  <span id="real-search-visible-label">Modelo o referencia</span>
+                  <span class="real-search-field">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+                    <input id="real-search" type="search" aria-label="Buscar por modelo o referencia" placeholder="Ej. RTX 5070">
+                  </span>
+                </label>
+                <label for="real-category" id="real-category-filter">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
+                <details class="real-replace-jump" id="real-replace-switch" hidden>
+                  <summary class="real-replace-jump-head" id="real-replace-switch-toggle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4m5 6H5m4-4-4 4 4 4"/></svg>
+                    <span>Alternativas para otra pieza</span>
+                    <svg class="real-replace-jump-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <form class="real-replace-jump-controls" id="real-replace-jump">
+                    <p class="visually-hidden" id="real-replace-jump-hint">Tu montaje no cambia y puedes retomar la búsqueda anterior.</p>
+                    <select id="real-replace-target" required aria-labelledby="real-replace-switch-toggle" aria-describedby="real-replace-jump-hint"><option value="">Elige pieza</option></select>
+                    <button type="submit" class="button muted">Ver alternativas</button>
+                  </form>
+                </details>
+                <details class="real-advanced" id="real-advanced">
+                  <summary id="real-advanced-toggle">
+                    <svg class="real-advanced-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+                    <span class="real-advanced-summary-copy"><span>Filtros avanzados</span> <span id="real-advanced-count" hidden></span></span>
+                    <svg class="real-advanced-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="real-advanced-fields">
+                    <label for="real-storage" id="real-storage-filter" hidden>Interfaz de almacenamiento
+                      <select id="real-storage"><option value="">Todas las interfaces</option><option value="nvme">M.2 NVMe (todos)</option><option value="nvme-2230">M.2 NVMe 2230</option><option value="nvme-2242">M.2 NVMe 2242</option><option value="sata-m2">M.2 SATA</option><option value="sata-25">SATA de 2,5 pulgadas</option><option value="sata-35">SATA de 3,5 pulgadas</option></select>
+                    </label>
+                    <label for="real-storage-capacity" id="real-storage-capacity-filter" hidden>Capacidad mínima de almacenamiento
+                      <select id="real-storage-capacity">
+                        <option value="">Cualquier capacidad</option>
+                        <option value="500">500 GB o más</option>
+                        <option value="1000">1 TB o más</option>
+                        <option value="2000">2 TB o más</option>
+                        <option value="4000">4 TB o más</option>
+                        <option value="8000">8 TB o más</option>
+                      </select>
+                    </label>
+                    <label for="real-psu-form" id="real-psu-form-filter" hidden>Formato de la fuente
+                      <select id="real-psu-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="SFX">SFX</option><option value="SFX-L">SFX-L</option></select>
+                    </label>
+                    <label for="real-psu-watts" id="real-psu-watts-filter" hidden>Potencia nominal mínima de la fuente
+                      <select id="real-psu-watts">
+                        <option value="">Cualquier potencia</option><option value="550">550 W o más</option>
+                        <option value="650">650 W o más</option><option value="750">750 W o más</option>
+                        <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
+                      </select>
+                    </label>
+                    <label id="real-psu-length-filter" hidden>Longitud máxima de la fuente (mm)
+                      <input id="real-psu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 125" aria-describedby="real-psu-fit-note">
+                    </label>
+                    <label id="real-psu-case-filter" hidden>Hueco de la fuente en mi caja
+                      <select id="real-psu-case" aria-describedby="real-psu-fit-note"><option value="">No usar medidas de la caja</option><option value="case" disabled>Usar formatos y límite nominal</option><option value="bottom" disabled>Con ventilador inferior</option></select>
+                    </label>
+                    <p id="real-psu-fit-note" class="subtle" hidden>El filtro usa las medidas publicadas del cuerpo de la fuente. Comprueba también el espacio que necesitan los cables.</p>
+                    <label hidden id="real-board-socket-filter">Zócalo de la placa
+                      <select id="real-board-socket"><option value="">Cualquier zócalo</option><option>AM4</option><option>AM5</option><option>LGA1151</option><option>LGA1200</option><option>LGA1700</option><option>LGA1851</option></select>
+                    </label>
+                    <label hidden id="real-board-memory-filter">Memoria de la placa
+                      <select id="real-board-memory"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
+                    </label>
+                    <label hidden id="real-board-form-filter">Formato de la placa
+                      <select id="real-board-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option><option value="case">Los que admite mi caja</option></select>
+                    </label>
+                    <div hidden id="real-board-build-action"><button type="button" class="button muted" id="real-board-build-fit" aria-describedby="real-board-filter-note">Usar procesador, RAM y caja de mi PC</button></div>
+                    <p hidden id="real-board-filter-note" class="subtle">Tener el mismo zócalo no basta: comprueba también el chipset y la versión de BIOS para tu procesador.</p>
+                    <label id="real-ram-generation-filter" hidden>Generación de RAM
+                      <select id="real-ram-generation"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
+                    </label>
+                    <label id="real-ram-capacity-filter" hidden>Capacidad mínima de RAM
+                      <select id="real-ram-capacity" aria-describedby="real-ram-filter-note"><option value="">Cualquier capacidad</option><option value="16">16 GB o más</option><option value="32">32 GB o más</option><option value="64">64 GB o más</option><option value="96">96 GB o más</option></select>
+                    </label>
+                    <label id="real-ram-modules-filter" hidden>Módulos de RAM
+                      <select id="real-ram-modules" aria-describedby="real-ram-filter-note"><option value="">Cualquier cantidad</option><option value="1">1 módulo</option><option value="2">2 módulos</option><option value="4">4 módulos</option><option value="board" disabled>Hasta las ranuras de mi placa</option></select>
+                    </label>
+                    <label id="real-ram-height-filter" hidden>Altura máxima de la RAM (mm)
+                      <input id="real-ram-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 35" aria-describedby="real-ram-filter-note">
+                    </label>
+                    <div id="real-ram-fit-action" hidden>
+                      <button id="real-ram-fit" class="button muted" type="button" aria-describedby="real-ram-filter-note">Usar el límite de serie del disipador</button>
+                    </div>
+                    <p id="real-ram-filter-note" class="subtle" hidden>Los filtros de capacidad, módulos y altura solo muestran kits con ese dato documentado. El número de ranuras no garantiza la velocidad del kit. El límite del disipador corresponde al ventilador de serie.</p>
+                    <label id="real-cooling-kind-filter" hidden>Tipo de refrigeración
+                      <select id="real-cooling-kind"><option value="">Cualquier tipo</option><option value="air">Aire</option><option value="liquid">Líquida (AIO)</option></select>
+                    </label>
+                    <label id="real-cooler-height-filter" hidden>Altura máxima de serie (mm)
+                      <input id="real-cooler-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 155" aria-describedby="real-cooler-height-note">
+                    </label>
+                    <div id="real-cooler-case-action" hidden>
+                      <button id="real-cooler-case-limit" class="button muted" type="button" aria-describedby="real-cooler-height-note">Usar el límite de altura de mi caja</button>
+                    </div>
+                    <p id="real-cooler-height-note" class="subtle" hidden>La altura es la del montaje de serie. Si tienes que subir un ventilador para dejar sitio a la RAM, el disipador ocupará más.</p>
+                    <label id="real-radiator-size-filter" hidden>Tamaño nominal del radiador
+                      <select id="real-radiator-size" aria-describedby="real-radiator-size-note"><option value="">Cualquier tamaño</option><option value="240">240 mm</option><option value="280">280 mm</option><option value="360">360 mm</option></select>
+                    </label>
+                    <p id="real-radiator-size-note" class="subtle" hidden>El tamaño nominal no es la longitud real. Comprueba el espacio de montaje y el grosor con ventiladores.</p>
+                    <label for="real-case-board" id="real-case-board-filter" hidden>Formato de placa que admite la caja
+                      <select id="real-case-board"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option></select>
+                    </label>
+                    <label for="real-case-gpu" id="real-case-gpu-filter" hidden>Espacio mínimo para la gráfica (mm)
+                      <input id="real-case-gpu" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 320" aria-describedby="real-case-filter-note">
+                    </label>
+                    <div id="real-case-build-action" hidden>
+                      <button id="real-case-build-fit" type="button" class="button muted" aria-describedby="real-case-filter-note">Usar medidas de mi PC</button>
+                    </div>
+                    <p id="real-case-filter-note" class="subtle" hidden>El hueco indicado es el máximo documentado. Un radiador frontal u otros accesorios pueden reducirlo. Comprueba también el alto y el grosor de la gráfica.</p>
+                    <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
+                      <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
+                    </label>
+                    <label for="real-gpu-connector" id="real-gpu-connector-filter" hidden>Conector de alimentación de la gráfica
+                      <select id="real-gpu-connector">
+                        <option value="">Cualquier conector</option>
+                        <option value="none">Sin cable auxiliar</option>
+                        <option value="6-pin">1 × 6 pines</option>
+                        <option value="8-pin">1 × 8 pines</option>
+                        <option value="8+6-pin">1 × 8 y 1 × 6 pines</option>
+                        <option value="2x8-pin">2 × 8 pines</option>
+                        <option value="3x8-pin">3 × 8 pines</option>
+                        <option value="16-pin">1 × 16 pines</option>
+                        <option value="unknown">Conector no documentado</option>
+                      </select>
+                    </label>
+                    <div id="real-gpu-case-action" hidden>
+                      <button type="button" class="button muted" id="real-gpu-case-limit" aria-describedby="real-gpu-filter-note">Usar el límite de mi caja</button>
+                    </div>
+                    <small id="real-gpu-filter-note" class="subtle" hidden>La longitud filtra por la medida publicada de la tarjeta. Comprueba también el grosor, la altura y el espacio del cable.</small>
+                    <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
+                    <label for="real-era">Año de lanzamiento<select id="real-era"><option value="">Todos los años</option><option value="2023-2026">2023–2026</option><option value="2020-2022">2020–2022</option><option value="2016-2019">2016–2019</option><option value="unknown">Año no documentado</option></select></label>
+                    <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
+                    <fieldset class="real-fit-filters">
+                      <legend>Filtros de montaje</legend>
+                      <div class="real-fit-filter-fields">
+                        <label class="real-check-filter" for="real-selectable"><input id="real-selectable" type="checkbox"> Solo piezas que puedes añadir al montaje</label>
+                        <label for="real-compatible">Compatibilidad con mi montaje
+                          <select id="real-compatible" aria-describedby="real-compatible-note">
+                            <option value="">Todas las fichas</option>
+                            <option value="warn">Sin conflictos (con avisos)</option>
+                            <option value="strict">Sin conflictos ni avisos</option>
+                          </select>
+                        </label>
+                        <small id="real-compatible-note" class="subtle">No cambia tu montaje. Ambos modos ocultan fichas informativas y piezas con conflictos. «Sin conflictos ni avisos» también oculta las que tienen comprobaciones pendientes.</small>
+                      </div>
+                    </fieldset>
+                  </div>
+                </details>
+              </div>
+              <div class="real-results-bar">
+                <p class="subtle" id="real-results" role="status" tabindex="-1"></p>
+                <button type="button" class="button muted" id="real-empty-action" aria-controls="real-parts" hidden></button>
+                <button type="button" class="button muted" id="real-clear" hidden>Limpiar filtros</button>
+              </div>
+              <div class="real-active-filters" id="real-active-filters" hidden>
+                <p id="real-active-filters-label">Filtros activos <span id="real-active-filters-count"></span></p>
+                <ul id="real-filter-chips" aria-labelledby="real-active-filters-label"></ul>
+              </div>
+              <p class="subtle" id="real-compat-filter-status" hidden></p>
+            </div>
+            <div class="real-compare-bar" id="real-compare-bar" data-idle role="group" aria-labelledby="real-compare-bar-title">
+              <div class="real-compare-overview">
+                <svg class="real-compare-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6 9h3m6 0h3m-12 5h3m6 0h3"/></svg>
+                <div>
+                  <span class="real-compare-bar-title" id="real-compare-bar-title">Comparar fichas</span>
+                  <p class="subtle" id="real-compare-status" role="status"></p>
+                </div>
+              </div>
+              <button type="button" class="button muted" id="real-compare-jump" aria-controls="real-comparison" aria-expanded="false" hidden>Ver comparación</button>
+            </div>
+            <section class="real-comparison" id="real-comparison" aria-labelledby="real-comparison-title" hidden>
+              <div class="real-compare-header">
+                <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
+                <button type="button" class="button muted" id="real-compare-close" aria-describedby="real-compare-close-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Cerrar</span></button>
+                <p class="subtle" id="real-compare-note">Compara especificaciones y compatibilidad. No cambia tu montaje ni estima precios o rendimiento.</p>
+              </div>
+              <p class="visually-hidden" id="real-compare-close-note">Conserva las fichas marcadas.</p>
+              <div class="real-compare-actions" role="group" aria-label="Gestionar fichas comparadas">
+                <button type="button" class="button muted" id="real-compare-share" hidden>Copiar enlace de comparación</button>
+                <button type="button" class="button muted" id="real-compare-clear">Vaciar comparación</button>
+              </div>
+              <p class="subtle" id="real-compare-share-status" role="status"></p>
+              <input id="real-compare-share-link" type="url" aria-label="Enlace a la comparación de piezas" readonly hidden>
+              <div class="real-compare-tools">
+                <label class="real-compare-differences" id="real-compare-differences-label" hidden>
+                  <input type="checkbox" id="real-compare-differences"> Solo diferencias de especificación
+                </label>
+                <div class="real-compare-nav" id="real-compare-nav" role="group" aria-label="Desplazar columnas de la comparación" hidden>
+                  <label class="real-compare-column-label" for="real-compare-column">Ir a una pieza<select id="real-compare-column" aria-controls="real-compare-table"></select></label>
+                  <button type="button" class="button muted" id="real-compare-current" aria-controls="real-compare-table" hidden>Ir a mi pieza</button>
+                  <button type="button" class="button muted" id="real-compare-left" aria-label="Desplazar tabla a la izquierda" aria-controls="real-compare-table">←</button>
+                  <button type="button" class="button muted" id="real-compare-right" aria-label="Desplazar tabla a la derecha" aria-controls="real-compare-table">→</button>
+                </div>
+              </div>
+              <div class="real-compare-scroll" id="real-compare-table" role="region" aria-label="Tabla de especificaciones" tabindex="0"></div>
+            </section>
+            <nav class="real-paging" id="real-paging" aria-label="Páginas del catálogo" hidden>
+              <button type="button" class="button muted" id="real-prev" data-page-step="-1" aria-controls="real-parts" aria-label="Anterior"><span class="real-page-arrow" aria-hidden="true">←</span> <span class="real-page-command">Anterior</span></button>
+              <span id="real-page-label" data-page-label tabindex="-1"></span>
+              <button type="button" class="button muted" id="real-next" data-page-step="1" aria-controls="real-parts" aria-label="Siguiente"><span class="real-page-command">Siguiente</span> <span class="real-page-arrow" aria-hidden="true">→</span></button>
+            </nav>
+            <div class="real-grid" id="real-parts"></div>
+            <nav class="real-paging real-paging-bottom" id="real-paging-bottom" aria-label="Páginas del catálogo al final de las fichas" hidden>
+              <button type="button" class="button muted" data-page-step="-1" aria-controls="real-parts"><span class="real-page-arrow" aria-hidden="true">←</span> Anterior</button>
+              <span data-page-label></span>
+              <button type="button" class="button muted" data-page-step="1" aria-controls="real-parts">Siguiente <span class="real-page-arrow" aria-hidden="true">→</span></button>
+            </nav>
+            <button type="button" class="button muted" id="real-back-to-search" aria-controls="real-search" hidden>Volver al buscador</button>
+          </div>
+          <aside class="cart real-build" aria-labelledby="real-build-title">
+            <div class="real-review-heading">
+              <div class="real-review-intro">
+                <svg class="real-review-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22c4-2 8-5.5 8-10V5l-8-3-8 3v7c0 4.5 4 8 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <h3 id="real-build-title" tabindex="-1">Comprueba tu montaje</h3>
+              </div>
+              <a href="#real-search" id="real-review-return" class="button muted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Volver al catálogo</span></a>
+            </div>
+            <div class="real-shared-build" id="real-shared-build" hidden>
+              <p class="subtle" id="real-shared-description"></p>
+              <p id="real-shared-differences" role="status" hidden></p>
+              <details id="real-shared-preview" hidden>
+                <summary>Ver las piezas del enlace</summary>
+                <label class="real-compare-differences">
+                  <input type="checkbox" id="real-shared-difference-filter" aria-controls="real-shared-parts" autocomplete="off"> Solo piezas que cambiarían
+                </label>
+                <ul id="real-shared-parts"></ul>
+                <div id="real-shared-evidence"></div>
+              </details>
+              <div class="real-build-actions">
+                <button type="button" class="button muted" id="real-shared-load" hidden>Cargar montaje del enlace</button>
+                <button type="button" class="button muted" id="real-shared-dismiss">Cerrar enlace</button>
+              </div>
+            </div>
+            <p class="subtle" id="real-shared-load-status" role="status"></p>
+            <button type="button" class="button muted" id="real-shared-undo" aria-describedby="real-shared-load-status" hidden>Deshacer carga del enlace</button>
+            <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
+            <details class="real-summary-panel" id="real-summary-panel">
+              <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <ul id="real-summary" role="list" aria-labelledby="real-summary-title"></ul>
+            </details>
+            <details class="real-saved real-saved-primary" id="real-saved">
+              <summary id="real-saved-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="real-disclosure-copy"><span>Mis montajes</span> <span id="real-saved-count" class="real-disclosure-count"></span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p class="subtle compact" id="real-saved-location">Copias en este navegador.</p>
+              <form id="real-saved-form" class="save-build-form">
+                <label for="real-saved-name">Nombre del montaje</label>
+                <div class="save-build-fields">
+                  <input id="real-saved-name" type="text" aria-describedby="real-saved-location" maxlength="40" placeholder="Ej. PC pequeño" required>
+                  <button type="submit" class="button">Guardar copia</button>
+                </div>
+              </form>
+              <p class="subtle compact" id="real-saved-empty">Aún no tienes copias.</p>
+              <ul id="real-saved-list" class="saved-build-list" role="list" aria-label="Montajes guardados"></ul>
+              <p class="subtle compact" id="real-saved-status" role="status"></p>
+              <input id="real-saved-copy-link" type="url" aria-label="Enlace al montaje guardado" readonly hidden>
+              <div id="real-saved-undo-home"><button type="button" class="button muted" id="real-saved-undo" hidden>Deshacer carga</button></div>
+              <a class="real-compare-saved-link" href="#real-build-difference" id="real-compare-saved-link" hidden>Comparar configuraciones guardadas</a>
+              <a class="real-file-from-saved" id="real-saved-file-jump" href="#real-file-choose">Recuperar desde un archivo</a>
+              <a class="real-saved-return" href="#real-saved-jump">Volver a Monta tu PC</a>
+            </details>
+            <details class="real-saved real-build-difference" id="real-build-difference" hidden>
+              <summary id="real-build-difference-title">Comparar montajes reales</summary>
+              <button type="button" class="button muted" id="real-diff-return" aria-controls="real-saved">Volver a mis montajes</button>
+              <p class="subtle compact">Consulta qué cambia y qué avisos tiene cada montaje sin cargar ninguno.</p>
+              <div class="real-difference-controls" role="group" aria-label="Montajes que se comparan">
+                <label for="real-diff-base" data-side="A"><span>Montaje A (base)</span><select id="real-diff-base"></select></label>
+                <label for="real-diff-target" data-side="B"><span>Montaje B</span><select id="real-diff-target"></select></label>
+                <button type="button" class="button muted" id="real-diff-swap" aria-controls="real-diff-parts real-diff-checks" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
+                  <span>Invertir A y B</span>
+                </button>
+              </div>
+              <p class="visually-hidden" id="real-diff-swap-status" role="status"></p>
+              <p class="subtle" id="real-diff-summary" aria-live="polite"></p>
+              <section class="real-diff-review" aria-labelledby="real-diff-checks-title">
+                <h4 id="real-diff-checks-title">Comprobaciones por montaje</h4>
+                <div id="real-diff-checks"></div>
+              </section>
+              <div id="real-diff-nav" class="real-diff-nav" role="group" aria-label="Ir a una pieza que cambia" hidden></div>
+              <ul id="real-diff-parts" class="saved-build-list" aria-label="Piezas que cambian"></ul>
+            </details>
+            <details class="real-clearances" id="real-clearances">
+              <summary class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h18v8H3zM7 8v3m5-3v3m5-3v3"/></svg><span class="real-disclosure-copy"><span>Ver qué espacio queda en la caja</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p class="subtle">Restamos el tamaño de la pieza al límite publicado de la caja. Confirma la holgura real con cables, ventiladores y radiadores instalados. Si la caja publica un límite de altura o grosor para la gráfica, lo verás aquí. Si falta la medida de la gráfica, no calculamos el margen.</p>
+              <ul id="real-clearance-list" role="list"></ul>
+            </details>
+            <details class="real-output" id="real-output">
+              <summary id="real-output-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="real-disclosure-copy"><span>Exportar o compartir</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <a class="real-saved-return" href="#real-output-jump">Volver a mi montaje</a>
+              <section class="real-output-group" aria-labelledby="real-output-list-title">
+                <div class="real-output-group-head">
+                  <div class="real-output-heading">
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+                    <h4 id="real-output-list-title">Lista de piezas</h4>
+                  </div>
+                  <span class="real-output-format" aria-hidden="true">.txt</span>
+                </div>
+                <p class="subtle compact">Comparte una lista legible. No sirve para recuperar el montaje.</p>
+                <div class="real-build-actions">
+                  <button type="button" class="button muted" id="real-list-copy">Copiar lista de piezas</button>
+                  <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
+                </div>
+                <p class="subtle" id="real-list-copy-status" role="status"></p>
+                <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>
+              </section>
+              <section class="real-output-group" aria-labelledby="real-output-file-title">
+                <div class="real-output-group-head">
+                  <div class="real-output-heading">
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 15h8M8 18h5"/></svg></span>
+                    <h4 id="real-output-file-title">Archivo del montaje</h4>
+                  </div>
+                  <span class="real-output-format" aria-hidden="true">.json</span>
+                </div>
+                <p class="subtle compact">Guarda una copia para volver a abrirla en PiezaClave. El archivo no se sube a ningún sitio.</p>
+                <div class="real-build-actions">
+                  <button type="button" class="button muted" id="real-file-download">Descargar montaje (.json)</button>
+                  <button type="button" class="button muted" id="real-file-choose">Abrir archivo de montaje</button>
+                  <input id="real-file-input" type="file" accept=".json,application/json" hidden>
+                  <button type="button" class="button muted" id="real-file-undo" hidden>Deshacer carga de archivo</button>
+                </div>
+                <a class="real-saved-return" id="real-file-saved-return" href="#real-saved-file-jump" hidden>Volver a mis montajes</a>
+                <p class="subtle" id="real-file-status" role="status"></p>
+                <div class="real-shared-build" id="real-file-preview" aria-labelledby="real-file-preview-title" role="region" hidden>
+                  <h5 tabindex="-1" id="real-file-preview-title">Revisa las piezas del archivo</h5>
+                  <p id="real-file-differences" role="status"></p>
+                  <label class="real-compare-differences">
+                    <input type="checkbox" id="real-file-difference-filter" aria-controls="real-file-parts" autocomplete="off"> Solo piezas que cambiarían
+                  </label>
+                  <ul id="real-file-parts"></ul>
+                  <p class="subtle" id="real-file-checks"></p>
+                  <p class="subtle compact">Si lo cargas, sustituirá tu selección actual sin modificar las copias guardadas.</p>
+                  <div class="real-build-actions">
+                    <button type="button" class="button" id="real-file-load">Cargar montaje del archivo</button>
+                    <button type="button" class="button muted" id="real-file-cancel">Cancelar</button>
+                  </div>
+                </div>
+              </section>
+              <section class="real-output-group" id="real-output-share" aria-labelledby="real-output-share-title" hidden>
+                <div class="real-output-group-head">
+                  <div class="real-output-heading">
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m10 13 4-4M7 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m7 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(2 2) scale(.83)"/></svg></span>
+                    <h4 id="real-output-share-title">Enlace al configurador</h4>
+                  </div>
+                  <span class="real-output-format" aria-hidden="true">URL</span>
+                </div>
+                <p class="subtle compact">Quien lo abra podrá revisar tus piezas y cargar una copia en su navegador.</p>
+                <div class="real-build-actions">
+                  <button type="button" class="button muted" id="real-build-copy" hidden>Copiar enlace de mi montaje real</button>
+                </div>
+                <p class="subtle" id="real-build-copy-status" role="status"></p>
+                <input id="real-build-copy-link" type="url" aria-label="Enlace a mi montaje real" readonly hidden>
+              </section>
+            </details>
+            <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
+          </aside>
+        </div>
       </section>
-      <p class="notice"><strong>Modo demo.</strong> Piezas, tiendas, precios, stock y portes ficticios. No hay precios en directo.</p>
-      <div class="workspace" id="montaje">
-        <section class="builder" aria-labelledby="builder-title">
-          <p class="eyebrow"><span aria-hidden="true"></span> 01 / MONTAJE</p>
-          <h2 id="builder-title">Elige tus piezas</h2>
-          <p class="subtle">Empieza con una configuración o cambia los componentes uno a uno.</p>
-          <div class="preset" role="group" aria-label="Configuraciones de ejemplo"><button type="button" data-preset="base">Equilibrado</button><button type="button" data-preset="alto">Mayor potencia</button></div>
-          <div id="parts"></div>
-        </section>
-        <aside class="cart" id="comparar" aria-labelledby="cart-title">
-          <p class="eyebrow"><span aria-hidden="true"></span> 02 / RESUMEN</p>
-          <h2 id="cart-title">Tu cesta</h2>
-          <p class="subtle compact" id="build-summary" aria-live="polite"></p>
-          <div class="budget"><label for="budget">Presupuesto</label><div class="budget-input"><input id="budget" name="budget" type="number" min="300" max="10000" step="1" value="1000" inputmode="numeric" aria-describedby="budget-status"><span aria-hidden="true">€</span></div></div>
-          <p id="budget-status" class="subtle compact" aria-live="polite"></p>
-          <div id="compat" role="status"></div>
-          <div id="baskets" aria-live="polite"></div>
-          <div class="build-actions"><button type="button" class="button" id="copy-build">Copiar enlace</button><button type="button" class="button muted" id="reset-build">Restablecer</button></div>
-          <p id="build-feedback" role="status"></p>
-        </aside>
-      </div>
-      <div class="mobile-cart"><a href="#comparar"><span>Ver cesta <span aria-hidden="true">↘</span></span><strong id="mobile-summary">Calculando…</strong></a></div>
-      <section class="premade" id="premontados" aria-labelledby="premade-title">
-        <p class="eyebrow"><span aria-hidden="true"></span> 03 / ALTERNATIVAS</p>
-        <div class="section-head"><h2 id="premade-title">Premontados similares</h2><label for="prebuilt-sort">Ordenar por <select id="prebuilt-sort"><option value="similarity">Similitud</option><option value="price">Menor precio</option></select></label></div>
-        <p class="subtle">Compara GPU, CPU, memoria y SSD. Es una similitud de hardware de ejemplo; no estima FPS.</p>
-        <div id="matches"></div>
-      </section>
+
+      <dialog class="real-rename-dialog" id="real-rename-dialog" aria-labelledby="real-rename-title" aria-describedby="real-rename-note">
+        <h2 id="real-rename-title">Renombrar montaje</h2>
+        <p id="real-rename-note" class="subtle">Solo cambia el nombre de la copia. Sus piezas y tu montaje actual se mantienen.</p>
+        <form id="real-rename-form" novalidate>
+          <label for="real-rename-name">Nuevo nombre</label>
+          <input id="real-rename-name" type="text" maxlength="40" required autofocus aria-describedby="real-rename-error">
+          <p id="real-rename-error" class="subtle compact" role="status"></p>
+          <div class="real-build-actions">
+            <button type="submit" class="button">Guardar nombre</button>
+            <button type="button" class="button muted" id="real-rename-cancel">Cancelar</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog class="real-price-dialog" id="real-price-dialog" aria-labelledby="real-price-title" aria-describedby="real-price-part real-price-scope">
+        <h2 id="real-price-title">Comparar precios</h2>
+        <p id="real-price-part"></p>
+        <p id="real-price-scope" class="subtle">Producto nuevo · España peninsular. El precio y el envío pueden cambiar en la tienda.</p>
+        <p class="subtle" id="real-price-message"></p>
+        <ul class="real-price-offers" id="real-price-offers" hidden></ul>
+        <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
+      </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>Demostración sin precios en directo</span></footer>
+    <footer><span>PiezaClave</span><span>v2.71 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

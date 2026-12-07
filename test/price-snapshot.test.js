@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {preparePriceSnapshot,snapshotModule} from '../lib/price-snapshot.mjs';
+import {offer,asOf,pilotIds} from '../scripts/price-fixtures.mjs';
+import {pricesFor} from '../public/price-view.js';
+import {realProducts} from '../public/real-catalog.js';
+
+const [id]=pilotIds;
+const link='https://tienda.ejemplo.es/modelo';
+const row=(patch={})=>offer('a',id,{url:link,...patch});
+const opts=(patch={})=>({asOf,sourcePolicy:new Map([['a',{allowed:true,publishAllowed:true,healthy:true,merchantId:'a',
+  publicMerchant:'Comercio de prueba',publicSellers:{'seller-a':'Vendedor de prueba'},hosts:['tienda.ejemplo.es','a.example'],maxAgeMinutes:60,...patch}]])});
+test('solo transforma datos con permiso de publicación y nombres comerciales explícitos',()=>{
+  const rows=[row({sourceSecret:'NO-ES-PUBLICO',internalNotes:'NO-ES-PUBLICO'})];
+  for(const p of [{allowed:false},{publishAllowed:false},{publishAllowed:'true'},{publicSellers:{}},{healthy:false}]){
+    assert.deepEqual(preparePriceSnapshot(rows,opts(p)),[]);
+  }
+  const out=preparePriceSnapshot(rows,opts());
+  assert.equal(out.length,1);
+  assert.equal(out[0].observedAt,'2026-12-03T13:49:00.000Z');
+  assert.equal(out[0].expiresAt,'2026-12-03T14:49:00.000Z');
+  assert.equal(out[0].reference,realProducts.find(p=>p.id===id).reference);
+  assert.doesNotMatch(JSON.stringify(out),/NO-ES-PUBLICO|sourceId|sellerId|offerId|observedMs/);
+  const part=realProducts.find(p=>p.id===id);
+  assert.equal(pricesFor(part,out,Date.parse(asOf)).status,'one');
+  assert.equal(pricesFor(part,out,Date.parse(out[0].expiresAt)).status,'empty');
+});
+test('una observación posterior invalida la anterior y porta desconocidos no se traducen en cero',()=>{
+  const fresh=row({shippingCents:null,observedAt:asOf});
+  const out=preparePriceSnapshot([row(),fresh],opts());
+  assert.equal(out.length,1);
+  assert.equal(out[0].shippingCents,null);
+  assert.equal(pricesFor(realProducts.find(p=>p.id===id),out,Date.parse(asOf)).unranked.length,1);
+  assert.deepEqual(preparePriceSnapshot([row(),{...fresh,stock:'out-of-stock'}],opts()),[]);
+  assert.deepEqual(preparePriceSnapshot([row(),{...fresh,url:'https://tienda.ejemplo.es/modelo?private=1'}],opts()),[]);
+});
+test('no transfiere enlaces sintéticos, parámetros secretos, fragmentos o rutas sin permiso',()=>{
+  for(const url of ['https://a.example/p','https://tienda.ejemplo.es/item#private','https://tienda.ejemplo.es/item?token=hidden',
+    'https://tienda.ejemplo.es/item?fallback=1','https://other.example.es/sku']){
+    assert.deepEqual(preparePriceSnapshot([row({url})],opts({publicQueryKeys:['token','campaign']})),[]);
+  }
+  const ok='https://tienda.ejemplo.es/item?campaign=approved';
+  assert.equal(preparePriceSnapshot([row({url:ok})],opts({publicQueryKeys:['campaign'],affiliate:true}))[0].affiliate,true);
+});
+test('la serialización mantiene datos como texto y no crea marcas HTML',async()=>{
+  const out=preparePriceSnapshot([row()],opts({publicMerchant:'<script>prueba</script>'}));
+  const contents=snapshotModule(out);
+  assert.doesNotMatch(contents,/<script|<\/script>/);
+  const result=await import('data:text/javascript,'+encodeURIComponent(contents));
+  assert.deepEqual(result.publishedPrices,out);
+});
+
+test('una ficha barata no publicable no oculta otra oferta independiente de la misma tienda',()=>{
+  const unauthorized=row({offerId:'independent-1',priceCents:10000,url:link+'?dato-no-publico=1'});
+  const valid=row({offerId:'independent-2',priceCents:11000,url:link+'/otra-ficha'});
+  const out=preparePriceSnapshot([unauthorized,valid],opts());
+  assert.equal(out.length,1);
+  assert.equal(out[0].url,valid.url);
+  assert.equal(out[0].priceCents,11000);
+  assert.deepEqual(preparePriceSnapshot([valid,{...unauthorized,offerId:valid.offerId,observedAt:asOf}],opts()),[]);
+});

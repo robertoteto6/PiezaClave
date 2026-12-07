@@ -16,50 +16,47 @@ function init(context){
   });
   return dom;
 }
-test('la interfaz permite cambiar piezas, revisar avisos, ajustar presupuesto, ordenar y compartir',async t=>{
-  const dom=init(t);
-  localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950}));
+test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',async t=>{
+  init(t);
+  localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
   await import('../public/app.js');
   const q=s=>document.querySelector(s);
   assert.match(document.title,/^PiezaClave\b/);
-  assert.equal(q('#budget').value,'950');
-  assert.equal(q('.brand').getAttribute('aria-label'),'PiezaClave, inicio');
-  assert.equal(q('footer span').textContent,'PiezaClave');
-  assert.equal(document.querySelectorAll('#parts fieldset').length,8);
-  assert.equal(document.querySelectorAll('#parts input:checked').length,8);
-  assert.match(q('#compat').textContent,/Sin conflictos/);
-  const alt=q('input[name="part-cpu"][value="cpu5"]');
-  assert.match(alt.closest('label').textContent,/Añade \d+ conflictos?/);
-  alt.click();
-  assert.match(q('#compat').textContent,/zócalos distintos/);
-  assert.equal(JSON.parse(localStorage.getItem('piezaclave-v2')).selection.cpu,'cpu5');
-  q('[data-preset="alto"]').click();
-  assert.match(q('#compat').textContent,/Sin conflictos/);
-  assert.equal(q('[data-preset="alto"]').getAttribute('aria-pressed'),'true');
-  const budget=q('#budget');budget.value='300';budget.dispatchEvent(new dom.window.Event('change'));
-  assert.match(q('#budget-status').textContent,/por encima/);
-  assert.match(q('#matches h3').textContent,/Órbita/);
-  const mode=q('#prebuilt-sort');mode.value='price';mode.dispatchEvent(new dom.window.Event('change'));
-  assert.match(q('#matches h3').textContent,/Delta/);
-  q('#copy-build').click();
-  assert.equal(new URL(q('#share-fallback').value).searchParams.get('budget'),'300');
-  q('#reset-build').click();
-  assert.equal(budget.value,'1000');
-  assert.equal(q('input[name="part-cpu"]:checked').value,'cpu4');
+  assert.equal(q('#real-builder h1').textContent,'Monta tu PC');
+  assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8);
+  assert.match(q('#real-build-price').textContent,/Total no disponible/);
+  assert.equal(document.querySelectorAll('#real-summary .real-price-state').length,8);
+  assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent==='Sin precio verificado'));
+  assert.ok(document.querySelectorAll('#real-parts .real-price-state').length>0);
+  assert.equal(q('#parts,#demo-precios,#premontados,#budget,.mobile-cart'),null);
+  assert.doesNotMatch(q('main').textContent,/Tienda demo|PC Delta|PC Órbita|€/);
+});
+
+test('la portada solicita el CSS y el script de su misma versión',()=>{
+  const dom=new JSDOM(markup);
+  try{
+    const d=dom.window.document;
+    const version=d.querySelector('footer').textContent.match(/v([0-9.]+)/)?.[1];
+    assert.ok(version);
+    assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'),'/style.css?v='+version);
+    assert.equal(d.querySelector('script[type=module]').getAttribute('src'),'/app.js?v='+version);
+  }finally{dom.window.close();}
 });
 
 test('la vista HTML exportada funciona sin servidor ni recursos externos',async ()=>{
   const {execFileSync}=await import('node:child_process');
   execFileSync(process.execPath,['scripts/build.mjs'],{cwd:new URL('../',import.meta.url)});
-  const html=await readFile(new URL('../dist/PiezaClave-Demo.html',import.meta.url),'utf8');
+  const html=await readFile(new URL('../dist/PiezaClave.html',import.meta.url),'utf8');
   assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+rel="stylesheet"/);
-  const preview=new JSDOM(html,{url:'file:///demo/PiezaClave-Demo.html',runScripts:'dangerously'});
+  const preview=new JSDOM(html,{url:'file:///demo/PiezaClave.html',runScripts:'dangerously'});
   try{
     assert.match(preview.window.document.title,/^PiezaClave\b/);
-    assert.equal(preview.window.document.querySelectorAll('#parts input:checked').length,8);
-    preview.window.document.querySelector('[data-preset="alto"]').click();
-    assert.match(preview.window.document.querySelector('#matches h3').textContent,/Órbita/);
-    preview.window.document.querySelector('#copy-build').click();
-    assert.match(preview.window.document.querySelector('#build-feedback').textContent,/HTTP o HTTPS/);
+    const d=preview.window.document;
+    assert.equal(d.querySelectorAll('#real-build-slots .real-slot').length,8);
+    assert.equal(d.querySelector('#demo-precios,#premontados,#budget'),null);
+    assert.match(d.querySelector('#real-build-price').textContent,/Total no disponible/);
+    d.querySelector('[data-real-preset="am4"]').click();
+    assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5060/);
+    assert.doesNotMatch(html,/Tienda demo|PC Delta|PC Órbita|pc-gaming-es-v2|id="demo-precios"/);
   }finally{preview.window.close();}
 });

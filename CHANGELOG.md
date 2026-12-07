@@ -1,0 +1,875 @@
+# Cambios de PiezaClave
+
+## v2.71 - 7 de diciembre de 2026
+
+- Al cambiar una pieza se llega antes al campo «Modelo o referencia», sin un encabezado repetido. Se conserva la pieza instalada como contexto del buscador y la navegación con teclado.
+
+## v2.70 - 7 de diciembre de 2026
+
+- «Mis montajes» lleva antes al nombre y al botón «Guardar copia», con menos texto y el mismo contador. Se indica dónde se guardan las copias sin alterar el montaje activo.
+
+## v2.69 - 7 de diciembre de 2026
+
+- «Tus piezas» abre la lista del montaje con una etiqueta más corta. Se conservan las referencias, fichas oficiales y accesos a alternativas de cada pieza.
+
+## v2.68 - 7 de diciembre de 2026
+
+- «Comprueba tu montaje» da paso directo al resultado de compatibilidad sin un subtítulo repetido. Los límites, avisos y enlaces de vuelta siguen disponibles.
+
+## v2.67 - 7 de diciembre de 2026
+
+- Las fichas muestran directamente los datos técnicos sin repetir «Especificaciones». El resumen completo sigue junto al modelo, conserva su etiqueta para lectores de pantalla y deja más cerca las acciones de elegir y comparar.
+
+## v2.66 - 7 de diciembre de 2026
+
+- El catálogo muestra un solo título y da paso directo a la búsqueda y los filtros. Al cambiar una pieza, las alternativas conservan su propio encabezado y el montaje no cambia al volver al catálogo.
+
+## v2.65 - 7 de diciembre de 2026
+
+- En móvil, la barra del montaje reúne compatibilidad, vuelta a la pieza y revisión en una fila cuando cabe. Se adapta a dos filas con texto ampliado y deja más espacio para el catálogo.
+
+## v2.64 - 7 de diciembre de 2026
+
+- «Ver qué cambiaría» aparece antes de cargar un montaje de ejemplo. La vista previa se abre sin cambiar piezas; los botones de carga siguen indicando que cambian el montaje completo.
+
+## v2.63 - 7 de diciembre de 2026
+
+- El acceso «Revisar» ocupa menos espacio junto al estado de compatibilidad. Sigue siendo fácil de pulsar y los avisos no se ocultan, también con texto ampliado.
+
+## v2.62 - 7 de diciembre de 2026
+
+- «Monta tu PC» lleva antes a las piezas: se retiran el rótulo y la instrucción redundantes. Guardar y exportar muestran solo su acción y conservan la descripción accesible. La compatibilidad sigue visible.
+
+## v2.61 - 7 de diciembre de 2026
+
+- «Comparar pieza actual» muestra una marca cuando está activa. El texto se reserva para los casos en que no se puede comparar y explica el motivo; se conserva la ayuda accesible.
+
+## v2.60 - 7 de diciembre de 2026
+
+- «Alternativas para otra pieza» queda plegado hasta que lo necesitas, dejando más espacio para el catálogo. Al saltar a otra pieza, no cambia el montaje y puedes recuperar la búsqueda anterior.
+
+## v2.59 - 7 de diciembre de 2026
+
+- El filtro de compatibilidad resume antes de las fichas cuántas quedan ocultas y cuántas muestran avisos. Los motivos siguen junto al control y los avisos concretos en cada pieza.
+
+## v2.58 - 7 de diciembre de 2026
+
+- Al buscar alternativas para una pieza, los filtros avanzados empiezan plegados. La vista recuerda si los abriste para esa pieza y recupera el estado del catálogo general al volver.
+
+## v2.57 - 7 de diciembre de 2026
+
+- Las alternativas eliminan instrucciones repetidas para que las piezas queden más arriba. El selector mantiene su descripción accesible.
+- El catálogo combina el intervalo y el total de modelos en una sola frase.
+
+## v2.56 - 7 de diciembre de 2026
+
+- En móvil, la navegación sobre las fichas pasa a una fila: flechas y página actual. Conserva botones de 44 px, nombres accesibles y controles con texto al final de las fichas.
+
+## v2.55 - 7 de diciembre de 2026
+
+- «Elegir» aparece justo después de las especificaciones y los avisos. El estado del precio y la ficha oficial quedan debajo de las acciones, sin perder acceso por teclado.
+
+## v2.54 - 7 de diciembre de 2026
+
+- Las fichas aparecen antes: la bandeja de comparación solo ocupa espacio al marcar una pieza o cuando debe avisar de un enlace no válido.
+- Marcar o desmarcar una ficha conserva el botón en la misma zona de la pantalla. Se mantienen los avisos y los anuncios accesibles.
+
+## v2.53 - 7 de diciembre de 2026
+
+- El catálogo va directo a la búsqueda: se quitaron dos párrafos introductorios y se acortó la ayuda de ejemplos y sustituciones. Las fichas conservan los avisos y los límites de datos donde se decide.
+
+- Al volver a «Piezas de mi PC», la pieza cuyas alternativas tienes abiertas muestra «Ver alternativas» en lugar de «Cambiar».
+- Volver a entrar desde esa tarjeta conserva la búsqueda. Salir al catálogo general recupera la acción habitual sin cambiar las piezas.
+
+## v2.52 - 7 de diciembre de 2026
+
+- Los filtros de compatibilidad y de piezas seleccionables tienen un bloque propio dentro de Filtros avanzados, separado de marca, año y orden.
+- Las etiquetas de filtros y su área interactiva ganan espacio con el texto ampliado. Plegar los filtros conserva los ajustes y no modifica las piezas.
+
+## v2.51 - 7 de diciembre de 2026
+
+- La vista previa de un montaje de ejemplo indica que comparar no cambia las piezas e identifica visualmente cuándo el panel está abierto.
+- Cargar y cerrar se distinguen al final de la vista, manteniendo el foco y el montaje si solo se cierra.
+
+## v2.50 - 7 de diciembre de 2026
+
+- El catálogo y la revisión se apilan cuando no hay espacio para leer ambos paneles, también al ampliar el texto.
+- En pantallas amplias, la revisión permanece al lado del catálogo con un ancho mínimo reservado; las fichas también ganan ancho cuando se agranda el texto.
+
+## v2.49 - 7 de diciembre de 2026
+
+- Cada aviso de la revisión muestra las piezas implicadas encima de la explicación, con etiquetas diferenciadas para conflictos y comprobaciones pendientes.
+- Las etiquetas se ajustan a pantallas estrechas y texto ampliado sin añadir paradas de teclado ni cambiar las acciones.
+
+## v2.48 - 7 de diciembre de 2026
+
+- Los dos selectores y «Invertir A y B» se encuentran en un panel de comparación.
+- Los selectores comparten las señales visuales de las tarjetas de resultados, conservan sus nombres y se apilan con texto ampliado.
+
+## v2.47 - 7 de diciembre de 2026
+
+- Al comparar montajes guardados, las piezas de A y B tienen tarjetas separadas con nombre del montaje, modelo y referencia.
+- Si no caben juntas, las tarjetas se apilan para que las referencias no queden en dos columnas estrechas.
+
+## v2.46 - 7 de diciembre de 2026
+
+- «Piezas de mi PC» encabeza la cuadrícula del montaje y explica dónde ver alternativas para cada componente.
+- La cabecera distingue las piezas de la revisión de compatibilidad sin añadir pasos ni cambiar el montaje.
+
+## v2.45 - 7 de diciembre de 2026
+
+- Los filtros avanzados muestran una cabecera más clara: contador visible incluso al plegarlos, icono de filtros e indicador de apertura.
+- Los controles técnicos se distinguen en un área propia, sin perder los filtros aplicados al plegarla.
+
+## v2.44 - 7 de diciembre de 2026
+
+- La confirmación de una pieza cambiada reúne «Revisar el montaje» y «Deshacer cambio» en una tarjeta separada de la navegación.
+- Al deshacer, solo queda la confirmación de la pieza recuperada.
+
+## v2.43 - 7 de diciembre de 2026
+
+- El catálogo muestra el número de fichas y marcas junto a su cabecera.
+- La indicación para buscar y las limitaciones de las fichas y los precios se leen por separado.
+
+## v2.42 - 7 de diciembre de 2026
+
+- Al cargar un ejemplo, su nombre y el botón para recuperar el montaje anterior aparecen juntos en el panel de ejemplos.
+- Al deshacer, se confirma la recuperación sin dejar un botón obsoleto.
+
+## v2.41 - 7 de diciembre de 2026
+
+- La cabecera da prioridad a «Monta tu PC» y mantiene el catálogo como acceso secundario explícito.
+- En móvil la marca queda en su propia fila y los dos accesos conservan un área táctil amplia.
+
+## v2.40 - 7 de diciembre de 2026
+
+- «Ver qué cambiaría» distingue tu pieza de la del montaje de ejemplo con dos paneles por componente.
+- En pantallas estrechas los paneles se apilan y dejan visibles los modelos completos.
+
+## v2.39 - 7 de diciembre de 2026
+
+- El catálogo marca con «En tu montaje» las piezas que ya tienes elegidas. Puedes distinguirlas sin bajar hasta el botón «Elegir».
+- La etiqueta sigue a la pieza seleccionada y se distingue de los avisos de compatibilidad.
+
+## v2.38 - 7 de diciembre de 2026
+
+- Las fichas del catálogo separan las especificaciones de los avisos y las acciones.
+- Las notas técnicas largas siguen visibles completas con texto ampliado.
+
+## v2.37 - 7 de diciembre de 2026
+
+- «Cerrar» aparece en la cabecera de la comparación técnica y conserva las fichas marcadas. «Vaciar comparación» queda en un grupo separado.
+- Al cerrar con teclado se recupera el foco de la ficha; al vaciar, el del buscador.
+
+## v2.36 - 7 de diciembre de 2026
+
+- El catálogo tiene una cabecera propia y se distingue de la vista para sustituir una pieza.
+- El buscador conserva el foco al entrar y salir de las alternativas sin tocar las piezas elegidas.
+
+## v2.35 - 7 de diciembre de 2026
+
+- La bandeja «Comparar fichas» explica cómo empezar y destaca la acción para abrir la comparación cuando ya hay piezas marcadas.
+- Vaciar la comparación devuelve el estado inicial sin cambiar el montaje.
+
+## v2.34 - 6 de diciembre de 2026
+
+- La revisión del montaje destaca qué comprueba y separa el acceso de vuelta al catálogo de los resultados.
+- Conserva el foco y las piezas al volver; cabecera probada en móvil y escritorio con texto ampliado.
+
+## v2.33 - 6 de diciembre de 2026
+
+- Separa «Alternativas para otra pieza» de los filtros del catálogo y aclara que cambiar de categoría no modifica el montaje.
+- El selector y su botón se apilan cuando falta espacio; al volver a una pieza se conserva la búsqueda.
+
+## v2.32 - 6 de diciembre de 2026
+
+- Unifica los encabezados desplegables de la revisión: piezas, espacio en la caja, montajes guardados y exportación tienen iconos propios y un indicador común de apertura.
+- El contador de montajes guardados se distingue del título y los encabezados siguen abriéndose con teclado o toque.
+
+## v2.31 - 6 de diciembre de 2026
+
+- Rediseña la navegación al principio y al final del catálogo: distingue la página actual, el avance y las acciones no disponibles.
+- En móvil, coloca el indicador sobre los dos botones de cambio de página y conserva el foco, la búsqueda y el montaje.
+
+## v2.30 - 6 de diciembre de 2026
+
+- Agrupa los filtros activos en un panel con contador, separa el nombre y valor de cada filtro y deja visible cómo quitarlo.
+- Conserva la búsqueda, los filtros restantes y el montaje al quitar un criterio, también con teclado y texto ampliado.
+
+## v2.29 - 6 de diciembre de 2026
+
+- Rediseña «Ver las piezas seleccionadas»: las tarjetas separan la categoría, el modelo y su referencia, y agrupan los accesos sin abrir fichas.
+- Destaca «Buscar alternativas» y mantiene el enlace al fabricante y la comprobación de precios sin cambiar el montaje.
+
+## v2.28 - 6 de diciembre de 2026
+
+- Rediseña la revisión del espacio en la caja: el margen, el exceso y los datos pendientes se distinguen en etiquetas separadas de las medidas.
+- Conserva longitud, altura y grosor agrupados en la gráfica. No calcula holguras si falta un dato publicado y mantiene los atajos desde los avisos.
+
+## v2.27 - 6 de diciembre de 2026
+
+- Separa los accesos de guardar y exportar del total y los ejemplos. Cada tarjeta explica si sirve para recuperar montajes en el navegador o para llevarte una lista, un archivo o un enlace.
+- Las tarjetas se apilan cuando falta espacio y conservan la navegación de ida y vuelta con teclado.
+
+## v2.26 - 6 de diciembre de 2026
+
+- Al cambiar una pieza, distingue la ficha del modelo instalado de los filtros para elegir una alternativa. La referencia y la acción de comparar quedan juntas en la ficha.
+- La vista general del catálogo conserva su buscador y filtros sin el encabezado específico de alternativas.
+
+## v2.25 - 6 de diciembre de 2026
+
+- Separa el ejemplo activo o montaje personalizado del estado de compatibilidad en la cabecera de «Monta tu PC».
+- El panel de compatibilidad destaca el estado y el acceso a la revisión. El color acompaña al texto y los controles se reorganizan con texto ampliado.
+
+## v2.24 - 6 de diciembre de 2026
+
+- Rediseña «Exportar o compartir» con tarjetas e indicadores de formato. Se distingue la lista legible, el archivo para recuperar el montaje y el enlace al configurador.
+- Las acciones se adaptan al espacio disponible sin cambiar qué se exporta ni cómo se recupera una copia.
+
+## v2.23 - 6 de diciembre de 2026
+
+- Cuando no hay resultados, el catálogo separa el motivo de la solución y destaca el ajuste que permite seguir buscando sin limpiar todo.
+- Solo se destaca la acción específica cuando existe. Se conservan los filtros, el foco y el montaje según la acción elegida, también con texto ampliado.
+
+## v2.22 - 6 de diciembre de 2026
+
+- Las tarjetas de «Mis montajes» destacan nombre, estado y piezas principales. «Cargar» y «Comparar» ocupan una fila propia; compartir, renombrar o eliminar quedan separados.
+- La acción de cargar solo resalta cuando la copia difiere del montaje actual. Se mantiene la navegación con teclado y los controles se reorganizan con texto ampliado.
+
+## v2.21 - 6 de diciembre de 2026
+
+- Rediseña la comparación técnica: el título y la explicación quedan juntos, y el filtro de diferencias y los controles para ir a una pieza tienen su propio panel sobre la tabla.
+- Las filas alternan el fondo para poder seguir la misma especificación entre columnas. Se conserva la etiqueta de la pieza montada y la navegación con teclado.
+
+## v2.20 - 6 de diciembre de 2026
+
+- El buscador del catálogo gana protagonismo, con un campo ancho y un icono que lo distingue del selector de pieza y los filtros avanzados.
+- El recuento y los filtros activos quedan juntos. En móvil se apilan los controles y aumenta la zona táctil de los filtros activos sin cambiar cómo se buscan y eligen piezas.
+
+## v2.19 - 6 de diciembre de 2026
+
+- La barra fija de «Mi montaje» deja más espacio al catálogo en móvil: mantiene el estado a la vista y acorta los rótulos de los dos accesos sin encoger el área de pulsación.
+- Los nombres accesibles y el foco al volver al montaje o abrir la revisión siguen describiendo el destino. Probado con texto ampliado y teclado.
+
+## v2.18 - 6 de diciembre de 2026
+
+- Rediseño de las fichas del catálogo: categoría y referencia separadas, compatibilidad junto al nombre de la alternativa y «Elegir» como acción principal. La ficha oficial y las dos formas de comparar siguen disponibles.
+- Se conserva el estado de precios sin datos inventados. Las acciones de las fichas mantienen un área de pulsación amplia y se adaptan al texto ampliado.
+
+## v2.17 - 6 de diciembre de 2026
+
+- Separa las acciones de guardar, cargar y exportar el montaje actual de las tarjetas de ejemplo. Las tres plantillas tienen icono, especificaciones y un estado «En uso» visible.
+- En pantallas estrechas los ejemplos forman una lista sin huecos. Se conservan la vista previa, la recuperación del montaje anterior y los atajos con teclado.
+
+## v2.16 - 6 de diciembre de 2026
+
+- «Comprueba tu montaje» separa visualmente el estado general, los conflictos que hay que corregir y los datos pendientes de verificar. Cada aviso tiene una tarjeta con el mensaje primero y sus acciones o fuentes debajo.
+- Se conservan las comprobaciones y los atajos con teclado. Se verificó la legibilidad con texto ampliado.
+
+## v2.15 - 6 de diciembre de 2026
+
+- Rediseño de las ocho tarjetas de «Monta tu PC»: el modelo gana tamaño, los iconos ayudan a identificar las piezas y «Cambiar» ocupa una franja clara en cada tarjeta. Los avisos de compatibilidad tienen su propio botón con más espacio para pulsar.
+- Se conserva el montaje y la navegación con teclado; el texto puede crecer sin ocultar el modelo.
+
+## v2.14 - 6 de diciembre de 2026
+
+- El panel de alternativas da más peso a la pieza instalada y a su título. La acción de comparar queda a un lado en escritorio y debajo de la ficha en móvil, con espacio para texto ampliado.
+- «Volver a mi búsqueda» destaca cuando hay una consulta previa y recupera sus filtros, orden y página. «Ver todo el catálogo» sigue abriendo una búsqueda en blanco.
+
+## v2.13 - 6 de diciembre de 2026
+
+- «Monta tu PC» indica junto a las piezas si está activo un ejemplo y cuál es, o si el montaje ya es personalizado. La etiqueta se actualiza al cambiar, deshacer o recuperar la selección, sin añadir un banner.
+
+## v2.12 - 6 de diciembre de 2026
+
+- Al abrir un archivo desde «Mis montajes», el acceso «Volver a mis montajes» devuelve el foco al enlace de recuperación. No cambia ninguna pieza y no aparece al abrir «Exportar o compartir» por separado.
+
+## v2.11 - 6 de diciembre de 2026
+
+- «Recuperar desde un archivo» lleva desde los montajes guardados directamente al control para abrir una copia. En móvil, queda visible bajo la barra fija y conserva el flujo de revisión antes de aplicar cambios.
+
+## v2.10 - 6 de diciembre de 2026
+
+- Las tarjetas de montajes guardados indican cuántas piezas son distintas de las del montaje actual, sin tener que abrir la comparación ni cargar la copia. Si coinciden las ocho, aparece «En uso».
+
+## v2.09 - 6 de diciembre de 2026
+
+- Las vistas previas de enlaces y archivos tienen la opción «Solo piezas que cambiarían». Oculta las que ya coinciden, pero deja visibles el resumen y las comprobaciones de compatibilidad. No cambia el montaje.
+
+## v2.08 - 6 de diciembre de 2026
+
+- Después de aplicar un montaje compartido por enlace, se puede recuperar al instante el montaje anterior desde la revisión. Si se cambia una pieza después, ese botón desaparece para no sobrescribir la nueva selección.
+
+## v2.07 - 6 de diciembre de 2026
+
+- Los enlaces de montaje muestran cuántas piezas cambiarían antes de cargar nada. Al desplegar las piezas, se distingue el modelo actual de las que ya coinciden. Si cambias tu montaje, la vista previa se actualiza sin aplicar el enlace.
+
+## v2.06 - 6 de diciembre de 2026
+
+- Antes de cargar un archivo, la vista previa indica cuántas piezas cambiarían. Cada pieza muestra el modelo actual si es distinto, o «Sin cambios» si coincide. La comparación se actualiza sin modificar el montaje.
+
+## v2.05 - 6 de diciembre de 2026
+
+- Al buscar alternativas para una pieza, su categoría ya no se muestra como un filtro que se pueda quitar por error. Sigue disponible el selector de otra pieza y la salida explícita «Ver todo el catálogo».
+
+## v2.04 - 6 de diciembre de 2026
+
+- Al final de las fichas, «Volver al buscador» permite retocar la consulta sin subir manualmente ni perder la página, los filtros o el montaje. Disponible también si solo hay una ficha.
+
+## v2.03 - 6 de diciembre de 2026
+
+- Al volver a las alternativas de una pieza, se recupera la página de resultados junto con la búsqueda y los filtros. Si cambias la búsqueda o los filtros, vuelves a la primera página.
+
+## v2.02 - 6 de diciembre de 2026
+
+- Si quitar solo el filtro de marca o de año recupera resultados, el catálogo ofrece un atajo que conserva la búsqueda, los demás filtros y el montaje.
+
+## v2.01 - 6 de diciembre de 2026
+
+- La barra fija de resultados vuelve a la pieza que estás cambiando, sin perder filtros ni modificar el montaje. Fuera de las alternativas, vuelve al configurador general.
+
+## v2.00 - 6 de diciembre de 2026
+
+- Al cambiar uno de los dos montajes comparados, las comprobaciones del otro se mantienen abiertas. También permanecen abiertas al actualizar piezas del montaje actual.
+
+## v1.99 - 6 de diciembre de 2026
+
+- Las comprobaciones de cada montaje comparado separan las incompatibilidades de los avisos pendientes. Los conflictos aparecen primero y se omiten los grupos vacíos.
+
+## v1.98 - 6 de diciembre de 2026
+
+- En la comparación de montajes, los avisos y las incompatibilidades de A y B se pueden consultar antes de la lista de piezas, sin tener que recorrer todas las diferencias.
+
+## v1.97 - 6 de diciembre de 2026
+
+- «Invertir A y B» intercambia los montajes comparados con un solo paso. Las comprobaciones abiertas siguen junto a su montaje y no se cambia ninguna pieza en uso.
+
+## v1.96 - 5 de diciembre de 2026
+
+- La comparación general incluye «Volver a mis montajes». Regresa al enlace desde el que entraste y conserva las dos configuraciones comparadas sin cargar ninguna.
+
+## v1.95 - 5 de diciembre de 2026
+
+- Al comparar montajes guardados o saltar a una pieza que cambia, su título queda por debajo de la barra fija, también con texto ampliado. Volver a la copia no cambia el montaje en uso.
+
+## v1.94 - 5 de diciembre de 2026
+
+- Al elegir una pieza o deshacer el cambio desde la comparación técnica, la cabecera o el botón con foco quedan visibles. La tabla conserva su posición horizontal y el catálogo mantiene la búsqueda.
+
+## v1.93 - 5 de diciembre de 2026
+
+- En la comparación técnica, «Ir a mi pieza» deja visible la cabecera de la pieza instalada, también en pantallas bajas con texto ampliado. No cambia la selección ni mueve la tabla más de lo necesario.
+
+## v1.92 - 5 de diciembre de 2026
+
+- Las piezas con varios avisos muestran cuántos tienen. La revisión recorre solo los avisos de esa pieza, con los conflictos confirmados primero, y permite volver al montaje sin cambiar la selección.
+
+## v1.91 - 5 de diciembre de 2026
+
+- Cuando abres un aviso desde una pieza, «Volver a mi montaje» aparece junto a la explicación. Con teclado basta pulsar Tab y Enter para volver al mismo aviso sin perder tu selección.
+
+## v1.90 - 5 de diciembre de 2026
+
+- En «Monta tu PC», abre el motivo de un conflicto o de una comprobación pendiente desde el aviso de la pieza. Puedes volver al mismo control sin cambiar piezas ni filtros.
+
+## v1.89 - 5 de diciembre de 2026
+
+- Las tarjetas de «Monta tu PC» señalan las piezas con datos por comprobar, sin confundirlas con conflictos confirmados. Al cambiar una pieza, las etiquetas se actualizan con los resultados del montaje.
+
+## v1.88 - 5 de diciembre de 2026
+
+- Los enlaces directos a las comprobaciones dejan el título por debajo de la barra fija, también con texto al 200 % en móvil. El enlace, el foco y el regreso al catálogo mantienen su comportamiento.
+
+## v1.87 - 5 de diciembre de 2026
+
+- Si abres las comprobaciones desde «Monta tu PC», puedes volver al mismo control sin pasar por el catálogo. Desde el catálogo se sigue recuperando el punto donde estabas, sin perder filtros ni piezas.
+
+## v1.86 - 5 de diciembre de 2026
+
+- Los accesos a las comprobaciones dejan el título del montaje visible bajo la barra fija, incluso en móvil con texto al 200 %. Al entrar con teclado conservan el foco y no cambian las piezas seleccionadas.
+
+## v1.85 - 5 de diciembre de 2026
+
+- Los accesos a Guardar y Exportar dejan el título a la vista bajo la barra fija, también con texto ampliado. Al volver, el foco regresa al enlace del montaje.
+
+## v1.84 - 5 de diciembre de 2026
+
+- Ya puedes renombrar un montaje guardado sin cargarlo ni cambiar ninguna pieza. El cambio conserva la comparación, la ficha abierta y la opción de deshacer una carga.
+
+## v1.83 - 5 de diciembre de 2026
+
+- Al cambiar una pieza solo se muestra «Alternativas para otra pieza». Pasar a otra categoría conserva las búsquedas y el montaje. El filtro general vuelve a aparecer al pulsar «Ver todo el catálogo».
+
+## v1.82 - 5 de diciembre de 2026
+
+- El catálogo permite avanzar o retroceder también al final de las fichas. Al cambiar de página desde cualquiera de los dos controles vuelven a quedar a la vista las fichas del nuevo resultado, con la búsqueda y el montaje intactos.
+
+## v1.81 - 5 de diciembre de 2026
+
+- Al pasar de página, el catálogo vuelve al inicio de las fichas y enfoca el número de página. Los controles quedan junto a las fichas incluso con la comparación técnica abierta, sin perder filtros ni piezas del montaje.
+
+## v1.8 - 5 de diciembre de 2026
+
+- «Restablecer filtros de esta pieza» recupera las alternativas de la categoría actual sin salir del montador ni perder «Deshacer cambio». Las búsquedas de otras piezas no se borran. «Ver todo el catálogo» sigue disponible como acción separada.
+
+## v1.7 - 5 de diciembre de 2026
+
+- Al pasar de una categoría de alternativas a otra, cada pieza conserva su propia búsqueda y sus filtros hasta salir al catálogo general. Volver a una categoría no cambia el montaje.
+
+## v1.6 - 5 de diciembre de 2026
+
+- Al navegar a las alternativas de otra pieza, «Deshacer cambio» sigue disponible e indica qué componente recupera. No borra la búsqueda nueva ni cambia las otras piezas.
+
+## v1.5 - 5 de diciembre de 2026
+
+- El panel de sustitución permite abrir alternativas para otra categoría sin volver a las ocho tarjetas ni cambiar las piezas del montaje. La búsqueda se ajusta a la nueva categoría y vuelve a recibir el foco.
+
+- La portada solicita el script y la hoja de estilos de su versión para no mezclar archivos antiguos con el HTML nuevo.
+
+## v1.4 - 5 de diciembre de 2026
+
+- El montaje muestra qué piezas tienen coste con IVA y envío, y separa el subtotal verificado de una estimación con las ocho piezas cubiertas. No equivale al coste de un carrito conjunto. Precios por pieza visibles en catálogo y resumen cuando hay ofertas vigentes.
+- Una pestaña abierta retira los importes caducados y actualiza las piezas cubiertas sin cambiar el montaje. No se han publicado precios de prueba.
+
+## v1.3 - 5 de diciembre de 2026
+
+- Generación local de un lote de precios para revisión: excluye fuentes sin permiso de publicación y deja fuera enlaces no aptos, datos vencidos y variantes ambiguas. Los portes desconocidos se conservan aparte. No activa fuentes ni publica automáticamente.
+
+## v1.2 - 5 de diciembre de 2026
+
+- Comparación por referencia exacta accesible desde catálogo y montaje. Solo las ofertas con IVA, stock y envío conocidos pueden ordenarse por coste total; las caducadas quedan fuera.
+- Se rechazan códigos ambiguos cuando existen varias revisiones. El comparador se publica sin importes hasta contar con acceso y permiso para una fuente.
+
+## v1.1 - 5 de diciembre de 2026
+
+- Retirados del sitio y del HTML sin servidor el simulador, sus tiendas y ofertas, los totales y los premontados de prueba. Los datos sintéticos quedan en pruebas locales.
+- Las fichas y la lista de piezas indican «Sin precio verificado»; el total se muestra como no disponible, nunca como cero. Se conservan el catálogo técnico, el selector, las comprobaciones y la exportación.
+
+## v1.0 - 5 de diciembre de 2026
+
+- Primera versión estable del flujo de montaje: elección de ocho piezas, búsqueda por referencia, revisión de compatibilidad, comparaciones y copias guardadas, con exportación de lista y archivo recuperable.
+- La portada indica cómo cambiar una pieza y que la configuración se conserva en el navegador. La prueba de publicación recorre una sustitución, detecta y corrige un conflicto y verifica que la lista exportada contiene las referencias elegidas.
+- El configurador técnico aún no presenta precios de compra. El simulador separado conserva sus importes ficticios etiquetados hasta su retirada en la próxima versión.
+
+## v0.99 - en desarrollo
+
+- «Exportar mi montaje» abre la lista, el archivo recuperable y el enlace desde Monta tu PC. El acceso de vuelta devuelve el foco al mismo punto sin cambiar el montaje.
+
+## v0.98 - en desarrollo
+
+- El configurador real exporta una copia recuperable del montaje en un archivo JSON. Puedes revisar las ocho piezas antes de cargarlo, deshacer la carga y guardar el archivo sin enviarlo a un servidor.
+
+## v0.97 - en desarrollo
+
+- Al cerrar una comparación, el catálogo vuelve a enfocar la última ficha marcada si sigue en los resultados. Se conservan las piezas comparadas, la búsqueda y los filtros.
+
+## v0.96 - en desarrollo
+
+- Cuando la tabla de comparación no cabe, se puede ir directamente a la pieza por nombre y volver a la que está en el montaje. El selector sigue la columna visible al desplazarse.
+
+## v0.95 - en desarrollo
+
+- Cada montaje guardado permite desplegar sus ocho piezas y abrir la ficha oficial de la referencia exacta, sin cargar la copia ni alterar el PC actual.
+
+## v0.94 - en desarrollo
+
+- Si el montaje tiene conflictos y comprobaciones pendientes a la vez, la revisión cuenta cada grupo por separado y permite ir directamente a él sin cambiar las piezas ni la búsqueda.
+
+## v0.93 - en desarrollo
+
+- Al cambiar una pieza, el selector mantiene el modelo actual y la búsqueda por debajo de la barra fija si caben juntos. Con texto ampliado, prioriza que se vean el campo y su etiqueta, y anuncia por voz qué pieza se está cambiando.
+
+## v0.92 - en desarrollo
+
+- Tras cambiar una pieza, se muestra el resultado actualizado de la revisión y un atajo para volver a comprobar el montaje. No se pierde la búsqueda al regresar al catálogo.
+
+## v0.91 - en desarrollo
+
+- Cada montaje guardado se puede comparar directamente con el actual sin cargarlo. La comparación permite volver a la tarjeta exacta, también con el teclado.
+
+## v0.90 - en desarrollo
+
+- La comparación de montajes guardados permite saltar a las categorías que cambian y recuerda el nombre de ambos montajes al lado de cada pieza, sin cargar ninguno.
+
+## v0.89 - en desarrollo
+
+- En la revisión del PC, guardar una copia en el navegador se distingue de exportar. «Exportar o compartir» separa la lista en texto del enlace que permite revisar y cargar una copia en otro navegador.
+
+## v0.88 - en desarrollo
+
+- Al cargar una copia guardada puedes recuperar el montaje anterior con «Deshacer carga», aunque no estuviera guardado. No se pierde la búsqueda o comparación; si después cambias piezas, la opción desaparece para no sobrescribir esos cambios.
+
+## v0.87 - en desarrollo
+
+- Las tarjetas de montajes guardados muestran procesador, gráfica y caja. La etiqueta «En uso» indica qué copia coincide con las ocho piezas actuales y se actualiza al cambiar de configuración.
+
+## v0.86 - en desarrollo
+
+- Las medidas de la gráfica aparecen juntas en una sola tarjeta en la revisión, con longitud, altura y grosor en filas breves. Los datos no documentados se distinguen del margen positivo y los atajos siguen abriendo la fila concreta.
+- El encabezado de premontados y el enlace de salto se ajustan al ancho disponible aunque la fuente sea más ancha. Las etiquetas cortas del montaje conservan su nombre completo para lectores de pantalla.
+
+## v0.85 - en desarrollo
+
+- Los avisos y conflictos de espacio llevan directamente a la medida y al límite correspondientes. El aviso del cable lleva a las dimensiones de la gráfica sin dar por comprobado el conector.
+
+## v0.84 - en desarrollo
+
+- La revisión de espacio y la comparación muestran el margen por altura y grosor de la gráfica, además del largo, cuando la caja documenta esos límites. Si falta la medida de la gráfica, no se presume que encaje. El espacio para el conector sigue pendiente de comprobación.
+
+## v0.83 - en desarrollo
+
+- Desde la revisión del montaje puedes volver al catálogo conservando búsqueda, filtros y comparación. Si la ficha o el control anterior sigue disponible, recupera el foco; si no, vuelve al buscador.
+
+## v0.82 - en desarrollo
+
+- El panel «Verifica antes de comprar» enlaza cada aviso con las fichas oficiales de las piezas implicadas o con la tabla de CPU y BIOS. Los datos pendientes siguen distinguiéndose de los conflictos.
+
+## v0.81 - en desarrollo
+
+- La vista previa de montajes de ejemplo muestra qué piezas cambiarían y qué queda por comprobar, sin modificar la selección hasta que confirmas la carga.
+
+## v0.80 - en desarrollo
+
+- Los ejemplos de montaje tienen nombres claros, muestran sus diferencias técnicas antes de cargarlos y marcan qué ejemplo está en uso. Cargar un ejemplo sigue siendo reversible.
+
+## v0.79 - en desarrollo
+
+- La navegación, el catálogo y los controles de montaje se redistribuyen con el texto ampliado. En móvil se evita el desplazamiento horizontal de la página sin quitar el de la tabla de comparación.
+
+## v0.78 - en desarrollo
+
+- Al cambiar una pieza, puedes elegir una alternativa directamente desde la comparación y deshacer el cambio en la misma columna. La tabla distingue conflictos y comprobaciones pendientes sin borrar los filtros.
+
+## v0.77 - en desarrollo
+
+- La comparación marca la columna de la pieza que está en tu montaje. En pantallas estrechas puedes saltar directamente a ella sin reordenar ni cambiar las piezas.
+
+## v0.76 - en desarrollo
+
+- Al buscar alternativas puedes añadir la pieza actual a la comparación aunque tus filtros no la muestren. No modifica tu montaje ni borra las piezas que ya estabas comparando.
+
+## v0.75 - en desarrollo
+
+- La cabecera móvil deja más espacio a las ocho piezas. El estado del montaje y el acceso a la revisión van juntos, también si hay avisos o conflictos.
+
+## v0.74 - en desarrollo
+
+- Acceso a guardar y cargar configuraciones desde «Monta tu PC», sin recorrer el catálogo. Las copias con nombre no se modifican al cambiar el montaje actual.
+
+## v0.73 - en desarrollo
+
+- «Volver a mi PC» te lleva a la tarjeta exacta de la pieza que estabas mirando. Si vuelves a abrir esa categoría, conservas la búsqueda y puedes deshacer el último cambio.
+
+## v0.72 - en desarrollo
+
+- Las ocho tarjetas de montaje distinguen categoría, modelo y acción con iconos y una cuadrícula compacta. Marcan únicamente las piezas implicadas en un conflicto detectado.
+
+## v0.71 - en desarrollo
+
+- «Comprueba tu montaje» muestra primero los conflictos y sus accesos a alternativas. Separa las verificaciones pendientes del resto de opciones, como ver piezas, guardar o exportar.
+
+## v0.70 - en desarrollo
+
+- Al cambiar una pieza, su categoría queda marcada, la pieza actual se distingue con su referencia y cada alternativa indica si introduce un conflicto, deja datos por comprobar o no añade conflictos detectados. Conserva la opción de deshacer.
+
+## v0.69 - en desarrollo
+
+- El catálogo mantiene visible el acceso a tu montaje con su estado y dos acciones: volver a las piezas o revisar comprobaciones. En móvil se adapta sin tapar controles al navegar hacia ellos. No cambia la selección ni los filtros.
+
+## v0.68 - en desarrollo
+
+- Siete variantes seleccionables RTX 2060 SUPER y RTX 2070 SUPER de Zotac, MSI y Gigabyte. Conservan modelo y revisión al comparar las dimensiones de tarjeta y los conectores que necesita cada fuente.
+
+## v0.67 - en desarrollo
+
+- Nueve variantes seleccionables Radeon RX 5500 XT, 5600 XT y 5700 XT de Gigabyte, MSI y Sapphire. Distingue dimensiones y conectores por modelo, y separa mínimo y recomendación de fuente en la Sapphire PULSE.
+
+## v0.66 - en desarrollo
+
+- Cuando el catálogo se queda sin resultados, explica si los ocultó la comprobación de compatibilidad y permite ampliar solo ese filtro. También se puede borrar solo la búsqueda, sin perder categoría, otros filtros ni montaje.
+
+## v0.65 - en desarrollo
+
+- Cuatro referencias NZXT H5 y H5 RGB+ de 2026 con datos oficiales. El configurador distingue el techo de malla del de cristal y comprueba por separado el grosor del radiador y del ventilador en el lateral.
+
+## v0.64 - en desarrollo
+
+- La comparación de cajas muestra los grosores máximos con ventiladores y otras condiciones por posición del radiador, además del espacio para gráficas. Una cota no publicada se queda como «No documentado».
+
+## v0.63 - en desarrollo
+
+- Diez variantes nuevas de cajas NZXT H5 y H7 con referencias exactas y dos fichas ya existentes ampliadas. El montaje distingue los límites por posición/tamaño del radiador y muestra por qué se descarta una posición aunque quede otra.
+
+## v0.62 - en desarrollo
+
+- El selector de fuentes filtra por longitud máxima y puede usar el formato y el hueco de tu caja. Si la ficha da un límite distinto con ventilador inferior, puedes aplicarlo. La medida del cuerpo no incluye el espacio que necesitan los cables.
+
+## v0.61 - en desarrollo
+
+- Nueve fuentes compactas Lian Li SP y ASUS ROG Loki, con referencias, fondo y conectores documentados. El catálogo distingue SFX de SFX-L y no cuenta dos conectores de un mismo cable como dos cables independientes.
+
+## v0.60 - en desarrollo
+
+- El filtro de RAM distingue entre uno, dos y cuatro módulos. También admite filtrar por el número de ranuras documentado de la placa del montaje. No cambia piezas, ni da por hecha la velocidad de la memoria.
+
+## v0.59 - en desarrollo
+
+- Ocho fichas de RAM de Corsair, TeamGroup y ADATA incorporan altura y número de módulos con datos del fabricante. Distingue el XPG LANCER RGB de 32 GB en un solo módulo del LANCER BLADE RGB de 32 GB en dos.
+
+## v0.58 - en desarrollo
+
+- El selector de RAM combina filtros de DDR4/DDR5, capacidad mínima y altura máxima. Un atajo usa el espacio que deja el ventilador de serie del disipador. Los filtros de medidas no dan por buenos datos ausentes.
+
+## v0.57 - en desarrollo
+
+- Seis kits Kingston FURY Beast ahora muestran altura, capacidad, módulos y perfiles por referencia. El configurador puede contrastar la RAM con la holgura del disipador, incluso en los kits de los montajes iniciales.
+
+## v0.56 - en desarrollo
+
+- Ocho placas Intel Mini-ITX LGA1700/LGA1851, con variantes DDR4 y DDR5. En dos MSI B760I, el configurador avisa de que un SSD M.2 SATA desactiva el puerto SATA8.
+
+## v0.55 - en desarrollo
+
+- Las placas se filtran por zócalo, memoria DDR y formato. Un atajo usa el procesador, la RAM y los formatos admitidos por la caja del montaje sin cambiar ninguna pieza. No sustituye las comprobaciones de chipset y BIOS.
+
+## v0.54 - en desarrollo
+
+- Seis placas Mini-ITX AM5 más, de ASRock, MSI y Gigabyte. La comparación distingue las revisiones de la B650I AX y muestra el Wi-Fi y las ranuras NVMe documentadas por modelo.
+
+## v0.53 - en desarrollo
+
+- Catorce disipadores de perfil bajo para cajas compactas: Thermalright AXP90, ID-COOLING IS y be quiet! Pure Rock LP. Las variantes IS-55 BLACK y ARGB no comparten altura: 57 y 55 mm según sus fichas.
+
+## v0.52 - en desarrollo
+
+- El selector de refrigeración separa aire y líquida. Puedes filtrar por altura de serie, tomar el límite de altura de tu caja o buscar radiadores por su tamaño nominal. El configurador mantiene las comprobaciones de RAM y de montaje de radiadores.
+
+## v0.51 - en desarrollo
+
+- Siete disipadores de aire configurables más: be quiet! Pure Rock 3, Pro 3 y Slim 3, y dos Noctua chromax.black. La altura y los zócalos se comprueban por referencia: el Slim 3 mide 127 mm y no hereda los anclajes Intel del Slim 2.
+
+## v0.50 - en desarrollo
+
+- Las cajas se pueden filtrar por el formato de placa admitido y la longitud de gráfica que necesitas. Puedes tomar ambas medidas de tu montaje sin cambiar ninguna pieza. El límite es nominal: revisa radiadores y otras dimensiones antes de comprar.
+
+## v0.49 - en desarrollo
+
+- Cinco cajas Fractal Design Meshify C y Define C más, incluidas variantes Mini, con límites por modelo. Un radiador superior puede exigir que RAM, disipadores y otros componentes sobre la placa no superen los 40 mm.
+
+## v0.48 - en desarrollo
+
+- Las fuentes se pueden filtrar por formato físico y potencia nominal mínima. Se combinan con el filtro de compatibilidad; los vatios nominales por sí solos no confirman el encaje ni el cableado.
+
+## v0.47 - en desarrollo
+
+- Siete fuentes configurables más: Corsair RMx 2024 y be quiet! Pure Power 13 M. Se separan cables independientes y conectores 6+2 por referencia y se completa la ficha de la Pure Power 13 M de 850 W.
+
+## v0.46 - en desarrollo
+
+- El catálogo filtra SSD y HDD por capacidad nominal mínima, combinable con la interfaz y la compatibilidad. Quitar el filtro no cambia el montaje. Se documenta el campo de capacidad en dos Samsung 990 EVO Plus ya presentes.
+
+## v0.45 - en desarrollo
+
+- Diez SSD seleccionables de 2018–2020: Samsung 860 QVO, Kingston A2000 y Western Digital WD Blue SN550. Se documentan capacidades, referencias y la diferencia entre SATA de 2,5 pulgadas y M.2 NVMe.
+
+## v0.44 - en desarrollo
+
+- Puedes probar un montaje de ejemplo y recuperar las ocho piezas que tenías justo antes, sin recargar la página ni perder los filtros del catálogo. Si sigues editando el montaje, no queda un botón que pueda deshacer esas ediciones.
+
+## v0.43 - en desarrollo
+
+- Doce SSD seleccionables con referencia oficial: Samsung 970 EVO, PRO y EVO Plus de 2018–2019, y Kingston KC600 de 2,5 pulgadas. El selector distingue el NVMe 2280 de los discos SATA que requieren bahía y cables.
+
+## v0.42 - en desarrollo
+
+- El configurador muestra si hay incompatibilidades o comprobaciones pendientes. Cada conflicto ofrece acceso a las alternativas de las piezas implicadas sin sustituirlas automáticamente.
+
+## v0.41 - en desarrollo
+
+- La portada abre directamente en «Monta tu PC», sin el banner de presentación. La navegación del encabezado sigue disponible también en móvil.
+
+## v0.40 - en desarrollo
+
+- Al pulsar «Cambiar» ves la pieza que lleva tu PC junto al catálogo. Puedes deshacer la sustitución sin perder los filtros, volver al montaje o salir al catálogo completo.
+
+## v0.39 - en desarrollo
+
+- La portada da prioridad a «Monta tu PC». Las ocho piezas actuales se ven juntas y se pueden cambiar desde su propio botón, con el catálogo filtrado por categoría y por opciones sin conflictos conocidos.
+- Las tarjetas del catálogo ocupan menos altura: la fuente oficial y la fecha comparten fila, y Elegir y Comparar quedan lado a lado. Se quita el botón de copiar enlace de cada ficha; los enlaces ya compartidos siguen abriendo el modelo.
+
+## v0.38 - en desarrollo
+
+- Se añaden seis AIO de 240 mm de Cooler Master y NZXT. El configurador distingue el grosor de conjunto publicado del que se calcula sumando radiador y ventilador, y avisa si faltan por contar tornillos o salientes.
+
+## v0.37 - en desarrollo
+
+- Tres cajas Mini-ITX nuevas: Fractal Mood gris y negra, y Lian Li A4-H2O X5. Cuando hay medidas oficiales, se comprueba el grosor real del radiador con ventiladores, no solo su clase nominal.
+
+## v0.36 - en desarrollo
+
+- El configurador comprueba si la RAM cabe bajo el Noctua NH-L12Sx77 y el NH-D15 G2. Distingue montaje de serie, ajustes del ventilador y altura de la caja. Se añaden al catálogo el NH-L12Sx77 y un kit Corsair Dominator Platinum RGB de 56 mm.
+
+## v0.35 - en desarrollo
+
+- En móvil, la búsqueda y el tipo de pieza quedan a mano sin pasar por todos los filtros. Los avanzados se pueden abrir con un toque y muestran cuántos están activos; también se pueden quitar desde los resultados.
+
+## v0.34 - en desarrollo
+
+- Cuatro kits DDR5 G.Skill Flare X5 nuevos y fichas más detalladas para dos referencias existentes. Se distinguen módulos, perfiles y restricciones de plataforma del SKU concreto.
+
+## v0.33 - en desarrollo
+
+- Al buscar gráficas, puedes rellenar la longitud máxima con el límite nominal de la caja elegida. Puedes ajustar esa medida y conservar los demás filtros.
+
+## v0.32 - en desarrollo
+
+- Copia la lista del montaje real como texto o descárgala. Ambas opciones llevan los modelos exactos, las fichas y los avisos; si la BIOS está documentada, incluyen el enlace oficial.
+
+## v0.31 - en desarrollo
+
+- Comparte dos o tres fichas técnicas del mismo tipo con un enlace. Quien lo abre ve esas piezas sin cargar tu montaje ni compartir tus datos guardados.
+
+## v0.30 - en desarrollo
+
+- Cinco fuentes Corsair CX y CX-M europeas. La comparación muestra por separado los terminales PCIe 6+2 y la cantidad de cables independientes, que no siempre coincide.
+
+## v0.29 - en desarrollo
+
+- El montaje muestra la BIOS a partir de la que el fabricante confirma ciertas combinaciones de procesador y placa, con enlace a su tabla oficial. Son cinco placas y catorce combinaciones documentadas; no se presume la BIOS instalada.
+
+## v0.28 - en desarrollo
+
+- Filtra las tarjetas gráficas por longitud máxima en milímetros y conector auxiliar documentado, incluida la opción sin cable. Una gráfica sin medidas no supera el filtro de longitud.
+
+## v0.27 - en desarrollo
+
+- El catálogo enseña qué filtros están activos justo encima de los resultados. Puedes retirar uno sin perder los demás ni cambiar las piezas del montaje.
+
+## v0.26 - en desarrollo
+
+- Trece GTX de la serie 10 de Gigabyte y MSI, con variantes compactas y de perfil bajo. Los modelos con medidas iguales pueden tener distinta memoria o alimentación.
+
+## v0.25 - en desarrollo
+
+- Diez tarjetas GTX 1650 y GTX 1660 verificadas por modelo de ASUS, Gigabyte y MSI. El configurador distingue las cuatro revisiones de la Gigabyte GTX 1650 D6 OC por medidas y cable de alimentación.
+
+## v0.24 — en desarrollo
+
+- El resumen del montaje real muestra el SKU y da acceso a la ficha oficial y a alternativas de cada pieza. Buscar alternativas filtra la categoría y mantiene los avisos pendientes sin sustituir el montaje.
+
+## v0.23 — en desarrollo
+
+- Dos formas de filtrar según tu montaje: ocultar solo incompatibilidades detectadas y conservar avisos, o mostrar solo piezas sin incompatibilidades ni avisos. El resultado indica cuántas opciones quedan pendientes de comprobar, sin cambiar tu selección.
+
+## v0.22 — en desarrollo
+
+- 17 referencias NVMe compactas de Kingston, Western Digital, Corsair y Sabrent. Se diferencian largos 2230 y 2242 y variantes R2.
+- Filtros por longitud para NVMe compacto y corrección de la referencia Kingston NV3 2230 de 1 TB sin romper enlaces de montaje guardados.
+
+## v0.21 — en desarrollo
+
+- Compara dos montajes reales guardados, o uno favorito y el actual, sin cargar ninguno. Solo aparecen las categorías que cambian; los avisos de cada configuración se revisan por separado.
+
+## v0.20 — en desarrollo
+
+- Hasta seis montajes reales guardados por nombre, con referencias exactas y carga explícita. No comparten los montajes ni presupuestos del simulador.
+- Se puede copiar un enlace de un montaje guardado sin cargarlo. Los nombres repetidos no reemplazan otro montaje y las entradas inválidas no se recuperan con sustituciones automáticas.
+
+## v0.19 — en desarrollo
+
+- Seis ARCTIC Liquid Freezer III seleccionables, tres de ellos nuevos, con clase nominal y medidas reales del radiador por referencia.
+- Cuatro cajas con posiciones documentadas: separa un tamaño no admitido de una posición posible o de datos por comprobar. El selector no da por resuelto el grosor ni las interferencias.
+
+## v0.18 — en desarrollo
+
+- Once variantes Radeon RX 6000 de Sapphire, PowerColor, Gigabyte y XFX, con dimensiones y conectores documentados por SKU.
+- La ficha y las comprobaciones distinguen el mínimo de fuente de la recomendación adicional que publica XFX. Se muestran correctamente los conectores mixtos de ocho y seis pines.
+
+## v0.17 — en desarrollo
+
+- Nueve kits Kingston FURY con capacidad, módulos, velocidad del perfil, latencia, altura y datos de fabricante en la comparación.
+- Se comprueba el número de módulos frente a las ranuras documentadas; no se da por hecho que el perfil EXPO o XMP funcione con todas las placas y CPU.
+
+## v0.16 — en desarrollo
+
+- El catálogo de componentes reales es la entrada principal de PiezaClave. El simulador de precios y premontados queda separado y señalado explícitamente como demo.
+- La cesta flotante solo aparece al navegar por el montaje de demostración. La portada explica que todavía no hay precios de tiendas.
+
+## v0.15 — en desarrollo
+
+- Enlaces a montajes reales con ocho referencias exactas. Quien abre un enlace puede ver sus piezas y avisos antes de cargarlo; su montaje guardado no cambia hasta que lo elige.
+- Un enlace incompleto o inválido no carga piezas de sustitución. Permanece disponible la descarga de la lista.
+
+## v0.14 — en desarrollo
+
+- 37 referencias de SSD SATA de Samsung, Crucial, Kingston y WD, con SKU y ficha oficial. El filtro de almacenamiento separa NVMe, M.2 SATA y SATA de bahía; la comparación muestra capacidad nominal e interfaz.
+- Las unidades SATA M.2 2280 se distinguen de NVMe y del SATA de 2,5 pulgadas. La comprobación de ranura diferencia soporte documentado, incompatibilidad y datos pendientes.
+
+## v0.13 — en desarrollo
+
+- Ejemplo compacto Mini-ITX con Cooler Master NR200, tres fuentes Corsair SF y piezas reales. Distingue SFX y SFX-L de ATX.
+- La caja compacta comprueba altura y grosor de la gráfica, documentados ya para ocho modelos exactos; el conector y las medidas ausentes quedan por confirmar.
+
+## v0.12 — en desarrollo
+
+- La ASRock X570 Phantom Gaming-ITX/TB3 pasa de ficha informativa a seleccionable con datos oficiales de anclaje y almacenamiento. El zócalo de CPU AM4 y el anclaje Intel LGA115x se verifican por separado.
+- La compatibilidad distingue disipadores confirmados, descartados o pendientes de verificar. En esta placa se conserva el aviso de CPU y BIOS.
+- Tres placas Mini-ITX AM5 nuevas (ASUS, MSI y ASRock), con formatos M.2 y puertos SATA comprobados.
+
+## v0.11 — en desarrollo
+
+- El montaje real, la comparación y la descarga de piezas muestran el margen nominal en milímetros para la gráfica, la fuente y el disipador de aire. Separan medidas ausentes, exceso y encaje al límite, sin prometer holguras de cables, radiadores o grosor. Las Pure Base documentadas muestran además cuánto espacio queda para la fuente con el ventilador inferior instalado.
+- Se mantienen las reglas y los filtros de compatibilidad existentes. Las holguras son información para revisar la compra, no una garantía de encaje.
+- La cesta flotante de demostración se identifica como tal y se oculta en móvil al entrar en el catálogo real.
+
+## v0.10 — en desarrollo
+
+- Comparación técnica de hasta tres referencias del mismo tipo, incluso entre búsquedas. Muestra las diferencias documentadas y el efecto de cada alternativa sobre el montaje real sin cambiarlo.
+- Las fichas informativas se pueden comparar, pero no se presentan como compatibles. La opción de ver solo diferencias conserva las fuentes y los avisos; no se estiman precios ni rendimiento.
+- Once nuevas referencias oficiales: cinco cajas be quiet! Pure Base y seis disipadores Noctua.
+
+## v0.9 — en desarrollo
+
+- Filtro del catálogo real que muestra sustituciones sin conflictos ni avisos pendientes en las comprobaciones básicas. Se actualiza al cambiar piezas o cargar otro montaje.
+- Las fichas explican los avisos de una pieza aunque la selección anterior tenga un conflicto parecido. El filtro no altera el montaje ni oculta avisos del resumen.
+
+## v0.8 — en desarrollo
+
+- Búsqueda tolerante a separadores, coincidencias exactas de referencia primero, limpieza de filtros y enlaces directos a modelos. Un enlace abre la ficha sin alterar el montaje.
+- Más variantes exactas de los fabricantes en las secciones de gráficas, placas, memoria y almacenamiento.
+
+## v0.7 — en desarrollo
+
+- Ampliación de variantes verificadas de gráficas, placas, memoria, almacenamiento, fuentes, cajas, refrigeración y procesadores. Se incorporan discos mecánicos de sobremesa.
+- Para HDD SATA se comprueban puerto, bahía y alimentación. Se separan incompatibilidades de datos por confirmar, también cuando falta el número de cables PCIe que requiere la gráfica.
+
+## v0.6 — en desarrollo
+
+- Ampliación del catálogo por marcas y generaciones, con filtros, paginación y fichas informativas diferenciadas de los componentes seleccionables.
+- [Cobertura por sección y década](docs/COBERTURA-CATALOGO.md) con inventario reproducible y plan de ampliación. Sin precios de tiendas.
+
+## v0.5 — en desarrollo
+
+- Motor de precios preparado para validar variantes, stock, IVA, vigencia y coste entregado. El piloto utiliza datos sintéticos, sin efectuar consultas ni publicar ofertas.
+- Informe local de cobertura y descartes para auditar el primer lote autorizado sin mostrar datos de comercios.
+
+## v0.4 — en desarrollo
+
+- Incorporadas 16 referencias reales en ocho categorías, con fichas oficiales de fabricante y búsqueda por modelo o referencia.
+- Dos montajes editables AM4 y AM5, guardados en el navegador, con avisos antes de cambiar una pieza y descarga de la lista de referencias, separadas de la cesta ficticia.
+- [Documentadas las fuentes y los límites](docs/CATALOGO.md). Aún no se ofrecen cotizaciones, stock ni premontados comerciales.
+
+## v0.3
+
+- **Empezar:** los montajes de ejemplo muestran plataforma, memoria de vídeo y coste ilustrativo. También se puede ir directamente a los premontados.
+- **Elegir y corregir:** buscador, saltos por categoría, filtro de alternativas que no añaden conflictos, enlaces a las piezas implicadas y sugerencias de sustitución comprobadas.
+- **Ajustar el presupuesto:** validación explícita de límites y sugerencias de montajes compatibles dentro del presupuesto, con opción de aplicarlas tras revisar el precio.
+- **Comparar:** resumen de piezas con acceso directo al selector; cesta repartida frente a la mejor tienda única, diferencia de coste, número de envíos y desglose por tienda. Los premontados indican diferencias, envío y datos ausentes.
+- **Conservar:** hasta seis montajes con nombre y presupuesto en el navegador; exportación e importación local validada para mover el montaje activo a otro equipo.
+- **Móvil y calidad:** navegación de ida y vuelta entre cesta y selector, sin barra duplicada al entrar en la cesta. Pruebas de Chromium en 320, 375 y 1440 px, más la suite de lógica, HTTP y DOM simulado.
+
+No hay precios ni vendedores reales en esta versión. Antes de integrar un catálogo comercial, hace falta verificar la fuente y el permiso de reutilización. Prioridad siguiente: piloto de datos autorizado y prueba manual en Safari móvil.
+
+## v0.2 — base
+
+Selector por tarjetas, búsqueda del menor coste con portes agregados, comparación orientativa de premontados y demo HTML portátil.
