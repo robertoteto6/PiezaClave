@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.66 - 7 de diciembre de 2026
+
+- El catálogo muestra un solo título y da paso directo a la búsqueda y los filtros. Al cambiar una pieza, las alternativas conservan su propio encabezado y el montaje no cambia al volver al catálogo.
+
 ## v2.65 - 7 de diciembre de 2026
 
 - En móvil, la barra del montaje reúne compatibilidad, vuelta a la pieza y revisión en una fila cuando cabe. Se adapta a dos filas con texto ampliado y deja más espacio para el catálogo.
