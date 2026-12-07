@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.56 - 7 de diciembre de 2026
+
+- En móvil, la navegación sobre las fichas pasa a una fila: flechas y página actual. Conserva botones de 44 px, nombres accesibles y controles con texto al final de las fichas.
+
 ## v2.55 - 7 de diciembre de 2026
 
 - «Elegir» aparece justo después de las especificaciones y los avisos. El estado del precio y la ficha oficial quedan debajo de las acciones, sin perder acceso por teclado.
