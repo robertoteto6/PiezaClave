@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.45">
-  <script type="module" src="/app.js?v=2.45"></script>
+  <link rel="stylesheet" href="/style.css?v=2.46">
+  <script type="module" src="/app.js?v=2.46"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -38,8 +38,11 @@
               <a class="real-builder-check" href="#real-build-title">Comprobar el montaje</a>
             </div>
           </div>
-          <p class="subtle">Elige una pieza para cambiarla. Tu montaje se guarda en este navegador.</p>
-          <ul class="real-build-slots" id="real-build-slots" aria-label="Piezas de mi PC"></ul>
+          <div class="real-builder-parts-head">
+            <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
+            <p id="real-builder-parts-hint">Elige una pieza para ver alternativas.</p>
+          </div>
+          <ul class="real-build-slots" id="real-build-slots" aria-labelledby="real-builder-parts-title" aria-describedby="real-builder-parts-hint"></ul>
           <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
           <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
             <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title" aria-labelledby="real-saved-jump-label" aria-describedby="real-saved-jump-hint">
@@ -544,7 +547,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.45 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.46 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

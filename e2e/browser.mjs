@@ -535,6 +535,25 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await review.press('Enter');
   await expect(page).toHaveURL(/#real-build-title$/);
 });
+test('la cuadrícula del montaje tiene un título visible y permite abrir alternativas',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const title=page.getByRole('heading',{name:'Piezas de mi PC',exact:true});
+  const slots=page.getByRole('list',{name:'Piezas de mi PC',exact:true});
+  const cpu=slots.getByRole('button',{name:/Cambiar Procesador/});
+  await expect(title).toBeVisible();
+  await expect(slots).toHaveAccessibleDescription('Elige una pieza para ver alternativas.');
+  await expect(slots.getByRole('listitem')).toHaveCount(8);
+  const a=await title.boundingBox(),b=await slots.boundingBox();
+  expect(a.y+a.height).toBeLessThan(b.y);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  const models=await slots.locator('.real-slot-model').allTextContents();
+  await cpu.press('Enter');
+  await expect(page.getByRole('searchbox',{name:/Buscar por modelo/})).toBeFocused();
+  await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
+  await expect(cpu).toBeFocused();
+  expect(await slots.locator('.real-slot-model').allTextContents()).toEqual(models);
+});
 test('las piezas distinguen los avisos pendientes de los conflictos',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4121,7 +4140,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.45');
+  await expect(page.locator('footer')).toContainText('v2.46');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

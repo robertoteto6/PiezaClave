@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.46 - 7 de diciembre de 2026
+
+- «Piezas de mi PC» encabeza la cuadrícula del montaje y explica dónde ver alternativas para cada componente.
+- La cabecera distingue las piezas de la revisión de compatibilidad sin añadir pasos ni cambiar el montaje.
+
 ## v2.45 - 7 de diciembre de 2026
 
 - Los filtros avanzados muestran una cabecera más clara: contador visible incluso al plegarlos, icono de filtros e indicador de apertura.
