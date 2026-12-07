@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.42');
+  await expect(page.locator('footer')).toContainText('v2.43');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4537,6 +4537,29 @@ test('cargar un ejemplo reúne la confirmación y deshacer, incluso con texto am
     await expect(feedback).toHaveText('Montaje anterior recuperado.');
     await expect(undo).toBeHidden();
     await expect(card).toBeFocused();
+    expect(await slots.allTextContents()).toEqual(before);
+  }
+});
+
+test('la entrada al catálogo agrupa el alcance y distingue la ayuda de búsqueda',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url);
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const nav=page.getByRole('navigation',{name:'Secciones'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await nav.getByRole('link',{name:'Catálogo real',exact:true}).press('Enter');
+    await expect(page).toHaveURL(/#catalogo-real$/);
+    const intro=page.locator('#catalogo-real');
+    const heading=intro.getByRole('heading',{name:'Componentes reales',exact:true});
+    const coverage=intro.locator('#real-coverage');
+    await expect(heading).toBeVisible();
+    await expect(coverage).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
+    await expect(intro.locator('.real-catalog-subtitle')).toContainText('Busca por modelo o referencia');
+    await expect(intro.locator('.real-catalog-note')).toContainText('precios y disponibilidad verificados');
+    expect(await intro.evaluate(el=>[...el.querySelectorAll('h2,p')].every(n=>n.scrollWidth<=n.clientWidth+1))).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await slots.allTextContents()).toEqual(before);
   }
 });

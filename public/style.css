@@ -284,7 +284,12 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-current-compare button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
 .real-current-compare button[aria-disabled=true]{opacity:.75}
 .real-replace-actions a{display:inline-flex;align-items:center;padding-inline:5px;color:var(--mint);font-size:.82rem;text-underline-offset:3px}
-.real-coverage{color:var(--mint);font-weight:680;margin-block:8px 0}
+.real-catalog-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.real-catalog-intro h2{flex:0 1 auto}
+.real-coverage{max-inline-size:100%;margin:0;padding:4px 8px;border:1px solid #477268;border-radius:7px;background:#1a302f;color:#bceee1;font-size:.78rem;font-weight:720;line-height:1.28;overflow-wrap:anywhere}
+.real-catalog-subtitle,.real-catalog-note{max-inline-size:72ch;overflow-wrap:anywhere}
+.real-catalog-subtitle{margin:6px 0 0;color:#e3edf3;font-size:.9rem;line-height:1.4}
+.real-catalog-note{margin:3px 0 10px;color:var(--sub);font-size:.77rem;line-height:1.4}
 .real-entry-links{position:sticky;top:8px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:7px 12px;margin-block:0 14px;padding:7px 9px;border:1px solid #536775;border-radius:12px;background:#17242d;box-shadow:0 8px 24px #070d1466}
 .real-dock-context,.real-dock-links{display:flex;align-items:center;gap:8px;min-width:0}
 .real-dock-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:#25403e;color:var(--mint);font-size:1.16rem}

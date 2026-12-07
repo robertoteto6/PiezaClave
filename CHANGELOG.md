@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.43 - 7 de diciembre de 2026
+
+- El catálogo muestra el número de fichas y marcas junto a su cabecera.
+- La indicación para buscar y las limitaciones de las fichas y los precios se leen por separado.
+
 ## v2.42 - 7 de diciembre de 2026
 
 - Al cargar un ejemplo, su nombre y el botón para recuperar el montaje anterior aparecen juntos en el panel de ejemplos.

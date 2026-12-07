@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.42">
-  <script type="module" src="/app.js?v=2.42"></script>
+  <link rel="stylesheet" href="/style.css?v=2.43">
+  <script type="module" src="/app.js?v=2.43"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -106,10 +106,13 @@
           </div>
         </div>
         <div id="catalogo-real" class="real-catalog-anchor" tabindex="-1">
-          <h2 id="real-title">Componentes reales</h2>
+          <div class="real-catalog-intro">
+            <h2 id="real-title">Componentes reales</h2>
+            <p class="real-coverage" id="real-coverage" hidden></p>
+          </div>
+          <p class="real-catalog-subtitle">Busca por modelo o referencia, desde piezas actuales hasta generaciones anteriores.</p>
+          <p class="real-catalog-note">Las fichas informativas no permiten comprobar la compatibilidad. Solo mostramos precios y disponibilidad verificados.</p>
         </div>
-        <p class="real-coverage subtle" id="real-coverage" hidden></p>
-        <p class="subtle">Explora componentes actuales y de generaciones anteriores. Algunos modelos solo tienen ficha informativa: faltan datos de la variante para comprobar el montaje. Solo mostraremos precios y disponibilidad cuando podamos verificarlos.</p>
         <nav class="real-entry-links" aria-label="Accesos del catálogo real">
           <div class="real-dock-context">
             <span class="real-dock-icon" aria-hidden="true">▦</span>
@@ -530,7 +533,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.42 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.43 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
