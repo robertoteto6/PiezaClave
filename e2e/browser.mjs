@@ -649,11 +649,13 @@ test('deshace la última sustitución al explorar otra categoría sin borrar su 
 test('la cabecera de montaje deja espacio para las piezas y mantiene visibles los avisos',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   const health=page.locator('#real-builder-health');
-  const review=page.getByRole('link',{name:'Comprobar el montaje',exact:true});
+  const review=page.getByRole('link',{name:'Revisar montaje',exact:true});
   await expect(health).toHaveText('Sin conflictos detectados');
   async function checkLayout(){
     const a=await page.locator('.real-builder-health-copy').boundingBox(), b=await review.boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    await expect(review).toHaveText('Revisar');
     if(isMobile){
       expect(a.x+a.width).toBeLessThanOrEqual(b.x);
       expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThan(2);
@@ -1056,7 +1058,7 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(cpuSlot).toHaveAccessibleDescription('En conflicto');
   await expect(slots.getByRole('button',{name:/Cambiar Placa base/})).toHaveAccessibleDescription('En conflicto');
   await expect(slots.getByRole('button',{name:/Cambiar Almacenamiento/})).not.toHaveAttribute('aria-describedby');
-  await page.getByRole('link',{name:'Comprobar el montaje',exact:true}).click();
+  await page.getByRole('link',{name:'Revisar montaje',exact:true}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
   const checks=page.locator('#real-checks');
   await expect(checks).toHaveAttribute('data-level','issue');
@@ -1778,7 +1780,7 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
     const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
     expect(await slots.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
     const health=await catalog.locator('#real-builder-health').boundingBox();
-    const review=await catalog.getByRole('link',{name:'Comprobar el montaje',exact:true}).boundingBox();
+    const review=await catalog.getByRole('link',{name:'Revisar montaje',exact:true}).boundingBox();
     expect(review.y).toBeGreaterThanOrEqual(health.y+health.height);
   }
   await page.keyboard.press('Tab');
@@ -3394,7 +3396,7 @@ test('un enlace directo a la revisión deja el título a la vista con texto ampl
 test('volver de las comprobaciones regresa al montaje si se abrió desde allí',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  const open=page.getByRole('link',{name:'Comprobar el montaje',exact:true});
+  const open=page.getByRole('link',{name:'Revisar montaje',exact:true});
   const models=page.locator('#real-build-slots .real-slot-model');
   const original=await models.allTextContents();
   await open.press('Enter');
@@ -4421,7 +4423,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.62');
+  await expect(page.locator('footer')).toContainText('v2.63');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4513,7 +4515,7 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
     const header=page.locator('.real-builder-head');
     const active=header.locator('.real-builder-current #real-builder-identity');
     const review=header.locator('.real-builder-health-row');
-    const link=review.getByRole('link',{name:'Comprobar el montaje',exact:true});
+    const link=review.getByRole('link',{name:'Revisar montaje',exact:true});
     await expect(header.locator('.eyebrow')).toHaveCount(0);
     const parts=page.getByRole('list',{name:'Piezas de mi PC'});
     await expect(parts.getByRole('listitem')).toHaveCount(8);
@@ -4521,7 +4523,10 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
     await expect(active).toHaveText('Ejemplo activo: Torre con 32 GB.');
     await expect(review.getByText('Compatibilidad',{exact:true})).toBeVisible();
     await expect(review.locator('[role=status]')).toHaveAttribute('data-level','ok');
-    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const box=await link.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeLessThan(56);
+    await expect(link).toHaveText('Revisar');
     if(width<540)expect((await active.boundingBox()).y).toBeLessThan((await review.boundingBox()).y);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await link.press('Enter');
@@ -4641,7 +4646,7 @@ for(const width of [320,390,1440])test(`la revisión explica su contenido y cons
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  const jump=page.getByRole('link',{name:'Comprobar el montaje',exact:true});
+  const jump=page.getByRole('link',{name:'Revisar montaje',exact:true});
   const parts=page.locator('#real-build-slots .real-slot-model');
   const before=await parts.allTextContents();
   await jump.press('Enter');

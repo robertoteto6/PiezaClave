@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.63 - 7 de diciembre de 2026
+
+- El acceso «Revisar» ocupa menos espacio junto al estado de compatibilidad. Sigue siendo fácil de pulsar y los avisos no se ocultan, también con texto ampliado.
+
 ## v2.62 - 7 de diciembre de 2026
 
 - «Monta tu PC» lleva antes a las piezas: se retiran el rótulo y la instrucción redundantes. Guardar y exportar muestran solo su acción y conservan la descripción accesible. La compatibilidad sigue visible.
