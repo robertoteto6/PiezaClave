@@ -15,12 +15,19 @@ test('el contador une intervalo y total y se actualiza al navegar o buscar',asyn
   await page.goto(url+'/#catalogo-real');
   const status=page.locator('#real-results');
   await expect(status).toHaveText('1–'+realPageSize+' de '+realProducts.length+' modelos documentados.');
+  await expect(status).toHaveAttribute('role','status');
+  const suffix=status.locator('.visually-hidden');
+  await expect(suffix).toHaveText('documentados.');
+  expect((await suffix.boundingBox()).height).toBeLessThanOrEqual(1);
   await page.locator('#real-next').press('Enter');
   await expect(status).toHaveText((realPageSize+1)+'–'+(realPageSize*2)+' de '+realProducts.length+' modelos documentados.');
   await page.locator('#real-search').fill('MZ-V9P2T0BW');
   await expect(status).toHaveText('1 modelo documentado.');
+  await expect(suffix).toHaveText('documentado.');
   await page.locator('#real-search').fill('no-existe-9y7x2');
   await expect(status).toContainText('No hay modelos que coincidan.');
+  await expect(suffix).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true})).toBeVisible();
 });
 
 async function openPieceJump(page){
@@ -4448,7 +4455,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.72');
+  await expect(page.locator('footer')).toContainText('v2.73');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
