@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.50 - 7 de diciembre de 2026
+
+- El catálogo y la revisión se apilan cuando no hay espacio para leer ambos paneles, también al ampliar el texto.
+- En pantallas amplias, la revisión permanece al lado del catálogo con un ancho mínimo reservado; las fichas también ganan ancho cuando se agranda el texto.
+
 ## v2.49 - 7 de diciembre de 2026
 
 - Cada aviso de la revisión muestra las piezas implicadas encima de la explicación, con etiquetas diferenciadas para conflictos y comprobaciones pendientes.

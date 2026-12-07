@@ -147,6 +147,34 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   })).toBe(true);
 });
 
+test('el catálogo y la revisión comparten espacio solo cuando ambas columnas caben',async ({page})=>{
+  await page.setViewportSize({width:768,height:900});
+  await page.goto(url+'/#catalogo-real');
+  const layout=page.locator('.real-layout');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  const columns=()=>layout.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat));
+  await expect.poll(async ()=>(await columns()).length).toBe(1);
+  await page.setViewportSize({width:800,height:900});
+  await expect.poll(async ()=>(await columns()).length).toBe(1);
+  await page.setViewportSize({width:1024,height:900});
+  await expect.poll(async ()=>(await columns()).length).toBe(2);
+  expect((await columns())[1]).toBeGreaterThanOrEqual(288);
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await expect.poll(async ()=>(await columns()).length).toBe(1);
+  const dock=page.getByRole('navigation',{name:'Accesos del catálogo real'});
+  const search=page.locator('#real-search');
+  await search.fill('RTX 5070');
+  await dock.getByRole('link',{name:'Revisar el montaje',exact:true}).press('Enter');
+  const heading=page.locator('#real-build-title');
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  await page.locator('#real-review-return').press('Enter');
+  await expect(search).toHaveValue('RTX 5070');
+  expect(await models.allTextContents()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>innerWidth));
+});
+
 test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y selección',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -4225,7 +4253,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.49');
+  await expect(page.locator('footer')).toContainText('v2.50');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
