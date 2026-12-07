@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.73 - 7 de diciembre de 2026
+
+- El contador del catálogo muestra el intervalo y el total con menos texto. Los lectores de pantalla reciben el recuento completo y los mensajes para recuperar búsquedas sin resultados siguen visibles.
+
 ## v2.72 - 7 de diciembre de 2026
 
 - «Otra pieza» y «Filtros» liberan espacio para las alternativas con letra ampliada. Los filtros activos, las etiquetas para lectores de pantalla y el montaje se mantienen.

@@ -1597,7 +1597,7 @@ function setupRealCatalog(){
     const offset=(page-1)*realPageSize;
     const visible=matches.slice(offset,offset+realPageSize);
     const range=pages>1?(offset+1)+'–'+(offset+visible.length)+' de ':'';
-    let result=range+matches.length+(matches.length===1?' modelo documentado.':' modelos documentados.');
+    let result=range+matches.length+(matches.length===1?' modelo':' modelos');
     let action='', actionLabel='', emptyDetail='';
     if(!matches.length){
       if(mode&&found.length){
@@ -1638,6 +1638,8 @@ function setupRealCatalog(){
     results.parentElement.toggleAttribute('data-empty',!matches.length);
     if(emptyDetail){
       results.replaceChildren(node('strong',result,'real-empty-title'),' ',node('span',emptyDetail,'real-empty-detail'));
+    }else if(matches.length){
+      results.replaceChildren(result,node('span',matches.length===1?' documentado.':' documentados.','visually-hidden'));
     }else{
       results.textContent=result;
     }
