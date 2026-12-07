@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.57 - 7 de diciembre de 2026
+
+- Las alternativas eliminan instrucciones repetidas para que las piezas queden más arriba. El selector mantiene su descripción accesible.
+- El catálogo combina el intervalo y el total de modelos en una sola frase.
+
 ## v2.56 - 7 de diciembre de 2026
 
 - En móvil, la navegación sobre las fichas pasa a una fila: flechas y página actual. Conserva botones de 44 px, nombres accesibles y controles con texto al final de las fichas.

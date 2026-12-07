@@ -271,7 +271,6 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-replace-current strong{color:#f2f3ee;font-size:.95rem}
 .real-alternatives-heading{min-inline-size:0;border-block-end:1px solid var(--line);padding-block-end:7px;overflow-wrap:anywhere}
 .real-alternatives-heading h3{margin:0;color:var(--mint);font-size:1rem;line-height:1.22}
-.real-alternatives-heading p{margin:3px 0 0;line-height:1.32}
 #real-replace[hidden]+.real-discovery .real-alternatives-heading,#real-replace:not([hidden])+.real-discovery .real-catalog-heading{display:none}
 .real-catalog-heading{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;min-inline-size:0;border-block-end:1px solid var(--line);padding-block-end:8px;overflow-wrap:anywhere}
 .real-catalog-heading>svg{width:34px;height:34px;padding:7px;border:1px solid #536a7b;border-radius:8px;background:#1f303e;color:#b5d4ec}
@@ -301,7 +300,6 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-replace-jump-head svg{flex:none;width:24px;height:24px;padding:4px;border-radius:6px;background:#283744;color:#c5ddec}
 .real-replace-jump-copy{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .real-filters .real-replace-jump label{display:block;color:#eaf1f3;font-size:.88rem;font-weight:720;line-height:1.26}
-.real-replace-jump-copy p{margin:3px 0 0;color:var(--sub);font-size:.77rem;line-height:1.36}
 .real-replace-jump-controls{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .real-filters .real-replace-jump select,.real-filters .real-replace-jump button{min-width:0;min-height:44px;max-inline-size:100%}
 .real-replace-jump select{flex:2 1 10em;text-overflow:ellipsis}

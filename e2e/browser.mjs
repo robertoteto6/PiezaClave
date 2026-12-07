@@ -10,6 +10,18 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
+test('el contador une intervalo y total y se actualiza al navegar o buscar',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const status=page.locator('#real-results');
+  await expect(status).toHaveText('1–'+realPageSize+' de '+realProducts.length+' modelos documentados.');
+  await page.locator('#real-next').press('Enter');
+  await expect(status).toHaveText((realPageSize+1)+'–'+(realPageSize*2)+' de '+realProducts.length+' modelos documentados.');
+  await page.locator('#real-search').fill('MZ-V9P2T0BW');
+  await expect(status).toHaveText('1 modelo documentado.');
+  await page.locator('#real-search').fill('no-existe-9y7x2');
+  await expect(status).toContainText('No hay modelos que coincidan.');
+});
+
 async function showAdvancedFilters(catalog){
   const panel=catalog.locator('#real-advanced');
   if(await panel.getAttribute('open')===null)await panel.locator('summary').click();
@@ -334,6 +346,8 @@ test('el selector de otra pieza se distingue de los filtros con letra ampliada',
   const panel=page.locator('#real-replace-jump');
   const picker=panel.getByRole('combobox',{name:'Alternativas para otra pieza',exact:true});
   await expect(picker).toHaveAccessibleDescription('Tu montaje no cambia y puedes retomar la búsqueda anterior.');
+  await expect(panel.locator('#real-replace-jump-hint')).toHaveClass('visually-hidden');
+  await expect(page.getByText('Solo cambia esta pieza.',{exact:true})).toHaveCount(0);
   await search.fill('RTX 5070');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await panel.evaluate(el=>{
@@ -4330,7 +4344,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.56');
+  await expect(page.locator('footer')).toContainText('v2.57');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
