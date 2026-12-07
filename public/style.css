@@ -294,13 +294,16 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
   .real-replace-feedback-actions .button{flex:1 1 8em}
 }
 .real-replace-actions{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;margin-top:4px}
-.real-replace-jump{flex:1 1 100%;display:grid;min-width:0;gap:8px;margin:0;padding:clamp(8px,1.4vw,12px);border:1px solid #40565f;border-radius:10px;background:#101a22}
+.real-replace-jump{flex:1 1 100%;min-width:0;margin:0;border:1px solid #40565f;border-radius:10px;background:#101a22}
 .real-replace-jump[hidden]{display:none}
-.real-replace-jump-head{display:flex;align-items:flex-start;gap:7px;min-width:0}
+.real-replace-jump-head{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;padding:5px 9px;list-style:none;border-radius:inherit;color:#eaf1f3;font-size:.88rem;font-weight:720;line-height:1.26;cursor:pointer}
+.real-replace-jump-head::-webkit-details-marker{display:none}
+.real-replace-jump-head:hover{background:#1b2b34}
+.real-replace-jump-head span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .real-replace-jump-head svg{flex:none;width:24px;height:24px;padding:4px;border-radius:6px;background:#283744;color:#c5ddec}
-.real-replace-jump-copy{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.real-filters .real-replace-jump label{display:block;color:#eaf1f3;font-size:.88rem;font-weight:720;line-height:1.26}
-.real-replace-jump-controls{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.real-replace-jump-head .real-replace-jump-chevron{width:18px;height:18px;padding:1px;background:none}
+.real-replace-jump[open] .real-replace-jump-chevron{transform:rotate(180deg)}
+.real-replace-jump-controls{display:flex;flex-wrap:wrap;gap:6px;min-width:0;margin:0;padding:7px 8px 8px;border-block-start:1px solid #40565f}
 .real-filters .real-replace-jump select,.real-filters .real-replace-jump button{min-width:0;min-height:44px;max-inline-size:100%}
 .real-replace-jump select{flex:2 1 10em;text-overflow:ellipsis}
 .real-replace-jump .button{flex:1 1 8em;border-color:#587771;background:#1a302d;color:#ddf4ed;white-space:normal;overflow-wrap:anywhere}

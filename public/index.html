@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.59">
-  <script type="module" src="/app.js?v=2.59"></script>
+  <link rel="stylesheet" href="/style.css?v=2.60">
+  <script type="module" src="/app.js?v=2.60"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -181,19 +181,18 @@
                   </span>
                 </label>
                 <label for="real-category" id="real-category-filter">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
-                <form class="real-replace-jump" id="real-replace-jump" hidden>
-                  <div class="real-replace-jump-head">
+                <details class="real-replace-jump" id="real-replace-switch" hidden>
+                  <summary class="real-replace-jump-head" id="real-replace-switch-toggle">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4m5 6H5m4-4-4 4 4 4"/></svg>
-                    <div class="real-replace-jump-copy">
-                      <label for="real-replace-target">Alternativas para otra pieza</label>
-                      <p class="visually-hidden" id="real-replace-jump-hint">Tu montaje no cambia y puedes retomar la búsqueda anterior.</p>
-                    </div>
-                  </div>
-                  <div class="real-replace-jump-controls">
-                    <select id="real-replace-target" required aria-describedby="real-replace-jump-hint"><option value="">Elige pieza</option></select>
+                    <span>Alternativas para otra pieza</span>
+                    <svg class="real-replace-jump-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <form class="real-replace-jump-controls" id="real-replace-jump">
+                    <p class="visually-hidden" id="real-replace-jump-hint">Tu montaje no cambia y puedes retomar la búsqueda anterior.</p>
+                    <select id="real-replace-target" required aria-labelledby="real-replace-switch-toggle" aria-describedby="real-replace-jump-hint"><option value="">Elige pieza</option></select>
                     <button type="submit" class="button muted">Ver alternativas</button>
-                  </div>
-                </form>
+                  </form>
+                </details>
                 <details class="real-advanced" id="real-advanced">
                   <summary id="real-advanced-toggle">
                     <svg class="real-advanced-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
@@ -555,7 +554,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.59 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.60 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

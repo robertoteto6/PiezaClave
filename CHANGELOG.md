@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.60 - 7 de diciembre de 2026
+
+- «Alternativas para otra pieza» queda plegado hasta que lo necesitas, dejando más espacio para el catálogo. Al saltar a otra pieza, no cambia el montaje y puedes recuperar la búsqueda anterior.
+
 ## v2.59 - 7 de diciembre de 2026
 
 - El filtro de compatibilidad resume antes de las fichas cuántas quedan ocultas y cuántas muestran avisos. Los motivos siguen junto al control y los avisos concretos en cada pieza.

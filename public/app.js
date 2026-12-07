@@ -716,7 +716,7 @@ function setupRealCatalog(){
   const dockBackLong=dockBack.querySelector('.real-dock-label'),dockBackShort=dockBack.querySelector('.real-dock-short');
   const replacementCurrent=$('#real-replace-current'), replacementReference=$('#real-replace-reference'), replacementStatus=$('#real-replace-status');
   const replacementUndo=$('#real-replace-undo'),replacementBack=$('#real-replace-back'),replacementReview=$('#real-replace-review');
-  const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target');
+  const jump=$('#real-replace-jump'), jumpTarget=$('#real-replace-target'), jumpPanel=$('#real-replace-switch');
   const returnToCatalog=$('#real-replace-catalog');
   let generalCatalogDraft=null, generalAdvancedOpen=null;
   const categoryFilter=$('#real-category-filter');
@@ -790,10 +790,11 @@ function setupRealCatalog(){
     }
     replacementPanel.hidden=!replacementType;
     returnToCatalog.hidden=!replacementType||!generalCatalogDraft;
-    jump.hidden=!replacementType;
+    jumpPanel.hidden=!replacementType;
     categoryFilter.hidden=Boolean(replacementType);
     if(jumpContext!==replacementType){
       jumpContext=replacementType;
+      jumpPanel.open=false;
       jumpTarget.value='';
       for(const option of jumpTarget.options)option.disabled=option.value!==''&&option.value===replacementType;
     }

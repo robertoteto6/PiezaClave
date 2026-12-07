@@ -22,6 +22,10 @@ test('el contador une intervalo y total y se actualiza al navegar o buscar',asyn
   await expect(status).toContainText('No hay modelos que coincidan.');
 });
 
+async function openPieceJump(page){
+  const panel=page.locator('#real-replace-switch');
+  if(await panel.getAttribute('open')===null)await panel.locator('summary').press('Enter');
+}
 async function showAdvancedFilters(catalog){
   const panel=catalog.locator('#real-advanced');
   if(await panel.getAttribute('open')===null)await panel.locator('summary').click();
@@ -42,6 +46,7 @@ test('las alternativas dejan a la vista las fichas y recuerdan los filtros abier
   const length=advanced.getByRole('spinbutton',{name:/Longitud máxima de la gráfica/});
   await length.fill('350');
   const switchTo=async type=>{
+    await openPieceJump(page);
     await page.locator('#real-replace-target').selectOption(type);
     await page.locator('#real-replace-jump').getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
     await expect(page.locator('#real-search')).toBeFocused();
@@ -380,8 +385,13 @@ test('el selector de otra pieza se distingue de los filtros con letra ampliada',
   await page.goto(url+'/#real-builder');
   await page.locator('#real-slot-gpu').press('Enter');
   const search=page.locator('#real-search');
-  const panel=page.locator('#real-replace-jump');
+  const panel=page.locator('#real-replace-switch');
+  const toggle=panel.locator('summary');
   const picker=panel.getByRole('combobox',{name:'Alternativas para otra pieza',exact:true});
+  await expect(picker).toHaveCount(0);
+  await search.press('Tab');
+  await expect(toggle).toBeFocused();
+  await toggle.press('Enter');
   await expect(picker).toHaveAccessibleDescription('Tu montaje no cambia y puedes retomar la búsqueda anterior.');
   await expect(panel.locator('#real-replace-jump-hint')).toHaveClass('visually-hidden');
   await expect(page.getByText('Solo cambia esta pieza.',{exact:true})).toHaveCount(0);
@@ -393,7 +403,7 @@ test('el selector de otra pieza se distingue de los filtros con letra ampliada',
     return help.bottom<=picker.top&&picker.bottom<=go.top&&Math.abs(picker.width-go.width)<1&&
       picker.height>=44&&go.height>=44&&go.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth;
   })).toBe(true);
-  await search.press('Tab');
+  await toggle.press('Tab');
   await expect(picker).toBeFocused();
   await picker.selectOption('ram');
   await panel.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
@@ -412,17 +422,23 @@ test('muestra un solo selector de pieza y recupera el filtro al salir de alterna
   await expect(target).toHaveCount(0);
   await page.locator('#real-slot-gpu').press('Enter');
   await expect(filter).toHaveCount(0);
+  await expect(target).toHaveCount(0);
+  await openPieceJump(page);
   await expect(target).toBeVisible();
   expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
   expect((await page.getByRole('button',{name:'Ver alternativas',exact:true}).boundingBox()).height).toBeGreaterThanOrEqual(44);
   await search.fill('RTX 5070');
+  const toggle=page.locator('#real-replace-switch-toggle');
   await search.press('Tab');
+  await expect(toggle).toBeFocused();
+  await toggle.press('Tab');
   await expect(target).toBeFocused();
   await target.selectOption('ram');
   await page.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   await expect(search).toBeFocused();
   await expect(filter).toHaveCount(0);
   await expect(page.locator('#real-replace-title')).toContainText('RAM');
+  await openPieceJump(page);
   await target.selectOption('gpu');
   await page.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   await expect(search).toHaveValue('RTX 5070');
@@ -456,6 +472,7 @@ test('vuelve a la búsqueda y página del catálogo tras explorar alternativas',
   await page.locator('#real-slot-gpu').press('Enter');
   await expect(search).toHaveValue('');
   await search.fill('RTX 5070');
+  await openPieceJump(page);
   await page.locator('#real-replace-target').selectOption('ram');
   await page.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   const back=page.getByRole('button',{name:'Volver a mi búsqueda',exact:true});
@@ -490,6 +507,7 @@ test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirl
   const before=await models.allTextContents();
   await page.locator('#real-slot-gpu').press('Enter');
   await page.locator('#real-search').fill('RTX 5070');
+  await openPieceJump(page);
   await target.selectOption('ram');
   await expect(page.locator('#real-category')).toHaveValue('gpu');
   await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
@@ -498,6 +516,8 @@ test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirl
   await expect(page.locator('#real-search')).toBeFocused();
   await expect(panel.locator('#real-replace-current')).toHaveText(before[3]);
   await expect(panel.getByRole('link',{name:'Volver a mi PC'})).toHaveAttribute('href','#real-slot-ram');
+  await expect(page.locator('#real-replace-switch')).not.toHaveAttribute('open','');
+  await openPieceJump(page);
   await expect(target).toHaveValue('');
   expect(await models.allTextContents()).toEqual(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
@@ -510,6 +530,7 @@ test('recupera búsquedas y filtros independientes sin cambiar el montaje al vol
   const before=await models.allTextContents();
   const jump=page.locator('#real-replace-jump');
   async function switchTo(type){
+    await openPieceJump(page);
     await jump.getByLabel('Alternativas para otra pieza').selectOption(type);
     await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
     await expect(search).toBeFocused();
@@ -561,6 +582,7 @@ test('restablece filtros de esta pieza sin salir del montaje ni perder deshacer'
   const models=page.locator('#real-build-slots .real-slot-model');
   const initial=await models.allTextContents();
   async function switchTo(type){
+    await openPieceJump(page);
     await jump.getByLabel('Alternativas para otra pieza').selectOption(type);
     await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   }
@@ -608,6 +630,7 @@ test('deshace la última sustitución al explorar otra categoría sin borrar su 
   await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).click();
   await expect(ssd).toContainText('Samsung 990 PRO 2 TB');
   const jump=page.locator('#real-replace-jump');
+  await openPieceJump(page);
   await jump.getByLabel('Alternativas para otra pieza').selectOption('ram');
   await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   await search.fill('Kingston');
@@ -1289,6 +1312,7 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   const first=page.locator('#real-parts article h3').first();
   const jump=page.locator('#real-replace-jump');
   async function switchTo(type){
+    await openPieceJump(page);
     await jump.getByLabel('Alternativas para otra pieza').selectOption(type);
     const submit=jump.getByRole('button',{name:'Ver alternativas',exact:true});
     if(isMobile)await submit.tap();else await submit.press('Enter');
@@ -4386,7 +4410,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.59');
+  await expect(page.locator('footer')).toContainText('v2.60');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
