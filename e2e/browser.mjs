@@ -2626,6 +2626,34 @@ test('consulta las ocho referencias de una copia sin cargarla',async ({page})=>{
   await expect(expand).toBeFocused();
 });
 
+test('los selectores A y B y el botón invertir se recorren juntos con teclado',async ({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(url+'/#real-builder');
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
+  const saved=page.locator('#real-saved');
+  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto para la sala');
+  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await page.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
+  await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).press('Enter');
+  const group=page.getByRole('group',{name:'Montajes que se comparan'});
+  const a=group.getByRole('combobox',{name:'Montaje A (base)',exact:true}), b=group.getByRole('combobox',{name:'Montaje B',exact:true}), swap=group.getByRole('button',{name:'Invertir A y B',exact:true});
+  await a.selectOption('current');
+  await b.selectOption('saved:compacto para la sala');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await a.press('Tab');
+  await expect(b).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(swap).toBeFocused();
+  const first=await a.boundingBox(), second=await b.boundingBox(), button=await swap.boundingBox();
+  expect(first.y+first.height).toBeLessThan(second.y);
+  expect(second.y+second.height).toBeLessThan(button.y);
+  for(const size of [first,second,button])expect(size.height).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press('Enter');
+  await expect(a).toHaveValue('saved:compacto para la sala');
+  await expect(b).toHaveValue('current');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+});
 test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
@@ -4170,7 +4198,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.47');
+  await expect(page.locator('footer')).toContainText('v2.48');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

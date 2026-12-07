@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.48 - 7 de diciembre de 2026
+
+- Los dos selectores y «Invertir A y B» se encuentran en un panel de comparación.
+- Los selectores comparten las señales visuales de las tarjetas de resultados, conservan sus nombres y se apilan con texto ampliado.
+
 ## v2.47 - 7 de diciembre de 2026
 
 - Al comparar montajes guardados, las piezas de A y B tienen tarjetas separadas con nombre del montaje, modelo y referencia.

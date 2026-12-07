@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.47">
-  <script type="module" src="/app.js?v=2.47"></script>
+  <link rel="stylesheet" href="/style.css?v=2.48">
+  <script type="module" src="/app.js?v=2.48"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -434,11 +434,14 @@
               <summary id="real-build-difference-title">Comparar montajes reales</summary>
               <button type="button" class="button muted" id="real-diff-return" aria-controls="real-saved">Volver a mis montajes</button>
               <p class="subtle compact">Consulta qué cambia y qué avisos tiene cada montaje sin cargar ninguno.</p>
-              <div class="real-difference-controls">
-                <label for="real-diff-base">Montaje A (base)<select id="real-diff-base"></select></label>
-                <label for="real-diff-target">Montaje B<select id="real-diff-target"></select></label>
+              <div class="real-difference-controls" role="group" aria-label="Montajes que se comparan">
+                <label for="real-diff-base" data-side="A"><span>Montaje A (base)</span><select id="real-diff-base"></select></label>
+                <label for="real-diff-target" data-side="B"><span>Montaje B</span><select id="real-diff-target"></select></label>
+                <button type="button" class="button muted" id="real-diff-swap" aria-controls="real-diff-parts real-diff-checks" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
+                  <span>Invertir A y B</span>
+                </button>
               </div>
-              <button type="button" class="button muted" id="real-diff-swap" aria-controls="real-diff-parts real-diff-checks" disabled>Invertir A y B</button>
               <p class="visually-hidden" id="real-diff-swap-status" role="status"></p>
               <p class="subtle" id="real-diff-summary" aria-live="polite"></p>
               <section class="real-diff-review" aria-labelledby="real-diff-checks-title">
@@ -547,7 +550,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.47 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.48 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
