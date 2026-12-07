@@ -4457,7 +4457,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.74');
+  await expect(page.locator('footer')).toContainText('v2.75');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4632,6 +4632,10 @@ test('las medidas distinguen el resultado y los datos de referencia con texto am
   const panel=page.locator('#real-clearances');
   await panel.locator('summary').press('Enter');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const measuresList=panel.getByRole('list',{name:'Medidas de la caja',exact:true});
+  await expect(measuresList).toHaveAccessibleDescription('Márgenes nominales. Comprueba cables, ventiladores y radiadores antes de comprar.');
+  const calculation=panel.getByText('Margen = límite publicado de la caja menos la medida de la pieza. Si falta un dato, no se calcula.',{exact:true});
+  expect((await measuresList.boundingBox()).y).toBeLessThan((await calculation.boundingBox()).y);
   const thickness=panel.locator('#real-clearance-gpu-thickness');
   const label=thickness.locator('.real-clearance-label');
   const measures=thickness.locator('small');
