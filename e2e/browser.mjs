@@ -4421,7 +4421,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.61');
+  await expect(page.locator('footer')).toContainText('v2.62');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4514,6 +4514,10 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
     const active=header.locator('.real-builder-current #real-builder-identity');
     const review=header.locator('.real-builder-health-row');
     const link=review.getByRole('link',{name:'Comprobar el montaje',exact:true});
+    await expect(header.locator('.eyebrow')).toHaveCount(0);
+    const parts=page.getByRole('list',{name:'Piezas de mi PC'});
+    await expect(parts.getByRole('listitem')).toHaveCount(8);
+    await expect(page.locator('.real-builder-parts-head')).toHaveText('Piezas de mi PC');
     await expect(active).toHaveText('Ejemplo activo: Torre con 32 GB.');
     await expect(review.getByText('Compatibilidad',{exact:true})).toBeVisible();
     await expect(review.locator('[role=status]')).toHaveAttribute('data-level','ok');
@@ -4561,6 +4565,7 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
     const output=tools.getByRole('link',{name:'Exportar mi montaje',exact:true});
     await expect(save).toHaveAccessibleDescription('Montajes guardados en este navegador.');
     await expect(output).toHaveAccessibleDescription('Lista de piezas o copia para otro navegador.');
+    expect(await tools.locator('.visually-hidden').evaluateAll(hints=>hints.length===2&&hints.every(hint=>hint.offsetHeight===1))).toBe(true);
     if(width===1440)expect((await save.boundingBox()).y).toBe((await output.boundingBox()).y);
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
     if(width<540)expect((await output.boundingBox()).y).toBeGreaterThan((await save.boundingBox()).y);

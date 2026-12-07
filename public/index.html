@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.61">
-  <script type="module" src="/app.js?v=2.61"></script>
+  <link rel="stylesheet" href="/style.css?v=2.62">
+  <script type="module" src="/app.js?v=2.62"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -26,7 +26,6 @@
         <div class="real-builder" id="real-builder" aria-labelledby="real-builder-title" tabindex="-1">
           <div class="real-builder-head">
             <div>
-              <p class="eyebrow"><span aria-hidden="true"></span> 01 / CONFIGURADOR</p>
               <h1 id="real-builder-title">Monta tu PC</h1>
               <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
             </div>
@@ -40,8 +39,8 @@
           </div>
           <div class="real-builder-parts-head">
             <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
-            <p id="real-builder-parts-hint">Elige una pieza para ver alternativas.</p>
           </div>
+          <p class="visually-hidden" id="real-builder-parts-hint">Elige una pieza para ver alternativas.</p>
           <ul class="real-build-slots" id="real-build-slots" aria-labelledby="real-builder-parts-title" aria-describedby="real-builder-parts-hint"></ul>
           <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
           <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
@@ -49,14 +48,14 @@
               <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
               <span class="real-builder-tool-copy">
                 <strong id="real-saved-jump-label">Guardar o cargar un montaje</strong>
-                <span id="real-saved-jump-hint">Montajes guardados en este navegador.</span>
+                <span class="visually-hidden" id="real-saved-jump-hint">Montajes guardados en este navegador.</span>
               </span>
             </a>
             <a class="real-builder-saved" id="real-output-jump" href="#real-output-title" aria-labelledby="real-output-jump-label" aria-describedby="real-output-jump-hint">
               <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
               <span class="real-builder-tool-copy">
                 <strong id="real-output-jump-label">Exportar mi montaje</strong>
-                <span id="real-output-jump-hint">Lista de piezas o copia para otro navegador.</span>
+                <span class="visually-hidden" id="real-output-jump-hint">Lista de piezas o copia para otro navegador.</span>
               </span>
             </a>
           </div>
@@ -554,7 +553,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.61 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.62 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

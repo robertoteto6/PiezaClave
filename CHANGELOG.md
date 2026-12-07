@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.62 - 7 de diciembre de 2026
+
+- «Monta tu PC» lleva antes a las piezas: se retiran el rótulo y la instrucción redundantes. Guardar y exportar muestran solo su acción y conservan la descripción accesible. La compatibilidad sigue visible.
+
 ## v2.61 - 7 de diciembre de 2026
 
 - «Comparar pieza actual» muestra una marca cuando está activa. El texto se reserva para los casos en que no se puede comparar y explica el motivo; se conserva la ayuda accesible.
