@@ -1707,6 +1707,8 @@ test('la comparación distingue los controles de la tabla y los mantiene usables
   await page.locator('#real-compare-jump').press('Enter');
   const panel=page.getByRole('region',{name:/Comparación técnica/});
   await expect(panel.getByRole('heading')).toBeFocused();
+  await expect(panel.locator('#real-compare-differences-label')).toHaveText('Solo diferencias');
+  await expect(panel.getByRole('table')).toHaveAccessibleDescription('No cambia tu montaje. Sin precios ni estimaciones de rendimiento.');
   const only=panel.getByRole('checkbox',{name:'Solo diferencias de especificación'});
   await only.press('Space');
   await expect(only).toBeChecked();
@@ -4455,7 +4457,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.73');
+  await expect(page.locator('footer')).toContainText('v2.74');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
