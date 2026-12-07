@@ -2498,7 +2498,8 @@ test('sin resultados al buscar una referencia propone quitar solo el filtro que 
   const era=catalog.getByRole('combobox',{name:'Año de lanzamiento',exact:true});
   const compat=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
   const results=catalog.locator('#real-results');
-  const original=await ssd.innerText();
+  const model=ssd.locator('.real-slot-model');
+  const original=await model.innerText();
   await ssd.press('Enter');
   await showAdvancedFilters(catalog);
   await search.fill('MZ-V9P2T0BW');
@@ -2522,7 +2523,9 @@ test('sin resultados al buscar una referencia propone quitar solo el filtro que 
   await expect(catalog.getByRole('heading',{name:'Samsung 990 PRO 2 TB',exact:true})).toBeVisible();
   await search.fill('referencia-que-no-existe-piezaclave');
   await expect(catalog.getByRole('button',{name:'Borrar solo la búsqueda',exact:true})).toBeVisible();
-  await expect(ssd).toHaveText(original,{useInnerText:true});
+  await expect(model).toHaveText(original);
+  await expect(ssd).toHaveAttribute('aria-current','true');
+  await expect(ssd.getByText('Ver alternativas',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
@@ -4804,7 +4807,7 @@ test('cargar un ejemplo reúne la confirmación y deshacer, incluso con texto am
   }
 });
 
-test('la entrada al catálogo agrupa el alcance y distingue la ayuda de búsqueda',async ({page})=>{
+test('la entrada al catálogo muestra el alcance y lleva directamente a la búsqueda',async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url);
@@ -4819,8 +4822,11 @@ test('la entrada al catálogo agrupa el alcance y distingue la ayuda de búsqued
     const coverage=intro.locator('#real-coverage');
     await expect(heading).toBeVisible();
     await expect(coverage).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
-    await expect(intro.locator('.real-catalog-subtitle')).toContainText('Busca por modelo o referencia');
-    await expect(intro.locator('.real-catalog-note')).toContainText('precios y disponibilidad verificados');
+    await expect(intro.locator('p')).toHaveCount(1);
+    const search=page.getByRole('searchbox',{name:'Buscar por modelo o referencia',exact:true});
+    await search.fill('RTX 5070');
+    await expect(page.locator('#real-parts article').first()).toContainText('RTX 5070');
+    await expect(page.locator('#real-parts article').first()).toContainText('Sin precio verificado');
     expect(await intro.evaluate(el=>[...el.querySelectorAll('h2,p')].every(n=>n.scrollWidth<=n.clientWidth+1))).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await slots.allTextContents()).toEqual(before);

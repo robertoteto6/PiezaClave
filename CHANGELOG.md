@@ -2,6 +2,8 @@
 
 ## v2.53 - 7 de diciembre de 2026
 
+- El catálogo va directo a la búsqueda: se quitaron dos párrafos introductorios y se acortó la ayuda de ejemplos y sustituciones. Las fichas conservan los avisos y los límites de datos donde se decide.
+
 - Al volver a «Piezas de mi PC», la pieza cuyas alternativas tienes abiertas muestra «Ver alternativas» en lugar de «Cambiar».
 - Volver a entrar desde esa tarjeta conserva la búsqueda. Salir al catálogo general recupera la acción habitual sin cambiar las piezas.
 
