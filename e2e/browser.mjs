@@ -961,7 +961,7 @@ test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtro
   const status=catalog.locator('#real-preset-status');
   const setSsd=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
   const presets=catalog.getByRole('group',{name:'Montajes de ejemplo'});
-  await expect(presets).toHaveAccessibleDescription(/aplica una configuración completa/);
+  await expect(presets).toHaveAccessibleDescription(/cambia el montaje completo/);
   await expect(am5).toHaveAccessibleDescription('RTX 5070 · AM5 y DDR5');
   await expect(am4).toHaveAccessibleDescription('RTX 5060 · AM4 y DDR4');
   await expect(mini).toHaveAccessibleDescription('RTX 5070 · 32 GB · Mini-ITX');
@@ -4423,7 +4423,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.63');
+  await expect(page.locator('footer')).toContainText('v2.64');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4859,6 +4859,10 @@ test('la vista previa distingue comparar, cerrar y aplicar aun con texto ampliad
   await expect(close).toBeFocused();
   await close.press('Enter');
   await expect(toggle).toBeFocused();
+  const firstExample=page.getByRole('button',{name:'Torre con 32 GB',exact:true});
+  expect((await toggle.boundingBox()).y).toBeLessThan((await firstExample.boundingBox()).y);
+  await page.keyboard.press('Tab');
+  await expect(firstExample).toBeFocused();
   expect(await models.allTextContents()).toEqual(before);
 });
 

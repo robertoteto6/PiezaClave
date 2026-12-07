@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.64 - 7 de diciembre de 2026
+
+- «Ver qué cambiaría» aparece antes de cargar un montaje de ejemplo. La vista previa se abre sin cambiar piezas; los botones de carga siguen indicando que cambian el montaje completo.
+
 ## v2.63 - 7 de diciembre de 2026
 
 - El acceso «Revisar» ocupa menos espacio junto al estado de compatibilidad. Sigue siendo fácil de pulsar y los avisos no se ocultan, también con texto ampliado.
