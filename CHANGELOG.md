@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.38 - 7 de diciembre de 2026
+
+- Las fichas del catálogo separan las especificaciones de los avisos y las acciones.
+- Las notas técnicas largas siguen visibles completas con texto ampliado.
+
 ## v2.37 - 7 de diciembre de 2026
 
 - «Cerrar» aparece en la cabecera de la comparación técnica y conserva las fichas marcadas. «Vaciar comparación» queda en un grupo separado.

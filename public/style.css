@@ -441,6 +441,9 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-card .real-card-reference{font-size:.73rem;line-height:1.3}
 .real-card h3{margin:0;color:#f5f8fc;font-size:1.07rem;line-height:1.24}
 .real-card p{margin:0;color:var(--sub);font-size:.85rem;line-height:1.4}
+.real-card-specs{min-inline-size:0;padding:7px 8px;border:1px solid #344858;border-radius:8px;background:#111b24;overflow-wrap:anywhere}
+.real-card-specs-label{display:block;margin-block-end:3px;color:#bedce8;font-size:.73rem;font-weight:720;line-height:1.25}
+.real-card .real-card-specs p{color:#d7e1e9}
 .real-card .real-information{color:#d4e0ea}
 .real-card .real-hint{margin:0;color:#ffb59e}.real-hint:empty{display:none}
 .real-card-foot{display:grid;gap:4px;min-width:0;margin-top:auto;padding-top:8px;border-top:1px solid #3c4d5b}

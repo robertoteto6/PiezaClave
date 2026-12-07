@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.37');
+  await expect(page.locator('footer')).toContainText('v2.38');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4392,5 +4392,30 @@ test('cerrar queda antes que vaciar y conserva las fichas al 200% de texto',asyn
     await expect(page.locator('#real-search')).toBeFocused();
     expect(await slots.allTextContents()).toEqual(before);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('las fichas conservan los datos técnicos completos separados de sus acciones',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const search=page.locator('#real-search');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    for(const [query,detail] of [['100-100001015BOX','6 núcleos · AM5 · TDP nominal de 65 W'],['ROG-LOKI-1000P-SFX-L-GAMING','1000 W · SFX-L modular · 125 mm · PCIe de 16 pines · 3 terminales PCIe de 8 pines; no contados como 3 cables independientes']]){
+      await search.fill(query);
+      const card=page.locator('#real-parts .real-card');
+      await expect(card).toHaveCount(1);
+      const spec=card.locator('.real-card-specs');
+      await expect(spec.getByText('Especificaciones',{exact:true})).toBeVisible();
+      await expect(spec.locator('p')).toHaveText(detail);
+      const actions=await card.locator('.real-card-actions').boundingBox();
+      const specs=await spec.boundingBox();
+      expect(actions.y).toBeGreaterThan(specs.y+specs.height);
+      expect(await spec.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)).toBe(true);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+    expect(await slots.allTextContents()).toEqual(before);
   }
 });
