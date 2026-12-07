@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.39');
+  await expect(page.locator('footer')).toContainText('v2.40');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4452,5 +4452,34 @@ test('el catálogo marca la pieza seleccionada junto al modelo y actualiza la et
     await choose.press('Enter');
     expect(await slots.allTextContents()).toEqual(original);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',async ({page})=>{
+  for(const [width,stacked] of [[320,true],[390,true],[1440,false]]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const toggle=page.locator('#real-preset-preview-toggle');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const original=await slots.allTextContents();
+    await toggle.press('Enter');
+    const preview=page.locator('#real-preset-preview');
+    await preview.getByRole('combobox',{name:'Ejemplo para comparar'}).selectOption('sff');
+    const list=preview.getByRole('list',{name:'Piezas que cambiarían'});
+    await expect(list.getByRole('listitem')).toHaveCount(4);
+    const box=list.getByRole('listitem').filter({hasText:'Cooler Master MasterBox NR200'});
+    const current=box.locator('[data-side=current]'),target=box.locator('[data-side=example]');
+    await expect(current.getByText('Tu pieza',{exact:true})).toBeVisible();
+    await expect(current.locator('.real-preset-preview-model')).toHaveText('Fractal Design Pop Air Black Solid');
+    await expect(target.getByText('Con el ejemplo',{exact:true})).toBeVisible();
+    await expect(target.locator('.real-preset-preview-model')).toContainText('Cooler Master MasterBox NR200');
+    const a=await current.boundingBox(),b=await target.boundingBox();
+    if(stacked)expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
+    else expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await preview.getByRole('button',{name:'Cerrar vista previa',exact:true}).press('Enter');
+    await expect(toggle).toBeFocused();
+    expect(await slots.allTextContents()).toEqual(original);
   }
 });

@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.40 - 7 de diciembre de 2026
+
+- «Ver qué cambiaría» distingue tu pieza de la del montaje de ejemplo con dos paneles por componente.
+- En pantallas estrechas los paneles se apilan y dejan visibles los modelos completos.
+
 ## v2.39 - 7 de diciembre de 2026
 
 - El catálogo marca con «En tu montaje» las piezas que ya tienes elegidas. Puedes distinguirlas sin bajar hasta el botón «Elegir».

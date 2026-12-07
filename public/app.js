@@ -1909,9 +1909,10 @@ function setupRealCatalog(){
     presetPreviewParts.hidden=!count;
     presetPreviewParts.replaceChildren(...differences.map(({type,from,to})=>{
       const item=node('li'), values=node('div','','real-preset-preview-models');
-      for(const [label,part] of [['Actual',from],['Ejemplo',to]]){
-        const line=node('p');
-        line.append(node('span',label),node('span',partName(part)));
+      for(const [side,label,part] of [['current','Tu pieza',from],['example','Con el ejemplo',to]]){
+        const line=node('p','','real-preset-preview-value');
+        line.dataset.side=side;
+        line.append(node('span',label,'real-preset-preview-label'),node('span',partName(part),'real-preset-preview-model'));
         values.append(line);
       }
       item.append(node('strong',categories[type]),values);

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.39">
-  <script type="module" src="/app.js?v=2.39"></script>
+  <link rel="stylesheet" href="/style.css?v=2.40">
+  <script type="module" src="/app.js?v=2.40"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -77,9 +77,13 @@
             </div>
             <details class="real-preset-preview" id="real-preset-preview" hidden>
               <summary id="real-preset-preview-toggle">Ver qué cambiaría</summary>
-              <label for="real-preset-preview-choice">Ejemplo para comparar</label>
-              <select id="real-preset-preview-choice"></select>
-              <p id="real-preset-preview-count" role="status"></p>
+              <div class="real-preset-preview-toolbar">
+                <div>
+                  <label for="real-preset-preview-choice">Ejemplo para comparar</label>
+                  <select id="real-preset-preview-choice"></select>
+                </div>
+                <p id="real-preset-preview-count" role="status"></p>
+              </div>
               <ul id="real-preset-preview-parts" aria-label="Piezas que cambiarían" hidden></ul>
               <div id="real-preset-preview-checks" class="real-preset-preview-checks"></div>
               <div class="real-preset-preview-actions">
@@ -518,7 +522,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.39 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.40 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
