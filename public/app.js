@@ -1220,7 +1220,7 @@ function setupRealCatalog(){
         head.append(makeSlotIcon(type),node('span',shortLabel));
         const foot=node('span','','real-slot-footer');
         const arrow=node('span','','real-slot-action');
-        arrow.append(node('span','Cambiar'),node('span','↗','real-slot-arrow'));
+        arrow.append(node('span','Cambiar','real-slot-change-copy'),node('span','Ver alternativas','real-slot-resume-copy'),node('span','→','real-slot-arrow'));
         arrow.setAttribute('aria-hidden','true');
         const status=node('span','','real-slot-status');
         status.id='real-slot-status-'+type;
@@ -1260,9 +1260,10 @@ function setupRealCatalog(){
         review.removeAttribute('aria-label');
         change.removeAttribute('aria-describedby');
       }
-      if(type===replacementType)change.setAttribute('aria-current','true');
+      const replacing=type===replacementType;
+      if(replacing)change.setAttribute('aria-current','true');
       else change.removeAttribute('aria-current');
-      change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model);
+      change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model+(replacing?' · Ver alternativas':''));
     }
   }
   function reviewItemId(kind,index){

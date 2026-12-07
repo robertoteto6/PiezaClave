@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.53 - 7 de diciembre de 2026
+
+- Al volver a «Piezas de mi PC», la pieza cuyas alternativas tienes abiertas muestra «Ver alternativas» en lugar de «Cambiar».
+- Volver a entrar desde esa tarjeta conserva la búsqueda. Salir al catálogo general recupera la acción habitual sin cambiar las piezas.
+
 ## v2.52 - 7 de diciembre de 2026
 
 - Los filtros de compatibilidad y de piezas seleccionables tienen un bloque propio dentro de Filtros avanzados, separado de marca, año y orden.

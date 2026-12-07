@@ -167,6 +167,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-slot-model{min-width:0;color:#f4f7fb;font-size:.97rem;font-weight:740;line-height:1.24}
 .real-slot-footer{display:block;border-top:1px solid #435766;padding-block-start:4px;font-size:.75rem;line-height:1.2}
 .real-slot-action{display:flex;justify-content:space-between;align-items:center;gap:4px;color:var(--mint);font-weight:700}
+.real-slot-resume-copy{display:none;min-inline-size:0}
+.real-slot[aria-current=true] .real-slot-change-copy{display:none}
+.real-slot[aria-current=true] .real-slot-resume-copy{display:block;color:#b9f1e2}
+.real-slot[aria-current=true] .real-slot-footer{border-color:#69a99b}
 .real-slot-arrow{display:grid;place-items:center;flex:none;width:1.5em;height:1.5em;border-radius:4px;background:#20383e}
 .real-slot:hover .real-slot-arrow,.real-slot:focus-visible .real-slot-arrow,.real-slot[aria-current=true] .real-slot-arrow{background:var(--mint);color:#102321}
 .real-slot-status{color:#ffb59e;font-weight:650}

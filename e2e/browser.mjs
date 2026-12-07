@@ -1937,6 +1937,30 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 1 TB/})).toHaveCount(0);
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
 });
+test('la pieza activa ofrece volver a sus alternativas sin cambiar el montaje',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const gpu=page.locator('#real-slot-gpu'),cpu=page.locator('#real-slot-cpu');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  await gpu.press('Enter');
+  const search=page.locator('#real-search');
+  await search.fill('DUAL-RTX5070-O12G');
+  await page.locator('#real-replace-back').press('Enter');
+  await expect(gpu).toBeFocused();
+  await expect(gpu.getByText('Ver alternativas',{exact:true})).toBeVisible();
+  await expect(gpu).toHaveAccessibleName(/Cambiar Tarjeta gráfica.*Ver alternativas/);
+  await expect(gpu.getByText('Cambiar',{exact:true})).toBeHidden();
+  await expect(cpu.getByText('Cambiar',{exact:true})).toBeVisible();
+  expect(await gpu.evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true);
+  await gpu.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('DUAL-RTX5070-O12G');
+  await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  await expect(gpu.getByText('Cambiar',{exact:true})).toBeVisible();
+  expect(await models.allTextContents()).toEqual(before);
+});
+
 test('las alternativas explican avisos y conflictos antes de elegir una gráfica',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -4278,7 +4302,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.52');
+  await expect(page.locator('footer')).toContainText('v2.53');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
