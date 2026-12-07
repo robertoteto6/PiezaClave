@@ -1800,7 +1800,7 @@ test('las alternativas explican avisos y conflictos antes de elegir una gráfica
   await expect(gpu).toContainText('RTX 5070');
   await catalog.getByRole('button',{name:'Ver todo el catálogo'}).click();
   await expect(gpu).not.toHaveAttribute('aria-current','true');
-  await expect(catalog.locator('.real-candidate-badge:visible')).toHaveCount(0);
+  await expect(catalog.locator('.real-candidate-badge:visible:not([data-level=current])')).toHaveCount(0);
 });
 test('el resumen abre alternativas de una pieza sin cambiar el montaje',async ({page})=>{
   await page.goto(url+'/#real-build-title');
@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.38');
+  await expect(page.locator('footer')).toContainText('v2.39');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4417,5 +4417,40 @@ test('las fichas conservan los datos técnicos completos separados de sus accion
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     }
     expect(await slots.allTextContents()).toEqual(before);
+  }
+});
+
+test('el catálogo marca la pieza seleccionada junto al modelo y actualiza la etiqueta',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#catalogo-real');
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const search=page.locator('#real-search');
+    const card=page.locator('#real-parts article').first();
+    const status=card.locator('.real-candidate-badge');
+    const choose=card.locator('.real-select');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const original=await slots.allTextContents();
+    await search.fill('DUAL-RTX5070-O12G');
+    await expect(status).toHaveText('En tu montaje');
+    await expect(status).toBeVisible();
+    await expect(choose).toHaveAttribute('aria-pressed','true');
+    const b=await status.boundingBox(),title=await card.locator('h3').boundingBox();
+    const specs=await card.locator('.real-card-specs').boundingBox();
+    expect(b.y).toBeGreaterThanOrEqual(title.y+title.height);
+    expect(b.y+b.height).toBeLessThanOrEqual(specs.y);
+    await search.fill('Gigabyte Radeon RX 9070');
+    await expect(status).toBeHidden();
+    await expect(choose).toHaveAttribute('aria-pressed','false');
+    await choose.press('Enter');
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText('En tu montaje');
+    await expect(choose).toBeFocused();
+    await expect(choose).toHaveAttribute('aria-pressed','true');
+    await search.fill('DUAL-RTX5070-O12G');
+    await expect(status).toBeHidden();
+    await choose.press('Enter');
+    expect(await slots.allTextContents()).toEqual(original);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
 });

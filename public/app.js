@@ -1308,9 +1308,10 @@ function setupRealCatalog(){
       button.setAttribute('aria-pressed',String(active));
       const {issues:added,warnings:pending}=checkCandidate(part.id);
       const badge=button.closest('.real-card').querySelector('.real-candidate-badge');
-      badge.hidden=replacementType!==part.type;
-      badge.dataset.level=added.length?'issue':pending.length?'pending':'ok';
-      badge.textContent=active?'Pieza actual':added.length?'Introduce un conflicto':pending.length?'Quedan datos por comprobar':'Sin conflictos nuevos detectados';
+      const replacing=replacementType===part.type;
+      badge.hidden=!active&&!replacing;
+      badge.dataset.level=active?'current':added.length?'issue':pending.length?'pending':'ok';
+      badge.textContent=active?(replacing?'Pieza actual':'En tu montaje'):added.length?'Introduce un conflicto':pending.length?'Quedan datos por comprobar':'Sin conflictos nuevos detectados';
       const hint=document.getElementById('real-hint-'+part.id);
       hint.textContent=[added.length?(active?'En el montaje: ':'Si la eliges: ')+added.join(' '):'',pending.length?'Por comprobar: '+pending.join(' '):''].filter(Boolean).join(' ');
     }

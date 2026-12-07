@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.39 - 7 de diciembre de 2026
+
+- El catálogo marca con «En tu montaje» las piezas que ya tienes elegidas. Puedes distinguirlas sin bajar hasta el botón «Elegir».
+- La etiqueta sigue a la pieza seleccionada y se distingue de los avisos de compatibilidad.
+
 ## v2.38 - 7 de diciembre de 2026
 
 - Las fichas del catálogo separan las especificaciones de los avisos y las acciones.
