@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.74 - 7 de diciembre de 2026
+
+- La comparación técnica llega antes a la tabla con un aviso más breve y el control «Solo diferencias». Se mantienen el nombre accesible completo y las fichas marcadas, sin cambiar el montaje.
+
 ## v2.73 - 7 de diciembre de 2026
 
 - El contador del catálogo muestra el intervalo y el total con menos texto. Los lectores de pantalla reciben el recuento completo y los mensajes para recuperar búsquedas sin resultados siguen visibles.
