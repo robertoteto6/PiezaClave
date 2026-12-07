@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.41">
-  <script type="module" src="/app.js?v=2.41"></script>
+  <link rel="stylesheet" href="/style.css?v=2.42">
+  <script type="module" src="/app.js?v=2.42"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -96,10 +96,13 @@
                 <button type="button" class="button muted" id="real-preset-preview-close">Cerrar vista previa</button>
               </div>
             </details>
-          </div>
-          <div class="real-preset-feedback">
-            <p class="subtle" id="real-preset-status" role="status"></p>
-            <button type="button" class="button muted" id="real-preset-undo" hidden>Recuperar mi montaje anterior</button>
+            <div class="real-preset-feedback">
+              <p id="real-preset-status" role="status"></p>
+              <button type="button" class="button muted" id="real-preset-undo" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 6 5 11l5 5m-5-5h10a4 4 0 0 1 4 4v3"/></svg>
+                <span>Recuperar mi montaje anterior</span>
+              </button>
+            </div>
           </div>
         </div>
         <div id="catalogo-real" class="real-catalog-anchor" tabindex="-1">
@@ -527,7 +530,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.41 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.42 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

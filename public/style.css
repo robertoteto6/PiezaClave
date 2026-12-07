@@ -192,8 +192,13 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-builder-tool-copy strong{font-size:.87rem;font-weight:720}
 .real-builder-tool-copy>span{color:var(--sub);font-size:.77rem;line-height:1.3}
 .real-saved-return,.real-file-from-saved{margin-inline-end:10px}
-.real-preset-feedback{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:.8rem}
-.real-preset-feedback p{margin:0}
+.real-preset-feedback{overflow-wrap:anywhere;min-inline-size:0}
+.real-preset-feedback:has(p:not(:empty)){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-block-start:9px;padding:8px 9px;border:1px solid #4f786f;border-inline-start:3px solid var(--mint);border-radius:8px;background:#1a302f}
+.real-preset-feedback p{margin:0;min-inline-size:0;color:#e3f2ee;font-size:.86rem;font-weight:690;line-height:1.28}
+.real-preset-feedback .button{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-inline-size:100%;min-inline-size:0;text-align:start;white-space:normal;color:var(--mint);border-color:#5a9a8b;background:#152727}
+.real-preset-feedback .button:hover{background:#294943;color:#dcf6ef}
+.real-preset-feedback .button svg{inline-size:1.15em;block-size:1.15em;flex:none}
+.real-preset-feedback .button span{min-inline-size:0;overflow-wrap:anywhere}
 .real-preset-preview{margin-top:8px;padding:4px 10px 6px;border:1px solid var(--line);border-radius:8px;background:#18232c;font-size:.85rem;overflow-wrap:anywhere}
 .real-preset-preview summary{min-height:44px;padding-block:10px;color:var(--mint);font-weight:680}
 .real-preset-preview label{display:block;margin-bottom:4px}

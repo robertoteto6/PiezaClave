@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.41');
+  await expect(page.locator('footer')).toContainText('v2.42');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4508,5 +4508,35 @@ test('la cabecera da prioridad al configurador y conserva los dos accesos al amp
     await builder.press('Enter'); await expect(page).toHaveURL(/#real-builder$/);
     expect(await slots.allTextContents()).toEqual(before);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('cargar un ejemplo reúne la confirmación y deshacer, incluso con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await expect(page.locator('#real-preset-status')).toHaveText('');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    const area=page.locator('.real-builder-presets');
+    const card=area.getByRole('button',{name:'PC compacto',exact:true});
+    const panel=area.locator('.real-preset-feedback');
+    const feedback=panel.getByRole('status');
+    const undo=panel.getByRole('button',{name:'Recuperar mi montaje anterior',exact:true});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await expect(undo).toBeHidden();
+    await card.press('Enter');
+    await expect(feedback).toHaveText('Ejemplo cargado: PC compacto.');
+    await expect(undo).toBeVisible();
+    const r=await undo.boundingBox();
+    expect(r.height).toBeGreaterThanOrEqual(44);
+    expect(r.x+r.width).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await slots.allTextContents()).not.toEqual(before);
+    await undo.press('Enter');
+    await expect(feedback).toHaveText('Montaje anterior recuperado.');
+    await expect(undo).toBeHidden();
+    await expect(card).toBeFocused();
+    expect(await slots.allTextContents()).toEqual(before);
   }
 });

@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.42 - 7 de diciembre de 2026
+
+- Al cargar un ejemplo, su nombre y el botón para recuperar el montaje anterior aparecen juntos en el panel de ejemplos.
+- Al deshacer, se confirma la recuperación sin dejar un botón obsoleto.
+
 ## v2.41 - 7 de diciembre de 2026
 
 - La cabecera da prioridad a «Monta tu PC» y mantiene el catálogo como acceso secundario explícito.
