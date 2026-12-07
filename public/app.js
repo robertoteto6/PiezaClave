@@ -1274,6 +1274,13 @@ function setupRealCatalog(){
     text.tabIndex=-1;
     return text;
   }
+  function reviewAffectedParts(types){
+    const labels=node('div','','real-review-parts');
+    labels.setAttribute('role','group');
+    labels.setAttribute('aria-label','Piezas implicadas');
+    for(const type of types)labels.append(node('span',categories[type]));
+    return labels;
+  }
   function showSelection(){
     const caseLimit=category.value==='gpu'?caseGpuLimit():null;
     gpuCaseAction.hidden=caseLimit===null;
@@ -1364,6 +1371,7 @@ function setupRealCatalog(){
       }
       const shortcut=clearanceShortcut(clearance);
       if(shortcut)actions.append(shortcut);
+      if(types.length)item.append(reviewAffectedParts(types));
       item.append(reviewItemMessage(message,'issue',i),actions);
       list.append(item);
     }
@@ -1385,6 +1393,7 @@ function setupRealCatalog(){
       }
       const shortcut=clearanceShortcut(clearance,clearanceAction);
       if(shortcut)actions.append(shortcut);
+      if(types.length)item.append(reviewAffectedParts(types));
       item.append(reviewItemMessage(message,'warning',i),actions);
       pending.append(item);
     }

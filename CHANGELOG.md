@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.49 - 7 de diciembre de 2026
+
+- Cada aviso de la revisión muestra las piezas implicadas encima de la explicación, con etiquetas diferenciadas para conflictos y comprobaciones pendientes.
+- Las etiquetas se ajustan a pantallas estrechas y texto ampliado sin añadir paradas de teclado ni cambiar las acciones.
+
 ## v2.48 - 7 de diciembre de 2026
 
 - Los dos selectores y «Invertir A y B» se encuentran en un panel de comparación.

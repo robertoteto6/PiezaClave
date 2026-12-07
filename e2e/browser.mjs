@@ -1015,6 +1015,33 @@ test('la revisión mixta separa conflictos de comprobaciones y permite saltar en
   await expect(checks).toHaveAttribute('data-level','pending');
 });
 
+test('cada aviso identifica visualmente sus piezas antes de la explicación',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const checks=page.locator('#real-checks');
+  await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+  await page.locator('#real-search').fill('100-100000927BOX');
+  await page.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  for(const [section,type,action] of [
+    ['#real-review-conflicts',/Procesador/,'button'],
+    ['#real-review-pending',/Caja/,'a'],
+  ]){
+    const item=checks.locator(section+' li').first();
+    const badges=item.getByRole('group',{name:'Piezas implicadas'});
+    await expect(badges).toContainText(type);
+    await expect(badges.locator('span')).toHaveCount(2);
+    const explanation=item.locator('.real-review-message');
+    await expect(explanation).toBeVisible();
+    const labelBox=await badges.boundingBox();
+    const messageBox=await explanation.boundingBox();
+    expect(labelBox.y+labelBox.height).toBeLessThanOrEqual(messageBox.y);
+    expect(await badges.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(Math.ceil(labelBox.width));
+    await explanation.focus();
+    await page.keyboard.press('Tab');
+    await expect(item.locator(action).first()).toBeFocused();
+  }
+});
+
 test('la revisión compacta presenta cada aviso encima de sus acciones sin recortes',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const checks=page.locator('#real-checks');
@@ -4198,7 +4225,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.48');
+  await expect(page.locator('footer')).toContainText('v2.49');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
