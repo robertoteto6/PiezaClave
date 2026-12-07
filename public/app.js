@@ -168,7 +168,7 @@ function setupRealCatalog(){
   let compareIds=[], compareOpen=false, lastComparedCard=null;
   let replacementType=null, lastSwap=null;
   const comparison=$('#real-comparison'), comparisonTitle=$('#real-comparison-title');
-  const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status');
+  const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status'), compareBar=$('#real-compare-bar');
   const differences=$('#real-compare-differences'), differencesLabel=$('#real-compare-differences-label');
   const compareNav=$('#real-compare-nav'), compareLeft=$('#real-compare-left'), compareRight=$('#real-compare-right');
   const compareCurrent=$('#real-compare-current'),compareColumn=$('#real-compare-column');
@@ -859,10 +859,15 @@ function setupRealCatalog(){
       compareShareStatus.textContent='Copia el enlace seleccionado.';
     }
   });
+  function setCompareStatus(message,idle=false){
+    // Keep the live region mounted, including when the tray is visually collapsed.
+    compareBar.toggleAttribute('data-idle',idle);
+    compareStatus.textContent=message;
+  }
   function changeComparison(id){
     const part=realById.get(id);
     const restriction=compareRestriction(part);
-    if(restriction){compareStatus.textContent=restriction;return;}
+    if(restriction){setCompareStatus(restriction);return;}
     compareIds=compareIds.includes(id)?compareIds.filter(item=>item!==id):[...compareIds,id];
     clearComparisonShare();
     showComparison(true);
@@ -877,9 +882,9 @@ function setupRealCatalog(){
     compareJump.setAttribute('aria-expanded',String(!comparison.hidden));
     showCompareButtons();
     showReplacementCompare();
-    if(announce)compareStatus.textContent=data
+    if(announce)setCompareStatus(data
       ?compareIds.length+' de 3 piezas para comparar · '+categories[data.type]+'.'
-      :'Marca hasta 3 piezas del mismo tipo para comparar sus fichas.';
+      :'Comparación vacía.',!data);
     differencesLabel.hidden=compareIds.length<2;
     compareShare.hidden=!catalogComparisonUrl(compareIds,location.href);
     if(!data){compareOpen=false;lastComparedCard=null;differences.checked=false;compareTable.replaceChildren();updateCompareNav();return;}
@@ -1989,7 +1994,7 @@ function setupRealCatalog(){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);
   }else if(compareCodes.length){
-    compareStatus.textContent='No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.';
+    setCompareStatus('No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.');
   }
 }
 setupRealCatalog();

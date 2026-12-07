@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.54 - 7 de diciembre de 2026
+
+- Las fichas aparecen antes: la bandeja de comparación solo ocupa espacio al marcar una pieza o cuando debe avisar de un enlace no válido.
+- Se conservan las acciones de comparación, sus avisos y los anuncios accesibles al marcar y vaciar.
+
 ## v2.53 - 7 de diciembre de 2026
 
 - El catálogo va directo a la búsqueda: se quitaron dos párrafos introductorios y se acortó la ayuda de ejemplos y sustituciones. Las fichas conservan los avisos y los límites de datos donde se decide.

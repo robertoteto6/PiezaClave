@@ -4087,6 +4087,7 @@ test('el enlace abre la comparación y no carga ni comparte el montaje',async ({
   await page.goto(u.href);
   await expect(panel).toBeHidden();
   await expect(catalog.locator('#real-compare-status')).toContainText('No se ha podido abrir este enlace');
+  await expect(catalog.locator('#real-compare-bar')).not.toHaveAttribute('data-idle','');
 });
 
 test('solo diferencias oculta datos idénticos, no las fuentes ni los avisos',async ({page})=>{
@@ -4305,7 +4306,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.53');
+  await expect(page.locator('footer')).toContainText('v2.54');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4545,7 +4546,7 @@ for(const width of [320,390,1440])test(`la revisión explica su contenido y cons
   expect(await parts.allTextContents()).toEqual(before);
 });
 
-for(const width of [320,1440])test(`la bandeja de comparación distingue su estado a ${width} px con texto al 200%`,async ({page})=>{
+for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay fichas a ${width} px con texto al 200%`,async ({page})=>{
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4555,20 +4556,26 @@ for(const width of [320,1440])test(`la bandeja de comparación distingue su esta
   const button=page.locator('#real-parts .real-compare-toggle').first();
   const slots=page.locator('#real-build-slots .real-slot-model');
   const before=await slots.allTextContents();
-  await expect(status).toContainText('Marca hasta 3 piezas');
+  await expect(status).toBeEmpty();
   await expect(jump).toBeHidden();
-  const rest=await tray.evaluate(el=>getComputedStyle(el).backgroundColor);
+  await expect(tray).toHaveAttribute('data-idle','');
+  expect((await tray.boundingBox()).height).toBeLessThanOrEqual(1);
+  const cardOffset=()=>button.evaluate(el=>el.closest('article').getBoundingClientRect().top + scrollY);
+  const beforeOffset=await cardOffset();
   await button.press('Enter');
   await expect(status).toContainText('1 de 3 piezas para comparar');
   await expect(jump).toHaveAttribute('aria-expanded','false');
-  await expect.poll(()=>tray.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(rest);
+  await expect(tray).not.toHaveAttribute('data-idle','');
+  expect(await cardOffset()).toBeGreaterThan(beforeOffset+44);
   expect((await jump.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await jump.press('Enter');
   await expect(page.locator('#real-comparison-title')).toBeFocused();
   await page.getByRole('button',{name:'Vaciar comparación',exact:true}).press('Enter');
   await expect(jump).toBeHidden();
-  await expect(status).toContainText('Marca hasta 3 piezas');
-  expect(await tray.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(rest);
+  await expect(status).toHaveText('Comparación vacía.');
+  await expect(tray).toHaveAttribute('data-idle','');
+  expect(await cardOffset()).toBeCloseTo(beforeOffset,0);
+  await expect(page.locator('#real-search')).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   expect(await slots.allTextContents()).toEqual(before);
 });
