@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.41 - 7 de diciembre de 2026
+
+- La cabecera da prioridad a «Monta tu PC» y mantiene el catálogo como acceso secundario explícito.
+- En móvil la marca queda en su propia fila y los dos accesos conservan un área táctil amplia.
+
 ## v2.40 - 7 de diciembre de 2026
 
 - «Ver qué cambiaría» distingue tu pieza de la del montaje de ejemplo con dos paneles por componente.

@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.40');
+  await expect(page.locator('footer')).toContainText('v2.41');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4481,5 +4481,32 @@ test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',a
     await preview.getByRole('button',{name:'Cerrar vista previa',exact:true}).press('Enter');
     await expect(toggle).toBeFocused();
     expect(await slots.allTextContents()).toEqual(original);
+  }
+});
+
+test('la cabecera da prioridad al configurador y conserva los dos accesos al ampliar texto',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url);
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const nav=page.getByRole('navigation',{name:'Secciones'});
+    const builder=nav.getByRole('link',{name:'Monta tu PC',exact:true});
+    const catalog=nav.getByRole('link',{name:'Catálogo real',exact:true});
+    const brand=page.getByRole('link',{name:'PiezaClave, inicio',exact:true});
+    const a=await builder.boundingBox(),b=await catalog.boundingBox(),c=await brand.boundingBox();
+    for(const box of [a,b,c]) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x+box.width).toBeLessThanOrEqual(width);
+    }
+    if(width<660)expect(a.y).toBeGreaterThanOrEqual(c.y+c.height);
+    expect(await builder.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(await catalog.evaluate(el=>getComputedStyle(el).backgroundColor));
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await brand.focus(); await page.keyboard.press('Tab'); await expect(builder).toBeFocused();
+    await page.keyboard.press('Tab'); await expect(catalog).toBeFocused();
+    await catalog.press('Enter'); await expect(page).toHaveURL(/#catalogo-real$/);
+    await builder.press('Enter'); await expect(page).toHaveURL(/#real-builder$/);
+    expect(await slots.allTextContents()).toEqual(before);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
 });
