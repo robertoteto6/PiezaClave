@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.72 - 7 de diciembre de 2026
+
+- «Otra pieza» y «Filtros» liberan espacio para las alternativas con letra ampliada. Los filtros activos, las etiquetas para lectores de pantalla y el montaje se mantienen.
+
 ## v2.71 - 7 de diciembre de 2026
 
 - Al cambiar una pieza se llega antes al campo «Modelo o referencia», sin un encabezado repetido. Se conserva la pieza instalada como contexto del buscador y la navegación con teclado.
