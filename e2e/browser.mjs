@@ -4434,7 +4434,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.67');
+  await expect(page.locator('footer')).toContainText('v2.68');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4653,7 +4653,7 @@ test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con 
   await expect(page.locator('#real-replace-reference')).toHaveText('DUAL-RTX5070-O12G');
 });
 
-for(const width of [320,390,1440])test(`la revisión explica su contenido y conserva el regreso a ${width} px con texto al 200%`,async ({page})=>{
+for(const width of [320,390,1440])test(`la revisión muestra el resultado sin preámbulo y conserva el regreso a ${width} px con texto al 200%`,async ({page})=>{
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4667,7 +4667,10 @@ for(const width of [320,390,1440])test(`la revisión explica su contenido y cons
   await expect(back.locator('svg')).toBeVisible();
   await expect(title).toBeFocused();
   await expect(title).toBeInViewport();
-  await expect(review.getByText('Compatibilidad y espacio de tus piezas.')).toBeVisible();
+  await expect(review.locator('.real-review-intro > p')).toHaveCount(0);
+  const results=review.getByRole('region',{name:'Resultado de la revisión',exact:true});
+  await expect(results).toContainText('Sin conflictos en las comprobaciones básicas.');
+  await expect(results).toBeInViewport();
   expect((await back.boundingBox()).height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   await page.keyboard.press('Tab');

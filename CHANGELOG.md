@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.68 - 7 de diciembre de 2026
+
+- «Comprueba tu montaje» da paso directo al resultado de compatibilidad sin un subtítulo repetido. Los límites, avisos y enlaces de vuelta siguen disponibles.
+
 ## v2.67 - 7 de diciembre de 2026
 
 - Las fichas muestran directamente los datos técnicos sin repetir «Especificaciones». El resumen completo sigue junto al modelo, conserva su etiqueta para lectores de pantalla y deja más cerca las acciones de elegir y comparar.
