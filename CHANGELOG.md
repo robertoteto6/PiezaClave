@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.71 - 7 de diciembre de 2026
+
+- Al cambiar una pieza se llega antes al campo «Modelo o referencia», sin un encabezado repetido. Se conserva la pieza instalada como contexto del buscador y la navegación con teclado.
+
 ## v2.70 - 7 de diciembre de 2026
 
 - «Mis montajes» lleva antes al nombre y al botón «Guardar copia», con menos texto y el mismo contador. Se indica dónde se guardan las copias sin alterar el montaje activo.

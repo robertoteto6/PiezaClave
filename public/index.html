@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.70">
-  <script type="module" src="/app.js?v=2.70"></script>
+  <link rel="stylesheet" href="/style.css?v=2.71">
+  <script type="module" src="/app.js?v=2.71"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -162,15 +162,13 @@
               </div>
             </section>
             <div class="real-discovery">
-              <div class="real-alternatives-heading">
-                <h3>Elige una alternativa</h3>
-              </div>
+              <h3 class="real-alternatives-heading visually-hidden">Elige una alternativa</h3>
               <div class="real-filters" role="search" aria-label="Catálogo real">
                 <label class="real-primary-search" for="real-search">
-                  <span>Buscar por modelo o referencia</span>
+                  <span id="real-search-visible-label">Modelo o referencia</span>
                   <span class="real-search-field">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-                    <input id="real-search" type="search" placeholder="Ej. RTX 5070">
+                    <input id="real-search" type="search" aria-label="Buscar por modelo o referencia" placeholder="Ej. RTX 5070">
                   </span>
                 </label>
                 <label for="real-category" id="real-category-filter">Tipo de pieza<select id="real-category"><option value="">Todas las categorías</option></select></label>
@@ -544,7 +542,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.70 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.71 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

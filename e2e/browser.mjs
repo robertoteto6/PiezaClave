@@ -4441,7 +4441,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.70');
+  await expect(page.locator('footer')).toContainText('v2.71');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4568,9 +4568,14 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
     const current=page.getByRole('region',{name:'Cambiar pieza: Tarjeta gráfica',exact:true});
     await expect(current.locator('.real-current-part')).toContainText('RTX 5070');
     await expect(current.getByRole('button',{name:'Comparar pieza actual',exact:true})).toBeVisible();
-    await expect(step).toBeVisible();
+    await expect(step).toHaveCount(1);
+    expect((await step.boundingBox()).height).toBeLessThanOrEqual(1);
     await expect(search).toBeFocused();
-    expect((await step.boundingBox()).y).toBeGreaterThan((await current.boundingBox()).y);
+    await expect(search).toHaveAccessibleName('Buscar por modelo o referencia');
+    await expect(search).toHaveAccessibleDescription(/Cambiar pieza: Tarjeta gráfica.*RTX 5070/);
+    const visibleSearchLabel=page.locator('#real-search-visible-label');
+    await expect(visibleSearchLabel).toHaveText('Modelo o referencia');
+    expect((await visibleSearchLabel.boundingBox()).y).toBeGreaterThan((await current.boundingBox()).y);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await current.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
     await expect(step).toHaveCount(0);
@@ -4756,7 +4761,8 @@ test('el catálogo lleva directo a la búsqueda y las alternativas conservan su 
     expect((await catalog.boundingBox()).y).toBeLessThan((await search.boundingBox()).y);
     await page.locator('#real-slot-gpu').press('Enter');
     await expect(discovery.getByRole('heading')).toHaveCount(1);
-    await expect(alternative).toBeVisible();
+    await expect(alternative).toHaveCount(1);
+    expect((await alternative.boundingBox()).height).toBeLessThanOrEqual(1);
     await expect(search).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
