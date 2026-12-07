@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.51 - 7 de diciembre de 2026
+
+- La vista previa de un montaje de ejemplo indica que comparar no cambia las piezas e identifica visualmente cuándo el panel está abierto.
+- Cargar y cerrar se distinguen al final de la vista, manteniendo el foco y el montaje si solo se cierra.
+
 ## v2.50 - 7 de diciembre de 2026
 
 - El catálogo y la revisión se apilan cuando no hay espacio para leer ambos paneles, también al ampliar el texto.

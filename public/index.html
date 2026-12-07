@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.50">
-  <script type="module" src="/app.js?v=2.50"></script>
+  <link rel="stylesheet" href="/style.css?v=2.51">
+  <script type="module" src="/app.js?v=2.51"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -84,7 +84,11 @@
               </button>
             </div>
             <details class="real-preset-preview" id="real-preset-preview" hidden>
-              <summary id="real-preset-preview-toggle">Ver qué cambiaría</summary>
+              <summary id="real-preset-preview-toggle" aria-labelledby="real-preset-preview-label" aria-describedby="real-preset-preview-hint">
+                <svg class="real-preset-preview-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></svg>
+                <span class="real-preset-preview-copy"><strong id="real-preset-preview-label">Ver qué cambiaría</strong><span id="real-preset-preview-hint">Compara sin cambiar tus piezas.</span></span>
+                <svg class="real-preset-preview-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 7 5 5 5-5"/></svg>
+              </summary>
               <div class="real-preset-preview-toolbar">
                 <div>
                   <label for="real-preset-preview-choice">Ejemplo para comparar</label>
@@ -95,7 +99,7 @@
               <ul id="real-preset-preview-parts" aria-label="Piezas que cambiarían" hidden></ul>
               <div id="real-preset-preview-checks" class="real-preset-preview-checks"></div>
               <div class="real-preset-preview-actions">
-                <button type="button" class="button muted" id="real-preset-preview-apply">Cargar este ejemplo</button>
+                <button type="button" class="button real-preset-preview-primary" id="real-preset-preview-apply">Cargar este ejemplo</button>
                 <button type="button" class="button muted" id="real-preset-preview-close">Cerrar vista previa</button>
               </div>
             </details>
@@ -550,7 +554,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.50 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.51 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

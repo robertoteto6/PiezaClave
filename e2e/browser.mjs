@@ -4253,7 +4253,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.50');
+  await expect(page.locator('footer')).toContainText('v2.51');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4639,6 +4639,34 @@ test('el catálogo marca la pieza seleccionada junto al modelo y actualiza la et
     expect(await slots.allTextContents()).toEqual(original);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test('la vista previa distingue comparar, cerrar y aplicar aun con texto ampliado',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  const toggle=page.locator('#real-preset-preview-toggle'),preview=page.locator('#real-preset-preview');
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  await expect(toggle).toHaveAccessibleName('Ver qué cambiaría');
+  await expect(toggle).toHaveAccessibleDescription('Compara sin cambiar tus piezas.');
+  await toggle.press('Enter');
+  const choose=preview.getByRole('combobox',{name:'Ejemplo para comparar'});
+  await page.keyboard.press('Tab');
+  await expect(choose).toBeFocused();
+  await choose.selectOption('am5');
+  const apply=preview.getByRole('button',{name:'Cargar este ejemplo',exact:true});
+  const close=preview.getByRole('button',{name:'Cerrar vista previa',exact:true});
+  await expect(apply).toBeDisabled();
+  await choose.selectOption('sff');
+  await expect(apply).toBeEnabled();
+  expect(await apply.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(await close.evaluate(el=>getComputedStyle(el).backgroundColor));
+  expect(await preview.evaluate(el=>[...el.querySelectorAll('summary, button')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1))).toBe(true);
+  await apply.focus();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await close.press('Enter');
+  await expect(toggle).toBeFocused();
+  expect(await models.allTextContents()).toEqual(before);
 });
 
 test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',async ({page})=>{

@@ -203,7 +203,16 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-preset-feedback .button svg{inline-size:1.15em;block-size:1.15em;flex:none}
 .real-preset-feedback .button span{min-inline-size:0;overflow-wrap:anywhere}
 .real-preset-preview{margin-top:8px;padding:4px 10px 6px;border:1px solid var(--line);border-radius:8px;background:#18232c;font-size:.85rem;overflow-wrap:anywhere}
-.real-preset-preview summary{min-height:44px;padding-block:10px;color:var(--mint);font-weight:680}
+.real-preset-preview summary{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:8px;min-height:44px;padding-block:7px;cursor:pointer;list-style:none}
+.real-preset-preview summary::-webkit-details-marker{display:none}
+.real-preset-preview summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:6px}
+.real-preset-preview[open] summary{margin-block-end:8px;border-block-end:1px solid #405463}
+.real-preset-preview-icon{width:30px;height:30px;padding:5px;border-radius:7px;background:#243944;color:#b8d5f4}
+.real-preset-preview-chevron{width:16px;height:16px;color:var(--sub)}
+.real-preset-preview[open] .real-preset-preview-chevron{transform:rotate(180deg)}
+.real-preset-preview-copy{display:grid;min-inline-size:0;gap:1px;line-height:1.28}
+.real-preset-preview-copy strong{color:var(--mint);font-size:.89rem}
+.real-preset-preview-copy span{color:var(--sub);font-size:.76rem}
 .real-preset-preview label{display:block;margin-bottom:4px}
 .real-preset-preview select{max-inline-size:100%}
 .real-preset-preview-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;padding:8px;border:1px solid #405463;border-radius:8px;background:#15212b}
@@ -220,7 +229,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-preset-preview-model{color:#f3f7fa}
 .real-preset-preview-checks{padding:8px;border-left:2px solid var(--warn);background:#29251f;color:var(--warn)}
 .real-preset-preview-checks ul{margin:5px 0 0;padding-inline-start:1.15em}
-.real-preset-preview-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px 2px}
+.real-preset-preview-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px 2px;padding-block-start:8px;border-block-start:1px solid #405463}
+.real-preset-preview-actions .button{max-inline-size:100%;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.real-preset-preview-actions .real-preset-preview-primary{background:var(--mint);color:#152826;border-color:#76dfc6}
+.real-preset-preview-actions .real-preset-preview-primary:not(:disabled):hover{background:#a2f5df}
 .real-preset-preview-actions button:disabled{opacity:.6;cursor:default}
 .real-workspace{margin-top:8px}
 .real-catalog-anchor{scroll-margin-top:12px}
