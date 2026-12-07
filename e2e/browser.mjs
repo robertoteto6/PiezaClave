@@ -1,6 +1,7 @@
 import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from '@playwright/test';
+import {savedBuildLimit} from '../public/builder-common.js';
 import {server} from '../server.mjs';
 import {realProducts,realPageSize,realBrands,realPresets,serializeRealBuildFile,catalogBuildUrl} from '../public/real-catalog.js';
 
@@ -891,11 +892,11 @@ test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',a
   await expect(page).toHaveURL(/#real-saved-title$/);
   await expect(title).toBeFocused();
   await expect(title).toBeInViewport();
-  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje'});
   await page.keyboard.press('Tab');
   await expect(name).toBeFocused();
   await name.fill('Mi configuración AM5');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).click();
+  await saved.getByRole('button',{name:'Guardar copia'}).click();
   const load=saved.getByRole('button',{name:'Cargar montaje real: Mi configuración AM5'});
   await expect(load).toBeVisible();
   await saved.getByRole('link',{name:'Volver a Monta tu PC'}).press('Enter');
@@ -2706,8 +2707,8 @@ test('deshacer una carga guardada recupera las piezas anteriores sin perder el c
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto de prueba');
-  await saved.getByRole('button',{name:'Guardar montaje real',exact:true}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto de prueba');
+  await saved.getByRole('button',{name:'Guardar copia',exact:true}).press('Enter');
   const load=saved.getByRole('button',{name:'Cargar montaje real: Compacto de prueba'});
   const undo=saved.getByRole('button',{name:'Deshacer carga',exact:true});
   await load.press('Enter');
@@ -2743,13 +2744,13 @@ test('las fichas guardadas identifican la caja, las piezas principales y el mont
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const saved=catalog.locator('#real-saved');
-  const rows=saved.getByRole('list',{name:'Montajes reales guardados'});
+  const rows=saved.getByRole('list',{name:'Montajes guardados'});
   const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
   await mini.press('Enter');
   await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
-  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje'});
   await name.fill('Equipo de prueba en formato compacto');
-  await saved.getByRole('button',{name:'Guardar montaje real',exact:true}).press('Enter');
+  await saved.getByRole('button',{name:'Guardar copia',exact:true}).press('Enter');
   const card=rows.getByRole('listitem').filter({hasText:'Equipo de prueba en formato compacto'});
   const active=card.getByText('En uso',{exact:true});
   await expect(active).toBeVisible();
@@ -2801,8 +2802,8 @@ test('las copias guardadas indican cuántas piezas cambiarían antes de cargarla
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const saved=catalog.locator('#real-saved');
-  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
-  const save=saved.getByRole('button',{name:'Guardar montaje real',exact:true});
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje'});
+  const save=saved.getByRole('button',{name:'Guardar copia',exact:true});
   await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
   await name.fill('Mi torre');await save.press('Enter');
   const tower=saved.locator('li[data-build-name="Mi torre"]');
@@ -2830,8 +2831,8 @@ test('consulta las ocho referencias de una copia sin cargarla',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const saved=catalog.locator('#real-saved');
-  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
-  const save=saved.getByRole('button',{name:'Guardar montaje real',exact:true});
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje'});
+  const save=saved.getByRole('button',{name:'Guardar copia',exact:true});
   await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await catalog.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
   await name.fill('Copia para consultar');await save.press('Enter');
@@ -2867,8 +2868,8 @@ test('los selectores A y B y el botón invertir se recorren juntos con teclado',
   await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
   const saved=page.locator('#real-saved');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto para la sala');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto para la sala');
+  await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await page.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
   await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).press('Enter');
   const group=page.getByRole('group',{name:'Montajes que se comparan'});
@@ -2895,8 +2896,8 @@ test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho
   await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
   const saved=page.locator('#real-saved');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto para la sala');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto para la sala');
+  await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await page.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
   await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).press('Enter');
   const diff=page.locator('#real-build-difference');
@@ -2928,10 +2929,10 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   const saved=catalog.locator('#real-saved');
   const diff=catalog.locator('#real-build-difference');
   await expect(diff).toBeHidden();
-  await saved.getByText('Mis montajes reales guardados',{exact:false}).first().click();
+  await saved.locator('#real-saved-title').click();
   async function save(label){
-    await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill(label);
-    await saved.getByRole('button',{name:'Guardar montaje real'}).click();
+    await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill(label);
+    await saved.getByRole('button',{name:'Guardar copia'}).click();
   }
   await save('PC compacto');
   await am4.click();
@@ -2983,8 +2984,8 @@ test('la comparación presenta primero las comprobaciones sin cargar ninguna con
   const diff=catalog.locator('#real-build-difference');
   await mini.press('Enter');
   await saved.locator('#real-saved-title').press('Enter');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
+  await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await tower.press('Enter');
   await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
   const checks=diff.locator('#real-diff-checks');
@@ -3015,8 +3016,8 @@ test('la comparación distingue incompatibilidades y avisos pendientes de cada m
   const diff=catalog.locator('#real-build-difference');
   await catalog.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await saved.locator('#real-saved-title').press('Enter');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
+  await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('100-100000927BOX');
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
   await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
@@ -3048,8 +3049,8 @@ test('cambiar un montaje conserva abiertas solo las comprobaciones del que perma
   const mini=catalog.getByRole('button',{name:'PC compacto',exact:true});
   const tower=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
   async function save(label){
-    await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill(label);
-    await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+    await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill(label);
+    await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   }
   await mini.press('Enter');
   await saved.locator('#real-saved-title').press('Enter');
@@ -3090,8 +3091,8 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   const diff=catalog.locator('#real-build-difference');
   await mini.press('Enter');
   await saved.locator('#real-saved-title').press('Enter');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
+  await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await tower.press('Enter');
   await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
   const swap=diff.getByRole('button',{name:'Invertir A y B',exact:true});
@@ -3130,8 +3131,8 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   const tower=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
   const saved=catalog.locator('#real-saved');
   const diff=catalog.locator('#real-build-difference');
-  const name=saved.getByRole('textbox',{name:'Nombre del montaje real'});
-  const save=saved.getByRole('button',{name:'Guardar montaje real'});
+  const name=saved.getByRole('textbox',{name:'Nombre del montaje'});
+  const save=saved.getByRole('button',{name:'Guardar copia'});
   await mini.press('Enter');
   await saved.locator('#real-saved-title').press('Enter');
   await name.fill('Compacto');
@@ -3173,8 +3174,8 @@ test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija
   const compareTitle=diff.locator('#real-build-difference-title');
   await mini.press('Enter');
   await saved.locator('#real-saved-title').press('Enter');
-  await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill('Compacto');
-  await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
+  await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await tower.press('Enter');
   const compare=saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'});
   const belowDock=async target=>target.evaluate(el=>{
@@ -3208,8 +3209,8 @@ test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',
   await mini.click();
   await saved.locator('summary').press('Enter');
   async function save(label){
-    await saved.getByRole('textbox',{name:'Nombre del montaje real'}).fill(label);
-    await saved.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+    await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill(label);
+    await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   }
   await save('Compacto');
   await am4.click();
@@ -3242,14 +3243,20 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   const am4=catalog.getByRole('button',{name:'Torre con 16 GB',exact:true});
   await mini.click();
   const panel=catalog.locator('#real-saved');
-  const name=panel.getByRole('textbox',{name:'Nombre del montaje real'});
-  const open=()=>panel.getByText('Mis montajes reales guardados',{exact:false}).first().click();
+  const name=panel.getByRole('textbox',{name:'Nombre del montaje'});
+  const toggle=panel.locator('#real-saved-title');
+  const open=()=>toggle.press('Enter');
   async function save(label){
     await name.fill(label);
-    await panel.getByRole('button',{name:'Guardar montaje real'}).click();
+    await panel.getByRole('button',{name:'Guardar copia'}).click();
   }
+  await expect(toggle).toHaveAccessibleName('Mis montajes 0 de '+savedBuildLimit);
+  const before=await page.locator('#real-build-slots .real-slot-model').allTextContents();
   await open();
+  await expect(name).toHaveAccessibleDescription('Copias en este navegador.');
   await save('PC compacto');
+  await expect(toggle).toHaveAccessibleName('Mis montajes 1 de '+savedBuildLimit);
+  expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(before);
   await am4.click();
   await save('Equipo AM4');
   await save('pc compacto');
@@ -3432,10 +3439,10 @@ test('renombra una copia sin cambiar piezas y mantiene comparación, detalles y 
   const models=page.locator('#real-build-slots .real-slot-model');
   const original=await models.allTextContents();
   await panel.locator('summary').first().press('Enter');
-  const saveName=panel.getByRole('textbox',{name:'Nombre del montaje real'});
+  const saveName=panel.getByRole('textbox',{name:'Nombre del montaje'});
   async function save(name){
     await saveName.fill(name);
-    await panel.getByRole('button',{name:'Guardar montaje real'}).press('Enter');
+    await panel.getByRole('button',{name:'Guardar copia'}).press('Enter');
   }
   await save('Torre');
   await page.getByRole('button',{name:'PC compacto',exact:true}).click();
@@ -4434,7 +4441,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.69');
+  await expect(page.locator('footer')).toContainText('v2.70');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4486,7 +4493,7 @@ test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',asyn
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await save.focus();
   await save.press('Enter');
-  await expect(catalog.getByRole('button',{name:'Guardar montaje real'})).toBeVisible();
+  await expect(catalog.getByRole('button',{name:'Guardar copia'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
 

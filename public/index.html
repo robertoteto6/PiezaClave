@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.69">
-  <script type="module" src="/app.js?v=2.69"></script>
+  <link rel="stylesheet" href="/style.css?v=2.70">
+  <script type="module" src="/app.js?v=2.70"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -406,17 +406,17 @@
               <ul id="real-summary" role="list" aria-labelledby="real-summary-title"></ul>
             </details>
             <details class="real-saved real-saved-primary" id="real-saved">
-              <summary id="real-saved-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="real-disclosure-copy"><span>Mis montajes reales guardados</span> <span id="real-saved-count" class="real-disclosure-count"></span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
-              <p class="subtle compact">Guarda una copia con nombre en este navegador. Cambiar las piezas del montaje actual no modifica tus copias.</p>
+              <summary id="real-saved-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="real-disclosure-copy"><span>Mis montajes</span> <span id="real-saved-count" class="real-disclosure-count"></span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p class="subtle compact" id="real-saved-location">Copias en este navegador.</p>
               <form id="real-saved-form" class="save-build-form">
-                <label for="real-saved-name">Nombre del montaje real</label>
+                <label for="real-saved-name">Nombre del montaje</label>
                 <div class="save-build-fields">
-                  <input id="real-saved-name" type="text" maxlength="40" placeholder="Ej. PC pequeño" required>
-                  <button type="submit" class="button">Guardar montaje real</button>
+                  <input id="real-saved-name" type="text" aria-describedby="real-saved-location" maxlength="40" placeholder="Ej. PC pequeño" required>
+                  <button type="submit" class="button">Guardar copia</button>
                 </div>
               </form>
-              <p class="subtle compact" id="real-saved-empty">Todavía no hay montajes reales guardados.</p>
-              <ul id="real-saved-list" class="saved-build-list" role="list" aria-label="Montajes reales guardados"></ul>
+              <p class="subtle compact" id="real-saved-empty">Aún no tienes copias.</p>
+              <ul id="real-saved-list" class="saved-build-list" role="list" aria-label="Montajes guardados"></ul>
               <p class="subtle compact" id="real-saved-status" role="status"></p>
               <input id="real-saved-copy-link" type="url" aria-label="Enlace al montaje guardado" readonly hidden>
               <div id="real-saved-undo-home"><button type="button" class="button muted" id="real-saved-undo" hidden>Deshacer carga</button></div>
@@ -544,7 +544,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.69 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.70 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

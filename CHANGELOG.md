@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.70 - 7 de diciembre de 2026
+
+- «Mis montajes» lleva antes al nombre y al botón «Guardar copia», con menos texto y el mismo contador. Se indica dónde se guardan las copias sin alterar el montaje activo.
+
 ## v2.69 - 7 de diciembre de 2026
 
 - «Tus piezas» abre la lista del montaje con una etiqueta más corta. Se conservan las referencias, fichas oficiales y accesos a alternativas de cada pieza.
