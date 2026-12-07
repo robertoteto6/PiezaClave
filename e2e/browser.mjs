@@ -4067,7 +4067,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.36');
+  await expect(page.locator('footer')).toContainText('v2.37');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4357,6 +4357,39 @@ test('el catálogo y las alternativas tienen una sola cabecera visible y conserv
     await expect(catalog).toBeVisible();
     await expect(alternative).toHaveCount(0);
     await expect(search).toBeFocused();
+    expect(await slots.allTextContents()).toEqual(before);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('cerrar queda antes que vaciar y conserva las fichas al 200% de texto',async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const card=page.locator('#real-parts .real-compare-toggle').first();
+    const jump=page.locator('#real-compare-jump');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await card.press('Enter');
+    await jump.press('Enter');
+    const panel=page.getByRole('region',{name:/Comparación técnica/});
+    const close=panel.getByRole('button',{name:'Cerrar',exact:true});
+    const clear=panel.getByRole('group',{name:'Gestionar fichas comparadas'}).getByRole('button',{name:'Vaciar comparación',exact:true});
+    await expect(close).toHaveAccessibleDescription('Conserva las fichas marcadas.');
+    const a=await close.boundingBox(),b=await clear.boundingBox();
+    expect(a.height).toBeGreaterThanOrEqual(44);
+    expect(a.y+a.height).toBeLessThan(b.y);
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await close.press('Enter');
+    await expect(panel).toBeHidden();
+    await expect(card).toBeFocused();
+    await expect(card).toHaveAttribute('aria-pressed','true');
+    await jump.press('Enter');
+    await clear.press('Enter');
+    await expect(card).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('#real-search')).toBeFocused();
     expect(await slots.allTextContents()).toEqual(before);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }

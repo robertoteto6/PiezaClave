@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v2.37 - 7 de diciembre de 2026
+
+- «Cerrar» aparece en la cabecera de la comparación técnica y conserva las fichas marcadas. «Vaciar comparación» queda en un grupo separado.
+- Al cerrar con teclado se recupera el foco de la ficha; al vaciar, el del buscador.
+
 ## v2.36 - 7 de diciembre de 2026
 
 - El catálogo tiene una cabecera propia y se distingue de la vista para sustituir una pieza.
