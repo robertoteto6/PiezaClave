@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.65 - 7 de diciembre de 2026
+
+- En móvil, la barra del montaje reúne compatibilidad, vuelta a la pieza y revisión en una fila cuando cabe. Se adapta a dos filas con texto ampliado y deja más espacio para el catálogo.
+
 ## v2.64 - 7 de diciembre de 2026
 
 - «Ver qué cambiaría» aparece antes de cargar un montaje de ejemplo. La vista previa se abre sin cambiar piezas; los botones de carga siguen indicando que cambian el montaje completo.

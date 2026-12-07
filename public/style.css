@@ -349,6 +349,14 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
   .real-entry-links a{font-size:.76rem;line-height:1.15;padding-inline:4px}
   .real-layout :is(a,button,input,select,summary,[tabindex]){scroll-margin-block-start:max(110px,5rem)}
 }
+@media(max-width:700px){
+  @container real-workspace (min-width:17rem){
+    .real-entry-links{flex-direction:row;align-items:center;gap:6px;margin-block-end:10px}
+    .real-dock-context{min-inline-size:0;flex:1 1 0}
+    .real-dock-links{flex:none;grid-template-columns:repeat(2,minmax(44px,auto))}
+    .real-entry-links a{padding-inline:7px}
+  }
+}
 #real-build-title,#real-saved-title,#real-output-title,#real-compare-saved-link,.real-layout .real-saved-compare,.real-layout #real-shared-undo,.real-layout #real-file-choose,.real-layout #real-saved-file-jump{scroll-margin-block-start:max(82px,var(--real-anchor-dock-offset,0px))}
 @media(max-width:700px){#real-build-title,#real-saved-title,#real-output-title,#real-compare-saved-link,.real-layout .real-saved-compare,.real-layout #real-shared-undo,.real-layout #real-file-choose,.real-layout #real-saved-file-jump{scroll-margin-block-start:max(110px,5rem,var(--real-anchor-dock-offset,0px))}}
 .real-discovery{display:grid;gap:9px;min-width:0;padding:clamp(10px,1.6vw,16px);border:1px solid var(--line);border-radius:14px;background:#141e27}

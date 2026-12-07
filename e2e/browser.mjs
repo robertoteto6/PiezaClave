@@ -265,7 +265,7 @@ test('el catálogo y la revisión comparten espacio solo cuando ambas columnas c
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>innerWidth));
 });
 
-test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y selección',async ({page})=>{
+test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y selección',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const dock=catalog.getByRole('navigation',{name:'Accesos del catálogo real'});
@@ -278,6 +278,14 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
   const geometry=await dock.evaluate(el=>({width:el.scrollWidth,client:el.clientWidth,top:el.getBoundingClientRect().top}));
   expect(geometry.width).toBeLessThanOrEqual(geometry.client+1);
   expect(geometry.top).toBeLessThan(30);
+  if(isMobile){
+    const compact=await dock.evaluate(el=>({
+      direction:getComputedStyle(el).flexDirection, height:el.offsetHeight,
+      taps:[...el.querySelectorAll('a')].every(a=>a.offsetWidth>=44&&a.offsetHeight>=44)
+    }));
+    expect(compact).toMatchObject({direction:'row',taps:true});
+    expect(compact.height).toBeLessThanOrEqual(56);
+  }
   await dock.getByRole('link',{name:'Revisar el montaje',exact:true}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
   await expect(catalog.getByRole('heading',{name:'Comprueba tu montaje'})).toBeInViewport();
@@ -294,7 +302,10 @@ test('la barra del montaje conserva sus dos accesos sin tapar la revisión con l
   await expect(backward).toHaveAttribute('href','#real-slot-gpu');
   await expect(backward.locator(isMobile?'.real-dock-short':'.real-dock-label')).toBeVisible();
   expect(await dock.evaluate(el=>({height:el.offsetHeight,links:[...el.querySelectorAll('a')].every(a=>a.offsetHeight>=44&&a.scrollWidth<=a.clientWidth+1),fits:el.scrollWidth<=el.clientWidth+1}))).toMatchObject({height:expect.any(Number),links:true,fits:true});
-  if(isMobile)expect((await dock.boundingBox()).height).toBeLessThanOrEqual(125);
+  if(isMobile){
+    expect((await dock.boundingBox()).height).toBeLessThanOrEqual(125);
+    expect(await dock.evaluate(el=>getComputedStyle(el).flexDirection)).toBe('column');
+  }
   await review.press('Enter');
   const heading=page.getByRole('heading',{name:'Comprueba tu montaje'});
   await expect(heading).toBeFocused();
@@ -4423,7 +4434,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.64');
+  await expect(page.locator('footer')).toContainText('v2.65');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
