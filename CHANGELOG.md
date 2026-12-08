@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.98 - 8 de diciembre de 2026
+
+- «Piezas de mi PC» muestra cuatro tarjetas por fila solo cuando hay ancho suficiente. En una ventana de ordenador más estrecha o con texto ampliado pasa a dos, para leer los modelos y sus avisos sin apretarlos. En móvil conserva su ajuste de una o dos columnas.
+
 ## v2.97 - 8 de diciembre de 2026
 
 - En escritorio, «Ver qué cambiaría» comparte línea con el título de los ejemplos para dejar antes visibles las tarjetas. Al abrir la comparación, vuelve a ocupar todo el ancho sin cambiar las piezas.
