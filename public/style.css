@@ -392,6 +392,12 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-advanced>summary{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:center;gap:8px;min-height:44px;padding:7px 10px;list-style:none;border-radius:9px;color:#e5eff5;font-size:.88rem;font-weight:720;line-height:1.28}
 .real-advanced>summary::-webkit-details-marker{display:none}
 .real-advanced>summary:hover{background:#243643}
+@container real-browser (min-width:40rem){
+  .real-filters:has(> .real-replace-jump:not([hidden],[open])){align-items:end}
+  .real-filters:has(> .real-replace-jump:not([hidden],[open])) .real-primary-search{flex:1 1 12rem}
+  .real-filters > .real-replace-jump:not([hidden],[open]){flex:0 1 10rem}
+  .real-filters:has(> .real-replace-jump:not([hidden],[open])) > .real-advanced:not([open]){flex:0 1 13.5rem}
+}
 .real-advanced[open]{border-color:#6e8d95}
 .real-advanced-icon{width:28px;height:28px;padding:5px;border-radius:7px;background:#2c4354;color:#c5ddec}
 .real-advanced-chevron{width:18px;height:18px;color:#cadce6}

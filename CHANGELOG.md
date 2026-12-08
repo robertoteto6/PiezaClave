@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.93 - 8 de diciembre de 2026
+
+- Al cambiar una pieza en escritorio, el buscador, «Otra pieza» y «Filtros» caben en la misma fila para llegar antes a las fichas. Al abrirlos, los paneles recuperan todo el ancho; en pantallas estrechas o con texto ampliado se apilan.
+
 ## v2.92 - 8 de diciembre de 2026
 
 - Al cambiar una pieza en ordenador, el modelo comparte línea con la etiqueta «Pieza actual». La referencia queda debajo y el botón de comparar a la derecha, con más espacio para el modelo. En móvil o con texto ampliado se mantiene el diseño adaptable.
