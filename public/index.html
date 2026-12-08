@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.75">
-  <script type="module" src="/app.js?v=2.75"></script>
+  <link rel="stylesheet" href="/style.css?v=2.76">
+  <script type="module" src="/app.js?v=2.76"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -424,8 +424,10 @@
             </details>
             <details class="real-saved real-build-difference" id="real-build-difference" hidden>
               <summary id="real-build-difference-title">Comparar montajes reales</summary>
-              <button type="button" class="button muted" id="real-diff-return" aria-controls="real-saved">Volver a mis montajes</button>
-              <p class="subtle compact">Consulta qué cambia y qué avisos tiene cada montaje sin cargar ninguno.</p>
+              <div class="real-diff-intro">
+                <button type="button" class="button muted" id="real-diff-return" aria-controls="real-saved" aria-label="Volver a mis montajes">Mis montajes</button>
+                <p class="subtle compact">No cambia tu montaje.</p>
+              </div>
               <div class="real-difference-controls" role="group" aria-label="Montajes que se comparan">
                 <label for="real-diff-base" data-side="A"><span>Montaje A (base)</span><select id="real-diff-base"></select></label>
                 <label for="real-diff-target" data-side="B"><span>Montaje B</span><select id="real-diff-target"></select></label>
@@ -543,7 +545,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.75 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.76 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
