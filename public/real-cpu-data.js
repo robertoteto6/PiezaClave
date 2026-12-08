@@ -149,8 +149,8 @@ const supplemental = [
   ["AMD","Ryzen 5 2400GE","2400GE","AM4",4,2018,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-2000-series/amd-ryzen-5-2400ge.html",false,"","APU de 35 W"],
   ["AMD","Ryzen 3 3200GE","3200GE","AM4",4,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-3-3200ge.html",false,"","APU de 35 W"],
   ["AMD","Ryzen 5 3400GE","3400GE","AM4",4,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3400ge.html",false,"","APU de 35 W"],
-  ["AMD","Ryzen 5 3500","3500","AM4",6,null,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3500.html",false,"",""],
-  ["AMD","Ryzen 5 1600 AF","YD1600BBAFBOX","AM4",6,null,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-1000-series/amd-ryzen-5-1600.html",false,"","Revisi\u00f3n AF"],
+  ["AMD","Ryzen 5 3500","3500","AM4",6,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3500.html",false,"",""],
+  ["AMD","Ryzen 5 1600 AF","YD1600BBAFBOX","AM4",6,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-1000-series/amd-ryzen-5-1600.html",false,"","Revisi\u00f3n AF"],
   ["AMD","Ryzen 3 5300G","5300G","AM4",4,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-3-5300G.html",false,"","APU"],
   ["AMD","Ryzen 3 5300GE","5300GE","AM4",4,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-3-5300ge.html",false,"","APU de 35 W"],
   ["AMD","Ryzen 5 5600GE","5600GE","AM4",6,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600ge.html",false,"","APU de 35 W"],
@@ -188,7 +188,10 @@ const supplemental = [
   ["AMD","Ryzen Threadripper 7980X","7980X","sTR5",64,2023,"https://www.amd.com/en/newsroom/press-releases/2023-10-19-amd-introduces-new-amd-ryzen-threadripper-7000-ser.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen Threadripper 9960X","9960X","sTR5",24,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen Threadripper 9970X","9970X","sTR5",32,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
-  ["AMD","Ryzen Threadripper 9980X","9980X","sTR5",64,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"]
+  ["AMD","Ryzen Threadripper 9980X","9980X","sTR5",64,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
+  ["AMD","Ryzen AI 5 PRO 435G","PRO 435G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen AI 5 PRO 440G","PRO 440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen AI 7 PRO 450G","PRO 450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
