@@ -1392,7 +1392,11 @@ function setupRealCatalog(){
     const headline=node('div','','real-check-head');
     const icon=node('span',issues.length?'!':warnings.length?'?':'✓','real-check-icon');
     icon.setAttribute('aria-hidden','true');
-    headline.append(icon,status,node('span',count+' de 8 categorías seleccionadas.','real-check-count'));
+    headline.append(icon,status);
+    const categoryCount=Object.keys(categories).length;
+    if(count<categoryCount){
+      headline.append(node('span',count+' de '+categoryCount+' categorías seleccionadas.','real-check-count'));
+    }
     const list=node('ul','','real-issue-list');
     list.setAttribute('role','list');
     for(const [i,{message,types,clearance}] of current.issueDetails.entries()){

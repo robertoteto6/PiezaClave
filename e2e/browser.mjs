@@ -1213,13 +1213,16 @@ test('la revisión compacta presenta cada aviso encima de sus acciones sin recor
   await page.goto(url+'/#real-builder');
   const checks=page.locator('#real-checks');
   await expect(checks.locator('.real-check-icon')).toHaveText('✓');
-  await expect(checks.locator('.real-check-count')).toHaveText('8 de 8 categorías seleccionadas.');
+  await expect(checks.locator('.real-check-count')).toHaveCount(0);
+  await expect(checks.locator('.real-check-label')).toContainText('Sin conflictos');
   await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await expect(checks.locator('.real-check-icon')).toHaveText('?');
   await page.locator('#real-search').fill('100-100000927BOX');
   await page.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/}).press('Enter');
   await expect(checks.locator('.real-check-icon')).toHaveText('!');
   await expect(checks.locator('.real-check-icon')).toHaveAttribute('aria-hidden','true');
+  await expect(checks.locator('.real-check-count')).toHaveCount(0);
+  await expect(page.locator('.real-slot-model')).toHaveCount(8);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await checks.evaluate(el=>{
     const row=(selector,actions)=>{
@@ -4484,7 +4487,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.80');
+  await expect(page.locator('footer')).toContainText('v2.81');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
