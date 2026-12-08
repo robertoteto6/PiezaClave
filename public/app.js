@@ -1294,9 +1294,11 @@ function setupRealCatalog(){
         change.removeAttribute('aria-describedby');
       }
       const replacing=type===replacementType;
+      const resumePage=replacing&&page>1;
+      setText(change.querySelector('.real-slot-resume-copy'),resumePage?'Ver pág. '+page:'Ver alternativas');
       if(replacing)change.setAttribute('aria-current','true');
       else change.removeAttribute('aria-current');
-      change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model+(replacing?' · Ver alternativas':''));
+      change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model+(resumePage?' · Ver página '+page+' de alternativas':replacing?' · Ver alternativas':''));
     }
   }
   function reviewItemId(kind,index){

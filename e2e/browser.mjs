@@ -1355,6 +1355,9 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   if(isMobile)await back.tap();else await back.press('Enter');
   const gpu=page.locator('#real-slot-gpu');
   await expect(gpu).toBeFocused();
+  await expect(gpu.getByText('Ver pág. 2',{exact:true})).toBeVisible();
+  await expect(gpu).toHaveAccessibleName(/Cambiar Tarjeta gráfica.*Ver página 2 de alternativas/);
+  await expect(page.locator('#real-slot-ram').getByText('Cambiar',{exact:true})).toBeVisible();
   if(isMobile)await gpu.tap();else await gpu.press('Enter');
   await expect(label).toBeFocused();
   await expect(first).toHaveText(secondPage,{useInnerText:true});
@@ -1378,6 +1381,8 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   await search.fill('RTX 5070');
   await expect(first).toBeVisible();
   expect(await label.textContent()).not.toMatch(/^Página 2 de /);
+  await expect(gpu.getByText('Ver alternativas',{exact:true})).toBeVisible();
+  await expect(gpu).toHaveAccessibleName(/Cambiar Tarjeta gráfica.*Ver alternativas/);
   expect(await models.allTextContents()).toEqual(original);
 });
 
@@ -4479,7 +4484,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.79');
+  await expect(page.locator('footer')).toContainText('v2.80');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
