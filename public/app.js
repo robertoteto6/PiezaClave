@@ -489,7 +489,8 @@ function setupRealCatalog(){
   let diffReturnEntry=null;
   function setSavedComparisonReturn(entry){
     diffReturnEntry=entry;
-    diffReturn.textContent=entry?'Volver a la copia guardada':'Volver a mis montajes';
+    diffReturn.textContent=entry?'Copia guardada':'Mis montajes';
+    diffReturn.setAttribute('aria-label',entry?'Volver a la copia guardada':'Volver a mis montajes');
   }
   function showSavedComparison(entry){
     setSavedComparisonReturn(entry);

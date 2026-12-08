@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.76 - 8 de diciembre de 2026
+
+- La comparación de montajes guardados muestra antes los selectores A y B. El botón de retorno y el aviso breve no cambian las piezas ni la selección al volver.
+
 ## v2.75 - 7 de diciembre de 2026
 
 - Las medidas de la caja aparecen antes, con el aviso de cables, ventiladores y radiadores encima de la lista. La explicación del cálculo queda debajo; los conflictos y datos que faltan siguen identificados en cada medida.

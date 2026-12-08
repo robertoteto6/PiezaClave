@@ -3134,7 +3134,7 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   await target.selectOption('current');
   await expect(swap).toBeDisabled();
   await expect(diff.locator('#real-diff-summary')).toHaveText('No cambia ninguna pieza.');
-  await expect(diff.getByRole('button',{name:'Volver a la copia guardada'})).toBeVisible();
+  await expect(diff.getByRole('button',{name:'Volver a la copia guardada'})).toHaveText('Copia guardada');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
@@ -3162,7 +3162,12 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   await diff.locator('#real-diff-target').selectOption('saved:compacto');
   const back=diff.getByRole('button',{name:'Volver a mis montajes',exact:true});
   await expect(back).toBeVisible();
+  await expect(back).toHaveText('Mis montajes');
+  await expect(diff.getByText('No cambia tu montaje.',{exact:true})).toBeVisible();
+  const before=await catalog.locator('.real-slot-model').allTextContents();
+  expect(before).toHaveLength(8);
   await back.press('Enter');
+  expect(await catalog.locator('.real-slot-model').allTextContents()).toEqual(before);
   await expect(entry).toBeFocused();
   await expect.poll(()=>entry.evaluate(el=>{
     const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
@@ -4457,7 +4462,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.75');
+  await expect(page.locator('footer')).toContainText('v2.76');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
