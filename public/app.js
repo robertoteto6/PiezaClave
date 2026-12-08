@@ -1754,7 +1754,8 @@ function setupRealCatalog(){
   backToSearch.addEventListener('click',focusCatalogSearch);
   function browseAlternatives(type){
     if(replacementType===type&&category.value===type){
-      focusCatalogSearch();
+      if(page>1)focusCatalogPage();
+      else focusCatalogSearch();
       return;
     }
     if(replacementType)alternativeDrafts.set(replacementType,readCatalogDraft());
