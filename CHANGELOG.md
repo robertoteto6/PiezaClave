@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.79 - 8 de diciembre de 2026
+
+- Si vuelves de las alternativas a tu montaje y abres de nuevo la misma pieza, retomas directamente la página que estabas viendo. Conserva búsqueda, filtros y montaje; si estabas en la primera página, te lleva al buscador.
+
 ## v2.78 - 8 de diciembre de 2026
 
 - La revisión de montajes A y B muestra solo incompatibilidades y avisos pendientes que existan, en lugar de repetir contadores a cero. Las comprobaciones completas siguen disponibles al abrir cada montaje.

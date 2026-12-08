@@ -1351,6 +1351,14 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   await page.locator('#real-next').press('Enter');
   const secondPage=await first.innerText();
   expect(secondPage).not.toBe(firstPage);
+  const back=page.getByRole('link',{name:'Volver a mi pieza',exact:true});
+  if(isMobile)await back.tap();else await back.press('Enter');
+  const gpu=page.locator('#real-slot-gpu');
+  await expect(gpu).toBeFocused();
+  if(isMobile)await gpu.tap();else await gpu.press('Enter');
+  await expect(label).toBeFocused();
+  await expect(first).toHaveText(secondPage,{useInnerText:true});
+  await expect(first).toBeInViewport();
   await switchTo('ram');
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
@@ -4471,7 +4479,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.78');
+  await expect(page.locator('footer')).toContainText('v2.79');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
