@@ -36,6 +36,7 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 1. Cambia la interfaz en `public/` o las reglas en `public/real-catalog.js` y añade una prueba si cambia el comportamiento.
 2. Ejecuta `npm run check`. Valida sintaxis, reglas, arranque HTTP, interacción en DOM y el HTML sin servidor.
 3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un ejemplo, fuerza una incompatibilidad y comprueba el estado sin precios.
-4. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.
+4. Para una versión, actualiza el paquete y el archivo de bloqueo con `npm version X.Y.0 --no-git-tag-version --ignore-scripts`. Ejecuta `npm run release:assets` para sincronizar las URL de los recursos web, y actualiza el changelog y la prueba de versión.
+5. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.
 
 [Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)

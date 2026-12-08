@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 function init(context){
@@ -48,6 +48,18 @@ test('la portada, el changelog, el paquete y el lockfile llevan la misma versió
     assert.equal(changes.match(/^## v([0-9.]+)/m)?.[1],version,'CHANGELOG.md');
     assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'),'/style.css?v='+version);
     assert.equal(d.querySelector('script[type=module]').getAttribute('src'),'/app.js?v='+version);
+    const dir=new URL('../public/',import.meta.url);
+    const modules=(await readdir(dir)).filter(name=>name.endsWith('.js'));
+    let imports=0;
+    for(const name of modules){
+      const code=await readFile(new URL(name,dir),'utf8');
+      for(const [,specifier] of code.matchAll(/\bfrom\s+['"](\.\/[^'"]+)['"]/g)){
+        const asset=new URL(specifier,dir);
+        assert.equal(asset.searchParams.get('v'),version,name+': '+specifier);
+        imports++;
+      }
+    }
+    assert.ok(imports>=9,'módulos del catálogo, el configurador y el comparador');
   }finally{dom.window.close();}
 });
 
