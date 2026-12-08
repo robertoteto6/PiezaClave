@@ -3138,6 +3138,39 @@ test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho
   await expect(b.locator('dd small')).toHaveText('MCB-NR200-KNNN-S00');
   expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(models);
 });
+for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,100],[1440,200]]){
+  test(`resultado y acción de comparar montajes a ${width}px, ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto(url+'/#real-builder');
+    if(scale===200) await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const saved=page.locator('#real-saved');
+    await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
+    await saved.locator('#real-saved-title').press('Enter');
+    await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
+    await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
+    await page.getByRole('button',{name:'Torre con 16 GB',exact:true}).press('Enter');
+    const before=await page.locator('#real-build-slots .real-slot-model').allTextContents();
+    await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
+    const diff=page.locator('#real-build-difference');
+    const result=diff.locator('#real-diff-summary'), swap=diff.locator('#real-diff-swap');
+    await expect(result).toContainText('7 de 8');
+    await expect(diff.locator('#real-diff-checks')).toBeVisible();
+    const [a,b]=await Promise.all([result.boundingBox(),swap.boundingBox()]);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    if(width>=1280&&scale===100){
+      expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThan(3);
+      expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+    await diff.locator('#real-diff-target').press('Tab');
+    await expect(swap).toBeFocused();
+    await swap.press('Enter');
+    await expect(result).toContainText('7 de 8');
+    await expect(diff.locator('#real-diff-base')).toHaveValue('saved:compacto');
+    expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(before);
+  });
+}
+
 test('compara montajes guardados sin cambiar la selección actual',async ({page})=>{
   await page.goto(url+'/#real-build-title');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -4673,7 +4706,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.89');
+  await expect(page.locator('footer')).toContainText('v2.90');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

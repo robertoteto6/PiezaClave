@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.90 - 8 de diciembre de 2026
+
+- Al comparar montajes, el número de piezas que cambian queda junto a «Invertir A y B». Si no caben en una fila, se apilan sin ocultar el resultado ni los avisos.
+
 ## v2.89 - 8 de diciembre de 2026
 
 - En pantallas amplias, el total del montaje comparte fila con «Guardar o cargar» y «Exportar». Se ve antes lo que viene después sin esconder que faltan precios verificados; con texto ampliado y en móvil se mantiene la distribución en varias filas.

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.89">
-  <script type="module" src="/app.js?v=2.89"></script>
+  <link rel="stylesheet" href="/style.css?v=2.90">
+  <script type="module" src="/app.js?v=2.90"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -433,13 +433,15 @@
               <div class="real-difference-controls" role="group" aria-label="Montajes que se comparan">
                 <label for="real-diff-base" data-side="A"><span>Montaje A (base)</span><select id="real-diff-base"></select></label>
                 <label for="real-diff-target" data-side="B"><span>Montaje B</span><select id="real-diff-target"></select></label>
-                <button type="button" class="button muted" id="real-diff-swap" aria-controls="real-diff-parts real-diff-checks" disabled>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
-                  <span>Invertir A y B</span>
-                </button>
+                <div class="real-diff-result-row">
+                  <p class="subtle" id="real-diff-summary" aria-live="polite"></p>
+                  <button type="button" class="button muted" id="real-diff-swap" aria-controls="real-diff-parts real-diff-checks" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
+                    <span>Invertir A y B</span>
+                  </button>
+                </div>
               </div>
               <p class="visually-hidden" id="real-diff-swap-status" role="status"></p>
-              <p class="subtle" id="real-diff-summary" aria-live="polite"></p>
               <section class="real-diff-review" aria-labelledby="real-diff-checks-title">
                 <h4 id="real-diff-checks-title">Comprobaciones por montaje</h4>
                 <div id="real-diff-checks"></div>
@@ -547,7 +549,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.89 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.90 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
