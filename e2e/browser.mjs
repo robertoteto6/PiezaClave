@@ -212,6 +212,30 @@ test('los filtros activos muestran nombre, valor y contador sin alterar el monta
   await expect(page.locator('#real-build-slots')).toHaveText(before,{useInnerText:true});
 });
 
+test('las alternativas móviles ganan espacio sin perder contexto ni controles',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de espacio en móvil');
+  await page.goto(url+'/#real-builder');
+  const grid=page.locator('#real-parts');
+  const badge=grid.locator('.real-card-category').first();
+  const model=grid.locator('article h3').first();
+  const reference=grid.locator('.real-card-reference').first();
+  const cards=grid.locator('article');
+  const models=page.locator('.real-slot-model');
+  const selected=await models.allTextContents();
+  expect(await badge.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
+  await page.locator('#real-slot-gpu').tap();
+  await expect(page.locator('#real-replace-title')).toContainText(/gráfica/i);
+  await expect(badge).toHaveText('Tarjeta gráfica');
+  expect(await badge.evaluate(el=>el.offsetWidth)).toBe(1);
+  await expect(reference).toBeVisible();
+  await expect(model).toBeVisible();
+  await expect(cards.first().locator('.real-candidate-badge')).toBeVisible();
+  await expect(cards.first().getByRole('button',{name:/Elegir /})).toBeVisible();
+  await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
+  expect(await badge.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
+  await expect.poll(()=>models.allTextContents()).toEqual(selected);
+});
+
 test('la ficha separa compatibilidad y elección de las acciones secundarias',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.locator('#real-slot-gpu').press('Enter');
@@ -4513,7 +4537,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.82');
+  await expect(page.locator('footer')).toContainText('v2.83');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

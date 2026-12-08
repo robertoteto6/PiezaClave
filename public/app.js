@@ -1668,6 +1668,7 @@ function setupRealCatalog(){
       next.disabled=page===pages;
     }
     backToSearch.hidden=!visible.length;
+    grid.toggleAttribute('data-alternatives',Boolean(replacementType&&category.value===replacementType));
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
       const meta=node('div','','real-card-meta');
