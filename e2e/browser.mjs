@@ -3113,6 +3113,11 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   await saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'}).press('Enter');
   const swap=diff.getByRole('button',{name:'Invertir A y B',exact:true});
   const base=diff.locator('#real-diff-base'), target=diff.locator('#real-diff-target');
+  for(const select of [base,target]){
+    await expect(select.locator('optgroup')).toHaveAttribute('label','Montajes guardados');
+    await expect(select.locator('optgroup option')).toHaveText('Compacto');
+    await expect(select.locator(':scope > option')).toHaveText('Actual');
+  }
   const cpu=diff.locator('#real-diff-part-cpu').locator('..');
   await expect(swap).toBeEnabled();
   await expect(cpu).toContainText('A · Montaje actual');
@@ -4462,7 +4467,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.76');
+  await expect(page.locator('footer')).toContainText('v2.77');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

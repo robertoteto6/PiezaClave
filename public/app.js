@@ -405,7 +405,12 @@ function setupRealCatalog(){
     const choices=diffOptions();
     for(const [select,fallback] of [[diffBase,'current'],[diffTarget,choices[1]?.value??'current']]){
       const remembered=rename&&select.value==='saved:'+buildNameKey(rename.before)?'saved:'+buildNameKey(rename.after):select.value;
-      select.replaceChildren(...choices.map(choice=>{const option=node('option',choice.name);option.value=choice.value;return option;}));
+      const optionFor=(choice,label)=>{const option=node('option',label);option.value=choice.value;return option;};
+      const [current,...saved]=choices;
+      const group=node('optgroup');
+      group.label='Montajes guardados';
+      group.append(...saved.map(choice=>optionFor(choice,choice.shortName)));
+      select.replaceChildren(optionFor(current,'Actual'),...(saved.length?[group]:[]));
       select.value=choices.some(p=>p.value===remembered)?remembered:fallback;
     }
     drawRealBuildDifference();
