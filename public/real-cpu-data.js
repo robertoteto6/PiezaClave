@@ -191,7 +191,9 @@ const supplemental = [
   ["AMD","Ryzen Threadripper 9980X","9980X","sTR5",64,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen AI 5 PRO 435G","PRO 435G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen AI 5 PRO 440G","PRO 440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
-  ["AMD","Ryzen AI 7 PRO 450G","PRO 450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"]
+  ["AMD","Ryzen AI 7 PRO 450G","PRO 450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen 7 PRO 8700GE","PRO 8700GE","AM5",8,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-7-pro-8700ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 8600GE","PRO 8600GE","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600ge.html",false,"","APU OEM de 35 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
