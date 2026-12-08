@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.96');
+  await expect(page.locator('footer')).toContainText('v2.97');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5464,6 +5464,35 @@ for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,200]]){
     await expect(dimensions).toBeHidden();
     await page.keyboard.press('Tab');
     await expect(saved).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await slots.allTextContents()).toEqual(before);
+  });
+}
+
+for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1280,100,true],[1440,200,false]]){
+  test('el acceso a comparar ejemplos aprovecha el ancho a '+width+'px, '+scale+'%',async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
+    const area=page.locator('.real-builder-presets');
+    const heading=area.getByRole('heading',{name:'Montajes de ejemplo',exact:true});
+    const toggle=page.locator('#real-preset-preview-toggle');
+    const preview=page.locator('#real-preset-preview');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    const h=await heading.boundingBox(), b=await toggle.boundingBox();
+    if(beside){
+      expect(b.x).toBeGreaterThan(h.x);
+      expect(b.y).toBeLessThan(h.y+h.height);
+    }else expect(b.y).toBeGreaterThanOrEqual(h.y+h.height);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    await toggle.press('Enter');
+    const open=await preview.boundingBox(), cards=await page.locator('.real-preset-controls').boundingBox();
+    expect(Math.abs(open.width-cards.width)).toBeLessThan(2);
+    await preview.getByRole('combobox',{name:'Ejemplo para comparar'}).selectOption('sff');
+    await expect(preview.getByRole('list',{name:'Piezas que cambiarían'})).toBeVisible();
+    await preview.getByRole('button',{name:'Cerrar vista previa',exact:true}).press('Enter');
+    await expect(toggle).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await slots.allTextContents()).toEqual(before);
   });
