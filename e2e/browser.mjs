@@ -212,6 +212,33 @@ test('los filtros activos muestran nombre, valor y contador sin alterar el monta
   await expect(page.locator('#real-build-slots')).toHaveText(before,{useInnerText:true});
 });
 
+test('el filtro único de compatibilidad deja más espacio a las fichas móviles',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de espacio en móvil');
+  await page.goto(url+'/#real-builder');
+  const models=page.locator('.real-slot-model');
+  const before=await models.allTextContents();
+  await page.locator('#real-slot-gpu').tap();
+  const panel=page.locator('#real-active-filters');
+  const heading=panel.locator('#real-active-filters-label');
+  const chip=panel.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)',exact:true});
+  await expect(panel).toHaveAttribute('data-single-compatibility','');
+  await expect(heading).toHaveText('Filtros activos 1');
+  expect((await heading.boundingBox()).height).toBe(1);
+  expect((await chip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(page.locator('#real-compat-filter-status')).toContainText('fichas ocultas');
+  await page.locator('#real-search').fill('RTX');
+  await expect(panel).not.toHaveAttribute('data-single-compatibility');
+  await expect(heading).toHaveText('Filtros activos 2');
+  expect((await heading.boundingBox()).height).toBeGreaterThan(1);
+  await panel.getByRole('button',{name:'Quitar filtro Búsqueda: RTX',exact:true}).press('Enter');
+  await expect(chip).toBeFocused();
+  await expect(panel).toHaveAttribute('data-single-compatibility','');
+  await chip.press('Enter');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#real-advanced-toggle')).toBeFocused();
+  await expect.poll(()=>models.allTextContents()).toEqual(before);
+});
+
 test('navegar entre piezas o volver al catálogo con un toque no activa el teclado',async ({page,isMobile})=>{
   test.skip(!isMobile,'Comprobación de entrada táctil');
   await page.goto(url+'/#real-builder');
@@ -4566,7 +4593,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.84');
+  await expect(page.locator('footer')).toContainText('v2.85');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

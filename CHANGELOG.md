@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.85 - 8 de diciembre de 2026
+
+- En el selector móvil, si el único filtro activo es el de compatibilidad, se muestra directamente su botón en vez de una caja con un contador redundante. Permite quitarlo y conserva los avisos; con varios filtros sigue visible el panel completo.
+
 ## v2.84 - 8 de diciembre de 2026
 
 - En móvil, «Otra pieza», «Volver a mi búsqueda» y «Ver todo el catálogo» ya no abren el teclado. Se conserva la búsqueda anterior cuando corresponde. Tocar el buscador sigue abriendo el teclado.
