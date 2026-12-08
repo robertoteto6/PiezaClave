@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.97');
+  await expect(page.locator('footer')).toContainText('v2.98');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5495,5 +5495,25 @@ for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1280,100,tru
     await expect(toggle).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await slots.allTextContents()).toEqual(before);
+  });
+}
+
+for(const [width,scale,cols] of [[320,100,2],[320,200,1],[900,100,2],[1280,100,4],[1440,200,2]]){
+  test('el montaje deja espacio al modelo a '+width+'px, '+scale+'%',async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
+    const slots=page.getByRole('list',{name:'Piezas de mi PC',exact:true});
+    const cards=slots.locator('.real-slot');
+    const before=await cards.locator('.real-slot-model').allTextContents();
+    expect(before).toHaveLength(8);
+    expect(await slots.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(cols);
+    expect(await cards.evaluateAll(els=>els.every(el=>el.offsetHeight>=44&&el.scrollWidth<=el.clientWidth+1&&el.querySelector('.real-slot-model').scrollWidth<=el.querySelector('.real-slot-model').clientWidth+1))).toBe(true);
+    const gpu=slots.locator('.real-slot[data-type=gpu]');
+    await gpu.press('Enter');
+    await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
+    await expect(gpu).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await cards.locator('.real-slot-model').allTextContents()).toEqual(before);
   });
 }
