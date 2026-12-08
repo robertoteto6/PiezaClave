@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.95');
+  await expect(page.locator('footer')).toContainText('v2.96');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5439,3 +5439,32 @@ test('la entrada al catálogo muestra el alcance y lleva directamente a la búsq
     expect(await slots.allTextContents()).toEqual(before);
   }
 });
+
+for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,200]]){
+  test('las medidas preceden a guardar el montaje a '+width+'px, '+scale+'%',async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
+    const pieces=page.locator('#real-summary-title');
+    const measurements=page.locator('#real-clearances > summary');
+    const saved=page.locator('#real-saved-title');
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    expect(before).toHaveLength(8);
+    expect((await measurements.boundingBox()).y).toBeLessThan((await saved.boundingBox()).y);
+    await pieces.focus();
+    await page.keyboard.press('Tab');
+    await expect(measurements).toBeFocused();
+    expect((await measurements.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Enter');
+    const dimensions=page.getByRole('list',{name:'Medidas de la caja',exact:true});
+    await expect(dimensions).toBeVisible();
+    await expect(dimensions).toHaveAccessibleDescription(/Márgenes nominales/);
+    await page.keyboard.press('Enter');
+    await expect(dimensions).toBeHidden();
+    await page.keyboard.press('Tab');
+    await expect(saved).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await slots.allTextContents()).toEqual(before);
+  });
+}
