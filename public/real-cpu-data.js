@@ -167,6 +167,7 @@ const supplemental = [
   ["AMD","Ryzen 5 5600F","5600F","AM4",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5600f.html",false,"",""],
   ["AMD","Ryzen 5 5500F","5500F","AM4",6,2026,"https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5500f.html",false,"",""],
   ["AMD","Ryzen 7 7700X3D","7700X3D","AM5",8,2026,"https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7700x3d.html",false,"",""],
+  ["AMD","Ryzen 5 7500X3D","7500X3D","AM5",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7500x3d.html",false,"",""],
   ["AMD","Ryzen AI 5 435G","435G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU de 65 W"],
   ["AMD","Ryzen AI 5 440G","440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU de 65 W"],
   ["AMD","Ryzen AI 7 450G","450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU de 65 W"],
@@ -193,7 +194,9 @@ const supplemental = [
   ["AMD","Ryzen AI 5 PRO 440G","PRO 440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen AI 7 PRO 450G","PRO 450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen 7 PRO 8700GE","PRO 8700GE","AM5",8,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-7-pro-8700ge.html",false,"","APU OEM de 35 W (serie PRO)"],
-  ["AMD","Ryzen 5 PRO 8600GE","PRO 8600GE","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600ge.html",false,"","APU OEM de 35 W (serie PRO)"]
+  ["AMD","Ryzen 5 PRO 8600GE","PRO 8600GE","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 8500GE","PRO 8500GE","AM5",6,2024,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-8000-series/amd-ryzen-5-pro-8500ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://www.cpu-compare.com/cpu/amd_ryzen_3_pro_8300ge",false,"","APU OEM de 35 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
