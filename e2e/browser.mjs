@@ -2970,7 +2970,7 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await expect(box.locator('..')).toContainText('B · Equipo AM4');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
-  await expect(diff.locator('#real-diff-checks')).toContainText('Guardado: PC compacto: 0 incompatibilidades, 1 aviso');
+  await expect(diff.locator('#real-diff-checks')).toContainText('A · PC compacto: 1 aviso pendiente');
   await expect(am4).toHaveAttribute('aria-pressed','true');
   await a.selectOption('current');
   await expect(diff.locator('#real-diff-summary')).toHaveText('No cambia ninguna pieza.');
@@ -3010,7 +3010,9 @@ test('la comparación presenta primero las comprobaciones sin cargar ninguna con
   expect(resultsBox.y+resultsBox.height).toBeLessThan(nextBox.y);
   const a=checks.locator('summary').nth(0), b=checks.locator('summary').nth(1);
   await expect(diff.getByRole('heading',{name:'Comprobaciones por montaje',exact:true})).toBeVisible();
-  await expect(b).toContainText('Guardado: Compacto: 0 incompatibilidades, 1 aviso');
+  await expect(a).toHaveText('A · Montaje actual: Sin incidencias');
+  await expect(b).toHaveText('B · Compacto: 1 aviso pendiente');
+  await expect(b.locator('.real-diff-check-outcome')).toHaveAttribute('data-level','warning');
   await diff.getByRole('button',{name:'Invertir A y B',exact:true}).focus();
   await page.keyboard.press('Tab');
   await expect(a).toBeFocused();
@@ -3041,6 +3043,8 @@ test('la comparación distingue incompatibilidades y avisos pendientes de cada m
   const a=checks.nth(0), b=checks.nth(1);
   await a.locator('summary').press('Enter');
   await b.locator('summary').press('Enter');
+  await expect(a.locator('.real-diff-check-outcome')).toHaveAttribute('data-level','issue');
+  await expect(a.locator('.real-diff-check-outcome')).toHaveText('1 incompatibilidad · 1 aviso pendiente');
   const issueList=a.getByRole('list',{name:'Incompatibilidades',exact:true});
   await expect(issueList).toContainText('El procesador y la placa usan zócalos distintos.');
   await expect(a.getByRole('list',{name:'Avisos pendientes',exact:true})).toBeVisible();
@@ -3082,7 +3086,7 @@ test('cambiar un montaje conserva abiertas solo las comprobaciones del que perma
   await chooseB.selectOption('saved:torre');
   await expect(a).toHaveAttribute('open','');
   await expect(b).not.toHaveAttribute('open','');
-  await expect(b.locator('summary')).toContainText('Guardado: Torre');
+  await expect(b.locator('summary')).toContainText('B · Torre');
   await chooseB.selectOption('saved:compacto');
   await expect(b).not.toHaveAttribute('open','');
   await mini.press('Enter');
@@ -3091,7 +3095,7 @@ test('cambiar un montaje conserva abiertas solo las comprobaciones del que perma
   await diff.getByRole('button',{name:'Invertir A y B',exact:true}).press('Enter');
   await expect(a).not.toHaveAttribute('open','');
   await expect(b).toHaveAttribute('open','');
-  await expect(b.locator('summary')).toContainText('Mi montaje actual');
+  await expect(b.locator('summary')).toContainText('B · Montaje actual');
   await expect(mini).toHaveAttribute('aria-pressed','true');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
@@ -4467,7 +4471,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.77');
+  await expect(page.locator('footer')).toContainText('v2.78');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.78 - 8 de diciembre de 2026
+
+- La revisión de montajes A y B muestra solo incompatibilidades y avisos pendientes que existan, en lugar de repetir contadores a cero. Las comprobaciones completas siguen disponibles al abrir cada montaje.
+
 ## v2.77 - 8 de diciembre de 2026
 
 - Los selectores A y B agrupan las copias guardadas y muestran su nombre sin el prefijo repetido «Guardado:», dejando más espacio en pantallas estrechas. Las comprobaciones, la selección y el montaje activo no cambian.

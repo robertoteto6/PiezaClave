@@ -397,8 +397,8 @@ function setupRealCatalog(){
   const diffSummary=$('#real-diff-summary'), diffParts=$('#real-diff-parts'), diffChecks=$('#real-diff-checks');
   const diffNav=$('#real-diff-nav');
   const diffOptions=()=>[
-    {value:'current',name:'Mi montaje actual',shortName:'Montaje actual',state:chosen},
-    ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),name:'Guardado: '+entry.name,shortName:entry.name,state:parseRealBuildCode(entry.code)}))
+    {value:'current',shortName:'Montaje actual',state:chosen},
+    ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),shortName:entry.name,state:parseRealBuildCode(entry.code)}))
   ];
   function updateRealBuildDifferenceOptions(rename=null){
     diffPanel.hidden=diffLink.hidden=realSaved.length===0;
@@ -456,9 +456,15 @@ function setupRealCatalog(){
       const result=node('details'), previous=previousChecks[index];
       result.dataset.build=choice.value;
       if(previous?.dataset.build===choice.value)result.open=previous.open;
-      const issueText=checks.issues.length===1?'1 incompatibilidad':checks.issues.length+' incompatibilidades';
-      const warningText=checks.warnings.length===1?'1 aviso':checks.warnings.length+' avisos';
-      result.append(node('summary',side+' · '+choice.name+': '+issueText+', '+warningText));
+      const status=[];
+      const issueCount=checks.issues.length, warningCount=checks.warnings.length;
+      if(issueCount)status.push(issueCount===1?'1 incompatibilidad':issueCount+' incompatibilidades');
+      if(warningCount)status.push(warningCount===1?'1 aviso pendiente':warningCount+' avisos pendientes');
+      const summary=node('summary');
+      const outcome=node('span',status.join(' · ')||'Sin incidencias','real-diff-check-outcome');
+      outcome.dataset.level=issueCount?'issue':warningCount?'warning':'clear';
+      summary.append(document.createTextNode(side+' · '+choice.shortName+': '),outcome);
+      result.append(summary);
       for(const [kind,label,notes] of [['issue','Incompatibilidades',checks.issues],['warning','Avisos pendientes',checks.warnings]]){
         if(!notes.length)continue;
         const group=node('div','','real-diff-check-group');
