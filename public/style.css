@@ -430,6 +430,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-active-filters-count{padding:1px .55em;border-radius:99px;background:#204139;color:#bceee1;font-variant-numeric:tabular-nums}
 .real-active-filters ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .real-active-filters li{max-width:100%;min-width:0}
+@container real-browser (min-width:36rem){
+  .real-active-filters{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 12px;padding-block:8px}
+  .real-active-filters #real-active-filters-label{flex:0 0 auto;min-block-size:44px;margin:0}
+  .real-active-filters #real-filter-chips{flex:1 1 16rem}
+}
 .real-active-filters .real-filter-chip{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:5px 8px 5px 10px;border:1px solid #526b73;border-radius:8px;max-width:100%;background:#1b2b34;text-align:start}
 .real-active-filters .real-filter-chip:hover{background:#263e47;border-color:#91c7bc}
 .real-filter-chip-copy{display:grid;min-width:0;gap:1px;line-height:1.16;overflow-wrap:anywhere}

@@ -4417,7 +4417,7 @@ test('el resumen señala la holgura exacta, un encaje justo y un exceso',async (
   await expect(clearance).toContainText('Sin margen nominal');
   await expect(catalog.locator('#real-checks')).toContainText('Sin conflictos');
   await search.fill('NH-D15 G2');
-  await catalog.getByRole('button',{name:/Comparar ficha: Noctua NH-D15 G2/}).click();
+  await catalog.getByRole('button',{name:'Comparar ficha: Noctua NH-D15 G2',exact:true}).click();
   await catalog.getByRole('button',{name:'Ver comparación'}).click();
   const row=catalog.getByRole('row',{name:/Espacio nominal en la caja/});
   await expect(row).toContainText('Supera el límite en 9 mm');
@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.93');
+  await expect(page.locator('footer')).toContainText('v2.94');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4947,6 +4947,36 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await filters.press('Enter');
     await expect(search).toHaveValue('RTX');
+    expect(await slots.allTextContents()).toEqual(before);
+  });
+}
+
+for(const width of [320,390,1280,1440])for(const scale of [100,200]){
+  test(`filtros activos legibles a ${width}px, ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await page.locator('#real-slot-gpu').press('Enter');
+    const search=page.locator('#real-search');
+    await search.fill('RTX');
+    const active=page.getByRole('list',{name:'Filtros activos 2',exact:true});
+    const label=page.locator('#real-active-filters-label');
+    const compatibility=active.getByRole('button',{name:/Quitar filtro Compatibilidad/});
+    const query=active.getByRole('button',{name:/Quitar filtro Búsqueda: RTX/});
+    await expect(compatibility).toBeVisible();
+    const [head,chip,list]=await Promise.all([label.boundingBox(),compatibility.boundingBox(),active.boundingBox()]);
+    if(width>=1280&&scale===100){
+      expect(head.x+head.width).toBeLessThan(list.x);
+      expect(Math.abs(head.y-chip.y)).toBeLessThan(2);
+    }else expect(head.y+head.height).toBeLessThan(chip.y);
+    expect(chip.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await query.press('Enter');
+    await expect(search).toHaveValue('');
+    await expect(page.getByRole('button',{name:/Quitar filtro Compatibilidad/})).toBeFocused();
+    await expect(label).toHaveText('Filtros activos 1');
     expect(await slots.allTextContents()).toEqual(before);
   });
 }

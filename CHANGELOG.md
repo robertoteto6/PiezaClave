@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.94 - 8 de diciembre de 2026
+
+- En escritorio, el título de filtros activos queda junto a las opciones para quitarlos, sin ocupar otra fila. En móvil y con texto ampliado se mantiene el diseño adaptable. Quitar un filtro sigue conservando los demás y el montaje.
+
 ## v2.93 - 8 de diciembre de 2026
 
 - Al cambiar una pieza en escritorio, el buscador, «Otra pieza» y «Filtros» caben en la misma fila para llegar antes a las fichas. Al abrirlos, los paneles recuperan todo el ancho; en pantallas estrechas o con texto ampliado se apilan.
