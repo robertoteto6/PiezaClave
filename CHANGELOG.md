@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.96 - 8 de diciembre de 2026
+
+- En la revisión del PC, las medidas de la caja quedan junto a «Tus piezas», antes de los montajes guardados. Se puede consultar el espacio disponible, con sus avisos, sin cambiar el montaje.
+
 ## v2.95 - 8 de diciembre de 2026
 
 - En escritorio, las fichas de alternativas dejan de repetir la categoría que ya aparece en la cabecera. La referencia y el modelo ganan espacio; los avisos siguen visibles y el catálogo general conserva las etiquetas de categoría.

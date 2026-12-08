@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1116">
   <title>PiezaClave | Configurador de PC gaming</title>
-  <link rel="stylesheet" href="/style.css?v=2.95">
-  <script type="module" src="/app.js?v=2.95"></script>
+  <link rel="stylesheet" href="/style.css?v=2.96">
+  <script type="module" src="/app.js?v=2.96"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -405,6 +405,12 @@
               <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <ul id="real-summary" role="list" aria-labelledby="real-summary-title"></ul>
             </details>
+            <details class="real-clearances" id="real-clearances">
+              <summary class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h18v8H3zM7 8v3m5-3v3m5-3v3"/></svg><span class="real-disclosure-copy"><span>Ver qué espacio queda en la caja</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <p class="subtle" id="real-clearances-warning">Márgenes nominales. Comprueba cables, ventiladores y radiadores antes de comprar.</p>
+              <ul id="real-clearance-list" role="list" aria-label="Medidas de la caja" aria-describedby="real-clearances-warning"></ul>
+              <p class="subtle">Margen = límite publicado de la caja menos la medida de la pieza. Si falta un dato, no se calcula.</p>
+            </details>
             <details class="real-saved real-saved-primary" id="real-saved">
               <summary id="real-saved-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="real-disclosure-copy"><span>Mis montajes</span> <span id="real-saved-count" class="real-disclosure-count"></span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <p class="subtle compact" id="real-saved-location">Copias en este navegador.</p>
@@ -448,12 +454,6 @@
               </section>
               <div id="real-diff-nav" class="real-diff-nav" role="group" aria-label="Ir a una pieza que cambia" hidden></div>
               <ul id="real-diff-parts" class="saved-build-list" aria-label="Piezas que cambian"></ul>
-            </details>
-            <details class="real-clearances" id="real-clearances">
-              <summary class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h18v8H3zM7 8v3m5-3v3m5-3v3"/></svg><span class="real-disclosure-copy"><span>Ver qué espacio queda en la caja</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
-              <p class="subtle" id="real-clearances-warning">Márgenes nominales. Comprueba cables, ventiladores y radiadores antes de comprar.</p>
-              <ul id="real-clearance-list" role="list" aria-label="Medidas de la caja" aria-describedby="real-clearances-warning"></ul>
-              <p class="subtle">Margen = límite publicado de la caja menos la medida de la pieza. Si falta un dato, no se calcula.</p>
             </details>
             <details class="real-output" id="real-output">
               <summary id="real-output-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="real-disclosure-copy"><span>Exportar o compartir</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -549,7 +549,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v2.95 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v2.96 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
