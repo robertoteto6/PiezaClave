@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.89 - 8 de diciembre de 2026
+
+- En pantallas amplias, el total del montaje comparte fila con «Guardar o cargar» y «Exportar». Se ve antes lo que viene después sin esconder que faltan precios verificados; con texto ampliado y en móvil se mantiene la distribución en varias filas.
+
 ## v2.88 - 8 de diciembre de 2026
 
 - El configurador carga el catálogo y sus módulos con la versión publicada para que el dominio propio no mezcle una interfaz nueva con fichas antiguas. Los montajes guardados no cambian.

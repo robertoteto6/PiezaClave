@@ -377,6 +377,33 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
   }
 });
 
+test('en ordenador el total y las acciones del montaje quedan en la misma fila cuando caben',async ({page})=>{
+  for(const [width,large] of [[1440,false],[1440,true],[390,false]]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(url+'/#real-builder');
+    if(large)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const price=page.locator('#real-build-price');
+    const save=page.locator('#real-saved-jump');
+    const exportLink=page.locator('#real-output-jump');
+    const parts=page.locator('#real-build-slots .real-slot-model');
+    await expect(parts).toHaveCount(8);
+    const before=await parts.allTextContents();
+    await expect(price).toContainText('Total no disponible');
+    await expect(price).toContainText('No hay precios verificados');
+    const positions=await page.locator('.real-builder-footer').evaluate(el=>{
+      const [price,save,exp]=['#real-build-price','#real-saved-jump','#real-output-jump'].map(s=>el.querySelector(s).getBoundingClientRect());
+      return {oneRow:price.right<save.left&&save.right<exp.left&&Math.abs(save.top-exp.top)<1&&
+        price.top<save.bottom&&price.bottom>save.top, fits:[save,exp].every(b=>b.height>=44&&b.left>=0&&b.right<=innerWidth),
+        overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    expect(positions).toEqual({oneRow:width===1440&&!large,fits:true,overflow:false});
+    await save.focus();
+    await page.keyboard.press('Tab');
+    await expect(exportLink).toBeFocused();
+    expect(await parts.allTextContents()).toEqual(before);
+  }
+});
+
 test('el catálogo y la revisión comparten espacio solo cuando ambas columnas caben',async ({page})=>{
   await page.setViewportSize({width:768,height:900});
   await page.goto(url+'/#catalogo-real');
@@ -4646,7 +4673,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.88');
+  await expect(page.locator('footer')).toContainText('v2.89');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
