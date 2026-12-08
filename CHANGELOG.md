@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.77 - 8 de diciembre de 2026
+
+- Los selectores A y B agrupan las copias guardadas y muestran su nombre sin el prefijo repetido «Guardado:», dejando más espacio en pantallas estrechas. Las comprobaciones, la selección y el montaje activo no cambian.
+
 ## v2.76 - 8 de diciembre de 2026
 
 - La comparación de montajes guardados muestra antes los selectores A y B. El botón de retorno y el aviso breve no cambian las piezas ni la selección al volver.
