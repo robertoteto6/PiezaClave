@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.80 - 8 de diciembre de 2026
+
+- La pieza activa indica desde el montaje a qué página vuelves, por ejemplo «Ver pág. 2». Al iniciar otra búsqueda o volver a la primera página, muestra «Ver alternativas». El nombre accesible indica la acción completa.
+
 ## v2.79 - 8 de diciembre de 2026
 
 - Si vuelves de las alternativas a tu montaje y abres de nuevo la misma pieza, retomas directamente la página que estabas viendo. Conserva búsqueda, filtros y montaje; si estabas en la primera página, te lleva al buscador.
