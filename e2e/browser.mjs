@@ -325,6 +325,40 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   }
 });
 
+test('las fichas juntan las acciones secundarias solo cuando caben en móvil',async ({page})=>{
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    const before=await page.locator('.real-slot-model').allTextContents();
+    await page.locator('#real-slot-gpu').press('Enter');
+    await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
+    const card=page.locator('#real-parts article').first();
+    const compare=card.getByRole('button',{name:/Comparar ficha/});
+    const price=card.getByRole('button',{name:/Comparar precios/});
+    await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
+    const result=await card.evaluate(el=>{
+      const a=el.querySelector('.real-compare-toggle');
+      const b=el.querySelector('.real-price-action');
+      const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+      return {sideBySide: x.right<y.left&&Math.abs(x.top-y.top)<1,
+        fits:[a,b].every(e=>e.offsetWidth>=44&&e.offsetHeight>=44&&
+          e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),
+        overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    expect(result).toEqual({sideBySide:width===390,fits:true,overflow:false});
+    await card.locator('.real-select').focus();
+    await page.keyboard.press('Tab');
+    await expect(compare).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(price).toBeFocused();
+    await price.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(price).toBeFocused();
+    expect(await page.locator('.real-slot-model').allTextContents()).toEqual(before);
+  }
+});
+
 test('el catálogo y la revisión comparten espacio solo cuando ambas columnas caben',async ({page})=>{
   await page.setViewportSize({width:768,height:900});
   await page.goto(url+'/#catalogo-real');
@@ -990,7 +1024,7 @@ test('la revisión abierta por enlace vuelve al buscador sin cambiar el montaje'
   await page.addStyleTag({content:'html {font-size:200% !important}'});
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  await catalog.getByText(/1052 fichas documentadas/).waitFor();
+  await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
   await catalog.getByRole('link',{name:'Volver al catálogo',exact:true}).press('Enter');
   await expect(search).toBeFocused();
   await expect(search).toBeInViewport();
@@ -4594,7 +4628,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.86');
+  await expect(page.locator('footer')).toContainText('v2.87');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

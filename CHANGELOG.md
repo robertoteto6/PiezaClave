@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.87 - 8 de diciembre de 2026
+
+- Las fichas móviles colocan los botones de comparar fichas y precios en una misma fila cuando hay espacio, sin mover «Elegir» ni los avisos. En pantallas estrechas los botones siguen apilados.
+
 ## v2.86 - 8 de diciembre de 2026
 
 - En móvil, tanto arriba como al final del catálogo, el número de página y las flechas caben en una sola fila incluso con texto ampliado. Se mantienen los botones de 44 px y se vuelve a las fichas sin perder la búsqueda.

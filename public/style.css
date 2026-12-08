@@ -541,6 +541,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-card-evidence a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
 .real-card-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(5.35rem,calc((100% - 6px)/2)),100%),1fr));gap:6px}
 .real-card-actions .button{min-height:44px;min-width:0;padding:6px;line-height:1.18;font-size:.8rem;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:540px){
+  .real-card-actions{grid-template-columns:repeat(auto-fit,minmax(min(max(4.4rem,calc((100% - 6px)/2)),100%),1fr))}
+  .real-card-actions .button{padding-inline:4px}
+}
 .real-card-actions .real-select{grid-column:1/-1;background:var(--mint);border-color:var(--mint);color:#11282a;font-weight:780}
 .real-card-actions .real-select:hover:not([aria-pressed=true]){background:#a1f3df;color:#102522}
 .real-card-actions .real-select[aria-pressed=true]{background:#203f3b}
