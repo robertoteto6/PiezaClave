@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.91');
+  await expect(page.locator('footer')).toContainText('v2.92');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4878,6 +4878,37 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
     expect(await slots.allTextContents()).toEqual(before);
   }
 });
+
+for(const width of [320,390,1280,1440])for(const scale of [100,200]){
+  test(`la pieza actual gana sitio al cambiar a ${width}px, ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await page.locator('#real-slot-gpu').press('Enter');
+    const current=page.locator('#real-replace-current'), ref=page.locator('#real-replace-reference');
+    const label=page.locator('.real-current-part > span');
+    const compare=page.locator('#real-replace-compare');
+    const search=page.locator('#real-search');
+    await expect(current).toHaveText(before[1]);
+    await expect(ref).not.toBeEmpty();
+    await expect(search).toBeFocused();
+    const [badge,model,sku,action]=await Promise.all([label.boundingBox(),current.boundingBox(),ref.boundingBox(),compare.boundingBox()]);
+    if(width>=1280&&scale===100){
+      expect(model.x).toBeGreaterThan(badge.x+badge.width);
+      expect(sku.x).toBeCloseTo(model.x,0);
+      expect(action.x).toBeGreaterThan(model.x+model.width);
+    }else expect(model.y).toBeGreaterThanOrEqual(badge.y+badge.height);
+    expect(action.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await compare.press('Enter');
+    await expect(compare).toHaveAttribute('aria-pressed','true');
+    await compare.press('Enter');
+    await expect(compare).toHaveAttribute('aria-pressed','false');
+    expect(await slots.allTextContents()).toEqual(before);
+  });
+}
 
 test('guardar y exportar explican su destino y conservan la navegación de ida y vuelta',async ({page})=>{
   for(const width of [320,390,1440]){
