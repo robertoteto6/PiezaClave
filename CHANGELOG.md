@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.92 - 8 de diciembre de 2026
+
+- Al cambiar una pieza en ordenador, el modelo comparte línea con la etiqueta «Pieza actual». La referencia queda debajo y el botón de comparar a la derecha, con más espacio para el modelo. En móvil o con texto ampliado se mantiene el diseño adaptable.
+
 ## v2.91 - 8 de diciembre de 2026
 
 - Los avisos de compatibilidad de los montajes A y B aparecen en tarjetas lado a lado cuando caben. En pantallas estrechas o con texto ampliado se apilan; cada detalle se sigue abriendo de forma independiente.
