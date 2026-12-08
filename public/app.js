@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=2.99';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=2.99';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.00';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.00';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=2.99';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.00';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -166,7 +166,7 @@ function setupRealCatalog(){
   const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
   let compareIds=[], compareOpen=false, lastComparedCard=null;
-  let replacementType=null, lastSwap=null;
+  let replacementType=null, lastSwap=null, summaryAlternativeOrigin=null;
   const comparison=$('#real-comparison'), comparisonTitle=$('#real-comparison-title');
   const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status'), compareBar=$('#real-compare-bar');
   const differences=$('#real-compare-differences'), differencesLabel=$('#real-compare-differences-label');
@@ -794,6 +794,21 @@ function setupRealCatalog(){
     if(generalAdvancedOpen!==null)advanced.open=generalAdvancedOpen;
     generalAdvancedOpen=null;
   }
+  function updateReplacementBack(defaultHref){
+    const fromSummary=summaryAlternativeOrigin===replacementType&&Boolean(replacementType);
+    replacementBack.setAttribute('href',fromSummary?'#real-summary-title':defaultHref);
+    replacementBack.textContent=fromSummary?'Volver a tus piezas':'Volver a mi PC';
+  }
+  replacementBack.addEventListener('click',event=>{
+    if(!isPlainLinkActivation(event)||!replacementType||summaryAlternativeOrigin!==replacementType)return;
+    const target=document.getElementById('real-summary-alternatives-'+replacementType);
+    if(!target)return;
+    try{history.replaceState(history.state,'','#real-summary-title');}catch{return;}
+    event.preventDefault();
+    $('#real-summary-panel').open=true;
+    target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+    target.focus({preventScroll:true});
+  });
   function showReplacement(current){
     if(replacementType && category.value!==replacementType){
       restoreGeneralAdvanced();
@@ -830,7 +845,7 @@ function setupRealCatalog(){
     if(replacementReference.textContent!==part.reference)replacementReference.textContent=part.reference;
     const title='Cambiar pieza: '+categories[replacementType];
     if(replacementTitle.textContent!==title)replacementTitle.textContent=title;
-    replacementBack.setAttribute('href',backHref);
+    updateReplacementBack(backHref);
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
     replacementUndo.hidden=replacementReview.hidden=!lastSwap;
     if(lastSwap){
@@ -1378,8 +1393,9 @@ function setupRealCatalog(){
       const actions=node('div','','real-summary-actions');
       const alternatives=node('button','Buscar alternativas','button muted real-summary-alternatives');
       alternatives.type='button';
+      alternatives.id='real-summary-alternatives-'+type;
       alternatives.setAttribute('aria-label','Buscar alternativas para '+label);
-      alternatives.addEventListener('click',event=>browseAlternatives(type,event));
+      alternatives.addEventListener('click',event=>browseAlternatives(type,event,{fromSummary:true}));
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
       official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
@@ -1774,9 +1790,11 @@ function setupRealCatalog(){
     return event?.pointerType==='touch'||event?.sourceCapabilities?.firesTouchEvents||
       (!event?.pointerType&&event?.detail>0&&document.defaultView?.matchMedia?.('(pointer:coarse)').matches);
   }
-  function browseAlternatives(type,event){
+  function browseAlternatives(type,event,{fromSummary=false}={}){
+    summaryAlternativeOrigin=fromSummary?type:null;
     const focus={openKeyboard:!isTouchActivation(event)};
     if(replacementType===type&&category.value===type){
+      updateReplacementBack('#'+slotId(type));
       if(page>1)focusCatalogPage();
       else focusCatalogSearch(focus);
       return;

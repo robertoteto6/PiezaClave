@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.00 - 9 de diciembre de 2026
+
+- Al buscar alternativas desde «Tus piezas», un enlace devuelve a la misma ficha de la revisión. Si entras desde «Monta tu PC», sigues volviendo a la tarjeta del montaje. No cambia la selección ni se pierde la búsqueda.
+
 ## v2.99 - 9 de diciembre de 2026
 
 - En «Tus piezas», las acciones de cada ficha se reúnen en una fila cuando caben. Buscar alternativas, consultar la ficha oficial y comparar ofertas siguen disponibles; en pantallas estrechas o con letras ampliadas se conservan varias filas.

@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.99');
+  await expect(page.locator('footer')).toContainText('v3.00');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5543,9 +5543,39 @@ for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1440,100,tru
     expect(before).toHaveLength(8);
     await change.press('Enter');
     await expect(page.locator('#real-search')).toBeFocused();
-    await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
-    await expect(page.locator('#real-build-slots .real-slot[data-type=cpu]')).toBeFocused();
+    await page.getByRole('link',{name:'Volver a tus piezas',exact:true}).press('Enter');
+    await expect(change).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await slots.allTextContents()).toEqual(before);
+  });
+}
+
+for(const [width,scale] of [[320,200],[1440,100]]){
+  test('volver de alternativas devuelve a la acción de la pieza a '+width+'px, '+scale+'%',async ({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await page.locator('#real-summary-title').press('Enter');
+    const summaryGpu=page.getByRole('button',{name:'Buscar alternativas para Tarjeta gráfica',exact:true});
+    await summaryGpu.press('Enter');
+    const search=page.locator('#real-search');
+    await search.fill('RTX 5070');
+    // La búsqueda vuelve a renderizar las fichas del resumen.
+    const back=page.getByRole('link',{name:'Volver a tus piezas',exact:true});
+    await expect(back).toHaveAttribute('href','#real-summary-title');
+    await back.press('Enter');
+    await expect(summaryGpu).toBeFocused();
+    expect(await summaryGpu.evaluate(el=>document.querySelector('.real-entry-links').getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1)).toBe(true);
+    await expect(search).toHaveValue('RTX 5070');
+    const gpu=page.locator('#real-build-slots .real-slot[data-type=gpu]');
+    await gpu.press('Enter');
+    await expect(back).toBeHidden();
+    await expect(search).toHaveValue('RTX 5070');
+    await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
+    await expect(gpu).toBeFocused();
+    expect(await slots.allTextContents()).toEqual(before);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });
 }
