@@ -64,7 +64,7 @@ const wd=name=>'https://documents.sandisk.com/content/dam/asset-library/es_es/as
 const asusB760='https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI_D4/E21224_TUF_GAMING_B760-PLUS_WIFI_D4_UM_WEB.pdf';
 const asusB650='https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-F_GAMING_WIFI/E21240_ROG_STRIX_B650E-F_GAMING_WIFI_UM_V2_WEB.pdf';
 const t500='https://uk.crucial.com/content/dam/crucial/ssd-products/t500/flyers/b2c/crucial-T500-b2c-product-flyer-en_combination.pdf#page=2';
-const t700='https://www.crucial.com/content/dam/crucial/ssd-products/t700/flyers/product/b2c/crucial-t700-b2c-product-flyer-en.pdf#page=2';
+const t700='https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/5155009003ff4a289a0a84d361ec76e2/crucial-t700-ssd-1tb-data-sheet-1';
 const p3plus='https://eu.crucial.com/content/dam/crucial/ssd-products/p3-plus/flyers/b2c/crucial-p3plus-productflyer-consumer.pdf#page=2';
 const fire530='https://www.seagate.com/files/www-content/datasheets/pdfs/firecuda-530-ssd-DS2059-3-2112ES-es_ES.pdf#page=2';
 const fire540='https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/firecuda-540-ssd/firecuda-540-ssd-DS2120-2-2304-en_US.pdf#page=3';
@@ -271,6 +271,14 @@ export default [
   ramMeasured('gskill-ripjaws-s5-32-6000-cl30','G.Skill','Ripjaws S5 32 GB DDR5-6000 CL30','F5-6000J3040F16GX2-RS5K','https://www.gskill.com/products/4/165/377/Ripjaws-S5-DDR5-Intel-XMP','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30',32,2,33,6000,30,['XMP 3.0']),
   ramMeasured('gskill-ripjaws-s5-32-6400-cl32','G.Skill','Ripjaws S5 32 GB DDR5-6400 CL32','F5-6400J3239G16GX2-RS5K','https://www.gskill.com/search?keywords=F5-6400J3239G16GX2-RS5K','DDR5','2 × 16 GB · DDR5 · 6400 MT/s CL32',32,2,33,6400,32,['XMP 3.0']),
   ramMeasured('gskill-ripjaws-s5-64-6400-cl32','G.Skill','Ripjaws S5 64 GB DDR5-6400 CL32','F5-6400J3239G32GX2-RS5K','https://www.gskill.com/search?keywords=F5-6400J3239G32GX2-RS5K','DDR5','2 × 32 GB · DDR5 · 6400 MT/s CL32',64,2,33,6400,32,['XMP 3.0']),
+  // Sexta tanda: kits DDR5 de gama alta y DDR5-7200 (revisión 2026-12-08).
+  // Altura no publicada por Corsair para este SKU: sin altura medida, la ficha no afirma holgura de RAM. Distribuidores indican 56,75 mm (Canada Computers) y la ficha de Corsair da 2,26 pulgadas (57,4 mm) como dimensión del embalaje/producto; valores no coincidentes, se omite la altura.
+  ram('corsair-dominator-titanium-rgb-32-6000-cl30','Corsair','DOMINATOR TITANIUM RGB 32 GB DDR5-6000 CL30','CMP32GX5M2B6000C30','https://www.corsair.com/uk/en/p/memory/cmp32gx5m2b6000c30/dominator-titanium-rgb-2x16gb-ddr5-dram-6000mt-s-cl30-intel-xmp-memory-kit-cmp32gx5m2b6000c30','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30 · XMP 3.0'),
+  ramMeasured('patriot-viper-venom-32-6000-cl30','Patriot','Viper Venom 32 GB DDR5-6000 CL30','PVV532G600C30K','https://patriot-cms-media.sgp1.cdn.digitaloceanspaces.com/Product_Sheet_Viper_Venom_V26_Q3a_b76ebb043d.pdf','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30',32,2,43,6000,30,['XMP 3.0','EXPO']),
+  // Altura 44 mm según FAQ oficial de G.Skill (Trident Z5 RGB: 44 mm); Canada Computers indica 44 mm para este SKU.
+  ramMeasured('gskill-trident-z5-rgb-64-6000-cl30','G.Skill','Trident Z5 RGB 64 GB DDR5-6000 CL30','F5-6000J3040G32GX2-TZ5RK','https://www.gskill.com/search?keywords=F5-6000J3040G32GX2-TZ5RK','DDR5','2 × 32 GB · DDR5 · 6000 MT/s CL30',64,2,44,6000,30,['XMP 3.0']),
+  kit('kingston-fury-renegade-32-7200-cl38','FURY Renegade 32 GB DDR5-7200 CL38','KF572C38RSK2-32','KF572C38RSK2-32','DDR5',32,2,7200,38,39.2,['XMP 3.0']),
+  ramMeasured('teamgroup-delta-rgb-64-6000-cl38','TeamGroup','T-FORCE DELTA RGB Black 64 GB DDR5-6000 CL38','FF3D564G6000HC38ADC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf#page=4','DDR5','2 × 32 GB · DDR5 · 6000 MT/s CL38',64,2,46.1,6000,38,['XMP 3.0']),
 
   ssd('samsung-970-evo-250gb','Samsung','970 EVO 250 GB','MZ-V7E250BW','https://images.samsung.com/is/content/samsung/p5/at/pdf/display_datenblaetter/Datenblatt_SSD_970_EVO.PDF#page=2','250 GB','3.0 ×4',2018),
   ssd('samsung-970-evo-1tb','Samsung','970 EVO 1 TB','MZ-V7E1T0BW','https://images.samsung.com/is/content/samsung/p5/at/pdf/display_datenblaetter/Datenblatt_SSD_970_EVO.PDF#page=2','1 TB','3.0 ×4',2018),
@@ -454,6 +462,13 @@ export default [
   board('msi-pro-b760m-p-ddr4','MSI','PRO B760M-P DDR4',msi('PRO-B760M-P-DDR4'),'LGA1700','DDR4','mATX',[2242,2260,2280],2023,false,undefined,4,[2242,2260,2280],4),
   board('msi-pro-b760m-a-wifi-ddr4','MSI','PRO B760M-A WIFI DDR4',msi('PRO-B760M-A-WIFI-DDR4'),'LGA1700','DDR4','mATX',[2242,2260,2280],2023,false,undefined,4,[2242,2260,2280],4),
   board('asus-prime-h610m-a-wifi-d4','ASUS','PRIME H610M-A WIFI D4','https://www.asus.com/motherboards-components/motherboards/prime/prime-h610m-a-wifi-d4/techspec/','LGA1700','DDR4','mATX',[2242,2260,2280],undefined,false,undefined,4,undefined,2),
+  // Sexta tanda: placas B850/B860/X870/B650 (revisión 2026-12-08).
+  board('asus-rog-strix-b850-f-gaming-wifi','ASUS','ROG STRIX B850-F GAMING WIFI',rog('b850-f-gaming-wifi'),'AM5','DDR5','ATX',[2242,2260,2280,22110],2025,false,undefined,2,undefined,4),
+  board('msi-mag-b850-tomahawk-max-wifi','MSI','MAG B850 TOMAHAWK MAX WIFI',msi('MAG-B850-TOMAHAWK-MAX-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],2025,false,undefined,4,undefined,4),
+  board('gigabyte-x870-aorus-elite-wifi7','Gigabyte','X870 AORUS ELITE WIFI7 (rev. 1.2)',giga('X870-AORUS-ELITE-WIFI7-rev-12'),'AM5','DDR5','ATX',[2280,2580,22110,25110],2024,false,undefined,4,undefined,4),
+  board('asus-tuf-b860m-plus-wifi','ASUS','TUF GAMING B860M-PLUS WIFI','https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b860m-plus-wifi/techspec/','LGA1851','DDR5','mATX',[2242,2260,2280],2025,false,undefined,4,undefined,4),
+  board('msi-b650-gaming-plus-wifi','MSI','B650 GAMING PLUS WIFI',msi('B650-GAMING-PLUS-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],undefined,false,undefined,4,undefined,4),
+  board('gigabyte-b850-eagle-wifi6e','Gigabyte','B850 EAGLE WIFI6E (rev. 1.x)','https://www.aorus.com/motherboards/B850-EAGLE-WIFI6E-rev-1x/specification','AM5','DDR5','ATX',[2280,22110],2025,false,undefined,4,undefined,4),
   profiledDdr5('corsair-vengeance-rgb-32-6000-cl30','Corsair','VENGEANCE RGB 32 GB DDR5-6000 CL30','CMH32GX5M2B6000Z30K','https://www.corsair.com/us/en/p/memory/cmh32gx5m2b6000z30k/vengeance-rgb-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-intel-xmp-memory-kit-cmh32gx5m2b6000z30k',32,2,30,44,['EXPO','XMP 3.0']),
   profiledDdr5('corsair-vengeance-rgb-64-6000-cl30','Corsair','VENGEANCE RGB 64 GB DDR5-6000 CL30','CMH64GX5M2B6000Z30','https://www.corsair.com/us/en/p/memory/cmh64gx5m2b6000z30/vengeance-rgb-64gb-2x32gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-kit-cmh64gx5m2b6000z30',64,2,30,44,['EXPO','XMP 3.0']),
   profiledDdr5('corsair-vengeance-64-6000-cl30','Corsair','VENGEANCE 64 GB DDR5-6000 CL30','CMK64GX5M2B6000Z30','https://www.corsair.com/eu/en/p/memory/cmk64gx5m2b6000z30/vengeance-64gb-2x32gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-kit-cmk64gx5m2b6000z30',64,2,30,35,['EXPO','XMP 3.0']),
@@ -500,4 +515,11 @@ export default [
   ssd('lexar-nm790-1tb','Lexar','NM790 1 TB','LNM790X001T-RNNNG','https://resources.lexar.com/download/1048/documents/13165/lexar-productsheet-ssd-nm790-en-202410.pdf','1 TB','4.0'),
   ssd('samsung-980-pro-2tb','Samsung','980 PRO 2 TB','MZ-V8P2T0BW',samsung('MZ-V8P2T0BW'),'2 TB','4.0',2020),
   ssd('seagate-firecuda-530-4tb','Seagate','FireCuda 530 4 TB','ZP4000GM30013',fire530,'4 TB','4.0',2021),
+  // Sexta tanda: gama de entrada NV2, Crucial P3 Gen3, 990 EVO y FireCuda 530 500 GB (revisión 2026-12-08).
+  ssd('kingston-nv2-1tb','Kingston','NV2 1 TB','SNV2S/1000G',kpdf('SNV2S_en'),'1 TB','4.0',2022),
+  ssd('kingston-nv2-2tb','Kingston','NV2 2 TB','SNV2S/2000G',kpdf('SNV2S_en'),'2 TB','4.0',2022),
+  ssd('crucial-p3-1tb','Crucial','P3 1 TB','CT1000P3SSD8','https://www.digitec.ch/Files/6/6/1/6/2/3/1/3/crucial-p3-productflyer-consumer.pdf','1 TB','3.0',2022),
+  part('samsung-990-evo-1tb','ssd','Samsung','990 EVO 1 TB','MZ-V9E1T0BW',samsung('MZ-V9E1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-2tb','ssd','Samsung','990 EVO 2 TB','MZ-V9E2T0BW',samsung('MZ-V9E2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  ssd('seagate-firecuda-530-500gb','Seagate','FireCuda 530 500 GB','ZP500GM30013',fire530,'500 GB','4.0',2021),
 ];
