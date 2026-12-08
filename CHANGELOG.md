@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.91 - 8 de diciembre de 2026
+
+- Los avisos de compatibilidad de los montajes A y B aparecen en tarjetas lado a lado cuando caben. En pantallas estrechas o con texto ampliado se apilan; cada detalle se sigue abriendo de forma independiente.
+
 ## v2.90 - 8 de diciembre de 2026
 
 - Al comparar montajes, el número de piezas que cambian queda junto a «Invertir A y B». Si no caben en una fila, se apilan sin ocultar el resultado ni los avisos.

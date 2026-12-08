@@ -658,8 +658,9 @@ details[open]>.real-disclosure-toggle .real-disclosure-chevron{transform:rotate(
 .real-diff-side dd small{display:block;margin:4px 0 0;color:#bac9d3;font:500 .84em/1.3 var(--mono)}
 .real-diff-review{margin-block:8px 12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#111b23}
 .real-diff-review h4{margin:0 0 4px;font-size:.88rem;overflow-wrap:anywhere}
-#real-diff-checks>details+details{border-top:1px solid var(--line)}
-#real-diff-checks>details{font-size:.84rem}
+#real-diff-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr));align-items:start;gap:6px}
+#real-diff-checks>details{min-inline-size:0;margin:0;padding:0 7px;border:1px solid #53697c;border-block-start:2px solid #7da8d1;border-radius:7px;background:#1a2936;font-size:.84rem}
+#real-diff-checks>details:nth-child(2){border-color:#487166;border-block-start-color:#77ad9d;background:#182e2c}
 #real-diff-checks summary{min-height:44px;padding-block:8px}
 #real-diff-checks summary,#real-diff-checks ul{overflow-wrap:anywhere}
 #real-diff-checks .real-diff-check-outcome{margin-inline-start:0;color:var(--sub);font-weight:650}
