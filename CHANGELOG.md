@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.75 - 7 de diciembre de 2026
+
+- Las medidas de la caja aparecen antes, con el aviso de cables, ventiladores y radiadores encima de la lista. La explicación del cálculo queda debajo; los conflictos y datos que faltan siguen identificados en cada medida.
+
 ## v2.74 - 7 de diciembre de 2026
 
 - La comparación técnica llega antes a la tabla con un aviso más breve y el control «Solo diferencias». Se mantienen el nombre accesible completo y las fichas marcadas, sin cambiar el montaje.
