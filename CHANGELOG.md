@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.88 - 8 de diciembre de 2026
+
+- El configurador carga el catálogo y sus módulos con la versión publicada para que el dominio propio no mezcle una interfaz nueva con fichas antiguas. Los montajes guardados no cambian.
+
 ## v2.87 - 8 de diciembre de 2026
 
 - Las fichas móviles colocan los botones de comparar fichas y precios en una misma fila cuando hay espacio, sin mover «Elegir» ni los avisos. En pantallas estrechas los botones siguen apilados.

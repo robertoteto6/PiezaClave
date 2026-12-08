@@ -11,6 +11,24 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
+test('el catálogo no depende de módulos sin versión que podrían seguir en caché',async ({page})=>{
+  const requested=[];
+  await page.route(/\.js(?:\?[^#]*)?$/,route=>{
+    const resource=new URL(route.request().url());
+    const revision=resource.searchParams.get('v');
+    requested.push({path:resource.pathname,revision});
+    return revision?route.continue():route.abort();
+  });
+  await page.goto(url+'/#real-builder');
+  await expect(page.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
+  const app=new URL(await page.locator('script[type=module]').getAttribute('src'),url);
+  const revisions=new Set(requested.map(entry=>entry.revision));
+  expect(revisions).toEqual(new Set([app.searchParams.get('v')]));
+  for(const data of ['cpu','gpu','platform','enclosure']){
+    expect(requested.some(entry=>entry.path==='/real-'+data+'-data.js')).toBe(true);
+  }
+});
+
 test('el contador une intervalo y total y se actualiza al navegar o buscar',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const status=page.locator('#real-results');
@@ -4502,7 +4520,7 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   });
   rows.push({...rows.find(row=>row.productId===target),merchantId:'test-two',merchant:'Comercio de prueba B',
     url:'https://test-two.example/ssd',shippingCents:null,expiresAt:iso(3600000)});
-  await page.route('**/price-data.js',r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
+  await page.route(/\/price-data\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
   await page.goto(url);
   const price=page.locator('#real-build-price');
   await expect(price).toContainText('Estimación del montaje: 831,92');
@@ -4628,7 +4646,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.87');
+  await expect(page.locator('footer')).toContainText('v2.88');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
