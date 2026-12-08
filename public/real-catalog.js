@@ -4,7 +4,7 @@ import gpuData from './real-gpu-data.js';
 import platformData,{boardCpuEvidence} from './real-platform-data.js';
 import enclosureData from './real-enclosure-data.js';
 import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js';
-export const realCheckedOn='2026-12-03';
+export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year)=>({id,type,brand,model,reference,source,spec,summary,...(year?{year}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
