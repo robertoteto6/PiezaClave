@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.99 - 9 de diciembre de 2026
+
+- En «Tus piezas», las acciones de cada ficha se reúnen en una fila cuando caben. Buscar alternativas, consultar la ficha oficial y comparar ofertas siguen disponibles; en pantallas estrechas o con letras ampliadas se conservan varias filas.
+
 ## v2.98 - 8 de diciembre de 2026
 
 - «Piezas de mi PC» muestra cuatro tarjetas por fila solo cuando hay ancho suficiente. En una ventana de ordenador más estrecha o con texto ampliado pasa a dos, para leer los modelos y sus avisos sin apretarlos. En móvil conserva su ajuste de una o dos columnas.
