@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.81 - 8 de diciembre de 2026
+
+- La revisión de un montaje completo muestra antes sus conflictos y las comprobaciones pendientes: omite el recuento redundante de ocho categorías y mantiene todos los avisos y sus acciones.
+
 ## v2.80 - 8 de diciembre de 2026
 
 - La pieza activa indica desde el montaje a qué página vuelves, por ejemplo «Ver pág. 2». Al iniciar otra búsqueda o volver a la primera página, muestra «Ver alternativas». El nombre accesible indica la acción completa.
