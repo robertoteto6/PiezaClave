@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.94');
+  await expect(page.locator('footer')).toContainText('v2.95');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4977,6 +4977,32 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     await expect(search).toHaveValue('');
     await expect(page.getByRole('button',{name:/Quitar filtro Compatibilidad/})).toBeFocused();
     await expect(label).toHaveText('Filtros activos 1');
+    expect(await slots.allTextContents()).toEqual(before);
+  });
+}
+
+for(const width of [1280,1440])for(const scale of [100,200]){
+  test(`fichas de alternativas sin categoría repetida a ${width}px, ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    const search=page.locator('#real-search');
+    await page.locator('#real-slot-gpu').press('Enter');
+    await expect(search).toBeFocused();
+    await search.fill('DUAL-RTX5070-O12G');
+    const card=page.locator('#real-parts article').filter({has:page.getByRole('heading',{name:'ASUS Dual GeForce RTX 5070 12 GB OC',exact:true})});
+    const category=card.locator('.real-card-category'), reference=card.locator('.real-card-reference');
+    await expect(category).toHaveText('Tarjeta gráfica');
+    expect(await category.evaluate(el=>el.offsetWidth)).toBe(1);
+    await expect(reference).toContainText('DUAL-RTX5070-O12G');
+    await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
+    expect((await card.getByRole('button',{name:/Elegir ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await page.locator('#real-replace-all').press('Enter');
+    await search.fill('DUAL-RTX5070-O12G');
+    expect(await category.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
     expect(await slots.allTextContents()).toEqual(before);
   });
 }

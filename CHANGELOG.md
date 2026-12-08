@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.95 - 8 de diciembre de 2026
+
+- En escritorio, las fichas de alternativas dejan de repetir la categoría que ya aparece en la cabecera. La referencia y el modelo ganan espacio; los avisos siguen visibles y el catálogo general conserva las etiquetas de categoría.
+
 ## v2.94 - 8 de diciembre de 2026
 
 - En escritorio, el título de filtros activos queda junto a las opciones para quitarlos, sin ocupar otra fila. En móvil y con texto ampliado se mantiene el diseño adaptable. Quitar un filtro sigue conservando los demás y el montaje.
