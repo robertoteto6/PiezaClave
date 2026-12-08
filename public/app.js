@@ -1265,7 +1265,7 @@ function setupRealCatalog(){
         review.addEventListener('click',()=>openSlotReview(review));
         foot.append(arrow);
         change.append(head,node('strong','','real-slot-model'),foot);
-        change.addEventListener('click',()=>browseAlternatives(type));
+        change.addEventListener('click',event=>browseAlternatives(type,event));
         item.append(change,review);
         buildSlots.append(item);
       }
@@ -1370,7 +1370,7 @@ function setupRealCatalog(){
       const alternatives=node('button','Buscar alternativas','button muted real-summary-alternatives');
       alternatives.type='button';
       alternatives.setAttribute('aria-label','Buscar alternativas para '+label);
-      alternatives.addEventListener('click',()=>browseAlternatives(type));
+      alternatives.addEventListener('click',event=>browseAlternatives(type,event));
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
       official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
@@ -1406,7 +1406,7 @@ function setupRealCatalog(){
         const button=node('button',categories[type],'button muted');
         button.type='button';
         button.setAttribute('aria-label','Ver alternativas de '+categories[type]);
-        button.addEventListener('click',()=>browseAlternatives(type));
+        button.addEventListener('click',event=>browseAlternatives(type,event));
         actions.append(button);
       }
       const shortcut=clearanceShortcut(clearance);
@@ -1744,24 +1744,29 @@ function setupRealCatalog(){
     const dock=$('.real-entry-links');
     return (parseFloat(view.getComputedStyle(dock).top)||0)+dock.getBoundingClientRect().height+8;
   }
-  function focusCatalogSearch(){
+  function focusCatalogSearch({openKeyboard=true}={}){
     const view=document.defaultView;
-    if(!view){search.focus();return;}
+    const target=openKeyboard?search:$('#real-search-visible-label');
+    if(!view){target.focus();return;}
     const gap=8;
     const top=resultsDockOffset(view);
     const panel=replacementPanel.getBoundingClientRect();
     const field=search.getBoundingClientRect();
     const label=search.labels[0]?.getBoundingClientRect()??field;
-    // Keep the installed part in sight if the panel and search fit together.
-    const start=!replacementPanel.hidden&&field.bottom-panel.top<=view.innerHeight-top-gap?panel.top:label.top;
+    // Touch starts at search so the first cards are closer; keyboard entry keeps the current part in view.
+    const start=openKeyboard&&!replacementPanel.hidden&&field.bottom-panel.top<=view.innerHeight-top-gap?panel.top:label.top;
     view.scrollBy({top:start-top,behavior:'instant'});
-    search.focus({preventScroll:true});
+    target.focus({preventScroll:true});
   }
-  backToSearch.addEventListener('click',focusCatalogSearch);
-  function browseAlternatives(type){
+  backToSearch.addEventListener('click',()=>focusCatalogSearch());
+  function browseAlternatives(type,event){
+    // Touch opens the catalog without focusing an editable field. Keyboard navigation is unchanged.
+    const touch=event?.pointerType==='touch'||event?.sourceCapabilities?.firesTouchEvents||
+      (!event?.pointerType&&event?.detail>0&&document.defaultView?.matchMedia?.('(pointer:coarse)').matches);
+    const focus={openKeyboard:!touch};
     if(replacementType===type&&category.value===type){
       if(page>1)focusCatalogPage();
-      else focusCatalogSearch();
+      else focusCatalogSearch(focus);
       return;
     }
     if(replacementType)alternativeDrafts.set(replacementType,readCatalogDraft());
@@ -1779,7 +1784,7 @@ function setupRealCatalog(){
     applyAlternativeDraft(type);
     showParts();
     if(page>1)focusCatalogPage();
-    else focusCatalogSearch();
+    else focusCatalogSearch(focus);
   }
   returnToCatalog.addEventListener('click',()=>{
     if(!replacementType||!generalCatalogDraft)return;

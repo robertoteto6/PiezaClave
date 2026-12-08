@@ -1,8 +1,16 @@
 # Cambios de PiezaClave
 
+## v2.82 - 8 de diciembre de 2026
+
+- En móvil, el botón «Revisar» ocupa solo el espacio que necesita y deja más anchura a los avisos de compatibilidad. Se conservan el tamaño táctil y la navegación con teclado.
+
 ## v2.81 - 8 de diciembre de 2026
 
 - La revisión de un montaje completo muestra antes sus conflictos y las comprobaciones pendientes: omite el recuento redundante de ocho categorías y mantiene todos los avisos y sus acciones.
+
+- Al tocar «Cambiar» se muestran las alternativas sin abrir el teclado. El buscador sigue a un toque.
+- El catálogo móvil muestra dos fichas por fila cuando caben y vuelve a una con texto ampliado.
+- La versión pública, el paquete y el archivo de bloqueo se verifican juntos.
 
 ## v2.80 - 8 de diciembre de 2026
 
