@@ -755,6 +755,12 @@ footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding
 #share-fallback{width:100%;margin-top:5px;padding:7px;background:#10171e;color:#f2f3ee;border:1px solid var(--line);border-radius:6px}
 .real-build-price{margin:8px 0 0;font-size:.81rem;line-height:1.45;color:var(--sub)}
 .real-build-price strong{color:inherit}
+@container real-workspace (min-width:60rem){
+  .real-builder-footer{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:center;gap:14px;padding-block-start:10px;border-block-start:1px solid var(--line)}
+  .real-builder-footer .real-build-price{margin:0;min-inline-size:0;overflow-wrap:anywhere}
+  .real-builder-footer .real-build-price strong{display:block;color:#e3edf3;font-size:.88rem}
+  .real-builder-footer .real-builder-tools{margin:0;padding:0;border:0}
+}
 .real-price-state{display:block;color:var(--sub);font-size:.77rem;line-height:1.35}
 
 .real-price-dialog,.real-rename-dialog{width:min(42rem,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:clamp(12px,4vw,25px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;overflow-wrap:anywhere}
