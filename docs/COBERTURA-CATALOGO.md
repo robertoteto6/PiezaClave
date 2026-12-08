@@ -10,14 +10,14 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Procesadores | 398 | 362 | 36 | 144 | 134 | 118 | 2 | AMD, Intel |
-| Tarjetas gráficas | 209 | 121 | 88 | 34 | 49 | 74 | 52 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
-| Placas base | 68 | 66 | 2 | 9 | 4 | 14 | 41 | ASRock, ASUS, Gigabyte, MSI |
-| Memoria RAM | 46 | 46 | 0 | 1 | 0 | 3 | 42 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
-| Almacenamiento | 155 | 155 | 0 | 31 | 30 | 17 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 55 | 52 | 3 | 1 | 0 | 17 | 37 | ASUS, be quiet!, Cooler Master, Corsair, Lian Li, MSI, Seasonic, Super Flower |
-| Cajas | 56 | 52 | 4 | 0 | 7 | 20 | 29 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
-| Disipadores | 65 | 64 | 1 | 3 | 8 | 14 | 40 | ARCTIC, be quiet!, Cooler Master, DeepCool, ID-COOLING, Noctua, NZXT, Thermalright |
+| Procesadores | 400 | 364 | 36 | 144 | 134 | 120 | 2 | AMD, Intel |
+| Tarjetas gráficas | 222 | 134 | 88 | 34 | 49 | 87 | 52 | AMD, ASRock, ASUS, Gigabyte, Intel, MSI, NVIDIA, Palit, PNY, PowerColor, Sapphire, XFX, Zotac |
+| Placas base | 80 | 78 | 2 | 9 | 4 | 26 | 41 | ASRock, ASUS, Gigabyte, MSI |
+| Memoria RAM | 53 | 53 | 0 | 1 | 0 | 3 | 49 | ADATA, Corsair, Crucial, G.Skill, Kingston, Patriot, TeamGroup |
+| Almacenamiento | 167 | 167 | 0 | 31 | 34 | 25 | 77 | ADATA, Corsair, Crucial, Kingston, Lexar, Patriot, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Fuentes | 61 | 58 | 3 | 1 | 2 | 21 | 37 | ASUS, be quiet!, Cooler Master, Corsair, Lian Li, MSI, Seasonic, Super Flower |
+| Cajas | 61 | 57 | 4 | 0 | 8 | 23 | 30 | be quiet!, Cooler Master, Corsair, Fractal Design, Lian Li, Montech, NZXT, Phanteks |
+| Disipadores | 69 | 68 | 1 | 3 | 9 | 15 | 42 | ARCTIC, be quiet!, Cooler Master, Corsair, DeepCool, ID-COOLING, Lian Li, Noctua, NZXT, Thermalright |
 
 <!-- coverage:end -->
 
@@ -145,6 +145,14 @@ El buscador favorece la referencia exacta, también si se escribe sin guiones o 
 ## Filtro según el montaje
 
 Elige **Sin conflictos ni avisos** para mostrar solo fichas seleccionables que pasan las reglas de la categoría de forma aislada. **Sin conflictos (con avisos)** mantiene las fichas con comprobaciones pendientes, pero oculta los conflictos detectados y las fichas solo informativas. El cálculo quita temporalmente la pieza del mismo tipo y prueba la alternativa, sin cambiar tu selección ni confundir conflictos que ya afectan a otras categorías. Por ejemplo, una gráfica de dos conectores de ocho pines no aparece si el número de cables de la fuente no está documentado. Elige el modo que permite avisos para consultar esos datos, o **Todas las fichas** para incluir también incompatibles e informativas. La comprobación no reemplaza BIOS/QVL, límites del ensamblador ni la revisión física.
+
+## Ampliación de diciembre de 2026: 61 referencias actuales
+
+Se añaden 61 referencias verificadas contra la ficha oficial del fabricante o su documentación publicada: 2 procesadores, 13 gráficas, 12 placas, 7 kits de RAM, 12 SSD, 6 fuentes, 5 cajas y 4 refrigeraciones. Los procesadores son los [Intel Core Ultra 3 205](https://www.intel.com/content/www/us/en/products/sku/244599/intel-core-ultra-3-processor-205-12m-cache-up-to-4-90-ghz/specifications.html) y [Core Ultra 5 235A](https://www.intel.com/content/www/us/en/products/sku/246033/intel-core-ultra-5-processor-235a-22m-cache-up-to-5-00-ghz/specifications.html); Intel retiró las páginas de especificaciones, así que los datos se apoyan en sus documentos oficiales (MDDS y métricas de aplicación). Las gráficas cubren RTX 50 de ASUS, Gigabyte y MSI, RX 9070 XT y RX 9060 XT de Sapphire y ASUS, y la [ASRock Arc B570 Challenger](https://www.asrock.com/Graphics-Card/Intel/Intel%20Arc%20B570%20Challenger%2010GB%20OC/index.asp). Las placas son B850, B860, X870 y Z890 de ASUS, MSI, Gigabyte y ASRock, con las ranuras M.2 y SATA verificadas modelo a modelo. Los SSD incluyen [Samsung 9100 PRO](https://www.samsung.com/es/memory-storage/nvme-ssd/9100-pro-1tb-nvme-pcie-5-0-m-2-mz-vap1t0bw/) y 990 PRO de 4 TB, [Crucial T705](https://www.crucial.com/ssd/t705/CT1000T705SSD3) y P310, Kingston KC3000 y FURY Renegade, y [WD_BLACK SN7100](https://www.westerndigital.com/en-ie/products/internal-drives/wd-black-sn7100-nvme-ssd). Las fuentes son ATX 3.x de 850 a 1300 W; las cajas son Fractal North, Lian Li O11 Vision, Corsair 3500X ARGB, Phanteks XT Pro Ultra y Montech King 95; las refrigeraciones son cuatro AIO de 360 mm.
+
+Quedan fuera de esta tanda, por no verificables o inexistentes: la MSI Radeon RX 9070 XT GAMING TRIO OC (MSI no fabrica GPU RDNA 4 esta generación), el Seagate FireCuda 540 de 4 TB (la ficha oficial solo enumera 1 y 2 TB), la Seasonic PRIME TX-1000 ATX 3.1 (la serie ATX 3.1 solo tiene 1300 y 1600 W), la ASUS ROG Strix 1000W Gold (las fuentes de ASUS se contradicen en longitud y conectores), los Intel Core Ultra 5 235F/245F/285F (no existen) y los Ryzen 5 9600X3D y Ryzen 7 9700X3D (sin lanzamiento oficial). Las referencias corregidas durante la revisión son: be quiet! Dark Power 13 1000 W es BN335 (BN630 es la Pure Power 11 CM 700 W), Fractal North TG es FD-C-NOR1C-02, Corsair 3500X ARGB es CC-9011278-WW, Cooler Master V850 SFX ATX 3.0 es MPY-8501-SFHAGV-3U1, ARCTIC Liquid Freezer III Pro 360 es ACFRE00180A y Corsair iCUE LINK H150i LCD es CW-9061008-WW.
+
+Tres fuentes no son la página de producto del fabricante: las fichas oficiales de be quiet! para Dark Power 13 y Straight Power 12 se citan desde espejos de la ficha, y la variante ATX 3.0 del V850 SFX se cita desde el listado de Newegg del SKU exacto. La ficha del Crucial P310 se apoya en una copia de la hoja de datos oficial de Micron alojada por un distribuidor. En la Fractal North TG se registra 170 mm de disipador: la versión TG no lleva soporte lateral de ventiladores y ese es el valor sin soporte; la página oficial indica 145 mm con el soporte instalado. Las alturas de dos kits de RAM (G.Skill Trident Z5 RGB 64 GB y Corsair VENGEANCE LPX 32 GB DDR4) tienen valores distintos entre la fuente oficial y distribuidores; se registra el valor de la fuente oficial. No se asigna año cuando la ficha no lo acredita.
 
 ## Principios de incorporación
 

@@ -173,6 +173,20 @@ export default [
   board('gigabyte-b860m-ds3h-wifi6e-r20','Gigabyte','B860M DS3H WIFI6E (rev. 2.0)',giga('B860M-DS3H-WIFI6E-rev-20'),'LGA1851','DDR5','mATX',[2280],undefined,false,undefined,4),
   board('asrock-z890-steel-legend-wifi','ASRock','Z890 Steel Legend WiFi','https://asrock.com/MB/Intel/Z890%20Steel%20Legend%20WiFi/index.es.asp','LGA1851','DDR5','ATX',[2230,2242,2260,2280],2024,false,undefined,4),
 
+  // Cuarta tanda: B850/B860/X870/Z890 actuales (revisión 2026-12-08).
+  board('asus-tuf-b850-plus-wifi','ASUS','TUF GAMING B850-PLUS WIFI','https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b850-plus-wifi/techspec/','AM5','DDR5','ATX',[2242,2260,2280,22110],2025,false,undefined,4,undefined,4),
+  board('msi-pro-b850-p-wifi','MSI','PRO B850-P WIFI',msi('PRO-B850-P-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],2025,false,undefined,4,undefined,4),
+  board('gigabyte-b850-gaming-x-wifi6e','Gigabyte','B850 GAMING X WIFI6E',giga('B850-GAMING-X-WIFI6E'),'AM5','DDR5','ATX',[2280,2580,22110,25110],2025,false,undefined,4,undefined,4),
+  board('asrock-b850-pro-rs','ASRock','B850 Pro RS','https://download.asrock.com/Manual/B850%20Pro%20RS%20WiFi.pdf','AM5','DDR5','ATX',[2230,2242,2260,2280],2025,false,undefined,4,undefined,4),
+  board('asus-prime-b860-plus-wifi','ASUS','PRIME B860-PLUS WIFI','https://www.asus.com/motherboards-components/motherboards/prime/prime-b860-plus-wifi/techspec/','LGA1851','DDR5','ATX',[2242,2260,2280,22110],2025,false,undefined,4,undefined,4),
+  board('asus-tuf-b860-plus-wifi','ASUS','TUF GAMING B860-PLUS WIFI','https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b860-plus-wifi/techspec/','LGA1851','DDR5','ATX',[2242,2260,2280,22110],2025,false,undefined,4,undefined,4),
+  board('msi-pro-b860m-p','MSI','PRO B860M-P','https://download.msi.com/archive/mnu_exe/mb/PROB860M-PWIFI6E_PROB860M-P_English.pdf','LGA1851','DDR5','mATX',[2260,2280],2025,false,undefined,4,undefined,4),
+  board('gigabyte-b860-gaming-x-wifi6e','Gigabyte','B860 GAMING X WIFI6E',giga('B860-GAMING-X-WIFI6E'),'LGA1851','DDR5','ATX',[2280,2580,22110,25110],2025,false,undefined,4,undefined,4),
+  board('asus-rog-strix-x870-f-gaming-wifi','ASUS','ROG STRIX X870-F GAMING WIFI','https://rog.asus.com/motherboards/rog-strix/rog-strix-x870-f-gaming-wifi/spec/','AM5','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,2,undefined,4),
+  board('msi-pro-x870-p-wifi','MSI','PRO X870-P WIFI',msi('PRO-X870-P-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],2024,false,undefined,4,undefined,4),
+  board('asus-tuf-z890-plus-wifi','ASUS','TUF GAMING Z890-PLUS WIFI','https://www.asus.com/us/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z890-plus-wifi/techspec/','LGA1851','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4,[2242,2260,2280],4),
+  board('msi-mag-z890-tomahawk-wifi','MSI','MAG Z890 TOMAHAWK WIFI',msi('MAG-Z890-TOMAHAWK-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4,[2242,2260,2280],4),
+
   kit("kingston-fury-16-2666","FURY Beast 16 GB DDR4-2666","KF426C16BBK2/16","KF426C16BBK2_16","DDR4",16,2,2666,16,34,["XMP 2.0"]),
   kit("kingston-fury-64-3200","FURY Beast 64 GB DDR4-3200","KF432C16BBK2/64","KF432C16BBK2_64","DDR4",64,2,3200,16,34,["XMP 2.0"]),
   kit("kingston-fury-64-3600","FURY Beast 64 GB DDR4-3600","KF436C18BBK2/64","KF436C18BBK2_64","DDR4",64,2,3600,18,34,["XMP 2.0"]),
@@ -221,6 +235,16 @@ export default [
   ram('adata-xpg-spectrix-d35g-16-3200','ADATA','XPG SPECTRIX D35G Black 16 GB DDR4-3200','AX4U320016G16A-SBKD35G','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_spectrix_d35g_ddr4_rgb_memory_20250926.pdf#page=2','DDR4','1 × 16 GB · DDR4 · 3200 MT/s CL16'),
   ram('crucial-pro-oc-32-6000','Crucial','Pro OC Black 32 GB DDR5-6000','CP2K16G60C36U5B','https://qa-cloud.crucial.com/memory/ddr5/cp2k16g60c36u5b','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL36',2024),
   ram('crucial-pro-oc-white-64-6400','Crucial','Pro OC White 64 GB DDR5-6400','CP2K32G64C40U5W','https://qa-cloud.crucial.com/memory/ddr5/cp2k32g64c40u5w','DDR5','2 × 32 GB · DDR5 · 6400 MT/s CL40'),
+
+  // Cuarta tanda: kits DDR5-6400 y DDR4-3600 (revisión 2026-12-08).
+  kit('kingston-fury-32-6400-cl32','FURY Beast 32 GB DDR5-6400 CL32','KF564C32BBEK2-32','KF564C32BBEK2-32','DDR5',32,2,6400,32,34.9,['EXPO','XMP 3.0']),
+  // Altura no publicada por Corsair para este SKU: sin altura medida, la ficha no afirma holgura de RAM.
+  ram('corsair-vengeance-32-6400-cl32','Corsair','VENGEANCE 32 GB DDR5-6400 CL32','CMK32GX5M2B6400C32','https://www.corsair.com/us/en/p/memory/cmk32gx5m2b6400c32/vengeance-32gb-2x16gb-ddr5-dram-6400mhz-c32-memory-kit-black-cmk32gx5m2b6400c32','DDR5','2 × 16 GB · DDR5 · 6400 MT/s CL32 · XMP 3.0'),
+  ramMeasured('gskill-trident-z5-rgb-64-6400-cl32','G.Skill','Trident Z5 RGB 64 GB DDR5-6400 CL32','F5-6400J3239G32GX2-TZ5RK','https://www.gskill.com/search?keywords=F5-6400J3239G32GX2-TZ5RK','DDR5','2 × 32 GB · DDR5 · 6400 MT/s CL32',64,2,44,6400,32,['XMP 3.0']),
+  ramMeasured('teamgroup-delta-rgb-64-6000-cl30','TeamGroup','T-FORCE DELTA RGB Black 64 GB DDR5-6000 CL30','FF3D564G6000HC30CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf#page=4','DDR5','2 × 32 GB · DDR5 · 6000 MT/s CL30',64,2,46.1,6000,30,['XMP 3.0']),
+  kit('kingston-fury-renegade-64-6400-cl32','FURY Renegade 64 GB DDR5-6400 CL32','KF564C32RSK2-64','KF564C32RSK2-64','DDR5',64,2,6400,32,39.2,['XMP 3.0']),
+  ramMeasured('corsair-vengeance-lpx-32-3600-cl18','Corsair','VENGEANCE LPX 32 GB DDR4-3600 CL18','CMK32GX4M2D3600C18','https://www.corsair.com/fr/en/p/memory/cmk32gx4m2d3600c18/vengeancea-lpx-32gb-2-x-16gb-ddr4-dram-3600mhz-c18-memory-kit-black-cmk32gx4m2d3600c18','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL18',32,2,34,3600,18,['XMP 2.0']),
+  ramMeasured('gskill-ripjaws-s5-32-6000-cl30','G.Skill','Ripjaws S5 32 GB DDR5-6000 CL30','F5-6000J3040F16GX2-RS5K','https://www.gskill.com/products/4/165/377/Ripjaws-S5-DDR5-Intel-XMP','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30',32,2,33,6000,30,['XMP 3.0']),
 
   ssd('samsung-970-evo-250gb','Samsung','970 EVO 250 GB','MZ-V7E250BW','https://images.samsung.com/is/content/samsung/p5/at/pdf/display_datenblaetter/Datenblatt_SSD_970_EVO.PDF#page=2','250 GB','3.0 ×4',2018),
   ssd('samsung-970-evo-1tb','Samsung','970 EVO 1 TB','MZ-V7E1T0BW','https://images.samsung.com/is/content/samsung/p5/at/pdf/display_datenblaetter/Datenblatt_SSD_970_EVO.PDF#page=2','1 TB','3.0 ×4',2018),
@@ -352,4 +376,18 @@ export default [
   ssd('crucial-t705-2tb','Crucial','T705 2 TB','CT2000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','2 TB','5.0',2024),
   ssd('teamgroup-ge-pro-2tb','TeamGroup','T-FORCE GE PRO 2 TB','TM8FFS002T0C129','https://www.teamgroupinc.com/es/product-detail/ssd/t-force/ge-pro/ge-pro-TM8FFS002T0C129/','2 TB','5.0'),
   ssd('patriot-p400-v4-1tb','Patriot','P400 V4 1 TB','P400VP1TBM28H','https://cross-reference.patriotmemory.com/','1 TB','4.0'),
+
+  // Cuarta tanda: capacidades que faltaban en PCIe 5.0 y 4.0 (revisión 2026-12-08).
+  ssd('samsung-9100-pro-1tb','Samsung','9100 PRO 1 TB','MZ-VAP1T0BW','https://www.samsung.com/es/support/model.MZ-VAP1T0BW/','1 TB','5.0',2025),
+  ssd('samsung-9100-pro-4tb','Samsung','9100 PRO 4 TB','MZ-VAP4T0BW','https://www.samsung.com/es/support/model.MZ-VAP4T0BW/','4 TB','5.0',2025),
+  ssd('samsung-990-pro-4tb','Samsung','990 PRO 4 TB','MZ-V9P4T0BW',samsung('MZ-V9P4T0BW'),'4 TB','4.0',2023),
+  ssd('crucial-t705-1tb','Crucial','T705 1 TB','CT1000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','1 TB','5.0',2024),
+  ssd('crucial-t705-4tb','Crucial','T705 4 TB','CT4000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','4 TB','5.0',2024),
+  ssd('crucial-p310-1tb','Crucial','P310 1 TB','CT1000P310SSD8','https://www.simms.co.uk/PDFS/Products/SSD/Crucial-P310-M.2-2280-datasheet.pdf','1 TB','4.0',2024),
+  ssd('crucial-p310-2tb','Crucial','P310 2 TB','CT2000P310SSD8','https://www.simms.co.uk/PDFS/Products/SSD/Crucial-P310-M.2-2280-datasheet.pdf','2 TB','4.0',2024),
+  ssd('kingston-kc3000-2tb','Kingston','KC3000 2048 GB','SKC3000D/2048G',kpdf('KC3000_en'),'2048 GB','4.0',2021),
+  ssd('kingston-kc3000-4tb','Kingston','KC3000 4096 GB','SKC3000D/4096G',kpdf('KC3000_en'),'4096 GB','4.0',2021),
+  ssd('kingston-fury-renegade-1tb','Kingston','FURY Renegade 1 TB','SFYRS/1000G','https://www.kingston.com/en/company/press/article/64924','1 TB','4.0',2021),
+  ssd('kingston-fury-renegade-4tb','Kingston','FURY Renegade 4 TB','SFYRD/4000G','https://www.kingston.com/en/company/press/article/64924','4 TB','4.0',2021),
+  ssd('western-digital-sn7100-2tb','Western Digital','WD_BLACK SN7100 2 TB','WDS200T4X0E-00CJA0','https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf#page=2','2 TB','4.0',2024),
 ];

@@ -136,7 +136,20 @@ const gpuBoardRows=[
   ["zotac-3060-twin-edge-12","Zotac","Gaming GeForce RTX 3060 Twin Edge 12 GB","ZT-A30600E-10M",2021,224.1,600,"8-pin","12 GB GDDR6","https://www.zotac.com/us/product/graphics_card/zotac-gaming-geforce-rtx-3060-twin-edge"],
   ["zotac-5060-twin-edge-oc","Zotac","Gaming GeForce RTX 5060 Twin Edge OC 8 GB","ZT-B50600H-10A",2025,220.5,550,"8-pin","8 GB GDDR7","https://www.zotac.com/product/graphics_card/zotac-gaming-geforce-rtx-5060-twin-edge-oc"],
   ["zotac-4070super-twin-edge-oc-white","Zotac","Gaming GeForce RTX 4070 SUPER Twin Edge OC White 12 GB","ZT-D40720Q-10M",2024,234.1,650,"16-pin","12 GB GDDR6X","https://www.zotac.com/ba/product/graphics_card/zotac-gaming-geforce-rtx-4070-super-twin-edge-oc-white-edition-12gb-gddr6x-0"],
-  ["zotac-5070-solid-oc","Zotac","Gaming GeForce RTX 5070 SOLID OC 12 GB","ZT-B50700J-10A",2025,304.4,650,"16-pin","12 GB GDDR7","https://www.zotac.com/id/product/graphics_card/zotac-gaming-geforce-rtx-5070-solid-oc"]
+  ["zotac-5070-solid-oc","Zotac","Gaming GeForce RTX 5070 SOLID OC 12 GB","ZT-B50700J-10A",2025,304.4,650,"16-pin","12 GB GDDR7","https://www.zotac.com/id/product/graphics_card/zotac-gaming-geforce-rtx-5070-solid-oc"],
+  ["asus-rog-astral-5090-o32g","ASUS","ROG Astral GeForce RTX 5090 32 GB OC","ROG-ASTRAL-RTX5090-O32G-GAMING",2025,357.6,1000,"16-pin","32 GB GDDR7","https://rog.asus.com/ca-en/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-o32g-gaming/spec/","",{height:149.3,thickness:76}],
+  ["asus-rog-astral-5080-o16g","ASUS","ROG Astral GeForce RTX 5080 16 GB OC","ROG-ASTRAL-RTX5080-O16G-GAMING",2025,357.6,850,"16-pin","16 GB GDDR7","https://rog.asus.com/ca-en/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-gaming/spec/","",{height:149.3,thickness:76}],
+  ["gigabyte-5090-aorus-master-32g","Gigabyte","AORUS GeForce RTX 5090 MASTER 32G","GV-N5090AORUS M-32GD",2025,360,1000,"16-pin","32 GB GDDR7","https://www.gigabyte.com/Graphics-Card/GV-N5090AORUS-M-32GD/sp","",{height:150,thickness:75}],
+  ["msi-5090-suprim-soc","MSI","GeForce RTX 5090 32G SUPRIM SOC","GeForce RTX 5090 32G SUPRIM SOC",2025,359,1000,"16-pin","32 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5090-32G-SUPRIM-SOC/Specification","",{height:150,thickness:76}],
+  ["gigabyte-5070ti-gaming-oc","Gigabyte","GeForce RTX 5070 Ti GAMING OC 16G","GV-N507TGAMING OC-16GD",2025,342,750,"16-pin","16 GB GDDR7","https://www.gigabyte.com/ca/Graphics-Card/GV-N507TGAMING-OC-16GD/sp","",{height:142,thickness:70}],
+  ["asus-tuf-5070ti-o16g","ASUS","TUF Gaming GeForce RTX 5070 Ti 16 GB OC","TUF-RTX5070TI-O16G-GAMING",2025,329,850,"16-pin","16 GB GDDR7","https://www.asus.com/uk/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070ti-o16g-gaming/techspec/","",{height:140,thickness:62.5}],
+  ["asus-dual-5060ti-o8g","ASUS","Dual GeForce RTX 5060 Ti 8 GB OC","DUAL-RTX5060TI-O8G",2025,229,550,"8-pin","8 GB GDDR7","https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/","",{height:120,thickness:50}],
+  ["asus-dual-5050-o8g","ASUS","Dual GeForce RTX 5050 8 GB OC","DUAL-RTX5050-O8G",2025,203,550,"8-pin","8 GB GDDR6","https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5050-o8g/techspec/","",{height:120.2,thickness:40}],
+  ["msi-5050-ventus-2x-oc","MSI","GeForce RTX 5050 8G VENTUS 2X OC","GeForce RTX 5050 8G VENTUS 2X OC",2025,197,550,"8-pin","8 GB GDDR6","https://www.msi.com/Graphics-Card/GeForce-RTX-5050-8G-VENTUS-2X-OC/Specification","",{height:120,thickness:41}],
+  ["sapphire-nitro-rx9070xt","Sapphire","NITRO+ Radeon RX 9070 XT 16G","11348-01-20G",2025,330.8,750,"16-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/nitro-radeon-rx-9070-xt-16g-gddr6","",{psuBasis:"Mínimo del fabricante",height:128.5,thickness:65.68}],
+  ["asus-prime-rx9070xt-o16g","ASUS","Prime Radeon RX 9070 XT 16 GB OC","PRIME-RX9070XT-O16G",2025,312,750,"3x8-pin","16 GB GDDR6","https://www.asus.com/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/","",{height:130,thickness:50}],
+  ["sapphire-pulse-rx9060xt-8g","Sapphire","PULSE Radeon RX 9060 XT 8G","11350-05-20G",2025,200,450,"8-pin","8 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9060-xt-8g-m-gddr6","",{psuBasis:"Mínimo del fabricante",height:109.25,thickness:40.6}],
+  ["asrock-b570-challenger-oc","ASRock","Intel Arc B570 Challenger 10GB OC","B570 CL 10GO",2025,249,600,"8-pin","10 GB GDDR6","https://www.asrock.com/Graphics-Card/Intel/Intel%20Arc%20B570%20Challenger%2010GB%20OC/index.us.asp","",{height:132,thickness:41}],
 ];
 const boardConnectorLabel={none:'Sin conector de alimentación auxiliar','6-pin':'1 × PCIe de 6 pines','8+6-pin':'1 × PCIe de 8 pines y 1 × PCIe de 6 pines','8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
 const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote='',dimensions={}])=>board(
@@ -234,5 +247,5 @@ export default [
     {length:282,psuMin:550,connector:'8-pin'},'8 GB GDDR6 · 282 mm · 1 × PCIe de 8 pines · Gigabyte recomienda 550 W',2023),
   board('sapphire-pulse-rx7600-8g','Sapphire','PULSE Radeon RX 7600 8G','11324-01-20G',
     'https://www.sapphiretech.com/es-es/consumer/pulse-radeon-rx-7600-8g-gddr6',
-    {length:240,psuMin:550,connector:'8-pin'},'8 GB GDDR6 · 240 mm · 1 × PCIe de 8 pines · Sapphire recomienda 550 W',2023)
+    {length:240,psuMin:550,connector:'8-pin'},'8 GB GDDR6 · 240 mm · 1 × PCIe de 8 pines · Sapphire recomienda 550 W',2023),
 ];
