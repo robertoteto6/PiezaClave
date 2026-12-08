@@ -62,6 +62,7 @@ const amd = [
   [2024,"AM5","https://www.amd.com/en/newsroom/press-releases/2024-6-2-amd-unveils-next-gen-zen-5-ryzen-processors-to-p.html","5 9600X:6,9 9900X:12,9 9950X:16"],
   [2024,"AM5","https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800X3d.html","7 9800X3D:8"],
   [2025,"AM5","https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7400f.html","5 7400F:6"],
+  [2025,"AM5","https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7400.html","5 7400:6"],
   [2025,"AM5","https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600.html","5 9600:6"],
   [2025,"AM5","https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9500F.html","5 9500F:6"],
   [2025,"AM5","https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700f.html","7 9700F:8"],
