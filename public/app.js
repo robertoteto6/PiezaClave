@@ -1516,6 +1516,7 @@ function setupRealCatalog(){
     advancedCount.hidden=extraCount===0;
     advancedCount.textContent=extraCount===0?'':extraCount===1?'1 activo':extraCount+' activos';
     filterPanel.hidden=descriptors.length===0;
+    filterPanel.toggleAttribute('data-single-compatibility',Boolean(replacing&&descriptors.length===1&&descriptors[0][0]===compatible));
     activeFilterCount.textContent=descriptors.length;
     clear.textContent=replacing?'Restablecer filtros de esta pieza':'Limpiar filtros';
     clear.hidden=replacing
