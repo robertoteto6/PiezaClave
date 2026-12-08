@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.86 - 8 de diciembre de 2026
+
+- En móvil, tanto arriba como al final del catálogo, el número de página y las flechas caben en una sola fila incluso con texto ampliado. Se mantienen los botones de 44 px y se vuelve a las fichas sin perder la búsqueda.
+
 ## v2.85 - 8 de diciembre de 2026
 
 - En el selector móvil, si el único filtro activo es el de compatibilidad, se muestra directamente su botón en vez de una caja con un contador redundante. Permite quitarlo y conserva los avisos; con varios filtros sigue visible el panel completo.
