@@ -684,6 +684,7 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
     await expect(review).toHaveText('Revisar');
     if(isMobile){
       expect(a.x+a.width).toBeLessThanOrEqual(b.x);
+      expect(a.width).toBeGreaterThan(b.width);
       expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThan(2);
     }
   }
@@ -702,6 +703,29 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await review.press('Enter');
   await expect(page).toHaveURL(/#real-build-title$/);
 });
+test('el toque abre dos fichas sin enfocar un campo de texto',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de entrada táctil');
+  await page.goto(url+'/#real-builder');
+  const gpu=page.locator('#real-slot-gpu');
+  const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
+  const models=page.locator('.real-slot-model');
+  const before=await models.allTextContents();
+  await gpu.tap();
+  await expect(page.locator('#real-search-visible-label')).toBeFocused();
+  await expect(search).not.toBeFocused();
+  const cards=page.locator('#real-parts .real-card');
+  await expect(cards.first()).toBeInViewport();
+  const a=await cards.nth(0).boundingBox(), b=await cards.nth(1).boundingBox();
+  expect(a.y).toBe(b.y);
+  expect(a.x+a.width).toBeLessThan(b.x);
+  await search.tap();
+  await expect(search).toBeFocused();
+  await expect.poll(()=>models.allTextContents()).toEqual(before);
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  expect(await cards.nth(1).evaluate(el=>el.offsetTop)).toBeGreaterThan(await cards.nth(0).evaluate(el=>el.offsetTop));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+});
+
 test('la cuadrícula del montaje tiene un título visible y permite abrir alternativas',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -1825,7 +1849,9 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
     expect(await slots.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
     const health=await catalog.locator('#real-builder-health').boundingBox();
     const review=await catalog.getByRole('link',{name:'Revisar montaje',exact:true}).boundingBox();
-    expect(review.y).toBeGreaterThanOrEqual(health.y+health.height);
+    expect(health.x+health.width<=review.x || health.y+health.height<=review.y).toBe(true);
+    expect(review.width).toBeGreaterThanOrEqual(44);
+    expect(review.height).toBeGreaterThanOrEqual(44);
   }
   await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
@@ -4487,7 +4513,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.81');
+  await expect(page.locator('footer')).toContainText('v2.82');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

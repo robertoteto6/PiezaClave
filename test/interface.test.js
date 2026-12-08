@@ -32,12 +32,20 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.doesNotMatch(q('main').textContent,/Tienda demo|PC Delta|PC Órbita|€/);
 });
 
-test('la portada solicita el CSS y el script de su misma versión',()=>{
+test('la portada, el changelog, el paquete y el lockfile llevan la misma versión',async ()=>{
+  const [pkg,lock,changes]=await Promise.all(['package.json','package-lock.json','CHANGELOG.md'].map(name=>readFile(new URL('../'+name,import.meta.url),'utf8')));
   const dom=new JSDOM(markup);
   try{
     const d=dom.window.document;
-    const version=d.querySelector('footer').textContent.match(/v([0-9.]+)/)?.[1];
-    assert.ok(version);
+    const version=d.querySelector('footer').textContent.match(/v([0-9]+\.[0-9]{2})(?![0-9.])/)?.[1];
+    assert.ok(version,'versión visible de dos cifras');
+    const [major,minor]=version.split('.').map(Number);
+    const expected=major+'.'+minor+'.0';
+    const lockfile=JSON.parse(lock);
+    assert.equal(JSON.parse(pkg).version,expected,'package.json');
+    assert.equal(lockfile.version,expected,'package-lock.json');
+    assert.equal(lockfile.packages[''].version,expected,'raíz del lockfile');
+    assert.equal(changes.match(/^## v([0-9.]+)/m)?.[1],version,'CHANGELOG.md');
     assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'),'/style.css?v='+version);
     assert.equal(d.querySelector('script[type=module]').getAttribute('src'),'/app.js?v='+version);
   }finally{dom.window.close();}
