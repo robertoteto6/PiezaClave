@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.97 - 8 de diciembre de 2026
+
+- En escritorio, «Ver qué cambiaría» comparte línea con el título de los ejemplos para dejar antes visibles las tarjetas. Al abrir la comparación, vuelve a ocupar todo el ancho sin cambiar las piezas.
+
 ## v2.96 - 8 de diciembre de 2026
 
 - En la revisión del PC, las medidas de la caja quedan junto a «Tus piezas», antes de los montajes guardados. Se puede consultar el espacio disponible, con sus avisos, sin cambiar el montaje.
