@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.84 - 8 de diciembre de 2026
+
+- En móvil, «Otra pieza», «Volver a mi búsqueda» y «Ver todo el catálogo» ya no abren el teclado. Se conserva la búsqueda anterior cuando corresponde. Tocar el buscador sigue abriendo el teclado.
+
 ## v2.83 - 8 de diciembre de 2026
 
 - Las alternativas en móvil dan prioridad a la referencia y el modelo, sin repetir el tipo de pieza en cada tarjeta. El catálogo general mantiene sus etiquetas y los avisos no cambian.
