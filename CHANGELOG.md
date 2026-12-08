@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v2.83 - 8 de diciembre de 2026
+
+- Las alternativas en móvil dan prioridad a la referencia y el modelo, sin repetir el tipo de pieza en cada tarjeta. El catálogo general mantiene sus etiquetas y los avisos no cambian.
+
 ## v2.82 - 8 de diciembre de 2026
 
 - En móvil, el botón «Revisar» ocupa solo el espacio que necesita y deja más anchura a los avisos de compatibilidad. Se conservan el tamaño táctil y la navegación con teclado.
