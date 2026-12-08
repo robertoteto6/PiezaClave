@@ -757,10 +757,19 @@ function setupRealCatalog(){
     option.value=type;
     jumpTarget.append(option);
   }
+  function jumpToPart(event){
+    const type=jumpTarget.value;
+    if(!replacementType||!Object.hasOwn(categories,type)||type===replacementType)return;
+    event.preventDefault();
+    browseAlternatives(type,event);
+  }
+  // A submit event does not retain the pointer that activated the button.
+  jump.querySelector('[type=submit]').addEventListener('click',event=>{
+    if(isTouchActivation(event))jumpToPart(event);
+  });
   jump.addEventListener('submit',event=>{
     event.preventDefault();
-    const type=jumpTarget.value;
-    if(replacementType&&Object.hasOwn(categories,type)&&type!==replacementType)browseAlternatives(type);
+    jumpToPart(event);
   });
   const slotId=type=>'real-slot-'+type;
   const replacementCompare=$('#real-replace-compare'), replacementCompareNote=$('#real-replace-compare-note');
@@ -1760,11 +1769,12 @@ function setupRealCatalog(){
     target.focus({preventScroll:true});
   }
   backToSearch.addEventListener('click',()=>focusCatalogSearch());
-  function browseAlternatives(type,event){
-    // Touch opens the catalog without focusing an editable field. Keyboard navigation is unchanged.
-    const touch=event?.pointerType==='touch'||event?.sourceCapabilities?.firesTouchEvents||
+  function isTouchActivation(event){
+    return event?.pointerType==='touch'||event?.sourceCapabilities?.firesTouchEvents||
       (!event?.pointerType&&event?.detail>0&&document.defaultView?.matchMedia?.('(pointer:coarse)').matches);
-    const focus={openKeyboard:!touch};
+  }
+  function browseAlternatives(type,event){
+    const focus={openKeyboard:!isTouchActivation(event)};
     if(replacementType===type&&category.value===type){
       if(page>1)focusCatalogPage();
       else focusCatalogSearch(focus);
@@ -1787,7 +1797,7 @@ function setupRealCatalog(){
     if(page>1)focusCatalogPage();
     else focusCatalogSearch(focus);
   }
-  returnToCatalog.addEventListener('click',()=>{
+  returnToCatalog.addEventListener('click',event=>{
     if(!replacementType||!generalCatalogDraft)return;
     const draft=generalCatalogDraft;
     clearCatalogFilters();
@@ -1795,9 +1805,14 @@ function setupRealCatalog(){
     applyCatalogDraft(draft);
     showParts();
     if(page>1)focusCatalogPage();
-    else focusCatalogSearch();
+    else focusCatalogSearch({openKeyboard:!isTouchActivation(event)});
   });
-  $('#real-replace-all').addEventListener('click',()=>{clearCatalogFilters();resetPage();search.focus();});
+  $('#real-replace-all').addEventListener('click',event=>{
+    clearCatalogFilters();
+    resetPage();
+    if(isTouchActivation(event))focusCatalogSearch({openKeyboard:false});
+    else search.focus();
+  });
   function undoReplacement(comparisonId=null){
     if(!lastSwap)return;
     const {type,before}=lastSwap;

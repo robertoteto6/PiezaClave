@@ -212,6 +212,35 @@ test('los filtros activos muestran nombre, valor y contador sin alterar el monta
   await expect(page.locator('#real-build-slots')).toHaveText(before,{useInnerText:true});
 });
 
+test('navegar entre piezas o volver al catálogo con un toque no activa el teclado',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de entrada táctil');
+  await page.goto(url+'/#real-builder');
+  const search=page.locator('#real-search'), label=page.locator('#real-search-visible-label');
+  const models=page.locator('.real-slot-model');
+  const before=await models.allTextContents();
+  await search.fill('MZ-V9P2T0BW');
+  await expect(page.locator('#real-parts article')).toHaveCount(1);
+  await page.locator('#real-slot-gpu').tap();
+  await openPieceJump(page);
+  const jump=page.locator('#real-replace-jump');
+  await jump.getByLabel('Alternativas para otra pieza').selectOption('ram');
+  await jump.getByRole('button',{name:'Ver alternativas',exact:true}).tap();
+  await expect(page.locator('#real-category')).toHaveValue('ram');
+  await expect(label).toBeFocused();
+  await expect(search).not.toBeFocused();
+  await page.getByRole('button',{name:'Volver a mi búsqueda',exact:true}).tap();
+  await expect(search).toHaveValue('MZ-V9P2T0BW');
+  await expect(page.locator('#real-parts article')).toHaveCount(1);
+  await expect(label).toBeFocused();
+  await page.locator('#real-slot-ram').tap();
+  await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).tap();
+  await expect(search).toHaveValue('');
+  await expect(label).toBeFocused();
+  await search.tap();
+  await expect(search).toBeFocused();
+  await expect.poll(()=>models.allTextContents()).toEqual(before);
+});
+
 test('las alternativas móviles ganan espacio sin perder contexto ni controles',async ({page,isMobile})=>{
   test.skip(!isMobile,'Comprobación de espacio en móvil');
   await page.goto(url+'/#real-builder');
@@ -1415,7 +1444,7 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   await expect(first).toBeInViewport();
   await switchTo('ram');
   await expect(search).toHaveValue('');
-  await expect(search).toBeFocused();
+  await expect(isMobile?page.locator('#real-search-visible-label'):search).toBeFocused();
   await switchTo('gpu');
   await expect(search).toHaveValue('RTX');
   await expect(label).toHaveText(/^Página 2 de /);
@@ -4537,7 +4566,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.83');
+  await expect(page.locator('footer')).toContainText('v2.84');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
