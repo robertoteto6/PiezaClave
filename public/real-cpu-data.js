@@ -193,10 +193,12 @@ const supplemental = [
   ["AMD","Ryzen AI 5 PRO 435G","PRO 435G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen AI 5 PRO 440G","PRO 440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen AI 7 PRO 450G","PRO 450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen AI 5 PRO 435GE","PRO 435GE","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen AI 7 PRO 450GE","PRO 450GE","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 7 PRO 8700GE","PRO 8700GE","AM5",8,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-7-pro-8700ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8600GE","PRO 8600GE","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8500GE","PRO 8500GE","AM5",6,2024,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-8000-series/amd-ryzen-5-pro-8500ge.html",false,"","APU OEM de 35 W (serie PRO)"],
-  ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://www.cpu-compare.com/cpu/amd_ryzen_3_pro_8300ge",false,"","APU OEM de 35 W (serie PRO)"]
+  ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://d1io3yog0oux5.cloudfront.net/_8ff715f53a423c6036de9b1782bec4b9/amd/news/2024-04-16_AMD_Expands_Commercial_AI_PC_Portfolio_to_Deliver__1190.pdf",false,"","APU OEM de 35 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
