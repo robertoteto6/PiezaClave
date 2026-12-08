@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v2.92');
+  await expect(page.locator('footer')).toContainText('v2.93');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -4906,6 +4906,47 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     await expect(compare).toHaveAttribute('aria-pressed','true');
     await compare.press('Enter');
     await expect(compare).toHaveAttribute('aria-pressed','false');
+    expect(await slots.allTextContents()).toEqual(before);
+  });
+}
+
+for(const width of [320,390,1280,1440])for(const scale of [100,200]){
+  test(`barra de alternativas compacta a ${width}px, ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const before=await slots.allTextContents();
+    await page.locator('#real-slot-gpu').press('Enter');
+    const search=page.locator('#real-search'), form=page.locator('.real-filters');
+    const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
+    const wide=width>=1280&&scale===100;
+    await expect(search).toBeFocused();
+    await search.fill('RTX');
+    await expect(other).toBeVisible();
+    await expect(filters).toBeVisible();
+    const [input,jump,options]=await Promise.all([search.boundingBox(),other.boundingBox(),filters.boundingBox()]);
+    if(wide){
+      expect(input.x+input.width).toBeLessThan(jump.x);
+      expect(jump.x+jump.width).toBeLessThan(options.x);
+      expect(Math.abs(input.y-jump.y)).toBeLessThan(3);
+      expect(Math.abs(jump.y-options.y)).toBeLessThan(3);
+    }else expect(input.y+input.height).toBeLessThan(jump.y);
+    expect(Math.min(jump.height,options.height)).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Tab');
+    await expect(other).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#real-replace-switch')).toHaveAttribute('open','');
+    expect((await other.boundingBox()).width).toBeGreaterThan((await form.boundingBox()).width-4);
+    await other.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(filters).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#real-advanced')).toHaveAttribute('open','');
+    expect((await filters.boundingBox()).width).toBeGreaterThan((await form.boundingBox()).width-4);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await filters.press('Enter');
+    await expect(search).toHaveValue('RTX');
     expect(await slots.allTextContents()).toEqual(before);
   });
 }
