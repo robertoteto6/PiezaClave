@@ -452,6 +452,16 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 #real-gpu-case-limit,#real-cooler-case-limit,#real-board-build-fit,#real-ram-fit{min-height:44px;text-align:left;white-space:normal}
 .real-filters .real-check-filter input{width:auto;min-height:auto;accent-color:var(--mint)}
 .real-results-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.real-results-context{display:grid;min-inline-size:0;gap:9px}
+@container real-browser (min-width:37rem){
+  .real-results-context:not(:has(.real-results-bar[data-empty],#real-clear:not([hidden]))):has(.real-active-filters[data-single-compatibility]){
+    grid-template-columns:minmax(0,1fr) minmax(0,max-content);align-items:center;
+    border-block-start:1px solid var(--line);padding-block-start:8px;
+  }
+  .real-results-context:not(:has(.real-results-bar[data-empty],#real-clear:not([hidden]))):has(.real-active-filters[data-single-compatibility]) .real-results-bar{border:0;padding:0}
+  .real-results-context:not(:has(.real-results-bar[data-empty],#real-clear:not([hidden]))):has(.real-active-filters[data-single-compatibility]) .real-active-filters{position:relative;display:block;padding:0;border:0;background:none}
+  .real-results-context:not(:has(.real-results-bar[data-empty],#real-clear:not([hidden]))):has(.real-active-filters[data-single-compatibility]) #real-active-filters-label{position:absolute;inline-size:1px;block-size:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 .real-active-filters{min-width:0;padding:clamp(8px,1.3vw,12px);border:1px solid #40565f;border-radius:10px;background:#101a22}
 .real-active-filters p{display:flex;align-items:center;gap:.45em;flex-wrap:wrap;margin:0 0 7px;color:#e5ebe8;font-size:.81rem;font-weight:720}
 #real-active-filters-count{padding:1px .55em;border-radius:99px;background:#204139;color:#bceee1;font-variant-numeric:tabular-nums}
@@ -689,8 +699,8 @@ details[open]>.real-disclosure-toggle .real-disclosure-chevron{transform:rotate(
 .real-difference-controls label[data-side=B]{--diff-tone:#bceee1;border-color:#487166;border-block-start-color:#77ad9d;background:#182e2c}
 .real-difference-controls label span{color:var(--diff-tone);font-weight:700;line-height:1.26;overflow-wrap:anywhere}
 .real-difference-controls select{width:100%;min-width:0;min-height:44px;text-overflow:ellipsis}
-.real-diff-result-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;min-inline-size:0}
-#real-diff-swap{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+.real-diff-result-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));align-items:center;gap:4px 8px;min-inline-size:0}
+#real-diff-swap{display:inline-flex;align-items:center;justify-self:start;gap:6px;min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
 #real-diff-swap svg{flex:none;width:1em;height:1em;color:var(--mint)}
 #real-diff-swap:disabled{opacity:.55;cursor:default}
 #real-diff-summary{margin:0;min-inline-size:0;max-inline-size:100%;font-weight:680;overflow-wrap:anywhere}

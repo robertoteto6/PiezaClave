@@ -4740,7 +4740,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.04');
+  await expect(page.locator('footer')).toContainText('v3.05');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5747,6 +5747,37 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
     await strict.focus();
     await page.keyboard.press('ArrowLeft');
     await expect(warn).toBeChecked();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await pieces.allTextContents()).toEqual(before);
+  });
+}
+
+for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,false]]){
+  test(`recuento junto a compatibilidad a ${width}px, ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
+    const pieces=page.locator('#real-build-slots .real-slot-model');
+    const before=await pieces.allTextContents();
+    await page.locator('#real-slot-gpu').press('Enter');
+    const bar=page.locator('.real-results-bar');
+    const active=page.getByRole('list',{name:'Filtros activos 1',exact:true});
+    const chip=active.getByRole('button',{name:/Quitar filtro Compatibilidad/});
+    await expect(chip).toBeVisible();
+    const [barBox,chipBox]=await Promise.all([bar.boundingBox(),chip.boundingBox()]);
+    if(beside){
+      expect(barBox.x+barBox.width).toBeLessThan(chipBox.x);
+      expect(Math.abs(barBox.y+barBox.height/2-chipBox.y-chipBox.height/2)).toBeLessThan(3);
+    }else expect(barBox.y+barBox.height).toBeLessThan(chipBox.y);
+    expect(chipBox.height).toBeGreaterThanOrEqual(44);
+    const search=page.locator('#real-search');
+    await search.fill('piezaclave-prueba-sin-coincidencias-305');
+    await expect(bar).toHaveAttribute('data-empty','');
+    await expect(page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true})).toBeVisible();
+    expect((await bar.boundingBox()).y).toBeLessThan((await page.locator('#real-active-filters').boundingBox()).y);
+    await page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true}).press('Enter');
+    await chip.press('Enter');
+    await expect(active).toBeHidden();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await pieces.allTextContents()).toEqual(before);
   });

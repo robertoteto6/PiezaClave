@@ -30,8 +30,8 @@
   "description": "Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje."
 }
   </script>
-  <link rel="stylesheet" href="/style.css?v=3.04">
-  <script type="module" src="/app.js?v=3.04"></script>
+  <link rel="stylesheet" href="/style.css?v=3.05">
+  <script type="module" src="/app.js?v=3.05"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -339,14 +339,16 @@
                   </div>
                 </details>
               </div>
-              <div class="real-results-bar">
-                <p class="subtle" id="real-results" role="status" tabindex="-1"></p>
-                <button type="button" class="button muted" id="real-empty-action" aria-controls="real-parts" hidden></button>
-                <button type="button" class="button muted" id="real-clear" hidden>Limpiar filtros</button>
-              </div>
-              <div class="real-active-filters" id="real-active-filters" hidden>
-                <p id="real-active-filters-label">Filtros activos <span id="real-active-filters-count"></span></p>
-                <ul id="real-filter-chips" aria-labelledby="real-active-filters-label"></ul>
+              <div class="real-results-context">
+                <div class="real-results-bar">
+                  <p class="subtle" id="real-results" role="status" tabindex="-1"></p>
+                  <button type="button" class="button muted" id="real-empty-action" aria-controls="real-parts" hidden></button>
+                  <button type="button" class="button muted" id="real-clear" hidden>Limpiar filtros</button>
+                </div>
+                <div class="real-active-filters" id="real-active-filters" hidden>
+                  <p id="real-active-filters-label">Filtros activos <span id="real-active-filters-count"></span></p>
+                  <ul id="real-filter-chips" aria-labelledby="real-active-filters-label"></ul>
+                </div>
               </div>
               <p class="subtle" id="real-compat-filter-status" hidden></p>
             </div>
@@ -574,7 +576,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.04 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v3.05 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

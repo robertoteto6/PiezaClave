@@ -1,8 +1,14 @@
 # Cambios de PiezaClave
 
+## v3.05 - 9 de diciembre de 2026
+
+- En el selector de escritorio, el recuento y el filtro de compatibilidad comparten fila cuando es el único filtro. Los mensajes sin resultados y los filtros adicionales conservan su propio espacio.
+- En la comparación de montajes, el resumen puede partirse en dos líneas sin empujar el botón de invertir A y B a otra fila cuando hay espacio.
+
 ## v3.04 - 9 de diciembre de 2026
 
 - El filtro de compatibilidad muestra sus tres opciones sin desplegable. En escritorio comparte fila con «Solo piezas que puedes añadir al montaje».
+
 ## v3.03 - 9 de diciembre de 2026
 
 - Los filtros técnicos por componente muestran las opciones directamente. Se puede ajustar la capacidad, el formato, los conectores o la refrigeración con un toque, sin abrir desplegables. Los valores elegidos quedan marcados y siguen guardándose por categoría.
