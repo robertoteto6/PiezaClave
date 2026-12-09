@@ -69,7 +69,7 @@ const p3plus='https://eu.crucial.com/content/dam/crucial/ssd-products/p3-plus/fl
 const fire530='https://www.seagate.com/files/www-content/datasheets/pdfs/firecuda-530-ssd-DS2059-3-2112ES-es_ES.pdf#page=2';
 const fire540='https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/firecuda-540-ssd/firecuda-540-ssd-DS2120-2-2304-en_US.pdf#page=3';
 const fire530r='https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/firecuda-530r-ssd/firecuda-530r-ssd-DS7-1-2403US-en_US.pdf#page=2';
-const sn8100='https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf#page=2';
+const sn8100='https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn8100-nvme-ssd.pdf#page=2';
 
 // Solo combinaciones verificadas de esta revisión; las tablas de fabricante son más extensas.
 const asrockCpuList=id=>'https://www.asrock.com/support/cpu.es.asp?s=AM4&u='+id;
@@ -537,6 +537,13 @@ export default [
   board('msi-mag-z790-tomahawk-max-wifi','MSI','MAG Z790 TOMAHAWK MAX WIFI',msi('MAG-Z790-TOMAHAWK-MAX-WIFI'),'LGA1700','DDR5','ATX',[2242,2260,2280,22110],2023,false,undefined,8,[2242,2260,2280],4),
   board('gigabyte-b760-aorus-elite-ax-r1x','Gigabyte','B760 AORUS ELITE AX (rev. 1.x)',giga('B760-AORUS-ELITE-AX-rev-1x'),'LGA1700','DDR5','ATX',[2280,22110],2023,false,undefined,4,undefined,4),
   board('asus-rog-strix-b850-g-gaming-wifi','ASUS','ROG STRIX B850-G GAMING WIFI','https://rog.asus.com/motherboards/rog-strix/rog-strix-b850-g-gaming-wifi/spec/','AM5','DDR5','mATX',[2242,2260,2280],undefined,false,undefined,2,undefined,4),
+  // Decimoctava tanda: placas X870E/B650E/Z890 (revisión 2026-12-09).
+  board('gigabyte-x870e-aorus-master','Gigabyte','X870E AORUS MASTER',giga('X870E-AORUS-MASTER'),'AM5','DDR5','ATX',[2280,2580,22110,25110],2024,false,undefined,4,undefined,4),
+  board('msi-mpg-x870e-edge-ti-wifi','MSI','MPG X870E EDGE TI WIFI',msi('MPG-X870E-EDGE-TI-WIFI'),'AM5','DDR5','ATX',[2260,2280,22110],2024,false,undefined,4,undefined,4),
+  board('asus-rog-strix-b650e-e-gaming-wifi','ASUS','ROG STRIX B650E-E GAMING WIFI',rog('b650e-e-gaming-wifi'),'AM5','DDR5','ATX',[2242,2260,2280,22110],2022,false,undefined,4,undefined,4),
+  board('gigabyte-z890-aorus-master','Gigabyte','Z890 AORUS MASTER',giga('Z890-AORUS-MASTER'),'LGA1851','DDR5','ATX',[2280,2580,22110,25110],2024,false,undefined,4,[2280],4),
+  board('asus-tuf-x870e-plus-wifi7','ASUS','TUF GAMING X870E-PLUS WIFI7','https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-x870e-plus-wifi7/techspec/','AM5','DDR5','ATX',[2242,2260,2280,22110],2024,false,undefined,4,undefined,4),
+  board('asrock-b650e-pg-riptide-wifi','ASRock','B650E PG Riptide WiFi',asrock('B650E PG Riptide WiFi'),'AM5','DDR5','ATX',[2242,2260,2280],2022,false,undefined,4,[2242,2260,2280],4),
   profiledDdr5('corsair-vengeance-rgb-32-6000-cl30','Corsair','VENGEANCE RGB 32 GB DDR5-6000 CL30','CMH32GX5M2B6000Z30K','https://www.corsair.com/us/en/p/memory/cmh32gx5m2b6000z30k/vengeance-rgb-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-intel-xmp-memory-kit-cmh32gx5m2b6000z30k',32,2,30,44,['EXPO','XMP 3.0']),
   profiledDdr5('corsair-vengeance-rgb-64-6000-cl30','Corsair','VENGEANCE RGB 64 GB DDR5-6000 CL30','CMH64GX5M2B6000Z30','https://www.corsair.com/us/en/p/memory/cmh64gx5m2b6000z30/vengeance-rgb-64gb-2x32gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-kit-cmh64gx5m2b6000z30',64,2,30,44,['EXPO','XMP 3.0']),
   profiledDdr5('corsair-vengeance-64-6000-cl30','Corsair','VENGEANCE 64 GB DDR5-6000 CL30','CMK64GX5M2B6000Z30','https://www.corsair.com/eu/en/p/memory/cmk64gx5m2b6000z30/vengeance-64gb-2x32gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-kit-cmk64gx5m2b6000z30',64,2,30,35,['EXPO','XMP 3.0']),
@@ -687,6 +694,22 @@ export default [
   ramMeasured('patriot-viper-venom-32-5600-cl36','Patriot','Viper Venom 32 GB DDR5-5600 CL36','PVV532G560C36K','https://www.newegg.com/patriot-memory-viper-venom-32gb-ddr5-5600-cas-latency-cl36-desktop-memory-matte-black/p/N82E16820225314?Item=N82E16820225314','DDR5','2 × 16 GB · DDR5 · 5600 MT/s CL36 · 1,25 V · XMP 3.0 y EXPO',32,2,43,5600,36,['XMP 3.0','EXPO']),
   kit('kingston-fury-32-2666','FURY Beast 32 GB DDR4-2666','KF426C16BBK2/32','KF426C16BBK2_32','DDR4',32,2,2666,16,34,['XMP 2.0']),
   kit('kingston-fury-rgb-64-3200','FURY Beast RGB 64 GB DDR4-3200','KF432C16BBAK4/64','KF432C16BBAK4_64','DDR4',64,4,3200,16,41.2,['XMP 2.0']),
+  // Decimoctava tanda: DDR4-3200/3600/4000 y DDR5-5600/6000/6600 (revisión 2026-12-09).
+  ramMeasured('teamgroup-dark-z-16-3200-c','TeamGroup','T-FORCE DARK Z Grey 16 GB DDR4-3200','TDZGD416G3200HC16CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr4/dark-z/edm/dark-z-en.pdf','DDR4','2 × 8 GB · DDR4 · 3200 MT/s CL16 · 1,35 V · XMP 2.0',16,2,43.5,3200,16,['XMP 2.0']),
+  ramMeasured('teamgroup-vulcan-z-32-3600-cl14','TeamGroup','T-FORCE VULCAN Z Grey 32 GB DDR4-3600 CL14','TLZGD432G3600HC14CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr4/vulcan-z/edm/vulcan-z-en.pdf','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL14 · 1,45 V · XMP 2.0',32,2,32,3600,14,['XMP 2.0']),
+  ramMeasured('teamgroup-delta-rgb-32-6600-cl34-white','TeamGroup','T-FORCE DELTA RGB White 32 GB DDR5-6600 CL34','FF4D532G6600HC34DC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf','DDR5','2 × 16 GB · DDR5 · 6600 MT/s CL34 · 1,40 V · XMP 3.0',32,2,46.1,6600,34,['XMP 3.0']),
+  ramMeasured('gskill-aegis-64-3200','G.Skill','Aegis 64 GB DDR4-3200','F4-3200C16Q-64GIS','https://www.gskill.com/search?keywords=F4-3200C16Q-64GIS','DDR4','4 × 16 GB · DDR4 · 3200 MT/s CL16 · 1,35 V · XMP 2.0',64,4,31.2,3200,16,['XMP 2.0']),
+  ramMeasured('crucial-pro-32-3200','Crucial','Pro 32 GB DDR4-3200 CL22','CT2K16G4DFD832A','https://www.crucial.com/memory/ddr4/ct2k16g4dfd832a','DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL22 · 1,2 V · XMP 2.0',32,2,31.25,3200,22,['XMP 2.0']),
+  ramMeasured('gskill-ripjaws-v-32-4000-cl18','G.Skill','Ripjaws V 32 GB DDR4-4000 CL18','F4-4000C18D-32GVK','https://www.gskill.com/search?keywords=F4-4000C18D-32GVK','DDR4','2 × 16 GB · DDR4 · 4000 MT/s CL18 · 1,40 V · XMP 2.0',32,2,42,4000,18,['XMP 2.0']),
+  ramMeasured('gskill-trident-z-neo-32-3600-cl14','G.Skill','Trident Z Neo 32 GB DDR4-3600 CL14','F4-3600C14D-32GTZN','https://www.gskill.com/search?keywords=F4-3600C14D-32GTZN','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL14 · 1,45 V · XMP 2.0',32,2,44,3600,14,['XMP 2.0']),
+  ramMeasured('teamgroup-vulcan-z-red-32-3200','TeamGroup','T-FORCE VULCAN Z Red 32 GB DDR4-3200','TLZRD432G3200HC16CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr4/vulcan-z/edm/vulcan-z-en.pdf','DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL16 · 1,35 V · XMP 2.0',32,2,32,3200,16,['XMP 2.0']),
+  ramMeasured('teamgroup-vulcan-z-red-32-3600-cl14','TeamGroup','T-FORCE VULCAN Z Red 32 GB DDR4-3600 CL14','TLZRD432G3600HC14CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr4/vulcan-z/edm/vulcan-z-en.pdf','DDR4','2 × 16 GB · DDR4 · 3600 MT/s CL14 · 1,45 V · XMP 2.0',32,2,32,3600,14,['XMP 2.0']),
+  ramMeasured('adata-xpg-lancer-blade-rgb-64-6000','ADATA','XPG LANCER BLADE RGB Black 64 GB DDR5-6000','AX5U6000C3032G-DTLABRBK','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_lancer_blade_rgb_ddr5_memory_20250318.pdf#page=2','DDR5','2 × 32 GB · DDR5 · 6000 MT/s CL30 · XMP 3.0 y EXPO',64,2,40,6000,30,['XMP 3.0','EXPO']),
+  ramMeasured('teamgroup-delta-rgb-32-6000-cl30-white','TeamGroup','T-FORCE DELTA RGB White 32 GB DDR5-6000 CL30','FF4D532G6000HC30DC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/delta-rgb/edm/delta-rgb-en.pdf','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL30 · 1,35 V · XMP 3.0',32,2,46.1,6000,30,['XMP 3.0']),
+  ramMeasured('teamgroup-expert-64-6000','TeamGroup','T-CREATE EXPERT Black 64 GB DDR5-6000','CTCED564G6000HC30CDC01','https://images.teamgroupinc.com/products/memory/u-dimm/ddr5/expert/spec-sheet/expert-en.pdf','DDR5','2 × 32 GB · DDR5 · 6000 MT/s CL30 · 1,40 V · XMP 3.0 y EXPO',64,2,32,6000,30,['XMP 3.0','EXPO']),
+  ramMeasured('gskill-trident-z5-rgb-64-6000-cl32','G.Skill','Trident Z5 RGB 64 GB DDR5-6000 CL32','F5-6000J3238G32GX2-TZ5RK','https://www.gskill.com/search?keywords=F5-6000J3238G32GX2-TZ5RK','DDR5','2 × 32 GB · DDR5 · 6000 MT/s CL32 · 1,40 V · XMP 3.0',64,2,44,6000,32,['XMP 3.0']),
+  kit('kingston-fury-renegade-64-3600','FURY Renegade 64 GB DDR4-3600','KF436C16RB12K4/64','KF436C16RB12K4_64','DDR4',64,4,3600,16,41.98,['XMP 2.0']),
+  kit('kingston-fury-64-5600','FURY Beast 64 GB DDR5-5600','KF556C40BBK2-64','KF556C40BBK2-64','DDR5',64,2,5600,40,34.9,['XMP 3.0']),
   ssd('crucial-t500-4tb','Crucial','T500 4 TB','CT4000T500SSD8',t500,'4 TB','4.0',2024),
   ssd('crucial-t500-500gb','Crucial','T500 500 GB','CT500T500SSD8',t500,'500 GB','4.0',2023),
   ssd('crucial-t700-1tb','Crucial','T700 1 TB','CT1000T700SSD3',t700,'1 TB','5.0',2023),
@@ -792,5 +815,12 @@ export default [
   ssd('patriot-vp4300-lite-4tb','Patriot','VP4300 Lite 4 TB','VP4300L4TBM28H','https://rightech.ma/index.php?controller=attachment&id_attachment=676','4 TB','4.0',2023),
   ssd('adata-legend-970-pro-4tb','ADATA','LEGEND 970 PRO 4 TB','SLEG-970P-4TCI','https://apicvaservices.grupocva.com/api/v2/pdf_service/descarga_ficha/10481257','4 TB','5.0',2024,true),
   ssd('lexar-nm710-2tb','Lexar','NM710 2 TB','LNM710X002T-RNNNG','https://americas.lexar.com/product/lexar-nm710-m-2-2280-pcie-gen4x4-nvme-ssd/','2 TB','4.0',2023),
-  ssd('crucial-p3-4tb','Crucial','P3 4 TB','CT4000P3SSD8','https://www.digitec.ch/Files/6/6/1/6/2/3/1/3/crucial-p3-productflyer-consumer.pdf','4 TB','3.0',2022)
+  ssd('crucial-p3-4tb','Crucial','P3 4 TB','CT4000P3SSD8','https://www.digitec.ch/Files/6/6/1/6/2/3/1/3/crucial-p3-productflyer-consumer.pdf','4 TB','3.0',2022),
+  // Decimoctava tanda: SSD PCIe 4.0/5.0 (revisión 2026-12-09).
+  ssd('adata-legend-970-pro-1tb','ADATA','LEGEND 970 PRO 1 TB','SLEG-970P-1TCI','https://apicvaservices.grupocva.com/api/v2/pdf_service/descarga_ficha/10481257','1 TB','5.0',2024,true),
+  ssd('adata-legend-970-pro-2tb','ADATA','LEGEND 970 PRO 2 TB','SLEG-970P-2TCI','https://apicvaservices.grupocva.com/api/v2/pdf_service/descarga_ficha/10481257','2 TB','5.0',2024,true),
+  ssd('patriot-vp4300-lite-1tb','Patriot','VP4300 Lite 1 TB','VP4300L1TBM28H','https://rightech.ma/index.php?controller=attachment&id_attachment=676','1 TB','4.0',2023),
+  ssd('patriot-vp4300-lite-500gb','Patriot','VP4300 Lite 500 GB','VP4300L500GM28H','https://rightech.ma/index.php?controller=attachment&id_attachment=676','500 GB','4.0',2023),
+  ssd('lexar-nm710-1tb','Lexar','NM710 1 TB','LNM710X001T-RNNNG','https://americas.lexar.com/product/lexar-nm710-m-2-2280-pcie-gen4x4-nvme-ssd/','1 TB','4.0',2023),
+  ssd('sandisk-wd-black-sn8100-8tb','Sandisk','WD_BLACK SN8100 8 TB','WDS800T1X0M-00CMT0',sn8100,'8 TB','5.0',2025)
 ];

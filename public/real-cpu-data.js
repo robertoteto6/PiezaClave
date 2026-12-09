@@ -243,7 +243,14 @@ const supplemental = [
   ["AMD","Ryzen Threadripper PRO 5975WX","PRO 5975WX","sWRX8",32,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · workstation"],
   ["AMD","Ryzen Threadripper PRO 5965WX","PRO 5965WX","sWRX8",24,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · workstation"],
   ["AMD","Ryzen Threadripper PRO 7995WX","PRO 7995WX","sTR5",96,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
-  ["AMD","Ryzen Threadripper PRO 7985WX","PRO 7985WX","sTR5",64,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"]
+  ["AMD","Ryzen Threadripper PRO 7985WX","PRO 7985WX","sTR5",64,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
+  // Decimoctava tanda: Threadripper PRO 7975WX/7965WX/7955WX/7945WX y 3995WX/3975WX (revisión 2026-12-09).
+  ["AMD","Ryzen Threadripper PRO 7975WX","PRO 7975WX","sTR5",32,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 7965WX","PRO 7965WX","sTR5",24,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 7955WX","PRO 7955WX","sTR5",16,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 7945WX","PRO 7945WX","sTR5",12,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 3995WX","PRO 3995WX","sWRX8",64,2020,"https://d1io3yog0oux5.cloudfront.net/_2cc0365702ea365c1c931183919aa7d4/amd/news/2020-07-14_AMD_Announce_World_s_First_64_Core_PRO_959.pdf",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 3975WX","PRO 3975WX","sWRX8",32,2020,"https://d1io3yog0oux5.cloudfront.net/_2cc0365702ea365c1c931183919aa7d4/amd/news/2020-07-14_AMD_Announce_World_s_First_64_Core_PRO_959.pdf",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
