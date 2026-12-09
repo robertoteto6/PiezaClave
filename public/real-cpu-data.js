@@ -219,7 +219,12 @@ const supplemental = [
   ["AMD","Ryzen 9 PRO 7945","PRO 7945","AM5",12,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-9-pro-7945.html",false,"","65 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 7645","PRO 7645","AM5",6,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-5-pro-7645.html",false,"","65 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8600G","PRO 8600G","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600g.html",false,"","APU OEM de 65 W (serie PRO)"],
-  ["AMD","Ryzen 5 PRO 8500G","PRO 8500G","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8500g.html",false,"","APU OEM de 65 W (serie PRO)"]
+  ["AMD","Ryzen 5 PRO 8500G","PRO 8500G","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8500g.html",false,"","APU OEM de 65 W (serie PRO)"],
+  // Decimocuarta tanda: Ryzen PRO 5000G y Ryzen 3 PRO 8300G (revisión 2026-12-09).
+  ["AMD","Ryzen 3 PRO 8300G","PRO 8300G","AM5",4,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-3-pro-8300g.html",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen 7 PRO 5750G","PRO 5750G","AM4",8,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-5000-series/amd-ryzen-7-pro-5750g.html",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 5650G","PRO 5650G","AM4",6,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-5000-series/amd-ryzen-5-pro-5650g.html",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen 3 PRO 5350G","PRO 5350G","AM4",4,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-5000-series/amd-ryzen-3-pro-5350g.html",false,"","APU OEM de 65 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
