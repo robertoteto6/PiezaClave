@@ -562,6 +562,38 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
   await expect(search).not.toHaveAttribute('aria-describedby',/real-replace/);
 });
 
+for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true]]){
+  test(`Ver resultados conserva los filtros a ${width}px y ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:780});
+    const base=page.locator('#real-build-slots .real-slot-model');
+    await page.goto(url+'/#catalogo-real');
+    if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const selected=await base.allTextContents();
+    const category=page.locator('#real-category'), search=page.locator('#real-search');
+    await category.selectOption('gpu');
+    const text=empty?'sin coincidencias qqqq':'RTX 5070';
+    await search.fill(text);
+    const filters=page.locator('#real-advanced'), toggle=page.locator('#real-advanced-toggle');
+    if(!await filters.evaluate(el=>el.open))await toggle.press('Enter');
+    const order=page.locator('#real-order');
+    await order.selectOption('name');
+    const done=page.getByRole('button',{name:'Ver resultados',exact:true});
+    await expect(done).toBeVisible();
+    expect((await done.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await done.press('Enter');
+    const results=page.locator('#real-results');
+    await expect(results).toBeFocused();
+    await expect(results).toBeInViewport();
+    await expect(filters).toHaveJSProperty('open',false);
+    await expect(search).toHaveValue(text);
+    await expect(category).toHaveValue('gpu');
+    await expect(order).toHaveValue('name');
+    expect(await base.allTextContents()).toEqual(selected);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>document.documentElement.clientWidth));
+    if(empty)await expect(results).toContainText(/No hay modelos que coincidan/i);
+  });
+}
+
 for(const [width,scale,compact] of [[1440,100,true],[1440,200,true],[760,200,false],[390,100,false],[320,200,false]]){
   test(`buscador, tipo y filtros aprovechan el ancho a ${width}px y ${scale}%`,async ({page})=>{
     await page.setViewportSize({width,height:820});
@@ -4778,7 +4810,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.06');
+  await expect(page.locator('footer')).toContainText('v3.07');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

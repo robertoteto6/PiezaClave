@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.06';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.06';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.07';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.07';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.06';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.07';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1856,6 +1856,12 @@ function setupRealCatalog(){
     target.focus({preventScroll:true});
   }
   backToSearch.addEventListener('click',()=>focusCatalogSearch());
+  $('#real-filter-done').addEventListener('click',()=>{
+    advanced.open=false;
+    const view=document.defaultView;
+    if(view)view.scrollBy({top:results.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});
+    results.focus({preventScroll:true});
+  });
   function isTouchActivation(event){
     return event?.pointerType==='touch'||event?.sourceCapabilities?.firesTouchEvents||
       (!event?.pointerType&&event?.detail>0&&document.defaultView?.matchMedia?.('(pointer:coarse)').matches);
