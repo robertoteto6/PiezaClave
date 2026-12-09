@@ -4736,7 +4736,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.01');
+  await expect(page.locator('footer')).toContainText('v3.02');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5615,6 +5615,55 @@ for(const [width,scale,link] of [[320,200,'#real-dock-back'],[1440,100,'#real-re
     await expect(page.locator('#real-dock-back')).toHaveAccessibleName('Volver a mi pieza');
     await expect(page.locator('#real-dock-back')).toHaveAttribute('href','#real-slot-gpu');
     expect(await slots.allTextContents()).toEqual(before);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('un clic sin datos táctiles también abre alternativas sin teclado en móvil',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Requiere navegador táctil');
+  await page.goto(url+'/#real-builder');
+  const label=page.locator('#real-search-visible-label'), search=page.locator('#real-search');
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const before=await slots.allTextContents();
+  await page.locator('#real-slot-gpu').dispatchEvent('click',{button:0,detail:0});
+  await expect(label).toBeFocused();
+  await expect(search).not.toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(search).toBeFocused();
+  await search.fill('RTX 5070');
+  await openPieceJump(page);
+  await page.locator('#real-replace-target').selectOption('ram');
+  await page.locator('#real-replace-jump button').dispatchEvent('click',{button:0,detail:0});
+  await expect(label).toBeFocused();
+  await expect(page.locator('#real-replace-title')).toContainText('RAM');
+  await page.locator('#real-summary-title').press('Enter');
+  await page.locator('#real-summary-alternatives-gpu').dispatchEvent('click',{button:0,detail:1,pointerType:'mouse'});
+  await expect(label).toBeFocused();
+  await expect(search).toHaveValue('RTX 5070');
+  await search.tap();
+  await expect(search).toBeFocused();
+  expect(await slots.allTextContents()).toEqual(before);
+});
+
+for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false]]){
+  test('el selector móvil deja más sitio a las tarjetas a '+width+'px, '+scale+'%',async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    await page.locator('#real-slot-gpu').press('Enter');
+    const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
+    const a=await other.boundingBox(), b=await filters.boundingBox();
+    if(beside){
+      expect(a.y).toBe(b.y);
+      expect(b.x).toBeGreaterThan(a.x+a.width);
+    }else expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
+    const cards=page.locator('#real-parts article');
+    const boxes=await Promise.all([cards.nth(0).boundingBox(),cards.nth(1).boundingBox()]);
+    expect(boxes[0].y===boxes[1].y).toBe(scale===100);
+    expect(await cards.first().evaluate(el=>getComputedStyle(el).paddingInlineStart)).toBe('7px');
+    expect(await cards.first().evaluate(el=>[...el.querySelectorAll('button,a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1))).toBe(true);
+    await other.press('Enter');
+    expect((await other.boundingBox()).width).toBeGreaterThanOrEqual((await page.locator('.real-filters').boundingBox()).width-4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });
 }
