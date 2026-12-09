@@ -577,7 +577,7 @@ for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true
     if(!await filters.evaluate(el=>el.open))await toggle.press('Enter');
     const order=page.locator('#real-order');
     await order.selectOption('name');
-    const done=page.getByRole('button',{name:'Ver resultados',exact:true});
+    const done=page.getByRole('button',{name:/^Ver resultados/});
     await expect(done).toBeVisible();
     expect((await done.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await done.press('Enter');
@@ -591,6 +591,45 @@ for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true
     expect(await base.allTextContents()).toEqual(selected);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>document.documentElement.clientWidth));
     if(empty)await expect(results).toContainText(/No hay modelos que coincidan/i);
+  });
+}
+
+for(const [width,scale] of [[1440,100],[320,200]]){
+  test(`el recuento y la limpieza técnica conservan los otros filtros a ${width}px y ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:780});
+    await page.goto(url+'/#catalogo-real');
+    if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const chosen=await slots.allTextContents();
+    const category=page.locator('#real-category'), brand=page.locator('#real-brand'), era=page.locator('#real-era');
+    const search=page.locator('#real-search'), panel=page.locator('#real-advanced'), toggle=page.locator('#real-advanced-toggle');
+    await category.selectOption('gpu');
+    await search.fill('RTX 5070');
+    if(!await panel.evaluate(el=>el.open))await toggle.press('Enter');
+    await brand.selectOption('ASUS');
+    await era.selectOption('2023-2026');
+    await page.getByRole('radio',{name:'Sin conflictos',exact:true}).check();
+    const order=page.locator('#real-order');
+    await order.selectOption('name');
+    const done=page.getByRole('button',{name:/^Ver resultados/});
+    const clear=page.getByRole('button',{name:'Quitar filtros técnicos',exact:true});
+    await expect(clear).toBeHidden();
+    await expect(done).not.toHaveAccessibleName('Ver resultados (0 modelos)');
+    await page.locator('#real-gpu-length').fill('1');
+    await expect(done).toHaveAccessibleName('Ver resultados (0 modelos)');
+    await expect(clear).toBeVisible();
+    await clear.press('Enter');
+    await expect(clear).toBeHidden();
+    await expect(done).toBeFocused();
+    await expect(done).not.toHaveAccessibleName('Ver resultados (0 modelos)');
+    await expect(category).toHaveValue('gpu');
+    await expect(search).toHaveValue('RTX 5070');
+    await expect(brand).toHaveValue('ASUS');
+    await expect(era).toHaveValue('2023-2026');
+    await expect(order).toHaveValue('name');
+    await expect(page.getByRole('radio',{name:'Sin conflictos',exact:true})).toBeChecked();
+    expect(await slots.allTextContents()).toEqual(chosen);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>document.documentElement.clientWidth));
   });
 }
 
@@ -4810,7 +4849,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.07');
+  await expect(page.locator('footer')).toContainText('v3.08');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.07';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.07';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.08';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.08';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.07';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.08';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -801,9 +801,11 @@ function setupRealCatalog(){
   let jumpContext=null;
   const alternativeDrafts=new Map();
   const defaultAlternativeCompatibility='warn';
-  const catalogFilterFields=[search,storage,storageCapacity,psuForm,psuWatts,psuLength,psuCase,
+  const technicalFilterFields=[storage,storageCapacity,psuForm,psuWatts,psuLength,psuCase,
     boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,ramHeight,caseBoard,
-    caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector,brand,era,compatible,order];
+    caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector];
+  const catalogFilterFields=[search,...technicalFilterFields,brand,era,compatible,order];
+  const cleanTechnical=$('#real-filter-clear-technical'), filterDone=$('#real-filter-done'), filterDoneCount=$('#real-filter-done-count');
   function readCatalogDraft(){
     return {page,values:catalogFilterFields.map(field=>field.value),selectable:selectable.checked,advancedOpen:advanced.open};
   }
@@ -1597,6 +1599,7 @@ function setupRealCatalog(){
       [selectable,'Selección',selectable.checked?'Solo piezas seleccionables':''],
       [order,'Orden',order.value&&option(order)]
     ].filter(([, ,value])=>value);
+    cleanTechnical.hidden=!descriptors.some(([control])=>technicalFilterFields.includes(control));
     const extraCount=descriptors.filter(([control])=>advanced.contains(control)).length;
     advancedCount.hidden=extraCount===0;
     advancedCount.textContent=extraCount===0?'':extraCount===1?'1 activo':extraCount+' activos';
@@ -1697,6 +1700,8 @@ function setupRealCatalog(){
       return mode==='strict'?evidence.passes:evidence.issues.length===0;
     };
     const matches=mode?found.filter(passes):found;
+    filterDoneCount.textContent=matches.length;
+    filterDone.setAttribute('aria-label','Ver resultados ('+matches.length+(matches.length===1?' modelo)':' modelos)'));
     const info=$('#real-compat-filter-status');
     const hiddenCount=found.length-matches.length;
     const pending=mode==='warn'?matches.filter(part=>checkCandidate(part.id).warnings.length).length:0;
@@ -1856,7 +1861,12 @@ function setupRealCatalog(){
     target.focus({preventScroll:true});
   }
   backToSearch.addEventListener('click',()=>focusCatalogSearch());
-  $('#real-filter-done').addEventListener('click',()=>{
+  cleanTechnical.addEventListener('click',()=>{
+    for(const filter of technicalFilterFields)filter.value='';
+    resetPage();
+    filterDone.focus();
+  });
+  filterDone.addEventListener('click',()=>{
     advanced.open=false;
     const view=document.defaultView;
     if(view)view.scrollBy({top:results.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});

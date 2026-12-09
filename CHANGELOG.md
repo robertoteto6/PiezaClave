@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.08 - 9 de diciembre de 2026
+
+- «Ver resultados» muestra cuántos modelos coinciden antes de cerrar los filtros.
+- «Quitar filtros técnicos» elimina únicamente las medidas y especificaciones de la pieza. Conserva la búsqueda, la marca, el año, el orden y la compatibilidad.
+
 ## v3.07 - 9 de diciembre de 2026
 
 - «Ver resultados» cierra el panel de filtros y lleva al recuento o al aviso sin resultados. No borra los filtros, la búsqueda ni el montaje.
