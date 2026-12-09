@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.07 - 9 de diciembre de 2026
+
+- «Ver resultados» cierra el panel de filtros y lleva al recuento o al aviso sin resultados. No borra los filtros, la búsqueda ni el montaje.
+
 ## v3.06 - 9 de diciembre de 2026
 
 - En el catálogo de escritorio, el buscador, el tipo de pieza y los filtros cerrados comparten fila cuando hay espacio. Al abrirlos recuperan toda la anchura; las pantallas estrechas y el texto ampliado conservan el diseño adaptable.
