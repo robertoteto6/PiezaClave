@@ -253,7 +253,12 @@ const supplemental = [
   ["AMD","Ryzen Threadripper PRO 3975WX","PRO 3975WX","sWRX8",32,2020,"https://d1io3yog0oux5.cloudfront.net/_2cc0365702ea365c1c931183919aa7d4/amd/news/2020-07-14_AMD_Announce_World_s_First_64_Core_PRO_959.pdf",true,"","Plataforma HEDT · workstation"],
   // Decimonovena tanda: Threadripper PRO 3955WX/3945WX (revisión 2026-12-09). Completa la familia PRO 3000WX.
   ["AMD","Ryzen Threadripper PRO 3955WX","PRO 3955WX","sWRX8",16,2020,"https://d1io3yog0oux5.cloudfront.net/_2cc0365702ea365c1c931183919aa7d4/amd/news/2020-07-14_AMD_Announce_World_s_First_64_Core_PRO_959.pdf",true,"","Plataforma HEDT · workstation"],
-  ["AMD","Ryzen Threadripper PRO 3945WX","PRO 3945WX","sWRX8",12,2020,"https://d1io3yog0oux5.cloudfront.net/_2cc0365702ea365c1c931183919aa7d4/amd/news/2020-07-14_AMD_Announce_World_s_First_64_Core_PRO_959.pdf",true,"","Plataforma HEDT · workstation"]
+  ["AMD","Ryzen Threadripper PRO 3945WX","PRO 3945WX","sWRX8",12,2020,"https://d1io3yog0oux5.cloudfront.net/_2cc0365702ea365c1c931183919aa7d4/amd/news/2020-07-14_AMD_Announce_World_s_First_64_Core_PRO_959.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W3-2423","W3-2423","LGA4677",6,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-2445","W5-2445","LGA4677",10,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-2455X","W5-2455X","LGA4677",12,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-2465X","W5-2465X","LGA4677",16,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-2495X","W7-2495X","LGA4677",24,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [

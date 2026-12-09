@@ -317,7 +317,7 @@ export default [
   {"id":"corsair-rm750x-shift","type":"psu","brand":"Corsair","model":"RM750x SHIFT","reference":"CP-9020251-EU","source":"https://www.corsair.com/es/en/p/psu/cp-9020251-eu/rm750x-shift-80-plus-gold-fully-modular-atx-power-supply-cp-9020251-eu","spec":{"watts":750,"form":"ATX","length":160,"connectors":["8-pin","16-pin"],"pcie8Count":3,"pcie8Terminals":4,"has6Plus2":true,"sataPower":true},"summary":"750 W · ATX 3.1 modular · 160 mm · 12V-2x6 y 3 cables PCIe 6+2 (4 conectores) · 12× SATA · conectores laterales","year":2023},
   {"id":"seasonic-vertex-px-850","type":"psu","brand":"Seasonic","model":"VERTEX PX-850 ATX 3.1","reference":"VERTEX PX-850","source":"https://seasonic.com/atx3-vertex-px/","spec":{"watts":850,"form":"ATX","length":160,"connectors":["8-pin","16-pin"],"pcie8Count":5,"pcie8Terminals":6,"has6Plus2":true,"sataPower":true},"summary":"850 W · ATX 3.1 modular · 160 mm · 12V-2x6 y 5 cables PCIe 6+2 (6 conectores) · 18× SATA","year":2024},
   {"id":"msi-mpg-a850g-pcie5","type":"psu","brand":"MSI","model":"MPG A850G PCIE5","reference":"MPG A850G PCIE5","source":"https://storage-asset.msi.com/datasheet/power-supply/global/MPG-A850G-PCIE5.pdf","spec":{"watts":850,"form":"ATX","length":150,"connectors":["8-pin","16-pin"],"pcie8Count":3,"pcie8Terminals":4,"has6Plus2":true,"sataPower":true},"summary":"850 W · ATX 3.0 modular · 150 mm · 12VHPWR 600 W y 3 cables PCIe 6+2 (4 conectores) · 8× SATA","year":2023},
-  {"id":"bequiet-system-power-10-650","type":"psu","brand":"be quiet!","model":"System Power 10 650 W","reference":"BN328","source":"https://www.zoro.com/static/cms/enhanced_pdf/79e3c8ab-df54-4df1-a2b3-c6cbf6a4a6b9.pdf","spec":{"watts":650,"form":"ATX","length":140,"connectors":["8-pin"],"pcie8Count":2,"pcie8Terminals":2,"has6Plus2":true,"sataPower":true},"summary":"650 W · no modular · 140 mm · 2 conectores 6+2 en 2 cables · 6× SATA","year":2023},
+  {"id":"bequiet-system-power-10-650","type":"psu","brand":"be quiet!","model":"System Power 10 650 W","reference":"BN328","source":"https://www.zoro.com/static/cms/enhanced_pdf/79e3c8ab-df54-4df1-a2b3-c6cbf6a4a6b9.pdf","spec":{"watts":650,"form":"ATX","length":140,"connectors":["8-pin"],"pcie8Count":2,"pcie8Terminals":2,"has6Plus2":true,"sataPower":true},"summary":"650 W · no modular · 140 mm · 2 conectores 6+2 en 2 cables · 5× SATA","year":2023},
   {"id":"thermaltake-toughpower-gf-a3-1200","type":"psu","brand":"Thermaltake","model":"Toughpower GF A3 1200 W","reference":"PS-TPD-1200FNFAGx-2","source":"https://www.thermaltake.com/toughpower-gf-a3-1200w-gold-atx-3-x-pcie-5-0.html","spec":{"watts":1200,"form":"ATX","length":160,"connectors":["8-pin","16-pin"],"pcie8Count":5,"pcie8Terminals":6,"has6Plus2":true,"sataPower":true},"summary":"1200 W · ATX 3.0 modular · 160 mm · 12VHPWR 600 W y 5 cables PCIe 6+2 (6 conectores) · 8× SATA","year":2023},
   {"id":"nzxt-c750-bronze","type":"psu","brand":"NZXT","model":"C750 Bronze ATX 3.1","reference":"PA-7B2BB-EU","source":"https://nzxt.com/product/c750-bronze-atx-3-1-power-supply","spec":{"watts":750,"form":"ATX","length":160,"connectors":["8-pin","16-pin"],"pcie8Count":3,"pcie8Terminals":4,"has6Plus2":true,"sataPower":true},"summary":"750 W · ATX 3.1 modular · 160 mm · 12V-2x6 600 W y 3 cables PCIe 6+2 (4 conectores) · 9× SATA","year":2025},
   {"id":"fractal-ridge-black","type":"case","brand":"Fractal Design","model":"Ridge PCIe 4.0 negra","reference":"FD-C-RID1N-11","source":"https://cdn.sanity.io/files/uxzbxy2o/production/0a886c56e7ba1f672acf612d4687aa3ee67328db.pdf","spec":{"forms":["Mini-ITX"],"psuForms":["SFX","SFX-L"],"maxPsu":130,"maxGpu":335,"maxGpuThickness":57,"maxCooler":70,"driveBays25":4,"radiatorMounts":{"side":[120,280]},"radiatorPositionNotes":{"side":"120 mm con GPU de hasta 175 mm; 280 mm sin GPU"}},"summary":"Mini-ITX · GPU hasta 335 × 57 mm (325 mm con SSD instalado; 82 mm de grosor sin ventiladores laterales) · disipador hasta 70 mm · radiador lateral hasta 280 mm · riser PCIe 4.0 incluido"},
@@ -1382,6 +1382,391 @@ export default [
     "ramMax": 42
   },
   "summary": "158 mm de altura · torre doble de seis tubos de 6 mm · ventiladores de 120 mm y 140 mm · RAM hasta 42 mm",
+  "year": 2024
+},
+  // Vigésima tanda: fuentes, cajas y disipadores (revisión 2026-12-09).
+  {
+  "id": "bequiet-system-power-10-850",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "System Power 10 850 W",
+  "reference": "BN330",
+  "source": "https://plasico.bg/resources/systempower10datasheeten.pdf",
+  "spec": {
+    "watts": 850,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin"
+    ],
+    "pcie8Count": 2,
+    "pcie8Terminals": 4,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "850 W · no modular · 160 mm · 4 conectores 6+2 en 2 cables · 6× SATA"
+},
+  {
+  "id": "bequiet-pure-power-12-650",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "Pure Power 12 650 W",
+  "reference": "BP002EU",
+  "source": "https://www.bequiet.com/en-pl/products/pure-power-12-650w",
+  "spec": {
+    "watts": 650,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Terminals": 2,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "650 W · ATX 3.1 · 160 mm · 12V-2x6 450 W y 2 conectores 6+2 · no modular · 5× SATA; número de cables separados no indicado en ficha",
+  "year": 2024
+},
+  {
+  "id": "bequiet-pure-power-12-550",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "Pure Power 12 550 W",
+  "reference": "BP001EU",
+  "source": "https://distrinode.dk/documents/catalog/104963/leaflet-50fba75c36d0105a6740742dc64d5eb8.pdf",
+  "spec": {
+    "watts": 550,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Terminals": 2,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "550 W · ATX 3.1 · 160 mm · 12V-2x6 300 W y 2 conectores 6+2 · no modular · 5× SATA; número de cables separados no indicado en ficha",
+  "year": 2024
+},
+  {
+  "id": "asus-rog-strix-1200p",
+  "type": "psu",
+  "brand": "ASUS",
+  "model": "ROG Strix 1200W Platinum",
+  "reference": "ROG-STRIX-1200P-GAMING",
+  "source": "https://rog.asus.com/za/power-supply-units/rog-strix/rog-strix-1200p-gaming/spec/",
+  "spec": {
+    "watts": 1200,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 4,
+    "pcie8Terminals": 4,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1200 W · ATX 3.1 · 160 mm · 1× 12V-2x6 y 4 conectores 6+2 en 4 cables · 6× SATA"
+},
+  {
+  "id": "lianli-o11-dynamic-evo-white",
+  "type": "case",
+  "brand": "Lian Li",
+  "model": "O11 Dynamic EVO blanca",
+  "reference": "O11DEW",
+  "source": "https://lian-li.com/product/o11-dynamic-evo/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 220,
+    "maxGpu": 426,
+    "maxCooler": 167
+  },
+  "summary": "ATX y formatos menores · GPU hasta 426 mm · disipador hasta 167 mm"
+},
+  {
+  "id": "fractal-north-chalk-white-tg",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "North Chalk White TG",
+  "reference": "FD-C-NOR1C-04",
+  "source": "https://fractaldesign.freshdesk.com/support/solutions/articles/4000189455-north",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 255,
+    "maxGpu": 355,
+    "maxCooler": 170,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        240
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 355 mm · disipador hasta 170 mm · radiador frontal hasta 360 mm",
+  "year": 2022
+},
+  {
+  "id": "lianli-lancool-207-white",
+  "type": "case",
+  "brand": "Lian Li",
+  "model": "LANCOOL 207 blanca",
+  "reference": "LAN207RW",
+  "source": "https://www.lian-li.com/product/lancool-207/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 160,
+    "maxGpu": 375,
+    "maxCooler": 180,
+    "radiatorMounts": {
+      "top": [
+        240,
+        280,
+        360
+      ]
+    }
+  },
+  "summary": "ATX (hasta 244 mm de ancho) · GPU hasta 375 mm · disipador hasta 180 mm · radiador superior hasta 360 mm · 2 bahías combinadas 3,5\"/2,5\" · fuente ATX de menos de 160 mm, montada girada 90° en el frontal",
+  "year": 2024
+},
+  {
+  "id": "corsair-5000d-airflow-white",
+  "type": "case",
+  "brand": "Corsair",
+  "model": "5000D AIRFLOW blanca",
+  "reference": "CC-9011211-WW",
+  "source": "https://www.corsair.com/ru/en/p/pc-cases/cc-9011211-ww/5000d-airflow-tempered-glass-mid-tower-atx-pc-case-white-cc-9011211-ww",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 250,
+    "maxGpu": 420,
+    "maxCooler": 170,
+    "radiatorMounts": {
+      "front": [
+        240,
+        280,
+        360
+      ],
+      "top": [
+        280,
+        360
+      ],
+      "rear": [
+        120
+      ],
+      "side": [
+        240,
+        280,
+        360
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 420 mm · disipador hasta 170 mm",
+  "year": 2021
+},
+  {
+  "id": "lianli-o11-vision-compact-white",
+  "type": "case",
+  "brand": "Lian Li",
+  "model": "O11 Vision Compact blanca",
+  "reference": "G99.O11VPW.00",
+  "source": "https://lian-li.com/product/o11-vision-compact/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 220,
+    "maxGpu": 408,
+    "maxCooler": 167,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "top": [
+        240,
+        280,
+        360
+      ],
+      "side": [
+        240,
+        360
+      ],
+      "bottom": [
+        240,
+        360
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 408 mm · disipador hasta 167 mm · E-ATX hasta 280 mm · radiadores de hasta 360 mm en superior, lateral e inferior",
+  "year": 2024
+},
+  {
+  "id": "nzxt-kraken-elite-360-rgb-2023-white",
+  "type": "cooler",
+  "brand": "NZXT",
+  "model": "Kraken Elite 360 RGB blanca (2023)",
+  "reference": "RL-KR36E-W1",
+  "source": "https://support.nzxt.com/hc/es-es/articles/47207322896923-Especificaciones-de-Kraken-2023",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 394,
+    "radiatorWidth": 121,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 26
+  },
+  "summary": "AIO 360 mm · radiador 394×121×27 mm · 3 ventiladores F120 RGB Core de 120 mm (26 mm) · pantalla LCD 2,36″ 640×640 · bomba Asetek 7.ª gen",
+  "year": 2023
+},
+  {
+  "id": "deepcool-lt720-white",
+  "type": "cooler",
+  "brand": "DeepCool",
+  "model": "LT720 blanca",
+  "reference": "R-LT720-WHAMNF-G-1",
+  "source": "https://www.deepcool.com/products/Cooling/cpuliquidcoolers/LT720-WH-360mm-Liquid-Cooler-1700-AM5/2023/16749.shtml",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1200",
+      "LGA1700",
+      "LGA2011",
+      "LGA2011-v3",
+      "LGA2066"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 402,
+    "radiatorWidth": 120,
+    "radiatorThickness": 27
+  },
+  "summary": "AIO de 360 mm nominales · radiador de 402 × 120 × 27 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1200/LGA115x/LGA2011(-v3)/LGA2066",
+  "year": 2023
+},
+  {
+  "id": "noctua-nh-d15-g2-lbc",
+  "type": "cooler",
+  "brand": "Noctua",
+  "model": "NH-D15 G2 LBC",
+  "reference": "NH-D15 G2 LBC",
+  "source": "https://www.noctua.at/api/payload/media/file/noctua_nh_d15_g2_lbc_infosheet_en_web.pdf",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "height": 168,
+    "ramMax": 32,
+    "alternateHeight": 168,
+    "alternateRamMax": 59,
+    "alternateFan": "retirar el ventilador frontal (reduce la capacidad de refrigeración)"
+  },
+  "summary": "168 mm de altura · RAM hasta 32 mm con el montaje de serie; hasta 59 mm sin ventilador frontal · versión LBC de base poco convexa, optimizada para AM5",
+  "year": 2024
+},
+  {
+  "id": "thermalright-peerless-assassin-140-white",
+  "type": "cooler",
+  "brand": "Thermalright",
+  "model": "Peerless Assassin 140 WHITE",
+  "reference": "Peerless Assassin 140 WHITE",
+  "source": "https://www.Thermalright.com/product/peerless-assassin-140-white/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851",
+      "LGA2011",
+      "LGA2066"
+    ],
+    "height": 158
+  },
+  "summary": "158 mm de altura · torre doble de seis tubos de 6 mm · ventiladores de 120 mm y 140 mm · RAM hasta 45 mm",
+  "year": 2024
+},
+  {
+  "id": "msi-mag-coreliquid-a13-240-black",
+  "type": "cooler",
+  "brand": "MSI",
+  "model": "MAG CORELIQUID A13 240 negra",
+  "reference": "MAG CORELIQUID A13 240",
+  "source": "https://storage-asset.msi.com/datasheet/liquid-cooling/mx/MAG-CORELIQUID-A13-240.pdf",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 240,
+    "radiatorLength": 277,
+    "radiatorWidth": 119.6,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 240 mm · radiador 277×119.6×27 mm · 2 ventiladores ARGB de 120 mm",
   "year": 2024
 }
 ];
