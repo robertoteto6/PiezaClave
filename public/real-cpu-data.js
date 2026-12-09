@@ -258,7 +258,13 @@ const supplemental = [
   ["Intel","Xeon W5-2445","W5-2445","LGA4677",10,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W5-2455X","W5-2455X","LGA4677",12,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W5-2465X","W5-2465X","LGA4677",16,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W7-2495X","W7-2495X","LGA4677",24,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W7-2495X","W7-2495X","LGA4677",24,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  // Vigesimoprimera tanda: Xeon W-2400 restantes y primeros W-3400 (revisión 2026-12-09). Completa la familia W-2400.
+  ["Intel","Xeon W3-2425","W3-2425","LGA4677",6,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W3-2435","W3-2435","LGA4677",8,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-2475X","W7-2475X","LGA4677",20,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W9-3495X","W9-3495X","LGA4677",56,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-3425","W5-3425","LGA4677",12,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [

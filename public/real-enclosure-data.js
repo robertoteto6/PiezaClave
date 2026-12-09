@@ -1768,5 +1768,403 @@ export default [
   },
   "summary": "AIO 240 mm · radiador 277×119.6×27 mm · 2 ventiladores ARGB de 120 mm",
   "year": 2024
+},
+  // Vigesimoprimera tanda: fuentes, cajas y disipadores (revisión 2026-12-09).
+  {
+  "id": "bequiet-system-power-10-550",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "System Power 10 550 W",
+  "reference": "BN327",
+  "source": "https://www.zoro.com/static/cms/enhanced_pdf/79e3c8ab-df54-4df1-a2b3-c6cbf6a4a6b9.pdf",
+  "spec": {
+    "watts": 550,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin"
+    ],
+    "pcie8Count": 2,
+    "pcie8Terminals": 2,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "550 W · no modular · 140 mm · 2 conectores 6+2 en 2 cables · 5× SATA",
+  "year": 2023
+},
+  {
+  "id": "bequiet-system-power-10-450",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "System Power 10 450 W",
+  "reference": "BN326",
+  "source": "https://www.zoro.com/static/cms/enhanced_pdf/79e3c8ab-df54-4df1-a2b3-c6cbf6a4a6b9.pdf",
+  "spec": {
+    "watts": 450,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin"
+    ],
+    "pcie8Count": 2,
+    "pcie8Terminals": 2,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "450 W · no modular · 140 mm · 2 conectores 6+2 en 2 cables · 5× SATA",
+  "year": 2023
+},
+  {
+  "id": "bequiet-pure-power-12-1000",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "Pure Power 12 1000 W",
+  "reference": "BP005EU",
+  "source": "https://www.bequiet.com/en-row/products/pure-power-12-1000w",
+  "spec": {
+    "watts": 1000,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1000 W · ATX 3.1 · 160 mm · 12V-2x6 600 W y 3 conectores 6+2 · no modular · 6× SATA; número de cables separados no indicado en ficha",
+  "year": 2024
+},
+  {
+  "id": "seasonic-focus-gx-1000-atx-3",
+  "type": "psu",
+  "brand": "Seasonic",
+  "model": "FOCUS GX-1000 ATX 3.0",
+  "reference": "SSR-1000FX3",
+  "source": "https://seasonic.com/focus-gx/",
+  "spec": {
+    "watts": 1000,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1000 W · ATX 3.0 modular · 140 mm · 12VHPWR 600 W · 3 conectores PCIe 6+2 · 10× SATA",
+  "year": 2023
+},
+  {
+  "id": "fractal-meshify2-compact-white-tg",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 2 Compact White TG",
+  "reference": "FD-C-MES2C-05",
+  "source": "https://www.fractal-design.com/products/cases/meshify-series/meshify-2-compact/meshify-2-compact-white-tg/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 165,
+    "maxGpu": 341,
+    "maxCooler": 169
+  },
+  "summary": "ATX y formatos menores · GPU hasta 341 mm · disipador hasta 169 mm · fuente hasta 165 mm con jaula de discos",
+  "year": 2021
+},
+  {
+  "id": "phanteks-eclipse-g500a-drgb-white",
+  "type": "case",
+  "brand": "Phanteks",
+  "model": "Eclipse G500A D-RGB blanca",
+  "reference": "PH-EC500GA_DMW01A",
+  "source": "https://phanteks.com/product/eclipse-g500a-drgb/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 195,
+    "maxGpu": 435,
+    "maxCooler": 185,
+    "radiatorMounts": {
+      "front": [
+        360,
+        420
+      ],
+      "top": [
+        280,
+        360
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 435 mm · disipador hasta 185 mm · fuente hasta 195 mm · radiador frontal hasta 420 mm y superior hasta 360 mm",
+  "year": 2022
+},
+  {
+  "id": "bequiet-pure-base-501-airflow-window-black",
+  "type": "case",
+  "brand": "be quiet!",
+  "model": "Pure Base 501 Airflow Window negra",
+  "reference": "BGW74",
+  "source": "https://www.bequiet.com/en-uk/products/pure-base-501-airflow-window-black",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxGpu": 368,
+    "maxCooler": 178,
+    "maxPsu": 200,
+    "maxPsuWithBottomFan": 180,
+    "driveBays25": 5,
+    "driveBays35": 2,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        240
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "GPU hasta 368 mm · disipador hasta 178 mm · fuente hasta 200 mm sin ventilador inferior (180 mm con él)",
+  "year": 2024
+},
+  {
+  "id": "bequiet-pure-base-501-airflow-window-white",
+  "type": "case",
+  "brand": "be quiet!",
+  "model": "Pure Base 501 Airflow Window blanca",
+  "reference": "BGW75",
+  "source": "https://www.bequiet.com/en-uk/products/pure-base-501-airflow-window-white",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxGpu": 368,
+    "maxCooler": 178,
+    "maxPsu": 200,
+    "maxPsuWithBottomFan": 180,
+    "driveBays25": 5,
+    "driveBays35": 2,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        240
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "GPU hasta 368 mm · disipador hasta 178 mm · fuente hasta 200 mm sin ventilador inferior (180 mm con él)",
+  "year": 2024
+},
+  {
+  "id": "lianli-o11-dynamic-evo-xl-white",
+  "type": "case",
+  "brand": "Lian Li",
+  "model": "O11 Dynamic EVO XL blanca",
+  "reference": "O11DEXL-W",
+  "source": "https://lian-li.com/product/o11-dynamic-evo-xl/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 220,
+    "maxGpu": 460,
+    "maxCooler": 167,
+    "driveBays35": 4,
+    "driveBays25": 3,
+    "radiatorMounts": {
+      "top": [
+        240,
+        280,
+        360,
+        420
+      ],
+      "side": [
+        240,
+        280,
+        360,
+        420
+      ],
+      "bottom": [
+        240,
+        280,
+        360,
+        420
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 460 mm · disipador hasta 167 mm · radiadores de hasta 420 mm en superior, lateral e inferior",
+  "year": 2023
+},
+  {
+  "id": "noctua-nh-d15-g2-hbc",
+  "type": "cooler",
+  "brand": "Noctua",
+  "model": "NH-D15 G2 HBC",
+  "reference": "NH-D15 G2 HBC",
+  "source": "https://www.noctua.at/en/products/nh-d15-g2-hbc/specifications",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "height": 168,
+    "ramMax": 32,
+    "alternateHeight": 168,
+    "alternateRamMax": 59,
+    "alternateFan": "retirar el ventilador frontal (reduce la capacidad de refrigeración)"
+  },
+  "summary": "168 mm de altura · base HBC de alta convexidad, optimizada para LGA1700 con ILM completo · RAM hasta 32 mm con el montaje de serie; hasta 59 mm sin ventilador frontal",
+  "year": 2024
+},
+  {
+  "id": "bequiet-shadow-rock-slim-2",
+  "type": "cooler",
+  "brand": "be quiet!",
+  "model": "Shadow Rock Slim 2",
+  "reference": "BK032",
+  "source": "https://www.bequiet.com/en-eu/products/shadow-rock-slim-2",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1200",
+      "LGA1700",
+      "LGA2011",
+      "LGA2011-v3",
+      "LGA2066"
+    ],
+    "height": 161
+  },
+  "summary": "Torre simple · 161 mm · 4 tubos de 6 mm · ventilador de 135 mm · TDP 160 W · sin LGA1156 ni LGA1851 en la ficha oficial",
+  "year": 2021
+},
+  {
+  "id": "arctic-liquid-freezer-iii-420-argb-black",
+  "type": "cooler",
+  "brand": "ARCTIC",
+  "model": "Liquid Freezer III 420 A-RGB negra",
+  "reference": "ACFRE00145A",
+  "source": "https://www.arctic.de/en/Liquid-Freezer-III-420-A-RGB-Black/ACFRE00145A",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 420,
+    "radiatorLength": 458,
+    "radiatorWidth": 138,
+    "radiatorThickness": 38
+  },
+  "summary": "AIO de 420 mm nominales · radiador de 458 × 138 × 38 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851",
+  "year": 2024
+},
+  {
+  "id": "corsair-icue-h150i-elite-lcd-xt-black",
+  "type": "cooler",
+  "brand": "Corsair",
+  "model": "iCUE H150i ELITE LCD XT negra",
+  "reference": "CW-9060075-WW",
+  "source": "https://www.corsair.com/eu/en/p/cpu-coolers/CW-9060075-WW/icue-h150i-elite-lcd-xt-liquid-cpu-cooler-cw-9060075-ww",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851",
+      "LGA2011",
+      "LGA2066"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 397,
+    "radiatorWidth": 120,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 360 mm · radiador 397×120×27 mm · 3 ventiladores AF120 RGB ELITE de 120 mm · pantalla LCD IPS de 2,1″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "arctic-liquid-freezer-iii-280-a-rgb-white",
+  "type": "cooler",
+  "brand": "ARCTIC",
+  "model": "Liquid Freezer III 280 A-RGB blanca",
+  "reference": "ACFRE00151A",
+  "source": "https://www.arctic.de/en/Liquid-Freezer-III-280-A-RGB-White/ACFRE00151A",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 280,
+    "radiatorLength": 317,
+    "radiatorWidth": 138,
+    "radiatorThickness": 38,
+    "radiatorStack": 68
+  },
+  "summary": "AIO de 280 mm nominales · radiador de 317 × 138 × 38 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851",
+  "year": 2024
 }
 ];
