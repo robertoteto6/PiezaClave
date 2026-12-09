@@ -460,5 +460,264 @@ export default [
   {"id":"thermalright-frost-commander-140","type":"cooler","brand":"Thermalright","model":"Frost Commander 140","reference":"Frost Commander 140","source":"https://www.thermalright.com/product/frost-commander-140/","spec":{"sockets":["AM4","AM5","LGA1150","LGA1151","LGA1155","LGA1156","LGA1200","LGA1700","LGA1851","LGA2011","LGA2011-v3","LGA2066"],"height":158},"summary":"Doble torre · 158 mm · 5 tubos de 8 mm · ventiladores 120 mm TL-C12 + 140 mm TL-D14X"},
   {"id":"corsair-a115","type":"cooler","brand":"Corsair","model":"A115 Twin Tower CPU Air Cooler","reference":"CT-9010011-WW","source":"https://www.corsair.com/us/es/p/cpu-coolers/ct-9010011-ww/a115-twin-tower-cpu-air-cooler-ct-9010011-ww","spec":{"sockets":["AM4","AM5","LGA1150","LGA1151","LGA1155","LGA1156","LGA1200","LGA1700","LGA1851"],"height":165},"summary":"Doble torre · 165 mm (164,8 mm según ficha) · 6 tubos de 6 mm · 2 ventiladores AF140 ELITE · TDP 270 W","year":2024},
   {"id":"bequiet-shadow-rock-3","type":"cooler","brand":"be quiet!","model":"Shadow Rock 3","reference":"BK004","source":"https://media.game.es/ProductInfo/DataSheet/V0Q/995DEEEA-32A3-4C07-AF9B-4E7C1800E004.pdf","spec":{"sockets":["AM4","AM5","LGA1150","LGA1151","LGA1155","LGA1200","LGA1700","LGA2011","LGA2011-v3","LGA2066"],"height":163},"summary":"Torre simple · 163 mm · 5 tubos de 6 mm · ventilador Shadow Wings 2 de 120 mm · TDP 190 W · sin LGA1156 en la ficha oficial","year":2020},
-  {"id":"deepcool-ak400-digital-pro-black","type":"cooler","brand":"DeepCool","model":"AK400 DIGITAL PRO negra","reference":"R-AK400-BKAPMN-G","source":"https://www.deepcool.com/products/Cooling/cpuaircoolers/2024/18680.shtml","spec":{"sockets":["AM4","AM5","LGA1150","LGA1151","LGA1155","LGA1200","LGA1700","LGA1851"],"height":159},"summary":"Torre simple · 159 mm · pantalla de estado (temperatura, uso y vatios) · 4 tubos de 6 mm · ventilador FT12 SE de 120 mm","year":2024}
+  {"id":"deepcool-ak400-digital-pro-black","type":"cooler","brand":"DeepCool","model":"AK400 DIGITAL PRO negra","reference":"R-AK400-BKAPMN-G","source":"https://www.deepcool.com/products/Cooling/cpuaircoolers/2024/18680.shtml","spec":{"sockets":["AM4","AM5","LGA1150","LGA1151","LGA1155","LGA1200","LGA1700","LGA1851"],"height":159},"summary":"Torre simple · 159 mm · pantalla de estado (temperatura, uso y vatios) · 4 tubos de 6 mm · ventilador FT12 SE de 120 mm","year":2024},
+  // Decimoseptima tanda: fuentes, cajas y disipadores (revisión 2026-12-09).
+  {
+  "id": "superflower-leadex-vii-xp-pro-1200",
+  "type": "psu",
+  "brand": "Super Flower",
+  "model": "LEADEX VII XP PRO 1200 W",
+  "reference": "SF-1200F14XP",
+  "source": "https://manuals.plus/asin/B0CYTK6LNQ",
+  "spec": {
+    "watts": 1200,
+    "form": "ATX",
+    "length": 150,
+    "connectors": ["8-pin", "16-pin"],
+    "pcie8Count": 4,
+    "pcie8Terminals": 4,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1200 W · ATX 3.1 · 80 PLUS Platinum · 150 mm · 1× 12VHPWR y 4 conectores 6+2 en 4 cables · 12× SATA"
+},
+  {
+  "id": "superflower-leadex-vii-gold-1300",
+  "type": "psu",
+  "brand": "Super Flower",
+  "model": "LEADEX VII GOLD 1300 W",
+  "reference": "SF-1300F14XG",
+  "source": "https://manuals.plus/asin/B0CYTKRPJQ.pdf",
+  "spec": {
+    "watts": 1300,
+    "form": "ATX",
+    "length": 150,
+    "connectors": ["8-pin", "16-pin"],
+    "pcie8Count": 4,
+    "pcie8Terminals": 4,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1300 W · ATX 3.1 · 80 PLUS Gold · 150 mm · 1× 12V-2x6 de 600 W y 4 conectores 6+2 en 4 cables · 12× SATA"
+},
+  {
+  "id": "corsair-rm1000x-shift-2025",
+  "type": "psu",
+  "brand": "Corsair",
+  "model": "RM1000x SHIFT (2025)",
+  "reference": "CP-9020300-EU",
+  "source": "https://www.corsair.com/us/en/p/psu/cp-9020300-na/rm1000x-shift-fully-modular-atx-power-supply-cp-9020300-na?position=5&queryID=0c4c15fc8198d592db86373427e2a0f1",
+  "spec": {
+    "watts": 1000,
+    "form": "ATX",
+    "length": 160,
+    "connectors": ["8-pin", "16-pin"],
+    "pcie8Count": 3,
+    "pcie8Terminals": 4,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1000 W · ATX 3.1 · 160 mm · 1× 12V-2x6 nativo y 4 conectores 6+2 en 3 cables · 12× SATA · 2.ª generación, más corta que la de 2024 (180 mm)"
+},
+  {
+  "id": "bequiet-dark-power-pro-13-1300",
+  "type": "psu",
+  "brand": "be quiet!",
+  "model": "Dark Power Pro 13 1300 W",
+  "reference": "BN331",
+  "source": "https://www.bequiet.com/en-eu/products/dark-power-pro-13-1300w",
+  "spec": {
+    "watts": 1300,
+    "form": "ATX",
+    "length": 200,
+    "connectors": ["8-pin", "16-pin"],
+    "pcie8Terminals": 6,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1300 W · ATX 3.1 · 80 PLUS Titanium · 200 mm · 2× 12V-2x6 y 6 conectores 6+2 · 16× SATA",
+  "year": 2023
+},
+  {
+  "id": "fractal-epoch-black-tg",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Epoch Black TG Light Tint",
+  "reference": "FD-C-EPO1A-02",
+  "source": "https://dgduupz79pcvd.cloudfront.net/documents/fusion/fus_954366_datasheet.pdf",
+  "spec": {
+    "forms": ["ATX", "mATX", "Mini-ITX"],
+    "psuForm": "ATX",
+    "maxPsu": 255,
+    "maxGpu": 372,
+    "maxCooler": 170,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {"front": [120, 140, 280, 360], "top": [120, 140, 240], "rear": [120]}
+  },
+  "summary": "ATX/mATX/Mini-ITX · GPU hasta 372 mm (345 mm con radiador frontal) · disipador hasta 170 mm · fuente ATX hasta 255 mm con 1 bandeja HDD (155 mm con 2) · radiadores frontal hasta 360 mm, superior 240 mm y trasero 120 mm",
+  "gpuSlotNote": "GPU hasta 345 mm con radiador frontal instalado.",
+  "year": 2025
+},
+  {
+  "id": "fractal-epoch-black-tg-rgb",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Epoch Black TG RGB Light Tint",
+  "reference": "FD-C-EPO1A-04",
+  "source": "https://dgduupz79pcvd.cloudfront.net/documents/fusion/fus_954366_datasheet.pdf",
+  "spec": {
+    "forms": ["ATX", "mATX", "Mini-ITX"],
+    "psuForm": "ATX",
+    "maxPsu": 255,
+    "maxGpu": 372,
+    "maxCooler": 170,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {"front": [120, 140, 280, 360], "top": [120, 140, 240], "rear": [120]}
+  },
+  "summary": "ATX/mATX/Mini-ITX · GPU hasta 372 mm (345 mm con radiador frontal) · disipador hasta 170 mm · fuente ATX hasta 255 mm con 1 bandeja HDD (155 mm con 2) · radiadores frontal hasta 360 mm, superior 240 mm y trasero 120 mm",
+  "gpuSlotNote": "GPU hasta 345 mm con radiador frontal instalado.",
+  "year": 2025
+},
+  {
+  "id": "fractal-epoch-xl-black-solid",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Epoch XL Black Solid",
+  "reference": "FD-C-EPO1X-01",
+  "source": "https://www.fractal-design.com/products/cases/epoch-series/epoch/epoch-black-solid/",
+  "spec": {
+    "forms": ["ATX", "mATX", "Mini-ITX"],
+    "psuForm": "ATX",
+    "maxPsu": 290,
+    "maxGpu": 425,
+    "maxCooler": 176,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {"front": [120, 140, 280, 360], "top": [120, 140, 240, 280, 360], "rear": [120]}
+  },
+  "summary": "ATX/mATX/Mini-ITX · GPU hasta 425 mm (395 mm con radiador frontal) · disipador hasta 176 mm · fuente ATX hasta 290 mm con 1 bandeja HDD (175 mm con 2) · radiadores frontal y superior hasta 360 mm y trasero 120 mm",
+  "gpuSlotNote": "GPU hasta 395 mm con radiador frontal instalado."
+},
+  {
+  "id": "montech-xr-white",
+  "type": "case",
+  "brand": "Montech",
+  "model": "XR blanca",
+  "reference": "XR-W",
+  "source": "https://www.montechpc.com/xr",
+  "spec": {
+    "forms": ["ATX", "mATX", "Mini-ITX"],
+    "psuForm": "ATX",
+    "maxPsu": 230,
+    "maxGpu": 420,
+    "maxCooler": 175,
+    "driveBays35": 2,
+    "driveBays25": 2,
+    "radiatorMounts": {"top": [120, 140, 240, 360], "rear": [120, 140]}
+  },
+  "summary": "ATX/mATX/Mini-ITX · GPU hasta 420 mm · disipador hasta 175 mm · fuente ATX hasta 230 mm · radiadores superior hasta 360 mm y trasero 140 mm · sin radiador frontal"
+},
+  {
+  "id": "bequiet-dark-base-701-white",
+  "type": "case",
+  "brand": "be quiet!",
+  "model": "Dark Base 701 blanca",
+  "reference": "BGW59",
+  "source": "https://distrinode.ee/documents/catalog/118778/leaflet-e8f8027d4e6f62f2e868cf2367d5b707.pdf",
+  "spec": {
+    "forms": ["ATX", "mATX", "Mini-ITX"],
+    "psuForm": "ATX",
+    "maxPsu": 250,
+    "maxGpu": 430,
+    "maxCooler": 185,
+    "driveBays35": 3,
+    "driveBays25": 5,
+    "radiatorMounts": {"front": [120, 140, 240, 280, 360], "top": [120, 140, 240, 280, 360], "rear": [120]}
+  },
+  "summary": "ATX/mATX/Mini-ITX · E-ATX hasta 305 mm según ficha · GPU hasta 430 mm · disipador hasta 185 mm · fuente ATX hasta 250 mm · radiadores frontal y superior hasta 360 mm y trasero 120 mm · hasta 3 bahías de 3,5″ (2 incluidas) y 5 de 2,5″ (3 incluidas)"
+},
+  {
+  "id": "deepcool-ak400-digital-pro-white",
+  "type": "cooler",
+  "brand": "DeepCool",
+  "model": "AK400 DIGITAL PRO blanca",
+  "reference": "R-AK400-WHAPMN-G",
+  "source": "https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Digital-Pro-WH-Cooler-With-Multi-line-Display-1851-1700-AM5/2024/19628.shtml",
+  "spec": {
+    "sockets": ["AM4", "AM5", "LGA1150", "LGA1151", "LGA1155", "LGA1200", "LGA1700", "LGA1851"],
+    "height": 159
+  },
+  "summary": "Torre simple · 159 mm · pantalla de estado (temperatura, uso y vatios) · 4 tubos de 6 mm · ventilador FT12 SE de 120 mm",
+  "year": 2024
+},
+  {
+  "id": "fractal-lumen-s28-rgb-v2",
+  "type": "cooler",
+  "brand": "Fractal Design",
+  "model": "Lumen S28 RGB V2",
+  "reference": "FD-W-L1-S2812",
+  "source": "https://www.fractal-design.com/products/water-cooling/lumen/lumen-s28/lumen-s28-rgb/",
+  "spec": {
+    "sockets": ["AM4", "AM5", "LGA1150", "LGA1151", "LGA1155", "LGA1156", "LGA1200", "LGA1700", "LGA1851"],
+    "radiatorClass": 280,
+    "radiatorLength": 313,
+    "radiatorWidth": 140,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 280 mm · radiador 313×140×27 mm · 2 ventiladores Aspect 14 RGB PWM de 140 mm · bomba 4000 RPM"
+},
+  {
+  "id": "bequiet-pure-loop-2-360",
+  "type": "cooler",
+  "brand": "be quiet!",
+  "model": "Pure Loop 2 360mm",
+  "reference": "BW019",
+  "source": "https://www.avxperten.dk/files/121043/leaflet-130671-27927658.pdf",
+  "spec": {
+    "sockets": ["AM4", "AM5", "LGA1150", "LGA1151", "LGA1155", "LGA1200", "LGA1700"],
+    "radiatorClass": 360,
+    "radiatorLength": 397,
+    "radiatorWidth": 120,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO de 360 mm · radiador de 397×120×27 mm · 3 ventiladores Pure Wings 3 de 120 mm PWM"
+},
+  {
+  "id": "endorfry-navis-f360-argb",
+  "type": "cooler",
+  "brand": "ENDORFY",
+  "model": "Navis F360 ARGB",
+  "reference": "EY3B006",
+  "source": "https://endorfy.com/en/products/navis-f360-argb",
+  "spec": {
+    "sockets": ["AM4", "AM5", "LGA1150", "LGA1151", "LGA1155", "LGA1156", "LGA1200", "LGA1700", "LGA1851"],
+    "radiatorClass": 360,
+    "radiatorLength": 395,
+    "radiatorWidth": 120,
+    "radiatorThickness": 28,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 360 mm · radiador 395×120×28 mm · 3 ventiladores Fluctus 120 PWM ARGB de 120 mm · bomba con rodamiento cerámico"
+},
+  {
+  "id": "endorfry-navis-f240-argb",
+  "type": "cooler",
+  "brand": "ENDORFY",
+  "model": "Navis F240 ARGB",
+  "reference": "EY3B004",
+  "source": "https://endorfy.com/en-en/products/navis-f240-argb",
+  "spec": {
+    "sockets": ["AM4", "AM5", "LGA1150", "LGA1151", "LGA1155", "LGA1156", "LGA1200", "LGA1700", "LGA1851"],
+    "radiatorClass": 240,
+    "radiatorLength": 275,
+    "radiatorWidth": 120,
+    "radiatorThickness": 28,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 240 mm · radiador 275×120×28 mm · 2 ventiladores Fluctus 120 PWM ARGB de 120 mm · bomba con rodamiento cerámico"
+}
 ];
