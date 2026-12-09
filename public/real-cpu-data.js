@@ -207,7 +207,14 @@ const supplemental = [
   ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://d1io3yog0oux5.cloudfront.net/_8ff715f53a423c6036de9b1782bec4b9/amd/news/2024-04-16_AMD_Expands_Commercial_AI_PC_Portfolio_to_Deliver__1190.pdf",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 9 PRO 9945","PRO 9945","AM5",12,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-9-pro-9945.html",false,"","65 W (serie PRO)"],
   ["AMD","Ryzen 7 PRO 9745","PRO 9745","AM5",8,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-7-pro-9745.html",false,"","65 W (serie PRO)"],
-  ["AMD","Ryzen 5 PRO 9645","PRO 9645","AM5",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-5-pro-9645.html",false,"","65 W (serie PRO)"]
+  ["AMD","Ryzen 5 PRO 9645","PRO 9645","AM5",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-5-pro-9645.html",false,"","65 W (serie PRO)"],
+  // Duodécima tanda: Threadripper PRO 9000 WX y Ryzen 7 PRO 7745 (revisión 2026-12-09).
+  ["AMD","Ryzen Threadripper PRO 9945WX","PRO 9945WX","sTR5",12,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT · solo OEM"],
+  ["AMD","Ryzen Threadripper PRO 9955WX","PRO 9955WX","sTR5",16,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
+  ["AMD","Ryzen Threadripper PRO 9965WX","PRO 9965WX","sTR5",24,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
+  ["AMD","Ryzen Threadripper PRO 9975WX","PRO 9975WX","sTR5",32,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
+  ["AMD","Ryzen Threadripper PRO 9985WX","PRO 9985WX","sTR5",64,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
+  ["AMD","Ryzen 7 PRO 7745","PRO 7745","AM5",8,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-7-pro-7745.html",false,"","65 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
