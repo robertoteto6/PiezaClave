@@ -214,7 +214,12 @@ const supplemental = [
   ["AMD","Ryzen Threadripper PRO 9965WX","PRO 9965WX","sTR5",24,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen Threadripper PRO 9975WX","PRO 9975WX","sTR5",32,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen Threadripper PRO 9985WX","PRO 9985WX","sTR5",64,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
-  ["AMD","Ryzen 7 PRO 7745","PRO 7745","AM5",8,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-7-pro-7745.html",false,"","65 W (serie PRO)"]
+  ["AMD","Ryzen 7 PRO 7745","PRO 7745","AM5",8,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-7-pro-7745.html",false,"","65 W (serie PRO)"],
+  // Decimotercera tanda: Ryzen PRO 7000 y PRO 8000G (revisión 2026-12-09).
+  ["AMD","Ryzen 9 PRO 7945","PRO 7945","AM5",12,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-9-pro-7945.html",false,"","65 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 7645","PRO 7645","AM5",6,2023,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-7000-series/amd-ryzen-5-pro-7645.html",false,"","65 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 8600G","PRO 8600G","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600g.html",false,"","APU OEM de 65 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 8500G","PRO 8500G","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8500g.html",false,"","APU OEM de 65 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
