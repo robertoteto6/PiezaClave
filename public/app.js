@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.03';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.03';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.04';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.04';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.03';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.04';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -159,7 +159,8 @@ function setupRealCatalog(){
     'cooling-kind':{'':'Cualquiera',liquid:'Líquida AIO'},
     'radiator-size':{'':'Cualquiera'},
     'case-board':{'':'Cualquiera'},
-    'gpu-connector':{'':'Cualquiera',none:'Sin cable',unknown:'No documentado'}
+    'gpu-connector':{'':'Cualquiera',none:'Sin cable',unknown:'No documentado'},
+    compatible:{'':'Todas',warn:'Sin conflictos',strict:'Sin conflictos ni avisos'}
   };
   for(const [key,shortLabels] of Object.entries(partFilterLabels)){
     const select=$('#real-'+key), label=select.closest('label');
