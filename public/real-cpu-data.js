@@ -231,7 +231,13 @@ const supplemental = [
   ["AMD","Ryzen 3 PRO 5350GE","PRO 5350GE","AM4",4,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-5000-series/amd-ryzen-3-pro-5350ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 7 PRO 4750G","PRO 4750G","AM4",8,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-7-pro-4750g.html",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 4650G","PRO 4650G","AM4",6,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-5-pro-4650g.html",false,"","APU OEM de 65 W (serie PRO)"],
-  ["AMD","Ryzen 3 PRO 4350G","PRO 4350G","AM4",4,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-3-pro-4350g.html",false,"","APU OEM de 65 W (serie PRO)"]
+  ["AMD","Ryzen 3 PRO 4350G","PRO 4350G","AM4",4,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-3-pro-4350g.html",false,"","APU OEM de 65 W (serie PRO)"],
+  // Decimosexta tanda: Threadripper PRO 5000WX y Ryzen PRO 4000GE (revisión 2026-12-09).
+  ["AMD","Ryzen Threadripper PRO 5955WX","PRO 5955WX","sWRX8",16,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · solo OEM"],
+  ["AMD","Ryzen Threadripper PRO 5945WX","PRO 5945WX","sWRX8",12,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · solo OEM"],
+  ["AMD","Ryzen 7 PRO 4750GE","PRO 4750GE","AM4",8,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-7-pro-4750ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 4650GE","PRO 4650GE","AM4",6,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-5-pro-4650ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 3 PRO 4350GE","PRO 4350GE","AM4",4,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-3-pro-4350ge.html",false,"","APU OEM de 35 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
