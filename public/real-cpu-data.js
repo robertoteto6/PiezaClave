@@ -237,7 +237,13 @@ const supplemental = [
   ["AMD","Ryzen Threadripper PRO 5945WX","PRO 5945WX","sWRX8",12,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · solo OEM"],
   ["AMD","Ryzen 7 PRO 4750GE","PRO 4750GE","AM4",8,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-7-pro-4750ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 4650GE","PRO 4650GE","AM4",6,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-5-pro-4650ge.html",false,"","APU OEM de 35 W (serie PRO)"],
-  ["AMD","Ryzen 3 PRO 4350GE","PRO 4350GE","AM4",4,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-3-pro-4350ge.html",false,"","APU OEM de 35 W (serie PRO)"]
+  ["AMD","Ryzen 3 PRO 4350GE","PRO 4350GE","AM4",4,2020,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-4000-series/amd-ryzen-3-pro-4350ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  // Decimoseptima tanda: Threadripper PRO 5995WX/5975WX/5965WX y 7995WX/7985WX (revisión 2026-12-09).
+  ["AMD","Ryzen Threadripper PRO 5995WX","PRO 5995WX","sWRX8",64,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 5975WX","PRO 5975WX","sWRX8",32,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 5965WX","PRO 5965WX","sWRX8",24,2022,"https://d1io3yog0oux5.cloudfront.net/_a983acbe10213aef745154d32307d882/amd/news/2022-03-08_New_AMD_Ryzen_Threadripper_PRO_5000_WX_Series_1051.pdf",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 7995WX","PRO 7995WX","sTR5",96,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"],
+  ["AMD","Ryzen Threadripper PRO 7985WX","PRO 7985WX","sTR5",64,2023,"https://ir.amd.com/news-events/press-releases/detail/1162/amd-ryzen-threadripper-pro-7000-wx-series-processors",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
