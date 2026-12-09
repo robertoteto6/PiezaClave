@@ -139,20 +139,21 @@ test('los filtros de montaje se distinguen de los de catálogo y mantienen las p
   if(await panel.getAttribute('open')===null)await toggle.press('Enter');
   const section=panel.getByRole('group',{name:'Filtros de montaje',exact:true});
   const selectable=section.getByRole('checkbox',{name:'Solo piezas que puedes añadir al montaje',exact:true});
-  const fit=section.getByRole('combobox',{name:'Compatibilidad con mi montaje',exact:true});
+  const fit=section.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   await selectable.press('Space');
   await expect(selectable).toBeChecked();
   await page.keyboard.press('Tab');
-  await expect(fit).toBeFocused();
-  await fit.selectOption('warn');
+  await expect(filterChoice(fit,'')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(filterChoice(fit,'warn')).toBeFocused();
   await expect(toggle).toHaveText('Filtros avanzados 2 activos');
   expect(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.querySelector('label').offsetHeight>=44)).toBe(true);
   await toggle.press('Enter');
   await expect(section).toBeHidden();
   await toggle.press('Enter');
   await expect(selectable).toBeChecked();
-  await expect(fit).toHaveValue('warn');
+  await expect(filterChoice(fit,'warn')).toBeChecked();
   expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(original);
 });
 
@@ -783,7 +784,7 @@ test('restablece filtros de esta pieza sin salir del montaje ni perder deshacer'
   await showAdvancedFilters(page);
   await search.fill('modelo-sin-coincidencias-xyz');
   await filterChoice(page.locator('#real-ram-capacity-filter'),'32').check();
-  await page.locator('#real-compatible').selectOption('strict');
+  await filterChoice(page.locator('#real-compatibility-filter'),'strict').check();
   await expect(page.locator('#real-parts article')).toHaveCount(0);
   await clear.press('Enter');
 
@@ -1779,10 +1780,10 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const filter=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   await search.fill('GV-R9070GAMING OC-16GD');
   await expect(catalog.getByRole('article')).toHaveCount(1);
-  await filter.selectOption('strict');
+  await filterChoice(filter,'strict').check();
   await expect(catalog.getByRole('article')).toHaveCount(0);
   await expect(page.locator('#real-compat-filter-status')).toContainText('1 ficha oculta');
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
@@ -1797,7 +1798,7 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await expect(catalog.getByRole('article')).toHaveCount(0);
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
-  await expect(filter).toHaveValue('');
+  await expect(filterChoice(filter,'')).toBeChecked();
 });
 test('comparación técnica: conserva tres fichas entre búsquedas y actualiza la compatibilidad',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
@@ -2317,7 +2318,7 @@ test('las alternativas explican avisos y conflictos antes de elegir una gráfica
   const badge=catalog.locator('#real-parts article').first().locator('.real-candidate-badge');
   await expect(badge).toHaveText('Quedan datos por comprobar');
   await showAdvancedFilters(catalog);
-  await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('');
+  await filterChoice(catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true}),'').check();
   await search.fill('TUF-RTX4090-O24G-GAMING');
   await expect(badge).toHaveText('Introduce un conflicto');
   await expect(gpu).toContainText('RTX 5070');
@@ -2786,28 +2787,28 @@ test('el estado sin resultados amplía solo la compatibilidad o la búsqueda',as
   await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
   await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const filter=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   const results=catalog.locator('#real-results');
   const current=catalog.locator('#real-summary');
   const original=await current.textContent();
   await search.fill('GV-R9070GAMING OC-16GD');
-  await filter.selectOption('strict');
+  await filterChoice(filter,'strict').check();
   await expect(results).toContainText('Una ficha no tiene conflictos detectados');
   await catalog.getByRole('button',{name:'Mostrar fichas con avisos',exact:true}).click();
-  await expect(filter).toHaveValue('warn');
+  await expect(filterChoice(filter,'warn')).toBeChecked();
   await expect(results).toBeFocused();
   await expect(search).toHaveValue('GV-R9070GAMING OC-16GD');
   await expect(catalog.locator('#real-parts article')).toHaveCount(1);
   await search.fill('TUF-RTX4090-O24G-GAMING');
   await catalog.getByRole('button',{name:'Ver también fichas excluidas',exact:true}).click();
-  await expect(filter).toHaveValue('');
+  await expect(filterChoice(filter,'')).toBeChecked();
   await expect(catalog.locator('#real-parts article').first()).toContainText(/no tiene todos|longitud|fuente/i);
-  await filter.selectOption('warn');
+  await filterChoice(filter,'warn').check();
   await search.fill('xyz-no-existe-prueba');
   await catalog.getByRole('button',{name:'Borrar solo la búsqueda',exact:true}).click();
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
-  await expect(filter).toHaveValue('warn');
+  await expect(filterChoice(filter,'warn')).toBeChecked();
   await expect(current).toHaveText(original);
 });
 test('el mensaje sin resultados distingue la explicación de los botones con texto ampliado',async ({page})=>{
@@ -2842,7 +2843,7 @@ test('sin resultados al buscar una referencia propone quitar solo el filtro que 
   const search=catalog.locator('#real-search');
   const brand=catalog.getByRole('combobox',{name:'Marca',exact:true});
   const era=catalog.getByRole('combobox',{name:'Año de lanzamiento',exact:true});
-  const compat=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const compat=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   const results=catalog.locator('#real-results');
   const model=ssd.locator('.real-slot-model');
   const original=await model.innerText();
@@ -2858,7 +2859,7 @@ test('sin resultados al buscar una referencia propone quitar solo el filtro que 
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   await expect(brand).toHaveValue('');
   await expect(era).toHaveValue('2020-2022');
-  await expect(compat).toHaveValue('warn');
+  await expect(filterChoice(compat,'warn')).toBeChecked();
   await expect(catalog.getByRole('heading',{name:'Samsung 990 PRO 2 TB',exact:true})).toBeVisible();
   await brand.selectOption('Samsung');
   await era.selectOption('2023-2026');
@@ -2880,25 +2881,25 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await showAdvancedFilters(catalog);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
-  const filter=catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'});
+  const filter=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   const cards=catalog.locator('#real-parts article');
   const filterStatus=catalog.locator('#real-compat-filter-status');
   await search.fill('GV-R9070GAMING OC-16GD');
-  await filter.selectOption('warn');
+  await filterChoice(filter,'warn').check();
   await expect(cards).toHaveCount(1);
   await expect(filterStatus).toHaveText('1 ficha con avisos');
   await expect(filter).toHaveAccessibleDescription(/ocultan fichas informativas y piezas con conflictos.*comprobaciones pendientes/);
   await expect(cards.first()).toContainText('cables PCIe independientes');
-  await filter.selectOption('strict');
+  await filterChoice(filter,'strict').check();
   await expect(cards).toHaveCount(0);
-  await filter.selectOption('warn');
+  await filterChoice(filter,'warn').check();
   await search.fill('TUF-RTX4090-O24G-GAMING');
   await expect(cards).toHaveCount(0);
   await expect(filterStatus).toHaveText('1 ficha oculta');
   await search.fill('no-existe-9y7x2');
   await expect(filterStatus).toBeHidden();
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
-  await expect(filter).toHaveValue('');
+  await expect(filterChoice(filter,'')).toBeChecked();
   await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
@@ -3978,9 +3979,9 @@ test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de
   await search.fill('KF556C40BBK4-128');
   const kit=catalog.getByRole('button',{name:/Elegir Kingston FURY Beast 128 GB DDR5-5600/});
   await expect(kit).toHaveAccessibleDescription(/4 módulos de RAM.*2 ranuras/);
-  await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('strict');
+  await filterChoice(catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true}),'strict').check();
   await expect(kit).toHaveCount(0);
-  await catalog.getByRole('combobox',{name:'Compatibilidad con mi montaje'}).selectOption('');
+  await filterChoice(catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true}),'').check();
   await kit.click();
   await expect(catalog.locator('#real-checks')).toContainText('solo dispone de 2 ranuras');
   await catalog.getByRole('button',{name:'Torre con 32 GB',exact:true}).click();
@@ -4739,7 +4740,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.03');
+  await expect(page.locator('footer')).toContainText('v3.04');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5707,6 +5708,45 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100]]){
     await expect(thirtyTwo).toBeChecked();
     await chip.press('Enter');
     await expect(first).toBeChecked();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await pieces.allTextContents()).toEqual(before);
+  });
+}
+
+for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
+  test('compatibilidad directa en '+width+'px, '+scale+'%',async ({page,isMobile})=>{
+    await page.setViewportSize({width,height:800});
+    await page.goto(url+'/#real-builder');
+    if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const pieces=page.locator('#real-build-slots .real-slot-model');
+    const before=await pieces.allTextContents();
+    await page.locator('#real-slot-gpu').press('Enter');
+    await showAdvancedFilters(page);
+    const group=page.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
+    await expect(group.getByRole('combobox')).toHaveCount(0);
+    const warn=group.getByRole('radio',{name:'Sin conflictos',exact:true});
+    const strict=group.getByRole('radio',{name:'Sin conflictos ni avisos',exact:true});
+    await expect(warn).toBeChecked();
+    if(isMobile)await strict.tap();else await strict.check();
+    await expect(strict).toBeChecked();
+    if(width===1440&&scale===100){
+      expect(await group.evaluate(el=>{
+        const box=el.previousElementSibling.getBoundingClientRect(), current=el.getBoundingClientRect();
+        return box.right<current.left&&Math.abs(box.bottom-current.bottom)<2;
+      })).toBe(true);
+    }
+    expect(await group.evaluate(el=>[...el.querySelectorAll('label')].every(label=>{
+      const rect=label.getBoundingClientRect();
+      return rect.width>=44&&rect.height>=44&&rect.right<=innerWidth;
+    }))).toBe(true);
+    await page.locator('#real-slot-ssd').press('Enter');
+    await showAdvancedFilters(page);
+    await expect(warn).toBeChecked();
+    await page.locator('#real-slot-gpu').press('Enter');
+    await expect(strict).toBeChecked();
+    await strict.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(warn).toBeChecked();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     expect(await pieces.allTextContents()).toEqual(before);
   });

@@ -30,8 +30,8 @@
   "description": "Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje."
 }
   </script>
-  <link rel="stylesheet" href="/style.css?v=3.03">
-  <script type="module" src="/app.js?v=3.03"></script>
+  <link rel="stylesheet" href="/style.css?v=3.04">
+  <script type="module" src="/app.js?v=3.04"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -326,7 +326,7 @@
                       <legend>Filtros de montaje</legend>
                       <div class="real-fit-filter-fields">
                         <label class="real-check-filter" for="real-selectable"><input id="real-selectable" type="checkbox"> Solo piezas que puedes añadir al montaje</label>
-                        <label for="real-compatible">Compatibilidad con mi montaje
+                        <label for="real-compatible" id="real-compatibility-filter">Compatibilidad con mi montaje
                           <select id="real-compatible" aria-describedby="real-compatible-note">
                             <option value="">Todas las fichas</option>
                             <option value="warn">Sin conflictos (con avisos)</option>
@@ -574,7 +574,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.03 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v3.04 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

@@ -437,7 +437,10 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-fit-filter-fields .real-check-filter:has(input:checked){border-color:#6b9b8e;background:#203a35}
 .real-fit-filter-fields .real-check-filter:focus-within{outline:2px solid var(--mint);outline-offset:1px}
 .real-fit-filter-fields #real-selectable{flex:none;inline-size:1.04em;block-size:1.04em;margin:0}
-.real-fit-filter-fields #real-compatible{min-height:44px;width:100%;max-inline-size:100%;background:#1b2a34;text-overflow:ellipsis}
+@container real-browser (min-width:37rem){
+  .real-fit-filter-fields{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 12px;align-items:end}
+  .real-fit-filter-fields #real-compatible-note{grid-column:1/-1}
+}
 .real-fit-filter-fields #real-compatible-note{margin:0;line-height:1.4}
 .real-advanced-fields>label select,.real-advanced-fields>label input:not([type=checkbox]){min-height:44px;max-inline-size:100%;background:#1b2a34}
 @media(max-width:360px){.real-advanced>summary{grid-template-columns:24px minmax(0,1fr) 16px;gap:6px;padding-inline:8px}.real-advanced-icon{width:24px;height:24px}.real-advanced-chevron{width:16px;height:16px}}
