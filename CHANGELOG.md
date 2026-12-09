@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.02 - 9 de diciembre de 2026
+
+- En pantallas táctiles, abrir alternativas o volver al catálogo no enfoca el campo de búsqueda aunque el navegador comunique el toque como un clic. El buscador sigue a un toque o a un Tab.
+- En móvil, «Otra pieza» y «Filtros» comparten fila cuando caben. Las tarjetas dejan más ancho al modelo y a sus controles, sin reducir las zonas táctiles.
+
 ## v3.01 - 9 de diciembre de 2026
 
 - Si abres alternativas desde «Tus piezas» y saltas a otra categoría, ambos accesos de vuelta te llevan a la ficha revisada de esa pieza. Se conservan las búsquedas por categoría y no cambia tu montaje.
