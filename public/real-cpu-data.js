@@ -204,7 +204,10 @@ const supplemental = [
   ["AMD","Ryzen 7 PRO 8700G","PRO 8700G","AM5",8,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-7-pro-8700g.html",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8600GE","PRO 8600GE","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8500GE","PRO 8500GE","AM5",6,2024,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-8000-series/amd-ryzen-5-pro-8500ge.html",false,"","APU OEM de 35 W (serie PRO)"],
-  ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://d1io3yog0oux5.cloudfront.net/_8ff715f53a423c6036de9b1782bec4b9/amd/news/2024-04-16_AMD_Expands_Commercial_AI_PC_Portfolio_to_Deliver__1190.pdf",false,"","APU OEM de 35 W (serie PRO)"]
+  ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://d1io3yog0oux5.cloudfront.net/_8ff715f53a423c6036de9b1782bec4b9/amd/news/2024-04-16_AMD_Expands_Commercial_AI_PC_Portfolio_to_Deliver__1190.pdf",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 9 PRO 9945","PRO 9945","AM5",12,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-9-pro-9945.html",false,"","65 W (serie PRO)"],
+  ["AMD","Ryzen 7 PRO 9745","PRO 9745","AM5",8,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-7-pro-9745.html",false,"","65 W (serie PRO)"],
+  ["AMD","Ryzen 5 PRO 9645","PRO 9645","AM5",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/9000-series/amd-ryzen-5-pro-9645.html",false,"","65 W (serie PRO)"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
