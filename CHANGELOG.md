@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.06 - 9 de diciembre de 2026
+
+- En el catálogo de escritorio, el buscador, el tipo de pieza y los filtros cerrados comparten fila cuando hay espacio. Al abrirlos recuperan toda la anchura; las pantallas estrechas y el texto ampliado conservan el diseño adaptable.
+
 ## v3.05 - 9 de diciembre de 2026
 
 - En el selector de escritorio, el recuento y el filtro de compatibilidad comparten fila cuando es el único filtro. Los mensajes sin resultados y los filtros adicionales conservan su propio espacio.
