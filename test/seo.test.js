@@ -5,7 +5,7 @@ import {server} from '../server.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const site = 'https://piezaclave.pages.dev';
+const site = 'https://piezaclavepc.es';
 
 test('la portada lleva metadatos de búsqueda y datos estructurados válidos', async () => {
   const markup = await read('public/index.html');
@@ -24,9 +24,9 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
 
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
   const robots = await read('public/robots.txt');
-  assert.match(robots, /Sitemap: https:\/\/piezaclave\.pages\.dev\/sitemap\.xml/);
+  assert.match(robots, /Sitemap: https:\/\/piezaclavepc\.es\/sitemap\.xml/);
   const sitemap = await read('public/sitemap.xml');
-  assert.match(sitemap, /<loc>https:\/\/piezaclave\.pages\.dev\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
