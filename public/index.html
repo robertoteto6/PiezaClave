@@ -30,8 +30,8 @@
   "description": "Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje."
 }
   </script>
-  <link rel="stylesheet" href="/style.css?v=3.07">
-  <script type="module" src="/app.js?v=3.07"></script>
+  <link rel="stylesheet" href="/style.css?v=3.08">
+  <script type="module" src="/app.js?v=3.08"></script>
 </head>
 <body>
   <a class="skip" href="#real-builder">Saltar al configurador</a>
@@ -337,7 +337,8 @@
                       </div>
                     </fieldset>
                     <div class="real-filter-footer">
-                      <button type="button" class="button" id="real-filter-done" aria-controls="real-results real-parts">Ver resultados</button>
+                      <button type="button" class="button muted" id="real-filter-clear-technical" hidden>Quitar filtros técnicos</button>
+                      <button type="button" class="button" id="real-filter-done" aria-controls="real-results real-parts">Ver resultados <span id="real-filter-done-count" class="real-filter-done-count" aria-hidden="true"></span></button>
                     </div>
                   </div>
                 </details>
@@ -579,7 +580,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.07 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v3.08 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

@@ -423,8 +423,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-advanced-summary-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-inline-size:0;overflow-wrap:anywhere}
 #real-advanced-count{max-inline-size:100%;padding:2px 7px;border:1px solid #527d72;border-radius:999px;background:#1a3531;color:#bceee1;font-size:.76rem;font-variant-numeric:tabular-nums}
 .real-advanced-fields{padding:10px;border-block-start:1px solid #405561;background:#121d27;border-radius:0 0 9px 9px}
-.real-filter-footer{flex:1 1 100%;display:flex;justify-content:flex-end;min-inline-size:0}
+.real-filter-footer{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-inline-size:0}
 .real-filter-footer .button{min-block-size:44px;max-inline-size:100%;padding-inline:1em;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#real-filter-clear-technical[hidden]{display:none}
+#real-filter-done{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em}
+.real-filter-done-count{padding:1px .5em;border-radius:999px;background:#1a3b33;color:#d9f6ec;font-size:.81em;font-variant-numeric:tabular-nums}
 @media(max-width:540px){.real-filter-footer .button{inline-size:100%}}
 .real-advanced-fields>label{color:#e0eaf0;flex-basis:max(173px,11rem);overflow-wrap:anywhere}
 .real-filter-choices{flex:1 1 17rem;display:grid;align-content:start;gap:5px;min-inline-size:0;color:#e0eaf0}
