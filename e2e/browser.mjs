@@ -562,6 +562,44 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
   await expect(search).not.toHaveAttribute('aria-describedby',/real-replace/);
 });
 
+for(const [width,scale,compact] of [[1440,100,true],[1440,200,true],[760,200,false],[390,100,false],[320,200,false]]){
+  test(`buscador, tipo y filtros aprovechan el ancho a ${width}px y ${scale}%`,async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await page.goto(url+'/#catalogo-real');
+    if(scale===200) await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+    const slots=page.locator('#real-build-slots .real-slot-model');
+    const original=await slots.allTextContents();
+    const search=page.locator('#real-search');
+    const category=page.locator('#real-category');
+    const filters=page.locator('#real-advanced');
+    const toggle=page.locator('#real-advanced-toggle');
+    await expect(search).toBeVisible();
+    if(await filters.evaluate(el=>el.open)) await toggle.press('Enter');
+    const bounds=()=>filters.evaluate(el=>{
+      const area=el.parentElement.getBoundingClientRect();
+      const search=el.parentElement.querySelector('#real-search').getBoundingClientRect();
+      const type=el.parentElement.querySelector('#real-category').getBoundingClientRect();
+      const control=el.getBoundingClientRect();
+      return {sameRow:Math.max(search.top,type.top,control.top)<Math.min(search.bottom,type.bottom,control.bottom),
+        noOverlap:search.right<=type.left||search.bottom<=type.top,
+        minHeight:[search,type,control].every(r=>r.height>=44),
+        contained:control.right<=area.right+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth,
+        full:Math.abs(control.width-area.width)<1};
+    });
+    await expect.poll(bounds).toMatchObject({sameRow:compact,noOverlap:true,minHeight:true,contained:true});
+    await category.selectOption('gpu');
+    await search.fill('RTX 5070');
+    if(await filters.evaluate(el=>el.open)) await toggle.press('Enter');
+    await toggle.press('Enter');
+    await expect(filters).toHaveJSProperty('open',true);
+    await expect.poll(bounds).toMatchObject({full:true,contained:true});
+    await toggle.press('Enter');
+    await expect(search).toHaveValue('RTX 5070');
+    await expect(category).toHaveValue('gpu');
+    expect(await slots.allTextContents()).toEqual(original);
+  });
+}
+
 test('el selector de otra pieza se distingue de los filtros con letra ampliada',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
@@ -4740,7 +4778,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.05');
+  await expect(page.locator('footer')).toContainText('v3.06');
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();

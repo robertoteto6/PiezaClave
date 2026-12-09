@@ -405,6 +405,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
     .real-filters:has(> .real-replace-jump:not([hidden],[open]) + .real-advanced:not([open])) > :is(.real-replace-jump,.real-advanced){flex:1 1 calc((100% - 7px)/2)}
   }
 }
+@container real-browser (min-width:34rem){
+  .real-filters:has(> #real-category-filter:not([hidden]) + .real-replace-jump[hidden] + .real-advanced:not([open])){
+    display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);align-items:end
+  }
+}
 @container real-browser (min-width:40rem){
   .real-filters:has(> .real-replace-jump:not([hidden],[open])){align-items:end}
   .real-filters:has(> .real-replace-jump:not([hidden],[open])) .real-primary-search{flex:1 1 12rem}
