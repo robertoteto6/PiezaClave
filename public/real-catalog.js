@@ -1,9 +1,9 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.08';
-import gpuData from './real-gpu-data.js?v=3.08';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.08';
-import enclosureData from './real-enclosure-data.js?v=3.08';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.08';
+import cpuData from './real-cpu-data.js?v=3.09';
+import gpuData from './real-gpu-data.js?v=3.09';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.09';
+import enclosureData from './real-enclosure-data.js?v=3.09';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.09';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year)=>({id,type,brand,model,reference,source,spec,summary,...(year?{year}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';

@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.08';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.08';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.09';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.09';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.08';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -805,6 +805,7 @@ function setupRealCatalog(){
     boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,ramHeight,caseBoard,
     caseGpu,coolingKind,coolerHeight,radiatorSize,gpuLength,gpuConnector];
   const catalogFilterFields=[search,...technicalFilterFields,brand,era,compatible,order];
+  let emptyTechnicalField=null;
   const cleanTechnical=$('#real-filter-clear-technical'), filterDone=$('#real-filter-done'), filterDoneCount=$('#real-filter-done-count');
   function readCatalogDraft(){
     return {page,values:catalogFilterFields.map(field=>field.value),selectable:selectable.checked,advancedOpen:advanced.open};
@@ -1718,8 +1719,36 @@ function setupRealCatalog(){
     const range=pages>1?(offset+1)+'–'+(offset+visible.length)+' de ':'';
     let result=range+matches.length+(matches.length===1?' modelo':' modelos');
     let action='', actionLabel='', emptyDetail='';
+    emptyTechnicalField=null;
     if(!matches.length){
-      if(mode&&found.length){
+      const recoveryChoices=[
+        [storage,'interfaz',{storage:''}],[storageCapacity,'capacidad',{minStorageGb:undefined}],
+        [psuForm,'formato de fuente',{psuForm:''}],[psuWatts,'potencia nominal',{minPsuWatts:undefined}],
+        [psuLength,'longitud de fuente',{maxPsuLength:undefined}],[psuCase,'ajuste a mi caja',{casePsuMode:''}],
+        [gpuLength,'longitud máxima',{gpuMaxLength:undefined}],[gpuConnector,'conector',{gpuConnector:''}],
+        [caseBoard,'placa admitida',{caseBoardForm:''}],[caseGpu,'hueco para gráfica',{caseMinGpuRoom:undefined}],
+        [boardSocket,'zócalo de placa',{boardSocket:''}],[boardMemory,'memoria de placa',{boardMemory:''}],
+        [boardForm,'formato de placa',{boardForms:[]}],
+        [ramGeneration,'generación de RAM',{ramGeneration:''}],[ramCapacity,'capacidad de RAM',{minRamGb:undefined}],
+        [ramModules,'módulos de RAM',{ramModuleCount:undefined,maxRamModules:undefined}],
+        [ramHeight,'altura de RAM',{maxRamHeight:undefined}],
+        [coolerHeight,'altura del disipador',{maxAirHeight:undefined}],[radiatorSize,'tamaño del radiador',{radiatorSize:undefined}]
+      ];
+      // Do not suggest clearing the cooling type if that would also reset a size constraint.
+      if(!coolerHeight.value&&!radiatorSize.value)recoveryChoices.push([coolingKind,'tipo de refrigeración',{coolingKind:''}]);
+      for(const [field,label,patch] of recoveryChoices){
+        if(!field.value)continue;
+        const count=filterRealParts(search.value,category.value,{...filters,...patch}).filter(passes).length;
+        if(!count)continue;
+        emptyTechnicalField=field;
+        result='No hay modelos con estos filtros.';
+        emptyDetail='Conserva la búsqueda, los demás filtros y tu montaje.';
+        action='technical';actionLabel='Quitar '+label+' · '+count+(count===1?' modelo':' modelos');
+        break;
+      }
+      if(emptyTechnicalField){
+        // The tailored action above recovers matches without widening compatibility.
+      }else if(mode&&found.length){
         const recoverable=mode==='strict'?found.filter(part=>checkCandidate(part.id)?.issues.length===0).length:0;
         result='No hay modelos que pasen el filtro de compatibilidad.';
         if(recoverable){
@@ -1967,7 +1996,11 @@ function setupRealCatalog(){
   });
   emptyAction.addEventListener('click',()=>{
     const action=emptyAction.dataset.action;
-    if(action==='query'){search.value='';resetPage();search.focus();}
+    if(action==='technical'&&emptyTechnicalField){
+      emptyTechnicalField.value='';
+      resetPage();
+      results.focus({preventScroll:true});
+    }else if(action==='query'){search.value='';resetPage();search.focus();}
     else if(action==='warn'||action==='all'){compatible.value=action==='warn'?'warn':'';resetPage();results.focus();}
     else if(action==='brand'||action==='era'){
       (action==='brand'?brand:era).value='';

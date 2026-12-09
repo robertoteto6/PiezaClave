@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.09 - 9 de diciembre de 2026
+
+- Si un filtro técnico deja la búsqueda sin resultados, puedes quitar solo ese filtro desde el aviso.
+- El botón indica cuántos modelos recuperas sin cambiar la búsqueda, la compatibilidad ni el montaje.
+
 ## v3.08 - 9 de diciembre de 2026
 
 - «Ver resultados» muestra cuántos modelos coinciden antes de cerrar los filtros.
