@@ -264,7 +264,13 @@ const supplemental = [
   ["Intel","Xeon W3-2435","W3-2435","LGA4677",8,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W7-2475X","W7-2475X","LGA4677",20,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W9-3495X","W9-3495X","LGA4677",56,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W5-3425","W5-3425","LGA4677",12,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W5-3425","W5-3425","LGA4677",12,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  // Vigesimosegunda tanda: Xeon W-3400 restantes (revisión 2026-12-09). Completa la familia W-3400.
+  ["Intel","Xeon W9-3475X","W9-3475X","LGA4677",36,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-3465X","W7-3465X","LGA4677",28,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-3455","W7-3455","LGA4677",24,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-3445","W7-3445","LGA4677",20,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-3435X","W5-3435X","LGA4677",16,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
