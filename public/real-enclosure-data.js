@@ -2166,5 +2166,433 @@ export default [
   },
   "summary": "AIO de 280 mm nominales · radiador de 317 × 138 × 38 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851",
   "year": 2024
+},
+  // Vigesimosegunda tanda: fuentes, cajas y disipadores (revisión 2026-12-09).
+  {
+  "id": "nzxt-c850-gold-atx31-white",
+  "type": "psu",
+  "brand": "NZXT",
+  "model": "C850 Gold ATX 3.1 blanca",
+  "reference": "PA-8G2BW-EU",
+  "source": "https://nzxt.com/products/c850-gold-atx",
+  "spec": {
+    "watts": 850,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "850 W · ATX 3.1 · 160 mm · 12V-2x6 600 W y 3 conectores 6+2 · 12× SATA"
+},
+  {
+  "id": "deepcool-pn850m",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN850M",
+  "reference": "R-PN850M-FC0B-EU",
+  "source": "https://www.deepcool.com/products/PowerSupplyUnits/powersupplyunits/PN850M-ATX3.1-Modular-Power-Supply/2023/17874.shtml",
+  "spec": {
+    "watts": 850,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "850 W · ATX 3.1 · 140 mm · 12V-2x6 600 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2024
+},
+  {
+  "id": "deepcool-pn750m",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN750M",
+  "reference": "R-PN750M-FC0B-EU",
+  "source": "https://global.deepcool.com/products/PowerSupplyUnits/powersupplyunits/PN750M-ATX3.1-Modular-Power-Supply/2023/17877.shtml",
+  "spec": {
+    "watts": 750,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "750 W · ATX 3.1 · 140 mm · 12V-2x6 450 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2024
+},
+  {
+  "id": "msi-mag-a550bn",
+  "type": "psu",
+  "brand": "MSI",
+  "model": "MAG A550BN",
+  "reference": "MAG A550BN",
+  "source": "https://storage-asset.msi.com/datasheet/power-supply/ca/MAG-A550BN.pdf",
+  "spec": {
+    "watts": 550,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin"
+    ],
+    "pcie8Count": 2,
+    "pcie8Terminals": 2,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "550 W · no modular · 140 mm · 2 conectores 6+2 en 2 cables · 5× SATA",
+  "year": 2022
+},
+  {
+  "id": "bequiet-pure-base-501-airflow-black",
+  "type": "case",
+  "brand": "be quiet!",
+  "model": "Pure Base 501 Airflow negra",
+  "reference": "BG074",
+  "source": "https://www.bequiet.com/en-eu/products/pure-base-501-airflow-black",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxGpu": 368,
+    "maxCooler": 178,
+    "maxPsu": 180,
+    "driveBays25": 5,
+    "driveBays35": 2,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        240
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "GPU hasta 368 mm · disipador hasta 178 mm · fuente hasta 180 mm con o sin ventilador inferior",
+  "year": 2024
+},
+  {
+  "id": "bequiet-pure-base-501-airflow-white",
+  "type": "case",
+  "brand": "be quiet!",
+  "model": "Pure Base 501 Airflow blanca",
+  "reference": "BG075",
+  "source": "https://www.bequiet.com/en-eu/products/pure-base-501-airflow-white",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxGpu": 368,
+    "maxCooler": 178,
+    "maxPsu": 180,
+    "driveBays25": 5,
+    "driveBays35": 2,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        240
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "GPU hasta 368 mm · disipador hasta 178 mm · fuente hasta 180 mm con o sin ventilador inferior",
+  "year": 2024
+},
+  {
+  "id": "asus-tuf-gaming-gt302-argb-white",
+  "type": "case",
+  "brand": "ASUS",
+  "model": "TUF Gaming GT302 ARGB blanca",
+  "reference": "90DC00I3-B19000",
+  "source": "https://www.asus.com/motherboards-components/cases/tuf-gaming/tuf-gaming-gt302-argb/techspec/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 220,
+    "maxGpu": 407,
+    "maxCooler": 165,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        140,
+        280
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · E-ATX 12″×10,9″ y BTF · GPU hasta 407 mm · disipador hasta 165 mm · fuente hasta 220 mm · 2 bahías compartidas 3,5″/2,5″ + 2× 2,5″ · radiadores superior hasta 360 mm y frontal hasta 280 mm",
+  "year": 2024
+},
+  {
+  "id": "coolermaster-masterbox-600-white",
+  "type": "case",
+  "brand": "Cooler Master",
+  "model": "MasterBox 600 blanca",
+  "reference": "MB600-WGNN-S00",
+  "source": "https://manuals.plus/asin/B0D62Y6W44.pdf",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 170,
+    "maxGpu": 410,
+    "maxCooler": 170,
+    "driveBays35": 2,
+    "driveBays25": 6,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360,
+        420
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "rear": [
+        120
+      ]
+    },
+    "gpuSlotNote": "410 mm sin radiador frontal; 360 mm con radiador frontal"
+  },
+  "summary": "ATX y formatos menores · GPU hasta 410 mm sin radiador frontal · disipador hasta 170 mm · radiador frontal hasta 420 mm"
+},
+  {
+  "id": "fractal-meshify-3-xl-white-solid",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 3 XL blanca",
+  "reference": "FD-C-MES3X-02",
+  "source": "https://colamco.com/product/fractal-design-meshify-3-xl-gaming-computer-case-fd-c-mes3x-02-2711380",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 230,
+    "maxGpu": 512,
+    "maxCooler": 182,
+    "driveBays35": 2,
+    "driveBays25": 5,
+    "radiatorMounts": {
+      "front": [
+        280,
+        360
+      ],
+      "top": [
+        360,
+        420
+      ],
+      "side": [
+        360
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 512 mm · disipador hasta 182 mm · radiador superior hasta 420 mm · 2 bahías 3,5″ y 5 de 2,5″",
+  "year": 2025
+},
+  {
+  "id": "corsair-icue-h150i-elite-lcd-xt-white",
+  "type": "cooler",
+  "brand": "Corsair",
+  "model": "iCUE H150i ELITE LCD XT blanca",
+  "reference": "CW-9060077-WW",
+  "source": "https://www.corsair.com/ch/en/p/cpu-coolers/cw-9060077-ww/icue-h150i-elite-lcd-xt-display-liquid-cpu-cooler-white",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851",
+      "LGA2011",
+      "LGA2066"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 397,
+    "radiatorWidth": 120,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 360 mm · radiador 397×120×27 mm · 3 ventiladores AF120 RGB ELITE de 120 mm · pantalla LCD IPS de 2,1″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "lianli-galahad-ii-lcd-360-black",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "Galahad II LCD 360 negra",
+  "reference": "GA2ALCD36B",
+  "source": "https://lian-li.com/product/galahad-ii-lcd/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851",
+      "LGA1200",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 399.5,
+    "radiatorWidth": 120,
+    "radiatorThickness": 30
+  },
+  "summary": "AIO de 360 mm nominales · radiador de 399,5 × 120 × 30 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851/LGA1200/LGA115x · pantalla LCD IPS de 2,88″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "lianli-galahad-ii-lcd-360-white",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "Galahad II LCD 360 blanca",
+  "reference": "GA2ALCD36W",
+  "source": "https://lian-li.com/product/galahad-ii-lcd/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851",
+      "LGA1200",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 399.5,
+    "radiatorWidth": 120,
+    "radiatorThickness": 30
+  },
+  "summary": "AIO de 360 mm nominales · radiador de 399,5 × 120 × 30 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851/LGA1200/LGA115x · pantalla LCD IPS de 2,88″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "bequiet-pure-loop-2-240",
+  "type": "cooler",
+  "brand": "be quiet!",
+  "model": "Pure Loop 2 240mm",
+  "reference": "BW017",
+  "source": "https://www.avxperten.dk/files/121043/leaflet-130671-27927658.pdf",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1200",
+      "LGA1700"
+    ],
+    "radiatorClass": 240,
+    "radiatorLength": 277,
+    "radiatorWidth": 120,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO de 240 mm · radiador de 277×120×27 mm · 2 ventiladores Pure Wings 3 de 120 mm PWM"
+},
+  {
+  "id": "bequiet-pure-loop-2-280",
+  "type": "cooler",
+  "brand": "be quiet!",
+  "model": "Pure Loop 2 280mm",
+  "reference": "BW018",
+  "source": "https://www.avxperten.dk/files/121043/leaflet-130671-27927658.pdf",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1200",
+      "LGA1700"
+    ],
+    "radiatorClass": 280,
+    "radiatorLength": 317,
+    "radiatorWidth": 140,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO de 280 mm · radiador de 317×140×27 mm · 2 ventiladores Pure Wings 3 de 140 mm PWM"
 }
 ];
