@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.03 - 9 de diciembre de 2026
+
+- Los filtros técnicos por componente muestran las opciones directamente. Se puede ajustar la capacidad, el formato, los conectores o la refrigeración con un toque, sin abrir desplegables. Los valores elegidos quedan marcados y siguen guardándose por categoría.
+
 ## v3.02 - 9 de diciembre de 2026
 
 - En pantallas táctiles, abrir alternativas o volver al catálogo no enfoca el campo de búsqueda aunque el navegador comunique el toque como un clic. El buscador sigue a un toque o a un Tab.
