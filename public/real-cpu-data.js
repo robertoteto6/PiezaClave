@@ -150,6 +150,7 @@ const supplemental = [
   ["AMD","Ryzen 3 3200GE","3200GE","AM4",4,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-3-3200ge.html",false,"","APU de 35 W"],
   ["AMD","Ryzen 5 3400GE","3400GE","AM4",4,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3400ge.html",false,"","APU de 35 W"],
   ["AMD","Ryzen 5 3500","3500","AM4",6,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3500.html",false,"",""],
+  ["AMD","Ryzen 5 3500X","3500X","AM4",6,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3500x.html",false,"","Modelo OEM sin SMT"],
   ["AMD","Ryzen 5 1600 AF","YD1600BBAFBOX","AM4",6,2019,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-1000-series/amd-ryzen-5-1600.html",false,"","Revisi\u00f3n AF"],
   ["AMD","Ryzen 3 5300G","5300G","AM4",4,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-3-5300G.html",false,"","APU"],
   ["AMD","Ryzen 3 5300GE","5300GE","AM4",4,2021,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-3-5300ge.html",false,"","APU de 35 W"],
@@ -192,6 +193,7 @@ const supplemental = [
   ["AMD","Ryzen Threadripper 9960X","9960X","sTR5",24,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen Threadripper 9970X","9970X","sTR5",32,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen Threadripper 9980X","9980X","sTR5",64,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
+  ["AMD","Ryzen Threadripper PRO 9995WX","PRO 9995WX","sTR5",96,2025,"https://www.amd.com/en/partner/browse-by-resource/partner-insights-articles/ryzen-threadripper-9000-series-processors.html",true,"","Plataforma HEDT"],
   ["AMD","Ryzen AI 5 PRO 435G","PRO 435G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen AI 5 PRO 440G","PRO 440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen AI 7 PRO 450G","PRO 450G","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 65 W (serie PRO)"],
@@ -199,6 +201,7 @@ const supplemental = [
   ["AMD","Ryzen AI 7 PRO 450GE","PRO 450GE","AM5",8,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen AI 5 PRO 440GE","PRO 440GE","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 7 PRO 8700GE","PRO 8700GE","AM5",8,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-7-pro-8700ge.html",false,"","APU OEM de 35 W (serie PRO)"],
+  ["AMD","Ryzen 7 PRO 8700G","PRO 8700G","AM5",8,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-7-pro-8700g.html",false,"","APU OEM de 65 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8600GE","PRO 8600GE","AM5",6,2024,"https://www.amd.com/en/products/processors/desktops/ryzen-pro/8000-series/amd-ryzen-5-pro-8600ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 5 PRO 8500GE","PRO 8500GE","AM5",6,2024,"https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-8000-series/amd-ryzen-5-pro-8500ge.html",false,"","APU OEM de 35 W (serie PRO)"],
   ["AMD","Ryzen 3 PRO 8300GE","PRO 8300GE","AM5",4,2024,"https://d1io3yog0oux5.cloudfront.net/_8ff715f53a423c6036de9b1782bec4b9/amd/news/2024-04-16_AMD_Expands_Commercial_AI_PC_Portfolio_to_Deliver__1190.pdf",false,"","APU OEM de 35 W (serie PRO)"]
