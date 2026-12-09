@@ -2594,5 +2594,454 @@ export default [
     "radiatorFanThickness": 25
   },
   "summary": "AIO de 280 mm · radiador de 317×140×27 mm · 2 ventiladores Pure Wings 3 de 140 mm PWM"
+},
+  // Vigesimotercera tanda: fuentes, cajas y disipadores (revisión 2026-12-09).
+  {
+  "id": "deepcool-pn650m",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN650M",
+  "reference": "R-PN650M-FC0B-EU",
+  "source": "https://global.deepcool.com/products/PowerSupplyUnits/powersupplyunits/PN650M-ATX3.1-Modular-Power-Supply/2023/17878.shtml",
+  "spec": {
+    "watts": 650,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "650 W · ATX 3.1 · 140 mm · 12V-2x6 450 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2024
+},
+  {
+  "id": "deepcool-pn750m-white",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN750M WH",
+  "reference": "R-PN750M-FC0W-EU",
+  "source": "https://deepcool.com/products/PowerSupplyUnits/powersupplyunits/PN750M-WH-ATX3.1-Modular-Power-Supply/2024/19529.shtml",
+  "spec": {
+    "watts": 750,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "750 W · ATX 3.1 · 140 mm · 12V-2x6 450 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2025
+},
+  {
+  "id": "deepcool-pn850m-white",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN850M WH",
+  "reference": "R-PN850M-FC0W-EU",
+  "source": "https://www.deepcool.com/products/PowerSupplyUnits/powersupplyunits/PN850M-WH-ATX3.1-Modular-Power-Supply/2024/19530.shtml",
+  "spec": {
+    "watts": 850,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "850 W · ATX 3.1 · 140 mm · 12V-2x6 600 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2025
+},
+  {
+  "id": "deepcool-pn1000m",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN1000M",
+  "reference": "R-PNA00M-FC0B-JGEU",
+  "source": "https://hwbusters.com/psus/deepcool-pn1000m-atx-v3-1-psu-review/",
+  "spec": {
+    "watts": 1000,
+    "form": "ATX",
+    "length": 150,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1000 W · ATX 3.1 · 150 mm · 12V-2x6 600 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2024
+},
+  {
+  "id": "deepcool-pn1200m",
+  "type": "psu",
+  "brand": "DeepCool",
+  "model": "PN1200M",
+  "reference": "R-PNC00M-FC0B-JGEU",
+  "source": "https://hwbusters.com/psus/deepcool-pn1200m-atx-v3-1-psu-review/",
+  "spec": {
+    "watts": 1200,
+    "form": "ATX",
+    "length": 150,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1200 W · ATX 3.1 · 150 mm · 12V-2x6 600 W y 3 conectores 6+2 · 8× SATA",
+  "year": 2024
+},
+  {
+  "id": "fractal-meshify3-white-tg-clear",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 3 blanca TG (cristal claro)",
+  "reference": "FD-C-MES3A-04",
+  "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/50476fee3b3101e6d05d1bd5c1ff30f1738e378b.pdf",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 180,
+    "maxGpu": 349,
+    "maxCooler": 173,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 349 mm · disipador hasta 173 mm · radiadores frontal hasta 360 mm y superior hasta 280 mm",
+  "year": 2025
+},
+  {
+  "id": "fractal-meshify3-black-tg-light",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 3 negra TG (tinte claro)",
+  "reference": "FD-C-MES3A-02",
+  "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/50476fee3b3101e6d05d1bd5c1ff30f1738e378b.pdf",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 180,
+    "maxGpu": 349,
+    "maxCooler": 173,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 349 mm · disipador hasta 173 mm · radiadores frontal hasta 360 mm y superior hasta 280 mm",
+  "year": 2025
+},
+  {
+  "id": "fractal-meshify3-ambience-pro-rgb-black",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 3 Ambience Pro RGB Black TG Light Tint",
+  "reference": "FD-C-MES3A-03",
+  "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/50476fee3b3101e6d05d1bd5c1ff30f1738e378b.pdf",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 180,
+    "maxGpu": 349,
+    "maxCooler": 173,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 349 mm · disipador hasta 173 mm · radiadores frontal hasta 360 mm y superior hasta 280 mm",
+  "year": 2025
+},
+  {
+  "id": "fractal-meshify3-ambience-pro-rgb-white",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 3 Ambience Pro RGB White TG Clear Tint",
+  "reference": "FD-C-MES3A-05",
+  "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/50476fee3b3101e6d05d1bd5c1ff30f1738e378b.pdf",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 180,
+    "maxGpu": 349,
+    "maxCooler": 173,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 349 mm · disipador hasta 173 mm · radiadores frontal hasta 360 mm y superior hasta 280 mm",
+  "year": 2025
+},
+  {
+  "id": "fractal-meshify3-white-rgb-tg-clear",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Meshify 3 White RGB TG Clear Tint",
+  "reference": "FD-C-MES3A-07",
+  "source": "https://www.fractal-design.com/products/cases/meshify-series/meshify-3/meshify-3-white-rgb-tg-clear-tint/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 180,
+    "maxGpu": 349,
+    "maxCooler": 173,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 349 mm · disipador hasta 173 mm · radiadores frontal hasta 360 mm y superior hasta 280 mm",
+  "year": 2025
+},
+  {
+  "id": "lianli-galahad-ii-lcd-280-black",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "Galahad II LCD 280 negra",
+  "reference": "GA2ALCD28B",
+  "source": "https://lian-li.com/product/galahad-ii-lcd/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851",
+      "LGA1200",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156"
+    ],
+    "radiatorClass": 280,
+    "radiatorLength": 319.5,
+    "radiatorWidth": 140,
+    "radiatorThickness": 30
+  },
+  "summary": "AIO de 280 mm nominales · radiador de 319,5 × 140 × 30 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851/LGA1200/LGA115x · pantalla LCD IPS de 2,88″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "lianli-galahad-ii-lcd-280-white",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "Galahad II LCD 280 blanca",
+  "reference": "GA2ALCD28W",
+  "source": "https://lian-li.com/product/galahad-ii-lcd/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851",
+      "LGA1200",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156"
+    ],
+    "radiatorClass": 280,
+    "radiatorLength": 319.5,
+    "radiatorWidth": 140,
+    "radiatorThickness": 30
+  },
+  "summary": "AIO de 280 mm nominales · radiador de 319,5 × 140 × 30 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851/LGA1200/LGA115x · pantalla LCD IPS de 2,88″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "lianli-galahad-ii-lcd-sl-inf-360-black",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "Galahad II LCD SL-INF 360 negra",
+  "reference": "GA2ALCD36INB",
+  "source": "https://lian-li.com/product/galahad-ii-lcd/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851",
+      "LGA1200",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 399.5,
+    "radiatorWidth": 120,
+    "radiatorThickness": 30
+  },
+  "summary": "AIO de 360 mm nominales · radiador de 399,5 × 120 × 30 mm · 3 ventiladores UNI FAN SL-INF de 120 mm · pantalla LCD IPS de 2,88″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "lianli-galahad-ii-lcd-sl-inf-360-white",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "Galahad II LCD SL-INF 360 blanca",
+  "reference": "GA2ALCD36INW",
+  "source": "https://lian-li.com/product/galahad-ii-lcd/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851",
+      "LGA1200",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 399.5,
+    "radiatorWidth": 120,
+    "radiatorThickness": 30
+  },
+  "summary": "AIO de 360 mm nominales · radiador de 399,5 × 120 × 30 mm · 3 ventiladores UNI FAN SL-INF de 120 mm · pantalla LCD IPS de 2,88″ 480×480",
+  "year": 2023
+},
+  {
+  "id": "bequiet-pure-loop-2-120",
+  "type": "cooler",
+  "brand": "be quiet!",
+  "model": "Pure Loop 2 120mm",
+  "reference": "BW016",
+  "source": "https://www.avxperten.dk/files/121043/leaflet-130671-27927658.pdf",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1200",
+      "LGA1700"
+    ],
+    "radiatorClass": 120,
+    "radiatorLength": 157,
+    "radiatorWidth": 120,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO de 120 mm · radiador de 157×120×27 mm · 1 ventilador Pure Wings 3 de 120 mm PWM"
 }
 ];

@@ -270,7 +270,15 @@ const supplemental = [
   ["Intel","Xeon W7-3465X","W7-3465X","LGA4677",28,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W7-3455","W7-3455","LGA4677",24,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W7-3445","W7-3445","LGA4677",20,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W5-3435X","W5-3435X","LGA4677",16,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W5-3435X","W5-3435X","LGA4677",16,2023,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  // Vigesimotercera tanda: Xeon W-3500 (revisión 2026-12-09). Completa la familia W-3500.
+  ["Intel","Xeon W9-3595X","W9-3595X","LGA4677",60,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W9-3575X","W9-3575X","LGA4677",44,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-3565X","W7-3565X","LGA4677",32,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-3555","W7-3555","LGA4677",28,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-3545","W7-3545","LGA4677",24,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-3535X","W5-3535X","LGA4677",20,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-3525","W5-3525","LGA4677",16,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
