@@ -286,7 +286,16 @@ const supplemental = [
   ["Intel","Xeon W5-2555X","W5-2555X","LGA4677",14,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W5-2545","W5-2545","LGA4677",12,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W3-2535","W3-2535","LGA4677",10,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W3-2525","W3-2525","LGA4677",8,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W3-2525","W3-2525","LGA4677",8,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+// Vigesimoquinta tanda: Xeon W-2200 (revisión 2026-12-10). Completa la familia W-2200.
+  ["Intel","Xeon W-2295","W-2295","LGA2066",18,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2275","W-2275","LGA2066",14,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2265","W-2265","LGA2066",12,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2255","W-2255","LGA2066",10,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2245","W-2245","LGA2066",8,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2235","W-2235","LGA2066",6,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2225","W-2225","LGA2066",4,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2223","W-2223","LGA2066",4,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
