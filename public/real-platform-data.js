@@ -65,7 +65,7 @@ const wd=name=>'https://documents.sandisk.com/content/dam/asset-library/es_es/as
 const asusB760='https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/TUF_GAMING_B760-PLUS_WIFI_D4/E21224_TUF_GAMING_B760-PLUS_WIFI_D4_UM_WEB.pdf';
 const asusB650='https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/ROG_STRIX_B650E-F_GAMING_WIFI/E21240_ROG_STRIX_B650E-F_GAMING_WIFI_UM_V2_WEB.pdf';
 const t500='https://uk.crucial.com/content/dam/crucial/ssd-products/t500/flyers/b2c/crucial-T500-b2c-product-flyer-en_combination.pdf#page=2';
-const t700='https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/5155009003ff4a289a0a84d361ec76e2/crucial-t700-ssd-1tb-data-sheet-1';
+const t700='https://investors.micron.com/news/press-release/2023/Crucial-Unleashes-Worlds-Fastest-Gen5-Consumer-NVMe-SSD-and-Plug-and-Play-High-Performance-DRAM-Options-for-Gamers-Creatives-and-Professionals-05-30-2023/default.aspx';
 const p3plus='https://eu.crucial.com/content/dam/crucial/ssd-products/p3-plus/flyers/b2c/crucial-p3plus-productflyer-consumer.pdf#page=2';
 const fire530='https://www.seagate.com/files/www-content/datasheets/pdfs/firecuda-530-ssd-DS2059-3-2112ES-es_ES.pdf#page=2';
 const fire540='https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/firecuda-540-ssd/firecuda-540-ssd-DS2120-2-2304-en_US.pdf#page=3';
@@ -306,8 +306,8 @@ export default [
   sata('kingston-kc600-2048gb','Kingston','KC600 2048 GB','SKC600/2048G','https://www.kingston.com/datasheets/KC600_es.pdf#page=2','2048 GB'),
   ssd('samsung-970-evo-500gb','Samsung','970 EVO 500 GB','MZ-V7E500BW','https://images.samsung.com/is/content/samsung/p5/at/pdf/display_datenblaetter/Datenblatt_SSD_970_EVO.PDF#page=2','500 GB','3.0',2018),
   ssd('samsung-970-evo-plus-1tb','Samsung','970 EVO Plus 1 TB','MZ-V7S1T0BW','https://www.samsung.com/es/memory-storage/nvme-ssd/970-evo-plus-1tb-mz-v7s1t0bw/','1 TB','3.0',2019),
-  ssd('samsung-980-pro-1tb','Samsung','980 PRO 1 TB','MZ-V8P1T0BW',samsung('MZ-V8P1T0BW'),'1 TB','4.0',2020),
-  ssd('samsung-9100-pro-2tb','Samsung','9100 PRO 2 TB','MZ-VAP2T0BW','https://www.samsung.com/es/support/model.MZ-VAP2T0BW/','2 TB','5.0',2025),
+  ssd('samsung-980-pro-1tb','Samsung','980 PRO 1 TB','MZ-V8P1T0BW',samsung('MZ-V8P1T0BW'),'1 TB','4.0',2020,false,{launchPrice:{amountCents:22999,currency:'USD',source:'https://news.samsung.com/us/memory-ssd-980-pro-gaming-pc/',year:2020}}),
+  ssd('samsung-9100-pro-2tb','Samsung','9100 PRO 2 TB','MZ-VAP2T0BW','https://www.samsung.com/es/support/model.MZ-VAP2T0BW/','2 TB','5.0',2025,false,{launchPrice:{amountCents:29999,currency:'USD',source:'https://news.samsung.com/us/samsung-announces-9100-pro-series-ssds-with-breakthrough-pcie-5-0-performance/',year:2025}}),
   sata('samsung-870-evo-1tb','Samsung','870 EVO 1 TB','MZ-77E1T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129505074839.pdf#page=4','1 TB',2021),
   sata('samsung-860-evo-500gb','Samsung','860 EVO 500 GB','MZ-76E500BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6','500 GB',2018),
   sata('samsung-860-evo-1tb','Samsung','860 EVO 1 TB','MZ-76E1T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_860_EVO_Data_Sheet_Rev1.pdf#page=6','1 TB',2018),
@@ -411,22 +411,22 @@ export default [
   // Referencia comercial exacta por capacidad; el fabricante no publica el MPN en la ficha enlazada.
   ssd('sk-hynix-gold-p31-1tb','SK hynix','Gold P31 1 TB','Gold P31 1TB','https://ssd.skhynix.com/gold_p31/','1 TB','3.0',2020),
   ssd('sk-hynix-platinum-p41-2tb','SK hynix','Platinum P41 2 TB','Platinum P41 2TB','https://ssd.skhynix.com/platinum_p41/','2 TB','4.0',2022),
-  part('samsung-990-evo-plus-1tb','ssd','Samsung','990 EVO Plus 1 TB','MZ-V9S1T0BW',samsung('MZ-V9S1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
-  part('samsung-990-evo-plus-2tb','ssd','Samsung','990 EVO Plus 2 TB','MZ-V9S2T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-plus-1tb','ssd','Samsung','990 EVO Plus 1 TB','MZ-V9S1T0BW',samsung('MZ-V9S1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024,false,{launchPrice:{amountCents:10999,currency:'USD',source:'https://news.samsung.com/global/samsung-launches-990-evo-plus-ssd-with-best-in-class-performance-speeds-supported-by-pcie-4-0',year:2024}}),
+  part('samsung-990-evo-plus-2tb','ssd','Samsung','990 EVO Plus 2 TB','MZ-V9S2T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024,false,{launchPrice:{amountCents:18499,currency:'USD',source:'https://news.samsung.com/global/samsung-launches-990-evo-plus-ssd-with-best-in-class-performance-speeds-supported-by-pcie-4-0',year:2024}}),
   ssd('western-digital-sn7100-1tb','Western Digital','WD_BLACK SN7100 1 TB','WDS100T4X0E-00CJA0','https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf#page=2','1 TB','4.0'),
   ssd('crucial-t705-2tb','Crucial','T705 2 TB','CT2000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','2 TB','5.0',2024),
   ssd('teamgroup-ge-pro-2tb','TeamGroup','T-FORCE GE PRO 2 TB','TM8FFS002T0C129','https://www.teamgroupinc.com/es/product-detail/ssd/t-force/ge-pro/ge-pro-TM8FFS002T0C129/','2 TB','5.0'),
   ssd('patriot-p400-v4-1tb','Patriot','P400 V4 1 TB','P400VP1TBM28H','https://cross-reference.patriotmemory.com/','1 TB','4.0'),
 
   // Cuarta tanda: capacidades que faltaban en PCIe 5.0 y 4.0 (revisión 2026-12-08).
-  ssd('samsung-9100-pro-1tb','Samsung','9100 PRO 1 TB','MZ-VAP1T0BW','https://www.samsung.com/es/support/model.MZ-VAP1T0BW/','1 TB','5.0',2025),
-  ssd('samsung-9100-pro-4tb','Samsung','9100 PRO 4 TB','MZ-VAP4T0BW','https://www.samsung.com/es/support/model.MZ-VAP4T0BW/','4 TB','5.0',2025),
+  ssd('samsung-9100-pro-1tb','Samsung','9100 PRO 1 TB','MZ-VAP1T0BW','https://www.samsung.com/es/support/model.MZ-VAP1T0BW/','1 TB','5.0',2025,false,{launchPrice:{amountCents:19999,currency:'USD',source:'https://news.samsung.com/us/samsung-announces-9100-pro-series-ssds-with-breakthrough-pcie-5-0-performance/',year:2025}}),
+  ssd('samsung-9100-pro-4tb','Samsung','9100 PRO 4 TB','MZ-VAP4T0BW','https://www.samsung.com/es/support/model.MZ-VAP4T0BW/','4 TB','5.0',2025,false,{launchPrice:{amountCents:54999,currency:'USD',source:'https://news.samsung.com/us/samsung-announces-9100-pro-series-ssds-with-breakthrough-pcie-5-0-performance/',year:2025}}),
   ssd('samsung-9100-pro-8tb','Samsung','9100 PRO 8 TB','MZ-VAP8T0BW','https://www.samsung.com/es/support/model.MZ-VAP8T0BW/','8 TB','5.0',2025),
-  ssd('samsung-990-pro-4tb','Samsung','990 PRO 4 TB','MZ-V9P4T0BW',samsung('MZ-V9P4T0BW'),'4 TB','4.0',2023),
+  ssd('samsung-990-pro-4tb','Samsung','990 PRO 4 TB','MZ-V9P4T0BW',samsung('MZ-V9P4T0BW'),'4 TB','4.0',2023,false,{launchPrice:{amountCents:34499,currency:'USD',source:'https://news.samsung.com/us/samsung-adds-4tb-capacity-to-990-pro-series/',year:2023}}),
   ssd('crucial-t705-1tb','Crucial','T705 1 TB','CT1000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','1 TB','5.0',2024),
   ssd('crucial-t705-4tb','Crucial','T705 4 TB','CT4000T705SSD3','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','4 TB','5.0',2024),
-  ssd('crucial-p310-1tb','Crucial','P310 1 TB','CT1000P310SSD8','https://www.crucial.com/P310','1 TB','4.0',2025),
-  ssd('crucial-p310-2tb','Crucial','P310 2 TB','CT2000P310SSD8','https://www.crucial.com/P310','2 TB','4.0',2025),
+  ssd('crucial-p310-1tb','Crucial','P310 1 TB','CT1000P310SSD8','https://www.crucial.com/P310','1 TB','4.0',2024),
+  ssd('crucial-p310-2tb','Crucial','P310 2 TB','CT2000P310SSD8','https://www.crucial.com/P310','2 TB','4.0',2024),
   ssd('crucial-p310-4tb','Crucial','P310 4 TB','CT4000P310SSD8','https://www.crucial.com/P310','4 TB','4.0',2025),
   ssd('kingston-kc3000-2tb','Kingston','KC3000 2048 GB','SKC3000D/2048G',kpdf('KC3000_en'),'2048 GB','4.0',2021),
   ssd('kingston-kc3000-4tb','Kingston','KC3000 4096 GB','SKC3000D/4096G',kpdf('KC3000_en'),'4096 GB','4.0',2021),
@@ -928,19 +928,19 @@ ramMeasured('gskill-ripjaws-s5-96-6000-cl30','G.Skill','Ripjaws S5 96 GB DDR5-60
   ssd('western-digital-blue-sn5000-2tb','Western Digital','WD Blue SN5000 2 TB','WDS200T4B0E','https://www.sandisk.com/en-gb/products/ssd/internal-ssd/wd-blue-sn5000-nvme-ssd','2 TB','4.0',2024),
   ssd('western-digital-blue-sn5000-4tb','Western Digital','WD Blue SN5000 4 TB','WDS400T4B0E','https://www.sandisk.com/en-gb/products/ssd/internal-ssd/wd-blue-sn5000-nvme-ssd','4 TB','4.0',2024),
   ssd('western-digital-blue-sn5000-500gb','Western Digital','WD Blue SN5000 500 GB','WDS500G4B0E','https://www.sandisk.com/en-gb/products/ssd/internal-ssd/wd-blue-sn5000-nvme-ssd','500 GB','4.0',2024),
-  part('samsung-990-evo-plus-4tb','ssd','Samsung','990 EVO Plus 4 TB','MZ-V9S4T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280',capacity:'4 TB'},'4 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-plus-4tb','ssd','Samsung','990 EVO Plus 4 TB','MZ-V9S4T0BW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908981125.pdf#page=4',{storage:'NVMe 2280',capacity:'4 TB'},'4 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024,false,{launchPrice:{amountCents:34499,currency:'USD',source:'https://news.samsung.com/global/samsung-launches-990-evo-plus-ssd-with-best-in-class-performance-speeds-supported-by-pcie-4-0',year:2024}}),
   ssd('crucial-p3-plus-500gb','Crucial','P3 Plus 500 GB','CT500P3PSSD8',p3plus,'500 GB','4.0',2022),
   ssd('crucial-p3-plus-4tb','Crucial','P3 Plus 4 TB','CT4000P3PSSD8',p3plus,'4 TB','4.0',2022),
   ssd('kingston-nv3-500gb','Kingston','NV3 500 GB','SNV3S/500G',kpdf('snv3s_es'),'500 GB','4.0',2024),
   ssd('lexar-nm790-1tb','Lexar','NM790 1 TB','LNM790X001T-RNNNG','https://resources.lexar.com/download/1048/documents/13165/lexar-productsheet-ssd-nm790-en-202410.pdf','1 TB','4.0'),
-  ssd('samsung-980-pro-2tb','Samsung','980 PRO 2 TB','MZ-V8P2T0BW',samsung('MZ-V8P2T0BW'),'2 TB','4.0',2020),
+  ssd('samsung-980-pro-2tb','Samsung','980 PRO 2 TB','MZ-V8P2T0BW',samsung('MZ-V8P2T0BW'),'2 TB','4.0',2021),
   ssd('seagate-firecuda-530-4tb','Seagate','FireCuda 530 4 TB','ZP4000GM30013',fire530,'4 TB','4.0',2021),
   // Sexta tanda: gama de entrada NV2, Crucial P3 Gen3, 990 EVO y FireCuda 530 500 GB (revisión 2026-12-08).
   ssd('kingston-nv2-1tb','Kingston','NV2 1 TB','SNV2S/1000G',kpdf('SNV2S_en'),'1 TB','4.0',2022),
   ssd('kingston-nv2-2tb','Kingston','NV2 2 TB','SNV2S/2000G',kpdf('SNV2S_en'),'2 TB','4.0',2022),
   ssd('crucial-p3-1tb','Crucial','P3 1 TB','CT1000P3SSD8','https://www.digitec.ch/Files/6/6/1/6/2/3/1/3/crucial-p3-productflyer-consumer.pdf','1 TB','3.0',2022),
-  part('samsung-990-evo-1tb','ssd','Samsung','990 EVO 1 TB','MZ-V9E1T0BW',samsung('MZ-V9E1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
-  part('samsung-990-evo-2tb','ssd','Samsung','990 EVO 2 TB','MZ-V9E2T0BW',samsung('MZ-V9E2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024),
+  part('samsung-990-evo-1tb','ssd','Samsung','990 EVO 1 TB','MZ-V9E1T0BW',samsung('MZ-V9E1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024,false,{launchPrice:{amountCents:12499,currency:'USD',source:'https://news.samsung.com/global/samsung-launches-ssd-990-evo-elevating-performance-for-everyday-gaming-business-and-creative-workflows',year:2024}}),
+  part('samsung-990-evo-2tb','ssd','Samsung','990 EVO 2 TB','MZ-V9E2T0BW',samsung('MZ-V9E2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 ×4 / 5.0 ×2',2024,false,{launchPrice:{amountCents:20999,currency:'USD',source:'https://news.samsung.com/global/samsung-launches-ssd-990-evo-elevating-performance-for-everyday-gaming-business-and-creative-workflows',year:2024}}),
   ssd('seagate-firecuda-530-500gb','Seagate','FireCuda 530 500 GB','ZP500GM30013',fire530,'500 GB','4.0',2021),
   // Octava tanda: SSD NVMe (revisión 2026-12-08).
   ssd('kingston-nv2-250gb','Kingston','NV2 250 GB','SNV2S/250G',kpdf('SNV2S_en'),'250 GB','4.0',2022),
@@ -953,31 +953,31 @@ ramMeasured('gskill-ripjaws-s5-96-6000-cl30','G.Skill','Ripjaws S5 96 GB DDR5-60
   ssd('sabrent-rocket-4-plus-4tb','Sabrent','Rocket 4 Plus 4 TB','SB-RKT4P-4TB','https://sabrent.com/products/sb-rkt4p-4tb','4 TB','4.0',2021),
   ssd('adata-xpg-s70-blade-4tb','ADATA','XPG GAMMIX S70 BLADE 4 TB','AGAMMIXS70B-4T-CS','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_gammix_s70_blade_pcie_gen4_x4_m2_ssd_20240531.pdf','4 TB','4.0',2021,true),
   // Novena tanda: SSD NVMe (revisión 2026-12-08).
-  ssd('samsung-980-pro-500gb','Samsung','980 PRO 500 GB','MZ-V8P500BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_980_PRO_Data_Sheet_v2.0.pdf','500 GB','4.0',2020),
+  ssd('samsung-980-pro-500gb','Samsung','980 PRO 500 GB','MZ-V8P500BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_980_PRO_Data_Sheet_v2.0.pdf','500 GB','4.0',2020,false,{launchPrice:{amountCents:14999,currency:'USD',source:'https://news.samsung.com/us/memory-ssd-980-pro-gaming-pc/',year:2020}}),
   ssd('wd-black-sn770-500gb','Western Digital','WD_BLACK SN770 500 GB','WDS500G3X0E','https://www.westerndigital.com/products/internal-drives/wd-black-sn770-nvme-ssd','500 GB','4.0',2022),
   ssd('crucial-p3-500gb','Crucial','P3 500 GB','CT500P3SSD8','https://www.crucial.com/ssd/p3/CT500P3SSD8','500 GB','3.0',2022),
   ssd('lexar-nm790-8tb','Lexar','NM790 8 TB','LNM790X008T-RNNNG','https://www.lexar.com/product/lexar-nm790-m-2-2280-pcie-gen4x4-nvme-ssd/','8 TB','4.0',2025),
   ssd('solidigm-p41-plus-1tb','Solidigm','P41 Plus 1 TB','SSDPFKNU010TZX1','https://www.solidigm.com/en/products/client-ssds/p41-plus.html','1 TB','4.0',2022),
   ssd('adata-xpg-s70-blade-512gb','ADATA','XPG GAMMIX S70 BLADE 512 GB','AGAMMIXS70B-512G-CS','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_gammix_s70_blade_pcie_gen4_x4_m2_ssd_20240531.pdf','512 GB','4.0',2021),
   // Décima tanda: SSD (revisión 2026-12-09).
-  ssd('samsung-980-pro-250gb','Samsung','980 PRO 250 GB','MZ-V8P250BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1.pdf','250 GB','4.0',2020),
+  ssd('samsung-980-pro-250gb','Samsung','980 PRO 250 GB','MZ-V8P250BW','https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1.pdf','250 GB','4.0',2020,false,{launchPrice:{amountCents:8999,currency:'USD',source:'https://news.samsung.com/us/memory-ssd-980-pro-gaming-pc/',year:2020}}),
   ssd('western-digital-sn770-250gb','Western Digital','WD_BLACK SN770 250 GB','WDS250G3X0E',wd('product-brief-wd-black-sn770-nvme-ssd'),'250 GB','4.0',2022),
   ssd('sk-hynix-platinum-p41-500gb','SK hynix','Platinum P41 500 GB','Platinum P41 500GB','https://ssd.skhynix.com/platinum_p41/','500 GB','4.0',2022),
   ssd('solidigm-p44-pro-512gb','Solidigm','P44 Pro 512 GB','SSDPFKKW512H7X1','https://www.solidigm.com/content/dam/solidigm/en/site/products/documents/pcn/PCN0000019775-00.pdf','512 GB','4.0',2022),
-  ssd('samsung-990-pro-1tb-heatsink','Samsung','990 PRO with Heatsink 1 TB','MZ-V9P1T0CW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_with_heatsink_datasheet_rev.3.0.pdf','1 TB','4.0',2022,true),
+  ssd('samsung-990-pro-1tb-heatsink','Samsung','990 PRO with Heatsink 1 TB','MZ-V9P1T0CW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_with_heatsink_datasheet_rev.3.0.pdf','1 TB','4.0',2022,true,{launchPrice:{amountCents:18999,currency:'USD',source:'https://news.samsung.com/us/samsung-990-pro-series-ssds-pre-order-november-1st/',year:2022}}),
   ssd('crucial-t705-2tb-heatsink','Crucial','T705 with Heatsink 2 TB','CT2000T705SSD5','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','2 TB','5.0',2024,true),
   // Undécima tanda: SSD (revisión 2026-12-09).
-  ssd('samsung-9100-pro-1tb-heatsink','Samsung','9100 PRO with Heatsink 1 TB','MZ-VAP1T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','1 TB','5.0',2025,true),
-  ssd('samsung-990-pro-2tb-heatsink','Samsung','990 PRO with Heatsink 2 TB','MZ-V9P2T0CW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_with_heatsink_datasheet_rev.3.0.pdf','2 TB','4.0',2022,true),
+  ssd('samsung-9100-pro-1tb-heatsink','Samsung','9100 PRO with Heatsink 1 TB','MZ-VAP1T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','1 TB','5.0',2025,true,{launchPrice:{amountCents:21999,currency:'USD',source:'https://news.samsung.com/us/samsung-announces-9100-pro-series-ssds-with-breakthrough-pcie-5-0-performance/',year:2025}}),
+  ssd('samsung-990-pro-2tb-heatsink','Samsung','990 PRO with Heatsink 2 TB','MZ-V9P2T0CW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_with_heatsink_datasheet_rev.3.0.pdf','2 TB','4.0',2022,true,{launchPrice:{amountCents:30999,currency:'USD',source:'https://news.samsung.com/us/samsung-990-pro-series-ssds-pre-order-november-1st/',year:2022}}),
   ssd('crucial-t705-1tb-heatsink','Crucial','T705 with Heatsink 1 TB','CT1000T705SSD5','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','1 TB','5.0',2024,true),
   ssd('solidigm-p41-plus-512gb','Solidigm','P41 Plus 512 GB','SSDPFKNU512GZX1','https://www.solidigm.com/en/products/client-ssds/p41-plus.html','512 GB','4.0',2022),
   ssd('teamgroup-mp44-1tb','TeamGroup','MP44 1 TB','TM8FPW001T0C101','https://www.teamgroupinc.com/es/product-detail/ssd/teamgroup/mp44/mp44-TM8FPW001T0C101/','1 TB','4.0',2023),
-  ssd('crucial-p310-500gb','Crucial','P310 500 GB','CT500P310SSD8','https://www.crucial.com/P310','500 GB','4.0',2025),
+  ssd('crucial-p310-500gb','Crucial','P310 500 GB','CT500P310SSD8','https://www.crucial.com/P310','500 GB','4.0',2024),
   // Duodécima tanda: SSD con disipador y SN7100 500 GB (revisión 2026-12-09).
-  ssd('samsung-990-pro-4tb-heatsink','Samsung','990 PRO with Heatsink 4 TB','MZ-V9P4T0CW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_with_heatsink_datasheet_rev.3.0.pdf','4 TB','4.0',2023,true),
+  ssd('samsung-990-pro-4tb-heatsink','Samsung','990 PRO with Heatsink 4 TB','MZ-V9P4T0CW','https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_pro_with_heatsink_datasheet_rev.3.0.pdf','4 TB','4.0',2023,true,{launchPrice:{amountCents:35499,currency:'USD',source:'https://news.samsung.com/us/samsung-adds-4tb-capacity-to-990-pro-series/',year:2023}}),
   ssd('crucial-t705-4tb-heatsink','Crucial','T705 with Heatsink 4 TB','CT4000T705SSD5','https://eu.crucial.com/content/dam/crucial/ssd-products/t705/flyers/b2c/crucial-t705-b2c-product-flyer-en.pdf#page=2','4 TB','5.0',2024,true),
-  ssd('samsung-9100-pro-2tb-heatsink','Samsung','9100 PRO with Heatsink 2 TB','MZ-VAP2T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','2 TB','5.0',2025,true),
-  ssd('samsung-9100-pro-4tb-heatsink','Samsung','9100 PRO with Heatsink 4 TB','MZ-VAP4T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','4 TB','5.0',2025,true),
+  ssd('samsung-9100-pro-2tb-heatsink','Samsung','9100 PRO with Heatsink 2 TB','MZ-VAP2T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','2 TB','5.0',2025,true,{launchPrice:{amountCents:31999,currency:'USD',source:'https://news.samsung.com/us/samsung-announces-9100-pro-series-ssds-with-breakthrough-pcie-5-0-performance/',year:2025}}),
+  ssd('samsung-9100-pro-4tb-heatsink','Samsung','9100 PRO with Heatsink 4 TB','MZ-VAP4T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','4 TB','5.0',2025,true,{launchPrice:{amountCents:56999,currency:'USD',source:'https://news.samsung.com/us/samsung-announces-9100-pro-series-ssds-with-breakthrough-pcie-5-0-performance/',year:2025}}),
   ssd('samsung-9100-pro-8tb-heatsink','Samsung','9100 PRO with Heatsink 8 TB','MZ-VAP8T0CW','https://semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_with_Heatsink_Datasheet_Rev.1.0.pdf','8 TB','5.0',2025,true),
   ssd('western-digital-sn7100-500gb','Western Digital','WD_BLACK SN7100 500 GB','WDS500G4X0E-00CJA0','https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf#page=2','500 GB','4.0',2024),
   // Decimotercera tanda: SSD PCIe 4.0 (revisión 2026-12-09).
