@@ -32,6 +32,23 @@ test('la ficha muestra la lista fija de características con el dato que falta c
       .map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]));
     return {card:cards[0],rows};
   };
+  // La tarjeta ya no muestra el resumen: solo la tabla de características.
+  const cardForExact=reference=>{
+    search.value=reference;
+    search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+    const cards=[...document.querySelectorAll('#real-parts .real-card')]
+      .filter(card=>card.querySelector('.real-card-reference').textContent.split(' · ')[0]===reference);
+    assert.equal(cards.length,1,reference);
+    return cards[0];
+  };
+  for(const reference of ['CS-HYTE-Y60-WW','DUAL-RTX5070-O12G','W-3275']){
+    const card=cardForExact(reference);
+    assert.equal(card.querySelector('.real-card-specs > p'),null,reference);
+    assert.ok(card.querySelector('.real-spec-grid'),reference);
+  }
+  const gpuRows=new Map([...cardForExact('DUAL-RTX5070-O12G').querySelectorAll('.real-spec-grid .real-spec-row')]
+    .map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]));
+  assert.equal(gpuRows.get('Memoria'),'12 GB GDDR7');
   const y60=specRowsFor('CS-HYTE-Y60-WW');
   assert.match(y60.rows.get('PVP oficial de lanzamiento'),/199,99\sUS\$ \(2022\)/);
   assert.equal(y60.rows.get('EAN'),'No especificado');

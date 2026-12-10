@@ -1807,7 +1807,6 @@ function setupRealCatalog(){
       const detail=node('div','','real-card-specs');
       detail.setAttribute('role','group');
       detail.setAttribute('aria-label','Especificaciones');
-      detail.append(node('p',part.summary));
       const specGrid=node('dl','','real-spec-grid');
       specGrid.setAttribute('aria-label','Características técnicas');
       for(const [label,value] of realSpecRows(part)){

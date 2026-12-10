@@ -8,7 +8,7 @@ import {realProducts,realSpecRows,realComparison} from '../public/real-catalog.j
 // hay que cambiar este test a propósito, no por accidente.
 const expectedLabels={
   cpu:['Zócalo','Núcleos','Hilos','TDP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
-  gpu:['Longitud','Altura','Grosor','Potencia de fuente publicada','Criterio de esa potencia','Fuente recomendada adicional','Conector de alimentación','TDP/TBP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
+  gpu:['Memoria','Longitud','Altura','Grosor','Potencia de fuente publicada','Criterio de esa potencia','Fuente recomendada adicional','Conector de alimentación','TDP/TBP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
   board:['Zócalo','Anclaje especial de disipador','Formato','Tipo de memoria','Ranuras de RAM','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas','Formatos NVMe documentados','Enlace PCIe por ranura NVMe','Formatos M.2 SATA documentados','Puertos SATA','Puerto que se desactiva con M.2 SATA','EAN','PVP oficial de lanzamiento'],
   ram:['Tipo de memoria','Capacidad del kit','Módulos','Velocidad del perfil','Latencia CAS del perfil','Perfiles publicados','Altura del módulo','EAN','PVP oficial de lanzamiento'],
   ssd:['Capacidad nominal','Interfaz y formato','EAN','PVP oficial de lanzamiento'],
@@ -46,6 +46,59 @@ test('todas las RAM especifican su versión de DDR',()=>{
     const row=new Map(realSpecRows(part));
     assert.ok(['DDR4','DDR5'].includes(row.get('Tipo de memoria')),part.id);
   }
+});
+
+test('todas las GPU muestran su memoria, extraída del resumen',()=>{
+  const gpus=realProducts.filter(p=>p.type==='gpu');
+  assert.ok(gpus.length>0);
+  for(const part of gpus){
+    const row=new Map(realSpecRows(part));
+    assert.ok(row.get('Memoria')!==null,part.id);
+  }
+  const rows=id=>new Map(realSpecRows(realProducts.find(p=>p.id===id)));
+  assert.equal(rows('asus-5070-dual-oc').get('Memoria'),'12 GB GDDR7');
+  assert.equal(rows('nvidia-geforce-rtx-5060-ti').get('Memoria'),'8 o 16 GB GDDR7');
+  assert.equal(rows('amd-radeon-rx-580').get('Memoria'),'GDDR5');
+  assert.equal(rows('nvidia-geforce-rtx-4070').get('Memoria'),'12 GB');
+});
+
+test('los kits de RAM antiguos muestran capacidad, módulos, velocidad y CL del resumen',()=>{
+  const rows=id=>new Map(realSpecRows(realProducts.find(p=>p.id===id)));
+  const sniper=rows('gskill-sniper-x-32-3600-cl18');
+  assert.equal(sniper.get('Capacidad del kit'),'32 GB');
+  assert.equal(sniper.get('Módulos'),'2');
+  assert.equal(sniper.get('Velocidad del perfil'),'3600 MT/s');
+  assert.equal(sniper.get('Latencia CAS del perfil'),'18');
+  assert.equal(sniper.get('Perfiles publicados'),null);
+  assert.equal(rows('corsair-vengeance-32-6400-cl32').get('Perfiles publicados'),'XMP 3.0');
+  assert.equal(rows('crucial-pro-32-5600').get('Perfiles publicados'),'EXPO · XMP 3.0');
+  assert.equal(rows('adata-xpg-spectrix-d35g-16-3200').get('Módulos'),'1');
+  // Un kit con datos estructurados no cambia por el resumen.
+  const normal=rows('kingston-fury-renegade-64-3200');
+  assert.equal(normal.get('Capacidad del kit'),'64 GB');
+  assert.equal(normal.get('Velocidad del perfil'),'3200 MT/s');
+});
+
+test('el disipador marca como no aplica las filas de la refrigeración que no usa',()=>{
+  const rows=id=>new Map(realSpecRows(realProducts.find(p=>p.id===id)));
+  const aio=rows('arctic-liquid-freezer-iii-240-black');
+  assert.equal(aio.get('Altura de disipador de aire de serie'),'No aplica');
+  assert.equal(aio.get('RAM máxima de serie'),'No aplica');
+  assert.equal(aio.get('Clase nominal de radiador'),'240 mm');
+  const air=rows('noctua-nh-u12s-redux');
+  assert.equal(air.get('Clase nominal de radiador'),'No aplica');
+  assert.equal(air.get('Longitud real del radiador'),'No aplica');
+  assert.ok(air.get('Altura de disipador de aire de serie')!==null);
+  // La comparación también marca el no aplica en vez de "No documentado".
+  const compared=new Map(realComparison(['arctic-liquid-freezer-iii-240-black','arctic-liquid-freezer-iii-280-black']).rows);
+  assert.deepEqual(compared.get('Altura de disipador de aire de serie'),['No aplica','No aplica']);
+  assert.deepEqual(compared.get('Clase nominal de radiador'),['240 mm','280 mm']);
+});
+
+test('la comparación ya no incluye la fila del resumen',()=>{
+  const compared=new Map(realComparison(['asus-5070-dual-oc','asus-5060-dual-oc']).rows);
+  assert.equal(compared.has('Resumen de la ficha'),false);
+  assert.equal(compared.get('Memoria')[0],'12 GB GDDR7');
 });
 
 test('la comparación conserva las filas aunque ningún valor esté documentado',()=>{
@@ -94,6 +147,7 @@ test('la tarjeta muestra la misma lista fija que el modelo, con el dato ausente 
       const dd=row.querySelector('dd');
       assert.ok(dd.textContent.length>0,reference+' · '+row.querySelector('dt').textContent);
       if(dd.classList.contains('real-spec-missing'))assert.equal(dd.textContent,'No especificado');
+      if(dd.textContent==='No aplica')assert.equal(dd.classList.contains('real-spec-missing'),false,reference+' · '+row.querySelector('dt').textContent);
     }
   }
 });
