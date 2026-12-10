@@ -945,3 +945,55 @@ test('la copia en archivo valida el formato y las ocho referencias antes de rest
   assert.equal(parseRealBuildFile('not-json'),null);
   assert.equal(serializeRealBuildFile({...realPresets.sff,gpu:'ryzen-7600'}),null);
 });
+
+test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen forma válida',()=>{
+  const validEan=code=>{
+    if(!/^\d+$/.test(code))return false;
+    if(![8,12,13,14].includes(code.length))return false;
+    const digits=[...code].map(Number);
+    const check=digits.pop();
+    let sum=0;
+    for(let i=digits.length-1,weight=3;i>=0;i--,weight=weight===3?1:3)sum+=digits[i]*weight;
+    return (10-(sum%10))%10===check;
+  };
+  for(const part of realProducts){
+    if(part.launchPrice){
+      assert.equal(typeof part.launchPrice.amountCents,'number',part.id);
+      assert.ok(Number.isInteger(part.launchPrice.amountCents)&&part.launchPrice.amountCents>0,part.id);
+      assert.ok(['EUR','USD'].includes(part.launchPrice.currency),part.id);
+      assert.match(part.launchPrice.source,/^https:\/\//,part.id);
+      if(part.launchPrice.year!==undefined)assert.ok(Number.isInteger(part.launchPrice.year)&&part.launchPrice.year>=2000&&part.launchPrice.year<=2030,part.id);
+    }
+    if(part.ean!==undefined)assert.ok(validEan(part.ean),part.id+' EAN no válido: '+part.ean);
+    const spec=part.spec??{};
+    if(spec.tdpW!==undefined)assert.ok(typeof spec.tdpW==='number'&&spec.tdpW>0,part.id);
+    if(spec.boostGhz!==undefined)assert.ok(typeof spec.boostGhz==='number'&&spec.boostGhz>0,part.id);
+    if(spec.boostMhz!==undefined)assert.ok(typeof spec.boostMhz==='number'&&spec.boostMhz>0,part.id);
+    if(spec.threads!==undefined)assert.ok(Number.isInteger(spec.threads)&&spec.threads>0,part.id);
+    if(spec.cores!==undefined)assert.ok(Number.isInteger(spec.cores)&&spec.cores>0,part.id);
+    if(spec.efficiency!==undefined)assert.ok(['80 PLUS','80 PLUS Bronze','80 PLUS Silver','80 PLUS Gold','80 PLUS Platinum','80 PLUS Titanium'].includes(spec.efficiency),part.id);
+    if(spec.atxVersion!==undefined)assert.ok(['3.0','3.1'].includes(spec.atxVersion),part.id);
+    if(spec.modular!==undefined)assert.ok(['modular','semi-modular','no modular'].includes(spec.modular),part.id);
+  }
+  assert.ok(realProducts.some(part=>part.launchPrice));
+  assert.ok(realProducts.some(part=>part.ean));
+  assert.ok(realProducts.some(part=>part.spec?.tdpW));
+  assert.ok(realProducts.some(part=>part.spec?.efficiency));
+});
+
+test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamiento cuando existen',()=>{
+  const rowsByLabel=comparison=>Object.fromEntries(comparison.rows.map(([label,values])=>[label,values]));
+  const xeon=rowsByLabel(realComparison(['intel-xeon-w-3275','intel-xeon-w-3265']));
+  assert.deepEqual(xeon['Núcleos'],['28','24']);
+  assert.deepEqual(xeon['Hilos'],['56','48']);
+  assert.deepEqual(xeon['TDP'],['205 W','205 W']);
+  assert.deepEqual(xeon['Frecuencia boost'],['4,6 GHz','4,6 GHz']);
+  assert.equal(xeon['EAN'],undefined);
+  const cases=rowsByLabel(realComparison(['hyte-y60-white','fractal-define-7-compact-white-solid']));
+  assert.deepEqual(cases['PVP oficial de lanzamiento'],['199,99\u00A0US$ (2022)',null]);
+  assert.deepEqual(cases['EAN'],[null,'7340172702764']);
+  const psus=rowsByLabel(realComparison(['coolermaster-gx-iii-gold-1050-atx31-white','msi-mag-a750gn-pcie5']));
+  assert.deepEqual(psus['Eficiencia 80 PLUS'],['80 PLUS Gold','80 PLUS Gold']);
+  assert.deepEqual(psus['Versión ATX'],['3.1','3.1']);
+  assert.deepEqual(psus['Modularidad'],['modular','no modular']);
+});

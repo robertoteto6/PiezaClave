@@ -306,14 +306,28 @@ const supplemental = [
   ["Intel","Xeon W-2125","W-2125","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W-2123","W-2123","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W-2104","W-2104","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W-2102","W-2102","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W-2102","W-2102","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  // Vigesimoséptima tanda: Xeon W-3200 (revisión 2026-12-10). Completa la familia W-3200.
+  ["Intel","Xeon W-3275","W-3275","LGA3647",28,2019,"https://www.tomshardware.com/news/intel-cascade-lake-3000-series-xeon-w-cpus,39575.html",true,"","Plataforma HEDT · workstation",{tdpW:205,threads:56,boostGhz:4.6}],
+  ["Intel","Xeon W-3265","W-3265","LGA3647",24,2019,"https://www.tomshardware.com/news/intel-cascade-lake-3000-series-xeon-w-cpus,39575.html",true,"","Plataforma HEDT · workstation",{tdpW:205,threads:48,boostGhz:4.6}],
+  ["Intel","Xeon W-3245","W-3245","LGA3647",16,2019,"https://www.tomshardware.com/news/intel-cascade-lake-3000-series-xeon-w-cpus,39575.html",true,"","Plataforma HEDT · workstation",{tdpW:205,threads:32,boostGhz:4.6}],
+  ["Intel","Xeon W-3235","W-3235","LGA3647",12,2019,"https://www.tomshardware.com/news/intel-cascade-lake-3000-series-xeon-w-cpus,39575.html",true,"","Plataforma HEDT · workstation",{tdpW:180,threads:24,boostGhz:4.5}],
+  ["Intel","Xeon W-3225","W-3225","LGA3647",8,2019,"https://www.tomshardware.com/news/intel-cascade-lake-3000-series-xeon-w-cpus,39575.html",true,"","Plataforma HEDT · workstation",{tdpW:160,threads:16,boostGhz:4.4}],
+  ["Intel","Xeon W-3223","W-3223","LGA3647",8,2019,"https://www.tomshardware.com/news/intel-cascade-lake-3000-series-xeon-w-cpus,39575.html",true,"","Plataforma HEDT · workstation",{tdpW:160,threads:16,boostGhz:4.2}],
+  // Vigesimoséptima tanda: Xeon W-1200 (revisión 2026-12-10). Primera familia W-1200 del catálogo.
+  ["Intel","Xeon W-1290P","W-1290P","LGA1200",10,2020,"https://www.intel.com/content/www/us/en/products/compare.html?productIds=199339,199340,199341,199274,199336,199337,199338",true,"","Plataforma workstation",{tdpW:125,threads:20,boostGhz:5.3}],
+  ["Intel","Xeon W-1290","W-1290","LGA1200",10,2020,"https://www.intel.com/content/www/us/en/products/compare.html?productIds=199339,199340,199341,199274,199336,199337,199338",true,"","Plataforma workstation",{tdpW:80,threads:20,boostGhz:5.2}],
+  ["Intel","Xeon W-1270P","W-1270P","LGA1200",8,2020,"https://www.intel.com/content/www/us/en/products/compare.html?productIds=199339,199340,199341,199274,199336,199337,199338",true,"","Plataforma workstation",{tdpW:125,threads:16,boostGhz:5.1}],
+  ["Intel","Xeon W-1270","W-1270","LGA1200",8,2020,"https://www.intel.com/content/www/us/en/products/compare.html?productIds=199339,199340,199341,199274,199336,199337,199338",true,"","Plataforma workstation",{tdpW:80,threads:16,boostGhz:5.0}]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
-  ...supplemental.map(([brand,model,reference,socket,cores,year,source,browseOnly,platform,note])=>({
+  ...supplemental.map(([brand,model,reference,socket,cores,year,source,browseOnly,platform,note,extra={}])=>({
     id:slug(brand+' '+model),type:'cpu',brand,model,reference,source,
     ...(year?{year}:{}),...(browseOnly?{browseOnly:true}:{}),
-    spec:{socket,...(platform?{platform}:{})},
+    ...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),
+    ...(extra.ean?{ean:extra.ean}:{}),
+    spec:{socket,...(extra.threads||extra.tdpW||extra.boostGhz?{cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(platform?{platform}:{})},
     summary:cores+' n\u00facleos \u00b7 '+socket+(note?' \u00b7 '+note:'')
   })),
 

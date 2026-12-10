@@ -1,10 +1,11 @@
 // Variantes de sobremesa documentadas. La selección solo usa campos verificados.
-const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=false)=>({
-  id,type,brand,model,reference,source,spec,summary,...(year?{year}:{}),...(browseOnly?{browseOnly:true}:{})
+const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=false,extra={})=>({
+  id,type,brand,model,reference,source,spec,summary,...(year?{year}:{}),...(browseOnly?{browseOnly:true}:{}),
+  ...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})
 });
-const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes,dimmSlots)=>part(
+const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes,dimmSlots,extra={})=>part(
   id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots})},
-  socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only
+  socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only,extra
 );
 const miniItxAm5=(id,brand,model,source,nvmeLinks,wifi)=>part(
   id,'board',brand,model,model,source,
@@ -21,10 +22,10 @@ const intelMiniItx=(id,brand,model,source,socket,memory,sizes,sataPorts,nvmeLink
 const ram=(id,brand,model,reference,source,memory,summary,year)=>part(
   id,'ram',brand,model,reference,source,{memory},summary,year
 );
-const ramMeasured=(id,brand,model,reference,source,memory,summary,capacityGb,moduleCount,heightMm,testedMt,cas,profiles)=>part(
+const ramMeasured=(id,brand,model,reference,source,memory,summary,capacityGb,moduleCount,heightMm,testedMt,cas,profiles,extra={})=>part(
   id,'ram',brand,model,reference,source,
   {memory,capacityGb,moduleCount,heightMm,testedMt,cas,...(profiles?.length?{profiles}:{})},
-  summary+' · '+String(heightMm).replace('.',',')+' mm'+(profiles?.length?' · '+profiles.join(' y '):'')
+  summary+' · '+String(heightMm).replace('.',',')+' mm'+(profiles?.length?' · '+profiles.join(' y '):''),undefined,undefined,extra
 );
 const profiledDdr5=(id,brand,model,reference,source,capacityGb,moduleCount,cas,heightMm,profiles,excludeIntel800=false)=>part(
   id,'ram',brand,model,reference,source,
@@ -36,9 +37,9 @@ const flare=(id,model,reference,slug,capacity,modules,cas,profiles,excludeIntel8
   id,'G.Skill',model,reference,'https://www.gskill.com/specification/165/396/'+slug+'/'+reference+'-Specification',
   capacity,modules,cas,33,profiles,excludeIntel800
 );
-const ssd=(id,brand,model,reference,source,capacity,pcie,year,heatsink=false)=>part(
+const ssd=(id,brand,model,reference,source,capacity,pcie,year,heatsink=false,extra={})=>part(
   id,'ssd',brand,model,reference,source,{storage:'NVMe 2280',capacity},
-  capacity+' · M.2 2280 · NVMe PCIe '+pcie+(heatsink?' · con disipador':''),year
+  capacity+' · M.2 2280 · NVMe PCIe '+pcie+(heatsink?' · con disipador':''),year,false,extra
 );
 const sata=(id,brand,model,reference,source,capacity,year)=>part(
   id,'ssd',brand,model,reference,source,{storage:'SATA 2.5',capacity},capacity+' · 2,5 pulgadas · SATA',year
@@ -55,9 +56,9 @@ const rog=model=>'https://rog.asus.com/es/motherboards/rog-strix/rog-strix-'+mod
 const asrock=model=>'https://www.asrock.com/MB/AMD/'+encodeURIComponent(model)+'/index.es.asp';
 const giga=model=>'https://www.gigabyte.com/es/Motherboard/'+model+'/sp';
 const kpdf=model=>'https://www.kingston.com/datasheets/'+model+'.pdf';
-const kit=(id,model,reference,doc,memory,capacityGb,moduleCount,testedMt,cas,heightMm,profiles)=>part(
+const kit=(id,model,reference,doc,memory,capacityGb,moduleCount,testedMt,cas,heightMm,profiles,extra={})=>part(
   id,'ram','Kingston',model,reference,kpdf(doc),{memory,capacityGb,moduleCount,testedMt,cas,heightMm,profiles},
-  moduleCount+' × '+(capacityGb/moduleCount)+' GB · '+memory+' · perfil de '+testedMt+' MT/s CL'+cas+' · '+profiles.join(' y ')+' · '+String(heightMm).replace('.',',')+' mm'
+  moduleCount+' × '+(capacityGb/moduleCount)+' GB · '+memory+' · perfil de '+testedMt+' MT/s CL'+cas+' · '+profiles.join(' y ')+' · '+String(heightMm).replace('.',',')+' mm',undefined,undefined,extra
 );
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
 const wd=name=>'https://documents.sandisk.com/content/dam/asset-library/es_es/assets/public/western-digital/product/internal-drives/wd-black-ssd/'+name+'.pdf';
@@ -608,6 +609,16 @@ board('msi-z370-a-pro','MSI','Z370-A PRO',msi('Z370-A-PRO'),'LGA1151','DDR4','AT
 board('gigabyte-z390-ud-r10','Gigabyte','Z390 UD (rev. 1.0)','https://www.aorus.com/Motherboards/Z390-UD-rev-10/specification','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4),
 board('asus-prime-b365m-a','ASUS','PRIME B365M-A','https://www.asus.com/me-en/motherboards-components/motherboards/prime/prime-b365m-a/techspec/','LGA1151','DDR4','mATX',[2242,2260,2280],2019,false,'intel-300',6,[2242,2260,2280],4),
 board('asus-prime-x370-pro','ASUS','PRIME X370-PRO','https://edgeup.asus.com/2017/ryzen-am4-motherboard-guide/4/','AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,8,[2242,2260,2280,22110],4),
+  // Vigesimoséptima tanda: H810M GAMING WIFI6E y PRIME B350-PLUS (semillas), PRIME X470-PRO, Z490 GAMING PLUS, PRO Z690-A WIFI DDR4, MAG H670 TOMAHAWK WIFI DDR4, PRIME H770-PLUS, PRIME H510M-E y B840M DS3H (revisión 2026-12-10).
+board('msi-h810m-gaming-wifi6e','MSI','H810M GAMING WIFI6E',msi('H810M-GAMING-WIFI6E'),'LGA1851','DDR5','mATX',[2260,2280],2025,false,undefined,4,undefined,2),
+board('asus-prime-b350-plus','ASUS','PRIME B350-PLUS','https://edgeup.asus.com/2017/ryzen-am4-motherboard-guide/','AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,6,[2242,2260,2280,22110],4,{launchPrice:{amountCents:9999,currency:'USD',source:'https://edgeup.asus.com/2017/ryzen-am4-motherboard-guide/',year:2017}}),
+board('asus-prime-x470-pro','ASUS','PRIME X470-PRO','https://edgeup.asus.com/2018/the-x470-motherboard-guide-choosing-the-best-board-for-your-ryzen-build/','AM4','DDR4','ATX',[2242,2260,2280,22110],2018,false,undefined,6,[2242,2260,2280,22110],4,{launchPrice:{amountCents:18499,currency:'USD',source:'https://edgeup.asus.com/2018/the-x470-motherboard-guide-choosing-the-best-board-for-your-ryzen-build/',year:2018}}),
+board('msi-mpg-z490-gaming-plus','MSI','MPG Z490 GAMING PLUS',msi('MPG-Z490-GAMING-PLUS'),'LGA1200','DDR4','ATX',[2242,2260,2280,22110],2020,false,undefined,6,[2242,2260,2280,22110],4),
+board('msi-pro-z690-a-wifi-ddr4','MSI','PRO Z690-A WIFI DDR4',msi('PRO-Z690-A-WIFI-DDR4'),'LGA1700','DDR4','ATX',[2242,2260,2280,22110],2021,false,undefined,6,[2242,2260,2280],4),
+board('msi-mag-h670-tomahawk-wifi-ddr4','MSI','MAG H670 TOMAHAWK WIFI DDR4',msi('MAG-H670-TOMAHAWK-WIFI-DDR4'),'LGA1700','DDR4','ATX',[2242,2260,2280,22110],2022,false,undefined,6,[2242,2260,2280],4),
+board('asus-prime-h770-plus','ASUS','PRIME H770-PLUS','https://www.asus.com/me-en/motherboards-components/motherboards/prime/prime-h770-plus/techspec/','LGA1700','DDR5','ATX',[2242,2260,2280,22110],2023,false,undefined,4,[2242,2260,2280],4),
+board('asus-prime-h510m-e','ASUS','PRIME H510M-E','https://www.asus.com/motherboards-components/motherboards/prime/prime-h510m-e/techspec/','LGA1200','DDR4','mATX',[2242,2260,2280],2021,false,undefined,4,[2242,2260,2280],2),
+board('gigabyte-b840m-ds3h-r12','Gigabyte','B840M DS3H (rev. 1.2)',giga('B840M-DS3H-rev-12'),'AM5','DDR5','mATX',[2280,2580,22110],2025,false,undefined,4,undefined,4),
   profiledDdr5('corsair-vengeance-rgb-32-6000-cl30','Corsair','VENGEANCE RGB 32 GB DDR5-6000 CL30','CMH32GX5M2B6000Z30K','https://www.corsair.com/us/en/p/memory/cmh32gx5m2b6000z30k/vengeance-rgb-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-intel-xmp-memory-kit-cmh32gx5m2b6000z30k',32,2,30,44,['EXPO','XMP 3.0']),
   profiledDdr5('corsair-vengeance-rgb-64-6000-cl30','Corsair','VENGEANCE RGB 64 GB DDR5-6000 CL30','CMH64GX5M2B6000Z30','https://www.corsair.com/us/en/p/memory/cmh64gx5m2b6000z30/vengeance-rgb-64gb-2x32gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-kit-cmh64gx5m2b6000z30',64,2,30,44,['EXPO','XMP 3.0']),
   profiledDdr5('corsair-vengeance-64-6000-cl30','Corsair','VENGEANCE 64 GB DDR5-6000 CL30','CMK64GX5M2B6000Z30','https://www.corsair.com/eu/en/p/memory/cmk64gx5m2b6000z30/vengeance-64gb-2x32gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-kit-cmk64gx5m2b6000z30',64,2,30,35,['EXPO','XMP 3.0']),
@@ -890,6 +901,15 @@ ramMeasured('teamgroup-dark-z-alpha-32-3600','TeamGroup','T-FORCE DARK Zα 32 GB
 ramMeasured('adata-xpg-gammix-d20-32-3200','ADATA','XPG GAMMIX D20 32 GB DDR4-3200 CL16','AX4U320016G16A-DCBK20','https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_gammix_d20_ddr4_dram_20250928_v2.pdf','DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL16 · 1,35 V · XMP 2.0',32,2,34,3200,16,['XMP 2.0']),
 ramMeasured('gskill-trident-z5-royal-32-6400-cl30','G.Skill','Trident Z5 Royal 32 GB DDR5-6400 CL30','F5-6400J3039G16GX2-TR5S','https://www.gskill.com/search?keywords=F5-6400J3039G16GX2-TR5S','DDR5','2 × 16 GB · DDR5 · 6400 MT/s CL30',32,2,43.5,6400,30,['XMP 3.0']),
 ramMeasured('gskill-ripjaws-s5-96-6000-cl30','G.Skill','Ripjaws S5 96 GB DDR5-6000 CL30','F5-6000J3036F48GX2-RS5K','https://www.gskill.com/search?keywords=F5-6000J3036F48GX2-RS5K','DDR5','2 × 48 GB · DDR5 · 6000 MT/s CL30 · 1,35 V · XMP 3.0',96,2,33,6000,30,['XMP 3.0']),
+  // Vigesimoséptima tanda: 7 DDR4 y 1 DDR5 (revisión 2026-12-10).
+  ramMeasured('corsair-vengeance-lpx-32-4133','Corsair','VENGEANCE LPX 32 GB DDR4-4133 C19','CMK32GX4M2K4133C19','https://www.corsair.com/pl/en/p/memory/cmk32gx4m2k4133c19/vengeancea-lpx-32gb-2-x-16gb-ddr4-dram-4133mhz-c19-memory-kit-black-cmk32gx4m2k4133c19','DDR4','2 × 16 GB · DDR4 · 4133 MT/s CL19 · 1,40 V · XMP 2.0',32,2,34,4133,19,['XMP 2.0']),
+  ramMeasured('teamgroup-dark-z-alpha-64-3200','TeamGroup','T-FORCE DARK Zα 64 GB DDR4-3200 CL16','TDZAD464G3200HC16FDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/dark-z-alpha-ddr4/dark-z-alpha-ddr4-TDZAD416G3200HC16CDC01/','DDR4','2 × 32 GB · DDR4 · 3200 MT/s CL16 · 1,35 V · XMP 2.0',64,2,43.5,3200,16,['XMP 2.0']),
+  ramMeasured('teamgroup-dark-z-alpha-32-4000','TeamGroup','T-FORCE DARK Zα 32 GB DDR4-4000 CL18','TDZAD432G4000HC18LDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/dark-z-alpha-ddr4/dark-z-alpha-ddr4-TDZAD416G3200HC16CDC01/','DDR4','2 × 16 GB · DDR4 · 4000 MT/s CL18 · 1,40 V · XMP 2.0',32,2,43.5,4000,18,['XMP 2.0']),
+  kit('kingston-fury-renegade-rgb-32-3200','FURY Renegade RGB 32 GB DDR4-3200','KF432C16RB1AK2/32','KF432C16RB1AK2_32','DDR4',32,2,3200,16,42.2,['XMP 2.0']),
+  ramMeasured('gskill-trident-z-royal-32-4000-cl17','G.Skill','Trident Z Royal 32 GB DDR4-4000 CL17','F4-4000C17D-32GTRSB','https://www.gskill.com/search?keywords=F4-4000C17D-32GTRSB','DDR4','2 × 16 GB · DDR4 · 4000 MT/s CL17 · 1,40 V · XMP 2.0',32,2,44,4000,17,['XMP 2.0']),
+  ramMeasured('teamgroup-dark-z-alpha-32-3200','TeamGroup','T-FORCE DARK Zα 32 GB DDR4-3200 CL16','TDZAD432G3200HC16FDC01','https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/dark-z-alpha-ddr4/dark-z-alpha-ddr4-TDZAD416G3200HC16CDC01/','DDR4','2 × 16 GB · DDR4 · 3200 MT/s CL16 · 1,35 V · XMP 2.0',32,2,43.5,3200,16,['XMP 2.0']),
+  kit('kingston-fury-renegade-rgb-64-3600','FURY Renegade RGB 64 GB DDR4-3600','KF436C18RBAK2/64','KF436C18RBAK2_64','DDR4',64,2,3600,18,42.2,['XMP 2.0']),
+  ramMeasured('gskill-trident-z5-rgb-32-6000-cl32','G.Skill','Trident Z5 RGB 32 GB DDR5-6000 CL32','F5-6000J3238F16GX2-TZ5RK','https://www.gskill.com/search?keywords=F5-6000J3238F16GX2-TZ5RK','DDR5','2 × 16 GB · DDR5 · 6000 MT/s CL32 · 1,35 V · XMP 3.0',32,2,44,6000,32,['XMP 3.0']),
   ssd('crucial-t500-4tb','Crucial','T500 4 TB','CT4000T500SSD8',t500,'4 TB','4.0',2024),
   ssd('crucial-t500-500gb','Crucial','T500 500 GB','CT500T500SSD8',t500,'500 GB','4.0',2023),
   ssd('crucial-t700-1tb','Crucial','T700 1 TB','CT1000T700SSD3',t700,'1 TB','5.0',2023),
@@ -1059,6 +1079,10 @@ ssd('sabrent-rocket-5-1tb','Sabrent','Rocket 5 1 TB','SB-RKT5-1TB','https://sabr
 ssd('corsair-mp700-pro-1tb-air-cooler','Corsair','MP700 PRO with Air Cooler 1 TB','CSSD-F1000GBMP700PRO','https://www.corsair.com/ru/en/p/data-storage/cssd-f1000gbmp700pro/mp700-pro-1tb-with-air-cooler-pcie-gen5-x4-nvme-2-0-m-2-ssd-cssd-f1000gbmp700pro','1 TB','5.0',2023,true),
   // Vigesimosexta tanda: MP600 PRO NH 8 TB, AORUS Gen4 7300 2 TB y LEGEND 900 PRO 4 TB (revisión 2026-12-10).
 ssd('corsair-mp600-pro-nh-8tb','Corsair','MP600 PRO NH 8 TB','CSSD-F8000GBMP600PNH','https://www.scan.co.uk/products/8tb-corsair-mp600-pro-nh-m2-2280-pcie-40-x4-nvme-ssd-7000mb-s-read-6100mb-s-write-950k-1200k-ps5-com','8 TB','4.0',2022),
-ssd('gigabyte-aorus-gen4-7300-2tb','Gigabyte','AORUS Gen4 7300 2 TB','AG4732TB','https://www.aorus.com/SSD/AORUS-Gen4-7300-SSD-2TB--w-o-heat-spreader/specification','2 TB','4.0',2023,true),
+ssd('gigabyte-aorus-gen4-7300-2tb','Gigabyte','AORUS Gen4 7300 2 TB','AG4732TB','https://www.aorus.com/SSD/AORUS-Gen4-7300-SSD-2TB--w-o-heat-spreader/specification','2 TB','4.0',2023),
 ssd('adata-legend-900-pro-4tb','ADATA','LEGEND 900 PRO 4 TB','SLEG-900P-4TCS','https://www.adata.com/global/consumer/category/11/solid-state-drives-legend-900-pro/','4 TB','4.0',2025,true),
+  // Vigesimoséptima tanda: MP600 GS 2 TB, MP600 PRO NH 2 TB y AORUS Gen4 7300 1 TB (revisión 2026-12-10).
+ssd('corsair-mp600-gs-2tb','Corsair','MP600 GS 2 TB','CSSD-F2000GBMP600GS','https://www.corsair.com/p/CSSD-F2000GBMP600GS','2 TB','4.0',2022),
+ssd('corsair-mp600-pro-nh-2tb','Corsair','MP600 PRO NH 2 TB','CSSD-F2000GBMP600PNH','https://www.corsair.com/us/en/p/data-storage/cssd-f2000gbmp600pnh/mp600-pro-nh-2tb-pcie-4-0-gen-4-x4-nvme-m-2-ssd-cssd-f2000gbmp600pnh','2 TB','4.0',2022),
+ssd('gigabyte-aorus-gen4-7300-1tb','Gigabyte','AORUS Gen4 7300 1 TB','AG4731TB','https://www.aorus.com/ssd/AORUS-Gen4-7300-SSD-1TB--w-o-heat-spreader/specification','1 TB','4.0',2023),
 ];
