@@ -22,6 +22,14 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.equal(jsonLd.inLanguage, 'es');
 });
 
+test('la portada lleva el snippet de Google Tag Manager con el contenedor del sitio', async () => {
+  const markup = await read('public/index.html');
+  assert.ok(markup.includes("'GTM-MR9J3LQ8'"), 'ID del contenedor en el script de head');
+  assert.ok(markup.includes('https://www.googletagmanager.com/gtm.js?id='), 'script gtm.js');
+  assert.ok(markup.includes('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MR9J3LQ8"'), 'noscript tras <body>');
+  assert.ok(markup.indexOf('googletagmanager') < markup.indexOf('<meta name="theme-color"'), 'GTM antes de los metadatos SEO');
+});
+
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
   const robots = await read('public/robots.txt');
   assert.match(robots, /Sitemap: https:\/\/piezaclavepc\.es\/sitemap\.xml/);
