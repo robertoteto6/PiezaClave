@@ -14,8 +14,10 @@ const family=(brand,prefix,architecture,defaultSource,items)=>items.map(([name,y
     summary:architecture+(memory?' · '+memory:'')+' · Modelo de GPU; el montaje requiere la tarjeta exacta.',
     ...(year?{year}:{})};
 });
-const board=(id,brand,model,reference,source,spec,summary,year)=>({
-  id,type:'gpu',brand,model,reference,source,spec,summary,year
+const board=(id,brand,model,reference,source,spec,summary,year,extra={})=>({
+  id,type:'gpu',brand,model,reference,source,
+  spec:{...spec,...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{})},
+  summary,year,...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})
 });
 
 
@@ -455,12 +457,21 @@ const gpuBoardRows=[
   ["asus-dual-rtx3050-o8g","ASUS","Dual GeForce RTX 3050 8 GB OC","DUAL-RTX3050-O8G",2022,200,450,"8-pin","8 GB GDDR6","https://www.asus.com/ph/motherboards-components/graphics-cards/dual/dual-rtx3050-o8g/techspec/","",{height:123,thickness:38}],
   ["gigabyte-3080ti-gaming-oc","Gigabyte","GeForce RTX 3080 Ti GAMING OC 12G","GV-N308TGAMING OC-12GD",2021,320,750,"2x8-pin","12 GB GDDR6X","https://www.gigabyte.com/Graphics-Card/GV-N308TGAMING-OC-12GD/sp","",{height:129,thickness:55}],
   ["msi-3090ti-suprim-x-24g","MSI","GeForce RTX 3090 Ti SUPRIM X 24G","GeForce RTX 3090 Ti SUPRIM X 24G",2022,338,850,"16-pin","24 GB GDDR6X","https://storage-asset.msi.com/datasheet/vga/de/GeForce-RTX-3090-Ti-SUPRIM-X-24G.pdf","",{height:140,thickness:71}],
+  // Vigesimoséptima tanda: NITRO+ 6600 XT y 3090 GAMING OC (semillas), Strix 3090 OC, TUF 3070 OC, SUPRIM X 3080 Ti, PULSE 6800, NITRO+ 7900 GRE y 3070 Ti GAMING OC (revisión 2026-12-10). La PULSE 7600 y la VENTUS 4060 2X BLACK OC ya existían como filas directas y se enriquecen con sus datos verificados en lugar de duplicarlas.
+  ["sapphire-nitro-rx6600xt","Sapphire","NITRO+ Radeon RX 6600 XT 8 GB","11309-01-20G",2021,240,500,"8-pin","8 GB GDDR6","https://www.sapphiretech.com/en/consumer/nitro-radeon-rx-6600-xt-8g-gddr6","",{psuBasis:"Mínimo del fabricante",height:119.25,thickness:44.82},{tdpW:180,boostMhz:2607}],
+  ["gigabyte-3090-gaming-oc","Gigabyte","GeForce RTX 3090 GAMING OC 24G","GV-N3090GAMING OC-24GD",2020,320,750,"2x8-pin","24 GB GDDR6X","https://www.aorus.com/eu/graphics-cards/GV-N3090GAMING-OC-24GD/specification","",{height:129,thickness:55},{boostMhz:1755}],
+  ["asus-rog-strix-rtx3090-o24g","ASUS","ROG Strix GeForce RTX 3090 24 GB OC","ROG-STRIX-RTX3090-O24G-GAMING",2020,318.5,850,"3x8-pin","24 GB GDDR6X","https://rog.asus.com/us/graphics-cards/graphics-cards/rog-strix/rog-strix-rtx3090-o24g-gaming-model/spec/","",{height:140.1,thickness:57.8},{boostMhz:1890}],
+  ["asus-tuf-rtx3070-o8g","ASUS","TUF Gaming GeForce RTX 3070 8 GB OC","TUF-RTX3070-O8G-GAMING",2020,299.9,750,"2x8-pin","8 GB GDDR6","https://www.asus.com/us/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx3070-o8g-gaming/techspec/","",{height:140,thickness:53.4},{boostMhz:1845}],
+  ["msi-3080ti-suprim-x-12g","MSI","GeForce RTX 3080 Ti SUPRIM X 12G","GeForce RTX 3080 Ti SUPRIM X 12G",2021,336,850,"3x8-pin","12 GB GDDR6X","https://www.msi.com/Graphics-Card/GeForce-RTX-3080-Ti-SUPRIM-X-12G/Specification","",{height:140,thickness:61},{ean:'0824142251195',tdpW:400,boostMhz:1830}],
+  ["sapphire-pulse-rx6800","Sapphire","PULSE Radeon RX 6800 16 GB","11305-02-20G",2020,303,650,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-6800-16g-gddr6","",{psuBasis:"Mínimo del fabricante",height:127.3,thickness:53.8},{tdpW:280,boostMhz:2170}],
+  ["sapphire-nitro-rx7900gre","Sapphire","NITRO+ Radeon RX 7900 GRE 16 GB","11325-02-20G",2024,320,700,"2x8-pin","16 GB GDDR6","https://www.cpu-compare.com/gpu/sapphire_nitro_radeon_rx_7900_gre_16gb_sku_11325-02-20g","",{psuBasis:"Mínimo del fabricante",height:134.85,thickness:61.57},{tdpW:295,boostMhz:2391}],
+  ["gigabyte-3070ti-gaming-oc","Gigabyte","GeForce RTX 3070 Ti GAMING OC 8G","GV-N307TGAMING OC-8GD",2021,320,750,"2x8-pin","8 GB GDDR6X","https://www.gigabyte.com/Graphics-Card/GV-N307TGAMING-OC-8GD-rev-10/sp","",{height:129,thickness:55},{boostMhz:1830}],
 ];
 const boardConnectorLabel={none:'Sin conector de alimentación auxiliar','6-pin':'1 × PCIe de 6 pines','8+6-pin':'1 × PCIe de 8 pines y 1 × PCIe de 6 pines','8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
-const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote='',dimensions={}])=>board(
+const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote='',dimensions={},extra={}])=>board(
   id,brand,model,reference,source,{length,psuMin,connector,...dimensions},
   memory+' · '+String(length).replace('.',',')+' mm'+lengthNote+' · '+boardConnectorLabel[connector]+' · '+(dimensions.psuBasis||brand==='XFX'?'Mínimo de fuente según '+brand+': ':brand+' recomienda ')+psuMin+' W'+(dimensions.psuRecommended?' · recomienda '+dimensions.psuRecommended+' W':''),
-  year??undefined
+  year??undefined,extra
 ));
 
 export default [
@@ -543,7 +554,7 @@ export default [
   ]),
   board('msi-4060-ventus-oc','MSI','GeForce RTX 4060 VENTUS 2X BLACK 8G OC','GeForce RTX 4060 VENTUS 2X BLACK 8G OC',
     'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification',
-    {length:199,psuMin:550,connector:'8-pin'},'8 GB GDDR6 · 199 mm · 1 × PCIe de 8 pines · MSI recomienda 550 W',2023),
+    {length:199,psuMin:550,connector:'8-pin',height:120,thickness:41},'8 GB GDDR6 · 199 mm · 1 × PCIe de 8 pines · MSI recomienda 550 W',2023,{ean:'0824142330302',boostMhz:2490}),
   board('asrock-b580-challenger-oc','ASRock','Intel Arc B580 Challenger 12GB OC','Intel Arc B580 Challenger 12GB OC',
     'https://www.asrock.com/Graphics-Card/Intel/Intel%20Arc%20B580%20Challenger%2012GB%20OC/index.us.asp',
     {length:249,psuMin:650,connector:'8-pin'},'12 GB GDDR6 · 249 mm · 1 × PCIe de 8 pines · ASRock recomienda 650 W',2024),
@@ -555,5 +566,5 @@ export default [
     {length:281.4,psuMin:600,connector:'2x8-pin',height:116.6,thickness:52.6},'16 GB GDDR6 · 281,4 mm · 2 × PCIe de 8 pines · Gigabyte recomienda 600 W',2024),
   board('sapphire-pulse-rx7600-8g','Sapphire','PULSE Radeon RX 7600 8G','11324-01-20G',
     'https://www.sapphiretech.com/es-es/consumer/pulse-radeon-rx-7600-8g-gddr6',
-    {length:240,psuMin:550,connector:'8-pin'},'8 GB GDDR6 · 240 mm · 1 × PCIe de 8 pines · Sapphire recomienda 550 W',2023),
+    {length:240,psuMin:550,connector:'8-pin',psuBasis:'Mínimo del fabricante',height:107.1,thickness:44.07},'8 GB GDDR6 · 240 mm · 1 × PCIe de 8 pines · Mínimo de fuente según Sapphire: 550 W',2023,{tdpW:185,boostMhz:2755}),
 ];

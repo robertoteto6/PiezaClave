@@ -309,20 +309,46 @@ const caseRadiatorFields=Object.entries(radiatorPositionLabels).flatMap(([key,la
   ['Límites y condiciones · posición '+label,'radiator:'+key]
 ]);
 const compareFields={
-  cpu:[['Zócalo','socket']],
-  gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector']],
-  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts'],['Puerto que se desactiva con M.2 SATA','sataM2DisabledPort']],
+  cpu:[['Zócalo','socket'],['Núcleos','cores'],['Hilos','threads'],['TDP','tdpW',' W'],['Frecuencia boost','boostGhz',' GHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector'],['TDP/TBP','tdpW',' W'],['Frecuencia boost','boostMhz',' MHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts'],['Puerto que se desactiva con M.2 SATA','sataM2DisabledPort'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   ram:[['Tipo de memoria','memory'],['Capacidad del kit','capacityGb',' GB'],['Módulos','moduleCount'],
-    ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm']],
-  ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage']],
-  psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count'],['Terminales PCIe 6+2 documentados','pcie8Terminals']],
-  case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Condiciones de espacio para gráfica','gpuSlotNote'],...caseRadiatorFields],
-  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores (plano)','radiatorStack',' mm'],['Grosor nominal (radiador más ventilador)','nominalRadiatorStack',' mm']]
+    ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count'],['Terminales PCIe 6+2 documentados','pcie8Terminals'],['Eficiencia 80 PLUS','efficiency'],['Versión ATX','atxVersion'],['Modularidad','modular'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  case:[['Formatos de placa','forms'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Condiciones de espacio para gráfica','gpuSlotNote'],...caseRadiatorFields,['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores (plano)','radiatorStack',' mm'],['Grosor nominal (radiador más ventilador)','nominalRadiatorStack',' mm'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']]
 };
 const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
   ?null:Array.isArray(value)?[...value].sort((a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'es')).join(' · '):
     value==='none'?'No requiere':(typeof value==='number'?compareNumber.format(value):String(value))+unit;
+export function formatLaunchPrice(launchPrice){
+  if(!launchPrice)return null;
+  const amount=new Intl.NumberFormat('es-ES',{style:'currency',currency:launchPrice.currency}).format(launchPrice.amountCents/100);
+  return amount+(launchPrice.year?' ('+launchPrice.year+')':'');
+}
+export function powerLineForPart(part){
+  const spec=part.spec??{};
+  if(part.type==='cpu'){
+    const bits=[];
+    if(spec.tdpW)bits.push('TDP '+spec.tdpW+' W');
+    if(spec.cores)bits.push(spec.cores+' núcleos'+(spec.threads?' / '+spec.threads+' hilos':''));
+    if(spec.boostGhz)bits.push('Boost hasta '+String(spec.boostGhz).replace('.',',')+' GHz');
+    return bits.join(' · ')||null;
+  }
+  if(part.type==='gpu'){
+    const bits=[];
+    if(spec.tdpW)bits.push('TDP '+spec.tdpW+' W');
+    if(spec.boostMhz)bits.push('Boost hasta '+spec.boostMhz+' MHz');
+    return bits.join(' · ')||null;
+  }
+  if(part.type==='psu'){
+    const bits=[spec.efficiency,spec.atxVersion?'ATX '+spec.atxVersion:null,spec.modular?({modular:'Modular','semi-modular':'Semi-modular','no modular':'No modular'})[spec.modular]??spec.modular:null].filter(Boolean);
+    return bits.join(' · ')||null;
+  }
+  return null;
+}
 function radiatorConditionText(spec,position){
   const limitText=limit=>{
     if(!limit)return [];
@@ -354,6 +380,8 @@ function comparisonField(part,key){
   if(key==='sataM2Sizes'&&spec?.sataM2Sizes?.length===0)return 'No admite M.2 SATA';
   if(key.startsWith('radiator:'))return radiatorConditionText(spec,key.slice('radiator:'.length));
   if(Object.hasOwn(radiatorPositionLabels,key))return spec?.radiatorMounts?.[key]?.map(size=>size+' mm');
+  if(key==='ean')return part.ean;
+  if(key==='launchPrice')return formatLaunchPrice(part.launchPrice);
   return spec?.[key];
 }
 export function realComparison(ids){

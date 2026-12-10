@@ -1,7 +1,7 @@
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.09';
 import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.09';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,formatLaunchPrice,powerLineForPart} from './real-catalog.js?v=3.09';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1808,6 +1808,10 @@ function setupRealCatalog(){
       detail.setAttribute('role','group');
       detail.setAttribute('aria-label','Especificaciones');
       detail.append(node('p',part.summary));
+      if(part.launchPrice)detail.append(node('small','PVP oficial de lanzamiento: '+formatLaunchPrice(part.launchPrice)+' · Precio de salida del fabricante, no una oferta actual.','real-launch-price'));
+      if(part.ean)detail.append(node('small','EAN: '+part.ean,'real-ean'));
+      const powerLine=powerLineForPart(part);
+      if(powerLine)detail.append(node('small',powerLine,'real-power'));
       const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');

@@ -253,7 +253,7 @@ export default [
   {"id":"fractal-meshify3-black-solid","type":"case","brand":"Fractal Design","model":"Meshify 3 negra (s\u00f3lida)","reference":"FD-C-MES3A-01","source":"https://www.fractal-design.com/products/cases/meshify-series/meshify-3/meshify-3-black-solid/","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":180,"maxGpu":349,"maxCooler":173,"driveBays35":2,"driveBays25":4,"radiatorMounts":{"front":[120,240,280,360],"top":[120,140,240,280],"rear":[120]}},"summary":"ATX y formatos menores \u00b7 GPU hasta 349 mm \u00b7 disipador hasta 173 mm \u00b7 radiadores frontal hasta 360 mm y superior hasta 280 mm","year":2025},
   {"id":"fractal-meshify-3-xl-black-solid","type":"case","brand":"Fractal Design","model":"Meshify 3 XL negra","reference":"FD-C-MES3X-01","source":"https://www.fractal-design.com/products/cases/meshify/meshify-3-xl/black-solid/","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":230,"maxGpu":512,"maxCooler":182,"driveBays35":2,"driveBays25":5,"radiatorMounts":{"front":[280,360],"top":[360,420],"side":[360],"rear":[120,140]}},"summary":"ATX y formatos menores · GPU hasta 512 mm · disipador hasta 182 mm · radiador superior hasta 420 mm · 2 bahías 3,5\" y 5 de 2,5\"","year":2025},
   {"id":"lianli-o11-vision-white","type":"case","brand":"Lian Li","model":"O11 Vision blanca","reference":"G99.O11VW.00","source":"https://lian-li.com/product/o11-vision/","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":220,"maxGpu":455,"maxCooler":167,"driveBays35":2,"driveBays25":5},"summary":"ATX y formatos menores \u00b7 GPU hasta 455 mm \u00b7 disipador hasta 167 mm \u00b7 radiadores lateral e inferior hasta 360 mm y trasero hasta 240 mm","year":2023},
-  {"id":"corsair-6500d-airflow-black","type":"case","brand":"Corsair","model":"6500D AIRFLOW negra","reference":"CC-9011259-WW","source":"https://www.corsair.com/br/en/p/pc-cases/cc-9011259-ww/6500d-airflow-mid-tower-dual-chamber-pc-case-black-cc-9011259-ww","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":225,"maxGpu":400,"maxCooler":190,"driveBays35":2,"driveBays25":2,"radiatorMounts":{"front":[240,280,360],"top":[240,280,360],"side":[240,360],"bottom":[240,280,360],"rear":[120,140]}},"summary":"ATX y formatos menores \u00b7 GPU hasta 400 mm \u00b7 disipador hasta 190 mm \u00b7 radiadores hasta 360 mm en frontal, superior, lateral e inferior","year":2025},
+  {"id":"corsair-6500d-airflow-black","type":"case","brand":"Corsair","model":"6500D AIRFLOW negra","reference":"CC-9011259-WW","source":"https://www.corsair.com/br/en/p/pc-cases/cc-9011259-ww/6500d-airflow-mid-tower-dual-chamber-pc-case-black-cc-9011259-ww","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":225,"maxGpu":400,"maxCooler":190,"driveBays35":2,"driveBays25":2,"radiatorMounts":{"front":[240,280,360],"top":[240,280,360],"side":[240,360],"bottom":[240,280,360],"rear":[120,140]}},"summary":"ATX y formatos menores \u00b7 GPU hasta 400 mm \u00b7 disipador hasta 190 mm \u00b7 radiadores hasta 360 mm en frontal, superior, lateral e inferior","year":2024},
   {"id":"nzxt-h9-flow-black","type":"case","brand":"NZXT","model":"H9 Flow negra (2023)","reference":"CM-H91FB-01","source":"https://support.nzxt.com/hc/en-us/articles/37840024628891-H9-2023-Series-Specs","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":200,"maxGpu":435,"maxCooler":165,"driveBays35":2,"driveBays25":6,"radiatorMounts":{"side":[120,240,360],"top":[120,140,240,280,360],"bottom":[120,140,240,280,360],"rear":[120]}},"summary":"ATX y formatos menores \u00b7 GPU hasta 435 mm \u00b7 disipador hasta 165 mm \u00b7 radiadores hasta 360 mm en lateral, superior e inferior","year":2023},
   {"id":"coolermaster-masterbox-600-black","type":"case","brand":"Cooler Master","model":"MasterBox 600 negra","reference":"MB600-KGNN-S00","source":"https://www.coolermaster.com/en-us/products/masterbox-600.html","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":170,"maxGpu":410,"maxCooler":170,"driveBays35":2,"driveBays25":6,"radiatorMounts":{"front":[120,140,240,280,360,420],"top":[120,140,240,280,360],"rear":[120]},"gpuSlotNote":"410 mm sin radiador frontal; 360 mm con radiador frontal"},"summary":"ATX y formatos menores \u00b7 GPU hasta 410 mm sin radiador frontal \u00b7 disipador hasta 170 mm \u00b7 radiador frontal hasta 420 mm"},
   {"id":"thermaltake-view-270-tg-argb-black","type":"case","brand":"Thermaltake","model":"View 270 TG ARGB negra","reference":"CA-1Y7-00M1WN-00","source":"https://thermaltake.com/products/view-270-tg-argb-mid-tower-chassis","spec":{"forms":["ATX","mATX","Mini-ITX"],"psuForm":"ATX","maxPsu":220,"maxGpu":420,"maxCooler":180,"driveBays35":2,"driveBays25":2,"radiatorMounts":{"top":[120,240,360],"rear":[120]}},"summary":"ATX y formatos menores · GPU hasta 420 mm · disipador hasta 180 mm · radiador superior hasta 360 mm · 2 bahías 3,5\" y 2 de 2,5\"","year":2023},
@@ -3696,7 +3696,7 @@ export default [
     "has6Plus2": true,
     "sataPower": true
   },
-  "summary": "850 W · ATX 3.1 · 140 mm · 12V-2x6 y 3 conectores 6+2 en 2 cables · 8× SATA · blanca",
+  "summary": "850 W · ATX 3.1 · 140 mm · 12V-2x6 y 3 conectores 6+2 en 2 cables · 6× SATA · blanca",
   "year": 2025
 },
   {
@@ -4586,5 +4586,534 @@ export default [
   },
   "summary": "AIO 360 mm · radiador 399.5×120×30 mm · 3 ventiladores ROG magnéticos ARGB de 120 mm · pantalla LCD 3,5″ · bomba Asetek 8.ª gen · ventilador integrado en la bomba para VRM · White Edition",
   "year": 2023
-}
+},
+  // Vigesimoséptima tanda: fuentes, cajas y disipadores (revisión 2026-12-10).
+  {
+    "id": "coolermaster-gx-iii-gold-1050-atx31-white",
+    "type": "psu",
+    "brand": "Cooler Master",
+    "model": "GX III Gold 1050 ATX 3.1 White Edition",
+    "reference": "MPX-A503-AFAG-EG",
+    "source": "https://www.coolermaster.com/en-au/products/gx-iii-gold-1050-atx-3-1-white-edition.html",
+    "spec": {
+      "watts": 1050,
+      "form": "ATX",
+      "length": 160,
+      "connectors": [
+        "8-pin",
+        "16-pin"
+      ],
+      "pcie8Count": 3,
+      "pcie8Terminals": 3,
+      "has6Plus2": true,
+      "sataPower": true,
+      "efficiency": "80 PLUS Gold",
+      "atxVersion": "3.1",
+      "modular": "modular"
+    },
+    "summary": "1050 W · ATX 3.1 · 160 mm · 12V-2x6 y 3 conectores 6+2 en 3 cables · 12× SATA · blanca"
+  },
+  {
+    "id": "coolermaster-gx-iii-gold-1250-atx31-white",
+    "type": "psu",
+    "brand": "Cooler Master",
+    "model": "GX III Gold 1250 ATX 3.1 White Edition",
+    "reference": "MPX-C503-AFAG-EG",
+    "source": "https://www.coolermaster.com/en-au/products/gx-iii-gold-1250-atx-3-1-white-edition.html",
+    "spec": {
+      "watts": 1250,
+      "form": "ATX",
+      "length": 160,
+      "connectors": [
+        "8-pin",
+        "16-pin"
+      ],
+      "pcie8Terminals": 3,
+      "has6Plus2": true,
+      "sataPower": true,
+      "efficiency": "80 PLUS Gold",
+      "atxVersion": "3.1",
+      "modular": "modular"
+    },
+    "summary": "1250 W · ATX 3.1 · 160 mm · 12V-2x6 y 3 conectores 6+2 · 12× SATA · blanca"
+  },
+  {
+    "id": "coolermaster-gx-iii-gold-850-atx31-white",
+    "type": "psu",
+    "brand": "Cooler Master",
+    "model": "GX III Gold 850 ATX 3.1 White Edition",
+    "reference": "MPX-8503-AFAG-EG",
+    "source": "https://www.coolermaster.com/en-au/products/gx-iii-gold-850-atx-3-1-white-edition.html",
+    "spec": {
+      "watts": 850,
+      "form": "ATX",
+      "length": 160,
+      "connectors": [
+        "8-pin",
+        "16-pin"
+      ],
+      "pcie8Terminals": 3,
+      "has6Plus2": true,
+      "sataPower": true,
+      "efficiency": "80 PLUS Gold",
+      "atxVersion": "3.1",
+      "modular": "modular"
+    },
+    "summary": "850 W · ATX 3.1 modular · 160 mm · 12V-2x6 y 3 conectores 6+2 · 8× SATA; número de cables separados no indicado en ficha · blanca"
+  },
+  {
+    "id": "msi-mag-a750gn-pcie5",
+    "type": "psu",
+    "brand": "MSI",
+    "model": "MAG A750GN PCIE5",
+    "reference": "MAG A750GN PCIE5",
+    "source": "https://www.msi.com/Power-Supply/MAG-A750GN-PCIE5/Specification",
+    "spec": {
+      "watts": 750,
+      "form": "ATX",
+      "length": 140,
+      "connectors": [
+        "8-pin",
+        "16-pin"
+      ],
+      "pcie8Terminals": 2,
+      "has6Plus2": true,
+      "sataPower": true,
+      "efficiency": "80 PLUS Gold",
+      "atxVersion": "3.1",
+      "modular": "no modular"
+    },
+    "summary": "750 W · 80 PLUS Gold no modular · 140 mm · 16 pines y 2 conectores 6+2 · 4× SATA",
+    "year": 2024
+  },
+  {
+    "id": "msi-mag-a650gn",
+    "type": "psu",
+    "brand": "MSI",
+    "model": "MAG A650GN",
+    "reference": "MAG A650GN",
+    "source": "https://www.msi.com/Power-Supply/MAG-A650GN/Specification",
+    "spec": {
+      "watts": 650,
+      "form": "ATX",
+      "length": 140,
+      "connectors": [
+        "8-pin"
+      ],
+      "pcie8Terminals": 4,
+      "has6Plus2": true,
+      "sataPower": true,
+      "efficiency": "80 PLUS Gold",
+      "modular": "no modular"
+    },
+    "summary": "650 W · 80 PLUS Gold no modular · 140 mm · 4 conectores 6+2 · 4× SATA"
+  },
+  {
+    "id": "fractal-define-7-compact-white-solid",
+    "type": "case",
+    "brand": "Fractal Design",
+    "model": "Define 7 Compact blanca (sólida)",
+    "reference": "FD-C-DEF7C-05",
+    "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/9469a1a218e61563c36ec487d1401fc21f583103.pdf",
+    "ean": "7340172702764",
+    "spec": {
+      "forms": [
+        "ATX",
+        "mATX",
+        "Mini-ITX"
+      ],
+      "psuForm": "ATX",
+      "maxPsu": 200,
+      "maxGpu": 360,
+      "maxCooler": 169,
+      "driveBays35": 2,
+      "driveBays25": 4,
+      "radiatorMounts": {
+        "front": [
+          120,
+          140,
+          240,
+          280,
+          360
+        ],
+        "top": [
+          120,
+          240
+        ],
+        "rear": [
+          120
+        ],
+        "bottom": [
+          120
+        ]
+      },
+      "gpuSlotNote": "360 mm sin ventilador frontal; 341 mm con ventilador frontal; 305 mm con radiador frontal"
+    },
+    "summary": "ATX y formatos menores · GPU hasta 360 mm · disipador hasta 169 mm · fuente hasta 200 mm · radiador frontal hasta 360 mm y superior hasta 240 mm · panel lateral sólido · blanca",
+    "year": 2020
+  },
+  {
+    "id": "corsair-6500d-airflow-white",
+    "type": "case",
+    "brand": "Corsair",
+    "model": "6500D AIRFLOW blanca",
+    "reference": "CC-9011260-WW",
+    "source": "https://www.corsair.com/us/en/p/cc-9011260-ww",
+    "spec": {
+      "forms": [
+        "ATX",
+        "mATX",
+        "Mini-ITX"
+      ],
+      "psuForm": "ATX",
+      "maxPsu": 225,
+      "maxGpu": 400,
+      "maxCooler": 190,
+      "driveBays35": 2,
+      "driveBays25": 2,
+      "radiatorMounts": {
+        "front": [
+          240,
+          280,
+          360
+        ],
+        "top": [
+          240,
+          280,
+          360
+        ],
+        "side": [
+          240,
+          360
+        ],
+        "bottom": [
+          240,
+          280,
+          360
+        ],
+        "rear": [
+          120,
+          140
+        ]
+      }
+    },
+    "summary": "ATX y formatos menores · GPU hasta 400 mm · disipador hasta 190 mm · radiadores hasta 360 mm en frontal, superior, lateral e inferior · blanca",
+    "year": 2024
+  },
+  {
+    "id": "corsair-7000d-airflow-white",
+    "type": "case",
+    "brand": "Corsair",
+    "model": "7000D AIRFLOW blanca",
+    "reference": "CC-9011219-WW",
+    "source": "https://www.corsair.com/us/en/p/cc-9011219-ww",
+    "spec": {
+      "forms": [
+        "ATX",
+        "mATX",
+        "Mini-ITX"
+      ],
+      "psuForm": "ATX",
+      "maxPsu": 225,
+      "maxGpu": 330,
+      "maxCooler": 175,
+      "driveBays35": 6,
+      "driveBays25": 4
+    },
+    "summary": "ATX y formatos menores · GPU hasta 330 mm · disipador hasta 175 mm · se aplica el límite conservador del manual · blanca",
+    "year": 2021
+  },
+  {
+    "id": "nzxt-h7-elite-2022-white",
+    "type": "case",
+    "brand": "NZXT",
+    "model": "H7 Elite blanca (2022)",
+    "reference": "CM-H71EW-01",
+    "source": "https://support.nzxt.com/hc/en-us/articles/37837320894875-H7-2022-2023-Series-Specs",
+    "ean": "5060301697021",
+    "spec": {
+      "forms": [
+        "ATX",
+        "mATX",
+        "Mini-ITX"
+      ],
+      "psuForm": "ATX",
+      "maxPsu": null,
+      "maxGpu": 400,
+      "maxCooler": 185,
+      "driveBays35": 2,
+      "driveBays25": 6,
+      "radiatorMounts": {
+        "front": [
+          120,
+          140,
+          240,
+          280,
+          360
+        ],
+        "top": [
+          120,
+          140,
+          240,
+          280,
+          360
+        ],
+        "rear": [
+          120,
+          140
+        ]
+      }
+    },
+    "summary": "ATX y formatos menores · E-ATX hasta 272 mm · GPU hasta 400 mm · disipador hasta 185 mm · longitud máxima de fuente no publicada por NZXT · radiadores frontal y superior hasta 360 mm · blanca",
+    "year": 2022
+  },
+  {
+    "id": "hyte-y60-white",
+    "type": "case",
+    "brand": "HYTE",
+    "model": "Y60 blanca",
+    "reference": "CS-HYTE-Y60-WW",
+    "source": "https://hyte.com/store/y60/cs-hyte-y60-ww",
+    "launchPrice": {
+      "amountCents": 19999,
+      "currency": "USD",
+      "source": "https://hyte.com/press/hyte-launches-y60-midtower-pc-case-a-new-angle-on-design-",
+      "year": 2022
+    },
+    "spec": {
+      "forms": [
+        "ATX",
+        "mATX",
+        "Mini-ITX"
+      ],
+      "psuForm": "ATX",
+      "maxPsu": 235,
+      "maxGpu": 375,
+      "maxCooler": 160,
+      "driveBays35": 2,
+      "driveBays25": 4,
+      "radiatorMounts": {
+        "side": [
+          120,
+          140,
+          240,
+          280
+        ],
+        "top": [
+          120,
+          240,
+          360
+        ],
+        "rear": [
+          120
+        ]
+      }
+    },
+    "summary": "ATX y formatos menores · GPU hasta 375 mm · disipador hasta 160 mm · 2 bahías 3,5″ y 4 de 2,5″ · radiadores lateral hasta 280 mm y superior hasta 360 mm · blanca",
+    "year": 2022
+  },
+  {
+    "id": "nzxt-kraken-elite-280-rgb-2023-black",
+    "type": "cooler",
+    "brand": "NZXT",
+    "model": "Kraken Elite 280 RGB negra (2023)",
+    "reference": "RL-KR28E-B1",
+    "source": "https://support.nzxt.com/hc/en-us/articles/47357851031579-Kraken-Elite-2023-Specs",
+    "ean": "5056547202273",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1150",
+        "LGA1151",
+        "LGA1155",
+        "LGA1156",
+        "LGA1200",
+        "LGA1700",
+        "LGA1851"
+      ],
+      "radiatorClass": 280,
+      "radiatorLength": 315,
+      "radiatorWidth": 143,
+      "radiatorThickness": 30,
+      "radiatorFanThickness": 26
+    },
+    "summary": "AIO 280 mm · radiador 315×143×30 mm · 2 ventiladores F140 RGB Core de 140 mm (26 mm) · pantalla LCD 2,36″ 640×640 · bomba Asetek 7.ª gen",
+    "year": 2023
+  },
+  {
+    "id": "nzxt-kraken-elite-280-rgb-2023-white",
+    "type": "cooler",
+    "brand": "NZXT",
+    "model": "Kraken Elite 280 RGB blanca (2023)",
+    "reference": "RL-KR28E-W1",
+    "source": "https://support.nzxt.com/hc/en-us/articles/47357851031579-Kraken-Elite-2023-Specs",
+    "ean": "5056547202266",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1150",
+        "LGA1151",
+        "LGA1155",
+        "LGA1156",
+        "LGA1200",
+        "LGA1700",
+        "LGA1851"
+      ],
+      "radiatorClass": 280,
+      "radiatorLength": 315,
+      "radiatorWidth": 143,
+      "radiatorThickness": 30,
+      "radiatorFanThickness": 26
+    },
+    "summary": "AIO 280 mm · radiador 315×143×30 mm · 2 ventiladores F140 RGB Core de 140 mm (26 mm) · pantalla LCD 2,36″ 640×640 · bomba Asetek 7.ª gen",
+    "year": 2023
+  },
+  {
+    "id": "nzxt-kraken-elite-420-rgb-white",
+    "type": "cooler",
+    "brand": "NZXT",
+    "model": "Kraken Elite 420 RGB blanca",
+    "reference": "RL-KR42E-W2",
+    "source": "https://nzxt.com/en-intl/products/kraken-elite-420-rgb",
+    "launchPrice": {
+      "amountCents": 34499,
+      "currency": "EUR",
+      "source": "https://nzxt.com/blogs/news/nzxt-expands-award-winning-ecosystem-with-new-cases-cooling",
+      "year": 2025
+    },
+    "ean": "5056547204215",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1150",
+        "LGA1151",
+        "LGA1155",
+        "LGA1156",
+        "LGA1200",
+        "LGA1700",
+        "LGA1851"
+      ],
+      "radiatorClass": 420,
+      "radiatorLength": 457,
+      "radiatorWidth": 140,
+      "radiatorThickness": 27,
+      "radiatorFanThickness": 26
+    },
+    "summary": "AIO de 420 mm · radiador de 457 × 140 × 27 mm · 53 mm de grosor nominal sumando el ventilador de serie · pantalla IPS de 2,72″",
+    "year": 2025
+  },
+  {
+    "id": "arctic-liquid-freezer-iii-pro-280-a-rgb-white",
+    "type": "cooler",
+    "brand": "ARCTIC",
+    "model": "Liquid Freezer III Pro 280 A-RGB blanca",
+    "reference": "ACFRE00187A",
+    "source": "https://www.arctic.de/us/Liquid-Freezer-III-Pro-280-A-RGB-White/ACFRE00187AUS",
+    "ean": "4895265000331",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1700",
+        "LGA1851"
+      ],
+      "radiatorClass": 280,
+      "radiatorLength": 317,
+      "radiatorWidth": 138,
+      "radiatorThickness": 38
+    },
+    "summary": "AIO 280 mm · radiador 317×138×38 mm · 2 ventiladores P14 Pro A-RGB de 140 mm · ventilador VRM integrado",
+    "year": 2025
+  },
+  {
+    "id": "lianli-galahad-ii-trinity-240-white",
+    "type": "cooler",
+    "brand": "Lian Li",
+    "model": "Galahad II Trinity 240 blanca",
+    "reference": "GA2T24W",
+    "source": "https://lian-li.com/product/galahad-ii-trinity/",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1700",
+        "LGA1851",
+        "LGA1200",
+        "LGA1150",
+        "LGA1151",
+        "LGA1155",
+        "LGA1156"
+      ],
+      "radiatorClass": 240,
+      "radiatorLength": 277.5,
+      "radiatorWidth": 119.2,
+      "radiatorThickness": 27
+    },
+    "summary": "AIO de 240 mm nominales · radiador de 277,5 × 119,2 × 27 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851/LGA1200/LGA115x",
+    "year": 2023
+  },
+  {
+    "id": "asus-rog-ryujin-iii-360-argb-extreme-white",
+    "type": "cooler",
+    "brand": "ASUS",
+    "model": "ROG Ryujin III 360 ARGB Extreme White Edition",
+    "reference": "90RC0132-M0EAY0",
+    "source": "https://uk.store.asus.com/rog-ryujin-iii-360-argb-extreme-white-edition2783-90rc0132-m0eay0.html",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1150",
+        "LGA1151",
+        "LGA1155",
+        "LGA1156",
+        "LGA1200",
+        "LGA1700",
+        "LGA1851"
+      ],
+      "radiatorClass": 360,
+      "radiatorLength": 399.5,
+      "radiatorWidth": 120,
+      "radiatorThickness": 30,
+      "radiatorFanThickness": 30
+    },
+    "summary": "AIO 360 mm · radiador 399.5×120×30 mm · 3 ventiladores ROG magnéticos ARGB de 120 × 120 × 30 mm · pantalla LCD 3,5″ · bomba Asetek Emma Gen8 V2 · Extreme White Edition",
+    "year": 2024
+  },
+  {
+    "id": "deepcool-ak620-digital-white",
+    "type": "cooler",
+    "brand": "DeepCool",
+    "model": "AK620 DIGITAL blanca",
+    "reference": "R-AK620-WHADMN-G",
+    "source": "https://www.deepcool.com/products/Cooling/cpuaircoolers/AK620-Digital-WH-Performance-CPU-Cooler-With-Status-Display-1700-AM5/2023/17263.shtml",
+    "launchPrice": {
+      "amountCents": 7999,
+      "currency": "EUR",
+      "source": "https://www.deepcool.com/company/pressroom/newsrelease/2023/17391.shtml?id=PressRoom",
+      "year": 2023
+    },
+    "ean": "6933412728238",
+    "spec": {
+      "sockets": [
+        "AM4",
+        "AM5",
+        "LGA1150",
+        "LGA1151",
+        "LGA1155",
+        "LGA1200",
+        "LGA1700",
+        "LGA1851",
+        "LGA2011",
+        "LGA2011-v3",
+        "LGA2066"
+      ],
+      "height": 162
+    },
+    "summary": "162 mm de altura · torre doble con pantalla de estado",
+    "year": 2023
+  }
 ];
