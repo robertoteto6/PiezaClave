@@ -276,7 +276,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-replace-current #real-replace-reference{margin:0;min-width:0;font:500 .78rem/1.35 var(--mono)}
 .real-replace-current strong{color:#f2f3ee;font-size:.95rem}
 @container real-browser (min-width:38rem){
-  .real-replace-current{grid-template-columns:minmax(0,1fr) max-content;gap:8px 18px}
+  .real-replace-current{grid-template-columns:minmax(0,1fr) minmax(0,19rem);gap:8px 18px}
   .real-current-part{grid-template-columns:max-content minmax(0,1fr);align-items:baseline;column-gap:8px}
   .real-replace-current #real-replace-reference{grid-column:2}
   .real-current-compare{justify-content:end}
@@ -321,6 +321,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-current-compare{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .real-current-compare .button{display:inline-flex;align-items:center;gap:.45em;min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal;text-align:start}
 .real-current-compare{min-inline-size:0}
+#real-replace-compare-note{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere}
 #real-replace-catalog{background:#24413d;color:var(--mint);border-color:#477268}
 #real-replace-catalog:hover{background:#31564d;border-color:#76a99b}
 .real-current-compare-check{display:none;flex:none;width:1em;height:1em}
