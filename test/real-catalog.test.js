@@ -972,7 +972,7 @@ test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen f
     if(spec.threads!==undefined)assert.ok(Number.isInteger(spec.threads)&&spec.threads>0,part.id);
     if(spec.cores!==undefined)assert.ok(Number.isInteger(spec.cores)&&spec.cores>0,part.id);
     if(spec.efficiency!==undefined)assert.ok(['80 PLUS','80 PLUS Bronze','80 PLUS Silver','80 PLUS Gold','80 PLUS Platinum','80 PLUS Titanium'].includes(spec.efficiency),part.id);
-    if(spec.atxVersion!==undefined)assert.ok(['3.0','3.1'].includes(spec.atxVersion),part.id);
+    if(spec.atxVersion!==undefined)assert.ok(['2.4','2.52','3.0','3.1'].includes(spec.atxVersion),part.id);
     if(spec.modular!==undefined)assert.ok(['modular','semi-modular','no modular'].includes(spec.modular),part.id);
   }
   assert.ok(realProducts.some(part=>part.launchPrice));
@@ -991,7 +991,7 @@ test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamie
   assert.equal(xeon['EAN'],undefined);
   const cases=rowsByLabel(realComparison(['hyte-y60-white','fractal-define-7-compact-white-solid']));
   assert.deepEqual(cases['PVP oficial de lanzamiento'],['199,99\u00A0US$ (2022)',null]);
-  assert.deepEqual(cases['EAN'],[null,'7340172702764']);
+  assert.deepEqual(cases['EAN'],['1220000350380','7340172702764']);
   const psus=rowsByLabel(realComparison(['coolermaster-gx-iii-gold-1050-atx31-white','msi-mag-a750gn-pcie5']));
   assert.deepEqual(psus['Eficiencia 80 PLUS'],['80 PLUS Gold','80 PLUS Gold']);
   assert.deepEqual(psus['Versión ATX'],['3.1','3.1']);

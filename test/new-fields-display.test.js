@@ -32,7 +32,7 @@ test('la ficha muestra PVP de lanzamiento, EAN y potencia solo cuando existen',a
   };
   const y60=cardFor('CS-HYTE-Y60-WW');
   assert.match(y60.querySelector('.real-launch-price').textContent,/PVP oficial de lanzamiento: 199,99\sUS\$ \(2022\) · Precio de salida del fabricante, no una oferta actual\./);
-  assert.equal(y60.querySelector('.real-ean'),null);
+  assert.match(y60.querySelector('.real-ean').textContent,/EAN: 1220000350380/);
   assert.equal(y60.querySelector('.real-power'),null);
   assert.equal(y60.querySelector('.real-price-state').textContent,'Sin precio verificado');
   const fractal=cardFor('FD-C-DEF7C-05');
