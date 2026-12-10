@@ -62,7 +62,7 @@ test('la ficha muestra la lista fija de características con el dato que falta c
   assert.equal(gpu.querySelector('.real-spec-details summary').textContent,'Ver todos los detalles');
   const y60=specRowsFor('CS-HYTE-Y60-WW');
   assert.match(y60.detailRows.get('PVP oficial de lanzamiento'),/199,99\sUS\$ \(2022\)/);
-  assert.equal(y60.detailRows.get('EAN'),'1220000350380');
+  assert.equal(y60.detailRows.get('EAN'),'No especificado');
   assert.match(y60.card.querySelector('.real-spec-details .real-launch-price-note').textContent,/Precio de salida del fabricante, no una oferta actual\./);
   assert.equal(y60.card.querySelector('.real-price-state').textContent,'Sin precio verificado');
   const fractal=specRowsFor('FD-C-DEF7C-05');
