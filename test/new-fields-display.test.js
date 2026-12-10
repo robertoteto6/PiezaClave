@@ -28,7 +28,7 @@ test('la ficha muestra la lista fija de características con el dato que falta c
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
     const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.querySelector('.real-card-reference').textContent.includes(reference));
+      .filter(card=>card.dataset.reference.includes(reference));
     assert.equal(cards.length,1,reference);
     return {
       card:cards[0],
@@ -41,7 +41,7 @@ test('la ficha muestra la lista fija de características con el dato que falta c
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
     const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.querySelector('.real-card-reference').textContent.split(' · ')[0]===reference);
+      .filter(card=>card.dataset.reference===reference);
     assert.equal(cards.length,1,reference);
     return cards[0];
   };

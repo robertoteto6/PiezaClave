@@ -182,10 +182,13 @@ test('la tarjeta muestra solo las filas esenciales y los detalles el resto, con 
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
     const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.querySelector('.real-card-reference').textContent.split(' · ')[0]===reference);
+      .filter(card=>card.dataset.reference===reference);
     assert.equal(cards.length,1,reference);
     const grid=cards[0].querySelector('.real-card-specs > .real-spec-grid');
     assert.ok(grid,reference);
+    // La cabecera de la tarjeta muestra solo la categoría: ni la referencia ni el año.
+    assert.equal(cards[0].querySelector('.real-card-reference'),null,reference);
+    assert.ok(cards[0].querySelector('.real-card-category'),reference);
     checkRows([...grid.querySelectorAll('.real-spec-row')],expectedCardLabels[type],reference);
     const details=cards[0].querySelector('.real-spec-details');
     assert.ok(details,reference);

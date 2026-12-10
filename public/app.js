@@ -1815,8 +1815,9 @@ function setupRealCatalog(){
     grid.toggleAttribute('data-alternatives',Boolean(replacementType&&category.value===replacementType));
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
+      card.dataset.reference=part.reference;
       const meta=node('div','','real-card-meta');
-      meta.append(node('small',categories[part.type],'real-card-category'),node('small',part.reference+(part.year?' · '+part.year:''),'real-card-reference'));
+      meta.append(node('small',categories[part.type],'real-card-category'));
       const title=node('h3',partName(part));
       const detail=node('div','','real-card-specs');
       detail.setAttribute('role','group');
