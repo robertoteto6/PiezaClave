@@ -295,7 +295,18 @@ const supplemental = [
   ["Intel","Xeon W-2245","W-2245","LGA2066",8,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W-2235","W-2235","LGA2066",6,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W-2225","W-2225","LGA2066",4,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W-2223","W-2223","LGA2066",4,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W-2223","W-2223","LGA2066",4,2019,"https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-w-2200-processors-brief.pdf",true,"","Plataforma HEDT · workstation"],
+// Vigesimosexta tanda: Xeon W-2100 (revisión 2026-12-10). Completa la familia W-2100.
+  ["Intel","Xeon W-2195","W-2195","LGA2066",18,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2175","W-2175","LGA2066",14,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2155","W-2155","LGA2066",10,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2145","W-2145","LGA2066",8,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2135","W-2135","LGA2066",6,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2133","W-2133","LGA2066",6,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2125","W-2125","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2123","W-2123","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2104","W-2104","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W-2102","W-2102","LGA2066",4,2017,"https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [

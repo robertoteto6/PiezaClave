@@ -4086,5 +4086,505 @@ export default [
   },
   "summary": "AIO de 240 mm · radiador de 282 × 120 × 27 mm · bomba de 4.ª generación y 2 ventiladores FK120 · AM4/AM5 y LGA1700/LGA1851/LGA1200/LGA115x",
   "year": 2022
+},
+  // Vigesimosexta tanda: fuentes, cajas y disipadores (revisión 2026-12-10).
+  {
+  "id": "seasonic-core-gx31-1000-white",
+  "type": "psu",
+  "brand": "Seasonic",
+  "model": "CORE GX 1000 W ATX 3.1 blanca",
+  "reference": "CORE GX ATX 3.1 White 1000 W",
+  "source": "https://seasonic.com/core-gx-white-atx-3-2024/",
+  "spec": {
+    "watts": 1000,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1000 W · ATX 3.1 · 140 mm · 12V-2x6 y 3 conectores 6+2 · 6× SATA · blanca",
+  "year": 2025
+},
+  {
+  "id": "asus-tuf-gaming-1000g-white",
+  "type": "psu",
+  "brand": "ASUS",
+  "model": "TUF Gaming 1000W Gold White Edition",
+  "reference": "TUF-GAMING-1000G-WHITE",
+  "source": "https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-1000g-white/techspec/",
+  "spec": {
+    "watts": 1000,
+    "form": "ATX",
+    "length": 150,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Terminals": 4,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1000 W · ATX 3.1 · 150 mm · 16 pines (12V-2x6) y 4 conectores 6+2 · 5× SATA · blanca",
+  "year": 2024
+},
+  {
+  "id": "nzxt-c1200-gold-atx31-white",
+  "type": "psu",
+  "brand": "NZXT",
+  "model": "C1200 Gold ATX 3.1 blanca",
+  "reference": "PA-2G2BW-EU",
+  "source": "https://nzxt.com/en-intl/products/c1200-gold-atx",
+  "spec": {
+    "watts": 1200,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1200 W · ATX 3.1 · 160 mm · 12V-2x6 600 W y 3 conectores 6+2 en 3 cables · 12× SATA · blanca"
+},
+  {
+  "id": "msi-mag-a850gn-pcie5",
+  "type": "psu",
+  "brand": "MSI",
+  "model": "MAG A850GN PCIE5",
+  "reference": "MAG A850GN PCIE5",
+  "source": "https://www.msi.com/Power-Supply/MAG-A850GN-PCIE5/Specification",
+  "spec": {
+    "watts": 850,
+    "form": "ATX",
+    "length": 140,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Terminals": 2,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "850 W · 80 PLUS Gold no modular · 140 mm · 16 pines y 2 conectores 6+2 · 4× SATA",
+  "year": 2024
+},
+  {
+  "id": "coolermaster-gx-iii-gold-1050-atx31",
+  "type": "psu",
+  "brand": "Cooler Master",
+  "model": "GX III Gold 1050 ATX 3.1",
+  "reference": "MPX-A503-AFAG",
+  "source": "https://www.coolermaster.com/en-au/products/gx-iii-gold-1050-atx-3-1.html",
+  "spec": {
+    "watts": 1050,
+    "form": "ATX",
+    "length": 160,
+    "connectors": [
+      "8-pin",
+      "16-pin"
+    ],
+    "pcie8Count": 3,
+    "pcie8Terminals": 3,
+    "has6Plus2": true,
+    "sataPower": true
+  },
+  "summary": "1050 W · ATX 3.1 · 160 mm · 12V-2x6 y 3 conectores 6+2 en 3 cables · 12× SATA"
+},
+  {
+  "id": "fractal-define-7-compact-white-tg-clear",
+  "type": "case",
+  "brand": "Fractal Design",
+  "model": "Define 7 Compact blanca TG Clear Tint",
+  "reference": "FD-C-DEF7C-04",
+  "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/9469a1a218e61563c36ec487d1401fc21f583103.pdf",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 200,
+    "maxGpu": 360,
+    "maxCooler": 169,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "top": [
+        120,
+        240
+      ],
+      "rear": [
+        120
+      ],
+      "bottom": [
+        120
+      ]
+    },
+    "gpuSlotNote": "360 mm sin ventilador frontal; 341 mm con ventilador frontal; 305 mm con radiador frontal"
+  },
+  "summary": "ATX y formatos menores · GPU hasta 360 mm · disipador hasta 169 mm · fuente hasta 200 mm · radiador frontal hasta 360 mm y superior hasta 240 mm · cristal templado claro · blanca",
+  "year": 2020
+},
+  {
+  "id": "nzxt-h9-elite-white",
+  "type": "case",
+  "brand": "NZXT",
+  "model": "H9 Elite blanca",
+  "reference": "CM-H91EW-01",
+  "source": "https://nzxt.com/en-intl/products/h9-elite",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 200,
+    "maxGpu": 435,
+    "maxCooler": 165,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "top": [
+        240,
+        280,
+        360
+      ],
+      "side": [
+        240,
+        280,
+        360
+      ],
+      "bottom": [
+        120,
+        240,
+        280,
+        360
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 435 mm · disipador hasta 165 mm · 2 bahías 3,5″ y 4 de 2,5″ · radiadores hasta 360 mm en superior, lateral e inferior · blanca",
+  "year": 2023
+},
+  {
+  "id": "phanteks-xt-pro-ultra-white",
+  "type": "case",
+  "brand": "Phanteks",
+  "model": "XT Pro Ultra blanca",
+  "reference": "PH-XT523P1_DWT01",
+  "source": "https://phanteks.com/product/xt-pro-ultra-white/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 270,
+    "maxGpu": 415,
+    "maxCooler": 184,
+    "driveBays35": 2,
+    "driveBays25": 2,
+    "radiatorMounts": {
+      "front": [
+        120,
+        140,
+        240
+      ],
+      "top": [
+        120,
+        140,
+        240,
+        280,
+        360
+      ],
+      "rear": [
+        120
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · GPU hasta 415 mm · disipador hasta 184 mm · radiador superior hasta 360 mm · blanca"
+},
+  {
+  "id": "corsair-frame-4000d-rs-argb-white",
+  "type": "case",
+  "brand": "Corsair",
+  "model": "FRAME 4000D RS ARGB blanca",
+  "reference": "CC-9011297-WW",
+  "source": "https://www.corsair.com/us/en/p/pc-cases/cc-9011297-ww/frame-4000d-rs-argb-modular-mid-tower-pc-case-white-cc-9011297-ww?position=7&queryID=3429165b4d61a476f291828dfdbd0a12",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 220,
+    "maxGpu": 430,
+    "maxCooler": 170,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "front": [
+        240,
+        280,
+        360
+      ],
+      "top": [
+        240,
+        280,
+        360
+      ],
+      "side": [
+        240,
+        280,
+        360
+      ],
+      "rear": [
+        120,
+        140
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · E-ATX hasta 305×277 mm · GPU hasta 430 mm · disipador hasta 170 mm · fuente hasta 220 mm (300 mm sin la jaula de HDD) · radiadores frontal, superior y lateral hasta 360 mm · 3 ventiladores RS120 ARGB incluidos · blanca",
+  "year": 2025
+},
+  {
+  "id": "lianli-o11-dynamic-evo-rgb-white",
+  "type": "case",
+  "brand": "Lian Li",
+  "model": "O11 Dynamic EVO RGB blanca",
+  "reference": "O11DERGBW",
+  "source": "https://lian-li.com/product/o11d-evo-rgb/",
+  "spec": {
+    "forms": [
+      "ATX",
+      "mATX",
+      "Mini-ITX"
+    ],
+    "psuForm": "ATX",
+    "maxPsu": 220,
+    "maxGpu": 455,
+    "maxCooler": 167,
+    "driveBays35": 2,
+    "driveBays25": 4,
+    "radiatorMounts": {
+      "top": [
+        240,
+        360,
+        420
+      ],
+      "side": [
+        240,
+        280,
+        360
+      ],
+      "bottom": [
+        240,
+        280,
+        360
+      ]
+    }
+  },
+  "summary": "ATX y formatos menores · E-ATX hasta 280 mm · GPU hasta 455 mm (455,7 mm según Lian Li) · disipador hasta 167 mm · radiador superior hasta 420 mm (con soporte aparte) · blanca",
+  "year": 2024
+},
+  {
+  "id": "arctic-liquid-freezer-iii-pro-420-a-rgb-white",
+  "type": "cooler",
+  "brand": "ARCTIC",
+  "model": "Liquid Freezer III Pro 420 A-RGB blanca",
+  "reference": "ACFRE00189A",
+  "source": "https://www.arctic.de/en/Liquid-Freezer-III-Pro-420-A-RGB-White/ACFRE00189A",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 420,
+    "radiatorLength": 458,
+    "radiatorWidth": 138,
+    "radiatorThickness": 38,
+    "radiatorStack": 68
+  },
+  "summary": "AIO de 420 mm nominales · radiador de 458 × 138 × 38 mm · 68 mm de grosor con ventiladores · AM4/AM5 y LGA1700/LGA1851 · ventiladores P14 Pro A-RGB y ventilador VRM",
+  "year": 2025
+},
+  {
+  "id": "nzxt-kraken-rgb-360-2023-white",
+  "type": "cooler",
+  "brand": "NZXT",
+  "model": "Kraken RGB 360 blanca (2023)",
+  "reference": "RL-KR360-W1",
+  "source": "https://support.nzxt.com/hc/es-es/articles/47207322896923-Especificaciones-de-Kraken-2023",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 394,
+    "radiatorWidth": 121,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 26
+  },
+  "summary": "AIO de 360 mm · radiador de 394 × 121 × 27 mm · 53 mm de grosor nominal sumando el ventilador de serie; verifica herrajes y tubos",
+  "year": 2023
+},
+  {
+  "id": "nzxt-kraken-rgb-280-2023-black",
+  "type": "cooler",
+  "brand": "NZXT",
+  "model": "Kraken RGB 280 negra (2023)",
+  "reference": "RL-KR280-B1",
+  "source": "https://support.nzxt.com/hc/es-es/articles/47207322896923-Especificaciones-de-Kraken-2023",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 280,
+    "radiatorLength": 315,
+    "radiatorWidth": 143,
+    "radiatorThickness": 30,
+    "radiatorFanThickness": 26
+  },
+  "summary": "AIO de 280 mm · radiador de 315 × 143 × 30 mm · 56 mm de grosor nominal sumando el ventilador de serie; verifica herrajes y tubos",
+  "year": 2023
+},
+  {
+  "id": "nzxt-kraken-rgb-280-2023-white",
+  "type": "cooler",
+  "brand": "NZXT",
+  "model": "Kraken RGB 280 blanca (2023)",
+  "reference": "RL-KR280-W1",
+  "source": "https://support.nzxt.com/hc/es-es/articles/47207322896923-Especificaciones-de-Kraken-2023",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 280,
+    "radiatorLength": 315,
+    "radiatorWidth": 143,
+    "radiatorThickness": 30,
+    "radiatorFanThickness": 26
+  },
+  "summary": "AIO de 280 mm · radiador de 315 × 143 × 30 mm · 56 mm de grosor nominal sumando el ventilador de serie; verifica herrajes y tubos",
+  "year": 2023
+},
+  {
+  "id": "arctic-liquid-freezer-iii-420-a-rgb-white",
+  "type": "cooler",
+  "brand": "ARCTIC",
+  "model": "Liquid Freezer III 420 A-RGB blanca",
+  "reference": "ACFRE00153A",
+  "source": "https://static.buildcores.com/part-attachments/e3544129-25dc-4c49-b36c-705b79ed28d0_Spec_Sheet_Liquid_Freezer_III_420_A-RGB_EN.pdf",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 420,
+    "radiatorLength": 458,
+    "radiatorWidth": 138,
+    "radiatorThickness": 38
+  },
+  "summary": "AIO de 420 mm nominales · radiador de 458 × 138 × 38 mm, sin ventiladores · AM4/AM5 y LGA1700/LGA1851 · blanca",
+  "year": 2024
+},
+  {
+  "id": "lianli-hydroshift-lcd-360s-white",
+  "type": "cooler",
+  "brand": "Lian Li",
+  "model": "HydroShift LCD 360S blanca",
+  "reference": "HSLCD36SW",
+  "source": "https://lian-li.com/product/hydroshift-aio/",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1700"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 403,
+    "radiatorWidth": 124.5,
+    "radiatorThickness": 27,
+    "radiatorFanThickness": 28
+  },
+  "summary": "AIO de 360 mm · radiador de 403 × 124,5 × 27 mm · 55 mm de grosor nominal sumando el ventilador de serie de 28 mm · pantalla IPS de 2,88″ (480×480); solo LGA1700 en Intel según Lian Li · blanca",
+  "year": 2024
+},
+  {
+  "id": "asus-rog-ryujin-iii-360-argb-white",
+  "type": "cooler",
+  "brand": "ASUS",
+  "model": "ROG Ryujin III 360 ARGB White Edition",
+  "reference": "90RC00L2-M0UAY0",
+  "source": "https://uk.store.asus.com/rog-ryujin-iii-360-argb-white-edition-236698370-90rc00l2-m0uay0.html",
+  "spec": {
+    "sockets": [
+      "AM4",
+      "AM5",
+      "LGA1150",
+      "LGA1151",
+      "LGA1155",
+      "LGA1156",
+      "LGA1200",
+      "LGA1700",
+      "LGA1851"
+    ],
+    "radiatorClass": 360,
+    "radiatorLength": 399.5,
+    "radiatorWidth": 120,
+    "radiatorThickness": 30,
+    "radiatorFanThickness": 25
+  },
+  "summary": "AIO 360 mm · radiador 399.5×120×30 mm · 3 ventiladores ROG magnéticos ARGB de 120 mm · pantalla LCD 3,5″ · bomba Asetek 8.ª gen · ventilador integrado en la bomba para VRM · White Edition",
+  "year": 2023
 }
 ];
