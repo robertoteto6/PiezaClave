@@ -278,7 +278,15 @@ const supplemental = [
   ["Intel","Xeon W7-3555","W7-3555","LGA4677",28,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W7-3545","W7-3545","LGA4677",24,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
   ["Intel","Xeon W5-3535X","W5-3535X","LGA4677",20,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
-  ["Intel","Xeon W5-3525","W5-3525","LGA4677",16,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"]
+  ["Intel","Xeon W5-3525","W5-3525","LGA4677",16,2024,"https://ark.intel.com/content/www/us/en/ark/products/series/125035/intel-xeon-w-processor.html",true,"","Plataforma HEDT · workstation"],
+  // Vigesimocuarta tanda: Xeon W-2500 (revisión 2026-12-09). Completa la familia W-2500.
+  ["Intel","Xeon W7-2595X","W7-2595X","LGA4677",26,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W7-2575X","W7-2575X","LGA4677",22,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-2565X","W5-2565X","LGA4677",18,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-2555X","W5-2555X","LGA4677",14,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W5-2545","W5-2545","LGA4677",12,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W3-2535","W3-2535","LGA4677",10,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"],
+  ["Intel","Xeon W3-2525","W3-2525","LGA4677",8,2024,"https://cdrdv2.intel.com/v1/dl/getContent/828364?fileName=Quick-Reference-Guide-Intel-Xeon-W-3500-W-2500-Phase-1.pdf",true,"","Plataforma HEDT · workstation"]
 ];
 const slug=value=>value.toLowerCase().replace(/ +/g,'-');
 export default [
