@@ -453,7 +453,7 @@ test('comparación técnica: conserva variantes, unidades y huecos documentales'
   assert.deepEqual(rows.get('Longitud'),['228 mm','249 mm']);
   assert.deepEqual(rows.get('Potencia de fuente publicada'),['550 W','750 W']);
   assert.deepEqual(rows.get('Referencia'),['DUAL-RTX5060-O8G','DUAL-RTX5070-O12G']);
-  assert.equal(rows.has('Año de lanzamiento'),false);
+  assert.deepEqual(rows.get('Año de lanzamiento'),[null,null]);
   const only=realProducts.find(p=>p.type==='psu'&&p.browseOnly);
   assert.ok(only);
   const sourceRows=new Map(realComparison(['corsair-rm750e-2025',only.id]).rows);
@@ -988,12 +988,12 @@ test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamie
   assert.deepEqual(xeon['Hilos'],['56','48']);
   assert.deepEqual(xeon['TDP'],['205 W','205 W']);
   assert.deepEqual(xeon['Frecuencia boost'],['4,6 GHz','4,6 GHz']);
-  assert.equal(xeon['EAN'],undefined);
+  assert.deepEqual(xeon['EAN'],[null,null]);
   const cases=rowsByLabel(realComparison(['hyte-y60-white','fractal-define-7-compact-white-solid']));
   assert.deepEqual(cases['PVP oficial de lanzamiento'],['199,99\u00A0US$ (2022)',null]);
   assert.deepEqual(cases['EAN'],['1220000350380','7340172702764']);
   const psus=rowsByLabel(realComparison(['coolermaster-gx-iii-gold-1050-atx31-white','msi-mag-a750gn-pcie5']));
   assert.deepEqual(psus['Eficiencia 80 PLUS'],['80 PLUS Gold','80 PLUS Gold']);
   assert.deepEqual(psus['Versión ATX'],['3.1','3.1']);
-  assert.deepEqual(psus['Modularidad'],['modular','no modular']);
+  assert.deepEqual(psus['Modularidad'],['Modular','No modular']);
 });
