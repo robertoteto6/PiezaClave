@@ -310,7 +310,7 @@ const caseRadiatorFields=Object.entries(radiatorPositionLabels).flatMap(([key,la
 ]);
 const compareFields={
   cpu:[['Zócalo','socket'],['Núcleos','cores'],['Hilos','threads'],['TDP','tdpW',' W'],['Frecuencia boost','boostGhz',' GHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
-  gpu:[['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector'],['TDP/TBP','tdpW',' W'],['Frecuencia boost','boostMhz',' MHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  gpu:[['Memoria','memory'],['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector'],['TDP/TBP','tdpW',' W'],['Frecuencia boost','boostMhz',' MHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts'],['Puerto que se desactiva con M.2 SATA','sataM2DisabledPort'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   ram:[['Tipo de memoria','memory'],['Capacidad del kit','capacityGb',' GB'],['Módulos','moduleCount'],
     ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
@@ -372,8 +372,63 @@ function radiatorConditionText(spec,position){
   }
   return clauses.join(' · ')||null;
 }
+// La memoria de la GPU solo vive en el resumen libre (no hay campo estructurado
+// para ella en los datos): se extrae de ahí con un patrón estricto, sin inventar
+// nada. Formatos reales: "32 GB GDDR7", "8 o 16 GB GDDR7", "12 GB de VRAM", "GDDR5".
+function gpuMemorySummary(part){
+  const summary=part.summary??'';
+  const variant=summary.match(/(\d+)\s+o\s+(\d+)\s?GB\s+(GDDR\dX?|HBM\dE?)/i);
+  if(variant)return variant[1]+' o '+variant[2]+' GB '+variant[3].toUpperCase();
+  const full=summary.match(/(\d+(?:[.,]\d+)?)\s?GB\s+(GDDR\dX?|HBM\dE?)/i);
+  if(full)return full[1]+' GB '+full[2].toUpperCase();
+  const capacity=summary.match(/(\d+(?:[.,]\d+)?)\s?GB\b/i);
+  if(capacity)return capacity[1]+' GB';
+  const type=summary.match(/(GDDR\dX?|HBM\dE?)/i);
+  if(type)return type[1].toUpperCase();
+  return null;
+}
+// Algunos kits de RAM antiguos solo tienen el tipo de memoria estructurado; el
+// resto (capacidad, módulos, velocidad, CL, perfiles) vive en el resumen con el
+// formato fijo "2 × 16 GB · DDR4 · 3600 MT/s CL18 · XMP 3.0". Solo se usa como
+// respaldo cuando falta el campo estructurado; la altura no está en el resumen.
+function ramSummaryField(part,key){
+  const summary=part.summary??'';
+  const kit=summary.match(/(\d+)\s*[×x]\s*(\d+)\s*GB/);
+  if(key==='capacityGb'&&kit)return Number(kit[1])*Number(kit[2]);
+  if(key==='moduleCount'&&kit)return Number(kit[1]);
+  if(key==='testedMt'){
+    const speed=summary.match(/(\d+)\s*MT\/s/);
+    return speed?Number(speed[1]):null;
+  }
+  if(key==='cas'){
+    const cas=summary.match(/CL(\d+)/);
+    return cas?Number(cas[1]):null;
+  }
+  if(key==='profiles'){
+    const profiles=[];
+    const xmp=summary.match(/XMP\s+[\d.]+/);
+    if(xmp)profiles.push(xmp[0]);
+    if(/EXPO/.test(summary))profiles.push('EXPO');
+    return profiles.length?profiles:null;
+  }
+  return null;
+}
+// Filas que no aplican a la pieza por su tipo de refrigeración: un disipador
+// líquido no tiene altura de torre ni RAM máxima, y uno de aire no tiene radiador.
+// No es un dato que falte, así que no se marca como "No especificado".
+const coolerAirKeys=['height','ramMax','alternateRamMax','alternateHeight','alternateFan'];
+const coolerLiquidKeys=['radiatorClass','radiatorLength','radiatorWidth','radiatorThickness','radiatorStack','nominalRadiatorStack'];
+function specCellValue(part,key,unit){
+  const value=compareValue(comparisonField(part,key),unit);
+  if(value!==null||part.type!=='cooler')return value;
+  const liquid=part.spec?.radiatorClass!==undefined;
+  if(liquid&&coolerAirKeys.includes(key))return 'No aplica';
+  if(!liquid&&coolerLiquidKeys.includes(key))return 'No aplica';
+  return null;
+}
 function comparisonField(part,key){
   const spec=part.spec;
+  if(key==='memory'&&part.type==='gpu')return gpuMemorySummary(part);
   if(key==='psuBasis'&&spec?.psuMin)return spec.psuBasis??(part.brand==='XFX'?'Mínimo del fabricante':'Recomendación del fabricante');
   if(key==='psuForms')return casePsuForms(spec);
   if(key==='nominalRadiatorStack')return nominalRadiatorStack(spec);
@@ -382,7 +437,40 @@ function comparisonField(part,key){
   if(Object.hasOwn(radiatorPositionLabels,key))return spec?.radiatorMounts?.[key]?.map(size=>size+' mm');
   if(key==='ean')return part.ean;
   if(key==='launchPrice')return formatLaunchPrice(part.launchPrice);
-  return spec?.[key];
+  if(key==='modular'&&spec?.modular)return {modular:'Modular','semi-modular':'Semi-modular','no modular':'No modular'}[spec.modular]??spec.modular;
+  const value=spec?.[key];
+  if(value!==undefined&&value!==null)return value;
+  if(part.type==='ram')return ramSummaryField(part,key);
+  return value;
+}
+export function realSpecRows(part){
+  if(!part||!compareFields[part.type])return [];
+  return compareFields[part.type].map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
+}
+// Filas esenciales de la tarjeta: lo necesario para elegir y comparar a simple
+// vista (compatibilidad, identidad y rendimiento/potencia principales). El resto
+// (dimensiones, EAN, PVP, criterio de la potencia y demás filas secundarias) va
+// en los detalles desplegables de la tarjeta. La comparación sigue mostrando la
+// lista completa.
+const cardFieldKeys={
+  cpu:['socket','cores','threads','tdpW','boostGhz'],
+  gpu:['memory','psuMin','connector','tdpW','boostMhz'],
+  board:['socket','form','memory','dimmSlots','wifi','nvmeSlots'],
+  ram:['memory','capacityGb','moduleCount','testedMt','cas','profiles'],
+  ssd:['capacity','storage'],
+  psu:['watts','efficiency','atxVersion','modular','connectors'],
+  case:['forms','psuForms','maxGpu','maxCooler','driveBays25','driveBays35'],
+  cooler:['sockets','height','ramMax','radiatorClass']
+};
+export function realCardRows(part){
+  if(!part||!compareFields[part.type])return [];
+  const keys=new Set(cardFieldKeys[part.type]);
+  return compareFields[part.type].filter(([,key])=>keys.has(key)).map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
+}
+export function realDetailRows(part){
+  if(!part||!compareFields[part.type])return [];
+  const keys=new Set(cardFieldKeys[part.type]);
+  return compareFields[part.type].filter(([,key])=>!keys.has(key)).map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
 }
 export function realComparison(ids){
   if(!Array.isArray(ids)||ids.length===0||ids.length>realCompareLimit||new Set(ids).size!==ids.length)return null;
@@ -392,9 +480,8 @@ export function realComparison(ids){
   const rows=[
     ['Referencia',parts.map(part=>part.reference)],
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
-    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(comparisonField(part,key),unit))]),
-    ['Resumen de la ficha',parts.map(part=>part.summary)]
-  ].filter(([,values])=>values.some(value=>value!==null));
+    ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>specCellValue(part,key,unit))])
+  ];
   return {type,parts,rows};
 }
 export function realShoppingList(selection){

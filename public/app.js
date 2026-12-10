@@ -1,7 +1,7 @@
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.09';
 import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.09';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,formatLaunchPrice,powerLineForPart} from './real-catalog.js?v=3.09';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -10,6 +10,20 @@ const node=(tag,contents='',className='')=>{
   if(className)el.className=className;
   return el;
 };
+function specGridFrom(rows,label){
+  const grid=node('dl','','real-spec-grid');
+  grid.setAttribute('aria-label',label);
+  for(const [rowLabel,value] of rows){
+    const row=node('div','','real-spec-row');
+    if(value!==null&&String(value).length>90)row.classList.add('real-spec-row-wide');
+    row.append(node('dt',rowLabel));
+    const cell=node('dd',value??'No especificado');
+    if(value===null)cell.classList.add('real-spec-missing');
+    row.append(cell);
+    grid.append(row);
+  }
+  return grid;
+}
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
   const priceDialog=$('#real-price-dialog'), priceRows=$('#real-price-offers'), priceMessage=$('#real-price-message');
@@ -1078,7 +1092,7 @@ function setupRealCatalog(){
       body.append(row);
     }
     for(const [label,values] of data.rows){
-      if(differences.checked&&data.parts.length>1&&values.every(value=>value!==null&&value===values[0]))continue;
+      if(differences.checked&&data.parts.length>1&&(values.every(value=>value===null)||values.every(value=>value!==null&&value===values[0])))continue;
       appendRow(label,values);
     }
     appendRow('Con mi montaje actual',data.parts.map(part=>{
@@ -1801,17 +1815,23 @@ function setupRealCatalog(){
     grid.toggleAttribute('data-alternatives',Boolean(replacementType&&category.value===replacementType));
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
+      card.dataset.reference=part.reference;
       const meta=node('div','','real-card-meta');
-      meta.append(node('small',categories[part.type],'real-card-category'),node('small',part.reference+(part.year?' · '+part.year:''),'real-card-reference'));
+      meta.append(node('small',categories[part.type],'real-card-category'));
       const title=node('h3',partName(part));
       const detail=node('div','','real-card-specs');
       detail.setAttribute('role','group');
       detail.setAttribute('aria-label','Especificaciones');
-      detail.append(node('p',part.summary));
-      if(part.launchPrice)detail.append(node('small','PVP oficial de lanzamiento: '+formatLaunchPrice(part.launchPrice)+' · Precio de salida del fabricante, no una oferta actual.','real-launch-price'));
-      if(part.ean)detail.append(node('small','EAN: '+part.ean,'real-ean'));
-      const powerLine=powerLineForPart(part);
-      if(powerLine)detail.append(node('small',powerLine,'real-power'));
+      detail.append(specGridFrom(realCardRows(part),'Características principales'));
+      const extraRows=realDetailRows(part);
+      if(extraRows.length){
+        const details=node('details','','real-spec-details');
+        details.append(node('summary','Ver todos los detalles'),specGridFrom(extraRows,'Todos los detalles'));
+        if(part.launchPrice)details.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
+        detail.append(details);
+      }else if(part.launchPrice){
+        detail.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
+      }
       const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');

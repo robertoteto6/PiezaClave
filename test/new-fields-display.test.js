@@ -16,34 +16,68 @@ function init(context){
   });
   return dom;
 }
-test('la ficha muestra PVP de lanzamiento, EAN y potencia solo cuando existen',async t=>{
+test('la ficha muestra la lista fija de características con el dato que falta como no especificado',async t=>{
   const dom=init(t);
   localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
   await import('../public/app.js');
   const q=s=>document.querySelector(s);
   const search=q('#real-search');
-  const cardFor=reference=>{
+  const rowsOf=(card,selector)=>new Map([...card.querySelectorAll(selector+' .real-spec-row')]
+    .map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]));
+  const specRowsFor=reference=>{
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
     const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.querySelector('.real-card-reference').textContent.includes(reference));
+      .filter(card=>card.dataset.reference.includes(reference));
+    assert.equal(cards.length,1,reference);
+    return {
+      card:cards[0],
+      cardRows:rowsOf(cards[0],'.real-card-specs > .real-spec-grid'),
+      detailRows:rowsOf(cards[0],'.real-spec-details .real-spec-grid')
+    };
+  };
+  // La tarjeta ya no muestra el resumen: solo la tabla de características.
+  const cardForExact=reference=>{
+    search.value=reference;
+    search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+    const cards=[...document.querySelectorAll('#real-parts .real-card')]
+      .filter(card=>card.dataset.reference===reference);
     assert.equal(cards.length,1,reference);
     return cards[0];
   };
-  const y60=cardFor('CS-HYTE-Y60-WW');
-  assert.match(y60.querySelector('.real-launch-price').textContent,/PVP oficial de lanzamiento: 199,99\sUS\$ \(2022\) · Precio de salida del fabricante, no una oferta actual\./);
-  assert.equal(y60.querySelector('.real-ean'),null);
-  assert.equal(y60.querySelector('.real-power'),null);
-  assert.equal(y60.querySelector('.real-price-state').textContent,'Sin precio verificado');
-  const fractal=cardFor('FD-C-DEF7C-05');
-  assert.equal(fractal.querySelector('.real-launch-price'),null);
-  assert.match(fractal.querySelector('.real-ean').textContent,/EAN: 7340172702764/);
-  const xeon=cardFor('W-3275');
-  assert.equal(xeon.querySelector('.real-launch-price'),null);
-  assert.equal(xeon.querySelector('.real-ean'),null);
-  assert.equal(xeon.querySelector('.real-power').textContent,'TDP 205 W · 28 núcleos / 56 hilos · Boost hasta 4,6 GHz');
-  const psu=cardFor('MPX-A503-AFAG-EG');
-  assert.equal(psu.querySelector('.real-launch-price'),null);
-  assert.equal(psu.querySelector('.real-ean'),null);
-  assert.equal(psu.querySelector('.real-power').textContent,'80 PLUS Gold · ATX 3.1 · Modular');
+  for(const reference of ['CS-HYTE-Y60-WW','DUAL-RTX5070-O12G','W-3275']){
+    const card=cardForExact(reference);
+    assert.equal(card.querySelector('.real-card-specs > p'),null,reference);
+    assert.ok(card.querySelector('.real-spec-grid'),reference);
+  }
+  const gpu=cardForExact('DUAL-RTX5070-O12G');
+  assert.equal(rowsOf(gpu,'.real-card-specs > .real-spec-grid').get('Memoria'),'12 GB GDDR7');
+  // La tarjeta solo muestra lo esencial: EAN, PVP y criterio de la potencia van
+  // en los detalles desplegables.
+  const gpuCardRows=rowsOf(gpu,'.real-card-specs > .real-spec-grid');
+  assert.equal(gpuCardRows.has('EAN'),false);
+  assert.equal(gpuCardRows.has('PVP oficial de lanzamiento'),false);
+  assert.equal(gpuCardRows.has('Criterio de esa potencia'),false);
+  assert.equal(gpuCardRows.has('Longitud'),false);
+  assert.equal(gpu.querySelector('.real-spec-details summary').textContent,'Ver todos los detalles');
+  const y60=specRowsFor('CS-HYTE-Y60-WW');
+  assert.match(y60.detailRows.get('PVP oficial de lanzamiento'),/199,99\sUS\$ \(2022\)/);
+  assert.equal(y60.detailRows.get('EAN'),'No especificado');
+  assert.match(y60.card.querySelector('.real-spec-details .real-launch-price-note').textContent,/Precio de salida del fabricante, no una oferta actual\./);
+  assert.equal(y60.card.querySelector('.real-price-state').textContent,'Sin precio verificado');
+  const fractal=specRowsFor('FD-C-DEF7C-05');
+  assert.equal(fractal.detailRows.get('EAN'),'7340172702764');
+  assert.equal(fractal.detailRows.get('PVP oficial de lanzamiento'),'No especificado');
+  assert.equal(fractal.card.querySelector('.real-launch-price-note'),null);
+  const xeon=specRowsFor('W-3275');
+  assert.equal(xeon.cardRows.get('TDP'),'205 W');
+  assert.equal(xeon.cardRows.get('Núcleos'),'28');
+  assert.equal(xeon.cardRows.get('Hilos'),'56');
+  assert.equal(xeon.cardRows.get('Frecuencia boost'),'4,6 GHz');
+  assert.equal(xeon.detailRows.get('EAN'),'No especificado');
+  const psu=specRowsFor('MPX-A503-AFAG-EG');
+  assert.equal(psu.cardRows.get('Eficiencia 80 PLUS'),'80 PLUS Gold');
+  assert.equal(psu.cardRows.get('Versión ATX'),'3.1');
+  assert.equal(psu.cardRows.get('Modularidad'),'Modular');
+  assert.equal(psu.detailRows.get('EAN'),'No especificado');
 });
