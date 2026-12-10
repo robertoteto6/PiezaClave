@@ -30,6 +30,42 @@ test('la portada lleva el snippet de Google Tag Manager con el contenedor del si
   assert.ok(markup.indexOf('googletagmanager') < markup.indexOf('<meta name="theme-color"'), 'GTM antes de los metadatos SEO');
 });
 
+test('la portada enlaza el favicon como archivo real', async () => {
+  const markup = await read('public/index.html');
+  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), 'favicon como archivo');
+  assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
+  const favicon = await read('public/favicon.svg');
+  assert.ok(favicon.includes("M12 3 21 8v8l-9 5-9-5V8z"), 'favicon con la marca del sitio');
+});
+
+test('los recursos de marca y la página 404 se sirven con su tipo de contenido', async () => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    for (const [path, type] of [
+      ['/favicon.svg', 'image/svg+xml'], ['/404.html', 'text/html'],
+    ]) {
+      const res = await fetch(base + path);
+      assert.equal(res.status, 200, path);
+      assert.ok(res.headers.get('content-type').startsWith(type), path);
+    }
+    for (const path of ['/no-existe', '/cpu', '/real-data.js']) {
+      const res = await fetch(base + path);
+      assert.equal(res.status, 404, path);
+      const body = await res.text();
+      assert.ok(body.includes('Página no encontrada'), path + ' muestra la página 404');
+      assert.ok(body.includes('href="/"'), path + ' enlaza a la portada');
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('el sitemap lleva la fecha de la última fusión a main', async () => {
+  const sitemap = await read('public/sitemap.xml');
+  assert.match(sitemap, /<lastmod>2026-12-10<\/lastmod>/);
+});
+
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
   const robots = await read('public/robots.txt');
   assert.match(robots, /Sitemap: https:\/\/piezaclavepc\.es\/sitemap\.xml/);

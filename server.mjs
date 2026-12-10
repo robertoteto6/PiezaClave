@@ -4,12 +4,21 @@ import {fileURLToPath} from 'node:url';
 const resources = new Map([
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
   ['/robots.txt',['robots.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']],
+  ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
+  ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
+  ['/404.html',['404.html','text/html']],
   ...['app','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
 export const server = createServer(async (req, res)=>{
   const resource=resources.get(req.url?.split('?')[0]);
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
-  if (!resource) return res.writeHead(404).end('No encontrado');
+  if (!resource) {
+    try {
+      const body=await readFile(new URL('./public/404.html',import.meta.url));
+      res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});
+      return res.end(req.method==='GET'?body:undefined);
+    } catch {return res.writeHead(404).end('No encontrado');}
+  }
   const [file,type]=resource;
   try {
     const body=await readFile(new URL('./public/'+file,import.meta.url));
