@@ -447,6 +447,31 @@ export function realSpecRows(part){
   if(!part||!compareFields[part.type])return [];
   return compareFields[part.type].map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
 }
+// Filas esenciales de la tarjeta: lo necesario para elegir y comparar a simple
+// vista (compatibilidad, identidad y rendimiento/potencia principales). El resto
+// (dimensiones, EAN, PVP, criterio de la potencia y demás filas secundarias) va
+// en los detalles desplegables de la tarjeta. La comparación sigue mostrando la
+// lista completa.
+const cardFieldKeys={
+  cpu:['socket','cores','threads','tdpW','boostGhz'],
+  gpu:['memory','psuMin','connector','tdpW','boostMhz'],
+  board:['socket','form','memory','dimmSlots','wifi','nvmeSlots'],
+  ram:['memory','capacityGb','moduleCount','testedMt','cas','profiles'],
+  ssd:['capacity','storage'],
+  psu:['watts','efficiency','atxVersion','modular','connectors'],
+  case:['forms','psuForms','maxGpu','maxCooler','driveBays25','driveBays35'],
+  cooler:['sockets','height','ramMax','radiatorClass']
+};
+export function realCardRows(part){
+  if(!part||!compareFields[part.type])return [];
+  const keys=new Set(cardFieldKeys[part.type]);
+  return compareFields[part.type].filter(([,key])=>keys.has(key)).map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
+}
+export function realDetailRows(part){
+  if(!part||!compareFields[part.type])return [];
+  const keys=new Set(cardFieldKeys[part.type]);
+  return compareFields[part.type].filter(([,key])=>!keys.has(key)).map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
+}
 export function realComparison(ids){
   if(!Array.isArray(ids)||ids.length===0||ids.length>realCompareLimit||new Set(ids).size!==ids.length)return null;
   const parts=ids.map(id=>byId.get(id));

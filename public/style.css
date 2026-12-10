@@ -605,6 +605,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-spec-row-wide dt{flex:1 0 100%}
 .real-spec-row-wide dd{text-align:start}
 .real-launch-price-note{display:block;margin-top:6px;color:#8fa6b5;font-size:.74rem;line-height:1.35}
+.real-spec-details{margin-top:6px;border-block-start:1px solid #22313d;padding-block-start:2px}
+.real-spec-details summary{cursor:pointer;color:#9fc6d8;font-size:.8rem;line-height:1.35;padding-block:5px}
+.real-spec-details summary:hover{color:#d7e1e9}
+.real-spec-details summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.real-spec-details .real-spec-grid{margin-top:2px}
 .real-card .real-information{color:#d4e0ea}
 .real-card .real-hint{margin:0;color:#ffb59e}.real-hint:empty{display:none}
 .real-card-foot{display:grid;gap:4px;min-width:0;margin-top:auto;padding-top:8px;border-top:1px solid #3c4d5b}
