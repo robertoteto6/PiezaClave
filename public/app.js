@@ -1,7 +1,7 @@
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.09';
 import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.09';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realSpecRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -10,6 +10,20 @@ const node=(tag,contents='',className='')=>{
   if(className)el.className=className;
   return el;
 };
+function specGridFrom(rows,label){
+  const grid=node('dl','','real-spec-grid');
+  grid.setAttribute('aria-label',label);
+  for(const [rowLabel,value] of rows){
+    const row=node('div','','real-spec-row');
+    if(value!==null&&String(value).length>90)row.classList.add('real-spec-row-wide');
+    row.append(node('dt',rowLabel));
+    const cell=node('dd',value??'No especificado');
+    if(value===null)cell.classList.add('real-spec-missing');
+    row.append(cell);
+    grid.append(row);
+  }
+  return grid;
+}
 function setupRealCatalog(){
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
   const priceDialog=$('#real-price-dialog'), priceRows=$('#real-price-offers'), priceMessage=$('#real-price-message');
@@ -1807,19 +1821,16 @@ function setupRealCatalog(){
       const detail=node('div','','real-card-specs');
       detail.setAttribute('role','group');
       detail.setAttribute('aria-label','Especificaciones');
-      const specGrid=node('dl','','real-spec-grid');
-      specGrid.setAttribute('aria-label','Características técnicas');
-      for(const [label,value] of realSpecRows(part)){
-        const row=node('div','','real-spec-row');
-        if(value!==null&&String(value).length>90)row.classList.add('real-spec-row-wide');
-        row.append(node('dt',label));
-        const cell=node('dd',value??'No especificado');
-        if(value===null)cell.classList.add('real-spec-missing');
-        row.append(cell);
-        specGrid.append(row);
+      detail.append(specGridFrom(realCardRows(part),'Características principales'));
+      const extraRows=realDetailRows(part);
+      if(extraRows.length){
+        const details=node('details','','real-spec-details');
+        details.append(node('summary','Ver todos los detalles'),specGridFrom(extraRows,'Todos los detalles'));
+        if(part.launchPrice)details.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
+        detail.append(details);
+      }else if(part.launchPrice){
+        detail.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
       }
-      detail.append(specGrid);
-      if(part.launchPrice)detail.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
       const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');

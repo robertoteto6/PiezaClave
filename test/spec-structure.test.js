@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import {realProducts,realSpecRows,realComparison} from '../public/real-catalog.js';
+import {realProducts,realSpecRows,realCardRows,realDetailRows,realComparison} from '../public/real-catalog.js';
 
 // Lista fija de características por categoría. Es el contrato: si cambia la lista,
 // hay que cambiar este test a propósito, no por accidente.
@@ -21,6 +21,22 @@ const exampleIds={
   ram:'kingston-fury-renegade-64-3200',ssd:'samsung-990-pro-2tb',psu:'corsair-rm750e-2025',
   case:'hyte-y60-white',cooler:'arctic-liquid-freezer-iii-240-black'
 };
+// Filas esenciales de la tarjeta: lo necesario para elegir y comparar a simple
+// vista. El resto (dimensiones, EAN, PVP, criterio de la potencia y demás filas
+// secundarias) va en los detalles desplegables. Es el contrato: si cambia el
+// reparto, hay que cambiar este test a propósito, no por accidente.
+const expectedCardLabels={
+  cpu:['Zócalo','Núcleos','Hilos','TDP','Frecuencia boost'],
+  gpu:['Memoria','Potencia de fuente publicada','Conector de alimentación','TDP/TBP','Frecuencia boost'],
+  board:['Zócalo','Formato','Tipo de memoria','Ranuras de RAM','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas'],
+  ram:['Tipo de memoria','Capacidad del kit','Módulos','Velocidad del perfil','Latencia CAS del perfil','Perfiles publicados'],
+  ssd:['Capacidad nominal','Interfaz y formato'],
+  psu:['Potencia nominal','Conectores de gráfica','Eficiencia 80 PLUS','Versión ATX','Modularidad'],
+  case:['Formatos de placa','Formatos de fuente','Longitud máxima de gráfica','Altura máxima de disipador','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas'],
+  cooler:['Zócalos documentados','Altura de disipador de aire de serie','RAM máxima de serie','Clase nominal de radiador']
+};
+const expectedDetailLabels=Object.fromEntries(Object.entries(expectedLabels)
+  .map(([type,labels])=>[type,labels.filter(label=>!expectedCardLabels[type].includes(label))]));
 
 test('cada categoría tiene una lista fija y ordenada de características',()=>{
   for(const [type,labels] of Object.entries(expectedLabels)){
@@ -36,6 +52,26 @@ test('todas las fichas devuelven la lista fija sin valores vacíos',()=>{
     assert.equal(rows.length,expectedLabels[part.type].length,part.id);
     assert.equal(new Set(rows.map(([label])=>label)).size,rows.length,part.id);
     for(const [label,value] of rows)assert.ok(value===null||(typeof value==='string'&&value.length>0),part.id+' · '+label);
+  }
+});
+
+test('la tarjeta muestra solo las filas esenciales y los detalles el resto',()=>{
+  for(const [type,labels] of Object.entries(expectedCardLabels)){
+    const part=realProducts.find(p=>p.id===exampleIds[type]);
+    assert.ok(part,exampleIds[type]);
+    assert.deepEqual(realCardRows(part).map(([label])=>label),labels,type);
+    assert.deepEqual(realDetailRows(part).map(([label])=>label),expectedDetailLabels[type],type);
+  }
+  for(const part of realProducts){
+    const card=realCardRows(part), details=realDetailRows(part), full=realSpecRows(part);
+    assert.equal(card.length+details.length,full.length,part.id);
+    assert.deepEqual(
+      [...card.map(([label])=>label),...details.map(([label])=>label)].sort(),
+      full.map(([label])=>label).sort(),part.id);
+    for(const rows of [card,details]){
+      assert.equal(new Set(rows.map(([label])=>label)).size,rows.length,part.id);
+      for(const [label,value] of rows)assert.ok(value===null||(typeof value==='string'&&value.length>0),part.id+' · '+label);
+    }
   }
 });
 
@@ -123,7 +159,7 @@ function init(context){
   });
   return dom;
 }
-test('la tarjeta muestra la misma lista fija que el modelo, con el dato ausente como no especificado',async t=>{
+test('la tarjeta muestra solo las filas esenciales y los detalles el resto, con el dato ausente como no especificado',async t=>{
   const dom=init(t);
   localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
   await import('../public/app.js');
@@ -133,21 +169,27 @@ test('la tarjeta muestra la misma lista fija que el modelo, con el dato ausente 
     ram:'KF432C16RB12K4/64',ssd:'MZ-V9P2T0BW',psu:'CP-9020295-EU',
     case:'CS-HYTE-Y60-WW',cooler:'ACFRE00134A'
   };
-  for(const [type,reference] of Object.entries(references)){
-    search.value=reference;
-    search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-    const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.querySelector('.real-card-reference').textContent.split(' · ')[0]===reference);
-    assert.equal(cards.length,1,reference);
-    const grid=cards[0].querySelector('.real-spec-grid');
-    assert.ok(grid,reference);
-    const rows=[...grid.querySelectorAll('.real-spec-row')];
-    assert.deepEqual(rows.map(row=>row.querySelector('dt').textContent),expectedLabels[type],type);
+  const checkRows=(rows,labels,reference)=>{
+    assert.deepEqual(rows.map(row=>row.querySelector('dt').textContent),labels,reference);
     for(const row of rows){
       const dd=row.querySelector('dd');
       assert.ok(dd.textContent.length>0,reference+' · '+row.querySelector('dt').textContent);
       if(dd.classList.contains('real-spec-missing'))assert.equal(dd.textContent,'No especificado');
       if(dd.textContent==='No aplica')assert.equal(dd.classList.contains('real-spec-missing'),false,reference+' · '+row.querySelector('dt').textContent);
     }
+  };
+  for(const [type,reference] of Object.entries(references)){
+    search.value=reference;
+    search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+    const cards=[...document.querySelectorAll('#real-parts .real-card')]
+      .filter(card=>card.querySelector('.real-card-reference').textContent.split(' · ')[0]===reference);
+    assert.equal(cards.length,1,reference);
+    const grid=cards[0].querySelector('.real-card-specs > .real-spec-grid');
+    assert.ok(grid,reference);
+    checkRows([...grid.querySelectorAll('.real-spec-row')],expectedCardLabels[type],reference);
+    const details=cards[0].querySelector('.real-spec-details');
+    assert.ok(details,reference);
+    assert.equal(details.querySelector('summary').textContent,'Ver todos los detalles',reference);
+    checkRows([...details.querySelectorAll('.real-spec-grid .real-spec-row')],expectedDetailLabels[type],reference);
   }
 });
