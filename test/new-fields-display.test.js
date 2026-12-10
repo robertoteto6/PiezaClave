@@ -16,34 +16,40 @@ function init(context){
   });
   return dom;
 }
-test('la ficha muestra PVP de lanzamiento, EAN y potencia solo cuando existen',async t=>{
+test('la ficha muestra la lista fija de características con el dato que falta como no especificado',async t=>{
   const dom=init(t);
   localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
   await import('../public/app.js');
   const q=s=>document.querySelector(s);
   const search=q('#real-search');
-  const cardFor=reference=>{
+  const specRowsFor=reference=>{
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
     const cards=[...document.querySelectorAll('#real-parts .real-card')]
       .filter(card=>card.querySelector('.real-card-reference').textContent.includes(reference));
     assert.equal(cards.length,1,reference);
-    return cards[0];
+    const rows=new Map([...cards[0].querySelectorAll('.real-spec-grid .real-spec-row')]
+      .map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]));
+    return {card:cards[0],rows};
   };
-  const y60=cardFor('CS-HYTE-Y60-WW');
-  assert.match(y60.querySelector('.real-launch-price').textContent,/PVP oficial de lanzamiento: 199,99\sUS\$ \(2022\) · Precio de salida del fabricante, no una oferta actual\./);
-  assert.equal(y60.querySelector('.real-ean'),null);
-  assert.equal(y60.querySelector('.real-power'),null);
-  assert.equal(y60.querySelector('.real-price-state').textContent,'Sin precio verificado');
-  const fractal=cardFor('FD-C-DEF7C-05');
-  assert.equal(fractal.querySelector('.real-launch-price'),null);
-  assert.match(fractal.querySelector('.real-ean').textContent,/EAN: 7340172702764/);
-  const xeon=cardFor('W-3275');
-  assert.equal(xeon.querySelector('.real-launch-price'),null);
-  assert.equal(xeon.querySelector('.real-ean'),null);
-  assert.equal(xeon.querySelector('.real-power').textContent,'TDP 205 W · 28 núcleos / 56 hilos · Boost hasta 4,6 GHz');
-  const psu=cardFor('MPX-A503-AFAG-EG');
-  assert.equal(psu.querySelector('.real-launch-price'),null);
-  assert.equal(psu.querySelector('.real-ean'),null);
-  assert.equal(psu.querySelector('.real-power').textContent,'80 PLUS Gold · ATX 3.1 · Modular');
+  const y60=specRowsFor('CS-HYTE-Y60-WW');
+  assert.match(y60.rows.get('PVP oficial de lanzamiento'),/199,99\sUS\$ \(2022\)/);
+  assert.equal(y60.rows.get('EAN'),'No especificado');
+  assert.match(y60.card.querySelector('.real-launch-price-note').textContent,/Precio de salida del fabricante, no una oferta actual\./);
+  assert.equal(y60.card.querySelector('.real-price-state').textContent,'Sin precio verificado');
+  const fractal=specRowsFor('FD-C-DEF7C-05');
+  assert.equal(fractal.rows.get('EAN'),'7340172702764');
+  assert.equal(fractal.rows.get('PVP oficial de lanzamiento'),'No especificado');
+  assert.equal(fractal.card.querySelector('.real-launch-price-note'),null);
+  const xeon=specRowsFor('W-3275');
+  assert.equal(xeon.rows.get('TDP'),'205 W');
+  assert.equal(xeon.rows.get('Núcleos'),'28');
+  assert.equal(xeon.rows.get('Hilos'),'56');
+  assert.equal(xeon.rows.get('Frecuencia boost'),'4,6 GHz');
+  assert.equal(xeon.rows.get('EAN'),'No especificado');
+  const psu=specRowsFor('MPX-A503-AFAG-EG');
+  assert.equal(psu.rows.get('Eficiencia 80 PLUS'),'80 PLUS Gold');
+  assert.equal(psu.rows.get('Versión ATX'),'3.1');
+  assert.equal(psu.rows.get('Modularidad'),'Modular');
+  assert.equal(psu.rows.get('EAN'),'No especificado');
 });

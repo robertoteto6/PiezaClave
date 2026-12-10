@@ -1,7 +1,7 @@
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.09';
 import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.09';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,formatLaunchPrice,powerLineForPart} from './real-catalog.js?v=3.09';
+import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realSpecRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1078,7 +1078,7 @@ function setupRealCatalog(){
       body.append(row);
     }
     for(const [label,values] of data.rows){
-      if(differences.checked&&data.parts.length>1&&values.every(value=>value!==null&&value===values[0]))continue;
+      if(differences.checked&&data.parts.length>1&&(values.every(value=>value===null)||values.every(value=>value!==null&&value===values[0])))continue;
       appendRow(label,values);
     }
     appendRow('Con mi montaje actual',data.parts.map(part=>{
@@ -1808,10 +1808,19 @@ function setupRealCatalog(){
       detail.setAttribute('role','group');
       detail.setAttribute('aria-label','Especificaciones');
       detail.append(node('p',part.summary));
-      if(part.launchPrice)detail.append(node('small','PVP oficial de lanzamiento: '+formatLaunchPrice(part.launchPrice)+' · Precio de salida del fabricante, no una oferta actual.','real-launch-price'));
-      if(part.ean)detail.append(node('small','EAN: '+part.ean,'real-ean'));
-      const powerLine=powerLineForPart(part);
-      if(powerLine)detail.append(node('small',powerLine,'real-power'));
+      const specGrid=node('dl','','real-spec-grid');
+      specGrid.setAttribute('aria-label','Características técnicas');
+      for(const [label,value] of realSpecRows(part)){
+        const row=node('div','','real-spec-row');
+        if(value!==null&&String(value).length>90)row.classList.add('real-spec-row-wide');
+        row.append(node('dt',label));
+        const cell=node('dd',value??'No especificado');
+        if(value===null)cell.classList.add('real-spec-missing');
+        row.append(cell);
+        specGrid.append(row);
+      }
+      detail.append(specGrid);
+      if(part.launchPrice)detail.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
       const source=node('a','Ficha oficial');
       source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');

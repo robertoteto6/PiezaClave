@@ -382,7 +382,12 @@ function comparisonField(part,key){
   if(Object.hasOwn(radiatorPositionLabels,key))return spec?.radiatorMounts?.[key]?.map(size=>size+' mm');
   if(key==='ean')return part.ean;
   if(key==='launchPrice')return formatLaunchPrice(part.launchPrice);
+  if(key==='modular'&&spec?.modular)return {modular:'Modular','semi-modular':'Semi-modular','no modular':'No modular'}[spec.modular]??spec.modular;
   return spec?.[key];
+}
+export function realSpecRows(part){
+  if(!part||!compareFields[part.type])return [];
+  return compareFields[part.type].map(([label,key,unit])=>[label,compareValue(comparisonField(part,key),unit)]);
 }
 export function realComparison(ids){
   if(!Array.isArray(ids)||ids.length===0||ids.length>realCompareLimit||new Set(ids).size!==ids.length)return null;
@@ -394,7 +399,7 @@ export function realComparison(ids){
     ['Año de lanzamiento',parts.map(part=>compareValue(part.year))],
     ...compareFields[type].map(([label,key,unit])=>[label,parts.map(part=>compareValue(comparisonField(part,key),unit))]),
     ['Resumen de la ficha',parts.map(part=>part.summary)]
-  ].filter(([,values])=>values.some(value=>value!==null));
+  ];
   return {type,parts,rows};
 }
 export function realShoppingList(selection){
