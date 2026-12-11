@@ -1,7 +1,10 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {featuredParts,componentPath} from './public/featured-parts.js';
 const resources = new Map([
+  ['/componentes/',['componentes/index.html','text/html']],
+  ...featuredParts.map(id=>[componentPath(id),['componentes/'+id+'.html','text/html']]),
   ['/torre.webp',['torre.webp','image/webp']], ['/piezas.webp',['piezas.webp','image/webp']],
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
@@ -9,7 +12,7 @@ const resources = new Map([
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
   ['/404.html',['404.html','text/html']],
-  ...['app','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','featured-parts','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
 export const server = createServer(async (req, res)=>{
   const resource=resources.get(req.url?.split('?')[0]);

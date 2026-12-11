@@ -85,3 +85,39 @@ test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', as
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('cada ficha del directorio se sirve sin JavaScript y enlaza su modelo y comparaciones',async ()=>{
+  const {featuredParts,componentPath}=await import('../public/featured-parts.js');
+  const {realProducts,realPresets,parseRealCompareCode,realCompareParam}=await import('../public/real-catalog.js');
+  const sitemap=await read('public/sitemap.xml');
+  const directory=await read('public/componentes/index.html');
+  for(const id of Object.values(realPresets).flatMap(Object.values))assert.ok(featuredParts.includes(id),id);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const base='http://127.0.0.1:'+server.address().port;
+    assert.equal(await (await fetch(base+'/componentes/')).text(),directory);
+    assert.equal((await fetch(base+'/componentes/no-existe')).status,404);
+    for(const id of featuredParts){
+      const path=componentPath(id),part=realProducts.find(p=>p.id===id);
+      assert.ok(directory.includes('href="'+path+'"'));
+      assert.ok(sitemap.includes('<loc>'+site+path+'</loc>'));
+      const response=await fetch(base+path);
+      assert.equal(response.status,200);
+      const html=await response.text();
+      const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+      assert.equal(data.url,site+path);
+      assert.equal(data.identifier,part.reference);
+      assert.equal(data.name,part.brand+' '+part.model);
+      assert.ok(html.includes('rel="canonical" href="'+data.url+'"'));
+      assert.ok(html.includes('href="/?pieza='+id+'#catalogo-real"'));
+      assert.ok(!data.offers&&!data.aggregateRating);
+      const links=[...html.matchAll(/class="part-compare" href="([^"]+)"/g)];
+      assert.ok(links.length);
+      for(const [,link] of links){
+        const ids=parseRealCompareCode(new URL(link,site).searchParams.get(realCompareParam));
+        assert.equal(ids[0],id);
+        assert.ok(featuredParts.includes(ids[1]));
+      }
+    }
+  }finally{await new Promise(resolve=>server.close(resolve));}
+});

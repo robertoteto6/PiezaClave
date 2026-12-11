@@ -22,6 +22,7 @@ const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
   .replace(/  <link rel="preload" [^>]+>/g,'')
+  .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')
   .replace(cssTag,()=>'<style>'+portableCss+'</style>')
   .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');

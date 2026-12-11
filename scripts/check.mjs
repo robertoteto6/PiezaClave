@@ -14,4 +14,5 @@ for(const dir of ['public','lib','test','scripts']){
 }
 run(['--check','server.mjs']);
 run(['scripts/catalog-coverage.mjs','--check']);
+run(['scripts/component-pages.mjs']);
 run(['--test']);

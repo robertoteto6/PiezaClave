@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.12 - 11 de diciembre de 2026
+
+- Índice y 50 fichas técnicas con rutas propias, especificaciones, comparaciones y acceso al configurador.
+- Se comprueba que las fichas y el mapa del sitio estén al día con el catálogo.
+
 ## v3.11 - 11 de diciembre de 2026
 
 - Nueva portada, tarjetas con ilustraciones por categoría y revisión visual del catálogo en móvil y escritorio.

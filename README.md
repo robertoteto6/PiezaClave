@@ -44,3 +44,7 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 5. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.
 
 [Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
+
+## Directorio de fichas
+
+Las rutas de `/componentes/` se generan desde `public/featured-parts.js` y los datos del catálogo. Para publicar otra referencia, añade su ID a la selección y ejecuta `npm run fichas`. Incluye los HTML generados y el sitemap en el mismo cambio. Conserva los ID publicados para que los enlaces sigan funcionando. La comprobación `npm run check` detecta cambios pendientes de regenerar. El servidor local admite las mismas URL sin extensión que Cloudflare Pages.
