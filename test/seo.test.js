@@ -63,7 +63,7 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
 
 test('el sitemap lleva la fecha de la última fusión a main', async () => {
   const sitemap = await read('public/sitemap.xml');
-  assert.match(sitemap, /<lastmod>2026-12-10<\/lastmod>/);
+  assert.match(sitemap, /<lastmod>2026-12-11<\/lastmod>/);
 });
 
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
