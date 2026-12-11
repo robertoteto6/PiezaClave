@@ -972,7 +972,7 @@ test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen f
     if(spec.threads!==undefined)assert.ok(Number.isInteger(spec.threads)&&spec.threads>0,part.id);
     if(spec.cores!==undefined)assert.ok(Number.isInteger(spec.cores)&&spec.cores>0,part.id);
     if(spec.efficiency!==undefined)assert.ok(['80 PLUS','80 PLUS Bronze','80 PLUS Silver','80 PLUS Gold','80 PLUS Platinum','80 PLUS Titanium'].includes(spec.efficiency),part.id);
-    if(spec.atxVersion!==undefined)assert.ok(['2.4','2.52','3.0','3.1'].includes(spec.atxVersion),part.id);
+    if(spec.atxVersion!==undefined)assert.ok(['2.31','2.32','2.4','2.41','2.52','3.0','3.1'].includes(spec.atxVersion),part.id);
     if(spec.modular!==undefined)assert.ok(['modular','semi-modular','no modular'].includes(spec.modular),part.id);
   }
   assert.ok(realProducts.some(part=>part.launchPrice));
