@@ -867,3 +867,14 @@ footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding
 .real-price-offer dd{margin:0;color:var(--mint);font-weight:700}
 .real-price-offer a{font-weight:750;color:var(--mint)}
 .real-price-offer span,.real-price-offer small,.real-price-offer dt{color:var(--sub);font-size:.84rem}
+
+.build-start { display:flex; flex-wrap:wrap; gap:.6rem; margin-block:1rem; }
+.build-start .button { min-height:44px; flex:0 1 auto; text-align:center; }
+#start-confirm { max-width:min(26rem,90vw); padding:1.25rem; border:1px solid #536e7c; border-radius:1rem; background:#192732; color:#edf4fa; }
+#start-confirm::backdrop { background:#060b10cc; }
+#start-confirm p { line-height:1.5; margin-block:.8rem; }
+#start-confirm .build-start { justify-content:flex-end; margin-bottom:0; }
+#real-presets-title { scroll-margin-top:1rem; }
+@media(max-width:540px) {
+  .build-start .button { flex:1 1 auto; padding-inline:.55rem; font-size:.875rem; }
+}

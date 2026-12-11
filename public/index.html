@@ -37,8 +37,8 @@
   "description": "Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje."
 }
   </script>
-  <link rel="stylesheet" href="/style.css?v=3.09">
-  <script type="module" src="/app.js?v=3.09"></script>
+  <link rel="stylesheet" href="/style.css?v=3.10">
+  <script type="module" src="/app.js?v=3.10"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -73,6 +73,21 @@
               <a class="real-builder-check" href="#real-build-title" aria-label="Revisar montaje">Revisar</a>
             </div>
           </div>
+          <div class="build-start">
+            <button type="button" class="button" id="start-empty">Montar desde cero</button>
+            <a class="button muted" href="#real-presets-title">Ver ejemplos</a>
+            <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
+          </div>
+          <dialog id="start-confirm" aria-labelledby="start-title">
+            <form method="dialog">
+              <h2 id="start-title">¿Empezar desde cero?</h2>
+              <p>Se quitarán las piezas actuales. Los montajes guardados se conservarán.</p>
+              <div class="build-start">
+                <button class="button muted" autofocus>Cancelar</button>
+                <button class="button" value="empty">Vaciar montaje</button>
+              </div>
+            </form>
+          </dialog>
           <div class="real-builder-parts-head">
             <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
           </div>
@@ -98,7 +113,7 @@
             </div>
           </div>
           <div class="real-builder-presets">
-            <h2 id="real-presets-title">Montajes de ejemplo</h2>
+            <h2 id="real-presets-title" tabindex="-1">Montajes de ejemplo</h2>
             <details class="real-preset-preview" id="real-preset-preview" hidden>
               <summary id="real-preset-preview-toggle" aria-labelledby="real-preset-preview-label" aria-describedby="real-preset-preview-hint">
                 <svg class="real-preset-preview-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></svg>
@@ -591,7 +606,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.09 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v3.10 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>

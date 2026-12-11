@@ -1,9 +1,9 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.09';
-import gpuData from './real-gpu-data.js?v=3.09';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.09';
-import enclosureData from './real-enclosure-data.js?v=3.09';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.09';
+import cpuData from './real-cpu-data.js?v=3.10';
+import gpuData from './real-gpu-data.js?v=3.10';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.10';
+import enclosureData from './real-enclosure-data.js?v=3.10';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.10';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -56,9 +56,11 @@ export const realPresets={
 };
 const byId=new Map(realProducts.map(p=>[p.id,p]));
 export const realBrands=[...new Set(realProducts.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'es'));
+// Marca explícita para las categorías sin elegir. Los campos ausentes siguen siendo inválidos.
+export const emptySlot='-';
 export function normalizeRealSelection(value){
   return Object.fromEntries(Object.entries(realStarter).map(([type,fallback])=>{
-    const id=value?.[type];const part=byId.get(id);return [type,part?.type===type&&!part.browseOnly?id:fallback];
+    const id=value?.[type];const part=byId.get(id);return [type,id===emptySlot||(part?.type===type&&!part.browseOnly)?id:fallback];
   }));
 }
 export function gpuPowerEvidence(connector,psu){
@@ -486,13 +488,14 @@ export function realComparison(ids){
 }
 export function realShoppingList(selection){
   const safe=normalizeRealSelection(selection);
-  const items=Object.values(safe).map(id=>byId.get(id));
+  const items=Object.values(safe).map(id=>byId.get(id)).filter(Boolean);
   const {issues,warnings}=realChecks(safe);
   const bios=realBiosEvidence(safe);
   return [
     'PiezaClave · Lista de componentes reales',
     'Sin precios ni disponibilidad de tiendas.',
     '',
+    ...(items.length<realBuildTypes.length?['Montaje incompleto · '+items.length+' de '+realBuildTypes.length+' piezas.']:[]),
     ...items.flatMap(p=>['- '+p.brand+' '+p.model+' · '+p.reference,'  '+p.source]),
     '',
     ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Sin conflictos en las comprobaciones básicas.']),
@@ -608,6 +611,7 @@ export function parseRealBuildCode(code){
   const [version,...ids]=code.split('.');
   if(version!=='1'||ids.length!==realBuildTypes.length)return null;
   for(const [index,type] of realBuildTypes.entries()){
+    if(ids[index]===emptySlot)continue;
     const part=byId.get(ids[index]);
     if(part?.type!==type||part.browseOnly)return null;
   }

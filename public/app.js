@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.09';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.09';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.10';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.10';
 
-import {realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.09';
+import {emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.10';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -46,11 +46,11 @@ function setupRealCatalog(){
     return element;
   }
   function showBuildPrices(now=Date.now()){
-    const {count,covered,shippingPending,missing,subtotal}=summarizeBuildPrices(Object.keys(categories).map(type=>realById.get(chosen[type])),undefined,now);
+    const {count,covered,shippingPending,missing,subtotal}=summarizeBuildPrices(Object.keys(categories).map(type=>realById.get(chosen[type])).filter(Boolean),undefined,now);
     const unavailable=shippingPending===0&&covered===0;
-    const complete=covered===count&&count>0;
+    const complete=covered===count&&count===Object.keys(categories).length;
     const heading=covered===0?'Total no disponible.':(complete?'Estimación del montaje: ':'Subtotal verificado: ')+eur.format(subtotal/100)+'.';
-    const details=unavailable?['No hay precios verificados para las piezas de este montaje.']:['Con coste completo: '+covered+' de '+count+' piezas.'];
+    const details=!count?['Elige tu primera pieza para empezar.']:unavailable?['No hay precios verificados para las piezas de este montaje.']:['Con coste completo: '+covered+' de '+count+' piezas.'];
     if(shippingPending)details.push('Con envío por confirmar: '+shippingPending+'.');
     if(missing&&!unavailable)details.push('Sin oferta: '+missing+'.');
     if(covered)details.push('España peninsular. Suma de ofertas por pieza con IVA y envío individual; no es un precio de carrito.');
@@ -269,9 +269,28 @@ function setupRealCatalog(){
   const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
   const fileUndo=$('#real-file-undo'), fileStatus=$('#real-file-status');
   let previousFileLoad=null;
+  const startEmpty=$('#start-empty'), undoEmpty=$('#undo-empty'), confirmStart=$('#start-confirm');
+  let beforeEmpty=null;
+  startEmpty.addEventListener('click',()=>{
+    confirmStart.returnValue='';
+    confirmStart.showModal();
+  });
+  confirmStart.addEventListener('close',()=>{
+    if(confirmStart.returnValue!=='empty')return;
+    const previous=chosen;
+    setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])));
+    beforeEmpty=previous;
+    undoEmpty.hidden=false;
+    $('#real-slot-cpu').focus();
+  });
+  undoEmpty.addEventListener('click',()=>{
+    if(beforeEmpty)setSelection(beforeEmpty);
+    startEmpty.focus();
+  });
   function setSelection(next,fromCard=null,fromComparison=false){
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
+      beforeEmpty=null;undoEmpty.hidden=true;
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       previousSharedLoad=null;
@@ -300,7 +319,7 @@ function setupRealCatalog(){
     if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
-  const partName=part=>part.brand+' '+part.model;
+  const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
   coverage.hidden=false;
@@ -329,7 +348,7 @@ function setupRealCatalog(){
   }
   function incomingBuildPartNote(type,incomingId){
     const current=realById.get(chosen[type]);
-    return incomingId===current.id?'Sin cambios':'Ahora: '+partName(current)+' · '+current.reference;
+    return incomingId===chosen[type]?'Sin cambios':'Ahora: '+partName(current)+(current?' · '+current.reference:'');
   }
   function showSharedDifferences(){
     const label=incomingBuildChangeLabel(sharedBuild);
@@ -340,16 +359,17 @@ function setupRealCatalog(){
       const part=realById.get(sharedBuild[type]);
       const item=node('li');
       item.append(node('strong',categoryLabel),node('span',partName(part)));
-      if(part.reference!==part.model)item.append(node('small',part.reference,'subtle'));
-      item.append(node('small',incomingBuildPartNote(type,part.id),'subtle'));
+      if(part&&part.reference!==part.model)item.append(node('small',part.reference,'subtle'));
+      item.append(node('small',incomingBuildPartNote(type,sharedBuild[type]),'subtle'));
       return item;
     }));
   }
   $('#real-output-share').hidden=buildCopy.hidden=!catalogBuildUrl(chosen,location.href);
   if(sharedCodes.length){
     sharedPanel.hidden=false;
+    const sharedCount=sharedBuild&&realChecks(sharedBuild).count;
     sharedDescription.textContent=sharedBuild
-      ?'Este enlace contiene un montaje de 8 piezas. Cárgalo solo si quieres reemplazar tu selección actual en este navegador.'
+      ?'Este enlace contiene un montaje de '+sharedCount+(sharedCount===1?' pieza':' piezas')+'. Cárgalo solo si quieres reemplazar tu selección actual en este navegador.'
       :'Este enlace no contiene un montaje válido. Tu selección no ha cambiado.';
     if(sharedBuild){
       sharedLoad.hidden=false;sharedPreview.hidden=false;
@@ -358,7 +378,7 @@ function setupRealCatalog(){
       const {issues,warnings}=realChecks(sharedBuild);
       const evidence=$('#real-shared-evidence');
       evidence.append(node('strong',issues.length?'Incompatibilidades en el montaje del enlace':
-        warnings.length?'Datos por comprobar en el montaje del enlace':'Sin conflictos en las comprobaciones básicas del enlace'));
+        warnings.length?'Datos por comprobar en el montaje del enlace':sharedCount<Object.keys(categories).length?'Montaje incompleto':'Sin conflictos en las comprobaciones básicas del enlace'));
       if(issues.length||warnings.length){
         const list=node('ul');
         list.append(...[...issues,...warnings].map(note=>node('li',note)));
@@ -515,7 +535,7 @@ function setupRealCatalog(){
         const column=node('div','','real-diff-side');
         column.dataset.side=side;
         const value=node('dd',partName(part));
-        if(part.reference!==part.model)value.append(node('small',part.reference,'subtle'));
+        if(part&&part.reference!==part.model)value.append(node('small',part.reference,'subtle'));
         column.append(node('dt',side+' · '+choice.shortName),value);
         pair.append(column);
       }
@@ -702,12 +722,13 @@ function setupRealCatalog(){
       }
       const full=node('details','','real-saved-parts');
       full.open=expanded.has(entry.name);
-      const disclosure=node('summary','Ver las 8 piezas');
-      disclosure.setAttribute('aria-label','Ver las 8 piezas de '+entry.name);
+      const disclosure=node('summary',Object.values(state).includes(emptySlot)?'Ver montaje incompleto':'Ver las 8 piezas');
+      disclosure.setAttribute('aria-label',disclosure.textContent+' de '+entry.name);
       const list=node('dl','','real-saved-parts-list');
       for(const [type,label] of Object.entries(categories)){
         const part=realById.get(state[type]), name=partName(part);
         const row=node('div'), term=node('dt',label), value=node('dd');
+        if(!part){value.textContent=name;row.append(term,value);list.append(row);continue;}
         const official=node('a',name);
         official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
         official.setAttribute('aria-label','Ficha oficial de '+name+' (abre otra pestaña)');
@@ -861,7 +882,10 @@ function setupRealCatalog(){
   });
   function showReplacementCompare(){
     if(!replacementType||category.value!==replacementType)return;
-    const part=realById.get(chosen[replacementType]), active=compareIds.includes(part.id);
+    const part=realById.get(chosen[replacementType]);
+    replacementCompare.parentElement.hidden=!part;
+    if(!part)return;
+    const active=compareIds.includes(part.id);
     const restriction=compareRestriction(part);
     replacementCompare.setAttribute('aria-pressed',String(active));
     replacementCompare.setAttribute('aria-disabled',String(Boolean(restriction)));
@@ -929,8 +953,8 @@ function setupRealCatalog(){
       return;
     }
     const part=realById.get(chosen[replacementType]), model=partName(part);
-    if(replacementReference.textContent!==part.reference)replacementReference.textContent=part.reference;
-    const title='Cambiar pieza: '+categories[replacementType];
+    setText(replacementReference,part?.reference??'');
+    const title=(part?'Cambiar pieza: ':'Elegir pieza: ')+categories[replacementType];
     if(replacementTitle.textContent!==title)replacementTitle.textContent=title;
     if(replacementCurrent.textContent!==model)replacementCurrent.textContent=model;
     replacementUndo.hidden=replacementReview.hidden=!lastSwap;
@@ -1383,7 +1407,9 @@ function setupRealCatalog(){
     for(const change of buildSlots.querySelectorAll('.real-slot')){
       const type=change.dataset.type;
       const model=partName(realById.get(chosen[type]));
+      const empty=chosen[type]===emptySlot;
       change.querySelector('.real-slot-model').textContent=model;
+      setText(change.querySelector('.real-slot-change-copy'),empty?'Añadir':'Cambiar');
       const review=change.nextElementSibling;
       const status=review.firstElementChild;
       const targets=slotReviewTargets.get(type)??[];
@@ -1408,7 +1434,7 @@ function setupRealCatalog(){
       setText(change.querySelector('.real-slot-resume-copy'),resumePage?'Ver pág. '+page:'Ver alternativas');
       if(replacing)change.setAttribute('aria-current','true');
       else change.removeAttribute('aria-current');
-      change.setAttribute('aria-label','Cambiar '+categories[type]+': '+model+(resumePage?' · Ver página '+page+' de alternativas':replacing?' · Ver alternativas':''));
+      change.setAttribute('aria-label',(empty?'Añadir ':'Cambiar ')+categories[type]+': '+model+(resumePage?' · Ver página '+page+' de alternativas':replacing?' · Ver alternativas':''));
     }
   }
   function reviewItemId(kind,index){
@@ -1450,7 +1476,9 @@ function setupRealCatalog(){
       button.setAttribute('aria-pressed',String(active));
       button.querySelector('.real-preset-current').hidden=!active;
     }
-    const identity=activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado.';
+    const filled=Object.values(chosen).filter(id=>id!==emptySlot).length;
+    startEmpty.hidden=!filled;
+    const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas':activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado.';
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     if(presetPreview.open)showPresetPreview();
     markCurrentRealSaved();
@@ -1474,14 +1502,15 @@ function setupRealCatalog(){
       const part=realById.get(chosen[type]);
       const row=node('li','','real-summary-row');
       const info=node('div','','real-summary-info');
-      info.append(node('span',label,'real-summary-category'),node('strong',partName(part),'real-summary-model'),
-        node('small',part.reference,'subtle real-summary-reference'),priceStateNode(part));
+      info.append(node('span',label,'real-summary-category'),node('strong',partName(part),'real-summary-model'));
+      if(part)info.append(node('small',part.reference,'subtle real-summary-reference'),priceStateNode(part));
       const actions=node('div','','real-summary-actions');
-      const alternatives=node('button','Buscar alternativas','button muted real-summary-alternatives');
+      const alternatives=node('button',part?'Buscar alternativas':'Añadir pieza','button muted real-summary-alternatives');
       alternatives.type='button';
       alternatives.id='real-summary-alternatives-'+type;
-      alternatives.setAttribute('aria-label','Buscar alternativas para '+label);
+      alternatives.setAttribute('aria-label',(part?'Buscar alternativas para ':'Añadir ')+label);
       alternatives.addEventListener('click',event=>browseAlternatives(type,event,{fromSummary:true}));
+      if(!part){actions.append(alternatives);row.append(info,actions);return row;}
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
       official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
@@ -1491,17 +1520,18 @@ function setupRealCatalog(){
     }));
     const {issues,warnings,count}=current;
     const health=$('#real-builder-health');
-    const summary=reviewCountLabel(issues,warnings);
-    health.dataset.level=issues.length?'issue':warnings.length?'pending':'ok';
+    const incomplete=count<Object.keys(categories).length;
+    const summary=incomplete&&!issues.length&&!warnings.length?'Montaje incompleto':reviewCountLabel(issues,warnings);
+    health.dataset.level=issues.length?'issue':warnings.length||incomplete?'pending':'ok';
     if(health.textContent!==summary)health.textContent=summary;
     const dockState=$('#real-dock-state');
     dockState.dataset.level=health.dataset.level;
     if(dockState.textContent!==summary)dockState.textContent=summary;
     const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
-      warnings.length?'Quedan datos por comprobar.':'Sin conflictos en las comprobaciones básicas.';
+      warnings.length?'Quedan datos por comprobar.':incomplete?'Montaje incompleto.':'Sin conflictos en las comprobaciones básicas.';
     const status=node('p',label,'real-check-label');
     const headline=node('div','','real-check-head');
-    const icon=node('span',issues.length?'!':warnings.length?'?':'✓','real-check-icon');
+    const icon=node('span',issues.length?'!':warnings.length||incomplete?'?':'✓','real-check-icon');
     icon.setAttribute('aria-hidden','true');
     headline.append(icon,status);
     const categoryCount=Object.keys(categories).length;
@@ -2118,12 +2148,12 @@ function setupRealCatalog(){
     $('#real-file-differences').textContent=incomingBuildChangeLabel(fileSelection);
     fileParts.replaceChildren(...entries.map(([type,label])=>{
       const part=realById.get(fileSelection[type]);
-      const item=node('li',label+': '+partName(part)+' · '+part.reference);
-      item.append(node('small',incomingBuildPartNote(type,part.id),'subtle real-file-part-note'));
+      const item=node('li',label+': '+partName(part)+(part?' · '+part.reference:''));
+      item.append(node('small',incomingBuildPartNote(type,fileSelection[type]),'subtle real-file-part-note'));
       return item;
     }));
     const checks=realChecks(fileSelection);
-    $('#real-file-checks').textContent=reviewCountLabel(checks.issues,checks.warnings)+'.';
+    $('#real-file-checks').textContent=(checks.count<Object.keys(categories).length?'Montaje incompleto. ':'')+reviewCountLabel(checks.issues,checks.warnings)+'.';
   }
   fileFilter.addEventListener('change',()=>{if(fileSelection)showFilePreview();});
   fileChoose.addEventListener('click',()=>fileInput.click());

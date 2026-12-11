@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.10 - 11 de diciembre de 2026
+
+- Permite empezar desde cero, recuperar el montaje anterior y guardar o compartir selecciones incompletas.
+- Acceso directo a los ejemplos desde la cabecera del montaje.
+
 ## v3.09 - 9 de diciembre de 2026
 
 - Si un filtro técnico deja la búsqueda sin resultados, puedes quitar solo ese filtro desde el aviso.
