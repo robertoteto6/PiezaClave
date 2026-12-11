@@ -1,7 +1,7 @@
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.10';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.10';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.11';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.11';
 
-import {emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.10';
+import {emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.11';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1408,6 +1408,7 @@ function setupRealCatalog(){
       const type=change.dataset.type;
       const model=partName(realById.get(chosen[type]));
       const empty=chosen[type]===emptySlot;
+      change.classList.toggle('is-empty',empty);
       change.querySelector('.real-slot-model').textContent=model;
       setText(change.querySelector('.real-slot-change-copy'),empty?'Añadir':'Cambiar');
       const review=change.nextElementSibling;
@@ -1846,6 +1847,7 @@ function setupRealCatalog(){
     grid.replaceChildren(...visible.map(part=>{
       const card=node('article','','match real-card');
       card.dataset.reference=part.reference;
+      card.dataset.type=part.type;
       const meta=node('div','','real-card-meta');
       meta.append(node('small',categories[part.type],'real-card-category'));
       const title=node('h3',partName(part));

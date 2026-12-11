@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.11 - 11 de diciembre de 2026
+
+- Nueva portada, tarjetas con ilustraciones por categoría y revisión visual del catálogo en móvil y escritorio.
+- La versión portátil incluye la fuente Manrope y las imágenes.
+
 ## v3.10 - 11 de diciembre de 2026
 
 - Permite empezar desde cero, recuperar el montaje anterior y guardar o compartir selecciones incompletas.

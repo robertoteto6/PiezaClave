@@ -5965,3 +5965,26 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   await expect(slots).toHaveText([cpu,...Array(7).fill('Sin elegir')]);
   await expect(page.locator('#real-saved-list')).toContainText('Borrador');
 });
+
+test('la portada carga los recursos propios y muestra las ocho categorías sin solapar los controles',async ({page})=>{
+  const assets=new Map();
+  page.on('response',response=>{
+    const path=new URL(response.url()).pathname;
+    if(path.endsWith('.webp')||path.endsWith('.woff2'))assets.set(path,response.status());
+  });
+  await page.goto(url);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const path of ['/torre.webp','/piezas.webp','/manrope.woff2'])expect(assets.get(path),path).toBe(200);
+  const slots=page.locator('.real-slot');
+  await expect(slots).toHaveCount(8);
+  const positions=await slots.evaluateAll(cards=>cards.map(card=>getComputedStyle(card,'::after').backgroundPosition));
+  expect(new Set(positions).size).toBe(8);
+  const start=page.locator('#start-empty'),examples=page.locator('.builder-cover a');
+  for(const control of [start,examples]){
+    const box=await control.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  }
+  await examples.click();
+  await expect(page.locator('#real-presets-title')).toBeInViewport();
+});

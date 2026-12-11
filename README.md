@@ -1,6 +1,10 @@
 # PiezaClave
 
-[PiezaClave](https://piezaclave.pages.dev/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. Desde la v1.1 no se publica el simulador ni sus tiendas, precios, existencias o premontados ficticios.
+[PiezaClave](https://piezaclavepc.es/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. Desde la v1.1 no se publica el simulador ni sus tiendas, precios, existencias o premontados ficticios.
+
+## Web alojada
+
+La web se sirve desde `public/`. La portada utiliza `torre.webp` y la tipografía variable Manrope (licencia en `public/manrope-OFL.txt`). Las ocho ilustraciones de `piezas.webp` identifican categorías y son orientativas. La posición de cada una se define mediante `data-type` en la hoja de estilos. Al sustituir una imagen, conserva la cuadrícula de cuatro columnas y dos filas y revisa las tarjetas a 320, 375 y 1440 px.
 
 ## Probar
 
