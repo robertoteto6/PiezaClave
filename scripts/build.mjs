@@ -12,10 +12,12 @@ const [template,css,js]=await Promise.all([
 ]);
 const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
+const adsenseTag=/  <!-- Google AdSense -->\n  <script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=[^"]+"\n     crossorigin="anonymous"><\/script>\n/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
   .replace(cssTag,()=>'<style>'+css+'</style>')
   .replace(appTag,'')
+  .replace(adsenseTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
 await mkdir(new URL('dist/',root),{recursive:true});
 await writeFile(new URL('dist/PiezaClave.html',root),html);

@@ -30,6 +30,12 @@ test('la portada lleva el snippet de Google Tag Manager con el contenedor del si
   assert.ok(markup.indexOf('googletagmanager') < markup.indexOf('<meta name="theme-color"'), 'GTM antes de los metadatos SEO');
 });
 
+test('la portada lleva el script de Google AdSense con el ID de editor del sitio', async () => {
+  const markup = await read('public/index.html');
+  assert.ok(markup.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864'), 'script adsbygoogle con el ID de editor');
+  assert.ok(markup.includes('crossorigin="anonymous"'), 'crossorigin anonymous');
+});
+
 test('la portada enlaza el favicon como archivo real', async () => {
   const markup = await read('public/index.html');
   assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), 'favicon como archivo');
