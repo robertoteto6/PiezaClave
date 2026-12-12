@@ -1,10 +1,10 @@
-import {setupChangeTrial} from './change-trial.js?v=3.15';
-import {setupBudget} from './budget-view.js?v=3.15';
-import {featuredParts,componentPath} from './featured-parts.js?v=3.15';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.15';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl} from './builder-common.js?v=3.15';
+import {setupChangeTrial} from './change-trial.js?v=3.16';
+import {setupBudget,setupCostComparison} from './budget-view.js?v=3.16';
+import {featuredParts,componentPath} from './featured-parts.js?v=3.16';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.16';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl} from './builder-common.js?v=3.16';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.15';
+import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.16';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -336,6 +336,10 @@ function setupRealCatalog(){
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const budgetView=setupBudget(realById,chosen);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
+  const showCosts=setupCostComparison(budgetView,partName,part=>{
+    const {issues,warnings}=realChecks({...chosen,[part.type]:part.id});
+    return {label:reviewCountLabel(issues,warnings),conflict:issues.length>0};
+  });
   const showTrial=setupChangeTrial(budgetView,partName);
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
@@ -1064,6 +1068,7 @@ function setupRealCatalog(){
   }
   function showComparison(announce=false){
     const data=realComparison(compareIds);
+    showCosts(data?.parts??[]);
     comparison.hidden=!(data&&compareOpen);compareJump.hidden=!data;
     compareJump.setAttribute('aria-expanded',String(!comparison.hidden));
     showCompareButtons();

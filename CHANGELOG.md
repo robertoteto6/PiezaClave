@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.16 - 12 de diciembre de 2026
+
+- Compara el coste de tu montaje con dos o tres alternativas. Los importes de prueba no se guardan ni se comparten.
+- Cada alternativa indica los datos que faltan, el margen o exceso sobre tu límite y los posibles conflictos.
+
 ## v3.15 - 12 de diciembre de 2026
 
 - El directorio reúne 100 fichas. Busca por modelo, marca o referencia y continúa en el catálogo completo con la misma consulta.
