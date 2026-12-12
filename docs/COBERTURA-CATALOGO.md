@@ -10,9 +10,9 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Procesadores | 568 | 423 | 145 | 171 | 190 | 207 | 0 | AMD, Intel |
+| Procesadores | 603 | 423 | 180 | 194 | 202 | 207 | 0 | AMD, Intel |
 | Tarjetas gráficas | 1282 | 1193 | 89 | 34 | 99 | 1091 | 58 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
-| Placas base | 426 | 423 | 3 | 22 | 46 | 260 | 98 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
+| Placas base | 439 | 436 | 3 | 22 | 46 | 260 | 111 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
 | Memoria RAM | 579 | 579 | 0 | 1 | 1 | 11 | 566 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 431 | 431 | 0 | 41 | 104 | 200 | 86 | ADATA, Corsair, Crucial, Gigabyte, Kingston, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 377 | 369 | 8 | 2 | 8 | 238 | 129 | ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, Enermax, Fractal Design, FSP, Gigabyte, Lian Li, MSI, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
