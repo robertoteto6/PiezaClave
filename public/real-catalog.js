@@ -20,7 +20,7 @@ const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products
 ]);
 const barracuda=[
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf',[
-    ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3],['ST2000DM005',2]
+    ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3,undefined,'8719706002806'],['ST2000DM005',2]
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/es_es/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-1-2501US-es_ES.pdf',[
     ['ST2000DM008',2,undefined,'0763649113653'],['ST1000DM014',1]
@@ -30,9 +30,9 @@ const barracuda=[
   ])
 ];
 export const realProducts=[
-  part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023,{cores:6,threads:12,tdpW:65,boostGhz:5.1,launchPrice:{amountCents:22900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2023-1-4-amd-extends-its-leadership-with-the-introduction-o.html',year:2023}}),
-  part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024}}),
-  part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022}}),
+  part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023,{cores:6,threads:12,tdpW:65,boostGhz:5.1,launchPrice:{amountCents:22900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2023-1-4-amd-extends-its-leadership-with-the-introduction-o.html',year:2023},ean:'0730143314572'}),
+  part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024},ean:'0730143315593'}),
+  part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022},ean:'0730143314190'}),
   part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,height:123,thickness:50,psuMin:550,connector:'8-pin',tdpW:145,boostMhz:2550},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W',undefined,{ean:'4711636057899'}),
   part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin',tdpW:250,boostMhz:2542},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W',undefined,{ean:'4711636046213'}),
   part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:4},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)',undefined,{ean:'0824142301043'}),
