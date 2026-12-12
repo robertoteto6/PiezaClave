@@ -1,6 +1,6 @@
-import {realProducts,realPresets,realChecks} from './real-catalog.js?v=3.21';
+import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.22';
 
-import {games} from './gaming-data.js?v=3.21';
+import {games} from './gaming-data.js?v=3.22';
 export {games};
 
 const cards={
@@ -122,4 +122,50 @@ export function budgetPlan(plan,limit,totals,target,metric){
   const candidates=qualified.length?qualified:options.filter(row=>row[metric]===options.at(-1)[metric]);
   const pick=candidates.reduce((a,b)=>a.cents<b.cents?a:b);
   return {options,pick,reached:target==='max'||pick[metric]>=target};
+}
+
+// Solo se comparan dos filas del mismo ensayo, con los mismos ajustes.
+export function upgradeProfiles(gpu){
+  return games.flatMap(game=>game.profiles.flatMap(([resolution,quality,rows])=>{
+    const scores=new Map(rows.map(([model,fps])=>[cards[model],fps]));
+    return scores.has(gpu)?[{game,resolution,quality,scores}]:[];
+  }));
+}
+
+export function upgradeSuggestions(build,locks,goal,profile){
+  const type={ram:'ram',ssd:'ssd',fps:'gpu',power:'gpu'}[goal];
+  const base=parts.get(build[type]);
+  if(locks.has(type))return {message:'Desmarca «Conservar» en la pieza que quieres cambiar.'};
+  if(!base)return {message:'Elige primero la pieza que quieres mejorar.'};
+  if(!parts.has(build.board)||type==='gpu'&&(!parts.has(build.psu)||!parts.has(build.case)))
+    return {message:type==='gpu'?'Selecciona placa, fuente y caja para comprobar la gráfica.':'Selecciona la placa para comprobar el cambio.'};
+  if(type==='gpu'&&!profile?.scores.has(base.id))
+    return {message:'No hay pruebas comparables para esta referencia de gráfica.'};
+  const capacity=p=>type==='ssd'?nominalStorageGb(p):p.spec.capacityGb;
+  const before=type==='gpu'?profile.scores.get(base.id):capacity(base);
+  if(!before)return {message:'Falta la capacidad de la pieza actual en su ficha.'};
+  const options=[];
+  for(const part of realProducts){
+    if(part.type!==type||part.browseOnly||part.id===base.id)continue;
+    const after=type==='gpu'?profile.scores.get(part.id):capacity(part);
+    if(!after)continue;
+    if(goal==='power'){
+      if(after<before||!(part.spec.tdpW<base.spec.tdpW))continue;
+    }else if(after<=before)continue;
+    if(type==='ssd'&&(part.spec.storage!==base.spec.storage||after<before*1.25))continue;
+    if(type==='ram'&&(part.spec.memory!==base.spec.memory||!part.spec.moduleCount||
+      /CUDIMM|RDIMM|SO-DIMM/i.test(part.model)))continue;
+    const next={...build,[type]:part.id};
+    const {issues,warnings}=realChecks(next);
+    if(issues.length)continue;
+    options.push({part,before,after,warnings,next});
+  }
+  const speedGap=p=>Math.abs((p.spec.testedMt??0)-(base.spec.testedMt??0));
+  options.sort((a,b)=>a.warnings.length-b.warnings.length||
+    (type==='ram'?speedGap(a.part)-speedGap(b.part):0)||
+    (goal==='power'?a.part.spec.tdpW-b.part.spec.tdpW:0)||
+    (type==='gpu'?b.after-a.after:a.after-b.after)||
+    Number(b.part.brand===base.brand)-Number(a.part.brand===base.brand));
+  return options.length?{options:options.slice(0,3)}:
+    {message:'Sin mejoras para este objetivo y montaje. Revisa los conflictos o prueba otro objetivo o ensayo.'};
 }

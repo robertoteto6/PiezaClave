@@ -99,3 +99,7 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Usar este montaje como original**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
 
 La propuesta muestra los cambios, conflictos, avisos y consumo estimado. El coste solo suma las piezas nuevas con todos sus importes personales disponibles. **Aplicar mejoras** actualiza la última selección. Puedes recuperar el original hasta cerrar el panel o recargar. Recargar antes de aplicar descarta la propuesta. Los importes personales y las copias guardadas expresamente se conservan por separado.
+
+En **¿Qué quieres mejorar?**, elige un objetivo para ver hasta tres sustituciones sin conflictos detectados. **Probar** cambia una pieza en la propuesta. Los bloqueos se respetan. Los avisos requieren revisión incluso cuando no hay conflictos.
+
+Para gráficas se comparan medias del mismo ensayo publicado. El objetivo de menor TDP exige igualar o superar los FPS de referencia en ese ensayo. El TDP no garantiza ahorro eléctrico. Solo se ofrecen pruebas para las referencias vinculadas al comparador. Para RAM se priorizan los kits de mayor capacidad con velocidad cercana a la actual. Para almacenamiento se exige el mismo formato y al menos un 25 % más de capacidad.

@@ -1462,3 +1462,11 @@ ine:9px; }
 #upgrade p:empty { display:none; }
 .upgrade-row button:disabled { opacity:.5; cursor:not-allowed; }
 #upgrade-title { font-size:clamp(1.45rem,3vw,2rem); }
+#upgrade-advice { background:#101e2b; padding:14px; border:1px solid var(--line); border-radius:12px; margin-bottom:16px; }
+#upgrade-advice label { display:block; font-size:.9rem; font-weight:700; }
+#upgrade-test { margin-top:12px; }
+#upgrade-advice select { display:block; width:100%; min-width:0; text-overflow:ellipsis; margin-top:6px; background:#0a1017; color:inherit; border:1px solid #495d69; border-radius:9px; padding:10px; min-height:44px; font-size:1rem; }
+#upgrade-options { font-size:.9rem; }
+#upgrade-options summary { cursor:pointer; margin-top:6px; }
+#upgrade-options a { color:var(--blue); }
+#upgrade-options > strong { display:block; margin-top:12px; }

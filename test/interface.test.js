@@ -118,3 +118,23 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   assert.match(saved(),/5070/);
   assert.equal(q('#upgrade').hidden,true);
 });
+
+test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?recommend');
+  const q=s=>document.querySelector(s);
+  q('#upgrade-open').click();
+  q('#upgrade-start').click();
+  const goal=q('#upgrade-goal');
+  goal.value='fps';
+  goal.dispatchEvent(new dom.window.Event('change'));
+  assert.match(q('#upgrade-options').textContent,/FPS medios/);
+  const lock=q('#upgrade-rows [aria-label="Conservar Tarjeta gráfica"]');
+  lock.click();
+  assert.equal(q('#upgrade-options button'),null);
+  lock.click();
+  q('#upgrade-options button').click();
+  assert.match(q('#upgrade-result').textContent,/Cambios: 1 /);
+  q('#upgrade-close').click();
+  assert.match(q('#real-slot-gpu').textContent,/5070/);
+});

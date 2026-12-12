@@ -1,9 +1,9 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.21';
-import gpuData from './real-gpu-data.js?v=3.21';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.21';
-import enclosureData from './real-enclosure-data.js?v=3.21';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.21';
+import cpuData from './real-cpu-data.js?v=3.22';
+import gpuData from './real-gpu-data.js?v=3.22';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.22';
+import enclosureData from './real-enclosure-data.js?v=3.22';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.22';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -539,7 +539,7 @@ const storageFilters={
   'sata-35':format=>format==='SATA 3.5'
 };
 const gpuConnectorFilters=new Set(['none','6-pin','8-pin','8+6-pin','2x8-pin','3x8-pin','16-pin','unknown']);
-function nominalStorageGb(part){
+export function nominalStorageGb(part){
   const value=part.spec?.capacity;
   if(typeof value!=='string')return null;
   const parsed=/^(\d+(?:[.,]\d+)?)\s*(GB|TB)$/i.exec(value.trim());

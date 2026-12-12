@@ -1,12 +1,12 @@
-import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.21';
-import {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.21';
-import {setupChangeTrial} from './change-trial.js?v=3.21';
-import {buildPower} from './personal-budget.js?v=3.21';
-import {setupBudget,money} from './budget-view.js?v=3.21';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.21';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.21';
+import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.22';
+import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.22';
+import {setupChangeTrial} from './change-trial.js?v=3.22';
+import {buildPower} from './personal-budget.js?v=3.22';
+import {setupBudget,money} from './budget-view.js?v=3.22';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.22';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.22';
 
-import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.21';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.22';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -2734,6 +2734,66 @@ function setupUpgrade(products,budget,partName,current,select){
     reveal();
     return false;
   }
+  const goal=field('goal'),profile=field('profile');
+  let profiles=[],lastGpu;
+  function suggest(){
+    const build=current(),out=field('options');
+    out.replaceChildren();
+    const gpu=goal.value==='fps'||goal.value==='power';
+    if(gpu&&lastGpu!==build.gpu){
+      lastGpu=build.gpu;
+      profiles=upgradeProfiles(build.gpu);
+      profile.replaceChildren(...profiles.map(({game,resolution,quality})=>
+        node('option',game.name+' · '+resolution+' · '+quality+' · '+labs[game.lab].name+' '+game.date)));
+    }
+    field('test').hidden=!gpu||!profiles.length;
+    if(!goal.value)return;
+    const trial=gpu?profiles[profile.selectedIndex]:null;
+    const {options,message}=upgradeSuggestions(build,locks,goal.value,trial);
+    if(goal.value==='ssd')out.append(node('p','Mismo formato y al menos un 25 % más de capacidad.'));
+    if(trial){
+      const {game}=trial;
+      const link=node('a',labs[game.lab].name+' · '+game.date);
+      link.href=game.url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      out.append(node('strong',game.name+' · '+trial.resolution+' · '+trial.quality));
+      const note=node('p','FPS medios medidos con '+partName(products.get(game.cpu))+
+        '. Tu equipo y la variante de gráfica pueden dar otros resultados. ');
+      note.append(link);
+      out.append(note);
+    }
+    if(message){out.append(node('p',message));return;}
+    if(goal.value==='power')out.append(node('p','Iguala o supera los FPS de esta prueba con menor TDP. El ahorro eléctrico real puede variar.'));
+    out.append(node('p','Sustituciones sin conflictos detectados. Revisa los avisos antes de aplicar.'));
+    for(const {part,before,after,warnings,next} of options){
+      const row=node('div','','upgrade-row'),info=node('div');
+      info.append(node('strong',partName(part)));
+      const format=n=>n.toLocaleString('es-ES');
+      let detail=format(before)+' → '+format(after)+(gpu?' FPS':' GB');
+      if(gpu)detail+=' · TDP '+products.get(build.gpu).spec.tdpW+' → '+part.spec.tdpW+' W';
+      info.append(node('b',detail));
+      if(warnings.length){
+        const details=node('details');
+        details.append(node('summary','Avisos del montaje: '+warnings.length));
+        for(const warning of warnings)details.append(node('p',warning));
+        info.append(details);
+      }
+      const button=node('button','Probar','button muted');
+      button.type='button';
+      button.setAttribute('aria-label','Probar '+partName(part));
+      button.onclick=()=>{
+        goal.value='';
+        if(select(next)){
+          field('result').focus();
+          field('result').scrollIntoView?.({block:'center'});
+        }
+      };
+      row.append(info,button);
+      out.append(row);
+    }
+  }
+  goal.onchange=profile.onchange=suggest;
   function metrics(build){
     const {game,idle,partial}=buildPower(build,products);
     const {issues,warnings}=realChecks(build);
@@ -2757,6 +2817,8 @@ function setupUpgrade(products,budget,partName,current,select){
     const changed=types.filter(type=>next[type]!==original?.[type]);
     const used=types.filter(type=>products.has(next[type]));
     field('alert').textContent='';
+    field('advice').hidden=!original||!!applied;
+    if(!field('advice').hidden)suggest();
     field('start').hidden=!!original;
     field('start').disabled=!used.length;
     field('apply').hidden=!original||!!applied;
@@ -2799,6 +2861,7 @@ function setupUpgrade(products,budget,partName,current,select){
         box.onchange=()=>{
           if(box.checked)locks.add(type);else locks.delete(type);
           row.querySelector('button').disabled=box.checked;
+          suggest();
           field('alert').textContent='';
         };
         label.prepend(box);
@@ -2817,6 +2880,7 @@ function setupUpgrade(products,budget,partName,current,select){
   }
   function close(){
     original=applied=null;
+    goal.value='';
     locks.clear();
     panel.hidden=true;
     field('back').hidden=true;

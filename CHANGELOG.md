@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.22 - 12 de diciembre de 2026
+
+- «Mejora mi PC» propone sustituciones para aumentar FPS, reducir el TDP de la gráfica o ampliar RAM y almacenamiento.
+
 ## v3.21 - 12 de diciembre de 2026
 
 - «Mejorar mi PC» permite conservar piezas, comparar el montaje con una propuesta y aplicar o descartar los cambios.

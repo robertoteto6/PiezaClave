@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey} from '../public/gaming.js';
-import {realProducts,realChecks} from '../public/real-catalog.js';
+import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey} from '../public/gaming.js';
+import {realProducts,realChecks,realPresets} from '../public/real-catalog.js';
 
 test('cada prueba de juego enlaza su fuente y genera ocho referencias seleccionables',()=>{
   let total=0;
@@ -95,4 +95,27 @@ test('el presupuesto usa céntimos y no extrapola importes entre montajes',()=>{
   assert.equal(choose(90000,240).reached,false);
   assert.equal(choose(90000,240).pick.average,148);
   assert.equal(budgetPlan(gamingPlan(2,0,144,'average'),90000,costs,144,'average'),null);
+});
+
+test('las mejoras cambian solo una pieza sin conflictos y respetan los bloqueos',()=>{
+  const build=realPresets.am5;
+  const [profile]=upgradeProfiles(build.gpu);
+  for(const [goal,type] of Object.entries({fps:'gpu',power:'gpu',ram:'ram',ssd:'ssd'})){
+    const {options}=upgradeSuggestions(build,new Set(),goal,profile);
+    assert.ok(options.length>=1&&options.length<=3);
+    for(const {part,next,before,after} of options){
+      assert.deepEqual(next,{...build,[type]:part.id});
+      assert.equal(realChecks(next).issues.length,0);
+      if(goal==='power')assert.ok(part.spec.tdpW<250&&after>=before);
+      else assert.ok(after>before);
+      if(goal==='ssd')assert.ok(after>=1250);
+      if(type==='gpu'){
+        assert.equal(before,profile.scores.get(build.gpu));
+        assert.equal(after,profile.scores.get(part.id));
+      }
+    }
+    assert.match(upgradeSuggestions(build,new Set([type]),goal,profile).message,/Conservar/);
+  }
+  assert.match(upgradeSuggestions(build,new Set(),'fps').message,/comparables/);
+  assert.match(upgradeSuggestions({...build,psu:'-'},new Set(),'fps',profile).message,/fuente/);
 });
