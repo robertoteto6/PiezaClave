@@ -93,3 +93,9 @@ El catálogo de `public/cpu-gaming.js` reúne 846 registros de 30 modelos de CPU
 - [Warzone](https://www.techspot.com/review/2287-ryzen-5800x-vs-core-11700k-vs-ryzen-2700x/) corresponde a la versión original de julio de 2021. Sus cifras solo sirven como referencia histórica.
 
 Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferencia de FPS con una gráfica concreta no demuestra por sí sola un cuello de botella. El montaje propuesto utiliza variantes del catálogo y sus FPS reales pueden variar. La revisión de los derechos de reutilización comercial sigue pendiente.
+
+## Mejorar mi PC
+
+Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Usar este montaje como original**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
+
+La propuesta muestra los cambios, conflictos, avisos y consumo estimado. El coste solo suma las piezas nuevas con todos sus importes personales disponibles. **Aplicar mejoras** actualiza la última selección. Puedes recuperar el original hasta cerrar el panel o recargar. Recargar antes de aplicar descarta la propuesta. Los importes personales y las copias guardadas expresamente se conservan por separado.

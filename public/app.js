@@ -1,11 +1,12 @@
-import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.20';
-import {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.20';
-import {setupChangeTrial} from './change-trial.js?v=3.20';
-import {setupBudget} from './budget-view.js?v=3.20';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.20';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.20';
+import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.21';
+import {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.21';
+import {setupChangeTrial} from './change-trial.js?v=3.21';
+import {buildPower} from './personal-budget.js?v=3.21';
+import {setupBudget,money} from './budget-view.js?v=3.21';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.21';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.21';
 
-import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.20';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.21';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -293,7 +294,7 @@ function setupRealCatalog(){
   confirmStart.addEventListener('close',()=>{
     if(confirmStart.returnValue!=='empty')return;
     const previous=chosen;
-    setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])));
+    if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot]))))return;
     beforeEmpty=previous;
     undoEmpty.hidden=false;
     $('#real-slot-cpu').focus();
@@ -303,6 +304,7 @@ function setupRealCatalog(){
     startEmpty.focus();
   });
   function setSelection(next,fromCard=null,fromComparison=false){
+    if(!upgrade.allows(next))return false;
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       beforeGaming=null;gameUndo.hidden=true;gameStatus.textContent='';
@@ -324,7 +326,8 @@ function setupRealCatalog(){
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     copyListText.hidden=true;copyListText.value='';copyListStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
-    try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
+    upgrade.refresh();
+    if(!upgrade.drafting)try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
     if(compatible.value){
       showParts();
       if(focusedId){
@@ -335,10 +338,12 @@ function setupRealCatalog(){
     drawRealBuildDifference();
     if(fileSelection)showFilePreview();
     if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
+    return true;
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const budgetView=setupBudget(realById,chosen);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
+  const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection);
   const showTrial=setupChangeTrial(budgetView,partName);
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
@@ -452,7 +457,7 @@ function setupRealCatalog(){
       return;
     }
     const before={...chosen};
-    setSelection({...sharedBuild});
+    if(!setSelection({...sharedBuild}))return;
     finishSharedBuild();
     previousSharedLoad=before;
     sharedUndo.hidden=false;
@@ -462,7 +467,7 @@ function setupRealCatalog(){
   });
   sharedUndo.addEventListener('click',()=>{
     if(!previousSharedLoad)return;
-    setSelection(previousSharedLoad);
+    if(!setSelection(previousSharedLoad))return;
     sharedStatus.textContent='Montaje anterior recuperado.';
     updateRealAnchorOffset(buildTitle);
     buildTitle.focus();
@@ -664,7 +669,7 @@ function setupRealCatalog(){
   savedUndo.addEventListener('click',()=>{
     if(!previousSavedLoad)return;
     const {before,entry}=previousSavedLoad;
-    setSelection(before);
+    if(!setSelection(before))return;
     realSavedStatus.textContent='Montaje anterior recuperado.';
     (savedLoadRow(entry)?.querySelector('.real-saved-load')??realSavedName).focus();
   });
@@ -771,7 +776,7 @@ function setupRealCatalog(){
           return;
         }
         const before={...chosen};
-        setSelection({...state});
+        if(!setSelection({...state}))return;
         previousSavedLoad={before,entry};
         syncSavedLoadUndo();
         realSavedStatus.textContent='Montaje real cargado: '+entry.name+'. Puedes deshacer la carga.';
@@ -1101,7 +1106,7 @@ function setupRealCatalog(){
           choose.type='button';choose.dataset.compareChoose='';
           choose.setAttribute('aria-label','Elegir esta pieza: '+partName(part));
           choose.addEventListener('click',()=>{
-            setSelection({...chosen,[part.type]:part.id},part.type,true);
+            if(!setSelection({...chosen,[part.type]:part.id},part.type,true))return;
             focusComparisonPart(part.id);
           });
           cell.append(choose);
@@ -1947,10 +1952,10 @@ function setupRealCatalog(){
         trial.setAttribute('aria-label','Probar cambio con '+partName(part));
         trial.addEventListener('click',()=>{
           const change=previewPartChange(chosen,part.id);
-          if(!change)return;
+          if(!change||!upgrade.allows(change.next))return;
           showTrial(realById.get(chosen[part.type]),part,change,()=>{
             select.focus({preventScroll:true});
-            setSelection(change.next,part.type);
+            if(!setSelection(change.next,part.type))return;
           });
         });
         const select=node('button','Elegir','button muted real-select');
@@ -2137,7 +2142,7 @@ function setupRealCatalog(){
   function undoReplacement(comparisonId=null){
     if(!lastSwap)return;
     const {type,before}=lastSwap;
-    setSelection({...chosen,[type]:before});
+    if(!setSelection({...chosen,[type]:before}))return;
     replacementStatus.textContent='Cambio deshecho. Recuperada: '+partName(realById.get(before))+'.';
     if(comparisonId)focusComparisonPart(comparisonId,true);
     else search.focus();
@@ -2295,13 +2300,14 @@ function setupRealCatalog(){
     }
     const before={...chosen};
     const next={...fileSelection};
-    closeFilePreview();setSelection(next);
+    if(!setSelection(next))return;
+    closeFilePreview();
     previousFileLoad=before;fileUndo.hidden=false;
     fileStatus.textContent='Montaje del archivo cargado.';fileUndo.focus();
   });
   fileUndo.addEventListener('click',()=>{
     if(!previousFileLoad)return;
-    setSelection(previousFileLoad);
+    if(!setSelection(previousFileLoad))return;
     fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
   function showPresetPreview(){
@@ -2357,7 +2363,7 @@ function setupRealCatalog(){
     const preset=realPresets[button.dataset.realPreset];
     if(Object.entries(preset).every(([type,id])=>chosen[type]===id))return;
     const previous={...chosen};
-    setSelection({...preset});
+    if(!setSelection({...preset}))return;
     previousPresetSelection=previous;lastPresetButton=button;
     presetStatus.textContent='Ejemplo cargado: '+presetName(button)+'.';
     presetUndo.hidden=false;
@@ -2365,7 +2371,7 @@ function setupRealCatalog(){
   presetUndo.addEventListener('click',()=>{
     if(!previousPresetSelection)return;
     const previous=previousPresetSelection, trigger=lastPresetButton;
-    setSelection(previous);
+    if(!setSelection(previous))return;
     presetStatus.textContent='Montaje anterior recuperado.';
     trigger.focus({preventScroll:true});
   });
@@ -2687,7 +2693,7 @@ function setupRealCatalog(){
   gameApply.addEventListener('click',()=>{
     if(!gamingBuild||gameApply.disabled)return;
     const previous={...chosen};
-    setSelection({...gamingBuild});
+    if(!setSelection({...gamingBuild}))return;
     beforeGaming=previous;
     gameUndo.hidden=false;
     gameStatus.textContent='Montaje aplicado. Puedes revisarlo en Piezas de mi PC.';
@@ -2695,7 +2701,7 @@ function setupRealCatalog(){
   });
   gameUndo.addEventListener('click',()=>{
     if(!beforeGaming)return;
-    setSelection(beforeGaming);
+    if(!setSelection(beforeGaming))return;
     gameStatus.textContent='Montaje anterior recuperado.';
     (gameApply.disabled?($('#cpu-controls').hidden?gameTitle:cpuGame):gameApply).focus({preventScroll:true});
   });
@@ -2708,3 +2714,132 @@ function setupRealCatalog(){
   }
 }
 setupRealCatalog();
+
+function setupUpgrade(products,budget,partName,current,select){
+  const panel=$('#upgrade'),field=name=>$('#upgrade-'+name);
+  const locks=new Set();
+  let original=null,applied=null;
+
+  function reveal(){
+    panel.hidden=false;
+    field('back').hidden=false;
+    field('open').setAttribute('aria-expanded','true');
+    field('title').focus();
+    panel.scrollIntoView?.({block:'start'});
+  }
+  function allows(next){
+    const blocked=[...locks].filter(type=>original[type]!==next[type]);
+    if(!blocked.length)return true;
+    field('alert').textContent='Cambio cancelado. Desmarca «Conservar» para cambiar: '+blocked.map(type=>categories[type]).join(', ')+'.';
+    reveal();
+    return false;
+  }
+  function metrics(build){
+    const {game,idle,partial}=buildPower(build,products);
+    const {issues,warnings}=realChecks(build);
+    return (game?game+' W jugando y '+idle+' W en reposo'+(partial?' (datos incompletos)':''):'Consumo pendiente')+
+      ' · Conflictos: '+issues.length+' · Avisos: '+warnings.length;
+  }
+  function cost(){
+    if(!original)return;
+    const next=current();
+    const amounts=Object.keys(categories).filter(type=>original[type]!==next[type]&&products.has(next[type]))
+      .map(type=>budget.amountFor(next[type]));
+    const missing=amounts.filter(value=>value==null).length;
+    field('price').textContent=!amounts.length?'':missing?
+      'Coste pendiente. Piezas nuevas sin importe en Mi presupuesto: '+missing+'.':
+      'Piezas nuevas según Mi presupuesto: '+money(amounts.reduce((sum,value)=>sum+value,0))+' sin portes.';
+  }
+  function refresh(){
+    if(panel.hidden)return;
+    const next=current();
+    const types=Object.keys(categories);
+    const changed=types.filter(type=>next[type]!==original?.[type]);
+    const used=types.filter(type=>products.has(next[type]));
+    field('alert').textContent='';
+    field('start').hidden=!!original;
+    field('start').disabled=!used.length;
+    field('apply').hidden=!original||!!applied;
+    field('apply').disabled=!changed.length||!used.length;
+    field('restore').hidden=!applied;
+    field('close').textContent=original&&!applied?'Descartar propuesta':'Cerrar';
+    field('guide').textContent=!original?
+      'Selecciona abajo las piezas que ya tienes o carga un montaje guardado. Confírmalo aquí para empezar.':
+      applied?'Mejoras aplicadas. Puedes recuperar el original hasta cerrar este panel o recargar.':
+      'Marca las piezas que quieres conservar. Prueba cambios en el configurador. Al recargar se descarta la propuesta. Los importes personales se guardan por separado.';
+    field('rows').replaceChildren();
+    field('price').textContent='';
+    if(!original){
+      field('result').textContent='Piezas seleccionadas: '+used.length+' de '+types.length;
+      return;
+    }
+    for(const type of types){
+      const before=products.get(original[type]),after=products.get(next[type]);
+      if(!before&&!after)continue;
+      const row=node('div','','upgrade-row');
+      const info=node('div');
+      info.append(node('strong',categories[type]));
+      if(before===after)info.append(node('span',partName(before)));
+      else info.append(node('span','Antes: '+partName(before)),node('b','Ahora: '+partName(after)));
+      row.append(info);
+      if(!applied){
+        const change=node('button','Cambiar','button muted');
+        change.type='button';
+        change.setAttribute('aria-label','Cambiar '+categories[type]);
+        change.disabled=locks.has(type);
+        change.onclick=()=>$('#real-slot-'+type).click();
+        row.append(change);
+      }
+      if(!applied&&before===after){
+        const label=node('label','Conservar');
+        const box=node('input');
+        box.type='checkbox';
+        box.checked=locks.has(type);
+        box.setAttribute('aria-label','Conservar '+categories[type]);
+        box.onchange=()=>{
+          if(box.checked)locks.add(type);else locks.delete(type);
+          row.querySelector('button').disabled=box.checked;
+          field('alert').textContent='';
+        };
+        label.prepend(box);
+        row.append(label);
+      }else if(!applied&&before){
+        const revert=node('button','Restaurar','button muted');
+        revert.type='button';
+        revert.onclick=()=>{select({...current(),[type]:original[type]});field('title').focus();};
+        row.append(revert);
+      }
+      field('rows').append(row);
+    }
+    field('result').textContent='Cambios: '+changed.length+' · Piezas reutilizadas: '+used.filter(type=>original[type]===next[type]).length+
+      '\nAntes: '+metrics(original)+'\nAhora: '+metrics(next)+'\nConsumo estimado. Consulta los detalles en Consumo eléctrico.';
+    cost();
+  }
+  function close(){
+    original=applied=null;
+    locks.clear();
+    panel.hidden=true;
+    field('back').hidden=true;
+    field('open').setAttribute('aria-expanded','false');
+    field('open').focus();
+  }
+  field('back').onclick=reveal;
+  field('open').onclick=()=>{reveal();refresh();};
+  field('start').onclick=()=>{original={...current()};refresh();reveal();};
+  field('apply').onclick=()=>{
+    locks.clear();
+    applied={...current()};
+    select(applied);
+    reveal();
+  };
+  function restore(){
+    const saved=original;
+    close();
+    select(saved);
+  }
+  field('restore').onclick=restore;
+  field('close').onclick=()=>original&&!applied?restore():close();
+  $('#personal-budget').addEventListener('input',cost);
+  $('#personal-clear').addEventListener('click',cost);
+  return {allows,refresh,get drafting(){return !!original&&!applied;}};
+}

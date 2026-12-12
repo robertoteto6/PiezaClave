@@ -1,6 +1,6 @@
-import {realProducts,realPresets,realChecks} from './real-catalog.js?v=3.20';
+import {realProducts,realPresets,realChecks} from './real-catalog.js?v=3.21';
 
-import {games} from './gaming-data.js?v=3.20';
+import {games} from './gaming-data.js?v=3.21';
 export {games};
 
 const cards={

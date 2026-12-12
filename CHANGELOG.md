@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.21 - 12 de diciembre de 2026
+
+- «Mejorar mi PC» permite conservar piezas, comparar el montaje con una propuesta y aplicar o descartar los cambios.
+
 ## v3.20 - 12 de diciembre de 2026
 
 - Consumo eléctrico estima reposo y juego según el montaje, muestra la referencia de fuente y permite calcular el coste con una medición propia.
