@@ -32,8 +32,8 @@ test('la ficha muestra la lista fija de características con el dato que falta c
     assert.equal(cards.length,1,reference);
     return {
       card:cards[0],
-      cardRows:rowsOf(cards[0],'.real-card-specs > .real-spec-grid'),
-      detailRows:rowsOf(cards[0],'.real-spec-details .real-spec-grid')
+      cardRows:rowsOf(cards[0],'.real-card-specs > .real-spec-grid:first-of-type'),
+      detailRows:rowsOf(cards[0],'.real-spec-details .real-spec-grid:nth-of-type(2)')
     };
   };
   // La tarjeta ya no muestra el resumen: solo la tabla de características.
@@ -51,15 +51,15 @@ test('la ficha muestra la lista fija de características con el dato que falta c
     assert.ok(card.querySelector('.real-spec-grid'),reference);
   }
   const gpu=cardForExact('DUAL-RTX5070-O12G');
-  assert.equal(rowsOf(gpu,'.real-card-specs > .real-spec-grid').get('Memoria'),'12 GB GDDR7');
+  assert.equal(rowsOf(gpu,'.real-card-specs > .real-spec-grid:first-of-type').get('Memoria'),'12 GB GDDR7');
   // La tarjeta solo muestra lo esencial: EAN, PVP y criterio de la potencia van
   // en los detalles desplegables.
-  const gpuCardRows=rowsOf(gpu,'.real-card-specs > .real-spec-grid');
+  const gpuCardRows=rowsOf(gpu,'.real-card-specs > .real-spec-grid:first-of-type');
   assert.equal(gpuCardRows.has('EAN'),false);
   assert.equal(gpuCardRows.has('PVP oficial de lanzamiento'),false);
   assert.equal(gpuCardRows.has('Criterio de esa potencia'),false);
   assert.equal(gpuCardRows.has('Longitud'),false);
-  assert.equal(gpu.querySelector('.real-spec-details summary').textContent,'Ver todos los detalles');
+  assert.equal(gpu.querySelector('.real-spec-details summary').textContent,'Detalles');
   const y60=specRowsFor('CS-HYTE-Y60-WW');
   assert.match(y60.detailRows.get('PVP oficial de lanzamiento'),/199,99\sUS\$ \(2022\)/);
   assert.equal(y60.detailRows.get('EAN'),'1220000350380');

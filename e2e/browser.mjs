@@ -305,7 +305,7 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
   await expect(page.locator('#real-replace-title')).toContainText(/gráfica/i);
   await expect(badge).toHaveText('Tarjeta gráfica');
   expect(await badge.evaluate(el=>el.offsetWidth)).toBe(1);
-  await expect(reference).toBeVisible();
+  await expect(reference).toBeHidden();
   await expect(model).toBeVisible();
   await expect(cards.first().locator('.real-candidate-badge')).toBeVisible();
   await expect(cards.first().getByRole('button',{name:/Elegir /})).toBeVisible();
@@ -329,10 +329,9 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
     const actions=el.querySelector('.real-card-actions').getBoundingClientRect();
     const compare=el.querySelector('.real-compare-toggle').getBoundingClientRect();
     const badge=el.querySelector('.real-candidate-badge').getBoundingClientRect();
-    const detail=el.querySelector('.real-card-specs').getBoundingClientRect();
-    return Math.abs(choose.width-actions.width)<1&&choose.bottom<=compare.top&&badge.bottom<=detail.top&&
+    return (choose.right<=compare.left||choose.bottom<=compare.top)&&badge.bottom<=actions.top&&
       document.documentElement.scrollWidth<=innerWidth&&
-      [...el.querySelectorAll('button:not([hidden]),a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
+      [...el.querySelectorAll('button:not([hidden]),a:not(details a),summary')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
   })).toBe(true);
   const choose=card.locator('.real-select'), compare=card.locator('.real-compare-toggle');
   const pricing=card.locator('.real-price-action'), source=card.locator('.real-card-evidence a');
@@ -341,10 +340,13 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   await expect(status).toHaveText('Sin precio verificado');
   expect((await status.boundingBox()).y).toBeGreaterThan(actions.y+actions.height);
   await choose.focus();
-  for(const control of [compare,pricing,card.locator('.real-amazon-action'),source]){
+  for(const control of [compare,card.locator('summary'),pricing,card.locator('.real-amazon-action')]){
     await page.keyboard.press('Tab');
     await expect(control).toBeFocused();
   }
+  await card.locator('summary').press('Enter');
+  await expect(source).toBeVisible();
+  await expect(card.locator('.real-card-reference')).toBeVisible();
 });
 
 test('las fichas juntan las acciones secundarias solo cuando caben en móvil',async ({page})=>{
@@ -359,7 +361,7 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
     const price=card.getByRole('button',{name:/Comparar precios/});
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
     const result=await card.evaluate(el=>{
-      const a=el.querySelector('.real-compare-toggle');
+      const a=el.querySelector('summary');
       const b=el.querySelector('.real-price-action');
       const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
       return {sideBySide: x.right<y.left&&Math.abs(x.top-y.top)<1,
@@ -371,6 +373,8 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
     await card.locator('.real-select').focus();
     await page.keyboard.press('Tab');
     await expect(compare).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(card.locator('summary')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(price).toBeFocused();
     await price.press('Enter');
@@ -1580,6 +1584,7 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await page.getByRole('navigation',{name:'Secciones'}).getByRole('link',{name:'Catálogo real',exact:true}).click();
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await expect(catalog.getByRole('article')).toHaveCount(realPageSize);
+  await catalog.locator('article[data-reference="DUAL-RTX5070-O12G"] summary').click();
   await expect(catalog.getByRole('link',{name:/Ficha oficial de ASUS Dual GeForce RTX 5070/})).toHaveAttribute('href',/^https:\/\/www\.asus\.com\//);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
@@ -1743,7 +1748,7 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await expect(topLabel).toHaveText(/^Página 1 de /);
   await expect(back).toBeDisabled();
   await expect(bottomLabel).toHaveText(await topLabel.innerText());
-  const lastSource=last.getByRole('link',{name:/Ficha oficial/});
+  const lastSource=last.locator('.real-amazon-action');
   await last.getByRole('button',{name:/Comparar precios/}).press('Tab');
   await expect(lastSource).toBeFocused();
   await page.keyboard.press('Tab');
@@ -1853,7 +1858,7 @@ test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaj
   await expect(page.locator('#real-parts article')).toHaveCount(1);
   await expect(page.locator('#real-paging-bottom')).toBeHidden();
   const card=page.locator('#real-parts article');
-  const source=card.getByRole('link',{name:/Ficha oficial/});
+  const source=card.locator('.real-amazon-action');
   await card.getByRole('button',{name:/Comparar precios/}).press('Tab');
   await expect(source).toBeFocused();
   await page.keyboard.press('Tab');
@@ -1911,11 +1916,12 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   const select=card.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
   const compare=card.getByRole('button',{name:/Comparar ficha: Samsung 990 PRO 2 TB/});
   await expect(card.getByRole('button',{name:/Copiar enlace/i})).toHaveCount(0);
+  await card.locator('summary').click();
   await expect(source).toHaveAttribute('href',/^https:\/\//);
   await expect(source).toHaveAttribute('target','_blank');
   await expect(card).toContainText('Revisada:');
   const limits=await card.boundingBox(), add=await select.boundingBox(), cmp=await compare.boundingBox();
-  expect(add.y+add.height).toBeLessThanOrEqual(cmp.y);
+  expect(add.y+add.height<=cmp.y||add.x+add.width<=cmp.x).toBe(true);
   expect(add.height).toBeGreaterThanOrEqual(44);
   expect(cmp.height).toBeGreaterThanOrEqual(44);
   expect(add.x).toBeLessThanOrEqual(cmp.x);
@@ -4633,6 +4639,7 @@ test('el catálogo distingue las revisiones GTX 1650 D6 por SKU, medidas y cable
   const rev4=catalog.locator('#real-parts article').filter({hasText:'GV-N1656OC-4GD rev. 4.0'});
   await expect(rev1).toContainText('Sin conector de alimentación auxiliar');
   await expect(rev4).toContainText('PCIe de 8 pines');
+  await rev4.locator('summary').click();
   await expect(rev4.getByRole('link',{name:/Ficha oficial/})).toHaveAttribute('href',/rev-40\/sp$/);
   for(const rev of [rev1,rev4]) await rev.getByRole('button',{name:/Comparar ficha/}).click();
   await catalog.getByRole('button',{name:'Ver comparación'}).click();
@@ -5403,16 +5410,16 @@ test('las fichas conservan los datos técnicos completos separados de sus accion
       await search.fill(query);
       const card=page.locator('#real-parts .real-card');
       await expect(card).toHaveCount(1);
+      await card.locator('summary').click();
       const spec=card.getByRole('group',{name:'Especificaciones',exact:true});
       await expect(spec).toBeVisible();
       await expect(spec.getByText('Especificaciones',{exact:true})).toHaveCount(0);
-      await spec.locator('summary').click();
       const rows=[...realCardRows(part),...realDetailRows(part)];
       await expect(spec.locator('dt')).toHaveText(rows.map(([label])=>label));
       await expect(spec.locator('dd')).toHaveText(rows.map(([,value])=>String(value??'No especificado')));
       const actions=await card.locator('.real-card-actions').boundingBox();
       const specs=await spec.boundingBox();
-      expect(actions.y).toBeGreaterThan(specs.y+specs.height);
+      expect(actions.y+actions.height).toBeLessThanOrEqual(specs.y);
       expect(await spec.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)).toBe(true);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     }
@@ -5436,7 +5443,7 @@ test('el catálogo marca la pieza seleccionada junto al modelo y actualiza la et
     await expect(status).toBeVisible();
     await expect(choose).toHaveAttribute('aria-pressed','true');
     const b=await status.boundingBox(),title=await card.locator('h3').boundingBox();
-    const specs=await card.locator('.real-card-specs').boundingBox();
+    const specs=await card.locator('.real-card-actions').boundingBox();
     expect(b.y).toBeGreaterThanOrEqual(title.y+title.height);
     expect(b.y+b.height).toBeLessThanOrEqual(specs.y);
     await search.fill('Gigabyte Radeon RX 9070');
@@ -5820,7 +5827,7 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     const boxes=await Promise.all([cards.nth(0).boundingBox(),cards.nth(1).boundingBox()]);
     expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y+boxes[0].height-1);
     expect(boxes[0].width).toBeGreaterThanOrEqual(width-48);
-    expect(await cards.first().evaluate(el=>[...el.querySelectorAll('button:not([hidden]),a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1))).toBe(true);
+    expect(await cards.first().evaluate(el=>[...el.querySelectorAll('button:not([hidden]),a:not(details a),summary')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1))).toBe(true);
     await other.press('Enter');
     expect((await other.boundingBox()).width).toBeGreaterThanOrEqual((await page.locator('.real-filters').boundingBox()).width-4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -6200,9 +6207,11 @@ test('vista compacta conserva la comparación, la página y todos los datos al d
   await page.fill('#real-search','RTX 5070');
   await page.click('#real-next');
   const ref=await card.getAttribute('data-reference');
-  await expect(card.locator('.real-card-reference')).toHaveText(ref);
+  await expect(card.locator('.real-card-reference strong')).toHaveText(ref);
+  await expect(card.locator('.real-card-reference')).toBeHidden();
+  await expect(card.locator('.card-facts')).toBeVisible();
   const rows=card.locator('.real-card-specs>.real-spec-grid .real-spec-row:visible');
-  const full=await rows.count();
+  const full=await card.locator('.real-card-specs .real-spec-row').count();
   expect(full).toBeGreaterThan(2);
   const compare=card.locator('.real-compare-toggle');
   await compare.click();
@@ -6210,8 +6219,9 @@ test('vista compacta conserva la comparación, la página y todos los datos al d
   await expect(compact).toHaveAttribute('aria-pressed','true');
   await expect(compare).toHaveAttribute('aria-pressed','true');
   await expect(card).toHaveAttribute('data-reference',ref);
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(0);
   await card.locator('summary').click();
+  await expect(card.locator('.real-card-reference')).toBeVisible();
   await expect(rows).toHaveCount(full);
   await page.locator('#catalog-view [data-view=cards]').click();
   await expect(card.locator('details')).toHaveAttribute('open','');

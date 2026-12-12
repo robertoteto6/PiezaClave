@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.21 - 12 de diciembre de 2026
+
+- Las tarjetas resumen los datos clave de cada categoría. Abre «Detalles» para consultar la referencia, las especificaciones completas y la fuente oficial.
+- La vista compacta agrupa las acciones junto al modelo en pantallas amplias.
+
 ## v3.20 - 12 de diciembre de 2026
 
 - Las tarjetas muestran la referencia exacta y dejan más espacio para las especificaciones en móvil.

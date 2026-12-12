@@ -184,15 +184,15 @@ test('la tarjeta muestra solo las filas esenciales y los detalles el resto, con 
     const cards=[...document.querySelectorAll('#real-parts .real-card')]
       .filter(card=>card.dataset.reference===reference);
     assert.equal(cards.length,1,reference);
-    const grid=cards[0].querySelector('.real-card-specs > .real-spec-grid');
+    const grid=cards[0].querySelector('.real-card-specs > .real-spec-grid:first-of-type');
     assert.ok(grid,reference);
     // La referencia distingue variantes con el mismo nombre comercial.
-    assert.equal(cards[0].querySelector('.real-card-reference').textContent,reference);
+    assert.equal(cards[0].querySelector('.real-spec-details .real-card-reference strong').textContent,reference);
     assert.ok(cards[0].querySelector('.real-card-category'),reference);
     checkRows([...grid.querySelectorAll('.real-spec-row')],expectedCardLabels[type],reference);
     const details=cards[0].querySelector('.real-spec-details');
     assert.ok(details,reference);
-    assert.equal(details.querySelector('summary').textContent,'Ver todos los detalles',reference);
-    checkRows([...details.querySelectorAll('.real-spec-grid .real-spec-row')],expectedDetailLabels[type],reference);
+    assert.equal(details.querySelector('summary').textContent,'Detalles',reference);
+    checkRows([...details.querySelectorAll('.real-spec-grid:nth-of-type(2) .real-spec-row')],expectedDetailLabels[type],reference);
   }
 });
