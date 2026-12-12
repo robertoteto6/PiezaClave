@@ -1,10 +1,7 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {featuredParts,componentPath} from './public/featured-parts.js';
 const resources = new Map([
-  ['/componentes/',['componentes/index.html','text/html']],
-  ...featuredParts.map(id=>[componentPath(id),['componentes/'+id+'.html','text/html']]),
   ['/torre.webp',['torre.webp','image/webp']], ['/piezas.webp',['piezas.webp','image/webp']],
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
@@ -12,10 +9,14 @@ const resources = new Map([
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
   ['/404.html',['404.html','text/html']],
-  ...['app','change-trial','personal-budget','budget-view','featured-parts','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
+// Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
+// desde public/ cuando existen (en producción las genera el build).
+const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores)(?:\/[a-z0-9-]+)?\/$/;
 export const server = createServer(async (req, res)=>{
-  const resource=resources.get(req.url?.split('?')[0]);
+  const path=req.url?.split('?')[0];
+  const resource=resources.get(path)??(staticPage.test(path)?[path.slice(1)+'index.html','text/html']:undefined);
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if (!resource) {
     try {
@@ -29,7 +30,14 @@ export const server = createServer(async (req, res)=>{
     const body=await readFile(new URL('./public/'+file,import.meta.url));
     res.writeHead(200,{'Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff'});
     res.end(req.method==='GET'?body:undefined);
-  } catch {res.writeHead(500).end('No se pudo cargar el archivo');}
+  } catch {
+    if (!staticPage.test(path)) return res.writeHead(500).end('No se pudo cargar el archivo');
+    try {
+      const body=await readFile(new URL('./public/404.html',import.meta.url));
+      res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'});
+      res.end(req.method==='GET'?body:undefined);
+    } catch {res.writeHead(404).end('No encontrado');}
+  }
 });
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port=Number(process.env.PORT??8080);

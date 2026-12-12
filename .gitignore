@@ -10,3 +10,13 @@ local-data/
 
 test-results/
 playwright-report/
+
+# Páginas estáticas generadas en el build (scripts/generate-static.mjs)
+public/procesadores/
+public/tarjetas-graficas/
+public/placas-base/
+public/memoria-ram/
+public/almacenamiento/
+public/fuentes-de-alimentacion/
+public/cajas/
+public/disipadores/

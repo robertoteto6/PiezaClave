@@ -19,3 +19,8 @@ export function amazonSearchUrl(part){
   if(!query)return null;
   return 'https://www.amazon.es/s?k='+encodeURIComponent(query)+'&tag='+amazonAffiliateTag;
 }
+
+// Rutas públicas de las páginas estáticas de categoría y ficha, generadas
+// en el build por scripts/generate-static.mjs.
+export const categorySlugs={cpu:'procesadores',gpu:'tarjetas-graficas',board:'placas-base',ram:'memoria-ram',ssd:'almacenamiento',psu:'fuentes-de-alimentacion',case:'cajas',cooler:'disipadores'};
+export const partPagePath=part=>'/'+categorySlugs[part.type]+'/'+part.id+'/';
