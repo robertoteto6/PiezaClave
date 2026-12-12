@@ -138,12 +138,14 @@ function specRowsHtml(rows) {
   ).join('\n          ');
 }
 
-export function partPage(part, version) {
+export function partPage(part, version, {disambiguate = false} = {}) {
   const name = partName(part);
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
   const path = partPath(part);
-  const title = `${name} — ${category} | PiezaClave`;
+  const title = disambiguate
+    ? `${name} (${part.reference}) — ${category} | PiezaClave`
+    : `${name} — ${category} | PiezaClave`;
   const description = `${name} (${part.reference}): especificaciones verificadas. ${part.summary ?? ''} Compáralo y añádelo a tu montaje en PiezaClave.`
     .replace(/\s+/g, ' ').slice(0, 300);
   const jsonLd = {
@@ -174,7 +176,7 @@ export function partPage(part, version) {
         ${part.launchPrice ? '<small class="real-launch-price-note">Precio de salida del fabricante, no una oferta actual.</small>' : ''}
       </div>
       <div class="static-actions">
-        <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real">Añadir a mi montaje</a>
+        <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
         ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Buscar ${esc(name)} en Amazon, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
         <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(name)} (abre otra pestaña)">Ficha oficial</a>
       </div>
@@ -224,18 +226,30 @@ ${sections}
 }
 
 export function sitemapXml(products, today) {
+  // La fecha de fichas y categorías es la de revisión del catálogo, no la
+  // del despliegue: no afirmar que todo cambió en cada build.
   const urls = [
-    [`${site}/`, '1.0'],
-    ...categoryPages.map(([type]) => [site + categoryPath(type), '0.8']),
-    ...products.map((part) => [site + partPath(part), '0.6']),
+    [`${site}/`, today, '1.0'],
+    ...categoryPages.map(([type]) => [site + categoryPath(type), realCheckedOn, '0.8']),
+    ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6']),
   ];
-  const body = urls.map(([loc, priority]) =>
-    `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><priority>${priority}</priority></url>`
+  const body = urls.map(([loc, lastmod, priority]) =>
+    `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority></url>`
   ).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
+export function duplicatedTitleIds(products) {
+  const seen = new Map();
+  for (const part of products) {
+    const title = partName(part) + ' — ' + categories[part.type];
+    seen.set(title, [...(seen.get(title) ?? []), part.id]);
+  }
+  return new Set([...seen.values()].filter((ids) => ids.length > 1).flat());
+}
+
 export async function generateStatic({outDir, products = realProducts, today, version}) {
+  const duplicatedTitles = duplicatedTitleIds(products);
   const byType = new Map(categoryPages.map(([type]) => [type, []]));
   for (const part of products) byType.get(part.type)?.push(part);
   let pages = 0;
@@ -248,7 +262,8 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     for (const part of byType.get(type)) {
       const partDir = new URL(part.id + '/', dir);
       await mkdir(partDir, {recursive: true});
-      await writeFile(new URL('index.html', partDir), partPage(part, version));
+      await writeFile(new URL('index.html', partDir),
+        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id)}));
       pages++;
     }
   }

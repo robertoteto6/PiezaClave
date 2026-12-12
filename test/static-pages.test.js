@@ -72,3 +72,27 @@ test('las rutas heredadas de fichas destacadas redirigen a su URL con categoría
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPath(part) + ' 301'));
   }
 });
+
+test('las fichas solo informativas no prometen añadir al montaje', () => {
+  const informative = realProducts.find((p) => p.browseOnly);
+  const selectable = realProducts.find((p) => !p.browseOnly);
+  assert.ok(partPage(informative, '3.14').includes('>Ver en el catálogo</a>'));
+  assert.ok(!partPage(informative, '3.14').includes('Añadir a mi montaje'));
+  assert.ok(partPage(selectable, '3.14').includes('>Añadir a mi montaje</a>'));
+});
+
+test('los títulos duplicados se desambiguan con la referencia', async () => {
+  const {duplicatedTitleIds} = await import('../scripts/generate-static.mjs');
+  const duplicated = duplicatedTitleIds(realProducts);
+  assert.ok(duplicated.size > 0);
+  const part = realProducts.find((p) => duplicated.has(p.id));
+  const html = partPage(part, '3.14', {disambiguate: true});
+  assert.ok(html.includes(`<title>${part.brand} ${part.model} (${part.reference}) — `));
+});
+
+test('el lastmod del sitemap no cambia en cada despliegue', () => {
+  const xml = sitemapXml(realProducts, '2026-12-12');
+  const ficha = xml.match(new RegExp('<loc>https://piezaclavepc\\.es/tarjetas-graficas/[^<]+</loc><lastmod>([^<]+)</lastmod>'));
+  assert.ok(ficha);
+  assert.notEqual(ficha[1], '2026-12-12');
+});
