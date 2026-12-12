@@ -845,6 +845,7 @@ details[open]>.real-disclosure-toggle .real-disclosure-chevron{transform:rotate(
   .real-preset-controls{grid-template-columns:minmax(0,1fr)}
 }
 footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:16px 0 24px;border-top:1px solid var(--line);font-size:.77rem;color:var(--sub)}
+footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 @media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr) minmax(265px,.7fr);gap:16px}.choice-grid{grid-template-columns:1fr}.part-choice{min-height:0}}
 @media(max-width:660px){.top-nav{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.1em,100%),1fr))}.top-nav a{padding-inline:6px}.workspace{grid-template-columns:1fr;gap:16px}.cart{position:static;scroll-margin-top:12px}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.part-choice{min-height:72px}.notice{margin-bottom:22px}}
 @media(max-width:365px){.choice-grid{grid-template-columns:1fr}}
