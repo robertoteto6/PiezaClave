@@ -6229,3 +6229,24 @@ test('familias de gráficas por marca y preferencia de vista',async ({page})=>{
   await page.locator('#real-group').uncheck();
   await expect(page.locator('#real-parts article').first()).toBeVisible();
 });
+
+test('Mejora mi PC compara propuestas y actualiza el consumo sin desbordar la pantalla',async ({page})=>{
+  await page.goto(url);
+  const click=id=>page.locator('#'+id).click();
+  await click('upgrade-open');
+  await click('upgrade-start');
+  await page.selectOption('#upgrade-goal','fps');
+  const first=page.locator('#upgrade-options button').first();
+  await expect(first).toBeVisible();
+  const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
+  expect(await fits()).toBe(true);
+  await first.click();
+  await expect(page.locator('#upgrade-result')).toContainText('Cambios: 1');
+  expect(await fits()).toBe(true);
+  await click('upgrade-close');
+  await page.locator('#energy > summary').click();
+  await page.fill('#energy-hours','4');
+  await page.fill('#energy-rate','0,15');
+  await expect(page.locator('#energy output')).toContainText('41,52 kWh en 30 días · 6,23 €');
+  expect(await fits()).toBe(true);
+});

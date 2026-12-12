@@ -96,7 +96,7 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 
 ## Mejorar mi PC
 
-Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Usar este montaje como original**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
+Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Usar mi montaje actual**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
 
 La propuesta muestra los cambios, conflictos, avisos y consumo estimado. El coste solo suma las piezas nuevas con todos sus importes personales disponibles. **Aplicar mejoras** actualiza la última selección. Puedes recuperar el original hasta cerrar el panel o recargar. Recargar antes de aplicar descarta la propuesta. Los importes personales y las copias guardadas expresamente se conservan por separado.
 

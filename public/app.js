@@ -343,7 +343,7 @@ function setupRealCatalog(){
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const budgetView=setupBudget(realById,chosen);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
-  const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection);
+  const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection,makeSlotIcon);
   const showTrial=setupChangeTrial(budgetView,partName);
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
@@ -2715,7 +2715,7 @@ function setupRealCatalog(){
 }
 setupRealCatalog();
 
-function setupUpgrade(products,budget,partName,current,select){
+function setupUpgrade(products,budget,partName,current,select,icon){
   const panel=$('#upgrade'),field=name=>$('#upgrade-'+name);
   const locks=new Set();
   let original=null,applied=null;
@@ -2766,13 +2766,17 @@ function setupUpgrade(products,budget,partName,current,select){
     if(message){out.append(node('p',message));return;}
     if(goal.value==='power')out.append(node('p','Iguala o supera los FPS de esta prueba con menor TDP. El ahorro eléctrico real puede variar.'));
     out.append(node('p','Sustituciones sin conflictos detectados. Revisa los avisos antes de aplicar.'));
+    const cards=node('div','','upgrade-cards');
+    out.append(cards);
     for(const {part,before,after,warnings,next} of options){
       const row=node('div','','upgrade-row'),info=node('div');
       info.append(node('strong',partName(part)));
       const format=n=>n.toLocaleString('es-ES');
-      let detail=format(before)+' → '+format(after)+(gpu?' FPS':' GB');
-      if(gpu)detail+=' · TDP '+products.get(build.gpu).spec.tdpW+' → '+part.spec.tdpW+' W';
-      info.append(node('b',detail));
+      const values=node('div','','upgrade-values');
+      const unit=gpu?' FPS':' GB';
+      values.append(node('span',format(before)+unit),' → ',node('b',format(after)+unit));
+      info.append(values);
+      if(gpu)info.append(node('small','TDP '+products.get(build.gpu).spec.tdpW+' W → '+part.spec.tdpW+' W'));
       if(warnings.length){
         const details=node('details');
         details.append(node('summary','Avisos del montaje: '+warnings.length));
@@ -2790,7 +2794,7 @@ function setupUpgrade(products,budget,partName,current,select){
         }
       };
       row.append(info,button);
-      out.append(row);
+      cards.append(row);
     }
   }
   goal.onchange=profile.onchange=suggest;
@@ -2826,9 +2830,9 @@ function setupUpgrade(products,budget,partName,current,select){
     field('restore').hidden=!applied;
     field('close').textContent=original&&!applied?'Descartar propuesta':'Cerrar';
     field('guide').textContent=!original?
-      'Selecciona abajo las piezas que ya tienes o carga un montaje guardado. Confírmalo aquí para empezar.':
+      'Elige tus piezas o carga un montaje guardado. Usa esa selección como punto de partida para comparar mejoras.':
       applied?'Mejoras aplicadas. Puedes recuperar el original hasta cerrar este panel o recargar.':
-      'Marca las piezas que quieres conservar. Prueba cambios en el configurador. Al recargar se descarta la propuesta. Los importes personales se guardan por separado.';
+      'Marca «Conservar» para bloquear piezas. Al recargar se descarta la propuesta y se mantienen los importes personales.';
     field('rows').replaceChildren();
     field('price').textContent='';
     if(!original){
@@ -2840,7 +2844,10 @@ function setupUpgrade(products,budget,partName,current,select){
       if(!before&&!after)continue;
       const row=node('div','','upgrade-row');
       const info=node('div');
-      info.append(node('strong',categories[type]));
+      const heading=node('strong',categories[type]);
+      heading.prepend(icon(type));
+      info.append(heading);
+      row.classList.toggle('is-changed',before!==after);
       if(before===after)info.append(node('span',partName(before)));
       else info.append(node('span','Antes: '+partName(before)),node('b','Ahora: '+partName(after)));
       row.append(info);
@@ -2874,8 +2881,15 @@ function setupUpgrade(products,budget,partName,current,select){
       }
       field('rows').append(row);
     }
-    field('result').textContent='Cambios: '+changed.length+' · Piezas reutilizadas: '+used.filter(type=>original[type]===next[type]).length+
-      '\nAntes: '+metrics(original)+'\nAhora: '+metrics(next)+'\nConsumo estimado. Consulta los detalles en Consumo eléctrico.';
+    const comparison=node('div','','upgrade-comparison');
+    for(const [title,build] of [['Antes',original],['Ahora',next]]){
+      const card=node('div');
+      card.append(node('strong',title+': '),metrics(build));
+      comparison.append(card,'\n');
+    }
+    field('result').replaceChildren(
+      node('strong','Cambios: '+changed.length+' · Piezas reutilizadas: '+used.filter(type=>original[type]===next[type]).length),
+      comparison,node('small','Consumo estimado. Consulta los detalles en Consumo eléctrico.'));
     cost();
   }
   function close(){

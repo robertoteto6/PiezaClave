@@ -84,7 +84,7 @@
                   <select id="upgrade-goal">
                     <option value="">Elige un objetivo</option>
                     <option value="fps">Más FPS en un juego</option>
-                    <option value="power">Menor TDP de gráfica sin perder FPS en la prueba</option>
+                    <option value="power">Menor TDP de gráfica</option>
                     <option value="ram">Más memoria RAM</option>
                     <option value="ssd">Más almacenamiento</option>
                   </select>
@@ -94,16 +94,16 @@
                 </label>
                 <div id="upgrade-options" aria-live="polite"></div>
               </div>
-              <div id="upgrade-rows"></div>
-              <p id="upgrade-result" tabindex="-1" role="status"></p>
+              <div id="upgrade-result" tabindex="-1" role="status"></div>
               <p id="upgrade-price"></p>
               <p id="upgrade-alert" role="alert"></p>
               <div class="build-start">
-                <button type="button" id="upgrade-start" class="button">Usar este montaje como original</button>
+                <button type="button" id="upgrade-start" class="button">Usar mi montaje actual</button>
                 <button type="button" id="upgrade-apply" class="button" hidden>Aplicar mejoras</button>
                 <button type="button" id="upgrade-restore" class="button muted" hidden>Recuperar original</button>
                 <button type="button" id="upgrade-close" class="button muted">Cerrar</button>
               </div>
+              <div id="upgrade-rows"></div>
             </section>
             <details id="gaming">
               <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><strong>Generar PC por juego y FPS</strong><span id="game-count"></span></summary>
@@ -263,7 +263,7 @@
               <strong>Consumo eléctrico</strong>
             </summary>
             <div class="budget-body">
-              <p id="energy-summary" role="status"></p>
+              <div id="energy-summary" role="status"></div>
               <p id="energy-supply" class="subtle compact"></p>
               <div class="budget-dashboard">
                 <label>Tipo de uso<select id="energy-mode">

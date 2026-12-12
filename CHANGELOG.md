@@ -2,6 +2,7 @@
 
 ## v3.22 - 12 de diciembre de 2026
 
+- Nuevo diseño de consumo, comparativa de montajes y recomendaciones adaptable a móvil.
 - «Mejora mi PC» propone sustituciones para aumentar FPS, reducir el TDP de la gráfica o ampliar RAM y almacenamiento.
 
 ## v3.21 - 12 de diciembre de 2026

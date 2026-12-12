@@ -146,10 +146,20 @@ function setupEnergy(products){
   return selection=>{
     power=buildPower(selection,products);
     const {game,idle,gameParts,partial,recommended,margin}=power;
-    panel.querySelector('#energy-summary').textContent=game?
-      'Estimación en el enchufe · Jugando '+game+' W · En reposo '+idle+' W'+
-      (partial?' · Datos incompletos. Si faltan datos, suponemos dos módulos de RAM, un SSD, placa y refrigeración por aire.':''):
-      'Consumo estimado del montaje pendiente';
+    const summary=panel.querySelector('#energy-summary');
+    summary.replaceChildren();
+    if(game){
+      for(const [label,value] of [['Jugando',game],['En reposo',idle]]){
+        const stat=document.createElement('div'),watts=document.createElement('strong');
+        watts.textContent=value+' W';
+        stat.append(label,watts);
+        summary.append(stat);
+      }
+      const note=document.createElement('small');
+      note.textContent='Potencia estimada en el enchufe.'+(partial?
+        ' Si faltan datos, suponemos dos módulos de RAM, un SSD, placa y refrigeración por aire.':'');
+      summary.append(note);
+    }else summary.textContent='Selecciona procesador y gráfica para estimar la potencia.';
     panel.querySelector('#energy-supply').textContent=recommended?
       'Fuente de referencia para la gráfica: '+recommended+' W'+
       (margin===null?'':margin<0?' · Faltan '+(-margin)+' W':' · Margen sobre esa referencia: '+margin+' W'):'';
