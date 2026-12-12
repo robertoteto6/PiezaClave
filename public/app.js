@@ -103,6 +103,19 @@ function setupRealCatalog(){
     link.setAttribute('aria-label','Buscar '+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
     return link;
   }
+  function partPhoto(part,className){
+    // Foto real de producto (Icecat) enlazada desde su CDN. Solo en la web
+    // publicada: la exportación sin conexión lleva el mapa vacío y, como
+    // los enlaces de Amazon, no se renderiza en file:.
+    if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
+    const img=node('img','',className);
+    img.src=part.image.thumb||part.image.src;
+    img.alt=partName(part);
+    img.setAttribute('loading','lazy');
+    img.setAttribute('decoding','async');
+    img.setAttribute('referrerpolicy','no-referrer');
+    return img;
+  }
   function renderPriceDialog(part,now){
     const {ranked,unranked,status}=pricesFor(part,undefined,now);
     $('#real-price-part').textContent=partName(part)+' · '+part.reference;
@@ -1538,6 +1551,8 @@ function setupRealCatalog(){
       alternatives.id='real-summary-alternatives-'+type;
       alternatives.setAttribute('aria-label',(part?'Buscar alternativas para ':'Añadir ')+label);
       alternatives.addEventListener('click',event=>browseAlternatives(type,event,{fromSummary:true}));
+      const thumb=partPhoto(part,'real-summary-thumb');
+      if(thumb){row.classList.add('real-summary-row-photo');row.append(thumb);}
       if(!part){actions.append(alternatives);row.append(info,actions);return row;}
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
@@ -1913,6 +1928,8 @@ function setupRealCatalog(){
         if(!compareRestriction(part))lastComparedCard=part.id;
         changeComparison(part.id,compare);
       });
+      const photo=partPhoto(part,'real-card-photo');
+      if(photo)card.append(photo);
       card.append(meta,title);
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));

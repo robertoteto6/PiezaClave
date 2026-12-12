@@ -67,7 +67,9 @@ const partName = (part) => part.brand + ' ' + part.model;
 
 const disclosure = 'PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.';
 
-function head({title, description, path, jsonLd, version}) {
+const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.';
+
+function head({title, description, path, jsonLd, version, image}) {
   const url = site + path;
   return `<!doctype html>
 <html lang="es">
@@ -91,10 +93,12 @@ function head({title, description, path, jsonLd, version}) {
   <meta property="og:site_name" content="PiezaClave">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${url}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="${url}">${image ? `
+  <meta property="og:image" content="${esc(image)}">` : ''}
+  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:description" content="${esc(description)}">${image ? `
+  <meta name="twitter:image" content="${esc(image)}">` : ''}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>${esc(title)}</title>
   <script type="application/ld+json">
@@ -127,7 +131,7 @@ function foot(version) {
     .map(([type, plural]) => `<a href="${categoryPath(type)}">${plural}</a>`)
     .join('');
   return `    <nav class="category-nav" aria-label="Categorías del catálogo">${nav}</nav>
-    <footer><span>PiezaClave</span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span></footer>
+    <footer><span>PiezaClave</span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
 </body>
 </html>
@@ -162,14 +166,16 @@ export function partPage(part, version, {disambiguate = false} = {}) {
   };
   if (part.ean?.length === 13) jsonLd.gtin13 = part.ean;
   if (part.ean?.length === 12) jsonLd.gtin12 = part.ean;
+  if (part.image?.src) jsonLd.image = part.image.src;
   const rows = [...realCardRows(part), ...realDetailRows(part)];
   const amazon = amazonSearchUrl(part);
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
-  return head({title, description, path, jsonLd, version}) + `    <main class="static-page">
+  return head({title, description, path, jsonLd, version, image: part.image?.src}) + `    <main class="static-page">
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="${categoryPath(part.type)}">${plural}</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
       <p class="static-kicker">${esc(category)}</p>
       <h1>${esc(name)}</h1>
-      <p class="static-reference">Referencia del fabricante: ${esc(part.reference)}</p>
+      <p class="static-reference">Referencia del fabricante: ${esc(part.reference)}</p>${part.image?.src ? `
+      <img class="static-photo" src="${esc(part.image.src)}" alt="${esc(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
       ${part.summary ? `<p class="static-summary">${esc(part.summary)}</p>` : ''}
       <div class="real-card-specs">
         <dl class="real-spec-grid" aria-label="Especificaciones">

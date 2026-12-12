@@ -3,6 +3,7 @@ import cpuData from './real-cpu-data.js?v=3.14';
 import gpuData from './real-gpu-data.js?v=3.14';
 import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.14';
 import enclosureData from './real-enclosure-data.js?v=3.14';
+import {realImages} from './real-image-data.js?v=3.14';
 import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.14';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
@@ -48,6 +49,12 @@ export const realProducts=[
   part('noctua-nh-u12s-redux','cooler','Noctua','NH-U12S redux','NH-U12S redux','https://www.noctua.at/en/products/nh-u12s-redux/specifications',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1156','LGA1200','LGA1700','LGA1851'],height:158},'158 mm · torre con ventilador NF-P12 redux-1700 PWM de 120 mm · AM4/AM5 y LGA1851/LGA1700/LGA1200/LGA115x',2021,{ean:'9010018000207'})
 ];
 realProducts.push(...cpuData,...gpuData,...platformData,...enclosureData,...x300,...barracuda);
+// Fotos reales de producto (Icecat), adjuntas por id sin tocar las filas de
+// datos de catálogo: los lotes siguen editando solo sus archivos.
+for(const product of realProducts){
+  const image=realImages[product.id];
+  if(image)product.image=image;
+}
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
 export const realPresets={
   am5:realStarter,
