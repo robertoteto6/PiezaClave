@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.16 - 12 de diciembre de 2026
+
+- Compara el coste de tu montaje con dos o tres alternativas. Los importes de prueba no se guardan ni se comparten.
+- Cada alternativa indica los datos que faltan, el margen o exceso sobre tu límite y los posibles conflictos.
+
 ## v3.14 - 12 de diciembre de 2026
 
 - «Probar cambio» muestra los conflictos que se resuelven, los que quedan y las comprobaciones pendientes antes de sustituir una pieza.

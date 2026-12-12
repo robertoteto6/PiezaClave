@@ -2064,7 +2064,7 @@ test('la comparación distingue los controles de la tabla y los mantiene usables
   const panel=page.getByRole('region',{name:/Comparación técnica/});
   await expect(panel.getByRole('heading')).toBeFocused();
   await expect(panel.locator('#real-compare-differences-label')).toHaveText('Solo diferencias');
-  await expect(panel.getByRole('table')).toHaveAccessibleDescription('No cambia tu montaje. Sin precios ni estimaciones de rendimiento.');
+  await expect(panel.getByRole('table')).toHaveAccessibleDescription('No cambia tu montaje. Los importes son personales y no incluyen portes.');
   const only=panel.getByRole('checkbox',{name:'Solo diferencias de especificación'});
   await only.press('Space');
   await expect(only).toBeChecked();
@@ -6064,4 +6064,32 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await page.click('#real-replace-undo');
   await expect(page.locator('#personal-cpu')).toHaveValue('99,90');
   await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+});
+
+test('comparar costes permite probar tres alternativas sin guardar los importes',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url+'/?comparar-piezas=1.ryzen-7600.ryzen-9700x.ryzen-5600#real-comparison');
+  await page.click('#personal-budget summary');
+  await page.fill('#personal-limit','200');
+  await page.fill('#personal-cpu','160');
+  await page.click('#comparison-budget summary');
+  await expect(page.locator('#cost-ryzen-7600')).toHaveValue('160,00');
+  await page.fill('#cost-ryzen-5600','99,90');
+  await expect(page.locator('#cost-ryzen-5600-result')).toContainText('60,10');
+  await expect(page.locator('#cost-options>div').last()).toContainText('conflicto');
+  await page.fill('#cost-ryzen-9700x','250');
+  const result=page.locator('#cost-ryzen-9700x-result');
+  await expect(result).toContainText('Exceso · 50');
+  await page.fill('#personal-limit','300');
+  await expect(result).toContainText('Margen provisional · 50');
+  await page.fill('#cost-ryzen-9700x','-1');
+  await expect(page.locator('#cost-ryzen-9700x')).toHaveAttribute('aria-invalid','true');
+  await page.fill('#cost-ryzen-7600','0');
+  await expect(page.locator('#cost-ryzen-7600-result')).toContainText('160,00');
+  await expect(page.locator('#personal-cpu')).toHaveValue('160,00');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('piezaclave-presupuesto-v1')).amounts)).toEqual([['ryzen-7600',16000]]);
+  await page.click('#cost-reset');
+  await expect(result).toContainText('Importe pendiente');
+  await expect(page.locator('#cost-ryzen-7600')).toHaveValue('160,00');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
 });

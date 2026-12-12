@@ -1,5 +1,5 @@
 // Publica únicamente observaciones validadas y autorizadas. No incluye fixtures.
-import {publishedPrices} from './price-data.js?v=3.14';
+import {publishedPrices} from './price-data.js?v=3.16';
 export {publishedPrices};
 const cents=(x,min)=>Number.isSafeInteger(x)&&x>=min&&x<=100000000;
 const utc=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x?Date.parse(x):NaN;

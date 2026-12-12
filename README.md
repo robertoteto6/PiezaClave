@@ -6,6 +6,8 @@
 
 La web se sirve desde `public/`. La portada utiliza `torre.webp` y la tipografía variable Manrope (licencia en `public/manrope-OFL.txt`). Las ocho ilustraciones de `piezas.webp` identifican categorías y son orientativas. La posición de cada una se define mediante `data-type` en la hoja de estilos. Al sustituir una imagen, conserva la cuadrícula de cuatro columnas y dos filas y revisa las tarjetas a 320, 375 y 1440 px.
 
+Al comparar dos o tres modelos, «Comparar costes en mi montaje» usa los importes personales como punto de partida. Los cambios de prueba se conservan solo en memoria mientras la pieza siga en la comparación.
+
 ## Probar
 
 - **Sin instalar nada:** descarga el archivo generado `dist/PiezaClave.html` y ábrelo en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.

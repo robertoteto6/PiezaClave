@@ -39,8 +39,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.14">
-  <script type="module" src="/app.js?v=3.14"></script>
+  <link rel="stylesheet" href="/style.css?v=3.16">
+  <script type="module" src="/app.js?v=3.16"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -437,7 +437,7 @@
               <div class="real-compare-header">
                 <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
                 <button type="button" class="button muted" id="real-compare-close" aria-describedby="real-compare-close-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Cerrar</span></button>
-                <p class="subtle" id="real-compare-note">No cambia tu montaje. Sin precios ni estimaciones de rendimiento.</p>
+                <p class="subtle" id="real-compare-note">No cambia tu montaje. Los importes son personales y no incluyen portes.</p>
               </div>
               <p class="visually-hidden" id="real-compare-close-note">Conserva las fichas marcadas.</p>
               <div class="real-compare-actions" role="group" aria-label="Gestionar fichas comparadas">
@@ -446,6 +446,12 @@
               </div>
               <p class="subtle" id="real-compare-share-status" role="status"></p>
               <input id="real-compare-share-link" type="url" aria-label="Enlace a la comparación de piezas" readonly hidden>
+              <details id="comparison-budget" hidden>
+                <summary>Comparar costes en mi montaje</summary>
+                <p class="subtle">Prueba un importe en euros por pieza. Usa 0 si la reutilizas o deja el campo vacío si falta el dato. Estas pruebas no se guardan ni se incluyen en el enlace.</p>
+                <div id="cost-options"></div>
+                <button type="button" class="button muted" id="cost-reset">Restaurar mis importes</button>
+              </details>
               <div class="real-compare-tools">
                 <label class="real-compare-differences" id="real-compare-differences-label" hidden>
                   <input type="checkbox" id="real-compare-differences" aria-label="Solo diferencias de especificación"> Solo diferencias
@@ -670,7 +676,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.14 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.16 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>

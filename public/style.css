@@ -1229,13 +1229,13 @@ footer span:first-child { font-weight:800; color:var(--mint); }
   background:linear-gradient(115deg,#112c2b,#101b23); border-radius:12px; padding:18px;
 }
 .budget-dashboard label,.budget-row strong { font-weight:700; font-size:.86rem; }
-#personal-budget input {
+:is(#personal-budget,#comparison-budget) input {
   display:block; min-width:0; width:100%; min-height:44px; padding:9px 10px; color:inherit;
   border:1px solid #495d69; border-radius:9px; background:#0a1017; text-align:right;
   font-size:1rem; font-variant-numeric:tabular-nums;
 }
-#personal-budget input::placeholder { color:#9babbd; font-size:.86rem; }
-#personal-budget input[aria-invalid=true] { border-color:#ffa084; }
+:is(#personal-budget,#comparison-budget) input::placeholder { color:#9babbd; font-size:.86rem; }
+:is(#personal-budget,#comparison-budget) input[aria-invalid=true] { border-color:#ffa084; }
 #personal-budget #personal-limit { margin-top:6px; text-align:left; }
 .budget-dashboard [role=status] { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:baseline; }
 #personal-total { font-size:1.13rem; }
@@ -1306,3 +1306,16 @@ footer span:first-child { font-weight:800; color:var(--mint); }
   .trial-models { margin-block:12px; }
   .trial-models>div { padding:10px; }
 }
+
+#comparison-budget { margin:12px 0; border:1px solid #335354; background:#102228; border-radius:12px; overflow-wrap:anywhere; }
+#comparison-budget summary { padding:13px 15px; cursor:pointer; font-weight:750; color:var(--mint); }
+#comparison-budget p { margin:0 14px 12px; }
+#cost-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:10px; padding:0 12px; }
+#cost-options>div { display:grid; align-content:start; gap:7px; background:#101820; padding:12px; border:1px solid var(--line); border-radius:10px; }
+#cost-options label { font-size:.94rem; font-weight:750; }
+#cost-options small { color:var(--sub); }
+#cost-options output { white-space:pre-line; font-size:.86rem; line-height:1.65; font-variant-numeric:tabular-nums; }
+#cost-options output span { display:block; }
+#cost-options output span:first-child { font-weight:750; color:var(--mint); }
+#cost-options [data-conflict=true],#cost-options [data-over=true] output span:last-child,#cost-options [aria-invalid=true]+output { color:#ffb498; }
+#cost-reset { margin:12px; }
