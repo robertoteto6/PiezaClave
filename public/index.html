@@ -41,8 +41,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.14">
-  <script type="module" src="/app.js?v=3.14"></script>
+  <link rel="stylesheet" href="/style.css?v=3.17">
+  <script type="module" src="/app.js?v=3.17"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -75,6 +75,79 @@
                 <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
               </div>
             </div>
+            <details id="gaming">
+              <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><strong>Generar PC por juego y FPS</strong><span id="game-count"></span></summary>
+              <div class="game-modes" role="group" aria-label="Tipo de comparación">
+                <button type="button" class="button muted" id="gpu-mode" aria-pressed="true">Gráficas por FPS</button>
+                <button type="button" class="button muted" id="cpu-mode" aria-pressed="false">Comparar procesadores</button>
+              </div>
+              <div id="cpu-controls" hidden>
+                <div class="game-extras">
+                  <label>Juego<select id="cpu-game"></select></label>
+                  <label>Comparativa disponible<select id="cpu-series"></select></label>
+                </div>
+                <div class="game-fields">
+                  <label>Calidad gráfica<select id="cpu-quality"></select></label>
+                  <label>Resolución<select id="cpu-resolution"></select></label>
+                  <label>Gráfica fija<select id="cpu-gpu"></select></label>
+                </div>
+                <div class="game-extras">
+                  <label>Procesador de referencia<select id="cpu-base"></select></label>
+                  <label>Procesador para el montaje<select id="cpu-selected"></select></label>
+                </div>
+              </div>
+              <div id="gpu-controls">
+                <div class="game-fields">
+                  <label>Juego<select id="game-title"></select></label>
+                  <label>Resolución y calidad<select id="game-profile"></select></label>
+                  <label>Objetivo de FPS<select id="game-target"><option value="max">Máximo</option><option>60</option><option>90</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option><option>500</option></select></label>
+                  <label>Priorizar<select id="game-metric"><option value="average">FPS medios</option><option value="low">Percentil 1</option></select></label>
+                </div>
+                <details id="game-more">
+                  <summary>Añadir hasta dos juegos</summary>
+                  <p>Solo se ofrecen pruebas de la misma campaña, CPU y resolución. Al cambiar de perfil se quitan las selecciones que ya no coincidan.</p>
+                  <div class="game-extras">
+                    <label>Segundo juego<select id="game-extra-1"></select></label>
+                    <label>Tercer juego<select id="game-extra-2"></select></label>
+                  </div>
+                </details>
+                <details id="game-budget">
+                  <summary>Filtrar por presupuesto</summary>
+                  <p>Introduce el coste total de cada PC que quieras comparar, con las ocho piezas y el envío. Son importes personales, sin verificar. Se borran al recargar la página.</p>
+                  <div class="game-extras">
+                    <label>Presupuesto máximo en euros<input id="game-limit" inputmode="decimal" placeholder="Sin límite" maxlength="10"></label>
+                    <button type="button" class="button muted" id="game-clear">Borrar importes y límite</button>
+                  </div>
+                  <p id="game-cost-guide"></p>
+                  <div id="game-costs" class="game-extras"></div>
+                </details>
+                <p id="game-budget-status" role="status"></p>
+                <div class="game-gpu-row">
+                  <label>Gráfica para el montaje<select id="game-gpu" aria-describedby="game-gpu-hint"></select></label>
+                  <p id="game-gpu-hint" role="status"></p>
+                </div>
+              </div>
+              <div class="game-results">
+                <div>
+                  <div id="game-answer" role="status"></div>
+                  <div id="game-results-list"></div>
+                  <details id="game-method">
+                    <summary>Equipo y método de prueba</summary>
+                    <p id="game-source"></p>
+                    <p id="game-context"></p>
+                  </details>
+                </div>
+                <div>
+                  <h3>Propuesta de montaje</h3>
+                  <dl id="game-parts"></dl>
+                  <p id="game-notes"></p>
+                  <button type="button" class="button" id="game-apply">Aplicar las 8 piezas</button>
+                  <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
+                  <p id="game-status" role="status"></p>
+                </div>
+              </div>
+              <details id="game-comparison"><summary>Comparar FPS de las gráficas</summary><div id="game-chart"></div></details>
+            </details>
             <div class="real-builder-parts-head">
               <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
             </div>
@@ -672,7 +745,7 @@
       </dialog>
     </main>
     <nav class="category-nav" aria-label="Categorías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a></nav>
-    <footer><span>PiezaClave</span><span>v3.14 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.17 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>

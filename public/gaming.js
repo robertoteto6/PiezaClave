@@ -1,0 +1,125 @@
+import {realProducts,realPresets,realChecks} from './real-catalog.js?v=3.17';
+
+import {games} from './gaming-data.js?v=3.17';
+export {games};
+
+const cards={
+  'GTX 1660 Super':'gigabyte-gtx1660-super-oc','GTX 1650 Super':'msi-gtx1650-super-ventus-xs-oc',
+  'Arc A380':'asrock-a380-challenger-itx','Arc A750':'intel-arc-a750-limited-edition',
+  'RX 6500 XT':'powercolor-fighter-rx6500xt-itx','RTX 5050':'asus-dual-5050-o8g',
+  'RX 6900 XT':'sapphire-nitro-rx6900xt',
+  'RX 9060 XT 16 GB':'sapphire-pulse-rx9060xt-16g',
+  'RTX 5090':'msi-5090-gaming-trio-oc',
+  'RTX 5060 Ti 8 GB':'msi-5060ti-ventus-oc-plus-8g',
+  'RTX 4060 Ti 8 GB':'asus-dual-4060ti-o8g',
+  'RTX 3060 Ti':'msi-3060ti-ventus-2x-oc',
+  'RTX 3080':'asus-tuf-rtx3080-o10g',
+  'RX 9070':'gigabyte-rx9070-gaming-oc',
+  'RX 7900 XT':'powercolor-hellhound-rx7900xt',
+  'RX 7900 GRE':'sapphire-pure-rx7900gre',
+  'RX 7700 XT':'sapphire-pulse-rx7700xt',
+  'RX 6700 XT':'sapphire-pulse-rx6700xt',
+  'RX 6800 XT':'sapphire-nitro-rx6800xt',
+  'RX 6650 XT':'sapphire-pulse-rx6650xt',
+  'RX 7600 XT':'asus-dual-rx7600xt-o16g',
+  'RTX 3050 8 GB':'asus-dual-rtx3050-o8g',
+  'Arc B580':'asrock-b580-steel-legend-oc',
+  'Arc A770':'acer-bifrost-a770-oc',
+  'RX 6600':'sapphire-pulse-rx6600','RX 7600':'asus-dual-rx7600-o8g',
+  'RX 7800 XT':'sapphire-pulse-rx7800xt','RX 7900 XTX':'sapphire-nitro-rx7900xtx',
+  'RX 9070 XT':'gigabyte-rx9070xt-gaming-oc',
+  'RTX 3060':'asus-dual-3060-o12g-v2','RTX 4060':'asus-dual-4060-o8g',
+  'RTX 4070':'msi-4070-ventus-2x-oc','RTX 4070 Super':'msi-4070super-ventus-oc',
+  'RTX 4070 Ti Super':'asus-tuf-4070tis-o16g','RTX 4080 Super':'zotac-4080super-trinity-black',
+  'RTX 4090':'asus-tuf-4090-o24g','RTX 5060':'asus-5060-dual-oc','RTX 5060 Ti 16 GB':'pny-5060ti-verto-dual-16',
+  'RTX 5070':'asus-5070-dual-oc','RTX 5070 Ti':'msi-5070ti-ventus-oc','RTX 5080':'msi-5080-gaming-trio-oc'
+};
+const parts=new Map(realProducts.map(p=>[p.id,p]));
+const sources=['corsair-rm750e-2025','corsair-rm850x-2024','corsair-rm1000x-2024'];
+
+export const cpuSocket=id=>parts.get(id)?.spec.socket;
+const platforms={
+  AM5:{board:realPresets.am5.board,ram:realPresets.am5.ram},
+  AM4:{board:realPresets.am4.board,ram:'kingston-fury-32-3600'},
+  LGA1200:{board:'asus-strix-b560-f-wifi',ram:'kingston-fury-32-3200'},
+  LGA1700:{board:'msi-z790-a-wifi-ddr5',ram:realPresets.am5.ram},
+  LGA1851:{board:'gigabyte-z890-aorus-elite-wifi7',ram:realPresets.am5.ram}
+};
+
+// Selecciona la menor potencia del grupo que cubre la recomendación y los cables.
+export function makeBuild(cpu,model){
+  const gpu=cards[model], spec=parts.get(gpu)?.spec;
+  const platform=platforms[cpuSocket(cpu)];
+  if(!spec||!platform)return null;
+  for(const psu of sources){
+    if(parts.get(psu).spec.watts<(spec.psuRecommended??spec.psuMin))continue;
+    const build={...realPresets.am5,...platform,cpu,gpu,psu,cooler:'noctua-nh-d15s'};
+    const {issues,warnings}=realChecks(build);
+    if(!issues.length&&!warnings.length)return {build,warnings};
+  }
+  return null;
+}
+
+export const labs={
+  cb:{name:'ComputerBase',low:'Percentil 1',ram:'48 GB DDR5-6000',description:'El percentil 1 indica el umbral por debajo del cual queda el 1 % de los resultados.'},
+  kg:{name:'KitGuru',low:'1% low',ram:'64 GB Kingston Fury Beast DDR5-6000 CL30',description:'KitGuru publica la media y el 1% low para reflejar los momentos de menor fluidez.'},
+  ts:{name:'TechSpot',low:'1% low',ram:'G.Skill DDR5-6000 CL30',description:'El 1% low resume los momentos menos fluidos según TechSpot. Se conserva la métrica publicada por el medio.'}
+};
+
+// Cada alternativa mantiene sus propios ajustes. No se combinan distintas campañas.
+export function companionProfiles(gameIndex,profileIndex){
+  const game=games[gameIndex],profile=game?.profiles?.[profileIndex];
+  if(!profile)return [];
+  return games.flatMap((other,index)=>{
+    if(other===game||other.lab!==game.lab||other.date!==game.date||other.cpu!==game.cpu)return [];
+    return other.profiles.flatMap(([resolution,quality,rows],position)=>
+      resolution===profile[0]&&rows.some(([model])=>profile[2].some(([m])=>m===model))
+        ?[{index,position,quality,name:other.name}]:[]);
+  });
+}
+
+export function gamingPlan(gameIndex,profileIndex,target,metric,extra=[]){
+  const game=games[gameIndex],profile=game?.profiles?.[profileIndex];
+  if(!profile||(target!=='max'&&(!Number.isFinite(target)||target<=0))||!['average','low'].includes(metric))return null;
+  if(!Array.isArray(extra)||extra.length>2||new Set(extra.map(x=>x.index)).size!==extra.length)return null;
+  const tests=[{game,profile}];
+  const allowed=companionProfiles(gameIndex,profileIndex);
+  for(const {index,position} of extra){
+    if(!allowed.some(item=>item.index===index&&item.position===position))return null;
+    tests.push({game:games[index],profile:games[index].profiles[position]});
+  }
+  const options=[];
+  for(const [model] of profile[2]){
+    const scores=tests.map(test=>test.profile[2].find(([gpu])=>gpu===model));
+    if(scores.some(row=>!row))continue;
+    const pc=makeBuild(game.cpu,model);
+    if(!pc)continue;
+    // La carga más exigente determina el objetivo. Nunca promediamos juegos.
+    const results=scores.map(([,average,low],i)=>({...tests[i],average,low}));
+    options.push({...pc,model,results,average:Math.min(...results.map(r=>r.average)),low:Math.min(...results.map(r=>r.low))});
+  }
+  options.sort((a,b)=>a[metric]-b[metric]);
+  const pick=target==='max'?options.at(-1):options.find(row=>row[metric]>=target)??options.at(-1);
+  return pick?{options,pick,reached:target==='max'||pick[metric]>=target}:null;
+}
+
+// Importes personales en céntimos. La misma GPU puede llevar otra CPU o fuente.
+export const gamingBuildKey=build=>JSON.stringify(Object.entries(build).sort());
+export function gamingCents(value){
+  const match=/^(\d{1,7})(?:[,.](\d{1,2}))?$/.exec(value.trim());
+  return match?(Number(match[1])*100+Number((match[2]??'').padEnd(2,'0'))||null):null;
+}
+
+export function budgetPlan(plan,limit,totals,target,metric){
+  if(!plan||!Number.isSafeInteger(limit)||limit<=0)return null;
+  const options=[];
+  for(const row of plan.options){
+    const cents=totals.get(gamingBuildKey(row.build));
+    if(Number.isSafeInteger(cents)&&cents>0&&cents<=limit)options.push({...row,cents});
+  }
+  if(!options.length)return null;
+  const qualified=target==='max'?[]:options.filter(row=>row[metric]>=target);
+  const candidates=qualified.length?qualified:options.filter(row=>row[metric]===options.at(-1)[metric]);
+  const pick=candidates.reduce((a,b)=>a.cents<b.cents?a:b);
+  return {options,pick,reached:target==='max'||pick[metric]>=target};
+}

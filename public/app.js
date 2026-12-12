@@ -1,9 +1,11 @@
-import {setupChangeTrial} from './change-trial.js?v=3.14';
-import {setupBudget} from './budget-view.js?v=3.14';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.14';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.14';
+import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.17';
+import {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.17';
+import {setupChangeTrial} from './change-trial.js?v=3.17';
+import {setupBudget} from './budget-view.js?v=3.17';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.17';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.17';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.14';
+import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.17';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -303,6 +305,7 @@ function setupRealCatalog(){
   function setSelection(next,fromCard=null,fromComparison=false){
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
+      beforeGaming=null;gameUndo.hidden=true;gameStatus.textContent='';
       beforeEmpty=null;undoEmpty.hidden=true;
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
@@ -315,6 +318,7 @@ function setupRealCatalog(){
     if(swap)lastSwap={type:fromCard,before:chosen[fromCard],fromComparison};
     else if(!fromCard || fromCard!==replacementType)lastSwap=null;
     chosen=next;
+    syncGameButton();
     budgetView.render(chosen);
     if(!lastSwap)replacementStatus.textContent='';
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
@@ -2319,6 +2323,328 @@ function setupRealCatalog(){
   alignLinkedReview();
   document.defaultView?.addEventListener('hashchange',alignLinkedReview);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
+  const gameTitle=$('#game-title'), gameProfile=$('#game-profile'), gameTarget=$('#game-target');
+  const gameMetric=$('#game-metric'), gameApply=$('#game-apply'), gameUndo=$('#game-undo');
+  const gameStatus=$('#game-status'), fps=value=>value.toFixed(1).replace('.',',');
+  let gamingBuild=null, beforeGaming=null;
+  function syncGameButton(){
+    const same=gamingBuild&&Object.keys(categories).every(type=>chosen[type]===gamingBuild[type]);
+    gameApply.disabled=!gamingBuild||same;
+    gameApply.textContent=same?'Montaje en uso':'Aplicar las 8 piezas';
+  }
+  const extraSelects=[$('#game-extra-1'),$('#game-extra-2')];
+  let companions=[];
+  function selectedCompanions(){
+    return extraSelects.filter(select=>select.value!=='').map(select=>companions[Number(select.value)]);
+  }
+  function syncCompanions(){
+    const selected=selectedCompanions();
+    for(const select of extraSelects){
+      const other=extraSelects.find(s=>s!==select);
+      const used=other.value===''?null:companions[Number(other.value)].index;
+      for(const option of select.options)option.disabled=option.value!==''&&companions[Number(option.value)].index===used;
+    }
+    $('#game-more summary').textContent=selected.length?'Juegos adicionales ('+selected.length+')':'Añadir hasta dos juegos';
+    showGame();
+  }
+  function updateCompanions(){
+    const previous=extraSelects.map(select=>select.value===''?null:companions[Number(select.value)]);
+    companions=companionProfiles(gameTitle.selectedIndex,gameProfile.selectedIndex);
+    $('#game-more').hidden=!companions.length;
+    const lab=labs[games[gameTitle.selectedIndex].lab];
+    gameMetric.options[1].textContent=lab.low;
+    const taken=new Set();
+    for(const [i,select] of extraSelects.entries()){
+      const empty=node('option','Ninguno');
+      empty.value='';
+      select.replaceChildren(empty,...companions.map((item,index)=>{
+        const option=node('option',item.name+' · '+item.quality);
+        option.value=String(index);
+        return option;
+      }));
+      const old=previous[i];
+      if(!old||taken.has(old.index))continue;
+      const match=companions.findIndex(item=>item.index===old.index&&item.quality===old.quality);
+      if(match>=0){select.value=String(match);taken.add(old.index);}
+    }
+    syncCompanions();
+  }
+  function showGameEvidence(pick,lab,metric,goal){
+    const results=$('#game-results-list');
+    results.replaceChildren();
+    for(const {game,profile,average,low} of pick.results){
+      const entry=node('div','','game-evidence');
+      const link=node('a',game.name);
+      link.href=game.url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.setAttribute('aria-label',game.name+' · prueba de '+lab.name+' (abre otra pestaña)');
+      const score=metric==='average'?average:low;
+      const state=goal==='max'?'':score>=goal?' · Alcanza el objetivo':' · Por debajo del objetivo';
+      const quality=profile[1].replace('DLSS/TSR',pick.model.startsWith('RTX')?'DLSS':'TSR')
+        .replace('DLSS/FSR',pick.model.startsWith('RTX')?'DLSS':'FSR');
+      entry.append(link,node('small',profile[0]+' · '+quality));
+      if(pick.results.length>1)entry.append(node('span',fps(average)+' FPS medios · '+lab.low+' de '+fps(low)+' FPS'+state));
+      results.append(entry);
+    }
+    const game=pick.results[0].game;
+    results.prepend(node('p','Referencia de '+lab.name+' · '+game.date));
+    $('#game-context').textContent=lab.description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones.';
+    $('#game-source').textContent=lab.name+' · '+partName(realById.get(game.cpu))+' · '+lab.ram;
+  }
+  function renderGamingParts(build,notes){
+    gamingBuild=build;
+    syncGameButton();
+    gameStatus.textContent='';
+    const parts=$('#game-parts');
+    parts.replaceChildren();
+    if(build)for(const [type,title] of Object.entries(categories)){
+      const label=({cpu:'CPU',gpu:'GPU',ssd:'Disco',board:'Placa',ram:'RAM',cooler:'Disipador'})[type]??title;
+      parts.append(node('dt',label),node('dd',partName(realById.get(build[type]))));
+    }
+    $('#game-notes').textContent=build?notes:'Sin montaje compatible para esta combinación.';
+  }
+
+  const cpuGame=$('#cpu-game'),cpuQuality=$('#cpu-quality'),cpuGpu=$('#cpu-gpu');
+  const cpuResolution=$('#cpu-resolution'),cpuBase=$('#cpu-base'),cpuSelected=$('#cpu-selected');
+  const cpuName=id=>realById.get(id).model;
+  function choices(select,labels,index=0){
+    select.replaceChildren(...labels.map(label=>node('option',label)));
+    select.selectedIndex=index;
+  }
+  const cpuSeries=$('#cpu-series');
+  const cpuNumber=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
+  choices(cpuGame,cpuCatalog.map(game=>game.name));
+  function updateCpuSeries(){
+    const tests=cpuCatalog[cpuGame.selectedIndex].tests;
+    choices(cpuSeries,tests.map(test=>test.label),Math.max(0,tests.findIndex(test=>test.label===cpuSeries.value)));
+    cpuSeries.disabled=tests.length===1;
+    updateCpuOptions();
+  }
+  let previousBase,previousSelection;
+  function updateCpuOptions(){
+    const test=cpuCatalog[cpuGame.selectedIndex].tests[cpuSeries.selectedIndex];
+    for(const [select,labels,initial] of [[cpuQuality,test.quality,0],[cpuResolution,test.resolutions,0],[cpuGpu,test.graphics,1]]){
+      const previous=labels.indexOf(select.value);
+      choices(select,labels,previous<0?Math.min(initial,labels.length-1):previous);
+      select.disabled=labels.length===1;
+    }
+    const names=test.processors.map(cpuName);
+    choices(cpuBase,names,test.base);
+    choices(cpuSelected,names,test.selected);
+    previousBase=test.base;
+    previousSelection=test.selected;
+    if(!$('#cpu-controls').hidden)showCpu();
+  }
+  updateCpuSeries();
+  function showCpu(){
+    const game=cpuCatalog[cpuGame.selectedIndex],test=game.tests[cpuSeries.selectedIndex];
+    const {scores,from,to,averageDelta,lowDelta,build,platformChange}=cpuComparison(
+      cpuGame.selectedIndex,cpuQuality.selectedIndex,cpuResolution.selectedIndex,
+      cpuGpu.selectedIndex,cpuBase.selectedIndex,cpuSelected.selectedIndex,cpuSeries.selectedIndex);
+    const delta=n=>(n>0?'+':'')+cpuNumber.format(n);
+    const stats=node('div','','game-stats');
+    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],['1% low',to.low,lowDelta]]){
+      const stat=node('div');
+      stat.append(node('strong',cpuNumber.format(value)),node('span',label),node('small',delta(diff)+' FPS frente a la referencia'));
+      stats.append(stat);
+    }
+    const answer=$('#game-answer');
+    answer.dataset.reached='true';
+    answer.replaceChildren(node('h3',cpuName(to.id)+' · '+cpuGpu.value),stats,
+      node('p',game.name+' · '+cpuResolution.value+' · '+cpuQuality.value),
+      node('strong',from===to?'Elige otro procesador para comparar.':
+        'Frente a '+cpuName(from.id)+' · '+delta(Math.round(100*averageDelta/from.average))+' % en FPS medios'));
+    const results=$('#game-results-list');
+    const table=node('table','','cpu-scores');
+    table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
+    const head=table.createTHead().insertRow();
+    for(const title of ['Procesador','Media','1% low'])head.append(node('th',title));
+    const body=table.createTBody();
+    for(const score of scores){
+      const row=body.insertRow(),title=node('th',cpuName(score.id));
+      title.scope='row';
+      if(score===to||score===from){
+        row.className=score===to?'cpu-chosen':'cpu-baseline';
+        title.append(node('small',score===to?'Montaje':'Referencia'));
+      }
+      row.append(title,node('td',cpuNumber.format(score.average)),node('td',cpuNumber.format(score.low)));
+    }
+    const source=node('a',test.credit);
+    source.href=test.source;source.target='_blank';source.rel='noopener noreferrer';
+    const platforms=[from.socket,to.socket].sort().join(' y ');
+    results.replaceChildren(source,node('p',platformChange?
+      'Entre '+platforms+' cambia la placa y puede cambiar la RAM. La diferencia corresponde al conjunto.':
+      'Con la misma gráfica, una diferencia pequeña puede deberse a la variación de la prueba.'),table);
+    $('#game-source').textContent=test.setup;
+    $('#game-context').textContent='El 1% low refleja los momentos de menor fluidez. La prueba no identifica por sí sola el componente limitante.';
+    renderGamingParts(build,'La propuesta conserva los modelos de CPU y GPU. La placa, la memoria y la variante de la gráfica pueden diferir del equipo probado. Revisa la BIOS.');
+  }
+  cpuGame.addEventListener('change',updateCpuSeries);
+  cpuSeries.addEventListener('change',updateCpuOptions);
+  for(const select of [cpuQuality,cpuGpu,cpuResolution])select.addEventListener('change',showCpu);
+  for(const select of [cpuBase,cpuSelected])select.addEventListener('change',()=>{
+    if(cpuBase.selectedIndex===cpuSelected.selectedIndex){
+      if(select===cpuBase)cpuSelected.selectedIndex=previousBase;
+      else cpuBase.selectedIndex=previousSelection;
+    }
+    previousBase=cpuBase.selectedIndex;
+    previousSelection=cpuSelected.selectedIndex;
+    showCpu();
+  });
+  function setGamingMode(cpu){
+    $('#cpu-controls').hidden=!cpu;
+    $('#gpu-controls').hidden=cpu;
+    $('#game-comparison').hidden=cpu;
+    $('#gpu-mode').setAttribute('aria-pressed',String(!cpu));
+    $('#cpu-mode').setAttribute('aria-pressed',String(cpu));
+    $('#game-count').textContent=(cpu?cpuCatalog:games).length+' juegos';
+    if(cpu)showCpu();else showGame();
+  }
+  $('#gpu-mode').addEventListener('click',()=>setGamingMode(false));
+  $('#cpu-mode').addEventListener('click',()=>setGamingMode(true));
+  const limitInput=$('#game-limit'),costs=$('#game-costs'),quotes=new Map();
+  function updateCosts(options,metric){
+    const signature=JSON.stringify(options.map(row=>[gamingBuildKey(row.build),row[metric]]));
+    if(costs.dataset.signature===signature)return;
+    costs.dataset.signature=signature;
+    costs.replaceChildren();
+    for(const row of options){
+      const key=gamingBuildKey(row.build);
+      const label=node('label',row.model+' · '+fps(row[metric])+' FPS');
+      const input=node('input');
+      input.inputMode='decimal';
+      input.placeholder='Total del PC (€)';
+      input.maxLength=10;
+      input.value=quotes.get(key)??'';
+      input.dataset.build=key;
+      input.setAttribute('aria-invalid',String(!!input.value&&!gamingCents(input.value)));
+      label.append(input);
+      costs.append(label);
+    }
+  }
+  function recalculateBudget(){
+    $('#game-gpu').value='';
+    showGame();
+  }
+  costs.addEventListener('input',({target})=>{
+    quotes.set(target.dataset.build,target.value);
+    target.setAttribute('aria-invalid',String(!!target.value&&!gamingCents(target.value)));
+    recalculateBudget();
+  });
+  limitInput.addEventListener('input',recalculateBudget);
+  $('#game-clear').addEventListener('click',()=>{
+    quotes.clear();
+    delete costs.dataset.signature;
+    limitInput.value='';
+    recalculateBudget();
+  });
+  function showGame(){
+    const game=games[gameTitle.selectedIndex], goal=gameTarget.value==='max'?'max':Number(gameTarget.value),metric=gameMetric.value;
+    const all=gamingPlan(gameTitle.selectedIndex,gameProfile.selectedIndex,goal,metric,selectedCompanions());
+    const limited=limitInput.value.trim()!=='',limit=gamingCents(limitInput.value);
+    updateCosts(all?.options??[],metric);
+    const totals=new Map([...quotes].map(([key,value])=>[key,gamingCents(value)]));
+    const plan=limited?budgetPlan(all,limit,totals,goal,metric):all;
+    const invalid=costs.querySelector('[aria-invalid=true]');
+    limitInput.setAttribute('aria-invalid',String(limited&&!limit));
+    $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':labs[game.lab].low)+
+      '. Con límite solo se comparan los PC con importe válido. Deja el límite vacío para comparar todas las gráficas.';
+    $('#game-budget-status').textContent=(invalid?'Revisa los importes marcados. Usa números positivos con hasta dos decimales. ':'')+
+      (!limited?'':!limit?'Introduce un límite positivo con hasta dos decimales.':
+        (plan?.options.length??0)+' de '+(all?.options.length??0)+' montajes con total personal dentro de '+eur.format(limit/100)+'.');
+    $('#game-budget summary').textContent=limited?'Editar presupuesto':'Filtrar por presupuesto';
+    const answer=$('#game-answer');
+    const gpuChoice=$('#game-gpu');
+    const requested=gpuChoice.value;
+    const auto=node('option','Automática');
+    auto.value='';
+    gpuChoice.replaceChildren(auto,...(plan?.options??[]).map(row=>node('option',row.model)));
+    const manual=plan?.options.find(row=>row.model===requested);
+    const pick=manual??plan?.pick;
+    gpuChoice.value=manual?.model??'';
+    gpuChoice.disabled=!plan;
+    const hint=$('#game-gpu-hint');
+    hint.textContent=!plan?'':manual?'Selección automática para este objetivo: '+plan.pick.model+' · '+fps(plan.pick[metric])+' FPS.':
+      (requested&&limited?'Se ha restablecido la selección automática. ':requested?'Sin datos comunes para '+requested+'. Se ha restaurado la selección automática. ':'')+
+      plan.options.length+' gráficas con mediciones en todos los perfiles elegidos.';
+    if(!plan){
+      renderGamingParts(null,'');
+      answer.dataset.reached='false';
+      answer.textContent=limited&&all?'Sin montajes dentro del presupuesto. Revisa el límite y los totales de los PC.':'Sin propuestas compatibles para esta prueba.';
+      for(const id of ['parts','context','source','chart','notes','results-list'])$('#game-'+id).replaceChildren();
+      return;
+    }
+    const {options}=plan;
+    const reached=goal==='max'?pick[metric]===options.at(-1)[metric]:pick[metric]>=goal;
+    const [resolution]=game.profiles[gameProfile.selectedIndex];
+    const lab=labs[game.lab], multi=pick.results.length>1;
+    const label=metric==='average'?'FPS medios':lab.low;
+    const stats=node('div','','game-stats');
+    for(const [name,value] of [['FPS medios',pick.average],[lab.low,pick.low]]){
+      const stat=node('div');
+      stat.append(node('strong',fps(value)),node('span',name));
+      stats.append(stat);
+    }
+    answer.dataset.reached=String(reached);
+    const outcome=goal==='max'?(reached?'Mayor rendimiento medido según '+label+'.':
+      'A '+fps(options.at(-1)[metric]-pick[metric])+' FPS del máximo en '+label+'.'):reached?
+      'Objetivo de '+goal+' FPS alcanzado en '+(multi?'todos los juegos.':'la prueba.'):
+      'Faltan '+fps(goal-pick[metric])+' FPS para llegar a '+goal+' FPS.';
+    answer.replaceChildren(node('h3',pick.model+' · '+resolution),stats,node('strong',outcome),
+      node('p',multi?'Cada cifra muestra el valor más bajo entre los juegos elegidos. La selección se basa en '+label+'.':
+        manual?'Resultados de la gráfica elegida.':goal==='max'||!reached?'Mejor resultado entre las gráficas comparadas.':'Resultado más cercano al objetivo entre los que lo alcanzan.'));
+    if(limited){
+      const reason=manual?'Selección manual.':goal!=='max'&&reached?'El menor coste entre los que alcanzan el objetivo.':'El mayor rendimiento dentro del presupuesto.';
+      answer.querySelector('p').textContent=reason+(multi?' Cada cifra corresponde al peor resultado entre los juegos.':'');
+      answer.append(node('p','Total personal de '+eur.format(pick.cents/100)+' · Quedan '+eur.format((limit-pick.cents)/100)+'.'));
+    }
+    showGameEvidence(pick,lab,metric,goal);
+    renderGamingParts(pick.build,['Sin conflictos básicos. Revisa la BIOS antes de comprar.',...pick.warnings].join(' '));
+    const peak=options.at(-1)[metric];
+    const chart=$('#game-chart');
+    chart.replaceChildren(node('p',label+' · '+resolution+(multi?' · Peor resultado por gráfica':' · '+pick.results[0].profile[1])));
+    for(const row of [...options].reverse()){
+      const line=node('div','',row===pick?'game-line game-pick':'game-line');
+      const bar=node('span');
+      bar.style.width=(100*row[metric]/peak)+'%';
+      line.append(node('span',row.model),bar,node('strong',fps(row[metric])));
+      chart.append(line);
+    }
+  }
+  function updateGameProfiles(){
+    const previous=gameProfile.selectedOptions[0]?.dataset.resolution;
+    gameProfile.replaceChildren(...games[gameTitle.selectedIndex].profiles.map(([resolution,quality],i)=>{
+      const option=node('option',resolution+' · '+quality);
+      option.value=String(i);
+      option.dataset.resolution=resolution;
+      return option;
+    }));
+    gameProfile.selectedIndex=Math.max(0,[...gameProfile.options].findIndex(x=>x.dataset.resolution===previous));
+    updateCompanions();
+  }
+  $('#game-count').textContent=games.length+' juegos';
+  gameTitle.replaceChildren(...games.map(game=>node('option',game.name)));
+  gameTitle.addEventListener('change',updateGameProfiles);
+  gameProfile.addEventListener('change',updateCompanions);
+  for(const select of extraSelects)select.addEventListener('change',syncCompanions);
+  for(const select of [gameMetric,gameTarget,$('#game-gpu')])select.addEventListener('change',showGame);
+  gameApply.addEventListener('click',()=>{
+    if(!gamingBuild||gameApply.disabled)return;
+    const previous={...chosen};
+    setSelection({...gamingBuild});
+    beforeGaming=previous;
+    gameUndo.hidden=false;
+    gameStatus.textContent='Montaje aplicado. Puedes revisarlo en Piezas de mi PC.';
+    gameUndo.focus({preventScroll:true});
+  });
+  gameUndo.addEventListener('click',()=>{
+    if(!beforeGaming)return;
+    setSelection(beforeGaming);
+    gameStatus.textContent='Montaje anterior recuperado.';
+    (gameApply.disabled?($('#cpu-controls').hidden?gameTitle:cpuGame):gameApply).focus({preventScroll:true});
+  });
+  updateGameProfiles();
   if(sharedCompare){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);

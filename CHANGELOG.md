@@ -1,5 +1,17 @@
 # Cambios de PiezaClave
 
+## v3.17 - 12 de diciembre de 2026
+
+- El generador añade 48 mediciones de ComputerBase y permite comparar montajes por FPS y presupuesto con totales personales.
+
+## v3.16 - 12 de diciembre de 2026
+
+- El comparador de CPU incorpora Intel y amplía la cobertura a ocho juegos con Fortnite, Counter-Strike 2, Valorant y la versión de 2021 de Warzone. Cada comparativa mantiene sus ajustes, fecha y fuente.
+
+## v3.15 - 12 de diciembre de 2026
+
+- El comparador de CPU incorpora 384 resultados de TechSpot con cuatro juegos, dos niveles de calidad, tres resoluciones, cuatro gráficas y cuatro procesadores. Permite aplicar el montaje y recuperar el anterior.
+
 ## v3.14 - 12 de diciembre de 2026
 
 - «Probar cambio» muestra los conflictos que se resuelven, los que quedan y las comprobaciones pendientes antes de sustituir una pieza.
