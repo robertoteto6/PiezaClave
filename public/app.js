@@ -1,8 +1,7 @@
 import {setupChangeTrial} from './change-trial.js?v=3.16';
 import {setupBudget,setupCostComparison} from './budget-view.js?v=3.16';
-import {featuredParts,componentPath} from './featured-parts.js?v=3.16';
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.16';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl} from './builder-common.js?v=3.16';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.16';
 
 import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.16';
 
@@ -1887,9 +1886,9 @@ function setupRealCatalog(){
       const meta=node('div','','real-card-meta');
       meta.append(node('small',categories[part.type],'real-card-category'));
       const title=node('h3',partName(part));
-      if(location.protocol!=='file:'&&featuredParts.includes(part.id)){
+      if(location.protocol!=='file:'){
         const link=node('a',partName(part),'part-link');
-        link.href=componentPath(part.id);
+        link.href=partPagePath(part);
         title.replaceChildren(link);
       }
       const detail=node('div','','real-card-specs');
