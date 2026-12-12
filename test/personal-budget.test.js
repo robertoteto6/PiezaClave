@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from '../public/personal-budget.js';
+import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from '../public/personal-budget.js';
 
 test('los importes se convierten a céntimos sin redondear ni confundir vacíos con ceros',()=>{
   assert.equal(parseAmount(' '),null);
@@ -57,4 +57,20 @@ test('energía en 30 días con tarifa opcional y redondeo en céntimos',()=>{
   assert.equal(monthlyEnergy('-2','4','').error,'watts');
   assert.equal(monthlyEnergy('2','24,01','').error,'hours');
   assert.equal(monthlyEnergy('2','4','abc').error,'rate');
+});
+
+test('los escenarios separan la potencia de pared de la referencia de fuente',()=>{
+  const parts=new Map(Object.entries({
+    c:{tdpW:65},g:{tdpW:250,psuMin:600,psuRecommended:750},p:{watts:650},
+    ram:{moduleCount:4},aio:{radiatorClass:240}
+  }).map(([id,spec])=>[id,{spec}]));
+  const selection={cpu:'c',gpu:'g',psu:'p'};
+  const power=buildPower(selection,parts);
+  assert.equal(power.game,346);
+  assert.equal(power.idle,49);
+  assert.equal(power.margin,-100);
+  assert.equal(power.partial,true);
+  assert.equal(buildPower({cpu:'c'},parts).game,undefined);
+  assert.equal(buildPower({...selection,psu:null},parts).margin,null);
+  assert.equal(buildPower({...selection,ram:'ram',cooler:'aio'},parts).game,360);
 });

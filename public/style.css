@@ -1208,18 +1208,18 @@ footer span:first-child { font-weight:800; color:var(--blue); }
   border-radius:14px; overflow-wrap:anywhere; scroll-margin-top:16px;
 }
 :is(#personal-budget,#energy)[data-over=true] { --tone:var(--warn); }
-:is(#personal-budget,#energy) summary {
+:is(#personal-budget,#energy) > summary {
   display:grid; grid-template-columns:24px auto 1fr 10px; align-items:center;
   gap:12px; min-height:58px; padding:14px 20px; cursor:pointer; list-style:none; border-radius:14px;
 }
-:is(#personal-budget,#energy) summary::-webkit-details-marker { display:none; }
-:is(#personal-budget,#energy) summary:hover { background:#19222d; }
-:is(#personal-budget,#energy) summary svg { color:var(--blue); width:23px; }
-:is(#personal-budget,#energy) summary::after {
+:is(#personal-budget,#energy) > summary::-webkit-details-marker { display:none; }
+:is(#personal-budget,#energy) > summary:hover { background:#19222d; }
+:is(#personal-budget,#energy) > summary svg { color:var(--blue); width:23px; }
+:is(#personal-budget,#energy) > summary::after {
   content:""; width:7px; height:7px; border:solid var(--sub); border-width:0 2px 2px 0;
   transform:rotate(45deg); grid-column:4; grid-row:1;
 }
-:is(#personal-budget,#energy)[open] summary::after { transform:rotate(225deg); }
+:is(#personal-budget,#energy)[open] > summary::after { transform:rotate(225deg); }
 :is(#personal-budget,#energy)[open] #personal-caption { display:none; }
 #personal-caption { color:var(--tone); text-align:end; font-size:.88rem; font-weight:680; }
 .budget-body { padding:0 clamp(12px,2vw,22px) 16px; }
@@ -1255,8 +1255,8 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 @container real-workspace (max-width:48rem) {
   #personal-rows,.budget-dashboard { grid-template-columns:minmax(0,1fr); }
   .budget-dashboard { gap:14px; padding:12px; }
-  :is(#personal-budget,#energy) summary { grid-template-columns:24px minmax(0,1fr) 10px; gap:5px 10px; padding:13px; }
-  :is(#personal-budget,#energy) summary::after { grid-column:3; }
+  :is(#personal-budget,#energy) > summary { grid-template-columns:24px minmax(0,1fr) 10px; gap:5px 10px; padding:13px; }
+  :is(#personal-budget,#energy) > summary::after { grid-column:3; }
   #personal-caption { grid-column:2; text-align:start; font-size:.81rem; }
   .budget-row { padding-block:10px; }
   #personal-clear { width:100%; }
@@ -1442,3 +1442,7 @@ ine:9px; }
 #energy input { margin-top:6px; text-align:left; }
 #energy output { flex-basis:100%; color:var(--blue); font-weight:700; }
 #energy small { display:block; margin-top:10px; }
+#energy-mode { display:block; margin-top:6px; width:100%; min-height:44px; padding:9px; background:#0a1017; color:inherit; border:1px solid #495d69; border-radius:9px; font-size:1rem; }
+#energy-summary { margin:0 0 8px; font-weight:700; }
+.energy-method { margin-top:12px; font-size:.88rem; color:var(--sub); }
+.energy-method summary { cursor:pointer; color:var(--blue); }

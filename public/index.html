@@ -41,8 +41,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.19">
-  <script type="module" src="/app.js?v=3.19"></script>
+  <link rel="stylesheet" href="/style.css?v=3.20">
+  <script type="module" src="/app.js?v=3.20"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -233,14 +233,27 @@
               <strong>Consumo eléctrico</strong>
             </summary>
             <div class="budget-body">
-              <p class="subtle compact">Usa la potencia media del PC medida en el enchufe durante el uso. Los vatios de la fuente indican su capacidad.</p>
+              <p id="energy-summary" role="status"></p>
+              <p id="energy-supply" class="subtle compact"></p>
               <div class="budget-dashboard">
-                <label>Potencia media (W)<input id="energy-watts" inputmode="decimal" placeholder="Ej. 300"></label>
+                <label>Tipo de uso<select id="energy-mode">
+                  <option value="game">Jugando</option>
+                  <option value="idle">En reposo</option>
+                  <option value="manual">Medición propia</option>
+                </select></label>
+                <label id="energy-measured" hidden>Potencia en el enchufe (W)<input id="energy-watts" inputmode="decimal" placeholder="Ej. 300"></label>
                 <label>Horas al día<input id="energy-hours" inputmode="decimal" placeholder="Ej. 4"></label>
                 <label>Tarifa (euros/kWh)<input id="energy-rate" inputmode="decimal" placeholder="Opcional"></label>
-                <output role="status" for="energy-watts energy-hours energy-rate">Indica la potencia y las horas de uso.</output>
+                <output role="status" for="energy-mode energy-watts energy-hours energy-rate">Indica la potencia y las horas de uso.</output>
               </div>
-              <small class="subtle">Estimación para 30 días. Solo incluye las horas indicadas y excluye los cargos fijos de la factura.</small>
+              <small class="subtle">Solo cuenta las horas indicadas durante 30 días. Excluye monitor y cargos fijos.</small>
+              <details class="energy-method">
+                <summary>Cómo se estima el consumo</summary>
+                <p id="energy-parts"></p>
+                <p>Usamos el TDP de las fichas como referencia. El consumo real varía según el juego, los ajustes y el equipo. Estas cifras no miden picos ni garantizan que la fuente sea suficiente.</p>
+                <p>En juego suponemos el 65 % del TDP de CPU y el 90 % del de gráfica, 30 W de placa, 3 W por módulo de RAM, 5 W de SSD y 3 W de refrigeración por aire o 10 W por líquida. Redondeamos CPU y gráfica a vatios enteros.</p>
+                <p>En reposo usamos el 10 % y el 5 % del TDP respectivamente, 18 W de placa, 1 W por módulo, 1 W de SSD y la mitad para refrigeración. Suponemos una eficiencia de fuente del 90 % en juego y del 85 % en reposo.</p>
+              </details>
             </div>
           </details>
           <div class="real-builder-presets">
@@ -762,7 +775,7 @@
       </dialog>
     </main>
     <nav class="category-nav" aria-label="Categorías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a></nav>
-    <footer><span>PiezaClave</span><span>v3.19 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.20 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>

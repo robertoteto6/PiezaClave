@@ -1,5 +1,5 @@
-import {categories} from './builder-common.js?v=3.19';
-import {monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.19';
+import {categories} from './builder-common.js?v=3.20';
+import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.20';
 
 const key='piezaclave-presupuesto-v1';
 const currency=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
@@ -9,7 +9,7 @@ export const amountLabel=result=>!result.covered?'Sin importes':
   (result.missing?'Subtotal':'Total')+' manual · '+money(result.subtotal);
 
 export function setupBudget(products,initial){
-  setupEnergy();
+  const renderEnergy=setupEnergy(products);
   const view=document.querySelector('#personal-budget');
   if(location.hash==='#personal-budget')view.open=true;
   const limit=view.querySelector('#personal-limit');
@@ -77,6 +77,7 @@ export function setupBudget(products,initial){
   bind(limit,null,view.querySelector('#personal-limit-error'));
   function render(next){
     selection=next;
+    renderEnergy(next);
     rows.replaceChildren();
     for(const [type,category] of Object.entries(categories)){
       const part=products.get(next[type]);
@@ -117,8 +118,11 @@ export function setupBudget(products,initial){
   return {render,compare,preview,applyAmount,amountFor:id=>budget.amounts.get(id)??null};
 }
 
-function setupEnergy(){
+function setupEnergy(products){
   const panel=document.querySelector('#energy');
+  const mode=panel.querySelector('#energy-mode');
+  const output=panel.querySelector('output');
+  let power;
   const fields=['watts','hours','rate'];
   const errors={
     watts:'Usa de 0 a 999999 W con hasta dos decimales.',
@@ -127,12 +131,31 @@ function setupEnergy(){
   };
   function update(){
     const inputs=fields.map(name=>panel.querySelector('#energy-'+name));
-    const {kWh,cents,error}=monthlyEnergy(...inputs.map(input=>input.value));
+    const manual=mode.value==='manual';
+    panel.querySelector('#energy-measured').hidden=!manual;
+    const watts=manual?inputs[0].value:String(power[mode.value]??'');
+    const {kWh,cents,error}=monthlyEnergy(watts,inputs[1].value,inputs[2].value);
     inputs.forEach((input,i)=>input.setAttribute('aria-invalid',String(fields[i]===error)));
     const energy=kWh===undefined?'':kWh.toLocaleString('es-ES',{maximumFractionDigits:7})+' kWh en 30 días';
-    panel.querySelector('output').textContent=error?[energy,errors[error]].filter(Boolean).join(' · '):
-      energy?energy+(cents===undefined?'':' · '+money(cents)):'Indica la potencia y las horas de uso.';
+    const prompt=manual?'Indica la potencia y las horas de uso.':
+      watts?'Indica las horas de uso.':'Selecciona CPU y gráfica con TDP disponible o usa una medición propia.';
+    output.textContent=error?[energy,errors[error]].filter(Boolean).join(' · '):
+      energy?energy+(cents===undefined?'':' · '+money(cents)):prompt;
   }
   panel.addEventListener('input',update);
-  update();
+  return selection=>{
+    power=buildPower(selection,products);
+    const {game,idle,gameParts,partial,recommended,margin}=power;
+    panel.querySelector('#energy-summary').textContent=game?
+      'Estimación en el enchufe · Jugando '+game+' W · En reposo '+idle+' W'+
+      (partial?' · Datos incompletos. Si faltan datos, suponemos dos módulos de RAM, un SSD, placa y refrigeración por aire.':''):
+      'Consumo estimado del montaje pendiente';
+    panel.querySelector('#energy-supply').textContent=recommended?
+      'Fuente de referencia para la gráfica: '+recommended+' W'+
+      (margin===null?'':margin<0?' · Faltan '+(-margin)+' W':' · Margen sobre esa referencia: '+margin+' W'):'';
+    panel.querySelector('#energy-parts').textContent=gameParts?
+      'Juego antes de pérdidas: '+Object.entries(gameParts).map(([key,w])=>
+        (key==='cooler'?'Refrigeración':categories[key])+' '+w+' W').join(' · '):'';
+    update();
+  };
 }

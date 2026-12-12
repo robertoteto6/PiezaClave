@@ -75,7 +75,14 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
     assert.equal(d.querySelectorAll('#real-build-slots .real-slot').length,8);
     assert.equal(d.querySelector('#demo-precios,#premontados,#budget'),null);
     assert.match(d.querySelector('#real-build-price').textContent,/Total no disponible/);
+    const hours=d.querySelector('#energy-hours');
+    hours.value='4';
+    hours.dispatchEvent(new preview.window.Event('input',{bubbles:true}));
+    const energy=d.querySelector('#energy output');
+    assert.match(energy.textContent,/41,52 kWh/);
     d.querySelector('[data-real-preset="am4"]').click();
+    assert.match(energy.textContent,/28,92 kWh/);
+    assert.match(d.querySelector('#energy-supply').textContent,/100 W/);
     assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5060/);
     assert.doesNotMatch(html,/Tienda demo|PC Delta|PC Órbita|pc-gaming-es-v2|id="demo-precios"/);
   }finally{preview.window.close();}

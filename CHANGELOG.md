@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.20 - 12 de diciembre de 2026
+
+- Consumo eléctrico estima reposo y juego según el montaje, muestra la referencia de fuente y permite calcular el coste con una medición propia.
+
 ## v3.19 - 12 de diciembre de 2026
 
 - Calcula el consumo de 30 días con la potencia media del PC y las horas de uso. La tarifa es opcional.
