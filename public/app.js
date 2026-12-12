@@ -1,9 +1,10 @@
-import {setupChangeTrial} from './change-trial.js?v=3.17';
-import {setupBudget,setupCostComparison} from './budget-view.js?v=3.17';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.17';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.17';
+import {setupFinder} from './catalog-finder.js?v=3.18';
+import {setupChangeTrial} from './change-trial.js?v=3.18';
+import {setupBudget,setupCostComparison} from './budget-view.js?v=3.18';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.18';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.18';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,suggestSearch,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.17';
+import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,suggestSearch,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.18';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -2080,6 +2081,14 @@ function setupRealCatalog(){
     const view=document.defaultView;
     if(view)view.scrollBy({top:results.getBoundingClientRect().top-resultsDockOffset(view),behavior:'instant'});
     results.focus({preventScroll:true});
+  });
+  setupFinder((query,type,maker)=>{
+    clearCatalogFilters();
+    category.value=type;
+    brand.value=maker;
+    search.value=query;
+    resetPage();
+    filterDone.click();
   });
   function isTouchActivation(event){
     return event?.pointerType==='touch'||event?.sourceCapabilities?.firesTouchEvents||

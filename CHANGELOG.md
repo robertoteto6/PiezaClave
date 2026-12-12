@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.18 - 12 de diciembre de 2026
+
+- Busca desde la cabecera o con Ctrl K y abre una ficha técnica o los resultados en el configurador. La búsqueda global permite explorar las ocho categorías sin cambiar las piezas elegidas.
+
 ## v3.17 - 12 de diciembre de 2026
 
 - El buscador reconoce categorías, unidades y códigos EAN. Prueba «placa AM5», «fuente 750W» o «RAM 32 GB DDR5».

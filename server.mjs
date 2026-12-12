@@ -9,7 +9,7 @@ const resources = new Map([
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
   ['/404.html',['404.html','text/html']],
-  ...['app','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','catalog-finder','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
 // Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
 // desde public/ cuando existen (en producción las genera el build).

@@ -6128,3 +6128,33 @@ test('buscador rápido conserva filtros, corrige bajo demanda y abre una referen
   await search.press('Enter');
   await expect(page.locator('#real-results')).toBeFocused();
 });
+
+test('buscador de cabecera abre fichas y resultados sin alterar el montaje',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url+'/');
+  const dialog=page.locator('#catalog-finder');
+  const input=dialog.locator('input');
+  const current=page.locator('#real-build-slots .real-slot-model');
+  const before=await current.allTextContents();
+  await page.keyboard.press('Control+k');
+  await expect(input).toBeFocused();
+  await expect(dialog.locator('.finder-types button')).toHaveCount(8);
+  await input.fill('ryzne 7600');
+  await dialog.getByText(/Querías decir/).click();
+  await expect(dialog.locator('#finder-list a').first()).toHaveAttribute('href','/procesadores/ryzen-7600/');
+  await input.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#real-search')).toHaveValue('100-100001015BOX');
+  await expect(page.locator('#real-results')).toBeFocused();
+  await page.click('#finder-trigger');
+  await dialog.locator('[data-type=gpu]').click();
+  await expect(page.locator('#real-category')).toHaveValue('gpu');
+  await expect(page.locator('#real-brand')).toHaveValue('');
+  await page.click('#finder-trigger');
+  await input.fill('placa AM5');
+  await input.press('Enter');
+  await expect(page.locator('#real-search')).toHaveValue('placa AM5');
+  await expect(page.locator('#real-category')).toHaveValue('');
+  expect(await current.allTextContents()).toEqual(before);
+});
