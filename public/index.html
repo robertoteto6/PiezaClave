@@ -39,8 +39,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.18">
-  <script type="module" src="/app.js?v=3.18"></script>
+  <link rel="stylesheet" href="/style.css?v=3.19">
+  <script type="module" src="/app.js?v=3.19"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -67,6 +67,13 @@
       <div class="finder-head"><h2 id="finder-title">Buscar componentes</h2><button id="finder-close" aria-label="Cerrar buscador" type="button">×</button></div>
       <form>
         <input type="search" aria-label="Buscar en todo el catálogo" placeholder="Modelo, especificaciones o EAN" autocomplete="off" maxlength="120" enterkeyhint="search" autofocus>
+        <section id="saved-queries" hidden>
+          <h3>Mis búsquedas</h3>
+          <p>La compatibilidad se revisa con tu montaje actual.</p>
+          <ul></ul>
+          <span role="status"></span>
+          <button type="button" class="button muted" hidden>Deshacer</button>
+        </section>
         <p role="status"></p>
         <div id="finder-list"></div>
         <button class="button" type="submit" hidden>Ver resultados en el catálogo</button>
@@ -427,8 +434,10 @@
                 <div class="real-results-bar">
                   <p class="subtle" id="real-results" role="status" tabindex="-1"></p>
                   <button type="button" class="button muted" id="real-empty-action" aria-controls="real-parts" hidden></button>
+                  <button type="button" class="button muted" id="save-query" hidden>Guardar búsqueda</button>
                   <button type="button" class="button muted" id="real-clear" hidden>Limpiar filtros</button>
                 </div>
+                <span id="save-query-status" role="status"></span>
                 <div class="real-active-filters" id="real-active-filters" hidden>
                   <p id="real-active-filters-label">Filtros activos <span id="real-active-filters-count"></span></p>
                   <ul id="real-filter-chips" aria-labelledby="real-active-filters-label"></ul>
@@ -690,7 +699,7 @@
       </dialog>
     </main>
     <nav class="category-nav" aria-label="Categorías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a></nav>
-    <footer><span>PiezaClave</span><span>v3.18 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.19 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>

@@ -1,10 +1,10 @@
-import {setupFinder} from './catalog-finder.js?v=3.18';
-import {setupChangeTrial} from './change-trial.js?v=3.18';
-import {setupBudget,setupCostComparison} from './budget-view.js?v=3.18';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.18';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.18';
+import {setupFinder,setupSavedSearches} from './catalog-finder.js?v=3.19';
+import {setupChangeTrial} from './change-trial.js?v=3.19';
+import {setupBudget,setupCostComparison} from './budget-view.js?v=3.19';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.19';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.19';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,suggestSearch,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.18';
+import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,suggestSearch,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.19';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1649,6 +1649,12 @@ function setupRealCatalog(){
     }
     checks.replaceChildren(headline,...sections);
   }
+  const updateSavedSearches=setupSavedSearches([category,...catalogFilterFields,selectable],apply=>{
+    clearCatalogFilters();
+    apply();
+    resetPage();
+    filterDone.click();
+  });
   function showActiveFilters(){
     const replacing=replacementType&&category.value===replacementType;
     const option=control=>control.selectedOptions[0]?.textContent??'';
@@ -1681,6 +1687,7 @@ function setupRealCatalog(){
       [selectable,'Selección',selectable.checked?'Solo piezas seleccionables':''],
       [order,'Orden',order.value&&option(order)]
     ].filter(([, ,value])=>value);
+    updateSavedSearches(descriptors,replacing?category.value:null);
     cleanTechnical.hidden=!descriptors.some(([control])=>technicalFilterFields.includes(control));
     const extraCount=descriptors.filter(([control])=>advanced.contains(control)).length;
     advancedCount.hidden=extraCount===0;

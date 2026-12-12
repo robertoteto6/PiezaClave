@@ -6158,3 +6158,33 @@ test('buscador de cabecera abre fichas y resultados sin alterar el montaje',asyn
   await expect(page.locator('#real-category')).toHaveValue('');
   expect(await current.allTextContents()).toEqual(before);
 });
+
+test('mis búsquedas restaura criterios tras recargar y permite deshacer el borrado',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url+'/#catalogo-real');
+  const save=page.locator('#save-query');
+  const panel=page.locator('#saved-queries');
+  await expect(save).toBeHidden();
+  await page.selectOption('#real-category','gpu');
+  await page.fill('#real-search','RTX 5070');
+  if(!await page.locator('#real-advanced').evaluate(el=>el.open))await page.click('#real-advanced-toggle');
+  await page.selectOption('#real-brand','ASUS');
+  await page.selectOption('#real-order','newest');
+  await page.check('#real-selectable');
+  await save.click();
+  await expect(save).toBeDisabled();
+  await page.reload();
+  await page.click('#finder-trigger');
+  await expect(panel.locator('li')).toHaveCount(1);
+  await panel.getByRole('button',{name:/Eliminar búsqueda/}).click();
+  await expect(panel.locator('li')).toHaveCount(0);
+  await panel.getByRole('button',{name:'Deshacer'}).click();
+  await panel.locator('li button').first().click();
+  await expect(page.locator('#real-brand')).toHaveValue('ASUS');
+  await expect(page.locator('#real-order')).toHaveValue('newest');
+  await expect(page.locator('#real-category')).toHaveValue('gpu');
+  await expect(page.locator('#real-search')).toHaveValue('RTX 5070');
+  await expect(page.locator('#real-selectable')).toBeChecked();
+  await expect(save).toBeDisabled();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+});

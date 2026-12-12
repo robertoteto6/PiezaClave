@@ -1407,3 +1407,15 @@ ine:9px; }
   .masthead:has(#finder-trigger) .top-nav a { width:44px; }
   #finder-list:not(.finder-types) [data-type]::before { display:none; }
 }
+
+#saved-queries.finder-searching,#save-query-status:empty { display:none; }
+#saved-queries { border-bottom:1px solid var(--line); padding-bottom:12px; }
+#saved-queries h3 { font-size:1rem; margin:18px 0 0; }
+#saved-queries p,#save-query-status { margin:4px 0; color:var(--sub); font-size:.84rem; }
+#saved-queries ul { list-style:none; padding:0; margin:9px 0 0; }
+#saved-queries li { display:flex; background:#14272c; border-radius:10px; margin-bottom:5px; }
+#saved-queries li button { flex:1; min-width:0; min-height:44px; padding:9px 12px; text-align:left; font:inherit; font-size:.86rem; background:transparent; color:var(--mint); border:0; cursor:pointer; overflow-wrap:anywhere; border-radius:10px; }
+#saved-queries li button:last-child { flex:0 0 44px; font-size:1.2rem; text-align:center; color:var(--sub); }
+#saved-queries li button:hover { background:#204047; }
+#saved-queries [role=status] { margin-right:8px; }
+#save-query { margin-left:auto; color:var(--mint); }

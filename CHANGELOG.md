@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.19 - 12 de diciembre de 2026
+
+- Guarda hasta diez búsquedas en este navegador. Ábrelas desde la lupa de la cabecera para recuperar el texto, los filtros y el orden con tu montaje actual.
+- Puedes eliminar búsquedas y deshacer la última eliminación.
+
 ## v3.18 - 12 de diciembre de 2026
 
 - Busca desde la cabecera o con Ctrl K y abre una ficha técnica o los resultados en el configurador. La búsqueda global permite explorar las ocho categorías sin cambiar las piezas elegidas.
