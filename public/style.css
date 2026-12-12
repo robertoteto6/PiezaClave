@@ -415,11 +415,11 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-advanced>summary:hover{background:#243643}
 @media(max-width:540px){
   @container real-browser (min-width:19rem){
-    .real-filters:has(> .real-replace-jump:not([hidden],[open]) + .real-advanced:not([open])) > :is(.real-replace-jump,.real-advanced){flex:1 1 calc((100% - 7px)/2)}
+    .real-filters:has(> .real-replace-jump:not([hidden],[open]) ~ .real-advanced:not([open])) > :is(.real-replace-jump,.real-advanced){flex:1 1 calc((100% - 7px)/2)}
   }
 }
 @container real-browser (min-width:34rem){
-  .real-filters:has(> #real-category-filter:not([hidden]) + .real-replace-jump[hidden] + .real-advanced:not([open])){
+  .real-filters:has(> #real-category-filter:not([hidden]) + .real-replace-jump[hidden] ~ .real-advanced:not([open])){
     display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);align-items:end
   }
 }
@@ -1354,7 +1354,7 @@ ine:9px; }
 .static-list a:hover{color:var(--mint);text-decoration:underline}
 @media(max-width:640px){.static-list{columns:1}}
 
-#search-suggestions { flex:1 1 100%; min-width:0; border:1px solid #335459; background:#0c171e; border-radius:12px; overflow-wrap:anywhere; }
+#search-suggestions { grid-column:1/-1; grid-row:2; flex:1 1 100%; min-width:0; border:1px solid #335459; background:#0c171e; border-radius:12px; overflow-wrap:anywhere; }
 #search-suggestions button { background:transparent; color:var(--mint); border:0; padding:8px 12px; cursor:pointer; font:inherit; text-align:left; border-radius:9px; min-height:44px; }
 #search-suggestions button:hover,#search-suggestions button:focus-visible { background:#173137; }
 .quick-head,.quick-model { display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -1419,3 +1419,64 @@ ine:9px; }
 #saved-queries li button:hover { background:#204047; }
 #saved-queries [role=status] { margin-right:8px; }
 #save-query { margin-left:auto; color:var(--mint); }
+
+/* Resultados del catálogo */
+#catalog-view { display:flex; flex-wrap:wrap; gap:4px; width:fit-content; margin:10px 0 12px auto; padding:3px; border:1px solid var(--line); background:#0c141c; border-radius:12px; }
+#catalog-view button {
+  display:flex; align-items:center; justify-content:center; flex:1; min-height:44px; gap:7px; color:var(--sub);
+  border:0; border-radius:9px; background:transparent; font:inherit; font-size:.84rem; font-weight:700; padding:8px 12px; cursor:pointer;
+}
+#catalog-view svg { width:16px; height:16px; stroke:currentColor; stroke-width:1.75; fill:none; }
+#catalog-view button:hover { color:white; }
+#catalog-view [aria-pressed=true] { color:var(--mint); background:#193733; }
+.real-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr)); gap:14px; container:catalog-results / inline-size; }
+.real-card { padding:clamp(12px,2vw,18px); gap:14px; border-radius:16px; background:radial-gradient(ellipse 180px 120px at top right,#1a3039,transparent),#111b24; }
+.result-body { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.real-card::before { width:72px; right:12px; top:12px; }
+.real-card-meta,.real-card h3,.real-card-reference { margin-inline-end:72px; }
+.real-card .real-card-category { color:#95c7ce; font-size:.76rem; letter-spacing:.02em; }
+.real-card h3 { font-size:1.12rem; line-height:1.3; }
+.real-card h3 a { display:flex; align-items:center; min-height:44px; text-decoration:none; }
+.real-card h3 a:hover { text-decoration:underline; }
+.real-card-reference { font-size:.76rem; line-height:1.4; color:#b0bfce; user-select:all; }
+.real-card-specs { margin-top:3px; padding:6px 12px; border-radius:11px; }
+.real-card-specs>.real-spec-grid { margin:0; }
+.real-card .real-spec-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:5px 10px; padding-block:7px; }
+.real-card .real-spec-row-wide { grid-template-columns:minmax(0,1fr); }
+.real-card .real-spec-row dt { font-size:.79rem; }
+.real-card .real-spec-row dd { min-width:0; font-weight:650; font-size:.84rem; font-variant-numeric:tabular-nums; }
+.real-card .real-spec-details { margin:0; }
+.real-card .real-spec-details summary { padding-block:12px; min-height:44px; color:var(--mint); }
+.real-card-foot { gap:8px; padding:0; border:0; }
+.real-card-actions { grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7rem,calc(50% - 4px))),1fr)); gap:8px; }
+.real-card-actions .trial-open,.real-card-actions .real-select { grid-column:auto; }
+.real-card-actions .button:last-child:nth-child(odd),.real-card-actions:has(.trial-open[hidden]) .real-select { grid-column:1/-1; }
+.real-card-actions .real-select[aria-pressed=true] { color:var(--mint); }
+.real-card-actions .real-amazon-action { background:transparent; color:#c6d6e5; border-color:#354652; align-items:center; justify-content:center; display:flex; }
+.real-card .real-price-state { text-align:center; }
+.real-card-evidence { border-top:1px solid var(--line); }
+.real-card:has(.real-compare-toggle[aria-pressed=true]) { border-color:var(--mint); box-shadow:inset 0 3px var(--mint); }
+.real-grid[data-view=compact] { grid-template-columns:minmax(0,1fr); gap:10px; }
+[data-view=compact] .real-card { padding:12px; gap:10px; }
+[data-view=compact] .result-body { gap:4px; }
+[data-view=compact] .real-card::before { width:52px; }
+[data-view=compact] .real-card h3 { font-size:1rem; }
+[data-view=compact] .real-card-specs:has(details:not([open]))>.real-spec-grid>.real-spec-row:nth-child(n+3) { display:none; }
+[data-view=compact] .real-spec-row { padding-block:4px; }
+@container catalog-results (min-width:40rem) {
+  [data-view=compact] .real-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(16rem,37%); align-items:start; gap:20px; padding:16px; }
+  [data-view=compact] .real-card::before { left:12px; right:auto; }
+  [data-view=compact] :is(.real-card-meta,h3,.real-card-reference) { margin-inline:58px 0; }
+  [data-view=compact] .real-card-foot { margin:0; }
+}
+@media(max-width:540px){
+  .real-grid[data-alternatives] .real-card-meta { min-height:0; }
+  .real-grid[data-alternatives] :is(h3,.real-card-reference) { margin-inline-end:0; }
+  .real-card::before { width:54px; }
+  .real-card-meta,.real-card h3,.real-card-reference { margin-inline-end:54px; }
+  .real-card h3 { font-size:1rem; }
+}
+@container catalog-results (max-width:16rem){
+  .real-card .real-spec-row { grid-template-columns:minmax(0,1fr); }
+  .real-card .real-spec-row dd { text-align:start; }
+}

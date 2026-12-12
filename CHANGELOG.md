@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.20 - 12 de diciembre de 2026
+
+- Las tarjetas muestran la referencia exacta y dejan más espacio para las especificaciones en móvil.
+- La vista compacta permite revisar más modelos y desplegar sus detalles. El navegador recuerda la vista elegida.
+
 ## v3.19 - 12 de diciembre de 2026
 
 - Guarda hasta diez búsquedas en este navegador. Ábrelas desde la lupa de la cabecera para recuperar el texto, los filtros y el orden con tu montaje actual.

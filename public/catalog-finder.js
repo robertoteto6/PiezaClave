@@ -1,5 +1,5 @@
-import {categories,partPagePath} from './builder-common.js?v=3.19';
-import {filterRealParts,suggestSearch} from './real-catalog.js?v=3.19';
+import {categories,partPagePath} from './builder-common.js?v=3.20';
+import {filterRealParts,suggestSearch} from './real-catalog.js?v=3.20';
 
 const make=(tag,text)=>{
   const item=document.createElement(tag);
