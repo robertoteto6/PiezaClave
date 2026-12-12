@@ -9,9 +9,9 @@ const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
-const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack])=>
+const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack,ean])=>
   part(brand.toLowerCase()+'-'+reference.toLowerCase(),'ssd',brand,family+' '+capacity+' TB'+(pack?' '+pack:''),reference,source,
-    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB'));
+    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB',undefined,ean?{ean}:{}));
 const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/',[
   ['HDWR62AUZSVA',20,'Bulk'],['HDWR51JUZSVA',18,'Bulk'],['HDWR51GUZSVA',16,'Bulk'],
   ['HDWR51EEZSTA',14,'Retail'],['HDWR51EUZSVA',14,'Bulk'],['HDWR51CEZSTA',12,'Retail'],['HDWR51CUZSVA',12,'Bulk'],
@@ -20,10 +20,10 @@ const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products
 ]);
 const barracuda=[
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf',[
-    ['ST8000DM004',8],['ST6000DM003',6],['ST4000DM004',4],['ST3000DM007',3],['ST2000DM005',2]
+    ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3],['ST2000DM005',2]
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/es_es/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-1-2501US-es_ES.pdf',[
-    ['ST2000DM008',2],['ST1000DM014',1]
+    ['ST2000DM008',2,undefined,'0763649113653'],['ST1000DM014',1]
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf',[
     ['ST24000DM001',24],['ST20000DM001',20],['ST16000DM001',16]
