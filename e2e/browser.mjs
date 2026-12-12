@@ -6065,3 +6065,27 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await expect(page.locator('#personal-cpu')).toHaveValue('99,90');
   await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
 });
+
+test('el directorio filtra fichas y traslada una consulta sin coincidencias al catálogo completo',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url+'/componentes/');
+  const search=page.locator('#directory-query');
+  const visible=page.locator('.part-tile:visible');
+  await expect(visible).toHaveCount(100);
+  await search.fill('100100001015box');
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('Ryzen 5 7600');
+  await search.fill('grafica 5060');
+  await expect(visible.first()).toBeVisible();
+  expect(await visible.evaluateAll(tiles=>tiles.every(t=>t.dataset.type==='gpu'))).toBe(true);
+  await page.click('#directory-reset');
+  await expect(visible).toHaveCount(100);
+  await search.fill('G7400');
+  await expect(page.locator('#directory-count')).toContainText('Sin coincidencias');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+  await page.click('.directory-search [type=submit]');
+  await expect(page.locator('#real-search')).toHaveValue('G7400');
+  await expect(page.locator('#real-parts')).toContainText('G7400');
+  await page.fill('#real-search','');
+  await expect(page).not.toHaveURL(/buscar=/);
+});

@@ -63,6 +63,14 @@ const index=layout('/componentes/','Fichas técnicas de componentes de PC',
   'Consulta referencias de procesadores, gráficas, placas y otros componentes de PC. Compara especificaciones y revisa la compatibilidad con tu montaje.',
   `<h1>Fichas de componentes</h1>
   <p class="subtle">Selección de ${parts.length} modelos con referencias y especificaciones del fabricante.</p>
+  <form class="directory-search" action="/#catalogo-real" role="search">
+    <label for="directory-query">Buscar en las fichas</label>
+    <div><input id="directory-query" name="buscar" type="search" maxlength="100" placeholder="Modelo, marca o referencia">
+    <button class="button muted" id="directory-reset" type="button" hidden>Limpiar</button></div>
+    <span id="directory-count" role="status"></span>
+    <button class="button muted" type="submit">Buscar en el catálogo completo →</button>
+  </form>
+  <script type="module" src="${style.replace('style.css','directory.js')}"></script>
   <nav class="part-types" aria-label="Categorías">${types.map(t=>`<a href="#${t}">${categories[t]}</a>`).join('')}</nav>
   ${types.map(t=>`<section id="${t}"><h2>${categories[t]}</h2><div class="part-tiles">${parts.filter(p=>p.type===t).map(tile).join('')}</div></section>`).join('\n')}`,
   {'@type':'CollectionPage',name:'Fichas de componentes de PC',inLanguage:'es'});

@@ -1,10 +1,10 @@
-import {setupChangeTrial} from './change-trial.js?v=3.14';
-import {setupBudget} from './budget-view.js?v=3.14';
-import {featuredParts,componentPath} from './featured-parts.js?v=3.14';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.14';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl} from './builder-common.js?v=3.14';
+import {setupChangeTrial} from './change-trial.js?v=3.15';
+import {setupBudget} from './budget-view.js?v=3.15';
+import {featuredParts,componentPath} from './featured-parts.js?v=3.15';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.15';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl} from './builder-common.js?v=3.15';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.14';
+import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.15';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -342,6 +342,7 @@ function setupRealCatalog(){
   coverage.hidden=false;
   const catalogParams=new URLSearchParams(location.search);
   const sharedPart=realById.get(catalogParams.get('pieza'));
+  const directoryQuery=catalogParams.get('buscar')?.trim().slice(0,100);
   const compareCodes=catalogParams.getAll(realCompareParam);
   const sharedCompare=compareCodes.length===1?parseRealCompareCode(compareCodes[0]):null;
   const compareShare=$('#real-compare-share'), compareShareStatus=$('#real-compare-share-status'), compareShareLink=$('#real-compare-share-link');
@@ -991,6 +992,10 @@ function setupRealCatalog(){
   }
   if(sharedPart){
     search.value=sharedPart.reference;category.value=sharedPart.type;brand.value=sharedPart.brand;
+  }
+  if(directoryQuery&&!sharedPart&&!sharedCompare){
+    search.value=directoryQuery;
+    search.addEventListener('input',clearSharedPartParam);
   }
   function compareRestriction(part){
     if(compareIds.includes(part.id))return '';
@@ -1974,9 +1979,10 @@ function setupRealCatalog(){
     clearFilterValues();
   }
   function clearSharedPartParam(){
-    if(!sharedPart)return;
+    if(!sharedPart&&!directoryQuery)return;
     const url=new URL(location.href);
-    if(!url.searchParams.has('pieza'))return;
+    if(!url.searchParams.has('pieza')&&!url.searchParams.has('buscar'))return;
+    url.searchParams.delete('buscar');
     url.searchParams.delete('pieza');
     try{history.replaceState(null,'',url);}catch{/* vista disponible sin modificar el enlace */}
   }
@@ -2109,7 +2115,7 @@ function setupRealCatalog(){
       emptyTechnicalField.value='';
       resetPage();
       results.focus({preventScroll:true});
-    }else if(action==='query'){search.value='';resetPage();search.focus();}
+    }else if(action==='query'){search.value='';clearSharedPartParam();resetPage();search.focus();}
     else if(action==='warn'||action==='all'){compatible.value=action==='warn'?'warn':'';resetPage();results.focus();}
     else if(action==='brand'||action==='era'){
       (action==='brand'?brand:era).value='';

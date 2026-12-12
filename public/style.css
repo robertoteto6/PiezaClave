@@ -1306,3 +1306,25 @@ footer span:first-child { font-weight:800; color:var(--mint); }
   .trial-models { margin-block:12px; }
   .trial-models>div { padding:10px; }
 }
+
+/* Búsqueda en el directorio de fichas */
+.directory-search {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:10px 20px; margin-block:24px; padding:18px; border-radius:14px;
+  background:var(--card); border:1px solid var(--line); font-size:.9rem;
+}
+.directory-search label { font-weight:760; }
+.directory-search>div { display:flex; gap:8px; grid-column:1; min-width:0; }
+.directory-search input {
+  width:100%; min-width:0; padding:10px 12px; font-size:1rem;
+  color:inherit; background:var(--base); border:1px solid #495d69; border-radius:8px;
+}
+#directory-count { grid-row:1; grid-column:2; color:var(--sub); text-align:end; }
+.directory-search .button { min-height:44px; white-space:normal; }
+.directory-search [type=submit] { background:#14342e; color:var(--mint); border-color:#346458; }
+@media(max-width:700px) {
+  .directory-search { grid-template-columns:minmax(0,1fr); padding:12px; }
+  #directory-count { grid-area:auto; text-align:start; }
+  .directory-search>div { flex-wrap:wrap; }
+  .directory-search input { flex:1 1 10rem; min-height:44px; }
+}

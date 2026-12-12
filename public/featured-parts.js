@@ -13,6 +13,20 @@ export const featuredParts=[
   'corsair-rm750e-2025','corsair-rm650e-2025','corsair-sf750-atx31','seasonic-focus-gx-atx31-850','bequiet-pure-power-12m-750',
   'fractal-pop-air-solid','coolermaster-q300l','coolermaster-nr200-black','corsair-4000d-airflow-black','nzxt-h5-flow-2024-black',
   'noctua-nh-u12s-redux','noctua-nh-u9s-chromax-black','noctua-nh-d15-chromax-black',
-  'coolermaster-masterliquid-240-atmos-black','nzxt-kraken-240-2023-black'
+  'coolermaster-masterliquid-240-atmos-black','nzxt-kraken-240-2023-black',
+  'ryzen-5700x','ryzen-5700x3d','ryzen-5800x3d','ryzen-7500f','ryzen-7600x','ryzen-9950x3d',
+  'intel-core-i5-12400f','intel-core-i7-14700k','intel-core-ultra-5-245k','intel-core-ultra-9-285k',
+  'msi-5090-gaming-trio-oc','msi-5060ti-ventus-oc-plus','msi-5060ti-ventus-oc-plus-8g',
+  'msi-4070super-ventus-oc','asus-dual-4060-o8g','gigabyte-4060ti-gaming-oc-16g',
+  'asus-tuf-4090-o24g','asrock-rx7800xt-challenger-oc','asrock-rx7900xtx-phantom-gaming',
+  'asrock-b650-pro-rs','asus-b650ef-wifi','gigabyte-b650-aorus-elite-ax-v2','gigabyte-z890-aorus-elite-wifi7',
+  'msi-b650-tomahawk-wifi','msi-z790-a-wifi-ddr5','msi-b860-tomahawk-wifi',
+  'kingston-fury-32-3600','kingston-fury-64-3600','kingston-fury-32-6000-cl30',
+  'corsair-dominator-platinum-rgb-32-6000-cl30','gskill-flare-x5-32-6000-cl32',
+  'samsung-970-evo-plus-2tb','samsung-9100-pro-2tb','samsung-870-evo-2tb','crucial-mx500-2tb','western-digital-sn850x-4tb',
+  'lianli-sp850-black','corsair-rm850x-2024','corsair-rm1000x-2024','seasonic-focus-gx-atx31-1000','msi-mag-a850gl-pcie5',
+  'fractal-mood-black','fractal-meshify-c-dark-tg','corsair-5000d-airflow-black','nzxt-h7-flow-2024-black',
+  'noctua-nh-d15-g2','arctic-freezer36','arctic-liquid-freezer-iii-240-black',
+  'thermalright-peerless-assassin-120-se','thermalright-phantom-spirit-120-se'
 ];
 export const componentPath=id=>'/componentes/'+id;
