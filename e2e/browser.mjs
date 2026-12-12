@@ -6093,3 +6093,38 @@ test('comparar costes permite probar tres alternativas sin guardar los importes'
   await expect(page.locator('#cost-ryzen-7600')).toHaveValue('160,00');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
 });
+
+test('buscador rápido conserva filtros, corrige bajo demanda y abre una referencia sin cambiar el montaje',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url+'/#catalogo-real');
+  const search=page.locator('#real-search'),quick=page.locator('#search-suggestions');
+  const current=page.locator('#real-build-slots .real-slot-model');
+  const before=await current.allTextContents();
+  await page.selectOption('#real-category','cpu');
+  await search.fill('grafcia 5060');
+  await expect(quick).toBeHidden();
+  await search.fill('ryzne 7600');
+  await expect(search).toHaveValue('ryzne 7600');
+  await quick.getByRole('button',{name:/ryzen 7600/}).click();
+  await expect(search).toHaveValue('ryzen 7600');
+  await expect(quick.locator('.quick-model').first()).toContainText('Ryzen 5 7600');
+  await search.press('Escape');
+  await expect(quick).toBeHidden();
+  await expect(search).toHaveValue('ryzen 7600');
+  await search.fill('Ryzen 7600');
+  await search.press('ArrowDown');
+  await expect(quick.locator('.quick-model').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#real-results')).toBeFocused();
+  await expect(search).toHaveValue('100-100001015BOX');
+  await expect(page.locator('#real-category')).toHaveValue('cpu');
+  await expect(quick).toBeHidden();
+  await expect(page.locator('#real-parts article')).toHaveCount(1);
+  expect(await current.allTextContents()).toEqual(before);
+  await page.selectOption('#real-category','');
+  await search.fill('fuente 750w');
+  await expect(quick.locator('.quick-model')).toHaveCount(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+  await search.press('Enter');
+  await expect(page.locator('#real-results')).toBeFocused();
+});

@@ -1,9 +1,9 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.16';
-import gpuData from './real-gpu-data.js?v=3.16';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.16';
-import enclosureData from './real-enclosure-data.js?v=3.16';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.16';
+import cpuData from './real-cpu-data.js?v=3.17';
+import gpuData from './real-gpu-data.js?v=3.17';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.17';
+import enclosureData from './real-enclosure-data.js?v=3.17';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.17';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -516,18 +516,80 @@ export const realEras=Object.freeze({
   '2016-2019':[2016,2019],'2020-2022':[2020,2022],'2023-2026':[2023,2026]
 });
 const compact=value=>normalize(value).replace(/[^\p{L}\p{N}]+/gu,'');
-const searchIndex=new Map(realProducts.map(p=>[p.id,{
-  ref:compact(p.reference),model:compact(p.model),label:compact(p.brand+' '+p.model),
-  text:normalize([p.brand,p.model,p.reference,p.summary,p.year].join(' '))
-}]));
+const searchCategories={
+  cpu:'cpu procesador procesadores microprocesador',
+  gpu:'gpu grafica graficas tarjeta tarjetas video',
+  board:'placa placas base motherboard board',
+  ram:'memoria memorias ram',
+  ssd:'almacenamiento disco discos unidad unidades',
+  psu:'fuente fuentes alimentacion psu',
+  case:'caja cajas torre chasis gabinete',
+  cooler:'disipador disipadores refrigeracion cooler'
+};
+const searchTypes=new Map(Object.entries(searchCategories).flatMap(([type,names])=>
+  names.split(' ').map(name=>[name,type])));
+const searchIndex=new Map(realProducts.map(p=>{
+  const spec=p.spec??{};
+  const storage=p.type==='ssd'&&spec.storage?.startsWith('NVMe')?'SSD':'';
+  const chip=p.type!=='gpu'?'':/geforce|\b[gr]tx/i.test(p.model)?'NVIDIA':/radeon|\brx\s*\d/i.test(p.model)?'AMD':'';
+  const details=[storage,chip,p.summary,p.year,spec.socket,spec.memory,spec.form,spec.storage,spec.capacity,
+    spec.watts&&spec.watts+' W',spec.capacityGb&&spec.capacityGb+' GB',spec.efficiency,
+    spec.testedMt,spec.cas&&'CL'+spec.cas,p.ean].filter(Boolean).join(' ');
+  return [p.id,{
+    type:p.type,ramGb:p.type==='ram'?spec.capacityGb:null,ref:compact(p.reference),model:compact(p.model),label:compact(p.brand+' '+p.model),
+    ean:String(p.ean??''),text:normalize([p.brand,p.model,p.reference,details].join(' ')),
+    units:new Set([...normalize(p.model+' '+details).matchAll(/\b(\d+(?:[.,]\d+)?)\s*(gb|tb|w|mm)\b/g)]
+      .map(m=>m[1].replace(',','.')+m[2]))
+  }];
+}));
+function searchTerms(phrase){
+  return phrase.replace(/\b(de|para|con)\b/g,phrase.length>4?' ':'$1').replace(/\b(\d+(?:[.,]\d+)?)\s+(gb|tb|w|mm)\b/g,'$1$2')
+    .split(/\s+/).filter(Boolean).map(word=>({
+      word,key:compact(word),type:searchTypes.get(word),
+      unit:/^\d+(?:[.,]\d+)?(gb|tb|w|mm)$/.test(word)
+    }));
+}
 function catalogScore(index,needle,phrase,terms){
   if(!terms.length)return 0;
-  if(needle===index.ref)return 100;
+  if(needle&&(needle===index.ref||needle===index.ean))return 100;
   if(needle===index.model||needle===index.label)return 90;
+  if(index.ramGb&&terms.some(t=>t.unit&&t.word.endsWith('gb')&&t.word!==index.ramGb+'gb'))return -1;
   if(needle.length>=5&&(index.ref.startsWith(needle)||index.model.startsWith(needle)))return 70;
-  if(index.text.includes(phrase))return 50;
-  if(needle.length>=5&&(index.ref.includes(needle)||index.model.includes(needle)||index.label.includes(needle)))return 40;
-  return terms.every(term=>index.text.includes(term)||(term.length>=5&&(index.ref.includes(term)||index.model.includes(term))))?20:-1;
+  if(needle.length>=5&&!terms.some(t=>t.unit||t.type)&&(index.ref.includes(needle)||index.model.includes(needle)||index.label.includes(needle)))return 60;
+  let score=0;
+  for(const {word,key,type,unit} of terms){
+    if(type){
+      if(index.type!==type)return -1;
+    }else if(unit){
+      if(!index.units.has(word.replace(',','.')))return -1;
+    }else if(key.length>=3&&index.label.includes(key))score+=3;
+    else if(key.length>=4&&index.ref.includes(key))score+=2;
+    else if(!index.text.includes(word))return -1;
+  }
+  return index.text.includes(phrase)?50:20+Math.min(score,25);
+}
+
+// Solo se sugieren correcciones de palabras. Las cifras de modelo nunca se cambian.
+const vocabulary=[...new Set([...searchTypes.keys(),...realBrands.map(normalize),
+  'ryzen','geforce','radeon','core','nvme','corsair','kingston'])];
+function oneEdit(a,b){
+  if(a.length>b.length)return oneEdit(b,a);
+  if(b.length-a.length>1)return false;
+  let i=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.slice(i)===b.slice(i+1);
+  return a.slice(i+1)===b.slice(i+1)||
+    (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+export function suggestSearch(query){
+  if(query.length>100)return '';
+  const fixed=query.replace(/\p{L}{4,}/gu,(word,offset)=>{
+    if(/\d/.test((query[offset-1]??'')+(query[offset+word.length]??'')))return word;
+    const value=normalize(word);
+    if(vocabulary.includes(value))return word;
+    return vocabulary.find(candidate=>oneEdit(value,candidate))??word;
+  });
+  return fixed===query?'':fixed;
 }
 const orderByName=(a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'es',{numeric:true});
 const storageFilters={
@@ -573,7 +635,7 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   const maxLength=type==='gpu'&&Number.isFinite(gpuMaxLength)&&gpuMaxLength>=1?gpuMaxLength:null;
   const connector=type==='gpu'&&gpuConnectorFilters.has(gpuConnector)?gpuConnector:null;
   const phrase=normalize(query).trim(), needle=compact(phrase);
-  const terms=phrase.split(/\s+/).filter(Boolean);
+  const terms=searchTerms(phrase);
   const bounds=Object.hasOwn(realEras,era)?realEras[era]:null;
   const candidates=realProducts.filter(p=>
     (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&(!storageMatch||storageMatch(p.spec?.storage))&&

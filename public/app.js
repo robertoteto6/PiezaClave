@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.16';
-import {setupBudget,setupCostComparison} from './budget-view.js?v=3.16';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.16';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.16';
+import {setupChangeTrial} from './change-trial.js?v=3.17';
+import {setupBudget,setupCostComparison} from './budget-view.js?v=3.17';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.17';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.17';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.16';
+import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,suggestSearch,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.17';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1714,6 +1714,72 @@ function setupRealCatalog(){
       return item;
     }));
   }
+  const quick=$('#search-suggestions');
+  function closeSuggestions(){
+    quick.hidden=true;
+    quick.replaceChildren();
+  }
+  function showSuggestions(matches,filters,passes){
+    closeSuggestions();
+    const query=search.value.trim();
+    if(document.activeElement!==search||query.length<2||page!==1)return;
+    const correction=!matches.length&&suggestSearch(query);
+    if(correction&&filterRealParts(correction,category.value,filters).some(passes)){
+      const button=node('button','¿Querías decir «'+correction+'»?','search-correction');
+      button.type='button';
+      button.onclick=()=>{
+        search.value=correction;
+        search.focus({preventScroll:true});
+        resetPage();
+      };
+      quick.append(button);
+    }else if(matches.length>1){
+      const header=node('div','','quick-head');
+      const dismiss=node('button','Cerrar');
+      dismiss.type='button';
+      dismiss.onclick=()=>{closeSuggestions();search.focus({preventScroll:true});};
+      header.append(node('strong','Coincidencias rápidas'),dismiss);
+      quick.append(header);
+      for(const part of matches.slice(0,3)){
+        const button=node('button','','quick-model');
+        button.type='button';
+        const copy=node('span');
+        copy.append(node('strong',partName(part)),node('small',categories[part.type]+' · '+part.reference));
+        const icon=node('span');
+        icon.setAttribute('aria-hidden','true');
+        button.append(copy,icon);
+        button.onclick=()=>{
+          search.value=part.reference;
+          clearSharedPartParam();
+          resetPage();
+          closeSuggestions();
+          filterDone.click();
+        };
+        quick.append(button);
+      }
+    }
+    quick.hidden=!quick.childElementCount;
+  }
+  function moveSuggestion(event){
+    if(event.isComposing)return;
+    if(event.key==='Escape'&&!quick.hidden){
+      event.preventDefault();
+      closeSuggestions();
+      search.focus({preventScroll:true});
+    }else if(event.key==='Enter'&&event.target===search&&search.value.trim()){
+      event.preventDefault();
+      closeSuggestions();
+      filterDone.click();
+    }else if(!quick.hidden&&['ArrowDown','ArrowUp'].includes(event.key)){
+      const items=[search,...quick.querySelectorAll('.quick-model,.search-correction')];
+      const index=items.indexOf(event.target);
+      if(index<0)return;
+      event.preventDefault();
+      items[(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
+    }
+  }
+  search.addEventListener('keydown',moveSuggestion);
+  quick.addEventListener('keydown',moveSuggestion);
   function showParts(){
     storageFilter.hidden=category.value!=='ssd';
     storageCapacityFilter.hidden=storageFilter.hidden;
@@ -1781,6 +1847,7 @@ function setupRealCatalog(){
       return mode==='strict'?evidence.passes:evidence.issues.length===0;
     };
     const matches=mode?found.filter(passes):found;
+    showSuggestions(matches,filters,passes);
     filterDoneCount.textContent=matches.length;
     filterDone.setAttribute('aria-label','Ver resultados ('+matches.length+(matches.length===1?' modelo)':' modelos)'));
     const info=$('#real-compat-filter-status');
@@ -2154,6 +2221,7 @@ function setupRealCatalog(){
     resetPage();
     ramHeight.focus();
   });
+  search.addEventListener('input',clearSharedPartParam);
   for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight,psuLength])input.addEventListener('input',resetPage);
   for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',resetPage);
   function focusCatalogPage(){

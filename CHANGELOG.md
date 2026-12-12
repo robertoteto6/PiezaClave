@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.17 - 12 de diciembre de 2026
+
+- El buscador reconoce categorías, unidades y códigos EAN. Prueba «placa AM5», «fuente 750W» o «RAM 32 GB DDR5».
+- Puedes ir directamente a una referencia con las flechas y Entrar. Las sugerencias conservan tus filtros y las correcciones requieren que las elijas.
+
 ## v3.16 - 12 de diciembre de 2026
 
 - Compara el coste de tu montaje con dos o tres alternativas. Los importes de prueba no se guardan ni se comparten.
