@@ -61,9 +61,13 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
   }
 });
 
-test('el sitemap lleva la fecha de la última fusión a main', async () => {
+test('el sitemap del repo es válido y el completo se genera en el build', async () => {
+  // En producción, scripts/generate-static.mjs sobrescribe el sitemap con
+  // todas las categorías y fichas; el del repo es el mínimo de reserva.
   const sitemap = await read('public/sitemap.xml');
-  assert.match(sitemap, /<lastmod>2026-12-11<\/lastmod>/);
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
+  assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 });
 
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
@@ -86,38 +90,23 @@ test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', as
   }
 });
 
-test('cada ficha del directorio se sirve sin JavaScript y enlaza su modelo y comparaciones',async ()=>{
-  const {featuredParts,componentPath}=await import('../public/featured-parts.js');
-  const {realProducts,realPresets,parseRealCompareCode,realCompareParam}=await import('../public/real-catalog.js');
-  const sitemap=await read('public/sitemap.xml');
-  const directory=await read('public/componentes/index.html');
-  for(const id of Object.values(realPresets).flatMap(Object.values))assert.ok(featuredParts.includes(id),id);
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  try{
-    const base='http://127.0.0.1:'+server.address().port;
-    assert.equal(await (await fetch(base+'/componentes/')).text(),directory);
-    assert.equal((await fetch(base+'/componentes/no-existe')).status,404);
-    for(const id of featuredParts){
-      const path=componentPath(id),part=realProducts.find(p=>p.id===id);
-      assert.ok(directory.includes('href="'+path+'"'));
-      assert.ok(sitemap.includes('<loc>'+site+path+'</loc>'));
-      const response=await fetch(base+path);
-      assert.equal(response.status,200);
-      const html=await response.text();
-      const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
-      assert.equal(data.url,site+path);
-      assert.equal(data.identifier,part.reference);
-      assert.equal(data.name,part.brand+' '+part.model);
-      assert.ok(html.includes('rel="canonical" href="'+data.url+'"'));
-      assert.ok(html.includes('href="/?pieza='+id+'#catalogo-real"'));
-      assert.ok(!data.offers&&!data.aggregateRating);
-      const links=[...html.matchAll(/class="part-compare" href="([^"]+)"/g)];
-      assert.ok(links.length);
-      for(const [,link] of links){
-        const ids=parseRealCompareCode(new URL(link,site).searchParams.get(realCompareParam));
-        assert.equal(ids[0],id);
-        assert.ok(featuredParts.includes(ids[1]));
-      }
-    }
-  }finally{await new Promise(resolve=>server.close(resolve));}
+test('las páginas estáticas generadas se sirven y las rutas heredadas redirigen', async () => {
+  const {generateStatic, legacyFeaturedIds} = await import('../scripts/generate-static.mjs');
+  const {realProducts} = await import('../public/real-catalog.js');
+  const {partPagePath} = await import('../public/builder-common.js');
+  const {mkdtemp, readFile} = await import('node:fs/promises');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {pathToFileURL} = await import('node:url');
+  const dir = await mkdtemp(join(tmpdir(), 'piezaclave-seo-'));
+  await generateStatic({outDir: pathToFileURL(dir + '/'), today: '2026-12-12', version: '3.14'});
+  const redirects = await readFile(join(dir, '_redirects'), 'utf8');
+  assert.ok(redirects.includes('/componentes/ / 301'));
+  for (const id of legacyFeaturedIds) {
+    const part = realProducts.find((p) => p.id === id);
+    assert.ok(part, id + ' existe en el catálogo');
+    assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
+  }
+  const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + realProducts.length);
 });
