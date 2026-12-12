@@ -34,3 +34,14 @@ export function compareEstimates(first,second,budget){
   const a=estimate(first,budget),b=estimate(second,budget);
   return {a,b,difference:a.missing||b.missing?null:b.subtotal-a.subtotal};
 }
+
+// Un importe sin anotar queda pendiente, incluso cuando hay un límite de gasto.
+export function previewAmount(selection,type,id,amount,budget){
+  if(amount!==null&&!valid(amount))throw new RangeError('Importe inválido');
+  const previous=budget.amounts.get(selection[type]);
+  const amounts=new Map(budget.amounts);
+  if(amount===null)amounts.delete(id);
+  else amounts.set(id,amount);
+  const projected=estimate({...selection,[type]:id},{...budget,amounts});
+  return {...projected,difference:valid(previous)&&amount!==null?amount-previous:null};
+}

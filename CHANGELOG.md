@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.14 - 12 de diciembre de 2026
+
+- «Probar cambio» muestra los conflictos que se resuelven, los que quedan y las comprobaciones pendientes antes de sustituir una pieza.
+- Puedes probar un importe personal y ver cómo afecta al presupuesto sin guardar cambios hasta que los apliques.
+
 ## v3.13 - 12 de diciembre de 2026
 
 - Mi presupuesto permite registrar importes personales por modelo, indicar piezas reutilizadas con cero y revisar el margen de gasto sin portes.

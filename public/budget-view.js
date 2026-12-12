@@ -1,11 +1,11 @@
-import {categories} from './builder-common.js?v=3.13';
-import {parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.13';
+import {categories} from './builder-common.js?v=3.14';
+import {previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.14';
 
 const key='piezaclave-presupuesto-v1';
 const currency=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
-const money=value=>currency.format(value/100);
-const editable=value=>value==null?'':(value/100).toFixed(2).replace('.',',');
-const amountLabel=result=>!result.covered?'Sin importes':
+export const money=value=>currency.format(value/100);
+export const editable=value=>value==null?'':(value/100).toFixed(2).replace('.',',');
+export const amountLabel=result=>!result.covered?'Sin importes':
   (result.missing?'Subtotal':'Total')+' manual · '+money(result.subtotal);
 
 export function setupBudget(products,initial){
@@ -105,5 +105,13 @@ export function setupBudget(products,initial){
     limit.focus();
   });
   render(initial);
-  return {render,compare};
+  function preview(part,amount){
+    return previewAmount(selection,part.type,part.id,amount,budget);
+  }
+  function applyAmount(id,amount){
+    if(amount===null)budget.amounts.delete(id);
+    else budget.amounts.set(id,amount);
+    save();
+  }
+  return {render,compare,preview,applyAmount,amountFor:id=>budget.amounts.get(id)??null};
 }

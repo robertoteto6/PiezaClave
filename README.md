@@ -52,3 +52,7 @@ Las rutas de `/componentes/` se generan desde `public/featured-parts.js` y los d
 ## Mi presupuesto
 
 Introduce el límite y los importes en euros sin separadores de miles. El valor cero indica que reutilizas la pieza. Un campo vacío queda pendiente. Los importes se conservan por ID de modelo y el límite es común a los montajes de ese navegador. No se incluyen en enlaces ni archivos de montaje. El cálculo excluye los portes y se mantiene separado de las ofertas verificadas. La diferencia entre dos montajes requiere las ocho piezas y sus importes en ambos.
+
+## Probar un cambio
+
+Abre **Probar cambio** en una pieza seleccionable del catálogo para ver cómo quedaría el montaje. El resumen distingue los conflictos que desaparecen, los que se mantienen y los que aparecen, además de las comprobaciones pendientes. Puedes editar el importe de la propuesta. Cancelar o pulsar Escape conserva tu selección y tus importes. **Aplicar cambio** guarda la pieza y el importe indicado para ese modelo. Si después deshaces la sustitución en el selector, la aplicación conservará el importe de cada modelo.

@@ -39,8 +39,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.13">
-  <script type="module" src="/app.js?v=3.13"></script>
+  <link rel="stylesheet" href="/style.css?v=3.14">
+  <script type="module" src="/app.js?v=3.14"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -639,6 +639,28 @@
           </div>
         </form>
       </dialog>
+      <dialog id="change-trial" aria-labelledby="trial-title">
+        <header>
+          <div><p class="builder-kicker" id="trial-category"></p><h2 id="trial-title">Probar cambio</h2></div>
+          <button type="button" class="button muted" id="trial-close" aria-label="Cerrar sin aplicar" autofocus>×</button>
+        </header>
+        <div class="trial-models">
+          <div>En tu montaje<strong id="trial-current"></strong><small id="trial-before"></small></div>
+          <div>Propuesta<strong id="trial-next"></strong><small id="trial-reference"></small></div>
+        </div>
+        <section id="trial-checks" aria-label="Compatibilidad tras el cambio"></section>
+        <section class="trial-cost">
+          <label for="trial-amount">Tu importe para esta pieza en euros</label>
+          <input type="text" inputmode="decimal" autocomplete="off" id="trial-amount" placeholder="Opcional" aria-describedby="trial-help trial-error">
+          <small id="trial-help">Escribe 0 si ya la tienes. Deja el campo vacío si falta el precio. Al aplicar se actualizará el importe de este modelo en Mi presupuesto.</small>
+          <p id="trial-error" role="alert" hidden>Usa hasta seis cifras y dos decimales, sin separadores de miles.</p>
+          <div id="trial-impact" role="status" aria-atomic="true"></div>
+        </section>
+        <div class="trial-actions">
+          <button type="button" class="button muted" id="trial-cancel">Cancelar</button>
+          <button type="button" class="button" id="trial-apply">Aplicar cambio</button>
+        </div>
+      </dialog>
       <dialog class="real-price-dialog" id="real-price-dialog" aria-labelledby="real-price-title" aria-describedby="real-price-part real-price-scope">
         <h2 id="real-price-title">Comparar precios</h2>
         <p id="real-price-part"></p>
@@ -648,7 +670,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.13 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.14 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>
