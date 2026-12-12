@@ -1,11 +1,11 @@
-import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.17';
-import {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.17';
-import {setupChangeTrial} from './change-trial.js?v=3.17';
-import {setupBudget} from './budget-view.js?v=3.17';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.17';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.17';
+import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.18';
+import {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.18';
+import {setupChangeTrial} from './change-trial.js?v=3.18';
+import {setupBudget} from './budget-view.js?v=3.18';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.18';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.18';
 
-import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.17';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.18';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -1715,7 +1715,12 @@ function setupRealCatalog(){
   }
   const grouping=$('#real-group');
   const expandedFamilies=new Set();
-  grouping.addEventListener('change',()=>resetPage());
+  const viewKey='piezaclave-catalog-view';
+  try{grouping.checked=localStorage.getItem(viewKey)==='families';}catch{/* almacenamiento bloqueado */}
+  grouping.addEventListener('change',()=>{
+    try{localStorage.setItem(viewKey,grouping.checked?'families':'models');}catch{/* solo esta sesión */}
+    resetPage();
+  });
   function showParts(){
     storageFilter.hidden=category.value!=='ssd';
     storageCapacityFilter.hidden=storageFilter.hidden;
@@ -1999,7 +2004,7 @@ function setupRealCatalog(){
         node('span',count+(brands.size>1?' · '+brands.size+' marcas':'')));
       return disclosure(key,heading,()=>{
         if(brands.size===1)return variantCards(variants);
-        return [...brands].map(([brand,parts])=>{
+        return [...brands].sort(([a],[b])=>a.localeCompare(b,'es')).map(([brand,parts])=>{
           const label=node('summary',brand+' · '+parts.length);
           return disclosure(key+'::'+brand,label,()=>variantCards(parts),'part-brand');
         });

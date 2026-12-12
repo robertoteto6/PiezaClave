@@ -6211,3 +6211,21 @@ test('presupuesto personal filtra montajes y conserva los precios verificados po
   await expect(answer).toContainText('RTX 4060');
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
+
+test('familias de gráficas por marca y preferencia de vista',async ({page})=>{
+  await page.goto(url);
+  await page.locator('#real-search').fill('RTX 5070');
+  await page.locator('#real-group').check();
+  const family=page.locator('.part-family').filter({has:page.getByText('NVIDIA GeForce RTX 5070',{exact:true})});
+  await expect(page.locator('.part-family')).toHaveCount(2);
+  await family.locator('> summary').click();
+  await family.locator('.part-brand summary').filter({hasText:'ASUS'}).click();
+  const card=family.locator('.real-card:visible').first();
+  await expect(card).toContainText('ASUS');
+  await card.locator('[data-compare-id]').click();
+  await expect(card.locator('[data-compare-id]')).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await expect(page.locator('#real-group')).toBeChecked();
+  await page.locator('#real-group').uncheck();
+  await expect(page.locator('#real-parts article').first()).toBeVisible();
+});

@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.18 - 12 de diciembre de 2026
+
+- El catálogo permite agrupar por familia y marca, recuerda la vista elegida y evita coincidencias accidentales entre modelos de gráficas.
+
 ## v3.17 - 12 de diciembre de 2026
 
 - El generador añade 48 mediciones de ComputerBase y permite comparar montajes por FPS y presupuesto con totales personales.
