@@ -1,8 +1,9 @@
-import {featuredParts,componentPath} from './featured-parts.js?v=3.12';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.12';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.12';
+import {setupBudget} from './budget-view.js?v=3.13';
+import {featuredParts,componentPath} from './featured-parts.js?v=3.13';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.13';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.13';
 
-import {emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.12';
+import {emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.13';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -303,6 +304,7 @@ function setupRealCatalog(){
     if(swap)lastSwap={type:fromCard,before:chosen[fromCard],fromComparison};
     else if(!fromCard || fromCard!==replacementType)lastSwap=null;
     chosen=next;
+    budgetView.render(chosen);
     if(!lastSwap)replacementStatus.textContent='';
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     copyListText.hidden=true;copyListText.value='';copyListStatus.textContent='';
@@ -320,6 +322,7 @@ function setupRealCatalog(){
     if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
+  const budgetView=setupBudget(realById,chosen);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
@@ -502,6 +505,7 @@ function setupRealCatalog(){
     ...realSaved.map(entry=>({value:'saved:'+buildNameKey(entry.name),shortName:entry.name,state:parseRealBuildCode(entry.code)}))
   ];
   function updateRealBuildDifferenceOptions(rename=null){
+    const firstCopy=diffPanel.hidden&&realSaved.length>0;
     diffPanel.hidden=diffLink.hidden=realSaved.length===0;
     const choices=diffOptions();
     for(const [select,fallback] of [[diffBase,'current'],[diffTarget,choices[1]?.value??'current']]){
@@ -512,7 +516,7 @@ function setupRealCatalog(){
       group.label='Montajes guardados';
       group.append(...saved.map(choice=>optionFor(choice,choice.shortName)));
       select.replaceChildren(optionFor(current,'Actual'),...(saved.length?[group]:[]));
-      select.value=choices.some(p=>p.value===remembered)?remembered:fallback;
+      select.value=!firstCopy&&choices.some(p=>p.value===remembered)?remembered:fallback;
     }
     drawRealBuildDifference();
   }
@@ -524,6 +528,7 @@ function setupRealCatalog(){
     const diff=a&&b?realBuildDiff(a.state,b.state):null;
     diffSwap.disabled=!diff||a.value===b.value;
     if(!diff)return;
+    budgetView.compare(a.state,b.state);
     const count=diff.differences.length;
     diffSummary.textContent=count===0?'No cambia ninguna pieza.':count===1?'Cambia 1 de '+diff.total+' categorías.':count+' de '+diff.total+' categorías cambian.';
     const shortcuts=[];

@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.13 - 12 de diciembre de 2026
+
+- Mi presupuesto permite registrar importes personales por modelo, indicar piezas reutilizadas con cero y revisar el margen de gasto sin portes.
+- La comparación de montajes calcula la diferencia solo con todos los importes completos.
+
 ## v3.12 - 11 de diciembre de 2026
 
 - Índice y 50 fichas técnicas con rutas propias, especificaciones, comparaciones y acceso al configurador.

@@ -48,3 +48,7 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 ## Directorio de fichas
 
 Las rutas de `/componentes/` se generan desde `public/featured-parts.js` y los datos del catálogo. Para publicar otra referencia, añade su ID a la selección y ejecuta `npm run fichas`. Incluye los HTML generados y el sitemap en el mismo cambio. Conserva los ID publicados para que los enlaces sigan funcionando. La comprobación `npm run check` detecta cambios pendientes de regenerar. El servidor local admite las mismas URL sin extensión que Cloudflare Pages.
+
+## Mi presupuesto
+
+Introduce el límite y los importes en euros sin separadores de miles. El valor cero indica que reutilizas la pieza. Un campo vacío queda pendiente. Los importes se conservan por ID de modelo y el límite es común a los montajes de ese navegador. No se incluyen en enlaces ni archivos de montaje. El cálculo excluye los portes y se mantiene separado de las ofertas verificadas. La diferencia entre dos montajes requiere las ocho piezas y sus importes en ambos.

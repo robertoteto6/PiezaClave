@@ -12,7 +12,7 @@ const resources = new Map([
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
   ['/404.html',['404.html','text/html']],
-  ...['app','featured-parts','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','personal-budget','budget-view','featured-parts','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
 export const server = createServer(async (req, res)=>{
   const resource=resources.get(req.url?.split('?')[0]);

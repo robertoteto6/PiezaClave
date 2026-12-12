@@ -1,0 +1,36 @@
+// Los importes personales se guardan en céntimos y nunca son ofertas comerciales.
+const valid=value=>Number.isSafeInteger(value)&&value>=0&&value<=99999999;
+export function parseAmount(raw){
+  const text=raw.trim();
+  if(!text)return null;
+  const match=/^(\d{1,6})(?:[,.](\d{1,2}))?$/.exec(text);
+  if(!match)return NaN;
+  return Number(match[1])*100+Number((match[2]??'').padEnd(2,'0'));
+}
+
+export function readBudget(data,products){
+  const amounts=new Map();
+  if(Array.isArray(data?.amounts)){
+    for(const entry of data.amounts){
+      if(!Array.isArray(entry))continue;
+      const [id,value]=entry;
+      if(products.has(id)&&valid(value))amounts.set(id,value);
+    }
+  }
+  return {limit:valid(data?.limit)&&data.limit>0?data.limit:null,amounts};
+}
+
+export function estimate(selection,{limit,amounts}){
+  let subtotal=0,covered=0;
+  const ids=Object.values(selection);
+  for(const id of ids){
+    const value=amounts.get(id);
+    if(valid(value)){subtotal+=value;covered++;}
+  }
+  return {subtotal,covered,missing:ids.length-covered,remaining:limit===null?null:limit-subtotal};
+}
+
+export function compareEstimates(first,second,budget){
+  const a=estimate(first,budget),b=estimate(second,budget);
+  return {a,b,difference:a.missing||b.missing?null:b.subtotal-a.subtotal};
+}

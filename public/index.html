@@ -39,8 +39,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.12">
-  <script type="module" src="/app.js?v=3.12"></script>
+  <link rel="stylesheet" href="/style.css?v=3.13">
+  <script type="module" src="/app.js?v=3.13"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -115,6 +115,43 @@
               </a>
             </div>
           </div>
+          <details id="personal-budget">
+            <summary>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 6h-5v3h5"/></svg>
+              <strong>Mi presupuesto</strong>
+              <span id="personal-caption"></span>
+            </summary>
+            <div class="budget-body">
+              <p class="subtle compact">Importes personales en euros, sin portes. Escribe 0 si ya tienes la pieza y deja el campo vacío si desconoces el precio.</p>
+              <div class="budget-dashboard">
+                <label for="personal-limit">Límite de gasto
+                  <input id="personal-limit" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional">
+                  <span class="budget-error" id="personal-limit-error" hidden>Usa un límite positivo de hasta seis cifras y dos decimales, sin separadores de miles.</span>
+                </label>
+                <div role="status" aria-atomic="true">
+                  <strong id="personal-total"></strong>
+                  <span id="personal-margin"></span>
+                  <progress aria-label="Presupuesto utilizado" hidden></progress>
+                  <small id="personal-count"></small>
+                </div>
+              </div>
+              <p id="personal-empty">Añade una pieza al montaje para anotar su importe.</p>
+              <div id="personal-rows"></div>
+              <template id="personal-row">
+                <div class="budget-row">
+                  <label><span><strong></strong><small></small></span>
+                    <input type="text" inputmode="decimal" autocomplete="off" placeholder="Sin dato">
+                  </label>
+                  <span class="budget-error" hidden>Importe excluido. Usa hasta seis cifras y dos decimales, sin separadores de miles.</span>
+                </div>
+              </template>
+              <div class="budget-foot">
+                <p class="subtle compact">El límite se aplica a todos tus montajes. Cada importe se recuerda por modelo en este navegador. Los enlaces y archivos exportados solo incluyen las piezas.</p>
+                <button class="button muted" type="button" id="personal-clear">Borrar mis importes y límite</button>
+              </div>
+              <p id="personal-storage" role="alert" hidden>No se pudo guardar en el navegador. Los cambios podrían perderse al recargar.</p>
+            </div>
+          </details>
           <div class="real-builder-presets">
             <h2 id="real-presets-title" tabindex="-1">Montajes de ejemplo</h2>
             <details class="real-preset-preview" id="real-preset-preview" hidden>
@@ -509,6 +546,7 @@
                 </div>
               </div>
               <p class="visually-hidden" id="real-diff-swap-status" role="status"></p>
+              <p class="subtle compact" id="personal-comparison" hidden></p>
               <section class="real-diff-review" aria-labelledby="real-diff-checks-title">
                 <h4 id="real-diff-checks-title">Comprobaciones por montaje</h4>
                 <div id="real-diff-checks"></div>
@@ -610,7 +648,7 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.12 · Catálogo y comparación de precios</span></footer>
+    <footer><span>PiezaClave</span><span>v3.13 · Catálogo y comparación de precios</span></footer>
   </div>
 </body>
 </html>
