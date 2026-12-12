@@ -81,6 +81,8 @@ function head({title, description, path, jsonLd, version}) {
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-MR9J3LQ8');</script>
   <!-- End Google Tag Manager -->
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
