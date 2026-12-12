@@ -23,6 +23,7 @@ if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no c
 const html=template
   .replace(/  <link rel="preload" [^>]+>/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')
+  .replace(/  <!-- Google AdSense -->\n  <script async src="https:\/\/pagead2\.googlesyndication\.com[^>]+><\/script>\n/,'')
   .replace(cssTag,()=>'<style>'+portableCss+'</style>')
   .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
