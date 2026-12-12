@@ -1,5 +1,5 @@
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.11';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice} from './builder-common.js?v=3.11';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl} from './builder-common.js?v=3.11';
 
 import {emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.11';
 
@@ -89,6 +89,17 @@ function setupRealCatalog(){
       priceDialog.showModal();
     });
     return button;
+  }
+  function amazonAction(part){
+    // Enlace de afiliado de búsqueda. Solo en la web publicada: en la
+    // exportación sin conexión (file:) no se muestra.
+    if(!/^https?:$/.test(document.location.protocol))return null;
+    const url=amazonSearchUrl(part);
+    if(!url)return null;
+    const link=node('a','Ver en Amazon','button muted real-amazon-action');
+    link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';
+    link.setAttribute('aria-label','Buscar '+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
+    return link;
   }
   function renderPriceDialog(part,now){
     const {ranked,unranked,status}=pricesFor(part,undefined,now);
@@ -1515,7 +1526,10 @@ function setupRealCatalog(){
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
       official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
-      actions.append(alternatives,priceAction(part),official);
+      actions.append(alternatives,priceAction(part));
+      const amazon=amazonAction(part);
+      if(amazon)actions.append(amazon);
+      actions.append(official);
       row.append(info,actions);
       return row;
     }));
@@ -1896,6 +1910,8 @@ function setupRealCatalog(){
       }
       card.append(detail);
       actions.append(compare,priceAction(part));
+      const amazon=amazonAction(part);
+      if(amazon)actions.append(amazon);
       const foot=node('div','','real-card-foot');
       foot.append(actions,priceStateNode(part),evidence);
       card.append(foot);
