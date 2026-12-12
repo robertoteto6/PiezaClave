@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.19 - 12 de diciembre de 2026
+
+- Calcula el consumo de 30 días con la potencia media del PC y las horas de uso. La tarifa es opcional.
+
 ## v3.18 - 12 de diciembre de 2026
 
 - El catálogo permite agrupar por familia y marca, recuerda la vista elegida y evita coincidencias accidentales entre modelos de gráficas.

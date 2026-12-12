@@ -1,5 +1,5 @@
-import {categories} from './builder-common.js?v=3.18';
-import {previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.18';
+import {categories} from './builder-common.js?v=3.19';
+import {monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.19';
 
 const key='piezaclave-presupuesto-v1';
 const currency=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
@@ -9,6 +9,7 @@ export const amountLabel=result=>!result.covered?'Sin importes':
   (result.missing?'Subtotal':'Total')+' manual · '+money(result.subtotal);
 
 export function setupBudget(products,initial){
+  setupEnergy();
   const view=document.querySelector('#personal-budget');
   if(location.hash==='#personal-budget')view.open=true;
   const limit=view.querySelector('#personal-limit');
@@ -114,4 +115,24 @@ export function setupBudget(products,initial){
     save();
   }
   return {render,compare,preview,applyAmount,amountFor:id=>budget.amounts.get(id)??null};
+}
+
+function setupEnergy(){
+  const panel=document.querySelector('#energy');
+  const fields=['watts','hours','rate'];
+  const errors={
+    watts:'Usa de 0 a 999999 W con hasta dos decimales.',
+    hours:'Usa de 0 a 24 horas con hasta dos decimales.',
+    rate:'Usa una tarifa de 0 a 999,999999 €/kWh.'
+  };
+  function update(){
+    const inputs=fields.map(name=>panel.querySelector('#energy-'+name));
+    const {kWh,cents,error}=monthlyEnergy(...inputs.map(input=>input.value));
+    inputs.forEach((input,i)=>input.setAttribute('aria-invalid',String(fields[i]===error)));
+    const energy=kWh===undefined?'':kWh.toLocaleString('es-ES',{maximumFractionDigits:7})+' kWh en 30 días';
+    panel.querySelector('output').textContent=error?[energy,errors[error]].filter(Boolean).join(' · '):
+      energy?energy+(cents===undefined?'':' · '+money(cents)):'Indica la potencia y las horas de uso.';
+  }
+  panel.addEventListener('input',update);
+  update();
 }

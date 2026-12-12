@@ -45,3 +45,18 @@ export function previewAmount(selection,type,id,amount,budget){
   const projected=estimate({...selection,[type]:id},{...budget,amounts});
   return {...projected,difference:valid(previous)&&amount!==null?amount-previous:null};
 }
+
+// Centésimas de W y de hora, millonésimas de €/kWh. Redondeo al final.
+export function monthlyEnergy(watts,hours,rate){
+  const power=parseAmount(watts),time=parseAmount(hours);
+  if(Number.isNaN(power))return {error:'watts'};
+  if(Number.isNaN(time)||time>2400)return {error:'hours'};
+  if(power===null||time===null)return {};
+  const units=power*time*30;
+  const kWh=units/1e7;
+  if(!rate.trim())return {kWh};
+  const match=/^(\d{1,3})(?:[,.](\d{1,6}))?$/.exec(rate.trim());
+  if(!match)return {kWh,error:'rate'};
+  const micro=Number(match[1])*1e6+Number((match[2]??'').padEnd(6,'0'));
+  return {kWh,cents:Number((BigInt(units)*BigInt(micro)+50000000000n)/100000000000n)};
+}

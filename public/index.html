@@ -41,8 +41,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.18">
-  <script type="module" src="/app.js?v=3.18"></script>
+  <link rel="stylesheet" href="/style.css?v=3.19">
+  <script type="module" src="/app.js?v=3.19"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -225,6 +225,22 @@
                 <button class="button muted" type="button" id="personal-clear">Borrar mis importes y límite</button>
               </div>
               <p id="personal-storage" role="alert" hidden>No se pudo guardar en el navegador. Los cambios podrían perderse al recargar.</p>
+            </div>
+          </details>
+          <details id="energy">
+            <summary>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>
+              <strong>Consumo eléctrico</strong>
+            </summary>
+            <div class="budget-body">
+              <p class="subtle compact">Usa la potencia media del PC medida en el enchufe durante el uso. Los vatios de la fuente indican su capacidad.</p>
+              <div class="budget-dashboard">
+                <label>Potencia media (W)<input id="energy-watts" inputmode="decimal" placeholder="Ej. 300"></label>
+                <label>Horas al día<input id="energy-hours" inputmode="decimal" placeholder="Ej. 4"></label>
+                <label>Tarifa (euros/kWh)<input id="energy-rate" inputmode="decimal" placeholder="Opcional"></label>
+                <output role="status" for="energy-watts energy-hours energy-rate">Indica la potencia y las horas de uso.</output>
+              </div>
+              <small class="subtle">Estimación para 30 días. Solo incluye las horas indicadas y excluye los cargos fijos de la factura.</small>
             </div>
           </details>
           <div class="real-builder-presets">
@@ -746,7 +762,7 @@
       </dialog>
     </main>
     <nav class="category-nav" aria-label="Categorías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a></nav>
-    <footer><span>PiezaClave</span><span>v3.18 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.19 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>
