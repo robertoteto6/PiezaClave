@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import {readFile, readdir, writeFile} from 'node:fs/promises';
 
 const root=new URL('../',import.meta.url);
@@ -16,4 +17,5 @@ for(const file of files){
     : before.replace(/(\bfrom\s+['"]\.\/[a-z][a-z0-9-]*\.js)(?:\?v=[0-9.]+)?(['"])/g,'$1?v='+release+'$2');
   if(after!==before)await writeFile(new URL(path,root),after);
 }
+execFileSync(process.execPath,['scripts/component-pages.mjs','--write'],{cwd:root});
 console.log('Recursos web sincronizados: v'+release);

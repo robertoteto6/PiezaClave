@@ -10,6 +10,8 @@
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-MR9J3LQ8');</script>
   <!-- End Google Tag Manager -->
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje.">
   <link rel="canonical" href="https://piezaclavepc.es/">
@@ -39,8 +41,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.11">
-  <script type="module" src="/app.js?v=3.11"></script>
+  <link rel="stylesheet" href="/style.css?v=3.14">
+  <script type="module" src="/app.js?v=3.14"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -115,6 +117,43 @@
               </a>
             </div>
           </div>
+          <details id="personal-budget">
+            <summary>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 6h-5v3h5"/></svg>
+              <strong>Mi presupuesto</strong>
+              <span id="personal-caption"></span>
+            </summary>
+            <div class="budget-body">
+              <p class="subtle compact">Importes personales en euros, sin portes. Escribe 0 si ya tienes la pieza y deja el campo vacío si desconoces el precio.</p>
+              <div class="budget-dashboard">
+                <label for="personal-limit">Límite de gasto
+                  <input id="personal-limit" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional">
+                  <span class="budget-error" id="personal-limit-error" hidden>Usa un límite positivo de hasta seis cifras y dos decimales, sin separadores de miles.</span>
+                </label>
+                <div role="status" aria-atomic="true">
+                  <strong id="personal-total"></strong>
+                  <span id="personal-margin"></span>
+                  <progress aria-label="Presupuesto utilizado" hidden></progress>
+                  <small id="personal-count"></small>
+                </div>
+              </div>
+              <p id="personal-empty">Añade una pieza al montaje para anotar su importe.</p>
+              <div id="personal-rows"></div>
+              <template id="personal-row">
+                <div class="budget-row">
+                  <label><span><strong></strong><small></small></span>
+                    <input type="text" inputmode="decimal" autocomplete="off" placeholder="Sin dato">
+                  </label>
+                  <span class="budget-error" hidden>Importe excluido. Usa hasta seis cifras y dos decimales, sin separadores de miles.</span>
+                </div>
+              </template>
+              <div class="budget-foot">
+                <p class="subtle compact">El límite se aplica a todos tus montajes. Cada importe se recuerda por modelo en este navegador. Los enlaces y archivos exportados solo incluyen las piezas.</p>
+                <button class="button muted" type="button" id="personal-clear">Borrar mis importes y límite</button>
+              </div>
+              <p id="personal-storage" role="alert" hidden>No se pudo guardar en el navegador. Los cambios podrían perderse al recargar.</p>
+            </div>
+          </details>
           <div class="real-builder-presets">
             <h2 id="real-presets-title" tabindex="-1">Montajes de ejemplo</h2>
             <details class="real-preset-preview" id="real-preset-preview" hidden>
@@ -508,6 +547,7 @@
                 </div>
               </div>
               <p class="visually-hidden" id="real-diff-swap-status" role="status"></p>
+              <p class="subtle compact" id="personal-comparison" hidden></p>
               <section class="real-diff-review" aria-labelledby="real-diff-checks-title">
                 <h4 id="real-diff-checks-title">Comprobaciones por montaje</h4>
                 <div id="real-diff-checks"></div>
@@ -600,6 +640,28 @@
           </div>
         </form>
       </dialog>
+      <dialog id="change-trial" aria-labelledby="trial-title">
+        <header>
+          <div><p class="builder-kicker" id="trial-category"></p><h2 id="trial-title">Probar cambio</h2></div>
+          <button type="button" class="button muted" id="trial-close" aria-label="Cerrar sin aplicar" autofocus>×</button>
+        </header>
+        <div class="trial-models">
+          <div>En tu montaje<strong id="trial-current"></strong><small id="trial-before"></small></div>
+          <div>Propuesta<strong id="trial-next"></strong><small id="trial-reference"></small></div>
+        </div>
+        <section id="trial-checks" aria-label="Compatibilidad tras el cambio"></section>
+        <section class="trial-cost">
+          <label for="trial-amount">Tu importe para esta pieza en euros</label>
+          <input type="text" inputmode="decimal" autocomplete="off" id="trial-amount" placeholder="Opcional" aria-describedby="trial-help trial-error">
+          <small id="trial-help">Escribe 0 si ya la tienes. Deja el campo vacío si falta el precio. Al aplicar se actualizará el importe de este modelo en Mi presupuesto.</small>
+          <p id="trial-error" role="alert" hidden>Usa hasta seis cifras y dos decimales, sin separadores de miles.</p>
+          <div id="trial-impact" role="status" aria-atomic="true"></div>
+        </section>
+        <div class="trial-actions">
+          <button type="button" class="button muted" id="trial-cancel">Cancelar</button>
+          <button type="button" class="button" id="trial-apply">Aplicar cambio</button>
+        </div>
+      </dialog>
       <dialog class="real-price-dialog" id="real-price-dialog" aria-labelledby="real-price-title" aria-describedby="real-price-part real-price-scope">
         <h2 id="real-price-title">Comparar precios</h2>
         <p id="real-price-part"></p>
@@ -609,7 +671,8 @@
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
     </main>
-    <footer><span>PiezaClave</span><span>v3.11 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
+    <nav class="category-nav" aria-label="Categorías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a></nav>
+    <footer><span>PiezaClave</span><span>v3.14 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span></footer>
   </div>
 </body>
 </html>

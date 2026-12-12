@@ -1,9 +1,9 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.11';
-import gpuData from './real-gpu-data.js?v=3.11';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.11';
-import enclosureData from './real-enclosure-data.js?v=3.11';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.11';
+import cpuData from './real-cpu-data.js?v=3.14';
+import gpuData from './real-gpu-data.js?v=3.14';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.14';
+import enclosureData from './real-enclosure-data.js?v=3.14';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.14';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -699,4 +699,20 @@ export function catalogPartUrl(id,from){
     url.hash='catalogo-real';
     return url.href;
   }catch{return null;}
+}
+
+// Se compara el montaje completo para conservar los conflictos de otras categorías.
+export function previewPartChange(selection,id,current=realChecks(selection)){
+  const part=byId.get(id);
+  if(!part||part.browseOnly||selection[part.type]===id)return null;
+  const next={...selection,[part.type]:id};
+  const after=realChecks(next);
+  return {
+    next,
+    resolved:current.issues.filter(issue=>!after.issues.includes(issue)),
+    introduced:after.issues.filter(issue=>!current.issues.includes(issue)),
+    remaining:after.issues.filter(issue=>current.issues.includes(issue)),
+    warnings:after.warnings,
+    incomplete:after.count<realBuildTypes.length
+  };
 }
