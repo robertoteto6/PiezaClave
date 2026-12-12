@@ -716,3 +716,51 @@ export function previewPartChange(selection,id,current=realChecks(selection)){
     incomplete:after.count<realBuildTypes.length
   };
 }
+
+// Group only filtered results. Family labels never replace product IDs or specifications.
+function familyName({type,brand,model,spec}){
+  if(type==='gpu'){
+    const chip=model.match(/\b(RTX|GTX|GT|RX|Arc)\s*([AB]?\d{3,4})(\s*(?:XTX|XT|GRE|Ti(?:\s*SUPER)?|SUPER))?\b/i);
+    if(chip){
+      const series=chip[1].toUpperCase();
+      const line=series==='RX'?'AMD Radeon RX':series==='ARC'?'Intel Arc':'NVIDIA GeForce '+series;
+      const suffix=(chip[3]||'').trim().toUpperCase().replace(/^TI\s*/,'Ti ').trim();
+      return [line,chip[2].toUpperCase(),suffix].filter(Boolean).join(' ');
+    }
+  }
+  let name=model;
+  switch(type){
+    case 'cpu':
+      name=model.replace(/(\d{3,5})(?:KF|K|F|T|KS|X3D|XT|X|G|GE)$/i,'$1');
+      break;
+    case 'board':
+      name=model.replace(/\s*\(rev\. [^)]+\)$/i,'').replace(/\s+(?:WIFI|WI-FI)(?:6E?|7)?$/i,'');
+      break;
+    case 'ram':
+      name=model.replace(/\s+\d+\s*GB\b.*/i,'');
+      if(name!==model && spec.memory && !name.includes(spec.memory))name+=' '+spec.memory;
+      break;
+    case 'ssd':
+      name=model.replace(/\s+\d+(?:[.,]\d+)?\s*(?:TB|GB)\b/i,'');
+      break;
+    case 'psu':
+      name=model.replace(new RegExp(spec.watts+'(?:\\s*W)?(?!\\d)','i'),'').replace(/-($| )/,'$1');
+      break;
+    case 'case':
+    case 'cooler':
+      name=model.replace(/\s+(?:negr[oa]|blanc[oa]|black|white)\b/i,'');
+      break;
+  }
+  return brand+' '+(name.trim().replace(/ +/g,' ')||model);
+}
+
+export function groupRealFamilies(parts){
+  const families=new Map();
+  for(const part of parts){
+    const name=familyName(part);
+    const key=part.type+':'+name.toLowerCase();
+    if(!families.has(key))families.set(key,{key,name,type:part.type,variants:[]});
+    families.get(key).variants.push(part);
+  }
+  return [...families.values()];
+}
