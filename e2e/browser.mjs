@@ -4709,7 +4709,7 @@ test.afterAll(async ()=>{
 test('consulta precios por referencia desde catálogo y montaje, sin inventar una oferta',async ({page})=>{
   await page.goto(url);
   await page.locator('#real-search').fill('MZ-V9P2T0BW');
-  const card=page.locator('#real-parts article').filter({hasText:'MZ-V9P2T0BW'});
+  const card=page.locator('#real-parts article[data-reference="MZ-V9P2T0BW"]');
   const opener=card.getByRole('button',{name:/Comparar precios de Samsung/});
   await opener.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Comparar precios',exact:true});
@@ -4739,7 +4739,7 @@ test('el catálogo y el montaje no presentan precios ni tiendas inventadas',asyn
   await expect(page.locator('main')).not.toContainText(/Tienda demo|PC Delta|PC Órbita|€/);
   const search=page.locator('#real-search');
   await search.fill('MZ-V9P2T0BW');
-  const card=page.locator('#real-parts article').filter({hasText:'MZ-V9P2T0BW'});
+  const card=page.locator('#real-parts article[data-reference="MZ-V9P2T0BW"]');
   await expect(card.getByText('Sin precio verificado',{exact:true})).toBeVisible();
   await card.getByRole('button',{name:/^Elegir /}).click();
   await page.getByText('Tus piezas',{exact:true}).click();
@@ -5934,3 +5934,57 @@ for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,fal
     expect(await pieces.allTextContents()).toEqual(before);
   });
 }
+
+test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url);
+  const start=page.locator('#start-empty'), slots=page.locator('.real-slot-model');
+  const original=await slots.allTextContents();
+  await start.click();
+  await page.keyboard.press('Escape');
+  await expect(slots).toHaveText(original);
+  for(const recover of [true,false]){
+    await start.click();
+    await page.locator('#start-confirm [value="empty"]').click();
+    await expect(slots).toHaveText(Array(8).fill('Sin elegir'));
+    await expect(page.locator('#real-builder-health')).toHaveText('Montaje incompleto');
+    if(recover){
+      await page.locator('#undo-empty').click();
+      await expect(slots).toHaveText(original);
+    }
+  }
+  await page.locator('#real-slot-cpu').click();
+  await expect(page.locator('#real-replace-compare')).toBeHidden();
+  await page.locator('button[data-real-id]').first().click();
+  await expect(slots.first()).not.toHaveText('Sin elegir');
+  const cpu=await slots.first().innerText();
+  await page.locator('#real-saved-jump').click();
+  await page.locator('#real-saved-name').fill('Borrador');
+  await page.locator('#real-saved-name').press('Enter');
+  await page.reload();
+  await expect(slots).toHaveText([cpu,...Array(7).fill('Sin elegir')]);
+  await expect(page.locator('#real-saved-list')).toContainText('Borrador');
+});
+
+test('la portada carga los recursos propios y muestra las ocho categorías sin solapar los controles',async ({page})=>{
+  const assets=new Map();
+  page.on('response',response=>{
+    const path=new URL(response.url()).pathname;
+    if(path.endsWith('.webp')||path.endsWith('.woff2'))assets.set(path,response.status());
+  });
+  await page.goto(url);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const path of ['/torre.webp','/piezas.webp','/manrope.woff2'])expect(assets.get(path),path).toBe(200);
+  const slots=page.locator('.real-slot');
+  await expect(slots).toHaveCount(8);
+  const positions=await slots.evaluateAll(cards=>cards.map(card=>getComputedStyle(card,'::after').backgroundPosition));
+  expect(new Set(positions).size).toBe(8);
+  const start=page.locator('#start-empty'),examples=page.locator('.builder-cover a');
+  for(const control of [start,examples]){
+    const box=await control.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  }
+  await examples.click();
+  await expect(page.locator('#real-presets-title')).toBeInViewport();
+});

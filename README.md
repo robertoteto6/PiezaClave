@@ -1,6 +1,10 @@
 # PiezaClave
 
-[PiezaClave](https://piezaclave.pages.dev/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. Desde la v1.1 no se publica el simulador ni sus tiendas, precios, existencias o premontados ficticios.
+[PiezaClave](https://piezaclavepc.es/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. Desde la v1.1 no se publica el simulador ni sus tiendas, precios, existencias o premontados ficticios.
+
+## Web alojada
+
+La web se sirve desde `public/`. La portada utiliza `torre.webp` y la tipografía variable Manrope (licencia en `public/manrope-OFL.txt`). Las ocho ilustraciones de `piezas.webp` identifican categorías y son orientativas. La posición de cada una se define mediante `data-type` en la hoja de estilos. Al sustituir una imagen, conserva la cuadrícula de cuatro columnas y dos filas y revisa las tarjetas a 320, 375 y 1440 px.
 
 ## Probar
 
@@ -16,7 +20,7 @@ La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px
 
 ## Qué puedes hacer
 
-Si es tu primera vez, elige una torre AM4 o AM5, o el PC compacto, y revisa qué cambia antes de cargar el ejemplo.
+Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ejemplos** para probar una torre AM4, una AM5 o un PC compacto. Tras vaciar el montaje puedes recuperarlo hasta que cambies la selección o recargues la página. Guarda una copia si quieres conservarlo. Los borradores incompletos se pueden guardar, exportar y compartir.
 
 - Cambia cualquiera de las ocho categorías sin perder la selección. Busca por modelo o referencia exacta; filtra por especificaciones documentadas y compara hasta tres piezas del mismo tipo.
 - Revisa qué conflictos introduce una pieza antes de elegirla. Los avisos enlazan a las piezas y fichas oficiales implicadas y separan los conflictos de los datos todavía por comprobar.
