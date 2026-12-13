@@ -46,6 +46,7 @@ test('brandMatches acepta alias ADATA/XPG y rechaza terceros', () => {
   assert.ok(brandMatches('ADATA', 'XPG'));
   assert.ok(brandMatches('XPG', 'ADATA'));
   assert.ok(brandMatches('ASUS', 'asus'));
+  assert.ok(brandMatches('Kingston', 'Kingston Technology'));
   assert.equal(brandMatches('Samsung', 'Origin Storage'), false);
   assert.equal(brandMatches('ASUS', null), false);
 });
