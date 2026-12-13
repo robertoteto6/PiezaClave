@@ -3,15 +3,16 @@ import cpuData from './real-cpu-data.js?v=3.22';
 import gpuData from './real-gpu-data.js?v=3.22';
 import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.22';
 import enclosureData from './real-enclosure-data.js?v=3.22';
+import {realImages} from './real-image-data.js?v=3.22';
 import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.22';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
-const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack])=>
+const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack,ean])=>
   part(brand.toLowerCase()+'-'+reference.toLowerCase(),'ssd',brand,family+' '+capacity+' TB'+(pack?' '+pack:''),reference,source,
-    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB'));
+    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB',undefined,ean?{ean}:{}));
 const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/',[
   ['HDWR62AUZSVA',20,'Bulk'],['HDWR51JUZSVA',18,'Bulk'],['HDWR51GUZSVA',16,'Bulk'],
   ['HDWR51EEZSTA',14,'Retail'],['HDWR51EUZSVA',14,'Bulk'],['HDWR51CEZSTA',12,'Retail'],['HDWR51CUZSVA',12,'Bulk'],
@@ -20,19 +21,19 @@ const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products
 ]);
 const barracuda=[
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf',[
-    ['ST8000DM004',8],['ST6000DM003',6],['ST4000DM004',4],['ST3000DM007',3],['ST2000DM005',2]
+    ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3,undefined,'8719706002806'],['ST2000DM005',2]
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/es_es/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-1-2501US-es_ES.pdf',[
-    ['ST2000DM008',2],['ST1000DM014',1]
+    ['ST2000DM008',2,undefined,'0763649113653'],['ST1000DM014',1]
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf',[
     ['ST24000DM001',24],['ST20000DM001',20],['ST16000DM001',16]
   ])
 ];
 export const realProducts=[
-  part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023,{cores:6,threads:12,tdpW:65,boostGhz:5.1,launchPrice:{amountCents:22900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2023-1-4-amd-extends-its-leadership-with-the-introduction-o.html',year:2023}}),
-  part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024}}),
-  part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022}}),
+  part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023,{cores:6,threads:12,tdpW:65,boostGhz:5.1,launchPrice:{amountCents:22900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2023-1-4-amd-extends-its-leadership-with-the-introduction-o.html',year:2023},ean:'0730143314572'}),
+  part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024},ean:'0730143315593'}),
+  part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022},ean:'0730143314190'}),
   part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,height:123,thickness:50,psuMin:550,connector:'8-pin',tdpW:145,boostMhz:2550},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W',undefined,{ean:'4711636057899'}),
   part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin',tdpW:250,boostMhz:2542},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W',undefined,{ean:'4711636046213'}),
   part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:4},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)',undefined,{ean:'0824142301043'}),
@@ -48,6 +49,12 @@ export const realProducts=[
   part('noctua-nh-u12s-redux','cooler','Noctua','NH-U12S redux','NH-U12S redux','https://www.noctua.at/en/products/nh-u12s-redux/specifications',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1156','LGA1200','LGA1700','LGA1851'],height:158},'158 mm · torre con ventilador NF-P12 redux-1700 PWM de 120 mm · AM4/AM5 y LGA1851/LGA1700/LGA1200/LGA115x',2021,{ean:'9010018000207'})
 ];
 realProducts.push(...cpuData,...gpuData,...platformData,...enclosureData,...x300,...barracuda);
+// Fotos reales de producto (Icecat), adjuntas por id sin tocar las filas de
+// datos de catálogo: los lotes siguen editando solo sus archivos.
+for(const product of realProducts){
+  const image=realImages[product.id];
+  if(image)product.image=image;
+}
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
 export const realPresets={
   am5:realStarter,

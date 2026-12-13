@@ -106,6 +106,43 @@ function setupRealCatalog(){
     link.setAttribute('aria-label','Buscar '+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
     return link;
   }
+  function partPhoto(part,className,onError){
+    // Foto real de producto (Icecat) enlazada desde su CDN. Solo en la web
+    // publicada: la exportación sin conexión lleva el mapa vacío y, como
+    // los enlaces de Amazon, no se renderiza en file:. Si el CDN falla, la
+    // imagen se retira y onError recupera el diseño sin fotografía.
+    if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
+    const img=node('img','',className);
+    img.src=part.image.medium||part.image.thumb||part.image.src;
+    if(part.image.medium){
+      // thumb=200 px, medium=500 px: el navegador elige según densidad.
+      img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
+      img.sizes=className==='real-card-photo'?'(max-width: 700px) 45vw, 320px':'56px';
+    }
+    img.alt=partName(part);
+    img.setAttribute('width','400');
+    img.setAttribute('height','300');
+    img.setAttribute('loading','lazy');
+    img.setAttribute('decoding','async');
+    img.setAttribute('referrerpolicy','no-referrer');
+    img.addEventListener('error',()=>{img.remove();onError?.();},{once:true});
+    return img;
+  }
+  function cardPhotoArea(part){
+    // Área de foto 4/3 siempre presente para alinear las tarjetas de la
+    // fila: foto real si la hay; si no (o si el CDN falla), marcador
+    // discreto con el icono y el nombre de la categoría.
+    const area=node('div','','real-card-photo-area');
+    const placeholder=()=>{
+      const mark=node('div','','real-card-photo-placeholder');
+      mark.setAttribute('aria-hidden','true');
+      mark.append(makeSlotIcon(part.type),node('span',categories[part.type]));
+      return mark;
+    };
+    const photo=partPhoto(part,'real-card-photo',()=>area.replaceChildren(placeholder()));
+    area.append(photo??placeholder());
+    return area;
+  }
   function renderPriceDialog(part,now){
     const {ranked,unranked,status}=pricesFor(part,undefined,now);
     $('#real-price-part').textContent=partName(part)+' · '+part.reference;
@@ -1547,6 +1584,8 @@ function setupRealCatalog(){
       alternatives.id='real-summary-alternatives-'+type;
       alternatives.setAttribute('aria-label',(part?'Buscar alternativas para ':'Añadir ')+label);
       alternatives.addEventListener('click',event=>browseAlternatives(type,event,{fromSummary:true}));
+      const thumb=partPhoto(part,'real-summary-thumb',()=>row.classList.remove('real-summary-row-photo'));
+      if(thumb){row.classList.add('real-summary-row-photo');row.append(thumb);}
       if(!part){actions.append(alternatives);row.append(info,actions);return row;}
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
@@ -1934,6 +1973,7 @@ function setupRealCatalog(){
         if(!compareRestriction(part))lastComparedCard=part.id;
         changeComparison(part.id,compare);
       });
+      card.append(cardPhotoArea(part));
       card.append(meta,title);
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));

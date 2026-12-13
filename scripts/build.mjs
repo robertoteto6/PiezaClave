@@ -8,6 +8,9 @@ const [template,css,js]=await Promise.all([
   build({entryPoints:[fileURLToPath(new URL('public/app.js',root))],bundle:true,write:false,format:'iife',minify:true,target:'es2022',
     plugins:[{name:'precios-solo-en-la-web',setup(builder){
       builder.onLoad({filter:/[/\\]public[/\\]price-data\.js$/},()=>({contents:'export const publishedPrices=Object.freeze([]);',loader:'js'}));
+      // Las fotos de producto se enlazan desde el CDN de Icecat en la web;
+      // la exportación sin conexión no carga recursos remotos.
+      builder.onLoad({filter:/[/\\]public[/\\]real-image-data\.js$/},()=>({contents:'export const realImages=Object.freeze({});',loader:'js'}));
     }}]})
 ]);
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.
