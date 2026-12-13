@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cpuCatalog,cpuComparison,processors,graphics,cpuGames,resolutions} from '../public/cpu-gaming.js';
+import {cpuCsv,cpuCatalog,cpuComparison,processors,graphics,cpuGames,resolutions} from '../public/cpu-gaming.js';
 import {realChecks} from '../public/real-catalog.js';
 
 test('las 384 mediciones de CPU conservan la GPU y producen montajes compatibles',()=>{
@@ -75,4 +75,26 @@ test('la prueba de Intel conserva la resolución y las opciones de la fuente',()
   assert.equal(cpuComparison(5,0,0,0,6,0).averageDelta,151);
   assert.equal(cpuComparison(6,0,0,0,9,1).averageDelta,277);
   assert.equal(cpuComparison(7,0,2,0,0,1).lowDelta,-1);
+});
+
+test('cada casilla compara las mismas CPU dentro de la serie y calidad activas',()=>{
+  for(const [g,game] of cpuCatalog.entries())for(const [s,series] of game.tests.entries()){
+    for(const [q,quality] of series.quality.entries()){
+      const {matrix}=cpuComparison(g,q,0,0,series.base,series.selected,s);
+      assert.equal(matrix.length,series.graphics.length);
+      for(const [gpu,group] of matrix.entries()){
+        assert.equal(group.length,series.resolutions.length);
+        for(const [r,cell] of group.entries()){
+          const {from,to}=cpuComparison(g,q,r,gpu,series.base,series.selected,s);
+          assert.equal(cell.card,series.graphics[gpu]);
+          assert.equal(cell.size,series.resolutions[r]);
+          assert.equal(cell.averagePct,100*(to.average-from.average)/from.average);
+          assert.equal(cell.lowPct,100*(to.low-from.low)/from.low);
+        }
+      }
+      const csv=cpuCsv(game,series,quality,matrix,'A','B');
+      assert.equal(csv.trim().split('\r\n').length,matrix.flat().length+1);
+      assert.ok(csv.includes(series.source));
+    }
+  }
 });

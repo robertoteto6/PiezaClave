@@ -397,10 +397,13 @@ test('la evidencia de BIOS usa modelo exacto, conserva ceros y enlaza su fuente'
       const evidence=realBiosEvidence({board,cpu});
       assert.equal(evidence?.version,version);
       assert.equal(new URL(evidence.source).protocol,'https:');
-      assert.ok(realChecks({board,cpu}).warnings.some(w=>w.includes('BIOS '+version+'.')));
+      assert.ok(realChecks({board,cpu}).warnings.some(w=>w.includes(version==='all'?'todas las versiones de BIOS':'BIOS '+version+'.')));
     }
   }
-  assert.equal(total,14);
+  assert.equal(total,2089);
+  assert.equal(Object.keys(boardCpuEvidence).length,41);
+  assert.equal(realBiosEvidence({cpu:'ryzen-9800x3d',board:'asus-b650ef-wifi'}).version,'2613');
+  assert.equal(realBiosEvidence({cpu:'ryzen-9800x3d',board:'asus-tuf-b850-plus-wifi'}).version,'all');
   assert.equal(realBiosEvidence({cpu:'ryzen-7600',board:'asus-b650ef-wifi'}).version,'0602');
   assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asrock-b450m-pro4'}).version,'P5.30');
   assert.equal(realBiosEvidence({cpu:'ryzen-5600',board:'asrock-b550m-pro4'}).version,'P2.30');

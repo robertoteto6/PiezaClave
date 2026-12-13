@@ -1,12 +1,12 @@
-import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.22';
-import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.22';
-import {setupChangeTrial} from './change-trial.js?v=3.22';
-import {buildPower} from './personal-budget.js?v=3.22';
-import {setupBudget,money} from './budget-view.js?v=3.22';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.22';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.22';
+import {cpuCsv,cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.23';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.23';
+import {setupChangeTrial} from './change-trial.js?v=3.23';
+import {buildPower} from './personal-budget.js?v=3.23';
+import {setupBudget,money} from './budget-view.js?v=3.23';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.23';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.23';
 
-import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.22';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.23';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -96,14 +96,14 @@ function setupRealCatalog(){
     return button;
   }
   function amazonAction(part){
-    // Enlace de afiliado de búsqueda. Solo en la web publicada: en la
+    // Enlace de afiliado. Solo en la web publicada: en la
     // exportación sin conexión (file:) no se muestra.
     if(!/^https?:$/.test(document.location.protocol))return null;
-    const url=amazonSearchUrl(part);
+    const url=amazonAffiliateUrl(part);
     if(!url)return null;
     const link=node('a','Ver en Amazon','button muted real-amazon-action');
     link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';
-    link.setAttribute('aria-label','Buscar '+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
+    link.setAttribute('aria-label',(url.includes('/dp/')?'Ver ':'Buscar ')+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
     return link;
   }
   function partPhoto(part,className,onError){
@@ -2545,16 +2545,57 @@ function setupRealCatalog(){
     if(!$('#cpu-controls').hidden)showCpu();
   }
   updateCpuSeries();
+  function cpuScaling(game,test,matrix,from,to){
+    const panel=node('div','','cpu-scaling');
+    const reference=cpuName(from.id),selected=cpuName(to.id),lowLabel=test.lowLabel??'1% low';
+    panel.append(node('h3','Efecto del cambio de CPU'),
+      node('p',selected+' frente a '+reference+' · '+cpuQuality.value));
+    const percent=n=>(n>0?'+':'')+cpuNumber.format(n)+' %';
+    if(matrix.flat().length>1){
+      panel.append(node('p','Cada casilla muestra la diferencia en FPS medios y, debajo, en '+lowLabel+'. Selecciona una para ver el montaje.'));
+      const table=node('table');
+      table.setAttribute('aria-label','Diferencias frente a '+reference);
+      const header=table.createTHead().insertRow();
+      for(const text of ['GPU',...test.resolutions])header.append(node('th',text));
+      const body=table.createTBody();
+      for(const [g,group] of matrix.entries()){
+        const row=body.insertRow();
+        row.append(node('th',test.graphics[g]));
+        for(const [r,cell] of group.entries()){
+          const button=node('button',percent(cell.averagePct));
+          button.type='button';
+          button.append(node('small',percent(cell.lowPct)));
+          button.setAttribute('aria-pressed',String(g===cpuGpu.selectedIndex&&r===cpuResolution.selectedIndex));
+          button.setAttribute('aria-label',cell.card+' · '+cell.size+' · Media '+percent(cell.averagePct)+' · '+lowLabel+' '+percent(cell.lowPct));
+          button.addEventListener('click',()=>{
+            cpuGpu.selectedIndex=g;
+            cpuResolution.selectedIndex=r;
+            showCpu();
+            $('#game-results-list .cpu-scaling [aria-pressed=true]').focus({preventScroll:true});
+          });
+          row.insertCell().append(button);
+        }
+      }
+      panel.append(table);
+    }
+    const download=node('button','Descargar comparación de CPU · CSV','button muted');
+    download.type='button';
+    download.addEventListener('click',()=>downloadLocalFile(
+      cpuCsv(game,test,cpuQuality.value,matrix,reference,selected),'text/csv;charset=utf-8','PiezaClave-CPU.csv'));
+    panel.append(download);
+    return panel;
+  }
   function showCpu(){
     const game=cpuCatalog[cpuGame.selectedIndex],test=game.tests[cpuSeries.selectedIndex];
-    const {scores,from,to,averageDelta,lowDelta,build,platformChange}=cpuComparison(
+    const {scores,from,to,matrix,averageDelta,lowDelta,build,platformChange}=cpuComparison(
       cpuGame.selectedIndex,cpuQuality.selectedIndex,cpuResolution.selectedIndex,
       cpuGpu.selectedIndex,cpuBase.selectedIndex,cpuSelected.selectedIndex,cpuSeries.selectedIndex);
     const delta=n=>(n>0?'+':'')+cpuNumber.format(n);
+    const current=matrix[cpuGpu.selectedIndex][cpuResolution.selectedIndex];
     const stats=node('div','','game-stats');
-    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],[test.lowLabel??'1% low',to.low,lowDelta]]){
+    for(const [label,value,diff,pct] of [['FPS medios',to.average,averageDelta,current.averagePct],[test.lowLabel??'1% low',to.low,lowDelta,current.lowPct]]){
       const stat=node('div');
-      stat.append(node('strong',cpuNumber.format(value)),node('span',label),node('small',delta(diff)+' FPS frente a la referencia'));
+      stat.append(node('strong',cpuNumber.format(value)),node('span',label),node('small',delta(diff)+' FPS · '+delta(pct)+' % frente a la referencia'));
       stats.append(stat);
     }
     const answer=$('#game-answer');
@@ -2562,7 +2603,7 @@ function setupRealCatalog(){
     answer.replaceChildren(node('h3',cpuName(to.id)+' · '+cpuGpu.value),stats,
       node('p',game.name+' · '+cpuResolution.value+' · '+cpuQuality.value),
       node('strong',from===to?'Elige otro procesador para comparar.':
-        'Frente a '+cpuName(from.id)+' · '+delta(Math.round(100*averageDelta/from.average))+' % en FPS medios'));
+        'Frente a '+cpuName(from.id)+' · '+delta(current.averagePct)+' % en FPS medios'));
     const results=$('#game-results-list');
     const table=node('table','','cpu-scores');
     table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
@@ -2584,6 +2625,7 @@ function setupRealCatalog(){
     results.replaceChildren(source,node('p',platformChange?
       'Entre '+platforms+' cambia la placa y puede cambiar la RAM. La diferencia corresponde al conjunto.':
       'Con la misma gráfica, una diferencia pequeña puede deberse a la variación de la prueba.'),table);
+    if(from!==to)results.insertBefore(cpuScaling(game,test,matrix,from,to),table);
     $('#game-source').textContent=test.setup;
     const doc=test.doc??{};
     renderBenchmarkDoc([
@@ -2656,6 +2698,65 @@ function setupRealCatalog(){
     limitInput.value='';
     recalculateBudget();
   });
+  let comparisonModel='';
+  function renderGpuComparison(chart,options,pick,lowLabel){
+    const download=node('button','Descargar CSV · '+options.length+' gráficas');
+    download.type='button';
+    download.addEventListener('click',()=>downloadLocalFile(gamingCsv(options),'text/csv;charset=utf-8','PiezaClave-FPS.csv'));
+    chart.append(download);
+    const others=options.filter(row=>row!==pick).reverse();
+    if(!others.length){
+      chart.append(node('p','Se necesitan dos gráficas con datos comunes para comparar.'));
+      return;
+    }
+    const label=node('label','Comparar '+pick.model+' con la referencia');
+    const select=node('select');
+    select.id='game-reference';
+    select.append(...others.map(row=>node('option',row.model)));
+    if(others.some(row=>row.model===comparisonModel))select.value=comparisonModel;
+    label.append(select);
+    const output=node('div');
+    output.setAttribute('aria-live','polite');
+    chart.append(label,output);
+    const signed=value=>(value>0?'+':'')+fps(value);
+    function refresh(){
+      const reference=others[select.selectedIndex];
+      const comparison=compareGaming(pick,reference);
+      output.replaceChildren();
+      if(!comparison){
+        output.append(node('p','Sin mediciones comparables.'));
+        return;
+      }
+      const {rows,average,low}=comparison;
+      if(rows.length>1){
+        output.append(node('p','Índice de '+pick.model+' · FPS medios '+fps(average)+' · '+lowLabel+' '+fps(low)),
+          node('p','Referencia = 100. Media geométrica de las razones por juego, con el mismo peso. El objetivo sigue dependiendo del peor resultado.'));
+      }
+      for(const row of rows){
+        const table=node('table','','gpu-duel');
+        const quality=qualityForModel(row.profile[1],pick.model);
+        const otherQuality=qualityForModel(row.profile[1],reference.model);
+        const settings=quality===otherQuality?quality:pick.model+' · '+quality+' / '+reference.model+' · '+otherQuality;
+        table.createCaption().textContent=row.game.name+' · '+row.profile[0]+' · '+settings;
+        const header=table.createTHead().insertRow();
+        for(const text of ['FPS',pick.model,reference.model,'Diferencia'])header.append(node('th',text));
+        const body=table.createTBody();
+        for(const [name,data] of [['Media',row.average],[lowLabel,row.low]]){
+          const line=body.insertRow();
+          line.append(node('th',name),node('td',fps(data.value)),node('td',fps(data.origin)));
+          const delta=node('td',signed(data.delta));
+          delta.append(node('small',signed(100*(data.ratio-1))+' %'));
+          line.append(delta);
+        }
+        output.append(table);
+      }
+    }
+    select.addEventListener('change',()=>{
+      comparisonModel=select.value;
+      refresh();
+    });
+    refresh();
+  }
   function showGame(){
     const game=games[gameTitle.selectedIndex], goal=gameTarget.value==='max'?'max':Number(gameTarget.value),metric=gameMetric.value;
     const all=gamingPlan(gameTitle.selectedIndex,gameProfile.selectedIndex,goal,metric,selectedCompanions());
@@ -2721,6 +2822,7 @@ function setupRealCatalog(){
     const peak=options.at(-1)[metric];
     const chart=$('#game-chart');
     chart.replaceChildren(node('p',label+' · '+resolution+(multi?' · Peor resultado por gráfica':' · '+pick.results[0].profile[1])));
+    renderGpuComparison(chart,options,pick,metricInfo(game).lowLabel);
     for(const row of [...options].reverse()){
       const line=node('div','',row===pick?'game-line game-pick':'game-line');
       const bar=node('span');

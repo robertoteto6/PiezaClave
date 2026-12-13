@@ -1,7 +1,7 @@
-import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.22';
+import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.23';
 
-import {games} from './gaming-data.js?v=3.22';
-import {campaigns} from './gaming-campaigns.js?v=3.22';
+import {games} from './gaming-data.js?v=3.23';
+import {campaigns} from './gaming-campaigns.js?v=3.23';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 
@@ -233,4 +233,38 @@ export function upgradeSuggestions(build,locks,goal,profile){
     Number(b.part.brand===base.brand)-Number(a.part.brand===base.brand));
   return options.length?{options:options.slice(0,3)}:
     {message:'Sin mejoras para este objetivo y montaje. Revisa los conflictos o prueba otro objetivo o ensayo.'};
+}
+
+// Comparar solo filas de un mismo plan. Cada juego pesa lo mismo en el índice.
+export function compareGaming(candidate,reference){
+  if(!candidate?.results?.length||candidate.results.length!==reference?.results?.length)return null;
+  const rows=[];
+  for(const result of candidate.results){
+    const base=reference.results.find(r=>r.game===result.game&&r.profile===result.profile);
+    if(!base)return null;
+    const row={game:result.game,profile:result.profile};
+    for(const key of ['average','low']){
+      const value=result[key],origin=base[key];
+      if(![value,origin].every(n=>Number.isFinite(n)&&n>0))return null;
+      row[key]={value,origin,delta:value-origin,ratio:value/origin};
+    }
+    rows.push(row);
+  }
+  const index=key=>100*Math.exp(rows.reduce((sum,row)=>sum+Math.log(row[key].ratio),0)/rows.length);
+  return {rows,average:index('average'),low:index('low')};
+}
+
+export function gamingCsv(options){
+  const lines=[['GPU','Juego','Resolución','Ajustes','FPS medios','Métrica baja','FPS bajos','CPU de prueba','Laboratorio','Fecha','Fuente']];
+  for(const {model,results} of options){
+    for(const {game,profile,average,low} of results){
+      const lab=labs[game.lab];
+      lines.push([model,game.name,profile[0],qualityForModel(profile[1],model),average,metricInfo(game).lowLabel,low,parts.get(game.cpu).model,lab.name,game.date,game.url]);
+    }
+  }
+  return benchmarkCsv(lines);
+}
+
+export function benchmarkCsv(lines){
+  return '\uFEFF'+lines.map(line=>line.map(field=>'"'+String(field).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
 }

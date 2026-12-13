@@ -6080,9 +6080,15 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
   await expect(page.locator('#game-answer')).toContainText('145,7');
   await page.locator('#game-metric').selectOption('low');
   await expect(page.locator('#game-answer')).toContainText('Faltan 11,2 FPS');
-  await page.locator('#game-title').selectOption({label:'Valorant'});
+  await page.locator('#game-title').selectOption({label:'Valorant · ComputerBase 08/2025'});
   await page.locator('#game-target').selectOption('max');
   await page.locator('#game-comparison summary').click();
+  const reference=panel.locator("#game-reference");
+  await reference.selectOption({index:1});
+  await expect(panel.locator(".gpu-duel thead")).toContainText(await reference.inputValue());
+  const file=page.waitForEvent("download");
+  await panel.getByRole("button",{name:/Descargar CSV ·/}).click();
+  expect((await file).suggestedFilename()).toBe("PiezaClave-FPS.csv");
   await expect(panel.locator('.game-pick')).toContainText('RTX 5090');
   await expect(panel.locator('#game-parts dd')).toHaveCount(8);
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -6097,7 +6103,7 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
 test('tres juegos muestran su fuente, el objetivo común y la métrica del medio',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.locator('#gaming>summary').click();
-  await page.selectOption('#game-title',{label:'Marvel Rivals'});
+  await page.selectOption('#game-title',{label:'Marvel Rivals · TechSpot 03/2025'});
   await page.selectOption('#game-target','90');
   await page.locator('#game-more summary').click();
   await page.selectOption('#game-extra-1',{label:'Cyberpunk 2077: Phantom Liberty · Alto · sin RT'});
@@ -6112,10 +6118,10 @@ test('tres juegos muestran su fuente, el objetivo común y la métrica del medio
   await expect(page.locator('#game-answer')).toContainText('RX 7900 XTX');
   await expect(page.locator('#game-answer')).toContainText('Faltan 19,0 FPS');
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-  await page.selectOption('#game-title',{label:'Fortnite'});
+  await page.selectOption('#game-title',{label:'Fortnite · ComputerBase 04/2024'});
   await expect(page.locator('#game-results-list a')).toHaveCount(1);
   await expect(page.locator('#game-source')).toContainText('ComputerBase');
-  await expect(page.locator('#game-answer')).toContainText('Percentil 1');
+  await expect(page.locator('#game-answer')).toContainText('Percentil');
 });
 
 test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
@@ -6124,10 +6130,10 @@ test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
   await page.selectOption('#game-gpu','RTX 4070 Super');
   await expect(page.locator('#game-answer')).toContainText('147,9');
   await expect(page.locator('#game-gpu-hint')).toContainText('RX 7800 XT');
-  await page.selectOption('#game-title',{label:'Forza Horizon 5'});
+  await page.selectOption('#game-title',{label:'Forza Horizon 5 · KitGuru 03/2025'});
   await expect(page.locator('#game-results-list')).toContainText('KitGuru');
   await expect(page.locator('#game-answer')).toContainText('157,5');
-  await page.selectOption('#game-title',{label:'Black Myth: Wukong'});
+  await page.selectOption('#game-title',{label:'Black Myth: Wukong · ComputerBase 06/2025'});
   await expect(page.locator('#game-gpu')).toHaveValue('');
   await expect(page.locator('#game-gpu-hint')).toContainText('Sin datos comunes');
   await page.selectOption('#game-gpu','RTX 5060 Ti 8 GB');
@@ -6144,7 +6150,14 @@ test('comparar CPU mantiene la gráfica fija y permite aplicar y recuperar AM4',
   await page.locator('#cpu-mode').click();
   await page.selectOption('#cpu-gpu',{label:'RTX 5090'});
   await expect(page.locator('#game-answer')).toContainText('+129 FPS');
-  await page.selectOption('#cpu-resolution',{label:'4K'});
+  const scaling=page.locator('.cpu-scaling');
+  await expect(scaling.locator('td button')).toHaveCount(12);
+  await scaling.getByRole('button',{name:/RTX 5090 · 4K/}).click();
+  await expect(page.locator('#cpu-resolution')).toHaveValue('4K');
+  await expect(scaling.locator('[aria-pressed=true]')).toContainText('+0,3 %');
+  const cpuDownload=page.waitForEvent('download');
+  await scaling.getByRole('button',{name:/Descargar comparación/}).click();
+  expect((await cpuDownload).suggestedFilename()).toBe('PiezaClave-CPU.csv');
   await expect(page.locator('#game-answer')).toContainText('+1 FPS');
   await page.selectOption('#cpu-selected',{label:'Ryzen 7 5800X3D'});
   await expect(page.locator('#game-results-list')).toContainText('AM4 y AM5');

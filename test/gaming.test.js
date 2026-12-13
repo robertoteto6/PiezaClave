@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey} from '../public/gaming.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey} from '../public/gaming.js';
 import {realProducts,realChecks,realPresets} from '../public/real-catalog.js';
 
 test('cada prueba de juego enlaza su fuente y genera ocho referencias seleccionables',()=>{
@@ -119,4 +119,29 @@ test('las mejoras cambian solo una pieza sin conflictos y respetan los bloqueos'
   }
   assert.match(upgradeSuggestions(build,new Set(),'fps').message,/comparables/);
   assert.match(upgradeSuggestions({...build,psu:'-'},new Set(),'fps',profile).message,/fuente/);
+});
+
+test('el índice empareja por perfil y pondera los juegos por igual',()=>{
+  const game={},a=[],b=[];
+  const first={game,profile:a,average:100,low:80};
+  const second={game,profile:b,average:40,low:20};
+  const candidate={results:[first,second]};
+  const reference={results:[{...second,average:80},{...first,average:50,low:40}]};
+  const result=compareGaming(candidate,reference);
+  assert.equal(result.average,100);
+  assert.ok(Math.abs(result.low-100*Math.sqrt(2))<1e-10);
+  assert.equal(result.rows[0].average.delta,50);
+  assert.equal(result.rows[1].average.ratio,.5);
+  assert.equal(compareGaming(candidate,{results:[first]}),null);
+  reference.results[0].low=0;
+  assert.equal(compareGaming(candidate,reference),null);
+  assert.equal(compareGaming(candidate,{results:[first,{...second,profile:[]}]}),null);
+});
+
+test('la descarga conserva las mediciones y la fuente de cada perfil',()=>{
+  const {options}=gamingPlan(0,0,60,'average');
+  const csv=gamingCsv(options);
+  assert.equal(csv.trim().split('\r\n').length,options.length+1);
+  assert.ok(csv.includes(games[0].url));
+  assert.ok(csv.includes('"94.9","Percentil","71.6"'));
 });
