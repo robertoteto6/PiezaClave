@@ -301,7 +301,7 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
   const grid=page.locator('#real-parts');
   const badge=grid.locator('.real-card-category').first();
   const model=grid.locator('article h3').first();
-  const reference=grid.locator('.real-card-reference').first();
+  const specs=grid.locator('.real-card-specs').first();
   const cards=grid.locator('article');
   const models=page.locator('.real-slot-model');
   const selected=await models.allTextContents();
@@ -310,7 +310,8 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
   await expect(page.locator('#real-replace-title')).toContainText(/gráfica/i);
   await expect(badge).toHaveText('Tarjeta gráfica');
   expect(await badge.evaluate(el=>el.offsetWidth)).toBe(1);
-  await expect(reference).toBeVisible();
+  await expect(specs).toBeVisible();
+  await expect(cards.first()).toHaveAttribute('data-reference',/\S/);
   await expect(model).toBeVisible();
   await expect(cards.first().locator('.real-candidate-badge')).toBeVisible();
   await expect(cards.first().getByRole('button',{name:/Elegir /})).toBeVisible();
@@ -325,7 +326,8 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
   const card=page.locator('#real-parts article').first();
   await expect(card.locator('.real-card-category')).toHaveText('Tarjeta gráfica');
-  await expect(card.locator('.real-card-reference')).toContainText('DUAL-RTX5070-O12G');
+  await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
+  await expect(card.locator('h3')).toContainText('ASUS Dual GeForce RTX 5070');
   await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
   await expect(card.getByRole('button',{name:/Elegir ASUS Dual GeForce RTX 5070/})).toHaveAttribute('aria-pressed','true');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -334,10 +336,10 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
     const actions=el.querySelector('.real-card-actions').getBoundingClientRect();
     const compare=el.querySelector('.real-compare-toggle').getBoundingClientRect();
     const badge=el.querySelector('.real-candidate-badge').getBoundingClientRect();
-    const detail=el.querySelector('p').getBoundingClientRect();
+    const detail=el.querySelector('.real-card-specs').getBoundingClientRect();
     return Math.abs(choose.width-actions.width)<1&&choose.bottom<=compare.top&&badge.bottom<=detail.top&&
       document.documentElement.scrollWidth<=innerWidth&&
-      [...el.querySelectorAll('button,a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
+      [...el.querySelectorAll('button,a')].filter(c=>c.checkVisibility()).every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
   })).toBe(true);
   const choose=card.locator('.real-select'), compare=card.locator('.real-compare-toggle');
   const pricing=card.locator('.real-price-action'), source=card.locator('.real-card-evidence a');
@@ -346,7 +348,7 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   await expect(status).toHaveText('Sin precio verificado');
   expect((await status.boundingBox()).y).toBeGreaterThan(actions.y+actions.height);
   await choose.focus();
-  for(const control of [compare,pricing,source]){
+  for(const control of [compare,pricing,card.locator('.real-amazon-action'),source]){
     await page.keyboard.press('Tab');
     await expect(control).toBeFocused();
   }
@@ -5154,10 +5156,10 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     await expect(search).toBeFocused();
     await search.fill('DUAL-RTX5070-O12G');
     const card=page.locator('#real-parts article').filter({has:page.getByRole('heading',{name:'ASUS Dual GeForce RTX 5070 12 GB OC',exact:true})});
-    const category=card.locator('.real-card-category'), reference=card.locator('.real-card-reference');
+    const category=card.locator('.real-card-category');
     await expect(category).toHaveText('Tarjeta gráfica');
     expect(await category.evaluate(el=>el.offsetWidth)).toBe(1);
-    await expect(reference).toContainText('DUAL-RTX5070-O12G');
+    await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
     expect((await card.getByRole('button',{name:/Elegir ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
