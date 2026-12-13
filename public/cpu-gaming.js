@@ -46,13 +46,21 @@ export const cpuGames=[
 const amdTest={
   processors,graphics,resolutions,source:cpuSource,base:1,selected:0,
   label:'AMD · AM4 y AM5',credit:'TechSpot · 7 de agosto de 2025',
-  setup:'Windows 11 24H2. AM4 con MSI X570S y 32 GB DDR4-3600 CL14. AM5 con Gigabyte X670E y 32 GB DDR5-6000 CL30.'
+  setup:'Windows 11 24H2. AM4 con MSI X570S y 32 GB DDR4-3600 CL14. AM5 con Gigabyte X670E y 32 GB DDR5-6000 CL30.',
+  doc:{campaign:'TechSpot · escalado CPU×GPU (Ryzen 5800X3D) · 7 de agosto de 2025',
+    platforms:'AM5 (9800X3D, 7600X): Gigabyte X670E Aorus Master BIOS F37, 32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96. AM4 (5800X3D, 5600): MSI MPG X570S Carbon MAX WiFi BIOS 7D52v1B1, 32 GB G.Skill Ripjaws V DDR4-3600 CL14-15-15-35',
+    gpuVariants:'RTX 5090, RTX 5080, RX 9070 y RX 9060 XT 16 GB; variante de ensamblador no publicada',
+    drivers:'GeForce Game Ready 580.88 WHQL · Radeon Adrenalin 25.6.3',os:'Windows 11 24H2',
+    metric:'FPS medios y 1% low',passes:'3 pasadas por prueba'}
 };
 const intelTest={
   processors:['ryzen-9800x3d','ryzen-9700x','intel-core-ultra-7-265k','ryzen-7600x'],
   graphics,resolutions,source:'https://www.techspot.com/review/3026-core-ultra-7-vs-ryzen-5-cpu-gpu-scaling/',base:2,selected:0,
   label:'Intel Core Ultra y AMD Ryzen',credit:'TechSpot · 21 de agosto de 2025',
-  setup:'Core Ultra 7 265K frente a tres Ryzen AM5. La fecha y los resultados de esta prueba se mantienen separados de la comparativa exclusiva de AMD.'
+  setup:'Core Ultra 7 265K frente a tres Ryzen AM5. La fecha y los resultados de esta prueba se mantienen separados de la comparativa exclusiva de AMD.',
+  doc:{campaign:'TechSpot · Core Ultra 7 frente a Ryzen 5 (escalado CPU×GPU) · 21 de agosto de 2025',
+    metric:'FPS medios y 1% low; cada punto es la media de 3 pasadas',passes:'3 pasadas por prueba',
+    notes:'El artículo no contiene tabla de equipo: placa, RAM, driver y sistema operativo no están publicados en esta campaña y no se toman de la anterior'}
 };
 const intelRows=[
   [
@@ -97,20 +105,20 @@ export const cpuCatalog=cpuGames.map((game,i)=>({name:game.name,tests:[
 cpuCatalog.push(
   {name:'Fortnite',tests:[{
     label:'Intel y AMD',credit:'TechSpot · 5 de diciembre de 2024',source:'https://www.techspot.com/review/2931-amd-ryzen-9800x3d-vs-intel-core-14900k/',
-    setup:'DirectX 12 y TAA. Core i9 con perfil Extreme y DDR5-7200. Ryzen de serie con DDR5-6000.',
+    setup:'DirectX 12 y TAA. Core i9 con perfil Extreme y DDR5-7200. Ryzen de serie con DDR5-6000.',doc:{campaign:'TechSpot · Ryzen 7 9800X3D frente a Core i9-14900K · 5 de diciembre de 2024',platforms:'Core i9-14900K con perfil Extreme y DDR5-7200; Ryzen 7 9800X3D de serie con DDR5-6000 (placa, capacidad y latencias no publicadas)',gpuVariants:'RTX 4090; variante no publicada',metric:'FPS medios y 1% low'},
     quality:['Medio · DX12 · TAA'],resolutions:['1080p'],graphics:['RTX 4090'],
     processors:['ryzen-9800x3d','intel-core-i9-14900k'],base:1,selected:0,rows:[[[480,311],[376,242]]]
   }]},
   {name:'Counter-Strike 2',tests:[{
     label:'Intel y AMD',credit:'TechSpot · 6 de noviembre de 2024',source:'https://www.techspot.com/review/2915-amd-ryzen-7-9800x3d/',
-    setup:'AM5 con DDR5-6000, AM4 con DDR4-3600, LGA1700 con DDR5-7200 y LGA1851 con DDR5-8200. Windows 11 24H2 en AMD y 23H2 en Intel.',
+    setup:'AM5 con DDR5-6000, AM4 con DDR4-3600, LGA1700 con DDR5-7200 y LGA1851 con DDR5-8200. Windows 11 24H2 en AMD y 23H2 en Intel.',doc:{campaign:'TechSpot · review Ryzen 7 9800X3D · 6 de noviembre de 2024',platforms:'Ryzen 9000/7000: Gigabyte X670E Aorus Master BIOS F33d, 32 GB DDR5-6000 CL30-38-38-96, Windows 11 24H2. Ryzen 5000: MSI MPG X570S Carbon MAX WiFi, 32 GB DDR4-3600 CL14-15-15-35. Core Ultra 200S: Asus ROG Maximus Z890 Hero BIOS 0805, 32 GB DDR5-8200 CL40-52-52-131, Windows 11 23H2. Intel 12.ª-14.ª gen: MSI MPG Z790 Carbon WiFi, 32 GB DDR5-7200 CL34-45-45-115, Windows 11 23H2',gpuVariants:'Asus ROG Strix RTX 4090 OC Edition',drivers:'GeForce Game Ready 565.90 WHQL',metric:'FPS medios y 1% low'},
     quality:['Medio'],resolutions:['1080p'],graphics:['RTX 4090'],base:6,selected:0,
     processors:['ryzen-9800x3d','ryzen-7800x3d','ryzen-7950x3d','ryzen-9700x','ryzen-9950x','ryzen-9600x','intel-core-i9-14900k','intel-core-ultra-9-285k','ryzen-7700x','ryzen-7950x','ryzen-7600x','ryzen-5800x3d','intel-core-i9-12900k'],
     rows:[[[668,362],[592,318],[577,298],[526,266],[523,264],[521,260],[517,279],[514,262],[514,258],[498,259],[498,251],[495,279],[428,238]]]
   }]},
   {name:'Valorant',tests:[{
     label:'Intel y AMD',credit:'Chimolog · 12 de diciembre de 2025',source:'https://chimolog.co/bto-valorant-specs/',
-    setup:'The Range en dificultad alta con bots. La carga difiere de una partida real. 32 GB de memoria con velocidad según la plataforma.',
+    setup:'The Range en dificultad alta con bots. La carga difiere de una partida real. 32 GB de memoria con velocidad según la plataforma.',doc:{campaign:'Chimolog · especificaciones para Valorant · 12 de diciembre de 2025',scene:'The Range en dificultad alta con bots; la carga difiere de una partida real',platforms:'Ryzen 7000-9000: ASUS TUF B850-PLUS WIFI, 32 GB DDR5 a 5200/5600 según CPU. Ryzen 5000: ASUS X570-E GAMING, 32 GB DDR4-3200. Intel 12.ª-14.ª gen: ASUS TUF Z790 PRO WiFi, 32 GB DDR5 a 4800/5600 según CPU. Core Ultra: ASUS TUF Z890-PLUS WIFI, 32 GB DDR5-5600',drivers:'GeForce Game Ready 581.94 Beta · Adrenalin 25.11.1 WHQL · Intel Arc 32.0.101.8331 WHQL',os:'Windows 11 Pro 25H2',metric:'FPS medios y 1% low'},
     quality:['Máxima · The Range'],resolutions,graphics:['RTX 5090'],base:9,selected:1,
     processors:["ryzen-9950x3d","ryzen-9800x3d","ryzen-9700x","ryzen-9600x","ryzen-7800x3d","ryzen-7700","ryzen-7500f","ryzen-5700x","ryzen-4500","intel-core-ultra-7-265k","intel-core-ultra-5-225","intel-core-ultra-3-205","intel-core-i7-14700","intel-core-i5-14400","ryzen-3600","intel-core-i5-12400","intel-core-i7-10700k","intel-core-i5-11400"],
     rows:[
@@ -121,10 +129,24 @@ cpuCatalog.push(
   }]},
   {name:'Call of Duty: Warzone (2021)',tests:[{
     label:'Intel y AMD',credit:'TechSpot · 7 de julio de 2021',source:'https://www.techspot.com/review/2287-ryzen-5800x-vs-core-11700k-vs-ryzen-2700x/',
-    setup:'Versión original de Warzone con 32 GB DDR4-3200 CL14. Esta prueba histórica no predice el rendimiento de las versiones actuales.',
+    setup:'Versión original de Warzone con 32 GB DDR4-3200 CL14. Esta prueba histórica no predice el rendimiento de las versiones actuales.',doc:{campaign:'TechSpot · Ryzen 5800X frente a Core 11700K y Ryzen 2700X · 7 de julio de 2021',platforms:'AM4: MSI X570 Unify, 32 GB DDR4-3200 CL14 dual-rank. LGA1200: Gigabyte Z590 Aorus Master, 32 GB DDR4-3200 CL14 dual-rank',gpuVariants:'RX 6900 XT; variante no publicada',metric:'FPS medios y 1% low',notes:'Prueba histórica de la versión original de Warzone; no predice el rendimiento actual'},
     quality:['Máxima · SMAA T2X'],resolutions,graphics:['RX 6900 XT'],base:1,selected:0,
     processors:['ryzen-5800x','intel-core-i7-11700k','intel-core-i7-10700k'],
     rows:[[[241,195],[233,186],[227,184]],[[194,154],[188,151],[183,150]],[[114,98],[112,97],[110,95]]]
+  }]},
+  {name:'Anno 117: Pax Romana',tests:[{
+    label:'Techo de CPU · 720p',credit:'ComputerBase · 13 de noviembre de 2025',source:'https://www.computerbase.de/artikel/gaming/anno-117-cpu-benchmarks.95017/',
+    setup:'720p con DLSS Ultra Performance para aislar el techo de CPU: no es comparable con perfiles 1080p/1440p/4K. La segunda cifra es «Frametimes» en FPS según ComputerBase, sin definición exacta publicada; no equivale a un 1% low de TechSpot.',
+    lowLabel:'Frametimes (FPS)',
+    doc:{campaign:'ComputerBase · CPU-Benchmarks in Anno 117: Pax Romana · 13 de noviembre de 2025',
+      scene:'Partida guardada de más de 40 horas (~42.000 habitantes), cámara máximamente alejada, velocidad de juego nivel 3',
+      platforms:'18 CPU de serie; RAM según especificación AMD/Intel sin detalle por CPU; BIOS actualizadas; HVCI activado (placa y RAM concretas no publicadas)',
+      gpuVariants:'Nvidia GeForce RTX 5090 Founders Edition',drivers:'GeForce 581.80',
+      settings:'720p · DLSS Ultra Performance · preset Ultrahigh (detalles máximos) · ray tracing desactivado manualmente',
+      metric:'FPS medios y «Frametimes» en FPS (definición exacta no publicada en el artículo)'},
+    quality:['Ultrahigh · sin RT · DLSS Ultra Performance'],resolutions:['720p · techo CPU'],graphics:['RTX 5090'],base:0,selected:1,
+    processors:["ryzen-9800x3d","ryzen-9950x3d","ryzen-7800x3d","intel-core-i9-14900k","ryzen-9700x","intel-core-i5-14600k","intel-core-i5-13600k","ryzen-9600x","intel-core-ultra-9-285k","intel-core-ultra-7-265k","intel-core-i5-12600k","intel-core-ultra-5-245k","ryzen-7600x","ryzen-5800x3d","intel-core-ultra-5-225f","ryzen-7500f","ryzen-5800x","ryzen-3600"],
+    rows:[[[110.2,79.9],[108.8,79.1],[103.7,77.6],[86.6,70.1],[82.1,65.9],[81.9,63.9],[80.2,63.5],[78.8,62.8],[77.8,64.6],[76.5,63.2],[75.7,60.4],[74.9,60.6],[73.8,59.6],[73.4,52.9],[72.6,59.1],[71.2,57.6],[59.6,46.7],[47.3,37.2]]]
   }]}
 );
 

@@ -63,15 +63,15 @@ Abre **Generar PC por juego y FPS**. Elige el juego principal, la resolución y 
 
 El selector **Gráfica para el montaje** permite probar una GPU concreta y consultar la sugerencia automática al lado. Si esa GPU carece de datos para un nuevo perfil, se recupera la selección automática y aparece un aviso. Las variantes de 8 y 16 GB de la RTX 5060 Ti tienen mediciones y referencias diferentes.
 
-Las 1.510 filas de `public/gaming-data.js` cubren 35 juegos y 91 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
+Las 2.878 filas de `public/gaming-data.js` cubren 57 juegos distintos (59 entradas por campaña) y 201 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
 
 | Medio | Resultados | Métrica de fluidez |
 | --- | ---: | --- |
-| ComputerBase | 1.350 | Percentil 1 |
+| ComputerBase | 2.718 | Percentil (percentil 1 en el parcours 2026; sin definir en campañas anteriores) |
 | TechSpot | 100 | 1% low |
 | KitGuru | 60 | 1% low |
 
-En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a agosto de 2025. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
+En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a julio de 2026. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
 
 Para cada gráfica probada en todos los perfiles elegidos, el generador toma el menor valor de cada métrica entre los juegos. Las dos cifras pueden proceder de juegos diferentes. Al elegir un objetivo se busca la gráfica que lo alcance con el menor excedente en la métrica elegida. Si ninguna llega, se indica cuánto falta. «Máximo» escoge el valor más alto del peor resultado. Sin límite de gasto, el precio queda fuera del cálculo.
 
