@@ -1,7 +1,9 @@
 import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.22';
 
 import {games} from './gaming-data.js?v=3.22';
-export {games};
+import {campaigns} from './gaming-campaigns.js?v=3.22';
+export {games,campaigns};
+export const gpuModels=()=>Object.keys(cards);
 
 const cards={
   'GTX 1660 Super':'gigabyte-gtx1660-super-oc','GTX 1650 Super':'msi-gtx1650-super-ventus-xs-oc',
@@ -27,7 +29,7 @@ const cards={
   'Arc A770':'acer-bifrost-a770-oc',
   'RX 6600':'sapphire-pulse-rx6600','RX 7600':'asus-dual-rx7600-o8g',
   'RX 7800 XT':'sapphire-pulse-rx7800xt','RX 7900 XTX':'sapphire-nitro-rx7900xtx',
-  'RX 9070 XT':'gigabyte-rx9070xt-gaming-oc',
+  'RX 9070 XT':'gigabyte-rx9070xt-gaming-oc','RX 9070 GRE':'sapphire-pulse-rx9070-gre',
   'RTX 3060':'asus-dual-3060-o12g-v2','RTX 4060':'asus-dual-4060-o8g',
   'RTX 4070':'msi-4070-ventus-2x-oc','RTX 4070 Super':'msi-4070super-ventus-oc',
   'RTX 4070 Ti Super':'asus-tuf-4070tis-o16g','RTX 4080 Super':'zotac-4080super-trinity-black',
@@ -60,18 +62,81 @@ export function makeBuild(cpu,model){
   return null;
 }
 
-export const labs={
-  cb:{name:'ComputerBase',low:'Percentil 1',ram:'48 GB DDR5-6000',description:'El percentil 1 indica el umbral por debajo del cual queda el 1 % de los resultados.'},
-  kg:{name:'KitGuru',low:'1% low',ram:'64 GB Kingston Fury Beast DDR5-6000 CL30',description:'KitGuru publica la media y el 1% low para reflejar los momentos de menor fluidez.'},
-  ts:{name:'TechSpot',low:'1% low',ram:'G.Skill DDR5-6000 CL30',description:'El 1% low resume los momentos menos fluidos según TechSpot. Se conserva la métrica publicada por el medio.'}
-};
+export const labs={cb:{name:'ComputerBase'},kg:{name:'KitGuru'},ts:{name:'TechSpot'}};
+
+// Etiqueta y descripción de la métrica de fluidez según la campaña, no el
+// medio: ComputerBase no define el percentil en sus artículos antiguos pero
+// el parcours 2026 sí publica percentil 1. Sin campaña documentada no se
+// afirma definición alguna.
+export function metricInfo(game){
+  const campaign=campaigns[game?.campaign]??{};
+  return {
+    lowLabel:campaign.lowLabel??'Métrica de fluidez',
+    description:campaign.metricDescription??'La definición de la métrica de fluidez no está documentada en esta campaña.'
+  };
+}
+
+// Método de reescalado que corresponde a la GPU elegida dentro de un perfil
+// con varios métodos documentados («DLSS 4.5/FSR 3.1/XeSS 2», «DLSS/FSR»,
+// «DLSS/TSR»). Si el método del fabricante no consta, se conserva el texto.
+export function qualityForModel(quality,model){
+  const vendor=/^(RTX|GTX)/.test(model??'')?'DLSS':/^RX/.test(model??'')?'FSR':/^Arc/.test(model??'')?'XeSS':null;
+  if(!vendor)return quality;
+  return quality.replace(/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?(?:\/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?)+/g,group=>{
+    const options=group.split('/');
+    // DLSS es imposible fuera de Nvidia: en Arc sin XeSS/TSR documentados
+    // solo queda FSR de los métodos del perfil.
+    return options.find(option=>option.startsWith(vendor))
+      ??options.find(option=>option.startsWith('TSR'))
+      ??(vendor==='XeSS'?options.find(option=>option.startsWith('FSR')):undefined)??group;
+  });
+}
+
+// Filas de documentación de un benchmark: [etiqueta, valor publicado o null].
+// null se muestra como «No documentado»: nunca se infiere de otra campaña.
+// La metodología común de la campaña se muestra una vez y cada juego
+// seleccionado aporta su escena, versión, perfil y ajustes/advertencias, sin
+// que el perfil sustituya a los ajustes documentados ni al revés.
+function campaignRows(campaign){
+  return [
+    ['Campaña',campaign.title?campaign.title+' · '+campaign.date:null],
+    ['Procesador de la prueba',campaign.cpu??null],
+    ['Placa base',campaign.board??null],
+    ['Memoria RAM',campaign.ram??null],
+    ['Gráficas probadas',campaign.gpuVariants??null],
+    ['Drivers',campaign.drivers??null],
+    ['Sistema operativo',campaign.os??null],
+    ['Métrica',campaign.metric??null],
+    ['Pasadas',campaign.passes??null],
+    ['Herramienta de captura',campaign.captureTool??null]
+  ];
+}
+function gameRows(game,profile,model,prefix){
+  const doc=game?.doc??{};
+  return [
+    [prefix+'Escena o ruta',doc.scene??null],
+    [prefix+'Versión del juego',doc.version??null],
+    [prefix+'Perfil',profile?profile[0]+' · '+(model?qualityForModel(profile[1],model):profile[1]):null],
+    [prefix+'Ajustes y advertencias',doc.settings??null]
+  ];
+}
+export function benchmarkDocumentation(game,profile,model){
+  return [...campaignRows(campaigns[game?.campaign]??{}),...gameRows(game,profile,model,'')];
+}
+export function benchmarkDocumentationFor(results,model){
+  if(!results?.length)return [];
+  const rows=campaignRows(campaigns[results[0].game?.campaign]??{});
+  for(const {game,profile} of results)
+    rows.push(...gameRows(game,profile,model,results.length>1?game.name+' · ':''));
+  return rows;
+}
 
 // Cada alternativa mantiene sus propios ajustes. No se combinan distintas campañas.
 export function companionProfiles(gameIndex,profileIndex){
   const game=games[gameIndex],profile=game?.profiles?.[profileIndex];
   if(!profile)return [];
   return games.flatMap((other,index)=>{
-    if(other===game||other.lab!==game.lab||other.date!==game.date||other.cpu!==game.cpu)return [];
+    if(other===game||!game.campaign||other.campaign!==game.campaign)return [];
     return other.profiles.flatMap(([resolution,quality,rows],position)=>
       resolution===profile[0]&&rows.some(([model])=>profile[2].some(([m])=>m===model))
         ?[{index,position,quality,name:other.name}]:[]);

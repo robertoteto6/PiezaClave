@@ -1,5 +1,5 @@
 import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.22';
-import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.22';
+import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.22';
 import {setupChangeTrial} from './change-trial.js?v=3.22';
 import {buildPower} from './personal-budget.js?v=3.22';
 import {setupBudget,money} from './budget-view.js?v=3.22';
@@ -2452,8 +2452,7 @@ function setupRealCatalog(){
     const previous=extraSelects.map(select=>select.value===''?null:companions[Number(select.value)]);
     companions=companionProfiles(gameTitle.selectedIndex,gameProfile.selectedIndex);
     $('#game-more').hidden=!companions.length;
-    const lab=labs[games[gameTitle.selectedIndex].lab];
-    gameMetric.options[1].textContent=lab.low;
+    gameMetric.options[1].textContent=metricInfo(games[gameTitle.selectedIndex]).lowLabel;
     const taken=new Set();
     for(const [i,select] of extraSelects.entries()){
       const empty=node('option','Ninguno');
@@ -2470,6 +2469,14 @@ function setupRealCatalog(){
     }
     syncCompanions();
   }
+  function renderBenchmarkDoc(rows){
+    const dl=$('#game-doc');
+    dl.replaceChildren(...rows.flatMap(([label,value])=>{
+      const dd=node('dd',value??'No documentado');
+      if(!value)dd.className='game-doc-missing';
+      return [node('dt',label),dd];
+    }));
+  }
   function showGameEvidence(pick,lab,metric,goal){
     const results=$('#game-results-list');
     results.replaceChildren();
@@ -2482,16 +2489,16 @@ function setupRealCatalog(){
       link.setAttribute('aria-label',game.name+' · prueba de '+lab.name+' (abre otra pestaña)');
       const score=metric==='average'?average:low;
       const state=goal==='max'?'':score>=goal?' · Alcanza el objetivo':' · Por debajo del objetivo';
-      const quality=profile[1].replace('DLSS/TSR',pick.model.startsWith('RTX')?'DLSS':'TSR')
-        .replace('DLSS/FSR',pick.model.startsWith('RTX')?'DLSS':'FSR');
+      const quality=qualityForModel(profile[1],pick.model);
       entry.append(link,node('small',profile[0]+' · '+quality));
-      if(pick.results.length>1)entry.append(node('span',fps(average)+' FPS medios · '+lab.low+' de '+fps(low)+' FPS'+state));
+      if(pick.results.length>1)entry.append(node('span',fps(average)+' FPS medios · '+metricInfo(game).lowLabel+' de '+fps(low)+' FPS'+state));
       results.append(entry);
     }
     const game=pick.results[0].game;
     results.prepend(node('p','Referencia de '+lab.name+' · '+game.date));
-    $('#game-context').textContent=lab.description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones.';
-    $('#game-source').textContent=lab.name+' · '+partName(realById.get(game.cpu))+' · '+lab.ram;
+    $('#game-context').textContent=metricInfo(game).description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones. Los campos «No documentado» no los publica el medio en esta campaña.';
+    $('#game-source').textContent=lab.name+' · '+game.date+' · CPU de la prueba: '+partName(realById.get(game.cpu));
+    renderBenchmarkDoc(benchmarkDocumentationFor(pick.results,pick.model));
   }
   function renderGamingParts(build,notes){
     gamingBuild=build;
@@ -2545,7 +2552,7 @@ function setupRealCatalog(){
       cpuGpu.selectedIndex,cpuBase.selectedIndex,cpuSelected.selectedIndex,cpuSeries.selectedIndex);
     const delta=n=>(n>0?'+':'')+cpuNumber.format(n);
     const stats=node('div','','game-stats');
-    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],['1% low',to.low,lowDelta]]){
+    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],[test.lowLabel??'1% low',to.low,lowDelta]]){
       const stat=node('div');
       stat.append(node('strong',cpuNumber.format(value)),node('span',label),node('small',delta(diff)+' FPS frente a la referencia'));
       stats.append(stat);
@@ -2560,7 +2567,7 @@ function setupRealCatalog(){
     const table=node('table','','cpu-scores');
     table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
     const head=table.createTHead().insertRow();
-    for(const title of ['Procesador','Media','1% low'])head.append(node('th',title));
+    for(const title of ['Procesador','Media',test.lowLabel??'1% low'])head.append(node('th',title));
     const body=table.createTBody();
     for(const score of scores){
       const row=body.insertRow(),title=node('th',cpuName(score.id));
@@ -2578,7 +2585,16 @@ function setupRealCatalog(){
       'Entre '+platforms+' cambia la placa y puede cambiar la RAM. La diferencia corresponde al conjunto.':
       'Con la misma gráfica, una diferencia pequeña puede deberse a la variación de la prueba.'),table);
     $('#game-source').textContent=test.setup;
-    $('#game-context').textContent='El 1% low refleja los momentos de menor fluidez. La prueba no identifica por sí sola el componente limitante.';
+    const doc=test.doc??{};
+    renderBenchmarkDoc([
+      ['Campaña',doc.campaign??test.credit],['Plataformas (placa y RAM)',doc.platforms??null],
+      ['Gráfica de la prueba',doc.gpuVariants??test.graphics.join(', ')],['Drivers',doc.drivers??null],
+      ['Sistema operativo',doc.os??null],['Escena o ruta',doc.scene??null],
+      ['Ajustes',doc.settings??(cpuResolution.value+' · '+cpuQuality.value)],
+      ['Métrica',doc.metric??'FPS medios y 1% low'],['Pasadas',doc.passes??null],
+      ['Notas',doc.notes??null]
+    ]);
+    $('#game-context').textContent=(test.lowLabel?'La segunda cifra es la métrica publicada por el medio, no un 1% low. ':'El 1% low refleja los momentos de menor fluidez. ')+'La prueba no identifica por sí sola el componente limitante. Los campos «No documentado» no los publica el medio en esta campaña.';
     renderGamingParts(build,'La propuesta conserva los modelos de CPU y GPU. La placa, la memoria y la variante de la gráfica pueden diferir del equipo probado. Revisa la BIOS.');
   }
   cpuGame.addEventListener('change',updateCpuSeries);
@@ -2649,7 +2665,7 @@ function setupRealCatalog(){
     const plan=limited?budgetPlan(all,limit,totals,goal,metric):all;
     const invalid=costs.querySelector('[aria-invalid=true]');
     limitInput.setAttribute('aria-invalid',String(limited&&!limit));
-    $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':labs[game.lab].low)+
+    $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':metricInfo(game).lowLabel)+
       '. Con límite solo se comparan los PC con importe válido. Deja el límite vacío para comparar todas las gráficas.';
     $('#game-budget-status').textContent=(invalid?'Revisa los importes marcados. Usa números positivos con hasta dos decimales. ':'')+
       (!limited?'':!limit?'Introduce un límite positivo con hasta dos decimales.':
@@ -2673,16 +2689,16 @@ function setupRealCatalog(){
       renderGamingParts(null,'');
       answer.dataset.reached='false';
       answer.textContent=limited&&all?'Sin montajes dentro del presupuesto. Revisa el límite y los totales de los PC.':'Sin propuestas compatibles para esta prueba.';
-      for(const id of ['parts','context','source','chart','notes','results-list'])$('#game-'+id).replaceChildren();
+      for(const id of ['parts','context','source','chart','notes','results-list','doc'])$('#game-'+id).replaceChildren();
       return;
     }
     const {options}=plan;
     const reached=goal==='max'?pick[metric]===options.at(-1)[metric]:pick[metric]>=goal;
     const [resolution]=game.profiles[gameProfile.selectedIndex];
     const lab=labs[game.lab], multi=pick.results.length>1;
-    const label=metric==='average'?'FPS medios':lab.low;
+    const label=metric==='average'?'FPS medios':metricInfo(game).lowLabel;
     const stats=node('div','','game-stats');
-    for(const [name,value] of [['FPS medios',pick.average],[lab.low,pick.low]]){
+    for(const [name,value] of [['FPS medios',pick.average],[metricInfo(game).lowLabel,pick.low]]){
       const stat=node('div');
       stat.append(node('strong',fps(value)),node('span',name));
       stats.append(stat);
@@ -2724,8 +2740,9 @@ function setupRealCatalog(){
     gameProfile.selectedIndex=Math.max(0,[...gameProfile.options].findIndex(x=>x.dataset.resolution===previous));
     updateCompanions();
   }
-  $('#game-count').textContent=games.length+' juegos';
-  gameTitle.replaceChildren(...games.map(game=>node('option',game.name)));
+  $('#game-count').textContent=games.length+' pruebas de juego';
+  // Un mismo juego puede estar en varias campañas: se distingue por medio y fecha.
+  gameTitle.replaceChildren(...games.map(game=>node('option',game.name+' · '+labs[game.lab].name+' '+game.date)));
   gameTitle.addEventListener('change',updateGameProfiles);
   gameProfile.addEventListener('change',updateCompanions);
   for(const select of extraSelects)select.addEventListener('change',syncCompanions);
