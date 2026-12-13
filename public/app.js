@@ -1,5 +1,5 @@
 import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.22';
-import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.22';
+import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentation} from './gaming.js?v=3.22';
 import {setupChangeTrial} from './change-trial.js?v=3.22';
 import {buildPower} from './personal-budget.js?v=3.22';
 import {setupBudget,money} from './budget-view.js?v=3.22';
@@ -2470,6 +2470,14 @@ function setupRealCatalog(){
     }
     syncCompanions();
   }
+  function renderBenchmarkDoc(rows){
+    const dl=$('#game-doc');
+    dl.replaceChildren(...rows.flatMap(([label,value])=>{
+      const dd=node('dd',value??'No documentado');
+      if(!value)dd.className='game-doc-missing';
+      return [node('dt',label),dd];
+    }));
+  }
   function showGameEvidence(pick,lab,metric,goal){
     const results=$('#game-results-list');
     results.replaceChildren();
@@ -2490,8 +2498,9 @@ function setupRealCatalog(){
     }
     const game=pick.results[0].game;
     results.prepend(node('p','Referencia de '+lab.name+' · '+game.date));
-    $('#game-context').textContent=lab.description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones.';
-    $('#game-source').textContent=lab.name+' · '+partName(realById.get(game.cpu))+' · '+lab.ram;
+    $('#game-context').textContent=lab.description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones. Los campos «No documentado» no los publica el medio en esta campaña.';
+    $('#game-source').textContent=lab.name+' · '+game.date+' · CPU de la prueba: '+partName(realById.get(game.cpu));
+    renderBenchmarkDoc(benchmarkDocumentation(game,pick.results[0].profile));
   }
   function renderGamingParts(build,notes){
     gamingBuild=build;
@@ -2545,7 +2554,7 @@ function setupRealCatalog(){
       cpuGpu.selectedIndex,cpuBase.selectedIndex,cpuSelected.selectedIndex,cpuSeries.selectedIndex);
     const delta=n=>(n>0?'+':'')+cpuNumber.format(n);
     const stats=node('div','','game-stats');
-    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],['1% low',to.low,lowDelta]]){
+    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],[test.lowLabel??'1% low',to.low,lowDelta]]){
       const stat=node('div');
       stat.append(node('strong',cpuNumber.format(value)),node('span',label),node('small',delta(diff)+' FPS frente a la referencia'));
       stats.append(stat);
@@ -2560,7 +2569,7 @@ function setupRealCatalog(){
     const table=node('table','','cpu-scores');
     table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
     const head=table.createTHead().insertRow();
-    for(const title of ['Procesador','Media','1% low'])head.append(node('th',title));
+    for(const title of ['Procesador','Media',test.lowLabel??'1% low'])head.append(node('th',title));
     const body=table.createTBody();
     for(const score of scores){
       const row=body.insertRow(),title=node('th',cpuName(score.id));
@@ -2578,7 +2587,16 @@ function setupRealCatalog(){
       'Entre '+platforms+' cambia la placa y puede cambiar la RAM. La diferencia corresponde al conjunto.':
       'Con la misma gráfica, una diferencia pequeña puede deberse a la variación de la prueba.'),table);
     $('#game-source').textContent=test.setup;
-    $('#game-context').textContent='El 1% low refleja los momentos de menor fluidez. La prueba no identifica por sí sola el componente limitante.';
+    const doc=test.doc??{};
+    renderBenchmarkDoc([
+      ['Campaña',doc.campaign??test.credit],['Plataformas (placa y RAM)',doc.platforms??null],
+      ['Gráfica de la prueba',doc.gpuVariants??test.graphics.join(', ')],['Drivers',doc.drivers??null],
+      ['Sistema operativo',doc.os??null],['Escena o ruta',doc.scene??null],
+      ['Ajustes',doc.settings??(cpuResolution.value+' · '+cpuQuality.value)],
+      ['Métrica',doc.metric??'FPS medios y 1% low'],['Pasadas',doc.passes??null],
+      ['Notas',doc.notes??null]
+    ]);
+    $('#game-context').textContent=(test.lowLabel?'La segunda cifra es la métrica publicada por el medio, no un 1% low. ':'El 1% low refleja los momentos de menor fluidez. ')+'La prueba no identifica por sí sola el componente limitante. Los campos «No documentado» no los publica el medio en esta campaña.';
     renderGamingParts(build,'La propuesta conserva los modelos de CPU y GPU. La placa, la memoria y la variante de la gráfica pueden diferir del equipo probado. Revisa la BIOS.');
   }
   cpuGame.addEventListener('change',updateCpuSeries);
@@ -2673,7 +2691,7 @@ function setupRealCatalog(){
       renderGamingParts(null,'');
       answer.dataset.reached='false';
       answer.textContent=limited&&all?'Sin montajes dentro del presupuesto. Revisa el límite y los totales de los PC.':'Sin propuestas compatibles para esta prueba.';
-      for(const id of ['parts','context','source','chart','notes','results-list'])$('#game-'+id).replaceChildren();
+      for(const id of ['parts','context','source','chart','notes','results-list','doc'])$('#game-'+id).replaceChildren();
       return;
     }
     const {options}=plan;
@@ -2724,8 +2742,9 @@ function setupRealCatalog(){
     gameProfile.selectedIndex=Math.max(0,[...gameProfile.options].findIndex(x=>x.dataset.resolution===previous));
     updateCompanions();
   }
-  $('#game-count').textContent=games.length+' juegos';
-  gameTitle.replaceChildren(...games.map(game=>node('option',game.name)));
+  $('#game-count').textContent=games.length+' pruebas de juego';
+  // Un mismo juego puede estar en varias campañas: se distingue por medio y fecha.
+  gameTitle.replaceChildren(...games.map(game=>node('option',game.name+' · '+labs[game.lab].name+' '+game.date)));
   gameTitle.addEventListener('change',updateGameProfiles);
   gameProfile.addEventListener('change',updateCompanions);
   for(const select of extraSelects)select.addEventListener('change',syncCompanions);

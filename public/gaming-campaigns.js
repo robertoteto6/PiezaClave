@@ -1,0 +1,111 @@
+// Documentación publicada por cada medio para cada campaña de benchmarks.
+// Solo se recoge lo que la fuente publica: un campo ausente significa que el
+// medio no lo documenta en esa campaña y la interfaz lo muestra como
+// «No documentado». Nunca se rellena por inferencia de otra campaña.
+// Cada juego de gaming-data.js referencia su campaña con `campaign` y puede
+// añadir `doc` con escena, versión o ajustes propios de ese juego.
+export const campaigns={
+  'cb-fortnite-2024-04-19':{
+    lab:'cb',title:'Fortnite — benchmark ComputerBase',date:'19 de abril de 2024',
+    url:'https://www.computerbase.de/artikel/gaming/fortnite-benchmark-test.87822/',
+    cpu:'AMD Ryzen 9 7950X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 1415',
+    ram:'48 GB (2×24) G.Skill TridentZ Neo DDR5-6000 CL36-36-36-72',
+    gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
+    drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
+    os:'Windows 11 23H2 · HVCI activo · ReBAR en gráficas compatibles',
+    metric:'FPS medios y percentil (ComputerBase no define el percentil en el artículo)'
+  },
+  'cb-pubg-2024-04-23':{
+    lab:'cb',title:'PUBG: Battlegrounds — benchmark ComputerBase',date:'23 de abril de 2024',
+    url:'https://www.computerbase.de/artikel/gaming/pubg-battlegrounds-benchmark-test.87841/',
+    cpu:'AMD Ryzen 9 7950X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 1415',
+    ram:'48 GB (2×24) G.Skill TridentZ Neo DDR5-6000 CL36-36-36-72',
+    gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
+    drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
+    os:'Windows 11 23H2 · HVCI activo',
+    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+  },
+  'cb-cs2-2024-04-29':{
+    lab:'cb',title:'Counter-Strike 2 — benchmark ComputerBase',date:'29 de abril de 2024',
+    url:'https://www.computerbase.de/artikel/gaming/counter-strike-2-benchmark-test.87904/',
+    cpu:'AMD Ryzen 9 7950X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 1415',
+    ram:'48 GB (2×24) G.Skill TridentZ Neo DDR5-6000 CL36-36-36-72',
+    gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
+    drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
+    os:'Windows 11 23H2 · HVCI activo',
+    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+  },
+  'cb-palworld-2024-05-13':{
+    lab:'cb',title:'Palworld (Early Access) — benchmark ComputerBase',date:'13 de mayo de 2024',
+    url:'https://www.computerbase.de/artikel/gaming/palworld-early-access-benchmark-test.88052/',
+    cpu:'AMD Ryzen 9 7950X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 1415',
+    ram:'48 GB (2×24) G.Skill TridentZ Neo DDR5-6000 CL36-36-36-72',
+    gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
+    drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.22 · Intel Arc 5444',
+    os:'Windows 11 23H2 · HVCI activo',
+    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+  },
+  'cb-hunt-2024-08':{
+    lab:'cb',title:'Hunt: Showdown 1896 — benchmark ComputerBase',date:'agosto de 2024',
+    url:'https://www.computerbase.de/artikel/gaming/hunt-showdown-1896-benchmark-test.89195/seite-2',
+    cpu:'AMD Ryzen 9 7950X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 2204',
+    ram:'48 GB (2×24) G.Skill TridentZ Neo DDR5-6000 CL36-36-36-72',
+    gpuVariants:'Modelos según gráfico; variante de ensamblador no publicada',
+    drivers:'AMD Adrenalin 24.7.1 · Nvidia GeForce 560.81 · Intel Arc 5971',
+    os:'Windows 11 23H2 · HVCI activo',
+    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+  },
+  'cb-rtx5060-2025-06-02':{
+    lab:'cb',title:'GeForce RTX 5060 — recorrido de 23 juegos de ComputerBase',date:'2 de junio de 2025',
+    url:'https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-rtx-5060-test.92811/',
+    cpu:'AMD Ryzen 7 9800X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 2602',
+    ram:'48 GB (2×24) Corsair Dominator RGB DDR5-6000 30-38-38-96 según la tabla del medio (el texto dice DDR5-6200: contradicción publicada sin resolver)',
+    gpuVariants:'RTX 5060 Asus Prime OC (OC de fábrica); FE explícitas en RTX 3060 Ti, 3080 10 GB, 4090, 5080 y 5090; variante del resto no publicada. A 1080p solo 11 GPU lentas; campo completo a 1440p; sin 4K',
+    drivers:'Por GPU: Radeon 24.20.19.05 (antiguas) y 24.30.31.03 (RX 9070/9070 XT) · GeForce 566.14 (antiguas), 571.86 (4090/4080 Super reprobadadas), 572.02 (5080), 572.43 (5070 Ti), 572.50 (5070), 575.94 (5060 Ti), 576.52 (5060) · Arc 6299 y 6249/6251 (B580)',
+    os:'Windows 11 24H2 · VBS+HVCI · ReBAR en todas',
+    metric:'FPS medios y percentil (definición, pasadas y herramienta no publicadas). Sin frame generation; DLSS Ray Reconstruction activado cuando existe'
+  },
+  'cb-valorant-2025-08-05':{
+    lab:'cb',title:'Valorant (Unreal Engine 5) — benchmark ComputerBase',date:'5 de agosto de 2025',
+    url:'https://www.computerbase.de/artikel/gaming/valorant-unreal-engine-5-benchmark-test.93727/seite-2',
+    cpu:'AMD Ryzen 7 9800X3D (de serie)',board:'Asus ROG Crosshair X670E Hero · BIOS 2506',
+    ram:'48 GB (2×24) G.Skill TridentZ Neo DDR5-6000 CL30-38-38-96',
+    gpuVariants:'Modelos según gráfico; variante de ensamblador no publicada',
+    drivers:'AMD Adrenalin 25.6.3 · Nvidia GeForce 577.00 · Intel Arc 6972',
+    os:'Windows 11 24H2 · HVCI activo',
+    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+  },
+  'ts-rtx5070-2025-03-04':{
+    lab:'ts',title:'GeForce RTX 5070 — review de TechSpot (16 juegos)',date:'4 de marzo de 2025',
+    url:'https://www.techspot.com/review/2960-nvidia-geforce-rtx-5070/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A23 · ReBAR',
+    ram:'G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96 (capacidad no publicada)',
+    gpuVariants:'15 modelos sin variante; la review no dice qué RTX 5070 (FE, Asus Prime o Gigabyte Eagle) generó los FPS',
+    drivers:'Nvidia GeForce Game Ready 572.60 · AMD Adrenalin 24.12.1',
+    os:'Windows 11 24H2',
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas en la review). 1440p y 4K'
+  },
+  'kg-rtx5070-2025-03-04':{
+    lab:'kg',title:'GeForce RTX 5070 — review de KitGuru',date:'4 de marzo de 2025 (actualizada el 15 de abril de 2025)',
+    url:'https://www.kitguru.net/components/graphic-cards/dominic-moass/nvidia-rtx-5070-review/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi (BIOS no publicada)',
+    ram:'64 GB (2×32) Kingston Fury Beast DDR5-6000 CL30 (resto de latencias no publicado)',
+    gpuVariants:'Variantes explícitas (FE en la mayoría de Nvidia; MSI Ventus 3X en 5070 Ti y 4070 Ti Super; Gigabyte Gaming en 4070 Ti; Sapphire Nitro+ 7900 GRE y Pulse 7700 XT), todas a relojes de referencia: el OC de fábrica se deshace',
+    drivers:'AMD Adrenalin 24.12.1 · Nvidia 566.14 (no serie 50), 571.86 (5090), 572.02 (5080), 572.43 (5070 Ti), 572.50 de prensa (5070)',
+    os:'Windows 11 23H2 · ReBAR en gráficas compatibles',
+    metric:'Media de las medias y 1% low (percentil 99) con FrameView, 3 pasadas por juego',
+    passes:'3 pasadas por juego',captureTool:'FrameView'
+  },
+  'cb-parcours-2026':{
+    lab:'cb',title:'Parcours de gráficas 2026 de ComputerBase (23 juegos)',
+    date:'cabecera 6 de mayo de 2026, con actualizaciones hasta el 17 de julio de 2026 (RTX 5080 añadida el 22 de mayo, RX 9070 GRE el 29 de mayo y Arc Pro B70, RX 9070 y RTX 5070 el 17 de julio): no es una única fecha de medición',
+    url:'https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/',
+    cpu:'AMD Ryzen 7 9800X3D (de serie) · Noctua NH-D15 G2',
+    board:'MSI MPG X870E Carbon WIFI · BIOS 7E49v1A95',
+    ram:'48 GB (2×24) Corsair Dominator RGB DDR5-6000 30-38-38-96',
+    gpuVariants:'16 modelos a 1440p, 13 a UWQHD y 10 a 4K, por nombre y VRAM; variante de ensamblador no publicada. La Arc Pro B70 32 GB se excluye de las filas: no tiene ficha en el catálogo',
+    drivers:'AMD Adrenalin 26.3.1 · Nvidia GeForce 596.21 · Intel Arc 8629',
+    os:'Windows 11 25H2 · ReBAR · VBS/HVCI · fuente Asus ROG Thor Platinum III 1200 W · SSD Team Group MP44 8 TB · caja Fractal Design Torrent',
+    metric:'FPS medios y percentil 1 (Perzentil-FPS) en 1440p, UWQHD y 4K, raster y ray tracing; sin 1080p ni frame generation. DLSS Ray Reconstruction donde está disponible y beneficia, excepto Crimson Desert. Los ratings de media geométrica del artículo no se incorporan como juego'
+  }
+};
