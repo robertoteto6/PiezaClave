@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.23 - 13 de diciembre de 2026
+
+- Se amplía la comprobación de BIOS a 2.089 combinaciones de CPU y placa en 41 placas. Se distingue entre versión mínima, todas las versiones y datos pendientes de confirmar.
+
 ## v3.22 - 12 de diciembre de 2026
 
 - Nuevo diseño de consumo, comparativa de montajes y recomendaciones adaptable a móvil.

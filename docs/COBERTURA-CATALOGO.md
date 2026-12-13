@@ -428,3 +428,11 @@ Varias fuentes son parciales y quedan anotadas: la Sapphire NITRO+ RX 7900 GRE n
 2. Una ficha informativa puede aparecer en el buscador aunque todavía no pueda añadirse al montaje. No rellenar medidas o conectores con valores estimados.
 3. Al incorporar un fabricante, revisar primero el índice oficial de la familia, añadir las variantes rastreables y volver a generar los recuentos. Registrar qué familias faltan en lugar de etiquetar la cobertura como completa.
 4. No mezclar precios, stock comercial ni enlaces afiliados con especificaciones. El catálogo no depende de la negociación con idealo.
+
+## BIOS por combinación de placa y procesador (13 de diciembre de 2026)
+
+La versión 3.23 contiene 2.089 combinaciones en 41 placas. Hay 933 con una versión mínima y 1.156 para las que el fabricante indica que todas las versiones son compatibles. El configurador desconoce la versión instalada.
+
+Para revisar las 37 placas ASUS AM5, abre la lista de CPU enlazada en cada registro de `boardCpuEvidence` en `public/real-platform-data.js`. Comprueba el nombre completo de la placa, incluidos sufijos WiFi y revisiones, y el modelo exacto del procesador. Solo se incorporan filas válidas para todas las revisiones de PCB. Si hay varias filas del mismo modelo, deben coincidir en PCB y BIOS. Conserva los ceros iniciales de la BIOS y usa `all` únicamente cuando figure en la columna de BIOS. Omite las coincidencias dudosas. Una combinación ausente no demuestra incompatibilidad.
+
+Ejemplo con el Ryzen 7 9800X3D en las listas de ASUS para [ROG STRIX B650E-F GAMING WIFI](https://www.asus.com/uk/supportonly/rog%20strix%20b650e-f%20gaming%20wifi/helpdesk_cpu/) (2613) y [TUF GAMING B850-PLUS WIFI](https://www.asus.com/uk/supportonly/tuf%20gaming%20b850-plus%20wifi/helpdesk_cpu/) (todas).
