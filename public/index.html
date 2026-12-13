@@ -41,8 +41,8 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.14">
-  <script type="module" src="/app.js?v=3.14"></script>
+  <link rel="stylesheet" href="/style.css?v=3.22">
+  <script type="module" src="/app.js?v=3.22"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -72,9 +72,112 @@
               <div class="build-start">
                 <button type="button" class="button" id="start-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Montar desde cero</button>
                 <a class="button muted" href="#real-presets-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Ver ejemplos</a>
+                <button type="button" class="button muted" id="upgrade-open" aria-controls="upgrade" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 19V5m-6 6 6-6 6 6"/></svg>Mejorar mi PC</button>
                 <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
               </div>
             </div>
+            <section id="upgrade" hidden aria-labelledby="upgrade-title">
+              <h2 id="upgrade-title" tabindex="-1">Mejora mi PC</h2>
+              <p id="upgrade-guide"></p>
+              <div id="upgrade-advice" hidden>
+                <label>¿Qué quieres mejorar?
+                  <select id="upgrade-goal">
+                    <option value="">Elige un objetivo</option>
+                    <option value="fps">Más FPS en un juego</option>
+                    <option value="power">Menor TDP de gráfica</option>
+                    <option value="ram">Más memoria RAM</option>
+                    <option value="ssd">Más almacenamiento</option>
+                  </select>
+                </label>
+                <label id="upgrade-test" hidden>Juego, resolución y calidad
+                  <select id="upgrade-profile"></select>
+                </label>
+                <div id="upgrade-options" aria-live="polite"></div>
+              </div>
+              <div id="upgrade-result" tabindex="-1" role="status"></div>
+              <p id="upgrade-price"></p>
+              <p id="upgrade-alert" role="alert"></p>
+              <div class="build-start">
+                <button type="button" id="upgrade-start" class="button">Usar mi montaje actual</button>
+                <button type="button" id="upgrade-apply" class="button" hidden>Aplicar mejoras</button>
+                <button type="button" id="upgrade-restore" class="button muted" hidden>Recuperar original</button>
+                <button type="button" id="upgrade-close" class="button muted">Cerrar</button>
+              </div>
+              <div id="upgrade-rows"></div>
+            </section>
+            <details id="gaming">
+              <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><strong>Generar PC por juego y FPS</strong><span id="game-count"></span></summary>
+              <div class="game-modes" role="group" aria-label="Tipo de comparación">
+                <button type="button" class="button muted" id="gpu-mode" aria-pressed="true">Gráficas por FPS</button>
+                <button type="button" class="button muted" id="cpu-mode" aria-pressed="false">Comparar procesadores</button>
+              </div>
+              <div id="cpu-controls" hidden>
+                <div class="game-extras">
+                  <label>Juego<select id="cpu-game"></select></label>
+                  <label>Comparativa disponible<select id="cpu-series"></select></label>
+                </div>
+                <div class="game-fields">
+                  <label>Calidad gráfica<select id="cpu-quality"></select></label>
+                  <label>Resolución<select id="cpu-resolution"></select></label>
+                  <label>Gráfica fija<select id="cpu-gpu"></select></label>
+                </div>
+                <div class="game-extras">
+                  <label>Procesador de referencia<select id="cpu-base"></select></label>
+                  <label>Procesador para el montaje<select id="cpu-selected"></select></label>
+                </div>
+              </div>
+              <div id="gpu-controls">
+                <div class="game-fields">
+                  <label>Juego<select id="game-title"></select></label>
+                  <label>Resolución y calidad<select id="game-profile"></select></label>
+                  <label>Objetivo de FPS<select id="game-target"><option value="max">Máximo</option><option>60</option><option>90</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option><option>500</option></select></label>
+                  <label>Priorizar<select id="game-metric"><option value="average">FPS medios</option><option value="low">Percentil 1</option></select></label>
+                </div>
+                <details id="game-more">
+                  <summary>Añadir hasta dos juegos</summary>
+                  <p>Solo se ofrecen pruebas de la misma campaña, CPU y resolución. Al cambiar de perfil se quitan las selecciones que ya no coincidan.</p>
+                  <div class="game-extras">
+                    <label>Segundo juego<select id="game-extra-1"></select></label>
+                    <label>Tercer juego<select id="game-extra-2"></select></label>
+                  </div>
+                </details>
+                <details id="game-budget">
+                  <summary>Filtrar por presupuesto</summary>
+                  <p>Introduce el coste total de cada PC que quieras comparar, con las ocho piezas y el envío. Son importes personales, sin verificar. Se borran al recargar la página.</p>
+                  <div class="game-extras">
+                    <label>Presupuesto máximo en euros<input id="game-limit" inputmode="decimal" placeholder="Sin límite" maxlength="10"></label>
+                    <button type="button" class="button muted" id="game-clear">Borrar importes y límite</button>
+                  </div>
+                  <p id="game-cost-guide"></p>
+                  <div id="game-costs" class="game-extras"></div>
+                </details>
+                <p id="game-budget-status" role="status"></p>
+                <div class="game-gpu-row">
+                  <label>Gráfica para el montaje<select id="game-gpu" aria-describedby="game-gpu-hint"></select></label>
+                  <p id="game-gpu-hint" role="status"></p>
+                </div>
+              </div>
+              <div class="game-results">
+                <div>
+                  <div id="game-answer" role="status"></div>
+                  <div id="game-results-list"></div>
+                  <details id="game-method">
+                    <summary>Equipo y método de prueba</summary>
+                    <p id="game-source"></p>
+                    <p id="game-context"></p>
+                  </details>
+                </div>
+                <div>
+                  <h3>Propuesta de montaje</h3>
+                  <dl id="game-parts"></dl>
+                  <p id="game-notes"></p>
+                  <button type="button" class="button" id="game-apply">Aplicar las 8 piezas</button>
+                  <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
+                  <p id="game-status" role="status"></p>
+                </div>
+              </div>
+              <details id="game-comparison"><summary>Comparar FPS de las gráficas</summary><div id="game-chart"></div></details>
+            </details>
             <div class="real-builder-parts-head">
               <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
             </div>
@@ -154,6 +257,35 @@
               <p id="personal-storage" role="alert" hidden>No se pudo guardar en el navegador. Los cambios podrían perderse al recargar.</p>
             </div>
           </details>
+          <details id="energy">
+            <summary>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>
+              <strong>Consumo eléctrico</strong>
+            </summary>
+            <div class="budget-body">
+              <div id="energy-summary" role="status"></div>
+              <p id="energy-supply" class="subtle compact"></p>
+              <div class="budget-dashboard">
+                <label>Tipo de uso<select id="energy-mode">
+                  <option value="game">Jugando</option>
+                  <option value="idle">En reposo</option>
+                  <option value="manual">Medición propia</option>
+                </select></label>
+                <label id="energy-measured" hidden>Potencia en el enchufe (W)<input id="energy-watts" inputmode="decimal" placeholder="Ej. 300"></label>
+                <label>Horas al día<input id="energy-hours" inputmode="decimal" placeholder="Ej. 4"></label>
+                <label>Tarifa (euros/kWh)<input id="energy-rate" inputmode="decimal" placeholder="Opcional"></label>
+                <output role="status" for="energy-mode energy-watts energy-hours energy-rate">Indica la potencia y las horas de uso.</output>
+              </div>
+              <small class="subtle">Solo cuenta las horas indicadas durante 30 días. Excluye monitor y cargos fijos.</small>
+              <details class="energy-method">
+                <summary>Cómo se estima el consumo</summary>
+                <p id="energy-parts"></p>
+                <p>Usamos el TDP de las fichas como referencia. El consumo real varía según el juego, los ajustes y el equipo. Estas cifras no miden picos ni garantizan que la fuente sea suficiente.</p>
+                <p>En juego suponemos el 65 % del TDP de CPU y el 90 % del de gráfica, 30 W de placa, 3 W por módulo de RAM, 5 W de SSD y 3 W de refrigeración por aire o 10 W por líquida. Redondeamos CPU y gráfica a vatios enteros.</p>
+                <p>En reposo usamos el 10 % y el 5 % del TDP respectivamente, 18 W de placa, 1 W por módulo, 1 W de SSD y la mitad para refrigeración. Suponemos una eficiencia de fuente del 90 % en juego y del 85 % en reposo.</p>
+              </details>
+            </div>
+          </details>
           <div class="real-builder-presets">
             <h2 id="real-presets-title" tabindex="-1">Montajes de ejemplo</h2>
             <details class="real-preset-preview" id="real-preset-preview" hidden>
@@ -209,6 +341,7 @@
         <div id="catalogo-real" class="real-catalog-anchor" tabindex="-1">
           <div class="real-catalog-intro">
             <h2 id="real-title">Componentes reales</h2>
+            <button type="button" class="button muted" id="upgrade-back" hidden>Volver a Mejora mi PC</button>
             <p class="real-coverage" id="real-coverage" hidden></p>
           </div>
         </div>
@@ -414,6 +547,7 @@
               <div class="real-results-context">
                 <div class="real-results-bar">
                   <p class="subtle" id="real-results" role="status" tabindex="-1"></p>
+                  <label class="family-switch"><input type="checkbox" id="real-group" aria-controls="real-parts"> Agrupar por familias</label>
                   <button type="button" class="button muted" id="real-empty-action" aria-controls="real-parts" hidden></button>
                   <button type="button" class="button muted" id="real-clear" hidden>Limpiar filtros</button>
                 </div>
@@ -672,7 +806,7 @@
       </dialog>
     </main>
     <nav class="category-nav" aria-label="Categorías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a></nav>
-    <footer><span>PiezaClave</span><span>v3.14 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.22 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
   </div>
 </body>
 </html>

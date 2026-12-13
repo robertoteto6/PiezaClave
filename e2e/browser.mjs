@@ -11,10 +11,15 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
+test.beforeEach(async ({page})=>{
+  // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas.
+  await page.route(/^https:\/\/(www\.googletagmanager\.com|pagead2\.googlesyndication\.com)\//,route=>route.abort());
+});
 test('el catálogo no depende de módulos sin versión que podrían seguir en caché',async ({page})=>{
   const requested=[];
   await page.route(/\.js(?:\?[^#]*)?$/,route=>{
     const resource=new URL(route.request().url());
+    if(resource.origin!==url)return route.fallback();
     const revision=resource.searchParams.get('v');
     requested.push({path:resource.pathname,revision});
     return revision?route.continue():route.abort();
@@ -6064,4 +6069,184 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await page.click('#real-replace-undo');
   await expect(page.locator('#personal-cpu')).toHaveValue('99,90');
   await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+});
+
+test('generador gaming por FPS con comparación, aplicación y deshacer',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const panel=page.locator('#gaming');
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const original=await slots.allTextContents();
+  await panel.locator(':scope > summary').click();
+  await expect(page.locator('#game-answer')).toContainText('145,7');
+  await page.locator('#game-metric').selectOption('low');
+  await expect(page.locator('#game-answer')).toContainText('Faltan 11,2 FPS');
+  await page.locator('#game-title').selectOption({label:'Valorant'});
+  await page.locator('#game-target').selectOption('max');
+  await page.locator('#game-comparison summary').click();
+  await expect(panel.locator('.game-pick')).toContainText('RTX 5090');
+  await expect(panel.locator('#game-parts dd')).toHaveCount(8);
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(await slots.allTextContents()).toEqual(original);
+  await page.locator('#game-apply').click();
+  await expect(page.locator('#real-build-slots')).toContainText('9800X3D');
+  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await page.locator('#game-undo').click();
+  expect(await slots.allTextContents()).toEqual(original);
+});
+
+test('tres juegos muestran su fuente, el objetivo común y la métrica del medio',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#gaming>summary').click();
+  await page.selectOption('#game-title',{label:'Marvel Rivals'});
+  await page.selectOption('#game-target','90');
+  await page.locator('#game-more summary').click();
+  await page.selectOption('#game-extra-1',{label:'Cyberpunk 2077: Phantom Liberty · Alto · sin RT'});
+  await page.selectOption('#game-extra-2',{label:'Hogwarts Legacy · Alto'});
+  await expect(page.locator('#game-answer')).toContainText('RTX 5070 Ti');
+  await expect(page.locator('#game-results-list a')).toHaveCount(3);
+  await expect(page.locator('#game-results-list a').first()).toHaveAttribute('href',/^https:\/\/www\.techspot\.com\//);
+  await page.locator('#game-method summary').click();
+  await expect(page.locator('#game-source')).toContainText('TechSpot');
+  await page.selectOption('#game-metric','low');
+  await expect(page.locator('#game-answer')).toContainText('1% low');
+  await expect(page.locator('#game-answer')).toContainText('RX 7900 XTX');
+  await expect(page.locator('#game-answer')).toContainText('Faltan 19,0 FPS');
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.selectOption('#game-title',{label:'Fortnite'});
+  await expect(page.locator('#game-results-list a')).toHaveCount(1);
+  await expect(page.locator('#game-source')).toContainText('ComputerBase');
+  await expect(page.locator('#game-answer')).toContainText('Percentil 1');
+});
+
+test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#gaming>summary').click();
+  await page.selectOption('#game-gpu','RTX 4070 Super');
+  await expect(page.locator('#game-answer')).toContainText('147,9');
+  await expect(page.locator('#game-gpu-hint')).toContainText('RX 7800 XT');
+  await page.selectOption('#game-title',{label:'Forza Horizon 5'});
+  await expect(page.locator('#game-results-list')).toContainText('KitGuru');
+  await expect(page.locator('#game-answer')).toContainText('157,5');
+  await page.selectOption('#game-title',{label:'Black Myth: Wukong'});
+  await expect(page.locator('#game-gpu')).toHaveValue('');
+  await expect(page.locator('#game-gpu-hint')).toContainText('Sin datos comunes');
+  await page.selectOption('#game-gpu','RTX 5060 Ti 8 GB');
+  await expect(page.locator('#game-answer')).toContainText('37,2');
+  await page.selectOption('#game-gpu','RTX 5060 Ti 16 GB');
+  await expect(page.locator('#game-answer')).toContainText('38,7');
+});
+
+test('comparar CPU mantiene la gráfica fija y permite aplicar y recuperar AM4',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#gaming>summary').click();
+  const slots=page.locator('#real-build-slots .real-slot-model');
+  const original=await slots.allTextContents();
+  await page.locator('#cpu-mode').click();
+  await page.selectOption('#cpu-gpu',{label:'RTX 5090'});
+  await expect(page.locator('#game-answer')).toContainText('+129 FPS');
+  await page.selectOption('#cpu-resolution',{label:'4K'});
+  await expect(page.locator('#game-answer')).toContainText('+1 FPS');
+  await page.selectOption('#cpu-selected',{label:'Ryzen 7 5800X3D'});
+  await expect(page.locator('#game-results-list')).toContainText('AM4 y AM5');
+  await expect(page.locator('#game-parts')).toContainText('DDR4');
+  await expect(page.locator('.cpu-scores tbody tr')).toHaveCount(4);
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.locator('#game-apply').click();
+  await expect(page.locator('#real-build-slots')).toContainText('5800X3D');
+  await page.locator('#game-undo').click();
+  expect(await slots.allTextContents()).toEqual(original);
+  await page.locator('#gpu-mode').click();
+  await expect(page.locator('#game-answer')).toContainText('145,7');
+});
+
+test('la prueba de Intel cambia CPU y placa y limita los ajustes a los medidos',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#gaming>summary').click();
+  await page.locator('#cpu-mode').click();
+  await page.selectOption('#cpu-series',{label:'Intel Core Ultra y AMD Ryzen'});
+  await page.selectOption('#cpu-selected',{label:'Core Ultra 7 265K'});
+  await expect(page.locator('#game-parts')).toContainText('Z890');
+  await page.selectOption('#cpu-game',{label:'Fortnite'});
+  await expect(page.locator('#cpu-resolution')).toBeDisabled();
+  await expect(page.locator('#cpu-gpu')).toHaveValue('RTX 4090');
+  await page.selectOption('#cpu-selected',{label:'Core i9-14900K'});
+  await expect(page.locator('#game-answer')).toContainText('-104 FPS');
+  await page.selectOption('#cpu-base',{label:'Core i9-14900K'});
+  await expect(page.locator('#game-answer')).toContainText('+104 FPS');
+  await page.selectOption('#cpu-selected',{label:'Core i9-14900K'});
+  await expect(page.locator('#game-parts')).toContainText('Z790');
+  await page.locator('#game-apply').click();
+  await expect(page.locator('#real-build-slots')).toContainText('14900K');
+  await page.selectOption('#cpu-game',{label:'Valorant'});
+  await expect(page.locator('.cpu-scores tbody tr')).toHaveCount(18);
+  await expect(page.locator('#game-answer')).toContainText('629,1');
+  await expect(page.locator('#game-results-list a')).toHaveAttribute('href',/^https:\/\/chimolog\.co/);
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.selectOption('#cpu-game',{label:'Call of Duty: Warzone (2021)'});
+  await expect(page.locator('#game-answer')).toContainText('2021');
+  await page.locator('#game-undo').click();
+  await expect(page.locator('#real-build-slots')).not.toContainText('14900K');
+});
+
+test('presupuesto personal filtra montajes y conserva los precios verificados por separado',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await page.locator('#gaming>summary').click();
+  await page.selectOption('#game-profile','3');
+  await page.locator('#game-budget summary').click();
+  await page.fill('#game-limit','900');
+  await expect(page.locator('#game-apply')).toBeDisabled();
+  await page.getByLabel(/^GTX 1660 Super ·/).fill('900');
+  await page.getByLabel(/^RX 6500 XT ·/).fill('875,50');
+  const answer=page.locator('#game-answer');
+  await expect(answer).toContainText('RX 6500 XT');
+  await expect(answer).toContainText('24,50');
+  await page.selectOption('#game-target','max');
+  await expect(answer).toContainText('GTX 1660 Super');
+  await page.locator('#game-apply').click();
+  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await page.locator('#game-undo').click();
+  await page.fill('#game-limit','875,49');
+  await expect(page.locator('#game-apply')).toBeDisabled();
+  await page.locator('#game-clear').click();
+  await expect(answer).toContainText('RTX 4060');
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});
+
+test('familias de gráficas por marca y preferencia de vista',async ({page})=>{
+  await page.goto(url);
+  await page.locator('#real-search').fill('RTX 5070');
+  await page.locator('#real-group').check();
+  const family=page.locator('.part-family').filter({has:page.getByText('NVIDIA GeForce RTX 5070',{exact:true})});
+  await expect(page.locator('.part-family')).toHaveCount(2);
+  await family.locator('> summary').click();
+  await family.locator('.part-brand summary').filter({hasText:'ASUS'}).click();
+  const card=family.locator('.real-card:visible').first();
+  await expect(card).toContainText('ASUS');
+  await card.locator('[data-compare-id]').click();
+  await expect(card.locator('[data-compare-id]')).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await expect(page.locator('#real-group')).toBeChecked();
+  await page.locator('#real-group').uncheck();
+  await expect(page.locator('#real-parts article').first()).toBeVisible();
+});
+
+test('Mejora mi PC compara propuestas y actualiza el consumo sin desbordar la pantalla',async ({page})=>{
+  await page.goto(url);
+  const click=id=>page.locator('#'+id).click();
+  await click('upgrade-open');
+  await click('upgrade-start');
+  await page.selectOption('#upgrade-goal','fps');
+  const first=page.locator('#upgrade-options button').first();
+  await expect(first).toBeVisible();
+  const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
+  expect(await fits()).toBe(true);
+  await first.click();
+  await expect(page.locator('#upgrade-result')).toContainText('Cambios: 1');
+  expect(await fits()).toBe(true);
+  await click('upgrade-close');
+  await page.locator('#energy > summary').click();
+  await page.fill('#energy-hours','4');
+  await page.fill('#energy-rate','0,15');
+  await expect(page.locator('#energy output')).toContainText('41,52 kWh en 30 días · 6,23 €');
+  expect(await fits()).toBe(true);
 });

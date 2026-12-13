@@ -1,9 +1,12 @@
-import {setupChangeTrial} from './change-trial.js?v=3.14';
-import {setupBudget} from './budget-view.js?v=3.14';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.14';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.14';
+import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.22';
+import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs} from './gaming.js?v=3.22';
+import {setupChangeTrial} from './change-trial.js?v=3.22';
+import {buildPower} from './personal-budget.js?v=3.22';
+import {setupBudget,money} from './budget-view.js?v=3.22';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.22';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.22';
 
-import {previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.14';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.22';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -328,7 +331,7 @@ function setupRealCatalog(){
   confirmStart.addEventListener('close',()=>{
     if(confirmStart.returnValue!=='empty')return;
     const previous=chosen;
-    setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])));
+    if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot]))))return;
     beforeEmpty=previous;
     undoEmpty.hidden=false;
     $('#real-slot-cpu').focus();
@@ -338,8 +341,10 @@ function setupRealCatalog(){
     startEmpty.focus();
   });
   function setSelection(next,fromCard=null,fromComparison=false){
+    if(!upgrade.allows(next))return false;
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
+      beforeGaming=null;gameUndo.hidden=true;gameStatus.textContent='';
       beforeEmpty=null;undoEmpty.hidden=true;
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
@@ -352,12 +357,14 @@ function setupRealCatalog(){
     if(swap)lastSwap={type:fromCard,before:chosen[fromCard],fromComparison};
     else if(!fromCard || fromCard!==replacementType)lastSwap=null;
     chosen=next;
+    syncGameButton();
     budgetView.render(chosen);
     if(!lastSwap)replacementStatus.textContent='';
     buildCopyLink.hidden=true;buildCopyStatus.textContent='';
     copyListText.hidden=true;copyListText.value='';copyListStatus.textContent='';
     checkCandidate=realCandidateChecker(chosen);
-    try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
+    upgrade.refresh();
+    if(!upgrade.drafting)try{localStorage.setItem(realKey,JSON.stringify(chosen));}catch{/* sigue funcionando sin persistencia */}
     if(compatible.value){
       showParts();
       if(focusedId){
@@ -368,10 +375,12 @@ function setupRealCatalog(){
     drawRealBuildDifference();
     if(fileSelection)showFilePreview();
     if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
+    return true;
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
   const budgetView=setupBudget(realById,chosen);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
+  const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection,makeSlotIcon);
   const showTrial=setupChangeTrial(budgetView,partName);
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
@@ -485,7 +494,7 @@ function setupRealCatalog(){
       return;
     }
     const before={...chosen};
-    setSelection({...sharedBuild});
+    if(!setSelection({...sharedBuild}))return;
     finishSharedBuild();
     previousSharedLoad=before;
     sharedUndo.hidden=false;
@@ -495,7 +504,7 @@ function setupRealCatalog(){
   });
   sharedUndo.addEventListener('click',()=>{
     if(!previousSharedLoad)return;
-    setSelection(previousSharedLoad);
+    if(!setSelection(previousSharedLoad))return;
     sharedStatus.textContent='Montaje anterior recuperado.';
     updateRealAnchorOffset(buildTitle);
     buildTitle.focus();
@@ -697,7 +706,7 @@ function setupRealCatalog(){
   savedUndo.addEventListener('click',()=>{
     if(!previousSavedLoad)return;
     const {before,entry}=previousSavedLoad;
-    setSelection(before);
+    if(!setSelection(before))return;
     realSavedStatus.textContent='Montaje anterior recuperado.';
     (savedLoadRow(entry)?.querySelector('.real-saved-load')??realSavedName).focus();
   });
@@ -804,7 +813,7 @@ function setupRealCatalog(){
           return;
         }
         const before={...chosen};
-        setSelection({...state});
+        if(!setSelection({...state}))return;
         previousSavedLoad={before,entry};
         syncSavedLoadUndo();
         realSavedStatus.textContent='Montaje real cargado: '+entry.name+'. Puedes deshacer la carga.';
@@ -1134,7 +1143,7 @@ function setupRealCatalog(){
           choose.type='button';choose.dataset.compareChoose='';
           choose.setAttribute('aria-label','Elegir esta pieza: '+partName(part));
           choose.addEventListener('click',()=>{
-            setSelection({...chosen,[part.type]:part.id},part.type,true);
+            if(!setSelection({...chosen,[part.type]:part.id},part.type,true))return;
             focusComparisonPart(part.id);
           });
           cell.append(choose);
@@ -1748,6 +1757,14 @@ function setupRealCatalog(){
       return item;
     }));
   }
+  const grouping=$('#real-group');
+  const expandedFamilies=new Set();
+  const viewKey='piezaclave-catalog-view';
+  try{grouping.checked=localStorage.getItem(viewKey)==='families';}catch{/* almacenamiento bloqueado */}
+  grouping.addEventListener('change',()=>{
+    try{localStorage.setItem(viewKey,grouping.checked?'families':'models');}catch{/* solo esta sesión */}
+    resetPage();
+  });
   function showParts(){
     storageFilter.hidden=category.value!=='ssd';
     storageCapacityFilter.hidden=storageFilter.hidden;
@@ -1826,12 +1843,16 @@ function setupRealCatalog(){
     info.hidden=!summary.length;
     info.textContent=summary.join(' · ');
     showActiveFilters();
-    const pages=Math.max(1,Math.ceil(matches.length/realPageSize));
+    const entries=grouping.checked?groupRealFamilies(matches):matches;
+    const pages=Math.max(1,Math.ceil(entries.length/realPageSize));
     page=Math.min(page,pages);
     const offset=(page-1)*realPageSize;
-    const visible=matches.slice(offset,offset+realPageSize);
+    const visible=entries.slice(offset,offset+realPageSize);
     const range=pages>1?(offset+1)+'–'+(offset+visible.length)+' de ':'';
     let result=range+matches.length+(matches.length===1?' modelo':' modelos');
+    if(grouping.checked && matches.length){
+      result=range+entries.length+(entries.length===1?' familia':' familias')+' · '+matches.length+(matches.length===1?' modelo':' modelos');
+    }
     let action='', actionLabel='', emptyDetail='';
     emptyTechnicalField=null;
     if(!matches.length){
@@ -1913,7 +1934,7 @@ function setupRealCatalog(){
     }
     backToSearch.hidden=!visible.length;
     grid.toggleAttribute('data-alternatives',Boolean(replacementType&&category.value===replacementType));
-    grid.replaceChildren(...visible.map(part=>{
+    function makeCard(part){
       const card=node('article','','match real-card');
       card.dataset.reference=part.reference;
       card.dataset.type=part.type;
@@ -1971,10 +1992,10 @@ function setupRealCatalog(){
         trial.setAttribute('aria-label','Probar cambio con '+partName(part));
         trial.addEventListener('click',()=>{
           const change=previewPartChange(chosen,part.id);
-          if(!change)return;
+          if(!change||!upgrade.allows(change.next))return;
           showTrial(realById.get(chosen[part.type]),part,change,()=>{
             select.focus({preventScroll:true});
-            setSelection(change.next,part.type);
+            if(!setSelection(change.next,part.type))return;
           });
         });
         const select=node('button','Elegir','button muted real-select');
@@ -1992,7 +2013,50 @@ function setupRealCatalog(){
       foot.append(actions,priceStateNode(part),evidence);
       card.append(foot);
       return card;
-    }));
+    }
+    function disclosure(key,heading,content,className){
+      const panel=node('details','',className);
+      panel.append(heading);
+      if(expandedFamilies.has(key)){
+        panel.open=true;
+        panel.append(...content());
+      }
+      panel.addEventListener('toggle',()=>{
+        if(!panel.isConnected)return;
+        if(!panel.open){expandedFamilies.delete(key);return;}
+        expandedFamilies.add(key);
+        if(panel.childElementCount===1){
+          panel.append(...content());
+          showSelection();
+        }
+      });
+      return panel;
+    }
+    function variantCards(parts){
+      const cards=node('div','','real-grid');
+      cards.append(...parts.map(makeCard));
+      return [cards];
+    }
+    function makeFamily({key,name,type,variants}){
+      const heading=node('summary');
+      const brands=new Map();
+      for(const part of variants){
+        if(!brands.has(part.brand))brands.set(part.brand,[]);
+        brands.get(part.brand).push(part);
+      }
+      const count=variants.length===1?'1 variante':variants.length+' variantes';
+      heading.append(node('small',categories[type]),node('strong',name),
+        node('span',count+(brands.size>1?' · '+brands.size+' marcas':'')));
+      return disclosure(key,heading,()=>{
+        if(brands.size===1)return variantCards(variants);
+        return [...brands].sort(([a],[b])=>a.localeCompare(b,'es')).map(([brand,parts])=>{
+          const label=node('summary',brand+' · '+parts.length);
+          return disclosure(key+'::'+brand,label,()=>variantCards(parts),'part-brand');
+        });
+      },'part-family');
+    }
+    grid.toggleAttribute('data-grouped',grouping.checked);
+    grid.replaceChildren(...visible.map(grouping.checked?makeFamily:makeCard));
     showSelection();
   }
   const resetPage=()=>{page=1;showParts();};
@@ -2118,7 +2182,7 @@ function setupRealCatalog(){
   function undoReplacement(comparisonId=null){
     if(!lastSwap)return;
     const {type,before}=lastSwap;
-    setSelection({...chosen,[type]:before});
+    if(!setSelection({...chosen,[type]:before}))return;
     replacementStatus.textContent='Cambio deshecho. Recuperada: '+partName(realById.get(before))+'.';
     if(comparisonId)focusComparisonPart(comparisonId,true);
     else search.focus();
@@ -2276,13 +2340,14 @@ function setupRealCatalog(){
     }
     const before={...chosen};
     const next={...fileSelection};
-    closeFilePreview();setSelection(next);
+    if(!setSelection(next))return;
+    closeFilePreview();
     previousFileLoad=before;fileUndo.hidden=false;
     fileStatus.textContent='Montaje del archivo cargado.';fileUndo.focus();
   });
   fileUndo.addEventListener('click',()=>{
     if(!previousFileLoad)return;
-    setSelection(previousFileLoad);
+    if(!setSelection(previousFileLoad))return;
     fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
   function showPresetPreview(){
@@ -2338,7 +2403,7 @@ function setupRealCatalog(){
     const preset=realPresets[button.dataset.realPreset];
     if(Object.entries(preset).every(([type,id])=>chosen[type]===id))return;
     const previous={...chosen};
-    setSelection({...preset});
+    if(!setSelection({...preset}))return;
     previousPresetSelection=previous;lastPresetButton=button;
     presetStatus.textContent='Ejemplo cargado: '+presetName(button)+'.';
     presetUndo.hidden=false;
@@ -2346,7 +2411,7 @@ function setupRealCatalog(){
   presetUndo.addEventListener('click',()=>{
     if(!previousPresetSelection)return;
     const previous=previousPresetSelection, trigger=lastPresetButton;
-    setSelection(previous);
+    if(!setSelection(previous))return;
     presetStatus.textContent='Montaje anterior recuperado.';
     trigger.focus({preventScroll:true});
   });
@@ -2359,6 +2424,328 @@ function setupRealCatalog(){
   alignLinkedReview();
   document.defaultView?.addEventListener('hashchange',alignLinkedReview);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
+  const gameTitle=$('#game-title'), gameProfile=$('#game-profile'), gameTarget=$('#game-target');
+  const gameMetric=$('#game-metric'), gameApply=$('#game-apply'), gameUndo=$('#game-undo');
+  const gameStatus=$('#game-status'), fps=value=>value.toFixed(1).replace('.',',');
+  let gamingBuild=null, beforeGaming=null;
+  function syncGameButton(){
+    const same=gamingBuild&&Object.keys(categories).every(type=>chosen[type]===gamingBuild[type]);
+    gameApply.disabled=!gamingBuild||same;
+    gameApply.textContent=same?'Montaje en uso':'Aplicar las 8 piezas';
+  }
+  const extraSelects=[$('#game-extra-1'),$('#game-extra-2')];
+  let companions=[];
+  function selectedCompanions(){
+    return extraSelects.filter(select=>select.value!=='').map(select=>companions[Number(select.value)]);
+  }
+  function syncCompanions(){
+    const selected=selectedCompanions();
+    for(const select of extraSelects){
+      const other=extraSelects.find(s=>s!==select);
+      const used=other.value===''?null:companions[Number(other.value)].index;
+      for(const option of select.options)option.disabled=option.value!==''&&companions[Number(option.value)].index===used;
+    }
+    $('#game-more summary').textContent=selected.length?'Juegos adicionales ('+selected.length+')':'Añadir hasta dos juegos';
+    showGame();
+  }
+  function updateCompanions(){
+    const previous=extraSelects.map(select=>select.value===''?null:companions[Number(select.value)]);
+    companions=companionProfiles(gameTitle.selectedIndex,gameProfile.selectedIndex);
+    $('#game-more').hidden=!companions.length;
+    const lab=labs[games[gameTitle.selectedIndex].lab];
+    gameMetric.options[1].textContent=lab.low;
+    const taken=new Set();
+    for(const [i,select] of extraSelects.entries()){
+      const empty=node('option','Ninguno');
+      empty.value='';
+      select.replaceChildren(empty,...companions.map((item,index)=>{
+        const option=node('option',item.name+' · '+item.quality);
+        option.value=String(index);
+        return option;
+      }));
+      const old=previous[i];
+      if(!old||taken.has(old.index))continue;
+      const match=companions.findIndex(item=>item.index===old.index&&item.quality===old.quality);
+      if(match>=0){select.value=String(match);taken.add(old.index);}
+    }
+    syncCompanions();
+  }
+  function showGameEvidence(pick,lab,metric,goal){
+    const results=$('#game-results-list');
+    results.replaceChildren();
+    for(const {game,profile,average,low} of pick.results){
+      const entry=node('div','','game-evidence');
+      const link=node('a',game.name);
+      link.href=game.url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.setAttribute('aria-label',game.name+' · prueba de '+lab.name+' (abre otra pestaña)');
+      const score=metric==='average'?average:low;
+      const state=goal==='max'?'':score>=goal?' · Alcanza el objetivo':' · Por debajo del objetivo';
+      const quality=profile[1].replace('DLSS/TSR',pick.model.startsWith('RTX')?'DLSS':'TSR')
+        .replace('DLSS/FSR',pick.model.startsWith('RTX')?'DLSS':'FSR');
+      entry.append(link,node('small',profile[0]+' · '+quality));
+      if(pick.results.length>1)entry.append(node('span',fps(average)+' FPS medios · '+lab.low+' de '+fps(low)+' FPS'+state));
+      results.append(entry);
+    }
+    const game=pick.results[0].game;
+    results.prepend(node('p','Referencia de '+lab.name+' · '+game.date));
+    $('#game-context').textContent=lab.description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones.';
+    $('#game-source').textContent=lab.name+' · '+partName(realById.get(game.cpu))+' · '+lab.ram;
+  }
+  function renderGamingParts(build,notes){
+    gamingBuild=build;
+    syncGameButton();
+    gameStatus.textContent='';
+    const parts=$('#game-parts');
+    parts.replaceChildren();
+    if(build)for(const [type,title] of Object.entries(categories)){
+      const label=({cpu:'CPU',gpu:'GPU',ssd:'Disco',board:'Placa',ram:'RAM',cooler:'Disipador'})[type]??title;
+      parts.append(node('dt',label),node('dd',partName(realById.get(build[type]))));
+    }
+    $('#game-notes').textContent=build?notes:'Sin montaje compatible para esta combinación.';
+  }
+
+  const cpuGame=$('#cpu-game'),cpuQuality=$('#cpu-quality'),cpuGpu=$('#cpu-gpu');
+  const cpuResolution=$('#cpu-resolution'),cpuBase=$('#cpu-base'),cpuSelected=$('#cpu-selected');
+  const cpuName=id=>realById.get(id).model;
+  function choices(select,labels,index=0){
+    select.replaceChildren(...labels.map(label=>node('option',label)));
+    select.selectedIndex=index;
+  }
+  const cpuSeries=$('#cpu-series');
+  const cpuNumber=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
+  choices(cpuGame,cpuCatalog.map(game=>game.name));
+  function updateCpuSeries(){
+    const tests=cpuCatalog[cpuGame.selectedIndex].tests;
+    choices(cpuSeries,tests.map(test=>test.label),Math.max(0,tests.findIndex(test=>test.label===cpuSeries.value)));
+    cpuSeries.disabled=tests.length===1;
+    updateCpuOptions();
+  }
+  let previousBase,previousSelection;
+  function updateCpuOptions(){
+    const test=cpuCatalog[cpuGame.selectedIndex].tests[cpuSeries.selectedIndex];
+    for(const [select,labels,initial] of [[cpuQuality,test.quality,0],[cpuResolution,test.resolutions,0],[cpuGpu,test.graphics,1]]){
+      const previous=labels.indexOf(select.value);
+      choices(select,labels,previous<0?Math.min(initial,labels.length-1):previous);
+      select.disabled=labels.length===1;
+    }
+    const names=test.processors.map(cpuName);
+    choices(cpuBase,names,test.base);
+    choices(cpuSelected,names,test.selected);
+    previousBase=test.base;
+    previousSelection=test.selected;
+    if(!$('#cpu-controls').hidden)showCpu();
+  }
+  updateCpuSeries();
+  function showCpu(){
+    const game=cpuCatalog[cpuGame.selectedIndex],test=game.tests[cpuSeries.selectedIndex];
+    const {scores,from,to,averageDelta,lowDelta,build,platformChange}=cpuComparison(
+      cpuGame.selectedIndex,cpuQuality.selectedIndex,cpuResolution.selectedIndex,
+      cpuGpu.selectedIndex,cpuBase.selectedIndex,cpuSelected.selectedIndex,cpuSeries.selectedIndex);
+    const delta=n=>(n>0?'+':'')+cpuNumber.format(n);
+    const stats=node('div','','game-stats');
+    for(const [label,value,diff] of [['FPS medios',to.average,averageDelta],['1% low',to.low,lowDelta]]){
+      const stat=node('div');
+      stat.append(node('strong',cpuNumber.format(value)),node('span',label),node('small',delta(diff)+' FPS frente a la referencia'));
+      stats.append(stat);
+    }
+    const answer=$('#game-answer');
+    answer.dataset.reached='true';
+    answer.replaceChildren(node('h3',cpuName(to.id)+' · '+cpuGpu.value),stats,
+      node('p',game.name+' · '+cpuResolution.value+' · '+cpuQuality.value),
+      node('strong',from===to?'Elige otro procesador para comparar.':
+        'Frente a '+cpuName(from.id)+' · '+delta(Math.round(100*averageDelta/from.average))+' % en FPS medios'));
+    const results=$('#game-results-list');
+    const table=node('table','','cpu-scores');
+    table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
+    const head=table.createTHead().insertRow();
+    for(const title of ['Procesador','Media','1% low'])head.append(node('th',title));
+    const body=table.createTBody();
+    for(const score of scores){
+      const row=body.insertRow(),title=node('th',cpuName(score.id));
+      title.scope='row';
+      if(score===to||score===from){
+        row.className=score===to?'cpu-chosen':'cpu-baseline';
+        title.append(node('small',score===to?'Montaje':'Referencia'));
+      }
+      row.append(title,node('td',cpuNumber.format(score.average)),node('td',cpuNumber.format(score.low)));
+    }
+    const source=node('a',test.credit);
+    source.href=test.source;source.target='_blank';source.rel='noopener noreferrer';
+    const platforms=[from.socket,to.socket].sort().join(' y ');
+    results.replaceChildren(source,node('p',platformChange?
+      'Entre '+platforms+' cambia la placa y puede cambiar la RAM. La diferencia corresponde al conjunto.':
+      'Con la misma gráfica, una diferencia pequeña puede deberse a la variación de la prueba.'),table);
+    $('#game-source').textContent=test.setup;
+    $('#game-context').textContent='El 1% low refleja los momentos de menor fluidez. La prueba no identifica por sí sola el componente limitante.';
+    renderGamingParts(build,'La propuesta conserva los modelos de CPU y GPU. La placa, la memoria y la variante de la gráfica pueden diferir del equipo probado. Revisa la BIOS.');
+  }
+  cpuGame.addEventListener('change',updateCpuSeries);
+  cpuSeries.addEventListener('change',updateCpuOptions);
+  for(const select of [cpuQuality,cpuGpu,cpuResolution])select.addEventListener('change',showCpu);
+  for(const select of [cpuBase,cpuSelected])select.addEventListener('change',()=>{
+    if(cpuBase.selectedIndex===cpuSelected.selectedIndex){
+      if(select===cpuBase)cpuSelected.selectedIndex=previousBase;
+      else cpuBase.selectedIndex=previousSelection;
+    }
+    previousBase=cpuBase.selectedIndex;
+    previousSelection=cpuSelected.selectedIndex;
+    showCpu();
+  });
+  function setGamingMode(cpu){
+    $('#cpu-controls').hidden=!cpu;
+    $('#gpu-controls').hidden=cpu;
+    $('#game-comparison').hidden=cpu;
+    $('#gpu-mode').setAttribute('aria-pressed',String(!cpu));
+    $('#cpu-mode').setAttribute('aria-pressed',String(cpu));
+    $('#game-count').textContent=(cpu?cpuCatalog:games).length+' juegos';
+    if(cpu)showCpu();else showGame();
+  }
+  $('#gpu-mode').addEventListener('click',()=>setGamingMode(false));
+  $('#cpu-mode').addEventListener('click',()=>setGamingMode(true));
+  const limitInput=$('#game-limit'),costs=$('#game-costs'),quotes=new Map();
+  function updateCosts(options,metric){
+    const signature=JSON.stringify(options.map(row=>[gamingBuildKey(row.build),row[metric]]));
+    if(costs.dataset.signature===signature)return;
+    costs.dataset.signature=signature;
+    costs.replaceChildren();
+    for(const row of options){
+      const key=gamingBuildKey(row.build);
+      const label=node('label',row.model+' · '+fps(row[metric])+' FPS');
+      const input=node('input');
+      input.inputMode='decimal';
+      input.placeholder='Total del PC (€)';
+      input.maxLength=10;
+      input.value=quotes.get(key)??'';
+      input.dataset.build=key;
+      input.setAttribute('aria-invalid',String(!!input.value&&!gamingCents(input.value)));
+      label.append(input);
+      costs.append(label);
+    }
+  }
+  function recalculateBudget(){
+    $('#game-gpu').value='';
+    showGame();
+  }
+  costs.addEventListener('input',({target})=>{
+    quotes.set(target.dataset.build,target.value);
+    target.setAttribute('aria-invalid',String(!!target.value&&!gamingCents(target.value)));
+    recalculateBudget();
+  });
+  limitInput.addEventListener('input',recalculateBudget);
+  $('#game-clear').addEventListener('click',()=>{
+    quotes.clear();
+    delete costs.dataset.signature;
+    limitInput.value='';
+    recalculateBudget();
+  });
+  function showGame(){
+    const game=games[gameTitle.selectedIndex], goal=gameTarget.value==='max'?'max':Number(gameTarget.value),metric=gameMetric.value;
+    const all=gamingPlan(gameTitle.selectedIndex,gameProfile.selectedIndex,goal,metric,selectedCompanions());
+    const limited=limitInput.value.trim()!=='',limit=gamingCents(limitInput.value);
+    updateCosts(all?.options??[],metric);
+    const totals=new Map([...quotes].map(([key,value])=>[key,gamingCents(value)]));
+    const plan=limited?budgetPlan(all,limit,totals,goal,metric):all;
+    const invalid=costs.querySelector('[aria-invalid=true]');
+    limitInput.setAttribute('aria-invalid',String(limited&&!limit));
+    $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':labs[game.lab].low)+
+      '. Con límite solo se comparan los PC con importe válido. Deja el límite vacío para comparar todas las gráficas.';
+    $('#game-budget-status').textContent=(invalid?'Revisa los importes marcados. Usa números positivos con hasta dos decimales. ':'')+
+      (!limited?'':!limit?'Introduce un límite positivo con hasta dos decimales.':
+        (plan?.options.length??0)+' de '+(all?.options.length??0)+' montajes con total personal dentro de '+eur.format(limit/100)+'.');
+    $('#game-budget summary').textContent=limited?'Editar presupuesto':'Filtrar por presupuesto';
+    const answer=$('#game-answer');
+    const gpuChoice=$('#game-gpu');
+    const requested=gpuChoice.value;
+    const auto=node('option','Automática');
+    auto.value='';
+    gpuChoice.replaceChildren(auto,...(plan?.options??[]).map(row=>node('option',row.model)));
+    const manual=plan?.options.find(row=>row.model===requested);
+    const pick=manual??plan?.pick;
+    gpuChoice.value=manual?.model??'';
+    gpuChoice.disabled=!plan;
+    const hint=$('#game-gpu-hint');
+    hint.textContent=!plan?'':manual?'Selección automática para este objetivo: '+plan.pick.model+' · '+fps(plan.pick[metric])+' FPS.':
+      (requested&&limited?'Se ha restablecido la selección automática. ':requested?'Sin datos comunes para '+requested+'. Se ha restaurado la selección automática. ':'')+
+      plan.options.length+' gráficas con mediciones en todos los perfiles elegidos.';
+    if(!plan){
+      renderGamingParts(null,'');
+      answer.dataset.reached='false';
+      answer.textContent=limited&&all?'Sin montajes dentro del presupuesto. Revisa el límite y los totales de los PC.':'Sin propuestas compatibles para esta prueba.';
+      for(const id of ['parts','context','source','chart','notes','results-list'])$('#game-'+id).replaceChildren();
+      return;
+    }
+    const {options}=plan;
+    const reached=goal==='max'?pick[metric]===options.at(-1)[metric]:pick[metric]>=goal;
+    const [resolution]=game.profiles[gameProfile.selectedIndex];
+    const lab=labs[game.lab], multi=pick.results.length>1;
+    const label=metric==='average'?'FPS medios':lab.low;
+    const stats=node('div','','game-stats');
+    for(const [name,value] of [['FPS medios',pick.average],[lab.low,pick.low]]){
+      const stat=node('div');
+      stat.append(node('strong',fps(value)),node('span',name));
+      stats.append(stat);
+    }
+    answer.dataset.reached=String(reached);
+    const outcome=goal==='max'?(reached?'Mayor rendimiento medido según '+label+'.':
+      'A '+fps(options.at(-1)[metric]-pick[metric])+' FPS del máximo en '+label+'.'):reached?
+      'Objetivo de '+goal+' FPS alcanzado en '+(multi?'todos los juegos.':'la prueba.'):
+      'Faltan '+fps(goal-pick[metric])+' FPS para llegar a '+goal+' FPS.';
+    answer.replaceChildren(node('h3',pick.model+' · '+resolution),stats,node('strong',outcome),
+      node('p',multi?'Cada cifra muestra el valor más bajo entre los juegos elegidos. La selección se basa en '+label+'.':
+        manual?'Resultados de la gráfica elegida.':goal==='max'||!reached?'Mejor resultado entre las gráficas comparadas.':'Resultado más cercano al objetivo entre los que lo alcanzan.'));
+    if(limited){
+      const reason=manual?'Selección manual.':goal!=='max'&&reached?'El menor coste entre los que alcanzan el objetivo.':'El mayor rendimiento dentro del presupuesto.';
+      answer.querySelector('p').textContent=reason+(multi?' Cada cifra corresponde al peor resultado entre los juegos.':'');
+      answer.append(node('p','Total personal de '+eur.format(pick.cents/100)+' · Quedan '+eur.format((limit-pick.cents)/100)+'.'));
+    }
+    showGameEvidence(pick,lab,metric,goal);
+    renderGamingParts(pick.build,['Sin conflictos básicos. Revisa la BIOS antes de comprar.',...pick.warnings].join(' '));
+    const peak=options.at(-1)[metric];
+    const chart=$('#game-chart');
+    chart.replaceChildren(node('p',label+' · '+resolution+(multi?' · Peor resultado por gráfica':' · '+pick.results[0].profile[1])));
+    for(const row of [...options].reverse()){
+      const line=node('div','',row===pick?'game-line game-pick':'game-line');
+      const bar=node('span');
+      bar.style.width=(100*row[metric]/peak)+'%';
+      line.append(node('span',row.model),bar,node('strong',fps(row[metric])));
+      chart.append(line);
+    }
+  }
+  function updateGameProfiles(){
+    const previous=gameProfile.selectedOptions[0]?.dataset.resolution;
+    gameProfile.replaceChildren(...games[gameTitle.selectedIndex].profiles.map(([resolution,quality],i)=>{
+      const option=node('option',resolution+' · '+quality);
+      option.value=String(i);
+      option.dataset.resolution=resolution;
+      return option;
+    }));
+    gameProfile.selectedIndex=Math.max(0,[...gameProfile.options].findIndex(x=>x.dataset.resolution===previous));
+    updateCompanions();
+  }
+  $('#game-count').textContent=games.length+' juegos';
+  gameTitle.replaceChildren(...games.map(game=>node('option',game.name)));
+  gameTitle.addEventListener('change',updateGameProfiles);
+  gameProfile.addEventListener('change',updateCompanions);
+  for(const select of extraSelects)select.addEventListener('change',syncCompanions);
+  for(const select of [gameMetric,gameTarget,$('#game-gpu')])select.addEventListener('change',showGame);
+  gameApply.addEventListener('click',()=>{
+    if(!gamingBuild||gameApply.disabled)return;
+    const previous={...chosen};
+    if(!setSelection({...gamingBuild}))return;
+    beforeGaming=previous;
+    gameUndo.hidden=false;
+    gameStatus.textContent='Montaje aplicado. Puedes revisarlo en Piezas de mi PC.';
+    gameUndo.focus({preventScroll:true});
+  });
+  gameUndo.addEventListener('click',()=>{
+    if(!beforeGaming)return;
+    if(!setSelection(beforeGaming))return;
+    gameStatus.textContent='Montaje anterior recuperado.';
+    (gameApply.disabled?($('#cpu-controls').hidden?gameTitle:cpuGame):gameApply).focus({preventScroll:true});
+  });
+  updateGameProfiles();
   if(sharedCompare){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);
@@ -2367,3 +2754,210 @@ function setupRealCatalog(){
   }
 }
 setupRealCatalog();
+
+function setupUpgrade(products,budget,partName,current,select,icon){
+  const panel=$('#upgrade'),field=name=>$('#upgrade-'+name);
+  const locks=new Set();
+  let original=null,applied=null;
+
+  function reveal(){
+    panel.hidden=false;
+    field('back').hidden=false;
+    field('open').setAttribute('aria-expanded','true');
+    field('title').focus();
+    panel.scrollIntoView?.({block:'start'});
+  }
+  function allows(next){
+    const blocked=[...locks].filter(type=>original[type]!==next[type]);
+    if(!blocked.length)return true;
+    field('alert').textContent='Cambio cancelado. Desmarca «Conservar» para cambiar: '+blocked.map(type=>categories[type]).join(', ')+'.';
+    reveal();
+    return false;
+  }
+  const goal=field('goal'),profile=field('profile');
+  let profiles=[],lastGpu;
+  function suggest(){
+    const build=current(),out=field('options');
+    out.replaceChildren();
+    const gpu=goal.value==='fps'||goal.value==='power';
+    if(gpu&&lastGpu!==build.gpu){
+      lastGpu=build.gpu;
+      profiles=upgradeProfiles(build.gpu);
+      profile.replaceChildren(...profiles.map(({game,resolution,quality})=>
+        node('option',game.name+' · '+resolution+' · '+quality+' · '+labs[game.lab].name+' '+game.date)));
+    }
+    field('test').hidden=!gpu||!profiles.length;
+    if(!goal.value)return;
+    const trial=gpu?profiles[profile.selectedIndex]:null;
+    const {options,message}=upgradeSuggestions(build,locks,goal.value,trial);
+    if(goal.value==='ssd')out.append(node('p','Mismo formato y al menos un 25 % más de capacidad.'));
+    if(trial){
+      const {game}=trial;
+      const link=node('a',labs[game.lab].name+' · '+game.date);
+      link.href=game.url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      out.append(node('strong',game.name+' · '+trial.resolution+' · '+trial.quality));
+      const note=node('p','FPS medios medidos con '+partName(products.get(game.cpu))+
+        '. Tu equipo y la variante de gráfica pueden dar otros resultados. ');
+      note.append(link);
+      out.append(note);
+    }
+    if(message){out.append(node('p',message));return;}
+    if(goal.value==='power')out.append(node('p','Iguala o supera los FPS de esta prueba con menor TDP. El ahorro eléctrico real puede variar.'));
+    out.append(node('p','Sustituciones sin conflictos detectados. Revisa los avisos antes de aplicar.'));
+    const cards=node('div','','upgrade-cards');
+    out.append(cards);
+    for(const {part,before,after,warnings,next} of options){
+      const row=node('div','','upgrade-row'),info=node('div');
+      info.append(node('strong',partName(part)));
+      const format=n=>n.toLocaleString('es-ES');
+      const values=node('div','','upgrade-values');
+      const unit=gpu?' FPS':' GB';
+      values.append(node('span',format(before)+unit),' → ',node('b',format(after)+unit));
+      info.append(values);
+      if(gpu)info.append(node('small','TDP '+products.get(build.gpu).spec.tdpW+' W → '+part.spec.tdpW+' W'));
+      if(warnings.length){
+        const details=node('details');
+        details.append(node('summary','Avisos del montaje: '+warnings.length));
+        for(const warning of warnings)details.append(node('p',warning));
+        info.append(details);
+      }
+      const button=node('button','Probar','button muted');
+      button.type='button';
+      button.setAttribute('aria-label','Probar '+partName(part));
+      button.onclick=()=>{
+        goal.value='';
+        if(select(next)){
+          field('result').focus();
+          field('result').scrollIntoView?.({block:'center'});
+        }
+      };
+      row.append(info,button);
+      cards.append(row);
+    }
+  }
+  goal.onchange=profile.onchange=suggest;
+  function metrics(build){
+    const {game,idle,partial}=buildPower(build,products);
+    const {issues,warnings}=realChecks(build);
+    return (game?game+' W jugando y '+idle+' W en reposo'+(partial?' (datos incompletos)':''):'Consumo pendiente')+
+      ' · Conflictos: '+issues.length+' · Avisos: '+warnings.length;
+  }
+  function cost(){
+    if(!original)return;
+    const next=current();
+    const amounts=Object.keys(categories).filter(type=>original[type]!==next[type]&&products.has(next[type]))
+      .map(type=>budget.amountFor(next[type]));
+    const missing=amounts.filter(value=>value==null).length;
+    field('price').textContent=!amounts.length?'':missing?
+      'Coste pendiente. Piezas nuevas sin importe en Mi presupuesto: '+missing+'.':
+      'Piezas nuevas según Mi presupuesto: '+money(amounts.reduce((sum,value)=>sum+value,0))+' sin portes.';
+  }
+  function refresh(){
+    if(panel.hidden)return;
+    const next=current();
+    const types=Object.keys(categories);
+    const changed=types.filter(type=>next[type]!==original?.[type]);
+    const used=types.filter(type=>products.has(next[type]));
+    field('alert').textContent='';
+    field('advice').hidden=!original||!!applied;
+    if(!field('advice').hidden)suggest();
+    field('start').hidden=!!original;
+    field('start').disabled=!used.length;
+    field('apply').hidden=!original||!!applied;
+    field('apply').disabled=!changed.length||!used.length;
+    field('restore').hidden=!applied;
+    field('close').textContent=original&&!applied?'Descartar propuesta':'Cerrar';
+    field('guide').textContent=!original?
+      'Elige tus piezas o carga un montaje guardado. Usa esa selección como punto de partida para comparar mejoras.':
+      applied?'Mejoras aplicadas. Puedes recuperar el original hasta cerrar este panel o recargar.':
+      'Marca «Conservar» para bloquear piezas. Al recargar se descarta la propuesta y se mantienen los importes personales.';
+    field('rows').replaceChildren();
+    field('price').textContent='';
+    if(!original){
+      field('result').textContent='Piezas seleccionadas: '+used.length+' de '+types.length;
+      return;
+    }
+    for(const type of types){
+      const before=products.get(original[type]),after=products.get(next[type]);
+      if(!before&&!after)continue;
+      const row=node('div','','upgrade-row');
+      const info=node('div');
+      const heading=node('strong',categories[type]);
+      heading.prepend(icon(type));
+      info.append(heading);
+      row.classList.toggle('is-changed',before!==after);
+      if(before===after)info.append(node('span',partName(before)));
+      else info.append(node('span','Antes: '+partName(before)),node('b','Ahora: '+partName(after)));
+      row.append(info);
+      if(!applied){
+        const change=node('button','Cambiar','button muted');
+        change.type='button';
+        change.setAttribute('aria-label','Cambiar '+categories[type]);
+        change.disabled=locks.has(type);
+        change.onclick=()=>$('#real-slot-'+type).click();
+        row.append(change);
+      }
+      if(!applied&&before===after){
+        const label=node('label','Conservar');
+        const box=node('input');
+        box.type='checkbox';
+        box.checked=locks.has(type);
+        box.setAttribute('aria-label','Conservar '+categories[type]);
+        box.onchange=()=>{
+          if(box.checked)locks.add(type);else locks.delete(type);
+          row.querySelector('button').disabled=box.checked;
+          suggest();
+          field('alert').textContent='';
+        };
+        label.prepend(box);
+        row.append(label);
+      }else if(!applied&&before){
+        const revert=node('button','Restaurar','button muted');
+        revert.type='button';
+        revert.onclick=()=>{select({...current(),[type]:original[type]});field('title').focus();};
+        row.append(revert);
+      }
+      field('rows').append(row);
+    }
+    const comparison=node('div','','upgrade-comparison');
+    for(const [title,build] of [['Antes',original],['Ahora',next]]){
+      const card=node('div');
+      card.append(node('strong',title+': '),metrics(build));
+      comparison.append(card,'\n');
+    }
+    field('result').replaceChildren(
+      node('strong','Cambios: '+changed.length+' · Piezas reutilizadas: '+used.filter(type=>original[type]===next[type]).length),
+      comparison,node('small','Consumo estimado. Consulta los detalles en Consumo eléctrico.'));
+    cost();
+  }
+  function close(){
+    original=applied=null;
+    goal.value='';
+    locks.clear();
+    panel.hidden=true;
+    field('back').hidden=true;
+    field('open').setAttribute('aria-expanded','false');
+    field('open').focus();
+  }
+  field('back').onclick=reveal;
+  field('open').onclick=()=>{reveal();refresh();};
+  field('start').onclick=()=>{original={...current()};refresh();reveal();};
+  field('apply').onclick=()=>{
+    locks.clear();
+    applied={...current()};
+    select(applied);
+    reveal();
+  };
+  function restore(){
+    const saved=original;
+    close();
+    select(saved);
+  }
+  field('restore').onclick=restore;
+  field('close').onclick=()=>original&&!applied?restore():close();
+  $('#personal-budget').addEventListener('input',cost);
+  $('#personal-clear').addEventListener('click',cost);
+  return {allows,refresh,get drafting(){return !!original&&!applied;}};
+}

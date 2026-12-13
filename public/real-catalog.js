@@ -1,10 +1,10 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.14';
-import gpuData from './real-gpu-data.js?v=3.14';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.14';
-import enclosureData from './real-enclosure-data.js?v=3.14';
-import {realImages} from './real-image-data.js?v=3.14';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.14';
+import cpuData from './real-cpu-data.js?v=3.22';
+import gpuData from './real-gpu-data.js?v=3.22';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.22';
+import enclosureData from './real-enclosure-data.js?v=3.22';
+import {realImages} from './real-image-data.js?v=3.22';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.22';
 export const realCheckedOn='2026-12-08';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -546,7 +546,7 @@ const storageFilters={
   'sata-35':format=>format==='SATA 3.5'
 };
 const gpuConnectorFilters=new Set(['none','6-pin','8-pin','8+6-pin','2x8-pin','3x8-pin','16-pin','unknown']);
-function nominalStorageGb(part){
+export function nominalStorageGb(part){
   const value=part.spec?.capacity;
   if(typeof value!=='string')return null;
   const parsed=/^(\d+(?:[.,]\d+)?)\s*(GB|TB)$/i.exec(value.trim());
@@ -582,7 +582,10 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   const phrase=normalize(query).trim(), needle=compact(phrase);
   const terms=phrase.split(/\s+/).filter(Boolean);
   const bounds=Object.hasOwn(realEras,era)?realEras[era]:null;
+  // Una secuencia numérica del SKU puede coincidir con otra GPU.
+  const gpuQuery=/^(?:rtx|gtx|rx)\s*\d{3,4}$/.test(phrase);
   const candidates=realProducts.filter(p=>
+    (!gpuQuery||p.type!=='gpu'||searchIndex.get(p.id).model.includes(needle))&&
     (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&(!storageMatch||storageMatch(p.spec?.storage))&&
     (minCapacity===null||(nominalStorageGb(p)??0)>=minCapacity)&&
     (minWatts===null||(Number.isFinite(p.spec?.watts)&&p.spec.watts>=minWatts))&&
@@ -722,4 +725,52 @@ export function previewPartChange(selection,id,current=realChecks(selection)){
     warnings:after.warnings,
     incomplete:after.count<realBuildTypes.length
   };
+}
+
+// Group only filtered results. Family labels never replace product IDs or specifications.
+function familyName({type,brand,model,spec}){
+  if(type==='gpu'){
+    const chip=model.match(/\b(RTX|GTX|GT|RX|Arc)\s*([AB]?\d{3,4})(\s*(?:XTX|XT|GRE|Ti(?:\s*SUPER)?|SUPER))?\b/i);
+    if(chip){
+      const series=chip[1].toUpperCase();
+      const line=series==='RX'?'AMD Radeon RX':series==='ARC'?'Intel Arc':'NVIDIA GeForce '+series;
+      const suffix=(chip[3]||'').trim().toUpperCase().replace(/^TI\s*/,'Ti ').trim();
+      return [line,chip[2].toUpperCase(),suffix].filter(Boolean).join(' ');
+    }
+  }
+  let name=model;
+  switch(type){
+    case 'cpu':
+      name=model.replace(/(\d{3,5})(?:KF|K|F|T|KS|X3D|XT|X|G|GE)$/i,'$1');
+      break;
+    case 'board':
+      name=model.replace(/\s*\(rev\. [^)]+\)$/i,'').replace(/\s+(?:WIFI|WI-FI)(?:6E?|7)?$/i,'');
+      break;
+    case 'ram':
+      name=model.replace(/\s+\d+\s*GB\b.*/i,'');
+      if(name!==model && spec.memory && !name.includes(spec.memory))name+=' '+spec.memory;
+      break;
+    case 'ssd':
+      name=model.replace(/\s+\d+(?:[.,]\d+)?\s*(?:TB|GB)\b/i,'');
+      break;
+    case 'psu':
+      name=model.replace(new RegExp(spec.watts+'(?:\\s*W)?(?!\\d)','i'),'').replace(/-($| )/,'$1');
+      break;
+    case 'case':
+    case 'cooler':
+      name=model.replace(/\s+(?:negr[oa]|blanc[oa]|black|white)\b/i,'');
+      break;
+  }
+  return brand+' '+(name.trim().replace(/ +/g,' ')||model);
+}
+
+export function groupRealFamilies(parts){
+  const families=new Map();
+  for(const part of parts){
+    const name=familyName(part);
+    const key=part.type+':'+name.toLowerCase();
+    if(!families.has(key))families.set(key,{key,name,type:part.type,variants:[]});
+    families.get(key).variants.push(part);
+  }
+  return [...families.values()];
 }

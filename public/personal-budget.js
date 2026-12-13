@@ -45,3 +45,36 @@ export function previewAmount(selection,type,id,amount,budget){
   const projected=estimate({...selection,[type]:id},{...budget,amounts});
   return {...projected,difference:valid(previous)&&amount!==null?amount-previous:null};
 }
+
+// Centésimas de W y de hora, millonésimas de €/kWh. Redondeo al final.
+export function monthlyEnergy(watts,hours,rate){
+  const power=parseAmount(watts),time=parseAmount(hours);
+  if(Number.isNaN(power))return {error:'watts'};
+  if(Number.isNaN(time)||time>2400)return {error:'hours'};
+  if(power===null||time===null)return {};
+  const units=power*time*30;
+  const kWh=units/1e7;
+  if(!rate.trim())return {kWh};
+  const match=/^(\d{1,3})(?:[,.](\d{1,6}))?$/.exec(rate.trim());
+  if(!match)return {kWh,error:'rate'};
+  const micro=Number(match[1])*1e6+Number((match[2]??'').padEnd(6,'0'));
+  return {kWh,cents:Number((BigInt(units)*BigInt(micro)+50000000000n)/100000000000n)};
+}
+
+// Escenarios orientativos de potencia continua. Solo la lectura de pared incluye pérdidas.
+export function buildPower(selection,products){
+  const spec=type=>products.get(selection[type])?.spec;
+  const cpu=spec('cpu')?.tdpW,gpu=spec('gpu'),psu=spec('psu')?.watts;
+  const recommended=gpu?.psuRecommended??gpu?.psuMin;
+  const supply={recommended,margin:psu&&recommended?psu-recommended:null};
+  if(!(cpu>0&&gpu?.tdpW>0))return supply;
+
+  const modules=spec('ram')?.moduleCount??2;
+  const cooling=spec('cooler')?.radiatorClass?10:3;
+  const gameParts={cpu:Math.round(cpu*0.65),gpu:Math.round(gpu.tdpW*0.9),
+    board:30,ram:modules*3,ssd:5,cooler:cooling};
+  const gameDC=Object.values(gameParts).reduce((sum,w)=>sum+w,0);
+  const idleDC=cpu*0.1+gpu.tdpW*0.05+18+modules+1+cooling/2;
+  return {...supply,gameParts,game:Math.round(gameDC/0.9),idle:Math.round(idleDC/0.85),
+    partial:['board','ram','ssd','cooler'].some(type=>!spec(type))||!spec('ram')?.moduleCount};
+}
