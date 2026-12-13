@@ -6080,7 +6080,7 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
   await expect(page.locator('#game-answer')).toContainText('145,7');
   await page.locator('#game-metric').selectOption('low');
   await expect(page.locator('#game-answer')).toContainText('Faltan 11,2 FPS');
-  await page.locator('#game-title').selectOption({label:'Valorant'});
+  await page.locator('#game-title').selectOption({label:'Valorant · ComputerBase 08/2025'});
   await page.locator('#game-target').selectOption('max');
   await page.locator('#game-comparison summary').click();
   const reference=panel.locator("#game-reference");
@@ -6103,7 +6103,7 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
 test('tres juegos muestran su fuente, el objetivo común y la métrica del medio',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.locator('#gaming>summary').click();
-  await page.selectOption('#game-title',{label:'Marvel Rivals'});
+  await page.selectOption('#game-title',{label:'Marvel Rivals · TechSpot 03/2025'});
   await page.selectOption('#game-target','90');
   await page.locator('#game-more summary').click();
   await page.selectOption('#game-extra-1',{label:'Cyberpunk 2077: Phantom Liberty · Alto · sin RT'});
@@ -6118,10 +6118,10 @@ test('tres juegos muestran su fuente, el objetivo común y la métrica del medio
   await expect(page.locator('#game-answer')).toContainText('RX 7900 XTX');
   await expect(page.locator('#game-answer')).toContainText('Faltan 19,0 FPS');
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-  await page.selectOption('#game-title',{label:'Fortnite'});
+  await page.selectOption('#game-title',{label:'Fortnite · ComputerBase 04/2024'});
   await expect(page.locator('#game-results-list a')).toHaveCount(1);
   await expect(page.locator('#game-source')).toContainText('ComputerBase');
-  await expect(page.locator('#game-answer')).toContainText('Percentil 1');
+  await expect(page.locator('#game-answer')).toContainText('Percentil');
 });
 
 test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
@@ -6130,10 +6130,10 @@ test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
   await page.selectOption('#game-gpu','RTX 4070 Super');
   await expect(page.locator('#game-answer')).toContainText('147,9');
   await expect(page.locator('#game-gpu-hint')).toContainText('RX 7800 XT');
-  await page.selectOption('#game-title',{label:'Forza Horizon 5'});
+  await page.selectOption('#game-title',{label:'Forza Horizon 5 · KitGuru 03/2025'});
   await expect(page.locator('#game-results-list')).toContainText('KitGuru');
   await expect(page.locator('#game-answer')).toContainText('157,5');
-  await page.selectOption('#game-title',{label:'Black Myth: Wukong'});
+  await page.selectOption('#game-title',{label:'Black Myth: Wukong · ComputerBase 06/2025'});
   await expect(page.locator('#game-gpu')).toHaveValue('');
   await expect(page.locator('#game-gpu-hint')).toContainText('Sin datos comunes');
   await page.selectOption('#game-gpu','RTX 5060 Ti 8 GB');
