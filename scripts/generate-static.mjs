@@ -4,11 +4,12 @@
 // Las fichas reutilizan las mismas filas de especificaciones que las
 // tarjetas del configurador para que ambas digan lo mismo. No se publica
 // ningún precio ni disponibilidad: solo datos verificados del catálogo y
-// el enlace de búsqueda de afiliado de Amazon.
+// el enlace de afiliado de Amazon (directo al ASIN verificado si lo hay;
+// si no, búsqueda por EAN o marca y modelo, sin afirmar disponibilidad).
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn} from '../public/real-catalog.js';
-import {categories, categorySlugs, partPagePath, amazonSearchUrl} from '../public/builder-common.js';
+import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
 
 const site = 'https://piezaclavepc.es';
 
@@ -24,6 +25,19 @@ export const categoryPages = [
   ['cooler', 'Disipadores'],
 ];
 const pluralByType = new Map(categoryPages);
+
+// Encabezado de la sección de relacionados con concordancia correcta:
+// no todas las categorías son masculinas ni el plural sirve tal cual.
+const relatedHeadingByType = {
+  cpu: 'Otros procesadores',
+  gpu: 'Otras tarjetas gráficas',
+  board: 'Otras placas base',
+  ram: 'Otros módulos de memoria RAM',
+  ssd: 'Otras unidades SSD',
+  psu: 'Otras fuentes de alimentación',
+  case: 'Otras cajas',
+  cooler: 'Otros disipadores',
+};
 
 export const partPath = partPagePath;
 export const categoryPath = (type) => '/' + categorySlugs[type] + '/';
@@ -159,13 +173,24 @@ function breadcrumbLd(items) {
   };
 }
 
-// Meta descripción dentro de lo que Google suele mostrar (~155 caracteres),
-// cortada en límite de palabra para no truncar a mitad.
+// Meta descripción dentro de lo que Google suele mostrar (~155 caracteres).
+// Corte natural: se prefiere el último límite de frase que quepa si deja un
+// texto con sustancia; si no, límite de palabra sin dejar colgando
+// preposiciones, artículos ni conjunciones. Acotar no garantiza que Google
+// no la trunque o la reescriba, pero evita frases cortadas a mitad.
+const danglingWords = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una',
+  'unos', 'unas', 'y', 'o', 'en', 'con', 'para', 'por', 'a', 'al', 'su', 'sus']);
 export function metaDescription(text, max = 155) {
   const clean = String(text).replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+  const window = clean.slice(0, max);
+  const sentenceEnd = Math.max(window.lastIndexOf('. '), window.lastIndexOf('! '), window.lastIndexOf('? '));
+  if (sentenceEnd >= max * 0.6) return window.slice(0, sentenceEnd + 1);
+  let cut = window.slice(0, window.lastIndexOf(' ')).replace(/[\s,;:·\-–—]+$/, '');
+  while (danglingWords.has(cut.split(' ').at(-1)?.toLowerCase())) {
+    cut = cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:·\-–—]+$/, '');
+  }
+  return cut + '…';
 }
 
 export function partPage(part, version, {disambiguate = false, related = []} = {}) {
@@ -192,7 +217,7 @@ export function partPage(part, version, {disambiguate = false, related = []} = {
   if (part.ean?.length === 12) jsonLd.gtin12 = part.ean;
   if (part.image?.src) jsonLd.image = part.image.src;
   const rows = [...realCardRows(part), ...realDetailRows(part)];
-  const amazon = amazonSearchUrl(part);
+  const amazon = amazonAffiliateUrl(part);
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [name, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page">
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="${categoryPath(part.type)}">${plural}</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
@@ -213,7 +238,7 @@ export function partPage(part, version, {disambiguate = false, related = []} = {
         <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(name)} (abre otra pestaña)">Ficha oficial</a>
       </div>
 ${related.length ? `      <section class="static-related" aria-label="Componentes relacionados">
-        <h2>Otros ${plural.toLowerCase()} de ${esc(part.brand)}</h2>
+        <h2>${relatedHeadingByType[part.type]} de ${esc(part.brand)}</h2>
         <ul class="static-list">
 ${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partName(rel))}</a></li>`).join('\n')}
         </ul>
@@ -286,8 +311,56 @@ export function duplicatedTitleIds(products) {
   return new Set([...seen.values()].filter((ids) => ids.length > 1).flat());
 }
 
+// Clave de similitud técnica por categoría: ordenar el grupo marca+categoría
+// por esta clave hace que los vecinos circulares sean modelos parecidos
+// (mismo socket, chip, tipo de memoria...) sin romper el reparto.
+function similarityKey(part) {
+  const spec = part.spec ?? {};
+  switch (part.type) {
+    case 'cpu': return spec.socket ?? '';
+    case 'gpu': {
+      const chip = /\b(RTX|RX|Arc)\s*([A-Z]?\d{3,4})/i.exec(part.model);
+      return chip ? (chip[1] + ' ' + chip[2]).toUpperCase() : '';
+    }
+    case 'board': return spec.socket ?? '';
+    case 'ram': return spec.memory ?? '';
+    case 'ssd': return spec.storage ?? '';
+    case 'psu': return spec.form ?? '';
+    case 'case': return spec.forms?.[0] ?? '';
+    case 'cooler': return spec.sockets?.[0] ?? '';
+    default: return '';
+  }
+}
+
+// Relacionados de cada ficha: los 8 siguientes de su grupo marca+categoría
+// en orden circular (ordenado por similitud y modelo). Así cada ficha de un
+// grupo grande recibe exactamente 8 enlaces entrantes, en vez de concentrar
+// todos en los primeros modelos alfabéticos y dejar el resto a cero.
+export function relatedByPartId(products, count = 8) {
+  const groups = new Map();
+  for (const part of products) {
+    const key = part.brand + '|' + part.type;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(part);
+  }
+  const related = new Map();
+  for (const group of groups.values()) {
+    const ordered = [...group].sort((a, b) =>
+      similarityKey(a).localeCompare(similarityKey(b), 'es')
+      || a.model.localeCompare(b.model, 'es')
+      || a.id.localeCompare(b.id));
+    const take = Math.min(count, ordered.length - 1);
+    ordered.forEach((part, index) => {
+      related.set(part.id, Array.from({length: take},
+        (_, offset) => ordered[(index + offset + 1) % ordered.length]));
+    });
+  }
+  return related;
+}
+
 export async function generateStatic({outDir, products = realProducts, today, version}) {
   const duplicatedTitles = duplicatedTitleIds(products);
+  const relatedMap = relatedByPartId(products);
   const byType = new Map(categoryPages.map(([type]) => [type, []]));
   for (const part of products) byType.get(part.type)?.push(part);
   let pages = 0;
@@ -300,10 +373,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     for (const part of byType.get(type)) {
       const partDir = new URL(part.id + '/', dir);
       await mkdir(partDir, {recursive: true});
-      const related = byType.get(type)
-        .filter((other) => other.brand === part.brand && other.id !== part.id)
-        .sort((a, b) => a.model.localeCompare(b.model, 'es'))
-        .slice(0, 8);
+      const related = relatedMap.get(part.id) ?? [];
       await writeFile(new URL('index.html', partDir),
         partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related}));
       pages++;

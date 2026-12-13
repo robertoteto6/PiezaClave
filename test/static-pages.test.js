@@ -120,3 +120,65 @@ test('la ficha enlaza componentes relacionados de la misma marca', () => {
   assert.ok(html.includes('static-related'));
   for (const rel of related) assert.ok(html.includes(`href="${partPath(rel)}"`), rel.id);
 });
+
+test('el enlazado interno circular reparte los enlaces entrantes', async () => {
+  const {relatedByPartId} = await import('../scripts/generate-static.mjs');
+  const related = relatedByPartId(realProducts);
+  const inbound = new Map(realProducts.map((part) => [part.id, 0]));
+  for (const list of related.values()) {
+    assert.ok(list.length <= 8);
+    for (const rel of list) inbound.set(rel.id, inbound.get(rel.id) + 1);
+  }
+  // En grupos grandes cada ficha recibe exactamente 8: ni concentración en
+  // los primeros modelos ni fichas sin ningún enlace relacionado.
+  const groupSizes = new Map();
+  for (const part of realProducts) {
+    const key = part.brand + '|' + part.type;
+    groupSizes.set(key, (groupSizes.get(key) ?? 0) + 1);
+  }
+  for (const part of realProducts) {
+    if (groupSizes.get(part.brand + '|' + part.type) > 8) {
+      assert.equal(inbound.get(part.id), 8, part.id);
+    }
+    assert.ok(!related.get(part.id).some((rel) => rel.id === part.id), 'sin autoenlace: ' + part.id);
+  }
+});
+
+test('la ficha con ASIN verificado enlaza directo a Amazon y sin ASIN busca', () => {
+  const withAsin = realProducts.find((part) => part.id === 'ryzen-7600');
+  assert.ok(partPage(withAsin, '3.11').includes('https://www.amazon.es/dp/B0BMQJWBDM?tag=piezaclave-21'));
+  const withoutAsin = realProducts.find((part) => part.ean && part.id !== 'ryzen-7600'
+    && !partPage(part, '3.11').includes('/dp/'));
+  assert.ok(withoutAsin, 'hay fichas sin ASIN');
+  assert.ok(partPage(withoutAsin, '3.11').includes('https://www.amazon.es/s?k='));
+});
+
+test('la categoría lleva BreadcrumbList y el encabezado de relacionados concuerda', async () => {
+  const {categoryPage} = await import('../scripts/generate-static.mjs');
+  const gpu = realProducts.filter((part) => part.type === 'gpu');
+  const html = categoryPage('gpu', gpu, '3.11');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.ok(breadcrumb, 'BreadcrumbList en categoría');
+  assert.equal(breadcrumb.itemListElement.length, 2);
+  assert.equal(breadcrumb.itemListElement[1].item, 'https://piezaclavepc.es/tarjetas-graficas/');
+  const part = gpu.find((item) => item.brand === 'ASUS');
+  const related = gpu.filter((other) => other.brand === 'ASUS' && other.id !== part.id).slice(0, 8);
+  assert.ok(partPage(part, '3.11', {related}).includes('<h2>Otras tarjetas gráficas de ASUS</h2>'));
+  const board = realProducts.find((item) => item.type === 'board' && item.brand === 'MSI');
+  const boardRelated = realProducts
+    .filter((other) => other.type === 'board' && other.brand === 'MSI' && other.id !== board.id).slice(0, 8);
+  assert.ok(partPage(board, '3.11', {related: boardRelated}).includes('<h2>Otras placas base de MSI</h2>'));
+});
+
+test('la meta descripción corta en límite de frase y no deja palabras colgando', async () => {
+  const {metaDescription} = await import('../scripts/generate-static.mjs');
+  const bySentence = metaDescription('Nombre (REF): especificaciones verificadas. '
+    + 'Resumen con datos del fabricante y detalle suficiente para la ficha. '
+    + 'Compáralo y añádelo a tu montaje en PiezaClave con el resto del catálogo.');
+  assert.ok(bySentence.length <= 155);
+  assert.ok(bySentence.endsWith('.'), bySentence);
+  const long = metaDescription('Palabra '.repeat(30) + 'de la ficha');
+  assert.ok(long.length <= 155);
+  assert.ok(!/\b(de|la|el|y|en|con)…$/.test(long), long);
+});
