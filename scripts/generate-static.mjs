@@ -4,11 +4,11 @@
 // Las fichas reutilizan las mismas filas de especificaciones que las
 // tarjetas del configurador para que ambas digan lo mismo. No se publica
 // ningún precio ni disponibilidad: solo datos verificados del catálogo y
-// el enlace de afiliado de Amazon.
+// el enlace de búsqueda de afiliado de Amazon.
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn} from '../public/real-catalog.js';
-import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
+import {categories, categorySlugs, partPagePath, amazonSearchUrl} from '../public/builder-common.js';
 
 const site = 'https://piezaclavepc.es';
 
@@ -69,7 +69,7 @@ const disclosure = 'PiezaClave es participante del Programa de Afiliados de Amaz
 
 const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.';
 
-function head({title, description, path, jsonLd, version, image}) {
+function head({title, description, path, jsonLd, version, image, ogType = 'website'}) {
   const url = site + path;
   return `<!doctype html>
 <html lang="es">
@@ -88,7 +88,7 @@ function head({title, description, path, jsonLd, version, image}) {
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${ogType}">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="PiezaClave">
   <meta property="og:title" content="${esc(title)}">
@@ -144,7 +144,31 @@ function specRowsHtml(rows) {
   ).join('\n          ');
 }
 
-export function partPage(part, version, {disambiguate = false} = {}) {
+// Migas de pan estructuradas: ayudan a Google a mostrar la ruta
+// Inicio > Categoría > Ficha en el resultado de búsqueda.
+function breadcrumbLd(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, path], index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: site + path,
+    })),
+  };
+}
+
+// Meta descripción dentro de lo que Google suele mostrar (~155 caracteres),
+// cortada en límite de palabra para no truncar a mitad.
+export function metaDescription(text, max = 155) {
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+
+export function partPage(part, version, {disambiguate = false, related = []} = {}) {
   const name = partName(part);
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
@@ -152,8 +176,8 @@ export function partPage(part, version, {disambiguate = false} = {}) {
   const title = disambiguate
     ? `${name} (${part.reference}) — ${category} | PiezaClave`
     : `${name} — ${category} | PiezaClave`;
-  const description = `${name} (${part.reference}): especificaciones verificadas. ${part.summary ?? ''} Compáralo y añádelo a tu montaje en PiezaClave.`
-    .replace(/\s+/g, ' ').slice(0, 300);
+  const description = metaDescription(
+    `${name} (${part.reference}): especificaciones verificadas. ${part.summary ?? ''} Compáralo y añádelo a tu montaje en PiezaClave.`);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -168,9 +192,9 @@ export function partPage(part, version, {disambiguate = false} = {}) {
   if (part.ean?.length === 12) jsonLd.gtin12 = part.ean;
   if (part.image?.src) jsonLd.image = part.image.src;
   const rows = [...realCardRows(part), ...realDetailRows(part)];
-  const amazon = amazonAffiliateUrl(part);
+  const amazon = amazonSearchUrl(part);
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
-  return head({title, description, path, jsonLd, version, image: part.image?.src}) + `    <main class="static-page">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [name, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page">
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="${categoryPath(part.type)}">${plural}</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
       <p class="static-kicker">${esc(category)}</p>
       <h1>${esc(name)}</h1>
@@ -185,10 +209,16 @@ export function partPage(part, version, {disambiguate = false} = {}) {
       </div>
       <div class="static-actions">
         <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
-        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${amazon.includes("/dp/") ? "Ver" : "Buscar"} ${esc(name)} en Amazon, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
+        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Buscar ${esc(name)} en Amazon, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
         <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(name)} (abre otra pestaña)">Ficha oficial</a>
       </div>
-      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante.</p>
+${related.length ? `      <section class="static-related" aria-label="Componentes relacionados">
+        <h2>Otros ${plural.toLowerCase()} de ${esc(part.brand)}</h2>
+        <ul class="static-list">
+${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partName(rel))}</a></li>`).join('\n')}
+        </ul>
+      </section>
+` : ''}      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante.</p>
     </main>
 ` + foot(version);
 }
@@ -224,7 +254,7 @@ export function categoryPage(type, parts, version) {
         </ul>
       </section>`;
   }).join('\n');
-  return head({title, description, path, jsonLd, version}) + `    <main class="static-page">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]])], version}) + `    <main class="static-page">
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">${plural}</span></nav>
       <h1>${plural}</h1>
       <p class="static-summary">${parts.length} modelos documentados con especificaciones verificadas contra la ficha oficial del fabricante. Elige uno para ver su ficha completa o <a href="/#catalogo-real">explora el catálogo</a> para compararlos.</p>
@@ -270,8 +300,12 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     for (const part of byType.get(type)) {
       const partDir = new URL(part.id + '/', dir);
       await mkdir(partDir, {recursive: true});
+      const related = byType.get(type)
+        .filter((other) => other.brand === part.brand && other.id !== part.id)
+        .sort((a, b) => a.model.localeCompare(b.model, 'es'))
+        .slice(0, 8);
       await writeFile(new URL('index.html', partDir),
-        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id)}));
+        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related}));
       pages++;
     }
   }

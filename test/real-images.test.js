@@ -37,7 +37,8 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
   assert.ok(html.includes('width="1200" height="900"'), 'dimensiones reservadas');
   assert.ok(html.includes('onerror="this.remove()"'), 'si el CDN falla, sin hueco roto');
   assert.ok(html.includes('Database Right data-sheet'), 'crédito de Icecat en el pie');
-  const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
   assert.equal(jsonLd.image, part.image.src);
   assert.equal(jsonLd.offers, undefined, 'sin precio ni disponibilidad inventados');
 });

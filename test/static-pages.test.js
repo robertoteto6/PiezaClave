@@ -22,8 +22,9 @@ test('la ficha estática lleva canonical, especificaciones, aviso y datos estruc
   assert.ok(html.includes('tag=piezaclave-21'), 'enlace de afiliado con el ID');
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'enlace patrocinado');
   assert.ok(html.includes(`/?pieza=${part.id}#catalogo-real`), 'CTA al configurador');
-  const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(jsonLd['@type'], 'Product');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
+  assert.ok(jsonLd, 'Product en los datos estructurados');
   assert.equal(jsonLd.mpn, part.reference);
   assert.equal(jsonLd.gtin13, part.ean);
   assert.equal(jsonLd.offers, undefined, 'sin precio ni disponibilidad inventados');
@@ -95,4 +96,27 @@ test('el lastmod del sitemap no cambia en cada despliegue', () => {
   const ficha = xml.match(new RegExp('<loc>https://piezaclavepc\\.es/tarjetas-graficas/[^<]+</loc><lastmod>([^<]+)</lastmod>'));
   assert.ok(ficha);
   assert.notEqual(ficha[1], '2026-12-12');
+});
+
+test('la ficha lleva BreadcrumbList, og:type product y descripción acotada', () => {
+  const part = realProducts.find((p) => p.ean?.length === 13);
+  const html = partPage(part, '3.11');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.ok(breadcrumb, 'BreadcrumbList presente');
+  assert.equal(breadcrumb.itemListElement.length, 3);
+  assert.equal(breadcrumb.itemListElement[2].item, `https://piezaclavepc.es${partPath(part)}`);
+  assert.ok(html.includes('<meta property="og:type" content="product">'));
+  const description = html.match(/name="description" content="(.*?)"/)[1];
+  assert.ok(description.length <= 155, 'descripción ≤155: ' + description.length);
+});
+
+test('la ficha enlaza componentes relacionados de la misma marca', () => {
+  const part = realProducts.find((p) => p.brand === 'MSI' && p.type === 'gpu');
+  const related = realProducts
+    .filter((other) => other.brand === part.brand && other.type === part.type && other.id !== part.id)
+    .slice(0, 8);
+  const html = partPage(part, '3.11', {related});
+  assert.ok(html.includes('static-related'));
+  for (const rel of related) assert.ok(html.includes(`href="${partPath(rel)}"`), rel.id);
 });
