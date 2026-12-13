@@ -175,7 +175,7 @@ export function partPage(part, version, {disambiguate = false} = {}) {
       <p class="static-kicker">${esc(category)}</p>
       <h1>${esc(name)}</h1>
       <p class="static-reference">Referencia del fabricante: ${esc(part.reference)}</p>${part.image?.src ? `
-      <img class="static-photo" src="${esc(part.image.src)}" alt="${esc(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+      <img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 600px) 100vw, 520px"` : ''} alt="${esc(name)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       ${part.summary ? `<p class="static-summary">${esc(part.summary)}</p>` : ''}
       <div class="real-card-specs">
         <dl class="real-spec-grid" aria-label="Especificaciones">

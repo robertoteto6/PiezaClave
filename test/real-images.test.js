@@ -14,11 +14,13 @@ test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () 
     const part = byId.get(id);
     assert.ok(part, 'id sin ficha en el catálogo: ' + id);
     assert.equal(image.source, 'icecat', id);
-    for (const url of [image.src, image.thumb]) {
+    for (const url of [image.src, image.thumb, image.medium].filter(Boolean)) {
       assert.match(url, /^https:\/\/images\.icecat\.biz\//, id + ': ' + url);
     }
     assert.deepEqual(part.image, image, id + ': foto adjunta a la ficha');
     assert.ok(part.ean, id + ': la foto se cruzó por EAN verificado');
+    assert.equal(image.ean, part.ean,
+      id + ': el EAN de la foto ya no coincide con el de la ficha; regenerar con scripts/update-icecat-images.mjs');
   }
 });
 
@@ -29,7 +31,11 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
   assert.ok(html.includes(`<meta property="og:image" content="${part.image.src}">`), 'og:image');
   assert.ok(html.includes(`<meta name="twitter:image" content="${part.image.src}">`), 'twitter:image');
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'tarjeta grande');
-  assert.ok(html.includes(`<img class="static-photo" src="${part.image.src}"`), 'foto principal');
+  assert.ok(html.includes('<img class="static-photo"'), 'foto principal');
+  assert.ok(html.includes('loading="eager"'), 'la foto principal no es lazy');
+  assert.ok(html.includes('fetchpriority="high"'), 'prioridad alta');
+  assert.ok(html.includes('width="1200" height="900"'), 'dimensiones reservadas');
+  assert.ok(html.includes('onerror="this.remove()"'), 'si el CDN falla, sin hueco roto');
   assert.ok(html.includes('Database Right data-sheet'), 'crédito de Icecat en el pie');
   const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   assert.equal(jsonLd.image, part.image.src);
@@ -59,7 +65,7 @@ function init(context) {
   return dom;
 }
 
-test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, sin hueco', async (t) => {
+test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcador de categoría; foto rota, marcador', async (t) => {
   const dom = init(t);
   await import('../public/app.js');
   const search = document.querySelector('#real-search');
@@ -76,9 +82,18 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, sin hue
   assert.ok(img, 'foto en la tarjeta');
   assert.match(img.getAttribute('src'), /^https:\/\/images\.icecat\.biz\//);
   assert.equal(img.getAttribute('loading'), 'lazy');
+  assert.equal(img.getAttribute('width'), '400', 'dimensiones reservadas');
   assert.match(img.getAttribute('alt'), /ASUS Dual GeForce RTX 5070/);
+  assert.ok(withPhoto.querySelector('.real-card-photo-area'), 'área de foto 4/3');
+  // Si el CDN de Icecat falla, la foto se retira y aparece el marcador.
+  img.dispatchEvent(new dom.window.Event('error'));
+  assert.equal(withPhoto.querySelector('img'), null, 'foto rota retirada');
+  assert.ok(withPhoto.querySelector('.real-card-photo-placeholder'), 'marcador tras el error');
   const withoutPhoto = cardFor('CP-9020295-EU');
-  assert.equal(withoutPhoto.querySelector('img'), null, 'sin foto no hay hueco');
+  assert.equal(withoutPhoto.querySelector('img'), null, 'sin foto no hay imagen');
+  const placeholder = withoutPhoto.querySelector('.real-card-photo-placeholder');
+  assert.ok(placeholder, 'sin foto hay marcador que alinea la tarjeta');
+  assert.match(placeholder.textContent, /Fuente/);
 });
 
 test('la exportación sin conexión no enlaza imágenes remotas', async () => {
