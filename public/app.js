@@ -1,5 +1,5 @@
 import {cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.22';
-import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentation} from './gaming.js?v=3.22';
+import {upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.22';
 import {setupChangeTrial} from './change-trial.js?v=3.22';
 import {buildPower} from './personal-budget.js?v=3.22';
 import {setupBudget,money} from './budget-view.js?v=3.22';
@@ -2452,8 +2452,7 @@ function setupRealCatalog(){
     const previous=extraSelects.map(select=>select.value===''?null:companions[Number(select.value)]);
     companions=companionProfiles(gameTitle.selectedIndex,gameProfile.selectedIndex);
     $('#game-more').hidden=!companions.length;
-    const lab=labs[games[gameTitle.selectedIndex].lab];
-    gameMetric.options[1].textContent=lab.low;
+    gameMetric.options[1].textContent=metricInfo(games[gameTitle.selectedIndex]).lowLabel;
     const taken=new Set();
     for(const [i,select] of extraSelects.entries()){
       const empty=node('option','Ninguno');
@@ -2490,17 +2489,16 @@ function setupRealCatalog(){
       link.setAttribute('aria-label',game.name+' · prueba de '+lab.name+' (abre otra pestaña)');
       const score=metric==='average'?average:low;
       const state=goal==='max'?'':score>=goal?' · Alcanza el objetivo':' · Por debajo del objetivo';
-      const quality=profile[1].replace('DLSS/TSR',pick.model.startsWith('RTX')?'DLSS':'TSR')
-        .replace('DLSS/FSR',pick.model.startsWith('RTX')?'DLSS':'FSR');
+      const quality=qualityForModel(profile[1],pick.model);
       entry.append(link,node('small',profile[0]+' · '+quality));
-      if(pick.results.length>1)entry.append(node('span',fps(average)+' FPS medios · '+lab.low+' de '+fps(low)+' FPS'+state));
+      if(pick.results.length>1)entry.append(node('span',fps(average)+' FPS medios · '+metricInfo(game).lowLabel+' de '+fps(low)+' FPS'+state));
       results.append(entry);
     }
     const game=pick.results[0].game;
     results.prepend(node('p','Referencia de '+lab.name+' · '+game.date));
-    $('#game-context').textContent=lab.description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones. Los campos «No documentado» no los publica el medio en esta campaña.';
+    $('#game-context').textContent=metricInfo(game).description+' La CPU y el modelo de GPU coinciden con la prueba. El montaje completo puede rendir de otra forma por la memoria, la variante de GPU y las actualizaciones. Los campos «No documentado» no los publica el medio en esta campaña.';
     $('#game-source').textContent=lab.name+' · '+game.date+' · CPU de la prueba: '+partName(realById.get(game.cpu));
-    renderBenchmarkDoc(benchmarkDocumentation(game,pick.results[0].profile));
+    renderBenchmarkDoc(benchmarkDocumentationFor(pick.results,pick.model));
   }
   function renderGamingParts(build,notes){
     gamingBuild=build;
@@ -2667,7 +2665,7 @@ function setupRealCatalog(){
     const plan=limited?budgetPlan(all,limit,totals,goal,metric):all;
     const invalid=costs.querySelector('[aria-invalid=true]');
     limitInput.setAttribute('aria-invalid',String(limited&&!limit));
-    $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':labs[game.lab].low)+
+    $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':metricInfo(game).lowLabel)+
       '. Con límite solo se comparan los PC con importe válido. Deja el límite vacío para comparar todas las gráficas.';
     $('#game-budget-status').textContent=(invalid?'Revisa los importes marcados. Usa números positivos con hasta dos decimales. ':'')+
       (!limited?'':!limit?'Introduce un límite positivo con hasta dos decimales.':
@@ -2698,9 +2696,9 @@ function setupRealCatalog(){
     const reached=goal==='max'?pick[metric]===options.at(-1)[metric]:pick[metric]>=goal;
     const [resolution]=game.profiles[gameProfile.selectedIndex];
     const lab=labs[game.lab], multi=pick.results.length>1;
-    const label=metric==='average'?'FPS medios':lab.low;
+    const label=metric==='average'?'FPS medios':metricInfo(game).lowLabel;
     const stats=node('div','','game-stats');
-    for(const [name,value] of [['FPS medios',pick.average],[lab.low,pick.low]]){
+    for(const [name,value] of [['FPS medios',pick.average],[metricInfo(game).lowLabel,pick.low]]){
       const stat=node('div');
       stat.append(node('strong',fps(value)),node('span',name));
       stats.append(stat);

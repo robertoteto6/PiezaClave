@@ -62,17 +62,42 @@ export function makeBuild(cpu,model){
   return null;
 }
 
-export const labs={
-  cb:{name:'ComputerBase',low:'Percentil',description:'ComputerBase publica FPS medios y un percentil; en estas campañas no define el percentil ni la herramienta de captura.'},
-  kg:{name:'KitGuru',low:'1% low',description:'KitGuru publica la media de las medias y el 1% low (percentil 99) con FrameView, en 3 pasadas por juego.'},
-  ts:{name:'TechSpot',low:'1% low',description:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.'}
-};
+export const labs={cb:{name:'ComputerBase'},kg:{name:'KitGuru'},ts:{name:'TechSpot'}};
+
+// Etiqueta y descripción de la métrica de fluidez según la campaña, no el
+// medio: ComputerBase no define el percentil en sus artículos antiguos pero
+// el parcours 2026 sí publica percentil 1. Sin campaña documentada no se
+// afirma definición alguna.
+export function metricInfo(game){
+  const campaign=campaigns[game?.campaign]??{};
+  return {
+    lowLabel:campaign.lowLabel??'Métrica de fluidez',
+    description:campaign.metricDescription??'La definición de la métrica de fluidez no está documentada en esta campaña.'
+  };
+}
+
+// Método de reescalado que corresponde a la GPU elegida dentro de un perfil
+// con varios métodos documentados («DLSS 4.5/FSR 3.1/XeSS 2», «DLSS/FSR»,
+// «DLSS/TSR»). Si el método del fabricante no consta, se conserva el texto.
+export function qualityForModel(quality,model){
+  const vendor=/^(RTX|GTX)/.test(model??'')?'DLSS':/^RX/.test(model??'')?'FSR':/^Arc/.test(model??'')?'XeSS':null;
+  if(!vendor)return quality;
+  return quality.replace(/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?(?:\/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?)+/g,group=>{
+    const options=group.split('/');
+    // DLSS es imposible fuera de Nvidia: en Arc sin XeSS/TSR documentados
+    // solo queda FSR de los métodos del perfil.
+    return options.find(option=>option.startsWith(vendor))
+      ??options.find(option=>option.startsWith('TSR'))
+      ??(vendor==='XeSS'?options.find(option=>option.startsWith('FSR')):undefined)??group;
+  });
+}
 
 // Filas de documentación de un benchmark: [etiqueta, valor publicado o null].
 // null se muestra como «No documentado»: nunca se infiere de otra campaña.
-export function benchmarkDocumentation(game,profile){
-  const campaign=campaigns[game?.campaign]??{};
-  const doc=game?.doc??{};
+// La metodología común de la campaña se muestra una vez y cada juego
+// seleccionado aporta su escena, versión, perfil y ajustes/advertencias, sin
+// que el perfil sustituya a los ajustes documentados ni al revés.
+function campaignRows(campaign){
   return [
     ['Campaña',campaign.title?campaign.title+' · '+campaign.date:null],
     ['Procesador de la prueba',campaign.cpu??null],
@@ -81,13 +106,29 @@ export function benchmarkDocumentation(game,profile){
     ['Gráficas probadas',campaign.gpuVariants??null],
     ['Drivers',campaign.drivers??null],
     ['Sistema operativo',campaign.os??null],
-    ['Escena o ruta',doc.scene??null],
-    ['Versión del juego',doc.version??null],
-    ['Ajustes',doc.settings??(profile?profile[0]+' · '+profile[1]:null)],
     ['Métrica',campaign.metric??null],
     ['Pasadas',campaign.passes??null],
     ['Herramienta de captura',campaign.captureTool??null]
   ];
+}
+function gameRows(game,profile,model,prefix){
+  const doc=game?.doc??{};
+  return [
+    [prefix+'Escena o ruta',doc.scene??null],
+    [prefix+'Versión del juego',doc.version??null],
+    [prefix+'Perfil',profile?profile[0]+' · '+(model?qualityForModel(profile[1],model):profile[1]):null],
+    [prefix+'Ajustes y advertencias',doc.settings??null]
+  ];
+}
+export function benchmarkDocumentation(game,profile,model){
+  return [...campaignRows(campaigns[game?.campaign]??{}),...gameRows(game,profile,model,'')];
+}
+export function benchmarkDocumentationFor(results,model){
+  if(!results?.length)return [];
+  const rows=campaignRows(campaigns[results[0].game?.campaign]??{});
+  for(const {game,profile} of results)
+    rows.push(...gameRows(game,profile,model,results.length>1?game.name+' · ':''));
+  return rows;
 }
 
 // Cada alternativa mantiene sus propios ajustes. No se combinan distintas campañas.

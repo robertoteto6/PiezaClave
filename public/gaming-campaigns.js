@@ -13,6 +13,7 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
     os:'Windows 11 23H2 · HVCI activo · ReBAR en gráficas compatibles',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (ComputerBase no define el percentil en el artículo)'
   },
   'cb-pubg-2024-04-23':{
@@ -23,6 +24,7 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
     os:'Windows 11 23H2 · HVCI activo',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (definición no publicada en el artículo)'
   },
   'cb-cs2-2024-04-29':{
@@ -33,6 +35,7 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
     os:'Windows 11 23H2 · HVCI activo',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (definición no publicada en el artículo)'
   },
   'cb-palworld-2024-05-13':{
@@ -43,6 +46,7 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.22 · Intel Arc 5444',
     os:'Windows 11 23H2 · HVCI activo',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (definición no publicada en el artículo)'
   },
   'cb-hunt-2024-08':{
@@ -53,6 +57,7 @@ export const campaigns={
     gpuVariants:'Modelos según gráfico; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.7.1 · Nvidia GeForce 560.81 · Intel Arc 5971',
     os:'Windows 11 23H2 · HVCI activo',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (definición no publicada en el artículo)'
   },
   'cb-rtx5060-2025-06-02':{
@@ -63,6 +68,7 @@ export const campaigns={
     gpuVariants:'RTX 5060 Asus Prime OC (OC de fábrica); FE explícitas en RTX 3060 Ti, 3080 10 GB, 4090, 5080 y 5090; variante del resto no publicada. A 1080p solo 11 GPU lentas; campo completo a 1440p; sin 4K',
     drivers:'Por GPU: Radeon 24.20.19.05 (antiguas) y 24.30.31.03 (RX 9070/9070 XT) · GeForce 566.14 (antiguas), 571.86 (4090/4080 Super reprobadadas), 572.02 (5080), 572.43 (5070 Ti), 572.50 (5070), 575.94 (5060 Ti), 576.52 (5060) · Arc 6299 y 6249/6251 (B580)',
     os:'Windows 11 24H2 · VBS+HVCI · ReBAR en todas',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (definición, pasadas y herramienta no publicadas). Sin frame generation; DLSS Ray Reconstruction activado cuando existe'
   },
   'cb-valorant-2025-08-05':{
@@ -73,6 +79,7 @@ export const campaigns={
     gpuVariants:'Modelos según gráfico; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 25.6.3 · Nvidia GeForce 577.00 · Intel Arc 6972',
     os:'Windows 11 24H2 · HVCI activo',
+    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
     metric:'FPS medios y percentil (definición no publicada en el artículo)'
   },
   'ts-rtx5070-2025-03-04':{
@@ -83,6 +90,7 @@ export const campaigns={
     gpuVariants:'15 modelos sin variante; la review no dice qué RTX 5070 (FE, Asus Prime o Gigabyte Eagle) generó los FPS',
     drivers:'Nvidia GeForce Game Ready 572.60 · AMD Adrenalin 24.12.1',
     os:'Windows 11 24H2',
+    lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
     metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas en la review). 1440p y 4K'
   },
   'kg-rtx5070-2025-03-04':{
@@ -93,6 +101,7 @@ export const campaigns={
     gpuVariants:'Variantes explícitas (FE en la mayoría de Nvidia; MSI Ventus 3X en 5070 Ti y 4070 Ti Super; Gigabyte Gaming en 4070 Ti; Sapphire Nitro+ 7900 GRE y Pulse 7700 XT), todas a relojes de referencia: el OC de fábrica se deshace',
     drivers:'AMD Adrenalin 24.12.1 · Nvidia 566.14 (no serie 50), 571.86 (5090), 572.02 (5080), 572.43 (5070 Ti), 572.50 de prensa (5070)',
     os:'Windows 11 23H2 · ReBAR en gráficas compatibles',
+    lowLabel:'1% low',metricDescription:'KitGuru publica la media de las medias y el 1% low (percentil 99) con FrameView, en 3 pasadas por juego.',
     metric:'Media de las medias y 1% low (percentil 99) con FrameView, 3 pasadas por juego',
     passes:'3 pasadas por juego',captureTool:'FrameView'
   },
@@ -106,6 +115,7 @@ export const campaigns={
     gpuVariants:'16 modelos a 1440p, 13 a UWQHD y 10 a 4K, por nombre y VRAM; variante de ensamblador no publicada. La Arc Pro B70 32 GB se excluye de las filas: no tiene ficha en el catálogo',
     drivers:'AMD Adrenalin 26.3.1 · Nvidia GeForce 596.21 · Intel Arc 8629',
     os:'Windows 11 25H2 · ReBAR · VBS/HVCI · fuente Asus ROG Thor Platinum III 1200 W · SSD Team Group MP44 8 TB · caja Fractal Design Torrent',
+    lowLabel:'Percentil 1',metricDescription:'ComputerBase publica FPS medios y percentil 1 (Perzentil-FPS) en esta campaña; no documenta las pasadas ni la herramienta de captura.',
     metric:'FPS medios y percentil 1 (Perzentil-FPS) en 1440p, UWQHD y 4K, raster y ray tracing; sin 1080p ni frame generation. DLSS Ray Reconstruction donde está disponible y beneficia, excepto Crimson Desert. Los ratings de media geométrica del artículo no se incorporan como juego'
   }
 };
