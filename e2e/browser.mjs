@@ -6083,6 +6083,12 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
   await page.locator('#game-title').selectOption({label:'Valorant'});
   await page.locator('#game-target').selectOption('max');
   await page.locator('#game-comparison summary').click();
+  const reference=panel.locator("#game-reference");
+  await reference.selectOption({index:1});
+  await expect(panel.locator(".gpu-duel thead")).toContainText(await reference.inputValue());
+  const file=page.waitForEvent("download");
+  await panel.getByRole("button",{name:/Descargar CSV ·/}).click();
+  expect((await file).suggestedFilename()).toBe("PiezaClave-FPS.csv");
   await expect(panel.locator('.game-pick')).toContainText('RTX 5090');
   await expect(panel.locator('#game-parts dd')).toHaveCount(8);
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -6144,7 +6150,14 @@ test('comparar CPU mantiene la gráfica fija y permite aplicar y recuperar AM4',
   await page.locator('#cpu-mode').click();
   await page.selectOption('#cpu-gpu',{label:'RTX 5090'});
   await expect(page.locator('#game-answer')).toContainText('+129 FPS');
-  await page.selectOption('#cpu-resolution',{label:'4K'});
+  const scaling=page.locator('.cpu-scaling');
+  await expect(scaling.locator('td button')).toHaveCount(12);
+  await scaling.getByRole('button',{name:/RTX 5090 · 4K/}).click();
+  await expect(page.locator('#cpu-resolution')).toHaveValue('4K');
+  await expect(scaling.locator('[aria-pressed=true]')).toContainText('+0,3 %');
+  const cpuDownload=page.waitForEvent('download');
+  await scaling.getByRole('button',{name:/Descargar comparación/}).click();
+  expect((await cpuDownload).suggestedFilename()).toBe('PiezaClave-CPU.csv');
   await expect(page.locator('#game-answer')).toContainText('+1 FPS');
   await page.selectOption('#cpu-selected',{label:'Ryzen 7 5800X3D'});
   await expect(page.locator('#game-results-list')).toContainText('AM4 y AM5');

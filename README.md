@@ -63,6 +63,8 @@ Abre **Generar PC por juego y FPS**. Elige el juego principal, la resolución y 
 
 El selector **Gráfica para el montaje** permite probar una GPU concreta y consultar la sugerencia automática al lado. Si esa GPU carece de datos para un nuevo perfil, se recupera la selección automática y aparece un aviso. Las variantes de 8 y 16 GB de la RTX 5060 Ti tienen mediciones y referencias diferentes.
 
+En **Comparar FPS de las gráficas**, elige una referencia. La diferencia se calcula como FPS del montaje menos FPS de referencia y el porcentaje usa la referencia como denominador. Con varios juegos, cada índice es 100 veces la media geométrica de los cocientes por juego. Un índice de 110 indica una ventaja relativa del 10 %. El objetivo sigue usando el peor resultado. **Descargar CSV** exporta las gráficas que pasan los filtros, con una fila por juego y gráfica, ajustes, CPU y fuente. El archivo usa UTF-8, comas entre campos y punto decimal.
+
 Las 1.510 filas de `public/gaming-data.js` cubren 35 juegos y 91 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
 
 | Medio | Resultados | Métrica de fluidez |
@@ -83,7 +85,9 @@ Al actualizar la tabla conserva fuente, campaña, CPU, fecha y ajustes. Contrast
 
 ## Comparar procesadores
 
-En **Generar PC por juego y FPS**, elige **Comparar procesadores**. Selecciona el juego y la prueba. Solo se ofrecen ajustes, gráficas y procesadores medidos juntos. Si eliges el modelo del otro selector, los dos intercambian su posición. La diferencia de FPS se calcula restando la referencia al resultado del montaje. El porcentaje usa la media de referencia como denominador. Cambiar los controles solo actualiza la vista previa.
+En **Generar PC por juego y FPS**, elige **Comparar procesadores**. Selecciona el juego y la prueba. Solo se ofrecen ajustes, gráficas y procesadores medidos juntos. Si eliges el modelo del otro selector, los dos intercambian su posición. La diferencia de FPS se calcula restando la referencia al resultado del montaje. Cada porcentaje usa el valor de referencia de su propia métrica como denominador. Cambiar los controles solo actualiza la vista previa.
+
+Cuando hay varias combinaciones, **Efecto del cambio de CPU** muestra los porcentajes de la media y el 1% low por gráfica y resolución. Pulsa una casilla para consultar sus FPS y el montaje. El CSV incluye ambas CPU, los resultados y el equipo de prueba para todas las combinaciones de la serie y calidad elegidas.
 
 El catálogo de `public/cpu-gaming.js` reúne 846 registros de 30 modelos de CPU en ocho juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
 

@@ -1523,3 +1523,20 @@ footer span:first-child { font-weight:800; color:var(--blue); }
   #upgrade .button { padding-inline:9px; }
   #upgrade .build-start .button { flex:1 1 150px; }
 }
+
+#game-chart>label{display:grid;gap:6px;margin:12px 0;color:#c7dce4;font-size:.9rem}
+#game-reference{min-width:0;width:100%;min-height:44px;font-size:1rem}
+#game-chart .gpu-duel{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;margin-bottom:18px;font-size:clamp(.76rem,2vw,.9rem);font-variant-numeric:tabular-nums}
+.gpu-duel caption{text-align:left;color:#c7dce4;padding:8px 0}
+#game-chart .gpu-duel :is(th,td){padding:9px 3px;text-align:right;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #374957}
+#game-chart .gpu-duel th:first-child{text-align:left}
+.gpu-duel :is(th,td):nth-child(2){color:var(--blue);background:#1a303a}
+.gpu-duel small{display:block;color:#bfd0dc}
+
+.cpu-scaling{margin-block:16px;padding-block:14px;border-block:1px solid #354450}
+.cpu-scaling table{width:100%;table-layout:fixed;font-size:clamp(.72rem,1.8vw,.86rem);font-variant-numeric:tabular-nums}
+.cpu-scaling th{padding:4px 0;overflow-wrap:anywhere}
+.cpu-scaling th:first-child{text-align:left}
+#gaming .cpu-scaling td button{display:grid;place-items:center;gap:3px;width:100%;margin:0;padding:6px 0;border:1px solid #435866;background:#192934;color:#edf3f6;border-radius:6px;font:inherit;cursor:pointer}
+#gaming .cpu-scaling td button:is(:hover,[aria-pressed=true]){border-color:var(--blue);background:#1b3c39;color:var(--blue)}
+.cpu-scaling small{color:#bfd0dc;font-size:.94em}

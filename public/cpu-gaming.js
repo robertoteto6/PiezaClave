@@ -1,4 +1,4 @@
-import {makeBuild,cpuSocket} from './gaming.js?v=3.22';
+import {benchmarkCsv,makeBuild,cpuSocket} from './gaming.js?v=3.22';
 
 export const cpuSource='https://www.techspot.com/review/3021-ryzen-5800x3d-cpu-gpu-scaling/';
 export const processors=['ryzen-9800x3d','ryzen-7600x','ryzen-5800x3d','ryzen-5600'];
@@ -134,13 +134,29 @@ export function cpuComparison(game,quality,resolution,gpu,base,selected,series=0
   const test=cpuCatalog[game].tests[series];
   if(!valid(quality,test.quality)||!valid(resolution,test.resolutions)||!valid(gpu,test.graphics)||
     !valid(base,test.processors)||!valid(selected,test.processors))return null;
-  const row=test.rows[quality*test.resolutions.length+resolution];
+  const sample=(g,r,c)=>test.rows[quality*test.resolutions.length+r][g*test.processors.length+c];
+  const matrix=test.graphics.map((card,g)=>test.resolutions.map((size,r)=>{
+    const [average,low]=sample(g,r,selected);
+    const [baseAverage,baseLow]=sample(g,r,base);
+    return {card,size,average,low,baseAverage,baseLow,
+      averagePct:100*(average-baseAverage)/baseAverage,lowPct:100*(low-baseLow)/baseLow};
+  }));
   const scores=test.processors.map((id,i)=>{
-    const [average,low]=row[gpu*test.processors.length+i];
+    const [average,low]=sample(gpu,resolution,i);
     return {id,average,low,socket:cpuSocket(id)};
   });
   const from=scores[base],to=scores[selected];
   const proposal=makeBuild(to.id,test.graphics[gpu]);
-  return {scores,from,to,averageDelta:+(to.average-from.average).toFixed(1),lowDelta:+(to.low-from.low).toFixed(1),
+  return {scores,from,to,matrix,averageDelta:+(to.average-from.average).toFixed(1),lowDelta:+(to.low-from.low).toFixed(1),
     platformChange:from.socket!==to.socket,build:proposal?.build??null};
+}
+
+export function cpuCsv(game,test,quality,matrix,reference,selected){
+  const lines=[['Juego','Prueba','Calidad','GPU','Resolución','CPU de referencia','Media de referencia','1% low de referencia',
+    'CPU seleccionada','Media','1% low','Diferencia media (%)','Diferencia 1% low (%)','Equipo','Fecha y medio','Fuente']];
+  for(const row of matrix.flat()){
+    lines.push([game.name,test.label,quality,row.card,row.size,reference,row.baseAverage,row.baseLow,
+      selected,row.average,row.low,row.averagePct.toFixed(2),row.lowPct.toFixed(2),test.setup,test.credit,test.source]);
+  }
+  return benchmarkCsv(lines);
 }
