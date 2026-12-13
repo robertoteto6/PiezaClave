@@ -105,7 +105,7 @@ test('los kits de RAM antiguos muestran capacidad, módulos, velocidad y CL del 
   assert.equal(sniper.get('Módulos'),'2');
   assert.equal(sniper.get('Velocidad del perfil'),'3600 MT/s');
   assert.equal(sniper.get('Latencia CAS del perfil'),'18');
-  assert.equal(sniper.get('Perfiles publicados'),null);
+  assert.equal(sniper.get('Perfiles publicados'),'XMP 2.0');
   assert.equal(rows('corsair-vengeance-32-6400-cl32').get('Perfiles publicados'),'XMP 3.0');
   assert.equal(rows('crucial-pro-32-5600').get('Perfiles publicados'),'EXPO · XMP 3.0');
   assert.equal(rows('adata-xpg-spectrix-d35g-16-3200').get('Módulos'),'1');
@@ -141,7 +141,7 @@ test('la comparación conserva las filas aunque ningún valor esté documentado'
   const xeon=new Map(realComparison(['intel-xeon-w-3275','intel-xeon-w-3265']).rows);
   assert.deepEqual(xeon.get('EAN'),[null,null]);
   assert.deepEqual(xeon.get('Núcleos'),['28','24']);
-  const sinAño=new Map(realComparison(['asus-5060-dual-oc','asus-5070-dual-oc']).rows);
+  const sinAño=new Map(realComparison(['msi-5080-ventus-3x-black','asus-5070-dual-oc']).rows);
   assert.deepEqual(sinAño.get('Año de lanzamiento'),[null,null]);
 });
 
