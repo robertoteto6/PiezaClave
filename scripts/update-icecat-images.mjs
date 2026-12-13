@@ -35,7 +35,7 @@ export const SPONSOR_BRANDS = new Set([
 ]);
 
 // Alias marca catálogo -> marcas Icecat aceptadas para la misma ficha.
-const BRAND_ALIASES = {ADATA: ['ADATA', 'XPG'], XPG: ['XPG', 'ADATA']};
+const BRAND_ALIASES = {ADATA: ['ADATA', 'XPG'], XPG: ['XPG', 'ADATA'], Kingston: ['Kingston', 'Kingston Technology']};
 
 export function brandMatches(catalogBrand, icecatBrand) {
   if (!catalogBrand || !icecatBrand) return false;

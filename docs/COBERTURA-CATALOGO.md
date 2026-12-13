@@ -11,13 +11,13 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 603 | 423 | 180 | 194 | 202 | 207 | 0 | AMD, Intel |
-| Tarjetas gráficas | 1282 | 1193 | 89 | 34 | 99 | 1091 | 58 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
-| Placas base | 439 | 436 | 3 | 22 | 46 | 260 | 111 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
-| Memoria RAM | 579 | 579 | 0 | 1 | 1 | 11 | 566 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, Patriot, TeamGroup |
-| Almacenamiento | 431 | 431 | 0 | 41 | 104 | 200 | 86 | ADATA, Corsair, Crucial, Gigabyte, Kingston, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 377 | 369 | 8 | 2 | 8 | 238 | 129 | ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, Enermax, Fractal Design, FSP, Gigabyte, Lian Li, MSI, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
-| Cajas | 378 | 372 | 6 | 1 | 53 | 257 | 67 | Antec, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, HAVN, HYTE, Jonsbo, Lian Li, Montech, MSI, NZXT, Phanteks, Thermaltake, TRYX |
-| Disipadores | 551 | 550 | 1 | 10 | 72 | 358 | 111 | ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, ID-COOLING, Jonsbo, Lian Li, MSI, Noctua, NZXT, Scythe, Thermalright, Thermaltake, TRYX |
+| Tarjetas gráficas | 1282 | 1193 | 89 | 40 | 103 | 1093 | 46 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
+| Placas base | 458 | 455 | 3 | 25 | 63 | 295 | 75 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
+| Memoria RAM | 579 | 579 | 0 | 4 | 1 | 11 | 563 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, Patriot, TeamGroup |
+| Almacenamiento | 529 | 529 | 0 | 52 | 140 | 265 | 72 | ADATA, Corsair, Crucial, Gigabyte, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Fuentes | 558 | 550 | 8 | 2 | 27 | 323 | 206 | ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Lian Li, Montech, MSI, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
+| Cajas | 611 | 604 | 7 | 10 | 80 | 317 | 204 | Antec, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, Jonsbo, Lian Li, Montech, MSI, NZXT, Phanteks, Thermaltake, TRYX |
+| Disipadores | 862 | 861 | 1 | 11 | 80 | 435 | 329 | ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, ID-COOLING, Jonsbo, Lian Li, Montech, MSI, Noctua, NZXT, Scythe, Thermalright, Thermaltake, TRYX |
 
 <!-- coverage:end -->
 
