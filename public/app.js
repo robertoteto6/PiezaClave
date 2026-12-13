@@ -4,7 +4,7 @@ import {setupChangeTrial} from './change-trial.js?v=3.23';
 import {buildPower} from './personal-budget.js?v=3.23';
 import {setupBudget,money} from './budget-view.js?v=3.23';
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.23';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonSearchUrl,partPagePath} from './builder-common.js?v=3.23';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.23';
 
 import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.23';
 
@@ -96,14 +96,14 @@ function setupRealCatalog(){
     return button;
   }
   function amazonAction(part){
-    // Enlace de afiliado de búsqueda. Solo en la web publicada: en la
+    // Enlace de afiliado. Solo en la web publicada: en la
     // exportación sin conexión (file:) no se muestra.
     if(!/^https?:$/.test(document.location.protocol))return null;
-    const url=amazonSearchUrl(part);
+    const url=amazonAffiliateUrl(part);
     if(!url)return null;
     const link=node('a','Ver en Amazon','button muted real-amazon-action');
     link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';
-    link.setAttribute('aria-label','Buscar '+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
+    link.setAttribute('aria-label',(url.includes('/dp/')?'Ver ':'Buscar ')+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
     return link;
   }
   function partPhoto(part,className,onError){
