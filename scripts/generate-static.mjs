@@ -218,6 +218,7 @@ export function partPage(part, version, {disambiguate = false, related = []} = {
   if (part.image?.src) jsonLd.image = part.image.src;
   const rows = [...realCardRows(part), ...realDetailRows(part)];
   const amazon = amazonAffiliateUrl(part);
+  const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [name, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page">
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="${categoryPath(part.type)}">${plural}</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
@@ -234,7 +235,7 @@ export function partPage(part, version, {disambiguate = false, related = []} = {
       </div>
       <div class="static-actions">
         <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
-        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Buscar ${esc(name)} en Amazon, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
+        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${amazonDirect ? `Ver ${esc(name)} en Amazon` : `Buscar ${esc(name)} en Amazon`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
         <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(name)} (abre otra pestaña)">Ficha oficial</a>
       </div>
 ${related.length ? `      <section class="static-related" aria-label="Componentes relacionados">
