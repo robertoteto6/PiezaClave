@@ -113,12 +113,6 @@ function setupRealCatalog(){
     // imagen se retira y onError recupera el diseño sin fotografía.
     if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
     const img=node('img','',className);
-    img.src=part.image.medium||part.image.thumb||part.image.src;
-    if(part.image.medium){
-      // thumb=200 px, medium=500 px: el navegador elige según densidad.
-      img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
-      img.sizes=className==='real-card-photo'?'(max-width: 700px) 45vw, 320px':'56px';
-    }
     img.alt=partName(part);
     img.setAttribute('width','400');
     img.setAttribute('height','300');
@@ -126,7 +120,42 @@ function setupRealCatalog(){
     img.setAttribute('decoding','async');
     img.setAttribute('referrerpolicy','no-referrer');
     img.addEventListener('error',()=>{img.remove();onError?.();},{once:true});
+    if(part.image.medium&&className==='real-card-photo'){
+      img.sizes='auto, (max-width: 700px) 45vw, 320px';
+      img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
+    }
+    img.src=part.image.thumb||part.image.src;
     return img;
+  }
+  function enlargePhoto(part,preview){
+    const dialog=node('dialog','','real-photo-dialog');
+    const title=node('h2',partName(part));
+    title.id='real-photo-title';
+    dialog.setAttribute('aria-labelledby',title.id);
+    const close=node('button','Cerrar','button muted');
+    close.type='button';
+    close.addEventListener('click',()=>dialog.close());
+    const full=node('img');
+    full.alt=partName(part);
+    full.referrerPolicy='no-referrer';
+    full.decoding='async';
+    // Conserva la vista previa mientras llega el original o si falla.
+    const frame=node('div','','real-photo-frame');
+    const small=preview.cloneNode(false);
+    small.removeAttribute('srcset');
+    small.removeAttribute('sizes');
+    small.src=preview.currentSrc||preview.src;
+    small.loading='eager';
+    frame.append(small);
+    full.addEventListener('load',()=>frame.replaceChildren(full),{once:true});
+    dialog.append(title,close,frame,node('small',part.reference+' · Icecat'));
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.addEventListener('click',event=>{
+      if(event.target===dialog)dialog.close();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    full.src=part.image.src;
   }
   function cardPhotoArea(part){
     // Área de foto 4/3 siempre presente para alinear las tarjetas de la
@@ -140,7 +169,18 @@ function setupRealCatalog(){
       return mark;
     };
     const photo=partPhoto(part,'real-card-photo',()=>area.replaceChildren(placeholder()));
-    area.append(photo??placeholder());
+    area.append(placeholder());
+    if(photo){
+      photo.addEventListener('load',()=>{
+        const zoom=node('button','','real-photo-zoom');
+        zoom.type='button';
+        zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+        zoom.append(photo,node('span','⤢'));
+        zoom.addEventListener('click',()=>enlargePhoto(part,photo));
+        area.replaceChildren(zoom);
+      },{once:true});
+      area.append(photo);
+    }
     return area;
   }
   function renderPriceDialog(part,now){
