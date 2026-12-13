@@ -75,8 +75,66 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
     assert.equal(d.querySelectorAll('#real-build-slots .real-slot').length,8);
     assert.equal(d.querySelector('#demo-precios,#premontados,#budget'),null);
     assert.match(d.querySelector('#real-build-price').textContent,/Total no disponible/);
+    const hours=d.querySelector('#energy-hours');
+    hours.value='4';
+    hours.dispatchEvent(new preview.window.Event('input',{bubbles:true}));
+    const energy=d.querySelector('#energy output');
+    assert.match(energy.textContent,/41,52 kWh/);
     d.querySelector('[data-real-preset="am4"]').click();
+    assert.match(energy.textContent,/28,92 kWh/);
+    assert.match(d.querySelector('#energy-supply').textContent,/100 W/);
     assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5060/);
     assert.doesNotMatch(html,/Tienda demo|PC Delta|PC Órbita|pc-gaming-es-v2|id="demo-precios"/);
   }finally{preview.window.close();}
+});
+
+test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite recuperar',async t=>{
+  init(t);
+  await import('../public/app.js?upgrade');
+  const q=s=>document.querySelector(s);
+  const preset=q('[data-real-preset="am4"]');
+  const saved=()=>localStorage.getItem('piezaclave-real-v1');
+  const original=saved();
+  q('#upgrade-open').click();
+  q('#upgrade-start').click();
+  const lock=q('#upgrade-rows input');
+  lock.click();
+  preset.click();
+  assert.match(q('#upgrade-alert').textContent,/Procesador/);
+  assert.match(q('#real-slot-gpu').textContent,/5070/);
+  lock.click();
+  preset.click();
+  assert.equal(saved(),original);
+  assert.match(q('#upgrade-result').textContent,/346 W.*\nAhora: 241 W/);
+  assert.match(q('#upgrade-price').textContent,/pendiente/);
+  q('#upgrade-close').click();
+  assert.match(q('#real-slot-gpu').textContent,/5070/);
+  q('#upgrade-open').click();
+  q('#upgrade-start').click();
+  preset.click();
+  q('#upgrade-apply').click();
+  assert.match(saved(),/5060/);
+  q('#upgrade-restore').click();
+  assert.match(saved(),/5070/);
+  assert.equal(q('#upgrade').hidden,true);
+});
+
+test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?recommend');
+  const q=s=>document.querySelector(s);
+  q('#upgrade-open').click();
+  q('#upgrade-start').click();
+  const goal=q('#upgrade-goal');
+  goal.value='fps';
+  goal.dispatchEvent(new dom.window.Event('change'));
+  assert.match(q('#upgrade-options').textContent,/FPS medios/);
+  const lock=q('#upgrade-rows [aria-label="Conservar Tarjeta gráfica"]');
+  lock.click();
+  assert.equal(q('#upgrade-options button'),null);
+  lock.click();
+  q('#upgrade-options button').click();
+  assert.match(q('#upgrade-result').textContent,/Cambios: 1 /);
+  q('#upgrade-close').click();
+  assert.match(q('#real-slot-gpu').textContent,/5070/);
 });
