@@ -1,11 +1,11 @@
 // Catálogo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.22';
-import gpuData from './real-gpu-data.js?v=3.22';
-import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.22';
-import enclosureData from './real-enclosure-data.js?v=3.22';
-import {realImages} from './real-image-data.js?v=3.22';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.22';
-export const realCheckedOn='2026-12-08';
+import cpuData from './real-cpu-data.js?v=3.23';
+import gpuData from './real-gpu-data.js?v=3.23';
+import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.23';
+import enclosureData from './real-enclosure-data.js?v=3.23';
+import {realImages} from './real-image-data.js?v=3.23';
+import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.23';
+export const realCheckedOn='2026-12-13';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
@@ -201,7 +201,9 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
   if(cpu&&board&&cpu.socket==='LGA1151'&&board.socket==='LGA1151'&&(!cpu.platform||!board.platform))
     addWarning(["board","cpu"],'Confirma la generación y el chipset: hay plataformas incompatibles con el mismo zócalo LGA1151.');
   const bios=realBiosEvidence(selection);
-  if(bios)addWarning([],bios.version?'Para esta placa y CPU, '+bios.brand+' indica compatibilidad desde la BIOS '+bios.version+'. Comprueba la versión instalada.':
+  if(bios)addWarning([],bios.version==='all'?
+    bios.brand+' indica compatibilidad con todas las versiones de BIOS. Confirma el modelo exacto de la placa.':
+    bios.version?'Para esta placa y CPU, '+bios.brand+' indica compatibilidad desde la BIOS '+bios.version+'. Comprueba la versión instalada.':
     'No hemos verificado la BIOS de esta combinación. Comprueba el procesador exacto en la lista oficial de '+bios.brand+'.',{evidence:bios});
   if(ram?.excludeIntel800){
     const boardModel=board?byId.get(selection.board)?.model??'':'';

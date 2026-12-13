@@ -1540,3 +1540,9 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 #gaming .cpu-scaling td button{display:grid;place-items:center;gap:3px;width:100%;margin:0;padding:6px 0;border:1px solid #435866;background:#192934;color:#edf3f6;border-radius:6px;font:inherit;cursor:pointer}
 #gaming .cpu-scaling td button:is(:hover,[aria-pressed=true]){border-color:var(--blue);background:#1b3c39;color:var(--blue)}
 .cpu-scaling small{color:#bfd0dc;font-size:.94em}
+
+.game-doc{display:grid;grid-template-columns:minmax(0,34%) 1fr;gap:6px 12px;font-size:.86rem;line-height:1.45;margin:12px 0}
+.game-doc dt{color:var(--blue);font-weight:650}
+.game-doc dd{margin:0;color:#edf3f6;overflow-wrap:anywhere}
+.game-doc dd.game-doc-missing{color:#8fa6b5;font-style:italic}
+@media(max-width:440px){.game-doc{grid-template-columns:minmax(0,1fr)}.game-doc dt{margin-top:6px}}

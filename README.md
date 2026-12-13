@@ -65,15 +65,15 @@ El selector **Gráfica para el montaje** permite probar una GPU concreta y consu
 
 En **Comparar FPS de las gráficas**, elige una referencia. La diferencia se calcula como FPS del montaje menos FPS de referencia y el porcentaje usa la referencia como denominador. Con varios juegos, cada índice es 100 veces la media geométrica de los cocientes por juego. Un índice de 110 indica una ventaja relativa del 10 %. El objetivo sigue usando el peor resultado. **Descargar CSV** exporta las gráficas que pasan los filtros, con una fila por juego y gráfica, ajustes, CPU y fuente. El archivo usa UTF-8, comas entre campos y punto decimal.
 
-Las 1.510 filas de `public/gaming-data.js` cubren 35 juegos y 91 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
+Las 2.878 filas de `public/gaming-data.js` cubren 57 juegos distintos (59 entradas por campaña) y 201 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
 
 | Medio | Resultados | Métrica de fluidez |
 | --- | ---: | --- |
-| ComputerBase | 1.350 | Percentil 1 |
+| ComputerBase | 2.718 | Percentil (percentil 1 en el parcours 2026; sin definir en campañas anteriores) |
 | TechSpot | 100 | 1% low |
 | KitGuru | 60 | 1% low |
 
-En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a agosto de 2025. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
+En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a julio de 2026. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
 
 Para cada gráfica probada en todos los perfiles elegidos, el generador toma el menor valor de cada métrica entre los juegos. Las dos cifras pueden proceder de juegos diferentes. Al elegir un objetivo se busca la gráfica que lo alcance con el menor excedente en la métrica elegida. Si ninguna llega, se indica cuánto falta. «Máximo» escoge el valor más alto del peor resultado. Sin límite de gasto, el precio queda fuera del cálculo.
 
@@ -87,7 +87,7 @@ Al actualizar la tabla conserva fuente, campaña, CPU, fecha y ajustes. Contrast
 
 En **Generar PC por juego y FPS**, elige **Comparar procesadores**. Selecciona el juego y la prueba. Solo se ofrecen ajustes, gráficas y procesadores medidos juntos. Si eliges el modelo del otro selector, los dos intercambian su posición. La diferencia de FPS se calcula restando la referencia al resultado del montaje. Cada porcentaje usa el valor de referencia de su propia métrica como denominador. Cambiar los controles solo actualiza la vista previa.
 
-Cuando hay varias combinaciones, **Efecto del cambio de CPU** muestra los porcentajes de la media y el 1% low por gráfica y resolución. Pulsa una casilla para consultar sus FPS y el montaje. El CSV incluye ambas CPU, los resultados y el equipo de prueba para todas las combinaciones de la serie y calidad elegidas.
+Cuando hay varias combinaciones, **Efecto del cambio de CPU** muestra los porcentajes de la media y la métrica de fluidez de cada prueba por gráfica y resolución. Pulsa una casilla para consultar sus FPS y el montaje. El CSV incluye ambas CPU, los resultados y el equipo de prueba para todas las combinaciones de la serie y calidad elegidas.
 
 El catálogo de `public/cpu-gaming.js` reúne 846 registros de 30 modelos de CPU en ocho juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
 

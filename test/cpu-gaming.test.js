@@ -48,7 +48,7 @@ test('cada comparativa conserva sus ejes, fuente, plataforma y mediciones',()=>{
   const ids=new Set();
   for(const [g,game] of cpuCatalog.entries())for(const [s,t] of game.tests.entries()){
     assert.equal(t.rows.length,t.quality.length*t.resolutions.length);
-    assert.ok(['www.techspot.com','chimolog.co'].includes(new URL(t.source).hostname));
+    assert.ok(['www.techspot.com','chimolog.co','www.computerbase.de'].includes(new URL(t.source).hostname));
     for(const row of t.rows)assert.equal(row.length,t.graphics.length*t.processors.length);
     for(const q of t.quality.keys())for(const r of t.resolutions.keys())for(const gpu of t.graphics.keys()){
       const cards=new Set();
@@ -64,8 +64,8 @@ test('cada comparativa conserva sus ejes, fuente, plataforma y mediciones',()=>{
       assert.equal(cards.size,1);
     }
   }
-  assert.equal(total,846);
-  assert.equal(ids.size,30);
+  assert.equal(total,864);
+  assert.equal(ids.size,35);
 });
 
 test('la prueba de Intel conserva la resolución y las opciones de la fuente',()=>{

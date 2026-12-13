@@ -22,7 +22,7 @@ test('cada prueba de juego enlaza su fuente y genera ocho referencias selecciona
       }
     }
   }
-  assert.equal(total,1510);
+  assert.equal(total,2878);
 });
 
 test('la media y el percentil 1 cambian la propuesta y se distingue un objetivo inalcanzable',()=>{
@@ -51,13 +51,14 @@ test('la peor prueba determina la recomendación de tres juegos, sin mezclar cam
   assert.equal(gamingPlan(8,0,90,'average',[{index:9,position:1}]),null);
   assert.equal(gamingPlan(8,0,90,'average',[{index:4,position:1}]),null);
   assert.equal(gamingPlan(8,0,90,'average',[extra[0],extra[0]]),null);
-  assert.equal(gamingPlan(0,0,'max','average',[{index:1,position:3}]).options.length,12);
+  assert.equal(gamingPlan(0,0,'max','average',[{index:1,position:3}]),null); // Fortnite y CS2: artículos distintos, no se mezclan
 });
 
 test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=>{
   const keys=new Set(), totals={};
-  assert.equal(new Set(games.map(game=>game.name)).size,35);
-  assert.equal(games.flatMap(game=>game.profiles).length,91);
+  assert.equal(games.length,59);
+  assert.equal(new Set(games.map(game=>game.name)).size,57); // 23 del parcours 2026, 2 ya estaban en campañas anteriores
+  assert.equal(games.flatMap(game=>game.profiles).length,201);
   for(const game of games){
     for(const [resolution,quality,rows] of game.profiles){
       for(const [gpu,average,low] of rows){
@@ -69,7 +70,7 @@ test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=
       }
     }
   }
-  assert.deepEqual(totals,{cb:1350,ts:100,kg:60});
+  assert.deepEqual(totals,{cb:2718,ts:100,kg:60});
 });
 
 test('la gráfica de 8 GB y la de 16 GB mantienen referencias y resultados distintos',()=>{
@@ -142,5 +143,5 @@ test('la descarga conserva las mediciones y la fuente de cada perfil',()=>{
   const csv=gamingCsv(options);
   assert.equal(csv.trim().split('\r\n').length,options.length+1);
   assert.ok(csv.includes(games[0].url));
-  assert.ok(csv.includes('"94.9","Percentil 1","71.6"'));
+  assert.ok(csv.includes('"94.9","Percentil","71.6"'));
 });
