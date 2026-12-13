@@ -4,7 +4,7 @@ const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=fa
   ...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})
 });
 const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes,dimmSlots,extra={})=>part(
-  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots})},
+  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots}),...(extra.maxRamGb?{maxRamGb:extra.maxRamGb}:{})},
   socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only,extra
 );
 const miniItxAm5=(id,brand,model,source,nvmeLinks,wifi,extra={})=>part(
@@ -98,8 +98,8 @@ export const boardCpuEvidence={
 };
 export default [
   // Placas antiguas LGA1151: las familias del chipset se guardan por separado.
-  board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200'),
-  board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',undefined,undefined,undefined,{ean:'4719072594152'}),
+  board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200',undefined,undefined,4,{maxRamGb:64}),
+  board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',undefined,undefined,4,{maxRamGb:128,ean:'4719072594152'}),
   board('asrock-b450m-pro4','ASRock','B450M Pro4',asrock('B450M Pro4'),'AM4','DDR4','mATX',[2242,2260,2280],undefined,false,undefined,undefined,[2230,2242,2260,2280],undefined,{ean:'4717677336276'}),
   board('asrock-b550m-pro4','ASRock','B550M Pro4',asrock('B550M Pro4'),'AM4','DDR4','mATX',[2280],undefined,false,undefined,undefined,[2280],undefined,{ean:'4710483931598'}),
   board('asrock-b650m-pro-rs','ASRock','B650M Pro RS',asrock('B650M Pro RS'),'AM5','DDR5','mATX',[2260,2280],undefined,undefined,undefined,undefined,undefined,undefined,{ean:'4710483943096'}),
@@ -121,8 +121,8 @@ export default [
   board('msi-b860-tomahawk-wifi','MSI','MAG B860 TOMAHAWK WIFI',msi('MAG-B860-TOMAHAWK-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],2025,false,undefined,4,undefined,4,{ean:'4711377279642'}),
 
   // Segunda tanda: más plataformas DDR4 históricas, AM5 y LGA1851.
-  board('asus-prime-z370-a','ASUS','PRIME Z370-A','https://www.asus.com/es/motherboards-components/motherboards/prime/prime-z370-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-300',undefined,undefined,undefined,{ean:'889349843376'}),
-  board('asrock-b365m-pro4','ASRock','B365M Pro4','https://download.asrock.com/Manual/B365M%20Pro4.pdf#page=8','LGA1151','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-300',undefined,undefined,undefined,{ean:'4717677338027'}),
+  board('asus-prime-z370-a','ASUS','PRIME Z370-A','https://www.asus.com/es/motherboards-components/motherboards/prime/prime-z370-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-300',undefined,undefined,4,{maxRamGb:64,ean:'889349843376'}),
+  board('asrock-b365m-pro4','ASRock','B365M Pro4','https://download.asrock.com/Manual/B365M%20Pro4.pdf#page=8','LGA1151','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-300',undefined,undefined,4,{maxRamGb:64,ean:'4717677338027'}),
   board('gigabyte-ga-ab350-gaming-3','Gigabyte','GA-AB350-Gaming 3 (rev. 1.x)',giga('GA-AB350-Gaming-3-rev-1x'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,undefined,undefined,undefined,{ean:'4719331801281'}),
   board('msi-x370-gaming-pro-carbon','MSI','X370 GAMING PRO CARBON',msi('X370-GAMING-PRO-CARBON'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,undefined,undefined,undefined,{ean:'824142143650'}),
   board('asrock-ab350-pro4','ASRock','AB350 Pro4',asrock('AB350 Pro4'),'AM4','DDR4','ATX',[2242,2260,2280],2017,false,undefined,undefined,undefined,undefined,{ean:'4717677333169'}),
@@ -618,10 +618,10 @@ board('msi-pro-h810m-b','MSI','PRO H810M-B',msi('PRO-H810M-B'),'LGA1851','DDR5',
 board('asus-prime-a320m-k','ASUS','PRIME A320M-K','https://www.asus.com/hk-en/motherboards-components/motherboards/prime/prime-a320m-k/techspec/','AM4','DDR4','mATX',[2242,2260,2280],2017,false,undefined,4,[2242,2260,2280],2,{ean:'4712900672060'}),
 board('gigabyte-h410m-s2h-r1x','Gigabyte','H410M S2H (rev. 1.x)',giga('H410M-S2H-rev-1x'),'LGA1200','DDR4','mATX',[2242,2260,2280],2020,false,'intel-10-only',4,[2242,2260,2280],2),
 board('msi-b460m-a-pro','MSI','B460M-A PRO',msi('B460M-A-PRO'),'LGA1200','DDR4','mATX',[2242,2260,2280],2020,false,'intel-10-only',6,[2242,2260,2280],2),
-board('asus-prime-z270-a','ASUS','PRIME Z270-A','https://www.asus.com/hk-en/motherboards-components/motherboards/prime/prime-z270-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-100-200',6,[2242,2260,2280,22110],4,{ean:'4712900578850'}),
-board('msi-z370-a-pro','MSI','Z370-A PRO',msi('Z370-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-300',6,[2242,2260,2280,22110],4),
-board('gigabyte-z390-ud-r10','Gigabyte','Z390 UD (rev. 1.0)','https://www.aorus.com/Motherboards/Z390-UD-rev-10/specification','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4,{ean:'4719331804411'}),
-board('asus-prime-b365m-a','ASUS','PRIME B365M-A','https://www.asus.com/me-en/motherboards-components/motherboards/prime/prime-b365m-a/techspec/','LGA1151','DDR4','mATX',[2242,2260,2280],2019,false,'intel-300',6,[2242,2260,2280],4,{ean:'192876239032'}),
+board('asus-prime-z270-a','ASUS','PRIME Z270-A','https://www.asus.com/hk-en/motherboards-components/motherboards/prime/prime-z270-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-100-200',6,[2242,2260,2280,22110],4,{maxRamGb:64,ean:'4712900578850'}),
+board('msi-z370-a-pro','MSI','Z370-A PRO',msi('Z370-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-300',6,[2242,2260,2280,22110],4,{maxRamGb:64}),
+board('gigabyte-z390-ud-r10','Gigabyte','Z390 UD (rev. 1.0)','https://www.aorus.com/Motherboards/Z390-UD-rev-10/specification','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4,{maxRamGb:128,ean:'4719331804411'}),
+board('asus-prime-b365m-a','ASUS','PRIME B365M-A','https://www.asus.com/me-en/motherboards-components/motherboards/prime/prime-b365m-a/techspec/','LGA1151','DDR4','mATX',[2242,2260,2280],2019,false,'intel-300',6,[2242,2260,2280],4,{maxRamGb:64,ean:'192876239032'}),
 board('asus-prime-x370-pro','ASUS','PRIME X370-PRO','https://edgeup.asus.com/2017/ryzen-am4-motherboard-guide/4/','AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,8,[2242,2260,2280,22110],4,{ean:'889349665367'}),
   // Vigesimoséptima tanda: H810M GAMING WIFI6E y PRIME B350-PLUS (semillas), PRIME X470-PRO, Z490 GAMING PLUS, PRO Z690-A WIFI DDR4, MAG H670 TOMAHAWK WIFI DDR4, PRIME H770-PLUS, PRIME H510M-E y B840M DS3H (revisión 2026-12-10).
 board('msi-h810m-gaming-wifi6e','MSI','H810M GAMING WIFI6E',msi('H810M-GAMING-WIFI6E'),'LGA1851','DDR5','mATX',[2260,2280],2025,false,undefined,4,undefined,2),

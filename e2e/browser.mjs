@@ -6250,3 +6250,16 @@ test('Mejora mi PC compara propuestas y actualiza el consumo sin desbordar la pa
   await expect(page.locator('#energy output')).toContainText('41,52 kWh en 30 días · 6,23 €');
   expect(await fits()).toBe(true);
 });
+
+test('compatibilidad avanzada en montajes compartidos y al recargar',async ({page})=>{
+  const build={...realPresets.am4,board:'msi-b450-tomahawk-max',case:'nzxt-h5-flow-2024-black'};
+  await page.goto(catalogBuildUrl(build,url));
+  await page.locator('#real-shared-load').click();
+  const checks=page.locator('#real-checks');
+  await expect(checks).toContainText('SATA5 y SATA6');
+  await expect(checks).toContainText('no tiene conector interno USB-C frontal');
+  await page.goto(url);
+  await expect(checks).toContainText('SATA5 y SATA6');
+  await expect(checks).toContainText('no tiene conector interno USB-C frontal');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

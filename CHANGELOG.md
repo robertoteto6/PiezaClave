@@ -1,5 +1,12 @@
 # Cambios de PiezaClave
 
+## v3.23 - 13 de diciembre de 2026
+
+- El configurador comprueba el anclaje del disipador desde que eliges placa, incluso sin procesador.
+- Se muestran los límites de memoria de 42 placas y se detectan kits que superan la capacidad total. En dos placas AM4 se indica el requisito de BIOS para 128 GB.
+- Para 14 cajas con USB-C frontal, se distingue entre falta de conector, velocidad limitada y datos pendientes. Hay datos de conexión de 35 placas MSI.
+- Las MSI B450 TOMAHAWK MAX, X370 GAMING PRO CARBON y Z390-A PRO avisan de los puertos o ranuras que pueden perderse al instalar un SSD M.2.
+
 ## v3.22 - 12 de diciembre de 2026
 
 - Nuevo diseño de consumo, comparativa de montajes y recomendaciones adaptable a móvil.
