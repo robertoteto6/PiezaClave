@@ -213,6 +213,22 @@ export function partTitle(part, {disambiguate = false} = {}) {
   return withBrand.length <= 60 ? withBrand : base;
 }
 
+// Enlazado editorial desde la ficha: benchmarks documentados para CPU/GPU y
+// guías de montaje donde esta pieza forma parte del equipo recomendado. Da a
+// las fichas (la cola larga que posiciona) salida hacia el contenido que
+// convierte, sin depender de rutas aún no publicadas.
+export function partEditorialLinks(part) {
+  const links = [];
+  if (part.type === 'cpu') links.push(['/?benchmarks=cpu#gaming', 'Benchmarks de gaming de procesadores']);
+  if (part.type === 'gpu') links.push(['/#gaming', 'Benchmarks de gaming de tarjetas gráficas']);
+  for (const guide of budgetGuides) {
+    if (guide.parts.some(([id]) => id === part.id)) {
+      links.push([guidePath(guide), 'En la guía: PC gaming por ' + guide.budget]);
+    }
+  }
+  return links;
+}
+
 export function partPage(part, version, {disambiguate = false, related = []} = {}) {
   const name = partName(part);
   const category = categories[part.type];
@@ -256,7 +272,13 @@ export function partPage(part, version, {disambiguate = false, related = []} = {
         ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${amazonDirect ? `Ver ${esc(name)} en Amazon` : `Buscar ${esc(name)} en Amazon`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
         <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(name)} (abre otra pestaña)">Ficha oficial</a>
       </div>
-${related.length ? `      <section class="static-related" aria-label="Componentes relacionados">
+${partEditorialLinks(part).length ? `      <section class="static-related" aria-label="Guías y benchmarks">
+        <h2>Guías y benchmarks</h2>
+        <ul class="static-list">
+${partEditorialLinks(part).map(([href, label]) => `          <li><a href="${esc(href)}">${esc(label)}</a></li>`).join('\n')}
+        </ul>
+      </section>
+` : ''}${related.length ? `      <section class="static-related" aria-label="Componentes relacionados">
         <h2>${relatedHeadingByType[part.type]} de ${esc(part.brand)}</h2>
         <ul class="static-list">
 ${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partName(rel))}</a></li>`).join('\n')}

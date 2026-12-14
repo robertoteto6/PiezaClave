@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, partPath, categoryPath, partPage, partEditorialLinks, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -274,6 +274,35 @@ test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres
     } else {
       assert.ok((title + ' | PiezaClave').length > 60, 'sin sufijo solo si no cabía: ' + title);
     }
+  }
+});
+
+
+test('la ficha enlaza a benchmarks y a las guías donde forma parte del montaje', () => {
+  const byId = new Map(realProducts.map((part) => [part.id, part]));
+  // CPU y GPU de guía: benchmarks + guía, en el HTML visible.
+  const cpuHtml = partPage(byId.get('ryzen-7600'), '3.11');
+  assert.ok(cpuHtml.includes('<h2>Guías y benchmarks</h2>'));
+  assert.ok(cpuHtml.includes('href="/?benchmarks=cpu#gaming"'), 'benchmarks CPU');
+  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-1000-euros/"'), 'guía 1.000 €');
+  const gpuHtml = partPage(byId.get('asus-5070-dual-oc'), '3.11');
+  assert.ok(gpuHtml.includes('href="/#gaming"'), 'benchmarks GPU');
+  assert.ok(gpuHtml.includes('href="/guias/pc-gaming-1500-euros/"'), 'guía 1.500 €');
+  // Pieza repetida en dos guías enlaza a ambas.
+  const ramLinks = partEditorialLinks(byId.get('corsair-vengeance-32-6000-cl30')).map(([href]) => href);
+  assert.deepEqual(ramLinks, ['/guias/pc-gaming-1000-euros/', '/guias/pc-gaming-1500-euros/']);
+  // Sin benchmarks ni guía no hay sección editorial.
+  const plain = realProducts.find((part) => part.type === 'case'
+    && !budgetGuides.some((guide) => guide.parts.some(([id]) => id === part.id)));
+  assert.deepEqual(partEditorialLinks(plain), []);
+  assert.ok(!partPage(plain, '3.11').includes('<h2>Guías y benchmarks</h2>'));
+  // Toda CPU/GPU del catálogo enlaza a sus benchmarks; ningún enlace apunta
+  // a rutas no publicadas en main.
+  for (const part of realProducts) {
+    const links = partEditorialLinks(part);
+    if (part.type === 'cpu') assert.ok(links.some(([href]) => href === '/?benchmarks=cpu#gaming'), part.id);
+    if (part.type === 'gpu') assert.ok(links.some(([href]) => href === '/#gaming'), part.id);
+    for (const [href] of links) assert.ok(!href.startsWith('/comparativas'), part.id + ' ' + href);
   }
 });
 
