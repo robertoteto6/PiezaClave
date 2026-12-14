@@ -1639,7 +1639,7 @@ ssd('gigabyte-aorus-gen4-7300-1tb','Gigabyte','AORUS Gen4 7300 1 TB','AG4731TB N
   ssd('msi-spatium-m370-512gb','MSI','SPATIUM M370 512 GB','SPATIUM M370 NVMe M.2 512GB','https://www.msi.com/Storage/SPATIUM-M370-NVMe-M.2/Specification','512 GB','3.0',2021,false),
   ssd('msi-spatium-m370-1tb','MSI','SPATIUM M370 1 TB','SPATIUM M370 NVMe M.2 1TB','https://www.msi.com/Storage/SPATIUM-M370-NVMe-M.2/Specification','1 TB','3.0',2021,false),
   ssd('msi-spatium-m370-2tb','MSI','SPATIUM M370 2 TB','SPATIUM M370 NVMe M.2 2TB','https://www.msi.com/Storage/SPATIUM-M370-NVMe-M.2/Specification','2 TB','3.0',2021,false),
-  ssd('msi-spatium-m470-1tb','MSI','SPATIUM M470 1 TB','SPATIUM M470 PCIe 4.0 NVMe M.2 1TB','https://www.msi.com/Storage/M470-PCIe-4.0-NVMe-M.2/Specification','1 TB','4.0',2021,false),
+  ssd('msi-spatium-m470-1tb','MSI','SPATIUM M470 1 TB','SPATIUM M470 PCIe 4.0 NVMe M.2 1TB','https://www.msi.com/Storage/M470-PCIe-4.0-NVMe-M.2/Specification','1 TB','4.0',2021,false,{ean:'4719072783143'}),
   ssd('msi-spatium-m470-2tb','MSI','SPATIUM M470 2 TB','SPATIUM M470 PCIe 4.0 NVMe M.2 2TB','https://www.msi.com/Storage/M470-PCIe-4.0-NVMe-M.2/Specification','2 TB','4.0',2021,false),
   ssd('msi-spatium-m480-500gb','MSI','SPATIUM M480 500 GB','SPATIUM M480 PCIe 4.0 NVMe M.2 500GB','https://storage-asset.msi.com/datasheet/storage/pl/SPATIUM-M480-PCIe-4.0-NVMe-M.2.pdf','500 GB','4.0',2021,false),
   ssd('msi-spatium-m480-1tb','MSI','SPATIUM M480 1 TB','SPATIUM M480 PCIe 4.0 NVMe M.2 1TB','https://storage-asset.msi.com/datasheet/storage/pl/SPATIUM-M480-PCIe-4.0-NVMe-M.2.pdf','1 TB','4.0',2021,false),
