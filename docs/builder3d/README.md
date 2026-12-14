@@ -36,6 +36,20 @@ desplegar en producción sin autorización expresa y separada.
   trasero: se ven los ventiladores y la luz interior a través de la
   rejilla. Etiquetas genéricas seguras, sin marcas ni logotipos de
   fabricantes (solo el wordmark propio de PiezaClave).
+- **Ventiladores sin clipping:** la placa se alinea por arriba (E/S junto
+  al trasero) y el slot x16 va a distancia fija bajo el socket en
+  cualquier formato (antes en mATX/Mini-ITX el ventilador de la torre
+  atravesaba la gráfica). Todas las posiciones salen de `fanPlacements`
+  (adapter.js) con holguras calculadas — frontales con paso de 130 mm,
+  trasero librando el bloque E/S, AIO superior desplazado hacia el
+  cristal librando la RAM, AIO frontal sustituyendo a los frontales con
+  fondo/alto de envolvente suficientes, torre con fondo de aletas según
+  la RAM (ventilador en aspiración trasera si no cabe delante) y
+  down-draft sobre el disipador — y `test/builder3d-fans.test.js`
+  comprueba que ninguna caja envolvente de ventilador intersecta GPU,
+  RAM, placa, cristal ni paneles en una matriz de formatos,
+  refrigeraciones, gráficas y RAM. La envolvente sigue siendo
+  ilustrativa: crecerla no afirma compatibilidad real.
 - **Cableado realista:** ATX 24 pines, EPS CPU, PCIe/12V-2x6 de la gráfica
   con holgura en el conector, SATA alimentación/datos, frontal de la caja,
   ventiladores y bomba AIO, con recorridos por pasacables y conectores.
