@@ -69,20 +69,20 @@ export function traitsFromName(model) {
 }
 
 // Ventiladores GPU solo si el nombre lo declara de forma inequívoca
-// (Dual/Twin/2X, Triple/Trio/3X, Mini/Single). En caso contrario se
+// (Dual/Twin/2X, Triple/Trio/3X, Single Fan). En caso contrario se
 // estima por longitud y queda etiquetado genérico.
 export function gpuFansFromName(model) {
   const text = String(model ?? '');
   if (/\b(triple|trio|3x)\b/i.test(text)) return 3;
   if (/\b(dual|twin|2x)\b/i.test(text)) return 2;
-  if (/\b(mini|single)\b/i.test(text)) return 1;
+  if (/\b(?:single|1)[ -]+fan\b/i.test(text)) return 1;
   return null;
 }
 
 // Conector de alimentación GPU documentado -> conectores físicos a dibujar.
 export function gpuPowerConnectors(connector) {
   switch (connector) {
-    case '16-pin': return [{kind: '12V-2x6', label: '12V-2x6 (16 pines)'}];
+    case '16-pin': return [{kind: '16-pin', label: '16 pines (tipo exacto no documentado)'}];
     case '3x8-pin': return [1, 2, 3].map(() => ({kind: '8-pin', label: 'PCIe 8 pines'}));
     case '2x8-pin': return [1, 2].map(() => ({kind: '8-pin', label: 'PCIe 8 pines'}));
     case '8+6-pin': return [{kind: '8-pin', label: 'PCIe 8 pines'}, {kind: '6-pin', label: 'PCIe 6 pines'}];
@@ -560,6 +560,19 @@ export function fanPlacements(model, L) {
   return fans;
 }
 
+// Anclajes ilustrativos compartidos por carcasa GPU, conector del cable y
+// cajas de exclusión. Nunca equivalen a la posición real de un fabricante.
+export function gpuPowerPorts(params, L) {
+  const height = params.dims.heightMm ?? 125;
+  let z = L.rearZMmm + 18 + 66;
+  return (params.powerConnectors ?? []).map(conn => {
+    const widthMm = conn.kind === '16-pin' ? 34 : 24;
+    const centerMm = [L.boardFaceXMm - height + 38, L.gpuSlotYMm + 13, z];
+    z += widthMm + 8;
+    return { ...conn, widthMm, centerMm };
+  });
+}
+
 // Cajas obstáculo (mm) contra las que ningún ventilador ajeno debe
 // intersectar: gráfica con backplate y conectores, módulos RAM, PCB y
 // bloque E/S de la placa, cristal, tapa, frontal, trasera y cubrefuente.
@@ -581,9 +594,9 @@ export function fanObstacleBoxes(model, L) {
     boxes.push(box('gpu-body', 'gpu',
       [cx - height / 2 - 5, L.gpuSlotYMm - thick - 20, L.rearZMmm + 12],
       [cx + height / 2, L.gpuSlotYMm + 7, L.rearZMmm + 18 + len]));
-    (P.gpu.powerConnectors ?? []).forEach((conn, i) => {
-      const wMm = conn.kind === '12V-2x6' ? 34 : 24;
-      const z = L.rearZMmm + 18 + 66 + i * (wMm + 8);
+    gpuPowerPorts(P.gpu, L).forEach((conn, i) => {
+      const wMm = conn.widthMm;
+      const z = conn.centerMm[2];
       boxes.push(box('gpu-connector-' + i, 'gpu',
         [cx - height / 2 + 10, L.gpuSlotYMm + 5, z - wMm / 2],
         [cx - height / 2 + 38, L.gpuSlotYMm + 21, z + wMm / 2]));

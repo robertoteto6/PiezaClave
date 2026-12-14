@@ -25,11 +25,11 @@ dibuja genérico y se etiqueta como tal en la ficha de cada pieza.
 - **Caja:** envolvente ilustrativa dimensionada para contener la placa y
   los límites documentados. Se etiqueta «dimensiones externas genéricas».
 - **Ventiladores GPU:** si el nombre comercial lo declara de forma
-  inequívoca (Dual/Twin/2X = 2, Triple/Trio/3X = 3, Mini/Single = 1) se
+  inequívoca (Dual/Twin/2X = 2, Triple/Trio/3X = 3, Single Fan = 1) se
   usa ese número y se registra como «en el nombre comercial»; en caso
   contrario 1/2/3 estimado por longitud, etiquetado genérico.
 - **Rasgos documentados adicionales usados en el modelo:** conector de
-  alimentación GPU (12V-2x6/8/6 pines y su número), núcleos/hilos/TDP de
+  alimentación GPU (16/8/6 pines y su número; tipo exacto de 16 pines no inferido), núcleos/hilos/TDP de
   CPU, zócalo/memoria/ranuras DIMM y M.2/puertos SATA/Wi-Fi de placa,
   capacidad/velocidad/CL de RAM, capacidad de SSD, vatios/modularidad/
   eficiencia/versión ATX/conectores de fuente, bahías 3,5″/2,5″ y

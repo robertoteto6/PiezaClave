@@ -20,7 +20,7 @@ desplegar en producción sin autorización expresa y separada.
 - **Fidelidad visual (iteración 14/12/2026):** generadores por categoría
   con rasgos reales parametrizados: GPU (carcasa, ventiladores sin marco
   encastrados, backplate con ventana de aletas, heatpipes, bracket con
-  puertos, conectores de alimentación documentados 12V-2x6/8/6 pines y
+  puertos, conectores de alimentación documentados 16/8/6 pines y
   número de ventiladores si el nombre comercial lo declara
   Dual/Triple/2X/3X), placa (VRM aleteado, chipset, PCIe/DIMM/M.2 según
   ranuras documentadas, SATA según puertos, E/S con antenas Wi-Fi si
@@ -50,7 +50,7 @@ desplegar en producción sin autorización expresa y separada.
   RAM, placa, cristal ni paneles en una matriz de formatos,
   refrigeraciones, gráficas y RAM. La envolvente sigue siendo
   ilustrativa: crecerla no afirma compatibilidad real.
-- **Cableado realista:** ATX 24 pines, EPS CPU, PCIe/12V-2x6 de la gráfica
+- **Cableado realista:** ATX 24 pines, EPS CPU, PCIe/16 pines de la gráfica
   con holgura en el conector, SATA alimentación/datos, frontal de la caja,
   ventiladores y bomba AIO, con recorridos por pasacables y conectores.
   Se reconstruye al cambiar las piezas que conecta.
@@ -112,7 +112,7 @@ procedural parametrizado.
   son los documentados.
 - Diseño concreto de cada pieza genérico etiquetado; el número de
   ventiladores de gráfica solo es dato si el nombre comercial lo declara
-  (Dual/Triple/2X/3X/Mini), si no se estima por longitud y se etiqueta.
+  (Dual/Triple/2X/3X/Single Fan), si no se estima por longitud y se etiqueta.
   Ventiladores incluidos de la caja: genéricos (no documentados).
 - El color solo se aplica si el nombre comercial dice White/Black/Blanco/
   Negro/gris/silver. RGB, mesh, cristal, pantalla y disipador de SSD
@@ -120,3 +120,7 @@ procedural parametrizado.
 - Sin modelos GLB todavía: registro vacío a propósito (licencias).
 - Los FPS de las métricas locales son de SwiftShader (WebGL por software),
   no de una GPU real.
+
+### Anclajes y límites del cableado
+
+Los conectores de la GPU, los enchufes de sus cables y las cajas de exclusión comparten `gpuPowerPorts()`; el espaciado depende del ancho del conector representado. El tipo exacto de un conector de 16 pines no se deduce. El recorrido completo de cada cable sigue siendo ilustrativo y no está validado contra todos los obstáculos; los tests de ventiladores no prueban colisiones de cables.

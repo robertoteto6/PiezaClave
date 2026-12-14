@@ -114,7 +114,11 @@ test('fidelidad visual: rasgos documentados y del nombre comercial', async () =>
   assert.equal(gpuFansFromName('Dual GeForce RTX 5060'), 2);
   assert.equal(gpuFansFromName('RTX 5070 Triple Fan'), 3);
   assert.equal(gpuFansFromName('RTX 5060 OC'), null);
-  assert.deepEqual(gpuPowerConnectors('16-pin').map(c => c.kind), ['12V-2x6']);
+  assert.deepEqual(gpuPowerConnectors('16-pin').map(c => c.kind), ['16-pin']);
+  assert.match(gpuPowerConnectors('16-pin')[0].label, /no documentado/);
+  assert.equal(gpuFansFromName('RTX Mini'), null);
+  assert.equal(gpuFansFromName('RTX Single Slot'), null);
+  assert.equal(gpuFansFromName('RTX Single Fan'), 1);
   assert.deepEqual(gpuPowerConnectors('8+6-pin').map(c => c.kind), ['8-pin', '6-pin']);
   assert.deepEqual(gpuPowerConnectors('none'), []);
   assert.ok(traitsFromName('Caja Mesh RGB negra').includes('mesh'));
@@ -142,4 +146,15 @@ test('fidelidad visual: rasgos documentados y del nombre comercial', async () =>
 
   const registry = componentRegistry(selectionToModel(selection, getPart));
   assert.ok(registry.every(row => 'traits' in row && 'dims' in row && 'generic' in row));
+});
+
+
+test('anclajes GPU: separación según ancho de conector y sin tipo de 16 pines supuesto', async () => {
+  const {gpuPowerPorts, gpuPowerConnectors} = await import('../public/builder3d/adapter.js');
+  const L = {rearZMmm: -200, boardFaceXMm: 90, gpuSlotYMm: 160};
+  const p = {dims: {heightMm: 125}, powerConnectors: gpuPowerConnectors('3x8-pin')};
+  const ports = gpuPowerPorts(p, L);
+  assert.deepEqual(ports.map(x => x.centerMm), [[3,173,-116],[3,173,-84],[3,173,-52]]);
+  assert.ok(ports.every(x => x.widthMm === 24));
+  assert.equal(gpuPowerPorts({...p,powerConnectors:gpuPowerConnectors('16-pin')},L)[0].widthMm,34);
 });
