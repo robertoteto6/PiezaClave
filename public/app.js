@@ -2918,6 +2918,17 @@ function setupRealCatalog(){
     (gameApply.disabled?($('#cpu-controls').hidden?gameTitle:cpuGame):gameApply).focus({preventScroll:true});
   });
   updateGameProfiles();
+  function openGamingFromLocation(){
+    if(location.hash!=='#gaming'&&location.hash!=='#gaming-cpu')return;
+    const panel=$('#gaming');
+    if(!panel)return;
+    panel.open=true;
+    const wantCpu=location.hash==='#gaming-cpu'||new URLSearchParams(location.search).get('benchmarks')==='cpu';
+    if(wantCpu)setGamingMode(true);
+    panel.scrollIntoView?.({block:'start'});
+  }
+  openGamingFromLocation();
+  document.defaultView?.addEventListener('hashchange',openGamingFromLocation);
   if(sharedCompare){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);

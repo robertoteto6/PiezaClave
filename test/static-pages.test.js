@@ -194,11 +194,27 @@ test('la meta descripción corta en límite de frase y no deja palabras colgando
 test('los disipadores relacionados agrupan aire con aire y líquidas por radiador', async () => {
   const {relatedByPartId} = await import('../scripts/generate-static.mjs');
   const related = relatedByPartId(realProducts);
-  const aio360 = realProducts.find((p) => p.type === 'cooler' && p.brand === 'Corsair' && p.spec?.radiatorClass === 360);
-  assert.ok(aio360, 'existe AIO 360 de Corsair');
-  const list = related.get(aio360.id);
-  assert.ok(list.length > 0);
-  assert.ok(list.some((rel) => rel.spec?.radiatorClass === 360), 'enlaza otras AIO 360 de Corsair');
+  const coolerClass = (p) => p.spec?.radiatorClass
+    ? `AIO-${p.spec.radiatorClass}`
+    : (p.spec?.height ? 'aire' : (p.spec?.sockets?.[0] ?? ''));
+  const coolers = realProducts.filter((p) => p.type === 'cooler');
+  const counts = new Map();
+  for (const c of coolers) {
+    const k = c.brand + '|' + coolerClass(c);
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  let checked = 0;
+  for (const c of coolers) {
+    const cls = coolerClass(c);
+    const list = related.get(c.id);
+    assert.equal(new Set(list.map((p) => p.id)).size, list.length, 'sin duplicados: ' + c.id);
+    if (counts.get(c.brand + '|' + cls) > 8) {
+      checked++;
+      const sameClass = list.filter((rel) => coolerClass(rel) === cls).length;
+      assert.ok(sameClass >= 6, `${c.id} (${cls}) solo enlaza ${sameClass}/8 de su clase`);
+    }
+  }
+  assert.ok(checked > 100, 'cubre grupos grandes de disipadores: ' + checked);
 });
 
 test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async () => {
@@ -212,8 +228,10 @@ test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async
     assert.ok(html.includes('Preguntas frecuentes'), type);
     assert.ok(html.includes('href="/#real-builder"'), type);
     assert.ok(html.includes('href="/#catalogo-real"'), type);
-    if (type === 'cpu' || type === 'gpu') {
-      assert.ok(html.includes('href="/#gaming"'), type + ': enlace a benchmarks');
+    if (type === 'cpu') {
+      assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), type + ': enlace a benchmarks CPU');
+    } else if (type === 'gpu') {
+      assert.ok(html.includes('href="/#gaming"'), type + ': enlace a benchmarks GPU');
     }
     assert.match(html, /<section class="static-brand">\s*<h3>/, type + ': marcas en h3');
     assert.doesNotMatch(html, /<section class="static-brand">\s*<h2>/, type + ': sin h2 en marcas');

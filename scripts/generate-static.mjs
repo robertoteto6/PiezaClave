@@ -444,7 +444,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' || type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' ? ', además de consultar los <a href="/?benchmarks=cpu#gaming">benchmarks de gaming</a> documentados' : type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}.</p>
       </section>${featuredHtml}
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -553,11 +553,21 @@ function similarityKey(part) {
   }
 }
 
-// Relacionados de cada ficha: los 8 siguientes de su grupo marca+categoría
-// en orden circular (ordenado por similitud y modelo). Así cada ficha de un
-// grupo grande recibe exactamente 8 enlaces entrantes, en vez de concentrar
-// todos en los primeros modelos alfabéticos y dejar el resto a cero.
+// Relacionados de cada ficha: prioriza fichas de su misma marca, categoría y
+// clase técnica (similarityKey) en orden circular y completa huecos con otras
+// clases de la misma marca+categoría mediante intercambios de aristas para que
+// en grupos grandes cada ficha reciba exactamente `count` enlaces entrantes.
+function addCircularRing(related, ordered, count) {
+  const take = Math.min(count, ordered.length - 1);
+  ordered.forEach((part, index) => {
+    related.set(part.id, Array.from({length: take},
+      (_, offset) => ordered[(index + offset + 1) % ordered.length]));
+  });
+}
+
 export function relatedByPartId(products, count = 8) {
+  const byModel = (a, b) => a.model.localeCompare(b.model, 'es') || a.id.localeCompare(b.id);
+  const bySimilarity = (a, b) => similarityKey(a).localeCompare(similarityKey(b), 'es') || byModel(a, b);
   const groups = new Map();
   for (const part of products) {
     const key = part.brand + '|' + part.type;
@@ -566,15 +576,53 @@ export function relatedByPartId(products, count = 8) {
   }
   const related = new Map();
   for (const group of groups.values()) {
-    const ordered = [...group].sort((a, b) =>
-      similarityKey(a).localeCompare(similarityKey(b), 'es')
-      || a.model.localeCompare(b.model, 'es')
-      || a.id.localeCompare(b.id));
-    const take = Math.min(count, ordered.length - 1);
-    ordered.forEach((part, index) => {
-      related.set(part.id, Array.from({length: take},
-        (_, offset) => ordered[(index + offset + 1) % ordered.length]));
-    });
+    if (group.length <= count + 1) {
+      addCircularRing(related, [...group].sort(bySimilarity), count);
+      continue;
+    }
+    const subgroups = new Map();
+    for (const part of group) {
+      const key = similarityKey(part);
+      if (!subgroups.has(key)) subgroups.set(key, []);
+      subgroups.get(key).push(part);
+    }
+    const large = [];
+    const rest = [];
+    for (const key of [...subgroups.keys()].sort((a, b) => a.localeCompare(b, 'es'))) {
+      const sub = subgroups.get(key);
+      if (sub.length > count) large.push([...sub].sort(byModel));
+      else rest.push(...sub);
+    }
+    if (!large.length) {
+      addCircularRing(related, rest.sort(bySimilarity), count);
+      continue;
+    }
+    for (const sub of large) addCircularRing(related, sub, count);
+    if (!rest.length) continue;
+    rest.sort(bySimilarity);
+    addCircularRing(related, rest, count);
+    if (rest.length > count) continue;
+    const need = count - (rest.length - 1);
+    const donors = large.flat();
+    const donorIds = new Set(donors.map((p) => p.id));
+    let cursor = 0;
+    for (const r of rest) {
+      const rList = related.get(r.id);
+      for (let j = 0; j < need; j++) {
+        for (let tries = 0; tries < donors.length * count; tries++) {
+          const u = donors[cursor % donors.length];
+          cursor++;
+          const uList = related.get(u.id);
+          if (uList.includes(r)) continue;
+          const edgeIdx = uList.findLastIndex((v) => donorIds.has(v.id) && !rList.includes(v));
+          if (edgeIdx === -1) continue;
+          const v = uList[edgeIdx];
+          uList[edgeIdx] = r;
+          rList.push(v);
+          break;
+        }
+      }
+    }
   }
   return related;
 }
