@@ -916,7 +916,7 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 ::selection { color:var(--ink); background:var(--blue); }
 .masthead { min-height:72px; border:0; }
 .brand { font-size:1.43rem; font-weight:800; gap:10px; }
-.brand-mark { border:none; border-radius:11px; background:var(--blue); color:var(--ink); padding:6px; }
+.brand-mark { border:none; border-radius:50%; background:none; padding:0; object-fit:cover; }
 .brand-name span,#real-builder-title span { color:var(--blue); }
 .top-nav a,.top-nav a.top-nav-primary {
   display:flex; justify-content:center; gap:8px; padding-inline:16px;
@@ -1160,7 +1160,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 @media(max-width:660px) {
   .masthead { gap:0 8px; padding:6px 0; min-height:60px; }
   .brand { font-size:1.12rem; gap:6px; }
-  .brand-mark { padding:4px; border-radius:8px; }
+  .brand-mark { padding:0; border-radius:50%; }
   .top-nav { flex:0 1 auto; display:flex; gap:0; }
   .top-nav a,.top-nav a.top-nav-primary { font-size:.8rem; padding-inline:9px; }
   .top-nav a.top-nav-primary { width:44px; padding:0; }
