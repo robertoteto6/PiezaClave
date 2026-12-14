@@ -1349,6 +1349,14 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-list a{color:#d7e1e9;text-decoration:none}
 .static-list a:hover{color:var(--blue);text-decoration:underline}
 @media(max-width:640px){.static-list{columns:1}}
+.static-editorial{margin-block:18px}
+.static-editorial h2,.static-all{margin:26px 0 8px;font-size:1.15rem}
+.static-editorial h3{margin:16px 0 4px;font-size:1rem}
+.static-editorial p,.static-editorial li{color:#d7e1e9;line-height:1.6}
+.static-editorial p{margin:0 0 12px}
+.static-editorial ul{margin:0 0 12px;padding-inline-start:20px}
+.static-editorial li{margin-block:4px}
+.static-editorial a{color:var(--blue)}
 
 #gaming{grid-column:1/-1;min-width:0;padding-inline:clamp(10px,2vw,20px);border:1px solid #29648c;border-radius:12px;background:linear-gradient(115deg,#122d43,#15212d 75%);overflow-wrap:anywhere}
 #gaming summary{cursor:pointer;min-height:48px;color:var(--blue);padding-block:12px}

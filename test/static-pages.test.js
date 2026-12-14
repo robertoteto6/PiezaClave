@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts} from '../public/real-catalog.js';
-import {categoryPages, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -52,7 +52,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   assert.equal(pages, 8 + realProducts.length);
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
-  assert.equal(category.match(/<li><a href="\/tarjetas-graficas\//g).length, gpu.length);
+  // Listado completo por marca más los destacados editoriales, que se repiten a propósito.
+  assert.equal(category.match(/<li><a href="\/tarjetas-graficas\//g).length,
+    gpu.length + categoryEditorial.gpu.featured.length);
   const sample = gpu[0];
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
@@ -181,4 +183,32 @@ test('la meta descripción corta en límite de frase y no deja palabras colgando
   const long = metaDescription('Palabra '.repeat(30) + 'de la ficha');
   assert.ok(long.length <= 155);
   assert.ok(!/\b(de|la|el|y|en|con)…$/.test(long), long);
+});
+
+test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async () => {
+  const {categoryPage, categoryEditorial} = await import('../scripts/generate-static.mjs');
+  for (const [type] of categoryPages) {
+    const parts = realProducts.filter((part) => part.type === type);
+    const html = categoryPage(type, parts, '3.11');
+    const ed = categoryEditorial[type];
+    assert.ok(ed, 'editorial de ' + type);
+    assert.ok(html.includes('Qué mirar al elegir'), type);
+    assert.ok(html.includes('Preguntas frecuentes'), type);
+    assert.ok(html.includes('href="/#catalogo-real"'), type);
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+    assert.ok(faq, 'FAQPage en ' + type);
+    assert.equal(faq.mainEntity.length, ed.faqs.length);
+    for (const [q, a] of ed.faqs) {
+      assert.ok(html.includes(q), type + ': ' + q);
+      assert.ok(html.includes(a), type + ': respuesta visible de ' + q);
+    }
+    for (const id of ed.featured) {
+      const part = parts.find((item) => item.id === id);
+      assert.ok(part, type + ': destacado existe ' + id);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), type + ': enlace a ' + id);
+    }
+    const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    assert.ok(meta.length <= 155, type + ': meta ' + meta.length);
+  }
 });
