@@ -249,11 +249,220 @@ ${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partName(
 ` + foot(version);
 }
 
+
+// Contenido editorial de cada categoría: qué es, qué mirar al elegir y
+// preguntas frecuentes. Sin precios ni disponibilidad; los modelos citados
+// son ejemplos del catálogo y se enlazan a su ficha.
+export const categoryEditorial = {
+  cpu: {
+    meta: 'Procesadores AMD e Intel con socket, núcleos, TDP y boost verificados. Aprende qué mirar al elegir CPU y comprueba la compatibilidad en el configurador.',
+    intro: [
+      'El procesador es el cerebro del PC: ejecuta el sistema, los juegos y las aplicaciones, y condiciona la placa base y la memoria que puedes montar. En PiezaClave cada ficha recoge socket, núcleos e hilos, frecuencia boost y TDP verificados contra la ficha oficial del fabricante.',
+      'Para jugar, el rendimiento por núcleo y la caché pesan más que el número total de núcleos; para edición, render o máquinas virtuales, más núcleos e hilos acortan los tiempos. Los modelos con caché 3D apilada (la gama X3D de AMD) están pensados específicamente para gaming.',
+    ],
+    criteria: [
+      'Socket: debe coincidir con el de la placa base (AM5 o AM4 en AMD; LGA1851 o LGA1700 en Intel) y determina qué memoria admite la plataforma.',
+      'Núcleos e hilos: 6 núcleos bastan para jugar; 8 o más si además haces streaming, edición o trabajo pesado.',
+      'TDP y refrigeración: marca el disipador que necesitas y si el procesador incluye uno de serie.',
+      'Gráficos integrados: útiles como respaldo o para equipos sin tarjeta gráfica; los modelos terminados en F de Intel no los llevan.',
+    ],
+    featured: ['ryzen-7600', 'ryzen-7800x3d', 'ryzen-9800x3d', 'intel-core-ultra-7-265k'],
+    faqs: [
+      ['¿Qué procesador necesito para jugar?', 'Un modelo moderno de 6 u 8 núcleos rinde de sobra en la mayoría de juegos, porque el límite suele ponerlo la tarjeta gráfica. Si buscas el máximo en gaming, los Ryzen X3D con caché 3D apilada son la referencia habitual. En PiezaClave puedes ver benchmarks de gaming documentados por campaña para comparar con datos.'],
+      ['¿AMD o Intel?', 'Depende de la plataforma completa: socket, placa y memoria. AMD AM5 apuesta por longevidad del socket y memoria DDR5; Intel ofrece gamas con y sin gráficos integrados y placas para DDR4 o DDR5 según el chipset. Compara el conjunto en el configurador, que comprueba la compatibilidad entre piezas.'],
+      ['¿Necesito comprar un disipador aparte?', 'Muchos procesadores de gama media incluyen disipador de serie suficiente para un uso normal. Los modelos de alto TDP o pensados para overclock no lo incluyen y necesitan un disipador por aire o refrigeración líquida acorde a su consumo.'],
+      ['¿Qué significa el TDP de la ficha?', 'Es la potencia térmica de diseño que declara el fabricante: orienta sobre el consumo y el disipador necesario, aunque el consumo real en carga puede superarlo en modelos con boost agresivo.'],
+    ],
+  },
+  gpu: {
+    meta: 'Tarjetas gráficas NVIDIA, AMD e Intel con VRAM, consumo y tamaño verificados. Qué mirar al elegir GPU y benchmarks de gaming documentados en PiezaClave.',
+    intro: [
+      'La tarjeta gráfica es la pieza que más determina el rendimiento en juegos: renderiza la imagen y su memoria de vídeo (VRAM) guarda texturas y datos de la escena. Cada ficha de PiezaClave recoge chip, VRAM, consumo (TGP), conectores de alimentación y dimensiones verificados.',
+      'La resolución a la que juegas manda: a 1080p casi cualquier gama media actual va sobrada; a 1440p conviene mirar la gama media-alta; a 4K hace falta la gama alta y aun así el reescalado (DLSS, FSR o XeSS según el fabricante) ayuda a mantener tasas altas.',
+    ],
+    criteria: [
+      'VRAM: 8 GB se quedan cortos en juegos recientes a 1440p; 12-16 GB dan margen para texturas altas y para años.',
+      'Consumo y fuente: el TGP de la ficha marca la fuente recomendada y los conectores PCIe o 12V-2x6 que necesitas.',
+      'Tamaño: longitud y grosor deben caber en tu caja; el configurador comprueba el espacio disponible.',
+      'Reescalado y generación de fotogramas: DLSS en NVIDIA, FSR en AMD y XeSS en Intel multiplican los FPS con distinta calidad de imagen según el juego.',
+    ],
+    featured: ['asus-5070-dual-oc', 'gigabyte-rx9070xt-gaming-oc', 'sapphire-pulse-rx9070'],
+    faqs: [
+      ['¿Cuánta VRAM necesito?', 'Para 1080p, 8-12 GB; para 1440p con texturas altas, 12-16 GB; para 4K, 16 GB o más. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
+      ['¿Cómo sé si la gráfica cabe en mi caja y la aguanta mi fuente?', 'Compara la longitud de la ficha con el espacio máximo de GPU de la caja y el TGP con la potencia y conectores de tu fuente. El configurador de PiezaClave hace esas comprobaciones automáticamente al montar el equipo.'],
+      ['¿NVIDIA o AMD?', 'NVIDIA lidera en reescalado DLSS y trazado de rayos; AMD suele ofrecer más VRAM en gamas equivalentes y FSR abierto. La elección depende de resolución, juegos y presupuesto del conjunto; los benchmarks documentados de PiezaClave ayudan a comparar por juego y resolución.'],
+      ['¿Qué es el TGP de la ficha?', 'La potencia total que puede consumir la tarjeta según el fabricante. Sirve para dimensionar la fuente y estimar el calor que la caja debe evacuar.'],
+    ],
+  },
+  board: {
+    meta: 'Placas base AM5, AM4, LGA1851 y LGA1700 con chipset, formato y memoria verificados. Qué mirar al elegir placa y compatibilidad en el configurador.',
+    intro: [
+      'La placa base conecta procesador, memoria, gráfica y almacenamiento, y decide qué puedes ampliar mañana: ranuras M.2, puertos, red y WiFi. Cada ficha recoge socket, chipset, formato, tipo de memoria y conectividad verificados contra la ficha oficial.',
+      'El chipset marca la gama: las series B (B650/B850 en AMD, B760/B860 en Intel) cubren la mayoría de equipos gaming; las X y Z añaden más carriles PCIe, más puertos y overclock completo en Intel.',
+    ],
+    criteria: [
+      'Socket y chipset: deben admitir tu procesador; revisa también si la BIOS de serie lo soporta o necesita actualización.',
+      'Memoria: DDR4 o DDR5 según la placa, número de ranuras y velocidad máxima con perfiles EXPO o XMP.',
+      'Formato: ATX, micro-ATX o Mini-ITX debe caber en la caja; el configurador lo comprueba.',
+      'Almacenamiento y conectividad: ranuras M.2 Gen4/Gen5, WiFi, red cableada y puertos USB según lo que vayas a conectar.',
+    ],
+    featured: ['msi-pro-b650m-a-wifi', 'asrock-b850-steel-legend-wifi', 'asus-tuf-b760-plus-wifi-d4'],
+    faqs: [
+      ['¿Qué placa necesito para un Ryzen 7000 o 9000?', 'Una placa AM5 con memoria DDR5: B650 o B850 para la mayoría de equipos, X670/X870 si necesitas más ranuras M.2 y puertos. Comprueba que la BIOS admita tu procesador concreto.'],
+      ['¿Micro-ATX o ATX?', 'Micro-ATX suele bastar para un equipo gaming con una gráfica y dos o tres SSD, y permite cajas más compactas. ATX aporta más ranuras de expansión y puertos, útil si vas a ampliar mucho.'],
+      ['¿Importa el chipset para jugar?', 'El rendimiento en juegos apenas cambia entre chipsets si el procesador y la memoria son los mismos. El chipset importa por conectividad, ranuras M.2 y opciones de overclock.'],
+      ['¿Puedo usar memoria DDR4 en una placa DDR5?', 'No: son incompatibles física y eléctricamente. La ficha de cada placa indica el tipo de memoria que admite.'],
+    ],
+  },
+  ram: {
+    meta: 'Memoria RAM DDR5 y DDR4 con velocidad, latencia CL y altura verificadas. Cuánta RAM necesitas y qué mirar al elegir en PiezaClave.',
+    intro: [
+      'La memoria RAM guarda los datos con los que trabaja el procesador en cada momento. Cantidad, velocidad y latencia influyen en la fluidez en juegos y en cuánto puedes tener abierto a la vez. Cada ficha recoge generación DDR, capacidad, velocidad, latencia CL, voltaje y altura del módulo verificados.',
+      'En plataformas actuales la referencia gaming es DDR5-6000 CL30 en AMD AM5; en Intel, DDR5 de 6000 a 7200 MT/s según la placa. La altura del disipador del módulo importa si montas un disipador por aire grande.',
+    ],
+    criteria: [
+      'Capacidad: 32 GB es el punto dulce actual para jugar; 16 GB se quedan cortos en títulos recientes con multitarea.',
+      'Velocidad y latencia: en DDR5, 6000 MT/s CL30 equilibra rendimiento y estabilidad; velocidades mayores exigen placas y procesadores que las sostengan.',
+      'Perfil EXPO o XMP: actívalo en la BIOS para que la memoria funcione a su velocidad anunciada y no a la base JEDEC.',
+      'Altura del módulo: compruébala frente al disipador por aire; el configurador avisa si chocan.',
+    ],
+    featured: ['corsair-vengeance-32-6000-cl30', 'gskill-trident-z5-neo-rgb-32-6000-cl30', 'kingston-fury-32-6000'],
+    faqs: [
+      ['¿Cuánta RAM necesito para jugar?', '32 GB en dos módulos de 16 GB es la recomendación general hoy. Con 16 GB muchos juegos funcionan, pero el sistema empieza a tirar de disco al abrir navegador, Discord y el juego a la vez.'],
+      ['¿Qué significa CL30?', 'Es la latencia CAS: los ciclos que tarda la memoria en responder. A igual velocidad, menor CL es mejor; DDR5-6000 CL30 es una combinación muy equilibrada para gaming.'],
+      ['¿Dos módulos o cuatro?', 'Dos módulos activan el doble canal con mejor estabilidad a alta velocidad. Cuatro módulos cargan más el controlador de memoria y pueden obligar a bajar la velocidad.'],
+      ['¿La RAM funciona a su velocidad sin tocar nada?', 'No: hay que activar el perfil EXPO (AMD) o XMP (Intel) en la BIOS. Sin él, la memoria trabaja a la velocidad base JEDEC, más lenta.'],
+    ],
+  },
+  ssd: {
+    meta: 'SSD NVMe Gen4 y Gen5 y SATA con capacidad y formato verificados. Qué mirar al elegir almacenamiento y cómo montar tu PC en PiezaClave.',
+    intro: [
+      'El almacenamiento SSD guarda sistema, juegos y archivos, y su velocidad se nota en arranques, cargas y en cómo responde el equipo. Cada ficha recoge formato, interfaz, capacidad y, cuando el fabricante los publica, datos de rendimiento verificados.',
+      'Para un PC gaming actual, un NVMe Gen4 de 1 o 2 TB es la base habitual; los Gen5 aportan más velocidad secuencial a costa de más calor y suelen necesitar disipador. Los SSD SATA siguen siendo válidos como almacenamiento secundario.',
+    ],
+    criteria: [
+      'Interfaz: NVMe por PCIe (Gen3, Gen4 o Gen5) frente a SATA; la placa debe tener ranura M.2 libre y compatible.',
+      'Capacidad: los juegos actuales ocupan decenas de GB; 1 TB se llena pronto y 2 TB dan margen.',
+      'Disipador: los Gen5 y muchos Gen4 rinden mejor con el disipador de la placa o uno propio; sin él pueden bajar velocidad por temperatura.',
+      'Formato: 2280 es el tamaño habitual en sobremesa; 2230 y 2242 son para portátiles y consolas.',
+    ],
+    featured: ['samsung-990-pro-2tb', 'western-digital-sn850x-2tb', 'crucial-t500-2tb'],
+    faqs: [
+      ['¿Gen4 o Gen5 para jugar?', 'En tiempos de carga de juegos la diferencia práctica entre Gen4 y Gen5 es pequeña hoy. Gen5 tiene sentido si mueves archivos grandes a menudo o quieres lo máximo; Gen4 equilibra velocidad, calor y compatibilidad.'],
+      ['¿Cuánta capacidad necesito?', 'Con 1 TB caben sistema y varios juegos grandes; si tu biblioteca es amplia, 2 TB evitan estar desinstalando. Puedes añadir un segundo SSD después si la placa tiene ranuras libres.'],
+      ['¿El SSD necesita disipador?', 'Los Gen5 prácticamente sí, y en Gen4 ayuda a mantener la velocidad en cargas largas. Muchas placas incluyen disipadores M.2; si no, hay modelos de SSD con disipador de serie.'],
+      ['¿Puedo montar un SSD de PS5 en el PC?', 'Sí, los NVMe Gen4 2280 con disipador compatibles con PS5 funcionan también en PC si la placa tiene ranura M.2 adecuada.'],
+    ],
+  },
+  psu: {
+    meta: 'Fuentes de alimentación ATX 3.1 y SFX con vatios, eficiencia 80 PLUS y modularidad verificados. Qué potencia necesitas según tu gráfica.',
+    intro: [
+      'La fuente convierte la corriente de la pared en la que usan los componentes y protege el equipo ante fallos eléctricos. Cada ficha recoge potencia, certificación de eficiencia, versión ATX, modularidad y formato verificados contra la ficha oficial.',
+      'La potencia necesaria la manda sobre todo la tarjeta gráfica: suma su TGP, el consumo del procesador y un margen. Las fuentes ATX 3.0/3.1 incluyen el conector 12VHPWR o 12V-2x6 que piden las gráficas modernas de gama alta.',
+    ],
+    criteria: [
+      'Potencia: dimensiona según la gráfica; el configurador estima el consumo del montaje y avisa si la fuente se queda corta.',
+      'Eficiencia 80 PLUS: Bronze, Gold o Platinum indican cuánto se pierde en calor; Gold es el equilibrio habitual.',
+      'ATX 3.1 y conector 12V-2x6: recomendable con gráficas RTX 40/50 de gama media-alta y superior.',
+      'Modularidad y formato: modular facilita el cableado; SFX o SFX-L para cajas compactas, ATX para el resto.',
+    ],
+    featured: ['corsair-rm750e-2025', 'seasonic-focus-gx-atx31-850', 'bequiet-pure-power-12m-750'],
+    faqs: [
+      ['¿Cuántos vatios necesito?', 'Depende de la gráfica: gamas medias suelen moverse entre 650 y 750 W, y las gamas altas entre 850 y 1000 W. El configurador de PiezaClave estima el consumo de tu montaje concreto.'],
+      ['¿Qué significa 80 PLUS Gold?', 'Que la fuente convierte al menos el 87-90 % de la energía en corriente útil según la carga, perdiendo el resto en calor. Más eficiencia es menos calor y, a la larga, menos consumo.'],
+      ['¿Necesito una fuente ATX 3.1?', 'Si tu gráfica usa conector 12VHPWR o 12V-2x6, una ATX 3.0/3.1 lo trae de serie y está preparada para los picos de consumo de las gráficas modernas. Con gráficas de conectores PCIe clásicos no es imprescindible.'],
+      ['¿Modular o no modular?', 'La modular permite conectar solo los cables que usas y deja la caja más ordenada y ventilada. El rendimiento eléctrico no depende de la modularidad.'],
+    ],
+  },
+  case: {
+    meta: 'Cajas ATX, micro-ATX y Mini-ITX con compatibilidad de placa, gráfica y disipador verificada. Qué mirar al elegir caja en PiezaClave.',
+    intro: [
+      'La caja aloja y ventila todo el equipo: decide qué placa cabe, qué longitud de gráfica admite, qué altura de disipador y qué radiadores puedes montar. Cada ficha recoge formatos admitidos y límites de tamaño verificados contra la ficha oficial.',
+      'Un frontal de malla con buen flujo de aire suele rendir mejor térmicamente que uno cerrado de cristal. Y el tamaño manda: una caja compacta exige planificar fuente, disipador y gráfica con más cuidado.',
+    ],
+    criteria: [
+      'Formato de placa: ATX, micro-ATX o Mini-ITX según tu placa; el configurador comprueba que encaja.',
+      'Espacio para la gráfica: longitud máxima de GPU frente a la de tu tarjeta, contando radiadores frontales si los hay.',
+      'Altura de disipador y radiadores: límite de altura por aire y tamaños de radiador líquido admitidos por posición.',
+      'Flujo de aire y ventiladores: frontal ventilado y ventiladores incluidos o espacio para añadirlos.',
+    ],
+    featured: ['corsair-4000d-airflow-black', 'nzxt-h5-flow-2024-black', 'fractal-pop-air-solid'],
+    faqs: [
+      ['¿Qué tamaño de caja necesito?', 'El que admita tu placa y tu gráfica con margen. Una torre media ATX es lo más cómodo para montar y ampliar; micro-ATX y Mini-ITX ahorran espacio a cambio de más planificación.'],
+      ['¿Frontal de malla o de cristal?', 'La malla ventila mejor y baja temperaturas y ruido. El cristal cerrado prima la estética; si lo eliges, compensa con más ventiladores o refrigeración líquida.'],
+      ['¿Cómo sé si mi gráfica y mi disipador caben?', 'Compara la longitud de la gráfica y la altura del disipador con los límites de la ficha de la caja. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
+      ['¿Cuántos ventiladores necesito?', 'Con dos o tres bien colocados (entrada frontal, salida trasera/superior) un equipo gaming típico va bien ventilado. Más ventiladores a baja velocidad pueden ser más silenciosos que pocos a tope.'],
+    ],
+  },
+  cooler: {
+    meta: 'Disipadores por aire y refrigeración líquida con altura, sockets y TDP verificados. Qué refrigeración necesita tu procesador.',
+    intro: [
+      'El disipador mantiene el procesador a temperatura segura y en silencio: por aire, con torre y ventiladores, o con refrigeración líquida todo en uno. Cada ficha recoge tipo, altura o tamaño de radiador, sockets compatibles y capacidad térmica cuando el fabricante la declara.',
+      'Un buen disipador por aire de doble torre compite con muchas líquidas de 240 mm y no tiene bomba que pueda fallar. La líquida de 360 mm es la opción para procesadores de alto consumo o cajas donde la altura por aire no cabe.',
+    ],
+    criteria: [
+      'Socket: el kit de montaje debe incluir tu socket (AM5/AM4 o LGA1851/LGA1700); revisa la ficha.',
+      'Altura o radiador: la altura del disipador por aire frente al límite de la caja, o el tamaño de radiador que admite.',
+      'Capacidad térmica: debe cubrir el TDP de tu procesador con margen si buscas silencio.',
+      'Memoria RAM: las torres grandes pueden invadir las ranuras; la altura de tus módulos importa.',
+    ],
+    featured: ['noctua-nh-d15-chromax-black', 'noctua-nh-u12s-redux'],
+    faqs: [
+      ['¿Aire o líquida?', 'Por aire es más simple, duradero y suele bastar incluso en gamas altas con una buena doble torre. La líquida de 280/360 mm da ventaja con procesadores de mucho consumo y en cajas estrechas.'],
+      ['¿Qué disipador necesita un Ryzen X3D?', 'Su consumo es moderado para su rendimiento: una torre de aire de gama media o una líquida de 240 mm lo mantienen fresco y silencioso.'],
+      ['¿Cómo sé si el disipador cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y revisa si la torre invade las ranuras de memoria frente a la altura de tus módulos. El configurador avisa de los conflictos conocidos.'],
+      ['¿Importa el socket si ya tengo un disipador antiguo?', 'Sí: cada socket tiene su anclaje. Muchas marcas ofrecen kits de actualización para sockets nuevos; la ficha indica los sockets incluidos de serie.'],
+    ],
+  },
+};
+
+function editorialHtml(type, parts) {
+  const ed = categoryEditorial[type];
+  if (!ed) return '';
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const featured = ed.featured.map((id) => byId.get(id)).filter(Boolean);
+  const featuredHtml = featured.length ? `
+      <section class="static-editorial">
+        <h2>Modelos populares para empezar</h2>
+        <ul class="static-list">
+          ${featured.map((part) => `<li><a href="${partPath(part)}">${esc(partName(part))}</a></li>`).join('\n          ')}
+        </ul>
+      </section>` : '';
+  return `
+      <section class="static-editorial">
+${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
+        <h2>Qué mirar al elegir</h2>
+        <ul>
+${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
+        </ul>
+        <p>En el <a href="/#catalogo-real">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar.</p>
+      </section>${featuredHtml}
+      <section class="static-editorial static-faq">
+        <h2>Preguntas frecuentes</h2>
+${ed.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
+      </section>`;
+}
+
+function faqLd(type) {
+  const ed = categoryEditorial[type];
+  if (!ed) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: ed.faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: {'@type': 'Answer', text: a},
+    })),
+  };
+}
+
 export function categoryPage(type, parts, version) {
   const plural = pluralByType.get(type);
   const path = categoryPath(type);
   const title = `${plural} — catálogo verificado | PiezaClave`;
-  const description = `${parts.length} ${plural.toLowerCase()} con especificaciones verificadas contra la ficha oficial del fabricante. Compara modelos y monta tu PC en PiezaClave.`;
+  const description = metaDescription(categoryEditorial[type]?.meta
+    ?? `${parts.length} ${plural.toLowerCase()} con especificaciones verificadas contra la ficha oficial del fabricante. Compara modelos y monta tu PC en PiezaClave.`);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -280,10 +489,12 @@ export function categoryPage(type, parts, version) {
         </ul>
       </section>`;
   }).join('\n');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]])], version}) + `    <main class="static-page">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]]), faqLd(type)].filter(Boolean), version}) + `    <main class="static-page">
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">${plural}</span></nav>
       <h1>${plural}</h1>
       <p class="static-summary">${parts.length} modelos documentados con especificaciones verificadas contra la ficha oficial del fabricante. Elige uno para ver su ficha completa o <a href="/#catalogo-real">explora el catálogo</a> para compararlos.</p>
+${editorialHtml(type, parts)}
+      <h2 class="static-all">Todos los modelos por marca</h2>
 ${sections}
     </main>
 ` + foot(version);
