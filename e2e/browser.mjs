@@ -6263,3 +6263,34 @@ test('Mejora mi PC compara propuestas y actualiza el consumo sin desbordar la pa
   await expect(page.locator('#energy output')).toContainText('41,52 kWh en 30 días · 6,23 €');
   expect(await fits()).toBe(true);
 });
+
+test('amplía la foto bajo demanda y conserva la vista previa si falla el original',async ({page})=>{
+  const part=realProducts.find(p=>p.reference==='DUAL-RTX5070-O12G');
+  let originals=0;
+  await page.route('https://images.icecat.biz/**',route=>{
+    if(route.request().url()===part.image.src){
+      originals++;
+      if(originals===1)return route.abort();
+    }
+    return route.fulfill({path:'public/piezas.webp',contentType:'image/webp'});
+  });
+  await page.goto(url+'/#catalogo-real');
+  await page.locator('#real-search').fill(part.reference);
+  const area=page.locator('#real-parts .real-card-photo-area').first();
+  await area.scrollIntoViewIfNeeded();
+  const zoom=area.getByRole('button',{name:/Ampliar foto/});
+  await expect(zoom).toBeVisible();
+  expect(originals).toBe(0);
+  await zoom.click();
+  const dialog=page.locator('.real-photo-dialog');
+  await expect.poll(()=>originals).toBe(1);
+  await expect(dialog.locator('img')).toHaveJSProperty('complete',true);
+  expect(await dialog.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(zoom).toBeFocused();
+  await zoom.press('Enter');
+  await expect(dialog.locator('img')).toHaveAttribute('src',part.image.src);
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await dialog.getByRole('button',{name:'Cerrar'}).click();
+  await expect(dialog).toHaveCount(0);
+});
