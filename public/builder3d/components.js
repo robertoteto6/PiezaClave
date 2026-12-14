@@ -375,18 +375,19 @@ function makeCase(params, L, model, detail) {
   }
   explodeWith([-.2, 0, 0], ...glassParts);
   // Cubrefuente ventilado con logotipo, ranura de cables y bahías si constan.
-  box(g, [W * .92, L.shroudTopMm - 14, D * .9], [0, (L.shroudTopMm + 14) / 2, 0], M.carbon(), '', true);
+  // Marcado 'psu-shroud': al seleccionar la fuente se oculta para revelarla.
+  box(g, [W * .92, L.shroudTopMm - 14, D * .9], [0, (L.shroudTopMm + 14) / 2, 0], M.carbon(), 'psu-shroud', true);
   // Ventana del cubrefuente: se lee la etiqueta de la fuente documentada.
   const psuParams = model?.parts?.psu;
-  box(g, [4, 62, 168], [-W * .46 - 1, 56, -D * .22], M.black(), '', true);
+  box(g, [4, 62, 168], [-W * .46 - 1, 56, -D * .22], M.black(), 'psu-shroud', true);
   if (psuParams) labelPlane(g, (psuParams.watts ?? '—') + ' W',
     [psuParams.efficiency, psuParams.modular].filter(Boolean).join(' · ') || 'Fuente',
-    138, [-W * .46 - 4, 56, -D * .22]);
+    138, [-W * .46 - 4, 56, -D * .22]).name = 'psu-shroud';
   if (detail !== 'baja') for (let i = 0; i < 4; i++)
-    box(g, [4, 5, D * .3], [-W * .46 - 1, 30 + i * 13, D * .3], M.black());
+    box(g, [4, 5, D * .3], [-W * .46 - 1, 30 + i * 13, D * .3], M.black(), 'psu-shroud');
   // Logo real grande sobre placa cepillada, protagonista del cubrefuente.
-  box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark());
-  wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]);
+  box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
+  wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
   box(g, [150, 8, 22], [0, L.shroudTopMm + 2, D * .26], M.black());
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [W * .6, 74, 120], [10, 56, D / 2 - 110], M.brushedDark(), '', true);
@@ -1048,6 +1049,8 @@ export function makeCables(layout, model, detail = 'alta') {
       [boardX - 12, L.boardBottomMm + boardH - 34, L.cpu.zMm + 60]], 2.4, M.cable());
   }
   g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true};
-  g.traverse(o => { o.userData.componentId = 'psu'; });
+  // No interactivo: antes cada cable etiquetaba como «fuente» y un clic
+  // sobre un cable ATX seleccionaba la fuente en vez de la pieza detrás.
+  g.traverse(o => { o.raycast = () => {}; });
   return g;
 }

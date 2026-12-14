@@ -9,6 +9,7 @@
 .b3d-stage canvas{display:block;width:100%;height:100%}
 .b3d-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .b3d-label-chip{position:absolute;left:0;top:0;pointer-events:auto;padding:3px 9px;border:1px solid #ffffff2b;border-radius:999px;background:#06111dd9;color:#d9f3ff;font:600 .72rem/1.25 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,border-color .15s ease}
+.b3d-label-chip.missing{opacity:.55;border-style:dashed}
 .b3d-label-chip:hover{border-color:#00d4ff88;background:#0a2233d9}
 .b3d-label-chip.active{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);border-color:transparent;color:#06111d;font-weight:800}
 .b3d-tooltip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;padding:5px 9px;border:1px solid #1d6f8f;border-radius:8px;background:#06111df2;color:#eaf7ff;font-size:.78rem;max-width:260px}
