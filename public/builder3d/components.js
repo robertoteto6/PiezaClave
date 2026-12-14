@@ -350,10 +350,12 @@ function makeCase(params, L, detail) {
   }
   explodeWith([-.2, 0, 0], ...glassParts);
   // Cubrefuente ventilado con logotipo, ranura de cables y bahías si constan.
-  box(g, [W * .92, L.shroudTopMm - 14, D * .9], [0, (L.shroudTopMm + 14) / 2, 0], M.carbon(), '', true);
+  // Marcado 'psu-shroud': al seleccionar la fuente se oculta para revelar
+  // la fuente (y su fantasma si está sin elegir), que vive debajo.
+  box(g, [W * .92, L.shroudTopMm - 14, D * .9], [0, (L.shroudTopMm + 14) / 2, 0], M.carbon(), 'psu-shroud', true);
   if (detail !== 'baja') for (let i = 0; i < 9; i++)
-    box(g, [4, 34, 16], [-W * .46 - 1, 58, -D * .3 + i * D * .075], M.black());
-  wordmark(g, Math.min(190, D * .42), [-W * .46 - 3, 86, D * .18]);
+    box(g, [4, 34, 16], [-W * .46 - 1, 58, -D * .3 + i * D * .075], M.black(), 'psu-shroud');
+  wordmark(g, Math.min(190, D * .42), [-W * .46 - 3, 86, D * .18]).name = 'psu-shroud';
   box(g, [150, 8, 22], [0, L.shroudTopMm + 2, D * .26], M.black());
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [W * .6, 74, 120], [10, 56, D / 2 - 110], M.brushedDark(), '', true);
@@ -990,6 +992,8 @@ export function makeCables(layout, model, detail = 'alta') {
       [boardX - 12, L.boardBottomMm + boardH - 34, L.cpu.zMm + 60]], 2.4, M.cable());
   }
   g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true};
-  g.traverse(o => { o.userData.componentId = 'psu'; });
+  // No interactivo: antes cada cable etiquetaba como «fuente» y un clic
+  // sobre un cable ATX seleccionaba la fuente en vez de la pieza detrás.
+  g.traverse(o => { o.raycast = () => {}; });
   return g;
 }

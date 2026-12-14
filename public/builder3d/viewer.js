@@ -365,13 +365,21 @@ export function createViewer(container, options = {}) {
       info.append(locate);
     }
   }
+  // La fuente vive bajo la cubrefuente: al seleccionarla (pieza o hueco
+  // fantasma) se oculta la cubierta y se revela; al cambiar, vuelve.
+  function syncPsuShroud() {
+    const reveal = selectedType === 'psu';
+    parts.get('case')?.traverse(o => { if (o.name === 'psu-shroud') o.visible = !reveal; });
+  }
   function select(type, { notify = true, focus = false } = {}) {
     clearHighlight();
     selectedType = type && parts.has(type) ? type : null;
     selectedObj = selectedType ? parts.get(selectedType) : null;
+    syncPsuShroud();
     for (const [key, button] of Object.entries(chipButtons)) {
       button.classList.toggle('active', key === selectedType);
       button.classList.toggle('missing', !model?.parts[key]);
+      button.setAttribute('aria-label', BUILDER3D_LABELS[key] + (model?.parts[key] ? '' : ' (sin elegir)'));
     }
     if (selectedObj) {
       selectedObj.traverse(o => {
@@ -442,6 +450,7 @@ export function createViewer(container, options = {}) {
       placed.push({ x0: entry.x - entry.cw / 2, x1: entry.x + entry.cw / 2, y0: top, y1: bottom });
       entry.chip.style.transform = `translate(-50%,-130%) translate(${entry.x.toFixed(1)}px,${entry.y.toFixed(1)}px)`;
       entry.chip.classList.toggle('active', selectedObj === entry.obj);
+      entry.chip.classList.toggle('missing', !model?.parts[entry.obj.userData.id]);
     }
   }
 
@@ -560,7 +569,9 @@ export function createViewer(container, options = {}) {
     else renderInfo();
     for (const [type, button] of Object.entries(chipButtons)) {
       button.classList.toggle('missing', !model.parts[type]);
+      button.setAttribute('aria-label', BUILDER3D_LABELS[type] + (model.parts[type] ? '' : ' (sin elegir)'));
     }
+    syncPsuShroud();
     // Cableado: se reconstruye si cambia cualquier pieza que conecta.
     if (!previous || layoutChanged || changed.some(type => ['psu', 'gpu', 'board', 'ssd', 'cooler', 'case'].includes(type))) {
       if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
@@ -614,8 +625,11 @@ export function createViewer(container, options = {}) {
       (event.clientX - rect.left) / rect.width * 2 - 1,
       -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects([...parts.values(), ...(cablesObj ? [cablesObj] : [])], true)
-      .find(item => item.object.name !== 'glass' && item.object.visible && item.object.name !== 'edge');
+    // Solo piezas: el cableado ya no es interactivo y cualquier impacto
+    // sin componentId (bordes, fantasmas decorativos) se salta a la pieza
+    // que haya detrás en vez de bloquear la selección.
+    const hit = raycaster.intersectObjects([...parts.values()], true)
+      .find(item => item.object.userData.componentId && item.object.name !== 'glass' && item.object.visible && item.object.name !== 'edge');
     return hit ? hit.object.userData.componentId : null;
   }
   let lastHover = 0;
