@@ -10,6 +10,7 @@ import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn, catalogBuildUrl, emptySlot} from '../public/real-catalog.js';
 import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
+import {games} from '../public/gaming-data.js';
 
 const site = 'https://piezaclavepc.es';
 
@@ -143,8 +144,8 @@ ${JSON.stringify(jsonLd, null, 2).replaceAll('<', '\\u003c')}
 function foot(version) {
   const nav = categoryPages
     .map(([type, plural]) => `<a href="${categoryPath(type)}">${plural}</a>`)
-    .join('') + '<a href="/guias/">Guías de montaje</a>';
-  return `    <nav class="category-nav" aria-label="Categorías y guías del catálogo">${nav}</nav>
+    .join('') + '<a href="/guias/">Guías de montaje</a><a href="/comparativas/">Comparativas</a>';
+  return `    <nav class="category-nav" aria-label="Categorías, guías y comparativas del catálogo">${nav}</nav>
     <footer><span>PiezaClave</span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
 </body>
@@ -461,7 +462,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' ? ', además de consultar los <a href="/?benchmarks=cpu#gaming">benchmarks de gaming</a> documentados' : type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}. Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto</a>.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' ? ', además de consultar los <a href="/?benchmarks=cpu#gaming">benchmarks de gaming</a> documentados' : type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}. Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto</a>${type === 'gpu' ? ' y las <a href="/comparativas/">comparativas entre chips rivales</a>' : ''}.</p>
       </section>${featuredHtml}
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -734,6 +735,202 @@ ${budgetGuides.map((guide) => `          <li><a href="${guidePath(guide)}">PC ga
 }
 
 
+// Páginas comparativa entre chips rivales: intención «X vs Y» con volumen
+// propio. Las cifras salen de los benchmarks documentados por campaña
+// (gaming-data.js): solo se comparan perfiles donde ambas GPU aparecen en
+// el mismo juego, resolución y ajustes, y se resume con la media geométrica
+// de los FPS medios. Sin precios ni disponibilidad.
+export const gpuComparisons = [
+  {
+    slug: 'rtx-5070-vs-rx-9070-xt',
+    a: {bench: 'RTX 5070', label: 'RTX 5070', partId: 'asus-5070-dual-oc'},
+    b: {bench: 'RX 9070 XT', label: 'RX 9070 XT', partId: 'gigabyte-rx9070xt-gaming-oc'},
+    title: 'RTX 5070 vs RX 9070 XT: benchmarks | PiezaClave',
+    summary: 'RTX 5070 (12 GB, DLSS) frente a RX 9070 XT (16 GB, FSR) con benchmarks documentados',
+    meta: 'RTX 5070 vs RX 9070 XT con benchmarks de gaming documentados por resolución, VRAM, consumo y qué mirar al elegir en PiezaClave.',
+    intro: [
+      'La RTX 5070 y la RX 9070 XT son las dos gráficas de gama alta más buscadas para jugar a 1440p. Difieren en memoria (12 GB frente a 16 GB), en reescalado (DLSS frente a FSR) y en consumo, así que la elección no es solo cuestión de FPS.',
+      'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
+    ],
+    faqs: [
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070 XT?', 'En los perfiles comunes documentados, la RX 9070 XT rinde más en rasterizado en las tres resoluciones medidas. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Importan los 16 GB de VRAM de la RX 9070 XT?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
+      ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo indica la fuente recomendada y el conector: la RTX 5070 usa 12V-2x6 y la RX 9070 XT, conectores PCIe clásicos. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
+    ],
+  },
+  {
+    slug: 'rtx-5060-ti-16gb-vs-rx-9060-xt-16gb',
+    a: {bench: 'RTX 5060 Ti 16 GB', label: 'RTX 5060 Ti 16 GB', partId: 'asus-dual-5060ti-o16g'},
+    b: {bench: 'RX 9060 XT 16 GB', label: 'RX 9060 XT 16 GB', partId: 'gigabyte-rx9060xt-gaming-oc'},
+    title: 'RTX 5060 Ti 16 GB vs RX 9060 XT | PiezaClave',
+    summary: 'RTX 5060 Ti 16 GB (DLSS) frente a RX 9060 XT 16 GB (FSR) con benchmarks documentados',
+    meta: 'RTX 5060 Ti 16 GB vs RX 9060 XT 16 GB con benchmarks de gaming documentados por resolución, consumo y qué mirar al elegir.',
+    intro: [
+      'La RTX 5060 Ti de 16 GB y la RX 9060 XT de 16 GB compiten por el mismo sitio: jugar a 1080p a altas tasas y a 1440p con reescalado, con memoria de sobra para texturas altas durante años.',
+      'Las cifras salen de los benchmarks documentados de PiezaClave, solo con perfiles donde ambas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios.',
+    ],
+    faqs: [
+      ['¿Cuál rinde más, la RTX 5060 Ti 16 GB o la RX 9060 XT 16 GB?', 'Están muy cerca en rasterizado en los perfiles comunes documentados, con ventaja pequeña según la resolución. La RTX 5060 Ti aporta DLSS y mejor trazado de rayos; la RX 9060 XT, FSR abierto.'],
+      ['¿Por qué las versiones de 16 GB y no las de 8 GB?', 'Porque 8 GB ya se quedan cortos en juegos recientes a 1440p y empiezan a limitar a 1080p con texturas altas. Con 16 GB, la gráfica envejece por potencia, no por memoria.'],
+      ['¿Para qué resolución es cada una?', 'Ambas están pensadas para 1080p a altas tasas y 1440p con reescalado (DLSS o FSR). A 4K nativo se quedan cortas en títulos exigentes.'],
+    ],
+  },
+];
+
+export const comparisonPath = (comparison) => '/comparativas/' + comparison.slug + '/';
+
+// Media geométrica del cociente de FPS medios B/A por resolución, solo en
+// perfiles (juego + resolución + ajustes) donde constan ambas GPU.
+export function comparisonStats(comparison, gamesData = games) {
+  const byResolution = new Map();
+  let profiles = 0;
+  const gameNames = new Set();
+  for (const game of gamesData) {
+    for (const [resolution, , rows] of game.profiles) {
+      const rowA = rows.find((row) => row[0] === comparison.a.bench);
+      const rowB = rows.find((row) => row[0] === comparison.b.bench);
+      if (!rowA || !rowB) continue;
+      profiles++;
+      gameNames.add(game.name);
+      if (!byResolution.has(resolution)) byResolution.set(resolution, []);
+      byResolution.get(resolution).push(rowB[1] / rowA[1]);
+    }
+  }
+  const geoMean = (values) => Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length);
+  const order = ['1080p', '1440p', 'UWQHD', '4K'];
+  // Resoluciones con menos de 5 perfiles comunes no se resumen: un solo
+  // perfil no representa la resolución y daría una cifra engañosa.
+  const resolutions = [...byResolution.entries()]
+    .filter(([, ratios]) => ratios.length >= 5)
+    .sort(([x], [y]) => order.indexOf(x) - order.indexOf(y))
+    .map(([resolution, ratios]) => ({resolution, profiles: ratios.length, ratio: geoMean(ratios)}));
+  const shownProfiles = resolutions.reduce((sum, item) => sum + item.profiles, 0);
+  return {profiles: shownProfiles, games: gameNames.size, resolutions};
+}
+
+function comparisonFaqLd(comparison) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: comparison.faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: {'@type': 'Answer', text: a},
+    })),
+  };
+}
+
+export function comparisonPage(comparison, parts, version) {
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const sides = [comparison.a, comparison.b].map((side) => {
+    const part = byId.get(side.partId);
+    if (!part) throw Error('Comparativa ' + comparison.slug + ' con pieza fuera del catálogo: ' + side.partId);
+    return {...side, part};
+  });
+  const stats = comparisonStats(comparison);
+  if (!stats.profiles) throw Error('Comparativa sin perfiles comunes: ' + comparison.slug);
+  const path = comparisonPath(comparison);
+  const description = metaDescription(comparison.meta);
+  const org = {'@type': 'Organization', name: 'PiezaClave', url: site + '/'};
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: comparison.title.replace(' | PiezaClave', ''),
+      description,
+      inLanguage: 'es',
+      url: site + path,
+      mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      dateModified: realCheckedOn,
+      author: org,
+      publisher: org,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: comparison.a.label + ' vs ' + comparison.b.label,
+      itemListElement: sides.map((side, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: partName(side.part),
+        url: site + partPath(side.part),
+      })),
+    },
+    breadcrumbLd([['Inicio', '/'], ['Comparativas', '/comparativas/'], [comparison.a.label + ' vs ' + comparison.b.label, path]]),
+    comparisonFaqLd(comparison),
+  ];
+  const pct = (ratio) => {
+    const diff = Math.round((ratio - 1) * 100);
+    if (diff === 0) return 'rendimiento equivalente';
+    const winner = diff > 0 ? comparison.b.label : comparison.a.label;
+    return esc(winner) + ' un ' + Math.abs(diff) + ' % por delante';
+  };
+  const others = gpuComparisons.filter((other) => other.slug !== comparison.slug);
+  return head({title: comparison.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page">
+      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="/comparativas/">Comparativas</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</span></nav>
+      <p class="static-kicker">Comparativa de tarjetas gráficas</p>
+      <h1>${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</h1>
+      <section class="static-editorial">
+${comparison.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
+        <h2>Rendimiento en benchmarks documentados</h2>
+        <p>Media geométrica de los FPS medios en ${stats.profiles} perfiles comunes de ${stats.games} juegos, comparando solo el mismo juego, resolución y ajustes:</p>
+        <ul>
+${stats.resolutions.map(({resolution, profiles, ratio}) => `          <li><strong>${esc(resolution)}:</strong> ${pct(ratio)} (${profiles} perfiles).</li>`).join('\n')}
+        </ul>
+        <p>El detalle por juego, con equipo, drivers y método de cada campaña, está en los <a href="/#gaming">benchmarks de gaming</a> de PiezaClave.</p>
+        <h2>Modelos de referencia en el catálogo</h2>
+        <ul>
+${sides.map((side) => `          <li><strong>${esc(side.label)}:</strong> <a href="${partPath(side.part)}">${esc(partName(side.part))}</a>, consumo de ${esc(side.part.spec?.tdpW ?? 'No especificado')} W y fuente recomendada de ${esc(side.part.spec?.psuMin ?? 'No especificado')} W según su ficha verificada.</li>`).join('\n')}
+        </ul>
+        <div class="static-actions">
+          <a class="button muted" href="/#real-builder">Abrir el configurador</a>
+          <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
+        </div>
+        <p>PiezaClave no publica precios ni disponibilidad: compara las fichas, revisa los benchmarks y comprueba en el <a href="/#real-builder">configurador</a> que la gráfica cabe en tu caja y la aguanta tu fuente.</p>
+      </section>
+      <section class="static-editorial static-faq">
+        <h2>Preguntas frecuentes</h2>
+${comparison.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
+      </section>
+      <section class="static-editorial">
+        <h2>Otras comparativas</h2>
+        <ul class="static-list">
+${others.map((other) => `          <li><a href="${comparisonPath(other)}">${esc(other.a.label)} vs ${esc(other.b.label)}</a></li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
+export function comparisonsIndexPage(version) {
+  const path = '/comparativas/';
+  const title = 'Comparativas de tarjetas gráficas | PiezaClave';
+  const description = metaDescription('Comparativas de tarjetas gráficas rivales con benchmarks de gaming documentados por resolución y fichas verificadas en PiezaClave.');
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: site + path,
+      inLanguage: 'es',
+    },
+    breadcrumbLd([['Inicio', '/'], ['Comparativas', path]]),
+  ];
+  return head({title, description, path, jsonLd, version}) + `    <main class="static-page">
+      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">Comparativas</span></nav>
+      <h1>Comparativas de tarjetas gráficas</h1>
+      <section class="static-editorial">
+        <p>Chips rivales frente a frente con los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas gráficas aparecen en el mismo juego, resolución y ajustes. Sin precios ni disponibilidad; ajusta tu equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
+        <ul>
+${gpuComparisons.map((comparison) => `          <li><a href="${comparisonPath(comparison)}">${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</a>: ${esc(comparison.summary)}.</li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
+
 export function sitemapXml(products, today) {
   // La fecha de fichas y categorías es la de revisión del catálogo, no la
   // del despliegue: no afirmar que todo cambió en cada build.
@@ -742,6 +939,8 @@ export function sitemapXml(products, today) {
     ...categoryPages.map(([type]) => [site + categoryPath(type), realCheckedOn, '0.8']),
     [site + '/guias/', realCheckedOn, '0.9'],
     ...budgetGuides.map((guide) => [site + guidePath(guide), realCheckedOn, '0.9']),
+    [site + '/comparativas/', realCheckedOn, '0.9'],
+    ...gpuComparisons.map((comparison) => [site + comparisonPath(comparison), realCheckedOn, '0.9']),
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6']),
   ];
   const body = urls.map(([loc, lastmod, priority]) =>
@@ -884,6 +1083,17 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     const guideDir = new URL(guide.slug + '/', guidesDir);
     await mkdir(guideDir, {recursive: true});
     await writeFile(new URL('index.html', guideDir), guidePage(guide, products, version));
+    pages++;
+  }
+  const comparisonsDir = new URL('comparativas/', outDir);
+  await rm(comparisonsDir, {recursive: true, force: true});
+  await mkdir(comparisonsDir, {recursive: true});
+  await writeFile(new URL('index.html', comparisonsDir), comparisonsIndexPage(version));
+  pages++;
+  for (const comparison of gpuComparisons) {
+    const comparisonDir = new URL(comparison.slug + '/', comparisonsDir);
+    await mkdir(comparisonDir, {recursive: true});
+    await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version));
     pages++;
   }
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));
