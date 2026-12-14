@@ -20,8 +20,11 @@ async function importedModules() {
     if (seen.has(name)) continue;
     seen.add(name);
     const source = await readFile(new URL('../public/' + name, import.meta.url), 'utf8');
-    for (const match of source.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)) {
-      queue.push(match[1]);
+    // Resolver relativos al directorio del módulo (p. ej. builder3d/),
+    // incluidos los import() dinámicos entre paréntesis.
+    const dir = name.includes('/') ? name.slice(0, name.lastIndexOf('/') + 1) : '';
+    for (const match of source.matchAll(/(?:from\s+|import\s*\(?\s*)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)) {
+      queue.push(dir + match[1]);
     }
   }
   return [...seen].sort();

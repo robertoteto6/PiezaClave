@@ -11,6 +11,13 @@ const [template,css,js]=await Promise.all([
       // Las fotos de producto se enlazan desde el CDN de Icecat en la web;
       // la exportación sin conexión no carga recursos remotos.
       builder.onLoad({filter:/[/\\]public[/\\]real-image-data\.js$/},()=>({contents:'export const realImages=Object.freeze({});',loader:'js'}));
+      // La vista 3D (Three.js) no va en el HTML portable sin conexión:
+      // el botón queda visible y al abrirla se muestra el aviso de no
+      // disponible; el configurador funciona igual.
+      builder.onResolve({filter:/(^|\/)viewer\.js(\?|$)/},()=>({path:'builder3d-viewer-stub',namespace:'portable-stub'}));
+      builder.onLoad({filter:/.*/,namespace:'portable-stub'},()=>({
+        contents:'export function createViewer(){throw new Error("Vista 3D no incluida en el HTML portable");}',
+        loader:'js'}));
     }}]})
 ]);
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.

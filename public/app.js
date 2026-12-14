@@ -5,6 +5,7 @@ import {buildPower} from './personal-budget.js?v=3.24';
 import {setupBudget,money} from './budget-view.js?v=3.24';
 import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.24';
 import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.24';
+import {setupBuilder3d} from './builder3d/integration.js?v=3.24';
 
 import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.24';
 
@@ -373,6 +374,9 @@ function setupRealCatalog(){
   let previousPresetSelection=null, lastPresetButton=null, previousSavedLoad=null;
   let chosen=normalizeRealSelection();
   try{chosen=normalizeRealSelection(JSON.parse(localStorage.getItem(realKey)));}catch{/* almacenamiento no disponible */}
+  // Vista 3D experimental: se engancha en setSelection (único punto de
+  // cambio) y lee siempre `chosen`; no mantiene estado paralelo.
+  let builder3d=null;
   let checkCandidate=realCandidateChecker(chosen);
   const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
   const fileUndo=$('#real-file-undo'), fileStatus=$('#real-file-status');
@@ -482,6 +486,7 @@ function setupRealCatalog(){
     drawRealBuildDifference();
     if(fileSelection)showFilePreview();
     if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
+    builder3d?.notify();
     return true;
   }
   const realById=new Map(filterRealParts('').map(part=>[part.id,part]));
@@ -489,6 +494,17 @@ function setupRealCatalog(){
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection,makeSlotIcon);
   const showTrial=setupChangeTrial(budgetView,partName);
+  builder3d=setupBuilder3d({
+    getSelection:()=>chosen,
+    getPart:id=>realById.get(id),
+    getClearances:()=>realClearances(chosen,{gpuDimensions:true}),
+    getChecks:()=>realChecks(chosen),
+    onLocateSlot:type=>{
+      const slot=$('#real-slot-'+type);
+      slot?.scrollIntoView({block:'center',behavior:'smooth'});
+      slot?.focus({preventScroll:true});
+    },
+  });
   const coverage=$('#real-coverage');
   coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
   coverage.hidden=false;

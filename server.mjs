@@ -11,7 +11,12 @@ const resources = new Map([
   ['/logo-wordmark.svg',['logo-wordmark.svg','image/svg+xml']], ['/og-piezaclave.svg',['og-piezaclave.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
   ['/404.html',['404.html','text/html']],
-  ...['app','gaming','gaming-data','gaming-campaigns','cpu-gaming','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data','real-image-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','gaming','gaming-data','gaming-campaigns','cpu-gaming','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data','real-image-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']]),
+  // Vista 3D experimental: página de prueba y módulos cargados bajo demanda.
+  ['/builder3d/',['builder3d/index.html','text/html']],
+  ['/builder3d/builder3d.css',['builder3d/builder3d.css','text/css']],
+  ['/builder3d/THREE-LICENSE.txt',['builder3d/THREE-LICENSE.txt','text/plain']],
+  ...['integration','adapter','viewer','components','models','glb-parse','vendor-three.module.min'].map(name=>['/builder3d/'+name+'.js',['builder3d/'+name+'.js','text/javascript']])
 ]);
 // Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
 // desde public/ cuando existen (en producción las genera el build).

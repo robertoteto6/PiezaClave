@@ -1,0 +1,763 @@
+// Visor 3D PiezaClave (Fases 2-5): escena Three.js WebGL2 vanilla.
+// - Se carga solo al abrir la vista 3D (dynamic import desde integration.js).
+// - Recibe el modelo del adaptador; el configurador es la única fuente de
+//   verdad. Sustituye solo las piezas que cambian, conservando cámara y
+//   preferencias, con animación de extracción/inserción.
+// - destroy() libera renderer, listeners, observers y geometrías: abrir y
+//   cerrar repetidamente no acumula contextos WebGL ni fugas.
+import * as THREE from './vendor-three.module.min.js';
+import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
+import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
+import { tryLoadGlb } from './models.js';
+
+const EXPLODE = {
+  case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
+  ram: [-.17, .08, .02], cooler: [-.22, .06, -.02], psu: [-.12, -.01, -.06], ssd: [-.17, .04, .08],
+};
+const ENTRY = {
+  case: [0, .07, 0], board: [.14, 0, 0], cpu: [-.16, .05, 0], gpu: [-.26, 0, 0],
+  ram: [-.18, .08, 0], cooler: [-.22, .05, 0], psu: [-.14, -.01, -.05], ssd: [-.18, .04, .05],
+};
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+};
+
+export function createViewer(container, options = {}) {
+  if (!window.WebGL2RenderingContext) throw new Error('WebGL2 no disponible');
+  const reducedMotion = options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const abort = new AbortController();
+  const { signal } = abort;
+  const prefs = {
+    glass: true, labels: false, autoRotate: false, exploded: 0,
+    measures: false, rgb: false, quality: 'auto', ...(options.prefs ?? {}),
+  };
+
+  /* ---------- DOM propio del visor ---------- */
+  container.replaceChildren();
+  const stage = el('div', 'b3d-stage');
+  stage.tabIndex = 0;
+  stage.setAttribute('role', 'application');
+  stage.setAttribute('aria-label', 'Modelo 3D de tu montaje. Arrastra para girar, rueda o pellizca para zoom, botón derecho o Mayús para desplazar, clic en una pieza para seleccionarla. Teclas: flechas, +, -, R restablecer, G cristal, E explosionada, L etiquetas, M medidas.');
+  const labelsEl = el('div', 'b3d-labels'); labelsEl.hidden = true;
+  const tooltip = el('div', 'b3d-tooltip'); tooltip.hidden = true;
+  const hint = el('p', 'b3d-hint', 'Arrastra para girar · rueda/pellizca para zoom · clic en una pieza');
+  hint.setAttribute('aria-hidden', 'true');
+  const loading = el('div', 'b3d-loading', 'Cargando modelo 3D…');
+  loading.setAttribute('role', 'status');
+  stage.append(labelsEl, tooltip, hint, loading);
+
+  const toolbar = el('div', 'b3d-toolbar');
+  toolbar.setAttribute('role', 'group');
+  toolbar.setAttribute('aria-label', 'Vistas y opciones del visor 3D');
+  // Tres grupos con jerarquía clara: vistas / acciones / ajustes.
+  const makeGroup = (label, modifier) => {
+    const group = el('div', 'b3d-group ' + modifier);
+    group.setAttribute('role', 'group'); group.setAttribute('aria-label', label);
+    const caption = el('span', 'b3d-group-label', label);
+    caption.setAttribute('aria-hidden', 'true');
+    group.append(caption); toolbar.append(group); return group;
+  };
+  const viewsGroup = makeGroup('Vistas', 'b3d-group-views');
+  const actionsGroup = makeGroup('Acciones', 'b3d-group-actions');
+  const settingsGroup = makeGroup('Ajustes', 'b3d-group-settings');
+  const viewButtons = {};
+  for (const [name, label] of [['perspective', 'Perspectiva'], ['front', 'Frontal'], ['side', 'Lateral'], ['rear', 'Trasera'], ['top', 'Superior']]) {
+    const button = el('button', 'b3d-btn', label);
+    button.type = 'button'; button.dataset.view = name;
+    button.addEventListener('click', () => setView(name), { signal });
+    viewButtons[name] = button; viewsGroup.append(button);
+  }
+  const toggles = {};
+  const addToggle = (key, label, apply, group = actionsGroup) => {
+    const button = el('button', 'b3d-btn', label);
+    button.type = 'button'; button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => apply(), { signal });
+    toggles[key] = button; group.append(button); return button;
+  };
+  addToggle('explode', 'Explosionada', () => setExploded(prefs.exploded > .5 ? 0 : 1));
+  const explodeLabel = el('label', 'b3d-slider', 'Separación ');
+  const explodeRange = document.createElement('input');
+  explodeRange.type = 'range'; explodeRange.min = '0'; explodeRange.max = '100'; explodeRange.value = '0';
+  explodeRange.setAttribute('aria-label', 'Grado de separación de la vista explosionada');
+  explodeRange.addEventListener('input', () => setExploded(Number(explodeRange.value) / 100), { signal });
+  explodeLabel.append(explodeRange); actionsGroup.append(explodeLabel);
+  addToggle('labels', 'Etiquetas', () => setLabels(!prefs.labels));
+  addToggle('measures', 'Medidas', () => setMeasures(!prefs.measures));
+  addToggle('glass', 'Ocultar cristal', () => setGlass(!prefs.glass));
+  addToggle('rgb', 'RGB', () => setRgb(!prefs.rgb), settingsGroup);
+  addToggle('autorotate', 'Giro automático', () => setAutoRotate(!prefs.autoRotate), settingsGroup);
+  const qualityLabel = el('label', 'b3d-slider', 'Calidad ');
+  const qualitySelect = document.createElement('select');
+  qualitySelect.setAttribute('aria-label', 'Calidad gráfica del visor');
+  for (const [value, label] of [['auto', 'Automática'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]) {
+    const option = el('option', '', label); option.value = value; qualitySelect.append(option);
+  }
+  qualitySelect.value = prefs.quality;
+  qualitySelect.addEventListener('change', () => setQuality(qualitySelect.value), { signal });
+  qualityLabel.append(qualitySelect); settingsGroup.append(qualityLabel);
+  const resetButton = el('button', 'b3d-btn', 'Restablecer'); resetButton.type = 'button';
+  resetButton.addEventListener('click', () => resetView(), { signal }); settingsGroup.append(resetButton);
+  const fsButton = el('button', 'b3d-btn', 'Pantalla completa'); fsButton.type = 'button';
+  fsButton.addEventListener('click', () => {
+    const target = options.fullscreenTarget ?? container;
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else target.requestFullscreen?.();
+  }, { signal }); settingsGroup.append(fsButton);
+
+  const chips = el('div', 'b3d-chips');
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-label', 'Seleccionar componente en el modelo');
+  const chipButtons = {};
+  for (const type of BUILDER3D_CATEGORIES) {
+    const button = el('button', 'b3d-chip', BUILDER3D_LABELS[type]);
+    button.type = 'button'; button.dataset.select = type;
+    button.addEventListener('click', () => select(type), { signal });
+    chipButtons[type] = button; chips.append(button);
+  }
+  const info = el('div', 'b3d-info');
+  info.setAttribute('aria-live', 'polite');
+  const metrics = el('p', 'b3d-metrics');
+  container.append(stage, toolbar, chips, info, metrics);
+
+  /* ---------- Escena ---------- */
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  stage.prepend(renderer.domElement);
+  const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+  const glRenderer = glInfo ? String(renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL)) : '';
+  const softwareGL = /swiftshader|llvmpipe|software/i.test(glRenderer);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0c1015, 3.2, 6.5);
+  const camera = new THREE.PerspectiveCamera(42, 1, .01, 12);
+  const target = new THREE.Vector3(0, .26, 0);
+  let spherical = new THREE.Spherical(1.02, 1.2, -1.04), pan = new THREE.Vector3();
+  const home = { spherical: spherical.clone(), target: target.clone() };
+
+  if (!softwareGL) {
+    const env = new THREE.Scene();
+    const panel = (color, pos, size) => {
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...size),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      mesh.position.set(...pos); mesh.lookAt(0, 0, 0); env.add(mesh);
+    };
+    // Softboxes de estudio neutros: sin tintes neón en los reflejos.
+    panel(0xffffff, [-3, 4, 2], [5, 3]); panel(0xdfe7ee, [4, 1, -3], [4, 2]);
+    panel(0xf2ece4, [-4, .5, 3], [3, 1.6]); panel(0x2a3138, [0, -4, 0], [6, 6]);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(env, .06).texture;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .45;
+    pmrem.dispose();
+  }
+  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x23282e, softwareGL ? 1.35 : .95));
+  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? 1.5 : .55);
+  fill.position.set(1, .4, -.8); scene.add(fill);
+  const key = new THREE.DirectionalLight(0xfff6ec, 2.1);
+  key.position.set(-1.1, .95, .55); key.castShadow = true;
+  const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
+  key.shadow.mapSize.set(shadowRes, shadowRes);
+  Object.assign(key.shadow.camera, { left: -.6, right: .6, top: .8, bottom: -.2, near: .2, far: 3 });
+  key.shadow.bias = -0.0002; key.shadow.normalBias = .004; key.shadow.radius = 6;
+  scene.add(key);
+  const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.55, .6, -.65); scene.add(rim);
+  // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.65 : 1.25, 1.6);
+  interior.position.set(-.42, .44, .05); scene.add(interior);
+  // Relleno suave desde el cristal para leer GPU/placa sin neón.
+  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .55 : .4);
+  glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
+
+  { // Suelo de estudio mate con degradado limpio y sombra de contacto suave.
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d');
+    const grad = x.createRadialGradient(128, 128, 10, 128, 128, 128);
+    grad.addColorStop(0, '#232a31'); grad.addColorStop(.55, '#141a20'); grad.addColorStop(1, '#0c1015');
+    x.fillStyle = grad; x.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 56),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: .88, metalness: 0, envMapIntensity: .25 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -.02; floor.receiveShadow = true;
+    floor.raycast = () => {}; scene.add(floor);
+    // Blob de contacto: ancla la caja al suelo aunque la sombra dinámica sea suave.
+    const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+    const sx = sc.getContext('2d');
+    const sgrad = sx.createRadialGradient(64, 64, 6, 64, 64, 64);
+    sgrad.addColorStop(0, 'rgba(0,0,0,.55)'); sgrad.addColorStop(.62, 'rgba(0,0,0,.32)');
+    sgrad.addColorStop(1, 'rgba(0,0,0,0)');
+    sx.fillStyle = sgrad; sx.fillRect(0, 0, 128, 128);
+    const stex = new THREE.CanvasTexture(sc);
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(.62, .86),
+      new THREE.MeshBasicMaterial({ map: stex, transparent: true, depthWrite: false }));
+    contact.rotation.x = -Math.PI / 2; contact.position.y = -.018;
+    contact.renderOrder = 1; contact.raycast = () => {}; scene.add(contact);
+  }
+
+  const pc = new THREE.Group(); scene.add(pc);
+  const measureGroup = new THREE.Group(); scene.add(measureGroup);
+  const parts = new Map();
+  let cablesObj = null;
+  let rotors = [], rgbMaterials = [];
+  let model = null, layout = null, selectedType = null, selectedObj = null;
+  let dirty = true, visible = true, destroyed = false;
+  let frames = 0, fps = 0, lastFps = performance.now();
+  let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .8 : 1;
+  let explode = prefs.exploded, explodeTarget = prefs.exploded;
+  let camTween = null, lastInteract = 0;
+  const entering = new Map(), leaving = new Map();
+  const ENTER_MS = reducedMotion ? 0 : 560, LEAVE_MS = reducedMotion ? 0 : 280;
+  const glbTokens = new Map();
+
+  const detailLevel = () => prefs.quality === 'baja' ? 'baja' : 'alta';
+
+  function refreshDynamics() {
+    rotors = []; rgbMaterials = [];
+    for (const obj of parts.values()) obj.traverse(o => {
+      if (o.name === 'rotor') rotors.push(o);
+      const materials = Array.isArray(o.material) ? o.material : [o.material];
+      for (const material of materials) if (material?.userData.rgb) rgbMaterials.push(material);
+    });
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    const cap = prefs.quality === 'baja' ? 1 : prefs.quality === 'media' ? 1.25 : 1.6;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cap) * qualityFactor);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+  }
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(stage); resize();
+
+  function applyCamera() {
+    camera.position.copy(new THREE.Vector3().setFromSpherical(spherical).add(target).add(pan));
+    camera.lookAt(target.clone().add(pan)); dirty = true;
+  }
+  applyCamera();
+
+  const views = { perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.25, 1], top: [-.7, .12, 1.1] };
+  function tweenCamera(toTheta, toPhi, toRadius) {
+    let dTheta = (toTheta - spherical.theta) % (Math.PI * 2);
+    if (dTheta > Math.PI) dTheta -= Math.PI * 2;
+    if (dTheta < -Math.PI) dTheta += Math.PI * 2;
+    camTween = {
+      start: performance.now(), dur: reducedMotion ? 0 : 640,
+      from: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, pan: pan.clone() },
+      dTheta, toPhi, toRadius,
+    };
+    dirty = true;
+  }
+  function setView(name) {
+    const view = views[name]; if (!view) return;
+    for (const [key, button] of Object.entries(viewButtons)) button.classList.toggle('active', key === name);
+    tweenCamera(view[0], view[1], view[2] * home.spherical.radius);
+  }
+  function resetView() {
+    target.copy(home.target);
+    setExploded(0, false); select(null);
+    tweenCamera(home.spherical.theta, home.spherical.phi, home.spherical.radius);
+  }
+  function syncToggle(key, on, label) {
+    toggles[key].classList.toggle('active', on);
+    toggles[key].setAttribute('aria-pressed', String(on));
+    if (label) toggles[key].textContent = label;
+  }
+  function notifyPrefs() { options.onPrefs?.({ ...prefs }); }
+  function setGlass(value) {
+    prefs.glass = value;
+    parts.get('case')?.traverse(o => { if (o.name === 'glass') o.visible = value; });
+    syncToggle('glass', !value, value ? 'Ocultar cristal' : 'Mostrar cristal');
+    dirty = true; notifyPrefs();
+  }
+  function setAutoRotate(value) {
+    prefs.autoRotate = value; lastInteract = 0;
+    syncToggle('autorotate', value); dirty = true; notifyPrefs();
+  }
+  function setExploded(value, moveCamera = true) {
+    explodeTarget = THREE.MathUtils.clamp(value, 0, 1);
+    prefs.exploded = explodeTarget;
+    if (moveCamera && (explodeTarget === 1 || explodeTarget === 0)) {
+      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.5 : home.spherical.radius);
+    }
+    syncToggle('explode', explodeTarget > .5);
+    explodeRange.value = String(Math.round(explodeTarget * 100));
+    dirty = true; notifyPrefs();
+  }
+  function setLabels(value) {
+    prefs.labels = value; syncToggle('labels', value); dirty = true; notifyPrefs();
+  }
+  function setMeasures(value) {
+    prefs.measures = value; syncToggle('measures', value);
+    rebuildMeasures(); dirty = true; notifyPrefs();
+  }
+  function setRgb(value) {
+    prefs.rgb = value; syncToggle('rgb', value);
+    if (!value) for (const material of rgbMaterials) material.color.setHex(0xb9d4e2);
+    dirty = true; notifyPrefs();
+  }
+  function setQuality(value) {
+    prefs.quality = value; qualitySelect.value = value;
+    renderer.shadowMap.enabled = value !== 'baja';
+    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    resize(); dirty = true; notifyPrefs();
+  }
+
+  /* ---------- Selección ---------- */
+  let helper = null;
+  function clearHighlight() {
+    if (selectedObj) selectedObj.traverse(o => {
+      if (o.material?.emissive && o.userData.oldEmissive !== undefined) {
+        o.material.emissive.setHex(o.userData.oldEmissive);
+        o.material.emissiveIntensity = o.userData.oldEmissiveIntensity ?? 1;
+        delete o.userData.oldEmissive;
+      }
+    });
+    if (helper) { scene.remove(helper); helper.geometry.dispose(); helper.material.dispose(); helper = null; }
+  }
+  function renderInfo() {
+    info.replaceChildren();
+    info.dataset.empty = String(!selectedType || !model);
+    if (!selectedType || !model) {
+      info.append(el('p', '', 'Selecciona un componente del modelo o de la lista.'));
+      return;
+    }
+    const params = model.parts[selectedType];
+    const title = el('p', 'b3d-info-title');
+    title.append(el('strong', '', BUILDER3D_LABELS[selectedType] + ': '));
+    title.append(document.createTextNode(params ? params.label : 'sin elegir'));
+    info.append(title);
+    if (params) {
+      const fidelity = selectedObj?.userData.fidelity ?? params.fidelity;
+      info.append(el('p', 'b3d-fidelity', FIDELITY_LABELS[fidelity] ?? fidelity));
+      if (params.verified.length) info.append(el('p', 'b3d-verified', 'Documentado: ' + params.verified.join(' · ')));
+      if (params.generic.length) info.append(el('p', 'b3d-generic', 'Genérico (no documentado): ' + params.generic.join(' · ')));
+      const dimText = Object.entries(params.dims ?? {}).filter(([, v]) => v)
+        .map(([k, v]) => k.replace('Mm', '') + ' ' + v + ' mm').join(' · ');
+      if (dimText) info.append(el('p', 'b3d-metrics', 'Medidas usadas: ' + dimText));
+    } else {
+      info.append(el('p', 'b3d-generic', 'Hueco vacío: elige una pieza en el configurador para verla aquí.'));
+    }
+    if (options.onLocate) {
+      const locate = el('button', 'b3d-btn', 'Localizar en el configurador');
+      locate.type = 'button';
+      locate.addEventListener('click', () => options.onLocate(selectedType), { signal });
+      info.append(locate);
+    }
+  }
+  function select(type, { notify = true } = {}) {
+    clearHighlight();
+    selectedType = type && parts.has(type) ? type : null;
+    selectedObj = selectedType ? parts.get(selectedType) : null;
+    for (const [key, button] of Object.entries(chipButtons)) {
+      button.classList.toggle('active', key === selectedType);
+      button.classList.toggle('missing', !model?.parts[key]);
+    }
+    if (selectedObj) {
+      selectedObj.traverse(o => {
+        if (o.material?.emissive) {
+          o.userData.oldEmissive = o.material.emissive.getHex();
+          o.userData.oldEmissiveIntensity = o.material.emissiveIntensity;
+          o.material.emissive.setHex(0x2c4657); o.material.emissiveIntensity = .85;
+        }
+      });
+      helper = new THREE.Box3Helper(new THREE.Box3().setFromObject(selectedObj), 0x9fc3d8);
+      helper.material.transparent = true; helper.material.opacity = .55;
+      helper.material.depthTest = false; helper.renderOrder = 20; helper.raycast = () => {};
+      scene.add(helper);
+    }
+    renderInfo();
+    dirty = true;
+    if (notify) options.onSelect?.(selectedType);
+  }
+
+  /* Etiquetas HTML proyectadas. */
+  const labelChips = new Map();
+  for (const type of BUILDER3D_CATEGORIES) {
+    const chip = el('button', 'b3d-label-chip', BUILDER3D_LABELS[type]);
+    chip.type = 'button';
+    chip.addEventListener('pointerdown', event => event.stopPropagation(), { signal });
+    chip.addEventListener('click', event => { event.stopPropagation(); select(type); }, { signal });
+    labelsEl.append(chip); labelChips.set(type, chip);
+  }
+  const projV = new THREE.Vector3();
+  function updateLabels() {
+    const show = prefs.labels || explode > .04 || prefs.measures;
+    labelsEl.hidden = !show && !selectedObj;
+    if (labelsEl.hidden) return;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const [type, chip] of labelChips) {
+      const obj = parts.get(type);
+      if (!obj || !(show || selectedObj === obj)) { chip.hidden = true; continue; }
+      chip.textContent = BUILDER3D_LABELS[type] + (model?.parts[type] ? '' : ' · sin elegir');
+      projV.fromArray(obj.userData.anchor ?? [0, .3, 0]).add(obj.position).project(camera);
+      if (projV.z > 1 || projV.z < -1) { chip.hidden = true; continue; }
+      chip.hidden = false;
+      chip.style.transform = `translate(-50%,-130%) translate(${((projV.x * .5 + .5) * w).toFixed(1)}px,${((-projV.y * .5 + .5) * h).toFixed(1)}px)`;
+      chip.classList.toggle('active', selectedObj === obj);
+    }
+  }
+
+  /* ---------- Medidas / holguras (Fase 4) ---------- */
+  function rebuildMeasures() {
+    for (const child of [...measureGroup.children]) {
+      measureGroup.remove(child); disposeObject(child);
+    }
+    if (!prefs.measures || !model || !layout) return;
+    const colors = { ok: 0x8fb8a8, tight: 0xd9b47c, conflict: 0xd97b63, unknown: 0x8a97a5, info: 0x8a97a5 };
+    const line = (fromMm, toMm, color) => {
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(...fromMm.map(v => v / 1000)),
+        new THREE.Vector3(...toMm.map(v => v / 1000)),
+      ]);
+      const object = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: .95 }));
+      object.renderOrder = 15; object.raycast = () => {};
+      measureGroup.add(object);
+      for (const point of [fromMm, toMm]) {
+        const tick = new THREE.Mesh(new THREE.SphereGeometry(.006, 10, 10),
+          new THREE.MeshBasicMaterial({ color, depthTest: false }));
+        tick.position.set(...point.map(v => v / 1000)); tick.renderOrder = 15; tick.raycast = () => {};
+        measureGroup.add(tick);
+      }
+    };
+    const byType = Object.fromEntries(model.clearances.map(row => [row.type + (row.dimension ?? ''), row]));
+    const gpu = model.parts.gpu, box = model.parts.case;
+    if (gpu?.dims.lengthMm && box?.limits.maxGpuMm) {
+      const row = byType.gpu;
+      const y = layout.gpuSlotYMm + 34, x = layout.boardFaceXMm - (gpu.dims.heightMm ?? 125) - 18;
+      const startZ = layout.rearZMmm + 18;
+      line([x, y, startZ], [x, y, startZ + gpu.dims.lengthMm], colors[row?.state ?? 'unknown']);
+      line([x, y + 16, startZ], [x, y + 16, startZ + box.limits.maxGpuMm], 0xd7e3ee);
+    }
+    const cooler = model.parts.cooler;
+    if (cooler?.kind === 'air' && cooler.dims.heightMm && box?.limits.maxCoolerMm) {
+      const row = byType.cooler;
+      const y = layout.cpu.yMm + 92, z = layout.cpu.zMm;
+      line([layout.boardFaceXMm, y, z], [layout.boardFaceXMm - cooler.dims.heightMm, y, z], colors[row?.state ?? 'unknown']);
+      line([layout.boardFaceXMm, y + 16, z], [layout.boardFaceXMm - box.limits.maxCoolerMm, y + 16, z], 0xd7e3ee);
+    }
+    const psu = model.parts.psu;
+    if (psu?.dims.lengthMm && box?.limits.maxPsuMm) {
+      const row = byType.psu;
+      const y = 16 + (psu.dims.heightMm ?? 86) + 26, x = -layout.shell.widthMm / 2 + 34;
+      const startZ = layout.rearZMmm + 14;
+      line([x, y, startZ], [x, y, startZ + psu.dims.lengthMm], colors[row?.state ?? 'unknown']);
+      line([x, y + 16, startZ], [x, y + 16, startZ + box.limits.maxPsuMm], 0xd7e3ee);
+    }
+    dirty = true;
+  }
+
+  /* ---------- Sustitución sincronizada ---------- */
+  function finishLeaving(type) {
+    const item = leaving.get(type); if (!item) return;
+    pc.remove(item.obj); disposeObject(item.obj); leaving.delete(type);
+  }
+  function buildObject(type) {
+    const params = model.parts[type];
+    return params ? makePart(params, layout, model, detailLevel()) : makeGhost(type, layout);
+  }
+  function replaceType(type, animate) {
+    const old = parts.get(type);
+    const next = buildObject(type);
+    if (type === 'case' && !prefs.glass) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
+    finishLeaving(type); entering.delete(type);
+    parts.set(type, next); pc.add(next);
+    if (old) {
+      if (animate && ENTER_MS && LEAVE_MS) leaving.set(type, { obj: old, start: performance.now() });
+      else { pc.remove(old); disposeObject(old); }
+    }
+    if (animate && ENTER_MS) entering.set(type, { obj: next, start: performance.now() });
+    // GLB exacto si está registrado; si falla, queda el procedural.
+    const params = model.parts[type];
+    const token = (glbTokens.get(type) ?? 0) + 1;
+    glbTokens.set(type, token);
+    if (params) {
+      tryLoadGlb(params).then(glbGroup => {
+        if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
+          if (glbGroup) disposeObject(glbGroup);
+          return;
+        }
+        glbGroup.position.copy(next.position);
+        parts.set(type, glbGroup); pc.add(glbGroup);
+        pc.remove(next); disposeObject(next);
+        if (selectedType === type) select(type, { notify: false });
+        refreshDynamics(); layoutParts(performance.now()); dirty = true;
+      });
+    }
+  }
+  function setModel(nextModel, { animate = true } = {}) {
+    const previous = model;
+    const previousLayout = layout;
+    model = nextModel;
+    layout = layoutFor(model);
+    // Encuadre según el tamaño de la envolvente, conservando el ángulo.
+    const fitRadius = THREE.MathUtils.clamp(
+      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.88, .94, 1.62);
+    home.spherical.radius = fitRadius;
+    home.target.set(0, layout.shell.heightMm / 2000, 0);
+    if (!previous) {
+      spherical.radius = fitRadius;
+      target.copy(home.target);
+      applyCamera();
+    }
+    const layoutChanged = previousLayout && previousLayout.signature !== layout.signature;
+    const changed = layoutChanged ? [...BUILDER3D_CATEGORIES] : diffModels(previous, model);
+    for (const type of changed) replaceType(type, animate && Boolean(previous));
+    if (selectedType && changed.includes(selectedType)) select(selectedType, { notify: false });
+    else if (!previous) select(null, { notify: false });
+    else renderInfo();
+    for (const [type, button] of Object.entries(chipButtons)) {
+      button.classList.toggle('missing', !model.parts[type]);
+    }
+    // Cableado: se reconstruye si cambia cualquier pieza que conecta.
+    if (!previous || layoutChanged || changed.some(type => ['psu', 'gpu', 'board', 'ssd', 'cooler', 'case'].includes(type))) {
+      if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
+      cablesObj = makeCables(layout, model, detailLevel());
+      pc.add(cablesObj);
+    }
+    rebuildMeasures();
+    refreshDynamics();
+    layoutParts(performance.now());
+    dirty = true;
+    return changed;
+  }
+
+  function layoutParts(now) {
+    if (cablesObj) {
+      cablesObj.position.set(EXPLODE.psu[0] * explode * .55, EXPLODE.psu[1] * explode * .55, EXPLODE.psu[2] * explode * .55);
+      cablesObj.visible = explode < .92;
+    }
+    for (const [type, obj] of parts) {
+      const d = EXPLODE[type] ?? [0, 0, 0];
+      obj.position.set(d[0] * explode, d[1] * explode, d[2] * explode);
+      const en = entering.get(type);
+      if (en) {
+        const t = Math.min(1, (now - en.start) / ENTER_MS), k = 1 - easeOut(t), e = ENTRY[type] ?? [-.18, 0, 0];
+        obj.position.x += e[0] * k; obj.position.y += e[1] * k; obj.position.z += e[2] * k;
+        obj.rotation.y = -.12 * k;
+        if (t >= 1) { entering.delete(type); obj.rotation.y = 0; }
+      }
+      if (type === 'case') obj.traverse(o => {
+        if (!o.userData.explodeDir) return;
+        o.userData.basePos ??= o.position.clone();
+        const b = o.userData.basePos, ed = o.userData.explodeDir;
+        o.position.set(b.x + ed[0] * explode, b.y + ed[1] * explode, b.z + ed[2] * explode);
+      });
+    }
+    for (const [type, item] of [...leaving]) {
+      const t = Math.min(1, (now - item.start) / LEAVE_MS), k = easeInOut(t), e = ENTRY[type] ?? [-.18, 0, 0];
+      const d = EXPLODE[type] ?? [0, 0, 0];
+      item.obj.position.set(d[0] * explode + e[0] * k, d[1] * explode + e[1] * k - .02 * k, d[2] * explode + e[2] * k);
+      item.obj.rotation.y = .14 * k;
+      if (t >= 1) finishLeaving(type);
+    }
+  }
+
+  /* ---------- Interacción ---------- */
+  const pointers = new Map(); let lastPinch = 0, moved = 0;
+  const raycaster = new THREE.Raycaster();
+  function raycastPart(event) {
+    const rect = stage.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      (event.clientX - rect.left) / rect.width * 2 - 1,
+      -(event.clientY - rect.top) / rect.height * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects([...parts.values(), ...(cablesObj ? [cablesObj] : [])], true)
+      .find(item => item.object.name !== 'glass' && item.object.visible && item.object.name !== 'edge');
+    return hit ? hit.object.userData.componentId : null;
+  }
+  let lastHover = 0;
+  function hideTooltip() { tooltip.hidden = true; stage.style.cursor = ''; }
+  function hover(event) {
+    if (event.pointerType !== 'mouse') return;
+    const now = performance.now(); if (now - lastHover < 70) return; lastHover = now;
+    const type = raycastPart(event);
+    if (!type) { hideTooltip(); return; }
+    const rect = stage.getBoundingClientRect();
+    tooltip.textContent = BUILDER3D_LABELS[type] + (model?.parts[type] ? ': ' + model.parts[type].label : ' · sin elegir');
+    tooltip.hidden = false;
+    tooltip.style.transform = `translate(${event.clientX - rect.left + 14}px,${event.clientY - rect.top + 14}px)`;
+    stage.style.cursor = 'pointer';
+  }
+  stage.addEventListener('pointerdown', event => {
+    if (event.target.closest('.b3d-label-chip')) return;
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); moved = 0;
+    camTween = null; lastInteract = performance.now(); hideTooltip();
+  }, { signal });
+  stage.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) { hover(event); return; }
+    const prev = pointers.get(event.pointerId);
+    const dx = event.clientX - prev.x, dy = event.clientY - prev.y;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    moved += Math.abs(dx) + Math.abs(dy);
+    lastInteract = performance.now();
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (lastPinch) spherical.radius = THREE.MathUtils.clamp(spherical.radius * lastPinch / distance, .45, 2.1);
+      lastPinch = distance;
+    } else if (event.shiftKey || (event.buttons & 2)) {
+      // Pan con botón derecho: en pointermove `button` vale -1; el estado
+      // real está en el bitmask `buttons` (2 = derecho). Bug de Fase 1.
+      pan.x -= dx * .0007; pan.y += dy * .0007;
+    } else {
+      spherical.theta -= dx * .008;
+      spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * .008, .08, Math.PI - .08);
+    }
+    applyCamera();
+  }, { signal });
+  const endPointer = event => {
+    const wasDrag = moved >= 5;
+    pointers.delete(event.pointerId); lastPinch = 0;
+    if (!wasDrag && event.type === 'pointerup' && event.button === 0) select(raycastPart(event));
+  };
+  stage.addEventListener('pointerup', endPointer, { signal });
+  stage.addEventListener('pointercancel', event => pointers.delete(event.pointerId), { signal });
+  stage.addEventListener('pointerleave', hideTooltip, { signal });
+  stage.addEventListener('wheel', event => {
+    event.preventDefault(); camTween = null; lastInteract = performance.now();
+    spherical.radius = THREE.MathUtils.clamp(spherical.radius * (event.deltaY > 0 ? 1.09 : .92), .45, 2.1);
+    applyCamera();
+  }, { passive: false, signal });
+  stage.addEventListener('contextmenu', event => event.preventDefault(), { signal });
+  stage.addEventListener('keydown', event => {
+    const keyName = event.key.toLowerCase();
+    if (event.key === 'ArrowLeft') spherical.theta += .12;
+    else if (event.key === 'ArrowRight') spherical.theta -= .12;
+    else if (event.key === 'ArrowUp') spherical.phi = Math.max(.08, spherical.phi - .1);
+    else if (event.key === 'ArrowDown') spherical.phi = Math.min(Math.PI - .08, spherical.phi + .1);
+    else if (event.key === '+' || event.key === '=') spherical.radius = Math.max(.45, spherical.radius * .9);
+    else if (event.key === '-') spherical.radius = Math.min(2.1, spherical.radius * 1.1);
+    else if (keyName === 'r') { resetView(); return; }
+    else if (keyName === 'g') { setGlass(!prefs.glass); return; }
+    else if (keyName === 'e') { setExploded(prefs.exploded > .5 ? 0 : 1); return; }
+    else if (keyName === 'l') { setLabels(!prefs.labels); return; }
+    else if (keyName === 'm') { setMeasures(!prefs.measures); return; }
+    else return;
+    event.preventDefault(); camTween = null; lastInteract = performance.now(); applyCamera();
+  }, { signal });
+
+  const intersectionObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting; dirty = true;
+  });
+  intersectionObserver.observe(stage);
+  document.addEventListener('visibilitychange', () => { dirty = true; }, { signal });
+
+  /* ---------- Bucle de render bajo demanda ---------- */
+  let raf = 0, lastFrame = performance.now(), lastRender = 0, firstFrame = true;
+  function animate() {
+    if (destroyed) return;
+    raf = requestAnimationFrame(animate);
+    if (!visible || document.hidden) return;
+    const now = performance.now(), dt = Math.min((now - lastFrame) / 1000, .05); lastFrame = now;
+    let animating = false;
+    if (camTween) {
+      const t = camTween.dur ? Math.min(1, (now - camTween.start) / camTween.dur) : 1, k = easeInOut(t);
+      spherical.theta = camTween.from.theta + camTween.dTheta * k;
+      spherical.phi = camTween.from.phi + (camTween.toPhi - camTween.from.phi) * k;
+      spherical.radius = camTween.from.radius + (camTween.toRadius - camTween.from.radius) * k;
+      pan.copy(camTween.from.pan).multiplyScalar(1 - k);
+      if (t >= 1) camTween = null;
+      applyCamera(); animating = true;
+    }
+    if (prefs.autoRotate && !pointers.size && !camTween && now - lastInteract > 1600) {
+      spherical.theta -= dt * .4; applyCamera(); animating = true;
+    }
+    if (Math.abs(explodeTarget - explode) > .0005) {
+      explode += (explodeTarget - explode) * Math.min(1, dt * 5.2);
+      if (Math.abs(explodeTarget - explode) <= .0005) explode = explodeTarget;
+      animating = true;
+    }
+    if (entering.size || leaving.size || animating) { layoutParts(now); animating = true; }
+    const fanSpeed = reducedMotion ? 1.2 : 7;
+    for (const rotor of rotors) rotor.rotation.z -= dt * fanSpeed;
+    if (prefs.rgb && !reducedMotion) {
+      const hue = (now / 9000) % 1;
+      for (const material of rgbMaterials) material.color.setHSL(hue, .9, .62);
+    }
+    if (helper && selectedObj) {
+      helper.box.setFromObject(selectedObj);
+      helper.material.opacity = reducedMotion ? .55 : .48 + .12 * Math.sin(now / 420);
+    }
+    // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
+    // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
+    const idleSpin = !dirty && !animating && rotors.length && now - lastRender < 33;
+    if ((dirty || animating || rotors.length) && !idleSpin) {
+      renderer.render(scene, camera); dirty = false; frames++; lastRender = now;
+      updateLabels();
+      if (firstFrame) { firstFrame = false; loading.remove(); }
+    }
+    if (now - lastFps > 1000) {
+      fps = frames * 1000 / (now - lastFps); frames = 0; lastFps = now;
+      if (prefs.quality === 'auto') {
+        if (fps < 28 && qualityFactor > .5) { qualityFactor = Math.max(.5, qualityFactor - .15); resize(); }
+        else if (fps > 55 && qualityFactor < (softwareGL ? .75 : 1)) {
+          qualityFactor = Math.min(softwareGL ? .75 : 1, qualityFactor + .1); resize();
+        }
+      }
+      metrics.textContent = `${fps.toFixed(0)} FPS medidos en este dispositivo · ` +
+        `${renderer.info.render.triangles.toLocaleString('es-ES')} triángulos · ` +
+        `resolución ${(qualityFactor * 100).toFixed(0)} %${softwareGL ? ' · WebGL por software' : ''}`;
+    }
+  }
+
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    cancelAnimationFrame(raf);
+    abort.abort();
+    resizeObserver.disconnect();
+    intersectionObserver.disconnect();
+    clearHighlight();
+    for (const type of [...leaving.keys()]) finishLeaving(type);
+    for (const obj of parts.values()) disposeObject(obj);
+    parts.clear();
+    if (cablesObj) { disposeObject(cablesObj); cablesObj = null; }
+    for (const child of [...measureGroup.children]) disposeObject(child);
+    scene.traverse(o => {
+      if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+      const materials = Array.isArray(o.material) ? o.material : [o.material];
+      for (const material of materials) material?.dispose?.();
+    });
+    scene.environment?.dispose();
+    disposeShared();
+    renderer.dispose();
+    renderer.forceContextLoss?.();
+    renderer.domElement.remove();
+    container.replaceChildren();
+  }
+
+  // Preferencias iniciales sin notificar (ya vienen del llamador).
+  setGlass(prefs.glass); setLabels(prefs.labels); setAutoRotate(prefs.autoRotate);
+  setRgb(prefs.rgb); setExploded(prefs.exploded, false);
+  explode = explodeTarget;
+  if (prefs.measures) syncToggle('measures', true);
+  if (prefs.quality !== 'auto') setQuality(prefs.quality);
+  viewButtons.perspective.classList.add('active');
+  if (options.model) setModel(options.model, { animate: false });
+  animate();
+
+  return {
+    setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
+    setAutoRotate, setExploded, setRgb, setQuality, destroy,
+    getState: () => ({
+      fps, triangles: renderer.info.render.triangles,
+      memory: { ...renderer.info.memory },
+      selected: selectedType,
+      present: model ? [...model.present] : [],
+      missing: model ? [...model.missing] : [],
+      prefs: { ...prefs }, exploded: explode,
+      entering: entering.size, leaving: leaving.size,
+      camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius },
+      softwareGL, destroyed,
+    }),
+    // Solo para tests/depuración local; no es API del configurador.
+    _internals: { renderer, scene, camera, parts, stage },
+  };
+}

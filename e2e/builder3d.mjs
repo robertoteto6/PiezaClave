@@ -1,0 +1,73 @@
+// Validación en navegador del visor 3D integrado (Fases 2-6).
+// Uso: npm start (en otra terminal) y BASE_URL=http://127.0.0.1:8080 node e2e/builder3d.mjs
+// Comprueba carga diferida, sincronización, selección bidireccional,
+// apertura/cierre repetido y pestaña móvil. No forma parte de npm run check.
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+
+const base = process.env.BASE_URL ?? 'http://127.0.0.1:8080';
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
+});
+const errors = [];
+try {
+  const page = await browser.newPage({viewport: {width: 1440, height: 1000}});
+  const requests = [];
+  page.on('request', request => requests.push(request.url()));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto(base + '/', {waitUntil: 'networkidle'});
+  assert.equal(await page.locator('#real-build-slots .real-slot').count(), 8);
+  assert.deepEqual(
+    requests.filter(url => /builder3d\/(viewer|vendor|components|models)/.test(url)), [],
+    'Three.js no debe cargarse antes de abrir la vista 3D');
+  await page.click('#builder3d-open');
+  await page.waitForSelector('#builder3d-mount canvas', {timeout: 30000});
+  await page.waitForTimeout(2500);
+  assert.equal(await page.locator('#builder3d-mount canvas').count(), 1);
+  await page.click('.b3d-chip[data-select="gpu"]');
+  await page.waitForTimeout(300);
+  assert.equal(
+    await page.evaluate(() => document.querySelector('.builder3d-located [id^="real-slot-"]')?.id),
+    'real-slot-gpu', 'selección visor -> listado');
+  await page.getByRole('button', {name: 'Medidas'}).click();
+  await page.getByRole('button', {name: 'Explosionada'}).click();
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', {name: 'Explosionada'}).click();
+  await page.click('[data-real-preset="am4"]');
+  await page.waitForTimeout(1200);
+  assert.match(await page.locator('#builder3d-summary').textContent(), /5060/,
+    'el visor se sincroniza al cambiar el montaje');
+  for (let i = 0; i < 3; i++) {
+    await page.click('#builder3d-close');
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('#builder3d-mount canvas').count(), 0, 'cierre libera el canvas');
+    await page.click('#builder3d-open');
+    await page.waitForSelector('#builder3d-mount canvas', {timeout: 30000});
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator('#builder3d-mount canvas').count(), 1);
+  }
+  console.log('escritorio OK ·', await page.locator('.b3d-metrics').textContent());
+  await page.close();
+
+  const mobile = await browser.newPage({viewport: {width: 375, height: 780}, hasTouch: true, isMobile: true});
+  mobile.on('pageerror', error => errors.push('móvil: ' + String(error)));
+  await mobile.goto(base + '/', {waitUntil: 'networkidle'});
+  await mobile.locator('#builder3d-tab-3d').scrollIntoViewIfNeeded();
+  await mobile.tap('#builder3d-tab-3d');
+  await mobile.waitForSelector('#builder3d-mount canvas', {timeout: 30000});
+  await mobile.waitForTimeout(2000);
+  const layout = await mobile.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth > innerWidth,
+    tab: document.querySelector('#builder3d-layout').dataset.mobileTab,
+  }));
+  assert.equal(layout.overflow, false, 'sin desbordamiento horizontal en móvil');
+  assert.equal(layout.tab, '3d');
+  console.log('móvil OK ·', await mobile.locator('.b3d-metrics').textContent());
+  await mobile.close();
+} finally {
+  await browser.close();
+}
+assert.deepEqual(errors, [], 'sin errores de consola: ' + errors.join(' | '));
+console.log('builder3d e2e OK');
