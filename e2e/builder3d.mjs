@@ -31,6 +31,9 @@ try {
   assert.equal(
     await page.evaluate(() => document.querySelector('.builder3d-located [id^="real-slot-"]')?.id),
     'real-slot-gpu', 'selección visor -> listado');
+  await page.waitForTimeout(900);
+  assert.match(await page.locator('.b3d-info').textContent(), /Tarjeta gráfica/,
+    'el chip enfoca la pieza y muestra su ficha');
   await page.getByRole('button', {name: 'Medidas'}).click();
   await page.waitForTimeout(600);
   const overlaps = await page.evaluate(() => {

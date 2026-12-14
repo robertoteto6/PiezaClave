@@ -41,7 +41,7 @@ export function createViewer(container, options = {}) {
   container.replaceChildren();
   const stage = el('div', 'b3d-stage');
   stage.tabIndex = 0;
-  stage.setAttribute('role', 'application');
+  stage.setAttribute('role', 'group');
   stage.setAttribute('aria-label', 'Modelo 3D de tu montaje. Arrastra para girar, rueda o pellizca para zoom, botón derecho o Mayús para desplazar, clic en una pieza para seleccionarla. Teclas: flechas, +, -, R restablecer, G cristal, E explosionada, L etiquetas, M medidas.');
   const labelsEl = el('div', 'b3d-labels'); labelsEl.hidden = true;
   const tooltip = el('div', 'b3d-tooltip'); tooltip.hidden = true;
@@ -116,7 +116,7 @@ export function createViewer(container, options = {}) {
   for (const type of BUILDER3D_CATEGORIES) {
     const button = el('button', 'b3d-chip', BUILDER3D_LABELS[type]);
     button.type = 'button'; button.dataset.select = type;
-    button.addEventListener('click', () => select(type), { signal });
+    button.addEventListener('click', () => select(type, { focus: true }), { signal });
     chipButtons[type] = button; chips.append(button);
   }
   const info = el('div', 'b3d-info');
@@ -243,16 +243,30 @@ export function createViewer(container, options = {}) {
   applyCamera();
 
   const views = { perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.25, 1], top: [-.7, .12, 1.1] };
-  function tweenCamera(toTheta, toPhi, toRadius) {
+  function tweenCamera(toTheta, toPhi, toRadius, toTarget = null) {
     let dTheta = (toTheta - spherical.theta) % (Math.PI * 2);
     if (dTheta > Math.PI) dTheta -= Math.PI * 2;
     if (dTheta < -Math.PI) dTheta += Math.PI * 2;
     camTween = {
       start: performance.now(), dur: reducedMotion ? 0 : 640,
-      from: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, pan: pan.clone() },
+      from: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, pan: pan.clone(), target: target.clone() },
       dTheta, toPhi, toRadius,
+      toTarget: toTarget ? toTarget.clone() : target.clone(),
     };
     dirty = true;
+  }
+  // Encuadre al seleccionar desde chips/etiquetas: la pieza elegida puede
+  // quedar pequeña tras el cristal; se lleva el objetivo a su centro y se
+  // acerca según su tamaño, conservando la orientación actual.
+  function focusPart(type) {
+    const obj = parts.get(type);
+    if (!obj) return;
+    const box = new THREE.Box3().setFromObject(obj);
+    if (box.isEmpty()) return;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()).length();
+    const radius = THREE.MathUtils.clamp(size * 1.35, .5, home.spherical.radius);
+    tweenCamera(spherical.theta, spherical.phi, radius, center);
   }
   function setView(name) {
     const view = views[name]; if (!view) return;
@@ -284,7 +298,7 @@ export function createViewer(container, options = {}) {
     explodeTarget = THREE.MathUtils.clamp(value, 0, 1);
     prefs.exploded = explodeTarget;
     if (moveCamera && (explodeTarget === 1 || explodeTarget === 0)) {
-      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.5 : home.spherical.radius);
+      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.32 : home.spherical.radius);
     }
     syncToggle('explode', explodeTarget > .5);
     explodeRange.value = String(Math.round(explodeTarget * 100));
@@ -351,7 +365,7 @@ export function createViewer(container, options = {}) {
       info.append(locate);
     }
   }
-  function select(type, { notify = true } = {}) {
+  function select(type, { notify = true, focus = false } = {}) {
     clearHighlight();
     selectedType = type && parts.has(type) ? type : null;
     selectedObj = selectedType ? parts.get(selectedType) : null;
@@ -374,6 +388,7 @@ export function createViewer(container, options = {}) {
     }
     renderInfo();
     dirty = true;
+    if (focus && selectedType) focusPart(selectedType);
     if (notify) options.onSelect?.(selectedType);
   }
 
@@ -383,7 +398,7 @@ export function createViewer(container, options = {}) {
     const chip = el('button', 'b3d-label-chip', BUILDER3D_LABELS[type]);
     chip.type = 'button';
     chip.addEventListener('pointerdown', event => event.stopPropagation(), { signal });
-    chip.addEventListener('click', event => { event.stopPropagation(); select(type); }, { signal });
+    chip.addEventListener('click', event => { event.stopPropagation(); select(type, { focus: true }); }, { signal });
     labelsEl.append(chip); labelChips.set(type, chip);
   }
   const projV = new THREE.Vector3();
@@ -438,11 +453,16 @@ export function createViewer(container, options = {}) {
     if (!prefs.measures || !model || !layout) return;
     const colors = { ok: 0x8fb8a8, tight: 0xd9b47c, conflict: 0xd97b63, unknown: 0x8a97a5, info: 0x8a97a5 };
     const line = (fromMm, toMm, color) => {
-      const geometry = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(...fromMm.map(v => v / 1000)),
-        new THREE.Vector3(...toMm.map(v => v / 1000)),
-      ]);
-      const object = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: .95 }));
+      // Cilindro fino en vez de Line de 1 px: las medidas se leían como
+      // puntos sueltos sobre el cristal; con grosor real se ven como cotas.
+      const a = new THREE.Vector3(...fromMm.map(v => v / 1000));
+      const b = new THREE.Vector3(...toMm.map(v => v / 1000));
+      const dir = b.clone().sub(a), len = dir.length();
+      const object = new THREE.Mesh(
+        new THREE.CylinderGeometry(.0016, .0016, len, 6),
+        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: .95 }));
+      object.position.copy(a).add(b).multiplyScalar(.5);
+      object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
       object.renderOrder = 15; object.raycast = () => {};
       measureGroup.add(object);
       for (const point of [fromMm, toMm]) {
@@ -608,7 +628,12 @@ export function createViewer(container, options = {}) {
     const rect = stage.getBoundingClientRect();
     tooltip.textContent = BUILDER3D_LABELS[type] + (model?.parts[type] ? ': ' + model.parts[type].label : ' · sin elegir');
     tooltip.hidden = false;
-    tooltip.style.transform = `translate(${event.clientX - rect.left + 14}px,${event.clientY - rect.top + 14}px)`;
+    // Acotar al escenario: junto al borde derecho/abajo el tooltip se
+    // cortaba (overflow hidden), justo donde suelen estar GPU y fuente.
+    const tw = tooltip.offsetWidth || 220, th = tooltip.offsetHeight || 36;
+    const tx = Math.max(4, Math.min(event.clientX - rect.left + 14, rect.width - tw - 4));
+    const ty = Math.max(4, Math.min(event.clientY - rect.top + 14, rect.height - th - 4));
+    tooltip.style.transform = `translate(${tx}px,${ty}px)`;
     stage.style.cursor = 'pointer';
   }
   stage.addEventListener('pointerdown', event => {
@@ -688,6 +713,7 @@ export function createViewer(container, options = {}) {
       spherical.theta = camTween.from.theta + camTween.dTheta * k;
       spherical.phi = camTween.from.phi + (camTween.toPhi - camTween.from.phi) * k;
       spherical.radius = camTween.from.radius + (camTween.toRadius - camTween.from.radius) * k;
+      target.lerpVectors(camTween.from.target, camTween.toTarget, k);
       pan.copy(camTween.from.pan).multiplyScalar(1 - k);
       if (t >= 1) camTween = null;
       applyCamera(); animating = true;
