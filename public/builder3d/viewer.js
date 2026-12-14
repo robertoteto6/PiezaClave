@@ -122,7 +122,9 @@ export function createViewer(container, options = {}) {
   const info = el('div', 'b3d-info');
   info.setAttribute('aria-live', 'polite');
   const metrics = el('p', 'b3d-metrics');
-  container.append(stage, toolbar, chips, info, metrics);
+  const wiring = el('p', 'b3d-metrics');
+  wiring.setAttribute('role', 'status');
+  container.append(stage, toolbar, chips, info, wiring, metrics);
 
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -316,6 +318,15 @@ export function createViewer(container, options = {}) {
     if (!value) for (const material of rgbMaterials) material.color.setHex(0x7fdcff);
     dirty = true; notifyPrefs();
   }
+  function rebuildCables() {
+    if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
+    cablesObj = makeCables(layout, model, detailLevel());
+    pc.add(cablesObj);
+    const count = cablesObj.userData.omitted.length;
+    wiring.hidden = !count;
+    wiring.textContent = count ? 'Cableado ilustrativo parcial. ' + count +
+      (count === 1 ? ' conexión sin recorrido seguro.' : ' conexiones sin recorrido seguro.') : '';
+  }
   function setQuality(value) {
     const previousDetail = detailLevel();
     prefs.quality = value; qualitySelect.value = value;
@@ -325,9 +336,7 @@ export function createViewer(container, options = {}) {
     // reconstruyen piezas y cableado conservando cámara y selección.
     if (model && detailLevel() !== previousDetail) {
       for (const type of BUILDER3D_CATEGORIES) replaceType(type, false);
-      if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
-      cablesObj = makeCables(layout, model, detailLevel());
-      pc.add(cablesObj);
+      rebuildCables();
       if (selectedType) select(selectedType, { notify: false });
       refreshDynamics(); layoutParts(performance.now());
     }
@@ -586,10 +595,8 @@ export function createViewer(container, options = {}) {
     }
     syncPsuShroud();
     // Cableado: se reconstruye si cambia cualquier pieza que conecta.
-    if (!previous || layoutChanged || changed.some(type => ['psu', 'gpu', 'board', 'ssd', 'cooler', 'case'].includes(type))) {
-      if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
-      cablesObj = makeCables(layout, model, detailLevel());
-      pc.add(cablesObj);
+    if (!previous || layoutChanged || changed.length) {
+      rebuildCables();
     }
     rebuildMeasures();
     refreshDynamics();
@@ -599,10 +606,6 @@ export function createViewer(container, options = {}) {
   }
 
   function layoutParts(now) {
-    if (cablesObj) {
-      cablesObj.position.set(EXPLODE.psu[0] * explode * .55, EXPLODE.psu[1] * explode * .55, EXPLODE.psu[2] * explode * .55);
-      cablesObj.visible = explode < .92;
-    }
     for (const [type, obj] of parts) {
       const d = EXPLODE[type] ?? [0, 0, 0];
       obj.position.set(d[0] * explode, d[1] * explode, d[2] * explode);
@@ -627,6 +630,7 @@ export function createViewer(container, options = {}) {
       item.obj.rotation.y = .14 * k;
       if (t >= 1) finishLeaving(type);
     }
+    if (cablesObj) cablesObj.visible = explode < .001 && !entering.size && !leaving.size;
   }
 
   /* ---------- Interacción ---------- */
@@ -831,7 +835,8 @@ export function createViewer(container, options = {}) {
     setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
     setAutoRotate, setExploded, setRgb, setQuality, destroy,
     getState: () => ({
-      fps, triangles: renderer.info.render.triangles,
+      fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted, visible: cablesObj?.visible },
       memory: { ...renderer.info.memory },
       selected: selectedType,
       present: model ? [...model.present] : [],

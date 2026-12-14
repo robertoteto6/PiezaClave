@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, cableRoutes, cableGrommets, shroudSlots, boardHeaders, gpuPowerPorts } from './adapter.js';
+import { fanPlacements, planCables, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -180,8 +180,6 @@ function cyl(group, rMm, hMm, posMm, material, rot = [0, 0, 0], seg = 24) {
   mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
 }
 function tube(group, pointsMm, rMm, material) {
-  // Tensión baja: la ruta sigue los puntos de paso (pasacables/bordes) sin
-  // combarse flotando entre ellos.
   const curve = new THREE.CatmullRomCurve3(
     pointsMm.map(p => new THREE.Vector3(...p.map(mm))), false, 'catmullrom', .08);
   const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, mm(rMm), 8), material);
@@ -396,7 +394,10 @@ function makeCase(params, L, model, detail) {
   explodeWith([-.2, 0, 0], ...glassParts);
   // Cubrefuente ventilado con logotipo, ranura de cables y bahías si constan.
   // Marcado 'psu-shroud': al seleccionar la fuente se oculta para revelarla.
-  box(g, [W * .92, L.shroudTopMm - 14, D * .9], [0, (L.shroudTopMm + 14) / 2, 0], M.carbon(), 'psu-shroud', true);
+  for (const { minMm, maxMm } of shroudPanels(model, L)) {
+    box(g, maxMm.map((v, k) => v - minMm[k]), maxMm.map((v, k) => (v + minMm[k]) / 2),
+      M.carbon(), 'psu-shroud');
+  }
   // Ventana del cubrefuente: se lee la etiqueta de la fuente documentada.
   const psuParams = model?.parts?.psu;
   box(g, [4, 62, 168], [-W * .46 - 1, 56, -D * .22], M.black(), 'psu-shroud', true);
@@ -408,14 +409,6 @@ function makeCase(params, L, model, detail) {
   // Logo real grande sobre placa cepillada, protagonista del cubrefuente.
   box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
   wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
-  // Ranuras de cables del cubrefuente (canal de bandeja y longitudinal
-  // bajo la gráfica): hueco oscuro con borde, por donde emergen rutas.
-  for (const slot of shroudSlots(model, L)) {
-    box(g, [slot.sizeXMm + 8, 5, slot.sizeZMmm + 8],
-      [slot.centerXMm, L.shroudTopMm + 1, slot.centerZMmm], M.brushedDark(), 'psu-shroud');
-    box(g, [slot.sizeXMm, 7, slot.sizeZMmm],
-      [slot.centerXMm, L.shroudTopMm + 2, slot.centerZMmm], M.black(), 'psu-shroud');
-  }
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [W * .6, 74, 120], [10, 56, D / 2 - 110], M.brushedDark(), '', true);
     labelPlane(g, 'HDD', (params.driveBays35) + ' × 3,5″', 64, [10 - W * .3 - 2, 62, D / 2 - 110]);
@@ -470,7 +463,7 @@ function makeBoard(params, L, model, detail) {
   cyl(g, 2.6, 74, [x - 11, cpuY - 8, cpuZ + 46], M.nickel(), [0, 0, 0], 10);
   // VRM: disipadores aleteados en L alrededor del socket + condensadores.
   finStack(g, [22, 96, 20], [x - 12, cpuY + 6, z0 + 26], detail === 'baja' ? 5 : 11, 'y', M.brushedDark());
-  finStack(g, [20, 18, 104], [x - 11, y0 + h - 20, cpuZ + 8], detail === 'baja' ? 5 : 11, 'z', M.brushedDark());
+  finStack(g, [20, 18, 76], [x - 11, y0 + h - 20, cpuZ + 23], detail === 'baja' ? 5 : 11, 'z', M.brushedDark());
   box(g, [24, 100, 6], [x - 13, cpuY + 6, z0 + 26], M.accent(params));
   if (detail !== 'baja') {
     for (let i = 0; i < 7; i++)
@@ -523,9 +516,9 @@ function makeBoard(params, L, model, detail) {
     cyl(g, 3.4, 10, [x - 40, y0 + h - 84 + dy, z0 - 2], M.black(), [0, 0, Math.PI / 2], 10);
   }
   // Alimentación y cabeceras: ATX 24, EPS, SATA según puertos, fan, frontal.
-  box(g, [17, 54, 15], [x - 9, y0 + h * .52, z0 + w - 14], M.plastic(), '', true);
-  if (detail !== 'baja') labelPlane(g, 'ATX 24', '', 44, [x - 18, y0 + h * .52, z0 + w - 14]);
-  box(g, [17, 19, 23], [x - 9, y0 + h - 22, z0 + 36], M.plastic(), '', true);
+  box(g, [17, 54, 15], [x - 9, Math.max(y0 + h * .52, L.gpuSlotYMm + 38), z0 + w - 14], M.plastic(), '', true);
+  if (detail !== 'baja') labelPlane(g, 'ATX 24', '', 44, [x - 18, Math.max(y0 + h * .52, L.gpuSlotYMm + 38), z0 + w - 14]);
+  box(g, [17, 19, 23], [x - 9, y0 + h - 22, z0 + 50], M.plastic(), '', true);
   const sata = Math.min(6, params.sataPorts ?? 4);
   for (let i = 0; i < sata; i++)
     box(g, [16, 11, 13], [x - 8, y0 + 26 + Math.floor(i / 2) * 15, z0 + w - 20 - (i % 2) * 17], M.plastic(), '', true);
@@ -708,9 +701,8 @@ function makeCooler(params, L, model, detail) {
     const len = params.dims.lengthMm ?? params.radiatorClass + 32;
     const width = params.dims.widthMm ?? 120;
     const thick = params.dims.thicknessMm ?? 27;
-    const fanThick = params.dims.fanThicknessMm ?? 25;
     const size = params.radiatorClass;
-    const top = L.aioMount !== 'front';
+
     // Bloque bomba: base, tapa circular/pantalla si el nombre la declara.
     box(g, [34, 76, 76], [bx - 30, cy, cz], M.plastic(), '', true);
     cyl(g, 30, 20, [bx - 54, cy, cz], white ? M.whitePlastic() : M.brushedDark(), [0, 0, Math.PI / 2], 32);
@@ -724,8 +716,6 @@ function makeCooler(params, L, model, detail) {
       ring.raycast = () => {}; g.add(ring);
       cyl(g, 13, 4, [bx - 65, cy, cz], M.black(), [0, 0, Math.PI / 2], 24);
     }
-    // Racores de tubo en la bomba.
-    for (const dz of [16, 32]) cyl(g, 7, 18, [bx - 42, cy + 30, cz + dz], M.brushedDark(), [0, 0, .5], 14);
     let radCenter;
     const radiator = (center, horizontal) => {
       // Núcleo aleteado + tanques laterales + tornillos de ventilador.
@@ -751,19 +741,6 @@ function makeCooler(params, L, model, detail) {
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
         { bladeColor: white ? 0xd6dce2 : 0x232a31 });
     radCenter = rad.centerMm;
-    // Tubos con caída natural entre bomba y radiador (punto medio bajo,
-    // sin tocar RAM ni gráfica) y racores con tuerca en ambos extremos.
-    if (top) {
-      const [x, y, z] = radCenter;
-      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 96, cy + 62, cz + 78], [bx - 84, cy + 96, cz + 118], [x - 20, y - 34, z - len / 4]], 9, M.cable());
-      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 82, cy + 52, cz + 108], [bx - 66, cy + 88, cz + 142], [x + 18, y - 34, z - len / 4 + 40]], 9, M.cableAccent());
-      for (const dx of [-20, 18]) { cyl(g, 8, 22, [x + dx, y - 22, z - len / 4 + (dx > 0 ? 40 : 0)], M.brushedDark(), [0, 0, 0], 14); cyl(g, 9.5, 5, [x + dx, y - 30, z - len / 4 + (dx > 0 ? 40 : 0)], M.nickel(), [0, 0, 0], 14); }
-    } else {
-      const [, y, z] = radCenter;
-      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 88, cy + 48, cz + 118], [-52, cy + 66, z - 96], [-26, y + len / 4, z - 30]], 8.5, M.cable());
-      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 72, cy + 40, cz + 148], [-16, cy + 44, z - 92], [10, y + len / 4 - 38, z - 30]], 8.5, M.cableAccent());
-      for (const dx of [-26, 10]) { cyl(g, 8, 22, [dx, y + len / 4 - (dx > 0 ? 38 : 0), z - 18], M.brushedDark(), [Math.PI / 2, 0, 0], 14); cyl(g, 9.5, 5, [dx, y + len / 4 - (dx > 0 ? 38 : 0), z - 26], M.nickel(), [Math.PI / 2, 0, 0], 14); }
-    }
     return tag(g, params, [radCenter[0] - width / 2, radCenter[1] + 32, radCenter[2]]);
   }
   // Aire: perfil bajo down-draft si la altura documentada es <= 75 mm.
@@ -964,11 +941,26 @@ export function disposeObject(root) {
  * alivio de tensión en ambos extremos, clips a la bandeja, bridas de
  * velcro en pasacables y peines en ATX/PCIe. Genérico (el catálogo no
  * documenta cables), pero bien colocado y sin atravesar componentes. */
+export function guidedTube(pointsMm, rMm, detail) {
+  // Tensión baja: la ruta sigue los puntos de paso (pasacables/bordes) sin
+  // combarse flotando entre ellos.
+  const points = pointsMm.map(p => new THREE.Vector3(...p.map(mm)));
+  const segments = points.length - 1;
+  // TubeGeometry consulta getPointAt(i / segments). La parametrización
+  // por índice conserva los anillos certificados, incluso en los codos.
+  class GuidedPath extends THREE.Curve {
+    getPointAt(t, out = new THREE.Vector3()) {
+      return out.copy(points[Math.round(t * segments)]);
+    }
+    getTangentAt(t, out = new THREE.Vector3()) {
+      const i = Math.round(t * segments);
+      return out.subVectors(points[Math.min(i + 1, segments)], points[Math.max(i - 1, 0)]).normalize();
+    }
+  }
+  return new THREE.TubeGeometry(new GuidedPath(), segments, mm(rMm), detail === 'baja' ? 5 : 7);
+}
 function tubePoints(group, pointsMm, rMm, material, detail) {
-  const curve = new THREE.CatmullRomCurve3(
-    pointsMm.map(p => new THREE.Vector3(...p.map(mm))), false, 'catmullrom', .08);
-  const segments = detail === 'baja' ? 36 : Math.min(84, Math.round(pointsMm.length * 1.4));
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, mm(rMm), 6), material);
+  const mesh = new THREE.Mesh(guidedTube(pointsMm, rMm, detail), material);
   mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
 }
 // Conector insertado: carcasa, pestillo y alivio de tensión escalonado
@@ -1040,14 +1032,25 @@ function supportMesh(group, support, route) {
 }
 export function makeCables(layout, model, detail = 'alta') {
   const g = new THREE.Group();
-  for (const route of cableRoutes(model, layout)) {
+  const { routes, omitted } = planCables(model, layout);
+  for (const route of routes) {
     tubePoints(g, route.pointsMm, route.radiusMm,
       route.material === 'accent' ? M.cableAccent() : M.cable(), detail);
-    if (detail === 'baja') continue;
-    for (const conn of route.connectors) connectorMesh(g, conn, route.radiusMm);
-    for (const support of route.supports) supportMesh(g, support, route);
+    for (const [x, y, z] of route.fittings ?? []) {
+      cyl(g, 7.5, 17, [x + 6, y, z], M.brushedDark(), [0, 0, Math.PI / 2], 14);
+      cyl(g, 8, 3, [x, y, z], M.nickel(), [0, 0, Math.PI / 2], 14);
+    }
+    for (const conn of route.connectors) {
+      if (detail === 'baja') box(g, conn.sizeMm, conn.posMm, M.plastic());
+      else connectorMesh(g, conn, route.radiusMm);
+    }
+    if (detail !== 'baja') for (const support of route.supports) {
+      const distance = p => Math.hypot(...p.map((v, k) => v - support.posMm[k]));
+      const posMm = route.pointsMm.reduce((a, b) => distance(a) < distance(b) ? a : b);
+      if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route);
+    }
   }
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true};
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length};
   // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   g.traverse(o => { o.raycast = () => {}; });
   return g;

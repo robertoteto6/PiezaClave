@@ -394,7 +394,7 @@ export function layoutFor(model) {
   const ramHeightMm = model.parts.ram?.dims.heightMm ?? 40;
   const aioFrameHalfMm = cooler?.kind === 'aio' ? (cooler.fanSizeMm / 2 - 6) * 1.08 : 0;
   const widthMm = Math.round(Math.max(185, (limits.maxCoolerMm ?? 0) + 62, (cooler?.dims.heightMm ?? 0) + 72,
-    mount === 'top' ? 2 * aioFrameHalfMm + ramHeightMm + 58 : 0));
+    mount === 'top' ? 2 * aioFrameHalfMm + ramHeightMm + 80 : 0));
   const trayXMm = widthMm / 2 - 16;          // bandeja de la placa
   const boardFaceXMm = trayXMm - 14;         // cara de la placa hacia el cristal
   const shroudTopMm = 112;                   // cubrefuente ilustrativo
@@ -418,6 +418,7 @@ export function layoutFor(model) {
     // Todo lo que mueve ventiladores de otra pieza entra en la firma:
     // si cambia, el visor reconstruye el conjunto y no queda clipping.
     signature: [widthMm, heightMm, depthMm, boardH, boardW, mount ?? '-',
+      model.parts.gpu?.connector, model.parts.ssd?.kind, model.parts.ssd?.dims.lengthMm,
       gpuLenMm, model.parts.gpu?.dims.heightMm ?? 0, model.parts.gpu?.dims.thicknessMm ?? 0,
       ramHeightMm, model.parts.ram?.moduleCount ?? 0,
       cooler?.kind ?? '-', cooler?.dims.heightMm ?? 0, radLenMm, cooler?.fanSizeMm ?? 0].join('x'),
@@ -545,11 +546,11 @@ export function fanPlacements(model, L) {
       // (configuración pull real) librando el ventilador trasero.
       const finHeight = Math.min(152, Math.max(94, height * .92), 2 * (cy - gpuTopMm - 8));
       const ramClearZMmm = L.ramSlotsZMmm - 4 - cz;
-      const finDepth = clampMm(2 * (ramClearZMmm - 10), 44, 94);
+      const finDepth = clampMm(2 * (ramClearZMmm - 10), 44, (P.gpu?.dims.lengthMm ?? 260) <= 220 ? 56 : 94);
       const towerZ = cz - Math.max(0, finDepth / 2 + 10 - ramClearZMmm);
       const radius = Math.min(58, finHeight / 2 - 7, (cy - gpuTopMm - 10) / 1.08);
       const frontZ = towerZ + finDepth / 2 + 17;
-      const fanZ = frontZ + 16 <= L.ramSlotsZMmm - 4 ? frontZ : towerZ - finDepth / 2 - 17;
+      const fanZ = frontZ + 16 <= L.ramSlotsZMmm - 4 && (P.gpu?.dims.lengthMm ?? 260) > 220 ? frontZ : towerZ - finDepth / 2 - 17;
       // Marco hacia el cristal lo justo para librar E/S y VRM de la placa.
       const fanX = Math.min(bx - height / 2 - 8, bx - 30 - radius * 1.08);
       fans.push(fanBox('cooler-tower', 'cooler', radius,
@@ -564,7 +565,9 @@ export function fanPlacements(model, L) {
 // cajas de exclusión. Nunca equivalen a la posición real de un fabricante.
 export function gpuPowerPorts(params, L) {
   const height = params.dims.heightMm ?? 125;
-  let z = L.rearZMmm + 18 + 66;
+  const count = params.powerConnectors?.length ?? 0;
+  // El extremo libre deja sitio a la torre y al radio de salida del mazo.
+  let z = L.rearZMmm + 18 + (params.dims.lengthMm ? Math.max(30, params.dims.lengthMm - 22 - 32 * (count - 1)) : 66);
   return (params.powerConnectors ?? []).map(conn => {
     const widthMm = conn.kind === '16-pin' ? 34 : 24;
     const centerMm = [L.boardFaceXMm - height + 38, L.gpuSlotYMm + 13, z];
@@ -624,7 +627,7 @@ export function fanObstacleBoxes(model, L) {
       [L.boardFaceXMm - 24, L.cpu.yMm - 48, L.boardRearZMmm + 14],
       [L.boardFaceXMm, L.cpu.yMm + 56, L.boardRearZMmm + 38]));
     boxes.push(box('board-vrm-top', 'board',
-      [L.boardFaceXMm - 22, L.boardBottomMm + boardH - 30, L.cpu.zMm - 46],
+      [L.boardFaceXMm - 22, L.boardBottomMm + boardH - 30, L.cpu.zMm - 15],
       [L.boardFaceXMm, L.boardBottomMm + boardH, L.cpu.zMm + 62]));
   }
   return boxes;
@@ -669,7 +672,7 @@ export function cableChannelZ(model, L) {
 }
 export function cableGrommets(model, L) {
   const boardH = model.parts.board?.dims.heightMm ?? 305;
-  const atxY = L.boardBottomMm + boardH * .52;
+  const atxY = Math.max(L.boardBottomMm + boardH * .52, L.gpuSlotYMm + 38);
   const ys = [L.shroudTopMm + 48, atxY, L.boardBottomMm + boardH - 54]
     .map(y => clampMm(y, L.shroudTopMm + 34, L.shell.heightMm - 44))
     .sort((a, b) => a - b);
@@ -677,11 +680,20 @@ export function cableGrommets(model, L) {
 }
 // Ranuras del cubrefuente por las que emergen los cables: junto a la
 // bandeja (canal de pasacables) y longitudinal bajo la gráfica.
+function gpuExit(model, L) {
+  const d = model.parts.gpu.dims, D = L.shell.depthMm;
+  return [Math.min(L.boardFaceXMm - (d.heightMm ?? 125) - 3, -78),
+    clampMm(L.rearZMmm + 18 + (d.lengthMm ?? 260) - 26, -D * .18, D * .26)];
+}
 export function shroudSlots(model, L) {
-  return [
-    { id: 'tray', centerXMm: L.trayXMm - 26, centerZMmm: cableChannelZ(model, L), sizeXMm: 60, sizeZMmm: 40 },
-    { id: 'gpu', centerXMm: -42, centerZMmm: L.shell.depthMm * .06, sizeXMm: 82, sizeZMmm: L.shell.depthMm * .48 },
-  ];
+  const slots = [{ id: 'tray', centerXMm: L.trayXMm - 22, centerZMmm: cableChannelZ(model, L) + 4, sizeXMm: 32, sizeZMmm: 30 }];
+  if (model.parts.gpu?.powerConnectors?.length) {
+    const [x, z] = gpuExit(model, L);
+    slots.push({ id: 'gpu', centerXMm: x, centerZMmm: z, sizeXMm: 28, sizeZMmm: 38 });
+  }
+  if (model.parts.ssd?.kind?.startsWith('sata')) slots.push({ id: 'sata', centerXMm: -14,
+    centerZMmm: L.frontZMmm - 160 - (model.parts.ssd.dims.lengthMm ?? 100) / 2, sizeXMm: 22, sizeZMmm: 24 });
+  return slots;
 }
 // Cabeceras de ventilador genéricas que dibuja makeBoard y usan los cables.
 export function boardHeaders(model, L) {
@@ -689,10 +701,10 @@ export function boardHeaders(model, L) {
   const boardW = model.parts.board?.dims.widthMm ?? 244;
   const top = L.boardBottomMm + boardH, front = L.boardRearZMmm + boardW;
   return {
-    cpuFan: [L.boardFaceXMm - 6, top - 26, L.ramSlotsZMmm - 18],
-    sysFanTop: [L.boardFaceXMm - 6, top - 44, front - 16],
+    cpuFan: [L.boardFaceXMm - 6, top - 40, L.ramSlotsZMmm - 18],
+    sysFanTop: [L.boardFaceXMm - 6, top - 44, front - 5],
     sysFanBottom: [L.boardFaceXMm - 6, L.boardBottomMm + 8, front - 62],
-    frontPanel: [L.boardFaceXMm - 6, L.boardBottomMm + 16, front - 58],
+    frontPanel: [L.boardFaceXMm - 6, L.boardBottomMm + 16, front - (boardW < 190 ? 52 : 58)],
   };
 }
 
@@ -722,25 +734,24 @@ function densify(waypoints, sagMm) {
   return points;
 }
 
-export function cableRoutes(model, L) {
+function cableCandidates(model, L) {
   const P = model.parts;
-  const { widthMm: W, heightMm: H, depthMm: D } = L.shell;
+  const { widthMm: W, heightMm: H } = L.shell;
   const bx = L.boardFaceXMm, trayX = L.trayXMm, shroud = L.shroudTopMm;
   const boardH = P.board?.dims.heightMm ?? 305, boardW = P.board?.dims.widthMm ?? 244;
   const boardTop = L.boardBottomMm + boardH, boardFront = L.boardRearZMmm + boardW;
-  const atxY = L.boardBottomMm + boardH * .52;
+  const atxY = Math.max(L.boardBottomMm + boardH * .52, L.gpuSlotYMm + 38);
   const headers = boardHeaders(model, L);
   const grommets = cableGrommets(model, L);
-  const gpuLen = P.gpu?.dims.lengthMm ?? 0, gpuH = P.gpu?.dims.heightMm ?? 125;
+  const gpuLen = P.gpu?.dims.lengthMm ?? 0;
   const gpuEndZ = L.rearZMmm + 18 + gpuLen, gpuTopY = L.gpuSlotYMm + 7;
-  const gpuFaceX = bx - gpuH + 14;
   // Canal vertical junto a la bandeja, siempre tras el extremo de la
   // gráfica para no atravesarla (gráficas largas tapan el pasacables).
   const channelZ = cableChannelZ(model, L);
   const channelX = trayX - 12;
   const routes = [];
   const add = route => {
-    route.pointsMm = densify(route.waypoints, route.sagMm ?? 7);
+    route.pointsMm = roundPath(densify(route.waypoints, route.sagMm ?? 7));
     delete route.waypoints;
     routes.push(route);
     return route;
@@ -765,8 +776,8 @@ export function cableRoutes(model, L) {
     return [
       wp([s[0], s[1], s[2] + 11]),
       wp([s[0], s[1] - 4, s[2] + 34]),
-      wp([floorX, 24, s[2] + 58], true),
-      wp([floorX, 22, slotPoint[2] - 26], true),
+      wp([floorX, 26, s[2] + 58], true),
+      wp([floorX, 26, Math.max(s[2] + 30, slotPoint[2] - 26)], true),
       wp([slotPoint[0], shroud - 26, slotPoint[2]], true),
       wp([slotPoint[0], shroud + 16, slotPoint[2]]),
     ];
@@ -790,8 +801,8 @@ export function cableRoutes(model, L) {
           wp([channelX + dx, grommets[0].yMm, channelZ]),
           wp([channelX + dx, runY + dy, channelZ]),
           wp([bx - 24 + dx, runY + dy, boardFront + 6]),
-          wp([bx - 14 + dx, atxY + dy, boardFront - 4]),
-          wp([bx - 12 + dx, atxY + dy, boardFront - 14 + 8]),
+          wp([bx - 14 + dx, atxY + dy, boardFront - 2]),
+          wp([bx - 12 + dx, atxY + dy, boardFront - 3]),
         ],
         supports: i === 0 ? [
           velcro(channelX, grommets[0].yMm, channelZ),
@@ -808,18 +819,18 @@ export function cableRoutes(model, L) {
     // EPS CPU: sube por el canal frontal y recorre el borde superior
     // de la placa apoyado en clips, con caída suave, hasta entrar por
     // arriba en el conector EPS (la trasera la ocupan E/S y ventilador).
-    const epsZ = L.boardRearZMmm + 30, topRunY = boardTop + 24;
+    const epsZ = L.boardRearZMmm + 44, topRunY = boardTop + 24;
     add({
       id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 3,
       waypoints: [
-        ...fromPsu(0, 2, channelX - 26, [channelX - 14, shroud, channelZ + 10]),
+        ...fromPsu(0, 2, channelX + 1, [channelX - 14, shroud, channelZ + 10]),
         wp([channelX - 10, grommets[1].yMm, channelZ + 8]),
         wp([channelX - 10, topRunY, channelZ + 8]),
         wp([bx - 16, topRunY, boardFront - 30]),
         wp([bx - 16, topRunY, (boardFront + epsZ) / 2]),
         wp([bx - 16, topRunY, epsZ + 46]),
         wp([bx - 13, boardTop + 14, epsZ + 8]),
-        wp([bx - 12, boardTop - 12, epsZ]),
+        wp([bx - 12, boardTop - 12, epsZ + 6]),
       ],
       supports: [
         velcro(channelX - 10, grommets[1].yMm, channelZ + 8),
@@ -847,8 +858,7 @@ export function cableRoutes(model, L) {
       const wMm = conn.widthMm;
       const connZ = conn.centerMm[2];
       const connX = conn.centerMm[0];
-      const riseX = Math.min(gpuFaceX - 17, -76); // libra también el marco de la torre
-      const emergeZ = clampMm(gpuEndZ - 26, -D * .18, D * .26);
+      const [riseX, emergeZ] = gpuExit(model, L);
       const strands = wide ? [[0, 5.4]] : [[-5, 3.1], [5, 3.1]];
       strands.forEach(([dz, r], s) => {
         add({
@@ -857,13 +867,15 @@ export function cableRoutes(model, L) {
           waypoints: [
             ...fromPsu(1, i, riseX + 26, [riseX, shroud, emergeZ + dz]),
             wp([riseX, shroud + 52, emergeZ - 18 + dz]),
-            wp([riseX + 2, Math.min(gpuTopY + 38, L.cpu.yMm - 72), connZ + 20 + dz]),
-            wp([connX - 8, Math.min(gpuTopY + 46, L.cpu.yMm - 64), connZ + 8 + dz * .4]),
+            wp([riseX, gpuTopY + 18, connZ + dz]),
+            wp([riseX + 8, gpuTopY + 40, connZ + dz]),
+            wp([connX - 18, gpuTopY + 52, connZ + dz * .6]),
+            wp([connX, gpuTopY + 40, connZ + dz * .4]),
             wp([connX, gpuTopY + 24, connZ + dz * .4]),
           ],
           supports: s === 0 ? [
             velcro(riseX, shroud + 15, emergeZ - 3),
-            comb(riseX + 4, Math.min(gpuTopY + 42, L.cpu.yMm - 68), connZ + 16, wide ? 36 : 28),
+            comb(riseX, gpuTopY + 14, connZ, wide ? 36 : 28),
           ] : [],
           connectors: s === 0 ? [
             psuConnector(1, i),
@@ -913,15 +925,15 @@ export function cableRoutes(model, L) {
   if (P.board) {
     // Frontal de la caja: mazo fino desde la E/S superior bajando por
     // el canal frontal con clips hasta la cabecera del borde inferior.
-    const ioZ = Math.max(L.frontZMmm - 64, P.gpu ? gpuEndZ + 36 : 0);
+    const ioZ = Math.min(L.frontZMmm - 30, Math.max(L.frontZMmm - 64, P.gpu ? gpuEndZ + 36 : 0));
     for (let i = 0; i < 4; i++) {
       const dx = i * 3;
       add({
         id: 'front-panel-' + i, label: 'Frontal de la caja', radiusMm: 1.7,
         material: i === 3 ? 'accent' : 'cable', sagMm: 3,
         waypoints: [
-          wp([-W * .16 + dx * 2, H - 16, L.frontZMmm - 56]),
-          wp([channelX - 6 + dx, H - 34 - i * 5, L.frontZMmm - 56]),
+          wp([-W * .16 + dx * 2, H - 21, L.frontZMmm - 56]),
+          wp([channelX - 6 + dx, H - 23 - i * 1.5, L.frontZMmm - 56]),
           wp([channelX - 6 + dx, H - 74 - i * 6, ioZ]),
           wp([channelX - 4 + dx, grommets[2].yMm, channelZ + 14]),
           wp([channelX - 4 + dx, grommets[0].yMm, channelZ + 14]),
@@ -933,7 +945,7 @@ export function cableRoutes(model, L) {
           ] : [
             wp([channelX - 8 + dx, shroud + 11 + i * 2, channelZ + 10]),
             wp([bx - 24 + dx, shroud + 11 + i * 2, boardFront - 30]),
-            wp([bx - 24 + dx, Math.max(L.boardBottomMm - 12, shroud + 14) + i * 2, boardFront - 52]),
+            wp([bx - 24 + dx, shroud + 14 + i * 1.2, boardFront - 52]),
           ]),
           wp([headers.frontPanel[0] - 14 + dx, headers.frontPanel[1] + i * 3, headers.frontPanel[2]]),
         ],
@@ -943,7 +955,7 @@ export function cableRoutes(model, L) {
           clip(channelX - 2, grommets[0].yMm - 24, channelZ + 14),
         ] : [],
         connectors: i === 0 ? [
-          { posMm: [-W * .16 + 6, H - 11, L.frontZMmm - 56], sizeMm: [52, 9, 20], dirMm: [0, -1, 0], latch: false },
+          { posMm: [-W * .16 + 6, H - 17, L.frontZMmm - 56], sizeMm: [52, 9, 20], dirMm: [0, -1, 0], latch: false },
           { posMm: [headers.frontPanel[0] - 4, headers.frontPanel[1] + 4, headers.frontPanel[2]], sizeMm: [11, 13, 42], dirMm: [-1, 0, 0], latch: false },
         ] : [],
       });
@@ -958,13 +970,14 @@ export function cableRoutes(model, L) {
         // Sale hacia el frontal librando el bloque E/S y corre tras el
         // PCB (entre placa y bandeja) hasta la cabecera, como en real.
         waypoints: [
-          wp([fx + fr - 6, fy - fr + 12, fz + 14]),
-          wp([fx + fr - 6, boardTop + 16, fz + 14]),
-          wp([trayX - 2, boardTop + 16, fz + 20]),
-          wp([trayX - 2, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 24]),
+          wp([fx + fr - 6, fy - fr + 12, fz + 18]),
+          wp([fx + fr - 6, boardTop + 16, fz + 18]),
+          wp([trayX - 3, boardTop + 16, fz + 20]),
+          wp([trayX - 3, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 24]),
+          wp([bx - 12, headers.sysFanTop[1] + 8, boardFront + 10]),
           wp([headers.sysFanTop[0] - 4, headers.sysFanTop[1] + 6, headers.sysFanTop[2]]),
         ],
-        supports: [clip(fx + fr - 6, boardTop + 12, fz + 14), clip(trayX - 2, boardTop + 12, fz + 20), clip(trayX - 2, headers.sysFanTop[1] + 8, boardFront - 110)],
+        supports: [clip(fx + fr - 6, boardTop + 12, fz + 14), clip(trayX - 3, boardTop + 12, fz + 20), clip(trayX - 3, headers.sysFanTop[1] + 8, boardFront - 110)],
         connectors: [
           { posMm: [fx + fr - 2, fy - fr + 10, fz + 12], sizeMm: [10, 8, 10], dirMm: [1, -0.4, 0.4], latch: false },
           { posMm: [headers.sysFanTop[0] - 2, headers.sysFanTop[1] + 4, headers.sysFanTop[2]], sizeMm: [10, 10, 14], dirMm: [0.4, 0.6, 0], latch: false },
@@ -1014,14 +1027,15 @@ export function cableRoutes(model, L) {
     add({
       id: 'aio-pump', label: 'Bomba AIO a CPU_FAN', radiusMm: 2.2, material: 'cable', sagMm: 9,
       waypoints: [
-        wp([cx0 - 52, cy0 + 30, cz0 + 22]),
+        wp([cx0 - 46, cy0 + 38, cz0 + 8]),
+        wp([cx0 - 46, cy0 + 48, cz0 + 8]),
         wp([cx0 - 44, cy0 + 56, Math.min(cz0 + 52, headers.cpuFan[2] - 4)]),
         wp([headers.cpuFan[0] - 16, headers.cpuFan[1] + 6, headers.cpuFan[2] - 16]),
         wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
       ],
       supports: [clip(cx0 - 42, cy0 + 58, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
       connectors: [
-        { posMm: [cx0 - 54, cy0 + 28, cz0 + 20], sizeMm: [12, 10, 14], dirMm: [-0.6, 0.6, 0.4], latch: false },
+        { posMm: [cx0 - 46, cy0 + 36, cz0 + 8], sizeMm: [12, 10, 14], dirMm: [-0.6, 0.6, 0.4], latch: false },
         { posMm: [headers.cpuFan[0] - 3, headers.cpuFan[1] + 3, headers.cpuFan[2]], sizeMm: [10, 11, 15], dirMm: [-0.5, 0.5, -0.4], latch: false },
       ],
     });
@@ -1032,7 +1046,7 @@ export function cableRoutes(model, L) {
       const first = aioFans[0], last = aioFans[aioFans.length - 1];
       const top = L.aioMount !== 'front';
       const start = top
-        ? [last.centerMm[0] + last.radiusMm, last.centerMm[1] + 6, last.centerMm[2] + last.radiusMm * .6]
+        ? [last.maxMm[0] + 3, last.centerMm[1] + 6, last.centerMm[2] + last.radiusMm * .6]
         : [last.radiusMm, last.centerMm[1] + last.radiusMm * .6, last.centerMm[2] - 16];
       add({
         id: 'aio-fans', label: 'Ventiladores AIO', radiusMm: 2.2, material: 'accent', sagMm: 7,
@@ -1062,18 +1076,178 @@ export function cableRoutes(model, L) {
       add({
         id: 'cooler-fan', label: 'Ventilador CPU a CPU_FAN', radiusMm: 2, material: 'cable', sagMm: 8,
         waypoints: [
-          wp([fx + fr * .55, fy - fr + 16, fz + 10]),
-          wp([bx - 34, fy - fr - 4, Math.min(fz + 44, L.ramSlotsZMmm - 26)]),
+          wp([fx + fr * .55, fy - fr + 16, fz + 20]),
+          wp([bx - 22, fy - fr + 8, fz + 22]),
           wp([headers.cpuFan[0] - 18, headers.cpuFan[1] - 8, headers.cpuFan[2] - 14]),
           wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 3, headers.cpuFan[2]]),
         ],
         supports: [clip(bx - 34, fy - fr, Math.min(fz + 46, L.ramSlotsZMmm - 24))],
         connectors: [
-          { posMm: [fx + fr * .58, fy - fr + 14, fz + 9], sizeMm: [10, 8, 10], dirMm: [0.7, -0.5, 0.3], latch: false },
+          { posMm: [fx + fr * .58, fy - fr + 14, fz + 16], sizeMm: [10, 8, 10], dirMm: [0.7, -0.5, 0.3], latch: false },
           { posMm: [headers.cpuFan[0] - 3, headers.cpuFan[1] + 2, headers.cpuFan[2]], sizeMm: [10, 11, 15], dirMm: [-0.5, 0.4, -0.4], latch: false },
         ],
       });
     }
   }
+  if (cooler?.kind === 'aio') {
+    // Dos curvas cúbicas por manguera. La salida del depósito queda
+    // en el lateral exterior del radiador, fuera del disco del ventilador.
+    const rad = fanPlacements(model, L).find(f => f.radiator)?.radiator;
+    if (rad) for (const sign of [-1, 1]) {
+      const [rx, ry, rz] = rad.centerMm, len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
+      const edge = rx - (cooler.dims.widthMm ?? 120) / 2;
+      const a = [L.cpu.xMm - 76, L.cpu.yMm + sign * 11, L.cpu.zMm + 8];
+      const b = [edge - 9, rad.horizontal ? ry : ry + len * .24 + sign * 12,
+        rad.horizontal ? rz + len * .27 - sign * 12 : rz];
+      const elbow = [edge - 12, Math.min(a[1] + 8, b[1] - 34), b[2] - 45];
+      const pointsMm = [a];
+      const arc = (u, v, w, end) => {
+        for (let j = 1; j <= 18; j++) {
+          const t = j / 18, s = 1 - t;
+          pointsMm.push(u.map((val, k) => s ** 3 * val + 3 * s * s * t * v[k] + 3 * s * t * t * w[k] + t ** 3 * end[k]));
+        }
+      };
+      arc(a, [a[0] - 60, a[1], a[2]], [elbow[0], elbow[1] - 26, elbow[2] - 40], elbow);
+      arc(elbow, [elbow[0], elbow[1] + 13, elbow[2] + 20], [edge - 16, b[1], b[2]], b);
+      routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 6,
+        pointsMm, fittings: [a, b], material: 'cable', supports: [], connectors: [] });
+    }
+  }
   return routes;
+}
+
+// El techo y el faldón se construyen y se validan con las mismas piezas.
+// Cada corte deja aire de verdad, también por debajo de la cubierta.
+export function shroudPanels(model, L) {
+  const { widthMm: W, depthMm: D } = L.shell;
+  const x = W * .46, z = D * .45, h = L.shroudTopMm;
+  let cells = [[-x, x, -z, z]];
+  for (const slot of shroudSlots(model, L)) {
+    const { centerXMm: cx, centerZMmm: cz, sizeXMm: w, sizeZMmm: d } = slot;
+    cells = cells.flatMap(([l, r, a, b]) => {
+      const i = clampMm(cx - w / 2, l, r), j = clampMm(cx + w / 2, l, r);
+      const k = clampMm(cz - d / 2, a, b), m = clampMm(cz + d / 2, a, b);
+      if (i >= j || k >= m) return [[l, r, a, b]];
+      return [[l, i, a, b], [j, r, a, b], [i, j, a, k], [i, j, m, b]]
+        .filter(([u, v, s, t]) => v > u && t > s);
+    });
+  }
+  const panels = cells.map(([l, r, a, b]) => ({ minMm: [l, h - 3, a], maxMm: [r, h, b] }));
+  panels.push({ minMm: [-x, 18, -z], maxMm: [-x + 3, h - 3, z] });
+  return panels;
+}
+
+// Intersección continua del segmento con la caja dilatada (conservadora en
+// las esquinas). Incluye los extremos y el espesor de las caras del tubo.
+export function segmentContact(a, b, radius, box) {
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 3; k++) {
+    const min = box.minMm[k] - radius, max = box.maxMm[k] + radius;
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-9) {
+      if (a[k] < min || a[k] > max) return null;
+    } else {
+      const u = (min - a[k]) / d, v = (max - a[k]) / d;
+      lo = Math.max(lo, Math.min(u, v)); hi = Math.min(hi, Math.max(u, v));
+      if (lo > hi) return null;
+    }
+  }
+  return [lo, hi];
+}
+
+export function cableObstacles(model, L) {
+  const P = model.parts, { widthMm: W, heightMm: H, depthMm: D } = L.shell;
+  const solids = fanObstacleBoxes(model, L).filter(b => b.id !== 'psu-shroud' && (P.case || b.owner !== 'case'));
+  const box = (id, center, size) => solids.push({ id,
+    minMm: center.map((v, i) => v - size[i] / 2), maxMm: center.map((v, i) => v + size[i] / 2) });
+  if (P.case) {
+    for (const panel of shroudPanels(model, L)) solids.push({ ...panel, id: 'shroud' });
+    box('floor', [0, 9, 0], [W, 18, D]);
+    box('tray', [W / 2 - 8, H / 2, 0], [16, H, D]);
+    if (P.case.driveBays35 > 0) box('bay', [10, 56, D / 2 - 110], [W * .6, 74, 120]);
+  }
+  const fans = fanPlacements(model, L).filter(f => P[f.owner]);
+  for (const fan of fans) solids.push({ ...fan, id: 'fan:' + fan.id });
+  if (P.psu) {
+    const { widthMm: w = 150, heightMm: h = 86, lengthMm: d = 150 } = P.psu.dims;
+    box('psu', [W / 2 - 12 - (w ?? 150) / 2, 16 + (h ?? 86) / 2, L.rearZMmm + 14 + (d ?? 150) / 2],
+      [w ?? 150, h ?? 86, d ?? 150]);
+  }
+  const rad = fans.find(f => f.radiator)?.radiator;
+  const cooler = P.cooler, { xMm: x, yMm: y, zMm: z } = L.cpu;
+  if (rad) {
+    const w = cooler.dims.widthMm ?? 120, t = (cooler.dims.thicknessMm ?? 27) + 6;
+    const len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
+    box('radiator', rad.centerMm, rad.horizontal ? [w, t, len] : [w, len, t]);
+    box('pump', [x - 38, y, z], [60, 76, 76]);
+  } else if (cooler) {
+    const tower = fans.find(f => f.finDepthMm), h = cooler.dims.heightMm ?? 155;
+    if (tower) box('tower', [x - h / 2 - 8, y + 8, tower.towerZMmm],
+      [h * .86, tower.finHeightMm + 18, tower.finDepthMm + 8]);
+    else box('sink', [x - h / 2, y, z], [h, 104, 104]);
+  }
+  if (P.ssd?.kind?.startsWith('sata')) {
+    const d = P.ssd.dims;
+    box('drive', [0, L.shroudTopMm + 16 + (d.thicknessMm ?? 7) / 2, L.frontZMmm - 96],
+      [d.widthMm ?? 70, d.thicknessMm ?? 7, d.lengthMm ?? 100]);
+  }
+  return solids;
+}
+
+// Redondeo acotado antes de comprobar colisiones. Cada punto se convierte
+// exactamente en un anillo de la malla, sin resamplear después del filtro.
+function roundPath(points) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i], a = vSub(points[i - 1], p), b = vSub(points[i + 1], p);
+    if (Math.min(vLen(a), vLen(b)) < .01) continue;
+    if (vLen(vSub(vUnit(a), vUnit(b))) > 1.99) { out.push(p); continue; }
+    for (const t of [0, .33, .67, 1])
+      out.push(p.map((v, k) => v + .48 * ((1 - t) ** 2 * a[k] + t ** 2 * b[k])));
+  }
+  out.push(points.at(-1));
+  return out;
+}
+
+export function cableConflict(route, solids) {
+  const { pointsMm: pts, radiusMm: r, id } = route;
+  if (!(r > 0 && Number.isFinite(r)) || pts.length < 2 ||
+      pts.some(p => p.length !== 3 || !p.every(Number.isFinite))) return 'invalid';
+  const socket = id === 'fan-rear' ? 'fan:case-rear' :
+    id.startsWith('fan-front-') ? 'fan:case-front-' + id.split('-').at(-1) :
+    id === 'aio-pump' ? 'pump' : null;
+  for (const solid of solids) {
+    const host = solid.id === socket ||
+      (id === 'cooler-fan' && solid.id.startsWith('fan:cooler-')) ||
+      (id === 'aio-fans' && solid.id.startsWith('fan:aio-'));
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], hit = segmentContact(a, b, r, solid);
+      if (!hit) continue;
+      // Únicamente la porción en el pequeño alojamiento del propio terminal.
+      if (host && hit.every(t => vLen(a.map((v, k) => v + t * (b[k] - v) - pts[0][k])) <= 12)) continue;
+      return solid.id;
+    }
+  }
+  return null;
+}
+
+export function cableRoutes(model, L) {
+  return planCables(model, L).routes;
+}
+
+export function planCables(model, L = layoutFor(model)) {
+  const solids = cableObstacles(model, L);
+  const routes = [], omitted = [], groups = new Map();
+  for (const route of cableCandidates(model, L)) {
+    const group = route.id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(route);
+  }
+  for (const [id, bundle] of groups) {
+    const reason = !model.parts.case && !['aio-pump','cooler-fan','hose'].includes(id) ? 'case' :
+      bundle.map(route => cableConflict(route, solids)).find(Boolean);
+    if (reason) omitted.push({ id, reason });
+    else routes.push(...bundle);
+  }
+  return { routes, omitted };
 }

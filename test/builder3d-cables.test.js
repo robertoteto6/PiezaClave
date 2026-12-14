@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   selectionToModel, layoutFor, fanPlacements, fanObstacleBoxes,
-  cableRoutes, shroudSlots,
+  cableRoutes, shroudSlots, planCables, cableConflict, cableObstacles,
 } from '../public/builder3d/adapter.js';
 
 const part = (id, type, model, spec) => ({ id, type, model, spec });
@@ -128,4 +128,60 @@ test('cada cable principal tiene conectores en ambos extremos y apoyos', () => {
   const a = pcie[Math.floor(pcie.length * .55)], b = pcie[pcie.length - 1];
   const chordY = a[1] + (b[1] - a[1]) * (mid[2] - a[2]) / (b[2] - a[2]);
   assert.ok(mid[1] < chordY + 30, 'vano PCIe con caída, no tenso ni flotante');
+});
+
+test('un cruce entre muestras, una tangencia y un extremo ocupado se rechazan', () => {
+  const box = { id: 'tabique', minMm: [4, -1, -1], maxMm: [4.1, 1, 1] };
+  const collision = (a, b) => cableConflict({ id: 'test', pointsMm: [a, b], radiusMm: 2 }, [box]);
+  assert.equal(collision([0, 0, 0], [10, 0, 0]), 'tabique');
+  assert.equal(collision([0, 3, 0], [10, 3, 0]), 'tabique');
+  assert.equal(collision([4, 0, 0], [20, 0, 0]), 'tabique');
+  assert.equal(collision([0, 3.01, 0], [10, 3.01, 0]), null);
+  assert.equal(collision([NaN, 4, 0], [9, 5, 0]), 'invalid');
+});
+
+test('mazos completos y mangueras respetan la envolvente incluso en los extremos', () => {
+  for (const form of ['ATX', 'mATX', 'Mini-ITX']) for (const gpu of GPUS)
+    for (const cooler of COOLERS) for (const lengthMm of [125, 160, 200]) {
+      const m = modelFor({ form, gpu, cooler, ramModules: 4, ramH: 58,
+        modular: lengthMm === 125 ? 'no modular' : 'modular' });
+      m.parts.psu.dims.lengthMm = lengthMm;
+      const L = layoutFor(m), solids = cableObstacles(m, L);
+      const { routes, omitted } = planCables(m, L);
+      assert.ok(routes.length >= 5);
+      assert.equal(routes.filter(r => r.fittings).length, cooler.radiatorClass ? 2 : 0);
+      assert.ok(!routes.some(r => r.id.startsWith('gpu-')) || gpu);
+      assert.ok(omitted.every(o => o.reason && o.id));
+      for (const route of routes) {
+        assert.equal(cableConflict(route, solids), null, route.id);
+        for (const p of route.pointsMm) assert.ok(p.every(Number.isFinite));
+      }
+    }
+});
+
+test('la malla final conserva todos los centros tras la interpolación', async () => {
+  const { guidedTube } = await import('../public/builder3d/components.js');
+  const model = modelFor({ gpu: GPUS[1], cooler: COOLERS[2] }), l = layoutFor(model);
+  const routes = cableRoutes(model, l);
+  for (const level of ['alta', 'baja']) {
+    routes.forEach((route, i) => {
+      const geometry = guidedTube(route.pointsMm, route.radiusMm, level);
+      const { radialSegments: n } = geometry.parameters, pos = geometry.attributes.position;
+      assert.equal(pos.count, routes[i].pointsMm.length * (n + 1));
+      routes[i].pointsMm.forEach((p, k) => {
+        for (let j = 0; j < n; j++) {
+          const index = k * (n + 1) + j;
+          const d = Math.hypot(...p.map((v, axis) => pos.getComponent(index, axis) * 1000 - v));
+          assert.ok(Math.abs(d - routes[i].radiusMm) < .001);
+        }
+      });
+      geometry.dispose();
+    });
+  }
+});
+
+test('sin caja ni fuente no se añaden terminales de chasis o de alimentación', () => {
+  const model = modelFor({ gpu: GPUS[1], cooler: COOLERS[0] });
+  model.parts.case = model.parts.psu = null;
+  assert.ok(cableRoutes(model, layoutFor(model)).every(r => r.id === 'cooler-fan'));
 });
