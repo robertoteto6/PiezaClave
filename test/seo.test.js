@@ -115,4 +115,6 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + realProducts.length);
+  const serverSource = await read('server.mjs');
+  assert.match(serverSource, /\|guias\)/, 'server.mjs reconoce la ruta estática /guias/');
 });

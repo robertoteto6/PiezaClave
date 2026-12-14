@@ -8,7 +8,7 @@
 // si no, búsqueda por EAN o marca y modelo, sin afirmar disponibilidad).
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {realProducts, realCardRows, realDetailRows, realCheckedOn} from '../public/real-catalog.js';
+import {realProducts, realCardRows, realDetailRows, realCheckedOn, catalogBuildUrl, emptySlot} from '../public/real-catalog.js';
 import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
 
 const site = 'https://piezaclavepc.es';
@@ -144,7 +144,7 @@ function foot(version) {
   const nav = categoryPages
     .map(([type, plural]) => `<a href="${categoryPath(type)}">${plural}</a>`)
     .join('') + '<a href="/guias/">Guías de montaje</a>';
-  return `    <nav class="category-nav" aria-label="Categorías del catálogo">${nav}</nav>
+  return `    <nav class="category-nav" aria-label="Categorías y guías del catálogo">${nav}</nav>
     <footer><span>PiezaClave</span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
 </body>
@@ -183,12 +183,21 @@ const danglingWords = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una
 export function metaDescription(text, max = 155) {
   const clean = String(text).replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
+  const sentenceWindow = clean.slice(0, max + 1);
+  const sentenceEnd = Math.max(
+    sentenceWindow.lastIndexOf('. '),
+    sentenceWindow.lastIndexOf('! '),
+    sentenceWindow.lastIndexOf('? '),
+  );
+  if (sentenceEnd >= max * 0.6) return sentenceWindow.slice(0, sentenceEnd + 1);
   const window = clean.slice(0, max);
-  const sentenceEnd = Math.max(window.lastIndexOf('. '), window.lastIndexOf('! '), window.lastIndexOf('? '));
-  if (sentenceEnd >= max * 0.6) return window.slice(0, sentenceEnd + 1);
-  let cut = window.slice(0, window.lastIndexOf(' ')).replace(/[\s,;:·\-–—]+$/, '');
+  const lastSpace = window.lastIndexOf(' ');
+  if (lastSpace <= 0) return clean.slice(0, max - 1) + '…';
+  let cut = window.slice(0, lastSpace).replace(/[\s,;:·\-–—]+$/, '');
   while (danglingWords.has(cut.split(' ').at(-1)?.toLowerCase())) {
-    cut = cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:·\-–—]+$/, '');
+    const space = cut.lastIndexOf(' ');
+    if (space <= 0) break;
+    cut = cut.slice(0, space).replace(/[\s,;:·\-–—]+$/, '');
   }
   return cut + '…';
 }
@@ -452,7 +461,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#catalogo-real">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar. Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto</a>.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' ? ', además de consultar los <a href="/?benchmarks=cpu#gaming">benchmarks de gaming</a> documentados' : type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}. Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto</a>.</p>
       </section>${featuredHtml}
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -500,7 +509,7 @@ export function categoryPage(type, parts, version) {
       .map((part) => `<li><a href="${partPath(part)}">${esc(partName(part))}</a></li>`)
       .join('\n          ');
     return `      <section class="static-brand">
-        <h2>${esc(brand)}</h2>
+        <h3>${esc(brand)}</h3>
         <ul class="static-list">
           ${items}
         </ul>
@@ -526,13 +535,14 @@ export const budgetGuides = [
     slug: 'pc-gaming-800-euros',
     budget: '800 €',
     title: 'PC gaming por 800 €: montaje recomendado | PiezaClave',
-    meta: 'Montaje de PC gaming orientativo por unos 800 € con componentes reales del catálogo: Ryzen 5 5600, RX 9060 XT 16 GB y SSD NVMe de 1 TB, con fichas verificadas.',
+    summary: 'Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 y SSD NVMe de 1 TB',
+    meta: 'Montaje orientativo de PC gaming por unos 800 €: Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas.',
     intro: [
       'Con unos 800 € de presupuesto orientativo se puede montar un PC gaming muy capaz para jugar a 1080p con ajustes altos y a 1440p en muchos títulos. La clave en este rango es dedicar la mayor parte a la tarjeta gráfica y no gastar de más en placa o caja.',
-      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, y una gráfica con 16 GB de VRAM, que da margen para texturas altas durante años. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
+      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, aprovecha el disipador de serie del procesador y monta una gráfica con 16 GB de VRAM, que da margen para texturas altas durante años. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
     ],
     parts: [
-      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con disipador de serie incluido, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
       ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
       ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; si el presupuesto se estira, 32 GB es la primera mejora.'],
       ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT con 16 GB de VRAM, el corazón del montaje.'],
@@ -550,7 +560,8 @@ export const budgetGuides = [
     slug: 'pc-gaming-1000-euros',
     budget: '1.000 €',
     title: 'PC gaming por 1.000 €: montaje recomendado | PiezaClave',
-    meta: 'Montaje de PC gaming orientativo por unos 1.000 €: Ryzen 5 7600, RTX 5060, 32 GB DDR5-6000 CL30 y SSD NVMe, con fichas verificadas y compatibilidad comprobable.',
+    summary: 'Ryzen 5 7600, RTX 5060, 32 GB DDR5-6000 CL30 y SSD NVMe de 1 TB',
+    meta: 'Montaje orientativo de PC gaming por unos 1.000 €: Ryzen 5 7600, RTX 5060, 32 GB DDR5-6000 CL30 y SSD NVMe de 1 TB, con fichas verificadas.',
     intro: [
       'En torno a 1.000 € de presupuesto orientativo está el punto dulce del PC gaming: plataforma AM5 actual con DDR5, 32 GB de memoria y una gráfica moderna para 1080p a altas tasas o 1440p con reescalado.',
       'La plataforma AM5 deja la puerta abierta a procesadores futuros sin cambiar placa ni memoria, y los 32 GB DDR5-6000 CL30 son la referencia gaming actual. Como en el resto de guías, el presupuesto es orientativo: PiezaClave no publica precios ni disponibilidad de tienda.',
@@ -575,7 +586,8 @@ export const budgetGuides = [
     slug: 'pc-gaming-1500-euros',
     budget: '1.500 €',
     title: 'PC gaming por 1.500 €: montaje recomendado | PiezaClave',
-    meta: 'Montaje de PC gaming orientativo por unos 1.500 €: Ryzen 7 7800X3D, RTX 5070, 32 GB DDR5-6000 CL30 y SSD Gen4 de 2 TB, con fichas verificadas en PiezaClave.',
+    summary: 'Ryzen 7 7800X3D, RTX 5070, 32 GB DDR5-6000 CL30 y SSD Gen4 de 2 TB',
+    meta: 'Montaje orientativo de PC gaming por unos 1.500 €: Ryzen 7 7800X3D, RTX 5070, 32 GB DDR5-6000 CL30 y SSD Gen4 de 2 TB, con fichas verificadas.',
     intro: [
       'Con unos 1.500 € de presupuesto orientativo se monta un PC gaming de gama alta para 1440p con ajustes altos y tasas elevadas, y con capacidad para 4K con reescalado en muchos títulos.',
       'El procesador X3D con caché 3D apilada es la referencia en gaming y la RTX 5070 aporta DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario.',
@@ -586,9 +598,9 @@ export const budgetGuides = [
       ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30.'],
       ['asus-5070-dual-oc', 'Tarjeta gráfica', 'RTX 5070 de 12 GB para 1440p alto y 4K con DLSS.'],
       ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
-      ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W con margen para la gráfica y el procesador.'],
+      ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, potencia recomendada para esta gráfica y el procesador.'],
       ['nzxt-h5-flow-2024-black', 'Caja', 'Buen flujo de aire y espacio para componentes de gama alta.'],
-      ['noctua-nh-d15-chromax-black', 'Disipador', 'Doble torre de aire, rendimiento y silencio.'],
+      ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y puede con 4K usando DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
@@ -599,6 +611,17 @@ export const budgetGuides = [
 ];
 
 export const guidePath = (guide) => '/guias/' + guide.slug + '/';
+
+export function guideSelection(guide, parts = realProducts) {
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const selection = Object.fromEntries(categoryPages.map(([type]) => [type, emptySlot]));
+  for (const [id] of guide.parts) {
+    const part = byId.get(id);
+    if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
+    selection[part.type] = part.id;
+  }
+  return selection;
+}
 
 function guideFaqLd(guide) {
   return {
@@ -621,6 +644,9 @@ export function guidePage(guide, parts, version) {
   });
   const path = guidePath(guide);
   const description = metaDescription(guide.meta);
+  const buildUrl = catalogBuildUrl(guideSelection(guide, parts), site + '/');
+  const buildHref = buildUrl ? buildUrl.slice(site.length) : '/#real-builder';
+  const org = {'@type': 'Organization', name: 'PiezaClave', url: site + '/'};
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -629,6 +655,10 @@ export function guidePage(guide, parts, version) {
       description,
       inLanguage: 'es',
       url: site + path,
+      mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      dateModified: realCheckedOn,
+      author: org,
+      publisher: org,
     },
     {
       '@context': 'https://schema.org',
@@ -645,17 +675,21 @@ export function guidePage(guide, parts, version) {
     guideFaqLd(guide),
   ];
   const others = budgetGuides.filter((other) => other.slug !== guide.slug);
-  return head({title: guide.title, description, path, jsonLd, version}) + `    <main class="static-page">
-      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="/guias/">Guías de montaje</a> <span aria-hidden="true">›</span> <span aria-current="page">PC gaming por ${guide.budget}</span></nav>
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page">
+      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="/guias/">Guías de montaje</a> <span aria-hidden="true">›</span> <span aria-current="page">PC gaming por ${esc(guide.budget)}</span></nav>
       <p class="static-kicker">Guía de montaje</p>
-      <h1>PC gaming por ${guide.budget}: montaje recomendado</h1>
+      <h1>PC gaming por ${esc(guide.budget)}: montaje recomendado</h1>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>Componentes recomendados</h2>
         <ul>
 ${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partName(part))}</a>. ${esc(why)}</li>`).join('\n')}
         </ul>
-        <p>El presupuesto de ${guide.budget} es orientativo y se refiere solo a la torre: PiezaClave no publica precios ni disponibilidad, y cada tienda marca los suyos. Antes de comprar, monta el equipo en el <a href="/#catalogo-real">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
+        <div class="static-actions">
+          <a class="button muted" href="${esc(buildHref)}">Abrir este montaje en el configurador</a>
+          <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
+        </div>
+        <p>El presupuesto de ${esc(guide.budget)} es orientativo y se refiere solo a la torre: PiezaClave no publica precios ni disponibilidad, y cada tienda marca los suyos. Antes de comprar, abre el equipo en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -664,7 +698,7 @@ ${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</
       <section class="static-editorial">
         <h2>Otras guías por presupuesto</h2>
         <ul class="static-list">
-${others.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${other.budget}</a></li>`).join('\n')}
+${others.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${esc(other.budget)}</a></li>`).join('\n')}
         </ul>
       </section>
     </main>
@@ -690,9 +724,9 @@ export function guidesIndexPage(version) {
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">Guías de montaje</span></nav>
       <h1>Guías de montaje de PC gaming por presupuesto</h1>
       <section class="static-editorial">
-        <p>Tres montajes recomendados según tu presupuesto orientativo, con componentes reales del catálogo enlazados a su ficha verificada. Los precios los marca cada tienda y cambian a diario; usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#catalogo-real">configurador</a> comprobando la compatibilidad.</p>
+        <p>Tres montajes recomendados según tu presupuesto orientativo, con componentes reales del catálogo enlazados a su ficha verificada. Los precios los marca cada tienda y cambian a diario; usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
         <ul>
-${budgetGuides.map((guide) => `          <li><a href="${guidePath(guide)}">PC gaming por ${guide.budget}</a>: ${esc(guide.meta.split(':')[1]?.trim().split(',')[0] ?? '')}.</li>`).join('\n')}
+${budgetGuides.map((guide) => `          <li><a href="${guidePath(guide)}">PC gaming por ${esc(guide.budget)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
         </ul>
       </section>
     </main>
@@ -741,16 +775,26 @@ function similarityKey(part) {
     case 'ssd': return spec.storage ?? '';
     case 'psu': return spec.form ?? '';
     case 'case': return spec.forms?.[0] ?? '';
-    case 'cooler': return spec.sockets?.[0] ?? '';
+    case 'cooler': return spec.radiatorClass ? `AIO-${spec.radiatorClass}` : (spec.height ? 'aire' : (spec.sockets?.[0] ?? ''));
     default: return '';
   }
 }
 
-// Relacionados de cada ficha: los 8 siguientes de su grupo marca+categoría
-// en orden circular (ordenado por similitud y modelo). Así cada ficha de un
-// grupo grande recibe exactamente 8 enlaces entrantes, en vez de concentrar
-// todos en los primeros modelos alfabéticos y dejar el resto a cero.
+// Relacionados de cada ficha: prioriza fichas de su misma marca, categoría y
+// clase técnica (similarityKey) en orden circular y completa huecos con otras
+// clases de la misma marca+categoría mediante intercambios de aristas para que
+// en grupos grandes cada ficha reciba exactamente `count` enlaces entrantes.
+function addCircularRing(related, ordered, count) {
+  const take = Math.min(count, ordered.length - 1);
+  ordered.forEach((part, index) => {
+    related.set(part.id, Array.from({length: take},
+      (_, offset) => ordered[(index + offset + 1) % ordered.length]));
+  });
+}
+
 export function relatedByPartId(products, count = 8) {
+  const byModel = (a, b) => a.model.localeCompare(b.model, 'es') || a.id.localeCompare(b.id);
+  const bySimilarity = (a, b) => similarityKey(a).localeCompare(similarityKey(b), 'es') || byModel(a, b);
   const groups = new Map();
   for (const part of products) {
     const key = part.brand + '|' + part.type;
@@ -759,15 +803,53 @@ export function relatedByPartId(products, count = 8) {
   }
   const related = new Map();
   for (const group of groups.values()) {
-    const ordered = [...group].sort((a, b) =>
-      similarityKey(a).localeCompare(similarityKey(b), 'es')
-      || a.model.localeCompare(b.model, 'es')
-      || a.id.localeCompare(b.id));
-    const take = Math.min(count, ordered.length - 1);
-    ordered.forEach((part, index) => {
-      related.set(part.id, Array.from({length: take},
-        (_, offset) => ordered[(index + offset + 1) % ordered.length]));
-    });
+    if (group.length <= count + 1) {
+      addCircularRing(related, [...group].sort(bySimilarity), count);
+      continue;
+    }
+    const subgroups = new Map();
+    for (const part of group) {
+      const key = similarityKey(part);
+      if (!subgroups.has(key)) subgroups.set(key, []);
+      subgroups.get(key).push(part);
+    }
+    const large = [];
+    const rest = [];
+    for (const key of [...subgroups.keys()].sort((a, b) => a.localeCompare(b, 'es'))) {
+      const sub = subgroups.get(key);
+      if (sub.length > count) large.push([...sub].sort(byModel));
+      else rest.push(...sub);
+    }
+    if (!large.length) {
+      addCircularRing(related, rest.sort(bySimilarity), count);
+      continue;
+    }
+    for (const sub of large) addCircularRing(related, sub, count);
+    if (!rest.length) continue;
+    rest.sort(bySimilarity);
+    addCircularRing(related, rest, count);
+    if (rest.length > count) continue;
+    const need = count - (rest.length - 1);
+    const donors = large.flat();
+    const donorIds = new Set(donors.map((p) => p.id));
+    let cursor = 0;
+    for (const r of rest) {
+      const rList = related.get(r.id);
+      for (let j = 0; j < need; j++) {
+        for (let tries = 0; tries < donors.length * count; tries++) {
+          const u = donors[cursor % donors.length];
+          cursor++;
+          const uList = related.get(u.id);
+          if (uList.includes(r)) continue;
+          const edgeIdx = uList.findLastIndex((v) => donorIds.has(v.id) && !rList.includes(v));
+          if (edgeIdx === -1) continue;
+          const v = uList[edgeIdx];
+          uList[edgeIdx] = r;
+          rList.push(v);
+          break;
+        }
+      }
+    }
   }
   return related;
 }

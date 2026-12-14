@@ -4,7 +4,7 @@ import {mkdtemp, readFile, readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {realProducts} from '../public/real-catalog.js';
+import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
 import {categoryPages, categoryEditorial, budgetGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
@@ -62,6 +62,12 @@ test('la generación escribe una página por categoría y ficha', async () => {
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + realProducts.length);
   const entries = await readdir(dir);
   assert.equal(entries.length, 11, '8 categorías, guías, sitemap y redirecciones');
+  const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
+  assert.ok(guidesIndex.includes('Guías de montaje de PC gaming por presupuesto'));
+  for (const guide of budgetGuides) {
+    const guideHtml = await readFile(join(dir, 'guias', guide.slug, 'index.html'), 'utf8');
+    assert.ok(guideHtml.includes(guide.budget), guide.slug);
+  }
   assert.ok(categoryPath('gpu') === '/tarjetas-graficas/');
 });
 
@@ -183,6 +189,38 @@ test('la meta descripción corta en límite de frase y no deja palabras colgando
   const long = metaDescription('Palabra '.repeat(30) + 'de la ficha');
   assert.ok(long.length <= 155);
   assert.ok(!/\b(de|la|el|y|en|con)…$/.test(long), long);
+  // Punto final justo en el límite max - 1 y texto sin espacios.
+  const exactSentence = 'A'.repeat(154) + '. Siguiente frase.';
+  assert.equal(metaDescription(exactSentence), 'A'.repeat(154) + '.');
+  const noSpaces = metaDescription('x'.repeat(200));
+  assert.equal(noSpaces.length, 155);
+  assert.ok(noSpaces.endsWith('…'));
+});
+
+test('los disipadores relacionados agrupan aire con aire y líquidas por radiador', async () => {
+  const {relatedByPartId} = await import('../scripts/generate-static.mjs');
+  const related = relatedByPartId(realProducts);
+  const coolerClass = (p) => p.spec?.radiatorClass
+    ? `AIO-${p.spec.radiatorClass}`
+    : (p.spec?.height ? 'aire' : (p.spec?.sockets?.[0] ?? ''));
+  const coolers = realProducts.filter((p) => p.type === 'cooler');
+  const counts = new Map();
+  for (const c of coolers) {
+    const k = c.brand + '|' + coolerClass(c);
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  let checked = 0;
+  for (const c of coolers) {
+    const cls = coolerClass(c);
+    const list = related.get(c.id);
+    assert.equal(new Set(list.map((p) => p.id)).size, list.length, 'sin duplicados: ' + c.id);
+    if (counts.get(c.brand + '|' + cls) > 8) {
+      checked++;
+      const sameClass = list.filter((rel) => coolerClass(rel) === cls).length;
+      assert.ok(sameClass >= 6, `${c.id} (${cls}) solo enlaza ${sameClass}/8 de su clase`);
+    }
+  }
+  assert.ok(checked > 100, 'cubre grupos grandes de disipadores: ' + checked);
 });
 
 test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async () => {
@@ -194,14 +232,26 @@ test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async
     assert.ok(ed, 'editorial de ' + type);
     assert.ok(html.includes('Qué mirar al elegir'), type);
     assert.ok(html.includes('Preguntas frecuentes'), type);
+    assert.ok(html.includes('href="/#real-builder"'), type);
     assert.ok(html.includes('href="/#catalogo-real"'), type);
+    if (type === 'cpu') {
+      assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), type + ': enlace a benchmarks CPU');
+    } else if (type === 'gpu') {
+      assert.ok(html.includes('href="/#gaming"'), type + ': enlace a benchmarks GPU');
+    }
+    assert.match(html, /<section class="static-brand">\s*<h3>/, type + ': marcas en h3');
+    assert.doesNotMatch(html, /<section class="static-brand">\s*<h2>/, type + ': sin h2 en marcas');
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
     const faq = parsed.find((item) => item['@type'] === 'FAQPage');
     assert.ok(faq, 'FAQPage en ' + type);
     assert.equal(faq.mainEntity.length, ed.faqs.length);
+    const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+    const escHtml = (value) => String(value)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
     for (const [q, a] of ed.faqs) {
-      assert.ok(html.includes(q), type + ': ' + q);
-      assert.ok(html.includes(a), type + ': respuesta visible de ' + q);
+      assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), type + ': ' + q);
+      assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), type + ': respuesta visible de ' + q);
     }
     for (const id of ed.featured) {
       const part = parts.find((item) => item.id === id);
@@ -227,29 +277,61 @@ test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres
   }
 });
 
-test('las guías por presupuesto usan piezas reales, sin precios y con FAQ', async () => {
-  const {guidePage, guidesIndexPage, guidePath} = await import('../scripts/generate-static.mjs');
+test('las guías por presupuesto usan piezas reales compatibles, sin precios y con FAQ', async () => {
+  const {guidePage, guidesIndexPage, guidePath, guideSelection} = await import('../scripts/generate-static.mjs');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
   assert.equal(budgetGuides.length, 3);
   for (const guide of budgetGuides) {
+    assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
+    assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen completo para /guias/');
     const html = guidePage(guide, realProducts, '3.11');
     assert.ok(html.includes('orientativo'), guide.slug + ': presupuesto orientativo declarado');
-    assert.ok(html.includes('href="/#catalogo-real"'), guide.slug + ': CTA al configurador');
+    assert.ok(html.includes('href="/#real-builder"'), guide.slug + ': CTA al configurador');
+    assert.ok(html.includes('<meta property="og:type" content="article">'), guide.slug + ': og:type article');
+    const buildHref = html.match(/href="(\/\?montaje-real=[^"]+)"/)?.[1];
+    assert.ok(buildHref, guide.slug + ': enlace precargado al configurador');
+    const code = new URL('https://piezaclavepc.es' + buildHref).searchParams.get('montaje-real');
+    const parsedBuild = parseRealBuildCode(code);
+    assert.ok(parsedBuild, guide.slug + ': código de montaje válido');
+    const selection = guideSelection(guide, realProducts);
+    assert.deepEqual(parsedBuild, selection, guide.slug + ': montaje precargado coincide');
+    const checks = realChecks(selection);
+    assert.deepEqual(checks.issues, [], guide.slug + ': sin incompatibilidades');
+    assert.ok(!checks.warnings.some((warning) => /RAM|disipador/i.test(warning)),
+      guide.slug + ': sin conflictos de RAM/disipador: ' + checks.warnings.join(' | '));
     for (const [id] of guide.parts) {
       const part = realProducts.find((item) => item.id === id);
       assert.ok(part, guide.slug + ': pieza existe ' + id);
+      assert.ok(!part.browseOnly, guide.slug + ': pieza seleccionable ' + id);
       assert.ok(html.includes('href="' + partPath(part) + '"'), guide.slug + ': enlace a ' + id);
     }
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-    assert.ok(parsed.find((item) => item['@type'] === 'FAQPage'), guide.slug + ': FAQPage');
+    const article = parsed.find((item) => item['@type'] === 'Article');
+    assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' && article?.dateModified && article?.mainEntityOfPage?.['@id'],
+      guide.slug + ': Article completo');
+    const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+    assert.ok(faq, guide.slug + ': FAQPage');
+    assert.equal(faq.mainEntity.length, guide.faqs.length);
+    const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+    for (const [q, a] of guide.faqs) {
+      assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), guide.slug + ': ' + q);
+      assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), guide.slug + ': respuesta visible de ' + q);
+    }
     const list = parsed.find((item) => item['@type'] === 'ItemList');
     assert.equal(list.itemListElement.length, guide.parts.length);
     assert.ok(!JSON.stringify(parsed).includes('offers'), guide.slug + ': sin ofertas inventadas');
     const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
-    assert.ok(meta.length <= 155, guide.slug + ': meta ' + meta.length);
+    assert.ok(meta.length <= 155 && !meta.endsWith('…'), guide.slug + ': meta completa (' + meta.length + ') ' + meta);
     assert.ok(sitemapXml(realProducts, '2026-12-12').includes('<loc>https://piezaclavepc.es' + guidePath(guide) + '</loc>'));
   }
   const index = guidesIndexPage('3.11');
-  for (const guide of budgetGuides) assert.ok(index.includes('href="' + guidePath(guide) + '"'), guide.slug);
+  assert.ok(index.includes('href="/#real-builder"'), 'índice enlaza al configurador');
+  for (const guide of budgetGuides) {
+    assert.ok(index.includes('href="' + guidePath(guide) + '"'), guide.slug);
+    assert.ok(index.includes(escHtml(guide.summary)), guide.slug + ': resumen completo en el índice');
+  }
 });
 
 test('los títulos de categoría apuntan a la búsqueda grande y caben en 60 caracteres', async () => {

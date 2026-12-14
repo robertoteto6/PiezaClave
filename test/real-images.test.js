@@ -90,6 +90,93 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   img.dispatchEvent(new dom.window.Event('error'));
   assert.equal(withPhoto.querySelector('img'), null, 'foto rota retirada');
   assert.ok(withPhoto.querySelector('.real-card-photo-placeholder'), 'marcador tras el error');
+  // En jsdom <dialog> no implementa showModal/close nativamente: mínimo polyfill de prueba.
+  const DialogProto = dom.window.HTMLDialogElement.prototype;
+  DialogProto.showModal ??= function () { this.setAttribute('open', ''); };
+  DialogProto.close ??= function () {
+    this.removeAttribute('open');
+    this.dispatchEvent(new dom.window.Event('close'));
+  };
+  // Intercepta imágenes creadas en enlargePhoto para probar carga, fallo y cancelación al cerrar.
+  const createdImgs = [];
+  const origCreateElement = document.createElement.bind(document);
+  document.createElement = (tag, options) => {
+    const el = origCreateElement(tag, options);
+    if (String(tag).toLowerCase() === 'img') createdImgs.push(el);
+    return el;
+  };
+  // Si la foto carga, monta el botón de ampliación con icono decorativo oculto a lectores.
+  const another = realProducts.find((p) => p.image && p.image.thumb && p.image.src !== p.image.thumb && p.reference !== 'DUAL-RTX5070-O12G');
+  const loadedCard = cardFor(another.reference);
+  const loadedImg = loadedCard.querySelector('img.real-card-photo');
+  loadedImg.dispatchEvent(new dom.window.Event('load'));
+  const zoom = loadedCard.querySelector('button.real-photo-zoom');
+  assert.ok(zoom, 'botón de ampliar foto tras load');
+  assert.match(zoom.getAttribute('aria-label'), /^Ampliar foto de /);
+  assert.equal(zoom.querySelector('span')?.getAttribute('aria-hidden'), 'true', 'icono ⤢ oculto a lectores');
+
+  // 1) Fallo de la imagen original: conserva la vista previa en el marco.
+  createdImgs.length = 0;
+  zoom.click();
+  let dialog = document.querySelector('.real-photo-dialog');
+  assert.ok(dialog, 'diálogo abierto al ampliar');
+  const fullFail = createdImgs.at(-1);
+  assert.equal(fullFail.src, another.image.src);
+  fullFail.dispatchEvent(new dom.window.Event('error'));
+  assert.equal(dialog.querySelector('.real-photo-frame img')?.src, another.image.thumb, 'conserva vista previa si falla el original');
+  dialog.close();
+  assert.equal(document.querySelector('.real-photo-dialog'), null, 'diálogo retirado al cerrar');
+
+  // 2) Cierre durante la descarga: cancela la carga pendiente y un load tardío no muta el marco.
+  createdImgs.length = 0;
+  zoom.click();
+  dialog = document.querySelector('.real-photo-dialog');
+  const frame = dialog.querySelector('.real-photo-frame');
+  const previewBeforeClose = frame.querySelector('img');
+  const fullPending = createdImgs.at(-1);
+  Object.defineProperty(fullPending, 'complete', {configurable: true, value: false});
+  dialog.close();
+  assert.equal(fullPending.getAttribute('src'), '', 'cancela descarga pendiente al cerrar');
+  fullPending.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(frame.querySelector('img'), previewBeforeClose, 'load tardío no reemplaza el marco desconectado');
+
+  // 3) URL idéntica a la vista previa: no crea imagen full redundante.
+  createdImgs.length = 0;
+  loadedImg.src = another.image.src;
+  zoom.click();
+  dialog = document.querySelector('.real-photo-dialog');
+  assert.equal(createdImgs.length, 0, 'sin petición duplicada si previewSrc === image.src');
+  assert.equal(dialog.querySelector('.real-photo-frame img')?.src, another.image.src);
+  dialog.close();
+
+  // 4) Imagen ya en caché (complete && naturalWidth > 0): monta el botón sin esperar a load.
+  const cachedOrigCreate = document.createElement;
+  document.createElement = (tag, options) => {
+    const el = cachedOrigCreate(tag, options);
+    if (String(tag).toLowerCase() === 'img') {
+      Object.defineProperty(el, 'complete', {configurable: true, value: true});
+      Object.defineProperty(el, 'naturalWidth', {configurable: true, value: 400});
+    }
+    return el;
+  };
+  const cachedCard = cardFor('DUAL-RTX5070-O12G');
+  document.createElement = origCreateElement;
+  assert.ok(cachedCard.querySelector('button.real-photo-zoom'), 'monta zoom inmediato con imagen en caché');
+
+  // 5) Enlace a #gaming y #gaming-cpu abre el desplegable y activa modo CPU cuando corresponde.
+  const gaming = document.querySelector('#gaming');
+  assert.equal(gaming.open, false, 'benchmarks cerrados inicialmente');
+  dom.window.location.hash = '#gaming';
+  dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange'));
+  assert.equal(gaming.open, true, '#gaming abre el desplegable');
+  assert.equal(document.querySelector('#gpu-mode').getAttribute('aria-pressed'), 'true');
+  gaming.open = false;
+  dom.window.location.hash = '#gaming-cpu';
+  dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange'));
+  assert.equal(gaming.open, true, '#gaming-cpu abre el desplegable');
+  assert.equal(document.querySelector('#cpu-mode').getAttribute('aria-pressed'), 'true');
+  assert.equal(document.querySelector('#cpu-controls').hidden, false);
+
   const withoutPhoto = cardFor('CP-9020295-EU');
   assert.equal(withoutPhoto.querySelector('img'), null, 'sin foto no hay imagen');
   const placeholder = withoutPhoto.querySelector('.real-card-photo-placeholder');
