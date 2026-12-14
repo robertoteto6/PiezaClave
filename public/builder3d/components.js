@@ -20,7 +20,8 @@ function canvasTexture(key, w, h, draw) {
   const repeats = { pcb: [2, 2], brushed: [3, 3], carbon: [9, 9], braid: [10, 2] };
   if (key.startsWith('label:') || key === 'wordmark') { tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; }
   if (repeats[key]) tex.repeat.set(...repeats[key]);
-  sharedTextures.set(key, tex);
+  if (sharedTextures.size < 48) sharedTextures.set(key, tex);
+  else tex.userData.shared = false;
   return tex;
 }
 const pcbTexture = () => canvasTexture('pcb', 256, 256, (x, w, h) => {
@@ -103,6 +104,7 @@ const wordmarkTexture = () => {
  * cajas parametrizadas crean su geometría y se liberan al sustituir. */
 const geoCache = new Map();
 function sharedGeo(key, make) {
+  if (!geoCache.has(key) && geoCache.size >= 96) return make();
   if (!geoCache.has(key)) { const g = make(); g.userData.shared = true; geoCache.set(key, g); }
   return geoCache.get(key);
 }
@@ -129,7 +131,7 @@ const M = {
   glowCyan: () => { const m = new THREE.MeshBasicMaterial({ color: 0x7fdcff }); m.userData.rgb = true; return m; },
   glowOrange: () => new THREE.MeshBasicMaterial({ color: 0xffb37a }),
   pcb: () => mat(0xc9d2da, .72, .08, { map: pcbTexture(), envMapIntensity: .35 }),
-  carbon: () => mat(0x6b7682, .58, .18, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .08 }),
+  carbon: () => mat(0x6b7682, .58, .18, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00014 }),
   copper: () => mat(0xa06a3c, .36, .92, { envMapIntensity: .85 }),
   nickel: () => mat(0xc3ccd4, .3, .95, { envMapIntensity: 1 }),
   gold: () => mat(0xc8a44e, .34, .95, { envMapIntensity: .9 }),
@@ -140,6 +142,7 @@ const M = {
     : params?.colorName === 'grey' ? mat(0x2e6b87, .46, .55) : mat(0x0e7ea8, .44, .5, { emissive: 0x06394d, emissiveIntensity: .35 }),
   mesh: (params, wMm = 200, hMm = 200) => {
     const alpha = meshAlpha().clone();
+    alpha.userData = { shared: false };
     // Tesela de ~28 mm: agujero de ~6 mm, legible sin moiré y deja ver
     // aspas y halo tras la rejilla frontal/trasera/superior.
     alpha.repeat.set(Math.max(1, wMm / 28), Math.max(1, hMm / 28));
@@ -151,11 +154,11 @@ const M = {
   },
   // Cristal templado: reflejo sutil de estudio, sin tinte azul neón.
   glass: () => new THREE.MeshPhysicalMaterial({
-    color: 0xe6edf1, transparent: true, opacity: .04, roughness: .04, metalness: 0,
+    color: 0xc3d3de, transparent: true, opacity: .085, roughness: .04, metalness: 0,
     clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.15,
     side: THREE.DoubleSide, depthWrite: false,
   }),
-  cable: () => mat(0x30363e, .88, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .04, envMapIntensity: .22 }),
+  cable: () => mat(0x30363e, .88, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
   cableAccent: () => mat(0x232930, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .1, depthWrite: false }),
 };
@@ -168,8 +171,8 @@ function box(group, sizeMm, posMm, material, name = '', edge = false) {
   group.add(mesh);
   if (edge) {
     const lines = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(...size)),
-      new THREE.LineBasicMaterial({ color: 0xc4ced6, transparent: true, opacity: .1 }));
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color: 0xc4ced6, transparent: true, opacity: .045 }));
     lines.raycast = () => {}; lines.name = 'edge'; mesh.add(lines);
   }
   return mesh;
@@ -248,17 +251,17 @@ function bladeGeo(radiusMm) {
   return sharedGeo(`blade${radiusMm}`, () => {
     const s = new THREE.Shape();
     s.moveTo(0, 0);
-    s.quadraticCurveTo(r * .55, r * .34, r * .92, r * .16);
+    s.quadraticCurveTo(r * .55, r * .34, r * .87, r * .16);
     s.quadraticCurveTo(r * .6, -r * .22, r * .08, -r * .3);
     s.quadraticCurveTo(0, -r * .12, 0, 0);
-    return new THREE.ExtrudeGeometry(s, { depth: r * .07, bevelEnabled: false, curveSegments: 7 });
+    return new THREE.ExtrudeGeometry(s, { depth: r * .045, bevelEnabled: false, curveSegments: 5 });
   });
 }
 export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detail = 'alta', opts = {}) {
   const g = new THREE.Group(); const r = mm(radiusMm);
   const framed = opts.framed !== false;
   const depth = opts.depthMm ?? 22;
-  const bladeMat = mat(opts.bladeColor ?? 0x2a323b, .5, .14, { emissive: 0x11161c, emissiveIntensity: .55 });
+  const bladeMat = mat(opts.bladeColor ?? 0x46525e, .4, .26, { emissive: 0x11161c, emissiveIntensity: .55 });
   if (framed) {
     // Marco cuadrado con esquinas reforzadas y almohadillas antivibración.
     const frame = radiusMm * 2.16, bar = radiusMm * .2;
@@ -282,7 +285,7 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   // Anillo de carcasa (shroud circular) + difusor luminoso discreto.
   const ring = new THREE.Mesh(sharedGeo(`ring${radiusMm}`, () => new THREE.TorusGeometry(r, r * .085, 10, 40)), M.black());
   ring.castShadow = true; g.add(ring);
-  const inner = new THREE.Mesh(sharedGeo(`inner${radiusMm}`,
+  const inner = new THREE.Mesh(sharedGeo(`inner${radiusMm}x${depth}`,
     () => new THREE.CylinderGeometry(r * 1.02, r * 1.02, mm(depth) * .82, 40, 1, true)),
     mat(0x141920, .7, .1, {side: THREE.DoubleSide}));
   inner.rotation.x = Math.PI / 2; g.add(inner);
@@ -299,13 +302,14 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
     () => new THREE.TorusGeometry(r * .3, r * .028, 6, 32)), accent);
   hubRing.position.z = mm(depth) / 2 - .001; hubRing.raycast = () => {}; rotor.add(hubRing);
   const blades = detail === 'baja' ? 7 : 9;
+  const impeller = new THREE.InstancedMesh(bladeGeo(radiusMm), bladeMat, blades);
+  // El extremo de cada pala queda dentro del aro y del fondo del marco.
   for (let i = 0; i < blades; i++) {
-    const pivot = new THREE.Group(); pivot.rotation.z = i / blades * Math.PI * 2;
-    const blade = new THREE.Mesh(bladeGeo(radiusMm), bladeMat);
-    blade.position.x = r * .2; blade.rotation.x = .58; blade.castShadow = true;
-    pivot.add(blade); rotor.add(pivot);
+    const m = new THREE.Matrix4().makeRotationZ(i * Math.PI * 2 / blades);
+    m.multiply(new THREE.Matrix4().makeRotationX(Math.min(.42, depth / radiusMm * .9)));
+    impeller.setMatrixAt(i, m);
   }
-  g.add(rotor);
+  rotor.add(impeller); g.add(rotor);
   return g;
 }
 function placeFan(group, radiusMm, posMm, rot = [0, 0, 0], accent, glow, detail, opts) {
@@ -340,7 +344,15 @@ function makeCase(params, L, model, detail) {
   // subconjunto (tapa, frontal, cristal con su marco) comparte dirección
   // para no partirse en paneles flotantes desalineados.
   const explodeWith = (dir, ...objs) => objs.forEach(o => { if (o) o.userData.explodeDir = dir; });
-  const top = box(g, [W, 14, D], [0, H - 7, 0], shell(), 'top-panel');
+  // El filtro perforado queda suspendido entre raíles, sin chapa ciega detrás.
+  const top = new THREE.Group();
+  top.name = 'top-panel'; g.add(top);
+  for (const sign of [-1, 1]) {
+    box(top, [W * .14, 14, D], [sign * W * .43, H - 7, 0], shell());
+    box(top, [3, 2, D * .68], [sign * (W * .36 + 2), H + 1, -D * .06], M.brushedDark());
+  }
+  box(top, [W * .72, 14, D * .11], [0, H - 7, -D * .445], shell());
+  box(top, [W * .72, 14, D * .23], [0, H - 7, D * .385], shell());
   const topMesh = meshPanel(g, params, W * .72, D * .66, [0, H + 1, -D * .06], [-Math.PI / 2, 0, 0], 'top-mesh');
   const topStrip = box(g, [W * .78, 3, 10], [0, H + 1, D * .28], M.brushedDark(), 'top-mesh');
   explodeWith([0, .14, 0], top, topMesh, topStrip);
@@ -378,8 +390,8 @@ function makeCase(params, L, model, detail) {
     box(g, [7, 11, D * .92], [-W / 2 + 4, H * .955, 0], M.brushedDark()),
     box(g, [7, 11, D * .92], [-W / 2 + 4, H * .045, 0], M.brushedDark()),
   ];
-  const glass = box(g, [4, H * .9, D * .92], [-W / 2 + 4, H / 2, 0], M.glass(), 'glass');
-  glass.castShadow = false; glass.receiveShadow = false;
+  const glass = box(g, [4, H * .9, D * .92], [-W / 2 + 4, H / 2, 0], params.enclosure?.panel === 'steel' ? shell() : M.glass(), 'glass');
+  glass.castShadow = glass.receiveShadow = params.enclosure?.panel === 'steel';
   glassParts.push(glass);
   for (const s of [-1, 1]) {
     glassParts.push(box(g, [5, 10, D * .92], [-W / 2 + 4, H / 2 + s * H * .445, 0], M.black(), 'glass'));
@@ -410,20 +422,21 @@ function makeCase(params, L, model, detail) {
   box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
   wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
   if ((params.driveBays35 ?? 0) > 0) {
-    box(g, [W * .6, 74, 120], [10, 56, D / 2 - 110], M.brushedDark(), '', true);
-    labelPlane(g, 'HDD', (params.driveBays35) + ' × 3,5″', 64, [10 - W * .3 - 2, 62, D / 2 - 110]);
+    box(g, [108, 74, 146], [-W * .1, 56, D / 2 - 110], M.brushedDark(), '', true);
+    labelPlane(g, 'HDD', (params.driveBays35) + ' × 3,5″', 64, [-W * .1 - 56, 62, D / 2 - 110]);
   }
   for (const x of [-W * .38, W * .38]) for (const z of [-D * .38, D * .38]) {
     cyl(g, 16, 16, [x, -6, z], M.plastic(), [0, 0, 0], 18);
     cyl(g, 11, 8, [x, -15, z], M.black(), [0, 0, 0], 18);
   }
   // E/S frontal superior genérica: encendido, USB-A, USB-C, audio.
+  const controls = new THREE.Group(); g.add(controls); explodeWith([0, .14, 0], controls);
   const btn = new THREE.Mesh(sharedGeo('btn', () => new THREE.TorusGeometry(.011, .0022, 6, 24)), M.glowOrange());
-  btn.rotation.x = Math.PI / 2; btn.position.set(mm(-W * .32), mm(H + 2), mm(D * .4)); btn.raycast = () => {}; g.add(btn);
-  cyl(g, 7, 5, [-W * .32, H + 1, D * .4], M.black(), [0, 0, 0], 18);
-  for (let i = 0; i < 2; i++) box(g, [17, 6, 9], [-W * .12 + i * 34, H + 1, D * .4], M.black(), '', true);
-  box(g, [12, 5, 7], [W * .14, H + 1, D * .4], M.black(), '', true);
-  cyl(g, 4.5, 5, [W * .3, H + 1, D * .4], M.black(), [0, 0, 0], 14);
+  btn.rotation.x = Math.PI / 2; btn.position.set(mm(-W * .32), mm(H + 2), mm(D * .4)); btn.raycast = () => {}; controls.add(btn);
+  cyl(controls, 7, 5, [-W * .32, H + 1, D * .4], M.black(), [0, 0, 0], 18);
+  for (let i = 0; i < 2; i++) box(controls, [17, 6, 9], [-W * .12 + i * 34, H + 1, D * .4], M.black(), '', true);
+  box(controls, [12, 5, 7], [W * .14, H + 1, D * .4], M.black(), '', true);
+  cyl(controls, 4.5, 5, [W * .3, H + 1, D * .4], M.black(), [0, 0, 0], 14);
   // Pasacables con goma en el canal junto al borde frontal de la
   // placa: mismas posiciones que usan las rutas de cableado.
   for (const gr of cableGrommets(model, L)) {
@@ -449,6 +462,19 @@ function makeBoard(params, L, model, detail) {
   const x = L.boardFaceXMm, y0 = L.boardBottomMm, z0 = L.boardRearZMmm;
   const itx = params.form === 'Mini-ITX';
   box(g, [7, h, w], [x + 3.5, y0 + h / 2, z0 + w / 2], M.pcb(), '', true);
+  // Isla de audio, puntos de soldadura y pistas de la zona PCIe.
+  if (!itx && detail !== 'baja') {
+    for (let j = 0; j < 5; j++) {
+      const z = z0 + 26 + j * 12;
+      cyl(g, 4.5, 12, [x - 6, y0 + 17, z], M.brushedDark(), [0, 0, Math.PI / 2], 12);
+      cyl(g, 3.8, 1.2, [x - 12, y0 + 17, z], M.nickel(), [0, 0, Math.PI / 2], 12);
+    }
+    for (let j = 0; j < 9; j++) {
+      const y = y0 + 34 + j * 2.4;
+      box(g, [.4, .65, 66], [x - .3, y, z0 + 55], M.brushedDark());
+      box(g, [.6, 1.6, 1.6], [x - .4, y, z0 + 89], M.gold());
+    }
+  }
   // Serigrafía genérica discreta.
   if (detail !== 'baja') {
     labelPlane(g, params.memory ?? 'DDR', params.socket ?? '', 74, [x - 1, y0 + 30, z0 + w - 52]);
@@ -568,12 +594,12 @@ function makeGpu(params, L, model, detail) {
   const rearZ = L.rearZMmm + 18;
   const cz = rearZ + len / 2;
   const topY = L.gpuSlotYMm;                        // backplate arriba
-  const cx = L.boardFaceXMm - height / 2 + 14;
+  const cx = L.boardFaceXMm - height / 2;
   const white = params.colorName === 'white';
   const shroud = () => white ? M.whitePlastic() : params.colorName === 'grey' ? mat(0x69737d, .5, .35) : M.carbon();
   // Cuerpo principal + morro delantero en ángulo y faldón inferior.
   box(g, [height, thick, len * .94], [cx, topY - thick / 2, rearZ + len * .47], shroud(), '', true);
-  const nose = box(g, [height * .94, thick * .9, len * .14], [cx, topY - thick / 2, rearZ + len * .96], shroud(), '', true);
+  const nose = box(g, [height * .94, thick * .9, len * .12], [cx, topY - thick / 2, rearZ + len * .925], shroud(), '', true);
   nose.rotation.x = -.1;
   box(g, [height * .9, 7, len * .9], [cx, topY - thick + 2, cz], M.black());
   // Backplate metálico con ventana de aletas y tornillería.
@@ -588,13 +614,20 @@ function makeGpu(params, L, model, detail) {
   }
   // Lateral visible tras el cristal: panel, franja, rejillas, etiqueta.
   box(g, [5, thick * .78, len * .92], [cx - height / 2 - 1, topY - thick / 2, cz], white ? M.silver() : M.brushedDark(), '', true);
-  box(g, [4, 11, len * .72], [cx - height / 2 - 4, topY - thick * .22, cz - len * .04],
+  box(g, [4, 3, len * .62], [cx - height / 2 - 4, topY - thick * .22, cz - len * .04],
     params.traits?.includes('rgb') ? M.glowCyan() : M.accent(params)).raycast = () => {};
   box(g, [4, 5, len * .5], [cx - height / 2 - 4, topY - thick * .82, cz + len * .08],
     white ? M.brushedDark() : M.silver()).raycast = () => {};
   if (detail !== 'baja') {
-    for (let i = 0; i < 8; i++)
-      box(g, [3, 5, len * .085], [cx - height / 2 - 4, topY - thick * .72, rearZ + len * (.13 + i * .105)], M.black());
+    box(g, [3, thick * .43, len * .46], [cx - height / 2 - 4, topY - thick * .52, rearZ + len * .31], M.black());
+    for (let i = 0; i < 25; i++) {
+      const rib = box(g, [2, thick * .39, 1.6], [cx - height / 2 - 6, topY - thick * .52, rearZ + len * (.1 + i * .017)], M.silver());
+      rib.rotation.x = -.3;
+    }
+    for (const dz of [.07, .56, .9]) {
+      const brace = box(g, [5, thick * .76, 8], [cx - height / 2 - 5, topY - thick * .5, rearZ + len * dz], M.brushedDark());
+      brace.rotation.x = -.29;
+    }
     labelPlane(g, 'GPU', params.powerConnectors?.[0]?.label ?? '', Math.min(118, len * .42),
       [cx - height / 2 - 5, topY - thick / 2, cz + len * .18]);
     for (const dz of [-len * .42, len * .42]) screw(g, [cx - height / 2 - 4, topY - thick * .3, cz + dz]);
@@ -635,9 +668,9 @@ function makeGpu(params, L, model, detail) {
     const wMm = conn.widthMm;
     const z = conn.centerMm[2];
     box(g, [26, 15, wMm], conn.centerMm, M.plastic(), '', true);
-    box(g, [18, 6, 12], [cx - height / 2 + 24, topY + 23, z], M.dark());
+    box(g, [18, 6, 12], [conn.centerMm[0], topY + 23, z], M.dark());
     if (detail !== 'baja') for (let j = 0; j < (conn.kind === '16-pin' ? 6 : 4); j++)
-      box(g, [4, 4, 4], [cx - height / 2 + 16 + (j % 2) * 14, topY + 21, z - wMm / 2 + 6 + Math.floor(j / 2) * 9], M.gold());
+      box(g, [4, 4, 4], [conn.centerMm[0] - 7 + (j % 2) * 14, topY + 21, z - wMm / 2 + 6 + Math.floor(j / 2) * 9], M.gold());
   });
   if (detail !== 'baja') {
     labelPlane(g, 'GPU', params.powerConnectors?.[0]?.label ?? 'PCIe',
@@ -670,13 +703,14 @@ function makeRam(params, L, model, detail) {
       : params.colorName === 'grey' ? mat(0x69737d, .46, .6) : M.brushedDark();
     // PCB + disipador con ranuras y franja diagonal.
     box(g, [height * .92, 133, 3], [x + 2, L.cpu.yMm - 6, z], M.pcb());
-    box(g, [height, 130, 7], [x, L.cpu.yMm - 6, z], spreader(), '', true);
+    box(g, [height - 5, 125, 7], [x - 1, L.cpu.yMm - 6, z], spreader(), '', true);
     for (let j = 0; j < 6; j++) {
       const groove = box(g, [4, 16, 8], [x - height / 2 - 1, L.cpu.yMm - 54 + j * 21, z], M.dark());
       groove.rotation.z = .22;
     }
-    const stripe = box(g, [3, 118, 3], [x - height / 2 - 2, L.cpu.yMm - 6, z], M.accent(params));
-    stripe.rotation.z = .16;
+    box(g, [3, 118, 4], [x - height / 2 - 1, L.cpu.yMm - 6, z], rgb ? M.glowCyan() : M.nickel());
+    if (detail !== 'baja') for (let j = 0; j < 17; j++)
+      box(g, [4, 4, 3.2], [x + height / 2 - 2, L.cpu.yMm - 61 + j * 7, z], M.gold());
     if (detail !== 'baja') for (let j = 0; j < 5; j++)
       box(g, [height * .8, 3, 9], [x, L.cpu.yMm - 48 + j * 24, z], M.black());
     // Difusor superior: luminoso solo si el nombre declara RGB.
@@ -764,6 +798,15 @@ function makeCooler(params, L, model, detail) {
   const finDepth = placement.finDepthMm, finHeight = placement.finHeightMm;
   const towerZ = placement.towerZMmm;
   const cx = bx - height / 2 - 8;
+  if (detail !== 'baja') {
+    // Bordes de las láminas visibles desde el lateral de la torre.
+    for (let j = 0; j < 26; j++) {
+      const y = cy - finHeight * .46 + j * finHeight * .036;
+      box(g, [3, 1.4, finDepth - 5], [cx - height * .405, y, towerZ], M.silver());
+    }
+    for (const s of [-1, 1])
+      box(g, [5, finHeight, 4], [cx - height * .42, cy, towerZ + s * (finDepth / 2 - 4)], M.dark());
+  }
   const fins = detail === 'baja' ? 9 : 19;
   finStack(g, [height * .8, finHeight, finDepth], [cx, cy, towerZ], fins, 'z',
     white ? M.silver() : M.brushedDark());
@@ -895,8 +938,47 @@ const FACTORIES = {
   ram: makeRam, cooler: makeCooler, psu: makePsu, ssd: makeStorage,
 };
 
+// Instancias locales a una pieza. Los objetos que cambian de visibilidad,
+// los rotores y los paneles de la explosionada conservan su propio espacio.
+function batchHardware(root) {
+  const groups = new Map();
+  root.updateMatrixWorld(true);
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.name || o.children.length || o.userData.explodeDir ||
+        o.material.transparent || o.material.userData.rgb || o.geometry.userData.shared) return;
+    for (let p = o.parent; p && p !== root; p = p.parent)
+      if (p.name || p.userData.explodeDir) return;
+    const g = o.geometry, m = o.material, p = g.parameters;
+    const cube = g.type === 'BoxGeometry';
+    if (!cube && (g.type !== 'CylinderGeometry' || p.radiusTop !== p.radiusBottom || p.openEnded)) return;
+    const key = [g.type, p.radialSegments, m.type, m.color.getHex(), m.metalness, m.roughness,
+      m.envMapIntensity, m.map?.uuid, m.roughnessMap?.uuid, m.emissive?.getHex(), m.emissiveIntensity,
+      o.castShadow, o.receiveShadow, Object.hasOwn(o, 'raycast')].join('/');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ o, scale: cube ? [p.width, p.height, p.depth] : [p.radiusTop, p.height, p.radiusTop] });
+  });
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const first = list[0].o, seg = first.geometry.parameters.radialSegments;
+    const geo = seg ? sharedGeo('cyl' + seg, () => new THREE.CylinderGeometry(1, 1, 1, seg))
+      : sharedGeo('cube', () => new THREE.BoxGeometry());
+    const batch = new THREE.InstancedMesh(geo, first.material, list.length);
+    batch.castShadow = first.castShadow; batch.receiveShadow = first.receiveShadow;
+    if (Object.hasOwn(first, 'raycast')) batch.raycast = first.raycast;
+    batch.userData.componentId = root.userData.id;
+    list.forEach(({ o, scale }, i) => {
+      batch.setMatrixAt(i, o.matrixWorld.clone().scale(new THREE.Vector3(...scale)));
+      o.removeFromParent();
+      o.geometry.dispose();
+      if (o.material !== first.material) o.material.dispose();
+    });
+    root.add(batch);
+  }
+  return root;
+}
+
 export function makePart(params, layout, model, detail = 'alta') {
-  return FACTORIES[params.type](params, layout, model, detail);
+  return batchHardware(FACTORIES[params.type](params, layout, model, detail));
 }
 
 // Marcador fantasma para una categoría sin elegir (seleccionable, sin datos).
@@ -923,6 +1005,7 @@ export function makeGhost(type, layout) {
 /* Libera geometrías/materiales propios; respeta texturas/geometrías compartidas. */
 export function disposeObject(root) {
   root.traverse(o => {
+    if (o.isInstancedMesh) o.dispose();
     if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for (const material of materials) {
@@ -1051,6 +1134,7 @@ export function makeCables(layout, model, detail = 'alta') {
     }
   }
   g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length};
+  batchHardware(g);
   // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   g.traverse(o => { o.raycast = () => {}; });
   return g;

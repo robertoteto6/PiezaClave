@@ -66,7 +66,7 @@ export function createViewer(container, options = {}) {
   const actionsGroup = makeGroup('Acciones', 'b3d-group-actions');
   const settingsGroup = makeGroup('Ajustes', 'b3d-group-settings');
   const viewButtons = {};
-  for (const [name, label] of [['perspective', 'Perspectiva'], ['front', 'Frontal'], ['side', 'Lateral'], ['rear', 'Trasera'], ['top', 'Superior']]) {
+  for (const [name, label] of [['perspective', 'Perspectiva'], ['inside', 'Interior'], ['front', 'Frontal'], ['side', 'Lateral'], ['rear', 'Trasera'], ['top', 'Superior']]) {
     const button = el('button', 'b3d-btn', label);
     button.type = 'button'; button.dataset.view = name;
     button.addEventListener('click', () => setView(name), { signal });
@@ -88,7 +88,7 @@ export function createViewer(container, options = {}) {
   explodeLabel.append(explodeRange); actionsGroup.append(explodeLabel);
   addToggle('labels', 'Etiquetas', () => setLabels(!prefs.labels));
   addToggle('measures', 'Medidas', () => setMeasures(!prefs.measures));
-  addToggle('glass', 'Ocultar cristal', () => setGlass(!prefs.glass));
+  addToggle('glass', 'Ocultar cristal', () => setGlass(!panelVisible()));
   addToggle('rgb', 'RGB', () => setRgb(!prefs.rgb), settingsGroup);
   addToggle('autorotate', 'Giro automático', () => setAutoRotate(!prefs.autoRotate), settingsGroup);
   const qualityLabel = el('label', 'b3d-slider', 'Calidad ');
@@ -103,10 +103,17 @@ export function createViewer(container, options = {}) {
   const resetButton = el('button', 'b3d-btn', 'Restablecer'); resetButton.type = 'button';
   resetButton.addEventListener('click', () => resetView(), { signal }); settingsGroup.append(resetButton);
   const fsButton = el('button', 'b3d-btn', 'Pantalla completa'); fsButton.type = 'button';
-  fsButton.addEventListener('click', () => {
+  fsButton.hidden = !document.fullscreenEnabled;
+  document.addEventListener('fullscreenchange', () => {
+    fsButton.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+    resize();
+  }, { signal });
+  fsButton.addEventListener('click', async () => {
     const target = options.fullscreenTarget ?? container;
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else target.requestFullscreen?.();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await target.requestFullscreen();
+    } catch { fsButton.textContent = 'Pantalla completa no disponible'; }
   }, { signal }); settingsGroup.append(fsButton);
 
   const chips = el('div', 'b3d-chips');
@@ -122,7 +129,7 @@ export function createViewer(container, options = {}) {
   const info = el('div', 'b3d-info');
   info.setAttribute('aria-live', 'polite');
   const metrics = el('p', 'b3d-metrics');
-  const wiring = el('p', 'b3d-metrics');
+  const wiring = el('p', 'b3d-wiring');
   wiring.setAttribute('role', 'status');
   container.append(stage, toolbar, chips, info, wiring, metrics);
 
@@ -138,12 +145,15 @@ export function createViewer(container, options = {}) {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0c1015, 4.6, 9);
-  const camera = new THREE.PerspectiveCamera(42, 1, .01, 12);
+  const camera = new THREE.PerspectiveCamera(41, 1, .01, 12);
   const target = new THREE.Vector3(0, .26, 0);
   let spherical = new THREE.Spherical(1.02, 1.2, -1.04), pan = new THREE.Vector3();
   const home = { spherical: spherical.clone(), target: target.clone() };
 
-  if (!softwareGL) {
+  let studio = null, lost = false;
+  function lightStudio() {
+    if (softwareGL) return;
+    studio?.dispose();
     const env = new THREE.Scene();
     const panel = (color, pos, size) => {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...size),
@@ -154,10 +164,24 @@ export function createViewer(container, options = {}) {
     panel(0xffffff, [-3, 4, 2], [5, 3]); panel(0xdfe7ee, [4, 1, -3], [4, 2]);
     panel(0xf2ece4, [-4, .5, 3], [3, 1.6]); panel(0x2a3138, [0, -4, 0], [6, 6]);
     const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(env, .06).texture;
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .45;
+    panel(0x9acfff, [-1.5, 1, -3], [.42, 4]);
+    panel(0xffcc98, [1.2, 1, 3], [.4, 3]);
+    studio = pmrem.fromScene(env, .045);
+    scene.environment = studio.texture;
+    disposeObject(env);
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .68;
     pmrem.dispose();
   }
+  lightStudio();
+  renderer.domElement.addEventListener('webglcontextlost', event => {
+    event.preventDefault(); lost = true;
+    loading.textContent = 'Vista 3D interrumpida. Puedes seguir consultando las piezas.';
+    stage.append(loading);
+  }, { signal });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    lost = false; lightStudio(); resize();
+    firstFrame = true; lastFps = performance.now(); frames = 0;
+  }, { signal });
   scene.add(new THREE.HemisphereLight(0xe8edf2, 0x23282e, softwareGL ? 1.35 : .95));
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? 1.5 : .55);
   fill.position.set(1, .4, -.8); scene.add(fill);
@@ -168,10 +192,10 @@ export function createViewer(container, options = {}) {
   Object.assign(key.shadow.camera, { left: -.6, right: .6, top: .8, bottom: -.2, near: .2, far: 3 });
   key.shadow.bias = -0.0002; key.shadow.normalBias = .004; key.shadow.radius = 6;
   scene.add(key);
-  const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.55, .6, -.65); scene.add(rim);
+  const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.4, .55, -.44); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
   const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 2.3 : 1.85, 1.8);
-  interior.position.set(-.4, .5, .16); scene.add(interior);
+  interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .55 : .4);
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
@@ -231,9 +255,11 @@ export function createViewer(container, options = {}) {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     const cap = prefs.quality === 'baja' ? 1 : prefs.quality === 'media' ? 1.25 : 1.6;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cap) * qualityFactor);
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, softwareGL ? 1 : 1.3), cap) * qualityFactor);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+    camera.aspect = w / h;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * 41 / 360) / Math.min(1, Math.max(.44, camera.aspect * .98))));
+    camera.updateProjectionMatrix(); dirty = true;
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(stage); resize();
@@ -244,7 +270,7 @@ export function createViewer(container, options = {}) {
   }
   applyCamera();
 
-  const views = { perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.25, 1], top: [-.7, .12, 1.1] };
+  const views = { inside: [-1.34, 1.48, .92], perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.25, 1], top: [-.7, .12, 1.1] };
   function tweenCamera(toTheta, toPhi, toRadius, toTarget = null) {
     let dTheta = (toTheta - spherical.theta) % (Math.PI * 2);
     if (dTheta > Math.PI) dTheta -= Math.PI * 2;
@@ -267,16 +293,23 @@ export function createViewer(container, options = {}) {
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const radius = THREE.MathUtils.clamp(size * 1.35, .5, home.spherical.radius);
-    tweenCamera(spherical.theta, spherical.phi, radius, center);
+    const radius = THREE.MathUtils.clamp(size * 1.48 / Math.min(1, camera.aspect * 1.2), .36, home.spherical.radius);
+    const angles = { gpu: [-1.3, 1.84], ram: [-1.02, 1.45], board: [-1.52, 1.4], psu: [-1.52, 1.5], cooler: [-1, 1.35] };
+    const [theta, phi] = angles[type] ?? [spherical.theta, spherical.phi];
+    tweenCamera(theta, phi, radius, center);
   }
   function setView(name) {
     const view = views[name]; if (!view) return;
     for (const [key, button] of Object.entries(viewButtons)) button.classList.toggle('active', key === name);
-    tweenCamera(view[0], view[1], view[2] * home.spherical.radius);
+    if (name === 'inside') {
+      setGlass(false);
+      setExploded(0, false);
+    }
+    const center = home.target.clone();
+    if (name === 'inside') center.y += .038;
+    tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.32 : 1), center);
   }
   function resetView() {
-    target.copy(home.target);
     setExploded(0, false); select(null);
     tweenCamera(home.spherical.theta, home.spherical.phi, home.spherical.radius);
   }
@@ -286,11 +319,19 @@ export function createViewer(container, options = {}) {
     if (label) toggles[key].textContent = label;
   }
   function notifyPrefs() { options.onPrefs?.({ ...prefs }); }
-  function setGlass(value) {
-    prefs.glass = value;
+  let steelVisible = false;
+  const steelPanel = () => model?.parts.case?.enclosure?.panel === 'steel';
+  const panelVisible = () => steelPanel() ? steelVisible : prefs.glass;
+  function syncPanel() {
+    const value = panelVisible();
     parts.get('case')?.traverse(o => { if (o.name === 'glass') o.visible = value; });
-    syncToggle('glass', !value, value ? 'Ocultar cristal' : 'Mostrar cristal');
-    dirty = true; notifyPrefs();
+    const label = steelPanel() ? 'panel de acero' : model?.parts.case?.enclosure ? 'cristal' : 'lateral';
+    syncToggle('glass', !value, (value ? 'Ocultar ' : 'Mostrar ') + label);
+  }
+  function setGlass(value) {
+    if (steelPanel()) steelVisible = value;
+    else prefs.glass = value;
+    syncPanel(); dirty = true; notifyPrefs();
   }
   function setAutoRotate(value) {
     prefs.autoRotate = value; lastInteract = 0;
@@ -299,8 +340,9 @@ export function createViewer(container, options = {}) {
   function setExploded(value, moveCamera = true) {
     explodeTarget = THREE.MathUtils.clamp(value, 0, 1);
     prefs.exploded = explodeTarget;
+    if (reducedMotion) { explode = explodeTarget; layoutParts(performance.now()); }
     if (moveCamera && (explodeTarget === 1 || explodeTarget === 0)) {
-      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.32 : home.spherical.radius);
+      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.32 : home.spherical.radius, home.target);
     }
     syncToggle('explode', explodeTarget > .5);
     explodeRange.value = String(Math.round(explodeTarget * 100));
@@ -329,6 +371,7 @@ export function createViewer(container, options = {}) {
   }
   function setQuality(value) {
     const previousDetail = detailLevel();
+    qualityFactor = value === 'auto' && softwareGL ? .5 : 1;
     prefs.quality = value; qualitySelect.value = value;
     renderer.shadowMap.enabled = value !== 'baja';
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
@@ -371,6 +414,13 @@ export function createViewer(container, options = {}) {
       const fidelity = selectedObj?.userData.fidelity ?? params.fidelity;
       info.append(el('p', 'b3d-fidelity', FIDELITY_LABELS[fidelity] ?? fidelity));
       if (params.verified.length) info.append(el('p', 'b3d-verified', 'Documentado: ' + params.verified.join(' · ')));
+      if (params.source3d) {
+        const link = el('a', 'b3d-source', 'Ficha del fabricante');
+        link.href = params.source3d; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        info.append(link);
+        if (params.enclosure && layout.shell.illustrative)
+          info.append(el('p', 'b3d-generic', 'La escena amplía la envolvente para alojar el interior ilustrativo.'));
+      }
       if (params.generic.length) info.append(el('p', 'b3d-generic', 'Genérico (no documentado): ' + params.generic.join(' · ')));
       const dimText = Object.entries(params.dims ?? {}).filter(([, v]) => v)
         .map(([k, v]) => k.replace('Mm', '') + ' ' + v + ' mm').join(' · ');
@@ -398,6 +448,7 @@ export function createViewer(container, options = {}) {
     syncPsuShroud();
     for (const [key, button] of Object.entries(chipButtons)) {
       button.classList.toggle('active', key === selectedType);
+      button.setAttribute('aria-pressed', String(key === selectedType));
       button.classList.toggle('missing', !model?.parts[key]);
       button.setAttribute('aria-label', BUILDER3D_LABELS[key] + (model?.parts[key] ? '' : ' (sin elegir)'));
     }
@@ -421,13 +472,18 @@ export function createViewer(container, options = {}) {
   }
 
   /* Etiquetas HTML proyectadas. */
+  const leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  leaders.setAttribute('aria-hidden', 'true');
+  leaders.classList.add('b3d-leaders'); labelsEl.append(leaders);
   const labelChips = new Map();
   for (const type of BUILDER3D_CATEGORIES) {
     const chip = el('button', 'b3d-label-chip', BUILDER3D_LABELS[type]);
     chip.type = 'button';
     chip.addEventListener('pointerdown', event => event.stopPropagation(), { signal });
     chip.addEventListener('click', event => { event.stopPropagation(); select(type, { focus: true }); }, { signal });
-    labelsEl.append(chip); labelChips.set(type, chip);
+    const line = document.createElementNS(leaders.namespaceURI, 'path');
+    leaders.append(line);
+    labelsEl.append(chip); labelChips.set(type, { chip, line });
   }
   const projV = new THREE.Vector3();
   function updateLabels() {
@@ -435,13 +491,11 @@ export function createViewer(container, options = {}) {
     labelsEl.hidden = !show && !selectedObj;
     if (labelsEl.hidden) return;
     const w = stage.clientWidth, h = stage.clientHeight;
-    // Proyectar primero y resolver solapamientos después: en perspectiva
-    // varias anclas caen casi al mismo punto (placa/RAM/refrigeración) y
-    // las etiquetas se tapaban. Se empuja cada chip hacia abajo lo justo
-    // para no pisar los ya colocados con solape horizontal.
-    const placed = [];
+    // Dos márgenes para las etiquetas. Reservar la zona del componente
+    // en el centro y recalcular la distribución al cambiar la cámara.
     const entries = [];
-    for (const [type, chip] of labelChips) {
+    for (const [type, { chip, line }] of labelChips) {
+      line.removeAttribute('d');
       const obj = parts.get(type);
       if (!obj || !(show || selectedObj === obj)) { chip.hidden = true; continue; }
       chip.textContent = BUILDER3D_LABELS[type] + (model?.parts[type] ? '' : ' · sin elegir');
@@ -449,28 +503,33 @@ export function createViewer(container, options = {}) {
       if (projV.z > 1 || projV.z < -1) { chip.hidden = true; continue; }
       chip.hidden = false;
       entries.push({
-        chip, obj,
+        chip, line, obj,
         x: (projV.x * .5 + .5) * w, y: (-projV.y * .5 + .5) * h,
         cw: chip.offsetWidth || 90, ch: chip.offsetHeight || 24,
       });
     }
-    entries.sort((a, b) => a.y - b.y || a.x - b.x);
-    for (const entry of entries) {
-      // El chip va con translate(-50%,-130%): su caja visual es
-      // [x-cw/2, x+cw/2] × [y-1.3ch, y-.3ch].
-      let top = entry.y - 1.3 * entry.ch, bottom = entry.y - .3 * entry.ch;
-      for (const other of placed) {
-        const overlapX = entry.x - entry.cw / 2 < other.x1 && other.x0 < entry.x + entry.cw / 2;
-        if (overlapX && top < other.y1 && other.y0 < bottom) {
-          entry.y += other.y1 - top + 3;
-          top = entry.y - 1.3 * entry.ch; bottom = entry.y - .3 * entry.ch;
+    entries.sort((a, b) => a.x - b.x);
+    const split = Math.ceil(entries.length / 2);
+    for (const [side, column] of [entries.slice(0, split), entries.slice(split)].entries()) {
+      column.sort((a, b) => a.y - b.y);
+      let bottom = 8;
+      const reserve = column.reduce((n, e) => n + e.ch + 7, 0);
+      let remaining = reserve;
+      for (const entry of column) {
+        const { chip, cw, ch } = entry;
+        const top = THREE.MathUtils.clamp(entry.y - ch / 2, bottom, h - remaining - 6);
+        const x = side || entries.length === 1 && entry.x > w / 2 ? w - cw - 9 : 9;
+        chip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(top) + 'px)';
+        const left = x < w / 2 - cw / 2, start = left ? x + cw : x;
+        if (w > 480 && (left ? entry.x > start : entry.x < start)) {
+          const y = top + ch / 2;
+          entry.line.setAttribute('d', 'M' + start + ' ' + y + ' h' + (left ? 16 : -16) + ' L' + entry.x + ' ' + entry.y);
         }
+        chip.setAttribute('aria-pressed', String(entry.obj === selectedObj));
+        remaining -= ch + 7; bottom = top + ch + 7;
+        chip.classList.toggle('active', selectedObj === entry.obj);
+        chip.classList.toggle('missing', !model?.parts[entry.obj.userData.id]);
       }
-      if (bottom > h - 4) { entry.y -= bottom - (h - 4); bottom = h - 4; top = entry.y - 1.3 * entry.ch; }
-      placed.push({ x0: entry.x - entry.cw / 2, x1: entry.x + entry.cw / 2, y0: top, y1: bottom });
-      entry.chip.style.transform = `translate(-50%,-130%) translate(${entry.x.toFixed(1)}px,${entry.y.toFixed(1)}px)`;
-      entry.chip.classList.toggle('active', selectedObj === entry.obj);
-      entry.chip.classList.toggle('missing', !model?.parts[entry.obj.userData.id]);
     }
   }
 
@@ -540,7 +599,7 @@ export function createViewer(container, options = {}) {
   function replaceType(type, animate) {
     const old = parts.get(type);
     const next = buildObject(type);
-    if (type === 'case' && !prefs.glass) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
+    if (type === 'case' && !panelVisible()) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
     finishLeaving(type); entering.delete(type);
     parts.set(type, next); pc.add(next);
     if (old) {
@@ -584,8 +643,9 @@ export function createViewer(container, options = {}) {
       applyCamera();
     }
     const layoutChanged = previousLayout && previousLayout.signature !== layout.signature;
-    const changed = layoutChanged ? [...BUILDER3D_CATEGORIES] : diffModels(previous, model);
-    for (const type of changed) replaceType(type, animate && Boolean(previous));
+    const replaced = diffModels(previous, model);
+    const changed = layoutChanged ? [...BUILDER3D_CATEGORIES] : replaced;
+    for (const type of changed) replaceType(type, animate && Boolean(previous) && replaced.includes(type));
     if (selectedType && changed.includes(selectedType)) select(selectedType, { notify: false });
     else if (!previous) select(null, { notify: false });
     else renderInfo();
@@ -593,7 +653,7 @@ export function createViewer(container, options = {}) {
       button.classList.toggle('missing', !model.parts[type]);
       button.setAttribute('aria-label', BUILDER3D_LABELS[type] + (model.parts[type] ? '' : ' (sin elegir)'));
     }
-    syncPsuShroud();
+    syncPsuShroud(); syncPanel();
     // Cableado: se reconstruye si cambia cualquier pieza que conecta.
     if (!previous || layoutChanged || changed.length) {
       rebuildCables();
@@ -674,7 +734,7 @@ export function createViewer(container, options = {}) {
   stage.addEventListener('pointerdown', event => {
     if (event.target.closest('.b3d-label-chip')) return;
     stage.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); moved = 0;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); moved = pointers.size > 1 ? 5 : 0;
     camTween = null; lastInteract = performance.now(); hideTooltip(); hint.classList.add('b3d-hint-done');
   }, { signal });
   stage.addEventListener('pointermove', event => {
@@ -686,12 +746,13 @@ export function createViewer(container, options = {}) {
     lastInteract = performance.now();
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], distance = Math.hypot(a.x - b.x, a.y - b.y);
-      if (lastPinch) spherical.radius = THREE.MathUtils.clamp(spherical.radius * lastPinch / distance, .45, 2.1);
+      if (lastPinch && distance > 1) spherical.radius = THREE.MathUtils.clamp(spherical.radius * lastPinch / distance, .3, 2.1);
       lastPinch = distance;
     } else if (event.shiftKey || (event.buttons & 2)) {
       // Pan con botón derecho: en pointermove `button` vale -1; el estado
       // real está en el bitmask `buttons` (2 = derecho). Bug de Fase 1.
-      pan.x -= dx * .0007; pan.y += dy * .0007;
+      const scale = spherical.radius * 2 * Math.tan(camera.fov * Math.PI / 360) / stage.clientHeight;
+      pan.add(new THREE.Vector3(-dx, dy, 0).applyQuaternion(camera.quaternion).multiplyScalar(scale));
     } else {
       spherical.theta -= dx * .008;
       spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * .008, .08, Math.PI - .08);
@@ -704,15 +765,17 @@ export function createViewer(container, options = {}) {
     if (!wasDrag && event.type === 'pointerup' && event.button === 0) select(raycastPart(event));
   };
   stage.addEventListener('pointerup', endPointer, { signal });
-  stage.addEventListener('pointercancel', event => pointers.delete(event.pointerId), { signal });
+  stage.addEventListener('pointercancel', endPointer, { signal });
+  stage.addEventListener('lostpointercapture', endPointer, { signal });
   stage.addEventListener('pointerleave', hideTooltip, { signal });
   stage.addEventListener('wheel', event => {
     event.preventDefault(); camTween = null; lastInteract = performance.now();
-    spherical.radius = THREE.MathUtils.clamp(spherical.radius * (event.deltaY > 0 ? 1.09 : .92), .45, 2.1);
+    spherical.radius = THREE.MathUtils.clamp(spherical.radius * Math.exp(THREE.MathUtils.clamp(event.deltaY * (event.deltaMode ? .026 : .001), -.18, .18)), .3, 2.1);
     applyCamera();
   }, { passive: false, signal });
   stage.addEventListener('contextmenu', event => event.preventDefault(), { signal });
   stage.addEventListener('keydown', event => {
+    if (event.target !== stage) return;
     const keyName = event.key.toLowerCase();
     if (event.key === 'ArrowLeft') spherical.theta += .12;
     else if (event.key === 'ArrowRight') spherical.theta -= .12;
@@ -721,7 +784,7 @@ export function createViewer(container, options = {}) {
     else if (event.key === '+' || event.key === '=') spherical.radius = Math.max(.45, spherical.radius * .9);
     else if (event.key === '-') spherical.radius = Math.min(2.1, spherical.radius * 1.1);
     else if (keyName === 'r') { resetView(); return; }
-    else if (keyName === 'g') { setGlass(!prefs.glass); return; }
+    else if (keyName === 'g') { setGlass(!panelVisible()); return; }
     else if (keyName === 'e') { setExploded(prefs.exploded > .5 ? 0 : 1); return; }
     else if (keyName === 'l') { setLabels(!prefs.labels); return; }
     else if (keyName === 'm') { setMeasures(!prefs.measures); return; }
@@ -740,7 +803,7 @@ export function createViewer(container, options = {}) {
   function animate() {
     if (destroyed) return;
     raf = requestAnimationFrame(animate);
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || lost) return;
     const now = performance.now(), dt = Math.min((now - lastFrame) / 1000, .05); lastFrame = now;
     let animating = false;
     if (camTween) {
@@ -762,27 +825,28 @@ export function createViewer(container, options = {}) {
       animating = true;
     }
     if (entering.size || leaving.size || animating) { layoutParts(now); animating = true; }
-    const fanSpeed = reducedMotion ? 1.2 : 7;
+    const fanSpeed = reducedMotion ? 0 : 7;
     for (const rotor of rotors) rotor.rotation.z -= dt * fanSpeed;
     if (prefs.rgb && !reducedMotion) {
       const hue = (now / 9000) % 1;
       for (const material of rgbMaterials) material.color.setHSL(hue, .9, .62);
     }
-    if (helper && selectedObj) {
+    if (helper && selectedObj && (dirty || animating)) {
       helper.box.setFromObject(selectedObj);
       helper.material.opacity = reducedMotion ? .55 : .48 + .12 * Math.sin(now / 420);
     }
     // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
-    const idleSpin = !dirty && !animating && rotors.length && now - lastRender < 33;
-    if ((dirty || animating || rotors.length) && !idleSpin) {
+    const continuous = !reducedMotion && (rotors.length || prefs.rgb);
+    const idleSpin = !dirty && !animating && now - lastRender < (softwareGL ? 80 : 32);
+    if ((dirty || animating || continuous) && !idleSpin) {
       renderer.render(scene, camera); dirty = false; frames++; lastRender = now;
       updateLabels();
       if (firstFrame) { firstFrame = false; loading.remove(); }
     }
     if (now - lastFps > 1000) {
       fps = frames * 1000 / (now - lastFps); frames = 0; lastFps = now;
-      if (prefs.quality === 'auto') {
+      if (prefs.quality === 'auto' && (animating || pointers.size) && fps > 0) {
         if (fps < 28 && qualityFactor > .5) { qualityFactor = Math.max(.5, qualityFactor - .15); resize(); }
         else if (fps > 55 && qualityFactor < (softwareGL ? .75 : 1)) {
           qualityFactor = Math.min(softwareGL ? .75 : 1, qualityFactor + .1); resize();
@@ -808,12 +872,9 @@ export function createViewer(container, options = {}) {
     parts.clear();
     if (cablesObj) { disposeObject(cablesObj); cablesObj = null; }
     for (const child of [...measureGroup.children]) disposeObject(child);
-    scene.traverse(o => {
-      if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
-      const materials = Array.isArray(o.material) ? o.material : [o.material];
-      for (const material of materials) material?.dispose?.();
-    });
-    scene.environment?.dispose();
+    scene.remove(pc, measureGroup);
+    disposeObject(scene);
+    studio?.dispose(); key.shadow.dispose();
     disposeShared();
     renderer.dispose();
     renderer.forceContextLoss?.();
@@ -844,7 +905,7 @@ export function createViewer(container, options = {}) {
       prefs: { ...prefs }, exploded: explode,
       entering: entering.size, leaving: leaving.size,
       camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius },
-      softwareGL, destroyed,
+      softwareGL, destroyed, lost, visible, qualityFactor,
     }),
     // Solo para tests/depuración local; no es API del configurador.
     _internals: { renderer, scene, camera, parts, stage },

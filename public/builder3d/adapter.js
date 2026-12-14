@@ -101,6 +101,19 @@ function base(part) {
   };
 }
 
+// Fichas contrastadas por referencia, exclusivas del visor. Las posiciones
+// exactas de anclaje no se deducen de las medidas de la envolvente.
+const popAir = {
+  widthMm: 215, heightMm: 454, depthMm: 473.5, frontFans: 2, rearFans: 1,
+  front: 'mesh', checked: '2026-12-14',
+};
+const caseSources = new Map([
+  ['FD-C-POA1A-01', { ...popAir, panel: 'steel',
+    source: 'https://www.fractal-design.com/products/cases/pop-series/pop-air/pop-air-black-solid/' }],
+  ['FD-C-POA1A-02', { ...popAir, panel: 'glass',
+    source: 'https://www.fractal-design.com/products/cases/pop-series/pop-air/pop-air-black-tg-clear-tint/' }],
+]);
+
 const adapters = {
   cpu(part, spec, out) {
     out.socket = clean(spec.socket);
@@ -126,15 +139,17 @@ const adapters = {
       ? 'sin conector de alimentación auxiliar'
       : 'alimentación ' + out.powerConnectors.map(c => c.label).join(' + '));
     out.tdpW = num(spec.tdpW);
-    // El catálogo no documenta el número de ventiladores: solo se usa si el
-    // nombre comercial lo declara (Dual/Triple...); si no, estimación por
-    // longitud etiquetada genérica.
+    if (part.reference === 'DUAL-RTX5070-O12G') {
+      out.source3d = 'https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/';
+      out.verified.push('2 ventiladores Axial-tech según ASUS');
+      out.fansDocumented = 2;
+    }
     const namedFans = gpuFansFromName(part.model);
     out.fansFromName = namedFans;
-    if (namedFans) out.verified.push(namedFans + (namedFans === 1 ? ' ventilador' : ' ventiladores') + ' en el nombre comercial');
-    else out.generic.push('número de ventiladores (estimado por longitud)');
+    if (!out.fansDocumented && namedFans) out.verified.push(namedFans + (namedFans === 1 ? ' ventilador' : ' ventiladores') + ' en el nombre comercial');
+    else if (!out.fansDocumented) out.generic.push('número de ventiladores (estimado por longitud)');
     out.generic.push('diseño de carcasa y ventiladores');
-    out.fansIllustrative = namedFans ?? ((out.dims.lengthMm ?? 260) >= 290 ? 3 : (out.dims.lengthMm ?? 260) <= 190 ? 1 : 2);
+    out.fansIllustrative = out.fansDocumented ?? namedFans ?? ((out.dims.lengthMm ?? 260) >= 290 ? 3 : (out.dims.lengthMm ?? 260) <= 190 ? 1 : 2);
     out.fidelity = out.dims.lengthMm && out.dims.heightMm && out.dims.thicknessMm ? 'parametrizada'
       : out.dims.lengthMm ? 'parcial' : 'ilustrativa';
     return out;
@@ -248,11 +263,18 @@ const adapters = {
         .map(([pos, sizes]) => pos + ' ' + sizes.join('/'));
       if (mounts.length) out.verified.push('radiadores: ' + mounts.join(' · '));
     }
-    // El catálogo no documenta las dimensiones externas de ninguna caja:
-    // la carcasa es una envolvente ilustrativa dimensionada para contener
-    // los límites documentados, nunca la medida real del producto.
-    out.generic.push('dimensiones externas y diseño de la carcasa');
-    out.generic.push('ventiladores incluidos y su posición exacta');
+    const profile = caseSources.get(part.reference);
+    if (profile) {
+      out.enclosure = { ...profile };
+      out.source3d = profile.source;
+      out.verified.push('exterior 215 × 454 × 473,5 mm (ancho × alto × fondo)', 'frontal de malla',
+        profile.panel === 'steel' ? 'lateral de acero' : 'lateral de cristal templado',
+        '2 Aspect 12 delanteros y 1 trasero de serie');
+      out.generic.push('interior, anclajes y diseño de la carcasa');
+    } else {
+      out.generic.push('dimensiones externas y diseño de la carcasa');
+      out.generic.push('ventiladores incluidos y su posición exacta');
+    }
     out.fidelity = 'parcial';
     return out;
   },
@@ -304,7 +326,7 @@ export function partToParams(part) {
   out.signature = JSON.stringify([out.id, out.dims, out.form, out.moduleCount, out.kind, out.radiatorClass,
     out.colorName, out.limits, out.traits, out.connector, out.fansIllustrative, out.dimmSlots,
     out.nvmeSlots, out.sataPorts, out.hasWifi, out.modular, out.watts, out.capacity,
-    out.driveBays35, out.driveBays25, out.profile, out.socket]);
+    out.driveBays35, out.driveBays25, out.profile, out.socket, out.enclosure]);
   return out;
 }
 
@@ -386,14 +408,20 @@ export function layoutFor(model) {
   // atraviese otra pieza: AIO frontal necesita fondo tras la gráfica y
   // alto sobre el cubrefuente; AIO superior, fondo para el radiador y
   // ancho para desplazarlo hacia el cristal sin tocar la RAM.
-  const depthMm = Math.round(Math.max(330, boardW + 105, (limits.maxGpuMm ?? 0) + 78, gpuLenMm + 78,
+  // Conservar las medidas de ficha incluso si la escena necesita holgura
+  // adicional. Solo usar la caja a escala cuando el interior genérico cabe.
+  const shell = box?.enclosure;
+  const measured = shell && !mount && boardH + 168 <= shell.heightMm &&
+    gpuLenMm + 62 <= shell.depthMm && (cooler?.dims.heightMm ?? 155) + 52 <= shell.widthMm &&
+    (model.parts.gpu?.dims.heightMm ?? 125) + 54 <= shell.widthMm;
+  const depthMm = measured ? shell.depthMm : Math.round(Math.max(330, boardW + 105, (limits.maxGpuMm ?? 0) + 78, gpuLenMm + 78,
     mount === 'top' ? radLenMm + 92 : 0,
     mount === 'front' ? Math.max(gpuLenMm + 146, boardW + 172) : 0));
-  const heightMm = Math.round(Math.max(440, boardH + 168,
+  const heightMm = measured ? shell.heightMm : Math.round(Math.max(440, boardH + 168,
     mount === 'front' ? radLenMm + 148 : 0));
   const ramHeightMm = model.parts.ram?.dims.heightMm ?? 40;
   const aioFrameHalfMm = cooler?.kind === 'aio' ? (cooler.fanSizeMm / 2 - 6) * 1.08 : 0;
-  const widthMm = Math.round(Math.max(185, (limits.maxCoolerMm ?? 0) + 62, (cooler?.dims.heightMm ?? 0) + 72,
+  const widthMm = measured ? shell.widthMm : Math.round(Math.max(185, (limits.maxCoolerMm ?? 0) + 62, (cooler?.dims.heightMm ?? 0) + 72,
     mount === 'top' ? 2 * aioFrameHalfMm + ramHeightMm + 80 : 0));
   const trayXMm = widthMm / 2 - 16;          // bandeja de la placa
   const boardFaceXMm = trayXMm - 14;         // cara de la placa hacia el cristal
@@ -406,7 +434,7 @@ export function layoutFor(model) {
   const boardRearZMmm = rearZMmm + 42;
   const cpuYMm = boardBottomMm + boardH - 78;
   return {
-    shell: { widthMm, heightMm, depthMm, illustrative: true },
+    shell: { widthMm, heightMm, depthMm, illustrative: !measured },
     trayXMm, boardFaceXMm, shroudTopMm, boardBottomMm,
     rearZMmm, frontZMmm: depthMm / 2, boardRearZMmm,
     cpu: { xMm: boardFaceXMm, yMm: cpuYMm, zMm: boardRearZMmm + 82 },
@@ -450,8 +478,8 @@ export function fanPlacements(model, L) {
   // Frontales genéricos de la caja (sustituidos por el AIO si va frontal):
   // radio y reparto para que ni el marco superior toque la tapa ni el
   // inferior el cubrefuente, y con fondo libre tras la gráfica.
-  if (mount !== 'front') {
-    const count = H >= 460 ? 3 : 2;
+  if (P.case && mount !== 'front') {
+    const count = P.case?.enclosure?.frontFans ?? (H >= 460 ? 3 : 2);
     const radius = Math.min(56, (H - 156) / (count * 2.16), (W / 2 - 18) / 1.08);
     const half = radius * 1.08;
     const y0 = L.shroudTopMm + 14 + half, y1 = H - 20 - half;
@@ -464,7 +492,7 @@ export function fanPlacements(model, L) {
         [0, yStart + step * i, D / 2 - 24], 'z', 22));
   }
   // Trasero: desplazado hacia el cristal para no solapar el bloque E/S.
-  {
+  if (P.case) {
     const radius = Math.min(53, (W / 2 - 18) / 1.08);
     const x = Math.max(-W / 2 + 12 + radius * 1.08,
       Math.min(10, L.boardFaceXMm - 33 - radius * 1.08));
@@ -476,7 +504,7 @@ export function fanPlacements(model, L) {
     const thick = P.gpu.dims.thicknessMm ?? 50;
     const count = P.gpu.fansIllustrative ?? 2;
     const radius = Math.min(48, height * .37, len / (count * 2.26));
-    const cx = L.boardFaceXMm - height / 2 + 14;
+    const cx = L.boardFaceXMm - height / 2;
     for (let i = 0; i < count; i++)
       fans.push(fanBox('gpu-' + i, 'gpu', radius,
         [cx, L.gpuSlotYMm - thick - 9, L.rearZMmm + 18 + len * (i + .5) / count],
@@ -593,7 +621,7 @@ export function fanObstacleBoxes(model, L) {
   if (P.gpu) {
     const len = P.gpu.dims.lengthMm ?? 260, height = P.gpu.dims.heightMm ?? 125;
     const thick = P.gpu.dims.thicknessMm ?? 50;
-    const cx = L.boardFaceXMm - height / 2 + 14;
+    const cx = L.boardFaceXMm - height / 2;
     boxes.push(box('gpu-body', 'gpu',
       [cx - height / 2 - 5, L.gpuSlotYMm - thick - 20, L.rearZMmm + 12],
       [cx + height / 2, L.gpuSlotYMm + 7, L.rearZMmm + 18 + len]));
@@ -601,8 +629,8 @@ export function fanObstacleBoxes(model, L) {
       const wMm = conn.widthMm;
       const z = conn.centerMm[2];
       boxes.push(box('gpu-connector-' + i, 'gpu',
-        [cx - height / 2 + 10, L.gpuSlotYMm + 5, z - wMm / 2],
-        [cx - height / 2 + 38, L.gpuSlotYMm + 21, z + wMm / 2]));
+        [conn.centerMm[0] - 14, L.gpuSlotYMm + 5, z - wMm / 2],
+        [conn.centerMm[0] + 14, L.gpuSlotYMm + 21, z + wMm / 2]));
     });
   }
   if (P.ram) {
@@ -682,7 +710,7 @@ export function cableGrommets(model, L) {
 // bandeja (canal de pasacables) y longitudinal bajo la gráfica.
 function gpuExit(model, L) {
   const d = model.parts.gpu.dims, D = L.shell.depthMm;
-  return [Math.min(L.boardFaceXMm - (d.heightMm ?? 125) - 3, -78),
+  return [Math.min(L.boardFaceXMm - (d.heightMm ?? 125) - 17, -78),
     clampMm(L.rearZMmm + 18 + (d.lengthMm ?? 260) - 26, -D * .18, D * .26)];
 }
 export function shroudSlots(model, L) {
@@ -1164,7 +1192,7 @@ export function cableObstacles(model, L) {
     for (const panel of shroudPanels(model, L)) solids.push({ ...panel, id: 'shroud' });
     box('floor', [0, 9, 0], [W, 18, D]);
     box('tray', [W / 2 - 8, H / 2, 0], [16, H, D]);
-    if (P.case.driveBays35 > 0) box('bay', [10, 56, D / 2 - 110], [W * .6, 74, 120]);
+    if (P.case.driveBays35 > 0) box('bay', [-W * .1, 56, D / 2 - 110], [108, 74, 146]);
   }
   const fans = fanPlacements(model, L).filter(f => P[f.owner]);
   for (const fan of fans) solids.push({ ...fan, id: 'fan:' + fan.id });

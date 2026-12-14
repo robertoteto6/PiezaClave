@@ -119,7 +119,8 @@ export function setupBuilder3d({ getSelection, getPart, getClearances, getChecks
           onLocate: type => onLocateSlot?.(type),
         });
         status.textContent = 'Vista 3D sincronizada con tu montaje. Representación orientativa: no garantiza compatibilidad.';
-        mount.querySelector('.b3d-stage')?.focus({ preventScroll: true });
+        if (layout?.dataset.mobileTab !== 'parts' && document.activeElement !== tab3d)
+          mount.querySelector('.b3d-stage')?.focus({ preventScroll: true });
         return true;
       } catch (error) {
         panel.dataset.open = 'false';
@@ -160,8 +161,17 @@ export function setupBuilder3d({ getSelection, getPart, getClearances, getChecks
     if (layout) layout.dataset.mobileTab = tab;
     tabParts?.setAttribute('aria-selected', String(tab === 'parts'));
     tab3d?.setAttribute('aria-selected', String(tab === '3d'));
+    tabParts?.setAttribute('tabindex', tab === 'parts' ? '0' : '-1');
+    tab3d?.setAttribute('tabindex', tab === '3d' ? '0' : '-1');
     if (tab === '3d') void open();
   }
+  for (const tab of [tabParts, tab3d]) tab?.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? tabParts : event.key === 'End' ? tab3d : tab === tabParts ? tab3d : tabParts;
+    setMobileTab(next === tab3d ? '3d' : 'parts');
+    next?.focus();
+  });
   tabParts?.addEventListener('click', () => setMobileTab('parts'));
   tab3d?.addEventListener('click', () => setMobileTab('3d'));
 

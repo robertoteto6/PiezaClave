@@ -17,3 +17,10 @@ La primera preview de Cloudflare estaba verde. GitHub Actions no inició el trab
 ## Reanudación
 
 Continuar con geometría, materiales y rendimiento. Comprobar la rama PCM-013 por GitHub al cerrar los bloques. No se encontró todavía al integrar el cableado. Presupuesto adicional de 0 €.
+## 2 · Escena y navegación
+
+Cloudflare confirmó 96f6445 en https://f87668c0.piezaclave.pages.dev/builder3d/ y se cargó en Chrome. Sin rama pública de intercambio PCM-013 en este checkpoint.
+
+La escena usa geometría instanciada por pieza, aspas contenidas en el aro, filtro superior abierto, detalles de PCB, RAM, torre, GPU y un entorno PMREM recuperable. La selección de Interior oculta el lateral y centra la cámara. Las etiquetas se distribuyen en los márgenes. En el montaje inicial se ofrece el panel de acero retirado. Se corrigió el solape de los ventiladores de GPU con el PCB real detectado en esa configuración. Ver COBERTURA-DIMENSIONAL.md.
+
+En la prueba de 36 cambios rápidos sobre la Intel Iris Xe, la última escena quedó con 728 llamadas, 383 geometrías y 25 texturas. Se recuperó el contexto WebGL y se comprobaron etiquetas hasta 320 px. La prueba integrada con SwiftShader pasó en móvil y escritorio antes de añadir las fichas del fabricante. Pendiente repetir la suite final y comprobar GLB.
