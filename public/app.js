@@ -378,29 +378,70 @@ function setupRealCatalog(){
   const fileUndo=$('#real-file-undo'), fileStatus=$('#real-file-status');
   let previousFileLoad=null;
   const startEmpty=$('#start-empty'), undoEmpty=$('#undo-empty'), confirmStart=$('#start-confirm');
-  let beforeEmpty=null;
-  startEmpty.addEventListener('click',()=>{
+  const summaryTools=$('#real-summary-tools'), summaryClear=$('#real-summary-clear'), summaryUndo=$('#real-summary-undo');
+  const summaryUndoRemove=$('#real-summary-undo-remove');
+  let beforeEmpty=null, emptyTrigger=startEmpty, lastRemoved=null;
+  function syncEmptyActions(filled=Object.values(chosen).filter(id=>id!==emptySlot).length){
+    startEmpty.hidden=!filled;
+    summaryClear.hidden=!filled;
+    undoEmpty.hidden=!beforeEmpty;
+    summaryUndo.hidden=!beforeEmpty;
+    summaryUndoRemove.hidden=!lastRemoved;
+    summaryTools.hidden=!filled&&!beforeEmpty&&!lastRemoved;
+  }
+  function openEmptyConfirm(trigger){
+    emptyTrigger=trigger;
     confirmStart.returnValue='';
     confirmStart.showModal();
-  });
+  }
+  startEmpty.addEventListener('click',()=>openEmptyConfirm(startEmpty));
+  summaryClear.addEventListener('click',()=>openEmptyConfirm(summaryClear));
   confirmStart.addEventListener('close',()=>{
-    if(confirmStart.returnValue!=='empty')return;
+    if(confirmStart.returnValue!=='empty'){
+      emptyTrigger.focus();
+      return;
+    }
     const previous=chosen;
-    if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot]))))return;
+    if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])))){
+      emptyTrigger.focus();
+      return;
+    }
     beforeEmpty=previous;
-    undoEmpty.hidden=false;
+    syncEmptyActions(0);
     $('#real-slot-cpu').focus();
   });
-  undoEmpty.addEventListener('click',()=>{
-    if(beforeEmpty)setSelection(beforeEmpty);
-    startEmpty.focus();
+  function restoreEmpty(trigger){
+    if(!beforeEmpty)return;
+    if(setSelection(beforeEmpty)){
+      syncEmptyActions();
+      trigger.focus();
+    }
+  }
+  undoEmpty.addEventListener('click',()=>restoreEmpty(startEmpty));
+  summaryUndo.addEventListener('click',()=>restoreEmpty(summaryClear));
+  function removeSummaryPart(type){
+    const id=chosen[type];
+    if(id===emptySlot)return;
+    if(!setSelection({...chosen,[type]:emptySlot}))return;
+    lastRemoved={type,id};
+    syncEmptyActions();
+    document.getElementById('real-summary-alternatives-'+type)?.focus();
+  }
+  summaryUndoRemove.addEventListener('click',()=>{
+    if(!lastRemoved)return;
+    const {type,id}=lastRemoved;
+    if(setSelection({...chosen,[type]:id})){
+      syncEmptyActions();
+      document.getElementById('real-summary-remove-'+type)?.focus();
+    }
   });
   function setSelection(next,fromCard=null,fromComparison=false){
     if(!upgrade.allows(next))return false;
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       beforeGaming=null;gameUndo.hidden=true;gameStatus.textContent='';
-      beforeEmpty=null;undoEmpty.hidden=true;
+      beforeEmpty=null;undoEmpty.hidden=true;summaryUndo.hidden=true;
+      lastRemoved=null;summaryUndoRemove.hidden=true;
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       previousSharedLoad=null;
@@ -1597,7 +1638,7 @@ function setupRealCatalog(){
       button.querySelector('.real-preset-current').hidden=!active;
     }
     const filled=Object.values(chosen).filter(id=>id!==emptySlot).length;
-    startEmpty.hidden=!filled;
+    syncEmptyActions(filled);
     const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas':activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado.';
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     if(presetPreview.open)showPresetPreview();
@@ -1645,10 +1686,15 @@ function setupRealCatalog(){
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
       official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
+      const remove=node('button','Quitar pieza','button muted real-summary-remove');
+      remove.type='button';
+      remove.id='real-summary-remove-'+type;
+      remove.setAttribute('aria-label','Quitar '+label+' de mi montaje');
+      remove.addEventListener('click',()=>removeSummaryPart(type));
       actions.append(alternatives,priceAction(part));
       const amazon=amazonAction(part);
       if(amazon)actions.append(amazon);
-      actions.append(official);
+      actions.append(remove,official);
       row.append(info,actions);
       return row;
     }));

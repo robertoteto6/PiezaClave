@@ -59,7 +59,8 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), 'favicon como archivo');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
   const favicon = await read('public/favicon.svg');
-  assert.ok(favicon.includes("M12 3 21 8v8l-9 5-9-5V8z"), 'favicon con la marca del sitio');
+  assert.ok(favicon.includes('<title>PiezaClave</title>'), 'favicon con el logo redondo PC');
+  assert.ok(favicon.includes('data:image/webp;base64,'), 'favicon con la imagen del logo incrustada');
 });
 
 test('los recursos de marca y la página 404 se sirven con su tipo de contenido', async () => {
