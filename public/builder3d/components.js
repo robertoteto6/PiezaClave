@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, cableRoutes, cableGrommets, shroudSlots, boardHeaders } from './adapter.js';
+import { fanPlacements, gpuPowerPorts, cableRoutes, cableGrommets, shroudSlots, boardHeaders } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -637,13 +637,13 @@ function makeGpu(params, L, model, detail) {
   }
   screw(g, [cx + height * .3, topY - 8, rearZ - 10], [Math.PI / 2, 0, 0], 4);
   // Conectores de alimentación documentados, en el borde superior.
-  const conns = params.powerConnectors ?? [];
-  conns.forEach((conn, i) => {
-    const wMm = conn.kind === '12V-2x6' ? 34 : 24;
-    const z = rearZ + 66 + i * (wMm + 8);
-    box(g, [26, 15, wMm], [cx - height / 2 + 24, topY + 13, z], M.plastic(), '', true);
+  const conns = gpuPowerPorts(params, L);
+  conns.forEach(conn => {
+    const wMm = conn.widthMm;
+    const z = conn.centerMm[2];
+    box(g, [26, 15, wMm], conn.centerMm, M.plastic(), '', true);
     box(g, [18, 6, 12], [cx - height / 2 + 24, topY + 23, z], M.dark());
-    if (detail !== 'baja') for (let j = 0; j < (conn.kind === '12V-2x6' ? 6 : 4); j++)
+    if (detail !== 'baja') for (let j = 0; j < (conn.kind === '16-pin' ? 6 : 4); j++)
       box(g, [4, 4, 4], [cx - height / 2 + 16 + (j % 2) * 14, topY + 21, z - wMm / 2 + 6 + Math.floor(j / 2) * 9], M.gold());
   });
   if (detail !== 'baja') {
