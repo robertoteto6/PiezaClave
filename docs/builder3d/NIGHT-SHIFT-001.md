@@ -24,3 +24,9 @@ Cloudflare confirmó 96f6445 en https://f87668c0.piezaclave.pages.dev/builder3d/
 La escena usa geometría instanciada por pieza, aspas contenidas en el aro, filtro superior abierto, detalles de PCB, RAM, torre, GPU y un entorno PMREM recuperable. La selección de Interior oculta el lateral y centra la cámara. Las etiquetas se distribuyen en los márgenes. En el montaje inicial se ofrece el panel de acero retirado. Se corrigió el solape de los ventiladores de GPU con el PCB real detectado en esa configuración. Ver COBERTURA-DIMENSIONAL.md.
 
 En la prueba de 36 cambios rápidos sobre la Intel Iris Xe, la última escena quedó con 728 llamadas, 383 geometrías y 25 texturas. Se recuperó el contexto WebGL y se comprobaron etiquetas hasta 320 px. La prueba integrada con SwiftShader pasó en móvil y escritorio antes de añadir las fichas del fabricante. Pendiente repetir la suite final y comprobar GLB.
+
+## 3 · Intercambio GLB
+
+Cloudflare confirmó 2b49b7d en https://28659964.piezaclave.pages.dev/. Se capturaron el configurador y el modo interior en escritorio y móvil. La referencia PCM-013 no está disponible por GitHub en esta comprobación. Ver HANDOFF-CODEX.md. El cargador rechaza datos no soportados, conserva la jerarquía y comprueba la licencia local y el hash antes de aceptar un modelo. Los ensayos incluyen una carga con ejes transformados y recuperación desde caché. Pasan 40 pruebas del visor.
+
+La exportación de la base común 28c1670 sin el visor falla también en la aserción de favicon externo con LF. La rama experimental mantiene una URL absoluta al favicon en datos estructurados. En main la exportación cambió y el test falla en el logo. No se ha alterado ninguna de esas comprobaciones. Pendiente completar la última pasada, capturas, demo y métricas.

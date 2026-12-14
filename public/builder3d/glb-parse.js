@@ -1,117 +1,116 @@
-// Parser GLB mínimo y puro (sin Three.js), testeable en Node.
-// Soporta el subconjunto del contrato Media Studio (docs/builder3d/
-// contrato-media-studio.md): mallas con POSITION/NORMAL, índices, color base
-// PBR y nodos con traslación/rotación/escala. Todo lo demás (animaciones,
-// skins, texturas externas, compresión Draco/Meshopt) se rechaza con error
-// y el visor cae al modelo procedural: nunca rompe el configurador.
-
-const COMPONENT_TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
-const TYPE_SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+// Subconjunto autocontenido glTF 2.0. No resuelve referencias ni ejecuta
+// decodificadores externos. Los límites se aplican antes de asignar memoria.
+export const MAX_BYTES = 3_000_000;
+const TYPES = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+const integer = n => Number.isSafeInteger(n) && n >= 0;
+const vector = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
+function requireGlb(ok, reason) {
+  if (!ok) throw new Error(reason);
+}
 
 export function parseGlb(buffer) {
   const view = new DataView(buffer);
-  if (buffer.byteLength < 20 || view.getUint32(0, true) !== 0x46546c67) throw new Error('No es un GLB (magic)');
-  const version = view.getUint32(4, true);
-  if (version !== 2) throw new Error('GLB versión no soportada: ' + version);
-  let offset = 12, json = null, bin = null;
-  while (offset + 8 <= buffer.byteLength) {
-    const length = view.getUint32(offset, true);
-    const type = view.getUint32(offset + 4, true);
-    const chunk = buffer.slice(offset + 8, offset + 8 + length);
-    if (type === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(chunk));
-    else if (type === 0x004e4942) bin = chunk;
-    offset += 8 + length;
+  const u32 = offset => view.getUint32(offset, true);
+  requireGlb(buffer.byteLength >= 28 && u32(0) === 0x46546c67, 'No es un GLB');
+  requireGlb(u32(4) === 2 && u32(8) === buffer.byteLength && buffer.byteLength <= MAX_BYTES, 'Cabecera GLB inválida');
+  const end = 20 + u32(12);
+  requireGlb(end % 4 === 0 && end <= 512_020 && end + 8 <= buffer.byteLength &&
+    u32(16) === 0x4e4f534a && u32(end + 4) === 0x004e4942 &&
+    u32(end) % 4 === 0 && end + 8 + u32(end) === buffer.byteLength, 'Chunks GLB inválidos');
+  const json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(buffer, 20, end - 20)));
+  const binStart = end + 8, binLength = json.buffers?.[0]?.byteLength;
+  requireGlb(json.asset?.version === '2.0' && json.buffers?.length === 1 && !('uri' in json.buffers[0]) &&
+    integer(binLength) && binLength <= u32(end) && u32(end) - binLength < 4, 'Buffer externo o inválido');
+  for (const key of ['animations','skins','textures','images','extensionsUsed','extensionsRequired','cameras']) {
+    requireGlb(!json[key]?.length, 'GLB no soportado: ' + key);
   }
-  if (!json) throw new Error('GLB sin chunk JSON');
-  if (json.extensionsRequired?.length) throw new Error('GLB con extensiones requeridas no soportadas: ' + json.extensionsRequired.join(', '));
-  if (!bin && (json.buffers?.[0]?.byteLength ?? 0) > 0) throw new Error('GLB sin buffer binario');
-
-  function accessor(index) {
+  requireGlb(!json.extensions && json.nodes?.length <= 512 && (json.materials?.length ?? 0) <= 64, 'Presupuesto de nodos o materiales');
+  let decoded = 0, triangles = 0;
+  function accessor(index, scalar = false) {
     const acc = json.accessors?.[index];
-    if (!acc) throw new Error('Accessor inexistente: ' + index);
-    const bufferView = json.bufferViews?.[acc.bufferView];
-    if (!bufferView || (bufferView.buffer ?? 0) !== 0) throw new Error('BufferView no soportada');
-    const ArrayType = COMPONENT_TYPES[acc.componentType];
-    const size = TYPE_SIZES[acc.type];
-    if (!ArrayType || !size) throw new Error('Accessor no soportado');
-    const start = (bufferView.byteOffset ?? 0) + (acc.byteOffset ?? 0);
-    const stride = bufferView.byteStride;
-    const count = acc.count;
-    if (!stride || stride === ArrayType.BYTES_PER_ELEMENT * size) {
-      return { array: new ArrayType(bin, start, count * size), itemSize: size, count };
+    requireGlb(integer(index) && acc && !acc.sparse && !acc.normalized && !acc.extensions &&
+      (scalar ? acc.type === 'SCALAR' && [5121,5123,5125].includes(acc.componentType)
+        : acc.type === 'VEC3' && acc.componentType === 5126), 'Accessor no soportado');
+    const data = json.bufferViews?.[acc.bufferView];
+    requireGlb(data?.buffer === 0 && !data.extensions, 'BufferView no soportada');
+    const ArrayType = TYPES[acc.componentType], size = scalar ? 1 : 3;
+    const bytes = ArrayType.BYTES_PER_ELEMENT, elem = size * bytes;
+    const start = data.byteOffset ?? 0, offset = acc.byteOffset ?? 0, count = acc.count, stride = data.byteStride ?? elem;
+    requireGlb([start, offset, count, stride, data.byteLength].every(integer) && count > 0 && count <= 360000 &&
+      start + data.byteLength <= binLength && stride >= elem && stride <= 252 && stride % bytes === 0 &&
+      (start + offset) % bytes === 0 && offset + (count - 1) * stride + elem <= data.byteLength, 'Accessor fuera de rango');
+    decoded += count * elem;
+    requireGlb(decoded <= 12_000_000, 'Presupuesto de atributos');
+    const first = binStart + start + offset;
+    const array = stride === elem ? new ArrayType(buffer, first, count * size) : new ArrayType(count * size);
+    if (stride !== elem) {
+      for (let i = 0; i < count; i++) array.set(new ArrayType(buffer, first + i * stride, size), i * size);
     }
-    const out = new ArrayType(count * size);
-    const source = new Uint8Array(bin);
-    const bytes = new Uint8Array(out.buffer);
-    const itemBytes = ArrayType.BYTES_PER_ELEMENT * size;
-    for (let i = 0; i < count; i++) {
-      bytes.set(source.subarray(start + i * stride, start + i * stride + itemBytes), i * itemBytes);
-    }
-    return { array: out, itemSize: size, count };
+    requireGlb(scalar || array.every(Number.isFinite), 'Atributo no finito');
+    return { array, itemSize: size, count };
   }
 
-  const materials = (json.materials ?? []).map(material => {
-    const pbr = material.pbrMetallicRoughness ?? {};
-    return {
-      name: material.name ?? '',
-      baseColor: pbr.baseColorFactor ?? [1, 1, 1, 1],
-      metallic: pbr.metallicFactor ?? 1,
-      roughness: pbr.roughnessFactor ?? 1,
-      emissive: material.emissiveFactor ?? [0, 0, 0],
-      hasTexture: Boolean(pbr.baseColorTexture),
-    };
+  const materials = (json.materials ?? []).map(m => {
+    const p = m.pbrMetallicRoughness ?? {};
+    const baseColor = p.baseColorFactor ?? [1,1,1,1], emissive = m.emissiveFactor ?? [0,0,0];
+    const metallic = p.metallicFactor ?? 1, roughness = p.roughnessFactor ?? 1;
+    requireGlb(!m.extensions && !p.extensions && ![...Object.keys(m), ...Object.keys(p)].some(k => k.endsWith('Texture')) &&
+      ['OPAQUE','BLEND'].includes(m.alphaMode ?? 'OPAQUE') && vector(baseColor, 4) && vector(emissive, 3) &&
+      [...baseColor, ...emissive, metallic, roughness].every(v => Number.isFinite(v) && v >= 0 && v <= 1), 'Material PBR inválido');
+    return { name: m.name ?? '', baseColor, metallic, roughness, emissive, blend: m.alphaMode === 'BLEND', doubleSided: m.doubleSided === true };
   });
-
-  const meshes = [];
-  function visitNode(nodeIndex, parent) {
-    const node = json.nodes?.[nodeIndex];
-    if (!node) return;
-    const transform = {
-      translation: add(parent.translation, node.translation ?? [0, 0, 0]),
-      rotation: node.rotation ?? parent.rotation,
-      scale: multiply(parent.scale, node.scale ?? [1, 1, 1]),
-    };
+  const nodes = [], meshes = [], seen = new Set();
+  function visit(index, parent, depth) {
+    const node = json.nodes[index];
+    requireGlb(integer(index) && node && !seen.has(index) && depth <= 32 && !node.extensions && node.skin === undefined &&
+      !node.matrix && node.camera === undefined && !node.weights, 'Jerarquía no soportada');
+    seen.add(index);
+    const translation = node.translation ?? [0,0,0], rotation = node.rotation ?? [0,0,0,1], scale = node.scale ?? [1,1,1];
+    requireGlb(vector(translation, 3) && vector(rotation, 4) && vector(scale, 3) && scale.every(n => n === 1) &&
+      Math.abs(Math.hypot(...rotation) - 1) < .0001, 'Transformación GLB inválida');
+    const transform = { translation, rotation, scale };
+    nodes.push({ index, parent, transform, name: node.name ?? '' });
     if (node.mesh !== undefined) {
       const mesh = json.meshes?.[node.mesh];
-      for (const primitive of mesh?.primitives ?? []) {
-        if ((primitive.mode ?? 4) !== 4) continue;
-        if (primitive.attributes?.POSITION === undefined) continue;
-        meshes.push({
-          name: node.name ?? mesh.name ?? '',
-          positions: accessor(primitive.attributes.POSITION),
-          normals: primitive.attributes.NORMAL !== undefined ? accessor(primitive.attributes.NORMAL) : null,
-          indices: primitive.indices !== undefined ? accessor(primitive.indices) : null,
-          material: primitive.material !== undefined ? materials[primitive.material] : null,
-          transform,
-        });
+      requireGlb(integer(node.mesh) && mesh?.primitives?.length && !mesh.extensions, 'Malla no válida');
+      for (const primitive of mesh.primitives) {
+        requireGlb((primitive.mode ?? 4) === 4 && !primitive.targets && !primitive.extensions &&
+          meshes.length < 40, 'Primitiva no admitida o exceso de llamadas');
+        const positions = accessor(primitive.attributes.POSITION);
+        const normals = primitive.attributes.NORMAL !== undefined ? accessor(primitive.attributes.NORMAL) : null;
+        const indices = primitive.indices !== undefined ? accessor(primitive.indices, true) : null;
+        const count = indices?.count ?? positions.count;
+        triangles += count / 3;
+        requireGlb(count % 3 === 0 && triangles <= 120000 && (!normals || normals.count === positions.count) &&
+          (!indices || indices.array.every(i => i < positions.count)) &&
+          (primitive.material === undefined || integer(primitive.material) && materials[primitive.material]), 'Triángulos, índices o material inválidos');
+        meshes.push({ node: index, name: node.name ?? mesh.name ?? '', positions, normals, indices,
+          material: materials[primitive.material] ?? null, transform });
       }
     }
-    for (const child of node.children ?? []) visitNode(child, transform);
+    for (const child of node.children ?? []) visit(child, index, depth + 1);
   }
-  const identity = { translation: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1] };
-  const scene = json.scenes?.[json.scene ?? 0];
-  for (const nodeIndex of scene?.nodes ?? []) visitNode(nodeIndex, identity);
-  if (!meshes.length) throw new Error('GLB sin mallas utilizables');
-  return { json, meshes, materials, extras: json.extras ?? {} };
+  for (const root of json.scenes?.[json.scene ?? 0]?.nodes ?? []) visit(root, null, 0);
+  requireGlb(meshes.length > 0, 'GLB sin mallas utilizables');
+  return { json, nodes, meshes, triangles, materials, extras: json.asset.extras ?? json.extras ?? {} };
 }
-const add = (a, b) => a.map((value, i) => value + b[i]);
-const multiply = (a, b) => a.map((value, i) => value * b[i]);
 
-// Valida los metadatos del contrato (extras.piezaclave) antes de aceptar un
-// GLB como representación exacta: licencia comercial verificada, categoría,
-// dimensiones en mm y ancla. Sin esto, el visor usa el procedural.
+// Lectura del esquema anterior para diagnóstico. La admisión en producción
+// exige además el contrato vigente, hash y registro local de derechos.
 export function validateGlbContract(parsed, expectedType) {
   const meta = parsed?.extras?.piezaclave;
   const errors = [];
   if (!meta) errors.push('sin extras.piezaclave');
   else {
-    if (meta.category !== expectedType) errors.push('categoría distinta: ' + meta.category);
-    if (meta.license?.commercialUse !== true || !meta.license?.name) errors.push('licencia comercial no verificada');
-    const dims = meta.dimensionsMm ?? {};
-    if (![dims.width, dims.height, dims.depth].every(value => Number.isFinite(value) && value > 0)) {
-      errors.push('dimensionsMm incompletas');
-    }
-    if (meta.units !== 'mm') errors.push('units debe ser "mm"');
+    if (meta.category !== expectedType) errors.push('categoría distinta');
+    const modern = meta.schema === 1;
+    const license = meta.license;
+    if (!(license?.commercialUse === true && license.name) &&
+        !(modern && typeof license === 'string' && license.trim())) errors.push('licencia incompleta');
+    const d = modern ? meta.dimensions_mm : meta.dimensionsMm;
+    const dims = modern && meta.category === 'gpu' ? [d?.length, d?.height, d?.thickness] : [d?.width, d?.height, d?.depth];
+    if (!dims.every(v => Number.isFinite(v) && v > 0)) errors.push('dimensiones incompletas');
+    if (!modern && meta.units !== 'mm') errors.push('units debe ser mm');
   }
-  return { ok: errors.length === 0, errors, meta: meta ?? null };
+  return { ok: !errors.length, errors, meta: meta ?? null };
 }

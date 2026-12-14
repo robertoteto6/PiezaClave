@@ -238,7 +238,7 @@ export function createViewer(container, options = {}) {
   let camTween = null, lastInteract = 0;
   const entering = new Map(), leaving = new Map();
   const ENTER_MS = reducedMotion ? 0 : 560, LEAVE_MS = reducedMotion ? 0 : 280;
-  const glbTokens = new Map();
+  const glbTokens = new Map(), glbRequests = new Map();
 
   const detailLevel = () => prefs.quality === 'baja' ? 'baja' : 'alta';
 
@@ -414,6 +414,7 @@ export function createViewer(container, options = {}) {
       const fidelity = selectedObj?.userData.fidelity ?? params.fidelity;
       info.append(el('p', 'b3d-fidelity', FIDELITY_LABELS[fidelity] ?? fidelity));
       if (params.verified.length) info.append(el('p', 'b3d-verified', 'Documentado: ' + params.verified.join(' · ')));
+      if (selectedObj?.userData.disclaimer) info.append(el('p', 'b3d-generic', selectedObj.userData.disclaimer));
       if (params.source3d) {
         const link = el('a', 'b3d-source', 'Ficha del fabricante');
         link.href = params.source3d; link.target = '_blank'; link.rel = 'noopener noreferrer';
@@ -611,8 +612,11 @@ export function createViewer(container, options = {}) {
     const params = model.parts[type];
     const token = (glbTokens.get(type) ?? 0) + 1;
     glbTokens.set(type, token);
-    if (params) {
-      tryLoadGlb(params).then(glbGroup => {
+    glbRequests.get(type)?.abort();
+    if (params?.type === 'gpu') {
+      const request = new AbortController();
+      glbRequests.set(type, request);
+      tryLoadGlb(params, { layout, signal: request.signal }).then(glbGroup => {
         if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
           if (glbGroup) disposeObject(glbGroup);
           return;
@@ -864,6 +868,8 @@ export function createViewer(container, options = {}) {
     destroyed = true;
     cancelAnimationFrame(raf);
     abort.abort();
+    for (const request of glbRequests.values()) request.abort();
+    glbRequests.clear();
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     clearHighlight();

@@ -1,0 +1,28 @@
+# Handoff de Night Shift 001 para PCM-013
+
+La rama de destino es `preview/pc-builder-3d` de robertoteto6/PiezaClave, PR 341. Solo se consulta `codex/pcm-013-shared-assets` de GABIDUCHE/piezaclave-media-studio por GitHub. El último sondeo de este bloque no devolvió referencia. No se han importado activos de PCM-013 ni se ha probado su geometría de producción. El registro queda vacío. Se comprobó el cargador con GLB mínimos construidos en memoria.
+
+## Qué enviar primero
+
+1. GPU dual de prueba con dos rotores independientes, bracket, borde PCIe, una toma de 16 pines y el origen de §5.2 del contrato. Una variante genérica debe identificarse como tal. La referencia usada para contrastar escala en el montaje inicial mide 249 × 126 × 50,6 mm. No se estira la malla para conseguir estas cotas.
+2. GPU triple y ventilador de caja de 120 mm por separado. Tras la GPU se priorizan RAM y AIO con pivotes y racores.
+3. Chasis con paneles individuales, coordenadas de la bandeja, aberturas, límites de exclusión y anclajes. El adaptador de caja no está habilitado. Un GLB con cristal en +X necesita reexportación en origen para el visor con lateral en −X si conserva frontal +Z y vertical +Y. Una rotación sola no cambia la paridad de la base.
+
+Entregar `docs/PCM-013/HANDOFF-MUSE.md`, `assets/shared3d/manifest.json`, fichero GLB, SHA-256, fuente, commit generador, licencia y evidencia de uso comercial y redistribución web. Ningún enlace a una ruta local.
+
+## Subconjunto comprobado
+
+- GLB 2.0 autocontenido, binario en metros, JSON hasta 512 kB y un BIN. Triángulos, posiciones y normales float32, índices uint8, uint16 o uint32. Se permite intercalado válido. PBR por factores de color, emisión, metal, rugosidad, caras dobles, opaco y mezcla alfa. Jerarquía TRS, escala unitaria y raíz identidad. El padre conserva rotaciones y traslaciones.
+- Presupuesto por GPU de 3 MB, 120 000 triángulos, 40 primitivas, 64 materiales, 512 nodos, 32 niveles y 12 MB de atributos leídos. Objetivo de 60–80 mil triángulos. La caché conserva como máximo tres documentos parseados por hash. Para piezas pequeñas se mantiene el objetivo contractual de 20 mil triángulos, máximo 30 mil, 16 llamadas y 1,5 MB.
+- No se decodifican Meshopt, Draco, KTX2, imágenes, materiales con texturas, matrices, escalas distintas de uno, skins, morph targets, animaciones ni extensiones. Enviar también variante web sin comprimir. Antes de introducir un decodificador se comprobará la versión de Three.js y el presupuesto con el recurso real.
+- Solo se sustituye una GPU compatible y autorizada. El resto de categorías y los fallos de lectura conservan los generadores. El archivo no se pide hasta activar el visor. Al cambiar de GPU se cancela la petición anterior. El formato heredado en `extras` sirve para diagnóstico y no basta para activar un modelo.
+
+## Unión física y metadatos
+
+Se requiere `asset.extras.piezaclave` con los datos del esquema 1 de §5.7, dimensiones en milímetros, licencia original, ID, versión, procedencia y lista de conectores en metros. Se compara con la entrada verificada de `GLB_REGISTRY` por ID de catálogo, con campos `url` relativa a `./models/`, `sha256`, `id`, `version`, `sourceCommit`, `license`, `commercialUse` y `redistribution`. Solo tras revisión industrial se podrá usar `productReviewed`. Registrar también la ruta estática exacta en la lista permitida del servidor local al incorporar cada modelo.
+
+La base local de la GPU se transforma con X → +Z, Y → −X y Z → −Y. El centro de su volumen coincide con el de la gráfica de la escena. Tolerancia de 1 mm en origen, escala y anclajes. Los nodos `fan_rotor_01` y sucesivos deben tener centro en el eje del buje, cara +Z, y coincidir con la lista de metadatos y el recuento conocido. El giro se aplica al grupo local del rotor.
+
+Se requiere un borde `pcie-16x` en −H/2. Los conectores `16-pin`, `8-pin` y `6-pin` se comparan con `gpuPowerPorts` en la superficie superior. Si un modelo aporta posiciones documentadas diferentes habrá que adaptar conjuntamente la ruta, terminal y obstáculo antes de aceptarlo. No se deduce el subtipo del conector de 16 pines.
+
+Las pruebas negativas cubren offsets, ciclos, índices fuera de rango, NaN, jerarquía, licencias, hash, ejes, pivotes, dimensiones y anclajes. No son errores observados en un archivo de Codex. Ejecutar `node --test test/builder3d-glb.test.js` y comparar con la vista de referencia antes de activar una entrada.
