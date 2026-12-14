@@ -935,8 +935,8 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
   grid-column:1/-1; position:relative; isolation:isolate; overflow:hidden;
   border:1px solid #262848; border-radius:22px;
   padding:clamp(28px,3vw,44px);
-  background:linear-gradient(90deg,#070d14f2 0%,#070d14d9 38%,#070d1466 68%,#070d1480 100%),
-    url("/logo-fondo.svg") center 54% / cover no-repeat #091117;
+  background:radial-gradient(ellipse 42% 105% at 73% 75%,#142960a6,transparent),
+    linear-gradient(110deg,#121f29,#091117 55%,#0b181e);
 }
 .builder-cover::before,.builder-cover::after {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
@@ -946,7 +946,8 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
   background-size:36px 36px; mask-image:linear-gradient(95deg,transparent 19%,black 58%,#0007);
 }
 .builder-cover::after {
-  background:linear-gradient(0deg,#070d14b3,transparent 42%);
+  background:url("/logo-fondo.svg") right center / contain no-repeat;
+  mask-image:linear-gradient(90deg,transparent 40%,black 56%);
 }
 .builder-kicker {
   margin:0 0 12px; display:flex; align-items:center; gap:10px; color:var(--blue);
@@ -1098,6 +1099,10 @@ footer span:first-child { font-weight:800; color:var(--blue); }
   .builder-cover {
     background:linear-gradient(90deg,#070d14f5 0%,#070d14e0 55%,#070d1499 100%),
       url("/logo-fondo.svg") 68% 54% / cover no-repeat #091117;
+  }
+  .builder-cover::after {
+    background:linear-gradient(0deg,#070d14b3,transparent 42%);
+    mask-image:none;
   }
   .builder-cover>* { max-width:59%; }
   .builder-kicker { font-size:.61rem; letter-spacing:.12em; gap:6px; margin-bottom:9px; }
