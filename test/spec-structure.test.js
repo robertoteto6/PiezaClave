@@ -178,11 +178,23 @@ test('la tarjeta muestra solo las filas esenciales y los detalles el resto, con 
       if(dd.textContent==='No aplica')assert.equal(dd.classList.contains('real-spec-missing'),false,reference+' · '+row.querySelector('dt').textContent);
     }
   };
+  const waitFor=async (fn,timeout=2000)=>{
+    const start=Date.now();
+    while(Date.now()-start<timeout){
+      if(fn())return;
+      await new Promise(resolve=>setTimeout(resolve,10));
+    }
+    assert.fail('tiempo de espera agotado esperando al catálogo diferido');
+  };
   for(const [type,reference] of Object.entries(references)){
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-    const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.dataset.reference===reference);
+    let cards=[];
+    await waitFor(()=>{
+      cards=[...document.querySelectorAll('#real-parts .real-card')]
+        .filter(card=>card.dataset.reference===reference);
+      return cards.length===1;
+    });
     assert.equal(cards.length,1,reference);
     const grid=cards[0].querySelector('.real-card-specs > .real-spec-grid');
     assert.ok(grid,reference);

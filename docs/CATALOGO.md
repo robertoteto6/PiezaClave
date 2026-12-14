@@ -93,7 +93,7 @@ Al comparar dos o tres fichas del mismo tipo puedes copiar un enlace con sus ref
 ## Cómo incorporar una referencia
 
 1. Confirma la variante concreta en una fuente del fabricante y registra marca, modelo, referencia, URL HTTPS y una descripción original de sus especificaciones.
-2. Usa un ID estable en `public/real-catalog.js`; no reutilices un ID si cambian la versión o características físicas del modelo. Conserva mm, vatios y formatos normalizados.
+2. Usa un ID estable en `public/real-catalog-core.js` (la fachada `public/real-catalog.js` solo registra los bloques diferidos y reexporta); no reutilices un ID si cambian la versión o características físicas del modelo. Conserva mm, vatios y formatos normalizados.
 3. No rellenes con supuestos parámetros que no aparecen en la ficha. Si un dato no está verificado, no lo utilices para decidir compatibilidad. Verifica los límites bajo condiciones reales (ventilador frontal, orientación, radiador, etc.).
 4. Comprueba los dos montajes de referencia, añade una prueba para cualquier regla nueva y ejecuta `npm run check` y `npm run test:browser`.
 5. No añadas precios, disponibilidad ni comercios con estos datos. Una futura integración debe usar fuentes de comercio autorizadas y registrar precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».

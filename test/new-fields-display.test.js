@@ -16,6 +16,14 @@ function init(context){
   });
   return dom;
 }
+async function waitFor(fn,timeout=2000){
+  const start=Date.now();
+  while(Date.now()-start<timeout){
+    if(fn())return;
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  assert.fail('tiempo de espera agotado esperando al catálogo diferido');
+}
 test('la ficha muestra la lista fija de características con el dato que falta como no especificado',async t=>{
   const dom=init(t);
   localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
@@ -24,12 +32,15 @@ test('la ficha muestra la lista fija de características con el dato que falta c
   const search=q('#real-search');
   const rowsOf=(card,selector)=>new Map([...card.querySelectorAll(selector+' .real-spec-row')]
     .map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]));
-  const specRowsFor=reference=>{
+  const specRowsFor=async reference=>{
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-    const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.dataset.reference.includes(reference));
-    assert.equal(cards.length,1,reference);
+    let cards=[];
+    await waitFor(()=>{
+      cards=[...document.querySelectorAll('#real-parts .real-card')]
+        .filter(card=>card.dataset.reference.includes(reference));
+      return cards.length===1;
+    });
     return {
       card:cards[0],
       cardRows:rowsOf(cards[0],'.real-card-specs > .real-spec-grid'),
@@ -37,20 +48,23 @@ test('la ficha muestra la lista fija de características con el dato que falta c
     };
   };
   // La tarjeta ya no muestra el resumen: solo la tabla de características.
-  const cardForExact=reference=>{
+  const cardForExact=async reference=>{
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-    const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.dataset.reference===reference);
-    assert.equal(cards.length,1,reference);
+    let cards=[];
+    await waitFor(()=>{
+      cards=[...document.querySelectorAll('#real-parts .real-card')]
+        .filter(card=>card.dataset.reference===reference);
+      return cards.length===1;
+    });
     return cards[0];
   };
   for(const reference of ['CS-HYTE-Y60-WW','DUAL-RTX5070-O12G','W-3275']){
-    const card=cardForExact(reference);
+    const card=await cardForExact(reference);
     assert.equal(card.querySelector('.real-card-specs > p'),null,reference);
     assert.ok(card.querySelector('.real-spec-grid'),reference);
   }
-  const gpu=cardForExact('DUAL-RTX5070-O12G');
+  const gpu=await cardForExact('DUAL-RTX5070-O12G');
   assert.equal(rowsOf(gpu,'.real-card-specs > .real-spec-grid').get('Memoria'),'12 GB GDDR7');
   // La tarjeta solo muestra lo esencial: EAN, PVP y criterio de la potencia van
   // en los detalles desplegables.
@@ -60,22 +74,22 @@ test('la ficha muestra la lista fija de características con el dato que falta c
   assert.equal(gpuCardRows.has('Criterio de esa potencia'),false);
   assert.equal(gpuCardRows.has('Longitud'),false);
   assert.equal(gpu.querySelector('.real-spec-details summary').textContent,'Ver todos los detalles');
-  const y60=specRowsFor('CS-HYTE-Y60-WW');
+  const y60=await specRowsFor('CS-HYTE-Y60-WW');
   assert.match(y60.detailRows.get('PVP oficial de lanzamiento'),/199,99\sUS\$ \(2022\)/);
   assert.equal(y60.detailRows.get('EAN'),'1220000350380');
   assert.match(y60.card.querySelector('.real-spec-details .real-launch-price-note').textContent,/Precio de salida del fabricante, no una oferta actual\./);
   assert.equal(y60.card.querySelector('.real-price-state').textContent,'Sin precio verificado');
-  const fractal=specRowsFor('FD-C-DEF7C-05');
+  const fractal=await specRowsFor('FD-C-DEF7C-05');
   assert.equal(fractal.detailRows.get('EAN'),'7340172702764');
   assert.equal(fractal.detailRows.get('PVP oficial de lanzamiento'),'No especificado');
   assert.equal(fractal.card.querySelector('.real-launch-price-note'),null);
-  const xeon=specRowsFor('W-3275');
+  const xeon=await specRowsFor('W-3275');
   assert.equal(xeon.cardRows.get('TDP'),'205 W');
   assert.equal(xeon.cardRows.get('Núcleos'),'28');
   assert.equal(xeon.cardRows.get('Hilos'),'56');
   assert.equal(xeon.cardRows.get('Frecuencia boost'),'4,6 GHz');
   assert.equal(xeon.detailRows.get('EAN'),'No especificado');
-  const psu=specRowsFor('MPX-A503-AFAG-EG');
+  const psu=await specRowsFor('MPX-A503-AFAG-EG');
   assert.equal(psu.cardRows.get('Eficiencia 80 PLUS'),'80 PLUS Gold');
   assert.equal(psu.cardRows.get('Versión ATX'),'3.1');
   assert.equal(psu.cardRows.get('Modularidad'),'Modular');

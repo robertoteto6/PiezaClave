@@ -65,21 +65,12 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.24">
-  <!-- Módulos de datos de segundo nivel: sin esto el navegador no los
-       descubre hasta descargar y parsear app.js y sus imports directos.
-       fetchpriority=low para no competir con el CSS, la fuente ni la
-       imagen principal; la lista la contrasta test/performance.test.js
-       contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-cpu-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-gpu-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-platform-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-enclosure-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-image-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/gaming-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/gaming-campaigns.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/price-data.js?v=3.24" fetchpriority="low">
-  <script type="module" src="/app.js?v=3.24"></script>
+  <link rel="stylesheet" href="/style.css?v=3.25">
+  <!-- Solo price-data.js va precargado: el catálogo y los benchmarks se
+       cargan de forma diferida desde app.js cuando se necesitan; la lista
+       la contrasta test/performance.test.js contra el grafo de imports real. -->
+  <link rel="modulepreload" href="/price-data.js?v=3.25" fetchpriority="low">
+  <script type="module" src="/app.js?v=3.25"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -878,7 +869,7 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span>PiezaClave</span><span>v3.24 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
+    <footer><span>PiezaClave</span><span>v3.25 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
   </div>
 </body>
 </html>

@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v3.25 - 14 de diciembre de 2026
+
+- Catálogo de carga diferida: la portada arranca con el núcleo y descarga cada bloque (CPU, GPU, plataforma, caja y fotos) cuando se necesita, con hidratación de selecciones, enlaces y guardados.
+- Segunda unidad de almacenamiento opcional, búsqueda rápida global en todo el catálogo, exportación en Markdown y resumen para imprimir/PDF.
+- Avisos físicos de radiador frontal frente a la longitud de la gráfica y de radiador superior frente a la altura de la RAM.
+
 ## v3.24 - 14 de diciembre de 2026
 
 - Sesión SEO: 11 guías nuevas (calidad precio, 1440p, streaming, montar y silencioso), portada con enlazado editorial, suelo de enlazado interno en las fichas, enlaces a benchmarks funcionales, CSS ligero para las páginas estáticas y corrección del EAN de las WD SN770M.

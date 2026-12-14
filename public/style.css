@@ -1600,7 +1600,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .real-quick-badge[data-level="current"]{background:#12273a;border-color:#2f6c9a;color:#a5daff}
 .real-quick-name{font-size:.95rem;color:#f4f7fb;overflow-wrap:anywhere}
 .real-quick-actions{display:flex;flex-wrap:wrap;gap:6px}
-.real-quick-actions .button{min-height:38px;padding:7px 11px;font-size:.82rem}
+.real-quick-actions .button{min-height:44px;padding:7px 11px;font-size:.82rem}
 .real-quick-all{width:100%;margin-top:10px;min-height:42px;text-align:center}
 .real-quick-empty{margin:4px 2px}
 
@@ -1617,7 +1617,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 /* Hoja de impresión limpia para guardar el montaje en PDF */
 @media print{
   :root,body{background:#fff!important;color:#111!important;color-scheme:light}
-  .skip,.top-nav,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,.real-pending-sources,dialog{display:none!important}
+  .skip,.top-nav,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
   .shell{max-width:none;padding:0}
   .masthead{border-bottom:2px solid #111;padding-block:4px;min-height:0}
   .brand-name,.brand-name span,#real-builder-title,h2,h3,h4,strong{color:#111!important}

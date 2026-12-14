@@ -360,7 +360,6 @@ export default [
   miniItxAm5("gigabyte-b650i-ax-r11","Gigabyte","B650I AX (rev. 1.1)","https://www.gigabyte.com/Motherboard/B650I-AX-rev-11/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E",{ean:'4719331859190'}),
   miniItxAm5("gigabyte-b650i-ax-r12","Gigabyte","B650I AX (rev. 1.2)","https://www.gigabyte.com/es/Motherboard/B650I-AX-rev-12/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E",{ean:'4719331859190'}),
   board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2,[],2,{ean:'4711081957881',wifi:'Wi-Fi 6E',nvmeSlots:2}),
-  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],2022,false,undefined,4,[],2,{ean:'4711377010146',wifi:'Wi-Fi 6E',nvmeSlots:2}),
   board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],2022,false,undefined,2,[],2,{ean:'4710483941078',wifi:'Wi-Fi 6E',nvmeSlots:2}),
   // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
   part('asrock-x570-phantom-gaming-itx-tb3','board','ASRock','X570 Phantom Gaming-ITX/TB3','X570 Phantom Gaming-ITX/TB3',

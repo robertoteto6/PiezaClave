@@ -71,11 +71,12 @@ export function buildPower(selection,products){
 
   const modules=spec('ram')?.moduleCount??2;
   const cooling=spec('cooler')?.radiatorClass?10:3;
-  const extraSsd=spec('ssd2')?1:0;
+  const drives=(spec('ssd')?1:0)+(spec('ssd2')?1:0);
+  const extraSsd=drives>1?1:0;
   const gameParts={cpu:Math.round(cpu*0.65),gpu:Math.round(gpu.tdpW*0.9),
-    board:30,ram:modules*3,ssd:5+extraSsd*5,cooler:cooling};
+    board:30,ram:modules*3,ssd:(drives||1)*5,cooler:cooling};
   const gameDC=Object.values(gameParts).reduce((sum,w)=>sum+w,0);
   const idleDC=cpu*0.1+gpu.tdpW*0.05+18+modules+1+extraSsd+cooling/2;
   return {...supply,gameParts,game:Math.round(gameDC/0.9),idle:Math.round(idleDC/0.85),
-    partial:['board','ram','ssd','cooler'].some(type=>!spec(type))||!spec('ram')?.moduleCount};
+    partial:['board','ram','cooler'].some(type=>!spec(type))||!drives||!spec('ram')?.moduleCount};
 }

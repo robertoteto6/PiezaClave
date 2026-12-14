@@ -82,6 +82,14 @@ test('segunda unidad opcional: comprueba ranuras M.2 NVMe, bahías 3,5" y consum
   const p2 = buildPower(twoNvmeTwoSlots, byId);
   assert.equal(p2.gameParts.ssd, p1.gameParts.ssd + 5);
   assert.ok(p2.game > p1.game);
+
+  // Solo segunda unidad: una sola unidad física, sin SSD fantasma
+  const onlySecond = {...realStarter, ssd: emptySlot, [secondaryStorageSlot]: 'samsung-990-pro-2tb'};
+  assert.equal(buildPower(onlySecond, byId).gameParts.ssd, 5);
+
+  // El mismo modelo en los dos huecos se señala como conflicto
+  const duplicated = {...realStarter, [secondaryStorageSlot]: realStarter.ssd};
+  assert.ok(realChecks(duplicated).issues.some(m => /mismo modelo de unidad/.test(m)));
 });
 
 test('exportación Markdown para comunidades y texto con 2.ª unidad', () => {
