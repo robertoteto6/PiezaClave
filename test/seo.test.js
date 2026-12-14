@@ -62,8 +62,10 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(favicon.includes('data:image/webp;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC sin fondo');
   const logo = await read('public/logo.svg');
   assert.ok(logo.includes('data:image/webp;base64,') && !logo.includes('M12 3 21 8'), 'logo con el monograma PC sin fondo');
+  const wordmark = await read('public/logo-wordmark.svg');
+  assert.ok(wordmark.includes('data:image/webp;base64,'), 'wordmark sin fondo');
   assert.ok(markup.includes('/logo.svg?v=real2'), 'monograma real en cabecera');
-  assert.ok(markup.includes('/logo-wordmark.svg?v=real1'), 'wordmark real en cabecera');
+  assert.ok(markup.includes('/logo-wordmark.svg?v=real2'), 'wordmark real en cabecera');
   assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
 });
 
