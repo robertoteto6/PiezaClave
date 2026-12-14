@@ -690,6 +690,12 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-disclosure-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:5px}
 details[open]>.real-disclosure-toggle{border-block-end:1px solid var(--line)}
 details[open]>.real-disclosure-toggle .real-disclosure-chevron{transform:rotate(180deg);color:var(--blue)}
+.real-summary-tools{display:grid;gap:8px;margin-block-start:8px}
+.real-summary-tools[hidden]{display:none}
+.real-summary-tools .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-inline-size:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.real-summary-tools svg{inline-size:1.1em;block-size:1.1em;flex:none}
+.real-summary-tools .real-summary-clear{color:#ffb59e;background:#2a2026;border-color:#6b4a43}
+.real-summary-tools .real-summary-clear:hover{border-color:#ffb59e;background:#35262d}
 .real-build #real-summary{display:grid;gap:8px;list-style:none;padding:0;margin:8px 0 0}
 .real-summary-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#151e26;font-size:.85rem;line-height:1.32}
 .real-summary-row-photo{grid-template-columns:56px minmax(0,1fr)}
@@ -703,6 +709,8 @@ details[open]>.real-disclosure-toggle .real-disclosure-chevron{transform:rotate(
 .real-summary-actions .button,.real-summary-actions a{min-inline-size:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:start}
 .real-summary-actions .real-summary-alternatives{grid-column:1/-1;color:var(--blue);background:#222b37;border-color:#485f71}
 .real-summary-actions .real-summary-alternatives:hover{border-color:var(--blue);background:#2b3b49}
+.real-summary-actions .real-summary-remove{color:#ffb59e;background:#2a2026;border-color:#6b4a43}
+.real-summary-actions .real-summary-remove:hover{border-color:#ffb59e;background:#35262d}
 .real-summary-actions a{color:var(--blue);display:inline-flex;align-items:center;padding-inline:7px;text-underline-offset:3px}
 @container real-workspace (min-width:49rem){
   @container real-summary-panel (min-width:16rem){

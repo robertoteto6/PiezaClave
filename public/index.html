@@ -675,6 +675,11 @@
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
             <details class="real-summary-panel" id="real-summary-panel">
               <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="real-summary-tools" id="real-summary-tools">
+                <button type="button" class="button muted real-summary-clear" id="real-summary-clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg><span>Borrar piezas y empezar de cero</span></button>
+                <button type="button" class="button muted real-summary-undo" id="real-summary-undo" hidden>Recuperar montaje anterior</button>
+                <button type="button" class="button muted real-summary-undo-remove" id="real-summary-undo-remove" hidden>Recuperar pieza quitada</button>
+              </div>
               <ul id="real-summary" role="list" aria-labelledby="real-summary-title"></ul>
             </details>
             <details class="real-clearances" id="real-clearances">
