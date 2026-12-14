@@ -70,6 +70,22 @@ try {
     assert.equal(await page.locator('#builder3d-mount canvas').count(), 1);
   }
   console.log('escritorio OK ·', await page.locator('.b3d-metrics').textContent());
+  // Montaje vacío: el fantasma de la caja no debe quedarse con los clics
+  // del interior; el centro del lienzo selecciona la pieza fantasma de ahí.
+  await page.click('#builder3d-close');
+  await page.click('#start-empty');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('dialog button[value="empty"]')?.click());
+  await page.waitForTimeout(500);
+  await page.click('#builder3d-open');
+  await page.waitForSelector('#builder3d-mount canvas', {timeout: 30000});
+  await page.waitForTimeout(1500);
+  const stageBox = await page.locator('.b3d-stage').boundingBox();
+  await page.mouse.click(stageBox.x + stageBox.width * .45, stageBox.y + stageBox.height * .45);
+  await page.waitForTimeout(700);
+  const emptyInfo = await page.locator('.b3d-info').textContent();
+  assert.match(emptyInfo, /sin elegir/, 'clic interior en vacío selecciona pieza fantasma: ' + emptyInfo);
+  assert.doesNotMatch(emptyInfo, /^Caja:/, 'el fantasma de caja no intercepta el interior');
   await page.close();
 
   const mobile = await browser.newPage({viewport: {width: 375, height: 780}, hasTouch: true, isMobile: true});

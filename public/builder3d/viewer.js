@@ -568,7 +568,9 @@ export function createViewer(container, options = {}) {
     home.spherical.radius = fitRadius;
     home.target.set(0, layout.shell.heightMm / 2000, 0);
     if (!previous) {
-      spherical.radius = fitRadius;
+      // Reabrir con la explosionada guardada: mismo alejamiento que aplica
+      // setExploded, para no entrar con el conjunto recortado.
+      spherical.radius = fitRadius * (explodeTarget > .5 ? 1.32 : 1);
       target.copy(home.target);
       applyCamera();
     }
@@ -638,9 +640,13 @@ export function createViewer(container, options = {}) {
     raycaster.setFromCamera(pointer, camera);
     // Solo piezas: el cableado ya no es interactivo y cualquier impacto
     // sin componentId (bordes, fantasmas decorativos) se salta a la pieza
-    // que haya detrás en vez de bloquear la selección.
+    // que haya detrás en vez de bloquear la selección. Se salta también el
+    // fantasma de «caja sin elegir»: su cara frontal envolvía todo el
+    // interior y se quedaba con cualquier clic en un montaje vacío.
     const hit = raycaster.intersectObjects([...parts.values()], true)
-      .find(item => item.object.userData.componentId && item.object.name !== 'glass' && item.object.visible && item.object.name !== 'edge');
+      .find(item => item.object.userData.componentId && item.object.name !== 'glass'
+        && item.object.visible && item.object.name !== 'edge'
+        && !(item.object.name === 'ghost' && item.object.userData.componentId === 'case'));
     return hit ? hit.object.userData.componentId : null;
   }
   let lastHover = 0;
