@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -40,7 +40,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -49,7 +49,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
   const outDir = pathToFileURL(dir + '/');
   const pages = await generateStatic({outDir, today: '2026-12-12', version: '3.11'});
-  assert.equal(pages, 8 + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + realProducts.length);
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
   // Listado completo por marca más los destacados editoriales, que se repiten a propósito.
@@ -59,9 +59,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 10, '8 directorios de categoría, el sitemap y las redirecciones');
+  assert.equal(entries.length, 11, '8 categorías, guías, sitemap y redirecciones');
   assert.ok(categoryPath('gpu') === '/tarjetas-graficas/');
 });
 
@@ -211,4 +211,60 @@ test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async
     const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
     assert.ok(meta.length <= 155, type + ': meta ' + meta.length);
   }
+});
+
+test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres y no hay duplicados', async () => {
+  const {partTitle, duplicatedTitleIds} = await import('../scripts/generate-static.mjs');
+  const duplicated = duplicatedTitleIds(realProducts);
+  const titles = realProducts.map((part) => partTitle(part, {disambiguate: duplicated.has(part.id)}));
+  assert.equal(new Set(titles).size, titles.length, '0 títulos duplicados tras el recorte');
+  for (const title of titles) {
+    if (title.endsWith(' | PiezaClave')) {
+      assert.ok(title.length <= 60, 'con sufijo cabe: ' + title);
+    } else {
+      assert.ok((title + ' | PiezaClave').length > 60, 'sin sufijo solo si no cabía: ' + title);
+    }
+  }
+});
+
+test('las guías por presupuesto usan piezas reales, sin precios y con FAQ', async () => {
+  const {guidePage, guidesIndexPage, guidePath} = await import('../scripts/generate-static.mjs');
+  assert.equal(budgetGuides.length, 3);
+  for (const guide of budgetGuides) {
+    const html = guidePage(guide, realProducts, '3.11');
+    assert.ok(html.includes('orientativo'), guide.slug + ': presupuesto orientativo declarado');
+    assert.ok(html.includes('href="/#catalogo-real"'), guide.slug + ': CTA al configurador');
+    for (const [id] of guide.parts) {
+      const part = realProducts.find((item) => item.id === id);
+      assert.ok(part, guide.slug + ': pieza existe ' + id);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), guide.slug + ': enlace a ' + id);
+    }
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    assert.ok(parsed.find((item) => item['@type'] === 'FAQPage'), guide.slug + ': FAQPage');
+    const list = parsed.find((item) => item['@type'] === 'ItemList');
+    assert.equal(list.itemListElement.length, guide.parts.length);
+    assert.ok(!JSON.stringify(parsed).includes('offers'), guide.slug + ': sin ofertas inventadas');
+    const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    assert.ok(meta.length <= 155, guide.slug + ': meta ' + meta.length);
+    assert.ok(sitemapXml(realProducts, '2026-12-12').includes('<loc>https://piezaclavepc.es' + guidePath(guide) + '</loc>'));
+  }
+  const index = guidesIndexPage('3.11');
+  for (const guide of budgetGuides) assert.ok(index.includes('href="' + guidePath(guide) + '"'), guide.slug);
+});
+
+test('los títulos de categoría apuntan a la búsqueda grande y caben en 60 caracteres', async () => {
+  const {categoryPage} = await import('../scripts/generate-static.mjs');
+  const titles = new Set();
+  for (const [type] of categoryPages) {
+    const html = categoryPage(type, realProducts.filter((part) => part.type === type), '3.11');
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(title.length <= 60, type + ': ' + title.length + ' ' + title);
+    assert.ok(title.endsWith(' | PiezaClave'), type);
+    titles.add(title);
+  }
+  assert.equal(titles.size, 8);
+  const gpu = categoryPage('gpu', realProducts.filter((part) => part.type === 'gpu'), '3.11');
+  assert.ok(gpu.includes('<title>Tarjetas gráficas'));
+  const board = categoryPage('board', realProducts.filter((part) => part.type === 'board'), '3.11');
+  assert.ok(board.includes('<title>Placas base'));
 });

@@ -143,7 +143,7 @@ ${JSON.stringify(jsonLd, null, 2).replaceAll('<', '\\u003c')}
 function foot(version) {
   const nav = categoryPages
     .map(([type, plural]) => `<a href="${categoryPath(type)}">${plural}</a>`)
-    .join('');
+    .join('') + '<a href="/guias/">Guías de montaje</a>';
   return `    <nav class="category-nav" aria-label="Categorías del catálogo">${nav}</nav>
     <footer><span>PiezaClave</span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
@@ -193,14 +193,23 @@ export function metaDescription(text, max = 155) {
   return cut + '…';
 }
 
+// Título de ficha: el sufijo de marca solo se mantiene si el título completo
+// cabe en ~60 caracteres; en fichas de nombre largo se recorta para que
+// Google no trunque el modelo, que es lo que busca el usuario.
+export function partTitle(part, {disambiguate = false} = {}) {
+  const base = disambiguate
+    ? `${partName(part)} (${part.reference}) — ${categories[part.type]}`
+    : `${partName(part)} — ${categories[part.type]}`;
+  const withBrand = base + ' | PiezaClave';
+  return withBrand.length <= 60 ? withBrand : base;
+}
+
 export function partPage(part, version, {disambiguate = false, related = []} = {}) {
   const name = partName(part);
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
   const path = partPath(part);
-  const title = disambiguate
-    ? `${name} (${part.reference}) — ${category} | PiezaClave`
-    : `${name} — ${category} | PiezaClave`;
+  const title = partTitle(part, {disambiguate});
   const description = metaDescription(
     `${name} (${part.reference}): especificaciones verificadas. ${part.summary ?? ''} Compáralo y añádelo a tu montaje en PiezaClave.`);
   const jsonLd = {
@@ -255,6 +264,7 @@ ${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partName(
 // son ejemplos del catálogo y se enlazan a su ficha.
 export const categoryEditorial = {
   cpu: {
+    title: 'Procesadores: socket, núcleos y TDP | PiezaClave',
     meta: 'Procesadores AMD e Intel con socket, núcleos, TDP y boost verificados. Aprende qué mirar al elegir CPU y comprueba la compatibilidad en el configurador.',
     intro: [
       'El procesador es el cerebro del PC: ejecuta el sistema, los juegos y las aplicaciones, y condiciona la placa base y la memoria que puedes montar. En PiezaClave cada ficha recoge socket, núcleos e hilos, frecuencia boost y TDP verificados contra la ficha oficial del fabricante.',
@@ -275,6 +285,7 @@ export const categoryEditorial = {
     ],
   },
   gpu: {
+    title: 'Tarjetas gráficas: VRAM y consumo verificados | PiezaClave',
     meta: 'Tarjetas gráficas NVIDIA, AMD e Intel con VRAM, consumo y tamaño verificados. Qué mirar al elegir GPU y benchmarks de gaming documentados en PiezaClave.',
     intro: [
       'La tarjeta gráfica es la pieza que más determina el rendimiento en juegos: renderiza la imagen y su memoria de vídeo (VRAM) guarda texturas y datos de la escena. Cada ficha de PiezaClave recoge chip, VRAM, consumo (TGP), conectores de alimentación y dimensiones verificados.',
@@ -295,6 +306,7 @@ export const categoryEditorial = {
     ],
   },
   board: {
+    title: 'Placas base: socket, chipset y memoria | PiezaClave',
     meta: 'Placas base AM5, AM4, LGA1851 y LGA1700 con chipset, formato y memoria verificados. Qué mirar al elegir placa y compatibilidad en el configurador.',
     intro: [
       'La placa base conecta procesador, memoria, gráfica y almacenamiento, y decide qué puedes ampliar mañana: ranuras M.2, puertos, red y WiFi. Cada ficha recoge socket, chipset, formato, tipo de memoria y conectividad verificados contra la ficha oficial.',
@@ -315,6 +327,7 @@ export const categoryEditorial = {
     ],
   },
   ram: {
+    title: 'Memoria RAM DDR5 y DDR4: velocidad y CL | PiezaClave',
     meta: 'Memoria RAM DDR5 y DDR4 con velocidad, latencia CL y altura verificadas. Cuánta RAM necesitas y qué mirar al elegir en PiezaClave.',
     intro: [
       'La memoria RAM guarda los datos con los que trabaja el procesador en cada momento. Cantidad, velocidad y latencia influyen en la fluidez en juegos y en cuánto puedes tener abierto a la vez. Cada ficha recoge generación DDR, capacidad, velocidad, latencia CL, voltaje y altura del módulo verificados.',
@@ -335,6 +348,7 @@ export const categoryEditorial = {
     ],
   },
   ssd: {
+    title: 'SSD NVMe y SATA: capacidad verificada | PiezaClave',
     meta: 'SSD NVMe Gen4 y Gen5 y SATA con capacidad y formato verificados. Qué mirar al elegir almacenamiento y cómo montar tu PC en PiezaClave.',
     intro: [
       'El almacenamiento SSD guarda sistema, juegos y archivos, y su velocidad se nota en arranques, cargas y en cómo responde el equipo. Cada ficha recoge formato, interfaz, capacidad y, cuando el fabricante los publica, datos de rendimiento verificados.',
@@ -355,6 +369,7 @@ export const categoryEditorial = {
     ],
   },
   psu: {
+    title: 'Fuentes de alimentación: vatios y ATX 3.1 | PiezaClave',
     meta: 'Fuentes de alimentación ATX 3.1 y SFX con vatios, eficiencia 80 PLUS y modularidad verificados. Qué potencia necesitas según tu gráfica.',
     intro: [
       'La fuente convierte la corriente de la pared en la que usan los componentes y protege el equipo ante fallos eléctricos. Cada ficha recoge potencia, certificación de eficiencia, versión ATX, modularidad y formato verificados contra la ficha oficial.',
@@ -375,6 +390,7 @@ export const categoryEditorial = {
     ],
   },
   case: {
+    title: 'Cajas de PC: formato y compatibilidad | PiezaClave',
     meta: 'Cajas ATX, micro-ATX y Mini-ITX con compatibilidad de placa, gráfica y disipador verificada. Qué mirar al elegir caja en PiezaClave.',
     intro: [
       'La caja aloja y ventila todo el equipo: decide qué placa cabe, qué longitud de gráfica admite, qué altura de disipador y qué radiadores puedes montar. Cada ficha recoge formatos admitidos y límites de tamaño verificados contra la ficha oficial.',
@@ -395,6 +411,7 @@ export const categoryEditorial = {
     ],
   },
   cooler: {
+    title: 'Disipadores y refrigeración líquida | PiezaClave',
     meta: 'Disipadores por aire y refrigeración líquida con altura, sockets y TDP verificados. Qué refrigeración necesita tu procesador.',
     intro: [
       'El disipador mantiene el procesador a temperatura segura y en silencio: por aire, con torre y ventiladores, o con refrigeración líquida todo en uno. Cada ficha recoge tipo, altura o tamaño de radiador, sockets compatibles y capacidad térmica cuando el fabricante la declara.',
@@ -435,7 +452,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#catalogo-real">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar.</p>
+        <p>En el <a href="/#catalogo-real">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar. Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto</a>.</p>
       </section>${featuredHtml}
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -460,7 +477,7 @@ function faqLd(type) {
 export function categoryPage(type, parts, version) {
   const plural = pluralByType.get(type);
   const path = categoryPath(type);
-  const title = `${plural} — catálogo verificado | PiezaClave`;
+  const title = categoryEditorial[type]?.title ?? `${plural} — catálogo verificado | PiezaClave`;
   const description = metaDescription(categoryEditorial[type]?.meta
     ?? `${parts.length} ${plural.toLowerCase()} con especificaciones verificadas contra la ficha oficial del fabricante. Compara modelos y monta tu PC en PiezaClave.`);
   const jsonLd = {
@@ -500,12 +517,197 @@ ${sections}
 ` + foot(version);
 }
 
+// Guías de montaje por presupuesto: intención de búsqueda real («pc gaming
+// 1000 euros») que el catálogo por piezas no cubre. Solo componentes reales
+// del catálogo, enlazados a su ficha; el presupuesto es orientativo (los
+// precios de tienda cambian y PiezaClave no publica precios ni stock).
+export const budgetGuides = [
+  {
+    slug: 'pc-gaming-800-euros',
+    budget: '800 €',
+    title: 'PC gaming por 800 €: montaje recomendado | PiezaClave',
+    meta: 'Montaje de PC gaming orientativo por unos 800 € con componentes reales del catálogo: Ryzen 5 5600, RX 9060 XT 16 GB y SSD NVMe de 1 TB, con fichas verificadas.',
+    intro: [
+      'Con unos 800 € de presupuesto orientativo se puede montar un PC gaming muy capaz para jugar a 1080p con ajustes altos y a 1440p en muchos títulos. La clave en este rango es dedicar la mayor parte a la tarjeta gráfica y no gastar de más en placa o caja.',
+      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, y una gráfica con 16 GB de VRAM, que da margen para texturas altas durante años. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
+    ],
+    parts: [
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
+      ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
+      ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; si el presupuesto se estira, 32 GB es la primera mejora.'],
+      ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT con 16 GB de VRAM, el corazón del montaje.'],
+      ['crucial-p3-plus-1tb', 'Almacenamiento', 'SSD NVMe de 1 TB para sistema y biblioteca de juegos.'],
+      ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para esta gráfica y futuras ampliaciones.'],
+      ['fractal-pop-air-solid', 'Caja', 'Torre media con buen flujo de aire y espacio para la gráfica.'],
+    ],
+    faqs: [
+      ['¿Se puede jugar a 1440p con un PC de 800 €?', 'En muchos títulos sí, con ajustes medios-altos y reescalado FSR cuando haga falta. A 1080p este montaje va sobrado en la mayoría de juegos actuales.'],
+      ['¿Por qué AM4 y DDR4 y no AM5?', 'Porque en este presupuesto cada euro cuenta: AM4 y DDR4 dejan más margen para la tarjeta gráfica, que es lo que más se nota jugando. Si prevés actualizar el procesador en pocos años, valora la guía de 1.000 € con AM5.'],
+      ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
+    ],
+  },
+  {
+    slug: 'pc-gaming-1000-euros',
+    budget: '1.000 €',
+    title: 'PC gaming por 1.000 €: montaje recomendado | PiezaClave',
+    meta: 'Montaje de PC gaming orientativo por unos 1.000 €: Ryzen 5 7600, RTX 5060, 32 GB DDR5-6000 CL30 y SSD NVMe, con fichas verificadas y compatibilidad comprobable.',
+    intro: [
+      'En torno a 1.000 € de presupuesto orientativo está el punto dulce del PC gaming: plataforma AM5 actual con DDR5, 32 GB de memoria y una gráfica moderna para 1080p a altas tasas o 1440p con reescalado.',
+      'La plataforma AM5 deja la puerta abierta a procesadores futuros sin cambiar placa ni memoria, y los 32 GB DDR5-6000 CL30 son la referencia gaming actual. Como en el resto de guías, el presupuesto es orientativo: PiezaClave no publica precios ni disponibilidad de tienda.',
+    ],
+    parts: [
+      ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 en AM5, equilibrio entre juego y longevidad de plataforma.'],
+      ['msi-pro-b650m-a-wifi', 'Placa base', 'B650 micro-ATX con WiFi y memoria DDR5.'],
+      ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30, la combinación de referencia para jugar.'],
+      ['asus-5060-dual-oc', 'Tarjeta gráfica', 'RTX 5060 con DLSS, pensada para 1080p y 1440p con reescalado.'],
+      ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB.'],
+      ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W, suficiente para este conjunto con margen.'],
+      ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
+      ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa para el procesador.'],
+    ],
+    faqs: [
+      ['¿RTX 5060 o RX 9060 XT en este presupuesto?', 'La RTX 5060 aporta DLSS y mejor trazado de rayos; la RX 9060 XT de 16 GB ofrece más VRAM. Depende de los juegos y la resolución: compara ambas fichas y los benchmarks documentados antes de decidir.'],
+      ['¿Merece la pena estirarse a 32 GB de RAM?', 'Sí: es el punto dulce actual y evita tirones por falta de memoria con navegador y Discord abiertos mientras juegas.'],
+      ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
+    ],
+  },
+  {
+    slug: 'pc-gaming-1500-euros',
+    budget: '1.500 €',
+    title: 'PC gaming por 1.500 €: montaje recomendado | PiezaClave',
+    meta: 'Montaje de PC gaming orientativo por unos 1.500 €: Ryzen 7 7800X3D, RTX 5070, 32 GB DDR5-6000 CL30 y SSD Gen4 de 2 TB, con fichas verificadas en PiezaClave.',
+    intro: [
+      'Con unos 1.500 € de presupuesto orientativo se monta un PC gaming de gama alta para 1440p con ajustes altos y tasas elevadas, y con capacidad para 4K con reescalado en muchos títulos.',
+      'El procesador X3D con caché 3D apilada es la referencia en gaming y la RTX 5070 aporta DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario.',
+    ],
+    parts: [
+      ['ryzen-7800x3d', 'Procesador', 'Ocho núcleos con caché 3D apilada, pensado específicamente para jugar.'],
+      ['asrock-b850-steel-legend-wifi', 'Placa base', 'B850 ATX con WiFi y ranuras M.2 de sobra para ampliar.'],
+      ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30.'],
+      ['asus-5070-dual-oc', 'Tarjeta gráfica', 'RTX 5070 de 12 GB para 1440p alto y 4K con DLSS.'],
+      ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
+      ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W con margen para la gráfica y el procesador.'],
+      ['nzxt-h5-flow-2024-black', 'Caja', 'Buen flujo de aire y espacio para componentes de gama alta.'],
+      ['noctua-nh-d15-chromax-black', 'Disipador', 'Doble torre de aire, rendimiento y silencio.'],
+    ],
+    faqs: [
+      ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y puede con 4K usando DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
+      ['¿RTX 5070 o RX 9070 XT?', 'La RTX 5070 destaca en DLSS y trazado de rayos; la RX 9070 XT ofrece 16 GB de VRAM y un rendimiento rasterizado muy alto. Revisa los benchmarks documentados por juego antes de elegir.'],
+      ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia, que va aparte.'],
+    ],
+  },
+];
+
+export const guidePath = (guide) => '/guias/' + guide.slug + '/';
+
+function guideFaqLd(guide) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.faqs.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: {'@type': 'Answer', text: a},
+    })),
+  };
+}
+
+export function guidePage(guide, parts, version) {
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const items = guide.parts.map(([id, role, why]) => {
+    const part = byId.get(id);
+    if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
+    return {part, role, why};
+  });
+  const path = guidePath(guide);
+  const description = metaDescription(guide.meta);
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: guide.title.replace(' | PiezaClave', ''),
+      description,
+      inLanguage: 'es',
+      url: site + path,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Componentes del montaje de ' + guide.budget,
+      itemListElement: items.map(({part}, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: partName(part),
+        url: site + partPath(part),
+      })),
+    },
+    breadcrumbLd([['Inicio', '/'], ['Guías de montaje', '/guias/'], ['PC gaming por ' + guide.budget, path]]),
+    guideFaqLd(guide),
+  ];
+  const others = budgetGuides.filter((other) => other.slug !== guide.slug);
+  return head({title: guide.title, description, path, jsonLd, version}) + `    <main class="static-page">
+      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="/guias/">Guías de montaje</a> <span aria-hidden="true">›</span> <span aria-current="page">PC gaming por ${guide.budget}</span></nav>
+      <p class="static-kicker">Guía de montaje</p>
+      <h1>PC gaming por ${guide.budget}: montaje recomendado</h1>
+      <section class="static-editorial">
+${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
+        <h2>Componentes recomendados</h2>
+        <ul>
+${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partName(part))}</a>. ${esc(why)}</li>`).join('\n')}
+        </ul>
+        <p>El presupuesto de ${guide.budget} es orientativo y se refiere solo a la torre: PiezaClave no publica precios ni disponibilidad, y cada tienda marca los suyos. Antes de comprar, monta el equipo en el <a href="/#catalogo-real">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
+      </section>
+      <section class="static-editorial static-faq">
+        <h2>Preguntas frecuentes</h2>
+${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
+      </section>
+      <section class="static-editorial">
+        <h2>Otras guías por presupuesto</h2>
+        <ul class="static-list">
+${others.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${other.budget}</a></li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
+export function guidesIndexPage(version) {
+  const path = '/guias/';
+  const title = 'Guías de montaje de PC gaming por presupuesto | PiezaClave';
+  const description = metaDescription('Montajes de PC gaming recomendados por presupuesto orientativo: 800 €, 1.000 € y 1.500 €, con componentes reales del catálogo y fichas verificadas.');
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: site + path,
+      inLanguage: 'es',
+    },
+    breadcrumbLd([['Inicio', '/'], ['Guías de montaje', path]]),
+  ];
+  return head({title, description, path, jsonLd, version}) + `    <main class="static-page">
+      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">Guías de montaje</span></nav>
+      <h1>Guías de montaje de PC gaming por presupuesto</h1>
+      <section class="static-editorial">
+        <p>Tres montajes recomendados según tu presupuesto orientativo, con componentes reales del catálogo enlazados a su ficha verificada. Los precios los marca cada tienda y cambian a diario; usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#catalogo-real">configurador</a> comprobando la compatibilidad.</p>
+        <ul>
+${budgetGuides.map((guide) => `          <li><a href="${guidePath(guide)}">PC gaming por ${guide.budget}</a>: ${esc(guide.meta.split(':')[1]?.trim().split(',')[0] ?? '')}.</li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
+
 export function sitemapXml(products, today) {
   // La fecha de fichas y categorías es la de revisión del catálogo, no la
   // del despliegue: no afirmar que todo cambió en cada build.
   const urls = [
     [`${site}/`, today, '1.0'],
     ...categoryPages.map(([type]) => [site + categoryPath(type), realCheckedOn, '0.8']),
+    [site + '/guias/', realCheckedOn, '0.9'],
+    ...budgetGuides.map((guide) => [site + guidePath(guide), realCheckedOn, '0.9']),
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6']),
   ];
   const body = urls.map(([loc, lastmod, priority]) =>
@@ -590,6 +792,17 @@ export async function generateStatic({outDir, products = realProducts, today, ve
         partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related}));
       pages++;
     }
+  }
+  const guidesDir = new URL('guias/', outDir);
+  await rm(guidesDir, {recursive: true, force: true});
+  await mkdir(guidesDir, {recursive: true});
+  await writeFile(new URL('index.html', guidesDir), guidesIndexPage(version));
+  pages++;
+  for (const guide of budgetGuides) {
+    const guideDir = new URL(guide.slug + '/', guidesDir);
+    await mkdir(guideDir, {recursive: true});
+    await writeFile(new URL('index.html', guideDir), guidePage(guide, products, version));
+    pages++;
   }
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));
   await writeFile(new URL('_redirects', outDir), redirectsFile(products));
