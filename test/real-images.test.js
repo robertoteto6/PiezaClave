@@ -43,12 +43,20 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
   assert.equal(jsonLd.offers, undefined, 'sin precio ni disponibilidad inventados');
 });
 
-test('la ficha estática sin foto no inventa imagen social', () => {
+test('la ficha estática sin foto usa la imagen social genérica de marca', () => {
+  // Sin foto de producto no se inventa una foto del modelo: se comparte la
+  // tarjeta genérica de PiezaClave (JPEG 1200×630), mejor que ninguna
+  // previsualización. La foto principal de la página sigue sin existir.
   const part = realProducts.find((p) => !p.image);
   const html = partPage(part, '3.14');
-  assert.ok(!html.includes('og:image'), 'sin og:image');
+  assert.ok(html.includes('<meta property="og:image" content="https://piezaclavepc.es/og-image.jpg">'), 'og:image genérica');
+  assert.ok(html.includes('<meta property="og:image:width" content="1200">'), 'dimensiones declaradas');
+  assert.ok(html.includes('<meta name="twitter:image" content="https://piezaclavepc.es/og-image.jpg">'), 'twitter:image genérica');
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'tarjeta grande');
   assert.ok(!html.includes('static-photo'), 'sin foto principal');
-  assert.ok(html.includes('<meta name="twitter:card" content="summary">'), 'tarjeta normal');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
+  assert.equal(jsonLd.image, undefined, 'sin imagen de producto inventada en JSON-LD');
 });
 
 const markup = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');

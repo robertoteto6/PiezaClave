@@ -85,7 +85,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
 test('las rutas heredadas de fichas destacadas redirigen a su URL con categoría', () => {
   const redirects = redirectsFile(realProducts);
   assert.ok(redirects.startsWith('/componentes/ / 301\n'));
-  assert.equal(redirects.trim().split('\n').length, 1 + legacyFeaturedIds.length * 2);
+  assert.equal(redirects.trim().split('\n').length, 2 + legacyFeaturedIds.length * 3);
   for (const id of legacyFeaturedIds) {
     const part = realProducts.find((p) => p.id === id);
     assert.ok(part, id);

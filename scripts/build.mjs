@@ -27,6 +27,7 @@ for(const file of ['favicon.svg','logo.svg','logo-wordmark.svg']){
   const bytes=await readFile(new URL('public/'+file,root));
   brandData[file]='data:image/svg+xml;base64,'+bytes.toString('base64');
 }
+const appleTouchData='data:image/png;base64,'+(await readFile(new URL('public/apple-touch-icon.png',root))).toString('base64');
 const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
@@ -35,6 +36,7 @@ const html=template
   .replaceAll('"/favicon.svg"','"'+brandData['favicon.svg']+'"')
   .replaceAll('"/logo.svg?v=real1"','"'+brandData['logo.svg']+'"')
   .replaceAll('"/logo-wordmark.svg?v=real1"','"'+brandData['logo-wordmark.svg']+'"')
+  .replaceAll('"/apple-touch-icon.png"','"'+appleTouchData+'"')
   .replace(/  <!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
   .replace(/  <link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')

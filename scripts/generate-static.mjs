@@ -20,6 +20,12 @@ const site = 'https://piezaclavepc.es';
 // de páginas referencia estos @id en vez de redefinir la entidad.
 export const organizationId = site + '/#organization';
 export const websiteId = site + '/#website';
+// Imagen social genérica de marca (1200×630): la usan las páginas sin foto
+// de producto (categorías y guías) y las fichas sin foto. Es la misma
+// imagen incrustada en og-piezaclave.svg, extraída como JPEG porque redes
+// y mensajería (Facebook, WhatsApp, Telegram) ignoran el SVG en og:image.
+export const brandSocialImage = site + '/og-image.jpg';
+export const brandSocialImageAlt = 'PiezaClave · piezaclavepc.es';
 const organizationLd = () => ({
   '@type': 'Organization',
   '@id': organizationId,
@@ -85,12 +91,15 @@ export const legacyFeaturedIds = [
 
 export function redirectsFile(products) {
   const byId = new Map(products.map((part) => [part.id, part]));
-  const lines = ['/componentes/ / 301'];
+  const lines = ['/componentes/ / 301', '/componentes/index.html / 301'];
   for (const id of legacyFeaturedIds) {
     const part = byId.get(id);
     if (!part) throw Error('Ficha destacada heredada sin pieza en el catálogo: ' + id);
     lines.push(`/componentes/${id} ${partPath(part)} 301`);
     lines.push(`/componentes/${id}/ ${partPath(part)} 301`);
+    // Las fichas heredadas se servían también como /componentes/<id>.html:
+    // se redirigen igual para que ninguna URL antigua resuelva en duplicado.
+    lines.push(`/componentes/${id}.html ${partPath(part)} 301`);
   }
   return lines.join('\n') + '\n';
 }
@@ -112,6 +121,12 @@ const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 20
 // (eager, fetchpriority=high); sin foto no se abre esa conexión.
 function head({title, description, path, jsonLd, version, image, ogType = 'website'}) {
   const url = site + path;
+  // Sin foto de producto se comparte la imagen genérica de marca: mejor
+  // una tarjeta reconocible que ninguna. Las dimensiones solo se declaran
+  // para esa imagen, cuyas medidas constan; el tamaño de la foto de
+  // producto (CDN de Icecat) no se documenta y no se inventa.
+  const socialImage = image ?? brandSocialImage;
+  const socialImageAlt = image ? title : brandSocialImageAlt;
   return `<!doctype html>
 <html lang="es-ES">
 <head>
@@ -129,19 +144,26 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="${esc(description)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${url}">
   <meta property="og:type" content="${ogType}">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="PiezaClave">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${url}">${image ? `
-  <meta property="og:image" content="${esc(image)}">` : ''}
-  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${esc(socialImage)}">${image ? '' : `
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">`}
+  <meta property="og:image:alt" content="${esc(socialImageAlt)}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">${image ? `
-  <meta name="twitter:image" content="${esc(image)}">` : ''}
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${esc(socialImage)}">
+  <meta name="twitter:image:alt" content="${esc(socialImageAlt)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real1">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>

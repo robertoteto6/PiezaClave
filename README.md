@@ -47,7 +47,7 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 
 ## Directorio de fichas
 
-Las rutas de `/componentes/` se generan desde `public/featured-parts.js` y los datos del catálogo. Para publicar otra referencia, añade su ID a la selección y ejecuta `npm run fichas`. Incluye los HTML generados y el sitemap en el mismo cambio. Conserva los ID publicados para que los enlaces sigan funcionando. La comprobación `npm run check` detecta cambios pendientes de regenerar. El servidor local admite las mismas URL sin extensión que Cloudflare Pages.
+Las fichas públicas viven bajo su categoría (`/procesadores/<id>/`, `/tarjetas-graficas/<id>/`, …) y las genera `scripts/generate-static.mjs` durante el build de Cloudflare Pages a partir del catálogo; lo generado no se commitea. Las rutas heredadas `/componentes/<id>` —también con `.html`, y el índice— redirigen con 301 a la URL de categoría mediante el `_redirects` que genera el mismo script, así que conserva los ID publicados en `legacyFeaturedIds` para que los enlaces antiguos sigan funcionando. El servidor local admite las mismas URL que Cloudflare Pages.
 
 ## Mi presupuesto
 

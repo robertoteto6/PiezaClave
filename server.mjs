@@ -9,7 +9,7 @@ const resources = new Map([
   ['/robots.txt',['robots.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']],
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/logo.svg',['logo.svg','image/svg+xml']],
   ['/logo-wordmark.svg',['logo-wordmark.svg','image/svg+xml']], ['/og-piezaclave.svg',['og-piezaclave.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
-  ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
+  ['/og-image.jpg',['og-image.jpg','image/jpeg']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
   ['/404.html',['404.html','text/html']],
   ...['app','gaming','gaming-data','gaming-campaigns','cpu-gaming','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-cpu-data','real-gpu-data','real-platform-data','real-enclosure-data','real-image-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);

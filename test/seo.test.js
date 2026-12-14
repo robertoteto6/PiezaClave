@@ -13,14 +13,23 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.ok(description, 'meta description');
   assert.ok(description.length >= 120 && description.length <= 155, 'descripción entre 120 y 155 caracteres, sin truncar');
   assert.ok(markup.includes(`<link rel="canonical" href="${site}/">`), 'canonical');
+  assert.ok(markup.includes('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'), 'robots con vista previa amplia');
   assert.ok(markup.includes('<meta property="og:title"'), 'Open Graph');
-  assert.ok(markup.includes('<meta name="twitter:card" content="summary">'), 'Twitter Card');
+  assert.ok(markup.includes('<meta name="twitter:card" content="summary_large_image">'), 'Twitter Card grande');
   const title = markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
   assert.ok(title.length <= 65, 'título sin truncar en resultados: ' + title.length);
   assert.ok(title.startsWith('Configurador de PC gaming'), 'la búsqueda principal abre el título');
   assert.ok(markup.includes(`<meta property="og:title" content="${title}">`), 'og:title = título');
   assert.ok(markup.includes(`<meta name="twitter:title" content="${title}">`), 'twitter:title = título');
   assert.ok(markup.includes(`<meta property="og:description" content="${description}">`), 'og:description = meta');
+  // og:image en JPEG 1200×630: el SVG anterior lo ignoraban Facebook,
+  // WhatsApp y Telegram al compartir el enlace.
+  assert.ok(markup.includes(`<meta property="og:image" content="${site}/og-image.jpg">`), 'og:image JPEG');
+  assert.ok(markup.includes('<meta property="og:image:type" content="image/jpeg">'), 'og:image:type');
+  assert.ok(markup.includes('<meta property="og:image:width" content="1200">'), 'og:image:width');
+  assert.ok(markup.includes('<meta property="og:image:height" content="630">'), 'og:image:height');
+  assert.ok(markup.includes('<meta property="og:image:alt"'), 'og:image:alt');
+  assert.ok(markup.includes(`<meta name="twitter:image" content="${site}/og-image.jpg">`), 'twitter:image = og:image');
   const jsonLd = JSON.parse(markup.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)?.[1] ?? 'null');
   const graph = jsonLd['@graph'];
   assert.ok(Array.isArray(graph), 'JSON-LD con @graph');
@@ -62,7 +71,8 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(favicon.includes('data:image/jpeg;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC real');
   assert.ok(markup.includes('/logo.svg?v=real1'), 'monograma real en cabecera');
   assert.ok(markup.includes('/logo-wordmark.svg?v=real1'), 'wordmark real en cabecera');
-  assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
+  assert.ok(markup.includes('/og-image.jpg'), 'og con la imagen real en JPEG');
+  assert.ok(markup.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), 'apple-touch-icon PNG (iOS ignora el SVG)');
 });
 
 test('los recursos de marca y la página 404 se sirven con su tipo de contenido', async () => {
@@ -71,6 +81,7 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
     const base = `http://127.0.0.1:${server.address().port}`;
     for (const [path, type] of [
       ['/favicon.svg', 'image/svg+xml'], ['/logo.svg', 'image/svg+xml'], ['/logo-wordmark.svg', 'image/svg+xml'], ['/og-piezaclave.svg', 'image/svg+xml'], ['/404.html', 'text/html'],
+      ['/og-image.jpg', 'image/jpeg'], ['/apple-touch-icon.png', 'image/png'], ['/favicon.ico', 'image/x-icon'],
     ]) {
       const res = await fetch(base + path);
       assert.equal(res.status, 200, path);
@@ -91,10 +102,16 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
 test('el sitemap del repo es válido y el completo se genera en el build', async () => {
   // En producción, scripts/generate-static.mjs sobrescribe el sitemap con
   // todas las categorías y fichas; el del repo es el mínimo de reserva.
+  // Ese mínimo apunta a las URL canónicas vigentes: las antiguas de
+  // /componentes/ redirigen con 301 y no deben anunciarse en un sitemap.
   const sitemap = await read('public/sitemap.xml');
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.ok(!sitemap.includes('/componentes/'), 'sin URL heredadas que redirigen');
+  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/']) {
+    assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`), 'sitemap de reserva: ' + path);
+  }
 });
 
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
@@ -129,13 +146,23 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   await generateStatic({outDir: pathToFileURL(dir + '/'), today: '2026-12-12', version: '3.14'});
   const redirects = await readFile(join(dir, '_redirects'), 'utf8');
   assert.ok(redirects.includes('/componentes/ / 301'));
+  assert.ok(redirects.includes('/componentes/index.html / 301'), 'índice heredado con .html');
   for (const id of legacyFeaturedIds) {
     const part = realProducts.find((p) => p.id === id);
     assert.ok(part, id + ' existe en el catálogo');
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
+    assert.ok(redirects.includes('/componentes/' + id + '.html ' + partPagePath(part) + ' 301'), id + ' con .html');
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  // Categorías y guías (sin foto de producto) comparten la imagen genérica
+  // de marca; antes no llevaban og:image y el enlace se compartía sin foto.
+  for (const page of ['tarjetas-graficas/index.html', 'guias/index.html']) {
+    const html = await readFile(join(dir, page), 'utf8');
+    assert.ok(html.includes(`<meta property="og:image" content="${site}/og-image.jpg">`), page + ': og:image de marca');
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), page + ': tarjeta grande');
+    assert.ok(html.includes('max-image-preview:large'), page + ': robots');
+  }
   const serverSource = await read('server.mjs');
   assert.match(serverSource, /\|guias\)/, 'server.mjs reconoce la ruta estática /guias/');
 });
