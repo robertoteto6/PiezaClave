@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, gpuPowerPorts, cableRoutes, cableGrommets, shroudSlots, boardHeaders } from './adapter.js';
+import { fanPlacements, cableRoutes, cableGrommets, shroudSlots, boardHeaders, gpuPowerPorts } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -638,7 +638,7 @@ function makeGpu(params, L, model, detail) {
   screw(g, [cx + height * .3, topY - 8, rearZ - 10], [Math.PI / 2, 0, 0], 4);
   // Conectores de alimentación documentados, en el borde superior.
   const conns = gpuPowerPorts(params, L);
-  conns.forEach(conn => {
+  conns.forEach((conn) => {
     const wMm = conn.widthMm;
     const z = conn.centerMm[2];
     box(g, [26, 15, wMm], conn.centerMm, M.plastic(), '', true);

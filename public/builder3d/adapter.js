@@ -836,15 +836,17 @@ export function cableRoutes(model, L) {
   }
 
   if (psu && P.gpu?.powerConnectors?.length) {
-    // PCIe / 16 pines: emerge de la ranura longitudinal del
-    // cubrefuente, sube pegado a la cara lateral de la gráfica (sin
-    // tocarla) con caída natural y entra por arriba con radio amplio
-    // (clave en 16 pines) y peine junto al conector.
+    // PCIe / 16 pines (tipo exacto no documentado): emerge de la
+    // ranura longitudinal del cubrefuente, sube pegado a la cara
+    // lateral de la gráfica (sin tocarla) con caída natural y entra
+    // por arriba con radio amplio y peine junto al conector. Los
+    // anclajes son los compartidos gpuPowerPorts (carcasa y cable).
     const conns = gpuPowerPorts(P.gpu, L);
     conns.forEach((conn, i) => {
       const wide = conn.kind === '16-pin';
       const wMm = conn.widthMm;
-      const [connX,, connZ] = conn.centerMm;
+      const connZ = conn.centerMm[2];
+      const connX = conn.centerMm[0];
       const riseX = Math.min(gpuFaceX - 17, -76); // libra también el marco de la torre
       const emergeZ = clampMm(gpuEndZ - 26, -D * .18, D * .26);
       const strands = wide ? [[0, 5.4]] : [[-5, 3.1], [5, 3.1]];
