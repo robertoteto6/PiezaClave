@@ -21,11 +21,14 @@ function staticPages() {
     // Todas las guías calidad precio, no solo la primera: así la guía de
     // fuente (y cualquier guía nueva) hereda la guarda de accesibilidad.
     ...Object.fromEntries(valueGuides.map((guide) =>
-      ['guiaCalidadPrecio:' + guide.slug, valueGuidePage(guide, realProducts, '3.23')])),
-    guiaResolucion: resolutionGuidePage(resolutionGuides[0], realProducts, '3.23'),
-    guiaUso: usageGuidePage(usageGuides[0], realProducts, '3.23'),
-    guiaMontaje: howToGuidePage(howToGuides[0], '3.23'),
-    indiceGuias: guidesIndexPage('3.23'),
+      ['guiaCalidadPrecio:' + guide.slug, valueGuidePage(guide, realProducts, '3.24')])),
+    ...Object.fromEntries(resolutionGuides.map((guide) =>
+      ['guiaResolucion:' + guide.slug, resolutionGuidePage(guide, realProducts, '3.24')])),
+    ...Object.fromEntries(usageGuides.map((guide) =>
+      ['guiaUso:' + guide.slug, usageGuidePage(guide, realProducts, '3.24')])),
+    ...Object.fromEntries(howToGuides.map((guide) =>
+      ['guiaMontaje:' + guide.slug, howToGuidePage(guide, '3.24')])),
+    indiceGuias: guidesIndexPage('3.24'),
   };
 }
 

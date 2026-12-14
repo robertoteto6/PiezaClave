@@ -67,7 +67,8 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
     guia: guidePage(budgetGuides[0], realProducts, '3.23'),
     guiaCalidadPrecio: valueGuidePage(valueGuides[0], realProducts, '3.23'),
     guiaResolucion: resolutionGuidePage(resolutionGuides[0], realProducts, '3.23'),
-    guiaUso: usageGuidePage(usageGuides[0], realProducts, '3.23'),
+    ...Object.fromEntries(usageGuides.map((guide) =>
+      ['guiaUso:' + guide.slug, usageGuidePage(guide, realProducts, '3.23')])),
     guiaMontaje: howToGuidePage(howToGuides[0], '3.23'),
     indiceGuias: guidesIndexPage('3.23'),
   };
@@ -84,7 +85,8 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
   // Preconnect solo donde hay foto de Icecat que cargar, y antes de GTM.
   assert.ok(pages.fichaConFoto.includes('<link rel="preconnect" href="https://images.icecat.biz">'), 'preconnect Icecat con foto');
   assert.ok(pages.fichaConFoto.indexOf('rel="preconnect"') < pages.fichaConFoto.indexOf('Google Tag Manager'), 'preconnect antes que GTM');
-  for (const name of ['fichaSinFoto', 'categoria', 'guia', 'guiaCalidadPrecio', 'guiaResolucion', 'guiaUso', 'guiaMontaje', 'indiceGuias']) {
+  for (const name of Object.keys(pages)) {
+    if (name === 'fichaConFoto') continue;
     assert.ok(!pages[name].includes('rel="preconnect"'), name + ': sin preconnect innecesario');
   }
   // La foto principal reserva su hueco (sin CLS) y declara su ancho real de
@@ -170,4 +172,5 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   execFileSync(process.execPath, ['scripts/build.mjs'], {cwd: new URL('../', import.meta.url)});
   const html = await read('dist/PiezaClave.html');
   assert.doesNotMatch(html, /rel="(?:preload|modulepreload|preconnect)"/);
+  assert.ok(!html.includes('Módulos de datos de segundo nivel'), 'sin comentario huérfano de modulepreload');
 });

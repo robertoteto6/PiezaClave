@@ -50,7 +50,6 @@ h2{margin:0;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;color:
 .real-spec-row dd{margin:0;color:#d7e1e9;font-size:.8rem;line-height:1.35;text-align:end;overflow-wrap:anywhere}
 .real-spec-row dd.real-spec-missing{color:#7d93a5;font-style:italic}
 .real-launch-price-note{display:block;margin-top:6px;color:#8fa6b5;font-size:.74rem;line-height:1.35}
-@media(max-width:540px){.real-card-specs{padding:5px}}
 footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:16px 0 24px;border-top:1px solid var(--line);font-size:.77rem;color:var(--sub)}
 footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 @media(max-width:660px){.top-nav{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.1em,100%),1fr))}}
@@ -107,7 +106,7 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .static-list a:hover{color:var(--blue);text-decoration:underline}
 @media(max-width:640px){.static-list{columns:1}}
 .static-editorial{margin-block:18px}
-.static-editorial h2,.static-all{margin:26px 0 8px;font-size:1.15rem}
+.static-editorial h2,.static-related h2,.static-all{margin:26px 0 8px;font-size:1.15rem}
 .static-editorial h3{margin:16px 0 4px;font-size:1rem}
 .static-editorial p,.static-editorial li{color:#d7e1e9;line-height:1.6}
 .static-editorial p{margin:0 0 12px}

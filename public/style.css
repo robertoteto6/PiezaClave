@@ -1352,7 +1352,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-list a:hover{color:var(--blue);text-decoration:underline}
 @media(max-width:640px){.static-list{columns:1}}
 .static-editorial{margin-block:18px}
-.static-editorial h2,.static-all{margin:26px 0 8px;font-size:1.15rem}
+.static-editorial h2,.static-related h2,.static-all{margin:26px 0 8px;font-size:1.15rem}
 .static-editorial h3{margin:16px 0 4px;font-size:1rem}
 .static-editorial p,.static-editorial li{color:#d7e1e9;line-height:1.6}
 .static-editorial p{margin:0 0 12px}

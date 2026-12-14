@@ -630,7 +630,7 @@ export function categoryPage(type, parts, version) {
     name: plural,
     description,
     url: site + path,
-    inLanguage: 'es',
+    inLanguage: 'es-ES',
     isPartOf: {'@id': websiteId},
   };
   const duplicated = duplicatedTitleIds(parts);
@@ -1055,7 +1055,7 @@ export function valueGuidePage(guide, parts, version) {
       '@id': site + path + '#article',
       headline: guide.title.replace(' | PiezaClave', ''),
       description,
-      inLanguage: 'es',
+      inLanguage: 'es-ES',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
       dateModified: guidesUpdatedOn,
@@ -1164,7 +1164,7 @@ export function guidePage(guide, parts, version) {
       '@id': site + path + '#article',
       headline: guide.title.replace(' | PiezaClave', ''),
       description,
-      inLanguage: 'es',
+      inLanguage: 'es-ES',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
       dateModified: guidesUpdatedOn,
@@ -1267,7 +1267,7 @@ export const resolutionGuides = [
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB.'],
           ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para esta gráfica.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y espacio de sobra para la gráfica.'],
-          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa para el procesador.'],
+          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
         ],
       },
       {
@@ -1287,7 +1287,7 @@ export const resolutionGuides = [
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB; si tu biblioteca es amplia, 2 TB evitan desinstalar.'],
           ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, la potencia recomendada para esta gráfica.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
-          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa para el procesador.'],
+          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
         ],
       },
       {
@@ -1336,7 +1336,11 @@ export const usageGuides = [
     slug: 'pc-streaming-gaming',
     criteriaHeading: 'Qué mirar antes de montar para streaming',
     heading: 'PC para streaming y gaming',
-    title: 'PC para streaming y gaming: montajes recomendados',
+    title: 'PC para streaming y gaming: montajes | PiezaClave',
+    benchmarkContext: 'jugando sin emitir y ',
+    extraNote: `        <p>Sobre el codificador: las fichas de PiezaClave no documentan el bloque de codificación de vídeo. Que la RTX 5060 y la RTX 5070 montan un codificador NVENC de 9.ª generación con codificación AV1 consta en las especificaciones oficiales de NVIDIA para la <a href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5060-family/" rel="noopener noreferrer">familia RTX 5060</a> y la <a href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5070-family/" rel="noopener noreferrer">familia RTX 5070</a>; compruébalo ahí o en la documentación del fabricante antes de comprar un modelo concreto.</p>\n`,
+    closingSubject: 'tu uso',
+    closingGuides: ['gpu', 'cpu'],
     summary: 'dos montajes con RTX 5060 y RTX 5070, codificador NVENC con AV1 y 32 GB DDR5 para jugar y emitir a la vez',
     meta: 'PC para streaming y gaming con dos montajes: RTX 5060 y RTX 5070 con NVENC y AV1, 32 GB DDR5 y benchmarks documentados.',
     intro: [
@@ -1371,7 +1375,7 @@ export const usageGuides = [
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema, juegos y grabaciones de directos.'],
           ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para este conjunto.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
-          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa, algo que se agradece con el micrófono abierto.'],
+          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire de 158 mm con ventilador PWM de 120 mm para un procesador de 65 W.'],
         ],
       },
       {
@@ -1408,7 +1412,11 @@ export const usageGuides = [
     slug: 'pc-gaming-silencioso',
     criteriaHeading: 'Qué mirar antes de montar un PC gaming silencioso',
     heading: 'PC gaming silencioso',
-    title: 'PC gaming silencioso: montajes recomendados',
+    title: 'PC gaming silencioso: montajes recomendados | PiezaClave',
+    benchmarkContext: '',
+    extraNote: `        <p>Sobre el ruido: las fichas de PiezaClave no documentan el ruido en dBA de forma sistemática, ni el modo pasivo de la fuente, ni la parada de ventiladores de la gráfica. Esos datos solo valen si los documenta el fabricante del modelo concreto en su documentación oficial; esta guía razona con el TDP, los tamaños y los márgenes que sí constan en ficha y no promete un nivel de ruido para ninguno de los dos montajes.</p>\n`,
+    closingSubject: 'tu prioridad',
+    closingGuides: ['cooler', 'case', 'psu'],
     summary: 'criterios para reducir el ruido —curvas de ventilador, disipador, caja y fuente— y dos montajes razonados por TDP, sin cifras de dBA inventadas',
     meta: 'PC gaming silencioso sin promesas de dBA: criterios de ruido, curvas de ventilador y dos montajes con TDP y tamaños verificados en ficha.',
     intro: [
@@ -1499,7 +1507,7 @@ export function resolutionBenchmark(build, [gameName, settings]) {
 
 const fpsEs = (value) => value.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
-function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchmarkIntro, extraNote = ''}) {
+function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchmarkIntro, extraNote = '', closingSubject = 'tu monitor', closingGuides = ['gpu', 'cpu']}) {
   const byId = new Map(parts.map((part) => [part.id, part]));
   const duplicated = duplicatedTitleIds(parts);
   const builds = guide.builds.map((build) => {
@@ -1528,14 +1536,20 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
   const path = guidePath(guide);
   const description = metaDescription(guide.meta);
   const org = organizationLd();
+  const h1Text = `${guide.heading}: montajes recomendados`;
+  const linkedValueGuides = closingGuides.map((type) => valueGuideForType(type)).filter(Boolean);
+  const closingLinks = linkedValueGuides
+    .map((g) => `<a href="${guidePath(g)}">«${esc(g.heading)}»</a>`)
+    .join(', ')
+    .replace(/, ([^,]+)$/, ' y $1');
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
       '@id': site + path + '#article',
-      headline: guide.title.replace(' | PiezaClave', ''),
+      headline: h1Text,
       description,
-      inLanguage: 'es',
+      inLanguage: 'es-ES',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
       dateModified: guidesUpdatedOn,
@@ -1561,7 +1575,7 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">${esc(kicker)}</p>
-      <h1>${esc(guide.heading)}: montajes recomendados</h1>
+      <h1>${esc(h1Text)}</h1>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>${esc(criteriaHeading)}</h2>
@@ -1577,10 +1591,10 @@ ${build.items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</s
         </ul>
 ${build.alternative ? `        <p><a href="${partPath(build.alternative.part)}">${esc(partDisplayName(build.alternative.part, duplicated.has(build.alternative.part.id)))}</a>. ${esc(build.alternative.text)}</p>\n` : ''}        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(build.benchmarkResolution ?? '1440p')} en la campaña «${esc(build.benchmarks[0].campaign.title)}»: ${build.benchmarks.map((bench) => `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`).join('; ')}.</p>
         <div class="static-actions">
-          <a class="button muted" href="${esc(build.buildHref)}">Abrir este montaje en el configurador</a>
+          <a class="button muted" href="${esc(build.buildHref)}" aria-label="Abrir este montaje en el configurador: ${esc(build.name)}">Abrir este montaje en el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
         </div>`).join('\n')}
-        <p>Antes de comprar, abre el nivel que encaje con tu monitor en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, compara las gráficas vecinas en la guía <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> y el procesador en la guía <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>. Recuerda: PiezaClave no publica precios ni disponibilidad; cada tienda marca los suyos y cambian a diario.</p>
+        <p>Antes de comprar, abre el nivel que encaje con ${esc(closingSubject)} en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, y compara modelos vecinos en las guías ${closingLinks}. Recuerda: PiezaClave no publica precios ni disponibilidad; cada tienda marca los suyos y cambian a diario.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -1688,7 +1702,7 @@ export function howToGuidePage(guide, version) {
       '@id': site + path + '#article',
       headline: guide.title.replace(' | PiezaClave', ''),
       description,
-      inLanguage: 'es',
+      inLanguage: 'es-ES',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
       dateModified: guidesUpdatedOn,
@@ -1700,7 +1714,7 @@ export function howToGuidePage(guide, version) {
       '@type': 'HowTo',
       name: guide.heading,
       description,
-      inLanguage: 'es',
+      inLanguage: 'es-ES',
       url: site + path,
       step: guide.steps.map(([name, text], index) => ({
         '@type': 'HowToStep',
@@ -1782,20 +1796,16 @@ export function resolutionGuidePage(guide, parts, version) {
 }
 
 export function usageGuidePage(guide, parts, version) {
-  const streaming = guide.slug === 'pc-streaming-gaming';
   return buildGuidePage(guide, parts, version, {
     kicker: 'Guía por uso',
     criteriaHeading: guide.criteriaHeading,
     benchmarkIntro: (builds) => builds.map((build) => {
       const campaign = build.benchmarks[0].campaign;
-      return `        <p>Las cifras del nivel «${esc(build.name)}» salen de los <a href="/#gaming">benchmarks de gaming documentados</a> de PiezaClave, en concreto de la campaña «${esc(campaign.title)}», a ${esc(build.benchmarkResolution)} ${streaming ? 'jugando sin emitir y ' : ''}sin generación de fotogramas, con reescalado en modo Calidad cuando el perfil lo indica. El equipo de esa campaña monta un ${esc(campaign.cpu)} y ${esc(campaign.ram)}, y publica FPS medios y ${esc(campaign.lowLabel.toLowerCase())}: son cifras de la gráfica en ese equipo, útiles para comparar niveles, no una promesa de estos montajes exactos, cuyo procesador y memoria son otros.</p>`;
+      return `        <p>Las cifras del nivel «${esc(build.name)}» salen de los <a href="/#gaming">benchmarks de gaming documentados</a> de PiezaClave, en concreto de la campaña «${esc(campaign.title)}», a ${esc(build.benchmarkResolution)} ${guide.benchmarkContext ?? ''}sin generación de fotogramas, con reescalado en modo Calidad cuando el perfil lo indica. El equipo de esa campaña monta un ${esc(campaign.cpu)} y ${esc(campaign.ram)}, y publica FPS medios y ${esc(campaign.lowLabel.toLowerCase())}: son cifras de la gráfica en ese equipo, útiles para comparar niveles, no una promesa de estos montajes exactos, cuyo procesador y memoria son otros.</p>`;
     }).join('\n') + '\n',
-    // Lo que no consta en las fichas se declara en vez de atribuirlo al
-    // catálogo: el codificador (streaming, con su fuente oficial) y el
-    // ruido en dBA (silencioso, sin cifras de ningún modelo).
-    extraNote: streaming
-      ? `        <p>Sobre el codificador: las fichas de PiezaClave no documentan el bloque de codificación de vídeo. Que la RTX 5060 y la RTX 5070 montan un codificador NVENC de 9.ª generación con codificación AV1 consta en las <a href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5060-family/" rel="noopener noreferrer">especificaciones oficiales de NVIDIA para el chip</a>; compruébalo ahí o en la documentación del fabricante antes de comprar un modelo concreto.</p>\n`
-      : `        <p>Sobre el ruido: las fichas de PiezaClave no documentan el ruido en dBA de forma sistemática, ni el modo pasivo de la fuente, ni la parada de ventiladores de la gráfica. Esos datos solo valen si los documenta el fabricante del modelo concreto en su documentación oficial; esta guía razona con el TDP, los tamaños y los márgenes que sí constan en ficha y no promete un nivel de ruido para ninguno de los dos montajes.</p>\n`,
+    extraNote: guide.extraNote ?? '',
+    closingSubject: guide.closingSubject ?? 'tu uso',
+    closingGuides: guide.closingGuides ?? ['gpu', 'cpu'],
   });
 }
 
@@ -1818,7 +1828,7 @@ export function guidesIndexPage(version) {
       name: 'Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio',
       description,
       url: site + path,
-      inLanguage: 'es',
+      inLanguage: 'es-ES',
       isPartOf: {'@id': websiteId},
       mainEntity: {
         '@type': 'ItemList',

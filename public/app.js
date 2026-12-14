@@ -135,28 +135,35 @@ function setupRealCatalog(){
     const close=node('button','Cerrar','button muted');
     close.type='button';
     close.addEventListener('click',()=>dialog.close());
-    const full=node('img');
-    full.alt='Foto de '+partName(part);
-    full.referrerPolicy='no-referrer';
-    full.decoding='async';
     // Conserva la vista previa mientras llega el original o si falla.
     const frame=node('div','','real-photo-frame');
+    const previewSrc=preview.currentSrc||preview.src;
     const small=preview.cloneNode(false);
     small.removeAttribute('srcset');
     small.removeAttribute('sizes');
-    small.src=preview.currentSrc||preview.src;
-    small.alt='';
+    small.src=previewSrc;
+    small.alt='Foto de '+partName(part);
     small.loading='eager';
     frame.append(small);
-    full.addEventListener('load',()=>frame.replaceChildren(full),{once:true});
+    let full=null;
+    if(part.image.src&&part.image.src!==previewSrc){
+      full=node('img');
+      full.alt='Foto de '+partName(part);
+      full.referrerPolicy='no-referrer';
+      full.decoding='async';
+      full.addEventListener('load',()=>{if(dialog.isConnected)frame.replaceChildren(full);},{once:true});
+    }
     dialog.append(title,close,frame,node('small',part.reference+' · Icecat'));
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.addEventListener('close',()=>{
+      if(full&&!full.complete)full.src='';
+      dialog.remove();
+    },{once:true});
     dialog.addEventListener('click',event=>{
       if(event.target===dialog)dialog.close();
     });
     document.body.append(dialog);
     dialog.showModal();
-    full.src=part.image.src;
+    if(full)full.src=part.image.src;
   }
   function cardPhotoArea(part){
     // Área de foto 4/3 siempre presente para alinear las tarjetas de la
@@ -169,19 +176,25 @@ function setupRealCatalog(){
       mark.append(makeSlotIcon(part.type),node('span',categories[part.type]));
       return mark;
     };
+    const mountZoom=photo=>{
+      const zoom=node('button','','real-photo-zoom');
+      zoom.type='button';
+      zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+      photo.alt='';
+      const icon=node('span','⤢');
+      icon.setAttribute('aria-hidden','true');
+      zoom.append(photo,icon);
+      zoom.addEventListener('click',()=>enlargePhoto(part,photo));
+      area.replaceChildren(zoom);
+    };
     const photo=partPhoto(part,'real-card-photo',()=>area.replaceChildren(placeholder()));
     area.append(placeholder());
     if(photo){
-      photo.addEventListener('load',()=>{
-        const zoom=node('button','','real-photo-zoom');
-        zoom.type='button';
-        zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
-        photo.alt='';
-        zoom.append(photo,node('span','⤢'));
-        zoom.addEventListener('click',()=>enlargePhoto(part,photo));
-        area.replaceChildren(zoom);
-      },{once:true});
-      area.append(photo);
+      if(photo.complete&&photo.naturalWidth>0)mountZoom(photo);
+      else{
+        photo.addEventListener('load',()=>mountZoom(photo),{once:true});
+        area.append(photo);
+      }
     }
     return area;
   }
@@ -2924,27 +2937,30 @@ function setupRealCatalog(){
   // abre el panel y conserva el modo que el usuario haya elegido.
   const gamingPanel=$('#gaming');
   function openBenchmarks(scroll){
+    if(!gamingPanel)return;
     gamingPanel.open=true;
     if(scroll)gamingPanel.scrollIntoView?.({block:'start',behavior:'instant'});
   }
   const linkedBenchmarks=catalogParams.get('benchmarks');
   const linkedMode=linkedBenchmarks==='cpu'||linkedBenchmarks==='gpu'?linkedBenchmarks:null;
-  if(location.hash==='#gaming'||(linkedMode&&!location.hash)){
-    if(linkedMode){
-      const cpu=linkedMode==='cpu';
-      if($('#cpu-controls').hidden===cpu)setGamingMode(cpu);
-    }
+  if(location.hash==='#gaming'||location.hash==='#gaming-cpu'||(linkedMode&&!location.hash)){
+    const wantCpu=location.hash==='#gaming-cpu'?true:linkedMode?linkedMode==='cpu':null;
+    if(wantCpu!==null&&$('#cpu-controls').hidden===wantCpu)setGamingMode(wantCpu);
     openBenchmarks(true);
     // Reajusta tras el primer pintado por si la maqueta se mueve al cargar;
     // si el usuario ya navegó a otra ancla, no se le arrastra de vuelta.
     document.defaultView?.requestAnimationFrame?.(()=>{
-      if(location.hash==='#gaming'||!location.hash)openBenchmarks(true);
+      if(location.hash==='#gaming'||location.hash==='#gaming-cpu'||!location.hash)openBenchmarks(true);
     });
   }
   document.defaultView?.addEventListener('hashchange',()=>{
     // El desplazamiento lo hace la navegación por fragmento; abrir el
     // panel solo despliega contenido bajo el resumen, que no se mueve.
     if(location.hash==='#gaming')openBenchmarks(false);
+    else if(location.hash==='#gaming-cpu'){
+      if($('#cpu-controls').hidden)setGamingMode(true);
+      openBenchmarks(false);
+    }
   });
   // Con el hash ya en #gaming y el panel cerrado a mano, pulsar el enlace
   // no dispara hashchange: hay que abrirlo en el propio clic.

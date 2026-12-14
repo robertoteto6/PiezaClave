@@ -74,7 +74,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
     assert.ok(guideHtml.includes('<h1>' + guide.heading + '</h1>'), guide.slug);
     assert.ok(guidesIndex.includes('href="/guias/' + guide.slug + '/"'), guide.slug + ' en el índice');
   }
-  for (const guide of [...usageGuides, ...howToGuides]) {
+  for (const guide of [...resolutionGuides, ...usageGuides, ...howToGuides]) {
     const guideHtml = await readFile(join(dir, 'guias', guide.slug, 'index.html'), 'utf8');
     assert.ok(guideHtml.includes('<h1>' + guide.heading), guide.slug);
     assert.ok(guidesIndex.includes('href="/guias/' + guide.slug + '/"'), guide.slug + ' en el índice');
@@ -676,7 +676,9 @@ test('la guía de streaming monta dos niveles compatibles con NVENC declarado y 
   assert.ok(html.includes('las fichas de PiezaClave no documentan el bloque de codificación'),
     'ausencia en ficha declarada');
   assert.ok(html.includes('href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5060-family/"'),
-    'fuente oficial enlazada');
+    'fuente oficial RTX 5060 enlazada');
+  assert.ok(html.includes('href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5070-family/"'),
+    'fuente oficial RTX 5070 enlazada');
   // Criterios pedidos: hardware frente a CPU, RAM y doble monitor.
   for (const phrase of ['Codificador por hardware primero', '32 GB de RAM como base', 'Doble monitor']) {
     assert.ok(html.includes(phrase), 'criterio visible: ' + phrase);
