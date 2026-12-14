@@ -141,7 +141,7 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">${image ? `
   <meta name="twitter:image" content="${esc(image)}">` : ''}
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real1">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real2">
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -156,7 +156,7 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <div class="shell">
     <header class="masthead">
       <a href="/" class="brand" aria-label="PiezaClave, inicio">
-        <img class="brand-mark" src="/logo.svg?v=real1" alt="PiezaClave" width="52" height="52">
+        <img class="brand-mark" src="/logo.svg?v=real2" alt="PiezaClave" width="52" height="52">
         <img class="brand-wordmark" src="/logo-wordmark.svg?v=real1" alt="PIEZACLAVE · piezaclavepc.es" width="230" height="53">
       </a>
       <nav class="top-nav" aria-label="Secciones">
@@ -172,7 +172,7 @@ function foot(version) {
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
     .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías y benchmarks del catálogo"><ul>${nav}</ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real1" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real1" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real2" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real1" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
 </body>
 </html>
