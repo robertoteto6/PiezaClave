@@ -1105,8 +1105,8 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 @container real-workspace (max-width:43rem) {
   .builder-cover { padding:20px 16px 16px; border-radius:15px; }
   .builder-cover {
-    background:linear-gradient(90deg,#070d14f5 0%,#070d14e0 55%,#070d1499 100%),
-      url("/logo-fondo.svg") 68% 54% / cover no-repeat #091117;
+    background:linear-gradient(90deg,#070d14fa 0%,#070d14eb 55%,#070d14ad 100%),
+      url("/logo-fondo.svg") 72% 54% / cover no-repeat #091117;
   }
   .builder-cover::after {
     background:linear-gradient(0deg,#070d14b3,transparent 42%);

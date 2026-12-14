@@ -380,14 +380,14 @@ function setupRealCatalog(){
   const startEmpty=$('#start-empty'), undoEmpty=$('#undo-empty'), confirmStart=$('#start-confirm');
   const summaryTools=$('#real-summary-tools'), summaryClear=$('#real-summary-clear'), summaryUndo=$('#real-summary-undo');
   const summaryUndoRemove=$('#real-summary-undo-remove');
-  let beforeEmpty=null, emptyTrigger=startEmpty, lastRemoved=null;
+  let beforeEmpty=null, emptyTrigger=startEmpty, removedStack=[];
   function syncEmptyActions(filled=Object.values(chosen).filter(id=>id!==emptySlot).length){
     startEmpty.hidden=!filled;
     summaryClear.hidden=!filled;
     undoEmpty.hidden=!beforeEmpty;
     summaryUndo.hidden=!beforeEmpty;
-    summaryUndoRemove.hidden=!lastRemoved;
-    summaryTools.hidden=!filled&&!beforeEmpty&&!lastRemoved;
+    summaryUndoRemove.hidden=!removedStack.length;
+    summaryTools.hidden=!filled&&!beforeEmpty&&!removedStack.length;
   }
   function openEmptyConfirm(trigger){
     emptyTrigger=trigger;
@@ -403,7 +403,9 @@ function setupRealCatalog(){
     }
     const previous=chosen;
     if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])))){
-      emptyTrigger.focus();
+      // Con piezas bloqueadas («Conservar»), setSelection ya ha abierto el
+      // panel de mejora y puesto el foco en su título junto al aviso; no
+      // devolverlo al botón que abrió el diálogo o el aviso queda lejos.
       return;
     }
     beforeEmpty=previous;
@@ -419,29 +421,38 @@ function setupRealCatalog(){
   }
   undoEmpty.addEventListener('click',()=>restoreEmpty(startEmpty));
   summaryUndo.addEventListener('click',()=>restoreEmpty(summaryClear));
+  function syncUndoRemoveLabel(){
+    const last=removedStack[removedStack.length-1];
+    const part=last?realById.get(last.id):null;
+    summaryUndoRemove.textContent=part?'Recuperar '+part.model:'Recuperar pieza quitada';
+  }
   function removeSummaryPart(type){
     const id=chosen[type];
     if(id===emptySlot)return;
-    if(!setSelection({...chosen,[type]:emptySlot}))return;
-    lastRemoved={type,id};
+    if(!setSelection({...chosen,[type]:emptySlot},null,false,true))return;
+    removedStack.push({type,id});
     syncEmptyActions();
+    syncUndoRemoveLabel();
     document.getElementById('real-summary-alternatives-'+type)?.focus();
   }
   summaryUndoRemove.addEventListener('click',()=>{
-    if(!lastRemoved)return;
-    const {type,id}=lastRemoved;
-    if(setSelection({...chosen,[type]:id})){
+    const last=removedStack[removedStack.length-1];
+    if(!last)return;
+    const {type,id}=last;
+    if(setSelection({...chosen,[type]:id},null,false,true)){
+      removedStack.pop();
       syncEmptyActions();
+      syncUndoRemoveLabel();
       document.getElementById('real-summary-remove-'+type)?.focus();
     }
   });
-  function setSelection(next,fromCard=null,fromComparison=false){
+  function setSelection(next,fromCard=null,fromComparison=false,keepRemoved=false){
     if(!upgrade.allows(next))return false;
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       beforeGaming=null;gameUndo.hidden=true;gameStatus.textContent='';
       beforeEmpty=null;undoEmpty.hidden=true;summaryUndo.hidden=true;
-      lastRemoved=null;summaryUndoRemove.hidden=true;
+      if(!keepRemoved){removedStack=[];summaryUndoRemove.hidden=true;}
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       previousSharedLoad=null;

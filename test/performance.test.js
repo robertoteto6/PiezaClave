@@ -173,4 +173,6 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   const html = await read('dist/PiezaClave.html');
   assert.doesNotMatch(html, /rel="(?:preload|modulepreload|preconnect)"/);
   assert.ok(!html.includes('Módulos de datos de segundo nivel'), 'sin comentario huérfano de modulepreload');
+  assert.ok(!html.includes('"/favicon.svg"'), 'sin logo de cabecera externo en la portátil');
+  assert.ok(html.includes('data:image/svg+xml;base64,'), 'logo de cabecera incrustado en la portátil');
 });

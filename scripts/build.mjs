@@ -20,10 +20,15 @@ for(const [file,mime] of [['logo-fondo.svg','image/svg+xml'],['piezas.webp','ima
   portableCss=portableCss.replaceAll('url("/'+file+'")','url("data:'+mime+';base64,'+bytes.toString('base64')+'")');
 }
 portableCss+='\n/* '+await read('public/manrope-OFL.txt')+' */';
+// El logo de la cabecera y el favicon tampoco pueden depender de un archivo
+// externo en la versión portátil: se incrustan como data URI.
+const faviconBytes=await readFile(new URL('public/favicon.svg',root));
+const faviconData='data:image/svg+xml;base64,'+faviconBytes.toString('base64');
 const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
+  .replaceAll('"/favicon.svg"','"'+faviconData+'"')
   .replace(/  <!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
   .replace(/  <link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')
