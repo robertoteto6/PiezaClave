@@ -44,6 +44,87 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.equal(q('#gaming').open,false,'sin enlace a benchmarks el panel sigue cerrado');
 });
 
+test('desde Tus piezas se puede cancelar, vaciar y recuperar el montaje',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?summary-clear');
+  const q=s=>document.querySelector(s);
+  const panel=q('#real-summary-panel'), clear=q('#real-summary-clear'), undo=q('#real-summary-undo'), dialog=q('#start-confirm');
+  panel.open=true;
+  // jsdom no implementa showModal ni el cierre con method="dialog".
+  dialog.showModal=()=>{dialog.open=true;};
+  const closeDialog=value=>{
+    dialog.returnValue=value;
+    dialog.open=false;
+    dialog.dispatchEvent(new dom.window.Event('close'));
+  };
+  assert.equal(clear.hidden,false);
+  assert.equal(undo.hidden,true);
+  // Un montaje guardado debe permanecer intacto tras vaciar el actual.
+  q('#real-saved-name').value='Montaje de prueba';
+  q('#real-saved-form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+  const savedBefore=localStorage.getItem('piezaclave-real-builds-v1');
+  assert.match(savedBefore,/Montaje de prueba/);
+  clear.click();
+  assert.equal(dialog.open,true);
+  closeDialog('');
+  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.equal(document.activeElement,clear);
+  clear.click();
+  closeDialog('empty');
+  assert.equal(clear.hidden,true);
+  assert.equal(q('#start-empty').hidden,true);
+  assert.equal(undo.hidden,false);
+  assert.equal(q('#real-summary-tools').hidden,false);
+  assert.ok([...document.querySelectorAll('#real-summary .real-summary-model')]
+    .every(model=>model.textContent==='Sin elegir'));
+  assert.match(q('#real-builder-identity').textContent,/0 de 8 piezas/);
+  assert.ok(Object.values(JSON.parse(localStorage.getItem('piezaclave-real-v1')))
+    .every(id=>id==='-'));
+  assert.equal(document.activeElement,q('#real-slot-cpu'));
+  assert.equal(localStorage.getItem('piezaclave-real-builds-v1'),savedBefore,
+    'los montajes guardados no se borran al empezar de cero');
+  assert.match(q('#real-saved-list').textContent,/Montaje de prueba/);
+  undo.click();
+  assert.equal(clear.hidden,false);
+  assert.equal(q('#start-empty').hidden,false);
+  assert.equal(undo.hidden,true);
+  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.equal(document.activeElement,clear);
+});
+
+test('desde Tus piezas se puede quitar una pieza y recuperarla',async t=>{
+  init(t);
+  await import('../public/app.js?summary-remove');
+  const q=s=>document.querySelector(s);
+  q('#real-summary-panel').open=true;
+  assert.equal(document.querySelectorAll('#real-summary .real-summary-remove').length,8);
+  q('#real-summary-remove-gpu').click();
+  assert.equal(q('#real-summary-remove-gpu'),null);
+  assert.match(q('#real-summary').textContent,/Sin elegir/);
+  assert.doesNotMatch(q('#real-summary').textContent,/RTX 5070/);
+  assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
+  const saved=JSON.parse(localStorage.getItem('piezaclave-real-v1'));
+  assert.equal(saved.gpu,'-');
+  assert.equal(saved.cpu,'ryzen-7600');
+  assert.equal(q('#real-summary-clear').hidden,false);
+  assert.equal(q('#real-summary-undo-remove').hidden,false);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/,
+    'el botón indica qué pieza se recuperará');
+  assert.equal(document.activeElement,q('#real-summary-alternatives-gpu'));
+  // Se pueden deshacer varias eliminaciones consecutivas, en orden inverso.
+  q('#real-summary-remove-cpu').click();
+  assert.match(q('#real-builder-identity').textContent,/6 de 8 piezas/);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*Ryzen 5 7600/);
+  q('#real-summary-undo-remove').click();
+  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/);
+  q('#real-summary-undo-remove').click();
+  assert.match(q('#real-summary').textContent,/RTX 5070/);
+  assert.equal(q('#real-summary-undo-remove').hidden,true);
+  assert.equal(document.activeElement,q('#real-summary-remove-gpu'));
+});
+
 test('la portada, el changelog, el paquete y el lockfile llevan la misma versión',async ()=>{
   const [pkg,lock,changes]=await Promise.all(['package.json','package-lock.json','CHANGELOG.md'].map(name=>readFile(new URL('../'+name,import.meta.url),'utf8')));
   const dom=new JSDOM(markup);
