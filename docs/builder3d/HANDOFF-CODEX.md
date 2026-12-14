@@ -26,3 +26,7 @@ La base local de la GPU se transforma con X → +Z, Y → −X y Z → −Y. El 
 Se requiere un borde `pcie-16x` en −H/2. Los conectores `16-pin`, `8-pin` y `6-pin` se comparan con `gpuPowerPorts` en la superficie superior. Si un modelo aporta posiciones documentadas diferentes habrá que adaptar conjuntamente la ruta, terminal y obstáculo antes de aceptarlo. No se deduce el subtipo del conector de 16 pines.
 
 Las pruebas negativas cubren offsets, ciclos, índices fuera de rango, NaN, jerarquía, licencias, hash, ejes, pivotes, dimensiones y anclajes. No son errores observados en un archivo de Codex. Ejecutar `node --test test/builder3d-glb.test.js` y comparar con la vista de referencia antes de activar una entrada.
+
+## Cableado del visor (Night Shift 001)
+
+`planCables`/`cableConflict` certifican mazos completos contra obstáculos; `validateCableRoutes` añade cristal, tapa, ranuras del cubrefuente, extremos en conector, apoyos y curvatura; `cablePlan` registra omisiones honestas. Anclajes: `gpuPowerPorts`, `boardHeaders`, `cableGrommets`, `shroudSlots`. Todo genérico ilustrativo: el catálogo no documenta cables.

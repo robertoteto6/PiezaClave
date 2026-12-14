@@ -139,3 +139,29 @@ procedural parametrizado.
 - Sin modelos GLB todavía: registro vacío a propósito (licencias).
 - Los FPS de las métricas locales son de SwiftShader (WebGL por software),
   no de una GPU real.
+
+## Night Shift 001 (14/12/2026)
+
+- **Integración en rama única:** todo el trabajo 3D concurrente quedó en
+  `preview/pc-builder-3d` (PR #341 en borrador): cableado apoyado/guiado,
+  ventiladores sin clipping, correcciones ChatGPT `3fe8b38` (anclajes GPU
+  compartidos y fidelidad explícita), fantasma de caja de Roberto,
+  validación de trayectos completos con mangueras AIO y logo `v=real2`
+  sincronizado desde `main` hacia preview. `main` no se tocó.
+- **Cableado:** `planCables` filtra mazos completos con
+  `cableConflict`/`segmentContact` contra obstáculos reales (incluidos
+  paneles del cubrefuente con huecos); `guidedTube` dibuja exactamente
+  los puntos certificados. `validateCableRoutes` añade cristal, tapa,
+  ranuras del cubrefuente, extremos en conector del mazo, apoyos y
+  curvatura. `cablePlan` suma omisiones honestas (sin fuente/placa,
+  conector GPU no documentado, 0 SATA documentados, PCIe insuficientes).
+  El hilo de sensado sin terminal se omite a propósito.
+- **GLB endurecido:** límites de tamaño/chunks/accessors, transformaciones
+  compuestas, rechazo de escala negativa, caja envolvente frente a
+  dimensiones declaradas, presupuestos, doble esquema de metadatos y
+  colocación por categoría con fallback (ver `HANDOFF-CODEX.md`).
+  Registro sigue vacío por licencias; sin modelos Codex incorporados.
+- **Rendimiento:** materiales cacheados por pieza y fusión de mallas
+  estáticas (`mergeStatic`); recuperación de contexto WebGL.
+  Métricas locales SwiftShader en el informe Night Shift, no GPU real.
+- Detalle y pendientes en `NIGHT-SHIFT-001.md`.

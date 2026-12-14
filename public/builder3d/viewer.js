@@ -11,8 +11,8 @@ import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, la
 import { tryLoadGlb } from './models.js';
 
 const EXPLODE = {
-  case: [.23, 0, .035], board: [-.075, .055, -.055], cpu: [-.24, .12, -.125], gpu: [-.28, -.07, .065],
-  ram: [-.13, .12, .21], cooler: [-.36, .07, -.15], psu: [-.32, .005, -.21], ssd: [-.17, .11, .33],
+  case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
+  ram: [-.17, .08, .02], cooler: [-.22, .06, -.02], psu: [-.12, -.01, -.06], ssd: [-.17, .04, .08],
 };
 const ENTRY = {
   case: [0, .07, 0], board: [.14, 0, 0], cpu: [-.16, .05, 0], gpu: [-.26, 0, 0],
@@ -135,7 +135,7 @@ export function createViewer(container, options = {}) {
 
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   stage.prepend(renderer.domElement);
@@ -174,12 +174,12 @@ export function createViewer(container, options = {}) {
   }
   lightStudio();
   renderer.domElement.addEventListener('webglcontextlost', event => {
-    event.preventDefault(); lost = true;
+    event.preventDefault(); lost = true; contextLost = true;
     loading.textContent = 'Vista 3D interrumpida. Puedes seguir consultando las piezas.';
     stage.append(loading);
   }, { signal });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
-    lost = false; lightStudio(); resize();
+    lost = false; contextLost = false; lightStudio(); resize();
     firstFrame = true; lastFps = performance.now(); frames = 0;
   }, { signal });
   scene.add(new THREE.HemisphereLight(0xe8edf2, 0x23282e, softwareGL ? 1.35 : .95));
@@ -231,7 +231,7 @@ export function createViewer(container, options = {}) {
   let cablesObj = null;
   let rotors = [], rgbMaterials = [];
   let model = null, layout = null, selectedType = null, selectedObj = null;
-  let dirty = true, visible = true, destroyed = false;
+  let dirty = true, visible = true, destroyed = false, contextLost = false;
   let frames = 0, fps = 0, lastFps = performance.now();
   let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .8 : 1;
   let explode = prefs.exploded, explodeTarget = prefs.exploded;
@@ -307,7 +307,7 @@ export function createViewer(container, options = {}) {
     }
     const center = home.target.clone();
     if (name === 'inside') center.y += .038;
-    tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.68 : 1), center);
+    tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.32 : 1), center);
   }
   function resetView() {
     setExploded(0, false); select(null);
@@ -340,10 +340,9 @@ export function createViewer(container, options = {}) {
   function setExploded(value, moveCamera = true) {
     explodeTarget = THREE.MathUtils.clamp(value, 0, 1);
     prefs.exploded = explodeTarget;
-    if (reducedMotion || !moveCamera) { explode = explodeTarget; layoutParts(performance.now()); }
-    if (moveCamera) {
-      tweenCamera(explodeTarget ? -.83 : spherical.theta, explodeTarget ? 1.33 : spherical.phi,
-        home.spherical.radius * (1 + explodeTarget * .68), home.target);
+    if (reducedMotion) { explode = explodeTarget; layoutParts(performance.now()); }
+    if (moveCamera && (explodeTarget === 1 || explodeTarget === 0)) {
+      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.32 : home.spherical.radius, home.target);
     }
     syncToggle('explode', explodeTarget > .5);
     explodeRange.value = String(Math.round(explodeTarget * 100));
@@ -622,7 +621,7 @@ export function createViewer(container, options = {}) {
           if (glbGroup) disposeObject(glbGroup);
           return;
         }
-        glbGroup.position.copy(next.position);
+        glbGroup.position.add(next.position);
         parts.set(type, glbGroup); pc.add(glbGroup);
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
@@ -643,7 +642,7 @@ export function createViewer(container, options = {}) {
     if (!previous) {
       // Reabrir con la explosionada guardada: mismo alejamiento que aplica
       // setExploded, para no entrar con el conjunto recortado.
-      spherical.radius = fitRadius * (explodeTarget > .5 ? 1.68 : 1);
+      spherical.radius = fitRadius * (explodeTarget > .5 ? 1.32 : 1);
       target.copy(home.target);
       applyCamera();
     }
@@ -844,8 +843,7 @@ export function createViewer(container, options = {}) {
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
     const continuous = !reducedMotion && (rotors.length || prefs.rgb);
     const idleSpin = !dirty && !animating && now - lastRender < (softwareGL ? 80 : 32);
-    if ((dirty || animating || continuous) && !idleSpin) {
-      renderer.shadowMap.needsUpdate = dirty || animating;
+    if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
       renderer.render(scene, camera); dirty = false; frames++; lastRender = now;
       updateLabels();
       if (firstFrame) { firstFrame = false; loading.remove(); }
@@ -904,7 +902,8 @@ export function createViewer(container, options = {}) {
     setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
     setAutoRotate, setExploded, setRgb, setQuality, destroy,
     getState: () => ({
-      fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
+      contextLost, triangles: renderer.info.render.triangles,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted, visible: cablesObj?.visible },
       memory: { ...renderer.info.memory },
       selected: selectedType,
