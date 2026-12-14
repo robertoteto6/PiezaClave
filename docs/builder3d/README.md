@@ -20,7 +20,7 @@ desplegar en producción sin autorización expresa y separada.
 - **Fidelidad visual (iteración 14/12/2026):** generadores por categoría
   con rasgos reales parametrizados: GPU (carcasa, ventiladores sin marco
   encastrados, backplate con ventana de aletas, heatpipes, bracket con
-  puertos, conectores de alimentación documentados 12V-2x6/8/6 pines y
+  puertos, conectores de alimentación documentados 16/8/6 pines (el tipo exacto del de 16 no consta) y
   número de ventiladores si el nombre comercial lo declara
   Dual/Triple/2X/3X), placa (VRM aleteado, chipset, PCIe/DIMM/M.2 según
   ranuras documentadas, SATA según puertos, E/S con antenas Wi-Fi si
@@ -53,7 +53,7 @@ desplegar en producción sin autorización expresa y separada.
 - **Cableado apoyado/guiado (no flota):** todas las rutas salen de
   `cableRoutes` (adapter.js) y `components.js` dibuja exactamente esa
   geometría. ATX 24 pines en seis hilos con peines, EPS CPU por el canal
-  frontal y el borde superior de la placa con clips, PCIe/12V-2x6 (con
+  frontal y el borde superior de la placa con clips, PCIe/16 pines (con
   hilos de sensado) emergiendo de la ranura longitudinal del cubrefuente,
   subiendo pegado a la cara de la gráfica con caída natural y entrando
   por arriba con radio amplio, SATA alimentación/datos descansando sobre
