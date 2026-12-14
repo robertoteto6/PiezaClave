@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, planCables, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts } from './adapter.js';
+import { fanPlacements, planCables, cableGrommets, psuCenterX, shroudPanels, boardHeaders, gpuPowerPorts } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -384,15 +384,17 @@ function makeCase(params, L, model, detail) {
   }
   box(g, [W * .78, 96, 5], [0, 62, -D / 2 - 2], M.black());
   // Marco + cristal templado con borde serigrafiado y tornillos.
-  const glassParts = [
+  // El bastidor queda unido al chasis al retirar el panel.
+  const frameRails = [
     box(g, [7, H * .92, 11], [-W / 2 + 4, H / 2, D / 2 - 14], M.brushedDark()),
     box(g, [7, H * .92, 11], [-W / 2 + 4, H / 2, -D / 2 + 14], M.brushedDark()),
     box(g, [7, 11, D * .92], [-W / 2 + 4, H * .955, 0], M.brushedDark()),
     box(g, [7, 11, D * .92], [-W / 2 + 4, H * .045, 0], M.brushedDark()),
   ];
+  for (const rail of frameRails) rail.name = 'frame';
   const glass = box(g, [4, H * .9, D * .92], [-W / 2 + 4, H / 2, 0], params.enclosure?.panel === 'steel' ? shell() : M.glass(), 'glass');
   glass.castShadow = glass.receiveShadow = params.enclosure?.panel === 'steel';
-  glassParts.push(glass);
+  const glassParts = [glass];
   for (const s of [-1, 1]) {
     glassParts.push(box(g, [5, 10, D * .92], [-W / 2 + 4, H / 2 + s * H * .445, 0], M.black(), 'glass'));
     glassParts.push(box(g, [5, H * .9, 10], [-W / 2 + 4, H / 2, s * D * .455], M.black(), 'glass'));
@@ -403,21 +405,21 @@ function makeCase(params, L, model, detail) {
       glassParts.push(sc);
     }
   }
-  explodeWith([-.2, 0, 0], ...glassParts);
+  explodeWith([-.15, 0, .35], ...glassParts);
   // Cubrefuente ventilado con logotipo, ranura de cables y bahías si constan.
   // Marcado 'psu-shroud': al seleccionar la fuente se oculta para revelarla.
   for (const { minMm, maxMm } of shroudPanels(model, L)) {
     box(g, maxMm.map((v, k) => v - minMm[k]), maxMm.map((v, k) => (v + minMm[k]) / 2),
       M.carbon(), 'psu-shroud');
   }
-  // Ventana del cubrefuente: se lee la etiqueta de la fuente documentada.
-  const psuParams = model?.parts?.psu;
-  box(g, [4, 62, 168], [-W * .46 - 1, 56, -D * .22], M.black(), 'psu-shroud', true);
-  if (psuParams) labelPlane(g, (psuParams.watts ?? '—') + ' W',
-    [psuParams.efficiency, psuParams.modular].filter(Boolean).join(' · ') || 'Fuente',
-    138, [-W * .46 - 4, 56, -D * .22]).name = 'psu-shroud';
   if (detail !== 'baja') for (let i = 0; i < 4; i++)
     box(g, [4, 5, D * .3], [-W * .46 - 1, 30 + i * 13, D * .3], M.black(), 'psu-shroud');
+  // Remate ranurado entre la ventana y la placa de marca.
+  const windowEnd = L.rearZMmm + 14 + (model?.parts?.psu?.dims.lengthMm ?? 150);
+  for (let i = 0; i < 7 && windowEnd + 10 + i * 5 < -D * .04; i++) {
+    const slat = box(g, [2, 44, 2.5], [-W * .46 - 1, 60, windowEnd + 10 + i * 5], M.brushedDark(), 'psu-shroud');
+    slat.rotation.x = .18;
+  }
   // Logo real grande sobre placa cepillada, protagonista del cubrefuente.
   box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
   wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
@@ -838,7 +840,7 @@ function makePsu(params, L, model, detail) {
   const width = params.dims.widthMm ?? 150;
   const height = params.dims.heightMm ?? 86;
   const cz = L.rearZMmm + 14 + len / 2;
-  const cx = L.shell.widthMm / 2 - width / 2 - 12;
+  const cx = psuCenterX(L.shell.widthMm, width);
   const white = params.colorName === 'white';
   box(g, [width, height, len], [cx, 16 + height / 2, cz],
     white ? M.whitePlastic() : M.dark(), '', true);
@@ -863,7 +865,7 @@ function makePsu(params, L, model, detail) {
   // Lateral visible: etiqueta con potencia/eficiencia documentadas.
   labelPlane(g, (params.watts ?? '—') + ' W',
     [params.efficiency, params.modular].filter(Boolean).join(' · ') || params.form || '',
-    Math.min(118, len * .78), [cx - width / 2 - 2, 16 + height * .52, cz]);
+    Math.min(112, len * .72), [cx - width / 2 - 2, 16 + height * .52, cz]);
   for (const dz of [-len * .42, len * .42]) screw(g, [cx - width / 2 - 2, 16 + height * .85, cz + dz]);
   // Trasera: rejilla, toma IEC, interruptor y etiqueta.
   if (detail !== 'baja') for (let i = 0; i < 6; i++)
@@ -990,7 +992,7 @@ export function makeGhost(type, layout) {
     board: [[8, 280, 244], [layout.boardFaceXMm + 4, layout.boardBottomMm + 140, layout.boardRearZMmm + 122]],
     ram: [[40, 133, 40], [layout.boardFaceXMm - 20, layout.cpu.yMm - 6, layout.ramSlotsZMmm + 26]],
     ssd: [[8, 22, 80], [layout.boardFaceXMm - 8, layout.gpuSlotYMm - 58, layout.boardRearZMmm + 140]],
-    psu: [[150, 86, 150], [layout.shell.widthMm / 2 - 87, 59, layout.rearZMmm + 89]],
+    psu: [[150, 86, 150], [psuCenterX(layout.shell.widthMm, 150), 59, layout.rearZMmm + 89]],
     case: [[layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm], [0, layout.shell.heightMm / 2, 0]],
     cooler: [[150, 140, 100], [layout.cpu.xMm - 82, layout.cpu.yMm, layout.cpu.zMm]],
   };

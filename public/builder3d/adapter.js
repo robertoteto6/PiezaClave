@@ -446,7 +446,7 @@ export function layoutFor(model) {
     // Todo lo que mueve ventiladores de otra pieza entra en la firma:
     // si cambia, el visor reconstruye el conjunto y no queda clipping.
     signature: [widthMm, heightMm, depthMm, boardH, boardW, mount ?? '-',
-      model.parts.gpu?.connector, model.parts.ssd?.kind, model.parts.ssd?.dims.lengthMm,
+      model.parts.psu?.dims.lengthMm, model.parts.gpu?.connector, model.parts.ssd?.kind, model.parts.ssd?.dims.lengthMm,
       gpuLenMm, model.parts.gpu?.dims.heightMm ?? 0, model.parts.gpu?.dims.thicknessMm ?? 0,
       ramHeightMm, model.parts.ram?.moduleCount ?? 0,
       cooler?.kind ?? '-', cooler?.dims.heightMm ?? 0, radLenMm, cooler?.fanSizeMm ?? 0].join('x'),
@@ -515,7 +515,7 @@ export function fanPlacements(model, L) {
     const width = P.psu.dims.widthMm ?? 150, height = P.psu.dims.heightMm ?? 86;
     const len = P.psu.dims.lengthMm ?? 150;
     fans.push(fanBox('psu', 'psu', Math.min(44, width / 2 - 20),
-      [W / 2 - width / 2 - 12, 16 + height - 10, L.rearZMmm + 14 + len / 2], 'y', 16, false));
+      [psuCenterX(W, width), 16 + height - 10, L.rearZMmm + 14 + len / 2], 'y', 16, false));
   }
   const cooler = P.cooler;
   if (cooler?.kind === 'aio') {
@@ -788,7 +788,7 @@ function cableCandidates(model, L) {
   // Sockets modulares de la fuente (misma rejilla que dibuja makePsu).
   const psu = P.psu;
   const psuLen = psu?.dims.lengthMm ?? 150, psuW = psu?.dims.widthMm ?? 150, psuH = psu?.dims.heightMm ?? 86;
-  const psuCx = W / 2 - psuW / 2 - 12, psuFrontZ = L.rearZMmm + 14 + psuLen;
+  const psuCx = psuCenterX(W, psuW), psuFrontZ = L.rearZMmm + 14 + psuLen;
   const modular = psu && psu.modular && psu.modular !== 'no modular';
   const socket = (row, i) => modular
     ? [psuCx - psuW / 2 + 28 + i * 33, 16 + psuH * (row === 0 ? .68 : .36), psuFrontZ]
@@ -894,7 +894,8 @@ function cableCandidates(model, L) {
           material: s ? 'accent' : 'cable', sagMm: 11,
           waypoints: [
             ...fromPsu(1, i, riseX + 26, [riseX, shroud, emergeZ + dz]),
-            wp([riseX, shroud + 52, emergeZ - 18 + dz]),
+            wp([riseX, shroud + 41, emergeZ - 3 + dz]),
+            wp([riseX - 2, shroud + 66, emergeZ - 6 + dz]),
             wp([riseX, gpuTopY + 18, connZ + dz]),
             wp([riseX + 8, gpuTopY + 40, connZ + dz]),
             wp([connX - 18, gpuTopY + 52, connZ + dz * .6]),
@@ -1146,6 +1147,10 @@ function cableCandidates(model, L) {
 
 // El techo y el faldón se construyen y se validan con las mismas piezas.
 // Cada corte deja aire de verdad, también por debajo de la cubierta.
+export function psuCenterX(width, psuWidth) {
+  return -width * .46 + psuWidth / 2 + 9;
+}
+
 export function shroudPanels(model, L) {
   const { widthMm: W, depthMm: D } = L.shell;
   const x = W * .46, z = D * .45, h = L.shroudTopMm;
@@ -1161,7 +1166,12 @@ export function shroudPanels(model, L) {
     });
   }
   const panels = cells.map(([l, r, a, b]) => ({ minMm: [l, h - 3, a], maxMm: [r, h, b] }));
-  panels.push({ minMm: [-x, 18, -z], maxMm: [-x + 3, h - 3, z] });
+  // La ventana lateral descubre la fuente real y queda vacía al extraerla.
+  const length = model.parts.psu?.dims.lengthMm ?? 150;
+  const left = -z + 10, right = Math.min(-12, L.rearZMmm + 14 + length - 4);
+  for (const [bottom, top, start, end] of [
+    [18, 30, -z, z], [90, h - 3, -z, z], [30, 90, -z, left], [30, 90, right, z],
+  ]) panels.push({ minMm: [-x, bottom, start], maxMm: [-x + 3, top, end] });
   return panels;
 }
 
@@ -1198,7 +1208,7 @@ export function cableObstacles(model, L) {
   for (const fan of fans) solids.push({ ...fan, id: 'fan:' + fan.id });
   if (P.psu) {
     const { widthMm: w = 150, heightMm: h = 86, lengthMm: d = 150 } = P.psu.dims;
-    box('psu', [W / 2 - 12 - (w ?? 150) / 2, 16 + (h ?? 86) / 2, L.rearZMmm + 14 + (d ?? 150) / 2],
+    box('psu', [psuCenterX(W, w ?? 150), 16 + (h ?? 86) / 2, L.rearZMmm + 14 + (d ?? 150) / 2],
       [w ?? 150, h ?? 86, d ?? 150]);
   }
   const rad = fans.find(f => f.radiator)?.radiator;

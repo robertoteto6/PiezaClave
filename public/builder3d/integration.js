@@ -128,6 +128,8 @@ export function setupBuilder3d({ getSelection, getPart, getClearances, getChecks
         openButton.hidden = false;
         status.textContent = 'Vista 3D no disponible en este navegador (WebGL2). El configurador sigue funcionando.';
         mount.replaceChildren();
+        const details = summary.closest('details');
+        if (details) details.open = true;
         return false;
       } finally {
         openButton.disabled = false;

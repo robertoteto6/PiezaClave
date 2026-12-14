@@ -1,0 +1,92 @@
+{
+  "platform": "Chrome headless, Windows, Intel Iris Xe via ANGLE D3D11",
+  "page": "/builder3d/",
+  "softwareGL": false,
+  "viewport": [
+    1290,
+    840
+  ],
+  "beforePreview": "db14246d",
+  "before": {
+    "calls": 1444,
+    "triangles": 100348,
+    "geometries": 732,
+    "textures": 25,
+    "geometryBytes": 1706952,
+    "loadEventEndMs": 233,
+    "firstFrameMs": 1801,
+    "framesPerSecond": [
+      113,
+      120,
+      120,
+      120
+    ]
+  },
+  "afterLocal": {
+    "calls": 744,
+    "triangles": 90442,
+    "geometries": 393,
+    "textures": 25,
+    "geometryBytes": 1185980,
+    "loadEventEndMs": 52,
+    "firstFrameMs": 1808,
+    "framesPerSecond": [
+      116,
+      120,
+      120,
+      120
+    ],
+    "omitted": [
+      {
+        "id": "front-panel",
+        "reason": "gpu-body"
+      },
+      {
+        "id": "fan-front",
+        "reason": "gpu-body"
+      }
+    ]
+  },
+  "idleLocal": {
+    "calls": 435,
+    "triangles": 51438,
+    "geometries": 393,
+    "textures": 25,
+    "loadEventEndMs": null,
+    "framesPerSecond": 29.99100269883283,
+    "omitted": [
+      {
+        "id": "front-panel",
+        "reason": "gpu-body"
+      },
+      {
+        "id": "fan-front",
+        "reason": "gpu-body"
+      }
+    ]
+  },
+  "aioLocal": {
+    "calls": 790,
+    "triangles": 96828,
+    "geometries": 413,
+    "textures": 25,
+    "loadEventEndMs": 54,
+    "framesPerSecond": [
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "omitted": [
+      {
+        "id": "front-panel",
+        "reason": "gpu-body"
+      },
+      {
+        "id": "fan-front",
+        "reason": "gpu-body"
+      }
+    ]
+  }
+}

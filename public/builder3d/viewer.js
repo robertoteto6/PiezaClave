@@ -11,8 +11,8 @@ import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, la
 import { tryLoadGlb } from './models.js';
 
 const EXPLODE = {
-  case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
-  ram: [-.17, .08, .02], cooler: [-.22, .06, -.02], psu: [-.12, -.01, -.06], ssd: [-.17, .04, .08],
+  case: [.23, 0, .035], board: [-.075, .055, -.055], cpu: [-.24, .12, -.125], gpu: [-.28, -.07, .065],
+  ram: [-.13, .12, .21], cooler: [-.36, .07, -.15], psu: [-.32, .005, -.21], ssd: [-.17, .11, .33],
 };
 const ENTRY = {
   case: [0, .07, 0], board: [.14, 0, 0], cpu: [-.16, .05, 0], gpu: [-.26, 0, 0],
@@ -135,7 +135,7 @@ export function createViewer(container, options = {}) {
 
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   stage.prepend(renderer.domElement);
@@ -307,7 +307,7 @@ export function createViewer(container, options = {}) {
     }
     const center = home.target.clone();
     if (name === 'inside') center.y += .038;
-    tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.32 : 1), center);
+    tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.68 : 1), center);
   }
   function resetView() {
     setExploded(0, false); select(null);
@@ -340,9 +340,10 @@ export function createViewer(container, options = {}) {
   function setExploded(value, moveCamera = true) {
     explodeTarget = THREE.MathUtils.clamp(value, 0, 1);
     prefs.exploded = explodeTarget;
-    if (reducedMotion) { explode = explodeTarget; layoutParts(performance.now()); }
-    if (moveCamera && (explodeTarget === 1 || explodeTarget === 0)) {
-      tweenCamera(spherical.theta, spherical.phi, explodeTarget ? home.spherical.radius * 1.32 : home.spherical.radius, home.target);
+    if (reducedMotion || !moveCamera) { explode = explodeTarget; layoutParts(performance.now()); }
+    if (moveCamera) {
+      tweenCamera(explodeTarget ? -.83 : spherical.theta, explodeTarget ? 1.33 : spherical.phi,
+        home.spherical.radius * (1 + explodeTarget * .68), home.target);
     }
     syncToggle('explode', explodeTarget > .5);
     explodeRange.value = String(Math.round(explodeTarget * 100));
@@ -642,7 +643,7 @@ export function createViewer(container, options = {}) {
     if (!previous) {
       // Reabrir con la explosionada guardada: mismo alejamiento que aplica
       // setExploded, para no entrar con el conjunto recortado.
-      spherical.radius = fitRadius * (explodeTarget > .5 ? 1.32 : 1);
+      spherical.radius = fitRadius * (explodeTarget > .5 ? 1.68 : 1);
       target.copy(home.target);
       applyCamera();
     }
@@ -844,6 +845,7 @@ export function createViewer(container, options = {}) {
     const continuous = !reducedMotion && (rotors.length || prefs.rgb);
     const idleSpin = !dirty && !animating && now - lastRender < (softwareGL ? 80 : 32);
     if ((dirty || animating || continuous) && !idleSpin) {
+      renderer.shadowMap.needsUpdate = dirty || animating;
       renderer.render(scene, camera); dirty = false; frames++; lastRender = now;
       updateLabels();
       if (firstFrame) { firstFrame = false; loading.remove(); }

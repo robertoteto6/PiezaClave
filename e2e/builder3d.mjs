@@ -20,7 +20,7 @@ try {
   await page.goto(base + '/', {waitUntil: 'networkidle'});
   assert.equal(await page.locator('#real-build-slots .real-slot').count(), 8);
   assert.deepEqual(
-    requests.filter(url => /builder3d\/(viewer|vendor|components|models)/.test(url)), [],
+    requests.filter(url => /builder3d\/(viewer|vendor|components|models|glb-parse)|\.glb(?:$|\?)/.test(url)), [],
     'Three.js no debe cargarse antes de abrir la vista 3D');
   await page.click('#builder3d-open');
   await page.waitForSelector('#builder3d-mount canvas', {timeout: 30000});
@@ -42,7 +42,7 @@ try {
   await page.waitForTimeout(600);
   const overlaps = await page.evaluate(() => {
     const chips = [...document.querySelectorAll('.b3d-label-chip')].filter(c => !c.hidden);
-    const boxes = chips.map(c => ({label: c.textContent, ...c.getBoundingClientRect()}));
+    const boxes = chips.map(c => ({label: c.textContent, ...c.getBoundingClientRect().toJSON()}));
     const bad = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];
@@ -102,7 +102,22 @@ try {
   assert.equal(layout.overflow, false, 'sin desbordamiento horizontal en móvil');
   assert.equal(layout.tab, '3d');
   console.log('móvil OK ·', await mobile.locator('.b3d-metrics').textContent());
+  await mobile.locator('#builder3d-tab-3d').press('ArrowLeft');
+  assert.equal(await mobile.locator('#builder3d-tab-parts').getAttribute('aria-selected'), 'true');
+  await mobile.locator('#builder3d-tab-parts').press('ArrowRight');
+  assert.equal(await mobile.locator('#builder3d-tab-3d').getAttribute('aria-selected'), 'true');
+  assert.equal(await mobile.locator('#builder3d-mount canvas').count(), 1);
   await mobile.close();
+
+  const fallback = await browser.newPage({ reducedMotion: 'reduce' });
+  await fallback.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+  await fallback.goto(base + '/', { waitUntil: 'networkidle' });
+  await fallback.click('#builder3d-open');
+  await fallback.getByText(/Vista 3D no disponible/).waitFor();
+  assert.equal(await fallback.locator('#builder3d-mount canvas').count(), 0);
+  assert.equal(await fallback.locator('#real-build-slots .real-slot').count(), 8);
+  assert.match(await fallback.locator('#builder3d-summary').textContent(), /5070/);
+  await fallback.close();
 } finally {
   await browser.close();
 }
