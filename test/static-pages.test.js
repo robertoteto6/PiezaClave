@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -40,7 +40,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -49,24 +49,35 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
   const outDir = pathToFileURL(dir + '/');
   const pages = await generateStatic({outDir, today: '2026-12-12', version: '3.11'});
-  assert.equal(pages, 8 + 1 + budgetGuides.length + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
-  // Listado completo por marca más los destacados editoriales, que se repiten a propósito.
+  // Listado completo por marca más los destacados editoriales, que se repiten
+  // a propósito, y el enlace a la propia categoría en la nav inferior.
   assert.equal(category.match(/<li><a href="\/tarjetas-graficas\//g).length,
-    gpu.length + categoryEditorial.gpu.featured.length);
+    gpu.length + categoryEditorial.gpu.featured.length + 1);
   const sample = gpu[0];
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
   const entries = await readdir(dir);
   assert.equal(entries.length, 11, '8 categorías, guías, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
-  assert.ok(guidesIndex.includes('Guías de montaje de PC gaming por presupuesto'));
+  assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {
     const guideHtml = await readFile(join(dir, 'guias', guide.slug, 'index.html'), 'utf8');
     assert.ok(guideHtml.includes(guide.budget), guide.slug);
+  }
+  for (const guide of valueGuides) {
+    const guideHtml = await readFile(join(dir, 'guias', guide.slug, 'index.html'), 'utf8');
+    assert.ok(guideHtml.includes('<h1>' + guide.heading + '</h1>'), guide.slug);
+    assert.ok(guidesIndex.includes('href="/guias/' + guide.slug + '/"'), guide.slug + ' en el índice');
+  }
+  for (const guide of [...usageGuides, ...howToGuides]) {
+    const guideHtml = await readFile(join(dir, 'guias', guide.slug, 'index.html'), 'utf8');
+    assert.ok(guideHtml.includes('<h1>' + guide.heading), guide.slug);
+    assert.ok(guidesIndex.includes('href="/guias/' + guide.slug + '/"'), guide.slug + ' en el índice');
   }
   assert.ok(categoryPath('gpu') === '/tarjetas-graficas/');
 });
@@ -137,19 +148,28 @@ test('el enlazado interno circular reparte los enlaces entrantes', async () => {
     assert.ok(list.length <= 8);
     for (const rel of list) inbound.set(rel.id, inbound.get(rel.id) + 1);
   }
-  // En grupos grandes cada ficha recibe exactamente 8: ni concentración en
-  // los primeros modelos ni fichas sin ningún enlace relacionado.
-  const groupSizes = new Map();
+  // Todas las fichas, también las de grupos marca+categoría pequeños que
+  // completan con otras marcas, quedan con exactamente 8 relacionados
+  // salientes y 8 entrantes: ni concentración en los primeros modelos ni
+  // fichas huérfanas de enlazado relacionado.
   for (const part of realProducts) {
-    const key = part.brand + '|' + part.type;
-    groupSizes.set(key, (groupSizes.get(key) ?? 0) + 1);
+    const list = related.get(part.id);
+    assert.equal(list.length, 8, 'salientes: ' + part.id);
+    assert.equal(inbound.get(part.id), 8, 'entrantes: ' + part.id);
+    assert.equal(new Set(list.map((rel) => rel.id)).size, list.length,
+      'sin duplicados: ' + part.id);
+    assert.ok(list.every((rel) => rel.type === part.type),
+      'misma categoría: ' + part.id);
+    assert.ok(!list.some((rel) => rel.id === part.id), 'sin autoenlace: ' + part.id);
   }
-  for (const part of realProducts) {
-    if (groupSizes.get(part.brand + '|' + part.type) > 8) {
-      assert.equal(inbound.get(part.id), 8, part.id);
-    }
-    assert.ok(!related.get(part.id).some((rel) => rel.id === part.id), 'sin autoenlace: ' + part.id);
-  }
+  // La única RAM Gigabyte completaba con cero relacionados; ahora enlaza
+  // a ocho DDR5 de otras marcas y el encabezado no atribuye la lista a
+  // Gigabyte.
+  const sole = realProducts.find((part) => part.id === 'gigabyte-aorus-rgb-32-6000-cl40');
+  assert.ok(related.get(sole.id).every((rel) => rel.brand !== sole.brand));
+  const soleHtml = partPage(sole, '3.11', {related: related.get(sole.id)});
+  assert.ok(soleHtml.includes('<h2>Otros módulos de memoria RAM</h2>'),
+    'encabezado sin marca con relacionados de otras marcas');
 });
 
 test('la ficha con ASIN verificado enlaza directo a Amazon y sin ASIN busca', () => {
@@ -238,6 +258,23 @@ test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async
       assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), type + ': enlace a benchmarks CPU');
     } else if (type === 'gpu') {
       assert.ok(html.includes('href="/#gaming"'), type + ': enlace a benchmarks GPU');
+    }
+    // Enlazado categoría↔guías: las ocho enlazan al índice de guías con
+    // texto que cubre presupuesto y calidad precio, y la que tiene guía
+    // «mejor X calidad precio» propia enlaza además a ella; ninguna otra
+    // categoría enlaza a una guía calidad precio ajena.
+    assert.ok(html.includes('<a href="/guias/">guías de montaje por presupuesto, resolución, uso y calidad precio</a>'),
+      type + ': enlace al índice de guías');
+    if (type === 'cpu' || type === 'gpu') {
+      assert.ok(html.includes('href="/guias/pc-gaming-1440p/"'), type + ': enlace a la guía 1440p');
+    } else {
+      assert.ok(!html.includes('href="/guias/pc-gaming-1440p/"'), type + ': sin enlace a la guía 1440p');
+    }
+    const ownGuide = valueGuides.find((guide) => guide.type === type);
+    if (ownGuide) {
+      assert.ok(html.includes('href="/guias/' + ownGuide.slug + '/"'), type + ': enlace a su guía calidad precio');
+    } else {
+      assert.ok(!html.includes('href="/guias/mejor-'), type + ': sin guía calidad precio ajena');
     }
     assert.match(html, /<section class="static-brand">\s*<h3>/, type + ': marcas en h3');
     assert.doesNotMatch(html, /<section class="static-brand">\s*<h2>/, type + ': sin h2 en marcas');
@@ -349,4 +386,574 @@ test('los títulos de categoría apuntan a la búsqueda grande y caben en 60 car
   assert.ok(gpu.includes('<title>Tarjetas gráficas'));
   const board = categoryPage('board', realProducts.filter((part) => part.type === 'board'), '3.11');
   assert.ok(board.includes('<title>Placas base'));
+});
+
+test('las guías calidad precio usan modelos reales por gama, sin precios y con FAQ', async () => {
+  const {valueGuidePage, guidesIndexPage, guidePath} = await import('../scripts/generate-static.mjs');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.deepEqual(valueGuides.map((guide) => guide.slug),
+    ['mejor-tarjeta-grafica-calidad-precio', 'mejor-procesador-calidad-precio', 'mejor-placa-base-calidad-precio',
+      'mejor-memoria-ram-calidad-precio', 'mejor-caja-pc-calidad-precio', 'mejor-disipador-cpu-calidad-precio',
+      'mejor-fuente-de-alimentacion-calidad-precio']);
+  for (const guide of valueGuides) {
+    assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
+    assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen propio para /guias/');
+    assert.ok(guide.title.length <= 60, guide.slug + ': título ' + guide.title.length);
+    const html = valueGuidePage(guide, realProducts, '3.11');
+    assert.ok(html.includes('<h1>' + escHtml(guide.heading) + '</h1>'), guide.slug + ': h1');
+    // La metodología se declara: gama y uso, no un precio del día.
+    assert.ok(html.includes('no publica precios ni disponibilidad'), guide.slug + ': sin precios declarado');
+    assert.ok(html.includes('precio del día'), guide.slug + ': remite al precio real de tienda');
+    // Sin cifras en euros en el contenido propio (los enlaces a las guías
+    // por presupuesto de «Otras guías» sí llevan su presupuesto orientativo).
+    assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), guide.slug + ': ninguna cifra en euros');
+    assert.ok(html.includes('href="/#real-builder"'), guide.slug + ': CTA al configurador');
+    assert.ok(html.includes('href="/#catalogo-real"'), guide.slug + ': enlace al catálogo');
+    assert.ok(html.includes('href="' + categoryPath(guide.type) + '"'), guide.slug + ': enlace a su categoría');
+    if (guide.type === 'cpu' || guide.type === 'gpu') {
+      assert.ok(html.includes(guide.type === 'cpu' ? 'href="/?benchmarks=cpu#gaming"' : 'href="/#gaming"'),
+        guide.slug + ': enlace a benchmarks');
+    } else {
+      // Fuera de CPU/GPU los benchmarks de gaming no miden la pieza: la
+      // guía no debe prometer esa comparación.
+      assert.ok(!html.includes('Ver benchmarks de gaming'), guide.slug + ': sin botón de benchmarks');
+    }
+    assert.ok(html.includes('<meta property="og:type" content="article">'), guide.slug + ': og:type article');
+    for (const [id, tier, why] of guide.picks) {
+      const part = realProducts.find((item) => item.id === id);
+      assert.ok(part, guide.slug + ': modelo existe ' + id);
+      assert.equal(part.type, guide.type, guide.slug + ': modelo de su categoría ' + id);
+      assert.ok(!part.browseOnly, guide.slug + ': modelo seleccionable ' + id);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), guide.slug + ': enlace a ' + id);
+      assert.ok(html.includes('<strong>' + escHtml(tier) + ':</strong>'), guide.slug + ': gama visible de ' + id);
+      assert.ok(html.includes(escHtml(why)), guide.slug + ': justificación visible de ' + id);
+    }
+    for (const criterion of guide.criteria) {
+      assert.ok(html.includes('<li>' + escHtml(criterion) + '</li>'), guide.slug + ': criterio visible');
+    }
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    const article = parsed.find((item) => item['@type'] === 'Article');
+    assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' && article?.dateModified && article?.mainEntityOfPage?.['@id'],
+      guide.slug + ': Article completo');
+    const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+    assert.equal(breadcrumb.itemListElement[2].item, 'https://piezaclavepc.es' + guidePath(guide));
+    const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+    assert.ok(faq, guide.slug + ': FAQPage');
+    assert.equal(faq.mainEntity.length, guide.faqs.length);
+    const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+    for (const [q, a] of guide.faqs) {
+      assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), guide.slug + ': ' + q);
+      assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), guide.slug + ': respuesta visible de ' + q);
+    }
+    const list = parsed.find((item) => item['@type'] === 'ItemList');
+    assert.equal(list.itemListElement.length, guide.picks.length);
+    assert.ok(!JSON.stringify(parsed).includes('offers'), guide.slug + ': sin ofertas inventadas');
+    const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    assert.ok(meta.length <= 155 && !meta.endsWith('…'), guide.slug + ': meta completa (' + meta.length + ') ' + meta);
+    assert.ok(sitemapXml(realProducts, '2026-12-12').includes('<loc>https://piezaclavepc.es' + guidePath(guide) + '</loc>'));
+    // Un id que desaparezca del catálogo debe romper la generación, no
+    // publicar una guía con un enlace muerto.
+    assert.throws(
+      () => valueGuidePage({...guide, picks: [['modelo-que-no-existe', 'Gama', 'Motivo']]}, realProducts, '3.11'),
+      /fuera del catálogo/, guide.slug + ': id desconocido rompe la generación');
+  }
+  const index = guidesIndexPage('3.11');
+  const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'índice: meta completa (' + indexMeta.length + ')');
+  for (const guide of valueGuides) {
+    assert.ok(index.includes('href="' + guidePath(guide) + '"'), guide.slug + ' en el índice');
+    assert.ok(index.includes(escHtml(guide.summary)), guide.slug + ': resumen completo en el índice');
+  }
+});
+
+test('solo las fichas recomendadas enlazan de vuelta a su guía calidad precio', async () => {
+  const {valueGuidePickForPart, guidePath} = await import('../scripts/generate-static.mjs');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const pickIds = new Set(valueGuides.flatMap((guide) => guide.picks.map(([id]) => id)));
+  assert.equal(pickIds.size, valueGuides.reduce((total, guide) => total + guide.picks.length, 0),
+    'ningún modelo recomendado en dos guías');
+  for (const guide of valueGuides) {
+    for (const [id, tier] of guide.picks) {
+      const part = realProducts.find((item) => item.id === id);
+      const pick = valueGuidePickForPart(part);
+      assert.equal(pick.guide.slug, guide.slug, id + ': guía de la ficha');
+      assert.equal(pick.tier, tier, id + ': gama en la guía');
+      const html = partPage(part, '3.11');
+      assert.ok(html.includes('<h2>Este modelo en la guía calidad precio</h2>'), id + ': sección visible');
+      assert.ok(html.includes('«' + escHtml(tier) + '»'), id + ': gama visible en la ficha');
+      // Un solo enlace a la guía en la ficha: la sección contextual no se
+      // duplica con el pie ni con relacionados.
+      assert.equal(html.split('href="' + guidePath(guide) + '"').length - 1, 1, id + ': un enlace a su guía');
+      assert.ok(!/\d+\s*€/.test(html.split('<h2>Este modelo en la guía calidad precio</h2>')[1].split('</section>')[0]),
+        id + ': sección sin cifras en euros');
+    }
+  }
+  // Una ficha no recomendada de cada categoría con guía no lleva la
+  // sección ni enlaza a ninguna guía calidad precio.
+  for (const guide of valueGuides) {
+    const other = realProducts.find((part) => part.type === guide.type && !pickIds.has(part.id));
+    assert.equal(valueGuidePickForPart(other), null, other.id + ': sin guía asignada');
+    const html = partPage(other, '3.11');
+    assert.ok(!html.includes('Este modelo en la guía calidad precio'), other.id + ': sin sección');
+    assert.ok(!html.includes('href="/guias/mejor-'), other.id + ': sin enlace a guías calidad precio');
+  }
+});
+
+test('la meta de cada ficha cabe en 155 sin truncar y es única', async () => {
+  const {partMetaDescription} = await import('../scripts/generate-static.mjs');
+  const metas = realProducts.map(partMetaDescription);
+  assert.equal(new Set(metas).size, metas.length, 'metas únicas');
+  for (const [index, meta] of metas.entries()) {
+    assert.ok(meta.length <= 155, realProducts[index].id + ': ' + meta.length);
+    assert.ok(!meta.endsWith('…'), realProducts[index].id + ': sin truncar: ' + meta);
+  }
+  const informative = realProducts.find((part) => part.browseOnly);
+  assert.ok(partMetaDescription(informative).endsWith('Compáralo en el catálogo de PiezaClave.'),
+    'la ficha solo informativa no promete añadir al montaje en la meta');
+  const selectable = realProducts.find((part) => !part.browseOnly);
+  assert.ok(partMetaDescription(selectable).includes('añádelo a tu montaje'));
+});
+
+test('los nombres visibles duplicados se desambiguan con la referencia', async () => {
+  const {partDisplayName, duplicatedTitleIds, categoryPage} = await import('../scripts/generate-static.mjs');
+  const duplicated = duplicatedTitleIds(realProducts);
+  const names = realProducts.map((part) => partDisplayName(part, duplicated.has(part.id)));
+  assert.equal(new Set(names).size, names.length, 'h1 únicos en todo el catálogo');
+  const part = realProducts.find((item) => duplicated.has(item.id));
+  const displayName = partDisplayName(part, true);
+  assert.ok(displayName.endsWith(' (' + part.reference + ')'));
+  const html = partPage(part, '3.23', {disambiguate: true, duplicatedIds: duplicated});
+  assert.ok(html.includes('<h1>' + displayName.replaceAll('&', '&amp;') + '</h1>'), 'h1 desambiguado');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const product = parsed.find((item) => item['@type'] === 'Product');
+  assert.equal(product.name, displayName, 'Product.name coincide con el h1');
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.equal(breadcrumb.itemListElement.at(-1).name, displayName, 'miga final coincide con el h1');
+  const category = categoryPage(part.type, realProducts.filter((item) => item.type === part.type), '3.23');
+  assert.ok(category.includes('href="' + partPath(part) + '">' + displayName.replaceAll('&', '&amp;') + '</a>'),
+    'el enlace de categoría desambigua el texto');
+});
+
+test('CollectionPage se llama como el h1 visible de categoría y guías', async () => {
+  const {categoryPage, guidesIndexPage} = await import('../scripts/generate-static.mjs');
+  for (const [type, plural] of categoryPages) {
+    const html = categoryPage(type, realProducts.filter((part) => part.type === type), '3.23');
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    const collection = parsed.find((item) => item['@type'] === 'CollectionPage');
+    assert.equal(collection.name, plural, type);
+    assert.ok(html.includes('<h1>' + plural + '</h1>'), type + ': h1');
+  }
+  const guides = guidesIndexPage('3.23');
+  const parsedGuides = JSON.parse(guides.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const collection = parsedGuides.find((item) => item['@type'] === 'CollectionPage');
+  assert.ok(guides.includes('<h1>' + collection.name + '</h1>'), 'guías: name = h1');
+});
+
+test('la guía 1440p monta tres niveles compatibles con benchmarks documentados', async () => {
+  const {resolutionGuidePage, resolutionBenchmark, guidesIndexPage, guidePath, guideSelection} =
+    await import('../scripts/generate-static.mjs');
+  const {games} = await import('../public/gaming-data.js');
+  const {campaigns} = await import('../public/gaming-campaigns.js');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.deepEqual(resolutionGuides.map((guide) => guide.slug), ['pc-gaming-1440p']);
+  const guide = resolutionGuides[0];
+  assert.ok(guide.meta.length <= 155, 'meta fuente sin truncar (' + guide.meta.length + ')');
+  assert.ok(guide.summary && guide.summary.includes(','), 'resumen propio para /guias/');
+  assert.ok(guide.title.length <= 60, 'título ' + guide.title.length);
+  assert.equal(guide.builds.length, 3);
+  const html = resolutionGuidePage(guide, realProducts, '3.23');
+  assert.ok(html.includes('<h1>PC gaming para 1440p: montajes recomendados</h1>'), 'h1');
+  assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
+  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
+  // Enlaces a guías presupuesto y calidad precio, benchmarks y configurador.
+  for (const other of [...budgetGuides, ...valueGuides]) {
+    assert.ok(html.includes('href="' + guidePath(other) + '"'), 'enlace a ' + other.slug);
+  }
+  assert.ok(html.includes('href="/#gaming"'), 'enlace a benchmarks');
+  assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
+  // La campaña citada se nombra con su equipo: las cifras no se presentan
+  // como promesa del montaje exacto.
+  const campaign = campaigns['cb-parcours-2026'];
+  assert.ok(html.includes(escHtml(campaign.title)), 'campaña citada');
+  assert.ok(html.includes(escHtml(campaign.cpu)), 'equipo de la campaña citado');
+  assert.ok(html.includes('no una promesa de estos montajes exactos'), 'cifras no prometidas');
+  const buildHrefs = [...html.matchAll(/href="(\/\?montaje-real=[^"]+)"/g)].map((match) => match[1]);
+  assert.equal(buildHrefs.length, guide.builds.length, 'un montaje precargado por nivel');
+  guide.builds.forEach((build, index) => {
+    assert.ok(html.includes('<h2>' + escHtml(build.name) + '</h2>'), build.name + ': nivel visible');
+    const code = new URL('https://piezaclavepc.es' + buildHrefs[index]).searchParams.get('montaje-real');
+    const selection = guideSelection({slug: guide.slug, parts: build.parts}, realProducts);
+    assert.deepEqual(parseRealBuildCode(code), selection, build.name + ': montaje precargado coincide');
+    const checks = realChecks(selection);
+    assert.deepEqual(checks, {issues: [], warnings: [], count: 8},
+      build.name + ': realChecks sin issues ni warnings');
+    for (const [id, role, why] of build.parts) {
+      const part = realProducts.find((item) => item.id === id);
+      assert.ok(part, build.name + ': pieza existe ' + id);
+      assert.ok(!part.browseOnly, build.name + ': pieza seleccionable ' + id);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), build.name + ': enlace a ' + id);
+      assert.ok(html.includes('<strong>' + escHtml(role) + ':</strong>'), build.name + ': rol visible ' + id);
+      assert.ok(html.includes(escHtml(why)), build.name + ': justificación visible ' + id);
+    }
+    if (build.alternative) {
+      const part = realProducts.find((item) => item.id === build.alternative[0]);
+      assert.ok(part && !part.browseOnly, build.name + ': alternativa seleccionable');
+      assert.ok(html.includes('href="' + partPath(part) + '"'), build.name + ': enlace a la alternativa');
+      assert.ok(html.includes(escHtml(build.alternative[1])), build.name + ': alternativa justificada');
+    }
+    // Cada cifra visible coincide con la fila documentada de su campaña.
+    for (const example of build.benchmarks) {
+      const bench = resolutionBenchmark(build, example);
+      const game = games.find((item) => item.campaign === 'cb-parcours-2026' && item.name === example[0]);
+      const profile = game.profiles.find(([res, settings]) => res === '1440p' && settings === example[1]);
+      const row = profile[2].find(([gpu]) => gpu === build.benchmarkGpu);
+      assert.equal(bench.fps, row[1], build.name + ': FPS de ' + example[0]);
+      assert.equal(bench.low, row[2], build.name + ': percentil de ' + example[0]);
+      const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+        build.name + ': cifra visible de ' + example[0]);
+    }
+  });
+  assert.throws(
+    () => resolutionBenchmark(guide.builds[0], ['Juego inventado', 'Ultra']),
+    /sin dato documentado/, 'una cifra sin campaña rompe la generación');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const article = parsed.find((item) => item['@type'] === 'Article');
+  assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
+    article?.dateModified && article?.mainEntityOfPage?.['@id'], 'Article completo');
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.equal(breadcrumb.itemListElement[2].item, 'https://piezaclavepc.es/guias/pc-gaming-1440p/');
+  const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, guide.faqs.length);
+  const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+  for (const [q, a] of guide.faqs) {
+    assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), q);
+    assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
+  }
+  const list = parsed.find((item) => item['@type'] === 'ItemList');
+  assert.equal(list.itemListElement.length, guide.builds.length);
+  assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
+  const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
+  assert.ok(sitemapXml(realProducts, '2026-12-14')
+    .includes('<loc>https://piezaclavepc.es/guias/pc-gaming-1440p/</loc>'), 'en el sitemap');
+  const index = guidesIndexPage('3.23');
+  assert.ok(index.includes('href="/guias/pc-gaming-1440p/"'), 'en el índice de guías');
+  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
+});
+
+test('la guía de streaming monta dos niveles compatibles con NVENC declarado y benchmarks documentados', async () => {
+  const {usageGuidePage, resolutionBenchmark, guidesIndexPage, guidePath, guideSelection} =
+    await import('../scripts/generate-static.mjs');
+  const {games} = await import('../public/gaming-data.js');
+  const {campaigns} = await import('../public/gaming-campaigns.js');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.deepEqual(usageGuides.map((guide) => guide.slug), ['pc-streaming-gaming', 'pc-gaming-silencioso']);
+  const guide = usageGuides[0];
+  assert.ok(guide.meta.length <= 155, 'meta fuente sin truncar (' + guide.meta.length + ')');
+  assert.ok(guide.summary && guide.summary.includes(','), 'resumen propio para /guias/');
+  assert.ok(guide.title.length <= 60, 'título ' + guide.title.length);
+  assert.equal(guide.builds.length, 2);
+  const html = usageGuidePage(guide, realProducts, '3.23');
+  assert.ok(html.includes('<h1>PC para streaming y gaming: montajes recomendados</h1>'), 'h1');
+  assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
+  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
+  // El codificador no consta en las fichas: se declara y se enlaza la
+  // fuente oficial de NVIDIA en vez de atribuirlo al catálogo.
+  assert.ok(html.includes('NVENC de 9.ª generación con codificación AV1'), 'codificador declarado');
+  assert.ok(html.includes('las fichas de PiezaClave no documentan el bloque de codificación'),
+    'ausencia en ficha declarada');
+  assert.ok(html.includes('href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5060-family/"'),
+    'fuente oficial enlazada');
+  // Criterios pedidos: hardware frente a CPU, RAM y doble monitor.
+  for (const phrase of ['Codificador por hardware primero', '32 GB de RAM como base', 'Doble monitor']) {
+    assert.ok(html.includes(phrase), 'criterio visible: ' + phrase);
+  }
+  for (const other of [...budgetGuides, ...valueGuides, ...resolutionGuides, ...howToGuides]) {
+    assert.ok(html.includes('href="' + guidePath(other) + '"'), 'enlace a ' + other.slug);
+  }
+  assert.ok(html.includes('href="/#gaming"'), 'enlace a benchmarks');
+  assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
+  assert.ok(html.includes('no una promesa de estos montajes exactos'), 'cifras no prometidas');
+  const buildHrefs = [...html.matchAll(/href="(\/\?montaje-real=[^"]+)"/g)].map((match) => match[1]);
+  assert.equal(buildHrefs.length, guide.builds.length, 'un montaje precargado por nivel');
+  guide.builds.forEach((build, index) => {
+    assert.ok(html.includes('<h2>' + escHtml(build.name) + '</h2>'), build.name + ': nivel visible');
+    const code = new URL('https://piezaclavepc.es' + buildHrefs[index]).searchParams.get('montaje-real');
+    const selection = guideSelection({slug: guide.slug, parts: build.parts}, realProducts);
+    assert.deepEqual(parseRealBuildCode(code), selection, build.name + ': montaje precargado coincide');
+    assert.deepEqual(realChecks(selection), {issues: [], warnings: [], count: 8},
+      build.name + ': realChecks sin issues ni warnings');
+    for (const [id, role, why] of build.parts) {
+      const part = realProducts.find((item) => item.id === id);
+      assert.ok(part, build.name + ': pieza existe ' + id);
+      assert.ok(!part.browseOnly, build.name + ': pieza seleccionable ' + id);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), build.name + ': enlace a ' + id);
+      assert.ok(html.includes('<strong>' + escHtml(role) + ':</strong>'), build.name + ': rol visible ' + id);
+      assert.ok(html.includes(escHtml(why)), build.name + ': justificación visible ' + id);
+    }
+    // Cada cifra visible coincide con la fila documentada de su campaña y
+    // resolución, y la campaña se cita con su equipo.
+    const campaign = campaigns[build.benchmarkCampaign];
+    assert.ok(html.includes(escHtml(campaign.title)), build.name + ': campaña citada');
+    assert.ok(html.includes(escHtml(campaign.cpu)), build.name + ': equipo de la campaña citado');
+    for (const example of build.benchmarks) {
+      const bench = resolutionBenchmark(build, example);
+      const game = games.find((item) => item.campaign === build.benchmarkCampaign && item.name === example[0]);
+      const profile = game.profiles.find(([res, settings]) =>
+        res === build.benchmarkResolution && settings === example[1]);
+      const row = profile[2].find(([gpu]) => gpu === build.benchmarkGpu);
+      assert.equal(bench.fps, row[1], build.name + ': FPS de ' + example[0]);
+      assert.equal(bench.low, row[2], build.name + ': percentil de ' + example[0]);
+      const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+        build.name + ': cifra visible de ' + example[0]);
+    }
+  });
+  assert.throws(
+    () => resolutionBenchmark(guide.builds[0], ['Juego inventado', 'Ultra']),
+    /sin dato documentado/, 'una cifra sin campaña rompe la generación');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const article = parsed.find((item) => item['@type'] === 'Article');
+  assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
+    article?.dateModified && article?.mainEntityOfPage?.['@id'], 'Article completo');
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.equal(breadcrumb.itemListElement[2].item, 'https://piezaclavepc.es/guias/pc-streaming-gaming/');
+  const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, guide.faqs.length);
+  const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+  for (const [q, a] of guide.faqs) {
+    assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), q);
+    assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
+  }
+  const list = parsed.find((item) => item['@type'] === 'ItemList');
+  assert.equal(list.itemListElement.length, guide.builds.length);
+  assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
+  const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
+  assert.ok(sitemapXml(realProducts, '2026-12-14')
+    .includes('<loc>https://piezaclavepc.es/guias/pc-streaming-gaming/</loc>'), 'en el sitemap');
+  const index = guidesIndexPage('3.23');
+  assert.ok(index.includes('href="/guias/pc-streaming-gaming/"'), 'en el índice de guías');
+  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
+});
+
+test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventadas', async () => {
+  const {usageGuidePage, resolutionGuidePage, howToGuidePage, valueGuidePage, guidePage,
+    categoryPage, resolutionBenchmark, guidesIndexPage, guidePath, guideSelection} =
+    await import('../scripts/generate-static.mjs');
+  const {games} = await import('../public/gaming-data.js');
+  const {campaigns} = await import('../public/gaming-campaigns.js');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const guide = usageGuides.find((item) => item.slug === 'pc-gaming-silencioso');
+  assert.ok(guide, 'guía silenciosa registrada');
+  assert.ok(guide.meta.length <= 155, 'meta fuente sin truncar (' + guide.meta.length + ')');
+  assert.ok(guide.summary && guide.summary.includes(','), 'resumen propio para /guias/');
+  assert.ok(guide.title.length <= 60, 'título ' + guide.title.length);
+  assert.equal(guide.builds.length, 2);
+  const html = usageGuidePage(guide, realProducts, '3.23');
+  assert.ok(html.includes('<h1>PC gaming silencioso: montajes recomendados</h1>'), 'h1');
+  assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
+  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
+  // El catálogo no documenta dBA: ni una cifra de ruido ni promesa de
+  // silencio de un modelo; la ausencia se declara en el HTML visible.
+  assert.ok(!/\d+(?:[.,]\d+)?\s*dB/i.test(html), 'ninguna cifra de ruido');
+  for (const phrase of [
+    'no documenta el ruido en dBA de forma sistemática',
+    'no promete un nivel de ruido',
+    'Curvas de ventilador',
+    'Disipador grande, ventiladores lentos',
+    'modo pasivo o semipasivo',
+    'undervolt',
+    'coil whine',
+  ]) {
+    assert.ok(html.includes(phrase), 'criterio o límite visible: ' + phrase);
+  }
+  // Enlaces salientes y recíprocos: resto de guías, benchmarks,
+  // configurador y categorías que deciden el ruido.
+  for (const other of [...budgetGuides, ...valueGuides, ...resolutionGuides, ...howToGuides,
+    usageGuides[0]]) {
+    assert.ok(html.includes('href="' + guidePath(other) + '"'), 'enlace a ' + other.slug);
+  }
+  assert.ok(html.includes('href="/#gaming"'), 'enlace a benchmarks');
+  assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
+  const reciprocal = [
+    guidePage(budgetGuides[0], realProducts, '3.23'),
+    valueGuidePage(valueGuides[0], realProducts, '3.23'),
+    resolutionGuidePage(resolutionGuides[0], realProducts, '3.23'),
+    usageGuidePage(usageGuides[0], realProducts, '3.23'),
+    howToGuidePage(howToGuides[0], '3.23'),
+    ...['cooler', 'case', 'psu', 'gpu'].map((type) =>
+      categoryPage(type, realProducts.filter((part) => part.type === type), '3.23')),
+  ];
+  for (const page of reciprocal) {
+    assert.ok(page.includes('href="/guias/pc-gaming-silencioso/"'), 'enlace recíproco a la guía');
+  }
+  assert.ok(html.includes('no una promesa de estos montajes exactos'), 'cifras no prometidas');
+  const buildHrefs = [...html.matchAll(/href="(\/\?montaje-real=[^"]+)"/g)].map((match) => match[1]);
+  assert.equal(buildHrefs.length, guide.builds.length, 'un montaje precargado por nivel');
+  guide.builds.forEach((build, index) => {
+    assert.ok(html.includes('<h2>' + escHtml(build.name) + '</h2>'), build.name + ': nivel visible');
+    const code = new URL('https://piezaclavepc.es' + buildHrefs[index]).searchParams.get('montaje-real');
+    const selection = guideSelection({slug: guide.slug, parts: build.parts}, realProducts);
+    assert.deepEqual(parseRealBuildCode(code), selection, build.name + ': montaje precargado coincide');
+    assert.deepEqual(realChecks(selection), {issues: [], warnings: [], count: 8},
+      build.name + ': realChecks sin issues ni warnings');
+    for (const [id, role, why] of build.parts) {
+      const part = realProducts.find((item) => item.id === id);
+      assert.ok(part, build.name + ': pieza existe ' + id);
+      assert.ok(!part.browseOnly, build.name + ': pieza seleccionable ' + id);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), build.name + ': enlace a ' + id);
+      assert.ok(html.includes('<strong>' + escHtml(role) + ':</strong>'), build.name + ': rol visible ' + id);
+      assert.ok(html.includes(escHtml(why)), build.name + ': justificación visible ' + id);
+    }
+    const campaign = campaigns[build.benchmarkCampaign];
+    assert.ok(html.includes(escHtml(campaign.title)), build.name + ': campaña citada');
+    assert.ok(html.includes(escHtml(campaign.cpu)), build.name + ': equipo de la campaña citado');
+    for (const example of build.benchmarks) {
+      const bench = resolutionBenchmark(build, example);
+      const game = games.find((item) => item.campaign === build.benchmarkCampaign && item.name === example[0]);
+      const profile = game.profiles.find(([res, settings]) =>
+        res === build.benchmarkResolution && settings === example[1]);
+      const row = profile[2].find(([gpu]) => gpu === build.benchmarkGpu);
+      assert.equal(bench.fps, row[1], build.name + ': FPS de ' + example[0]);
+      assert.equal(bench.low, row[2], build.name + ': percentil de ' + example[0]);
+      const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+        build.name + ': cifra visible de ' + example[0]);
+    }
+  });
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const article = parsed.find((item) => item['@type'] === 'Article');
+  assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
+    article?.dateModified && article?.mainEntityOfPage?.['@id'], 'Article completo');
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.equal(breadcrumb.itemListElement[2].item, 'https://piezaclavepc.es/guias/pc-gaming-silencioso/');
+  const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, guide.faqs.length);
+  const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+  for (const [q, a] of guide.faqs) {
+    assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), q);
+    assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
+  }
+  const list = parsed.find((item) => item['@type'] === 'ItemList');
+  assert.equal(list.itemListElement.length, guide.builds.length);
+  assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
+  const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
+  assert.ok(sitemapXml(realProducts, '2026-12-14')
+    .includes('<loc>https://piezaclavepc.es/guias/pc-gaming-silencioso/</loc>'), 'en el sitemap');
+  const index = guidesIndexPage('3.23');
+  assert.ok(index.includes('href="/guias/pc-gaming-silencioso/"'), 'en el índice de guías');
+  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
+});
+
+test('la generación rechaza ids duplicados, categorías sin página y guías con dos piezas del mismo tipo', async () => {
+  const {guideSelection} = await import('../scripts/generate-static.mjs');
+  const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
+  const outDir = pathToFileURL(dir + '/');
+  await assert.rejects(
+    generateStatic({outDir, products: [realProducts[0], realProducts[0]], today: '2026-12-14', version: '3.23'}),
+    /Id de ficha duplicado/);
+  await assert.rejects(
+    generateStatic({outDir, products: [{...realProducts[0], type: 'otro'}], today: '2026-12-14', version: '3.23'}),
+    /Categoría sin página estática/);
+  const cpus = realProducts.filter((part) => part.type === 'cpu').slice(0, 2);
+  assert.throws(
+    () => guideSelection({slug: 'prueba', parts: cpus.map((part) => [part.id])}, realProducts),
+    /dos piezas de la categoría cpu/);
+});
+
+test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks sin precios', async () => {
+  const {howToGuidePage, guidesIndexPage, guidePath} = await import('../scripts/generate-static.mjs');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.deepEqual(howToGuides.map((guide) => guide.slug), ['como-montar-un-pc-paso-a-paso']);
+  const guide = howToGuides[0];
+  assert.ok(guide.meta.length <= 155, 'meta fuente sin truncar (' + guide.meta.length + ')');
+  assert.ok(guide.summary && guide.summary.includes(','), 'resumen propio para /guias/');
+  assert.ok(guide.title.length <= 60, 'título ' + guide.title.length);
+  const html = howToGuidePage(guide, '3.23');
+  assert.ok(html.includes('<h1>Cómo montar un PC paso a paso</h1>'), 'h1');
+  assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
+  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  // Sin cifras en euros en el contenido propio (los enlaces a las guías
+  // por presupuesto sí llevan su presupuesto orientativo).
+  assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0].replace(/por [\d.]+ €/g, '')),
+    'ninguna cifra en euros propia');
+  // Secciones y contenido visible completo, escapado.
+  for (const heading of ['Antes de montar: elegir piezas compatibles', 'Herramientas y preparación',
+    'Orden de montaje recomendado', 'Errores comunes al montar un PC',
+    'Primera puesta en marcha: BIOS, XMP/EXPO y sistema']) {
+    assert.ok(html.includes('<h2>' + heading + '</h2>'), 'sección visible: ' + heading);
+  }
+  for (const text of [...guide.intro, ...guide.compatibility, ...guide.tools]) {
+    assert.ok(html.includes(escHtml(text)), 'texto visible: ' + text.slice(0, 40));
+  }
+  for (const [name, text] of [...guide.steps, ...guide.mistakes, ...guide.firstBoot]) {
+    assert.ok(html.includes('<strong>' + escHtml(name) + '.</strong> ' + escHtml(text)),
+      'paso visible: ' + name);
+  }
+  assert.ok(html.includes('<ol>'), 'orden de montaje en lista ordenada');
+  // Enlaces: configurador, benchmarks, guías presupuesto/calidad precio/
+  // 1440p en el cuerpo, las 8 categorías y todas las guías en «Otras guías».
+  assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
+  assert.ok(html.includes('href="/#gaming"'), 'enlace a benchmarks');
+  assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), 'enlace a benchmarks CPU');
+  for (const other of [...budgetGuides, ...resolutionGuides, ...usageGuides, ...valueGuides]) {
+    assert.ok(html.includes('href="' + guidePath(other) + '"'), 'enlace a ' + other.slug);
+  }
+  for (const [type] of categoryPages) {
+    assert.ok(html.includes('href="' + categoryPath(type) + '"'), 'enlace a categoría ' + type);
+  }
+  // Sin enlaces a rutas de trabajos no publicados en esta base.
+  assert.ok(!html.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
+  assert.ok(!/pc-gaming-(600|2000)-euros/.test(html), 'sin enlaces a guías sin publicar');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const article = parsed.find((item) => item['@type'] === 'Article');
+  assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
+    article?.dateModified && article?.mainEntityOfPage?.['@id'], 'Article completo');
+  const howTo = parsed.find((item) => item['@type'] === 'HowTo');
+  assert.equal(howTo.step.length, guide.steps.length, 'HowTo con todos los pasos');
+  const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
+  assert.equal(breadcrumb.itemListElement[2].item,
+    'https://piezaclavepc.es/guias/como-montar-un-pc-paso-a-paso/');
+  const faq = parsed.find((item) => item['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, guide.faqs.length);
+  const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+  for (const [q, a] of guide.faqs) {
+    assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), q);
+    assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
+  }
+  assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
+  const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
+  assert.ok(sitemapXml(realProducts, '2026-12-14')
+    .includes('<loc>https://piezaclavepc.es/guias/como-montar-un-pc-paso-a-paso/</loc>'),
+    'en el sitemap');
+  const index = guidesIndexPage('3.23');
+  assert.ok(index.includes('href="/guias/como-montar-un-pc-paso-a-paso/"'), 'en el índice de guías');
+  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
 });

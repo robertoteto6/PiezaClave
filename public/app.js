@@ -1,12 +1,12 @@
-import {cpuCsv,cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.23';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.23';
-import {setupChangeTrial} from './change-trial.js?v=3.23';
-import {buildPower} from './personal-budget.js?v=3.23';
-import {setupBudget,money} from './budget-view.js?v=3.23';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.23';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.23';
+import {cpuCsv,cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.24';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.24';
+import {setupChangeTrial} from './change-trial.js?v=3.24';
+import {buildPower} from './personal-budget.js?v=3.24';
+import {setupBudget,money} from './budget-view.js?v=3.24';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.24';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.24';
 
-import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.23';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.24';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -103,7 +103,7 @@ function setupRealCatalog(){
     if(!url)return null;
     const link=node('a','Ver en Amazon','button muted real-amazon-action');
     link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';
-    link.setAttribute('aria-label',(url.includes('/dp/')?'Ver ':'Buscar ')+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
+    link.setAttribute('aria-label','Ver en Amazon: '+(url.includes('/dp/')?partName(part):'buscar '+partName(part))+', enlace de afiliado (abre otra pestaña)');
     return link;
   }
   function partPhoto(part,className,onError){
@@ -113,7 +113,7 @@ function setupRealCatalog(){
     // imagen se retira y onError recupera el diseño sin fotografía.
     if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
     const img=node('img','',className);
-    img.alt=partName(part);
+    img.alt='Foto de '+partName(part);
     img.setAttribute('width','400');
     img.setAttribute('height','300');
     img.setAttribute('loading','lazy');
@@ -135,34 +135,28 @@ function setupRealCatalog(){
     const close=node('button','Cerrar','button muted');
     close.type='button';
     close.addEventListener('click',()=>dialog.close());
+    const full=node('img');
+    full.alt='Foto de '+partName(part);
+    full.referrerPolicy='no-referrer';
+    full.decoding='async';
     // Conserva la vista previa mientras llega el original o si falla.
     const frame=node('div','','real-photo-frame');
-    const previewSrc=preview.currentSrc||preview.src;
     const small=preview.cloneNode(false);
     small.removeAttribute('srcset');
     small.removeAttribute('sizes');
-    small.src=previewSrc;
+    small.src=preview.currentSrc||preview.src;
+    small.alt='';
     small.loading='eager';
     frame.append(small);
-    let full=null;
-    if(part.image.src&&part.image.src!==previewSrc){
-      full=node('img');
-      full.alt=partName(part);
-      full.referrerPolicy='no-referrer';
-      full.decoding='async';
-      full.addEventListener('load',()=>{if(dialog.isConnected)frame.replaceChildren(full);},{once:true});
-    }
+    full.addEventListener('load',()=>frame.replaceChildren(full),{once:true});
     dialog.append(title,close,frame,node('small',part.reference+' · Icecat'));
-    dialog.addEventListener('close',()=>{
-      if(full&&!full.complete)full.src='';
-      dialog.remove();
-    },{once:true});
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.addEventListener('click',event=>{
       if(event.target===dialog)dialog.close();
     });
     document.body.append(dialog);
     dialog.showModal();
-    if(full)full.src=part.image.src;
+    full.src=part.image.src;
   }
   function cardPhotoArea(part){
     // Área de foto 4/3 siempre presente para alinear las tarjetas de la
@@ -175,24 +169,19 @@ function setupRealCatalog(){
       mark.append(makeSlotIcon(part.type),node('span',categories[part.type]));
       return mark;
     };
-    const mountZoom=photo=>{
-      const zoom=node('button','','real-photo-zoom');
-      zoom.type='button';
-      zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
-      const icon=node('span','⤢');
-      icon.setAttribute('aria-hidden','true');
-      zoom.append(photo,icon);
-      zoom.addEventListener('click',()=>enlargePhoto(part,photo));
-      area.replaceChildren(zoom);
-    };
     const photo=partPhoto(part,'real-card-photo',()=>area.replaceChildren(placeholder()));
     area.append(placeholder());
     if(photo){
-      if(photo.complete&&photo.naturalWidth>0)mountZoom(photo);
-      else{
-        photo.addEventListener('load',()=>mountZoom(photo),{once:true});
-        area.append(photo);
-      }
+      photo.addEventListener('load',()=>{
+        const zoom=node('button','','real-photo-zoom');
+        zoom.type='button';
+        zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+        photo.alt='';
+        zoom.append(photo,node('span','⤢'));
+        zoom.addEventListener('click',()=>enlargePhoto(part,photo));
+        area.replaceChildren(zoom);
+      },{once:true});
+      area.append(photo);
     }
     return area;
   }
@@ -2609,11 +2598,11 @@ function setupRealCatalog(){
       const table=node('table');
       table.setAttribute('aria-label','Diferencias frente a '+reference);
       const header=table.createTHead().insertRow();
-      for(const text of ['GPU',...test.resolutions])header.append(node('th',text));
+      for(const text of ['GPU',...test.resolutions]){const cell=node('th',text);cell.scope='col';header.append(cell);}
       const body=table.createTBody();
       for(const [g,group] of matrix.entries()){
         const row=body.insertRow();
-        row.append(node('th',test.graphics[g]));
+        const rowHead=node('th',test.graphics[g]);rowHead.scope='row';row.append(rowHead);
         for(const [r,cell] of group.entries()){
           const button=node('button',percent(cell.averagePct));
           button.type='button';
@@ -2661,7 +2650,7 @@ function setupRealCatalog(){
     const table=node('table','','cpu-scores');
     table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
     const head=table.createTHead().insertRow();
-    for(const title of ['Procesador','Media',test.lowLabel??'1% low'])head.append(node('th',title));
+    for(const title of ['Procesador','Media',test.lowLabel??'1% low']){const cell=node('th',title);cell.scope='col';head.append(cell);}
     const body=table.createTBody();
     for(const score of scores){
       const row=body.insertRow(),title=node('th',cpuName(score.id));
@@ -2792,11 +2781,12 @@ function setupRealCatalog(){
         const settings=quality===otherQuality?quality:pick.model+' · '+quality+' / '+reference.model+' · '+otherQuality;
         table.createCaption().textContent=row.game.name+' · '+row.profile[0]+' · '+settings;
         const header=table.createTHead().insertRow();
-        for(const text of ['FPS',pick.model,reference.model,'Diferencia'])header.append(node('th',text));
+        for(const text of ['FPS',pick.model,reference.model,'Diferencia']){const cell=node('th',text);cell.scope='col';header.append(cell);}
         const body=table.createTBody();
         for(const [name,data] of [['Media',row.average],[lowLabel,row.low]]){
           const line=body.insertRow();
-          line.append(node('th',name),node('td',fps(data.value)),node('td',fps(data.origin)));
+          const rowHead=node('th',name);rowHead.scope='row';
+          line.append(rowHead,node('td',fps(data.value)),node('td',fps(data.origin)));
           const delta=node('td',signed(data.delta));
           delta.append(node('small',signed(100*(data.ratio-1))+' %'));
           line.append(delta);
@@ -2918,22 +2908,48 @@ function setupRealCatalog(){
     (gameApply.disabled?($('#cpu-controls').hidden?gameTitle:cpuGame):gameApply).focus({preventScroll:true});
   });
   updateGameProfiles();
-  function openGamingFromLocation(){
-    if(location.hash!=='#gaming'&&location.hash!=='#gaming-cpu')return;
-    const panel=$('#gaming');
-    if(!panel)return;
-    panel.open=true;
-    const wantCpu=location.hash==='#gaming-cpu'||new URLSearchParams(location.search).get('benchmarks')==='cpu';
-    if(wantCpu)setGamingMode(true);
-    panel.scrollIntoView?.({block:'start'});
-  }
-  openGamingFromLocation();
-  document.defaultView?.addEventListener('hashchange',openGamingFromLocation);
   if(sharedCompare){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);
   }else if(compareCodes.length){
     setCompareStatus('No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.');
+  }
+  // Los enlaces a benchmarks de las fichas estáticas y de la portada llegan
+  // con #gaming y, para procesadores, ?benchmarks=cpu. El panel es un
+  // <details> cerrado: el hash desplaza hasta su resumen, pero no lo abre,
+  // y ningún código leía el parámetro, así que el enlace no entregaba lo
+  // que promete. Al cargar se aplica el modo enlazado (cpu/gpu) y se abre;
+  // un parámetro válido sin hash también abre, pero con otro hash manda ese
+  // ancla y no se secuestra la navegación. Después, llegar a #gaming solo
+  // abre el panel y conserva el modo que el usuario haya elegido.
+  const gamingPanel=$('#gaming');
+  function openBenchmarks(scroll){
+    gamingPanel.open=true;
+    if(scroll)gamingPanel.scrollIntoView?.({block:'start',behavior:'instant'});
+  }
+  const linkedBenchmarks=catalogParams.get('benchmarks');
+  const linkedMode=linkedBenchmarks==='cpu'||linkedBenchmarks==='gpu'?linkedBenchmarks:null;
+  if(location.hash==='#gaming'||(linkedMode&&!location.hash)){
+    if(linkedMode){
+      const cpu=linkedMode==='cpu';
+      if($('#cpu-controls').hidden===cpu)setGamingMode(cpu);
+    }
+    openBenchmarks(true);
+    // Reajusta tras el primer pintado por si la maqueta se mueve al cargar;
+    // si el usuario ya navegó a otra ancla, no se le arrastra de vuelta.
+    document.defaultView?.requestAnimationFrame?.(()=>{
+      if(location.hash==='#gaming'||!location.hash)openBenchmarks(true);
+    });
+  }
+  document.defaultView?.addEventListener('hashchange',()=>{
+    // El desplazamiento lo hace la navegación por fragmento; abrir el
+    // panel solo despliega contenido bajo el resumen, que no se mueve.
+    if(location.hash==='#gaming')openBenchmarks(false);
+  });
+  // Con el hash ya en #gaming y el panel cerrado a mano, pulsar el enlace
+  // no dispara hashchange: hay que abrirlo en el propio clic.
+  for(const link of document.querySelectorAll('a[href="#gaming"],a[href="/#gaming"]')){
+    link.addEventListener('click',()=>openBenchmarks(false));
   }
 }
 setupRealCatalog();

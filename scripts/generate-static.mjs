@@ -10,8 +10,30 @@ import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn, catalogBuildUrl, emptySlot} from '../public/real-catalog.js';
 import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
+import {games} from '../public/gaming-data.js';
+import {campaigns} from '../public/gaming-campaigns.js';
 
 const site = 'https://piezaclavepc.es';
+
+// Identidad única del sitio en datos estructurados: el grafo completo
+// (Organization + WebSite + WebApplication) vive en la portada y el resto
+// de páginas referencia estos @id en vez de redefinir la entidad.
+export const organizationId = site + '/#organization';
+export const websiteId = site + '/#website';
+const organizationLd = () => ({
+  '@type': 'Organization',
+  '@id': organizationId,
+  name: 'PiezaClave',
+  url: site + '/',
+  logo: site + '/favicon.svg',
+});
+
+// Fecha de revisión del contenido editorial de las guías. Es distinta de
+// realCheckedOn (revisión del catálogo): se muestra en la propia guía,
+// alimenta Article.dateModified y el lastmod del sitemap de /guias/.
+// Actualizarla a mano cuando cambie el contenido de una guía.
+export const guidesUpdatedOn = '2026-12-14';
+const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
 export const categoryPages = [
@@ -83,13 +105,19 @@ const disclosure = 'PiezaClave es participante del Programa de Afiliados de Amaz
 
 const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.';
 
+// Cabecera de las estáticas: sin JS de la app (solo GTM y AdSense, async) y
+// con public/static.css, el subconjunto de style.css que afecta a este HTML,
+// en vez de la hoja completa del configurador. Si la ficha lleva foto, se
+// preconecta con el CDN de Icecat porque la foto es el elemento principal
+// (eager, fetchpriority=high); sin foto no se abre esa conexión.
 function head({title, description, path, jsonLd, version, image, ogType = 'website'}) {
   const url = site + path;
   return `<!doctype html>
-<html lang="es">
+<html lang="es-ES">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">${image ? `
+  <link rel="preconnect" href="https://images.icecat.biz">` : ''}
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -115,16 +143,15 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta name="twitter:image" content="${esc(image)}">` : ''}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>${esc(title)}</title>
-  <script type="application/ld+json">
-${JSON.stringify(jsonLd, null, 2).replaceAll('<', '\\u003c')}
-  </script>
+  <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=${version}">
+  <link rel="stylesheet" href="/static.css?v=${version}">
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MR9J3LQ8"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager" aria-hidden="true" tabindex="-1"></iframe></noscript>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
   <!-- End Google Tag Manager (noscript) -->
   <div class="shell">
     <header class="masthead">
@@ -133,8 +160,8 @@ ${JSON.stringify(jsonLd, null, 2).replaceAll('<', '\\u003c')}
         <span class="brand-name">Pieza<span>Clave</span></span>
       </a>
       <nav class="top-nav" aria-label="Secciones">
-        <a class="top-nav-primary" aria-label="Monta tu PC" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
-        <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo real</a>
+        <a class="top-nav-primary" aria-label="Monta tu PC" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
+        <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo real</a>
       </nav>
     </header>
 `;
@@ -142,9 +169,9 @@ ${JSON.stringify(jsonLd, null, 2).replaceAll('<', '\\u003c')}
 
 function foot(version) {
   const nav = categoryPages
-    .map(([type, plural]) => `<a href="${categoryPath(type)}">${plural}</a>`)
-    .join('') + '<a href="/guias/">Guías de montaje</a>';
-  return `    <nav class="category-nav" aria-label="Categorías y guías del catálogo">${nav}</nav>
+    .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
+    .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
+  return `    <nav class="category-nav" aria-label="Categorías, guías y benchmarks del catálogo"><ul>${nav}</ul></nav>
     <footer><span>PiezaClave</span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
 </body>
@@ -171,6 +198,19 @@ function breadcrumbLd(items) {
       item: site + path,
     })),
   };
+}
+
+// Migas visibles como lista ordenada dentro del nav (patrón APG): el
+// último elemento es la página actual (aria-current) y no es enlace.
+function breadcrumbHtml(items) {
+  const lis = items.map(([label, href], index) => {
+    const last = index === items.length - 1;
+    const inner = last
+      ? `<span aria-current="page">${esc(label)}</span>`
+      : `<a href="${href}">${esc(label)}</a> <span aria-hidden="true">›</span>`;
+    return `<li>${inner}</li>`;
+  }).join('');
+  return `<nav class="breadcrumb" aria-label="Migas de pan"><ol>${lis}</ol></nav>`;
 }
 
 // Meta descripción dentro de lo que Google suele mostrar (~155 caracteres).
@@ -213,18 +253,63 @@ export function partTitle(part, {disambiguate = false} = {}) {
   return withBrand.length <= 60 ? withBrand : base;
 }
 
-export function partPage(part, version, {disambiguate = false, related = []} = {}) {
-  const name = partName(part);
+// Nombre visible de la ficha: si otra ficha comparte marca y modelo, la
+// referencia desambigua también el h1, las migas, los datos estructurados y
+// el texto de los enlaces, no solo el título.
+export function partDisplayName(part, disambiguate = false) {
+  return disambiguate ? `${partName(part)} (${part.reference})` : partName(part);
+}
+
+// Meta descripción de ficha construida para caber en 155 caracteres sin
+// truncar con «…»: nombre y referencia siempre; del resumen se añaden los
+// fragmentos completos (separados por «·») que quepan junto al cierre, y
+// el cierre no promete añadir al montaje las fichas solo informativas.
+export function partMetaDescription(part) {
+  const max = 155;
+  const base = `${partName(part)} (${part.reference}): especificaciones verificadas.`;
+  if (base.length > max) return metaDescription(base, max);
+  const closing = part.browseOnly
+    ? 'Compáralo en el catálogo de PiezaClave.'
+    : 'Compáralo y añádelo a tu montaje en PiezaClave.';
+  const summary = String(part.summary ?? '').replace(/\s+/g, ' ').trim()
+    .replace(/[\s,;:·]+$/, '');
+  if (summary) {
+    const sentence = /[.!?]$/.test(summary) ? summary : summary + '.';
+    const full = `${base} ${sentence} ${closing}`;
+    if (full.length <= max) return full;
+    const segments = summary.split(' · ');
+    let prefix = '';
+    for (const segment of segments) {
+      const candidate = prefix ? prefix + ' · ' + segment : segment;
+      const text = `${base} ${candidate.replace(/[\s,;:]+$/, '')}. ${closing}`;
+      if (text.length > max) break;
+      prefix = candidate;
+    }
+    if (prefix) return `${base} ${prefix.replace(/[\s,;:]+$/, '')}. ${closing}`;
+    const withoutClosing = `${base} ${sentence}`;
+    if (withoutClosing.length <= max) return withoutClosing;
+  }
+  const withClosing = `${base} ${closing}`;
+  return withClosing.length <= max ? withClosing : base;
+}
+
+export function partPage(part, version, {disambiguate = false, related = [], duplicatedIds = new Set()} = {}) {
+  const displayName = partDisplayName(part, disambiguate);
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
   const path = partPath(part);
   const title = partTitle(part, {disambiguate});
-  const description = metaDescription(
-    `${name} (${part.reference}): especificaciones verificadas. ${part.summary ?? ''} Compáralo y añádelo a tu montaje en PiezaClave.`);
+  const description = partMetaDescription(part);
+  // Product sin offers/review/aggregateRating a propósito: PiezaClave no
+  // vende ni publica precio/disponibilidad y no tiene reseñas, así que la
+  // ficha no opta a product snippet de Google; inventar cualquiera de los
+  // tres para optar sería declarar datos falsos. El PVP de lanzamiento
+  // tampoco es una oferta y no se marca como tal.
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name,
+    '@id': site + path + '#product',
+    name: displayName,
     description: part.summary ?? description,
     category: plural,
     brand: {'@type': 'Brand', name: part.brand},
@@ -235,31 +320,44 @@ export function partPage(part, version, {disambiguate = false, related = []} = {
   if (part.ean?.length === 12) jsonLd.gtin12 = part.ean;
   if (part.image?.src) jsonLd.image = part.image.src;
   const rows = [...realCardRows(part), ...realDetailRows(part)];
+  // Solo las fichas recomendadas en una guía «mejor X calidad precio»
+  // enlazan de vuelta a su guía, con su gama en esa selección. Es un
+  // enlace contextual distinto de una eventual sección genérica de
+  // guías/benchmarks en todas las fichas: si ambas conviven, esta sigue
+  // aportando el porqué de este modelo concreto sin duplicar texto.
+  // El encabezado de relacionados solo nombra la marca si todos lo son:
+  // las fichas de grupos pequeños completan la lista con otras marcas.
+  const valuePick = valueGuidePickForPart(part);
   const amazon = amazonAffiliateUrl(part);
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [name, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page">
-      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="${categoryPath(part.type)}">${plural}</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <p class="static-kicker">${esc(category)}</p>
-      <h1>${esc(name)}</h1>
+      <h1>${esc(displayName)}</h1>
       <p class="static-reference">Referencia del fabricante: ${esc(part.reference)}</p>${part.image?.src ? `
-      <img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 600px) 100vw, 520px"` : ''} alt="${esc(name)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      <img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       ${part.summary ? `<p class="static-summary">${esc(part.summary)}</p>` : ''}
       <div class="real-card-specs">
-        <dl class="real-spec-grid" aria-label="Especificaciones">
+        <h2 class="visually-hidden">Especificaciones de ${esc(displayName)}</h2>
+        <dl class="real-spec-grid">
           ${specRowsHtml(rows)}
         </dl>
         ${part.launchPrice ? '<small class="real-launch-price-note">Precio de salida del fabricante, no una oferta actual.</small>' : ''}
       </div>
       <div class="static-actions">
-        <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
-        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${amazonDirect ? `Ver ${esc(name)} en Amazon` : `Buscar ${esc(name)} en Amazon`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
-        <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(name)} (abre otra pestaña)">Ficha oficial</a>
+        <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
+        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
+        <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
       </div>
-${related.length ? `      <section class="static-related" aria-label="Componentes relacionados">
-        <h2>${relatedHeadingByType[part.type]} de ${esc(part.brand)}</h2>
+${valuePick ? `      <section class="static-editorial">
+        <h2>Este modelo en la guía calidad precio</h2>
+        <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. PiezaClave no publica precios ni disponibilidad: contrasta el precio del día entre vecinos antes de decidir.</p>
+      </section>
+` : ''}${related.length ? `      <section class="static-related">
+        <h2>${relatedHeadingByType[part.type]}${related.every((rel) => rel.brand === part.brand) ? ` de ${esc(part.brand)}` : ''}</h2>
         <ul class="static-list">
-${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partName(rel))}</a></li>`).join('\n')}
+${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partDisplayName(rel, duplicatedIds.has(rel.id)))}</a></li>`).join('\n')}
         </ul>
       </section>
 ` : ''}      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante.</p>
@@ -447,13 +545,46 @@ function editorialHtml(type, parts) {
   if (!ed) return '';
   const byId = new Map(parts.map((part) => [part.id, part]));
   const featured = ed.featured.map((id) => byId.get(id)).filter(Boolean);
+  const duplicated = duplicatedTitleIds(parts);
   const featuredHtml = featured.length ? `
       <section class="static-editorial">
         <h2>Modelos populares para empezar</h2>
         <ul class="static-list">
-          ${featured.map((part) => `<li><a href="${partPath(part)}">${esc(partName(part))}</a></li>`).join('\n          ')}
+          ${featured.map((part) => `<li><a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a></li>`).join('\n          ')}
         </ul>
       </section>` : '';
+  // Cada categoría con guía «mejor X calidad precio» enlaza a la suya; las
+  // demás enlazan al índice de guías, cuyo contenido ya no es solo
+  // presupuesto. Los benchmarks solo se enlazan donde aplican (CPU/GPU).
+  const valueGuide = valueGuideForType(type);
+  const benchmarks = type === 'cpu'
+    ? ', además de consultar los <a href="/?benchmarks=cpu#gaming">benchmarks de gaming</a> documentados'
+    : type === 'gpu'
+      ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados'
+      : '';
+  const valueGuideLink = valueGuide
+    ? ` Si buscas equilibrar gasto y rendimiento, mira la guía <a href="${guidePath(valueGuide)}">«${esc(valueGuide.heading)}»</a>.`
+    : '';
+  // La guía por resolución solo se enlaza desde procesador y gráfica, las
+  // dos piezas que deciden el rendimiento a 1440p.
+  const resolutionGuide = (type === 'cpu' || type === 'gpu') ? resolutionGuides[0] : null;
+  const resolutionGuideLink = resolutionGuide
+    ? ` Si tu monitor es 1440p, mira la guía <a href="${guidePath(resolutionGuide)}">«${esc(resolutionGuide.heading)}»</a> con montajes por nivel.`
+    : '';
+  // La guía por uso (streaming) también depende de procesador y gráfica:
+  // codificador por hardware y margen de CPU para emitir mientras juegas.
+  const usageGuide = (type === 'cpu' || type === 'gpu') ? usageGuides[0] : null;
+  const usageGuideLink = usageGuide
+    ? ` Si vas a emitir en directo mientras juegas, mira la guía <a href="${guidePath(usageGuide)}">«${esc(usageGuide.heading)}»</a>.`
+    : '';
+  // La guía de ruido se enlaza desde las categorías que lo deciden:
+  // disipador, caja, fuente y gráfica (TDP y tamaño de su disipador).
+  const quietGuide = ['cooler', 'case', 'psu', 'gpu'].includes(type)
+    ? usageGuides.find((guide) => guide.slug === 'pc-gaming-silencioso')
+    : null;
+  const quietGuideLink = quietGuide
+    ? ` Si el ruido te importa, mira la guía <a href="${guidePath(quietGuide)}">«${esc(quietGuide.heading)}»</a>, con criterios y montajes razonados sin cifras de ruido inventadas.`
+    : '';
   return `
       <section class="static-editorial">
 ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
@@ -461,7 +592,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' ? ', además de consultar los <a href="/?benchmarks=cpu#gaming">benchmarks de gaming</a> documentados' : type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}. Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto</a>.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${benchmarks}.${valueGuideLink}${resolutionGuideLink}${usageGuideLink}${quietGuideLink} Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto, resolución, uso y calidad precio</a>.</p>
       </section>${featuredHtml}
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -469,6 +600,9 @@ ${ed.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`
       </section>`;
 }
 
+// FAQPage solo donde la FAQ es visible con el mismo texto (categorías y
+// guías). Google ya no muestra el resultado enriquecido de FAQ, pero el
+// marcado sigue siendo válido y describe el contenido real de la página.
 function faqLd(type) {
   const ed = categoryEditorial[type];
   if (!ed) return null;
@@ -492,11 +626,14 @@ export function categoryPage(type, parts, version) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: title,
+    '@id': site + path,
+    name: plural,
     description,
     url: site + path,
     inLanguage: 'es',
+    isPartOf: {'@id': websiteId},
   };
+  const duplicated = duplicatedTitleIds(parts);
   const byBrand = new Map();
   for (const part of parts) {
     if (!byBrand.has(part.brand)) byBrand.set(part.brand, []);
@@ -506,7 +643,7 @@ export function categoryPage(type, parts, version) {
   const sections = brands.map((brand) => {
     const items = byBrand.get(brand)
       .sort((a, b) => a.model.localeCompare(b.model, 'es'))
-      .map((part) => `<li><a href="${partPath(part)}">${esc(partName(part))}</a></li>`)
+      .map((part) => `<li><a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a></li>`)
       .join('\n          ');
     return `      <section class="static-brand">
         <h3>${esc(brand)}</h3>
@@ -515,8 +652,8 @@ export function categoryPage(type, parts, version) {
         </ul>
       </section>`;
   }).join('\n');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]]), faqLd(type)].filter(Boolean), version}) + `    <main class="static-page">
-      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">${plural}</span></nav>
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]]), faqLd(type)].filter(Boolean), version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], [plural]])}
       <h1>${plural}</h1>
       <p class="static-summary">${parts.length} modelos documentados con especificaciones verificadas contra la ficha oficial del fabricante. Elige uno para ver su ficha completa o <a href="/#catalogo-real">explora el catálogo</a> para compararlos.</p>
 ${editorialHtml(type, parts)}
@@ -612,12 +749,384 @@ export const budgetGuides = [
 
 export const guidePath = (guide) => '/guias/' + guide.slug + '/';
 
+// Guías «mejor X calidad precio»: intención de búsqueda que ni el catálogo
+// por piezas ni las guías por presupuesto cubren. «Calidad precio» se
+// justifica por gama, especificaciones verificadas y uso recomendado, no
+// por un precio del día: PiezaClave no publica precios ni disponibilidad,
+// y cada guía lo declara para que el lector compare el precio real entre
+// chips o modelos vecinos antes de comprar. Solo modelos reales del
+// catálogo, enlazados a su ficha; si un id desaparece, la generación falla.
+export const valueGuides = [
+  {
+    slug: 'mejor-tarjeta-grafica-calidad-precio',
+    type: 'gpu',
+    heading: 'Mejor tarjeta gráfica calidad precio',
+    title: 'Mejor tarjeta gráfica calidad precio | PiezaClave',
+    summary: 'RX 9060 XT 16 GB y RTX 5060 para 1080p, RX 9070 y RTX 5070 para 1440p, y el salto a 16 GB en gama alta',
+    meta: 'Qué tarjeta gráfica comprar según resolución: RX 9060 XT 16 GB, RTX 5060, RX 9070 y RTX 5070 por gama y uso, sin precios inventados.',
+    selectionHeading: 'Selección por resolución y uso',
+    intro: [
+      'La mejor tarjeta gráfica calidad precio no es una sola: depende de la resolución a la que juegas y de la frecuencia de tu monitor. A 1080p manda la gama media actual; a 1440p conviene subir un escalón y cuidar la VRAM; a 4K, la gama alta con reescalado. Esta guía ordena los chips por gama y uso para que pagues por el rendimiento que vas a aprovechar, no por el escalón siguiente.',
+      'Una precisión importante: PiezaClave no publica precios ni disponibilidad, así que «calidad precio» aquí se justifica por la gama del chip, sus especificaciones verificadas (VRAM, consumo y tamaño en cada ficha) y el rendimiento documentado en los benchmarks de gaming, no por una oferta concreta. Antes de comprar, compara el precio del día entre el chip recomendado y sus vecinos: si una oferta acerca el escalón superior, puede salir mejor que el modelo elegido.',
+    ],
+    picks: [
+      ['gigabyte-rx9060xt-gaming-oc', '1080p con margen, la equilibrada', 'RX 9060 XT con 16 GB de VRAM, un consumo de 182 W y 281 mm de longitud: rinde de sobra a 1080p, se defiende a 1440p con FSR y su memoria da margen para texturas altas durante años. Es la recomendación general si tu monitor es 1080p o 1440p de entrada.'],
+      ['asus-5060-dual-oc', '1080p compacta y eficiente, con DLSS', 'RTX 5060 de 8 GB, 145 W y solo 228 mm: cabe en cajas pequeñas, pide poca fuente y aporta DLSS y mejor trazado de rayos. Su límite es la VRAM: 8 GB obligan a bajar texturas en algunos juegos recientes, así que solo compensa si el precio del día la deja claramente por debajo de la RX 9060 XT de 16 GB.'],
+      ['asrock-b580-steel-legend-oc', '1080p alternativa con 12 GB', 'Intel Arc B580 con 12 GB de VRAM y XeSS, un punto intermedio de memoria entre las dos anteriores. Su rendimiento depende más del juego y del controlador que en AMD o NVIDIA, así que comprueba tus títulos en los benchmarks documentados antes de decidir.'],
+      ['sapphire-pulse-rx9070', '1440p eficiente', 'RX 9070 con 16 GB y 220 W: el escalón natural para 1440p con ajustes altos sin disparar consumo ni exigencia de fuente (Sapphire recomienda 650 W). Frente a la gama superior, aquí el gasto extra suele rendir menos por euro que el salto desde la gama media.'],
+      ['asus-5070-dual-oc', '1440p con DLSS y trazado de rayos', 'RTX 5070 de 12 GB, 250 W y 249 mm, con conector de 16 pines y fuente recomendada de 750 W. Es la opción NVIDIA para 1440p si valoras DLSS y el trazado de rayos; a cambio, sus 12 GB dan menos margen de VRAM que los 16 GB de la RX 9070.'],
+      ['sapphire-pulse-rx9070xt', '1440p alto y 4K con reescalado', 'RX 9070 XT con 16 GB y 304 W (320 mm, fuente recomendada de 750 W): para 1440p a altas tasas o 4K con FSR. Solo tiene sentido si tu monitor lo aprovecha; a 1080p sería pagar por rendimiento que no verás.'],
+      ['msi-5070ti-ventus-oc', 'El salto NVIDIA con 16 GB', 'RTX 5070 Ti con 16 GB GDDR7 y 300 W: corrige el punto débil de la RTX 5070, la VRAM, y suma DLSS. Es gama alta, así que su calidad precio depende de cuánto se acerque su precio del día al de la RX 9070 XT; por encima de este escalón, cada mejora cuesta mucho más que la anterior.'],
+    ],
+    criteria: [
+      'Resolución y hercios primero: 1080p pide gama media, 1440p gama media-alta y 4K gama alta. Una gráfica pensada para 4K en un monitor 1080p de 60 Hz es gasto desaprovechado.',
+      'VRAM con margen: 8 GB ya se quedan cortos en juegos recientes; 12 GB son el mínimo cómodo a 1440p y 16 GB dan tranquilidad para años.',
+      'El chip manda, el modelo concreto matiza: entre versiones del mismo chip cambian tamaño, ruido y consumo, no el rendimiento de forma apreciable. No pagues un sobreprecio grande por un OC de fábrica.',
+      'Fuente y caja: compara el consumo y los conectores de la ficha (8 pines o 16 pines) con tu fuente, y la longitud con el espacio de tu caja; el configurador hace ambas comprobaciones.',
+      'Reescalado según tus juegos: DLSS en NVIDIA, FSR en AMD y XeSS en Intel alargan la vida útil de la tarjeta, pero su calidad y presencia varían por título.',
+      'Precio del día entre vecinos: la calidad precio real la decide la tienda ese día. Si el escalón superior se acerca al recomendado, o el inferior baja mucho, la elección sensata puede cambiar.',
+    ],
+    faqs: [
+      ['¿Cuál es la mejor tarjeta gráfica calidad precio ahora mismo?', 'Depende de tu resolución: a 1080p, la RX 9060 XT de 16 GB es la equilibrada y la RTX 5060 la alternativa compacta con DLSS; a 1440p, la RX 9070 y la RTX 5070. Como PiezaClave no publica precios, compara el precio del día entre esos chips vecinos antes de decidir: una oferta puede mover la recomendación un escalón.'],
+      ['¿Merece la pena una gráfica de 8 GB?', 'Solo a 1080p y si su precio del día es claramente inferior al de las opciones de 12 o 16 GB. La falta de VRAM no se arregla bajando otros ajustes sin perder calidad de texturas, y es el límite que antes envejece a una tarjeta.'],
+      ['¿NVIDIA, AMD o Intel?', 'NVIDIA lidera en DLSS y trazado de rayos; AMD ofrece más VRAM en gamas equivalentes y FSR abierto; Intel Arc aporta 12 GB en gama media con XeSS, con rendimiento más dependiente del juego. Revisa los benchmarks documentados por título y resolución.'],
+      ['¿Qué fuente necesito para estas gráficas?', 'La ficha de cada modelo indica el consumo y la potencia que recomienda el fabricante: desde 450 W en la RX 9060 XT citada hasta 750 W en la gama alta de esta guía. El configurador comprueba tu fuente y tus conectores al montar el equipo.'],
+    ],
+  },
+  {
+    slug: 'mejor-procesador-calidad-precio',
+    type: 'cpu',
+    heading: 'Mejor procesador calidad precio',
+    title: 'Mejor procesador calidad precio | PiezaClave',
+    summary: 'Ryzen 5 5600 en AM4, Ryzen 5 7600 en AM5, Ryzen 7 7800X3D para jugar e Intel para trabajo mixto',
+    meta: 'Qué procesador comprar para jugar y trabajar: Ryzen 5 5600, Ryzen 5 7600, Ryzen 7 7800X3D e Intel por plataforma, sin precios inventados.',
+    selectionHeading: 'Selección por plataforma y uso',
+    intro: [
+      'El mejor procesador calidad precio se decide mirando la plataforma completa, no solo el chip: placa y memoria pueden comerse el ahorro de un procesador barato. Para jugar, un modelo moderno de 6 u 8 núcleos suele bastar porque el límite lo pone la gráfica; la caché 3D apilada marca la diferencia en tasas altas, y los núcleos extra solo se pagan si trabajas con edición, render o máquinas virtuales.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por gama, especificaciones verificadas (núcleos, socket y TDP en cada ficha) y uso recomendado. Compara el precio del día del conjunto procesador, placa y memoria entre plataformas vecinas antes de comprar.',
+    ],
+    picks: [
+      ['ryzen-5600', 'Presupuesto ajustado y equipos AM4', 'Seis núcleos Zen 3, TDP de 65 W y disipador de serie incluido en la plataforma AM4 con memoria DDR4, la combinación madura y económica para jugar a 1080p y 1440p. Tiene sentido en montajes baratos o si ya tienes placa AM4; en un equipo nuevo valora si AM5 te compensa a la larga.'],
+      ['ryzen-5700x3d', 'Actualizar un AM4 para jugar', 'Ocho núcleos con caché 3D apilada y TDP de 105 W: la forma de alargar la vida de una placa AM4 sin cambiar placa ni memoria. Si partes de cero, la plataforma AM5 suele ser mejor inversión; si ya tienes AM4, es el salto gaming sensato.'],
+      ['intel-core-i5-14400f', 'Intel económico con DDR4 o DDR5', 'Diez núcleos (16 hilos) y TDP de 65 W en LGA1700, con placas para DDR4 o DDR5 según el chipset. No lleva gráficos integrados (la F lo indica), así que necesitas tarjeta gráfica. Buena opción mixta si el conjunto con placa sale bien de precio ese día.'],
+      ['ryzen-7600', 'AM5 equilibrado para equipo nuevo', 'Seis núcleos Zen 4, TDP de 65 W y memoria DDR5 en AM5: el punto de partida recomendado para un PC gaming nuevo, con socket con recorrido para actualizar el procesador sin cambiar placa ni memoria.'],
+      ['ryzen-9700x', 'Ocho núcleos para jugar y trabajar', 'Ocho núcleos Zen 5 con TDP de 65 W en AM5: más margen que el de 6 núcleos para streaming, edición o multitarea pesada sin irte a la gama alta. Si solo juegas, ese gasto suele rendir más en la tarjeta gráfica.'],
+      ['ryzen-7800x3d', 'Gaming de altas tasas', 'Ocho núcleos con caché 3D apilada y TDP de 120 W, pensado específicamente para jugar: es la referencia cuando buscas tasas altas a 1080p o 1440p con una gráfica potente. Con una gráfica de gama media, su ventaja se nota menos y el Ryzen 5 7600 equilibra mejor el gasto.'],
+      ['intel-core-ultra-7-265k', 'Trabajo pesado con Intel', 'Veinte núcleos en LGA1851 con memoria DDR5 y TDP de 125 W: pensado para edición, render y multitarea exigente además de jugar. Para un equipo solo gaming es más procesador del necesario; su calidad precio aparece cuando el trabajo aprovecha los núcleos.'],
+    ],
+    criteria: [
+      'Plataforma completa: suma procesador, placa y memoria. AM4 con DDR4 es lo económico, AM5 con DDR5 lo actualizable, y en Intel el chipset decide si la placa es DDR4 o DDR5.',
+      'Núcleos según uso: 6 bastan para jugar, 8 dan margen para streaming y trabajo ligero, y por encima solo compensa si tus programas usan todos los núcleos.',
+      'Caché y rendimiento por núcleo: en gaming pesan más que el total de núcleos; por eso los X3D rinden tan bien con 8 núcleos.',
+      'TDP y disipador: un TDP de 65 W se refrigera fácil y en silencio; los modelos de 120-125 W piden un disipador acorde y a menudo no lo incluyen.',
+      'Gráficos integrados: útiles como respaldo o sin gráfica dedicada; los Intel terminados en F no los llevan.',
+      'Equilibrio con la gráfica: en un PC gaming, gastar de más en procesador y de menos en tarjeta gráfica es el error clásico de calidad precio.',
+    ],
+    faqs: [
+      ['¿Cuál es el mejor procesador calidad precio para jugar?', 'Para un equipo nuevo, el Ryzen 5 7600 en AM5 equilibra rendimiento, plataforma y recorrido de actualización; con presupuesto muy ajustado o placa AM4 previa, el Ryzen 5 5600. Si buscas tasas altas con una gráfica potente, el Ryzen 7 7800X3D. Compara siempre el precio del día del conjunto con placa y memoria.'],
+      ['¿AMD o Intel?', 'AMD AM5 apuesta por longevidad del socket y memoria DDR5, con los X3D como referencia gaming. Intel ofrece gamas con y sin gráficos integrados y placas DDR4 o DDR5 en LGA1700, y muchos núcleos para trabajo en la serie Ultra. Decide por el conjunto completo, no solo por el procesador.'],
+      ['¿Cuántos núcleos necesito?', 'Seis para jugar sin más, ocho si además haces streaming o edición, y más solo si tu trabajo (render, compilación, máquinas virtuales) los aprovecha. Los benchmarks de gaming documentados ayudan a ver cuánto aporta cada escalón jugando.'],
+      ['¿Merece la pena actualizar solo el procesador?', 'Si tu placa admite un modelo claramente mejor, sí: es la actualización más barata. En AM4, el Ryzen 7 5700X3D es el salto gaming habitual sin cambiar placa ni memoria; comprueba antes que la BIOS de tu placa lo soporta.'],
+    ],
+  },
+  {
+    slug: 'mejor-placa-base-calidad-precio',
+    type: 'board',
+    heading: 'Mejor placa base calidad precio',
+    title: 'Mejor placa base calidad precio | PiezaClave',
+    summary: 'B550M para AM4, B650M y B850 para AM5, B760 DDR4 para LGA1700 y B860M para LGA1851, por formato y conectividad',
+    meta: 'Qué placa base comprar según socket: B550 AM4, B650 y B850 AM5, B760 LGA1700 y B860 LGA1851 por formato, memoria y WiFi, sin precios inventados.',
+    selectionHeading: 'Selección por socket y formato',
+    intro: [
+      'La mejor placa base calidad precio es la que admite tu procesador y tu memoria, cabe en tu caja y trae la conectividad que vas a usar, sin pagar por el chipset superior si no aprovechas sus ranuras y puertos extra. Para jugar, el rendimiento apenas cambia entre chipsets con el mismo procesador y la misma memoria: lo que se paga en una placa es formato, ranuras M.2, WiFi y margen de ampliación.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por socket, chipset, formato, memoria, ranuras y WiFi verificados en cada ficha, no por una oferta concreta. Compara el precio del día entre modelos del mismo socket y formato antes de comprar, y suma placa, procesador y memoria: una placa barata que te obliga a cambiar de memoria puede salir cara en conjunto.',
+    ],
+    picks: [
+      ['msi-b550m-pro-vdh-wifi', 'AM4 con presupuesto ajustado', 'B550 micro-ATX para AM4 con memoria DDR4, Wi-Fi 5, dos ranuras M.2 y cuatro de RAM: la combinación madura para un equipo económico o para aprovechar un Ryzen AM4 que ya tengas. Su límite es la plataforma: AM4 y DDR4 no tienen recorrido de actualización como AM5, y su WiFi es de una generación anterior.'],
+      ['msi-pro-b650m-a-wifi', 'AM5 equilibrada para equipo nuevo', 'B650 micro-ATX para AM5 con memoria DDR5, Wi-Fi 6E, dos ranuras M.2 PCIe 4.0 y cuatro de RAM. Es el punto de partida recomendado para un PC gaming nuevo con Ryzen 7000 o 9000 si el formato micro-ATX encaja en tu caja y no necesitas más ranuras.'],
+      ['asrock-b650m-pro-rs', 'AM5 por cable, con más ranuras M.2', 'B650 micro-ATX para AM5 con DDR5, tres ranuras M.2 y cuatro puertos SATA, pero sin Wi-Fi integrado. Tiene sentido si el equipo va conectado por cable y valoras la ranura M.2 extra; si necesitas WiFi, compara su precio del día sumando una tarjeta inalámbrica frente a un modelo que ya lo trae.'],
+      ['asrock-b850-steel-legend-wifi', 'AM5 ATX completa para ampliar', 'B850 ATX para AM5 con DDR5, Wi-Fi 7, cuatro ranuras M.2 y cuatro puertos SATA: para quien quiere varias unidades NVMe y no quedarse corto de conectividad. Si solo vas a montar un SSD y una gráfica, ese margen puede no compensar frente a una B650 micro-ATX.'],
+      ['msi-mpg-b650i-edge-wifi', 'Mini-ITX en AM5', 'B650 Mini-ITX para AM5 con DDR5, Wi-Fi 6E, dos ranuras M.2 y cuatro puertos SATA, pensada para cajas compactas. A cambio solo lleva dos ranuras de RAM, así que monta de inicio la capacidad que necesites en dos módulos.'],
+      ['asus-tuf-b760-plus-wifi-d4', 'Intel LGA1700 aprovechando DDR4', 'B760 ATX para LGA1700 con memoria DDR4, Wi-Fi 6 y tres ranuras M.2: la vía para montar un Core de 12.ª a 14.ª generación reutilizando DDR4 o en un conjunto donde la memoria DDR5 no compense. En un equipo nuevo sin memoria previa, valora si una plataforma DDR5 te da más recorrido.'],
+      ['msi-pro-b860m-a-wifi', 'Intel LGA1851 actual', 'B860 micro-ATX para LGA1851 con memoria DDR5, Wi-Fi 7, tres ranuras M.2 y cuatro de RAM: la opción equilibrada para un Core Ultra de la serie 200 sin irte al chipset Z890, cuyo sobreprecio solo se aprovecha con overclock y más conectividad.'],
+    ],
+    criteria: [
+      'Socket y BIOS primero: la placa debe admitir tu procesador concreto, y conviene comprobar que la BIOS de serie lo soporta o que se puede actualizar sin otro procesador.',
+      'Memoria DDR4 o DDR5 según la placa: son incompatibles entre sí, así que decide el conjunto procesador, placa y memoria a la vez, no la placa suelta.',
+      'Formato y caja: ATX, micro-ATX o Mini-ITX debe caber en tu caja; el configurador comprueba el encaje con el resto de piezas.',
+      'Ranuras M.2 y SATA que vayas a usar: dos ranuras NVMe bastan para la mayoría de equipos gaming; pagar por cuatro solo compensa si vas a montar varias unidades.',
+      'WiFi integrado o por cable: si el equipo va lejos del router, el WiFi de serie ahorra una tarjeta aparte y una ranura; si va por cable, no pagues por él.',
+      'Chipset sin sobreprecio: las series B cubren la mayoría de equipos gaming; las X y Z aportan más carriles, puertos y overclock completo en Intel, no más FPS con el mismo procesador.',
+      'Precio del día entre vecinas: compara modelos del mismo socket y formato ese día; una oferta puede hacer que la placa con WiFi o con más ranuras salga mejor que la básica.',
+    ],
+    faqs: [
+      ['¿Cuál es la mejor placa base calidad precio ahora mismo?', 'Depende de tu procesador: en AM5, una B650 micro-ATX con WiFi como la MSI PRO B650M-A WIFI equilibra formato, memoria DDR5 y conectividad; en AM4 con presupuesto ajustado, una B550 micro-ATX; en Intel, B760 si aprovechas DDR4 en LGA1700 o B860 en LGA1851. Como PiezaClave no publica precios, compara el precio del día entre modelos del mismo socket antes de decidir.'],
+      ['¿B650 o B850 en AM5?', 'Para jugar con un procesador y una memoria dados, el rendimiento es prácticamente el mismo. La B850 suele aportar más ranuras M.2 y WiFi más moderno según el modelo; compensa si vas a usar esa conectividad o si su precio del día se acerca al de la B650 que miras.'],
+      ['¿Micro-ATX o ATX?', 'Micro-ATX basta para un equipo gaming con una gráfica y dos o tres SSD, y permite cajas más compactas. ATX aporta más ranuras de expansión y, según el modelo, más M.2 y puertos, útil si piensas ampliar mucho. Comprueba siempre que el formato cabe en tu caja.'],
+      ['¿Merece la pena pagar por WiFi integrado?', 'Si el PC no puede ir por cable, sí: evita comprar una tarjeta aparte y ocupar una ranura. Si va junto al router con cable Ethernet, una placa sin WiFi con más ranuras M.2 puede ser mejor compra; suma el coste de la tarjeta inalámbrica al comparar precios del día.'],
+    ],
+  },
+  {
+    slug: 'mejor-memoria-ram-calidad-precio',
+    type: 'ram',
+    heading: 'Mejor memoria RAM calidad precio',
+    title: 'Mejor memoria RAM calidad precio | PiezaClave',
+    summary: '16 y 32 GB DDR4 para AM4 y LGA1700, 32 GB DDR5-6000 CL30 como referencia gaming y 64 GB para trabajo pesado',
+    meta: 'Qué memoria RAM comprar: 16 o 32 GB DDR4, 32 GB DDR5-6000 CL30 y 64 GB para trabajo, por velocidad, latencia y altura, sin precios inventados.',
+    selectionHeading: 'Selección por plataforma y capacidad',
+    intro: [
+      'La mejor memoria RAM calidad precio es la que admite tu placa, en dos módulos para trabajar en doble canal, con la capacidad que tu uso necesita y sin pagar por velocidad o iluminación que no vas a aprovechar. Para jugar, 32 GB son hoy el punto dulce; 16 GB solo tienen sentido con presupuesto muy ajustado o en equipos DDR4 que ya tienes, y 64 GB se pagan cuando el trabajo (edición, máquinas virtuales, proyectos grandes) los llena de verdad.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por capacidad, módulos, velocidad, latencia CL, perfiles EXPO o XMP y altura del módulo verificados en cada ficha. Compara el precio del día entre kits de la misma capacidad y velocidad antes de comprar, y activa el perfil en la BIOS: sin él, la memoria trabaja a su velocidad base y no a la anunciada.',
+    ],
+    picks: [
+      ['kingston-fury-16-3200', 'DDR4 con presupuesto muy ajustado', 'Kit de 2 × 8 GB DDR4-3200 CL16 con perfil XMP 2.0 y módulos de 34 mm de altura, para plataformas AM4 o LGA1700 DDR4. Es la opción de entrada: suficiente para jugar si el presupuesto manda, pero 16 GB se quedan cortos antes que el resto del equipo, así que valora el kit de 32 GB si su precio del día no se dispara.'],
+      ['kingston-fury-32-3200', 'DDR4 equilibrada para AM4 y LGA1700', 'Kit de 2 × 16 GB DDR4-3200 CL16 con XMP 2.0 y 34 mm de altura: la capacidad recomendada hoy sin cambiar de plataforma si tu placa es DDR4. En un equipo nuevo, en cambio, la plataforma DDR5 da más recorrido que seguir invirtiendo en DDR4.'],
+      ['kingston-fury-32-5600-cl36', 'DDR5 de entrada sin sobreprecio de velocidad', 'Kit de 2 × 16 GB DDR5-5600 CL36 con perfiles EXPO y XMP 3.0 y 34,9 mm de altura. Rinde algo menos que un kit de 6000 MT/s, así que solo compensa si su precio del día queda claramente por debajo del de 6000 CL30; si se acercan, el escalón superior es mejor compra.'],
+      ['corsair-vengeance-32-6000-cl30', 'DDR5 de referencia para jugar', 'Kit de 2 × 16 GB DDR5-6000 CL30 con EXPO y XMP 3.0 y módulos bajos de 35 mm, que dejan sitio a un disipador por aire grande. Es la combinación equilibrada para AM5 y también válida en Intel: velocidad y latencia en el punto donde subir más apenas se nota jugando.'],
+      ['kingston-fury-32-6000', 'DDR5-6000 si el CL30 sale caro ese día', 'Kit de 2 × 16 GB DDR5-6000 CL36 con EXPO y XMP 3.0 y 34,9 mm de altura. A igual velocidad, su latencia es mayor que la del kit CL30 anterior; tiene sentido solo cuando el precio del día lo deja claramente por debajo, porque jugando la diferencia entre CL30 y CL36 es pequeña.'],
+      ['kingston-fury-32-6400-cl32', 'DDR5 rápida para Intel y AM5 exigente', 'Kit de 2 × 16 GB DDR5-6400 CL32 con EXPO y XMP 3.0 y 34,9 mm de altura. El salto desde 6000 MT/s se nota poco en juegos y exige que placa y procesador sostengan el perfil con estabilidad; compensa si su precio del día se acerca al del kit de 6000 CL30 o si tu trabajo aprovecha el ancho de banda extra.'],
+      ['kingston-fury-64-6000-cl30', '64 GB para trabajo pesado', 'Kit de 2 × 32 GB DDR5-6000 CL30 con EXPO y XMP 3.0 y 34,9 mm de altura, en dos módulos para no cargar el controlador de memoria como harían cuatro. Para jugar es más capacidad de la necesaria; su calidad precio aparece en edición de vídeo, render, máquinas virtuales o proyectos que llenan 32 GB.'],
+    ],
+    criteria: [
+      'Generación según la placa: DDR4 y DDR5 son incompatibles entre sí, así que la memoria se decide con el conjunto procesador y placa, no suelta.',
+      'Capacidad según uso: 16 GB de entrada, 32 GB para jugar con margen y 64 GB solo si tu trabajo los llena. La capacidad que no se usa no da rendimiento.',
+      'Dos módulos mejor que uno o cuatro: dos activan el doble canal con buena estabilidad a alta velocidad; cuatro cargan más el controlador y pueden obligar a bajar la velocidad.',
+      'Velocidad y latencia juntas: en DDR5, 6000 MT/s CL30 equilibra rendimiento y estabilidad. Compara kits por velocidad y CL a la vez, no solo por los MT/s del nombre.',
+      'Perfil EXPO o XMP: actívalo en la BIOS para trabajar a la velocidad anunciada, y comprueba que tu placa admite esa velocidad con tu procesador.',
+      'Altura del módulo frente al disipador: los kits de unos 35 mm dejan sitio a torres de aire grandes; los módulos altos con iluminación pueden chocar. El configurador avisa de los conflictos conocidos.',
+      'Precio del día entre vecinos: entre kits de igual capacidad, una oferta puede hacer que el de mejor latencia o velocidad salga mejor que el básico.',
+    ],
+    faqs: [
+      ['¿Cuál es la mejor memoria RAM calidad precio ahora mismo?', 'Para un equipo gaming nuevo DDR5, un kit de 32 GB DDR5-6000 CL30 en dos módulos, como el Corsair VENGEANCE de esta guía. Si tu plataforma es DDR4, 32 GB DDR4-3200 CL16. Como PiezaClave no publica precios, compara el precio del día entre kits vecinos de velocidad y latencia antes de decidir.'],
+      ['¿16 o 32 GB para jugar?', '32 GB es la recomendación general hoy: con 16 GB muchos juegos funcionan, pero el sistema empieza a tirar de disco al sumar navegador, Discord y el juego. Los 16 GB solo compensan con presupuesto muy ajustado o aprovechando una plataforma DDR4 existente.'],
+      ['¿Qué significa CL30 y cuánto importa?', 'Es la latencia CAS: los ciclos que tarda la memoria en responder. A igual velocidad, menor CL es mejor, pero jugando la diferencia entre CL30 y CL36 a 6000 MT/s es pequeña; no pagues un sobreprecio grande solo por la latencia si un kit vecino sale mucho mejor de precio ese día.'],
+      ['¿La RAM funciona a su velocidad sin tocar nada?', 'No: hay que activar el perfil EXPO en AMD o XMP en Intel en la BIOS. Sin él, la memoria trabaja a la velocidad base, más lenta que la anunciada en la ficha.'],
+    ],
+  },
+  {
+    slug: 'mejor-caja-pc-calidad-precio',
+    type: 'case',
+    heading: 'Mejor caja PC calidad precio',
+    title: 'Mejor caja PC calidad precio | PiezaClave',
+    summary: 'Micro-ATX con ventiladores incluidos, ATX amplia para gráficas largas y Mini-ITX compacta, por espacio y radiadores',
+    meta: 'Qué caja PC comprar según formato: micro-ATX, ATX y Mini-ITX por espacio para gráfica y disipador, radiadores y ventiladores incluidos.',
+    selectionHeading: 'Selección por formato y espacio',
+    intro: [
+      'La mejor caja PC calidad precio es la que admite tu placa, tu gráfica y tu disipador con margen, trae los ventiladores que necesitas o espacio para añadirlos, y no te obliga a cambiar la fuente. El formato manda: micro-ATX equilibra tamaño y montaje cómodo, ATX da el máximo margen para gráficas largas y radiadores, y Mini-ITX ahorra espacio a cambio de planificar cada pieza.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por formatos admitidos, espacio para gráfica y disipador, fuente, bahías, radiadores y ventiladores incluidos verificados en cada ficha. Donde la ficha no documenta los ventiladores incluidos lo decimos, porque sumarlos después cambia la cuenta: compara el precio del día de la caja más los ventiladores que le falten frente a modelos que ya los traen.',
+    ],
+    picks: [
+      ['endorfy-signum-m30-air', 'Micro-ATX compacta con ventiladores', 'Micro-ATX y Mini-ITX con fuente ATX de hasta 180 mm, gráfica de hasta 345 mm, disipador de hasta 159 mm, radiadores de 240 mm frontal y superior y 3 ventiladores Stratus 120 PWM incluidos. Es la opción equilibrada para una placa micro-ATX sin gráfica extrema; su límite es ese espacio de gráfica y de disipador frente a cajas ATX.'],
+      ['lianli-vector-v100r-mini-black', 'Micro-ATX amplia para gráfica larga', 'Micro-ATX y Mini-ITX con gráfica de hasta 415 mm, disipador de hasta 163,5 mm, radiador superior de hasta 360 mm, fuente de hasta 200 mm y 4 ventiladores ARGB de 120 mm incluidos. Tiene sentido si tu placa es micro-ATX pero la gráfica o la líquida piden el espacio de una torre mayor.'],
+      ['coolermaster-nr200-black', 'Mini-ITX compacta de verdad', 'Solo Mini-ITX, con fuente SFX o SFX-L de hasta 130 mm, gráfica de hasta 330 mm de largo y disipador de hasta 155 mm con la gráfica en horizontal, y radiadores laterales de hasta 280 mm. Su ficha no documenta ventiladores incluidos, así que suma los que necesites al comparar el precio del día; y recuerda que la fuente ATX habitual no cabe.'],
+      ['phanteks-eclipse-g360a-black', 'ATX con ventiladores y radiador de 360 mm', 'ATX y formatos menores con gráfica de hasta 400 mm, disipador de hasta 162 mm, fuente de hasta 280 mm, radiadores de hasta 360 mm en frontal y parte superior y 3 ventiladores D-RGB de 120 mm con controlador incluidos. Su límite es la altura de disipador: las torres de aire más altas no caben.'],
+      ['asus-a31-plus-tg-argb-black', 'ATX panorámica con cuatro ventiladores', 'ATX y formatos menores con gráfica de hasta 380 mm, disipador de hasta 165 mm, fuente de hasta 200 mm, radiador superior de hasta 360 mm y 4 ventiladores ARGB de 120 mm incluidos. Compensa si valoras el cristal panorámico y no necesitas el espacio de gráfica de las torres más grandes.'],
+      ['corsair-frame-4000d-rs-black', 'ATX equilibrada para ampliar', 'ATX y formatos menores con gráfica de hasta 430 mm, disipador de hasta 170 mm, fuente de hasta 220 mm, radiadores de hasta 360 mm en frontal, parte superior y lateral, y 3 ventiladores RS120 incluidos. Es el punto de partida recomendado para un equipo ATX que vaya a crecer en gráfica o refrigeración líquida.'],
+      ['endorfy-arx-700-argb-black', 'ATX amplia con ventiladores de 140 mm', 'ATX y formatos menores con gráfica de hasta 410 mm, disipador de hasta 179 mm, fuente de hasta 340 mm, radiadores frontales y superiores de hasta 360 mm y 4 ventiladores Stratus 140 PWM ARGB incluidos. Su margen de disipador y de fuente es el mayor de esta selección; si tu equipo es modesto, ese espacio extra puede no compensar.'],
+    ],
+    criteria: [
+      'Formato de placa primero: ATX, micro-ATX o Mini-ITX según tu placa. Una caja mayor admite placas menores, pero pagas en tamaño de escritorio.',
+      'Espacio para la gráfica con margen: compara la longitud máxima de la ficha con la de tu tarjeta, contando que un radiador frontal resta espacio.',
+      'Altura de disipador y radiadores: el límite de altura por aire y los tamaños de radiador por posición deben cubrir tu refrigeración actual y la que preveas.',
+      'Ventiladores incluidos o por añadir: una caja sin ventiladores puede salir más cara al sumarlos. Compara el conjunto, no solo la caja.',
+      'Fuente admitida: formato ATX o SFX y longitud máxima; en Mini-ITX la fuente suele ser SFX y hay que contarla en el presupuesto del conjunto.',
+      'Bahías según tus discos: si solo montas SSD NVMe, las bahías de 3,5 pulgadas apenas importan; si reutilizas discos duros, comprueba cuántas trae.',
+      'Precio del día entre vecinas: entre cajas del mismo formato y espacio parecido, una oferta puede mover la recomendación; suma siempre los ventiladores que falten.',
+    ],
+    faqs: [
+      ['¿Cuál es la mejor caja PC calidad precio ahora mismo?', 'Depende de tu placa: en micro-ATX, una caja con ventiladores incluidos y espacio para tu gráfica como la ENDORFY Signum M30 Air; en ATX, un modelo amplio con tres o cuatro ventiladores como la Corsair FRAME 4000D RS o la ENDORFY Arx 700 ARGB. Como PiezaClave no publica precios, compara el precio del día sumando los ventiladores que cada caja no traiga.'],
+      ['¿Micro-ATX, ATX o Mini-ITX?', 'Micro-ATX equilibra tamaño y comodidad de montaje para la mayoría de equipos gaming. ATX da más espacio para gráficas largas, disipadores altos y radiadores. Mini-ITX es para quien quiere el equipo más compacto y acepta fuente SFX y una planificación más estricta.'],
+      ['¿Importan los ventiladores incluidos?', 'Sí, en la cuenta total: una caja que ya trae tres o cuatro ventiladores ahorra comprarlos aparte. Si la ficha no documenta ventiladores incluidos, compruébalo antes de comparar precios del día entre modelos.'],
+      ['¿Cómo sé si mi gráfica y mi disipador caben?', 'Compara la longitud de la gráfica y la altura del disipador con los límites de la ficha de la caja, dejando margen para cables y para un posible radiador frontal. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
+    ],
+  },
+  {
+    slug: 'mejor-disipador-cpu-calidad-precio',
+    type: 'cooler',
+    heading: 'Mejor disipador CPU calidad precio',
+    title: 'Mejor disipador CPU calidad precio | PiezaClave',
+    summary: 'Torre simple compacta, doble torre de seis tubos y líquida de 240 o 360 mm según procesador, altura y socket',
+    meta: 'Qué disipador CPU comprar según procesador y caja: torre simple, doble torre y líquida de 240 o 360 mm por altura y socket, sin precios inventados.',
+    selectionHeading: 'Selección por clase y altura',
+    intro: [
+      'El mejor disipador CPU calidad precio es el de la clase que tu procesador necesita y que cabe en tu caja sin chocar con la memoria: una torre simple de 120 mm basta para procesadores de gama media, una doble torre cubre gamas altas por aire sin bomba que pueda fallar, y la líquida de 240 o 360 mm tiene sentido con procesadores de mucho consumo o cuando la altura por aire no cabe.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por clase, altura o tamaño de radiador, tubos térmicos, ventiladores, sockets compatibles y capacidad térmica declarada cuando la ficha la documenta. Esos TDP de fabricante no se miden igual entre marcas, así que sirven para situar la clase, no para ordenar modelos al vatio; y las fichas no documentan ruido, así que no prometemos silencio concreto. Compara el precio del día entre modelos de la misma clase antes de comprar.',
+    ],
+    picks: [
+      ['thermalright-assassin-x-120-refined-se', 'Torre simple compacta para gama media', 'Torre compacta de cuatro tubos térmicos y 148 mm de altura, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x documentados. Su altura contenida encaja en cajas donde las torres de 155-160 mm no caben; comprueba el kit de montaje de tu revisión antes de comprarla, como avisa su ficha.'],
+      ['idcooling-se-224-xts', 'Torre simple con TDP declarado', 'Torre con ventilador de 120 mm, 151 mm de altura, sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x, y TDP de 220 W según el fabricante. Es la opción de entrada para procesadores de gama media cuando el disipador de serie no existe o se queda corto.'],
+      ['deepcool-ak500', 'Torre simple con margen para RAM alta', 'Torre con ventilador de 120 mm, 158 mm de altura, espacio para memoria de hasta 45 mm, TDP de hasta 240 W declarado y sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x, además de LGA2011 y LGA2066. Compensa frente a las torres de entrada si tu procesador es de gama media-alta o tus módulos son altos; exige una caja que admita sus 158 mm.'],
+      ['thermalright-peerless-assassin-120-se', 'Doble torre equilibrada', 'Doble torre de seis tubos térmicos y 155 mm de altura, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x. Es el salto por aire para procesadores exigentes sin irte a líquida; comprueba la posición del ventilador frontal si tu memoria es alta, como avisa su ficha.'],
+      ['idcooling-frozn-a620-pro-se', 'Doble torre con TDP y holgura documentados', 'Doble torre de 157 mm con 6 tubos de 6 mm, 2 ventiladores de 120 mm, TDP de 260 W declarado y espacio para memoria de hasta 40 mm, o 63 mm con el recorte de las aletas, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x. Frente a la doble torre anterior, su ficha documenta ventiladores, TDP y holgura de RAM; compara el precio del día entre ambas.'],
+      ['arctic-liquid-freezer-iii-240-black', 'Líquida de 240 mm para cajas estrechas', 'Refrigeración líquida de 240 mm nominales con radiador de 277 × 120 × 38 mm y 66 mm de grosor total con ventiladores, para AM4, AM5 y LGA1700 y LGA1851. Tiene sentido cuando la altura por aire no cabe o quieres despejar la zona del procesador; comprueba que tu caja admite ese grosor de radiador en la posición elegida.'],
+      ['arctic-liquid-freezer-iii-360-black', 'Líquida de 360 mm para alto consumo', 'Refrigeración líquida de 360 mm nominales con radiador de 398 × 120 × 38 mm, para AM4, AM5 y LGA1700 y LGA1851. Es la clase para procesadores de mucho consumo sostenido; si el tuyo es de gama media, una doble torre por aire suele equilibrar mejor el gasto y no tiene bomba.'],
+    ],
+    criteria: [
+      'Socket y kit de montaje: la ficha debe documentar tu socket (AM5 o AM4 en AMD; LGA1851 o LGA1700 en Intel). En modelos con revisiones, verifica el kit incluido.',
+      'Clase según el procesador: torre simple para gama media, doble torre o líquida de 240 mm para gama alta, y 360 mm para consumo sostenido alto. Sobredimensionar no baja más la temperatura útil.',
+      'Altura frente a la caja: compara la altura del disipador con el límite de tu caja dejando un pequeño margen; en líquida, el tamaño y grosor del radiador por posición.',
+      'Holgura de memoria: las torres grandes pueden invadir las ranuras de RAM. Compara la altura de tus módulos con la holgura documentada cuando la ficha la da.',
+      'TDP declarado con cautela: cada fabricante lo mide a su manera, así que úsalo para situar la clase del disipador, no como una clasificación exacta entre marcas.',
+      'Aire frente a líquida: el aire es más simple y duradero; la líquida despeja el procesador y ayuda en cajas estrechas, a cambio de bomba y radiador que deben caber.',
+      'Precio del día entre vecinos: entre modelos de la misma clase y altura parecida, una oferta puede cambiar la elección sensata.',
+    ],
+    faqs: [
+      ['¿Cuál es el mejor disipador CPU calidad precio ahora mismo?', 'Para un procesador de gama media, una torre simple de 120 mm como la ID-COOLING SE-224-XTS; para gama alta por aire, una doble torre como la Thermalright Peerless Assassin 120 SE o la ID-COOLING FROZN A620 PRO SE; y líquida de 360 mm solo con consumo sostenido alto. Como PiezaClave no publica precios, compara el precio del día entre modelos de la misma clase.'],
+      ['¿Aire o líquida?', 'Por aire es más simple, no tiene bomba y una buena doble torre cubre la mayoría de procesadores gaming. La líquida de 240 o 360 mm compensa cuando la altura por aire no cabe en la caja o el procesador mantiene consumos altos durante mucho tiempo, como en render.'],
+      ['¿Cómo sé si el disipador cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y la altura de tus módulos con la holgura de memoria documentada en la ficha cuando existe. El configurador de PiezaClave avisa de los conflictos conocidos al montar el equipo.'],
+      ['¿Puedo reutilizar mi disipador antiguo en un socket nuevo?', 'Solo si el fabricante ofrece kit de montaje para ese socket y lo consigues. La ficha de cada modelo documenta los sockets incluidos de serie; no des por hecho que un disipador de AM4 o LGA1200 encaja en AM5 o LGA1851 sin el kit adecuado.'],
+    ],
+  },
+  {
+    slug: 'mejor-fuente-de-alimentacion-calidad-precio',
+    type: 'psu',
+    heading: 'Mejor fuente de alimentación calidad precio',
+    title: 'Mejor fuente de alimentación calidad precio | PiezaClave',
+    summary: '650 W de entrada, 750 W como punto dulce, 850 W para gama alta y 1000 W con margen, más una SFX compacta',
+    meta: 'Qué fuente de alimentación comprar según tu gráfica: 650, 750, 850 y 1000 W con 80 PLUS Gold, ATX 3.1 y modularidad, sin precios inventados.',
+    selectionHeading: 'Selección por potencia y uso',
+    intro: [
+      'La mejor fuente de alimentación calidad precio es la de la potencia que tu tarjeta gráfica necesita, con el conector que esa gráfica pide y sin pagar vatios que no vas a usar: una fuente sobredimensionada no da más rendimiento, y una justa te obliga a cambiarla en la siguiente actualización de gráfica. Para la mayoría de equipos gaming el punto dulce está en 750 W; 650 W bastan en gama media, 850 W cubren la gama alta y 1000 W solo se justifican con margen para el salto siguiente.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por potencia, eficiencia 80 PLUS, versión ATX y conector de 16 pines o 12V-2x6 cuando la ficha lo documenta, modularidad, formato y longitud verificados. Las fichas no recogen ruido, protecciones ni garantía, así que no prometemos silencio concreto ni ordenamos modelos por esos apartados. Compara el precio del día entre modelos de la misma potencia y entre el escalón siguiente antes de comprar: si una 750 W se acerca a la 650 W que miras, el margen extra suele compensar.',
+    ],
+    picks: [
+      ['msi-mag-a650bn', '650 W de entrada, solo si el precio manda', '650 W con eficiencia 80 PLUS Bronze, no modular y 140 mm de longitud, con dos conectores PCIe 6+2 en un solo cable y sin conector de 16 pines. Es la entrada para una gráfica de gama media con conectores 6+2 en un montaje donde cada euro cuenta. Sus límites son claros: menor eficiencia que una Gold, cables fijos que hay que esconder en la caja y sin conector para las gráficas modernas de 16 pines, así que solo compensa si su precio del día queda claramente por debajo de una 650 W Gold modular.'],
+      ['corsair-rm650e-2025', '650 W Gold modular para gama media', '650 W 80 PLUS Gold, ATX 3.1 y modular, con 140 mm de longitud, conector 12V-2x6 y tres terminales PCIe 6+2 en dos cables. Es la 650 W equilibrada para gráficas de gama media, también con conector de 16 pines. Su límite es la potencia: si tu próxima gráfica es de las que recomiendan 750 W, monta directamente el escalón siguiente en vez de cambiar de fuente dos veces.'],
+      ['corsair-rm750e-2025', '750 W, el punto dulce para la mayoría', '750 W 80 PLUS Gold, ATX 3.1 y modular, con 140 mm de longitud, conector 12V-2x6 y tres terminales PCIe 6+2 en dos cables. Cubre la gama media-alta con margen y deja recorrido para actualizar la gráfica sin tocar la fuente, que es donde una fuente se gana su calidad precio a lo largo de los años. Si el precio del día de una 850 W Gold modular se le acerca mucho, valora ese margen extra; si no, 750 W bastan para la mayoría de equipos gaming.'],
+      ['corsair-sf750-atx31', '750 W SFX para cajas compactas', '750 W en formato SFX de solo 100 mm de longitud, eficiencia 80 PLUS Platinum, ATX 3.1 y modular, con conector 12V-2x6 y dos cables PCIe 6+2 independientes. Es la opción cuando la caja exige fuente SFX y quieres potencia de gama media-alta en un equipo compacto. En una torre ATX normal no aprovechas ni el formato ni el salto a Platinum: ahí una 750 W ATX Gold modular equilibra mejor el gasto. Comprueba siempre que tu caja admite SFX antes de decidir.'],
+      ['msi-mag-a850gl-pcie5', '850 W modular para gama alta', '850 W 80 PLUS Gold, ATX 3.1 y modular, con 140 mm de longitud, conector de 16 pines, cuatro terminales PCIe 6+2 y ocho conectores SATA documentados. Es el escalón para gráficas de gama alta que recomiendan 850 W y para quien quiere margen sin irse a 1000 W. Su ficha no documenta cuántos cables PCIe independientes trae ni el vataje del conector de 16 pines, así que compruébalo en la ficha si tu gráfica es exigente con el cableado.'],
+      ['bequiet-pure-power-12-850', '850 W Gold sin modular, la alternativa', '850 W 80 PLUS Gold y ATX 3.1, con conector 12V-2x6 de 600 W y tres terminales PCIe 6+2, pero no modular y con 160 mm de longitud. Aporta la misma potencia y eficiencia que la 850 W modular anterior renunciando a quitar cables: compensa solo si su precio del día queda por debajo y tu caja tiene sitio para esconder los cables fijos. Su ficha tampoco indica el número de cables PCIe separados.'],
+      ['seasonic-focus-gx-atx31-1000', '1000 W con margen para el salto siguiente', '1000 W 80 PLUS Gold, ATX 3.1 y modular, con 140 mm de longitud, conector de 16 pines y tres cables PCIe 6+2 independientes. Tiene sentido con gráficas de gama alta de mucho consumo o si prevés ese salto y no quieres volver a cambiar de fuente. Para un equipo gaming típico sobra: los vatios extra no dan rendimiento y ese gasto suele rendir más en la tarjeta gráfica.'],
+    ],
+    criteria: [
+      'Potencia según la gráfica: manda la potencia que recomienda el fabricante de tu tarjeta y el consumo del conjunto, no una cifra redonda. Como referencia, 650 W cubren la gama media, 750 W la media-alta, 850 W la gama alta y 1000 W dejan margen para el salto siguiente; el configurador estima el consumo de tu montaje concreto.',
+      'Conector de la gráfica: comprueba si tu tarjeta pide conectores PCIe 6+2 o el de 16 pines (12VHPWR o 12V-2x6) y que la ficha de la fuente lo documenta. Una fuente sin conector de 16 pines limita las gráficas modernas que lo exigen.',
+      'ATX 3.0 o 3.1: las fuentes de estas versiones traen el conector de 16 pines de serie y están preparadas para los picos de consumo de las gráficas modernas. Con gráficas de conectores 6+2 clásicos no es imprescindible, pero da recorrido de actualización.',
+      'Eficiencia 80 PLUS: Bronze, Gold y Platinum indican cuánto se pierde en calor. Gold es el equilibrio habitual; Bronze solo compensa en la entrada si el precio del día lo justifica, y Platinum rara vez se paga solo con el ahorro eléctrico en un equipo gaming.',
+      'Modularidad: la modular permite conectar solo los cables que usas y deja la caja más ordenada y ventilada. El rendimiento eléctrico no depende de ella, así que una no modular puede ser buena compra si el precio del día lo refleja y tienes sitio para los cables fijos.',
+      'Formato y longitud: ATX para torres normales y SFX o SFX-L solo si la caja lo exige. Compara la longitud de la fuente con el espacio de tu caja, contando el hueco para doblar los cables.',
+      'Precio del día entre vecinos: compara modelos de la misma potencia y el escalón siguiente. Una 750 W en oferta puede salir mejor que la 650 W elegida, y una 850 W no modular solo gana a la modular si el ahorro es real ese día.',
+    ],
+    faqs: [
+      ['¿Cuál es la mejor fuente de alimentación calidad precio ahora mismo?', 'Para la mayoría de equipos gaming, una 750 W 80 PLUS Gold modular con ATX 3.1 como la Corsair RM750e (2025): cubre la gama media-alta y deja margen para actualizar la gráfica. Con gráfica de gama media basta una 650 W Gold modular, y para gama alta el escalón es 850 W. Como PiezaClave no publica precios, compara el precio del día entre modelos de la misma potencia antes de decidir.'],
+      ['¿Cuántos vatios necesito para mi PC gaming?', 'Depende sobre todo de la tarjeta gráfica: mira la potencia que recomienda su fabricante en la ficha y suma margen para el procesador y el resto. Como orientación, las gamas medias se mueven entre 650 y 750 W y las altas entre 850 y 1000 W. El configurador de PiezaClave estima el consumo de tu montaje y avisa si la fuente se queda corta.'],
+      ['¿80 PLUS Bronze o Gold?', 'Gold convierte más energía en corriente útil y pierde menos en calor, y suele venir con ATX 3.1, conector de 16 pines y modularidad. Bronze solo tiene sentido en la entrada, con gráfica de conectores 6+2 y si su precio del día queda claramente por debajo de una Gold de la misma potencia; la eficiencia por sí sola no define la calidad de una fuente.'],
+      ['¿Necesito una fuente ATX 3.1 con conector 12V-2x6?', 'Si tu gráfica usa conector de 16 pines, sí es lo recomendable: la fuente lo trae de serie y está preparada para los picos de consumo de las gráficas modernas. Si tu gráfica va con conectores PCIe 6+2 clásicos no es imprescindible, aunque una ATX 3.1 te deja la puerta abierta a la siguiente gráfica sin cambiar de fuente.'],
+    ],
+  },
+];
+
+// Guía «mejor X calidad precio» de una categoría, si existe: la enlazan
+// la página de categoría y, para sus modelos recomendados, cada ficha.
+export function valueGuideForType(type) {
+  return valueGuides.find((guide) => guide.type === type) ?? null;
+}
+
+export function valueGuidePickForPart(part) {
+  for (const guide of valueGuides) {
+    const pick = guide.picks.find(([id]) => id === part.id);
+    if (pick) return {guide, tier: pick[1]};
+  }
+  return null;
+}
+
+export function valueGuidePage(guide, parts, version) {
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const items = guide.picks.map(([id, tier, why]) => {
+    const part = byId.get(id);
+    if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
+    if (part.type !== guide.type) throw Error('Guía ' + guide.slug + ' con pieza de otra categoría: ' + id);
+    return {part, tier, why};
+  });
+  const path = guidePath(guide);
+  const duplicated = duplicatedTitleIds(parts);
+  const description = metaDescription(guide.meta);
+  const plural = pluralByType.get(guide.type);
+  // Los benchmarks de gaming solo se enlazan donde miden la pieza de la
+  // guía (procesador y gráfica); en el resto no aportan esa comparación.
+  const benchmarksHref = guide.type === 'cpu'
+    ? '/?benchmarks=cpu#gaming'
+    : guide.type === 'gpu' ? '/#gaming' : null;
+  const org = organizationLd();
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      '@id': site + path + '#article',
+      headline: guide.title.replace(' | PiezaClave', ''),
+      description,
+      inLanguage: 'es',
+      url: site + path,
+      mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      dateModified: guidesUpdatedOn,
+      author: org,
+      publisher: org,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: guide.heading + ': selección por gama y uso',
+      numberOfItems: items.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: items.map(({part}, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: partDisplayName(part, duplicated.has(part.id)),
+        url: site + partPath(part),
+      })),
+    },
+    breadcrumbLd([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading, path]]),
+    guideFaqLd(guide),
+  ];
+  const others = valueGuides.filter((other) => other.slug !== guide.slug);
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
+      <p class="static-kicker">Guía calidad precio</p>
+      <h1>${esc(guide.heading)}</h1>
+      <section class="static-editorial">
+${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
+        <h2>${esc(guide.selectionHeading)}</h2>
+        <ul>
+${items.map(({part, tier, why}) => `          <li><strong>${esc(tier)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}</li>`).join('\n')}
+        </ul>
+        <h2>Qué mirar antes de comprar</h2>
+        <ul>
+${guide.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
+        </ul>
+        <div class="static-actions">
+          <a class="button muted" href="${categoryPath(guide.type)}">Ver todas las fichas de ${esc(plural.toLowerCase())}</a>
+${benchmarksHref ? `          <a class="button muted" href="${benchmarksHref}">Ver benchmarks de gaming</a>\n` : ''}          <a class="button muted" href="/#real-builder">Abrir el configurador</a>
+        </div>
+        <p>Compara los modelos en el <a href="/#catalogo-real">catálogo de PiezaClave</a> y monta el equipo completo en el <a href="/#real-builder">configurador</a> para comprobar compatibilidad, fuente y espacio antes de comprar. Recuerda: PiezaClave no publica precios ni disponibilidad; la calidad precio final la marca el precio del día de cada tienda entre modelos vecinos.</p>
+      </section>
+      <section class="static-editorial static-faq">
+        <h2>Preguntas frecuentes</h2>
+${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
+      </section>
+      <p class="static-evidence">Guía revisada: ${guidesUpdatedVisible}. Selección por gama y uso con especificaciones verificadas contra la documentación oficial del fabricante.</p>
+      <section class="static-editorial">
+        <h2>Otras guías</h2>
+        <ul class="static-list">
+${others.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${budgetGuides.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${esc(other.budget)}</a></li>`).join('\n')}
+${resolutionGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${usageGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${howToGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
 export function guideSelection(guide, parts = realProducts) {
   const byId = new Map(parts.map((part) => [part.id, part]));
   const selection = Object.fromEntries(categoryPages.map(([type]) => [type, emptySlot]));
   for (const [id] of guide.parts) {
     const part = byId.get(id);
     if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
+    if (selection[part.type] !== emptySlot) {
+      throw Error('Guía ' + guide.slug + ' con dos piezas de la categoría ' + part.type);
+    }
     selection[part.type] = part.id;
   }
   return selection;
@@ -643,20 +1152,22 @@ export function guidePage(guide, parts, version) {
     return {part, role, why};
   });
   const path = guidePath(guide);
+  const duplicated = duplicatedTitleIds(parts);
   const description = metaDescription(guide.meta);
   const buildUrl = catalogBuildUrl(guideSelection(guide, parts), site + '/');
   const buildHref = buildUrl ? buildUrl.slice(site.length) : '/#real-builder';
-  const org = {'@type': 'Organization', name: 'PiezaClave', url: site + '/'};
+  const org = organizationLd();
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
+      '@id': site + path + '#article',
       headline: guide.title.replace(' | PiezaClave', ''),
       description,
       inLanguage: 'es',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
-      dateModified: realCheckedOn,
+      dateModified: guidesUpdatedOn,
       author: org,
       publisher: org,
     },
@@ -664,26 +1175,28 @@ export function guidePage(guide, parts, version) {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name: 'Componentes del montaje de ' + guide.budget,
+      numberOfItems: items.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
       itemListElement: items.map(({part}, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        name: partName(part),
+        name: partDisplayName(part, duplicated.has(part.id)),
         url: site + partPath(part),
       })),
     },
-    breadcrumbLd([['Inicio', '/'], ['Guías de montaje', '/guias/'], ['PC gaming por ' + guide.budget, path]]),
+    breadcrumbLd([['Inicio', '/'], ['Guías', '/guias/'], ['PC gaming por ' + guide.budget, path]]),
     guideFaqLd(guide),
   ];
   const others = budgetGuides.filter((other) => other.slug !== guide.slug);
-  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page">
-      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <a href="/guias/">Guías de montaje</a> <span aria-hidden="true">›</span> <span aria-current="page">PC gaming por ${esc(guide.budget)}</span></nav>
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], ['PC gaming por ' + guide.budget]])}
       <p class="static-kicker">Guía de montaje</p>
       <h1>PC gaming por ${esc(guide.budget)}: montaje recomendado</h1>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>Componentes recomendados</h2>
         <ul>
-${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partName(part))}</a>. ${esc(why)}</li>`).join('\n')}
+${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}</li>`).join('\n')}
         </ul>
         <div class="static-actions">
           <a class="button muted" href="${esc(buildHref)}">Abrir este montaje en el configurador</a>
@@ -695,38 +1208,657 @@ ${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong>
         <h2>Preguntas frecuentes</h2>
 ${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
       </section>
+      <p class="static-evidence">Guía revisada: ${guidesUpdatedVisible}. Montaje orientativo con especificaciones verificadas contra la documentación oficial del fabricante.</p>
       <section class="static-editorial">
-        <h2>Otras guías por presupuesto</h2>
+        <h2>Otras guías</h2>
         <ul class="static-list">
 ${others.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${esc(other.budget)}</a></li>`).join('\n')}
+${valueGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${resolutionGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${usageGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${howToGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
         </ul>
       </section>
     </main>
 ` + foot(version);
 }
 
+// Guías por resolución y uso: intención de búsqueda («pc gaming 1440p»)
+// que ni el presupuesto ni la calidad precio por pieza cubren. Montajes
+// completos reales por nivel, cada uno precargado en el configurador con
+// catalogBuildUrl; las cifras de rendimiento salen de los benchmarks
+// documentados del repo (gaming-data.js + gaming-campaigns.js) y se
+// resuelven al generar: si el juego, el perfil o la gráfica dejan de
+// existir en la campaña citada, la generación falla en vez de publicar
+// una cifra huérfana. Sin precios ni disponibilidad.
+export const resolutionGuides = [
+  {
+    slug: 'pc-gaming-1440p',
+    heading: 'PC gaming para 1440p',
+    title: 'PC gaming para 1440p: montajes recomendados | PiezaClave',
+    summary: 'tres montajes con RX 9060 XT 16 GB, RTX 5070 y RX 9070 XT, 32 GB DDR5 y benchmarks 1440p documentados',
+    meta: 'PC gaming para 1440p con tres montajes: RX 9060 XT 16 GB, RTX 5070 y RX 9070 XT, benchmarks documentados y fichas verificadas.',
+    intro: [
+      'Jugar a 1440p (2560 × 1440) es el salto de nitidez más agradecido frente a 1080p sin exigir lo que pide 4K: hay un 78 % más de píxeles que a 1080p, así que el límite lo pone sobre todo la tarjeta gráfica y su memoria de vídeo. El procesador sigue importando, sobre todo si tu monitor es de alta frecuencia y buscas tasas muy altas, pero a 1440p el gasto rinde más en la gráfica que en subir un escalón de CPU.',
+      'Esta guía propone tres montajes completos por nivel —entrada, equilibrado y alto— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador para que compruebes la compatibilidad y los ajustes. PiezaClave no publica precios ni disponibilidad: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar. Si tu monitor es 1080p, estos equipos van sobrados y te conviene mirar las guías por presupuesto; si es 4K, el nivel alto es el punto de partida y el reescalado (DLSS, FSR o XeSS según el fabricante) pasa a ser imprescindible en muchos títulos.',
+    ],
+    criteria: [
+      'Gráfica y VRAM primero: a 1440p con texturas altas, 12 GB son el mínimo cómodo y 16 GB dan margen para años; 8 GB obligan a bajar texturas en juegos recientes aunque el chip rinda.',
+      'Monitor y hercios: un 1440p de 60-75 Hz se llena con el nivel de entrada en muchos títulos; uno de 144-180 Hz aprovecha el equilibrado y el alto. No pagues por tasas que tu pantalla no muestra.',
+      'Procesador sin exceso: un modelo moderno de 6 núcleos acompaña bien a estas gráficas a 1440p; la caché 3D apilada (X3D) se nota sobre todo buscando tasas altas o en juegos muy dependientes de CPU.',
+      '32 GB de RAM DDR5-6000 CL30 y un SSD NVMe de 1-2 TB son la base común de los tres niveles: no son lo que más FPS da, pero evitan tirones y cargas largas.',
+      'Fuente y caja según la gráfica: cada nivel dimensiona la fuente para su tarjeta y comprueba que la longitud cabe en la caja; el configurador repite ambas comprobaciones si cambias una pieza.',
+      'Reescalado según tus juegos: DLSS en NVIDIA y FSR en AMD alargan la vida útil a 1440p, pero su calidad y presencia varían por título; revisa los benchmarks documentados de tus juegos antes de decidir entre chips vecinos.',
+    ],
+    builds: [
+      {
+        name: 'Entrada a 1440p',
+        why: 'Para un monitor 1440p de 60-100 Hz o para jugar con ajustes altos apoyándote en FSR cuando el título aprieta. La RX 9060 XT de 16 GB es la pieza clave: su VRAM evita el límite que antes envejece a una tarjeta en esta resolución.',
+        benchmarkGpu: 'RX 9060 XT 16 GB',
+        benchmarks: [
+          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+        ],
+        parts: [
+          ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 en AM5, suficiente a 1440p sin limitar a esta gráfica y con socket con recorrido.'],
+          ['msi-pro-b650m-a-wifi', 'Placa base', 'B650 micro-ATX con WiFi y memoria DDR5.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30, la combinación de referencia para jugar.'],
+          ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT con 16 GB de VRAM para texturas altas a 1440p.'],
+          ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB.'],
+          ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para esta gráfica.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y espacio de sobra para la gráfica.'],
+          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa para el procesador.'],
+        ],
+      },
+      {
+        name: 'Equilibrado para 1440p de alta frecuencia',
+        why: 'El nivel pensado para un monitor 1440p de 144 Hz o más con ajustes altos: la RTX 5070 aporta DLSS y buen trazado de rayos. Su punto débil son los 12 GB de VRAM frente a los 16 GB de su vecina AMD, así que la alternativa merece comparación según tus juegos y el precio del día.',
+        alternative: ['sapphire-pulse-rx9070', 'Alternativa con 16 GB: la Sapphire PULSE Radeon RX 9070 16G cambia DLSS por más VRAM y FSR; en la misma campaña citada abajo rinde parecido en rasterizado. Compara ambas fichas y los benchmarks de tus títulos antes de decidir.'],
+        benchmarkGpu: 'RTX 5070',
+        benchmarks: [
+          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+        ],
+        parts: [
+          ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 en AM5; a 1440p el gasto extra rinde más en la gráfica.'],
+          ['msi-pro-b650m-a-wifi', 'Placa base', 'B650 micro-ATX con WiFi y memoria DDR5.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30.'],
+          ['asus-5070-dual-oc', 'Tarjeta gráfica', 'RTX 5070 de 12 GB con DLSS para 1440p alto y trazado de rayos.'],
+          ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB; si tu biblioteca es amplia, 2 TB evitan desinstalar.'],
+          ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, la potencia recomendada para esta gráfica.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
+          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa para el procesador.'],
+        ],
+      },
+      {
+        name: 'Alto: 1440p a tasas elevadas y margen para 4K',
+        why: 'Para exprimir un monitor 1440p de alta frecuencia con ajustes altos y tener margen si mañana cambias a 4K con reescalado. La RX 9070 XT suma 16 GB de VRAM y el procesador X3D acompaña cuando el juego depende de la CPU o buscas tasas muy altas.',
+        benchmarkGpu: 'RX 9070 XT',
+        benchmarks: [
+          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+        ],
+        parts: [
+          ['ryzen-7800x3d', 'Procesador', 'Ocho núcleos con caché 3D apilada, pensado específicamente para jugar a tasas altas.'],
+          ['asrock-b850-steel-legend-wifi', 'Placa base', 'B850 ATX con WiFi y ranuras M.2 de sobra para ampliar.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30.'],
+          ['sapphire-pulse-rx9070xt', 'Tarjeta gráfica', 'RX 9070 XT con 16 GB de VRAM para 1440p alto y 4K con FSR.'],
+          ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
+          ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W, la potencia recomendada para esta gráfica con este procesador.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla con espacio para una gráfica larga sin radiador frontal.'],
+          ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+        ],
+      },
+    ],
+    faqs: [
+      ['¿Qué tarjeta gráfica necesito para jugar a 1440p?', 'Como referencia por gama: la RX 9060 XT de 16 GB para entrar en 1440p con ajustes altos y FSR en los títulos exigentes; la RTX 5070 o la RX 9070 para 1440p de alta frecuencia; y la RX 9070 XT o la RTX 5070 Ti para tasas elevadas y margen hacia 4K. La VRAM importa tanto como el chip: a 1440p, 12 GB son el mínimo cómodo y 16 GB dan tranquilidad.'],
+      ['¿Merece la pena saltar de 1080p a 1440p?', 'En un monitor de 27 pulgadas la mejora de nitidez se nota mucho en juegos y en texto, a cambio de exigir bastante más a la gráfica. Si tu pantalla es 1080p de alta frecuencia y juegas a esports, la fluidez puede compensar más que la resolución; si renuevas monitor y equipo a la vez, 1440p es hoy el equilibrio entre calidad y exigencia.'],
+      ['¿Y si mi monitor es 4K?', 'El nivel alto de esta guía es el punto de partida para 4K con reescalado en muchos títulos, pero no esperes las mismas tasas que a 1440p: hay un 125 % más de píxeles. Para 4K con ajustes altos sin depender tanto del reescalado hay que mirar la gama superior de gráfica y una fuente acorde.'],
+      ['¿Cuánto procesador necesito a 1440p?', 'Menos que a 1080p buscando tasas extremas, porque la gráfica limita antes. Un modelo moderno de 6 núcleos acompaña a los niveles de entrada y equilibrado; el X3D del nivel alto se justifica con monitor de alta frecuencia, juegos dependientes de CPU o si además haces streaming.'],
+      ['¿Los FPS citados son los que dará mi montaje?', 'No exactamente: son las cifras de cada gráfica en el equipo de la campaña citada, con su procesador, memoria, drivers y ajustes concretos, y sin generación de fotogramas. Sirven para comparar niveles entre sí con la misma metodología, no como promesa de un montaje concreto; tu resultado variará con procesador, memoria, drivers y ajustes.'],
+    ],
+  },
+];
+
+// Guías por uso: intención de búsqueda («pc para streaming», «pc gaming
+// silencioso») que ni el presupuesto ni la resolución cubren. Mismo patrón
+// de montajes por nivel que las guías por resolución, con la campaña y la
+// resolución de cada cifra declaradas por montaje. El codificador por
+// hardware no consta en las fichas del catálogo: el dato NVENC/AV1 de las
+// gráficas elegidas se verificó en las especificaciones oficiales de
+// NVIDIA para el chip y la guía lo declara con enlace a esa fuente, sin
+// atribuirlo a la ficha. Tampoco consta el ruido: el catálogo no documenta
+// dBA de forma sistemática, así que la guía de ruido es de criterios
+// (TDP, tamaños y márgenes que sí constan en ficha) y no promete silencio
+// ni cifras de ruido de ningún modelo concreto.
+export const usageGuides = [
+  {
+    slug: 'pc-streaming-gaming',
+    criteriaHeading: 'Qué mirar antes de montar para streaming',
+    heading: 'PC para streaming y gaming',
+    title: 'PC para streaming y gaming: montajes recomendados',
+    summary: 'dos montajes con RTX 5060 y RTX 5070, codificador NVENC con AV1 y 32 GB DDR5 para jugar y emitir a la vez',
+    meta: 'PC para streaming y gaming con dos montajes: RTX 5060 y RTX 5070 con NVENC y AV1, 32 GB DDR5 y benchmarks documentados.',
+    intro: [
+      'Emitir en directo mientras juegas añade una segunda tarea permanente al equipo: codificar el vídeo que ven tus espectadores. La decisión que más se nota no es subir un escalón de procesador, sino codificar por hardware con el bloque dedicado de la tarjeta gráfica (NVENC en NVIDIA): ese bloque trabaja en paralelo al juego y deja el procesador libre, mientras que codificar por CPU (x264) compite con el propio juego por los mismos núcleos y puede costar fluidez justo en los momentos de más acción.',
+      'Esta guía propone dos montajes completos —entrada para jugar y emitir a 1080p y equilibrado con margen para 1440p, edición y multitarea— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. PiezaClave no publica precios ni disponibilidad, y el presupuesto de la torre no es todo el gasto: monitores, micrófono, cámara e iluminación van aparte, y tu conexión de subida manda tanto como el equipo, porque la calidad que puedes emitir la limita el ancho de banda disponible.',
+    ],
+    criteria: [
+      'Codificador por hardware primero: NVENC en NVIDIA y sus equivalentes en AMD e Intel codifican en un bloque dedicado sin cargar el procesador. La codificación por CPU (x264) puede dar más calidad por bitrate en ajustes exigentes, pero resta núcleos al juego; déjala como alternativa si tu procesador va sobrado.',
+      'Códec según la plataforma: AV1 comprime mejor que H.264 a igual bitrate, pero no todas las plataformas ni reproductores lo aceptan todavía; H.264 sigue siendo el denominador común. Comprueba qué códecs admite el servicio donde emites antes de pagar por un codificador concreto.',
+      'El codificador no consta en las fichas: las fichas del catálogo documentan chip, VRAM, consumo y tamaño, no el bloque de codificación. Verifica generación y códecs del codificador en la documentación oficial del fabricante del chip, como hace esta guía con NVIDIA, y no des por hecho el dato de un modelo por parecido con otro.',
+      '32 GB de RAM como base: juego, programa de emisión con sus escenas y fuentes, navegador con el chat y Discord conviven a la vez. Con 16 GB el sistema empieza a tirar de disco y aparecen tirones que se notan en directo.',
+      'Procesador con margen, no desproporcionado: con codificación por hardware, un modelo moderno de 6 núcleos acompaña al nivel de entrada; los 8 núcleos del equilibrado dan aire para edición de vídeo, multitarea pesada o codificar por CPU en momentos puntuales.',
+      'Doble monitor y salidas de vídeo: un segundo monitor para el chat y el programa de emisión es la mejora de comodidad más rentable, pero comprueba en la ficha de la gráfica que sus salidas cubren tus dos pantallas y sus frecuencias. Para emitir desde el mismo PC no necesitas capturadora; solo hace falta si la fuente es una consola u otro equipo.',
+      'Almacenamiento y red: un SSD NVMe amplio guarda juegos y grabaciones locales de tus directos, que ocupan mucho; y emite por cable Ethernet siempre que puedas, porque el WiFi es la fuente más habitual de cortes y pérdida de fotogramas en la emisión.',
+    ],
+    builds: [
+      {
+        name: 'Entrada: jugar y emitir a 1080p',
+        why: 'Para empezar a emitir jugando a 1080p sin que la codificación robe fluidez: la RTX 5060 aporta el codificador NVENC y DLSS, y el procesador de 6 núcleos queda libre para el juego. Su límite es la VRAM: 8 GB obligan a bajar texturas en algunos juegos recientes, así que si tu biblioteca es exigente o tu monitor es 1440p, mira el nivel equilibrado.',
+        benchmarkCampaign: 'cb-rtx5060-2025-06-02',
+        benchmarkResolution: '1080p',
+        benchmarkGpu: 'RTX 5060',
+        benchmarks: [
+          ['Call of Duty: Black Ops 6', 'Extremo · teselación completa · DLSS/FSR Calidad'],
+          ['Kingdom Come: Deliverance II', 'Ultra · DLSS/FSR Calidad'],
+        ],
+        parts: [
+          ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 en AM5; con NVENC codificando, no necesita compartir núcleos con la emisión.'],
+          ['msi-pro-b650m-a-wifi', 'Placa base', 'B650 micro-ATX con WiFi y memoria DDR5; para emitir, conecta por cable si puedes.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 para juego, programa de emisión y navegador a la vez.'],
+          ['asus-5060-dual-oc', 'Tarjeta gráfica', 'RTX 5060 de 8 GB con DLSS y codificador NVENC con AV1 según las especificaciones oficiales de NVIDIA para el chip.'],
+          ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema, juegos y grabaciones de directos.'],
+          ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para este conjunto.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
+          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa, algo que se agradece con el micrófono abierto.'],
+        ],
+      },
+      {
+        name: 'Equilibrado: 1440p, edición y multitarea',
+        why: 'El nivel para jugar a 1440p mientras emites, editar los vídeos del canal y no quedarte corto de procesador: 8 núcleos dan margen a la multitarea y a la codificación por CPU si un día la necesitas, y la RTX 5070 suma VRAM y DLSS para ajustes altos. El SSD de 2 TB evita desinstalar juegos para guardar grabaciones.',
+        benchmarkCampaign: 'cb-parcours-2026',
+        benchmarkResolution: '1440p',
+        benchmarkGpu: 'RTX 5070',
+        benchmarks: [
+          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+        ],
+        parts: [
+          ['ryzen-9700x', 'Procesador', 'Ocho núcleos Zen 5 en AM5 con TDP de 65 W: margen para streaming, edición y multitarea sin disparar consumo.'],
+          ['asrock-b850-steel-legend-wifi', 'Placa base', 'B850 ATX con WiFi y ranuras M.2 de sobra para ampliar almacenamiento.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30; si la edición se vuelve trabajo pesado, 64 GB es la ampliación natural.'],
+          ['asus-5070-dual-oc', 'Tarjeta gráfica', 'RTX 5070 de 12 GB con DLSS y codificador NVENC con AV1 según las especificaciones oficiales de NVIDIA para el chip.'],
+          ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para biblioteca amplia y grabaciones locales.'],
+          ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, la potencia recomendada para esta gráfica.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla con espacio para una gráfica larga.'],
+          ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+        ],
+      },
+    ],
+    faqs: [
+      ['¿NVENC o codificar por CPU con x264?', 'Para la mayoría, NVENC: el bloque dedicado de la gráfica codifica sin restar núcleos al juego y la pérdida de calidad frente a x264 en ajustes exigentes es pequeña a los bitrates habituales de emisión. x264 solo compensa si tu procesador va muy sobrado, tu conexión de subida es justa y buscas exprimir cada bit, aceptando que el juego y la codificación compiten por la CPU.'],
+      ['¿AV1 o H.264 para emitir?', 'AV1 ofrece mejor calidad a igual bitrate y las dos gráficas de esta guía lo codifican por hardware según NVIDIA, pero depende de que la plataforma donde emites lo acepte y de que tus espectadores puedan reproducirlo. Si el servicio solo admite H.264, emitirás en H.264 con el mismo NVENC sin problema: el códec no te obliga a cambiar de equipo.'],
+      ['¿AMD o Intel sirven para streaming?', 'Sí: ambas marcas integran codificadores por hardware en sus gráficas actuales. Como las fichas del catálogo no documentan el bloque de codificación, verifica generación y códecs (H.264, HEVC, AV1) en la documentación oficial del fabricante del chip antes de decidir, igual que esta guía verifica NVENC en la de NVIDIA.'],
+      ['¿Necesito capturadora o un segundo PC?', 'Para emitir lo que juegas en el mismo equipo, no: el programa de emisión captura el juego y NVENC codifica. La capturadora hace falta si la fuente es una consola, una cámara con salida HDMI o un segundo PC; y un PC dedicado solo a emitir es un lujo para canales grandes, no un requisito para empezar.'],
+      ['¿Los FPS citados son los que dará mi montaje emitiendo?', 'No exactamente: son las cifras de cada gráfica jugando, sin emitir, en el equipo de la campaña citada en cada nivel, con su procesador, memoria, drivers y ajustes concretos. Codificar con NVENC carga poco el equipo, pero tu resultado variará con procesador, memoria, drivers, ajustes y la resolución y el bitrate de tu emisión.'],
+    ],
+  },
+  {
+    slug: 'pc-gaming-silencioso',
+    criteriaHeading: 'Qué mirar antes de montar un PC gaming silencioso',
+    heading: 'PC gaming silencioso',
+    title: 'PC gaming silencioso: montajes recomendados',
+    summary: 'criterios para reducir el ruido —curvas de ventilador, disipador, caja y fuente— y dos montajes razonados por TDP, sin cifras de dBA inventadas',
+    meta: 'PC gaming silencioso sin promesas de dBA: criterios de ruido, curvas de ventilador y dos montajes con TDP y tamaños verificados en ficha.',
+    intro: [
+      'Un PC gaming hace ruido porque evacúa calor con ventiladores: cuanto más calor generan procesador y gráfica y menos superficie tienen sus disipadores, más rápido giran esos ventiladores y más se oyen. Por eso el silencio no se compra con una etiqueta, se consigue repartiendo bien el trabajo: piezas de consumo contenido, disipadores grandes, una caja que ventile sin esfuerzo y curvas de ventilador ajustadas a tu tolerancia, no a la de fábrica.',
+      'Conviene declarar el límite de esta guía: el catálogo de PiezaClave no documenta el ruido en dBA de forma sistemática, así que aquí no encontrarás cifras de ruido de modelos concretos ni promesas de silencio. Lo que sí consta en las fichas —TDP de procesador y gráfica, altura y clase de radiador del disipador, tamaños y márgenes de la caja, potencia y eficiencia de la fuente— permite razonar qué montaje debería necesitar ventiladores más lentos que otro. El resultado real dependerá también de la calidad y el ajuste de cada ventilador, del ruido eléctrico de la gráfica (coil whine), de la temperatura de tu habitación y de dónde coloques la torre, datos que ninguna ficha recoge.',
+      'Esta guía propone dos montajes completos pensados con esos criterios —uno contenido en consumo para 1440p y otro con más rendimiento y más margen térmico— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. PiezaClave no publica precios ni disponibilidad: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar.',
+    ],
+    criteria: [
+      'El calor manda: el TDP que consta en la ficha del procesador y de la gráfica es el calor que hay que evacuar jugando. A igual disipador, una gráfica de 180 W necesita menos aire que una de 300 W; si el silencio es prioridad, renunciar a un escalón de gráfica suele notarse más que cualquier caja «insonorizada».',
+      'Disipador grande, ventiladores lentos: como criterio general, más superficie de disipación (torre de aire alta y ancha, o radiador de 280/360 mm frente a uno de 120/240 mm) permite mover el mismo calor con ventiladores más grandes y lentos. Comprueba en la ficha la altura del disipador frente al límite de la caja y su holgura sobre la RAM, o la clase de radiador frente a los anclajes que la caja declara. La refrigeración líquida añade una bomba, otra posible fuente de ruido que una torre de aire no tiene.',
+      'La gráfica es la pieza que más se oye jugando: mira su TDP y el tamaño de su disipador en la ficha (longitud y grosor son una pista limitada, no una medida de ruido). Que sus ventiladores se paren en reposo o que tenga un modo de curva suave solo vale si lo documenta el fabricante del modelo concreto: no consta en las fichas del catálogo y no se puede dar por hecho por marca o gama. El coil whine, el zumbido eléctrico bajo carga, tampoco se puede predecir desde la ficha.',
+      'Caja: flujo de aire antes que panel cerrado. Un frontal de malla baja las temperaturas internas y permite curvas más lentas; un panel sólido o material absorbente puede atenuar algo el ruido directo, pero si restringe la entrada de aire obliga a girar más rápido y el balance puede salir peor. Prioriza espacio para disipador alto y gráfica larga con margen, y ventiladores de caja grandes (140 mm frente a 120 mm, como criterio general) girando despacio.',
+      'Fuente sobredimensionada y eficiente: una fuente que trabaja a una fracción baja de su potencia y pierde menos energía en calor (80 PLUS Gold o superior) tiene menos motivos para acelerar su ventilador que una justa y poco eficiente, como criterio general. El modo pasivo o semipasivo —ventilador parado a baja carga— solo existe si lo documenta el fabricante de ese modelo: no consta en las fichas y no debe asumirse por gama.',
+      'Curvas de ventilador: es el ajuste gratuito que más se nota. En la BIOS o el software de la placa, define una curva PWM suave para procesador y caja, con un suelo bajo en reposo y una subida progresiva; si tu placa ofrece retardo o histéresis, actívalo para evitar subidas y bajadas constantes, que se perciben más que un giro estable. La curva de la gráfica se ajusta en el software de su fabricante.',
+      'Menos trabajo, menos ruido: limitar los FPS a lo que muestra tu monitor, bajar un escalón los ajustes que disparan el consumo o aplicar undervolt o un límite de potencia a procesador y gráfica reduce el calor a evacuar. Son criterios generales, no recetas: cada chip responde distinto, hay que probar la estabilidad tras cada cambio y conviene no tocar voltajes si no sabes qué estás haciendo.',
+      'El resto suma: un SSD no tiene partes móviles frente a un disco duro mecánico; los filtros de polvo limpios mantienen el flujo de aire sin forzar ventiladores; y alejar la torre de la altura del oído, sin encajonarla contra una pared o dentro de un mueble cerrado, reduce lo que percibes sin cambiar ni una pieza.',
+    ],
+    builds: [
+      {
+        name: 'Contenido en consumo: 1440p sin disparar el calor',
+        why: 'El nivel que menos calor genera de los dos: procesador y gráfica suman un TDP declarado de 65 + 182 W, así que el disipador y los ventiladores de la caja tienen poco trabajo incluso jugando a 1440p con FSR cuando el título aprieta. Es la opción si el silencio manda sobre el último escalón de FPS; su límite es el rendimiento, no el ruido.',
+        benchmarkCampaign: 'cb-parcours-2026',
+        benchmarkResolution: '1440p',
+        benchmarkGpu: 'RX 9060 XT 16 GB',
+        benchmarks: [
+          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+        ],
+        parts: [
+          ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 con TDP de 65 W según su ficha: poco calor que evacuar para una torre de aire.'],
+          ['msi-pro-b650m-a-wifi', 'Placa base', 'B650 micro-ATX con WiFi y memoria DDR5; sus conectores de ventilador permiten ajustar las curvas en la BIOS.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 con módulos de 35 mm de altura, sin invadir el disipador.'],
+          ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT de 16 GB con TDP de 182 W y 281 mm de longitud según su ficha: la pieza que más calor aporta, aun así contenida para su gama.'],
+          ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB, sin partes móviles que se oigan.'],
+          ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W 80 PLUS Gold modular frente a los 450 W que la ficha de la gráfica marca como mínimo: trabaja a una fracción baja de su potencia.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla, hueco para gráfica de hasta 360 mm y disipador de hasta 170 mm según su ficha: margen para que el aire entre sin esfuerzo.'],
+          ['noctua-nh-u12a', 'Disipador', 'Torre de aire de 158 mm de altura con dos ventiladores de 120 mm, sobrada para un procesador de 65 W y sin interferir con la memoria RAM.'],
+        ],
+      },
+      {
+        name: 'Más rendimiento con margen térmico: 1440p alto',
+        why: 'Para jugar a 1440p con ajustes altos sin renunciar a curvas lentas: el procesador sigue en 65 W de TDP declarado y la gráfica sube a 220 W, compensados con una torre de aire mayor, una caja con más margen de altura y una fuente muy por encima del mínimo de la gráfica. Seguirá haciendo más ruido que el nivel contenido cuando la gráfica trabaje al máximo: más rendimiento es más calor, y ninguna caja lo elimina.',
+        benchmarkCampaign: 'cb-parcours-2026',
+        benchmarkResolution: '1440p',
+        benchmarkGpu: 'RX 9070',
+        benchmarks: [
+          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+        ],
+        parts: [
+          ['ryzen-9700x', 'Procesador', 'Ocho núcleos Zen 5 con TDP de 65 W según su ficha: más núcleos sin más calor declarado que el nivel contenido.'],
+          ['asrock-b850-steel-legend-wifi', 'Placa base', 'B850 ATX con WiFi y ranuras M.2 de sobra para ampliar almacenamiento.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 con módulos de 35 mm, muy por debajo de la holgura de 66 mm que declara el disipador.'],
+          ['sapphire-pulse-rx9070', 'Tarjeta gráfica', 'RX 9070 de 16 GB con TDP de 220 W y 280 mm de longitud según su ficha: más rendimiento que el nivel contenido a cambio de más calor que evacuar.'],
+          ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB, sin partes móviles que se oigan.'],
+          ['corsair-rm850e-2025', 'Fuente de alimentación', '850 W 80 PLUS Gold modular frente a los 650 W que la ficha de la gráfica marca como mínimo: margen amplio para trabajar a baja fracción de carga.'],
+          ['bequiet-pure-base-501-black', 'Caja', 'Hueco para gráfica de hasta 368 mm y disipador de hasta 178 mm según su ficha, con anclajes de radiador de hasta 360 mm si un día cambias a líquida.'],
+          ['noctua-nh-d15s-chromax-black', 'Disipador', 'Torre de aire de 160 mm de altura y holgura de RAM de 66 mm según su ficha: más superficie que el nivel contenido para girar más despacio.'],
+        ],
+      },
+    ],
+    faqs: [
+      ['¿Cuántos decibelios hace un PC gaming silencioso?', 'Depende del equipo, de la carga, de la distancia y de la habitación, y el catálogo de PiezaClave no documenta el ruido en dBA de forma sistemática, así que esta guía no da una cifra por montaje. Desconfía de quien prometa un número sin decir cómo y dónde lo midió: el mismo equipo suena distinto en reposo y jugando, y a medio metro o a dos.'],
+      ['¿Refrigeración por aire o líquida para un PC silencioso?', 'Por aire, una torre grande no tiene bomba y suele bastar para procesadores de TDP contenido como los de esta guía. Una líquida de 280 o 360 mm reparte el calor en más superficie y puede girar más despacio bajo carga sostenida, pero suma el ruido de la bomba y el de sus ventiladores; una de 120 o 240 mm no aporta esa ventaja. En ambos casos manda el tamaño frente al calor, no el tipo.'],
+      ['¿Caja cerrada e insonorizada o caja con frontal de malla?', 'La malla ventila mejor y baja temperaturas, lo que permite curvas más lentas; el panel cerrado puede atenuar el ruido directo pero restringe el aire y obliga a acelerar ventiladores. Como criterio general, primero flujo de aire y disipadores grandes, y solo después paneles sólidos si las temperaturas ya van holgadas.'],
+      ['¿Merece la pena una fuente con modo pasivo?', 'Si el fabricante documenta que el ventilador se para a baja carga, en reposo y escritorio elimina esa fuente de ruido; jugando, la fuente trabajará y el ventilador girará. Ese dato no consta en las fichas del catálogo: verifícalo en la documentación oficial del modelo concreto y no lo des por hecho por marca o gama. Sobredimensionar la potencia y buscar buena eficiencia ayuda con o sin modo pasivo.'],
+      ['¿El undervolt reduce el ruido de verdad?', 'Como criterio general, sí: menos voltaje y un límite de potencia menor significan menos calor que evacuar y ventiladores más lentos, a cambio de algo de rendimiento o de margen de estabilidad. Cada procesador y gráfica responde distinto, así que se ajusta poco a poco probando estabilidad, y limitar los FPS a la frecuencia de tu monitor consigue parte del efecto sin tocar voltajes.'],
+      ['Ya tengo un PC y hace ruido, ¿por dónde empiezo?', 'Por lo gratuito: limpia filtros y disipadores, ajusta las curvas de ventilador de BIOS y gráfica para que no suban y bajen sin parar, limita los FPS a lo que muestra tu monitor y aleja la torre del oído sin encajonarla. Si aun así molesta, identifica qué ventilador se oye (procesador, gráfica, caja o fuente) antes de comprar nada: cambiar la pieza equivocada no baja el ruido.'],
+    ],
+  },
+];
+
+// Cifra de benchmark de una guía por resolución, resuelta contra los datos
+// documentados del repo: campaña, juego, perfil 1440p y gráfica exactos.
+export function resolutionBenchmark(build, [gameName, settings]) {
+  const campaignId = build.benchmarkCampaign ?? 'cb-parcours-2026';
+  const resolution = build.benchmarkResolution ?? '1440p';
+  const campaign = campaigns[campaignId];
+  const game = games.find((item) => item.campaign === campaignId && item.name === gameName);
+  const profile = game?.profiles.find(([profileResolution, profileSettings]) =>
+    profileResolution === resolution && profileSettings === settings);
+  const row = profile?.[2].find(([gpu]) => gpu === build.benchmarkGpu);
+  if (!campaign || !row) {
+    throw Error('Benchmark ' + resolution + ' sin dato documentado: ' + gameName + ' · ' + settings + ' · ' + build.benchmarkGpu);
+  }
+  return {campaign, resolution, game: gameName, settings, gpu: row[0], fps: row[1], low: row[2]};
+}
+
+const fpsEs = (value) => value.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+
+function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchmarkIntro, extraNote = ''}) {
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const duplicated = duplicatedTitleIds(parts);
+  const builds = guide.builds.map((build) => {
+    const items = build.parts.map(([id, role, why]) => {
+      const part = byId.get(id);
+      if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
+      return {part, role, why};
+    });
+    const alternative = build.alternative
+      ? {part: byId.get(build.alternative[0]), text: build.alternative[1]}
+      : null;
+    if (alternative && !alternative.part) {
+      throw Error('Guía ' + guide.slug + ' con alternativa fuera del catálogo: ' + build.alternative[0]);
+    }
+    const selection = guideSelection({slug: guide.slug, parts: build.parts}, parts);
+    const buildUrl = catalogBuildUrl(selection, site + '/');
+    return {
+      ...build,
+      items,
+      alternative,
+      buildHref: buildUrl ? buildUrl.slice(site.length) : '/#real-builder',
+      buildUrl: buildUrl ?? site + '/#real-builder',
+      benchmarks: build.benchmarks.map((example) => resolutionBenchmark(build, example)),
+    };
+  });
+  const path = guidePath(guide);
+  const description = metaDescription(guide.meta);
+  const org = organizationLd();
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      '@id': site + path + '#article',
+      headline: guide.title.replace(' | PiezaClave', ''),
+      description,
+      inLanguage: 'es',
+      url: site + path,
+      mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      dateModified: guidesUpdatedOn,
+      author: org,
+      publisher: org,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: guide.heading + ': montajes por nivel',
+      numberOfItems: builds.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: builds.map((build, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: build.name,
+        url: build.buildUrl,
+      })),
+    },
+    breadcrumbLd([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading, path]]),
+    guideFaqLd(guide),
+  ];
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
+      <p class="static-kicker">${esc(kicker)}</p>
+      <h1>${esc(guide.heading)}: montajes recomendados</h1>
+      <section class="static-editorial">
+${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
+        <h2>${esc(criteriaHeading)}</h2>
+        <ul>
+${guide.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
+        </ul>
+        <h2>Cómo leer las cifras de rendimiento</h2>
+${benchmarkIntro(builds)}${extraNote}
+${builds.map((build) => `        <h2>${esc(build.name)}</h2>
+        <p>${esc(build.why)}</p>
+        <ul>
+${build.items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}</li>`).join('\n')}
+        </ul>
+${build.alternative ? `        <p><a href="${partPath(build.alternative.part)}">${esc(partDisplayName(build.alternative.part, duplicated.has(build.alternative.part.id)))}</a>. ${esc(build.alternative.text)}</p>\n` : ''}        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(build.benchmarkResolution ?? '1440p')} en la campaña «${esc(build.benchmarks[0].campaign.title)}»: ${build.benchmarks.map((bench) => `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`).join('; ')}.</p>
+        <div class="static-actions">
+          <a class="button muted" href="${esc(build.buildHref)}">Abrir este montaje en el configurador</a>
+          <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
+        </div>`).join('\n')}
+        <p>Antes de comprar, abre el nivel que encaje con tu monitor en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, compara las gráficas vecinas en la guía <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> y el procesador en la guía <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>. Recuerda: PiezaClave no publica precios ni disponibilidad; cada tienda marca los suyos y cambian a diario.</p>
+      </section>
+      <section class="static-editorial static-faq">
+        <h2>Preguntas frecuentes</h2>
+${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
+      </section>
+      <p class="static-evidence">Guía revisada: ${guidesUpdatedVisible}. Montajes por nivel con especificaciones verificadas contra la documentación oficial del fabricante y benchmarks documentados por campaña.</p>
+      <section class="static-editorial">
+        <h2>Otras guías</h2>
+        <ul class="static-list">
+${budgetGuides.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${esc(other.budget)}</a></li>`).join('\n')}
+${resolutionGuides.filter((other) => other.slug !== guide.slug).map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${usageGuides.filter((other) => other.slug !== guide.slug).map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${valueGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${howToGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
+// Guía informativa «cómo montar un PC paso a paso»: intención de búsqueda
+// («montar pc») que ni el catálogo ni las guías de compra cubren. Criterios
+// generales de montaje, sin datos de modelos concretos ni precios: cada
+// pieza se elige en el configurador y en las guías enlazadas, y el manual
+// de cada componente manda sobre cualquier paso genérico de esta guía.
+export const howToGuides = [
+  {
+    slug: 'como-montar-un-pc-paso-a-paso',
+    heading: 'Cómo montar un PC paso a paso',
+    title: 'Cómo montar un PC paso a paso | PiezaClave',
+    summary: 'elegir piezas compatibles, herramientas necesarias, orden de montaje, errores comunes y primera puesta en marcha',
+    meta: 'Cómo montar un PC paso a paso: elegir piezas compatibles, herramientas, orden de montaje, errores comunes y primera puesta en marcha con BIOS y XMP/EXPO.',
+    intro: [
+      'Montar un PC por piezas no requiere ser técnico: requiere piezas compatibles entre sí, un destornillador, una mesa despejada y seguir un orden que evite desmontar lo ya montado. Esta guía recorre el proceso completo, desde elegir los componentes hasta la primera puesta en marcha, con los errores que más se repiten en el primer montaje.',
+      'Dos reglas antes de empezar. Primera: el manual de cada pieza manda sobre cualquier guía general, porque los anclajes, conectores y ranuras recomendadas varían entre modelos. Segunda: trabaja siempre con el equipo desenchufado y no abras nunca la fuente de alimentación, que puede guardar carga aunque esté desconectada.',
+    ],
+    compatibility: [
+      'Procesador y placa base: el socket debe coincidir (por ejemplo AM5 o AM4 en AMD, LGA1851 o LGA1700 en Intel) y la BIOS de la placa debe admitir ese procesador concreto; si la placa es anterior al procesador, puede necesitar una actualización de BIOS antes de arrancar.',
+      'Memoria RAM: DDR4 y DDR5 son incompatibles entre sí, así que el tipo lo decide la placa. Dos módulos activan el doble canal y la velocidad anunciada se alcanza activando el perfil XMP (Intel) o EXPO (AMD) en la BIOS.',
+      'Placa y caja: el formato de la placa (ATX, micro-ATX o Mini-ITX) debe caber en la caja, y la caja debe admitir la longitud de tu tarjeta gráfica y la altura de tu disipador o el tamaño de tu radiador.',
+      'Disipador y memoria: las torres de aire grandes pueden invadir las ranuras de RAM; compara la altura de los módulos con la holgura que declara el disipador cuando su ficha la documenta.',
+      'Fuente de alimentación: potencia según la gráfica, con los conectores que esta pide (PCIe 6+2 o el de 16 pines en las gráficas modernas que lo usan) y formato ATX o SFX según la caja.',
+      'Almacenamiento: un SSD NVMe necesita ranura M.2 libre en la placa; comprueba también si la placa trae disipador para esa ranura o si el SSD lo incluye.',
+    ],
+    tools: [
+      'Un destornillador de estrella (Phillips) de tamaño medio; si es magnético, recuperar un tornillo caído dentro de la caja es mucho más fácil.',
+      'Una superficie amplia, plana y bien iluminada, con sitio para tumbar la caja y dejar las piezas sin apilarlas.',
+      'Recipientes o una bandeja para separar los tornillos por tipo: los de la placa, los de la fuente y los de las unidades no siempre son intercambiables.',
+      'Bridas o velcros para ordenar los cables al final, sin apretarlos contra los ventiladores.',
+      'Pasta térmica solo si tu disipador no la trae preaplicada o no incluye un tubo; muchos modelos ya la traen.',
+      'Los manuales de placa base, caja y disipador a mano: ahí vienen el esquema de conectores frontales, las ranuras de RAM recomendadas y el anclaje exacto de tu socket.',
+      'Un pendrive con el instalador del sistema operativo preparado desde otro equipo, para no descubrir al final que no tienes cómo instalarlo.',
+      'Precaución antiestática sencilla: toca una superficie metálica sin pintar antes de manipular placa, memoria y gráfica, y evita trabajar sobre alfombra. Una pulsera antiestática es opcional si tomas esa precaución.',
+    ],
+    steps: [
+      ['Prepara la caja y los separadores', 'Abre la caja, retira los paneles y localiza los separadores (los tornillos hexagonales sobre los que se apoya la placa). Coloca solo los que coincidan con los agujeros de tu placa: un separador de más bajo la placa puede provocar un cortocircuito. Deja a mano la tornillería separada por tipos.'],
+      ['Monta el procesador en la placa, fuera de la caja', 'Con la placa sobre su caja o una superficie no conductora, abre el socket según el manual, alinea la marca triangular del procesador con la del socket y déjalo caer sin forzar: si no encaja solo, está mal orientado. Cierra el mecanismo de retención sin tocar los contactos ni los pines.'],
+      ['Instala la memoria RAM', 'Coloca los módulos en las ranuras que recomienda el manual de la placa para dos módulos (habitualmente la segunda y la cuarta contando desde el procesador). Abre las pestañas, alinea la muesca del módulo y presiona por ambos extremos hasta oír el clic y ver las pestañas cerradas.'],
+      ['Instala el SSD NVMe', 'Inserta el SSD en la ranura M.2 en ángulo suave, bájalo hasta el separador y fíjalo con su tornillo sin apretar de más. Si la placa o el SSD traen disipador, retira la lámina protectora de la almohadilla térmica antes de colocarlo.'],
+      ['Monta el disipador del procesador', 'Retira la lámina protectora de la base, aplica la pasta térmica si no viene preaplicada (una cantidad pequeña en el centro basta; el propio apriete la reparte) y fija el disipador apretando los tornillos en cruz, poco a poco, sin forzar. Conecta su ventilador al conector CPU_FAN de la placa. Si es una refrigeración líquida, el bloque va ahora y el radiador se fija a la caja en el paso de la caja, según el manual.'],
+      ['Coloca la fuente de alimentación', 'Fija la fuente a la caja con su ventilador orientado hacia la rejilla de ventilación prevista. Si es modular, conecta solo los cables que vas a usar y solo los que venían con esa fuente: los cables modulares no son intercambiables entre fuentes, aunque el conector encaje.'],
+      ['Mete la placa en la caja', 'Coloca primero el escudo de conexiones traseras si tu placa lo trae suelto, apoya la placa sobre los separadores alineando los puertos con el escudo y atornilla sin apretar en exceso: firme, no forzado.'],
+      ['Conecta los cables de alimentación y del frontal', 'Conecta el cable principal de 24 pines y el de alimentación del procesador (EPS, 4+4 u 8 pines, junto al socket): son los dos imprescindibles y el segundo es el que más se olvida. Después, los conectores del panel frontal (botón de encendido, reinicio y luces) siguiendo el esquema del manual, los USB y audio frontales y los ventiladores de la caja.'],
+      ['Instala la tarjeta gráfica', 'Abre la pestaña de la ranura PCIe principal, retira las tapas traseras que correspondan, inserta la gráfica hasta que la pestaña cierre y atornilla su soporte a la caja. Conecta sus cables de alimentación (6+2 pines o el de 16 pines si tu modelo lo usa) hasta que encajen por completo, sin doblarlos justo a la salida del conector.'],
+      ['Revisa antes de cerrar', 'Comprueba que ningún cable toca las aspas de un ventilador, que no queda ningún tornillo suelto dentro de la caja y que los cables no bloquean el flujo de aire frontal. Deja los paneles abiertos para la primera puesta en marcha: si algo falla, accederás sin desmontar.'],
+    ],
+    mistakes: [
+      ['Olvidar el cable EPS del procesador', 'El equipo enciende ventiladores pero no da imagen. Es el olvido clásico: el cable de 24 pines no alimenta al procesador.'],
+      ['Dejar la lámina protectora del disipador', 'Muchos disipadores traen un plástico en la base; si se queda puesto, el procesador se sobrecalienta en minutos aunque todo lo demás esté bien.'],
+      ['RAM mal asentada o en ranuras no recomendadas', 'Un módulo sin el clic completo puede impedir el arranque o hacer que el sistema solo reconozca la mitad de la memoria. Reasienta y usa las ranuras del manual.'],
+      ['Conectar el monitor a la placa en vez de a la gráfica', 'Si tu procesador no tiene gráficos integrados no habrá imagen, y si los tiene, jugarás con la integrada en vez de con la tarjeta dedicada. El cable del monitor va a la gráfica.'],
+      ['Interruptor de la fuente apagado', 'Muchas fuentes llevan un interruptor trasero: si está en la posición de apagado, el botón de la caja no hace nada.'],
+      ['Mezclar cables modulares de otra fuente', 'El conector puede encajar y aun así llevar los voltajes en otro orden, con riesgo de dañar componentes. Cada fuente, solo con sus cables.'],
+      ['Separadores de más o tornillos forzados', 'Un separador donde la placa no tiene agujero puede cortocircuitarla, y apretar de más puede dañar la placa o pasar la rosca. Firme y sin forzar.'],
+      ['No activar XMP o EXPO', 'Sin el perfil, la memoria trabaja a su velocidad base y no a la anunciada en la ficha. Se activa en la BIOS en el primer arranque.'],
+      ['Panel frontal mal conectado', 'Si el botón de encendido no responde, revisa el esquema del manual: los conectores pequeños del frontal son fáciles de desplazar un pin.'],
+    ],
+    firstBoot: [
+      ['Conecta lo mínimo', 'Monitor a la tarjeta gráfica, teclado y cable de corriente. Enciende el interruptor de la fuente y pulsa el botón de la caja: los ventiladores deben girar y aparecer la pantalla de la BIOS o el aviso de que no hay sistema operativo.'],
+      ['Entra en la BIOS y comprueba que todo se detecta', 'La tecla de acceso la indica la propia pantalla y el manual (Supr o F2 son las habituales). Verifica que se reconocen el procesador, la cantidad total de memoria y el SSD donde vas a instalar el sistema.'],
+      ['Activa XMP o EXPO', 'Busca el perfil de memoria (XMP en Intel, EXPO en AMD), actívalo y guarda los cambios. Es un criterio general: si el equipo se vuelve inestable con el perfil, vuelve a la BIOS, desactívalo o baja un escalón la velocidad y valora actualizar la BIOS según el manual de tu placa; no fuerces voltajes a mano si no sabes lo que haces.'],
+      ['Instala el sistema operativo', 'Arranca desde el pendrive de instalación (la BIOS permite elegir el dispositivo de arranque) e instala el sistema en el SSD. Después, instala los controladores del chipset y de la tarjeta gráfica desde la web de cada fabricante y deja que el sistema se actualice.'],
+      ['Comprueba temperaturas y ventiladores', 'Con el sistema instalado, verifica que todos los ventiladores giran y que las temperaturas en reposo y jugando son razonables para tu equipo; si el procesador se dispara nada más encender, revisa el contacto del disipador y su lámina protectora.'],
+      ['Si no arranca, diagnostica por orden', 'Sin imagen: revisa cable del monitor en la gráfica, cable EPS, RAM reasentada y, si tu placa tiene luces o código de diagnóstico, consulta su significado en el manual. Probar con un solo módulo de RAM y sin periféricos innecesarios acota el fallo. El borrado de la configuración de la BIOS (clear CMOS) se hace solo como indica el manual y con el equipo desenchufado.'],
+    ],
+    faqs: [
+      ['¿Es difícil montar un PC por primera vez?', 'Es más laborioso que difícil: las piezas solo encajan en su sitio y en su orientación, y los manuales muestran cada conector. Reserva una tarde sin prisa, sigue un orden como el de esta guía y no fuerces nada: si algo exige fuerza, probablemente está mal orientado o es el tornillo equivocado.'],
+      ['¿Qué necesito comprar además de los componentes?', 'En herramientas, solo un destornillador de estrella en la mayoría de casos. Revisa si tu disipador incluye pasta térmica o la trae preaplicada y prepara un pendrive con el instalador del sistema operativo. Monitor, teclado y ratón van aparte del montaje de la torre.'],
+      ['¿Tengo que activar XMP o EXPO sí o sí?', 'Si quieres que la memoria funcione a la velocidad anunciada, sí: sin el perfil trabaja a su velocidad base. Es un ajuste de la BIOS pensado para eso; si tu equipo se vuelve inestable con él, desactívalo o baja un escalón la velocidad en vez de forzar voltajes.'],
+      ['¿El PC enciende pero no da imagen, qué reviso primero?', 'El cable del monitor conectado a la gráfica y no a la placa, el cable EPS del procesador, la RAM bien asentada en las ranuras recomendadas y el interruptor trasero de la fuente. Si tu placa tiene luces de diagnóstico, su manual dice qué componente está fallando.'],
+      ['¿Puedo montar el PC sin pulsera antiestática?', 'Sí, con precauciones sencillas: toca una superficie metálica sin pintar antes de manipular placa, memoria y gráfica, trabaja sobre una mesa y no sobre alfombra, y mantén el equipo desenchufado mientras montas.'],
+      ['¿En qué orden monto las piezas?', 'Procesador, RAM y SSD sobre la placa fuera de la caja; después fuente y placa dentro, cables de alimentación y frontal, gráfica al final y revisión antes de cerrar. Es el orden de esta guía y evita trabajar en huecos estrechos con piezas ya instaladas.'],
+    ],
+  },
+];
+
+export function howToGuidePage(guide, version) {
+  const path = guidePath(guide);
+  const description = metaDescription(guide.meta);
+  const org = organizationLd();
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      '@id': site + path + '#article',
+      headline: guide.title.replace(' | PiezaClave', ''),
+      description,
+      inLanguage: 'es',
+      url: site + path,
+      mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      dateModified: guidesUpdatedOn,
+      author: org,
+      publisher: org,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: guide.heading,
+      description,
+      inLanguage: 'es',
+      url: site + path,
+      step: guide.steps.map(([name, text], index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name,
+        text,
+      })),
+    },
+    breadcrumbLd([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading, path]]),
+    guideFaqLd(guide),
+  ];
+  const categoryLinks = categoryPages
+    .map(([type, plural]) => `<a href="${categoryPath(type)}">${esc(plural.toLowerCase())}</a>`)
+    .join(', ');
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
+      <p class="static-kicker">Guía de montaje paso a paso</p>
+      <h1>${esc(guide.heading)}</h1>
+      <section class="static-editorial">
+${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
+        <h2>Antes de montar: elegir piezas compatibles</h2>
+        <p>La mayoría de problemas de un primer montaje no ocurren con el destornillador, sino al comprar: piezas que no encajan entre sí. Estas son las compatibilidades que hay que cerrar antes de pedir nada.</p>
+        <ul>
+${guide.compatibility.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
+        </ul>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> montas el equipo completo y compruebas esas compatibilidades entre piezas antes de comprar. Si partes de cero, las guías por presupuesto proponen montajes completos orientativos —<a href="${guidePath(budgetGuides[0])}">PC gaming por ${esc(budgetGuides[0].budget)}</a>, <a href="${guidePath(budgetGuides[1])}">por ${esc(budgetGuides[1].budget)}</a> y <a href="${guidePath(budgetGuides[2])}">por ${esc(budgetGuides[2].budget)}</a>— y la guía <a href="${guidePath(resolutionGuides[0])}">«${esc(resolutionGuides[0].heading)}»</a> ordena tres niveles según tu monitor. Para elegir cada pieza por gama y uso, mira las guías calidad precio, como la de <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> o la de <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>, y el resto en el <a href="/guias/">índice de guías</a>.</p>
+        <p>Antes de decidir procesador y gráfica, los <a href="/#gaming">benchmarks de gaming documentados</a> muestran el rendimiento por juego, resolución y ajustes de cada campaña de pruebas, con su equipo diferenciado; para procesadores, la vista <a href="/?benchmarks=cpu#gaming">de benchmarks de CPU</a>. Y cada pieza se puede revisar en su categoría: ${categoryLinks}.</p>
+        <h2>Herramientas y preparación</h2>
+        <ul>
+${guide.tools.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
+        </ul>
+        <h2>Orden de montaje recomendado</h2>
+        <p>Este orden monta primero lo que se trabaja mejor fuera de la caja y deja la gráfica para el final, cuando ya no estorba. Si tu caja o tu refrigeración líquida piden otra secuencia, el manual de esa pieza manda.</p>
+        <ol>
+${guide.steps.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
+        </ol>
+        <h2>Errores comunes al montar un PC</h2>
+        <ul>
+${guide.mistakes.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
+        </ul>
+        <h2>Primera puesta en marcha: BIOS, XMP/EXPO y sistema</h2>
+        <ol>
+${guide.firstBoot.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
+        </ol>
+        <div class="static-actions">
+          <a class="button muted" href="/#real-builder">Abrir el configurador</a>
+          <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
+          <a class="button muted" href="/guias/">Ver todas las guías</a>
+        </div>
+        <p>Recuerda: PiezaClave no publica precios ni disponibilidad, y esta guía da criterios generales de montaje, no instrucciones de un modelo concreto. Ante cualquier duda entre esta guía y el manual de tu pieza, sigue el manual.</p>
+      </section>
+      <section class="static-editorial static-faq">
+        <h2>Preguntas frecuentes</h2>
+${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
+      </section>
+      <p class="static-evidence">Guía revisada: ${guidesUpdatedVisible}. Criterios generales de montaje; el manual de cada componente manda sobre cualquier paso genérico.</p>
+      <section class="static-editorial">
+        <h2>Otras guías</h2>
+        <ul class="static-list">
+${budgetGuides.map((other) => `          <li><a href="${guidePath(other)}">PC gaming por ${esc(other.budget)}</a></li>`).join('\n')}
+${resolutionGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${usageGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+${valueGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(other.heading)}</a></li>`).join('\n')}
+        </ul>
+      </section>
+    </main>
+` + foot(version);
+}
+
+export function resolutionGuidePage(guide, parts, version) {
+  return buildGuidePage(guide, parts, version, {
+    kicker: 'Guía por resolución',
+    criteriaHeading: 'Qué mirar antes de montar para 1440p',
+    benchmarkIntro: (builds) => {
+      const campaign = builds[0].benchmarks[0].campaign;
+      return `        <p>Las cifras de cada nivel salen de los <a href="/#gaming">benchmarks de gaming documentados</a> de PiezaClave, en concreto del ${esc(campaign.title)}, a 1440p y sin generación de fotogramas, con reescalado en modo Calidad del fabricante de cada gráfica cuando el perfil lo indica. El equipo de esa campaña monta un ${esc(campaign.cpu)} y ${esc(campaign.ram)}, y publica FPS medios y ${esc(campaign.lowLabel.toLowerCase())}: son cifras de la gráfica en ese equipo, útiles para comparar niveles con la misma metodología, no una promesa de estos montajes exactos, cuyo procesador y memoria son otros.</p>\n`;
+    },
+  });
+}
+
+export function usageGuidePage(guide, parts, version) {
+  const streaming = guide.slug === 'pc-streaming-gaming';
+  return buildGuidePage(guide, parts, version, {
+    kicker: 'Guía por uso',
+    criteriaHeading: guide.criteriaHeading,
+    benchmarkIntro: (builds) => builds.map((build) => {
+      const campaign = build.benchmarks[0].campaign;
+      return `        <p>Las cifras del nivel «${esc(build.name)}» salen de los <a href="/#gaming">benchmarks de gaming documentados</a> de PiezaClave, en concreto de la campaña «${esc(campaign.title)}», a ${esc(build.benchmarkResolution)} ${streaming ? 'jugando sin emitir y ' : ''}sin generación de fotogramas, con reescalado en modo Calidad cuando el perfil lo indica. El equipo de esa campaña monta un ${esc(campaign.cpu)} y ${esc(campaign.ram)}, y publica FPS medios y ${esc(campaign.lowLabel.toLowerCase())}: son cifras de la gráfica en ese equipo, útiles para comparar niveles, no una promesa de estos montajes exactos, cuyo procesador y memoria son otros.</p>`;
+    }).join('\n') + '\n',
+    // Lo que no consta en las fichas se declara en vez de atribuirlo al
+    // catálogo: el codificador (streaming, con su fuente oficial) y el
+    // ruido en dBA (silencioso, sin cifras de ningún modelo).
+    extraNote: streaming
+      ? `        <p>Sobre el codificador: las fichas de PiezaClave no documentan el bloque de codificación de vídeo. Que la RTX 5060 y la RTX 5070 montan un codificador NVENC de 9.ª generación con codificación AV1 consta en las <a href="https://www.nvidia.com/en-eu/geforce/graphics-cards/50-series/rtx-5060-family/" rel="noopener noreferrer">especificaciones oficiales de NVIDIA para el chip</a>; compruébalo ahí o en la documentación del fabricante antes de comprar un modelo concreto.</p>\n`
+      : `        <p>Sobre el ruido: las fichas de PiezaClave no documentan el ruido en dBA de forma sistemática, ni el modo pasivo de la fuente, ni la parada de ventiladores de la gráfica. Esos datos solo valen si los documenta el fabricante del modelo concreto en su documentación oficial; esta guía razona con el TDP, los tamaños y los márgenes que sí constan en ficha y no promete un nivel de ruido para ninguno de los dos montajes.</p>\n`,
+  });
+}
+
 export function guidesIndexPage(version) {
   const path = '/guias/';
-  const title = 'Guías de montaje de PC gaming por presupuesto | PiezaClave';
-  const description = metaDescription('Montajes de PC gaming recomendados por presupuesto orientativo: 800 €, 1.000 € y 1.500 €, con componentes reales del catálogo y fichas verificadas.');
+  const title = 'Guías para montar tu PC y elegir piezas | PiezaClave';
+  const description = metaDescription('Guías PC gaming para montar un PC paso a paso y elegir por presupuesto, resolución, uso y calidad precio: 1440p, streaming, silencioso.');
+  const guideItems = [
+    ...howToGuides.map((guide) => [guide.heading, guidePath(guide)]),
+    ...budgetGuides.map((guide) => ['PC gaming por ' + guide.budget, guidePath(guide)]),
+    ...resolutionGuides.map((guide) => [guide.heading, guidePath(guide)]),
+    ...usageGuides.map((guide) => [guide.heading, guidePath(guide)]),
+    ...valueGuides.map((guide) => [guide.heading, guidePath(guide)]),
+  ];
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: title,
+      '@id': site + path,
+      name: 'Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio',
       description,
       url: site + path,
       inLanguage: 'es',
+      isPartOf: {'@id': websiteId},
+      mainEntity: {
+        '@type': 'ItemList',
+        name: 'Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio',
+        numberOfItems: guideItems.length,
+        itemListOrder: 'https://schema.org/ItemListOrderAscending',
+        itemListElement: guideItems.map(([name, guideUrl], index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name,
+          url: site + guideUrl,
+        })),
+      },
     },
-    breadcrumbLd([['Inicio', '/'], ['Guías de montaje', path]]),
+    breadcrumbLd([['Inicio', '/'], ['Guías', path]]),
   ];
-  return head({title, description, path, jsonLd, version}) + `    <main class="static-page">
-      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a> <span aria-hidden="true">›</span> <span aria-current="page">Guías de montaje</span></nav>
-      <h1>Guías de montaje de PC gaming por presupuesto</h1>
+  return head({title, description, path, jsonLd, version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Guías']])}
+      <h1>Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio</h1>
       <section class="static-editorial">
-        <p>Tres montajes recomendados según tu presupuesto orientativo, con componentes reales del catálogo enlazados a su ficha verificada. Los precios los marca cada tienda y cambian a diario; usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
+        <p>Cómo montar el equipo paso a paso, montajes recomendados según tu presupuesto orientativo, tu resolución o tu uso (como emitir en directo o jugar con poco ruido) y selección de componentes por gama, siempre con modelos reales del catálogo enlazados a su ficha verificada. PiezaClave no publica precios ni disponibilidad: los marca cada tienda y cambian a diario. Usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
+        <h2>Montar tu PC paso a paso</h2>
+        <ul>
+${howToGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
+        </ul>
+        <h2>PC gaming por presupuesto</h2>
         <ul>
 ${budgetGuides.map((guide) => `          <li><a href="${guidePath(guide)}">PC gaming por ${esc(guide.budget)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
+        </ul>
+        <h2>PC gaming por resolución</h2>
+        <ul>
+${resolutionGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
+        </ul>
+        <h2>PC gaming por uso</h2>
+        <ul>
+${usageGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
+        </ul>
+        <h2>Mejor componente calidad precio</h2>
+        <ul>
+${valueGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
         </ul>
       </section>
     </main>
@@ -740,8 +1872,12 @@ export function sitemapXml(products, today) {
   const urls = [
     [`${site}/`, today, '1.0'],
     ...categoryPages.map(([type]) => [site + categoryPath(type), realCheckedOn, '0.8']),
-    [site + '/guias/', realCheckedOn, '0.9'],
-    ...budgetGuides.map((guide) => [site + guidePath(guide), realCheckedOn, '0.9']),
+    [site + '/guias/', guidesUpdatedOn, '0.9'],
+    ...howToGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
+    ...budgetGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
+    ...valueGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
+    ...resolutionGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
+    ...usageGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6']),
   ];
   const body = urls.map(([loc, lastmod, priority]) =>
@@ -851,14 +1987,92 @@ export function relatedByPartId(products, count = 8) {
       }
     }
   }
+  // Grupos marca+categoría de ≤count fichas: el anillo interno deja a cada
+  // ficha con menos de `count` relacionados salientes y entrantes (la única
+  // RAM Gigabyte no tenía ninguno). Se completa su lista con modelos de
+  // otras marcas de la misma categoría y clase técnica, diversificando
+  // marcas, y cada enlace nuevo W→B se empareja con un intercambio
+  // A→B ⇒ A→W (A, de un grupo grande, ya enlazaba a B): B conserva sus
+  // entrantes, W gana uno y nadie pasa de `count` salientes. Así todas las
+  // fichas quedan con `count` relacionados en ambos sentidos siempre que
+  // el catálogo de su categoría dé donantes para el intercambio.
+  const byId = new Map(products.map((part) => [part.id, part]));
+  const similarity = new Map(products.map((part) => [part.id, similarityKey(part)]));
+  const inbound = new Map(products.map((part) => [part.id, 0]));
+  const predecessors = new Map(products.map((part) => [part.id, new Set()]));
+  for (const [id, list] of related) {
+    for (const rel of list) {
+      inbound.set(rel.id, inbound.get(rel.id) + 1);
+      predecessors.get(rel.id).add(id);
+    }
+  }
+  const byType = new Map();
+  for (const part of products) {
+    if (!byType.has(part.type)) byType.set(part.type, []);
+    byType.get(part.type).push(part);
+  }
+  const weak = products
+    .filter((part) => related.get(part.id).length < count)
+    .sort((a, b) => related.get(a.id).length - related.get(b.id).length
+      || a.id.localeCompare(b.id));
+  for (const part of weak) {
+    const list = related.get(part.id);
+    const pickedBrands = new Set();
+    while (list.length < count) {
+      const already = new Set(list.map((rel) => rel.id));
+      // Donante A válido para un candidato B: de grupo grande, ya enlaza a
+      // B y aún no enlaza a esta ficha; se prefiere de su clase técnica.
+      const donorFor = (candidate) => [...predecessors.get(candidate.id)]
+        .filter((id) => id !== part.id
+          && groups.get(byId.get(id).brand + '|' + part.type).length > count
+          && !related.get(id).some((rel) => rel.id === part.id))
+        .sort((a, b) => (similarity.get(b) === similarity.get(part.id))
+          - (similarity.get(a) === similarity.get(part.id))
+          || a.localeCompare(b))[0];
+      const candidates = byType.get(part.type)
+        .filter((other) => other.id !== part.id && !already.has(other.id))
+        .map((other) => ({other, donor: donorFor(other)}))
+        .filter(({donor}) => donor)
+        .sort((x, y) =>
+          (similarity.get(y.other.id) === similarity.get(part.id))
+            - (similarity.get(x.other.id) === similarity.get(part.id))
+          || (groups.get(x.other.brand + '|' + part.type).length <= count)
+            - (groups.get(y.other.brand + '|' + part.type).length <= count)
+          || pickedBrands.has(x.other.brand) - pickedBrands.has(y.other.brand)
+          || (similarity.get(y.donor) === similarity.get(part.id))
+            - (similarity.get(x.donor) === similarity.get(part.id))
+          || inbound.get(x.other.id) - inbound.get(y.other.id)
+          || byModel(x.other, y.other));
+      if (!candidates.length) break;
+      const {other, donor} = candidates[0];
+      list.push(other);
+      pickedBrands.add(other.brand);
+      predecessors.get(other.id).add(part.id);
+      const donorList = related.get(donor);
+      donorList[donorList.findIndex((rel) => rel.id === other.id)] = part;
+      predecessors.get(other.id).delete(donor);
+      predecessors.get(part.id).add(donor);
+      inbound.set(part.id, inbound.get(part.id) + 1);
+    }
+  }
   return related;
 }
 
 export async function generateStatic({outDir, products = realProducts, today, version}) {
+  // Sin esta guarda, un id duplicado sobrescribiría una ficha y una
+  // categoría desconocida quedaría en el sitemap sin página generada.
+  const seenIds = new Set();
+  for (const part of products) {
+    if (seenIds.has(part.id)) throw Error('Id de ficha duplicado en el catálogo: ' + part.id);
+    seenIds.add(part.id);
+    if (!pluralByType.has(part.type)) {
+      throw Error('Categoría sin página estática para ' + part.id + ': ' + part.type);
+    }
+  }
   const duplicatedTitles = duplicatedTitleIds(products);
   const relatedMap = relatedByPartId(products);
   const byType = new Map(categoryPages.map(([type]) => [type, []]));
-  for (const part of products) byType.get(part.type)?.push(part);
+  for (const part of products) byType.get(part.type).push(part);
   let pages = 0;
   for (const [type] of categoryPages) {
     const dir = new URL(categorySlugs[type] + '/', outDir);
@@ -871,7 +2085,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
       await mkdir(partDir, {recursive: true});
       const related = relatedMap.get(part.id) ?? [];
       await writeFile(new URL('index.html', partDir),
-        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related}));
+        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related, duplicatedIds: duplicatedTitles}));
       pages++;
     }
   }
@@ -884,6 +2098,30 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     const guideDir = new URL(guide.slug + '/', guidesDir);
     await mkdir(guideDir, {recursive: true});
     await writeFile(new URL('index.html', guideDir), guidePage(guide, products, version));
+    pages++;
+  }
+  for (const guide of valueGuides) {
+    const guideDir = new URL(guide.slug + '/', guidesDir);
+    await mkdir(guideDir, {recursive: true});
+    await writeFile(new URL('index.html', guideDir), valueGuidePage(guide, products, version));
+    pages++;
+  }
+  for (const guide of resolutionGuides) {
+    const guideDir = new URL(guide.slug + '/', guidesDir);
+    await mkdir(guideDir, {recursive: true});
+    await writeFile(new URL('index.html', guideDir), resolutionGuidePage(guide, products, version));
+    pages++;
+  }
+  for (const guide of usageGuides) {
+    const guideDir = new URL(guide.slug + '/', guidesDir);
+    await mkdir(guideDir, {recursive: true});
+    await writeFile(new URL('index.html', guideDir), usageGuidePage(guide, products, version));
+    pages++;
+  }
+  for (const guide of howToGuides) {
+    const guideDir = new URL(guide.slug + '/', guidesDir);
+    await mkdir(guideDir, {recursive: true});
+    await writeFile(new URL('index.html', guideDir), howToGuidePage(guide, version));
     pages++;
   }
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));

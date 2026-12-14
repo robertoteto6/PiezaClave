@@ -1,0 +1,173 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFile} from 'node:fs/promises';
+import {realProducts} from '../public/real-catalog.js';
+import {partPage, categoryPage, guidePage, valueGuidePage, resolutionGuidePage, usageGuidePage, howToGuidePage, guidesIndexPage, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides} from '../scripts/generate-static.mjs';
+import {server} from '../server.mjs';
+
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+// Reglas CSS con su contexto (@media) y cuerpo normalizados, para contrastar
+// public/static.css con public/style.css sin depender del formato.
+function cssRules(css) {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [];
+  const walk = (text, context) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf('{', i);
+      if (open < 0) break;
+      const selector = text.slice(i, open).trim().replace(/\s+/g, ' ');
+      let depth = 1;
+      let j = open + 1;
+      while (j < text.length && depth) {
+        if (text[j] === '{') depth++;
+        else if (text[j] === '}') depth--;
+        j++;
+      }
+      const body = text.slice(open + 1, j - 1);
+      if (selector.startsWith('@media') || selector.startsWith('@supports') || selector.startsWith('@container')) {
+        walk(body, selector);
+      } else if (selector) {
+        rules.push({context, selector, body: body.trim().replace(/\s+/g, ' ')});
+      }
+      i = j;
+    }
+  };
+  walk(clean, '');
+  return rules;
+}
+
+// Selectores de una lista separada por comas de primer nivel (sin partir
+// dentro de :is()/:not()).
+function selectorParts(selector) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    if (selector[i] === '(') depth++;
+    else if (selector[i] === ')') depth--;
+    else if (selector[i] === ',' && depth === 0) {
+      parts.push(selector.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(selector.slice(start).trim());
+  return parts;
+}
+
+test('las estáticas cargan static.css y ningún JS de la app', async () => {
+  const conFoto = realProducts.find((p) => p.image?.medium);
+  const sinFoto = realProducts.find((p) => !p.image);
+  const pages = {
+    fichaConFoto: partPage(conFoto, '3.23'),
+    fichaSinFoto: partPage(sinFoto, '3.23'),
+    categoria: categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
+    guia: guidePage(budgetGuides[0], realProducts, '3.23'),
+    guiaCalidadPrecio: valueGuidePage(valueGuides[0], realProducts, '3.23'),
+    guiaResolucion: resolutionGuidePage(resolutionGuides[0], realProducts, '3.23'),
+    guiaUso: usageGuidePage(usageGuides[0], realProducts, '3.23'),
+    guiaMontaje: howToGuidePage(howToGuides[0], '3.23'),
+    indiceGuias: guidesIndexPage('3.23'),
+  };
+  for (const [name, html] of Object.entries(pages)) {
+    assert.ok(html.includes('<link rel="stylesheet" href="/static.css?v=3.23">'), name + ': static.css');
+    assert.ok(!html.includes('/style.css'), name + ': sin la hoja completa del configurador');
+    assert.ok(!html.includes('/app.js'), name + ': sin JS de la app');
+    assert.ok(html.includes('googletagmanager.com/gtm.js'), name + ': GTM sigue presente');
+    assert.ok(html.includes('<script async src="https://pagead2.googlesyndication.com/'), name + ': AdSense async sigue presente');
+    const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1];
+    assert.ok(!jsonLd.includes('\n'), name + ': JSON-LD compacto');
+    assert.doesNotThrow(() => JSON.parse(jsonLd), name + ': JSON-LD parseable');
+  }
+  // Preconnect solo donde hay foto de Icecat que cargar, y antes de GTM.
+  assert.ok(pages.fichaConFoto.includes('<link rel="preconnect" href="https://images.icecat.biz">'), 'preconnect Icecat con foto');
+  assert.ok(pages.fichaConFoto.indexOf('rel="preconnect"') < pages.fichaConFoto.indexOf('Google Tag Manager'), 'preconnect antes que GTM');
+  for (const name of ['fichaSinFoto', 'categoria', 'guia', 'guiaCalidadPrecio', 'guiaResolucion', 'guiaUso', 'guiaMontaje', 'indiceGuias']) {
+    assert.ok(!pages[name].includes('rel="preconnect"'), name + ': sin preconnect innecesario');
+  }
+  // La foto principal reserva su hueco (sin CLS) y declara su ancho real de
+  // presentación: .shell deja clamp(16px,4vw,52px) por lado y .static-photo
+  // se topa en 520px.
+  assert.ok(pages.fichaConFoto.includes('width="1200" height="900"'), 'dimensiones reservadas');
+  assert.ok(pages.fichaConFoto.includes('loading="eager" fetchpriority="high"'), 'foto principal prioritaria');
+  assert.ok(pages.fichaConFoto.includes('sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"'), 'sizes acorde al layout');
+});
+
+test('static.css es el subconjunto fiel de style.css que usan las estáticas', async () => {
+  const [staticCss, fullCss] = await Promise.all([read('public/static.css'), read('public/style.css')]);
+  assert.ok(Buffer.byteLength(staticCss) < 12000, 'static.css acotado: ' + Buffer.byteLength(staticCss));
+  assert.ok(Buffer.byteLength(staticCss) < Buffer.byteLength(fullCss) / 8, 'mucho menor que style.css');
+  const full = cssRules(fullCss);
+  // Equivalencias al recortar listas de selectores compartidas con la app.
+  const equivalent = new Map([['.top-nav svg', ':is(.top-nav,.build-start,.real-builder-check) svg']]);
+  for (const rule of cssRules(staticCss)) {
+    const found = full.some((candidate) =>
+      candidate.context === rule.context &&
+      candidate.body === rule.body &&
+      selectorParts(rule.selector).every((part) =>
+        selectorParts(candidate.selector).includes(part) ||
+        candidate.selector === equivalent.get(part)));
+    assert.ok(found, 'regla divergente o ausente en style.css: ' + rule.context + ' ' + rule.selector);
+  }
+  // Toda clase del HTML estático tiene regla en static.css, salvo las que
+  // heredan de su contenedor y no tienen regla propia ni en style.css.
+  const sinReglaPropia = new Set(['image-credit', 'static-faq', 'static-related']);
+  const conFoto = realProducts.find((p) => p.image?.medium && p.launchPrice) ?? realProducts.find((p) => p.image?.medium);
+  const pages = [
+    partPage(conFoto, '3.23'),
+    categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
+    guidePage(budgetGuides[0], realProducts, '3.23'),
+    ...valueGuides.map((guide) => valueGuidePage(guide, realProducts, '3.23')),
+    ...resolutionGuides.map((guide) => resolutionGuidePage(guide, realProducts, '3.23')),
+    ...usageGuides.map((guide) => usageGuidePage(guide, realProducts, '3.23')),
+    ...howToGuides.map((guide) => howToGuidePage(guide, '3.23')),
+    guidesIndexPage('3.23'),
+  ];
+  const classes = new Set(pages.flatMap((html) =>
+    [...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' '))));
+  for (const name of classes) {
+    if (sinReglaPropia.has(name)) continue;
+    assert.ok(new RegExp('\\.' + name + '(?![\\w-])').test(staticCss), 'clase sin regla en static.css: ' + name);
+  }
+});
+
+test('el servidor local sirve static.css', async (t) => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const response = await fetch('http://127.0.0.1:' + server.address().port + '/static.css');
+  assert.equal(response.status, 200, '/static.css debe servirse (¿falta en server.mjs?)');
+  assert.match(response.headers.get('content-type'), /text\/css/);
+  await response.text();
+});
+
+test('la home precarga solo los módulos de datos de segundo nivel', async () => {
+  const html = await read('public/index.html');
+  const version = html.match(/\/style\.css\?v=([0-9.]+)/)[1];
+  const preloaded = [...html.matchAll(/<link rel="modulepreload" href="\/([^"?]+)\?v=([0-9.]+)" fetchpriority="low">/g)]
+    .map((m) => [m[1], m[2]]);
+  assert.ok(preloaded.length > 0, 'hay modulepreload');
+  for (const [name, v] of preloaded) assert.equal(v, version, name + ': misma versión que el resto');
+  // Grafo real: nivel 0 app.js, nivel 1 sus imports directos, nivel 2 los
+  // datos que el navegador no descubriría hasta parsear el nivel 1.
+  const importsOf = async (name) => {
+    const code = await read('public/' + name);
+    return [...code.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)].map((m) => m[1]);
+  };
+  const level1 = new Set(await importsOf('app.js'));
+  const level2 = new Set();
+  for (const name of level1) {
+    for (const dep of await importsOf(name)) {
+      if (dep !== 'app.js' && !level1.has(dep)) level2.add(dep);
+    }
+  }
+  assert.deepEqual(preloaded.map(([name]) => name).sort(), [...level2].sort(),
+    'modulepreload = módulos de segundo nivel del grafo');
+});
+
+test('la exportación sin conexión no conserva resource hints', async () => {
+  execFileSync(process.execPath, ['scripts/build.mjs'], {cwd: new URL('../', import.meta.url)});
+  const html = await read('dist/PiezaClave.html');
+  assert.doesNotMatch(html, /rel="(?:preload|modulepreload|preconnect)"/);
+});

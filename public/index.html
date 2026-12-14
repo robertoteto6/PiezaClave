@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-ES">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,41 +13,78 @@
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#090d12">
-  <meta name="description" content="Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje.">
+  <meta name="description" content="Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.">
   <link rel="canonical" href="https://piezaclavepc.es/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="PiezaClave">
-  <meta property="og:title" content="PiezaClave | Configurador de PC gaming y comparador de componentes en España">
-  <meta property="og:description" content="Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje.">
+  <meta property="og:title" content="Configurador de PC gaming y comparador de piezas | PiezaClave">
+  <meta property="og:description" content="Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.">
   <meta property="og:url" content="https://piezaclavepc.es/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="PiezaClave | Configurador de PC gaming y comparador de componentes en España">
-  <meta name="twitter:description" content="Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje.">
+  <meta name="twitter:title" content="Configurador de PC gaming y comparador de piezas | PiezaClave">
+  <meta name="twitter:description" content="Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>PiezaClave | Configurador de PC gaming y comparador de componentes en España</title>
+  <title>Configurador de PC gaming y comparador de piezas | PiezaClave</title>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "PiezaClave",
-  "alternateName": "Pieza Clave",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web",
-  "inLanguage": "es",
-  "url": "https://piezaclavepc.es/",
-  "description": "Monta tu PC gaming con fichas oficiales, compara hasta tres componentes del mismo tipo y revisa la compatibilidad antes de guardar o exportar tu montaje."
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://piezaclavepc.es/#organization",
+      "name": "PiezaClave",
+      "url": "https://piezaclavepc.es/",
+      "logo": "https://piezaclavepc.es/favicon.svg"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://piezaclavepc.es/#website",
+      "name": "PiezaClave",
+      "alternateName": "Pieza Clave",
+      "url": "https://piezaclavepc.es/",
+      "inLanguage": "es-ES",
+      "publisher": {"@id": "https://piezaclavepc.es/#organization"}
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://piezaclavepc.es/#webapplication",
+      "name": "PiezaClave",
+      "alternateName": "Pieza Clave",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "es-ES",
+      "url": "https://piezaclavepc.es/",
+      "description": "Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.",
+      "publisher": {"@id": "https://piezaclavepc.es/#organization"},
+      "isPartOf": {"@id": "https://piezaclavepc.es/#website"}
+    }
+  ]
 }
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.23">
-  <script type="module" src="/app.js?v=3.23"></script>
+  <link rel="stylesheet" href="/style.css?v=3.24">
+  <!-- Módulos de datos de segundo nivel: sin esto el navegador no los
+       descubre hasta descargar y parsear app.js y sus imports directos.
+       fetchpriority=low para no competir con el CSS, la fuente ni la
+       imagen principal; la lista la contrasta test/performance.test.js
+       contra el grafo de imports real. -->
+  <link rel="modulepreload" href="/real-cpu-data.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/real-gpu-data.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/real-platform-data.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/real-enclosure-data.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/real-image-data.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/gaming-data.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/gaming-campaigns.js?v=3.24" fetchpriority="low">
+  <link rel="modulepreload" href="/price-data.js?v=3.24" fetchpriority="low">
+  <script type="module" src="/app.js?v=3.24"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MR9J3LQ8"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager" aria-hidden="true" tabindex="-1"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <a class="skip" href="#real-builder">Saltar al configurador</a>
   <div class="shell">
@@ -66,8 +103,9 @@
         <div class="real-builder" id="real-builder" aria-labelledby="real-builder-title" tabindex="-1">
           <div class="real-builder-head">
             <div class="builder-cover">
-              <p class="builder-kicker">Configurador de PC</p>
+              <p class="builder-kicker">Configurador de PC gaming</p>
               <h1 id="real-builder-title">Monta tu <span>PC</span></h1>
+              <p class="builder-intro">Compara procesador, tarjeta gráfica, placa base y memoria RAM con fichas de datos oficiales y comprueba la compatibilidad de cada pieza antes de comprar.</p>
               <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
               <div class="build-start">
                 <button type="button" class="button" id="start-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Montar desde cero</button>
@@ -696,7 +734,7 @@
               <section class="real-output-group" aria-labelledby="real-output-list-title">
                 <div class="real-output-group-head">
                   <div class="real-output-heading">
-                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
                     <h4 id="real-output-list-title">Lista de piezas</h4>
                   </div>
                   <span class="real-output-format" aria-hidden="true">.txt</span>
@@ -712,7 +750,7 @@
               <section class="real-output-group" aria-labelledby="real-output-file-title">
                 <div class="real-output-group-head">
                   <div class="real-output-heading">
-                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 15h8M8 18h5"/></svg></span>
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 15h8M8 18h5"/></svg></span>
                     <h4 id="real-output-file-title">Archivo del montaje</h4>
                   </div>
                   <span class="real-output-format" aria-hidden="true">.json</span>
@@ -721,7 +759,7 @@
                 <div class="real-build-actions">
                   <button type="button" class="button muted" id="real-file-download">Descargar montaje (.json)</button>
                   <button type="button" class="button muted" id="real-file-choose">Abrir archivo de montaje</button>
-                  <input id="real-file-input" type="file" accept=".json,application/json" hidden>
+                  <input id="real-file-input" type="file" accept=".json,application/json" aria-label="Archivo JSON del montaje" hidden>
                   <button type="button" class="button muted" id="real-file-undo" hidden>Deshacer carga de archivo</button>
                 </div>
                 <a class="real-saved-return" id="real-file-saved-return" href="#real-saved-file-jump" hidden>Volver a mis montajes</a>
@@ -744,7 +782,7 @@
               <section class="real-output-group" id="real-output-share" aria-labelledby="real-output-share-title" hidden>
                 <div class="real-output-group-head">
                   <div class="real-output-heading">
-                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m10 13 4-4M7 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m7 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(2 2) scale(.83)"/></svg></span>
+                    <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 13 4-4M7 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m7 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(2 2) scale(.83)"/></svg></span>
                     <h4 id="real-output-share-title">Enlace al configurador</h4>
                   </div>
                   <span class="real-output-format" aria-hidden="true">URL</span>
@@ -805,9 +843,14 @@
         <ul class="real-price-offers" id="real-price-offers" hidden></ul>
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
+      <section class="home-seo" aria-labelledby="home-seo-title">
+        <h2 id="home-seo-title">Configura tu PC gaming pieza a pieza</h2>
+        <p>En el <a href="#real-builder">configurador de PC</a> eliges las ocho piezas de tu equipo —<a href="/procesadores/">procesador</a>, <a href="/tarjetas-graficas/">tarjeta gráfica</a>, <a href="/placas-base/">placa base</a>, <a href="/memoria-ram/">memoria RAM</a>, <a href="/almacenamiento/">almacenamiento SSD</a>, <a href="/fuentes-de-alimentacion/">fuente de alimentación</a>, <a href="/cajas/">caja</a> y <a href="/disipadores/">disipador</a>— a partir de fichas con datos oficiales del fabricante. Puedes comparar hasta tres componentes del mismo tipo y revisar la compatibilidad del montaje: zócalo y chipset, generación de memoria, formato, espacio en la caja y potencia de la fuente.</p>
+        <p>Si partes de un presupuesto, las <a href="/guias/">guías de montaje</a> proponen equipos completos orientativos —<a href="/guias/pc-gaming-800-euros/">PC gaming por 800 €</a>, <a href="/guias/pc-gaming-1000-euros/">por 1.000 €</a> y <a href="/guias/pc-gaming-1500-euros/">por 1.500 €</a>— sin publicar precios ni disponibilidad de tienda. Si tu referencia es el monitor, la guía de <a href="/guias/pc-gaming-1440p/">PC gaming para 1440p</a> ordena tres niveles según la resolución, si vas a emitir, la de <a href="/guias/pc-streaming-gaming/">PC para streaming y gaming</a> reparte el gasto entre jugar y retransmitir, y si el ruido te importa, la de <a href="/guias/pc-gaming-silencioso/">PC gaming silencioso</a> ordena los criterios y dos montajes sin cifras de ruido inventadas. Y si tu duda es el rendimiento, los <a href="#gaming">benchmarks de gaming</a> documentan los FPS por juego, resolución y ajustes para elegir gráfica o procesador con los datos de cada campaña de pruebas. Cuando tengas las piezas, la guía de <a href="/guias/como-montar-un-pc-paso-a-paso/">cómo montar un PC paso a paso</a> ordena el montaje, los errores comunes y la primera puesta en marcha.</p>
+      </section>
     </main>
-    <nav class="category-nav" aria-label="Categorías y guías del catálogo"><a href="/procesadores/">Procesadores</a><a href="/tarjetas-graficas/">Tarjetas gráficas</a><a href="/placas-base/">Placas base</a><a href="/memoria-ram/">Memoria RAM</a><a href="/almacenamiento/">Almacenamiento SSD</a><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a><a href="/cajas/">Cajas</a><a href="/disipadores/">Disipadores</a><a href="/guias/">Guías de montaje</a></nav>
-    <footer><span>PiezaClave</span><span>v3.23 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
+    <nav class="category-nav" aria-label="Categorías, guías y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
+    <footer><span>PiezaClave</span><span>v3.24 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
   </div>
 </body>
 </html>

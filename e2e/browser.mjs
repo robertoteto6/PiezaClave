@@ -6071,6 +6071,27 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
 });
 
+test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran',async ({page})=>{
+  await page.goto(url+'/?benchmarks=cpu#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#cpu-mode')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#cpu-controls')).toBeVisible();
+  await expect(page.locator('#gpu-controls')).toBeHidden();
+  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await page.goto(url+'/?benchmarks=gpu#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#gpu-mode')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#gpu-controls')).toBeVisible();
+  await expect(page.locator('#cpu-controls')).toBeHidden();
+  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await page.goto(url+'/#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#gpu-controls')).toBeVisible();
+  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await page.goto(url+'/#catalogo-real');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',false);
+});
+
 test('generador gaming por FPS con comparación, aplicación y deshacer',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#gaming');

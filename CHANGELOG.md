@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.24 - 14 de diciembre de 2026
+
+- Sesión SEO: 11 guías nuevas (calidad precio, 1440p, streaming, montar y silencioso), portada con enlazado editorial, suelo de enlazado interno en las fichas, enlaces a benchmarks funcionales, CSS ligero para las páginas estáticas y corrección del EAN de las WD SN770M.
+
 ## v3.23 - 13 de diciembre de 2026
 
 - Se amplía la comprobación de BIOS a 2.089 combinaciones de CPU y placa en 41 placas. Se distingue entre versión mínima, todas las versiones y datos pendientes de confirmar.

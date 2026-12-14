@@ -5,6 +5,7 @@ const resources = new Map([
   ['/torre.webp',['torre.webp','image/webp']], ['/piezas.webp',['piezas.webp','image/webp']],
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
+  ['/static.css',['static.css','text/css']],
   ['/robots.txt',['robots.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']],
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
