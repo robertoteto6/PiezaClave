@@ -100,9 +100,13 @@ test('las estáticas declaran lang, landmarks, salto al contenido y migas como l
     assertHeadingOrder(html, name);
     assertNavLabels(html, name);
     assertLinkNames(html, name);
-    // Toda imagen con alt no vacío; los iconos decorativos, aria-hidden.
+    // Toda imagen con alt no vacío, salvo las decorativas correctamente
+    // ocultas (alt vacío y aria-hidden, como el logo de la cabecera, cuyo
+    // enlace ya lleva aria-label); los iconos decorativos, aria-hidden.
     for (const m of html.matchAll(/<img\b([^>]*)>/g)) {
-      assert.match(m[1], /alt="[^"]+"/, name + ': img con alt');
+      const decorativa = /alt=""/.test(m[1]) && m[1].includes('aria-hidden="true"');
+      assert.ok(decorativa || /alt="[^"]+"/.test(m[1]),
+        name + ': img con alt o decorativa oculta');
     }
     for (const m of html.matchAll(/<svg\b([^>]*)>/g)) {
       assert.ok(m[1].includes('aria-hidden="true"'), name + ': svg decorativo oculto');

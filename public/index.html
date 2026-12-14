@@ -26,6 +26,7 @@
   <meta name="twitter:title" content="Configurador de PC gaming y comparador de piezas | PiezaClave">
   <meta name="twitter:description" content="Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real1">
+  <link rel="apple-touch-icon" href="/favicon.svg?v=real1">
   <title>Configurador de PC gaming y comparador de piezas | PiezaClave</title>
   <script type="application/ld+json">
 {
@@ -65,7 +66,7 @@
 }
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="/logo-fondo.svg" as="image" type="image/svg+xml" fetchpriority="high">
   <link rel="stylesheet" href="/style.css?v=3.24">
   <!-- Módulos de datos de segundo nivel: sin esto el navegador no los
        descubre hasta descargar y parsear app.js y sus imports directos.
@@ -676,6 +677,11 @@
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
             <details class="real-summary-panel" id="real-summary-panel">
               <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="real-summary-tools" id="real-summary-tools">
+                <button type="button" class="button muted real-summary-clear" id="real-summary-clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg><span>Empezar de cero</span></button>
+                <button type="button" class="button muted real-summary-undo" id="real-summary-undo" hidden>Recuperar montaje anterior</button>
+                <button type="button" class="button muted real-summary-undo-remove" id="real-summary-undo-remove" hidden>Recuperar pieza quitada</button>
+              </div>
               <ul id="real-summary" role="list" aria-labelledby="real-summary-title"></ul>
             </details>
             <details class="real-clearances" id="real-clearances">
