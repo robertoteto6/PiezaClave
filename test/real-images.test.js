@@ -90,6 +90,15 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   img.dispatchEvent(new dom.window.Event('error'));
   assert.equal(withPhoto.querySelector('img'), null, 'foto rota retirada');
   assert.ok(withPhoto.querySelector('.real-card-photo-placeholder'), 'marcador tras el error');
+  // Si la foto carga, monta el botón de ampliación con icono decorativo oculto a lectores.
+  const another = realProducts.find((p) => p.image && p.reference !== 'DUAL-RTX5070-O12G');
+  const loadedCard = cardFor(another.reference);
+  const loadedImg = loadedCard.querySelector('img.real-card-photo');
+  loadedImg.dispatchEvent(new dom.window.Event('load'));
+  const zoom = loadedCard.querySelector('button.real-photo-zoom');
+  assert.ok(zoom, 'botón de ampliar foto tras load');
+  assert.match(zoom.getAttribute('aria-label'), /^Ampliar foto de /);
+  assert.equal(zoom.querySelector('span')?.getAttribute('aria-hidden'), 'true', 'icono ⤢ oculto a lectores');
   const withoutPhoto = cardFor('CP-9020295-EU');
   assert.equal(withoutPhoto.querySelector('img'), null, 'sin foto no hay imagen');
   const placeholder = withoutPhoto.querySelector('.real-card-photo-placeholder');

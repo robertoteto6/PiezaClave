@@ -1343,7 +1343,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-actions .button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none}
 .static-photo{display:block;max-inline-size:min(100%,520px);aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#f4f7fb;margin-block:14px}
 .static-evidence{color:var(--sub);font-size:.8rem}
-.static-brand h2{margin:22px 0 8px;font-size:1.05rem}
+.static-brand h3{margin:22px 0 8px;font-size:1.05rem}
 .static-list{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
 .static-list li{break-inside:avoid;padding-block:3px;font-size:.88rem}
 .static-list a{color:#d7e1e9;text-decoration:none}
@@ -1354,9 +1354,9 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-editorial h3{margin:16px 0 4px;font-size:1rem}
 .static-editorial p,.static-editorial li{color:#d7e1e9;line-height:1.6}
 .static-editorial p{margin:0 0 12px}
-.static-editorial ul{margin:0 0 12px;padding-inline-start:20px}
-.static-editorial li{margin-block:4px}
-.static-editorial a{color:var(--blue)}
+.static-editorial ul:not(.static-list){margin:0 0 12px;padding-inline-start:20px}
+.static-editorial ul:not(.static-list) li{margin-block:4px}
+.static-editorial p a{color:var(--blue)}
 
 #gaming{grid-column:1/-1;min-width:0;padding-inline:clamp(10px,2vw,20px);border:1px solid #29648c;border-radius:12px;background:linear-gradient(115deg,#122d43,#15212d 75%);overflow-wrap:anywhere}
 #gaming summary{cursor:pointer;min-height:48px;color:var(--blue);padding-block:12px}

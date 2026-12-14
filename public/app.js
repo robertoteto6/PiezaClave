@@ -135,27 +135,34 @@ function setupRealCatalog(){
     const close=node('button','Cerrar','button muted');
     close.type='button';
     close.addEventListener('click',()=>dialog.close());
-    const full=node('img');
-    full.alt=partName(part);
-    full.referrerPolicy='no-referrer';
-    full.decoding='async';
     // Conserva la vista previa mientras llega el original o si falla.
     const frame=node('div','','real-photo-frame');
+    const previewSrc=preview.currentSrc||preview.src;
     const small=preview.cloneNode(false);
     small.removeAttribute('srcset');
     small.removeAttribute('sizes');
-    small.src=preview.currentSrc||preview.src;
+    small.src=previewSrc;
     small.loading='eager';
     frame.append(small);
-    full.addEventListener('load',()=>frame.replaceChildren(full),{once:true});
+    let full=null;
+    if(part.image.src&&part.image.src!==previewSrc){
+      full=node('img');
+      full.alt=partName(part);
+      full.referrerPolicy='no-referrer';
+      full.decoding='async';
+      full.addEventListener('load',()=>{if(dialog.isConnected)frame.replaceChildren(full);},{once:true});
+    }
     dialog.append(title,close,frame,node('small',part.reference+' · Icecat'));
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.addEventListener('close',()=>{
+      if(full&&!full.complete)full.src='';
+      dialog.remove();
+    },{once:true});
     dialog.addEventListener('click',event=>{
       if(event.target===dialog)dialog.close();
     });
     document.body.append(dialog);
     dialog.showModal();
-    full.src=part.image.src;
+    if(full)full.src=part.image.src;
   }
   function cardPhotoArea(part){
     // Área de foto 4/3 siempre presente para alinear las tarjetas de la
@@ -168,18 +175,24 @@ function setupRealCatalog(){
       mark.append(makeSlotIcon(part.type),node('span',categories[part.type]));
       return mark;
     };
+    const mountZoom=photo=>{
+      const zoom=node('button','','real-photo-zoom');
+      zoom.type='button';
+      zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+      const icon=node('span','⤢');
+      icon.setAttribute('aria-hidden','true');
+      zoom.append(photo,icon);
+      zoom.addEventListener('click',()=>enlargePhoto(part,photo));
+      area.replaceChildren(zoom);
+    };
     const photo=partPhoto(part,'real-card-photo',()=>area.replaceChildren(placeholder()));
     area.append(placeholder());
     if(photo){
-      photo.addEventListener('load',()=>{
-        const zoom=node('button','','real-photo-zoom');
-        zoom.type='button';
-        zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
-        zoom.append(photo,node('span','⤢'));
-        zoom.addEventListener('click',()=>enlargePhoto(part,photo));
-        area.replaceChildren(zoom);
-      },{once:true});
-      area.append(photo);
+      if(photo.complete&&photo.naturalWidth>0)mountZoom(photo);
+      else{
+        photo.addEventListener('load',()=>mountZoom(photo),{once:true});
+        area.append(photo);
+      }
     }
     return area;
   }

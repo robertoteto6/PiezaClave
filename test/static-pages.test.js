@@ -183,6 +183,22 @@ test('la meta descripción corta en límite de frase y no deja palabras colgando
   const long = metaDescription('Palabra '.repeat(30) + 'de la ficha');
   assert.ok(long.length <= 155);
   assert.ok(!/\b(de|la|el|y|en|con)…$/.test(long), long);
+  // Punto final justo en el límite max - 1 y texto sin espacios.
+  const exactSentence = 'A'.repeat(154) + '. Siguiente frase.';
+  assert.equal(metaDescription(exactSentence), 'A'.repeat(154) + '.');
+  const noSpaces = metaDescription('x'.repeat(200));
+  assert.equal(noSpaces.length, 155);
+  assert.ok(noSpaces.endsWith('…'));
+});
+
+test('los disipadores relacionados agrupan aire con aire y líquidas por radiador', async () => {
+  const {relatedByPartId} = await import('../scripts/generate-static.mjs');
+  const related = relatedByPartId(realProducts);
+  const aio360 = realProducts.find((p) => p.type === 'cooler' && p.brand === 'Corsair' && p.spec?.radiatorClass === 360);
+  assert.ok(aio360, 'existe AIO 360 de Corsair');
+  const list = related.get(aio360.id);
+  assert.ok(list.length > 0);
+  assert.ok(list.some((rel) => rel.spec?.radiatorClass === 360), 'enlaza otras AIO 360 de Corsair');
 });
 
 test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async () => {
@@ -194,14 +210,24 @@ test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async
     assert.ok(ed, 'editorial de ' + type);
     assert.ok(html.includes('Qué mirar al elegir'), type);
     assert.ok(html.includes('Preguntas frecuentes'), type);
+    assert.ok(html.includes('href="/#real-builder"'), type);
     assert.ok(html.includes('href="/#catalogo-real"'), type);
+    if (type === 'cpu' || type === 'gpu') {
+      assert.ok(html.includes('href="/#gaming"'), type + ': enlace a benchmarks');
+    }
+    assert.match(html, /<section class="static-brand">\s*<h3>/, type + ': marcas en h3');
+    assert.doesNotMatch(html, /<section class="static-brand">\s*<h2>/, type + ': sin h2 en marcas');
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
     const faq = parsed.find((item) => item['@type'] === 'FAQPage');
     assert.ok(faq, 'FAQPage en ' + type);
     assert.equal(faq.mainEntity.length, ed.faqs.length);
+    const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+    const escHtml = (value) => String(value)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
     for (const [q, a] of ed.faqs) {
-      assert.ok(html.includes(q), type + ': ' + q);
-      assert.ok(html.includes(a), type + ': respuesta visible de ' + q);
+      assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), type + ': ' + q);
+      assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), type + ': respuesta visible de ' + q);
     }
     for (const id of ed.featured) {
       const part = parts.find((item) => item.id === id);

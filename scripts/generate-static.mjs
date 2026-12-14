@@ -183,12 +183,21 @@ const danglingWords = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una
 export function metaDescription(text, max = 155) {
   const clean = String(text).replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
+  const sentenceWindow = clean.slice(0, max + 1);
+  const sentenceEnd = Math.max(
+    sentenceWindow.lastIndexOf('. '),
+    sentenceWindow.lastIndexOf('! '),
+    sentenceWindow.lastIndexOf('? '),
+  );
+  if (sentenceEnd >= max * 0.6) return sentenceWindow.slice(0, sentenceEnd + 1);
   const window = clean.slice(0, max);
-  const sentenceEnd = Math.max(window.lastIndexOf('. '), window.lastIndexOf('! '), window.lastIndexOf('? '));
-  if (sentenceEnd >= max * 0.6) return window.slice(0, sentenceEnd + 1);
-  let cut = window.slice(0, window.lastIndexOf(' ')).replace(/[\s,;:·\-–—]+$/, '');
+  const lastSpace = window.lastIndexOf(' ');
+  if (lastSpace <= 0) return clean.slice(0, max - 1) + '…';
+  let cut = window.slice(0, lastSpace).replace(/[\s,;:·\-–—]+$/, '');
   while (danglingWords.has(cut.split(' ').at(-1)?.toLowerCase())) {
-    cut = cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:·\-–—]+$/, '');
+    const space = cut.lastIndexOf(' ');
+    if (space <= 0) break;
+    cut = cut.slice(0, space).replace(/[\s,;:·\-–—]+$/, '');
   }
   return cut + '…';
 }
@@ -435,7 +444,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#catalogo-real">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${type === 'cpu' || type === 'gpu' ? ', además de consultar los <a href="/#gaming">benchmarks de gaming</a> documentados' : ''}.</p>
       </section>${featuredHtml}
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -483,7 +492,7 @@ export function categoryPage(type, parts, version) {
       .map((part) => `<li><a href="${partPath(part)}">${esc(partName(part))}</a></li>`)
       .join('\n          ');
     return `      <section class="static-brand">
-        <h2>${esc(brand)}</h2>
+        <h3>${esc(brand)}</h3>
         <ul class="static-list">
           ${items}
         </ul>
@@ -539,7 +548,7 @@ function similarityKey(part) {
     case 'ssd': return spec.storage ?? '';
     case 'psu': return spec.form ?? '';
     case 'case': return spec.forms?.[0] ?? '';
-    case 'cooler': return spec.sockets?.[0] ?? '';
+    case 'cooler': return spec.radiatorClass ? `AIO-${spec.radiatorClass}` : (spec.height ? 'aire' : (spec.sockets?.[0] ?? ''));
     default: return '';
   }
 }
