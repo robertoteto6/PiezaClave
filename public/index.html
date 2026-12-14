@@ -238,8 +238,34 @@
               </div>
             </form>
           </dialog>
+          <div class="real-quick-search" role="search" aria-label="Búsqueda rápida en todo el catálogo">
+            <label for="real-quick-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
+            <span class="real-quick-search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+              <input id="real-quick-search-input" type="search" autocomplete="off" placeholder="Búsqueda rápida: modelo o referencia en cualquier categoría (ej. 9800X3D, B650, RM850e)" aria-controls="real-quick-search-results" aria-expanded="false">
+            </span>
+            <p class="subtle compact real-quick-status" id="real-quick-search-status" role="status"></p>
+            <div class="real-quick-results" id="real-quick-search-results" hidden></div>
+          </div>
           <p class="visually-hidden" id="real-builder-parts-hint">Elige una pieza para ver alternativas.</p>
           <ul class="real-build-slots" id="real-build-slots" aria-labelledby="real-builder-parts-title" aria-describedby="real-builder-parts-hint"></ul>
+          <div class="real-secondary-storage" id="real-secondary-storage">
+            <button type="button" class="button muted real-ssd2-add" id="real-ssd2-add" aria-controls="real-parts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Añadir 2.ª unidad de almacenamiento (opcional)</span>
+            </button>
+            <div class="real-ssd2-active" id="real-ssd2-active" hidden>
+              <div class="real-ssd2-info">
+                <span class="real-slot-top"><span class="part-icon" data-type="ssd" aria-hidden="true"></span><span>2.ª unidad de almacenamiento</span></span>
+                <strong class="real-slot-model" id="real-ssd2-model"></strong>
+                <button type="button" class="real-slot-review" id="real-ssd2-review" hidden><span class="real-slot-status" id="real-slot-status-ssd2"></span></button>
+              </div>
+              <div class="real-ssd2-actions">
+                <button type="button" class="button muted" id="real-ssd2-change" aria-controls="real-parts">Cambiar</button>
+                <button type="button" class="button muted" id="real-ssd2-remove">Quitar</button>
+              </div>
+            </div>
+          </div>
           <div class="real-builder-footer">
             <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
             <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
@@ -737,12 +763,14 @@
                     <span class="real-output-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
                     <h4 id="real-output-list-title">Lista de piezas</h4>
                   </div>
-                  <span class="real-output-format" aria-hidden="true">.txt</span>
+                  <span class="real-output-format" aria-hidden="true">.txt / .md</span>
                 </div>
-                <p class="subtle compact">Comparte una lista legible. No sirve para recuperar el montaje.</p>
+                <p class="subtle compact">Comparte una lista legible en texto, en tabla Markdown para foros o imprime un resumen en PDF. No sirve para recuperar el montaje.</p>
                 <div class="real-build-actions">
                   <button type="button" class="button muted" id="real-list-copy">Copiar lista de piezas</button>
-                  <button type="button" class="button muted" id="real-download">Descargar lista de piezas</button>
+                  <button type="button" class="button muted" id="real-markdown-copy">Copiar tabla Markdown</button>
+                  <button type="button" class="button muted" id="real-download">Descargar lista (.txt)</button>
+                  <button type="button" class="button muted" id="real-print">Imprimir o guardar PDF</button>
                 </div>
                 <p class="subtle" id="real-list-copy-status" role="status"></p>
                 <textarea id="real-list-copy-text" aria-label="Lista de piezas en texto" readonly hidden></textarea>

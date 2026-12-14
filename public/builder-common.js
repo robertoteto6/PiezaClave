@@ -1,4 +1,9 @@
 export const categories={cpu:'Procesador',gpu:'Tarjeta gráfica',board:'Placa base',ram:'Memoria RAM',ssd:'Almacenamiento',psu:'Fuente',case:'Caja',cooler:'Disipador'};
+// Hueco opcional para una segunda unidad. Usa piezas de la categoría ssd y no
+// cuenta para completar las ocho categorías obligatorias del montaje.
+export const secondaryStorageSlot='ssd2';
+export const slotLabels={...categories,[secondaryStorageSlot]:'2.ª unidad de almacenamiento'};
+export const slotPartType=slot=>slot===secondaryStorageSlot?'ssd':slot;
 
 export const savedBuildLimit=6;
 export function normalizeBuildName(value){

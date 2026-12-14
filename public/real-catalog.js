@@ -4,7 +4,8 @@ import gpuData from './real-gpu-data.js?v=3.24';
 import platformData,{boardCpuEvidence} from './real-platform-data.js?v=3.24';
 import enclosureData from './real-enclosure-data.js?v=3.24';
 import {realImages} from './real-image-data.js?v=3.24';
-import {normalizeBuildName,buildNameKey,savedBuildLimit} from './builder-common.js?v=3.24';
+import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.24';
+export {secondaryStorageSlot};
 export const realCheckedOn='2026-12-13';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -65,10 +66,23 @@ const byId=new Map(realProducts.map(p=>[p.id,p]));
 export const realBrands=[...new Set(realProducts.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'es'));
 // Marca explícita para las categorías sin elegir. Los campos ausentes siguen siendo inválidos.
 export const emptySlot='-';
+const realBuildTypes=Object.keys(realStarter);
+// Huecos posibles: las ocho categorías y la unidad secundaria opcional. Sin
+// segunda unidad, la selección no lleva esa clave (no se marca con emptySlot).
+export const realBuildSlots=[...realBuildTypes,secondaryStorageSlot];
+const selectablePart=(id,slot)=>{
+  const part=byId.get(id);
+  return part?.type===slotPartType(slot)&&!part.browseOnly?part:undefined;
+};
+export const hasSecondaryStorage=selection=>Boolean(selectablePart(selection?.[secondaryStorageSlot],secondaryStorageSlot));
+// Huecos que se muestran o comparan: la unidad secundaria solo si alguna selección la usa.
+export const realSlotsFor=(...selections)=>selections.some(hasSecondaryStorage)?realBuildSlots:realBuildTypes;
 export function normalizeRealSelection(value){
-  return Object.fromEntries(Object.entries(realStarter).map(([type,fallback])=>{
-    const id=value?.[type];const part=byId.get(id);return [type,id===emptySlot||(part?.type===type&&!part.browseOnly)?id:fallback];
+  const selection=Object.fromEntries(Object.entries(realStarter).map(([type,fallback])=>{
+    const id=value?.[type];return [type,id===emptySlot||selectablePart(id,type)?id:fallback];
   }));
+  if(hasSecondaryStorage(value))selection[secondaryStorageSlot]=value[secondaryStorageSlot];
+  return selection;
 }
 export function gpuPowerEvidence(connector,psu){
   const has8=psu.connectors.includes('8-pin')||psu.connectors.includes('6+2-pin');
@@ -89,10 +103,7 @@ export function gpuPowerEvidence(connector,psu){
   }
   return !Number.isInteger(count)?'unknown':count>=need?'ok':'mismatch';
 }
-const selectedSpec=(selection,type)=>{
-  const part=byId.get(selection?.[type]);
-  return part?.type===type&&!part.browseOnly?part.spec:undefined;
-};
+const selectedSpec=(selection,slot)=>selectablePart(selection?.[slot],slot)?.spec;
 export function realBiosEvidence(selection){
   const cpu=selectedSpec(selection,'cpu'), board=selectedSpec(selection,'board');
   if(!cpu||!board||cpu.socket!==board.socket||!Object.hasOwn(boardCpuEvidence,selection.board))return null;
@@ -181,9 +192,12 @@ export function realClearanceLabel(row){
 export function realChecks(selection,{includeIssueDetails=false,includeWarningDetails=false}={}){
   const piece=type=>selectedSpec(selection,type);
   const cpu=piece('cpu'), gpu=piece('gpu'), board=piece('board'), ram=piece('ram'), ssd=piece('ssd'), psu=piece('psu'), box=piece('case'), cooler=piece('cooler');
+  const ssd2=piece(secondaryStorageSlot);
   const issues=[], warnings=[], issueDetails=includeIssueDetails?[]:null;
   const warningDetails=includeWarningDetails?[]:null;
   function addWarning(types,message,details){
+    // Dos unidades pueden pedir la misma comprobación genérica: se muestra una vez.
+    if(warnings.includes(message))return;
     warnings.push(message);
     if(warningDetails)warningDetails.push({message,types:types.filter(type=>piece(type)),...details});
   }
@@ -220,20 +234,53 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
         addWarning(["board"],'Confirma que la placa tenga '+ram.moduleCount+' ranuras de RAM libres para este kit.');
     }
   }
-  if(ssd&&['SATA 3.5','SATA 2.5'].includes(ssd.storage)){
-    if(board?.sataPorts===0)addIssue(["ssd","board"],'La placa no dispone de un puerto SATA para esta unidad.');
-    else if(board&&board.sataPorts===undefined)addWarning(["board"],'Confirma que queda un puerto SATA libre en la placa.');
-    const bays=ssd.storage==='SATA 3.5'?box?.driveBays35:box?.driveBays25;
-    if(bays===0)addIssue(["ssd","case"],'La caja no admite el formato de esta unidad SATA.');
-    else if(box&&bays===undefined)addWarning(["case"],'Confirma que la caja tiene una bahía adecuada para esta unidad SATA.');
-    if(psu?.sataPower===false)addIssue(["ssd","psu"],'La fuente no tiene alimentación SATA para esta unidad.');
+  // Almacenamiento: los mensajes de la unidad principal no cambian; la segunda
+  // unidad, si existe, suma puertos, bahías, alimentación y ranuras M.2.
+  const drives=[['ssd',ssd],[secondaryStorageSlot,ssd2]].filter(([,drive])=>drive);
+  const sataDrives=drives.filter(([,drive])=>['SATA 3.5','SATA 2.5'].includes(drive.storage));
+  const sataSlots=sataDrives.map(([slot])=>slot);
+  const forDrive=(slot,primary,secondary)=>slot==='ssd'?primary:secondary;
+  if(sataDrives.length){
+    const ports=board?.sataPorts;
+    if(board&&Number.isInteger(ports)&&sataDrives.length>ports){
+      addIssue([...sataSlots,'board'],sataDrives.length===1?
+        forDrive(sataSlots[0],'La placa no dispone de un puerto SATA para esta unidad.','La placa no dispone de un puerto SATA para la 2.ª unidad de almacenamiento.'):
+        ports===0?'La placa no dispone de puertos SATA para las dos unidades SATA.':'La placa solo documenta 1 puerto SATA para las dos unidades SATA.');
+    }else if(board&&ports===undefined)addWarning(["board"],sataDrives.length===1?'Confirma que queda un puerto SATA libre en la placa.':'Confirma que quedan dos puertos SATA libres en la placa.');
+    for(const [format,key,inches] of [['SATA 3.5','driveBays35','3,5'],['SATA 2.5','driveBays25','2,5']]){
+      const group=sataDrives.filter(([,drive])=>drive.storage===format).map(([slot])=>slot);
+      if(!group.length||!box)continue;
+      const bays=box[key];
+      if(bays===0)addIssue([...group,'case'],group.length===1?
+        forDrive(group[0],'La caja no admite el formato de esta unidad SATA.','La caja no admite el formato de la 2.ª unidad de almacenamiento.'):
+        'La caja no admite el formato de estas unidades SATA.');
+      else if(bays===undefined)addWarning(["case"],group.length===1?'Confirma que la caja tiene una bahía adecuada para esta unidad SATA.':'Confirma que la caja tiene bahías adecuadas para las dos unidades SATA.');
+      else if(group.length>bays){
+        if(format==='SATA 3.5')addIssue([...group,'case'],'La caja documenta 1 bahía de 3,5 pulgadas para las dos unidades de 3,5 pulgadas.');
+        else addWarning(["case",...group],'La caja documenta 1 bahía de '+inches+' pulgadas. Confirma dónde montar la segunda unidad de '+inches+' pulgadas.');
+      }
+    }
+    if(psu?.sataPower===false)addIssue([...sataSlots,'psu'],sataDrives.length===1?
+      forDrive(sataSlots[0],'La fuente no tiene alimentación SATA para esta unidad.','La fuente no tiene alimentación SATA para la 2.ª unidad de almacenamiento.'):
+      'La fuente no tiene alimentación SATA para estas unidades.');
     else if(psu&&psu.sataPower===undefined)addWarning(["psu"],'Confirma que la fuente incluye un cable de alimentación SATA.');
-  }else if(ssd?.storage==='M.2 SATA 2280'&&board){
-    const support=board.sataM2Sizes;
-    if(support===undefined)addWarning(["board"],'Confirma que una ranura M.2 de la placa admita SATA y formato 2280; el soporte NVMe no basta.');
-    else if(!support.includes(2280))addIssue(["ssd","board"],'La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.');
-    else if(board.sataM2DisabledPort)addWarning(["board"],'Al ocupar M2_2 con un SSD M.2 SATA, la placa desactiva el puerto '+board.sataM2DisabledPort+'. Usa otro puerto para cualquier unidad SATA adicional.');
-  }else if(ssd&&board&&!board.storage.includes(ssd.storage))addIssue(["ssd","board"],'La placa no admite el formato o la interfaz de este SSD.');
+  }
+  for(const [slot,drive] of drives){
+    if(sataSlots.includes(slot)||!board)continue;
+    if(drive.storage==='M.2 SATA 2280'){
+      const support=board.sataM2Sizes;
+      if(support===undefined)addWarning(["board"],'Confirma que una ranura M.2 de la placa admita SATA y formato 2280; el soporte NVMe no basta.');
+      else if(!support.includes(2280))addIssue([slot,"board"],forDrive(slot,'La placa no admite una unidad SATA M.2 2280 en sus ranuras M.2.','La placa no admite la 2.ª unidad de almacenamiento (SATA M.2 2280) en sus ranuras M.2.'));
+      else if(board.sataM2DisabledPort)addWarning(["board"],'Al ocupar M2_2 con un SSD M.2 SATA, la placa desactiva el puerto '+board.sataM2DisabledPort+'. Usa otro puerto para cualquier unidad SATA adicional.');
+    }else if(!board.storage.includes(drive.storage))addIssue([slot,"board"],forDrive(slot,'La placa no admite el formato o la interfaz de este SSD.','La placa no admite el formato o la interfaz de la 2.ª unidad de almacenamiento.'));
+  }
+  const m2Drives=drives.filter(([,drive])=>drive.storage==='M.2 SATA 2280'||drive.storage?.startsWith('NVMe '));
+  if(board&&m2Drives.length===2){
+    const slots=board.nvmeSlots;
+    if(Number.isInteger(slots)&&slots<2&&m2Drives.every(([,drive])=>drive.storage.startsWith('NVMe ')))
+      addIssue(['ssd',secondaryStorageSlot,'board'],'La placa documenta una sola ranura M.2 NVMe y el montaje lleva dos SSD NVMe.');
+    else if(!Number.isInteger(slots)||slots<2)addWarning(["board"],'Confirma que la placa tiene dos ranuras M.2 libres para las dos unidades.');
+  }
   if(box&&board&&!box.forms.includes(board.form))addIssue(["board","case"],'El formato de la placa no cabe en la caja.');
   if(box&&gpu&&gpu.length>box.maxGpu)addIssue(["gpu","case"],'La gráfica supera la longitud admitida por la caja.','gpu-length');
   if(box&&gpu&&(Number.isFinite(box.maxGpuHeight)||Number.isFinite(box.maxGpuThickness))){
@@ -271,6 +318,28 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
   if(radiator?.status==='unknown')addWarning(["case","cooler"],'Confirma que la caja admita un radiador de '+radiator.size+' mm nominales; no hay posiciones verificadas.');
   if(radiator?.status==='dimensions')addIssue(["cooler","case"],'El radiador y su montaje de serie superan los límites de la caja: '+radiator.failures.join('; ')+'.');
   if(radiator?.status==='positions')addWarning(["case","cooler"],'Radiador de '+radiator.size+' mm nominales: posición '+radiator.positions.join(', ')+'. '+(radiator.fitNotes.length?radiator.fitNotes.join('; ')+'. ':'')+(radiator.failures.length?'Posiciones descartadas por medidas: '+radiator.failures.join('; ')+'. ':'')+'Confirma el espacio de radiador y ventiladores junto a la gráfica, la RAM y la placa.');
+  // Si el frente es la única posición documentada, el radiador y sus ventiladores
+  // pueden recortar la longitud de gráfica publicada. Solo se avisa cuando el
+  // margen medido es menor que ese grosor: no se presupone cómo midió la caja.
+  const frontStack=radiator?.status==='positions'&&radiator.positions.length===1&&radiator.positions[0]===radiatorPositionLabels.front?
+    (Number.isFinite(cooler.radiatorStack)?cooler.radiatorStack:nominalRadiatorStack(cooler)):undefined;
+  if(gpu&&Number.isFinite(frontStack)&&Number.isFinite(gpu.length)&&Number.isFinite(box.maxGpu)&&gpu.length<=box.maxGpu){
+    const margin=Number((box.maxGpu-gpu.length).toFixed(2));
+    if(margin<frontStack)addWarning(["gpu","cooler","case"],'El radiador solo tiene posición frontal documentada en esta caja. La gráfica deja '+formatRealMm(margin)+' hasta el límite publicado y el radiador con ventiladores mide '+formatRealMm(frontStack)+'. Confirma si la longitud máxima de gráfica se reduce con un radiador frontal.',{clearance:'gpu-length'});
+  }
+  if(ram&&Number.isFinite(ram.heightMm)&&radiator?.status==='positions'&&radiator.positions.includes(radiatorPositionLabels.top)){
+    const topNote=[box?.radiatorPositionNotes?.top,box?.radiatorSizeNotes?.top?.[radiator.size]].filter(Boolean).join(' ');
+    const ramLimitMatch=/\bRAM\b/i.test(topNote)&&topNote.match(/(?:hasta|menos de)\s+(\d+(?:[.,]\d+)?)\s*mm/i);
+    if(ramLimitMatch){
+      const topRamLimit=Number(ramLimitMatch[1].replace(',','.'));
+      if(Number.isFinite(topRamLimit)&&ram.heightMm>topRamLimit){
+        const altPositions=radiator.positions.filter(p=>p!==radiatorPositionLabels.top);
+        addWarning(["ram","cooler","case"],altPositions.length?
+          'En posición superior, la RAM de '+formatRealMm(ram.heightMm)+' supera el límite documentado de '+formatRealMm(topRamLimit)+'. Valora otra posición de radiador ('+altPositions.join(', ')+') o módulos más bajos.':
+          'La RAM mide '+formatRealMm(ram.heightMm)+' y supera el límite documentado para radiador superior en esta caja ('+formatRealMm(topRamLimit)+'). Confirma la holgura o elige módulos más bajos.');
+      }
+    }
+  }
   if(box?.gpuSlotNote&&gpu)addWarning(["case","gpu"],box.gpuSlotNote);
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;
@@ -293,14 +362,15 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
   }
   return {issues,warnings,...(issueDetails?{issueDetails}:{}),...(warningDetails?{warningDetails}:{}),count:[cpu,gpu,board,ram,ssd,psu,box,cooler].filter(Boolean).length};
 }
-export function realCandidateChecker(selection){
+export function realCandidateChecker(selection,{slot}={}){
   const snapshot={...selection};
   const baselines=new Map(), evaluated=new Map();
   return id=>{
     if(evaluated.has(id))return evaluated.get(id);
     const part=byId.get(id);
     if(!part||part.browseOnly)return null;
-    const {type}=part;
+    // Con slot (p. ej. la unidad secundaria) se evalúa la pieza en ese hueco.
+    const type=slot&&slotPartType(slot)===part.type?slot:part.type;
     if(!baselines.has(type)){
       const cleared=realChecks({...snapshot,[type]:undefined});
       baselines.set(type,{issues:new Set(cleared.issues),warnings:new Set(cleared.warnings)});
@@ -497,15 +567,16 @@ export function realComparison(ids){
 }
 export function realShoppingList(selection){
   const safe=normalizeRealSelection(selection);
-  const items=Object.values(safe).map(id=>byId.get(id)).filter(Boolean);
-  const {issues,warnings}=realChecks(safe);
+  const slots=realSlotsFor(safe);
+  const items=slots.map(slot=>[slot,byId.get(safe[slot])]).filter(([,part])=>Boolean(part));
+  const {issues,warnings,count}=realChecks(safe);
   const bios=realBiosEvidence(safe);
   return [
     'PiezaClave · Lista de componentes reales',
     'Sin precios ni disponibilidad de tiendas.',
     '',
-    ...(items.length<realBuildTypes.length?['Montaje incompleto · '+items.length+' de '+realBuildTypes.length+' piezas.']:[]),
-    ...items.flatMap(p=>['- '+p.brand+' '+p.model+' · '+p.reference,'  '+p.source]),
+    ...(count<realBuildTypes.length?['Montaje incompleto · '+count+' de '+realBuildTypes.length+' piezas.']:[]),
+    ...items.flatMap(([slot,p])=>['- '+(slot===secondaryStorageSlot?'2.ª unidad: ':'')+p.brand+' '+p.model+' · '+p.reference,'  '+p.source]),
     '',
     ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Sin conflictos en las comprobaciones básicas.']),
     ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
@@ -518,6 +589,34 @@ export function realShoppingList(selection){
     'Verifica BIOS, QVL, holguras con cables y refrigeración antes de comprar.',
     ''
   ].join('\n');
+}
+const mdCell=value=>String(value).replace(/[|\\]/g,ch=>'\\'+ch);
+export function realMarkdownList(selection){
+  const safe=normalizeRealSelection(selection);
+  const slots=realSlotsFor(safe);
+  const rows=slots.map(slot=>[slot,byId.get(safe[slot])]).filter(([,part])=>Boolean(part));
+  const {issues,warnings,count}=realChecks(safe);
+  const bios=realBiosEvidence(safe);
+  const lines=[
+    '### Montaje de PC · PiezaClave',
+    '',
+    ...(count<realBuildTypes.length?['*Montaje incompleto: '+count+' de '+realBuildTypes.length+' piezas principales.*','']:[]),
+    '| Categoría | Componente | Referencia |',
+    '| --- | --- | --- |',
+    ...rows.map(([slot,p])=>'| '+mdCell(slotLabels[slot])+' | ['+mdCell(p.brand+' '+p.model)+']('+p.source+') | `'+mdCell(p.reference)+'` |'),
+    ''
+  ];
+  if(issues.length){
+    lines.push('**Incompatibilidades detectadas:**',...issues.map(issue=>'- '+issue),'');
+  }else{
+    lines.push('**Compatibilidad:** Sin conflictos en las comprobaciones básicas.','');
+  }
+  if(warnings.length){
+    lines.push('**Datos por comprobar:**',...warnings.map(note=>'- '+note),'');
+  }
+  if(bios)lines.push('Lista oficial de CPU y BIOS ('+bios.brand+'): '+bios.source,'');
+  lines.push('*Sin precios ni disponibilidad de tiendas. Generado con PiezaClave.*','');
+  return lines.join('\n');
 }
 const normalize=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 export const realPageSize=12;
@@ -617,20 +716,22 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   return matches.map(x=>x.part);
 }
 export const realBuildParam='montaje-real';
-const realBuildTypes=Object.keys(realStarter);
+// Versión 1: las ocho categorías. Versión 2: añade la unidad secundaria al final.
+// Sin unidad secundaria se sigue generando la versión 1 para no romper enlaces.
 export function parseRealBuildCode(code){
   if(typeof code!=='string'||code.length>512)return null;
   const [version,...ids]=code.split('.');
-  if(version!=='1'||ids.length!==realBuildTypes.length)return null;
-  for(const [index,type] of realBuildTypes.entries()){
-    if(ids[index]===emptySlot)continue;
-    const part=byId.get(ids[index]);
-    if(part?.type!==type||part.browseOnly)return null;
+  const slots=version==='1'?realBuildTypes:version==='2'?realBuildSlots:null;
+  if(!slots||ids.length!==slots.length)return null;
+  for(const [index,slot] of slots.entries()){
+    if(ids[index]===emptySlot&&slot!==secondaryStorageSlot)continue;
+    if(!selectablePart(ids[index],slot))return null;
   }
-  return Object.fromEntries(realBuildTypes.map((type,index)=>[type,ids[index]]));
+  return Object.fromEntries(slots.map((slot,index)=>[slot,ids[index]]));
 }
 export function serializeRealBuildCode(selection){
-  const code=['1',...realBuildTypes.map(type=>selection?.[type]??'')].join('.');
+  const secondary=hasSecondaryStorage(selection);
+  const code=[secondary?'2':'1',...(secondary?realBuildSlots:realBuildTypes).map(slot=>selection?.[slot]??'')].join('.');
   return parseRealBuildCode(code)?code:null;
 }
 const realBuildFileFormat='PiezaClave-montaje-real';
@@ -651,10 +752,11 @@ export function realBuildDiff(first,second){
   const a=parseRealBuildCode(serializeRealBuildCode(first));
   const b=parseRealBuildCode(serializeRealBuildCode(second));
   if(!a||!b)return null;
-  const differences=realBuildTypes.filter(type=>a[type]!==b[type]).map(type=>({
+  const slots=realSlotsFor(a,b);
+  const differences=slots.filter(type=>a[type]!==b[type]).map(type=>({
     type,from:byId.get(a[type]),to:byId.get(b[type])
   }));
-  return {differences,total:realBuildTypes.length,checksA:realChecks(a),checksB:realChecks(b)};
+  return {differences,total:slots.length,checksA:realChecks(a),checksB:realChecks(b)};
 }
 export function normalizeRealSavedBuilds(input){
   if(!Array.isArray(input))return [];
@@ -714,10 +816,12 @@ export function catalogPartUrl(id,from){
 }
 
 // Se compara el montaje completo para conservar los conflictos de otras categorías.
-export function previewPartChange(selection,id,current=realChecks(selection)){
+export function previewPartChange(selection,id,current=realChecks(selection),{slot}={}){
   const part=byId.get(id);
-  if(!part||part.browseOnly||selection[part.type]===id)return null;
-  const next={...selection,[part.type]:id};
+  if(!part||part.browseOnly)return null;
+  const target=slot&&slotPartType(slot)===part.type?slot:part.type;
+  if(selection[target]===id)return null;
+  const next={...selection,[target]:id};
   const after=realChecks(next);
   return {
     next,

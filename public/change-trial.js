@@ -1,4 +1,4 @@
-import {categories} from './builder-common.js?v=3.24';
+import {slotLabels} from './builder-common.js?v=3.24';
 import {parseAmount} from './personal-budget.js?v=3.24';
 import {money,editable,amountLabel} from './budget-view.js?v=3.24';
 
@@ -27,8 +27,8 @@ export function setupChangeTrial(budget,partName){
     checks.append(box);
   }
 
-  return (current,part,change,onApply)=>{
-    field('category').textContent=categories[part.type];
+  return (current,part,change,onApply,slot=part.type)=>{
+    field('category').textContent=slotLabels[slot];
     field('current').textContent=partName(current);
     const previous=budget.amountFor(current?.id);
     field('before').textContent=previous===null?'':money(previous)+' · Importe personal';
@@ -53,7 +53,7 @@ export function setupChangeTrial(budget,partName){
       apply.disabled=invalid;
       impact.textContent='';
       if(invalid)return;
-      const result=budget.preview(part,amount);
+      const result=budget.preview(part,amount,slot);
       const {remaining,missing,difference}=result;
       function line(kind,text){
         const row=document.createElement('span');

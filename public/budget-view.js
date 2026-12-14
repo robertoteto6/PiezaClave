@@ -1,4 +1,4 @@
-import {categories} from './builder-common.js?v=3.24';
+import {categories,slotLabels} from './builder-common.js?v=3.24';
 import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.24';
 
 const key='piezaclave-presupuesto-v1';
@@ -79,7 +79,7 @@ export function setupBudget(products,initial){
     selection=next;
     renderEnergy(next);
     rows.replaceChildren();
-    for(const [type,category] of Object.entries(categories)){
+    for(const [type,category] of Object.entries(slotLabels)){
       const part=products.get(next[type]);
       if(!part)continue;
       const row=document.querySelector('#personal-row').content.cloneNode(true);
@@ -107,8 +107,8 @@ export function setupBudget(products,initial){
     limit.focus();
   });
   render(initial);
-  function preview(part,amount){
-    return previewAmount(selection,part.type,part.id,amount,budget);
+  function preview(part,amount,slot=part.type){
+    return previewAmount(selection,slot,part.id,amount,budget);
   }
   function applyAmount(id,amount){
     if(amount===null)budget.amounts.delete(id);
