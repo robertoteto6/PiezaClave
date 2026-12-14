@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, gpuPowerPorts } from './adapter.js';
+import { fanPlacements, cableRoutes, cableGrommets, shroudSlots, boardHeaders } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -155,8 +155,8 @@ const M = {
     clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.15,
     side: THREE.DoubleSide, depthWrite: false,
   }),
-  cable: () => mat(0x4d545c, .88, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .04, envMapIntensity: .22 }),
-  cableAccent: () => mat(0x394047, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
+  cable: () => mat(0x30363e, .88, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .04, envMapIntensity: .22 }),
+  cableAccent: () => mat(0x232930, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .1, depthWrite: false }),
 };
 
@@ -408,7 +408,14 @@ function makeCase(params, L, model, detail) {
   // Logo real grande sobre placa cepillada, protagonista del cubrefuente.
   box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
   wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
-  box(g, [150, 8, 22], [0, L.shroudTopMm + 2, D * .26], M.black());
+  // Ranuras de cables del cubrefuente (canal de bandeja y longitudinal
+  // bajo la gráfica): hueco oscuro con borde, por donde emergen rutas.
+  for (const slot of shroudSlots(model, L)) {
+    box(g, [slot.sizeXMm + 8, 5, slot.sizeZMmm + 8],
+      [slot.centerXMm, L.shroudTopMm + 1, slot.centerZMmm], M.brushedDark(), 'psu-shroud');
+    box(g, [slot.sizeXMm, 7, slot.sizeZMmm],
+      [slot.centerXMm, L.shroudTopMm + 2, slot.centerZMmm], M.black(), 'psu-shroud');
+  }
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [W * .6, 74, 120], [10, 56, D / 2 - 110], M.brushedDark(), '', true);
     labelPlane(g, 'HDD', (params.driveBays35) + ' × 3,5″', 64, [10 - W * .3 - 2, 62, D / 2 - 110]);
@@ -424,11 +431,14 @@ function makeCase(params, L, model, detail) {
   for (let i = 0; i < 2; i++) box(g, [17, 6, 9], [-W * .12 + i * 34, H + 1, D * .4], M.black(), '', true);
   box(g, [12, 5, 7], [W * .14, H + 1, D * .4], M.black(), '', true);
   cyl(g, 4.5, 5, [W * .3, H + 1, D * .4], M.black(), [0, 0, 0], 14);
-  // Pasacables con goma junto al borde frontal de la placa (z≈58).
-  for (let i = 0; i < 3; i++) {
-    box(g, [8, 60, 28], [L.trayXMm - 4, 170 + i * 110, 58], M.black());
-    box(g, [10, 48, 14], [L.trayXMm - 4, 170 + i * 110, 58], M.plastic());
-    box(g, [11, 6, 16], [L.trayXMm - 4, 170 + i * 110, 58], M.cable());
+  // Pasacables con goma en el canal junto al borde frontal de la
+  // placa: mismas posiciones que usan las rutas de cableado.
+  for (const gr of cableGrommets(model, L)) {
+    box(g, [8, 64, 34], [gr.xMm, gr.yMm, gr.zMm], M.black());
+    box(g, [10, 52, 20], [gr.xMm, gr.yMm, gr.zMm], M.plastic());
+    box(g, [11, 40, 7], [gr.xMm, gr.yMm, gr.zMm], M.cable());
+    box(g, [11, 6, 18], [gr.xMm, gr.yMm + 24, gr.zMm], M.cableAccent());
+    box(g, [11, 6, 18], [gr.xMm, gr.yMm - 24, gr.zMm], M.cableAccent());
   }
   // Ventiladores genéricos (no documentados): frontales + trasero, en las
   // posiciones con holgura de fanPlacements (sin tocar tapa, cubrefuente,
@@ -519,8 +529,18 @@ function makeBoard(params, L, model, detail) {
   const sata = Math.min(6, params.sataPorts ?? 4);
   for (let i = 0; i < sata; i++)
     box(g, [16, 11, 13], [x - 8, y0 + 26 + Math.floor(i / 2) * 15, z0 + w - 20 - (i % 2) * 17], M.plastic(), '', true);
-  for (let i = 0; i < 3; i++) box(g, [12, 11, 17], [x - 6, y0 + h - 44 - i * 20, z0 + w - 16], M.plastic());
-  box(g, [12, 13, 46], [x - 6, y0 + 16, z0 + w - 58], M.plastic(), '', true); // frontal
+  // Cabeceras CPU_FAN / SYS_FAN / frontal en las posiciones exactas
+  // donde terminan los cables (boardHeaders en adapter.js).
+  const headers = boardHeaders(model, L);
+  for (const [key, label] of [['cpuFan', 'CPU_FAN'], ['sysFanTop', 'SYS_FAN'], ['sysFanBottom', 'SYS_FAN']]) {
+    const [hx, hy, hz] = headers[key];
+    box(g, [12, 11, 17], [hx, hy, hz], M.plastic(), '', true);
+    if (detail !== 'baja') {
+      for (let i = 0; i < 4; i++) box(g, [7, 2.4, 2.4], [hx - 8, hy, hz - 6 + i * 4], M.gold());
+      labelPlane(g, label, '', 40, [hx - 7, hy + 15, hz]);
+    }
+  }
+  box(g, [12, 13, 46], [headers.frontPanel[0], headers.frontPanel[1], headers.frontPanel[2]], M.plastic(), '', true); // frontal
   if (detail !== 'baja') {
     cyl(g, 11, 4, [x - 4, y0 + 46, z0 + w - 104], M.nickel(), [0, 0, Math.PI / 2], 22); // pila
     for (const [sy, sz] of [[18, 18], [18, w - 18], [h - 18, 18], [h - 18, w - 18], [h / 2, 18], [h / 2, w - 18]])
@@ -617,13 +637,13 @@ function makeGpu(params, L, model, detail) {
   }
   screw(g, [cx + height * .3, topY - 8, rearZ - 10], [Math.PI / 2, 0, 0], 4);
   // Conectores de alimentación documentados, en el borde superior.
-  const conns = gpuPowerPorts(params, L);
-  conns.forEach((conn) => {
-    const wMm = conn.widthMm;
-    const z = conn.centerMm[2];
+  const conns = params.powerConnectors ?? [];
+  conns.forEach((conn, i) => {
+    const wMm = conn.kind === '12V-2x6' ? 34 : 24;
+    const z = rearZ + 66 + i * (wMm + 8);
     box(g, [26, 15, wMm], [cx - height / 2 + 24, topY + 13, z], M.plastic(), '', true);
     box(g, [18, 6, 12], [cx - height / 2 + 24, topY + 23, z], M.dark());
-    if (detail !== 'baja') for (let j = 0; j < (conn.kind === '16-pin' ? 6 : 4); j++)
+    if (detail !== 'baja') for (let j = 0; j < (conn.kind === '12V-2x6' ? 6 : 4); j++)
       box(g, [4, 4, 4], [cx - height / 2 + 16 + (j % 2) * 14, topY + 21, z - wMm / 2 + 6 + Math.floor(j / 2) * 9], M.gold());
   });
   if (detail !== 'baja') {
@@ -731,15 +751,18 @@ function makeCooler(params, L, model, detail) {
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
         { bladeColor: white ? 0xd6dce2 : 0x232a31 });
     radCenter = rad.centerMm;
+    // Tubos con caída natural entre bomba y radiador (punto medio bajo,
+    // sin tocar RAM ni gráfica) y racores con tuerca en ambos extremos.
     if (top) {
       const [x, y, z] = radCenter;
-      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 92, cy + 88, cz + 84], [x - 20, y - 34, z - len / 4]], 9, M.cable());
-      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 78, cy + 74, cz + 116], [x + 18, y - 34, z - len / 4 + 40]], 9, M.cableAccent());
+      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 96, cy + 62, cz + 78], [bx - 84, cy + 96, cz + 118], [x - 20, y - 34, z - len / 4]], 9, M.cable());
+      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 82, cy + 52, cz + 108], [bx - 66, cy + 88, cz + 142], [x + 18, y - 34, z - len / 4 + 40]], 9, M.cableAccent());
       for (const dx of [-20, 18]) { cyl(g, 8, 22, [x + dx, y - 22, z - len / 4 + (dx > 0 ? 40 : 0)], M.brushedDark(), [0, 0, 0], 14); cyl(g, 9.5, 5, [x + dx, y - 30, z - len / 4 + (dx > 0 ? 40 : 0)], M.nickel(), [0, 0, 0], 14); }
     } else {
       const [, y, z] = radCenter;
-      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 84, cy + 74, cz + 124], [-26, y + len / 4, z - 30]], 8.5, M.cable());
-      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 68, cy + 62, cz + 154], [10, y + len / 4 - 38, z - 30]], 8.5, M.cableAccent());
+      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 88, cy + 48, cz + 118], [-52, cy + 66, z - 96], [-26, y + len / 4, z - 30]], 8.5, M.cable());
+      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 72, cy + 40, cz + 148], [-16, cy + 44, z - 92], [10, y + len / 4 - 38, z - 30]], 8.5, M.cableAccent());
+      for (const dx of [-26, 10]) { cyl(g, 8, 22, [dx, y + len / 4 - (dx > 0 ? 38 : 0), z - 18], M.brushedDark(), [Math.PI / 2, 0, 0], 14); cyl(g, 9.5, 5, [dx, y + len / 4 - (dx > 0 ? 38 : 0), z - 26], M.nickel(), [Math.PI / 2, 0, 0], 14); }
     }
     return tag(g, params, [radCenter[0] - width / 2, radCenter[1] + 32, radCenter[2]]);
   }
@@ -935,141 +958,97 @@ export function disposeObject(root) {
   });
 }
 
-/* Cableado ordenado (petición expresa de Gabi): fundas oscuras pegadas a
- * pasacables y bordes de la bandeja, conectores alineados en ambos
- * extremos y bridas, sin cruces flotantes. Se reconstruye cuando cambia
- * fuente/placa/gráfica/SSD/caja.
- * Es genérico (el catálogo no documenta cables), pero está bien colocado:
- * ATX 24 pines, EPS CPU, PCIe de la gráfica, SATA, frontal y ventiladores. */
+/* Cableado apoyado/guiado (petición expresa de Gabi: que no flote).
+ * Dibuja exactamente cableRoutes() de adapter.js — la misma geometría
+ * que comprueba el test de no-intersección — con conector insertado y
+ * alivio de tensión en ambos extremos, clips a la bandeja, bridas de
+ * velcro en pasacables y peines en ATX/PCIe. Genérico (el catálogo no
+ * documenta cables), pero bien colocado y sin atravesar componentes. */
+function tubePoints(group, pointsMm, rMm, material, detail) {
+  const curve = new THREE.CatmullRomCurve3(
+    pointsMm.map(p => new THREE.Vector3(...p.map(mm))), false, 'catmullrom', .08);
+  const segments = detail === 'baja' ? 36 : Math.min(84, Math.round(pointsMm.length * 1.4));
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, mm(rMm), 6), material);
+  mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
+}
+// Conector insertado: carcasa, pestillo y alivio de tensión escalonado
+// en la dirección de salida del cable.
+function connectorMesh(group, conn, routeRadiusMm) {
+  const [x, y, z] = conn.posMm, size = conn.sizeMm;
+  box(group, size, conn.posMm, M.plastic(), '', true);
+  const dir = new THREE.Vector3(...conn.dirMm).normalize();
+  if (conn.latch) {
+    const latch = box(group, [4, Math.min(16, size[1] * .5), Math.min(14, size[2] * .55)],
+      [x - size[0] / 2 - 1, y + size[1] * .18, z], M.brushedDark());
+    latch.rotation.z = .18;
+  }
+  // Alivio: tres anillos decrecientes desde la cara de salida.
+  const face = Math.abs(dir.x) * size[0] / 2 + Math.abs(dir.y) * size[1] / 2 + Math.abs(dir.z) * size[2] / 2;
+  for (let i = 0; i < 2; i++) {
+    const r = Math.max(routeRadiusMm * (1.5 - i * .25), routeRadiusMm + .8);
+    const pos = [x + dir.x * (face + 3 + i * 7), y + dir.y * (face + 3 + i * 7), z + dir.z * (face + 3 + i * 7)];
+    const ring = cyl(group, r, 5.5, pos, i % 2 ? M.dark() : M.plastic(), [0, 0, 0], 14);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  }
+}
+// Apoyo: clip atornillado a la bandeja, brida de velcro o peine.
+function supportMesh(group, support, route) {
+  const pos = support.posMm;
+  // Dirección local de la ruta en el apoyo (para orientar la banda).
+  let nearest = 0, best = Infinity;
+  route.pointsMm.forEach((p, i) => {
+    const d = Math.hypot(p[0] - pos[0], p[1] - pos[1], p[2] - pos[2]);
+    if (d < best) { best = d; nearest = i; }
+  });
+  const a = route.pointsMm[Math.max(0, nearest - 1)], b = route.pointsMm[Math.min(route.pointsMm.length - 1, nearest + 1)];
+  const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+  if (support.kind === 'comb') {
+    const w = support.widthMm ?? 28;
+    const size = support.axis === 'y' ? [13, w, 8] : [13, 8, w];
+    box(group, size, pos, M.plastic(), '', true);
+    const teeth = 3;
+    for (let i = 0; i < teeth; i++) {
+      const off = (i / (teeth - 1) - .5) * (w - 8);
+      box(group, support.axis === 'y' ? [15, 3, 10] : [15, 10, 3],
+        support.axis === 'y' ? [pos[0], pos[1] + off, pos[2]] : [pos[0], pos[1], pos[2] + off],
+        M.dark());
+    }
+    return;
+  }
+  const bundleR = route.id.startsWith('atx24') ? 13 : route.radiusMm + 2.2;
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(mm(bundleR), mm(support.kind === 'velcro' ? 3 : 1.8), 6, 20),
+    support.kind === 'velcro' ? M.dark() : M.brushedDark());
+  band.position.set(...pos.map(mm));
+  band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+  if (support.kind === 'velcro') band.scale.set(1, 1, 1.6);
+  band.castShadow = true; group.add(band);
+  if (support.kind === 'clip') {
+    // Pata hasta la bandeja (o al borde más cercano) con tornillo.
+    const postLen = Math.max(8, 104 - pos[0]);
+    if (pos[0] > 30) {
+      box(group, [postLen, 5, 9], [pos[0] + postLen / 2, pos[1] - bundleR + 2, pos[2]], M.brushedDark());
+      screw(group, [pos[0] + postLen - 3, pos[1] - bundleR + 2, pos[2]], [0, 0, Math.PI / 2], 3.2);
+    } else {
+      box(group, [9, 5, 14], [pos[0], pos[1] - bundleR - 2, pos[2]], M.brushedDark());
+    }
+  } else {
+    // Cola de la brida de velcro, pegada al mazo.
+    const tail = box(group, [3, 22, 9], [pos[0] - bundleR - 2, pos[1] - 8, pos[2]], M.dark());
+    tail.rotation.z = .35;
+  }
+}
 export function makeCables(layout, model, detail = 'alta') {
   const g = new THREE.Group();
-  const L = layout;
-  const psu = model.parts.psu, gpu = model.parts.gpu, board = model.parts.board;
-  const ssd = model.parts.ssd, cooler = model.parts.cooler;
-  const psuLen = psu?.dims.lengthMm ?? 150;
-  const psuH = psu?.dims.heightMm ?? 86;
-  const psuFrontZ = L.rearZMmm + 14 + psuLen;
-  const psuTopY = 16 + psuH;
-  const trayX = L.trayXMm - 6;
-  const boardX = L.boardFaceXMm;
-  const boardW = board?.dims.widthMm ?? 244;
-  const boardH = board?.dims.heightMm ?? 305;
-  const cable = (points, r, material) => tube(g, points, r, material);
-  const connector = (size, pos, material = M.black()) => box(g, size, pos, material, '', true);
-  // Brida/peine: agrupa la funda en un punto de la ruta ordenada.
-  const tie = pos => box(g, [16, 16, 10], pos, M.dark());
-  // Pasacables de la bandeja (coinciden con los de makeCase).
-  const grommetZ = 58;
-  const grommetY = i => 170 + i * 110;
-
-  if (psu && board) {
-    // ATX 24 pines: sockets de la fuente -> bajo el cubrefuente -> pasacables
-    // central pegado a la bandeja -> borde frontal de la placa, sin flotar.
-    const targetY = L.boardBottomMm + boardH * .52;
-    const targetZ = L.boardRearZMmm + boardW - 14;
-    for (let i = 0; i < (detail === 'baja' ? 2 : 4); i++) {
-      const off = (i - 1.5) * 7;
-      cable([
-        [trayX - 40 + off, psuTopY - 22, psuFrontZ + 4],
-        [trayX - 22 + off, L.shroudTopMm + 14, psuFrontZ + 38],
-        [trayX - 10 + off, grommetY(1) - 40, grommetZ - 6],
-        [trayX - 12 + off, grommetY(1) + 30, grommetZ],
-        [boardX - 26, targetY + 34 + off * .6, targetZ + 26],
-        [boardX - 16, targetY + off * .7, targetZ],
-      ], 3.7, i % 2 ? M.cableAccent() : M.cable());
-    }
-    connector([18, 52, 14], [boardX - 12, targetY, targetZ]);
-    connector([20, 16, 12], [trayX - 40, psuTopY - 22, psuFrontZ + 2]);
-    if (detail !== 'baja') {
-      tie([trayX - 14, grommetY(1) - 6, grommetZ - 2]);
-      for (let i = 0; i < 3; i++) box(g, [30, 6, 16], [boardX - 32, targetY + 40 + i * 24, targetZ + 28 - i * 4], M.plastic());
-      box(g, [30, 6, 16], [trayX - 16, grommetY(1) - 34, grommetZ - 4], M.plastic());
-    }
-    // EPS CPU 8 pines: pegado a la esquina trasera de la bandeja hasta arriba.
-    cable([
-      [trayX - 56, psuTopY - 30, psuFrontZ + 2],
-      [trayX - 6, L.shroudTopMm + 34, L.rearZMmm + 52],
-      [trayX - 2, L.boardBottomMm + boardH * .55, L.rearZMmm + 44],
-      [trayX - 4, L.boardBottomMm + boardH - 26, L.rearZMmm + 42],
-      [boardX - 14, L.boardBottomMm + boardH - 22, L.boardRearZMmm + 34],
-    ], 3.8, M.cable());
-    connector([16, 18, 22], [boardX - 12, L.boardBottomMm + boardH - 22, L.boardRearZMmm + 34]);
-    connector([20, 14, 12], [trayX - 56, psuTopY - 30, psuFrontZ]);
-  }
-  if (psu && gpu && gpu.powerConnectors?.length) {
-    // PCIe / 16 pines: un mazo por conector documentado; sale del
-    // cubrefuente, sube casi vertical y entra recto sin cruzar la gráfica.
-    const gpuH = gpu.dims.heightMm ?? 125;
-    const connX = boardX - gpuH + 38;
-    const connY = L.gpuSlotYMm + 18;
-    const conns = gpuPowerPorts(gpu, L);
-    conns.forEach((conn, i) => {
-      const connZ = conn.centerMm[2];
-      const wide = conn.kind === '16-pin';
-      cable([
-        [trayX - 72 + i * 18, psuTopY - 22, psuFrontZ + 4],
-        [connX - 8 + i * 6, L.shroudTopMm + 12, psuFrontZ + 34],
-        [connX - 5 + i * 5, L.shroudTopMm + 15, connZ + 30],
-        [connX - 2 + i * 4, L.shroudTopMm + 80, connZ + 14],
-        [connX + i * 3, connY + 46, connZ + 5],
-        [connX - 4, connY + 12, connZ],
-      ], wide ? 4.4 : 3.8, M.cable());
-      cable([
-        [trayX - 64 + i * 18, psuTopY - 32, psuFrontZ + 2],
-        [connX + 5 + i * 5, L.shroudTopMm + 9, psuFrontZ + 28],
-        [connX + 7 + i * 4, L.shroudTopMm + 11, connZ + 26],
-        [connX + 8 + i * 3, L.shroudTopMm + 74, connZ + 11],
-        [connX + 8 + i * 3, connY + 42, connZ + 5],
-        [connX + 4, connY + 12, connZ + 4],
-      ], 2.8, M.cableAccent());
-      connector([22, 17, wide ? 34 : 24], [connX, connY + 8, connZ]);
-      connector([20, 16, 12], [trayX - 72 + i * 18, psuTopY - 22, psuFrontZ + 2]);
-      if (detail !== 'baja') {
-        tie([connX + 3 + i * 4, L.shroudTopMm + 58, connZ + 15]);
-        box(g, [26, 6, wide ? 32 : 22], [connX + 3 + i * 3, connY + 36, connZ + 4], M.plastic()); // peine
-        box(g, [26, 6, wide ? 32 : 22], [connX + 3 + i * 3, L.shroudTopMm + 86, connZ + 12], M.plastic());
-      }
-    });
-  }
-  if (psu && ssd && (ssd.kind === 'sata25' || ssd.kind === 'sata35')) {
-    const cz = L.frontZMmm - 96, cy = L.shroudTopMm + 24;
-    cable([[trayX - 52, psuTopY - 30, psuFrontZ + 2],
-      [trayX - 26, L.shroudTopMm + 12, cz - 76],
-      [trayX - 18, cy - 4, cz - 52], [34, cy, cz - 44]], 3.8, M.cable()); // alimentación SATA
-    if (board) cable([[boardX - 10, L.boardBottomMm + 34, L.boardRearZMmm + boardW - 30],
-      [trayX - 22, L.boardBottomMm + 30, cz - 104],
-      [trayX - 16, cy + 4, cz - 58], [18, cy + 8, cz - 44]], 2.8, M.cableAccent()); // datos SATA
-    connector([34, 10, 12], [26, cy, cz - 46]);
-  }
-  if (board) {
-    // Frontal de la caja: mazo fino pegado al borde frontal de la bandeja.
-    for (let i = 0; i < (detail === 'baja' ? 2 : 4); i++) {
-      cable([
-        [-L.shell.widthMm * .18 + i * 16, L.shell.heightMm - 14, L.frontZMmm - 54],
-        [trayX - 24, L.shell.heightMm - 64 - i * 8, L.frontZMmm - 58],
-        [trayX - 16, grommetY(2) + 20 - i * 8, grommetZ + 16],
-        [trayX - 14, grommetY(0) + 30 - i * 8, grommetZ + 6],
-        [boardX - 12, L.boardBottomMm + 26 + i * 12, L.boardRearZMmm + boardW - 44],
-      ], 2, M.cable());
-    }
-    // Ventilador trasero y frontales a cabeceras, por los bordes.
-    cable([[16, L.shell.heightMm - 104, L.rearZMmm + 46],
-      [trayX - 14, L.shell.heightMm - 84, L.rearZMmm + 60],
-      [boardX - 10, L.boardBottomMm + boardH - 48, L.boardRearZMmm + 58]], 2.2, M.cable());
-    cable([[8, 196, L.frontZMmm - 48],
-      [trayX - 18, 176, L.frontZMmm - 78],
-      [trayX - 12, grommetY(0) - 18, grommetZ],
-      [boardX - 10, L.boardBottomMm + 58, L.boardRearZMmm + boardW - 62]], 2.2, M.cable());
-  }
-  if (board && cooler?.kind === 'aio') {
-    // Cable de bomba/ventiladores del AIO a la cabecera CPU_FAN, corto y pegado.
-    cable([[boardX - 62, L.cpu.yMm + 30, L.cpu.zMm + 26],
-      [boardX - 36, L.cpu.yMm + 58, L.cpu.zMm + 46],
-      [boardX - 12, L.boardBottomMm + boardH - 34, L.cpu.zMm + 60]], 2.4, M.cable());
+  for (const route of cableRoutes(model, layout)) {
+    tubePoints(g, route.pointsMm, route.radiusMm,
+      route.material === 'accent' ? M.cableAccent() : M.cable(), detail);
+    if (detail === 'baja') continue;
+    for (const conn of route.connectors) connectorMesh(g, conn, route.radiusMm);
+    for (const support of route.supports) supportMesh(g, support, route);
   }
   g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true};
-  // No interactivo: antes cada cable etiquetaba como «fuente» y un clic
-  // sobre un cable ATX seleccionaba la fuente en vez de la pieza detrás.
+  // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   g.traverse(o => { o.raycast = () => {}; });
   return g;
 }

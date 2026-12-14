@@ -1,0 +1,131 @@
+// No-intersección del cableado: cableRoutes (adapter.js) es la misma
+// geometría que dibuja components.js; aquí se muestrea cada ruta y se
+// comprueba que no atraviesa gráfica, RAM, placa, cristal, paneles ni
+// ventiladores, que nace/muere en conectores y que va apoyada/guiada.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  selectionToModel, layoutFor, fanPlacements, fanObstacleBoxes,
+  cableRoutes, shroudSlots,
+} from '../public/builder3d/adapter.js';
+
+const part = (id, type, model, spec) => ({ id, type, model, spec });
+function modelFor({ form = 'ATX', gpu, cooler, ramModules = 2, ramH = 44, ssd = 'NVMe 2280', modular = 'modular' }) {
+  const parts = {
+    cpu: part('c', 'cpu', 'CPU AM5', { socket: 'AM5' }),
+    gpu: gpu ? part('g', 'gpu', gpu.model ?? 'GPU', gpu.spec) : null,
+    board: part('b', 'board', 'Placa', { form, socket: 'AM5', memory: 'DDR5', dimmSlots: 4, sataPorts: 4 }),
+    ram: part('r', 'ram', 'RAM RGB', { memory: 'DDR5', moduleCount: ramModules, heightMm: ramH, capacityGb: 32 }),
+    ssd: part('s', 'ssd', 'SSD', { storage: ssd, capacity: '1 TB' }),
+    psu: part('p', 'psu', 'Fuente', { watts: 750, form: 'ATX', length: 140, modular }),
+    case: part('k', 'case', 'Caja Mesh', { forms: ['ATX', 'mATX', 'Mini-ITX'], maxGpu: 405, maxCooler: 170, radiatorMounts: { front: [240, 360], top: [240, 360] } }),
+    cooler: part('h', 'cooler', 'Cooler', cooler),
+  };
+  const selection = Object.fromEntries(Object.keys(parts).map(k => [k, parts[k] ? k : '-']));
+  return selectionToModel(selection, id => parts[id]);
+}
+const GPUS = [
+  { spec: { length: 249, height: 126, thickness: 50.6, connector: '16-pin' } },
+  { spec: { length: 330, height: 140, thickness: 62, connector: '2x8-pin' } },
+  { spec: { length: 200, height: 110, thickness: 40, connector: '8-pin' } },
+  { spec: { length: 405, height: 150, thickness: 70, connector: '3x8-pin' } },
+  null,
+];
+const COOLERS = [
+  { height: 158 },
+  { radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+  { radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+];
+const distToBox = (p, b) => Math.hypot(
+  Math.max(b.minMm[0] - p[0], 0, p[0] - b.maxMm[0]),
+  Math.max(b.minMm[1] - p[1], 0, p[1] - b.maxMm[1]),
+  Math.max(b.minMm[2] - p[2], 0, p[2] - b.maxMm[2]));
+
+function checkModel(model, label) {
+  const L = layoutFor(model);
+  const routes = cableRoutes(model, L);
+  assert.ok(routes.length >= 8, label + ': rutas presentes');
+  const obstacles = fanObstacleBoxes(model, L).filter(b => b.id !== 'psu-shroud');
+  const fans = fanPlacements(model, L).map(f => ({
+    id: 'fan:' + f.id, owner: f.owner, minMm: f.minMm, maxMm: f.maxMm,
+  }));
+  const slots = shroudSlots(model, L);
+  for (const route of routes) {
+    const pts = route.pointsMm;
+    assert.ok(pts.length > 4, `${label} ${route.id}: ruta densificada`);
+    // Longitud de arco para eximir la zona de inserción en conectores.
+    const arc = [0];
+    for (let i = 1; i < pts.length; i++)
+      arc.push(arc[i - 1] + Math.hypot(...pts[i].map((v, j) => v - pts[i - 1][j])));
+    const total = arc[arc.length - 1];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      // Dentro de la envolvente ilustrativa (sin salir por el cristal).
+      assert.ok(p[0] - route.radiusMm > -L.shell.widthMm / 2 + 6,
+        `${label} ${route.id}: toca el cristal en ${p.map(v => Math.round(v))}`);
+      assert.ok(p[1] + route.radiusMm < L.shell.heightMm - 4, `${label} ${route.id}: toca la tapa`);
+      if (arc[i] < 34 || total - arc[i] < 34) continue; // inserción en conector
+      for (const b of [...obstacles, ...fans]) {
+        // El cable de un ventilador nace en su marco; la bomba/torre
+        // comparten zona con su ventilador. El resto debe librar todo.
+        if (b.id.startsWith('fan:') && (
+          (route.id === 'fan-rear' && b.id === 'fan:case-rear') ||
+          (route.id.startsWith('fan-front') && b.id.startsWith('fan:case-front')) ||
+          (route.id === 'aio-fans' && b.id.startsWith('fan:aio-')) ||
+          (route.id === 'cooler-fan' && b.id.startsWith('fan:cooler-')) ||
+          (route.id === 'aio-pump' && b.id.startsWith('fan:cooler-')))) continue;
+        const d = distToBox(p, b);
+        assert.ok(d >= route.radiusMm - 0.6,
+          `${label} ${route.id} atraviesa ${b.id} en ${p.map(v => Math.round(v))} (dist ${d.toFixed(1)} < r ${route.radiusMm})`);
+      }
+      // Cruce del plano del cubrefuente solo por sus ranuras.
+      if (i > 0) {
+        const q = pts[i - 1];
+        if ((q[1] - L.shroudTopMm) * (p[1] - L.shroudTopMm) < 0) {
+          const t = (L.shroudTopMm - q[1]) / (p[1] - q[1]);
+          const x = q[0] + (p[0] - q[0]) * t, z = q[2] + (p[2] - q[2]) * t;
+          assert.ok(slots.some(s => Math.abs(x - s.centerXMm) <= s.sizeXMm / 2 &&
+            Math.abs(z - s.centerZMmm) <= s.sizeZMmm / 2),
+            `${label} ${route.id} cruza el cubrefuente fuera de ranura en x=${Math.round(x)} z=${Math.round(z)}`);
+        }
+      }
+    }
+  }
+  return routes;
+}
+
+test('cableado sin intersecciones en la matriz de formatos', () => {
+  let combos = 0;
+  for (const form of ['ATX', 'mATX', 'Mini-ITX'])
+    for (const gpu of GPUS)
+      for (const cooler of COOLERS) {
+        checkModel(modelFor({ form, gpu, cooler }), `${form}/${gpu?.spec.connector ?? 'sin-gpu'}/${cooler.radiatorClass ?? 'aire'}`);
+        combos++;
+      }
+  assert.equal(combos, 45);
+});
+
+test('cableado SATA, fuente no modular y RAM de 4 módulos', () => {
+  checkModel(modelFor({ gpu: GPUS[0], cooler: COOLERS[0], ssd: 'SATA 2.5' }), 'sata25');
+  checkModel(modelFor({ gpu: GPUS[1], cooler: COOLERS[2], ssd: 'SATA 3.5', ramModules: 4, ramH: 52 }), 'sata35-ram4');
+  checkModel(modelFor({ gpu: GPUS[2], cooler: COOLERS[1], modular: 'no modular' }), 'no-modular');
+});
+
+test('cada cable principal tiene conectores en ambos extremos y apoyos', () => {
+  const model = modelFor({ gpu: GPUS[1], cooler: COOLERS[2], ssd: 'SATA 2.5' });
+  const routes = cableRoutes(model, layoutFor(model));
+  const byId = id => routes.find(r => r.id === id);
+  for (const id of ['atx24-0', 'eps', 'gpu-power-0-0', 'gpu-power-1-0', 'sata-power', 'sata-data',
+    'front-panel-0', 'fan-rear', 'fan-front-0', 'aio-pump', 'aio-fans']) {
+    const r = byId(id);
+    assert.ok(r, id + ' existe');
+    assert.ok(r.connectors.length >= 2, id + ' conector en ambos extremos');
+    assert.ok(r.supports.length >= 1, id + ' con clip/brida/peine');
+  }
+  // Caída natural: el vano diagonal PCIe cuelga bajo la cuerda recta.
+  const pcie = byId('gpu-power-0-0').pointsMm;
+  const mid = pcie[Math.floor(pcie.length * .72)];
+  const a = pcie[Math.floor(pcie.length * .55)], b = pcie[pcie.length - 1];
+  const chordY = a[1] + (b[1] - a[1]) * (mid[2] - a[2]) / (b[2] - a[2]);
+  assert.ok(mid[1] < chordY + 30, 'vano PCIe con caída, no tenso ni flotante');
+});
