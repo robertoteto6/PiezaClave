@@ -4,6 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
+import { fanPlacements } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -294,6 +295,11 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   cyl(rotor, radiusMm * .2, depth * .92, [0, 0, 1], accent, [Math.PI / 2, 0, 0], 24);
   const cap = cyl(rotor, radiusMm * .11, depth * .96, [0, 0, 2], glow, [Math.PI / 2, 0, 0], 20);
   cap.raycast = () => {};
+  // Aro del buje y borde interior del marco: se lee como ventilador real
+  // (buje, difusor y marco) también en ángulo cerrado tras el cristal.
+  const hubRing = new THREE.Mesh(sharedGeo(`hub${radiusMm}`,
+    () => new THREE.TorusGeometry(r * .3, r * .028, 6, 32)), accent);
+  hubRing.position.z = mm(depth) / 2 - .001; hubRing.raycast = () => {}; rotor.add(hubRing);
   const blades = detail === 'baja' ? 7 : 9;
   for (let i = 0; i < blades; i++) {
     const pivot = new THREE.Group(); pivot.rotation.z = i / blades * Math.PI * 2;
@@ -308,6 +314,20 @@ function placeFan(group, radiusMm, posMm, rot = [0, 0, 0], accent, glow, detail,
   const f = fan(radiusMm, accent, glow, detail, opts);
   f.position.set(...posMm.map(mm)); f.rotation.set(...rot); group.add(f); return f;
 }
+// Dibuja un ventilador en la posición calculada por fanPlacements
+// (adapter.js): la misma que comprueba el test de no-intersección, para
+// que lo dibujado y lo comprobado no puedan divergir.
+function placePlacement(group, placement, accent, glow, detail, opts = {}) {
+  const rot = opts.rot ?? (placement.axis === 'y' ? [Math.PI / 2, 0, 0]
+    : placement.axis === 'x' ? [0, Math.PI / 2, 0] : [0, 0, 0]);
+  const f = placeFan(group, placement.radiusMm, placement.centerMm, rot, accent, glow, detail,
+    { framed: placement.framed, depthMm: placement.depthMm, ...opts, rot: undefined });
+  f.name = 'fan:' + placement.id;
+  f.userData.fanBoundsMm = { minMm: placement.minMm, maxMm: placement.maxMm };
+  return f;
+}
+const placementsFor = (model, L, prefix) =>
+  fanPlacements(model, L).filter(p => p.id.startsWith(prefix));
 
 function makeCase(params, L, model, detail) {
   const g = new THREE.Group();
@@ -410,14 +430,13 @@ function makeCase(params, L, model, detail) {
     box(g, [10, 48, 14], [L.trayXMm - 4, 170 + i * 110, 58], M.plastic());
     box(g, [11, 6, 16], [L.trayXMm - 4, 170 + i * 110, 58], M.cable());
   }
-  // Ventiladores genéricos (no documentados): frontales + trasero 120 mm.
-  const frontFans = H >= 470 ? 3 : 2;
+  // Ventiladores genéricos (no documentados): frontales + trasero, en las
+  // posiciones con holgura de fanPlacements (sin tocar tapa, cubrefuente,
+  // gráfica ni bloque E/S; el AIO frontal sustituye a los frontales).
   const bladeTone = params.colorName === 'white' ? 0xe2e8ee : 0xb9c9d6;
-  for (let i = 0; i < frontFans; i++)
-    placeFan(g, 56, [0, 178 + i * 130, D / 2 - 22], [0, 0, 0], M.accent(params), M.glowCyan(), detail,
-      {bladeColor: bladeTone});
-  placeFan(g, 53, [10, H - 110, -D / 2 + 34], [0, 0, Math.PI], M.accent(params), M.glowCyan(), detail,
-    {bladeColor: bladeTone});
+  for (const placement of placementsFor(model, L, 'case-'))
+    placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
+      { bladeColor: bladeTone, rot: placement.id === 'case-rear' ? [0, 0, Math.PI] : undefined });
   return tag(g, params, [-W / 2, H + 10, D * .32]);
 }
 
@@ -576,10 +595,8 @@ function makeGpu(params, L, model, detail) {
   }
   // Ventiladores sin marco, encastrados en la carcasa (número según
   // nombre comercial o estimación etiquetada en el adaptador).
-  const fans = params.fansIllustrative ?? 2;
-  const fanR = Math.min(48, height * .37, len / (fans * 2.12));
-  for (let i = 0; i < fans; i++) {
-    const z = rearZ + len * (i + .5) / fans;
+  for (const placement of placementsFor(model, L, 'gpu-')) {
+    const fanR = placement.radiusMm, z = placement.centerMm[2];
     cyl(g, fanR * 1.12, 6, [cx, topY - thick - 3, z], M.black(), [0, 0, 0], 36);
     const shroudRing = new THREE.Mesh(sharedGeo('gpuRing' + Math.round(fanR),
       () => new THREE.TorusGeometry(mm(fanR * 1.08), mm(2.6), 6, 40)),
@@ -587,9 +604,8 @@ function makeGpu(params, L, model, detail) {
     shroudRing.rotation.x = Math.PI / 2;
     shroudRing.position.set(mm(cx), mm(topY - thick - 6), mm(z));
     shroudRing.castShadow = true; g.add(shroudRing);
-    placeFan(g, fanR, [cx, topY - thick - 9, z], [Math.PI / 2, 0, 0],
-      M.accent(params), M.glowCyan(), detail,
-      {framed: false, depthMm: Math.min(20, thick * .42), bladeColor: white ? 0xd6dce2 : 0x232a31});
+    placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
+      { bladeColor: white ? 0xd6dce2 : 0x232a31 });
   }
   // Bracket I/O trasero ventilado con puertos genéricos DP/HDMI.
   box(g, [height * .82, 104, 8], [cx, topY - 44, rearZ - 5], M.silver(), '', true);
@@ -673,9 +689,8 @@ function makeCooler(params, L, model, detail) {
     const width = params.dims.widthMm ?? 120;
     const thick = params.dims.thicknessMm ?? 27;
     const fanThick = params.dims.fanThicknessMm ?? 25;
-    const mounts = model.parts.case?.radiatorMounts;
     const size = params.radiatorClass;
-    const top = !mounts || mounts.top?.includes(size);
+    const top = L.aioMount !== 'front';
     // Bloque bomba: base, tapa circular/pantalla si el nombre la declara.
     box(g, [34, 76, 76], [bx - 30, cy, cz], M.plastic(), '', true);
     cyl(g, 30, 20, [bx - 54, cy, cz], white ? M.whitePlastic() : M.brushedDark(), [0, 0, Math.PI / 2], 32);
@@ -706,29 +721,25 @@ function makeCooler(params, L, model, detail) {
         for (const s of [-1, 1]) box(g, [width, 20, thick + 6], [center[0], center[1] + s * (len / 2 - 10), center[2]], M.black(), '', true);
       }
     };
+    // Radiador y ventiladores en la posición con holgura calculada:
+    // superior desplazado hacia el cristal (libra RAM y trasero),
+    // frontal con fondo libre tras la gráfica y sobre el cubrefuente.
+    const placements = placementsFor(model, L, 'aio-');
+    const rad = placements[0].radiator;
+    radiator(rad.centerMm, rad.horizontal);
+    for (const placement of placements)
+      placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
+        { bladeColor: white ? 0xd6dce2 : 0x232a31 });
+    radCenter = rad.centerMm;
     if (top) {
-      const y = L.shell.heightMm - 34 - (thick + fanThick) / 2;
-      const z = Math.min(L.frontZMmm - len / 2 - 24, cz + len / 2 - 60);
-      radiator([0, y + fanThick / 2, z], true);
-      for (let i = 0; i < params.fans; i++)
-        placeFan(g, params.fanSizeMm / 2 - 6, [0, y - thick / 2, z - len / 2 + len * (i + .5) / params.fans],
-          [Math.PI / 2, 0, 0], M.accent(params), M.glowCyan(), detail,
-          {depthMm: fanThick, bladeColor: white ? 0xd6dce2 : 0x232a31});
-      radCenter = [0, y, z];
-      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 92, cy + 88, cz + 84], [-52, y - 22, z - len / 4]], 9, M.cable());
-      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 78, cy + 74, cz + 116], [-14, y - 22, z - len / 4 + 40]], 9, M.cableAccent());
-      for (const dx of [-52, -14]) { cyl(g, 8, 22, [dx, y - 10, z - len / 4 + (dx > -30 ? 40 : 0)], M.brushedDark(), [0, 0, 0], 14); cyl(g, 9.5, 5, [dx, y - 18, z - len / 4 + (dx > -30 ? 40 : 0)], M.nickel(), [0, 0, 0], 14); }
+      const [x, y, z] = radCenter;
+      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 92, cy + 88, cz + 84], [x - 20, y - 34, z - len / 4]], 9, M.cable());
+      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 78, cy + 74, cz + 116], [x + 18, y - 34, z - len / 4 + 40]], 9, M.cableAccent());
+      for (const dx of [-20, 18]) { cyl(g, 8, 22, [x + dx, y - 22, z - len / 4 + (dx > 0 ? 40 : 0)], M.brushedDark(), [0, 0, 0], 14); cyl(g, 9.5, 5, [x + dx, y - 30, z - len / 4 + (dx > 0 ? 40 : 0)], M.nickel(), [0, 0, 0], 14); }
     } else {
-      const z = L.frontZMmm - 52 - (thick + fanThick) / 2;
-      const y = Math.min(L.shell.heightMm - len / 2 - 30, cy + 30);
-      radiator([0, y, z + fanThick / 2], false);
-      for (let i = 0; i < params.fans; i++)
-        placeFan(g, params.fanSizeMm / 2 - 6, [0, y - len / 2 + len * (i + .5) / params.fans, z - thick / 2],
-          [0, 0, 0], M.accent(params), M.glowCyan(), detail,
-          {depthMm: fanThick, bladeColor: white ? 0xd6dce2 : 0x232a31});
-      radCenter = [0, y, z];
-      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 84, cy + 74, cz + 124], [-26, y + len / 4, z - 18]], 8.5, M.cable());
-      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 68, cy + 62, cz + 154], [10, y + len / 4 - 38, z - 18]], 8.5, M.cableAccent());
+      const [, y, z] = radCenter;
+      tube(g, [[bx - 44, cy + 34, cz + 18], [bx - 84, cy + 74, cz + 124], [-26, y + len / 4, z - 30]], 8.5, M.cable());
+      tube(g, [[bx - 40, cy + 30, cz + 34], [bx - 68, cy + 62, cz + 154], [10, y + len / 4 - 38, z - 30]], 8.5, M.cableAccent());
     }
     return tag(g, params, [radCenter[0] - width / 2, radCenter[1] + 32, radCenter[2]]);
   }
@@ -738,33 +749,40 @@ function makeCooler(params, L, model, detail) {
     const cx = bx - height / 2 - 6;
     finStack(g, [height * .62, 96, 96], [cx + height * .14, cy, cz], detail === 'baja' ? 7 : 13, 'y', M.silver());
     box(g, [10, 104, 104], [bx - 14, cy, cz], M.copper(), '', true);
-    placeFan(g, 46, [cx - height * .24, cy, cz], [0, Math.PI / 2, 0], M.accent(params), M.glowCyan(), detail,
-      {depthMm: 16, bladeColor: white ? 0xd6dce2 : 0x232a31});
+    for (const placement of placementsFor(model, L, 'cooler-low'))
+      placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
+        { bladeColor: white ? 0xd6dce2 : 0x232a31 });
     for (const dz of [-30, 30]) heatpipe(g, [[bx - 18, cy - 34, cz + dz], [cx, cy - 42, cz + dz], [cx - 8, cy, cz + dz]], 3);
     return tag(g, params, [cx - height / 2, cy + 66, cz]);
   }
   // Torre: aletas densas, placas laterales, heatpipes con tapas, ventilador
-  // frontal con clips y tapa superior. Altura documentada hacia el cristal.
-  const finDepth = 94, finHeight = Math.min(152, Math.max(94, height * .92));
+  // con clips y tapa superior. Altura documentada hacia el cristal. Fondo
+  // de aletas, posición y lado del ventilador vienen de fanPlacements:
+  // libran RAM y gráfica en cualquier formato de placa (antes el marco
+  // atravesaba la gráfica en mATX/Mini-ITX).
+  const placement = placementsFor(model, L, 'cooler-tower')[0];
+  const finDepth = placement.finDepthMm, finHeight = placement.finHeightMm;
+  const towerZ = placement.towerZMmm;
   const cx = bx - height / 2 - 8;
   const fins = detail === 'baja' ? 9 : 19;
-  finStack(g, [height * .8, finHeight, finDepth], [cx, cy, cz], fins, 'z',
+  finStack(g, [height * .8, finHeight, finDepth], [cx, cy, towerZ], fins, 'z',
     white ? M.silver() : M.brushedDark());
-  for (const s of [-1, 1]) box(g, [height * .84, finHeight, 4], [cx, cy, cz + s * (finDepth / 2 + 2)],
+  for (const s of [-1, 1]) box(g, [height * .84, finHeight, 4], [cx, cy, towerZ + s * (finDepth / 2 + 2)],
     white ? M.whitePlastic() : M.dark(), '', true);
-  box(g, [height * .86, 13, finDepth + 8], [cx, cy + finHeight / 2 + 7, cz],
+  box(g, [height * .86, 13, finDepth + 8], [cx, cy + finHeight / 2 + 7, towerZ],
     white ? M.whitePlastic() : M.brushedDark(), '', true);
-  box(g, [height * .6, 4, 20], [cx, cy + finHeight / 2 + 15, cz],
+  box(g, [height * .6, 4, 20], [cx, cy + finHeight / 2 + 15, towerZ],
     rgb ? M.glowCyan() : M.accent(params)).raycast = () => {};
-  labelPlane(g, 'AIR', height + ' mm', 58, [cx - height * .44, cy + finHeight * .28, cz + finDepth / 2 + 5], 0);
-  placeFan(g, Math.min(58, finHeight / 2 - 7), [cx, cy, cz + finDepth / 2 + 17], [0, 0, 0],
-    M.accent(params), M.glowCyan(), detail, {depthMm: 25, bladeColor: white ? 0xd6dce2 : 0x232a31});
+  labelPlane(g, 'AIR', height + ' mm', 58, [cx - height * .44, cy + finHeight * .28, towerZ + finDepth / 2 + 5], 0);
+  placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
+    { bladeColor: white ? 0xd6dce2 : 0x232a31 });
   for (const dy of [-finHeight * .32, finHeight * .32])
-    cyl(g, 2.2, finDepth + 30, [cx - height * .3, cy + dy, cz + 8], M.nickel(), [Math.PI / 2, 0, 0], 8);
+    cyl(g, 2.2, finDepth + 30, [cx - height * .3, cy + dy, towerZ + 8], M.nickel(), [Math.PI / 2, 0, 0], 8);
   for (const dz of [-32, -11, 11, 32]) {
+    const pipeZ = towerZ + dz * finDepth / 94;
     heatpipe(g, [[bx - 20, cy - finHeight / 2 - 2, cz + dz], [bx - 34, cy - 10, cz + dz],
-      [cx + height * .18, cy + finHeight / 2 - 6, cz + dz]], 3.4);
-    cyl(g, 5, 11, [cx + height * .18, cy + finHeight / 2 + 12, cz + dz], M.copper(), [0, 0, 0], 12);
+      [cx + height * .18, cy + finHeight / 2 - 6, pipeZ]], 3.4);
+    cyl(g, 5, 11, [cx + height * .18, cy + finHeight / 2 + 12, pipeZ], M.copper(), [0, 0, 0], 12);
   }
   box(g, [34, 13, 56], [bx - 18, cy - finHeight / 2 - 5, cz], M.copper(), '', true);
   box(g, [16, 70, 70], [bx - 10, cy, cz], M.plastic());
@@ -781,9 +799,10 @@ function makePsu(params, L, model, detail) {
   const white = params.colorName === 'white';
   box(g, [width, height, len], [cx, 16 + height / 2, cz],
     white ? M.whitePlastic() : M.dark(), '', true);
-  // Ventilador superior tras rejilla concéntrica + radios.
-  placeFan(g, Math.min(44, width / 2 - 20), [cx, 16 + height - 4, cz], [Math.PI / 2, 0, 0],
-    M.accent(params), M.glowCyan(), detail, {framed: false, depthMm: 16});
+  // Ventilador superior tras rejilla concéntrica + radios, dentro de la
+  // carcasa (antes sobresalía sobre la tapa de la fuente).
+  for (const placement of placementsFor(model, L, 'psu'))
+    placePlacement(g, placement, M.accent(params), M.glowCyan(), detail);
   if (detail !== 'baja') {
     for (const rMm of [18, 30, 42, 54]) {
       if (rMm > width / 2 - 8) continue;
