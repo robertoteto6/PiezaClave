@@ -4,22 +4,22 @@
    Identidad del logo (public/logo.svg): cian #00d4ff -> azul #00b0ff ->
    naranja #ff7a1a sobre tinta #06111d. Degradado solo en acentos/activos;
    texto siempre sobre fondos con contraste accesible. */
-.b3d-stage{position:relative;height:min(62vh,560px);min-height:340px;border:1px solid #1d4b63;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 82% 0,#00b0ff1f,transparent),radial-gradient(ellipse 70% 55% at 8% 100%,#ff7a1a14,transparent),radial-gradient(ellipse 95% 85% at 50% 28%,#10222f,#06111d 78%);touch-action:none}
+.b3d-stage{position:relative;height:min(62vh,560px);min-height:340px;border:1px solid #22313d;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 90% 80% at 50% 22%,#18222b,#0b1016 78%);touch-action:none}
 .b3d-stage:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
 .b3d-stage canvas{display:block;width:100%;height:100%}
 .b3d-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .b3d-label-chip{position:absolute;left:0;top:0;pointer-events:auto;padding:3px 9px;border:1px solid #ffffff2b;border-radius:999px;background:#06111dd9;color:#d9f3ff;font:600 .72rem/1.25 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,border-color .15s ease}
-.b3d-label-chip.missing{opacity:.55;border-style:dashed}
 .b3d-label-chip:hover{border-color:#00d4ff88;background:#0a2233d9}
 .b3d-label-chip.active{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);border-color:transparent;color:#06111d;font-weight:800}
 .b3d-tooltip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;padding:5px 9px;border:1px solid #1d6f8f;border-radius:8px;background:#06111df2;color:#eaf7ff;font-size:.78rem;max-width:260px}
-.b3d-hint{position:absolute;left:12px;bottom:10px;margin:0;padding:4px 10px;border-radius:999px;background:#06111d99;color:#a9c9d8;font-size:.74rem;pointer-events:none}
+.b3d-hint{position:absolute;left:12px;bottom:10px;margin:0;padding:4px 10px;border-radius:999px;background:#0b101699;color:#9db4c2;font-size:.74rem;pointer-events:none;transition:opacity .6s ease}
+.b3d-hint-done{opacity:0}
 .b3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#d9f3ff;font-weight:650;background:#06111d80}
 /* Toolbar agrupada: vistas / acciones / ajustes */
-.b3d-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:10px}
-.b3d-group{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;border:1px solid #1d3d4f;border-radius:12px;background:#081826}
+.b3d-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-top:10px}
+.b3d-group{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:4px 6px;border:1px solid #1c2b36;border-radius:999px;background:#0d151d}
 .b3d-group-label{flex:none;margin-right:2px;color:#7fb8cc;font:700 .66rem/1 Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
-.b3d-btn{min-height:36px;padding:7px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#cfe6f2;font:620 .8rem/1.15 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.b3d-btn{min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#cfe6f2;font:620 .8rem/1.15 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .b3d-btn:hover{background:#0e2a3d;color:#ffffff}
 .b3d-btn.active{background:linear-gradient(90deg,#00d4ff,#00b0ff);color:#06111d;font-weight:800}
 .b3d-btn:focus-visible,.b3d-chip:focus-visible,.b3d-label-chip:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
@@ -29,12 +29,12 @@
 .b3d-slider select:focus-visible,.b3d-slider input[type=range]:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
 /* Chips de componentes: discretos, activo claro */
 .b3d-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.b3d-chip{min-height:34px;padding:6px 12px;border:1px solid #24506a;border-radius:999px;background:#08182666;color:#c3dcea;font:600 .78rem/1.15 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.b3d-chip{min-height:32px;padding:5px 11px;border:1px solid #223a49;border-radius:999px;background:#08182666;color:#c3dcea;font:600 .78rem/1.15 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .b3d-chip:hover{border-color:#00b0ff;color:#ffffff}
 .b3d-chip.active{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);border-color:transparent;color:#06111d;font-weight:800}
 .b3d-chip.missing{opacity:.5;border-style:dashed}
 /* Panel de información discreto */
-.b3d-info{margin-top:10px;padding:10px 14px;border:1px solid #1d3d4f;border-left:3px solid #00b0ff;border-radius:10px;background:#081826;color:#cfe6f2;font-size:.86rem;line-height:1.5}
+.b3d-info{margin-top:10px;padding:9px 13px;border:1px solid #1c2b36;border-left:3px solid #00b0ff;border-radius:10px;background:#081826;color:#cfe6f2;font-size:.86rem;line-height:1.5}
 .b3d-info[data-empty="true"]{border-left-color:#24506a;color:#8fb4c6}
 .b3d-info p{margin:3px 0}
 .b3d-info-title{font-size:.95rem;color:#f2f5f8}
@@ -51,7 +51,9 @@
 #builder3d-panel:fullscreen{overflow:auto;padding:18px;background:#06111d}
 #builder3d-panel:fullscreen .b3d-stage{height:min(72vh,760px)}
 @media(max-width:760px){
-  .b3d-stage{height:min(56vh,480px);min-height:300px;border-radius:12px}
+  .b3d-stage{height:min(52vh,460px);min-height:290px;border-radius:12px}
+  .b3d-group-label{display:none}
+  .b3d-slider input[type=range]{width:68px}
   .b3d-toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .b3d-toolbar::-webkit-scrollbar{display:none}
   .b3d-group{flex:none;flex-wrap:nowrap;scroll-snap-align:start}

@@ -128,14 +128,14 @@ export function createViewer(container, options = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   stage.prepend(renderer.domElement);
   const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
   const glRenderer = glInfo ? String(renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL)) : '';
   const softwareGL = /swiftshader|llvmpipe|software/i.test(glRenderer);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0c1015, 3.2, 6.5);
+  scene.fog = new THREE.Fog(0x0c1015, 4.6, 9);
   const camera = new THREE.PerspectiveCamera(42, 1, .01, 12);
   const target = new THREE.Vector3(0, .26, 0);
   let spherical = new THREE.Spherical(1.02, 1.2, -1.04), pan = new THREE.Vector3();
@@ -169,7 +169,7 @@ export function createViewer(container, options = {}) {
   const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.55, .6, -.65); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
   const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 2.3 : 1.85, 1.8);
-  interior.position.set(-.42, .44, .05); scene.add(interior);
+  interior.position.set(-.4, .5, .16); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .55 : .4);
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
@@ -178,10 +178,10 @@ export function createViewer(container, options = {}) {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d');
     const grad = x.createRadialGradient(128, 128, 10, 128, 128, 128);
-    grad.addColorStop(0, '#232a31'); grad.addColorStop(.55, '#141a20'); grad.addColorStop(1, '#0c1015');
+    grad.addColorStop(0, '#1d232a'); grad.addColorStop(.55, '#11161c'); grad.addColorStop(1, '#0c1015');
     x.fillStyle = grad; x.fillRect(0, 0, 256, 256);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 56),
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(1.18, 48),
       new THREE.MeshStandardMaterial({ map: tex, roughness: .88, metalness: 0, envMapIntensity: .25 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -.02; floor.receiveShadow = true;
     floor.raycast = () => {}; scene.add(floor);
@@ -193,7 +193,7 @@ export function createViewer(container, options = {}) {
     sgrad.addColorStop(1, 'rgba(0,0,0,0)');
     sx.fillStyle = sgrad; sx.fillRect(0, 0, 128, 128);
     const stex = new THREE.CanvasTexture(sc);
-    const contact = new THREE.Mesh(new THREE.PlaneGeometry(.62, .86),
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(.56, .8),
       new THREE.MeshBasicMaterial({ map: stex, transparent: true, depthWrite: false }));
     contact.rotation.x = -Math.PI / 2; contact.position.y = -.018;
     contact.renderOrder = 1; contact.raycast = () => {}; scene.add(contact);
@@ -313,13 +313,24 @@ export function createViewer(container, options = {}) {
   }
   function setRgb(value) {
     prefs.rgb = value; syncToggle('rgb', value);
-    if (!value) for (const material of rgbMaterials) material.color.setHex(0xb9d4e2);
+    if (!value) for (const material of rgbMaterials) material.color.setHex(0x7fdcff);
     dirty = true; notifyPrefs();
   }
   function setQuality(value) {
+    const previousDetail = detailLevel();
     prefs.quality = value; qualitySelect.value = value;
     renderer.shadowMap.enabled = value !== 'baja';
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    // El nivel de detalle forma parte de la geometría: si cambia, se
+    // reconstruyen piezas y cableado conservando cámara y selección.
+    if (model && detailLevel() !== previousDetail) {
+      for (const type of BUILDER3D_CATEGORIES) replaceType(type, false);
+      if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
+      cablesObj = makeCables(layout, model, detailLevel());
+      pc.add(cablesObj);
+      if (selectedType) select(selectedType, { notify: false });
+      refreshDynamics(); layoutParts(performance.now());
+    }
     resize(); dirty = true; notifyPrefs();
   }
 
@@ -365,21 +376,13 @@ export function createViewer(container, options = {}) {
       info.append(locate);
     }
   }
-  // La fuente vive bajo la cubrefuente: al seleccionarla (pieza o hueco
-  // fantasma) se oculta la cubierta y se revela; al cambiar, vuelve.
-  function syncPsuShroud() {
-    const reveal = selectedType === 'psu';
-    parts.get('case')?.traverse(o => { if (o.name === 'psu-shroud') o.visible = !reveal; });
-  }
   function select(type, { notify = true, focus = false } = {}) {
     clearHighlight();
     selectedType = type && parts.has(type) ? type : null;
     selectedObj = selectedType ? parts.get(selectedType) : null;
-    syncPsuShroud();
     for (const [key, button] of Object.entries(chipButtons)) {
       button.classList.toggle('active', key === selectedType);
       button.classList.toggle('missing', !model?.parts[key]);
-      button.setAttribute('aria-label', BUILDER3D_LABELS[key] + (model?.parts[key] ? '' : ' (sin elegir)'));
     }
     if (selectedObj) {
       selectedObj.traverse(o => {
@@ -450,7 +453,6 @@ export function createViewer(container, options = {}) {
       placed.push({ x0: entry.x - entry.cw / 2, x1: entry.x + entry.cw / 2, y0: top, y1: bottom });
       entry.chip.style.transform = `translate(-50%,-130%) translate(${entry.x.toFixed(1)}px,${entry.y.toFixed(1)}px)`;
       entry.chip.classList.toggle('active', selectedObj === entry.obj);
-      entry.chip.classList.toggle('missing', !model?.parts[entry.obj.userData.id]);
     }
   }
 
@@ -553,7 +555,7 @@ export function createViewer(container, options = {}) {
     layout = layoutFor(model);
     // Encuadre según el tamaño de la envolvente, conservando el ángulo.
     const fitRadius = THREE.MathUtils.clamp(
-      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.88, .94, 1.62);
+      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.74, .9, 1.54);
     home.spherical.radius = fitRadius;
     home.target.set(0, layout.shell.heightMm / 2000, 0);
     if (!previous) {
@@ -569,9 +571,7 @@ export function createViewer(container, options = {}) {
     else renderInfo();
     for (const [type, button] of Object.entries(chipButtons)) {
       button.classList.toggle('missing', !model.parts[type]);
-      button.setAttribute('aria-label', BUILDER3D_LABELS[type] + (model.parts[type] ? '' : ' (sin elegir)'));
     }
-    syncPsuShroud();
     // Cableado: se reconstruye si cambia cualquier pieza que conecta.
     if (!previous || layoutChanged || changed.some(type => ['psu', 'gpu', 'board', 'ssd', 'cooler', 'case'].includes(type))) {
       if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
@@ -625,11 +625,8 @@ export function createViewer(container, options = {}) {
       (event.clientX - rect.left) / rect.width * 2 - 1,
       -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    // Solo piezas: el cableado ya no es interactivo y cualquier impacto
-    // sin componentId (bordes, fantasmas decorativos) se salta a la pieza
-    // que haya detrás en vez de bloquear la selección.
-    const hit = raycaster.intersectObjects([...parts.values()], true)
-      .find(item => item.object.userData.componentId && item.object.name !== 'glass' && item.object.visible && item.object.name !== 'edge');
+    const hit = raycaster.intersectObjects([...parts.values(), ...(cablesObj ? [cablesObj] : [])], true)
+      .find(item => item.object.name !== 'glass' && item.object.visible && item.object.name !== 'edge');
     return hit ? hit.object.userData.componentId : null;
   }
   let lastHover = 0;
@@ -654,7 +651,7 @@ export function createViewer(container, options = {}) {
     if (event.target.closest('.b3d-label-chip')) return;
     stage.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); moved = 0;
-    camTween = null; lastInteract = performance.now(); hideTooltip();
+    camTween = null; lastInteract = performance.now(); hideTooltip(); hint.classList.add('b3d-hint-done');
   }, { signal });
   stage.addEventListener('pointermove', event => {
     if (!pointers.has(event.pointerId)) { hover(event); return; }
@@ -767,9 +764,10 @@ export function createViewer(container, options = {}) {
           qualityFactor = Math.min(softwareGL ? .75 : 1, qualityFactor + .1); resize();
         }
       }
-      metrics.textContent = `${fps.toFixed(0)} FPS medidos en este dispositivo · ` +
+      metrics.textContent = `${fps.toFixed(0)} FPS · ` +
         `${renderer.info.render.triangles.toLocaleString('es-ES')} triángulos · ` +
-        `resolución ${(qualityFactor * 100).toFixed(0)} %${softwareGL ? ' · WebGL por software' : ''}`;
+        `${renderer.info.render.calls} draw calls · resolución ${(qualityFactor * 100).toFixed(0)} %` +
+        `${softwareGL ? ' · WebGL por software' : ''}`;
     }
   }
 
