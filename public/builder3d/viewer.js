@@ -168,7 +168,7 @@ export function createViewer(container, options = {}) {
   scene.add(key);
   const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.55, .6, -.65); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
-  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.65 : 1.25, 1.6);
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 2.3 : 1.85, 1.8);
   interior.position.set(-.42, .44, .05); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .55 : .4);
@@ -392,6 +392,12 @@ export function createViewer(container, options = {}) {
     labelsEl.hidden = !show && !selectedObj;
     if (labelsEl.hidden) return;
     const w = stage.clientWidth, h = stage.clientHeight;
+    // Proyectar primero y resolver solapamientos después: en perspectiva
+    // varias anclas caen casi al mismo punto (placa/RAM/refrigeración) y
+    // las etiquetas se tapaban. Se empuja cada chip hacia abajo lo justo
+    // para no pisar los ya colocados con solape horizontal.
+    const placed = [];
+    const entries = [];
     for (const [type, chip] of labelChips) {
       const obj = parts.get(type);
       if (!obj || !(show || selectedObj === obj)) { chip.hidden = true; continue; }
@@ -399,8 +405,28 @@ export function createViewer(container, options = {}) {
       projV.fromArray(obj.userData.anchor ?? [0, .3, 0]).add(obj.position).project(camera);
       if (projV.z > 1 || projV.z < -1) { chip.hidden = true; continue; }
       chip.hidden = false;
-      chip.style.transform = `translate(-50%,-130%) translate(${((projV.x * .5 + .5) * w).toFixed(1)}px,${((-projV.y * .5 + .5) * h).toFixed(1)}px)`;
-      chip.classList.toggle('active', selectedObj === obj);
+      entries.push({
+        chip, obj,
+        x: (projV.x * .5 + .5) * w, y: (-projV.y * .5 + .5) * h,
+        cw: chip.offsetWidth || 90, ch: chip.offsetHeight || 24,
+      });
+    }
+    entries.sort((a, b) => a.y - b.y || a.x - b.x);
+    for (const entry of entries) {
+      // El chip va con translate(-50%,-130%): su caja visual es
+      // [x-cw/2, x+cw/2] × [y-1.3ch, y-.3ch].
+      let top = entry.y - 1.3 * entry.ch, bottom = entry.y - .3 * entry.ch;
+      for (const other of placed) {
+        const overlapX = entry.x - entry.cw / 2 < other.x1 && other.x0 < entry.x + entry.cw / 2;
+        if (overlapX && top < other.y1 && other.y0 < bottom) {
+          entry.y += other.y1 - top + 3;
+          top = entry.y - 1.3 * entry.ch; bottom = entry.y - .3 * entry.ch;
+        }
+      }
+      if (bottom > h - 4) { entry.y -= bottom - (h - 4); bottom = h - 4; top = entry.y - 1.3 * entry.ch; }
+      placed.push({ x0: entry.x - entry.cw / 2, x1: entry.x + entry.cw / 2, y0: top, y1: bottom });
+      entry.chip.style.transform = `translate(-50%,-130%) translate(${entry.x.toFixed(1)}px,${entry.y.toFixed(1)}px)`;
+      entry.chip.classList.toggle('active', selectedObj === entry.obj);
     }
   }
 

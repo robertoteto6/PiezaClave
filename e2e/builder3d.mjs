@@ -32,6 +32,20 @@ try {
     await page.evaluate(() => document.querySelector('.builder3d-located [id^="real-slot-"]')?.id),
     'real-slot-gpu', 'selección visor -> listado');
   await page.getByRole('button', {name: 'Medidas'}).click();
+  await page.waitForTimeout(600);
+  const overlaps = await page.evaluate(() => {
+    const chips = [...document.querySelectorAll('.b3d-label-chip')].filter(c => !c.hidden);
+    const boxes = chips.map(c => ({label: c.textContent, ...c.getBoundingClientRect()}));
+    const bad = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ox > 4 && oy > 4) bad.push(a.label + ' × ' + b.label);
+    }
+    return bad;
+  });
+  assert.deepEqual(overlaps, [], 'etiquetas sin solapes: ' + overlaps.join(' | '));
   await page.getByRole('button', {name: 'Explosionada'}).click();
   await page.waitForTimeout(1200);
   await page.getByRole('button', {name: 'Explosionada'}).click();

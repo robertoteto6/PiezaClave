@@ -293,19 +293,25 @@ function makeCase(params, L, detail) {
   box(g, [12, H, D], [W / 2 - 6, H / 2, 0], shell(), '', true);
   box(g, [4, 150, 150], [W / 2 - 13, H - 130, L.boardRearZMmm + 96], M.black());
   box(g, [4, 90, 200], [W / 2 - 13, 190, 30], M.black());
+  // Conjuntos que se desplazan juntos en la vista explosionada: cada
+  // subconjunto (tapa, frontal, cristal con su marco) comparte dirección
+  // para no partirse en paneles flotantes desalineados.
+  const explodeWith = (dir, ...objs) => objs.forEach(o => { if (o) o.userData.explodeDir = dir; });
   const top = box(g, [W, 14, D], [0, H - 7, 0], shell(), 'top-panel');
-  meshPanel(g, params, W * .72, D * .66, [0, H + 1, -D * .06], [-Math.PI / 2, 0, 0], 'top-mesh');
-  box(g, [W * .78, 3, 10], [0, H + 1, D * .28], M.brushedDark(), 'top-mesh');
-  top.userData.explodeDir = [0, .14, 0];
+  const topMesh = meshPanel(g, params, W * .72, D * .66, [0, H + 1, -D * .06], [-Math.PI / 2, 0, 0], 'top-mesh');
+  const topStrip = box(g, [W * .78, 3, 10], [0, H + 1, D * .28], M.brushedDark(), 'top-mesh');
+  explodeWith([0, .14, 0], top, topMesh, topStrip);
   box(g, [W, 18, D], [0, 9, 0], shell());
   // Frontal: marco + malla (mesh si el nombre lo declara; si no, malla
   // genérica de ventilación) con franja vertical discreta.
   const front = meshPanel(g, params, W - 26, H - 36, [0, H / 2, D / 2 - 8], [0, 0, 0], 'front-panel');
-  front.userData.explodeDir = [0, 0, .16];
-  for (const sx of [-1, 1]) box(g, [14, H, 18], [sx * (W / 2 - 7), H / 2, D / 2 - 8], shell());
-  box(g, [W, 16, 18], [0, H - 8, D / 2 - 8], shell());
-  box(g, [W, 22, 18], [0, 11, D / 2 - 8], shell());
-  box(g, [5, H * .8, 4], [-W / 2 + 22, H / 2, D / 2 + 1], rgb ? M.glowCyan() : M.accent(params)).raycast = () => {};
+  const frontBars = [];
+  for (const sx of [-1, 1]) frontBars.push(box(g, [14, H, 18], [sx * (W / 2 - 7), H / 2, D / 2 - 8], shell()));
+  frontBars.push(box(g, [W, 16, 18], [0, H - 8, D / 2 - 8], shell()));
+  frontBars.push(box(g, [W, 22, 18], [0, 11, D / 2 - 8], shell()));
+  const frontAccent = box(g, [5, H * .8, 4], [-W / 2 + 22, H / 2, D / 2 + 1], rgb ? M.glowCyan() : M.accent(params));
+  frontAccent.raycast = () => {};
+  explodeWith([0, 0, .16], front, frontAccent, ...frontBars);
   // Trasera por segmentos con hueco real para el ventilador trasero:
   // malla perforada sobre él, ranuras PCIe ventiladas y hueco PSU.
   const fanHole = {x0: -58, x1: 78, y0: H - 178, y1: H - 42};
@@ -323,22 +329,26 @@ function makeCase(params, L, detail) {
   }
   box(g, [W * .78, 96, 5], [0, 62, -D / 2 - 2], M.black());
   // Marco + cristal templado con borde serigrafiado y tornillos.
-  box(g, [8, H * .92, 12], [-W / 2 + 4, H / 2, D / 2 - 14], M.silver());
-  box(g, [8, H * .92, 12], [-W / 2 + 4, H / 2, -D / 2 + 14], M.silver());
-  box(g, [8, 12, D * .92], [-W / 2 + 4, H * .955, 0], M.silver());
-  box(g, [8, 12, D * .92], [-W / 2 + 4, H * .045, 0], M.silver());
+  const glassParts = [
+    box(g, [8, H * .92, 12], [-W / 2 + 4, H / 2, D / 2 - 14], M.silver()),
+    box(g, [8, H * .92, 12], [-W / 2 + 4, H / 2, -D / 2 + 14], M.silver()),
+    box(g, [8, 12, D * .92], [-W / 2 + 4, H * .955, 0], M.silver()),
+    box(g, [8, 12, D * .92], [-W / 2 + 4, H * .045, 0], M.silver()),
+  ];
   const glass = box(g, [4, H * .9, D * .92], [-W / 2 + 4, H / 2, 0], M.glass(), 'glass');
   glass.castShadow = false; glass.receiveShadow = false;
-  glass.userData.explodeDir = [-.2, 0, 0];
+  glassParts.push(glass);
   for (const s of [-1, 1]) {
-    box(g, [5, 10, D * .92], [-W / 2 + 4, H / 2 + s * H * .445, 0], M.black(), 'glass');
-    box(g, [5, H * .9, 10], [-W / 2 + 4, H / 2, s * D * .455], M.black(), 'glass');
+    glassParts.push(box(g, [5, 10, D * .92], [-W / 2 + 4, H / 2 + s * H * .445, 0], M.black(), 'glass'));
+    glassParts.push(box(g, [5, H * .9, 10], [-W / 2 + 4, H / 2, s * D * .455], M.black(), 'glass'));
     for (const t of [-1, 1]) {
       const sc = cyl(g, 6, 8, [-W / 2 + 1, H / 2 + s * H * .42, t * D * .42],
         M.silver(), [0, 0, Math.PI / 2], 16);
       sc.name = 'glass';
+      glassParts.push(sc);
     }
   }
+  explodeWith([-.2, 0, 0], ...glassParts);
   // Cubrefuente ventilado con logotipo, ranura de cables y bahías si constan.
   box(g, [W * .92, L.shroudTopMm - 14, D * .9], [0, (L.shroudTopMm + 14) / 2, 0], M.carbon(), '', true);
   if (detail !== 'baja') for (let i = 0; i < 9; i++)
