@@ -20,7 +20,7 @@ desplegar en producción sin autorización expresa y separada.
 - **Fidelidad visual (iteración 14/12/2026):** generadores por categoría
   con rasgos reales parametrizados: GPU (carcasa, ventiladores sin marco
   encastrados, backplate con ventana de aletas, heatpipes, bracket con
-  puertos, conectores de alimentación documentados 16/8/6 pines y
+  puertos, conectores de alimentación documentados 12V-2x6/8/6 pines y
   número de ventiladores si el nombre comercial lo declara
   Dual/Triple/2X/3X), placa (VRM aleteado, chipset, PCIe/DIMM/M.2 según
   ranuras documentadas, SATA según puertos, E/S con antenas Wi-Fi si
@@ -50,10 +50,29 @@ desplegar en producción sin autorización expresa y separada.
   RAM, placa, cristal ni paneles en una matriz de formatos,
   refrigeraciones, gráficas y RAM. La envolvente sigue siendo
   ilustrativa: crecerla no afirma compatibilidad real.
-- **Cableado realista:** ATX 24 pines, EPS CPU, PCIe/16 pines de la gráfica
-  con holgura en el conector, SATA alimentación/datos, frontal de la caja,
-  ventiladores y bomba AIO, con recorridos por pasacables y conectores.
-  Se reconstruye al cambiar las piezas que conecta.
+- **Cableado apoyado/guiado (no flota):** todas las rutas salen de
+  `cableRoutes` (adapter.js) y `components.js` dibuja exactamente esa
+  geometría. ATX 24 pines en seis hilos con peines, EPS CPU por el canal
+  frontal y el borde superior de la placa con clips, PCIe/12V-2x6 (con
+  hilos de sensado) emergiendo de la ranura longitudinal del cubrefuente,
+  subiendo pegado a la cara de la gráfica con caída natural y entrando
+  por arriba con radio amplio, SATA alimentación/datos descansando sobre
+  el cubrefuente, frontal de la caja y ventiladores/bomba AIO a sus
+  cabeceras CPU_FAN/SYS_FAN. Cada cable nace en un conector insertado en
+  la fuente (modular o mazo fijo) y muere en otro insertado en
+  placa/gráfica/disco/cabecera, con pestillo y alivio de tensión; el
+  recorrido va apoyado en el suelo bajo el cubrefuente, guiado por el
+  canal de pasacables con bridas de velcro y clips a la bandeja, o
+  colgando con caída parabólica entre apoyos. Los pasacables y las
+  ranuras del cubrefuente se dibujan en las mismas posiciones que usan
+  las rutas. `test/builder3d-cables.test.js` muestrea cada ruta y
+  comprueba que no atraviesa gráfica, RAM, placa, cristal, paneles ni
+  ventiladores, que cruza el cubrefuente solo por sus ranuras y que
+  cada cable principal tiene conectores en ambos extremos y apoyos, en
+  una matriz de 45 combinaciones (formatos × gráficas × refrigeración)
+  más SATA, fuente no modular y RAM de 4 módulos. Es genérico: el
+  catálogo no documenta cables, pasacables ni posición exacta de
+  cabeceras; no afirma compatibilidad ni longitudes reales de cable.
 - **Compatibilidad dimensional (Fase 4):** botón «Medidas» con líneas de
   longitud de gráfica, altura de disipador y longitud de fuente frente a
   los límites documentados de la caja, más la lista textual de holguras
@@ -112,7 +131,7 @@ procedural parametrizado.
   son los documentados.
 - Diseño concreto de cada pieza genérico etiquetado; el número de
   ventiladores de gráfica solo es dato si el nombre comercial lo declara
-  (Dual/Triple/2X/3X/Single Fan), si no se estima por longitud y se etiqueta.
+  (Dual/Triple/2X/3X/Mini), si no se estima por longitud y se etiqueta.
   Ventiladores incluidos de la caja: genéricos (no documentados).
 - El color solo se aplica si el nombre comercial dice White/Black/Blanco/
   Negro/gris/silver. RGB, mesh, cristal, pantalla y disipador de SSD
@@ -120,7 +139,3 @@ procedural parametrizado.
 - Sin modelos GLB todavía: registro vacío a propósito (licencias).
 - Los FPS de las métricas locales son de SwiftShader (WebGL por software),
   no de una GPU real.
-
-### Anclajes y límites del cableado
-
-Los conectores de la GPU, los enchufes de sus cables y las cajas de exclusión comparten `gpuPowerPorts()`; el espaciado depende del ancho del conector representado. El tipo exacto de un conector de 16 pines no se deduce. El recorrido completo de cada cable sigue siendo ilustrativo y no está validado contra todos los obstáculos; los tests de ventiladores no prueban colisiones de cables.
