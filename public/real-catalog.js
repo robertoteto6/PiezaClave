@@ -24,10 +24,10 @@ const barracuda=[
     ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3,undefined,'8719706002806'],['ST2000DM005',2]
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/es_es/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-1-2501US-es_ES.pdf',[
-    ['ST2000DM008',2,undefined,'0763649113653'],['ST1000DM014',1]
+    ['ST2000DM008',2,undefined,'0763649113653'],['ST1000DM014',1,undefined,'8719706028332']
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/product-content/barracuda-fam/barracuda-new/en-us/docs/Seagate_BarraCuda_SATA_Product_Manual_210203200.pdf',[
-    ['ST24000DM001',24],['ST20000DM001',20],['ST16000DM001',16]
+    ['ST24000DM001',24,undefined,'8719706439480'],['ST20000DM001',20,undefined,'8719706439411'],['ST16000DM001',16,undefined,'8719706439428']
   ])
 ];
 export const realProducts=[
