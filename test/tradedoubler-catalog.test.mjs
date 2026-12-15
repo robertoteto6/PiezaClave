@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {previewTradeDoubler,normalizeGtin,tdStores} from '../lib/tradedoubler-catalog.mjs';
 import {realChecks,realPresets,realProducts} from '../public/real-catalog.js';
 import {comparePilot} from '../lib/price-pilot.mjs';
-import {planTradeDoublerCheckout,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
+import {planTradeDoublerCheckout,prepareTradeDoublerFeedSnapshot,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 
 const asOf='2026-12-15T17:00:00.000Z', modified=Date.parse('2026-12-15T10:00:00.000Z');
 const publisherId='1000000'; // Synthetic affiliate identifier.
@@ -482,4 +482,75 @@ test('batch drift distinguishes lost rows, mapping and comparability at fixed cu
   assert.deepEqual(d.drift.beep.reasons,['comparable-coverage-drop']);
   assert.deepEqual([d.drift.pcbox.rowsDelta,d.drift.pcbox.matchesDelta,d.drift.beep.comparableDelta],[-2,-1,-1]);
   assert.equal(d.pricesPublished,0);
+});
+
+test('feed publication exports validated PCBox and Beep offers ready to compare with future stores',async()=>{
+  const {pricesFor,priceSummary}=await import('../public/price-view.js');
+  const {mergePriceSnapshots}=await import('../lib/price-snapshot.mjs');
+  const pcbox=sealedBatch('pcbox'), beep=sealedBatch('beep');
+  beep.observations[0].priceCents=4950;
+  assert.equal(prepareTradeDoublerFeedSnapshot([pcbox,beep],{parts:realProducts,publisherId,asOf,enabled:false}).status,'publication-disabled');
+  const published=prepareTradeDoublerFeedSnapshot([pcbox,beep],{parts:realProducts,publisherId,asOf,maxAgeHours:24,enabled:true});
+  assert.equal(published.status,'ready-for-publication');
+  assert.deepEqual(published.rows.map(r=>[r.merchantId,r.priceCents,r.shippingCents,r.merchantGroup,r.priceSource,r.affiliate]),[
+    ['pcbox',4800,390,'ticnova','feed',true],
+    ['beep',4950,390,'ticnova','feed',true]
+  ]);
+  assert.equal(published.rows[0].expiresAt,'2026-12-16T10:00:00.000Z');
+  assert.equal(pricesFor(part,published.rows,Date.parse(asOf)).status,'compared');
+  assert.equal(priceSummary(part,published.rows,Date.parse(asOf)).best.merchant,'PCBox');
+
+  // Fusión con una futura tercera tienda en el mismo formato público.
+  const futureStore=[{
+    productId:part.id,brand:part.brand,reference:part.reference,zone:'ES-PENINSULA',
+    merchantId:'otra-tienda',merchant:'Otra Tienda',seller:'Otra Tienda',
+    currency:'EUR',priceCents:4700,shippingCents:295,vatIncluded:true,stock:'in-stock',condition:'new',
+    observedAt:asOf,expiresAt:'2026-12-16T17:00:00.000Z',affiliate:false,priceSource:'feed',
+    url:'https://tienda-ejemplo.es/producto/3832440'
+  }];
+  const merged=mergePriceSnapshots([published.rows,futureStore],{asOf});
+  assert.deepEqual(pricesFor(part,merged.rows,Date.parse(asOf)).ranked.map(r=>r.merchantId),['otra-tienda','pcbox','beep']);
+
+  // Caducidad más allá de maxAgeHours y modo de una sola tienda explícito.
+  const expired=prepareTradeDoublerFeedSnapshot([pcbox,beep],{parts:realProducts,publisherId,asOf:'2026-12-16T10:00:00.000Z',maxAgeHours:24,enabled:true});
+  assert.equal(expired.rows.length,0);
+  assert.equal(expired.rejections['stale-feed-offer'],2);
+  assert.equal(prepareTradeDoublerFeedSnapshot([pcbox],{parts:realProducts,publisherId,asOf,enabled:true}).status,'missing-merchant-batch');
+  assert.equal(prepareTradeDoublerFeedSnapshot([pcbox],{parts:realProducts,publisherId,asOf,requireAllStores:false,enabled:true}).rows.length,1);
+});
+
+test('automated feed sync downloads, validates drift and never leaks token in errors',async()=>{
+  const {buildFeedUrl,checkSyncDrift,parseUnlimitedPayload,syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
+  const fakeToken='a'.repeat(40);
+  assert.equal(buildFeedUrl(50247,fakeToken),'https://api.tradedoubler.com/1.0/productsUnlimited.json;fid=50247?token='+fakeToken);
+  assert.throws(()=>buildFeedUrl(50247,'short'),/Token/);
+  const pcboxFeed={productHeader:{totalHits:1},products:make('pcbox').products};
+  const beepFeed={productHeader:{totalHits:1},products:make('beep').products};
+  beepFeed.products[0].offers[0].priceHistory[0].price.value='49.0';
+  beepFeed.products[0].fields.find(x=>x.name==='sale_price').value='49.00 EUR';
+  assert.equal(parseUnlimitedPayload(JSON.stringify(pcboxFeed),'pcbox').total,1);
+  assert.throws(()=>parseUnlimitedPayload(JSON.stringify({productHeader:{totalHits:2},products:pcboxFeed.products}),'pcbox'),/incompleto/);
+
+  const mockFetch=async url=>({
+    ok:true,status:200,
+    text:async()=>url.includes('fid=50247')?JSON.stringify(pcboxFeed):JSON.stringify(beepFeed)
+  });
+  const res=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,fetchImpl:mockFetch});
+  assert.equal(res.canPublish,true);
+  assert.equal(res.fichasConPrecio,1);
+  assert.equal(res.fichasComparablesVariasTiendas,1);
+  assert.deepEqual(res.porTienda,{pcbox:1,beep:1});
+
+  // Caída anómala > 30% respecto al lote previo retiene el lote anterior.
+  const prevRows=Array.from({length:20},()=>({merchantId:'pcbox'}));
+  assert.equal(checkSyncDrift(res.rows,prevRows).ok,false);
+  const retained=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,previousRows:prevRows,fetchImpl:mockFetch});
+  assert.equal(retained.canPublish,false);
+  assert.equal(retained.status,'retain-previous-for-review');
+
+  // Error de red nunca filtra el token en el mensaje.
+  await assert.rejects(
+    ()=>syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,fetchImpl:async()=>{throw Error('boom token='+fakeToken);}}),
+    err=>!err.message.includes(fakeToken)
+  );
 });

@@ -174,6 +174,7 @@ test('la home precarga los módulos del grafo estático inicial', async () => {
 test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 310 KB', async () => {
   const html = await read('public/index.html');
   const heavyModules = [
+    'price-data.js',
     'real-catalog.js',
     'real-cpu-data.js',
     'real-gpu-data.js',
@@ -241,11 +242,14 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
   assert.match(headers, /^\/\*\n  Cache-Control: public, max-age=0, must-revalidate\n  X-Content-Type-Options: nosniff\n/m);
   const immutable = [...headers.matchAll(/^(\/[^\n*]+)\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable$/gm)]
     .map((match) => match[1]).sort();
+  const revalidated = [...headers.matchAll(/^(\/[^\n*]+)\*\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate$/gm)]
+    .map((match) => match[1]).sort();
   const entries = await readdir(new URL('../public/', import.meta.url), {withFileTypes: true});
   const assets = entries
     .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2)$/.test(entry.name))
     .map((entry) => '/' + entry.name).sort();
-  assert.deepEqual(immutable, assets, 'cada recurso estático tiene su regla inmutable y no sobra ninguna');
+  assert.deepEqual(revalidated, ['/price-data.js'], 'price-data.js se revalida para reflejar ofertas vigentes');
+  assert.deepEqual(immutable, assets.filter((name) => name !== '/price-data.js'), 'cada recurso estático inmutable tiene su regla y no sobra ninguna');
   assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');
   assert.ok(!immutable.includes('/index.html') && !immutable.includes('/404.html'), 'el HTML no es inmutable');
 });
@@ -290,6 +294,12 @@ test('el servidor local cachea, comprime y responde 304 con ETag', async (t) => 
   assert.equal(html.status, 200);
   assert.equal(html.headers['cache-control'], 'public, max-age=0, must-revalidate');
   assert.equal(html.headers['content-encoding'], undefined, 'sin compresión si no se solicita');
+  const prices = await httpRequest(base + '/price-data.js?v=3.25');
+  assert.equal(prices.status, 200);
+  assert.equal(prices.headers['cache-control'], 'public, max-age=0, must-revalidate');
+  assert.ok(prices.headers.etag);
+  const pricesCached = await httpRequest(base + '/price-data.js?v=3.25', {'If-None-Match': prices.headers.etag});
+  assert.equal(pricesCached.status, 304);
   const svg = await httpRequest(base + '/logo.svg?v=real3', {'Accept-Encoding': 'gzip'});
   assert.equal(svg.headers['content-encoding'], 'gzip');
   assert.equal(svg.headers['cache-control'], 'public, max-age=31536000, immutable');

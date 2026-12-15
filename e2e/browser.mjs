@@ -361,7 +361,7 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   const pricing=card.locator('.real-price-action'), source=card.locator('.real-card-evidence a');
   const actions=await card.locator('.real-card-actions').boundingBox();
   const status=card.locator('.real-price-state');
-  await expect(status).toHaveText('Sin precio verificado');
+  await expect(status).not.toHaveText('');
   expect((await status.boundingBox()).y).toBeGreaterThan(actions.y+actions.height);
   await choose.focus();
   for(const control of [compare,pricing,card.locator('.real-amazon-action'),source]){
@@ -415,8 +415,7 @@ test('en ordenador el total y las acciones del montaje quedan en la misma fila c
     const parts=page.locator('#real-build-slots .real-slot-model');
     await expect(parts).toHaveCount(8);
     const before=await parts.allTextContents();
-    await expect(price).toContainText('Total no disponible');
-    await expect(price).toContainText('No hay precios verificados');
+    await expect(price).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
     const positions=await page.locator('.real-builder-footer').evaluate(el=>{
       const [price,save,exp]=['#real-build-price','#real-saved-jump','#real-output-jump'].map(s=>el.querySelector(s).getBoundingClientRect());
       return {oneRow:price.right<save.left&&save.right<exp.left&&Math.abs(save.top-exp.top)<1&&
@@ -6038,7 +6037,7 @@ test('el presupuesto personal recuerda cada pieza y separa los importes de las o
   await expect(field('ram')).toHaveAttribute('aria-invalid','true');
   await field('ram').fill('0.02');
   await expect(field('margin')).toContainText('Superas el límite en 0,01');
-  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
   await page.reload();
   await expect(field('cpu')).toHaveValue('99,99');
   await page.locator('[data-real-preset="am4"]').click();
@@ -6099,7 +6098,7 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await expect(page.locator('#personal-cpu')).toHaveValue('205,10');
   await page.click('#real-replace-undo');
   await expect(page.locator('#personal-cpu')).toHaveValue('99,90');
-  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
 });
 
 test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran',async ({page})=>{
@@ -6147,7 +6146,7 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
   expect(await slots.allTextContents()).toEqual(original);
   await page.locator('#game-apply').click();
   await expect(page.locator('#real-build-slots')).toContainText('9800X3D');
-  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
   await page.locator('#game-undo').click();
   expect(await slots.allTextContents()).toEqual(original);
 });
@@ -6268,7 +6267,7 @@ test('presupuesto personal filtra montajes y conserva los precios verificados po
   await page.selectOption('#game-target','max');
   await expect(answer).toContainText('GTX 1660 Super');
   await page.locator('#game-apply').click();
-  await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
   await page.locator('#game-undo').click();
   await page.fill('#game-limit','875,49');
   await expect(page.locator('#game-apply')).toBeDisabled();

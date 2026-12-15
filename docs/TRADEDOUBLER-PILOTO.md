@@ -166,3 +166,29 @@ node scripts/tradedoubler-catalog-preview.mjs --report local-data/PCBOX_NUEVO.js
 Usa como referencia un par previamente revisado, no el último importado a ciegas. El informe devuelve motivos por tienda: lote parcial o ausente, metadatos de fecha/huella inválidos, fecha de importación no posterior, reutilización de la misma huella, caída de más del 10 % en registros o del 20 % en fichas enlazadas u ofertas comparables. Los límites exactos del 10 % y 20 % no disparan por sí solos la revisión.
 
 `retain-previous-for-review` indica que no se debe sustituir el par revisado. Con `--require-stable` el comando sigue imprimiendo solo agregados y termina con código 2. Sin el indicador conserva el modo informativo. Una huella repetida sirve para reproducir un análisis pero no demuestra una nueva descarga. `no-anomaly-detected` no autoriza publicar ni acredita disponibilidad ni checkout. El comando no modifica el catálogo público ni los lotes. Mantén el último par fiable para investigación, pero no reutilices una cotización caducada para publicar.
+
+## Publicación en la web app desde feeds validados (PCBox, Beep y futuras tiendas)
+
+Cuando los lotes completos de PCBox y Beep pasen la importación y el control de anomalías (`--report ... --previous ... --require-stable`), puedes generar el módulo de precios desde los feeds validados (vigencia de 24 a 36 h, precio con IVA y porte del feed separados en céntimos y enlaces de afiliado validados):
+
+```sh
+# 1. Revisión local (escribe en local-data/tradedoubler-precios-<fecha>.js, no toca public/)
+npm run prices:tradedoubler -- --publish-preview ID_WEB local-data/LOTE_PCBOX.json local-data/LOTE_BEEP.json --max-age-hours 36
+
+# 2. Opcional: fusionar ofertas normalizadas de futuras tiendas (ej. Awin u otros comercios)
+npm run prices:tradedoubler -- --publish-preview ID_WEB local-data/LOTE_PCBOX.json local-data/LOTE_BEEP.json --extra local-data/OTRAS_TIENDAS.json
+
+# 3. Escribir atómicamente public/price-data.js para desplegar
+npm run prices:tradedoubler -- --publish-preview ID_WEB local-data/LOTE_PCBOX.json local-data/LOTE_BEEP.json --max-age-hours 36 --write-public
+```
+
+- `public/price-data.js` se sirve con `Cache-Control: public, max-age=0, must-revalidate` y `ETag` (tanto en `server.mjs` como en `public/_headers`), de modo que cada actualización de precios se refleja sin cambiar la versión global de los recursos estáticos.
+- En la web app, las tarjetas del catálogo, las casillas de «Piezas de mi PC» y el resumen muestran el mejor total y tienda (o el empate entre PCBox y Beep), y el diálogo «Comparar precios» ordena PCBox, Beep y cualquier tienda futura por coste total con envío, indicando la diferencia respecto a la menor oferta, el aviso de grupo Ticnova, la procedencia (`Feed de tienda`) y el aviso de afiliación (`rel="sponsored noopener noreferrer"`).
+- La exportación sin conexión (`dist/PiezaClave.html`) sigue vaciando `price-data.js` para no distribuir precios caducables.
+- El flujo estricto de revisión de checkout individual (`--checkout-plan` y `--publication-check`) se conserva disponible para auditorías manuales.
+
+### Refresco automático cada 12 horas (sin GitHub Actions)
+
+- `scripts/tradedoubler-sync.mjs` (`npm run prices:tradedoubler:sync`) descarga los dos feeds `productsUnlimited.json` de PCBox y Beep usando `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` (variables de entorno o archivos locales, nunca en Git ni en argumentos CLI), valida integridad, detecta caídas anómalas respecto al lote previo (>30 % de caída retiene el lote anterior sin sobrescribir) y regenera `public/price-data.js` de forma atómica.
+- `scripts/tradedoubler-autopublish.mjs` lee las credenciales desde macOS Keychain (servicio `piezaclave-tradedoubler`, cuentas `token` y `publisherId`) o entorno, crea un `git worktree` temporal limpio sobre `origin/main` para no interferir con trabajo local, ejecuta el sync y `npm run check`, y hace commit + push solo si `public/price-data.js` cambió.
+- `scripts/install-price-scheduler.mjs` instala un `LaunchAgent` de macOS (`es.piezaclavepc.prices`) cada 12 horas (log en `~/Library/Logs/piezaclave-prices.log`). Con 36 h de vigencia por oferta y refresco cada 12 h, hay dos ciclos de margen antes de que caduque un lote.

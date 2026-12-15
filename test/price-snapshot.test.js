@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {preparePriceSnapshot,snapshotModule} from '../lib/price-snapshot.mjs';
+import {mergePriceSnapshots,preparePriceSnapshot,snapshotModule} from '../lib/price-snapshot.mjs';
 import {offer,asOf,pilotIds} from '../scripts/price-fixtures.mjs';
 import {pricesFor} from '../public/price-view.js';
 import {realProducts} from '../public/real-catalog.js';
@@ -58,4 +58,30 @@ test('una ficha barata no publicable no oculta otra oferta independiente de la m
   assert.equal(out[0].url,valid.url);
   assert.equal(out[0].priceCents,11000);
   assert.deepEqual(preparePriceSnapshot([valid,{...unauthorized,offerId:valid.offerId,observedAt:asOf}],opts()),[]);
+});
+
+test('mergePriceSnapshots combina múltiples tiendas, deduplica y filtra caducadas o inválidas',async()=>{
+  const part=realProducts.find(p=>p.id===id);
+  const makeRow=(merchantId,merchant,patch={})=>({
+    productId:part.id,brand:part.brand,reference:part.reference,zone:'ES-PENINSULA',
+    merchantId,merchant,seller:merchant,currency:'EUR',priceCents:10000,shippingCents:390,
+    vatIncluded:true,stock:'in-stock',condition:'new',
+    observedAt:'2026-12-03T13:00:00.000Z',expiresAt:'2026-12-04T13:00:00.000Z',
+    affiliate:true,priceSource:'feed',url:'https://tienda.ejemplo.es/'+merchantId,...patch
+  });
+  const pcboxOld=makeRow('pcbox','PCBox',{merchantGroup:'ticnova',priceCents:10500,observedAt:'2026-12-03T12:00:00.000Z'});
+  const pcboxNew=makeRow('pcbox','PCBox',{merchantGroup:'ticnova',priceCents:10100,observedAt:'2026-12-03T13:30:00.000Z'});
+  const beep=makeRow('beep','Beep',{merchantGroup:'ticnova',priceCents:10300});
+  const futureShop=makeRow('coolmod','Coolmod',{priceCents:9800,shippingCents:495,affiliate:false});
+  const expired=makeRow('vieja','Vieja',{expiresAt:'2026-12-03T13:59:59.000Z'});
+  const invalidHost=makeRow('mala','Mala',{url:'https://shop.example/item'});
+  const merged=mergePriceSnapshots([[pcboxOld,pcboxNew,beep],[futureShop,expired,invalidHost]],{asOf});
+  assert.deepEqual(merged.rows.map(r=>[r.merchantId,r.priceCents+r.shippingCents]),[
+    ['coolmod',10295],['pcbox',10490],['beep',10690]
+  ]);
+  assert.equal(merged.rejected['expired-or-future'],1);
+  assert.equal(merged.rejected['invalid-row'],1);
+  const mod=snapshotModule(merged.rows,{header:'Ofertas vigentes de prueba'});
+  const imported=await import('data:text/javascript,'+encodeURIComponent(mod));
+  assert.deepEqual(imported.publishedPrices,merged.rows);
 });

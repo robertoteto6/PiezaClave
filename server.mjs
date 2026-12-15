@@ -19,7 +19,7 @@ const resources = new Map([
 // desde public/ cuando existen (en producción las genera el build).
 const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias|comparativas)(?:\/[a-z0-9-]+)?\/$/;
 
-const cacheControlFor=type=>type==='text/html'||type==='application/xml'||type==='text/plain'
+const cacheControlFor=(type,file)=>type==='text/html'||type==='application/xml'||type==='text/plain'||file==='price-data.js'
   ?'public, max-age=0, must-revalidate'
   :'public, max-age=31536000, immutable';
 const compressible=type=>/^(?:text\/|application\/(?:xml|json)|image\/svg\+xml)/.test(type);
@@ -83,7 +83,7 @@ async function sendFile(req,res,{file,type,status=200}){
   const headers={
     'Content-Type':type+'; charset=utf-8',
     'X-Content-Type-Options':'nosniff',
-    'Cache-Control':cacheControlFor(type),
+    'Cache-Control':cacheControlFor(type,file),
     'ETag':entry.etag
   };
   const canCompress=compressible(type)&&entry.body.length>=1024;

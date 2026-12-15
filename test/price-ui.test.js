@@ -1,0 +1,174 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import {JSDOM} from 'jsdom';
+import {realProducts, realStarter} from '../public/real-catalog.js';
+
+const nowIso = new Date().toISOString();
+const expiresIso = new Date(Date.now() + 24 * 3600000).toISOString();
+const cpu = realProducts.find((p) => p.id === realStarter.cpu);
+const gpu = realProducts.find((p) => p.id === realStarter.gpu);
+const ssd = realProducts.find((p) => p.id === realStarter.ssd);
+
+const syntheticPrices = [
+  // CPU: PCBox más barato que Beep
+  {
+    productId: cpu.id, brand: cpu.brand, reference: cpu.reference, zone: 'ES-PENINSULA',
+    merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', merchantGroup: 'ticnova',
+    currency: 'EUR', priceCents: 18900, shippingCents: 0, vatIncluded: true,
+    stock: 'in-stock', condition: 'new', observedAt: nowIso, expiresAt: expiresIso,
+    affiliate: true, priceSource: 'feed',
+    url: 'https://pdt.tradedoubler.com/click?a(1000000)p(341632)product(50247-cpu1)ttid(3)url(https%3A%2F%2Fwww.pcbox.com%2Fproduct%2Fcpu1)'
+  },
+  {
+    productId: cpu.id, brand: cpu.brand, reference: cpu.reference, zone: 'ES-PENINSULA',
+    merchantId: 'beep', merchant: 'Beep', seller: 'Beep', merchantGroup: 'ticnova',
+    currency: 'EUR', priceCents: 19450, shippingCents: 0, vatIncluded: true,
+    stock: 'in-stock', condition: 'new', observedAt: nowIso, expiresAt: expiresIso,
+    affiliate: true, priceSource: 'feed',
+    url: 'https://pdt.tradedoubler.com/click?a(1000000)p(347347)product(51903-cpu1)ttid(3)url(https%3A%2F%2Fwww.beep.es%2Fproduct%2Fcpu1)'
+  },
+  // GPU: empate PCBox y Beep + futura tercera tienda más cara
+  {
+    productId: gpu.id, brand: gpu.brand, reference: gpu.reference, zone: 'ES-PENINSULA',
+    merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', merchantGroup: 'ticnova',
+    currency: 'EUR', priceCents: 31900, shippingCents: 0, vatIncluded: true,
+    stock: 'in-stock', condition: 'new', observedAt: nowIso, expiresAt: expiresIso,
+    affiliate: true, priceSource: 'feed',
+    url: 'https://pdt.tradedoubler.com/click?a(1000000)p(341632)product(50247-gpu1)ttid(3)url(https%3A%2F%2Fwww.pcbox.com%2Fproduct%2Fgpu1)'
+  },
+  {
+    productId: gpu.id, brand: gpu.brand, reference: gpu.reference, zone: 'ES-PENINSULA',
+    merchantId: 'beep', merchant: 'Beep', seller: 'Beep', merchantGroup: 'ticnova',
+    currency: 'EUR', priceCents: 31900, shippingCents: 0, vatIncluded: true,
+    stock: 'in-stock', condition: 'new', observedAt: nowIso, expiresAt: expiresIso,
+    affiliate: true, priceSource: 'feed',
+    url: 'https://pdt.tradedoubler.com/click?a(1000000)p(347347)product(51903-gpu1)ttid(3)url(https%3A%2F%2Fwww.beep.es%2Fproduct%2Fgpu1)'
+  },
+  {
+    productId: gpu.id, brand: gpu.brand, reference: gpu.reference, zone: 'ES-PENINSULA',
+    merchantId: 'futura-tienda', merchant: 'Futura Tienda', seller: 'Futura Tienda',
+    currency: 'EUR', priceCents: 32500, shippingCents: 395, vatIncluded: true,
+    stock: 'in-stock', condition: 'new', observedAt: nowIso, expiresAt: expiresIso,
+    affiliate: false, priceSource: 'feed',
+    url: 'https://tienda-futura.es/producto/gpu1'
+  },
+  // SSD: solo PCBox con envío 3,90 €
+  {
+    productId: ssd.id, brand: ssd.brand, reference: ssd.reference, zone: 'ES-PENINSULA',
+    merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', merchantGroup: 'ticnova',
+    currency: 'EUR', priceCents: 4600, shippingCents: 390, vatIncluded: true,
+    stock: 'in-stock', condition: 'new', observedAt: nowIso, expiresAt: expiresIso,
+    affiliate: true, priceSource: 'feed',
+    url: 'https://pdt.tradedoubler.com/click?a(1000000)p(341632)product(50247-ssd1)ttid(3)url(https%3A%2F%2Fwww.pcbox.com%2Fproduct%2Fssd1)'
+  }
+];
+
+const loaderSource = `
+export async function load(url, context, nextLoad) {
+  if (/\\/public\\/price-data\\.js(?:\\?.*)?$/.test(url)) {
+    return {
+      format: 'module',
+      shortCircuit: true,
+      source: 'export const publishedPrices = Object.freeze(' + ${JSON.stringify(JSON.stringify(syntheticPrices))} + ');'
+    };
+  }
+  return nextLoad(url, context);
+}
+`;
+register('data:text/javascript,' + encodeURIComponent(loaderSource), import.meta.url);
+
+const markup = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+
+test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y marca afiliados', async (t) => {
+  const dom = new JSDOM(markup, {url: 'https://piezaclavepc.es/'});
+  const names = ['document', 'location', 'history', 'navigator', 'localStorage', 'confirm'];
+  const old = Object.fromEntries(names.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  for (const key of names) Object.defineProperty(globalThis, key, {
+    configurable: true, value: key === 'confirm' ? () => true : dom.window[key]
+  });
+  const DialogProto = dom.window.HTMLDialogElement.prototype;
+  DialogProto.showModal ??= function () { this.setAttribute('open', ''); };
+  DialogProto.close ??= function () { this.removeAttribute('open'); };
+  t.after(() => {
+    for (const key of names) if (old[key]) Object.defineProperty(globalThis, key, old[key]); else delete globalThis[key];
+    dom.window.close();
+  });
+
+  await import('../public/app.js?ui-price-test');
+  const {loadPublishedPrices} = await import('../public/price-view.js?v=3.25');
+  await loadPublishedPrices();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  // 1. Casillas del montaje («Piezas de mi PC») muestran el mejor precio y tienda.
+  const cpuSlotPrice = document.querySelector('#real-slot-cpu .real-slot-price');
+  assert.equal(cpuSlotPrice.hidden, false);
+  assert.match(cpuSlotPrice.textContent, /189,00\s*€ · PCBox \(\+1\)/);
+  const ssdSlotPrice = document.querySelector('#real-slot-ssd .real-slot-price');
+  assert.equal(ssdSlotPrice.hidden, false);
+  assert.match(ssdSlotPrice.textContent, /49,90\s*€ · PCBox/);
+  const ramSlotPrice = document.querySelector('#real-slot-ram .real-slot-price');
+  assert.equal(ramSlotPrice.hidden, true);
+
+  // 2. Subtotal del montaje suma las 3 piezas con oferta vigente (189,00 + 319,00 + 49,90 = 557,90 €).
+  const buildPrice = document.querySelector('#real-build-price').textContent;
+  assert.match(buildPrice, /Subtotal verificado:\s*557,90\s*€/);
+  assert.match(buildPrice, /Con coste completo:\s*3 de 8 piezas/);
+
+  // 3. Resumen del montaje muestra texto rico por pieza y diálogo PCBox vs Beep.
+  const summaryRows = [...document.querySelectorAll('#real-summary .real-summary-row')];
+  const cpuRow = summaryRows.find((row) => row.textContent.includes(cpu.reference));
+  assert.match(cpuRow.querySelector('.real-price-state').textContent, /189,00\s*€ en PCBox · Comparar 2 tiendas/);
+  const cpuPriceBtn = cpuRow.querySelector('.real-price-action');
+  assert.equal(cpuPriceBtn.textContent, 'Comparar precios');
+  assert.match(cpuPriceBtn.getAttribute('aria-label'), /\(2 tiendas\)$/);
+
+  cpuPriceBtn.click();
+  const dialog = document.querySelector('#real-price-dialog');
+  assert.equal(dialog.hasAttribute('open'), true);
+  assert.match(document.querySelector('#real-price-message').textContent, /Menor coste total en PCBox/);
+  assert.match(document.querySelector('#real-price-message').textContent, /PCBox y Beep pertenecen al grupo Ticnova/);
+  const offers = [...document.querySelectorAll('#real-price-offers .real-price-offer')];
+  assert.equal(offers.length, 2);
+  assert.equal(offers[0].dataset.best, 'true');
+  assert.match(offers[0].textContent, /PCBox/);
+  assert.match(offers[0].textContent, /Menor total/);
+  assert.match(offers[0].textContent, /Feed de tienda/);
+  assert.match(offers[0].textContent, /Enlace de afiliado/);
+  const pcboxLink = offers[0].querySelector('a.real-price-offer-link');
+  assert.equal(pcboxLink.getAttribute('rel'), 'sponsored noopener noreferrer');
+  assert.match(pcboxLink.getAttribute('aria-label'), /Ver oferta en PCBox, enlace de afiliado/);
+  assert.match(offers[1].textContent, /Beep/);
+  assert.match(offers[1].textContent, /\+5,50\s*€/);
+
+  // 4. GPU con empate PCBox/Beep y tercera tienda futura.
+  const gpuRow = summaryRows.find((row) => row.textContent.includes(gpu.reference));
+  assert.match(gpuRow.querySelector('.real-price-state').textContent, /319,00\s*€ en Beep y PCBox · Comparar 3 tiendas/);
+  gpuRow.querySelector('.real-price-action').click();
+  const gpuOffers = [...document.querySelectorAll('#real-price-offers .real-price-offer')];
+  assert.equal(gpuOffers.length, 3);
+  assert.equal(gpuOffers[0].dataset.best, 'true');
+  assert.equal(gpuOffers[1].dataset.best, 'true');
+  assert.equal(gpuOffers[2].dataset.best, undefined);
+  assert.match(gpuOffers[2].textContent, /Futura Tienda/);
+  assert.match(gpuOffers[2].textContent, /\+9,95\s*€/);
+  assert.equal(gpuOffers[2].querySelector('a.real-price-offer-link').getAttribute('rel'), 'noopener noreferrer');
+
+  // 5. Tarjeta del catálogo refleja el mejor precio y tienda al buscar la CPU.
+  const search = document.querySelector('#real-search');
+  search.value = cpu.reference;
+  search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  const cpuCard = [...document.querySelectorAll('#real-parts .real-card')]
+    .find((card) => card.dataset.reference === cpu.reference);
+  assert.ok(cpuCard, 'tarjeta de CPU encontrada');
+  assert.match(cpuCard.querySelector('.real-price-state').textContent, /189,00\s*€ en PCBox · Comparar 2 tiendas/);
+  assert.equal(cpuCard.querySelector('.real-price-state').dataset.priceState, 'compared');
+  assert.equal(cpuCard.querySelector('.real-price-action').textContent, 'Comparar precios');
+  assert.match(cpuCard.querySelector('.real-price-action').getAttribute('aria-label'), /\(2 tiendas\)$/);
+
+  // 6. Aviso de afiliación en el pie cubre Amazon EU y TradeDoubler (PCBox y Beep).
+  const disclosure = document.querySelector('footer .affiliate-disclosure').textContent;
+  assert.match(disclosure, /Programa de Afiliados de Amazon EU/);
+  assert.match(disclosure, /TradeDoubler \(PCBox y Beep\)/);
+});

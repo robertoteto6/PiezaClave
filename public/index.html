@@ -78,7 +78,6 @@
   <link rel="modulepreload" href="/personal-budget.js?v=3.25">
   <link rel="modulepreload" href="/budget-view.js?v=3.25">
   <link rel="modulepreload" href="/price-view.js?v=3.25">
-  <link rel="modulepreload" href="/price-data.js?v=3.25" fetchpriority="low">
   <script type="module" src="/app.js?v=3.25"></script>
 </head>
 <body>
@@ -258,6 +257,7 @@
               <div class="real-ssd2-info">
                 <span class="real-slot-top"><span class="part-icon" data-type="ssd" aria-hidden="true"></span><span>2.ª unidad de almacenamiento</span></span>
                 <strong class="real-slot-model" id="real-ssd2-model"></strong>
+                <small class="real-slot-price" id="real-ssd2-price" hidden></small>
                 <button type="button" class="real-slot-review" id="real-ssd2-review" hidden><span class="real-slot-status" id="real-slot-status-ssd2"></span></button>
               </div>
               <div class="real-ssd2-actions">
@@ -871,7 +871,7 @@
       <dialog class="real-price-dialog" id="real-price-dialog" aria-labelledby="real-price-title" aria-describedby="real-price-part real-price-scope">
         <h2 id="real-price-title">Comparar precios</h2>
         <p id="real-price-part"></p>
-        <p id="real-price-scope" class="subtle">Producto nuevo · España peninsular. El precio y el envío pueden cambiar en la tienda.</p>
+        <p id="real-price-scope" class="subtle">Producto nuevo · España peninsular. El precio, el stock y el envío proceden de la última actualización del comercio y pueden cambiar en la tienda.</p>
         <p class="subtle" id="real-price-message"></p>
         <ul class="real-price-offers" id="real-price-offers" hidden></ul>
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
@@ -883,7 +883,7 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.25 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.25 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es, y colabora con programas de afiliación como TradeDoubler (PCBox y Beep) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
   </div>
 </body>
 </html>

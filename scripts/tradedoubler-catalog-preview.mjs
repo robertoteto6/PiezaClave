@@ -1,24 +1,38 @@
-import {mkdir,realpath,writeFile,link,unlink} from 'node:fs/promises';
+import {mkdir,realpath,writeFile,link,unlink,rename,rm} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readText} from '../lib/read-price-input.mjs';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
-import {planTradeDoublerCheckout,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
+import {planTradeDoublerCheckout,prepareTradeDoublerFeedSnapshot,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {compareTradeDoublerBatches,summarizeTradeDoubler} from '../lib/tradedoubler-coverage.mjs';
+import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
 const root=fileURLToPath(new URL('../local-data',import.meta.url));
+const publicPriceFile=fileURLToPath(new URL('../public/price-data.js',import.meta.url));
 const safeJson=(s,label)=>{try{return JSON.parse(s);}catch{throw Error(label+' no contiene JSON válido.');}};
 async function readLocal(file,maxBytes){
   const path=await realpath(file).catch(()=>{throw Error('No se pudo abrir un archivo local.');});
   if(dirname(path)!==root)throw Error('Guarda los archivos directamente en local-data/.');
   return readText(path,'El archivo',maxBytes);
 }
-async function writePrivateJson(name,content){
+async function writePrivateFile(name,content){
   const temp=join(root,'.td-'+randomUUID()+'.tmp');
-  await writeFile(temp,JSON.stringify(content,null,2)+'\n',{flag:'wx',mode:0o600});
+  await writeFile(temp,content,{flag:'wx',mode:0o600});
   try{await link(temp,join(root,name));}finally{await unlink(temp);}
+}
+async function writePrivateJson(name,content){
+  await writePrivateFile(name,JSON.stringify(content,null,2)+'\n');
+}
+async function writePublicModule(content){
+  const temp=join(dirname(publicPriceFile),'.price-data-'+randomUUID()+'.tmp');
+  try{
+    await writeFile(temp,content,{flag:'wx'});
+    await rename(temp,publicPriceFile);
+  }finally{
+    await rm(temp,{force:true});
+  }
 }
 async function main(){
   const [store,publisherId,...args]=process.argv.slice(2);
@@ -39,6 +53,78 @@ async function main(){
     console.log(JSON.stringify({status:plan.status,fichas:plan.items.length,
       ofertas:plan.items.reduce((total,x)=>total+x.offers.length,0),descartes:plan.rejections,
       output:output?'local-data/'+output:null,publicadas:0},null,2));
+    return;
+  }
+  if(store==='--publish-preview'){
+    const usage='Uso: --publish-preview ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [--max-age-hours 24|36] [--extra local-data/otras-tiendas.json] [--write-public]';
+    if(!/^\d{1,12}$/.test(publisherId??'')||args.length<2)throw Error(usage);
+    const batchFiles=[], extraFiles=[];
+    let maxAgeHours=36, writePublic=false, allowSingleStore=false;
+    for(let i=0;i<args.length;i++){
+      if(args[i]==='--max-age-hours'){
+        const raw=args[++i];
+        maxAgeHours=/^\d{1,2}$/.test(raw??'')?Number(raw):NaN;
+      }else if(args[i]==='--extra'){
+        const file=args[++i];
+        if(!file)throw Error(usage);
+        extraFiles.push(file);
+      }else if(args[i]==='--write-public'){
+        writePublic=true;
+      }else if(args[i]==='--allow-single-store'){
+        allowSingleStore=true;
+      }else if(args[i].startsWith('--')){
+        throw Error(usage);
+      }else{
+        batchFiles.push(args[i]);
+      }
+    }
+    if(batchFiles.length<1||batchFiles.length>2||(!allowSingleStore&&batchFiles.length!==2))throw Error(usage);
+    const batches=[];
+    for(const file of batchFiles)batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
+    const asOf=new Date().toISOString();
+    const td=prepareTradeDoublerFeedSnapshot(batches,{
+      parts:realProducts,publisherId,asOf,maxAgeHours,requireAllStores:!allowSingleStore,enabled:true
+    });
+    const extraLists=[];
+    for(const file of extraFiles){
+      const data=safeJson(await readLocal(file,16*1024*1024),'El lote adicional');
+      if(!Array.isArray(data))throw Error('Cada archivo --extra debe ser un array JSON de ofertas normalizadas.');
+      extraLists.push(data);
+    }
+    const merged=mergePriceSnapshots([td.rows,...extraLists],{asOf});
+    const byMerchant=Object.create(null), byProduct=new Map();
+    for(const row of merged.rows){
+      byMerchant[row.merchantId]=(byMerchant[row.merchantId]??0)+1;
+      byProduct.set(row.productId,(byProduct.get(row.productId)??0)+1);
+    }
+    const multiStoreProducts=[...byProduct.values()].filter(count=>count>=2).length;
+    const earliestExpiresAt=merged.rows.length?merged.rows.reduce((min,r)=>r.expiresAt<min?r.expiresAt:min,merged.rows[0].expiresAt):null;
+    let output=null;
+    if(merged.rows.length){
+      const header=writePublic
+        ?'// Ofertas vigentes generadas desde feeds validados el '+asOf+'. Confirmar precio y envío en tienda.'
+        :'// Lote para revisión generado el '+asOf+': no publicar sin verificar permisos, enlaces y vigencia.';
+      const mod=snapshotModule(merged.rows,{header});
+      if(writePublic){
+        await writePublicModule(mod);
+        output='public/price-data.js';
+      }else{
+        output='tradedoubler-precios-'+asOf.replace(/[:.]/g,'-')+'.js';
+        await writePrivateFile(output,mod);
+        output='local-data/'+output;
+      }
+    }
+    console.log(JSON.stringify({
+      status:merged.rows.length?(writePublic?'published':'ready-for-review'):td.status,
+      ofertas:merged.rows.length,
+      fichasConPrecio:byProduct.size,
+      fichasComparablesVariasTiendas:multiStoreProducts,
+      porTienda:byMerchant,
+      descartesFeed:td.rejections,
+      descartesFusion:merged.rejected,
+      primeraCaducidad:earliestExpiresAt,
+      output
+    },null,2));
     return;
   }
   if(store==='--publication-check'){

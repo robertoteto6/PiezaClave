@@ -1,6 +1,6 @@
 # Cabeceras de Cloudflare Pages (se aplican al desplegar public/).
-# La portada, la 404 y las páginas estáticas generadas se revalidan en cada visita.
-# Los recursos con versión en la URL (?v=...) se cachean un año como inmutables.
+# La portada, la 404, price-data.js y las páginas estáticas se revalidan en cada visita.
+# El resto de recursos con versión en la URL (?v=...) se cachean un año como inmutables.
 # El sello * final cubre también la query de versión.
 # Al añadir un JS, CSS o imagen a public/, añade también su regla aquí.
 
@@ -74,7 +74,7 @@
 
 /price-data.js*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /price-view.js*
   ! Cache-Control

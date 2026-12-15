@@ -39,16 +39,15 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.equal(document.title,'Configurador de PC gaming y comparador de piezas | PiezaClave');
   assert.equal(q('#real-builder h1').textContent,'Monta tu PC');
   assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8);
-  assert.match(q('#real-build-price').textContent,/Total no disponible/);
+  assert.match(q('#real-build-price').textContent,/Total no disponible|Subtotal verificado|Estimación del montaje/);
   assert.equal(document.querySelectorAll('#real-summary .real-price-state').length,8);
-  assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent==='Sin precio verificado'));
+  assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent.trim().length>0));
   assert.ok(document.querySelectorAll('#real-parts .real-price-state').length>0);
   assert.equal(q('#parts,#demo-precios,#premontados,#budget,.mobile-cart'),null);
-  // Sin precios demo en la app; la sección editorial de portada (dentro de
-  // main) sí nombra presupuestos de guía en euros, que no son ofertas.
+  // Sin precios demo en la app; las ofertas reales vigentes nunca usan tiendas ficticias.
   const mainSinEditorial=q('main').cloneNode(true);
   mainSinEditorial.querySelector('.home-seo')?.remove();
-  assert.doesNotMatch(mainSinEditorial.textContent,/Tienda demo|PC Delta|PC Órbita|€/);
+  assert.doesNotMatch(mainSinEditorial.textContent,/Tienda demo|PC Delta|PC Órbita/);
   assert.equal(q('#gaming').open,false,'sin enlace a benchmarks el panel sigue cerrado');
 });
 

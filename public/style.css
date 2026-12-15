@@ -896,6 +896,11 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
   .real-builder-footer .real-builder-tools{margin:0;padding:0;border:0}
 }
 .real-price-state{display:block;color:var(--sub);font-size:.77rem;line-height:1.35}
+.real-price-state[data-price-state="one"],.real-price-state[data-price-state="compared"],.real-price-state[data-price-state="tie"]{color:var(--accent);font-weight:650}
+.real-price-state[data-price-state="unranked"]{color:var(--warn)}
+.real-slot-price{display:block;color:var(--accent);font-size:.76rem;font-weight:650;line-height:1.3}
+.real-slot-price[data-price-state="unranked"]{color:var(--warn)}
+.real-slot-price[hidden]{display:none}
 
 .real-price-dialog,.real-rename-dialog{width:min(42rem,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;padding:clamp(12px,4vw,25px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;overflow-wrap:anywhere}
 .real-price-dialog::backdrop,.real-rename-dialog::backdrop{background:#090c12c9}
@@ -906,13 +911,23 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 .real-rename-dialog input{width:100%;min-height:44px;padding:8px;background:#18232c;color:inherit;border:1px solid #5a6874;border-radius:7px}
 .real-rename-dialog input[aria-invalid=true]{border-color:#ffb29c}
 .real-price-action{min-height:44px}
-.real-price-offers{list-style:none;padding:0;display:grid;gap:8px}
+.real-price-offers{list-style:none;padding:0;display:grid;gap:10px}
 .real-price-offers[hidden]{display:none}
-.real-price-offer{display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:8px}
-.real-price-offer dl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
+.real-price-offer{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101922}
+.real-price-offer[data-best="true"]{border-color:#3a7a62;background:#10201d}
+.real-price-offer-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.real-price-merchant{font-size:1rem;color:#f3f8fc}
+.real-price-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;background:#17322a;color:var(--accent);border:1px solid #2d6250}
+.real-price-badge[data-kind="pending"]{background:#2a2216;color:var(--warn);border-color:#5e4928}
+.real-price-diff{font-size:.82rem;font-weight:700;color:var(--warn)}
+.real-price-offer dl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0}
 .real-price-offer dd{margin:0;color:var(--blue);font-weight:700}
-.real-price-offer a{font-weight:750;color:var(--blue)}
+.real-price-offer-meta{display:flex;flex-wrap:wrap;gap:4px 12px}
+.real-price-offer-link{justify-self:start;min-height:44px;display:inline-flex;align-items:center}
 .real-price-offer span,.real-price-offer small,.real-price-offer dt{color:var(--sub);font-size:.84rem}
+.real-price-offer .real-price-badge{color:var(--accent)}
+.real-price-offer .real-price-badge[data-kind="pending"]{color:var(--warn)}
+.real-price-offer .real-price-diff{color:var(--warn)}
 
 .build-start { display:flex; flex-wrap:wrap; gap:.6rem; margin-block:1rem; }
 .build-start .button { min-height:44px; flex:0 1 auto; text-align:center; }
