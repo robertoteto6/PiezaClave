@@ -35,7 +35,7 @@ export function createViewer(container, options = {}) {
   const { signal } = abort;
   const prefs = {
     glass: true, labels: false, autoRotate: false, exploded: 0,
-    measures: false, rgb: false, quality: 'auto', cableMode: 'standard',
+    measures: false, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard',
     connectionPoints: false, panels: true, cinematic: false, ...(options.prefs ?? {}),
   };
 
@@ -93,6 +93,25 @@ export function createViewer(container, options = {}) {
   addToggle('measures', 'Medidas', () => setMeasures(!prefs.measures));
   addToggle('glass', 'Ocultar cristal', () => setGlass(!panelVisible()));
   addToggle('rgb', 'RGB', () => setRgb(!prefs.rgb), settingsGroup);
+  const rgbModeSelect = document.createElement('select');
+  rgbModeSelect.setAttribute('aria-label', 'Efecto RGB');
+  for (const [value, label] of [['rainbow', 'Arcoíris'], ['static', 'Estático'], ['breathing', 'Respiración']]) {
+    const option = el('option', '', label); option.value = value; rgbModeSelect.append(option);
+  }
+  rgbModeSelect.value = prefs.rgbMode;
+  rgbModeSelect.addEventListener('change', () => { prefs.rgbMode = rgbModeSelect.value; dirty = true; notifyPrefs(); }, { signal });
+  settingsGroup.append(rgbModeSelect);
+  const rgbColorInput = document.createElement('input');
+  rgbColorInput.type = 'color'; rgbColorInput.value = prefs.rgbColor;
+  rgbColorInput.setAttribute('aria-label', 'Color RGB estático');
+  rgbColorInput.addEventListener('input', () => { prefs.rgbColor = rgbColorInput.value; dirty = true; notifyPrefs(); }, { signal });
+  settingsGroup.append(rgbColorInput);
+  const rgbBrightnessInput = document.createElement('input');
+  rgbBrightnessInput.type = 'range'; rgbBrightnessInput.min = '0'; rgbBrightnessInput.max = '100';
+  rgbBrightnessInput.value = String(Math.round(prefs.rgbBrightness * 100));
+  rgbBrightnessInput.setAttribute('aria-label', 'Brillo RGB');
+  rgbBrightnessInput.addEventListener('input', () => { prefs.rgbBrightness = Number(rgbBrightnessInput.value) / 100; dirty = true; notifyPrefs(); }, { signal });
+  settingsGroup.append(rgbBrightnessInput);
   addToggle('autorotate', 'Giro automático', () => setAutoRotate(!prefs.autoRotate), settingsGroup);
   const qualityLabel = el('label', 'b3d-slider', 'Calidad ');
   const qualitySelect = document.createElement('select');
@@ -289,10 +308,16 @@ export function createViewer(container, options = {}) {
 
   const detailLevel = () => ['baja', 'media'].includes(effectiveQuality()) ? 'baja' : 'alta';
 
+  const FAN_TARGET_RAD_S = { gpu: 18, cooler: 16, case: 14, psu: 10 };
   function refreshDynamics() {
     rotors = []; rgbMaterials = [];
-    for (const obj of parts.values()) obj.traverse(o => {
-      if (o.name === 'rotor') rotors.push(o);
+    for (const [type, obj] of parts) obj.traverse(o => {
+      if (o.name === 'rotor') {
+        o.userData.fanType = o.userData.fanType ?? 'standard';
+        o.userData.targetRadS = FAN_TARGET_RAD_S[type] ?? 14;
+        o.userData.currentRadS ??= 0;
+        rotors.push(o);
+      }
       const materials = Array.isArray(o.material) ? o.material : [o.material];
       for (const material of materials) if (material?.userData.rgb) rgbMaterials.push(material);
     });
@@ -404,7 +429,7 @@ export function createViewer(container, options = {}) {
   }
   function setRgb(value) {
     prefs.rgb = value; syncToggle('rgb', value);
-    if (!value) for (const material of rgbMaterials) material.color.setHex(0x7fdcff);
+    if (!value) for (const material of rgbMaterials) { material.color.setHex(0x2a3138); if (material.emissive) material.emissive.setHex(0x000000); }
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
@@ -1015,11 +1040,26 @@ export function createViewer(container, options = {}) {
       if (entering.size || leaving.size || assemblyStart || Math.abs(explodeTarget - explode) > .0005)
         renderer.shadowMap.needsUpdate = true;
     }
-    const fanSpeed = reducedMotion ? 0 : 7;
-    for (const rotor of rotors) rotor.rotation.z -= dt * fanSpeed;
-    if (prefs.rgb && !reducedMotion) {
-      const hue = (now / 9000) % 1;
-      for (const material of rgbMaterials) material.color.setHSL(hue, .9, .62);
+    // Giro visual independiente del framerate: velocidad por componente
+    // con aceleración/desaceleración progresiva. Las RPM reales
+    // (~1200) aliasarían; 10-18 rad/s se lee fluido sin estrobo.
+    for (const rotor of rotors) {
+      const target = reducedMotion ? 0 : (rotor.userData.targetRadS ?? 14);
+      const current = rotor.userData.currentRadS ?? 0;
+      const next = current + (target - current) * Math.min(1, dt * 1.6);
+      rotor.userData.currentRadS = next;
+      rotor.rotation.z -= dt * next * (rotor.userData.fanType === 'reverse' ? -1 : 1);
+    }
+    if (prefs.rgb) {
+      const brightness = prefs.rgbBrightness ?? 1;
+      const wave = prefs.rgbMode === 'breathing' && !reducedMotion
+        ? .55 + .45 * Math.sin(now / 1400) : 1;
+      for (const material of rgbMaterials) {
+        if (prefs.rgbMode === 'static' || reducedMotion) material.color.set(prefs.rgbColor);
+        else material.color.setHSL((now / 9000) % 1, .9, .62);
+        material.color.multiplyScalar(Math.max(0, brightness * wave));
+        if (material.emissive) material.emissive.copy(material.color);
+      }
     }
     if (helper && selectedObj && (dirty || animating)) {
       helper.box.setFromObject(selectedObj);
@@ -1028,7 +1068,8 @@ export function createViewer(container, options = {}) {
     // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
     const continuous = !reducedMotion && (rotors.length || prefs.rgb);
-    const idleSpin = !dirty && !animating && now - lastRender < (softwareGL ? 80 : 32);
+    const idleMs = softwareGL ? 80 : ['ultra', 'alta'].includes(effectiveQuality()) ? 16 : 32;
+    const idleSpin = !dirty && !animating && now - lastRender < idleMs;
     if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
       const renderStart = performance.now();
       renderer.render(scene, camera); dirty = false; frames++; renderCount++; lastRender = now;

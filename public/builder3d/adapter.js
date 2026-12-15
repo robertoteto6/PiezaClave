@@ -1167,7 +1167,7 @@ export function cableCandidates(model, L, mode = 'standard') {
     });
     channelRoute('front-usb3', 'USB frontal', 4.2, headers.usb3, 6);
     channelRoute('front-audio', 'Audio frontal HD', 1.8, headers.audio, 0, 'accent');
-    const argbFans = fanPlacements(model, L).filter(f => f.id.startsWith('case-front') || f.id.startsWith('aio-'));
+    const argbFans = (P.case?.rgb || P.cooler?.rgb) ? fanPlacements(model, L).filter(f => f.id.startsWith('case-front') || f.id.startsWith('aio-')) : [];
     if (argbFans.length) {
       const fan = argbFans.at(-1);
       add({

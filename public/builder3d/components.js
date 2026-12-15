@@ -1011,15 +1011,18 @@ function materialSignature(m) {
 }
 export function mergeStatic(group) {
   group.updateMatrixWorld(true);
-  const inverse = new THREE.Matrix4().copy(group.matrixWorld).invert();
   const buckets = new Map(), lines = [], eligible = [];
   group.traverse(o => {
-    let node = o, blocked = false;
+    let node = o, blocked = false, anchor = group, mergeName = '';
     while (node && node !== group) {
-      if (node.name === 'rotor' || node.userData.explodeDir || MERGE_EXCLUDE.has(node.name)) { blocked = true; break; }
+      if (node.name === 'rotor') { blocked = true; break; }
+      if (!mergeName && MERGE_EXCLUDE.has(node.name)) mergeName = node.name;
+      if (node.userData.explodeDir && anchor === group) anchor = node;
       node = node.parent;
     }
     if (blocked) return;
+    o.userData.mergeAnchor = anchor;
+    o.userData.mergeName = mergeName;
     if (o.isLineSegments && o.name === 'edge') { lines.push(o); return; }
     if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return;
     const material = o.material;
@@ -1027,12 +1030,13 @@ export function mergeStatic(group) {
     eligible.push(o);
   });
   for (const mesh of eligible) {
-    const key = materialSignature(mesh.material) + '|' + mesh.castShadow + '|' +
+    const key = mesh.userData.mergeAnchor.uuid + '|' + mesh.userData.mergeName + '|' + materialSignature(mesh.material) + '|' + mesh.castShadow + '|' +
       mesh.receiveShadow + '|' + mesh.renderOrder;
-    if (!buckets.has(key)) buckets.set(key, { material: mesh.material, meshes: [] });
+    if (!buckets.has(key)) buckets.set(key, { material: mesh.material, meshes: [], anchor: mesh.userData.mergeAnchor, mergeName: mesh.userData.mergeName });
     buckets.get(key).meshes.push(mesh);
   }
-  const mergeGeometries = meshes => {
+  const mergeGeometries = (meshes, anchor = group) => {
+    const inverse = new THREE.Matrix4().copy(anchor.matrixWorld).invert();
     let vertexCount = 0, indexCount = 0;
     const prepared = meshes.map(m => {
       let geometry = m.geometry;
@@ -1079,18 +1083,19 @@ export function mergeStatic(group) {
     geometry.computeBoundingSphere();
     return geometry;
   };
-  for (const { material, meshes } of buckets.values()) {
+  for (const { material, meshes, anchor, mergeName } of buckets.values()) {
     if (meshes.length < 2) continue;
     // Material clonado por cubeta/pieza: el resaltado sigue siendo por
     // componente aunque dos piezas compartan firma PBR.
     const mergedMaterial = material.clone();
     mergedMaterial.userData = { ...material.userData };
-    const merged = new THREE.Mesh(mergeGeometries(meshes), mergedMaterial);
+    const merged = new THREE.Mesh(mergeGeometries(meshes, anchor), mergedMaterial);
     merged.castShadow = meshes[0].castShadow;
     merged.receiveShadow = meshes[0].receiveShadow;
     merged.renderOrder = meshes[0].renderOrder;
     merged.userData.componentId = group.userData.id;
-    group.add(merged);
+    if (mergeName) merged.name = mergeName;
+    anchor.add(merged);
     const disposed = new Set();
     for (const mesh of meshes) {
       mesh.removeFromParent();
@@ -1102,6 +1107,7 @@ export function mergeStatic(group) {
     let count = 0;
     for (const line of lines) count += line.geometry.attributes.position.count;
     const position = new Float32Array(count * 3);
+    const inverse = new THREE.Matrix4().copy(group.matrixWorld).invert();
     const matrix = new THREE.Matrix4(), vector = new THREE.Vector3();
     let off = 0;
     for (const line of lines) {
@@ -1169,7 +1175,7 @@ function batchHardware(root) {
 
 export function makePart(params, layout, model, detail = 'alta') {
   materialCache = new Map();
-  return mergeStatic(batchHardware(FACTORIES[params.type](params, layout, model, detail)));
+  return batchHardware(mergeStatic(FACTORIES[params.type](params, layout, model, detail)));
 }
 
 // Marcador fantasma para una categoría sin elegir (seleccionable, sin datos).

@@ -11,18 +11,17 @@ RTX 5070/Iris Xe/M5/iPhone; ver `BENCHMARK-FISICO.md`.
 
 | Montaje | Draw calls antes | después | Δ | Triángulos |
 |---|---:|---:|---:|---:|
-| Inicial procedural | 179 | 99 | −45 % | 33.608 |
-| A compacto GLB | 202 | 95 | −53 % | 94.776 |
-| B premium Blender ultra/alta | 194 | 105 | −46 % | 256.766 |
-| C móvil LOD1 | 179 | 99 | −45 % | 41.052 |
-| B media (LOD1 GPU + fallback) | — | 78 | — | 104.868 |
-| B baja | — | 75 | — | 104.868 |
+| B premium Blender ultra/alta (7 GLB) | 194 | 130 | −33 % | 255.430 |
+| Inicial procedural | 179 | 181 | +1 % | 35.976 |
+| B media/baja (LOD1 GPU + fallback) | — | 235 | — | 55.108 |
 
-Objetivo −30 % premium superado y ~140 alcanzado (105). Móvil ~80 no
-alcanzado (99): rotores animados por ventilador, cristal, paneles y
-cableado con conectores son draw calls esenciales; no se borró detalle
-para maquillar la cifra. Media/baja bajarán en triángulos cuando se
-transfieran los 11 LOD1 PCM-014 (hoy fallback procedural en secundarios).
+Objetivo −30 % premium superado y ~140 alcanzado (130) con los 7 GLB
+cargados y sombra cacheada. El procedural inicial no mejora: la pila
+frontal filtro/soporte/tornillos añade detalle real. Móvil ~80 no
+alcanzado: rotores animados, cristal, paneles y conectores son draw
+calls esenciales; no se borró detalle para maquillar la cifra.
+Media/baja bajarán cuando se transfieran los 11 LOD1 PCM-014 (hoy
+fallback procedural en secundarios, más draw calls).
 
 Cómo: `mergeStatic` generalizado — agrupa por firma PBR (no solo UUID),
 clona material por pieza para conservar resaltado, acepta geometría GLB

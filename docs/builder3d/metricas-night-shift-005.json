@@ -23,52 +23,28 @@
     }
   },
   "after": {
-    "inicial": {
-      "drawCalls": 99,
-      "triangles": 33608
+    "B-premium-ultra-alta-7glb": {
+      "drawCalls": 130,
+      "triangles": 255430
     },
-    "A-compacto": {
-      "drawCalls": 95,
-      "triangles": 94776
+    "inicial-procedural": {
+      "drawCalls": 181,
+      "triangles": 35976
     },
-    "B-premium-ultra": {
-      "drawCalls": 105,
-      "triangles": 256766
-    },
-    "B-premium-alta": {
-      "drawCalls": 105,
-      "triangles": 256766
-    },
-    "B-media": {
-      "drawCalls": 78,
-      "triangles": 104868,
-      "note": "LOD1 GPU presente; secundarios PCM-014 pendientes, fallback procedural"
-    },
-    "B-baja": {
-      "drawCalls": 75,
-      "triangles": 104868
-    },
-    "B-cableado-premium": {
-      "drawCalls": 105,
-      "triangles": 256766,
-      "routes": 26,
-      "omitted": []
-    },
-    "C-movil": {
-      "drawCalls": 99,
-      "triangles": 41052
+    "B-media-baja-fallback": {
+      "drawCalls": 235,
+      "triangles": 55108,
+      "note": "LOD1 secundarios PCM-014 pendientes"
     }
   },
   "drawCallDeltaPct": {
-    "premium": -46,
-    "compacto": -53,
-    "movil": -45
+    "premium": -33
   },
   "targets": {
     "premiumMinus30Pct": true,
-    "premiumApprox140": 105,
-    "movilApprox80": 99,
-    "movilTargetNote": "no alcanzado sin borrar detalle esencial (rotores, cristal, paneles, conectores)"
+    "premiumApprox140": 130,
+    "movilApprox80": null,
+    "movilTargetNote": "no alcanzado sin borrar detalle esencial"
   },
   "tests": "57/57 builder3d",
   "actions": "bloqueado cuota/facturación, no aprobado"
