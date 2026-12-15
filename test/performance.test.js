@@ -237,7 +237,7 @@ test('la exportación sin conexión no conserva resource hints', async () => {
 });
 
 test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revalidan el HTML', async () => {
-  const headers = await read('public/_headers');
+  const headers = (await read('public/_headers')).replace(/\r\n/g, '\n');
   assert.match(headers, /^\/\*\n  Cache-Control: public, max-age=0, must-revalidate\n  X-Content-Type-Options: nosniff\n/m);
   const immutable = [...headers.matchAll(/^(\/[^\n*]+)\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable$/gm)]
     .map((match) => match[1]).sort();
@@ -280,6 +280,12 @@ test('el servidor local cachea, comprime y responde 304 con ETag', async (t) => 
   assert.equal(cached.status, 304);
   assert.equal(cached.body.length, 0);
   assert.equal(cached.headers.etag, gz.headers.etag);
+  const weak = await httpRequest(base + '/app.js?v=3.25', {'If-None-Match': 'W/' + gz.headers.etag});
+  assert.equal(weak.status, 304);
+  const any = await httpRequest(base + '/app.js?v=3.25', {'If-None-Match': '*'});
+  assert.equal(any.status, 304);
+  const rejectedBr = await httpRequest(base + '/style.css?v=3.25', {'Accept-Encoding': 'br;q=0, gzip'});
+  assert.equal(rejectedBr.headers['content-encoding'], 'gzip');
   const html = await httpRequest(base + '/');
   assert.equal(html.status, 200);
   assert.equal(html.headers['cache-control'], 'public, max-age=0, must-revalidate');

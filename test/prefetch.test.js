@@ -29,7 +29,7 @@ async function waitFor(fn, timeout = 4000) {
   assert.fail('tiempo de espera agotado esperando la carga diferida');
 }
 
-test('enfocar la búsqueda no descarga el catálogo; sin categoría espera a dos caracteres', async (t) => {
+test('enfocar no precarga; la categoría carga solo su bloque y una letra inicia la búsqueda global', async (t) => {
   const dom = initDom(t);
   await import('../public/app.js?prefetch');
   const q = (selector) => document.querySelector(selector);
@@ -42,13 +42,6 @@ test('enfocar la búsqueda no descarga el catálogo; sin categoría espera a dos
   assert.equal(core.isFullCatalogLoaded(), false, 'enfocar no descarga todo');
   assert.equal(core.isChunkLoaded('gpu'), false, 'enfocar no carga chunks');
 
-  const search = q('#real-search');
-  search.value = 'r';
-  search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(core.isFullCatalogLoaded(), false, 'una letra todavía no descarga todo');
-  assert.equal(core.isChunkLoaded('gpu'), false, 'una letra no carga chunks');
-
   const category = q('#real-category');
   category.value = 'gpu';
   category.dispatchEvent(new dom.window.Event('change', {bubbles: true}));
@@ -57,8 +50,10 @@ test('enfocar la búsqueda no descarga el catálogo; sin categoría espera a dos
   assert.equal(core.isChunkLoaded('psu'), false, 'solo se carga la categoría elegida');
   assert.equal(core.isFullCatalogLoaded(), false);
 
-  const quick = q('#real-quick-search-input');
-  quick.value = 'rt';
-  quick.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  // Simula volver a «Todas» sin disparar el evento de categoría y escribe una letra.
+  category.value = '';
+  const search = q('#real-search');
+  search.value = 'r';
+  search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
   await waitFor(() => core.isFullCatalogLoaded());
 });

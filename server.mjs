@@ -49,16 +49,33 @@ function encodeBody(entry,encoding){
   return entry.encoded.get(encoding);
 }
 function acceptedEncoding(req){
-  const encodings=String(req.headers['accept-encoding']??'')
-    .split(',').map(part=>part.trim().split(';')[0].trim().toLowerCase());
-  if(encodings.includes('br'))return 'br';
-  if(encodings.includes('gzip'))return 'gzip';
+  const preferences=new Map();
+  for(const part of String(req.headers['accept-encoding']??'').split(',')){
+    const [rawName,...params]=part.trim().toLowerCase().split(';');
+    const name=rawName?.trim();
+    if(!name)continue;
+    let q=1;
+    for(const param of params){
+      const [key,value]=param.trim().split('=');
+      if(key==='q'&&Number.isFinite(Number(value)))q=Number(value);
+    }
+    preferences.set(name,q);
+  }
+  const star=preferences.get('*')??0;
+  const br=preferences.has('br')?preferences.get('br'):star;
+  const gzip=preferences.has('gzip')?preferences.get('gzip'):star;
+  if(br>0&&br>=gzip)return 'br';
+  if(gzip>0)return 'gzip';
   return '';
 }
 function matchesEtag(req,etag){
   const value=req.headers['if-none-match'];
   if(!value)return false;
-  return String(value).split(',').some(candidate=>candidate.trim()===etag);
+  const target=etag.replace(/^W\//,'');
+  return String(value).split(',').some(candidate=>{
+    const normalized=candidate.trim();
+    return normalized==='*'||normalized.replace(/^W\//,'')===target;
+  });
 }
 async function sendFile(req,res,{file,type,status=200}){
   let entry;
