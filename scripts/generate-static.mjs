@@ -1782,7 +1782,9 @@ export function howToGuidePage(guide, version) {
     .join(', ');
   const budgetLinkList = budgetGuides.map((budgetGuide, index) =>
     `<a href="${guidePath(budgetGuide)}">${index === 0 ? 'PC gaming por ' : 'por '}${esc(budgetGuide.budget)}</a>`);
-  const budgetLinks = budgetLinkList.slice(0, -1).join(', ') + ' y ' + budgetLinkList.at(-1);
+  const budgetLinks = budgetLinkList.length === 1
+    ? budgetLinkList[0]
+    : budgetLinkList.slice(0, -1).join(', ') + ' y ' + budgetLinkList.at(-1);
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía de montaje paso a paso</p>
