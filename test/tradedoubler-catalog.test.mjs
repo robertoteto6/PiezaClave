@@ -346,3 +346,52 @@ test('private checkout plan emits only eligible exact offers with blank checkout
   assert.throws(()=>planTradeDoublerCheckout([batch,beep],{...opts,limit:26}),/límite/);
   assert.throws(()=>planTradeDoublerCheckout([batch,beep],{...opts,productId:'../wrong'}),/límite/);
 });
+test('obvious mislabeled accessories go to a separate manual scope queue, not product candidates',()=>{
+  const examples=[
+    ['Placas Base','PLACA ARDUINO NANO CH340 NETWAY','development-board-or-accessory'],
+    ['Tarjetas Gráficas','Soporte de Tarjeta Gráfica GPU – Ajustable en Altura','gpu-accessory'],
+    ['Tarjetas Gráficas','Cable Extensión Abysm Riser PCIe 4.0','gpu-accessory'],
+    ['Cajas de PC','Estante Cantilever de 1U para Rack','case-accessory'],
+    ['Torres Gaming','Talius IRIS - KIT DE 6 VENTILADORES DE 120 MM','case-accessory']
+  ];
+  for(const [label,name,reason] of examples){
+    const p=make(), row=p.products[0];
+    row.brand='Synthetic';row.name=name;row.identifiers.mpn='review-listed-part';
+    row.categories[0].name='Componentes de ordenador > '+label;
+    row.fields.shift();
+    const res=run(p);
+    assert.deepEqual([res.catalogueReview.length,res.observations.length,res.scopeReview[0].reason],
+      [0,0,reason]);
+  }
+  const candidate=make(), row=candidate.products[0];
+  row.brand='Synthetic';row.identifiers.mpn='candidate-with-fans';row.fields.shift();
+  row.name='Caja ATX con kit de 3 ventiladores';
+  row.categories[0].name='Gaming > Torres Gaming';
+  assert.equal(run(candidate).catalogueReview.length,1);
+});
+test('coverage report does not select the cheaper of multiple comparable merchant SKUs',async()=>{
+  const {summarizeTradeDoubler}=await import('../lib/tradedoubler-coverage.mjs');
+  const both=[sealedBatch('pcbox'),sealedBatch('beep')];
+  const a=both[0], row=a.observations[0];
+  const ambiguous={...a,total:2,scanned:2,observations:[row,{...row,priceCents:1000,providerOfferId:'second'}]};
+  const r=summarizeTradeDoubler([ambiguous,both[1]],realProducts);
+  assert.equal(r.mappedProducts,1);
+  assert.equal(r.stores.pcbox.ambiguousComparableProducts,1);
+  assert.equal(r.stores.pcbox.inStockWithKnownListedDelivery,0);
+  assert.equal(r.comparableBeforePublicationChecks,0);
+  assert.equal(r.identicalListedTotals,0);
+});
+test('official boxed references reconnect X3D CPUs without accepting tray or similarly named models',()=>{
+  const models=[
+    ['100-100002235WOF','100-000002235','amd-ryzen-7-7700x3d','0730143318488'],
+    ['100-100001978WOF','100-000001978','ryzen-9950x3d2-dual-edition','0730143318327']
+  ];
+  for(const [boxed,tray,id,gtin] of models){
+    const p=make(), row=p.products[0];
+    row.categories[0].name='Componentes de ordenador > Procesadores';
+    row.brand='AMD'; row.identifiers.mpn=boxed; row.fields[0]=f('gtin',gtin);
+    assert.equal(run(p).observations[0].productId,id);
+    row.identifiers.mpn=tray;
+    assert.equal(run(p).observations.length,0);
+  }
+});
