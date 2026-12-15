@@ -246,3 +246,28 @@ sin ejecutar en esta auditoría:
   cámara/posterior/cableado/paneles/sustituciones rápidas, métricas
   frame/draw/triángulos/memoria/descargas y benchmark físico
   RTX/Iris Xe/M5/iPhone. Emulación no equivale a físico.
+
+## Marathon NS010 (15/12/2026, hasta 16/12 12:00)
+
+- HEAD de partida verificado `9ce940a`; 148 GLB PCM-016/017 aún no
+  transferidos (contrato `PCM-017-INTEGRATION.json` estable).
+- Defecto corregido: el controlador automático llamaba
+  `setQuality('auto')`, que reseteaba `qualityFactor` anulando la
+  resolución dinámica adaptada, y después reconstruía la escena una
+  segunda vez con `rebuildForQuality`. Ahora auto→auto conserva el
+  factor y la reconstrucción ocurre una sola vez si cambia detalle/LOD.
+- Test `builder3d-marathon.test.js` 2/2. Resto de suite local no
+  ejecutable en snapshot parcial (faltan módulos hermanos del repo
+  como `glb-parse.js`); no se declara verde sin ejecutarla.
+- Continuación programada cada 2 h e informe final 16/12 12:00.
+- 15/12 21:19 CET: HEAD remoto reverificado `9ce940a`, sin ejecución
+  concurrente. Rendimiento: `setQuality` ya no marca todos los
+  materiales `needsUpdate` (recompilación de programas) en cada cambio
+  de nivel automático, solo al activar/desactivar sombras (baja), y
+  cubre materiales en array. `updateLabels` cachea texto/tamaño por
+  chip (clave texto+ancho+selección): sin escritura de `textContent`
+  ni lectura de `offsetWidth` forzando layout en cada frame.
+  `builder3d-marathon.test.js` 4/4 y `node --check viewer.js` OK;
+  resto de suite sigue sin ejecutarse en snapshot parcial
+  (`vendor-three.module.min.js` ausente), no se declara verde.
+  148 GLB PCM-016/017 siguen sin transferir.

@@ -709,13 +709,25 @@ export function createViewer(container, options = {}) {
   function setQuality(value) {
     const previousDetail = detailLevel();
     const previousLod = currentLod();
-    qualityFactor = value === 'auto' ? (softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1) : 1;
     const wasAuto = prefs.quality === 'auto';
+    // Auto→auto (cambio de nivel del controlador) conserva el factor de
+    // resolución dinámica ya adaptado; resetearlo anulaba la adaptación
+    // y provocaba un salto de resolución en cada cambio de nivel.
+    if (!(value === 'auto' && wasAuto))
+      qualityFactor = value === 'auto' ? (softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1) : 1;
     prefs.quality = value; qualitySelect.value = value;
     if (value === 'auto' && !wasAuto) autoLevel = initialAutoQuality({
       mobile: stage.clientWidth < 600, software: softwareGL, cores: navigator.hardwareConcurrency ?? 8 });
+    const shadowsWereEnabled = renderer.shadowMap.enabled;
     applyQualityLevel();
-    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    // needsUpdate recompila los programas: solo hace falta cuando las
+    // sombras se activan/desactivan (nivel baja), no en cada cambio de
+    // nivel del controlador automático.
+    if (renderer.shadowMap.enabled !== shadowsWereEnabled)
+      scene.traverse(o => {
+        const materials = Array.isArray(o.material) ? o.material : [o.material];
+        for (const material of materials) if (material) material.needsUpdate = true;
+      });
     // El nivel de detalle forma parte de la geometría: si cambia, se
     // reconstruyen piezas y cableado conservando cámara y selección.
     rebuildForQuality(previousDetail, previousLod);
@@ -840,14 +852,25 @@ export function createViewer(container, options = {}) {
       line.removeAttribute('d');
       const obj = parts.get(type);
       if (!obj || !(show || selectedObj === obj)) { chip.hidden = true; continue; }
-      chip.textContent = BUILDER3D_LABELS[type] + (model?.parts[type] ? '' : ' · sin elegir');
+      const text = BUILDER3D_LABELS[type] + (model?.parts[type] ? '' : ' · sin elegir');
       projV.fromArray(obj.userData.anchor ?? [0, .3, 0]).add(obj.position).project(camera);
       if (projV.z > 1 || projV.z < -1) { chip.hidden = true; continue; }
       chip.hidden = false;
+      // Escribir textContent y leer offsetWidth en cada frame fuerza un
+      // layout síncrono por etiqueta; texto y tamaño solo cambian cuando
+      // cambia la pieza elegida, así que se cachean por chip.
+      const labelKey = text + '|' + w + '|' + (selectedObj === obj);
+      if (chip.dataset.labelText !== labelKey) {
+        chip.textContent = text;
+        chip.dataset.labelText = labelKey;
+        chip.dataset.labelW = String(chip.offsetWidth || 90);
+        chip.dataset.labelH = String(chip.offsetHeight || 24);
+      }
       entries.push({
         chip, line, obj,
         x: (projV.x * .5 + .5) * w, y: (-projV.y * .5 + .5) * h,
-        cw: Math.min(chip.offsetWidth || 90, Math.max(72, w - 16)), ch: chip.offsetHeight || 24,
+        cw: Math.min(Number(chip.dataset.labelW) || 90, Math.max(72, w - 16)),
+        ch: Number(chip.dataset.labelH) || 24,
       });
     }
     entries.sort((a, b) => a.x - b.x);
@@ -1323,9 +1346,10 @@ export function createViewer(container, options = {}) {
           const next = nextAutoQuality(autoLevel, fps, {
             mobile: stage.clientWidth < 600, software: softwareGL });
           if (next !== autoLevel) {
-            const prevDetail = detailLevel(), prevLod = currentLod();
-            autoLevel = next; autoCooldownUntil = now + 6000; setQuality('auto');
-            rebuildForQuality(prevDetail, prevLod);
+            autoLevel = next; autoCooldownUntil = now + 6000;
+            // setQuality ya reconstruye si cambia detalle/LOD; una segunda
+            // llamada duplicaba la reconstrucción completa de la escena.
+            setQuality('auto');
           }
         }
       }
