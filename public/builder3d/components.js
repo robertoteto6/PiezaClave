@@ -276,14 +276,15 @@ function bladeGeo(radiusMm) {
     s.quadraticCurveTo(r * .55, r * .34, r * .87, r * .16);
     s.quadraticCurveTo(r * .6, -r * .22, r * .08, -r * .3);
     s.quadraticCurveTo(0, -r * .12, 0, 0);
-    return new THREE.ExtrudeGeometry(s, { depth: r * .045, bevelEnabled: false, curveSegments: 5 });
+    return new THREE.ExtrudeGeometry(s, { depth: r * .045, bevelEnabled: true,
+      bevelThickness: r * .012, bevelSize: r * .01, bevelSegments: 1, curveSegments: 8 });
   });
 }
 export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detail = 'alta', opts = {}) {
   const g = new THREE.Group(); const r = mm(radiusMm);
   const framed = opts.framed !== false;
   const depth = opts.depthMm ?? 22;
-  const bladeMat = mat(opts.bladeColor ?? 0x3d4852, .56, .12, { envMapIntensity: .34 });
+  const bladeMat = mat(opts.bladeColor ?? 0x2b333c, .58, .1, { envMapIntensity: .3 });
   if (framed) {
     // Marco cuadrado con esquinas reforzadas y almohadillas antivibración.
     const frame = opts.frameMm ?? radiusMm * 2.16, bar = Math.max(9, radiusMm * .2);
@@ -291,14 +292,14 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
       box(g, [frame, bar, depth], [0, s * (frame / 2 - bar / 2), 0], M.dark());
       box(g, [bar, frame - bar * 2, depth], [s * (frame / 2 - bar / 2), 0, 0], M.dark());
     }
-    if (detail !== 'baja') for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       cyl(g, radiusMm * .085, depth + 3, [sx * (frame / 2 - bar / 2), sy * (frame / 2 - bar / 2), 0],
         M.plastic(), [Math.PI / 2, 0, 0], 12);
       cyl(g, radiusMm * .04, depth + 5, [sx * (frame / 2 - bar / 2), sy * (frame / 2 - bar / 2), 0],
         M.brushedDark(), [Math.PI / 2, 0, 0], 10);
     }
     // Brazos del estator traseros.
-    if (detail !== 'baja') for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 4; i++) {
       const arm = box(g, [radiusMm * .92, radiusMm * .13, 4], [radiusMm * .5, 0, -depth / 2 + 3], M.dark());
       const pivot = new THREE.Group(); pivot.rotation.z = i * Math.PI / 2 + .4;
       g.remove(arm); pivot.add(arm); g.add(pivot);
@@ -320,7 +321,9 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   cap.raycast = () => {};
   // Aro del buje y borde interior del marco: se lee como ventilador real
   // (buje, difusor y marco) también en ángulo cerrado tras el cristal.
-  const blades = detail === 'baja' ? 7 : 9;
+  // Media/Baja comparten detail=baja: mismo rotor legible (9 palas)
+  // que Alta; el ahorro va en resolución/LOD, no en un rotor plano.
+  const blades = 9;
   const impeller = new THREE.InstancedMesh(bladeGeo(radiusMm), bladeMat, blades);
   // El extremo de cada pala queda dentro del aro y del fondo del marco.
   for (let i = 0; i < blades; i++) {
@@ -346,6 +349,11 @@ function placePlacement(group, placement, accent, glow, detail, opts = {}) {
       frameMm: placement.axis === 'x' ? placement.sizeMm[2] : placement.sizeMm[0], ...opts, rot: undefined });
   f.name = 'fan:' + placement.id;
   f.userData.fanBoundsMm = { minMm: placement.minMm, maxMm: placement.maxMm };
+  f.userData.fanDiagnostic = { placementId: placement.id,
+    owner: placement.owner, rendered: 'procedural', state: 'procedural',
+    assetId: null, version: null, sha256: null, lod: null,
+    requestedAssetId: null, requestedLod: detail === 'baja' ? 1 : 0,
+    detail, axis: placement.axis, placementSizeMm: placement.sizeMm, depthMm: placement.depthMm };
   return f;
 }
 const placementsFor = (model, L, prefix) =>

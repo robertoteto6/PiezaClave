@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets } from './models.js';
+import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
 
 const EXPLODE = {
@@ -285,7 +285,16 @@ export function createViewer(container, options = {}) {
       // Sin el desplazamiento de entrada/explosionada del grupo.
       if (!box.isEmpty()) bottom = THREE.MathUtils.clamp(box.min.y - obj.position.y, -.045, .005);
     }
-    const wMm = layout?.shell.widthMm ?? 215, dMm = layout?.shell.depthMm ?? 474;
+    // PCM-017 SUPPORTS: huella/centros reales por chasis y LOD
+    // (centros Y=0, no vértices de bisel); sin perfil, envolvente.
+    const sup = layout?.chassisId ? chassisSupport(layout.chassisId, currentLod()) : null;
+    support.chassisId = layout?.chassisId ?? null;
+    support.centersMm = sup?.centersMm ?? null;
+    support.footprintXZmm = sup?.footprintXZmm ?? null;
+    const wMm = sup ? sup.footprintXZmm[1][0] - sup.footprintXZmm[0][0]
+      : layout?.shell.widthMm ?? 215;
+    const dMm = sup ? sup.footprintXZmm[1][1] - sup.footprintXZmm[0][1]
+      : layout?.shell.depthMm ?? 474;
     // Huella + margen corto de penumbra, desplazada hacia donde cae la
     // sombra de la luz clave (desde -x/+z hacia +x/-z): localizada, un
     // solo plano sin pasada extra (la dinámica ya va cacheada).
@@ -370,25 +379,45 @@ export function createViewer(container, options = {}) {
   const detailLevel = () => ['baja', 'media'].includes(effectiveQuality()) ? 'baja' : 'alta';
 
   const FAN_TARGET_RAD_S = { gpu: 18, cooler: 16, case: 14, psu: 10 };
+  // Fase/velocidad por emplazamiento: sobrevive a sustitución y LOD.
+  const rotorState = new Map();
+  function restoreRgbOff(material) {
+    const base = material.userData.glbBaseColor;
+    if (base) material.color.setRGB(base[0], base[1], base[2]);
+    else material.color.setHex(0x232a31);
+    if (material.userData.glbBaseOpacity !== undefined)
+      material.opacity = material.userData.glbBaseOpacity;
+    if (material.emissive) material.emissive.setHex(0x000000);
+    if ('emissiveIntensity' in material) material.emissiveIntensity = 0;
+  }
   function refreshDynamics() {
     rotors = []; rgbMaterials = [];
     const seenRgb = new Set();
-    for (const [type, obj] of parts) obj.traverse(o => {
+    for (const [type, obj] of parts) {
+      let rotorIndex = 0;
+      obj.traverse(o => {
       if (o.name === 'rotor') {
         o.userData.fanType = o.userData.fanType ?? 'standard';
+        o.userData.spinSign ??= o.userData.fanType === 'reverse' ? 1 : -1;
         o.userData.targetRadS = FAN_TARGET_RAD_S[type] ?? 14;
+        const key = o.userData.placementId ?? type + ':' + rotorIndex++;
+        o.userData.rotorKey = key;
+        const saved = rotorState.get(key);
+        if (saved && !o.userData.phaseRestored) {
+          o.rotation.z = saved.phase;
+          o.userData.currentRadS = saved.currentRadS;
+          o.userData.phaseRestored = true;
+        }
         o.userData.currentRadS ??= 0;
         rotors.push(o);
       }
       const materials = Array.isArray(o.material) ? o.material : [o.material];
       for (const material of materials) if (material?.userData.rgb && !seenRgb.has(material)) { seenRgb.add(material); rgbMaterials.push(material); }
-    });
+      });
+    }
     // Reaplicar estado tras construir/sustituir piezas (incl. GLB): el
     // setRgb inicial corre antes de que existan materiales RGB.
-    if (!prefs.rgb) for (const material of rgbMaterials) {
-      material.color.setHex(0x232a31);
-      if (material.emissive) material.emissive.setHex(0x000000);
-    }
+    if (!prefs.rgb) for (const material of rgbMaterials) restoreRgbOff(material);
   }
 
   function resize() {
@@ -511,7 +540,7 @@ export function createViewer(container, options = {}) {
   }
   function setRgb(value) {
     prefs.rgb = value; syncToggle('rgb', value);
-    if (!value) for (const material of rgbMaterials) { material.color.setHex(0x232a31); if (material.emissive) material.emissive.setHex(0x000000); }
+    if (!value) for (const material of rgbMaterials) restoreRgbOff(material);
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
@@ -583,6 +612,21 @@ export function createViewer(container, options = {}) {
       })];
     }));
   }
+  function fanDiagnostics() {
+    const fans = [];
+    for (const [type, obj] of parts) obj.traverse(o => {
+      if (!o.name?.startsWith('fan:')) return;
+      const d = { ...(o.userData.fanDiagnostic ?? {}),
+        placementId: o.name.slice(4), owner: o.userData.fanDiagnostic?.owner ?? type };
+      if (!d.requestedAssetId && d.placementSizeMm)
+        d.requestedAssetId = selectFanProfile({ sizeMm: d.placementSizeMm,
+          depthMm: d.depthMm, axis: d.axis ?? 'z' }, { rgb: prefs.rgb });
+      d.requestedLod = currentLod();
+      d.quality = effectiveQuality();
+      fans.push(d);
+    });
+    return fans;
+  }
   function diagnosticData() {
     const sorted = [...frameTimes].sort((a, b) => a - b);
     const pct = q => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
@@ -599,7 +643,7 @@ export function createViewer(container, options = {}) {
       firstRenderMs, lastSubstitutionMs, renderCount,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted },
       parts: model ? Object.fromEntries(Object.entries(model.parts).map(([k, v]) => [k, v?.id ?? null])) : {},
-      components: componentDiagnostics(),
+      components: componentDiagnostics(), fans: fanDiagnostics(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb ? obj.userData.assets : null])),
       glbRejections: { ...glbRejections }, glbPending: [...glbPending],
     };
@@ -627,7 +671,7 @@ export function createViewer(container, options = {}) {
       for (const port of gpuPowerPorts(gpu, layout, renderedPorts.gpu)
           .filter(c => c.kind === '16-pin')) {
         const seat = gpuTerminalSeat(port);
-        tryLoadGlbCable16(seat.posMm, seat.bottomMm).then(terminal => {
+        tryLoadGlbCable16(seat.posMm, seat.bottomMm, { lod: currentLod() }).then(terminal => {
           if (!terminal) return;
           if (destroyed || token !== cableToken || cablesObj !== target) { disposeObject(terminal); return; }
           target.traverse(o => { if (o.name === 'gpu-terminal-16pin-procedural') o.visible = false; });
@@ -1232,7 +1276,10 @@ export function createViewer(container, options = {}) {
       const current = rotor.userData.currentRadS ?? 0;
       const next = current + (target - current) * Math.min(1, dt * 1.6);
       rotor.userData.currentRadS = next;
-      rotor.rotation.z -= dt * next * (rotor.userData.fanType === 'reverse' ? -1 : 1);
+      rotor.rotation.z += dt * next * (rotor.userData.spinSign ??
+        (rotor.userData.fanType === 'reverse' ? 1 : -1));
+      if (rotor.userData.rotorKey) rotorState.set(rotor.userData.rotorKey,
+        { phase: rotor.rotation.z, currentRadS: next });
     }
     if (prefs.rgb) {
       const brightness = prefs.rgbBrightness ?? 1;
@@ -1339,7 +1386,7 @@ export function createViewer(container, options = {}) {
       diagnostic: diagnosticData(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb
         ? { assets: obj.userData.assets, fidelity: obj.userData.fidelity } : null])),
-      components: componentDiagnostics(),
+      components: componentDiagnostics(), fans: fanDiagnostics(),
       glbCache: glbCacheStats(), glbRejections: { ...glbRejections }, glbPending: [...glbPending], lod: currentLod(),
       memory: { ...renderer.info.memory },
       selected: selectedType,

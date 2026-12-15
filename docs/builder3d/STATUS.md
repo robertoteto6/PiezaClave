@@ -200,3 +200,49 @@ sin ejecutar en esta auditoría:
   encaja/justo/incompatible/sin datos; tocar una fila enfoca la
   región en el modelo. Sin tocar index/style/app de Roberto salvo
   `builder3d.css` del visor.
+
+## Night Shift 009 — PCM-017 profesional (15/12/2026)
+
+- HEAD web verificado al empezar: `406c9b3` en
+  `preview/pc-builder-3d`, PR #341 borrador. Sin main/merge/producción.
+- Transferencia pendiente consolidada en
+  `PCM-017-INTEGRATION.json`: 42 GLB ya en web + 88 PCM-016 +
+  60 PCM-017 = 148 binarios pendientes (47.332.016 bytes), destinos
+  sin solape. ChatGPT debe transferirlos en commit binario único sin
+  código ni sobrescribir; no declarar integrados hasta descargar y
+  renderizar en preview.
+- PCM-017 registrado en código: 60 activos (190 total), LOD0/LOD1,
+  10 perfiles de ventilador, GPU/RAM/placa/bomba/torre/radiadores
+  seleccionables como ejemplos pro, 11 extremos de conector contra
+  `CABLE_SPECS` (inserción +Z, salida -Z, sin pinout deducido).
+- Ventiladores: origen probable del defecto = procedural detalle
+  bajo. Fallback mejorado (9 palas también en Media/Baja, tornillos,
+  brazos de estator, pala biselada, rotor oscuro). Axis es preferido
+  en caja/AIO con fallback publicado `fan_120` si el binario aún no
+  está o si no cabe: Axis 120x120x25 no se fuerza en el marco
+  trasero procedural de 116,48 mm; `fanFit` declara la holgura real
+  por emplazamiento. Slim 15 / estándar 25 / Thick 30 y Wide 140
+  (pitch 125; 120 pitch 105) diferenciados. Un visible por
+  emplazamiento, rotor `fan_rotor_NN` independiente del estator,
+  signo `spin`, fase/velocidad conservadas al sustituir/LOD,
+  aceleración/frenada existentes.
+- RGB apagado: emisión cero conservando color PBR/alpha originales
+  del difusor (Prism `mat_led_vane` ya no se neutraliza); blend con
+  `depthWrite=false` y renderOrder 6 antes que el cristal (10).
+  Vault/LCD dependen de entorno/pantalla estática: pendiente de
+  comparativa visual con binarios en preview, sin oscurecer.
+- Conectores: `tryLoadGlbConnector` genérico con anclas reales,
+  orientación por dirección de inserción y continuidad salida-mazo;
+  GPU 16-pin prueba `pro_gpu16` por LOD y cae al terminal PCM-013
+  publicado; cableado se recalcula al sustituir/LOD con
+  `renderedPorts` (NS008 intacto).
+- `SUPPORTS.json` aplicado: huella y centros Y=0 de los seis chasis
+  por LOD en apoyo/sombra y diagnóstico.
+- Diagnóstico: `fans[]` individual por emplazamiento (rendered,
+  assetId/versión/SHA/LOD, solicitado, fit, fallback) además de
+  `components[]`; HUD comercial y UX NS008 sin cambios.
+- Pendiente honesto: transferencia 148, descarga/render LOD0/LOD1
+  en preview real, antes/después seis chasis/cuatro calidades/RGB/
+  cámara/posterior/cableado/paneles/sustituciones rápidas, métricas
+  frame/draw/triángulos/memoria/descargas y benchmark físico
+  RTX/Iris Xe/M5/iPhone. Emulación no equivale a físico.

@@ -9,7 +9,7 @@
 // adjudicada a un modelo sin productReviewed.
 import * as THREE from './vendor-three.module.min.js';
 import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
-import { gpuPowerPorts, fanPlacements } from './adapter.js';
+import { gpuPowerPorts, fanPlacements, CABLE_SPECS } from './adapter.js';
 import { disposeObject, wordmark, mergeStatic, meshPanel } from './components.js';
 
 export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
@@ -158,6 +158,66 @@ export const GLB_ASSETS = Object.freeze({
   'pf_dual228__lod1@1.0': asset('pf_dual228__lod1', '1.0', 'gpu', 'pf_dual228__lod1__v1.0.glb', 'c587a563bc65ddd08349e6775e79b3b425fdc6905b9e4b3abb942fa193544b53', 'e1d6471fe352a48062accd946e96492da9b73cb5', 544752, 10708, 24),
   'pf_triple304@1.0': asset('pf_triple304', '1.0', 'gpu', 'pf_triple304__v1.0.glb', 'd0ab409eef22553456c117af594ba388a0838eb6f1444ba18de04ff6125147d8', 'e1d6471fe352a48062accd946e96492da9b73cb5', 2263844, 45576, 27),
   'pf_triple304__lod1@1.0': asset('pf_triple304__lod1', '1.0', 'gpu', 'pf_triple304__lod1__v1.0.glb', '8d755947798847b2efbaae9b577148e6846f6b2e3afa2c5a026d4d37b4acc679', 'e1d6471fe352a48062accd946e96492da9b73cb5', 694724, 13808, 27),
+  'pro_axis@1.0': asset('pro_axis', '1.0', 'fan', 'pro_axis__v1.0.glb', '015b8bed37eb82c3a012834a28381c02553a44adc90a02a2d6c095aa08a4b990', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 359044, 12620, 10),
+  'pro_axis__lod1@1.0': asset('pro_axis__lod1', '1.0', 'fan', 'pro_axis__lod1__v1.0.glb', 'ccbcd592c9f3cc3af34342a97a3f63a33adb837970fde9634d1bbeb746b7d543', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 123248, 4148, 10),
+  'pro_force@1.0': asset('pro_force', '1.0', 'fan', 'pro_force__v1.0.glb', '55539325b9fd573b8abea02064a669ce749d53224fec908bbc5ef3bfebe94573', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 349588, 12096, 10),
+  'pro_force__lod1@1.0': asset('pro_force__lod1', '1.0', 'fan', 'pro_force__lod1__v1.0.glb', 'a208545a69b691bab90a7d48bd87305b77628d6d28144d4ca42bcf32affd0451', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 116876, 3796, 10),
+  'pro_prism@1.0': asset('pro_prism', '1.0', 'fan', 'pro_prism__v1.0.glb', '128aedad9ae2093075ae813e7c7072457abc40d498f652ed864b351ed719cca8', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 419772, 14992, 12),
+  'pro_prism__lod1@1.0': asset('pro_prism__lod1', '1.0', 'fan', 'pro_prism__lod1__v1.0.glb', '8ff9b24087ad990cd79d3210f97d39cd39331d4c78fedffa4b0d2abdcbae12d6', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 149788, 5144, 12),
+  'pro_vault@1.0': asset('pro_vault', '1.0', 'fan', 'pro_vault__v1.0.glb', 'a95e5793f1a4bb2d8a91cf52c066052f47bc1a29c17af900a2bf952422bd32ae', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 390700, 13412, 14),
+  'pro_vault__lod1@1.0': asset('pro_vault__lod1', '1.0', 'fan', 'pro_vault__lod1__v1.0.glb', 'c05b3edca04528c32015764e418521fa5b67883c0a8f27937e8f77884347c7ab', 'ba095d2ccdd6dbbb9eb126b5051f1082937b4b90', 154948, 4828, 14),
+  'pro_wide@1.0': asset('pro_wide', '1.0', 'fan', 'pro_wide__v1.0.glb', 'fc0beaf49b095f1f18e65bc6e84d1585fee161dfb831d7412526174b74a42d81', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 359036, 12620, 10),
+  'pro_wide__lod1@1.0': asset('pro_wide__lod1', '1.0', 'fan', 'pro_wide__lod1__v1.0.glb', 'eb7aa5555f60f96a2325e31612921d6235dda0dd0e683bda2b0dfdb2f4e86cfd', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 123436, 4148, 10),
+  'pro_snow@1.0': asset('pro_snow', '1.0', 'fan', 'pro_snow__v1.0.glb', 'd813b3c8ac22181dd39338aa322597f80cb629001d6de84c3384aeca129e22f6', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 359040, 12620, 10),
+  'pro_snow__lod1@1.0': asset('pro_snow__lod1', '1.0', 'fan', 'pro_snow__lod1__v1.0.glb', 'e1e512817e33ef94cdefc6d350d3ca619d0ab01922fd1340fafeaf6646fd36d5', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 123248, 4148, 10),
+  'pro_reverse@1.0': asset('pro_reverse', '1.0', 'fan', 'pro_reverse__v1.0.glb', '50fe3996af705c79a51c61673f957fd42eaffbcc5bcdd69efe5dbe0b14dd51c2', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 419776, 14992, 12),
+  'pro_reverse__lod1@1.0': asset('pro_reverse__lod1', '1.0', 'fan', 'pro_reverse__lod1__v1.0.glb', '2d27e4aac8a2bd2ab640c788eff5c119ef6b8b0a535d90234b7a9afbac59389e', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 149792, 5144, 12),
+  'pro_slim@1.0': asset('pro_slim', '1.0', 'fan', 'pro_slim__v1.0.glb', '666a51c14b9b3c2a8a98e3057113ae679463a04cc1dca1de5e4b4064155375e1', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 359052, 12620, 10),
+  'pro_slim__lod1@1.0': asset('pro_slim__lod1', '1.0', 'fan', 'pro_slim__lod1__v1.0.glb', 'd5c1574b66fcaef61e4f768378a358222a8bb1687777dcf6dd20f95f26181fe9', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 123256, 4148, 10),
+  'pro_thick@1.0': asset('pro_thick', '1.0', 'fan', 'pro_thick__v1.0.glb', 'a581a1c3d0c187455f5c8be31fa94e7adab4369907bd91946c36bdb5c246a713', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 349584, 12096, 10),
+  'pro_thick__lod1@1.0': asset('pro_thick__lod1', '1.0', 'fan', 'pro_thick__lod1__v1.0.glb', 'a1bfca95d29511417f48ad8d5a3cd7054d5047e70a6c3da25184a26268149b6a', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 116872, 3796, 10),
+  'pro_lcd@1.0': asset('pro_lcd', '1.0', 'fan', 'pro_lcd__v1.0.glb', 'c33637895ca41b745056dab762f285b002ad0c16acd93a4f5e625316cfdcff88', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 388952, 13120, 16),
+  'pro_lcd__lod1@1.0': asset('pro_lcd__lod1', '1.0', 'fan', 'pro_lcd__lod1__v1.0.glb', '43a6f4d501139957bedaca84645c579dcf41599dedcb8c72747882180ee84ff9', '37eef9d5794874afb3a1a7a7d3eecb8305bf6b04', 163748, 4952, 16),
+  'pro_dual249@1.0': asset('pro_dual249', '1.0', 'gpu', 'pro_dual249__v1.0.glb', '4b25bb9a16b1293d64761ec0e422171a0ec9f0ef1862b22ac949df513bfc887d', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 660176, 20008, 25),
+  'pro_dual249__lod1@1.0': asset('pro_dual249__lod1', '1.0', 'gpu', 'pro_dual249__lod1__v1.0.glb', '0cf278b372ddbbd9f36ab0af3479514c4be533c67e5c030440bb63caa6d97896', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 398592, 10888, 25),
+  'pro_triple316@1.0': asset('pro_triple316', '1.0', 'gpu', 'pro_triple316__v1.0.glb', '9dc68aaaf6fcf5708802a8ea9c263be6dd84c3864aef0a06b70c9cb39e557130', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 831352, 26816, 28),
+  'pro_triple316__lod1@1.0': asset('pro_triple316__lod1', '1.0', 'gpu', 'pro_triple316__lod1__v1.0.glb', '9166227fb19cfeaa326f7b78b8ea8d0c02387c70111385e2e0f3e855f2bae4b7', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 476084, 14004, 28),
+  'pro_ice330@1.0': asset('pro_ice330', '1.0', 'gpu', 'pro_ice330__v1.0.glb', '52ec905f42810c3e8c2e0b5495bb95814ce6bd8df9ef0889d8f0670a000fa126', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 845592, 27024, 32),
+  'pro_ice330__lod1@1.0': asset('pro_ice330__lod1', '1.0', 'gpu', 'pro_ice330__lod1__v1.0.glb', 'fb60fd6ddd3b99a78d6fa298a67ae75278cecfd5198d8f1e883b3276c94d4760', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 484480, 14112, 32),
+  'pro_dimm@1.0': asset('pro_dimm', '1.0', 'ram', 'pro_dimm__v1.0.glb', '7faeb46272ce0a51e78957453228b220d68528c1d0ca4e8e51e26328e6b6bd95', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 223096, 3992, 6),
+  'pro_dimm__lod1@1.0': asset('pro_dimm__lod1', '1.0', 'ram', 'pro_dimm__lod1__v1.0.glb', 'aaeeb80a23624ff967a9e24bbf0db6bb455bbd9b7e1b8d1fed9e5c992ab1ba62', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 194284, 3512, 6),
+  'pro_pump@1.0': asset('pro_pump', '1.0', 'aio', 'pro_pump__v1.0.glb', '8dc74f78986954ed9069660e8b64ce80566d3bc88cc8603385a3795789c0338d', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 317996, 8532, 14),
+  'pro_pump__lod1@1.0': asset('pro_pump__lod1', '1.0', 'aio', 'pro_pump__lod1__v1.0.glb', 'f58cd5558a704509d8df52b0c8b464edcf9b935969713097db1ce3e5c7977d41', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 213236, 6692, 14),
+  'pro_rad240@1.0': asset('pro_rad240', '1.0', 'radiator', 'pro_rad240__v1.0.glb', '450eb568b9f400d9875d56d99f9e030fbe9d5e6e6928da40c2fb0e1e9d6e3617', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 232620, 5532, 9),
+  'pro_rad240__lod1@1.0': asset('pro_rad240__lod1', '1.0', 'radiator', 'pro_rad240__lod1__v1.0.glb', '7e4ab4cf4e1aa5a50f4dd18cec175eb71290bd1f8b199cc545a6f34d1a800af6', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 130920, 3164, 9),
+  'pro_rad360@1.0': asset('pro_rad360', '1.0', 'radiator', 'pro_rad360__v1.0.glb', '355e86fbec17b540faff25e6088586bab0bf6e691c656b6ded0e3ec4fb170ff7', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 310552, 7544, 9),
+  'pro_rad360__lod1@1.0': asset('pro_rad360__lod1', '1.0', 'radiator', 'pro_rad360__lod1__v1.0.glb', '6861ad8be6d8290db6636ac71ad51e023e5cf3a460782f038eb8e9f657a67daa', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 176688, 4296, 9),
+  'pro_tower@1.0': asset('pro_tower', '1.0', 'cooler', 'pro_tower__v1.0.glb', '78db99ff22f73bc7e1093724723e0be68c76b1b9e3720f73a022b823d9b811e5', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 281176, 9056, 12),
+  'pro_tower__lod1@1.0': asset('pro_tower__lod1', '1.0', 'cooler', 'pro_tower__lod1__v1.0.glb', '88bdaaf25b3d35e66702f0b8be4167e5a04c4dfb5b557de48b1f7dbfb0f1e896', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 170472, 5456, 12),
+  'pro_atx@1.0': asset('pro_atx', '1.0', 'motherboard', 'pro_atx__v1.0.glb', 'f7497a10e900a0049948d17a0a73367fb1bb7debae6928f98b67a0c1e9e4168f', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 833932, 15812, 6),
+  'pro_atx__lod1@1.0': asset('pro_atx__lod1', '1.0', 'motherboard', 'pro_atx__lod1__v1.0.glb', 'ce789bef25e0f40cda8d358732fb0e7c0c339819c19ec283681c0487c32e7022', 'bd7305033c0afa7a898f2934c1e587c997ad68f8', 630408, 12420, 6),
+  'pro_atx24@1.0': asset('pro_atx24', '1.0', 'cable', 'pro_atx24__v1.0.glb', '59af6aeef5904d0d366a885d5dcb2f3d9f8ee8d569e33bc3f893ff6b5f5e8b83', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 179240, 4088, 7),
+  'pro_atx24__lod1@1.0': asset('pro_atx24__lod1', '1.0', 'cable', 'pro_atx24__lod1__v1.0.glb', '064ceb5e3336ff389216b55b6897279707296a1fd6933afc3eaa46b9ae0b7465', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 91896, 1824, 7),
+  'pro_eps@1.0': asset('pro_eps', '1.0', 'cable', 'pro_eps__v1.0.glb', '973286f15d32c533f9328d1ce1f84e45a00d09d5d86ae904b903929b814c3c27', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 89368, 1788, 7),
+  'pro_eps__lod1@1.0': asset('pro_eps__lod1', '1.0', 'cable', 'pro_eps__lod1__v1.0.glb', '6adb6a092f8aee6e5679f8737fe1d34b862b6b782a5943c0ab597e1697034818', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 40820, 708, 7),
+  'pro_pcie@1.0': asset('pro_pcie', '1.0', 'cable', 'pro_pcie__v1.0.glb', 'ba510c64540fe2b66938609762b646fd6c9c54713f0d336b51ccc5d1df055e85', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 89372, 1788, 7),
+  'pro_pcie__lod1@1.0': asset('pro_pcie__lod1', '1.0', 'cable', 'pro_pcie__lod1__v1.0.glb', 'fe5d5a6c09edea0d1720daf593786b4985f2e9433ab53c04cab8447de5a59572', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 40824, 708, 7),
+  'pro_gpu16@1.0': asset('pro_gpu16', '1.0', 'cable', 'pro_gpu16__v1.0.glb', '6cdf4b905c098f4c56a504021100aac4fe6f4bceac3766b163999e69c0a98389', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 111968, 2360, 8),
+  'pro_gpu16__lod1@1.0': asset('pro_gpu16__lod1', '1.0', 'cable', 'pro_gpu16__lod1__v1.0.glb', '0b422eee97e9085805347c5beebaf1a904024002fdab67a7d582b9e91af231c3', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 58036, 1056, 8),
+  'pro_satap@1.0': asset('pro_satap', '1.0', 'cable', 'pro_satap__v1.0.glb', '6801e083cc2e39305e2e09d886c2a3e245ae4a911dab1a698fe4fc352ba9aca8', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 45184, 676, 6),
+  'pro_satap__lod1@1.0': asset('pro_satap__lod1', '1.0', 'cable', 'pro_satap__lod1__v1.0.glb', 'ed3daa5b3cbef33484a5688a570f322ff32be76c381918c482b3823b905bf394', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 22748, 300, 6),
+  'pro_satad@1.0': asset('pro_satad', '1.0', 'cable', 'pro_satad__v1.0.glb', 'cf144b1829f7c266ac741845152e44bc92120216ff5e3268020dadb7eb097be0', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 40020, 580, 6),
+  'pro_satad__lod1@1.0': asset('pro_satad__lod1', '1.0', 'cable', 'pro_satad__lod1__v1.0.glb', '122c000f0369f5d4de859b5c5c3ce3914a63bbacd21094db1691061656751081', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 17580, 204, 6),
+  'pro_pwm@1.0': asset('pro_pwm', '1.0', 'cable', 'pro_pwm__v1.0.glb', '247823ed2f57a18b692893d4d0a780930f4eab5a545d16ee9446c114720fd614', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 57332, 1048, 7),
+  'pro_pwm__lod1@1.0': asset('pro_pwm__lod1', '1.0', 'cable', 'pro_pwm__lod1__v1.0.glb', '003ae6c5c67c0c89d7cf3c27385795223429637572f127b9a9097195431de81c', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 25672, 384, 7),
+  'pro_argb@1.0': asset('pro_argb', '1.0', 'cable', 'pro_argb__v1.0.glb', '5e42de0aa885df9f4d3d3ace9e3cb1a8551c693c60bfa43d6f59207fbe0f0638', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 51216, 896, 7),
+  'pro_argb__lod1@1.0': asset('pro_argb__lod1', '1.0', 'cable', 'pro_argb__lod1__v1.0.glb', '2a885c2db12b9717f9b32c18d0460430c550d957f3d47335e9924f3dac92f964', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 22344, 312, 7),
+  'pro_rgb@1.0': asset('pro_rgb', '1.0', 'cable', 'pro_rgb__v1.0.glb', 'a2af1b2fa68a58fa590509c0a10bde04ad5d115ea48b04c385fe39febadf1276', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 57284, 1048, 7),
+  'pro_rgb__lod1@1.0': asset('pro_rgb__lod1', '1.0', 'cable', 'pro_rgb__lod1__v1.0.glb', 'fcf3e9e59194569d4d3c8614eca0862aad289eb74c6a3e368df4669eac1a0dc3', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 25624, 384, 7),
+  'pro_usb@1.0': asset('pro_usb', '1.0', 'cable', 'pro_usb__v1.0.glb', 'b19da62532c8024cc170c3e81e138b8441f9ace9224660f52cb1289c64e38a55', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 87788, 1808, 7),
+  'pro_usb__lod1@1.0': asset('pro_usb__lod1', '1.0', 'cable', 'pro_usb__lod1__v1.0.glb', '3d3f479dc83c5aea0340ac594e0d0ff2d56f4051c643d7ec8361573bf8bc32f1', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 42208, 744, 7),
+  'pro_audio@1.0': asset('pro_audio', '1.0', 'cable', 'pro_audio__v1.0.glb', 'ab6112f30c13c721ffe5287301d9cba4cfd6847085eddec3c2e8a7adf31aaebd', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 87796, 1808, 7),
+  'pro_audio__lod1@1.0': asset('pro_audio__lod1', '1.0', 'cable', 'pro_audio__lod1__v1.0.glb', 'f314d13857a0feff2c7d688defa844b11c7363937aa1fd6756f96bb6498809c3', 'eef1200cc31aecb0bdfdcfa4e90183966a78b64c', 42220, 744, 7),
 });
 const A = key => GLB_ASSETS[key];
 // Registro por referencia experimental. `assets` lista los GLB que el
@@ -178,20 +238,20 @@ export const GLB_REGISTRY = Object.freeze({
     assets: [A('aio_pump-72__grafito@1.0'), A('radiator_360__grafito@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-placa-atx-glb': reg('motherboard_atx__grafito@1.0', { lod1: A('motherboard_atx__grafito__lod1@1.0') }),
   'ejemplo-caja-glb': reg('case_mid__grafito@1.0', { lod1: A('case_mid__grafito__lod1@1.0'),
-    assets: [A('case_mid__grafito@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_mid__grafito@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-fuente-150-glb': reg('psu_150__grafito@1.0', { lod1: A('psu_150__grafito__lod1@1.0') }),
   'ejemplo-caja-air-glb': reg('case_air__black@1.0', { lod1: A('case_air__black__lod1@1.0'),
-    assets: [A('case_air__black@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_air__black@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-caja-vista-glb': reg('case_vista__white@1.0', { lod1: A('case_vista__white__lod1@1.0'),
-    assets: [A('case_vista__white@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_vista__white@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-caja-nano-glb': reg('case_nano__black@1.0', { lod1: A('case_nano__black__lod1@1.0'),
-    assets: [A('case_nano__black@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_nano__black@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-caja-line-glb': reg('case_line__black@1.0', { lod1: A('case_line__black__lod1@1.0'),
-    assets: [A('case_line__black@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_line__black@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-caja-max-glb': reg('case_max__black@1.0', { lod1: A('case_max__black__lod1@1.0'),
-    assets: [A('case_max__black@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_max__black@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-caja-core-glb': reg('case_core__white@1.0', { lod1: A('case_core__white__lod1@1.0'),
-    assets: [A('case_core__white@1.0'), A('fan_120__grafito@1.0')] }),
+    assets: [A('case_core__white@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-ssd-2280-glb': reg('ssd_m2-2280__grafito@1.0', { lod1: A('ssd_m2-2280__grafito__lod1@1.0') }),
   'ejemplo-cpu-am4-glb': reg('pf_am4@1.0', { lod1: A('pf_am4__lod1@1.0') }),
   'ejemplo-cpu-am5-glb': reg('pf_am5@1.0', { lod1: A('pf_am5__lod1@1.0') }),
@@ -211,6 +271,16 @@ export const GLB_REGISTRY = Object.freeze({
   'ejemplo-ram-beast-glb': reg('pf_beast@1.0', { lod1: A('pf_beast__lod1@1.0') }),
   'ejemplo-ram-flare-glb': reg('pf_flare@1.0', { lod1: A('pf_flare__lod1@1.0') }),
   'ejemplo-ram-z5-glb': reg('pf_z5@1.0', { lod1: A('pf_z5__lod1@1.0') }),
+  'ejemplo-gpu-249-pro-glb': reg('pro_dual249@1.0', { lod1: A('pro_dual249__lod1@1.0') }),
+  'ejemplo-gpu-316-pro-glb': reg('pro_triple316@1.0', { lod1: A('pro_triple316__lod1@1.0') }),
+  'ejemplo-gpu-330-pro-glb': reg('pro_ice330@1.0', { lod1: A('pro_ice330__lod1@1.0') }),
+  'ejemplo-ram-pro017-glb': reg('pro_dimm@1.0', { lod1: A('pro_dimm__lod1@1.0') }),
+  'ejemplo-torre-pro-glb': reg('pro_tower@1.0', { lod1: A('pro_tower__lod1@1.0') }),
+  'ejemplo-placa-atx-pro-glb': reg('pro_atx@1.0', { lod1: A('pro_atx__lod1@1.0') }),
+  'ejemplo-aio240-pro-glb': reg('pro_pump@1.0', {
+    assets: [A('pro_pump@1.0'), A('pro_rad240@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-aio360-pro-glb': reg('pro_pump@1.0', {
+    assets: [A('pro_pump@1.0'), A('pro_rad360@1.0'), A('pro_axis@1.0'), A('fan_120__grafito@1.0')] }),
 });
 export function glbEntryFor(partId, registry = GLB_REGISTRY) {
   const entry = registry?.[partId];
@@ -251,6 +321,7 @@ export const GLB_LOD1 = Object.freeze(Object.fromEntries([
   'case_air__black', 'case_vista__white', 'case_nano__black',
   'case_line__black', 'case_max__black', 'case_core__white',
   'pf_itx', 'pf_matx', 'pf_sfx', 'pf_low', 'pf_am4', 'pf_am5', 'pf_lga1700', 'pf_lpx', 'pf_v5', 'pf_vrgb', 'pf_pro', 'pf_titanium', 'pf_fan120_pwm_black', 'pf_fan120_pwm_white', 'pf_fan120_argb_black', 'pf_fan120_argb_white', 'pf_fan120_frame_black', 'pf_fan120_frame_white', 'pf_fan120_reverse_black', 'pf_fan120_reverse_white', 'pf_fan120_mirror_black', 'pf_fan120_lcd_black', 'pf_fan120_modular_black', 'pf_fan120_slim_black', 'pf_fan120_thick_black', 'pf_fan140_pwm_black', 'pf_fan140_pwm_white', 'pf_fan140_argb_black', 'pf_fan140_argb_white', 'pf_fan140_frame_black', 'pf_fan140_frame_white', 'pf_fan140_reverse_black', 'pf_fan140_reverse_white', 'pf_fan140_mirror_black', 'pf_fan140_lcd_black', 'pf_fan140_modular_black', 'pf_fan140_slim_black', 'pf_fan140_thick_black', 'pf_platinum', 'pf_beast', 'pf_flare', 'pf_z5', 'pf_dual228', 'pf_triple304',
+  'pro_argb', 'pro_atx', 'pro_atx24', 'pro_audio', 'pro_axis', 'pro_dimm', 'pro_dual249', 'pro_eps', 'pro_force', 'pro_gpu16', 'pro_ice330', 'pro_lcd', 'pro_pcie', 'pro_prism', 'pro_pump', 'pro_pwm', 'pro_rad240', 'pro_rad360', 'pro_reverse', 'pro_rgb', 'pro_satad', 'pro_satap', 'pro_slim', 'pro_snow', 'pro_thick', 'pro_tower', 'pro_triple316', 'pro_usb', 'pro_vault', 'pro_wide',
 ].map(id => [id + '@1.0', GLB_ASSETS[id + '__lod1@1.0']])));
 export function lodVariant(asset, lod = 0) {
   if (lod < 1 || !asset) return asset;
@@ -1298,7 +1369,17 @@ export const FAN_PROFILES = Object.freeze({
   ],
   "screen": null,
   "link": []
- }
+ },
+ "pro_axis": {"mode": "pwm", "finish": "black", "size": [120, 120, 25], "diameter": 111.4, "fanType": "standard", "blades": 7, "zones": {}, "flow": "-Z", "spin": -1, "connectors": ["pwm4"], "screen": null, "link": [], "pitchMm": 105, "reverse": false},
+ "pro_force": {"mode": "pwm", "finish": "black", "size": [120, 120, 25], "diameter": 111.4, "fanType": "standard", "blades": 5, "zones": {}, "flow": "-Z", "spin": -1, "connectors": ["pwm4"], "screen": null, "link": [], "pitchMm": 105, "reverse": false},
+ "pro_prism": {"mode": "argb", "finish": "black", "size": [120, 120, 25], "diameter": 111.4, "fanType": "standard", "blades": 9, "zones": {"center": "mat_led_center", "vane": "mat_led_vane"}, "flow": "-Z", "spin": -1, "connectors": ["pwm4", "argb5v3"], "screen": null, "link": [], "pitchMm": 105, "reverse": false},
+ "pro_vault": {"mode": "modular", "finish": "black", "size": [120, 120, 25], "diameter": 111.4, "fanType": "modular", "blades": 7, "zones": {"center": "mat_led_center", "side": "mat_led_side", "rail": "mat_led_bar"}, "flow": "-Z", "spin": -1, "connectors": ["proprietary"], "screen": null, "link": ["+X", "-X"], "pitchMm": 105, "reverse": false},
+ "pro_wide": {"mode": "pwm", "finish": "black", "size": [140, 140, 25], "diameter": 131.4, "fanType": "standard", "blades": 7, "zones": {}, "flow": "-Z", "spin": -1, "connectors": ["pwm4"], "screen": null, "link": [], "pitchMm": 125, "reverse": false},
+ "pro_snow": {"mode": "pwm", "finish": "white", "size": [120, 120, 25], "diameter": 111.4, "fanType": "standard", "blades": 7, "zones": {}, "flow": "-Z", "spin": -1, "connectors": ["pwm4"], "screen": null, "link": [], "pitchMm": 105, "reverse": false},
+ "pro_reverse": {"mode": "reverse", "finish": "black", "size": [120, 120, 25], "diameter": 111.4, "fanType": "reverse", "blades": 9, "zones": {"center": "mat_led_center", "vane": "mat_led_vane"}, "flow": "+Z", "spin": 1, "connectors": ["pwm4", "argb5v3"], "screen": null, "link": [], "pitchMm": 105, "reverse": true},
+ "pro_slim": {"mode": "slim", "finish": "black", "size": [120, 120, 15], "diameter": 111.4, "fanType": "standard", "blades": 7, "zones": {}, "flow": "-Z", "spin": -1, "connectors": ["pwm4"], "screen": null, "link": [], "pitchMm": 105, "reverse": false},
+ "pro_thick": {"mode": "thick", "finish": "black", "size": [120, 120, 30], "diameter": 111.4, "fanType": "standard", "blades": 5, "zones": {}, "flow": "-Z", "spin": -1, "connectors": ["pwm4"], "screen": null, "link": [], "pitchMm": 105, "reverse": false},
+ "pro_lcd": {"mode": "lcd", "finish": "black", "size": [120, 120, 25], "diameter": 111.4, "fanType": "lcd", "blades": 7, "zones": {"center": "mat_led_center", "screen": "mat_led_screen", "side": "mat_led_side", "rail": "mat_led_bar"}, "flow": "-Z", "spin": -1, "connectors": ["pwm4", "argb5v3", "usb2"], "screen": {"resolution": [240, 240], "node": "fan_screen"}, "link": [], "pitchMm": 105, "reverse": false},
 });
 // Fidelidad PCM-016 por perfil: dimensional acredita envolvente;
 // generic-illustrative representa familia. Ningún comercial asignado
@@ -1349,6 +1430,80 @@ export const PCM016_FIDELITY = Object.freeze({
  "pf_dual228": "dimensional",
  "pf_triple304": "dimensional"
 });
+
+/* PCM-017 (NS009): perfiles profesionales registrados, no declarados
+ * integrados hasta descargar/renderizar el binario. Sustituciones
+ * manuales (REPLACEMENTS automatic=false); ningún comercial asignado. */
+export const PCM017 = Object.freeze({ assets: 60, bytes: 13837952,
+  sourceCommit: 'a9d2017f1f3f43927b9bb922ff99a657d87df744', pr: 14 });
+export const CONNECTOR_PROFILES = Object.freeze({"pro_atx24": {"key": "atx24", "title": "ATX 24", "size": [52, 15, 32], "axis": "+Z", "sectionMm": [24, 12], "keepOutMm": {"min": [-28, -9.5, -28], "max": [28, 9.5, 20]}, "spec": "atx24", "minBendMm": 20, "connectorClearanceMm": 12}, "pro_eps": {"key": "eps", "title": "EPS 4+4", "size": [19, 15, 30], "axis": "+Z", "sectionMm": [16, 9], "keepOutMm": {"min": [-11.5, -9.5, -27], "max": [11.5, 9.5, 19]}, "spec": "eps", "minBendMm": 18, "connectorClearanceMm": 12}, "pro_pcie": {"key": "pcie", "title": "PCIe 6+2", "size": [19, 15, 30], "axis": "+Z", "sectionMm": [16, 9], "keepOutMm": {"min": [-11.5, -9.5, -27], "max": [11.5, 9.5, 19]}, "spec": "pcie8", "minBendMm": 18, "connectorClearanceMm": 12}, "pro_gpu16": {"key": "gpu16", "title": "GPU 12V-2x6", "size": [23, 14, 30], "axis": "+Z", "sectionMm": [18, 9], "keepOutMm": {"min": [-13.5, -9, -50], "max": [13.5, 9, 19]}, "spec": "gpu16", "minBendMm": 35, "connectorClearanceMm": 35}, "pro_satap": {"key": "satap", "title": "SATA · alimentación", "size": [25, 8, 21], "axis": "+Z", "sectionMm": [15, 4], "keepOutMm": {"min": [-14.5, -6, -22.5], "max": [14.5, 6, 14.5]}, "spec": "sata-power", "minBendMm": 15, "connectorClearanceMm": 12}, "pro_satad": {"key": "satad", "title": "SATA · datos", "size": [15, 8, 20], "axis": "+Z", "sectionMm": [8, 2.5], "keepOutMm": {"min": [-9.5, -6, -20], "max": [9.5, 6, 14]}, "spec": "sata-data", "minBendMm": 12, "connectorClearanceMm": 10}, "pro_pwm": {"key": "pwm", "title": "PWM", "size": [11, 7, 18], "axis": "+Z", "sectionMm": [9, 3], "keepOutMm": {"min": [-7.5, -5.5, -17], "max": [7.5, 5.5, 13]}, "spec": "pwm", "minBendMm": 10, "connectorClearanceMm": 8}, "pro_argb": {"key": "argb", "title": "ARGB", "size": [11, 6, 18], "axis": "+Z", "sectionMm": [9, 3], "keepOutMm": {"min": [-7.5, -5, -17], "max": [7.5, 5, 13]}, "spec": "argb", "minBendMm": 10, "connectorClearanceMm": 8}, "pro_rgb": {"key": "rgb", "title": "RGB", "size": [11, 6, 18], "axis": "+Z", "sectionMm": [10, 3], "keepOutMm": {"min": [-7.5, -5, -17], "max": [7.5, 5, 13]}, "spec": "rgb", "minBendMm": 10, "connectorClearanceMm": 8}, "pro_usb": {"key": "usb", "title": "USB interno", "size": [14, 8, 19], "axis": "+Z", "sectionMm": [9, 3.5], "keepOutMm": {"min": [-9, -6, -17.5], "max": [9, 6, 13.5]}, "spec": "usb2", "minBendMm": 10, "connectorClearanceMm": 8}, "pro_audio": {"key": "audio", "title": "Audio frontal", "size": [14, 8, 19], "axis": "+Z", "sectionMm": [9, 3.5], "keepOutMm": {"min": [-9, -6, -17.5], "max": [9, 6, 13.5]}, "spec": "audio", "minBendMm": 10, "connectorClearanceMm": 8}});
+export const CHASSIS_SUPPORTS = Object.freeze({"air": {"0": {"assetId": "case_air__black", "sha256": "be3e19c90f62f860c1553ff55a084346fc6be08a25402af5566f602f911ce910", "footprintXZmm": [[-123, -241], [123, 241]], "centersMm": [[-101, 0, -209], [-101, 0, 209], [101, 0, -209], [101, 0, 209]], "minRailGapMm": 7.5, "minPanelGapMm": 15.55}, "1": {"assetId": "case_air__black__lod1", "sha256": "d365cb85d85d97f31270161c39cc0f965191c2b55946e1e7e14e3a17d01dc949", "footprintXZmm": [[-123, -241], [123, 241]], "centersMm": [[-101, 0, -209], [-101, 0, 209], [101, 0, -209], [101, 0, 209]], "minRailGapMm": 7.5, "minPanelGapMm": 15.55}}, "vista": {"0": {"assetId": "case_vista__white", "sha256": "0f18018ad391fbf425ff0a23cef9df1e18c72eecd8afa93d85e72dbc74f05fa6", "footprintXZmm": [[-161, -260], [161, 260]], "centersMm": [[-139, 0, -228], [-139, 0, 228], [139, 0, -228], [139, 0, 228]], "minRailGapMm": 5.5, "minPanelGapMm": 49}, "1": {"assetId": "case_vista__white__lod1", "sha256": "0d0d36986624f785ef5df6407ca28ab1964b739ed58513f0f238ff054d174418", "footprintXZmm": [[-161, -260], [161, 260]], "centersMm": [[-139, 0, -228], [-139, 0, 228], [139, 0, -228], [139, 0, 228]], "minRailGapMm": 5.5, "minPanelGapMm": 49}}, "nano": {"0": {"assetId": "case_nano__black", "sha256": "35cb1d0f3f2e3757393a381bc542558db79cf809787181546cf68061cb69b18f", "footprintXZmm": [[-101, -194], [101, 194]], "centersMm": [[-79, 0, -162], [-79, 0, 162], [79, 0, -162], [79, 0, 162]], "minRailGapMm": 4.5, "minPanelGapMm": 28}, "1": {"assetId": "case_nano__black__lod1", "sha256": "404c05160f79435270585349051689d72c84a27ffac3626d182dd8e1fe3c774f", "footprintXZmm": [[-101, -194], [101, 194]], "centersMm": [[-79, 0, -162], [-79, 0, 162], [79, 0, -162], [79, 0, 162]], "minRailGapMm": 4.5, "minPanelGapMm": 28}}, "line": {"0": {"assetId": "case_line__black", "sha256": "fd51185b0926af1ef7d401a3a89f2e8d8f23e9308f2cdca39f7264fa4dbf191a", "footprintXZmm": [[-124, -245], [124, 245]], "centersMm": [[-102, 0, -213], [-102, 0, 213], [102, 0, -213], [102, 0, 213]], "minRailGapMm": 8.5, "minPanelGapMm": 17.55}, "1": {"assetId": "case_line__black__lod1", "sha256": "40901295ff5a32c7d90fefed8c60604b0c3fd6edd2e874062bcf13b910efd840", "footprintXZmm": [[-124, -245], [124, 245]], "centersMm": [[-102, 0, -213], [-102, 0, 213], [102, 0, -213], [102, 0, 213]], "minRailGapMm": 8.5, "minPanelGapMm": 17.55}}, "max": {"0": {"assetId": "case_max__black", "sha256": "5830634633da3c5cf7eac7604404e98e663f4805c5265c38cc325a3a9fdab108", "footprintXZmm": [[-140, -297], [140, 297]], "centersMm": [[-118, 0, -265], [-118, 0, 265], [118, 0, -265], [118, 0, 265]], "minRailGapMm": 10.5, "minPanelGapMm": 18}, "1": {"assetId": "case_max__black__lod1", "sha256": "5c2bd459d8f80a9631980d2c39354cccd9c9fa878cd9c234062b6160597bc043", "footprintXZmm": [[-140, -297], [140, 297]], "centersMm": [[-118, 0, -265], [-118, 0, 265], [118, 0, -265], [118, 0, 265]], "minRailGapMm": 10.5, "minPanelGapMm": 18}}, "core": {"0": {"assetId": "case_core__white", "sha256": "150d887cbe646abc0960bc440f7f5fcdb9e071d206adde1f4d31aaf4a9ba691d", "footprintXZmm": [[-118, -214], [118, 214]], "centersMm": [[-96, 0, -182], [-96, 0, 182], [96, 0, -182], [96, 0, 182]], "minRailGapMm": 6.5, "minPanelGapMm": 8.5}, "1": {"assetId": "case_core__white__lod1", "sha256": "63459fa33a8f9df00fdf52157fb32de19ffef47af335daefd7efff928e31eae6", "footprintXZmm": [[-118, -214], [118, 214]], "centersMm": [[-96, 0, -182], [-96, 0, 182], [96, 0, -182], [96, 0, 182]], "minRailGapMm": 6.5, "minPanelGapMm": 8.5}}});
+export function chassisSupport(chassisId, lod = 0) {
+  return CHASSIS_SUPPORTS[chassisId]?.[String(lod >= 1 ? 1 : 0)] ?? null;
+}
+/* Holgura real de un ventilador en un emplazamiento: marco/grosor del
+ * perfil contra envolvente transversal/profundidad de fanPlacements.
+ * Axis 120x120x25 no se fuerza en el marco procedural trasero de
+ * 116,48 mm (radio 53): si no cabe, se conserva el activo que quepa
+ * y el diagnóstico lo declara. 15/30 mm son colocaciones distintas. */
+export function fanFit(profileId, placement) {
+  const profile = FAN_PROFILES[profileId];
+  if (!profile || !placement?.sizeMm) return { ok: false, reason: 'sin-perfil-o-emplazamiento' };
+  const axis = 'xyz'.indexOf(placement.axis ?? 'z');
+  const transverse = placement.sizeMm.filter((_, i) => i !== axis);
+  const frameMm = profile.size[0], depthMm = profile.size[2];
+  const envelopeMm = Math.min(...transverse);
+  const depthEnvelopeMm = placement.sizeMm[axis];
+  const ok = frameMm <= envelopeMm + .01 && depthMm <= depthEnvelopeMm + .01;
+  return { ok, profileId, frameMm, depthMm, envelopeMm,
+    depthEnvelopeMm, pitchMm: profile.pitchMm ?? null,
+    reason: ok ? null : 'envelope:' + frameMm + 'x' + depthMm + '>' +
+      envelopeMm.toFixed(2) + 'x' + depthEnvelopeMm.toFixed(2) };
+}
+export function selectFanProfile(placement, { preferred = null, rgb = false } = {}) {
+  const depth = placement?.depthMm ?? 25;
+  const frame = placement ? Math.min(...placement.sizeMm.filter((_, i) =>
+    i !== 'xyz'.indexOf(placement.axis ?? 'z'))) : 120;
+  const candidates = preferred ? [preferred]
+    : depth <= 16 ? ['pro_slim']
+    : depth >= 29 ? ['pro_thick']
+    : frame >= 140 ? ['pro_wide']
+    : rgb ? ['pro_prism', 'pro_axis'] : ['pro_axis', 'pro_force'];
+  for (const id of candidates) if (fanFit(id, placement).ok) return id;
+  return null;
+}
+export function fanDiagnostic({ placementId, owner = null, rendered = 'procedural',
+  asset = null, requested = null, requestedLod = 0, fallbackReason = null,
+  placement = null } = {}) {
+  const fit = requested ? fanFit(requested, placement) : null;
+  return { placementId, owner, rendered,
+    state: rendered === 'glb' ? 'glb' : fallbackReason ? 'procedural-fallback' : 'procedural',
+    assetId: asset?.assetId ?? asset?.id ?? null,
+    version: asset?.version ?? null, sha256: asset?.sha256 ?? null,
+    lod: asset ? (String(asset.assetId ?? asset.id).includes('__lod1') ? 1 : 0) : null,
+    requestedAssetId: requested, requestedLod, fit, axis: placement?.axis ?? null,
+    placementSizeMm: placement?.sizeMm ?? null, depthMm: placement?.depthMm ?? null,
+    fallback: rendered === 'glb' ? null : classifyGlbFallback(fallbackReason) };
+}
+/* Once extremos PCM-017 contra CABLE_SPECS: sección/bend/holgura del
+ * perfil deben coincidir con el motor; eje inserción +Z, salida -Z.
+ * No se deduce pinout ni intercambiabilidad modular. */
+export function validateConnectorProfile(assetId) {
+  const profile = CONNECTOR_PROFILES[assetId];
+  if (!profile) return { ok: false, reason: 'sin-perfil' };
+  const spec = CABLE_SPECS[profile.spec];
+  const ok = Boolean(spec) && profile.axis === '+Z' &&
+    profile.sectionMm?.[0] === spec.sectionMm[0] &&
+    profile.sectionMm?.[1] === spec.sectionMm[1] &&
+    profile.minBendMm === spec.minBendMm &&
+    profile.connectorClearanceMm === spec.connectorClearanceMm;
+  return { ok, assetId, spec: profile.spec, profile,
+    reason: ok ? null : 'spec-mismatch:' + profile.spec };
+}
+export const CONNECTOR_ASSET_BY_SPEC = Object.freeze({
+  atx24: 'pro_atx24', eps: 'pro_eps', pcie8: 'pro_pcie', gpu16: 'pro_gpu16',
+  'sata-power': 'pro_satap', 'sata-data': 'pro_satad', pwm: 'pro_pwm',
+  argb: 'pro_argb', rgb: 'pro_rgb', usb2: 'pro_usb', audio: 'pro_audio' });
 export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
 // Compatibilidad dimensional sin deformaciones: solo compara límites
 // declarados del perfil; nunca escala caja ni componente para encajar.
@@ -1590,7 +1745,9 @@ function localFromGlb(parsed, entry, expectedCategory) {
       } else if (Math.max(...color.slice(0, 3)) > .62) {
         base.multiplyScalar(.8); roughness = Math.max(roughness, .55); metalness = Math.min(metalness, .42);
       }
-      if (rgbMaterial) base.setHex(0x232a31); // difusor apagado hasta que RGB se active
+      // NS009: difusor LED conserva color PBR/alpha originales con
+      // emisión cero en reposo (Prism no se neutraliza a gris oscuro);
+      // viewer reaplica RGB off restaurando ese material original.
       const object = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
         color: base, metalness, roughness, envMapIntensity: .42,
         transparent: !!m?.blend, opacity: m?.blend ? color[3] : 1, side: m?.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
@@ -1599,6 +1756,15 @@ function localFromGlb(parsed, entry, expectedCategory) {
       if (rgbMaterial) {
         object.material.userData.rgb = true;
         object.material.userData.glbBaseColor = color.slice(0, 3);
+        object.material.userData.glbBaseOpacity = m?.blend ? color[3] : 1;
+        object.material.userData.materialName = matName;
+      }
+      if (m?.blend && mesh.name !== 'case_glass') {
+        // Transparencia (Prism) antes que el cristal (renderOrder 10),
+        // sin escribir profundidad: orden estable tras el cristal.
+        object.material.depthWrite = false;
+        object.renderOrder = 6;
+        object.castShadow = false;
       }
       object.castShadow = true; object.receiveShadow = true;
       if (mesh.name === 'case_glass') {
@@ -1629,6 +1795,12 @@ function localFromGlb(parsed, entry, expectedCategory) {
       check(!envelope.isEmpty() && Math.abs(axis.z) > .999 &&
         Math.hypot(pivot.x - hub.x, pivot.y - hub.y) <= .002, 'Pivote descentrado o eje de giro incorrecto');
       rotor.name = 'rotor';
+      // Solo fan_rotor_NN gira; estator/pantalla quedan fijos. Signo
+      // PCM-017 physical.profile.spin (Axis -1, Reverse +1).
+      const spin = meta.physical?.profile?.spin;
+      rotor.userData.spinSign = spin === 1 ? 1 : -1;
+      rotor.userData.fanType = spin === 1 ? 'reverse' : 'standard';
+      rotor.userData.rotorNode = name;
     }
     const dims = meta.dimensions_mm;
     const mm = meta.category === 'gpu' ? [dims.length, dims.height, dims.thickness]
@@ -1671,6 +1843,34 @@ const connectorsOf = (meta, type) => meta.connectors.filter(c => c.type === type
  * coinciden con el activo y coloca las piezas en los mismos anclajes que
  * usa el procedural (única fuente de verdad: adapter.js). Si algo no
  * coincide, lanza y el visor conserva el procedural (fallback). */
+/* Etiqueta un ventilador GLB por emplazamiento: un único visible por
+ * placement, diagnóstico individual con activo real renderizado. */
+function tagGlbFan(copy, placement, item, requested = 'pro_axis', fallbackReason = null) {
+  copy.name = 'fan:' + placement.id;
+  copy.userData.fanDiagnostic = fanDiagnostic({
+    placementId: placement.id, owner: placement.owner, rendered: 'glb',
+    asset: assetDiagnostic(item.entry), requested,
+    requestedLod: item.entry.id.includes('__lod1') ? 1 : 0,
+    fallbackReason, placement });
+  copy.userData.fanBoundsMm = { minMm: placement.minMm, maxMm: placement.maxMm };
+  return copy;
+}
+function pickFan(assets, placement, load, used) {
+  // assets: [preferido PCM-017, fallback publicado] o [fan_120].
+  // Se elige el primero que quepa sin deformar; si el preferido no
+  // cabe en la envolvente (Axis 120 en trasero 116,48) queda el que
+  // quepa y el diagnóstico declara el motivo.
+  const [preferred, fallback] = assets;
+  const fit = preferred ? fanFit(preferred.entry.id.replace('__lod1', ''), placement) : null;
+  const chosen = preferred && (!fallback || fit?.ok) ? preferred : (fallback ?? preferred);
+  const key = chosen.entry.id;
+  const copy = used.has(key) ? load.clone(chosen) : chosen.local;
+  used.add(key);
+  const reason = chosen !== preferred
+    ? (fit && !fit.ok ? 'adapter-incompatible ' + fit.reason : 'asset-not-published') : null;
+  return tagGlbFan(copy, placement, chosen,
+    preferred?.entry.id.replace('__lod1', '') ?? null, reason);
+}
 const ADAPTERS = {
   cpu([cpu], params, layout) {
     // PCM-016: asiento ilustrativo sobre el socket, sin deformar.
@@ -1781,7 +1981,7 @@ const ADAPTERS = {
       layout.boardRearZMmm + 10] };
   },
   case(assets, params, layout, model, load) {
-    const [box, fan] = assets;
+    const [box, fan, fanFallback] = assets;
     const { widthMm: W, heightMm: H, depthMm: D } = layout.shell;
     check(near(box.mm[0], W) && near(box.mm[1], H) && near(box.mm[2], D),
       'Envolvente de caja incompatible con el layout');
@@ -1798,8 +1998,9 @@ const ADAPTERS = {
     // no pegadas al anclaje del activo: panel → filtro → soporte → fan.
     const fronts = fanPlacements(model, layout).filter(p => p.id.startsWith('case-front'));
     check(fronts.length === anchors.length, 'Ventiladores frontales incompatibles');
-    fronts.forEach((placement, i) => {
-      const copy = i === 0 ? fan.local : load.clone(fan);
+    const usedFans = new Set();
+    fronts.forEach(placement => {
+      const copy = pickFan([fan, fanFallback], placement, load, usedFans);
       place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], placement.centerMm);
       group.add(copy);
     });
@@ -1828,7 +2029,7 @@ const ADAPTERS = {
     }
     const rear = fanPlacements(model, layout).find(p => p.id === 'case-rear');
     if (rear) {
-      const copy = load.clone(fan);
+      const copy = pickFan([fan, fanFallback], rear, load, usedFans);
       place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rear.centerMm);
       group.add(copy);
     }
@@ -1898,11 +2099,12 @@ const ADAPTERS = {
 };
 
 function adaptAio(assets, params, layout, model, load) {
-  const [pump, radiator, fan] = assets;
+  const [pump, radiator, fan, fanFallback] = assets;
   const len = params.dims.lengthMm ?? params.radiatorClass + 32;
   check(near(radiator.mm[0], len) && near(radiator.mm[1], params.dims.widthMm ?? 120) &&
     near(radiator.mm[2], params.dims.thicknessMm ?? 27), 'Radiador incompatible');
-  check(fan && near(fan.mm[0], params.fanSizeMm), 'Ventilador AIO incompatible');
+  check(fan && near(fan.mm[0], params.fanSizeMm) &&
+    (!fanFallback || near(fanFallback.mm[0], params.fanSizeMm)), 'Ventilador AIO incompatible');
   const group = new THREE.Group();
   const { xMm: bx, yMm: cy, zMm: cz } = layout.cpu;
   // Bomba: placa fría −Z local contra la CPU; racores +X local hacia el
@@ -1925,8 +2127,9 @@ function adaptAio(assets, params, layout, model, load) {
     place(radiator.local, [[0, 1, 0], [1, 0, 0], [0, 0, -1]], rad.centerMm);
   }
   group.add(radiator.local);
-  placements.forEach((placement, i) => {
-    const copy = i === 0 ? fan.local : load.clone(fan);
+  const usedFans = new Set();
+  placements.forEach(placement => {
+    const copy = pickFan([fan, fanFallback], placement, load, usedFans);
     const c = placement.centerMm;
     if (placement.axis === 'y') place(copy, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], c);
     else place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], c);
@@ -1941,22 +2144,95 @@ function adaptAio(assets, params, layout, model, load) {
     hosePortsMm: { pump: pumpPorts, radiator: radPorts } };
 }
 
-// Ventilador suelto (adaptador independiente reutilizable): coloca un
-// fan_120/140 en un centro/eje de fanPlacements.
-export async function tryLoadGlbFan(sizeMm, placement, { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
-  const base = A(sizeMm === 140 ? 'fan_140__grafito@1.0' : 'fan_120__grafito@1.0');
+// Ventilador suelto PCM-017/013: perfil por id (pro_axis, pro_prism,
+// pro_slim 15 mm, pro_thick 30 mm, pro_wide 140...) o tamaño histórico
+// 120/140. Valida marco/grosor/rotor y holgura real del emplazamiento
+// sin deformar; si no cabe o no está publicado, null + onReject y el
+// procedural/fallback publicado permanece (un visible por placement).
+export async function tryLoadGlbFan(sizeOrProfile, placement,
+    { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+  const profileId = typeof sizeOrProfile === 'string' ? sizeOrProfile
+    : selectFanProfile(placement) ?? (sizeOrProfile === 140 ? 'pro_wide' : 'pro_axis');
+  const profile = FAN_PROFILES[profileId];
+  const base = A(profileId + '@1.0') ??
+    A(sizeOrProfile === 140 ? 'fan_140__grafito@1.0' : 'fan_120__grafito@1.0');
   const entry = lodVariant(base, lod);
   try {
-    check(sizeMm === 120 || sizeMm === 140, 'Tamaño de ventilador no catalogado');
+    check(base, 'Perfil de ventilador no catalogado');
+    if (profile && placement) {
+      const fit = fanFit(profileId, placement);
+      check(fit.ok, 'Ventilador incompatible con envolvente ' + fit.reason);
+    }
     const parsed = await readEntry(entry, fetchImpl, signal);
     const loaded = localFromGlb(parsed, entry, 'fan');
-    check(near(loaded.mm[0], sizeMm) && near(loaded.mm[1], sizeMm) && near(loaded.mm[2], 25) &&
-      loaded.meta.fans.count === 1, 'Marco/grosor/rotor de ventilador incompatible');
+    const sizeMm = profile?.size[0] ?? sizeOrProfile;
+    const depthMm = profile?.size[2] ?? 25;
+    check(near(loaded.mm[0], sizeMm) && near(loaded.mm[1], sizeMm) &&
+      near(loaded.mm[2], depthMm) && loaded.meta.fans.count === 1,
+      'Marco/grosor/rotor de ventilador incompatible');
+    const screws = connectorsOf(loaded.meta, 'screw');
+    if (profile?.pitchMm && screws.length === 4) {
+      const xs = screws.map(c => c.position_m[0] * 1000);
+      check(near(Math.max(...xs) - Math.min(...xs), profile.pitchMm, .01),
+        'Pitch de tornillos incompatible');
+    }
     const c = placement.centerMm;
     if (placement.axis === 'y') place(loaded.local, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], c);
     else if (placement.axis === 'x') place(loaded.local, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], c);
     else place(loaded.local, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], c);
-    loaded.local.userData = { glb: true, assetId: entry.id, version: entry.version, lod: entry.id.includes('__lod1') ? 1 : 0 };
+    tagGlbFan(loaded.local, placement, { entry }, profileId);
+    loaded.local.userData.glb = true;
+    return loaded.local;
+  } catch (error) {
+    if (!signal?.aborted) onReject?.(error.message);
+    return null;
+  }
+}
+
+/* Extremo de cable PCM-017 genérico: inserción +Z local hacia el
+ * puerto, salida -Z hacia el mazo. seat = {posMm centro del cuerpo,
+ * dirMm dirección de inserción, cableEndMm extremo del mazo}.
+ * Valida perfil contra CABLE_SPECS, anclas reales de inserción/salida,
+ * continuidad salida->mazo y orientación; si algo falla, null y el
+ * terminal procedural permanece. Sin pinout ni modularidad deducida. */
+export async function tryLoadGlbConnector(spec, seat,
+    { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+  const assetId = CONNECTOR_ASSET_BY_SPEC[spec];
+  try {
+    check(assetId && validateConnectorProfile(assetId).ok,
+      'Conector incompatible con CABLE_SPECS ' + spec);
+    const entry = lodVariant(A(assetId + '@1.0'), lod);
+    const parsed = await readEntry(entry, fetchImpl, signal);
+    const loaded = localFromGlb(parsed, entry, 'cable');
+    const profile = CONNECTOR_PROFILES[assetId];
+    check(profile.size.every((v, i) => near(loaded.mm[i], v)),
+      'Envolvente de conector incompatible');
+    const plug = loaded.meta.connectors.find(c => c.type !== 'exit');
+    const exit = connectorsOf(loaded.meta, 'exit')[0];
+    check(plug?.axis === '+Z' && exit?.axis === '-Z',
+      'Conector sin anclajes de inserción/salida');
+    const dir = seat.dirMm ?? [0, 1, 0];
+    const len = Math.hypot(...dir);
+    check(len > .99 && len < 1.01, 'Dirección de inserción no unitaria');
+    // Base dextrógira con Z local = dirección de inserción.
+    const z = dir, helper = Math.abs(z[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+    const x = [helper[1] * z[2] - helper[2] * z[1],
+      helper[2] * z[0] - helper[0] * z[2], helper[0] * z[1] - helper[1] * z[0]];
+    const xl = Math.hypot(...x); x.forEach((v, i) => x[i] = v / xl);
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2],
+      z[0] * x[1] - z[1] * x[0]];
+    place(loaded.local, [x, y, z], seat.posMm);
+    const plugWorld = anchorWorld(loaded.local, plug.position_m);
+    const exitWorld = anchorWorld(loaded.local, exit.position_m);
+    if (seat.portMm) check(Math.hypot(...plugWorld.map((v, i) => v - seat.portMm[i])) <= 12,
+      'Inserción de conector desalineada con el puerto');
+    if (seat.cableEndMm) check(
+      Math.hypot(...exitWorld.map((v, i) => v - seat.cableEndMm[i])) <= 18,
+      'Salida de conector sin continuidad con el mazo');
+    loaded.local.name = 'connector-' + spec + '-glb';
+    loaded.local.userData = { glb: true, assetId: entry.id,
+      version: entry.version, lod: entry.id.includes('__lod1') ? 1 : 0,
+      sha256: entry.sha256, spec, plugMm: plugWorld, exitMm: exitWorld };
     return loaded.local;
   } catch (error) {
     if (!signal?.aborted) onReject?.(error.message);
@@ -1968,7 +2244,17 @@ export async function tryLoadGlbFan(sizeMm, placement, { fetchImpl = fetch, sign
 // Terminal 16-pin PCM-013 sobre la GPU: base del conector en gpuTop,
 // mazo hacia arriba; el procedural queda oculto solo si este carga.
 export async function tryLoadGlbCable16(portMm, gpuTopYMm,
-    { fetchImpl = fetch, signal, onReject } = {}) {
+    { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+  // PCM-017 pro_gpu16 primero (23x14x30, inserción +Z hacia abajo en
+  // el puerto, salida -Z hacia el mazo ascendente); si aún no está
+  // transferido, terminal PCM-013 publicado. Recalcular al sustituir
+  // GPU/LOD lo hace viewer.rebuildCables con renderedPorts.
+  const pro = await tryLoadGlbConnector('gpu16', {
+    posMm: [portMm[0], gpuTopYMm + 15, portMm[2]], dirMm: [0, -1, 0],
+    portMm: [portMm[0], gpuTopYMm, portMm[2]],
+    cableEndMm: [portMm[0], gpuTopYMm + 30, portMm[2]] },
+    { fetchImpl, signal, lod });
+  if (pro) { pro.name = 'gpu-terminal-16pin-glb'; return pro; }
   const entry = A('cable_16pin__grafito@1.0');
   try {
     const parsed = await readEntry(entry, fetchImpl, signal);
@@ -2000,13 +2286,28 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
   const entry = glbEntryFor(params?.id, registry);
   if (!entry || !layout || !ADAPTERS[params.type]) return null;
   const assets = entryAssets(entry, lod);
-  const loaded = [];
+  const loaded = [], assetFallbacks = [];
   try {
     for (const assetEntry of assets) {
-      const parsed = await readEntry(assetEntry, fetchImpl, signal);
-      if (signal?.aborted) throw new Error('abortado');
-      const expected = assetEntry.category ?? CATEGORY_OF[params.type];
-      loaded.push({ entry: assetEntry, ...localFromGlb(parsed, assetEntry, expected) });
+      try {
+        const parsed = await readEntry(assetEntry, fetchImpl, signal);
+        if (signal?.aborted) throw new Error('abortado');
+        const expected = assetEntry.category ?? CATEGORY_OF[params.type];
+        loaded.push({ entry: assetEntry, ...localFromGlb(parsed, assetEntry, expected) });
+      } catch (error) {
+        // Ventilador PCM-017 aún no transferido: no tumba la caja/AIO
+        // GLB; se sustituye por el fan publicado del mismo tamaño y
+        // el diagnóstico declara el fallback por activo.
+        const profile = FAN_PROFILES[assetEntry.id.replace('__lod1', '')];
+        if (signal?.aborted || assetEntry.category !== 'fan' || !profile) throw error;
+        const fallback = lodVariant(A(profile.size[0] === 140
+          ? 'fan_140__grafito@1.0' : 'fan_120__grafito@1.0'), lod);
+        const parsed = await readEntry(fallback, fetchImpl, signal);
+        loaded.push({ entry: fallback, ...localFromGlb(parsed, fallback, 'fan') });
+        assetFallbacks.push({ requested: assetDiagnostic(assetEntry),
+          rendered: assetDiagnostic(fallback),
+          fallback: classifyGlbFallback(error.message) });
+      }
     }
     const load = {
       clone: item => localFromGlb(parsedCache.get(item.entry.sha256)?.parsed ??
@@ -2020,7 +2321,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
     outer.userData = { id: params.type, label: params.label, fidelity, params, glb: true,
       anchor: result.anchorMm.map(v => v / 1000),
       assets: assets.map(a => assetDiagnostic(a)),
-      hosePortsMm: result.hosePortsMm ?? null,
+      hosePortsMm: result.hosePortsMm ?? null, assetFallbacks,
       ports: result.ports ?? null,
       disclaimer: fidelity === 'exacta-glb' ? ''
         : 'Recreación ilustrativa. Consulta la ficha del fabricante para comprobar medidas.' };
