@@ -32,7 +32,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-14';
+export const guidesUpdatedOn = '2026-12-15';
 const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
@@ -1780,6 +1780,9 @@ export function howToGuidePage(guide, version) {
   const categoryLinks = categoryPages
     .map(([type, plural]) => `<a href="${categoryPath(type)}">${esc(plural.toLowerCase())}</a>`)
     .join(', ');
+  const budgetLinkList = budgetGuides.map((budgetGuide, index) =>
+    `<a href="${guidePath(budgetGuide)}">${index === 0 ? 'PC gaming por ' : 'por '}${esc(budgetGuide.budget)}</a>`);
+  const budgetLinks = budgetLinkList.slice(0, -1).join(', ') + ' y ' + budgetLinkList.at(-1);
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía de montaje paso a paso</p>
@@ -1791,7 +1794,7 @@ ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${guide.compatibility.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> montas el equipo completo y compruebas esas compatibilidades entre piezas antes de comprar. Si partes de cero, las guías por presupuesto proponen montajes completos orientativos —<a href="${guidePath(budgetGuides[0])}">PC gaming por ${esc(budgetGuides[0].budget)}</a>, <a href="${guidePath(budgetGuides[1])}">por ${esc(budgetGuides[1].budget)}</a> y <a href="${guidePath(budgetGuides[2])}">por ${esc(budgetGuides[2].budget)}</a>— y la guía <a href="${guidePath(resolutionGuides[0])}">«${esc(resolutionGuides[0].heading)}»</a> ordena tres niveles según tu monitor. Para elegir cada pieza por gama y uso, mira las guías calidad precio, como la de <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> o la de <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>, y el resto en el <a href="/guias/">índice de guías</a>.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> montas el equipo completo y compruebas esas compatibilidades entre piezas antes de comprar. Si partes de cero, las guías por presupuesto proponen montajes completos orientativos —${budgetLinks}— y la guía <a href="${guidePath(resolutionGuides[0])}">«${esc(resolutionGuides[0].heading)}»</a> ordena tres niveles según tu monitor. Para elegir cada pieza por gama y uso, mira las guías calidad precio, como la de <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> o la de <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>, y el resto en el <a href="/guias/">índice de guías</a>.</p>
         <p>Antes de decidir procesador y gráfica, los <a href="/#gaming">benchmarks de gaming documentados</a> muestran el rendimiento por juego, resolución y ajustes de cada campaña de pruebas, con su equipo diferenciado; para procesadores, la vista <a href="/?benchmarks=cpu#gaming">de benchmarks de CPU</a>. Y cada pieza se puede revisar en su categoría: ${categoryLinks}.</p>
         <h2>Herramientas y preparación</h2>
         <ul>

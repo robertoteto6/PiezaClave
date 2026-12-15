@@ -930,7 +930,6 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   }
   // Sin enlaces a rutas de trabajos no publicados en esta base.
   assert.ok(!html.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(html), 'sin enlaces a guías sin publicar');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const article = parsed.find((item) => item['@type'] === 'Article');
   assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&

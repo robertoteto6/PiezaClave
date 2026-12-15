@@ -159,17 +159,17 @@ test('la portada explica el configurador en texto visible y enlaza categorías, 
   for (const href of [
     '#real-builder', '/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/',
     '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/',
-    '/guias/pc-gaming-800-euros/', '/guias/pc-gaming-1000-euros/', '/guias/pc-gaming-1500-euros/',
+    '/guias/pc-gaming-600-euros/', '/guias/pc-gaming-800-euros/', '/guias/pc-gaming-1000-euros/',
+    '/guias/pc-gaming-1500-euros/', '/guias/pc-gaming-2000-euros/',
     '/guias/pc-gaming-1440p/', '/guias/pc-streaming-gaming/', '/guias/pc-gaming-silencioso/',
     '/guias/como-montar-un-pc-paso-a-paso/', '#gaming',
   ]) assert.ok(section.includes(`href="${href}"`), 'enlace interno ' + href);
   // Las anclas enlazadas existen en la propia portada y no se enlaza a rutas
-  // de trabajos aún no publicados en esta base.
+  // de trabajos aún no publicados (comparativas).
   for (const id of ['real-builder', 'catalogo-real', 'gaming']) {
     assert.ok(markup.includes(`id="${id}"`), 'ancla real #' + id);
   }
   assert.ok(!markup.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(markup), 'sin enlaces a guías sin publicar');
   const nav = markup.match(/<nav class="category-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.ok(nav.includes('<a href="#gaming">Benchmarks de gaming</a>'), 'benchmarks en la nav inferior');
 });
