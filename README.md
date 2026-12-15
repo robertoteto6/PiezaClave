@@ -45,9 +45,9 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 
 [Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
 
-## Directorio de fichas
+## Páginas de fichas y categorías
 
-Las rutas de `/componentes/` se generan desde `public/featured-parts.js` y los datos del catálogo. Para publicar otra referencia, añade su ID a la selección y ejecuta `npm run fichas`. Incluye los HTML generados y el sitemap en el mismo cambio. Conserva los ID publicados para que los enlaces sigan funcionando. La comprobación `npm run check` detecta cambios pendientes de regenerar. El servidor local admite las mismas URL sin extensión que Cloudflare Pages.
+`scripts/generate-static.mjs` genera en el build las páginas de categoría (`/procesadores/`, `/tarjetas-graficas/`, etc.), una ficha por modelo del catálogo (`/<categoría>/<id>/`) y el sitemap. Esas carpetas están en `.gitignore`: para generarlas en local ejecuta `node scripts/generate-static.mjs`. Las rutas heredadas `/componentes/<id>` y `/componentes/<id>/` de las fichas destacadas antiguas se redirigen con un 301 desde `legacyFeaturedIds` en `scripts/generate-static.mjs`; conserva esos ID para no romper enlaces. `npm run check` valida el contenido generado y las redirecciones. El servidor local sirve esas URL sin extensión cuando las páginas están generadas.
 
 ## Mi presupuesto
 

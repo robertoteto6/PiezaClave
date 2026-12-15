@@ -1,12 +1,12 @@
-import {cpuCsv,cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.23';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.23';
-import {setupChangeTrial} from './change-trial.js?v=3.23';
-import {buildPower} from './personal-budget.js?v=3.23';
-import {setupBudget,money} from './budget-view.js?v=3.23';
-import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.23';
-import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.23';
+import {cpuCsv,cpuCatalog,cpuComparison} from './cpu-gaming.js?v=3.24';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,companionProfiles,labs,benchmarkDocumentationFor,metricInfo,qualityForModel} from './gaming.js?v=3.24';
+import {setupChangeTrial} from './change-trial.js?v=3.24';
+import {buildPower} from './personal-budget.js?v=3.24';
+import {setupBudget,money} from './budget-view.js?v=3.24';
+import {pricesFor,nextPriceChange,summarizeBuildPrices} from './price-view.js?v=3.24';
+import {categories,normalizeBuildName,buildNameKey,savedBuildLimit,noVerifiedPrice,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.24';
 
-import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.23';
+import {groupRealFamilies,previewPartChange,emptySlot,realPresets,normalizeRealSelection,realChecks,filterRealParts,realCheckedOn,realShoppingList,realBrands,realPageSize,realCandidateChecker,realComparison,realCardRows,realDetailRows,realCompareLimit,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from './real-catalog.js?v=3.24';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -103,7 +103,7 @@ function setupRealCatalog(){
     if(!url)return null;
     const link=node('a','Ver en Amazon','button muted real-amazon-action');
     link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';
-    link.setAttribute('aria-label',(url.includes('/dp/')?'Ver ':'Buscar ')+partName(part)+' en Amazon, enlace de afiliado (abre otra pestaña)');
+    link.setAttribute('aria-label','Ver en Amazon: '+(url.includes('/dp/')?partName(part):'buscar '+partName(part))+', enlace de afiliado (abre otra pestaña)');
     return link;
   }
   function partPhoto(part,className,onError){
@@ -113,7 +113,7 @@ function setupRealCatalog(){
     // imagen se retira y onError recupera el diseño sin fotografía.
     if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
     const img=node('img','',className);
-    img.alt=partName(part);
+    img.alt='Foto de '+partName(part);
     img.setAttribute('width','400');
     img.setAttribute('height','300');
     img.setAttribute('loading','lazy');
@@ -142,12 +142,13 @@ function setupRealCatalog(){
     small.removeAttribute('srcset');
     small.removeAttribute('sizes');
     small.src=previewSrc;
+    small.alt='Foto de '+partName(part);
     small.loading='eager';
     frame.append(small);
     let full=null;
     if(part.image.src&&part.image.src!==previewSrc){
       full=node('img');
-      full.alt=partName(part);
+      full.alt='Foto de '+partName(part);
       full.referrerPolicy='no-referrer';
       full.decoding='async';
       full.addEventListener('load',()=>{if(dialog.isConnected)frame.replaceChildren(full);},{once:true});
@@ -179,6 +180,7 @@ function setupRealCatalog(){
       const zoom=node('button','','real-photo-zoom');
       zoom.type='button';
       zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+      photo.alt='';
       const icon=node('span','⤢');
       icon.setAttribute('aria-hidden','true');
       zoom.append(photo,icon);
@@ -376,29 +378,81 @@ function setupRealCatalog(){
   const fileUndo=$('#real-file-undo'), fileStatus=$('#real-file-status');
   let previousFileLoad=null;
   const startEmpty=$('#start-empty'), undoEmpty=$('#undo-empty'), confirmStart=$('#start-confirm');
-  let beforeEmpty=null;
-  startEmpty.addEventListener('click',()=>{
+  const summaryTools=$('#real-summary-tools'), summaryClear=$('#real-summary-clear'), summaryUndo=$('#real-summary-undo');
+  const summaryUndoRemove=$('#real-summary-undo-remove');
+  let beforeEmpty=null, emptyTrigger=startEmpty, removedStack=[];
+  function syncEmptyActions(filled=Object.values(chosen).filter(id=>id!==emptySlot).length){
+    startEmpty.hidden=!filled;
+    summaryClear.hidden=!filled;
+    undoEmpty.hidden=!beforeEmpty;
+    summaryUndo.hidden=!beforeEmpty;
+    summaryUndoRemove.hidden=!removedStack.length;
+    summaryTools.hidden=!filled&&!beforeEmpty&&!removedStack.length;
+  }
+  function openEmptyConfirm(trigger){
+    emptyTrigger=trigger;
     confirmStart.returnValue='';
     confirmStart.showModal();
-  });
+  }
+  startEmpty.addEventListener('click',()=>openEmptyConfirm(startEmpty));
+  summaryClear.addEventListener('click',()=>openEmptyConfirm(summaryClear));
   confirmStart.addEventListener('close',()=>{
-    if(confirmStart.returnValue!=='empty')return;
+    if(confirmStart.returnValue!=='empty'){
+      emptyTrigger.focus();
+      return;
+    }
     const previous=chosen;
-    if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot]))))return;
+    if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])))){
+      // Con piezas bloqueadas («Conservar»), setSelection ya ha abierto el
+      // panel de mejora y puesto el foco en su título junto al aviso; no
+      // devolverlo al botón que abrió el diálogo o el aviso queda lejos.
+      return;
+    }
     beforeEmpty=previous;
-    undoEmpty.hidden=false;
+    syncEmptyActions(0);
     $('#real-slot-cpu').focus();
   });
-  undoEmpty.addEventListener('click',()=>{
-    if(beforeEmpty)setSelection(beforeEmpty);
-    startEmpty.focus();
+  function restoreEmpty(trigger){
+    if(!beforeEmpty)return;
+    if(setSelection(beforeEmpty)){
+      syncEmptyActions();
+      trigger.focus();
+    }
+  }
+  undoEmpty.addEventListener('click',()=>restoreEmpty(startEmpty));
+  summaryUndo.addEventListener('click',()=>restoreEmpty(summaryClear));
+  function syncUndoRemoveLabel(){
+    const last=removedStack[removedStack.length-1];
+    const part=last?realById.get(last.id):null;
+    summaryUndoRemove.textContent=part?'Recuperar '+part.model:'Recuperar pieza quitada';
+  }
+  function removeSummaryPart(type){
+    const id=chosen[type];
+    if(id===emptySlot)return;
+    if(!setSelection({...chosen,[type]:emptySlot},null,false,true))return;
+    removedStack.push({type,id});
+    syncEmptyActions();
+    syncUndoRemoveLabel();
+    document.getElementById('real-summary-alternatives-'+type)?.focus();
+  }
+  summaryUndoRemove.addEventListener('click',()=>{
+    const last=removedStack[removedStack.length-1];
+    if(!last)return;
+    const {type,id}=last;
+    if(setSelection({...chosen,[type]:id},null,false,true)){
+      removedStack.pop();
+      syncEmptyActions();
+      syncUndoRemoveLabel();
+      document.getElementById('real-summary-remove-'+type)?.focus();
+    }
   });
-  function setSelection(next,fromCard=null,fromComparison=false){
+  function setSelection(next,fromCard=null,fromComparison=false,keepRemoved=false){
     if(!upgrade.allows(next))return false;
     const focusedId=document.activeElement?.dataset?.realId;
     if(Object.keys(categories).some(type=>chosen[type]!==next[type])){
       beforeGaming=null;gameUndo.hidden=true;gameStatus.textContent='';
-      beforeEmpty=null;undoEmpty.hidden=true;
+      beforeEmpty=null;undoEmpty.hidden=true;summaryUndo.hidden=true;
+      if(!keepRemoved){removedStack=[];summaryUndoRemove.hidden=true;}
       previousPresetSelection=null;lastPresetButton=null;
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       previousSharedLoad=null;
@@ -1595,7 +1649,7 @@ function setupRealCatalog(){
       button.querySelector('.real-preset-current').hidden=!active;
     }
     const filled=Object.values(chosen).filter(id=>id!==emptySlot).length;
-    startEmpty.hidden=!filled;
+    syncEmptyActions(filled);
     const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas':activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado.';
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     if(presetPreview.open)showPresetPreview();
@@ -1643,10 +1697,15 @@ function setupRealCatalog(){
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
       official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
+      const remove=node('button','Quitar pieza','button muted real-summary-remove');
+      remove.type='button';
+      remove.id='real-summary-remove-'+type;
+      remove.setAttribute('aria-label','Quitar '+label+' de mi montaje');
+      remove.addEventListener('click',()=>removeSummaryPart(type));
       actions.append(alternatives,priceAction(part));
       const amazon=amazonAction(part);
       if(amazon)actions.append(amazon);
-      actions.append(official);
+      actions.append(remove,official);
       row.append(info,actions);
       return row;
     }));
@@ -2609,11 +2668,11 @@ function setupRealCatalog(){
       const table=node('table');
       table.setAttribute('aria-label','Diferencias frente a '+reference);
       const header=table.createTHead().insertRow();
-      for(const text of ['GPU',...test.resolutions])header.append(node('th',text));
+      for(const text of ['GPU',...test.resolutions]){const cell=node('th',text);cell.scope='col';header.append(cell);}
       const body=table.createTBody();
       for(const [g,group] of matrix.entries()){
         const row=body.insertRow();
-        row.append(node('th',test.graphics[g]));
+        const rowHead=node('th',test.graphics[g]);rowHead.scope='row';row.append(rowHead);
         for(const [r,cell] of group.entries()){
           const button=node('button',percent(cell.averagePct));
           button.type='button';
@@ -2661,7 +2720,7 @@ function setupRealCatalog(){
     const table=node('table','','cpu-scores');
     table.setAttribute('aria-label','Rendimiento por procesador con '+cpuGpu.value);
     const head=table.createTHead().insertRow();
-    for(const title of ['Procesador','Media',test.lowLabel??'1% low'])head.append(node('th',title));
+    for(const title of ['Procesador','Media',test.lowLabel??'1% low']){const cell=node('th',title);cell.scope='col';head.append(cell);}
     const body=table.createTBody();
     for(const score of scores){
       const row=body.insertRow(),title=node('th',cpuName(score.id));
@@ -2792,11 +2851,12 @@ function setupRealCatalog(){
         const settings=quality===otherQuality?quality:pick.model+' · '+quality+' / '+reference.model+' · '+otherQuality;
         table.createCaption().textContent=row.game.name+' · '+row.profile[0]+' · '+settings;
         const header=table.createTHead().insertRow();
-        for(const text of ['FPS',pick.model,reference.model,'Diferencia'])header.append(node('th',text));
+        for(const text of ['FPS',pick.model,reference.model,'Diferencia']){const cell=node('th',text);cell.scope='col';header.append(cell);}
         const body=table.createTBody();
         for(const [name,data] of [['Media',row.average],[lowLabel,row.low]]){
           const line=body.insertRow();
-          line.append(node('th',name),node('td',fps(data.value)),node('td',fps(data.origin)));
+          const rowHead=node('th',name);rowHead.scope='row';
+          line.append(rowHead,node('td',fps(data.value)),node('td',fps(data.origin)));
           const delta=node('td',signed(data.delta));
           delta.append(node('small',signed(100*(data.ratio-1))+' %'));
           line.append(delta);
@@ -2918,22 +2978,51 @@ function setupRealCatalog(){
     (gameApply.disabled?($('#cpu-controls').hidden?gameTitle:cpuGame):gameApply).focus({preventScroll:true});
   });
   updateGameProfiles();
-  function openGamingFromLocation(){
-    if(location.hash!=='#gaming'&&location.hash!=='#gaming-cpu')return;
-    const panel=$('#gaming');
-    if(!panel)return;
-    panel.open=true;
-    const wantCpu=location.hash==='#gaming-cpu'||new URLSearchParams(location.search).get('benchmarks')==='cpu';
-    if(wantCpu)setGamingMode(true);
-    panel.scrollIntoView?.({block:'start'});
-  }
-  openGamingFromLocation();
-  document.defaultView?.addEventListener('hashchange',openGamingFromLocation);
   if(sharedCompare){
     showComparison(true);
     if(location.hash==='#real-comparison')setCompareOpen(true);
   }else if(compareCodes.length){
     setCompareStatus('No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.');
+  }
+  // Los enlaces a benchmarks de las fichas estáticas y de la portada llegan
+  // con #gaming y, para procesadores, ?benchmarks=cpu. El panel es un
+  // <details> cerrado: el hash desplaza hasta su resumen, pero no lo abre,
+  // y ningún código leía el parámetro, así que el enlace no entregaba lo
+  // que promete. Al cargar se aplica el modo enlazado (cpu/gpu) y se abre;
+  // un parámetro válido sin hash también abre, pero con otro hash manda ese
+  // ancla y no se secuestra la navegación. Después, llegar a #gaming solo
+  // abre el panel y conserva el modo que el usuario haya elegido.
+  const gamingPanel=$('#gaming');
+  function openBenchmarks(scroll){
+    if(!gamingPanel)return;
+    gamingPanel.open=true;
+    if(scroll)gamingPanel.scrollIntoView?.({block:'start',behavior:'instant'});
+  }
+  const linkedBenchmarks=catalogParams.get('benchmarks');
+  const linkedMode=linkedBenchmarks==='cpu'||linkedBenchmarks==='gpu'?linkedBenchmarks:null;
+  if(location.hash==='#gaming'||location.hash==='#gaming-cpu'||(linkedMode&&!location.hash)){
+    const wantCpu=location.hash==='#gaming-cpu'?true:linkedMode?linkedMode==='cpu':null;
+    if(wantCpu!==null&&$('#cpu-controls').hidden===wantCpu)setGamingMode(wantCpu);
+    openBenchmarks(true);
+    // Reajusta tras el primer pintado por si la maqueta se mueve al cargar;
+    // si el usuario ya navegó a otra ancla, no se le arrastra de vuelta.
+    document.defaultView?.requestAnimationFrame?.(()=>{
+      if(location.hash==='#gaming'||location.hash==='#gaming-cpu'||!location.hash)openBenchmarks(true);
+    });
+  }
+  document.defaultView?.addEventListener('hashchange',()=>{
+    // El desplazamiento lo hace la navegación por fragmento; abrir el
+    // panel solo despliega contenido bajo el resumen, que no se mueve.
+    if(location.hash==='#gaming')openBenchmarks(false);
+    else if(location.hash==='#gaming-cpu'){
+      if($('#cpu-controls').hidden)setGamingMode(true);
+      openBenchmarks(false);
+    }
+  });
+  // Con el hash ya en #gaming y el panel cerrado a mano, pulsar el enlace
+  // no dispara hashchange: hay que abrirlo en el propio clic.
+  for(const link of document.querySelectorAll('a[href="#gaming"],a[href="/#gaming"]')){
+    link.addEventListener('click',()=>openBenchmarks(false));
   }
 }
 setupRealCatalog();

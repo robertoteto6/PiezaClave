@@ -1008,3 +1008,23 @@ test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamie
   assert.deepEqual(psus['Versión ATX'],['3.1','3.1']);
   assert.deepEqual(psus['Modularidad'],['Modular','No modular']);
 });
+
+test('ningún archivo de public/ tiene claves de objeto duplicadas',async()=>{
+  const {build}=await import('esbuild');
+  const {readdir}=await import('node:fs/promises');
+  const files=(await readdir(new URL('../public/',import.meta.url))).filter(name=>name.endsWith('.js'));
+  assert.ok(files.length>0);
+  for(const file of files){
+    const result=await build({entryPoints:['public/'+file],bundle:false,write:false,logLevel:'silent'});
+    const duplicates=result.warnings.filter(warning=>warning.id==='duplicate-object-key');
+    assert.deepEqual(duplicates.map(warning=>warning.location.line),[],file+' sin duplicate-object-key');
+  }
+});
+
+test('los SN770M conservan su EAN oficial y no el de la Corsair MP700 PRO',()=>{
+  const byId=new Map(realProducts.map(part=>[part.id,part]));
+  assert.equal(byId.get('western-digital-sn770m-500').ean,'0718037902975');
+  assert.equal(byId.get('western-digital-sn770m-1000').ean,'0718037902951');
+  assert.equal(byId.get('western-digital-sn770m-2000').ean,'0718037902968');
+  assert.equal(byId.get('corsair-mp700-pro-1tb-air-cooler').ean,'0840006675129');
+});

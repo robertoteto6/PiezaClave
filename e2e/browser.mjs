@@ -4897,7 +4897,9 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const cpu=catalog.getByRole('button',{name:/Cambiar Procesador/});
-  await expect(page.locator('footer')).toContainText('v3.09');
+  const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+  const release='v'+pkg.version.replace(/^(\d+)\.(\d+)\.0$/,(_,a,b)=>a+'.'+b.padStart(2,'0'));
+  await expect(page.locator('footer')).toContainText(release);
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
   await cpu.press('Enter');
   await expect(search).toBeFocused();
@@ -5690,13 +5692,18 @@ for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1440,100,tru
     const actions=row.locator('.real-summary-actions');
     const change=actions.locator('.real-summary-alternatives');
     const price=actions.locator('button').nth(1);
+    const amazon=actions.locator('.real-amazon-action');
+    const remove=actions.locator('.real-summary-remove');
     const maker=actions.getByRole('link',{name:/Ficha oficial/});
-    const bounds=await Promise.all([change,price,maker].map(el=>el.boundingBox()));
+    const bounds=await Promise.all([change,price,amazon,remove,maker].map(el=>el.boundingBox()));
     if(beside){
       expect(bounds[1].y).toBe(bounds[0].y);
       expect(bounds[2].y).toBe(bounds[0].y);
       expect(bounds[1].x).toBeGreaterThanOrEqual(bounds[0].x+bounds[0].width);
       expect(bounds[2].x).toBeGreaterThanOrEqual(bounds[1].x+bounds[1].width);
+      expect(bounds[3].y).toBeGreaterThanOrEqual(bounds[0].y+bounds[0].height);
+      expect(bounds[4].y).toBe(bounds[3].y);
+      expect(bounds[4].x).toBeGreaterThanOrEqual(bounds[3].x+bounds[3].width);
     }else expect(bounds[1].y).toBeGreaterThanOrEqual(bounds[0].y+bounds[0].height);
     for(const box of bounds)expect(box.height).toBeGreaterThanOrEqual(44);
     const slots=page.locator('#real-build-slots .real-slot-model');
@@ -5975,11 +5982,11 @@ test('la portada carga los recursos propios y muestra las ocho categorías sin s
   const assets=new Map();
   page.on('response',response=>{
     const path=new URL(response.url()).pathname;
-    if(path.endsWith('.webp')||path.endsWith('.woff2'))assets.set(path,response.status());
+    if(path.endsWith('.svg')||path.endsWith('.webp')||path.endsWith('.woff2'))assets.set(path,response.status());
   });
   await page.goto(url);
   await page.evaluate(()=>document.fonts.ready);
-  for(const path of ['/torre.webp','/piezas.webp','/manrope.woff2'])expect(assets.get(path),path).toBe(200);
+  for(const path of ['/logo-fondo.svg','/logo.svg','/logo-wordmark.svg','/piezas.webp','/manrope.woff2'])expect(assets.get(path),path).toBe(200);
   const slots=page.locator('.real-slot');
   await expect(slots).toHaveCount(8);
   const positions=await slots.evaluateAll(cards=>cards.map(card=>getComputedStyle(card,'::after').backgroundPosition));
@@ -6069,6 +6076,27 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await page.click('#real-replace-undo');
   await expect(page.locator('#personal-cpu')).toHaveValue('99,90');
   await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
+});
+
+test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran',async ({page})=>{
+  await page.goto(url+'/?benchmarks=cpu#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#cpu-mode')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#cpu-controls')).toBeVisible();
+  await expect(page.locator('#gpu-controls')).toBeHidden();
+  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await page.goto(url+'/?benchmarks=gpu#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#gpu-mode')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#gpu-controls')).toBeVisible();
+  await expect(page.locator('#cpu-controls')).toBeHidden();
+  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await page.goto(url+'/#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#gpu-controls')).toBeVisible();
+  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await page.goto(url+'/#catalogo-real');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',false);
 });
 
 test('generador gaming por FPS con comparación, aplicación y deshacer',async ({page})=>{
