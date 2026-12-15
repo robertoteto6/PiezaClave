@@ -19,19 +19,36 @@ header a{color:#5ce4ff}.brand{display:inline-flex;gap:9px;align-items:center;tex
 <label>Gráfica de ejemplo <select id="gpu">
 <option value="dual">249 mm · doble ventilador genérico (A procedural)</option>
 <option value="dual-glb">249 mm · Blender GLB ilustrativo (B comparador)</option>
-<option value="triple">330 mm · triple ventilador genérico</option>
+<option value="triple">330 mm · triple ventilador genérico (A procedural)</option>
+<option value="triple-glb">330 mm · triple blanca Blender GLB ilustrativa (B)</option>
+<option value="triple316-glb">316 mm · triple grafito Blender GLB ilustrativa</option>
 <option value="none">Sin gráfica</option></select></label>
 <label>Refrigeración de ejemplo <select id="cooler">
 <option value="air">Torre de aire · 158 mm</option>
+<option value="air-glb">Torre 158 mm · Blender GLB ilustrativa</option>
 <option value="aio240">AIO 240 mm</option>
-<option value="aio360">AIO 360 mm</option></select></label>
+<option value="aio240-glb">AIO 240 · Blender GLB ilustrativa</option>
+<option value="aio360">AIO 360 mm</option>
+<option value="aio360-glb">AIO 360 · Blender GLB ilustrativa</option></select></label>
 <label>RAM de ejemplo <select id="ram">
-<option value="2">2 módulos · 35 mm</option>
+<option value="2">2 módulos · 44 mm</option>
+<option value="2-glb">2 módulos · 40 mm Blender GLB ilustrativa</option>
 <option value="4">4 módulos · 44 mm</option>
+<option value="4-glb">4 módulos · 40 mm Blender GLB ilustrativa</option>
 <option value="1">1 módulo · 34 mm</option></select></label>
+<label>Placa de ejemplo <select id="board">
+<option value="matx">mATX genérica</option>
+<option value="atx">ATX genérica</option>
+<option value="atx-glb">ATX · Blender GLB ilustrativa</option></select></label>
+<label>Fuente y SSD de ejemplo <select id="psu">
+<option value="psu">Fuente ATX 140 mm + SSD M.2 genéricos</option>
+<option value="psu-glb">Fuente 150 mm Blender GLB + SSD genérico</option>
+<option value="ssd-glb">Fuente genérica + SSD 2280 Blender GLB</option>
+<option value="both-glb">Fuente 150 + SSD 2280 Blender GLB</option></select></label>
 <label>Caja de ejemplo <select id="case">
 <option value="mid">Límites: GPU 405 · disipador 170</option>
-<option value="compact">Límites: GPU 320 · disipador 155</option></select></label>
+<option value="compact">Límites: GPU 320 · disipador 155</option>
+<option value="mid-glb">Caja 230×470×465 · Blender GLB ilustrativa</option></select></label>
 </div>
 <section id="mount" aria-label="Visor tridimensional de ejemplo"></section>
 <div id="fallback" hidden><h2>Vista 3D no disponible</h2><p>Tu navegador no ofrece WebGL2. El configurador convencional sigue funcionando.</p></div>
@@ -44,28 +61,41 @@ const samples = {
   gpuDual:{id:'ejemplo-gpu-249',type:'gpu',brand:'Ejemplo',model:'GPU Dual 249 mm',spec:{length:249,height:126,thickness:50.6,connector:'16-pin'}},
   gpuDualGlb:{id:'ejemplo-gpu-249-glb',type:'gpu',brand:'Ejemplo',model:'GPU Dual 249 mm GLB',spec:{length:249,height:126,thickness:50.6,connector:'16-pin'}},
   gpuTriple:{id:'ejemplo-gpu-330',type:'gpu',brand:'Ejemplo',model:'GPU Triple 330 mm White RGB',spec:{length:330,height:140,thickness:62,connector:'2x8-pin'}},
+  gpuTripleGlb:{id:'ejemplo-gpu-330-glb',type:'gpu',brand:'Ejemplo',model:'GPU Triple 330 mm White GLB',spec:{length:330,height:140,thickness:62,connector:'2x8-pin'}},
+  gpu316Glb:{id:'ejemplo-gpu-316-glb',type:'gpu',brand:'Ejemplo',model:'GPU Triple 316 mm GLB',spec:{length:316,height:110,thickness:55,connector:'16-pin'}},
   board:{id:'ejemplo-placa',type:'board',brand:'Ejemplo',model:'Placa mATX WiFi',spec:{socket:'AM5',memory:'DDR5',form:'mATX',dimmSlots:4,nvmeSlots:2,sataPorts:4,wifi:'Wi-Fi 6E'}},
+  boardAtx:{id:'ejemplo-placa-atx',type:'board',brand:'Ejemplo',model:'Placa ATX WiFi',spec:{socket:'AM5',memory:'DDR5',form:'ATX',dimmSlots:4,nvmeSlots:3,sataPorts:6,wifi:'Wi-Fi 6E'}},
+  boardAtxGlb:{id:'ejemplo-placa-atx-glb',type:'board',brand:'Ejemplo',model:'Placa ATX GLB',spec:{socket:'AM5',memory:'DDR5',form:'ATX',dimmSlots:4,nvmeSlots:3,sataPorts:6,wifi:'Wi-Fi 6E'}},
   ram2:{id:'ejemplo-ram-2',type:'ram',brand:'Ejemplo',model:'RAM RGB 32 GB',spec:{memory:'DDR5',moduleCount:2,heightMm:44,capacityGb:32,testedMt:6000,cas:36}},
   ram4:{id:'ejemplo-ram-4',type:'ram',brand:'Ejemplo',model:'RAM 4 módulos White RGB',spec:{memory:'DDR5',moduleCount:4,heightMm:44,capacityGb:64,testedMt:5600,cas:36}},
   ram1:{id:'ejemplo-ram-1',type:'ram',brand:'Ejemplo',model:'RAM 1 módulo',spec:{memory:'DDR5',moduleCount:1,heightMm:34,capacityGb:16,testedMt:5200,cas:40}},
+  ram2Glb:{id:'ejemplo-ram-2-glb',type:'ram',brand:'Ejemplo',model:'RAM 2 módulos GLB',spec:{memory:'DDR5',moduleCount:2,heightMm:40,capacityGb:32,testedMt:6000,cas:36}},
+  ram4Glb:{id:'ejemplo-ram-4-glb',type:'ram',brand:'Ejemplo',model:'RAM 4 módulos GLB',spec:{memory:'DDR5',moduleCount:4,heightMm:40,capacityGb:64,testedMt:5600,cas:36}},
   ssd:{id:'ejemplo-ssd',type:'ssd',brand:'Ejemplo',model:'SSD M.2 2280 con disipador',spec:{storage:'NVMe 2280',capacity:'1 TB'}},
+  ssdGlb:{id:'ejemplo-ssd-2280-glb',type:'ssd',brand:'Ejemplo',model:'SSD M.2 2280 GLB',spec:{storage:'NVMe 2280',capacity:'1 TB'}},
   psu:{id:'ejemplo-fuente',type:'psu',brand:'Ejemplo',model:'Fuente ATX 750 W',spec:{watts:750,form:'ATX',length:140,modular:'modular',efficiency:'80 PLUS Gold',atxVersion:'3.1',connectors:['8-pin','16-pin']}},
+  psuGlb:{id:'ejemplo-fuente-150-glb',type:'psu',brand:'Ejemplo',model:'Fuente ATX 750 W GLB',spec:{watts:750,form:'ATX',length:150,modular:'modular',efficiency:'80 PLUS Gold',atxVersion:'3.1',connectors:['8-pin','16-pin']}},
   caseMid:{id:'ejemplo-caja',type:'case',brand:'Ejemplo',model:'Caja torre Mesh RGB',spec:{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxGpu:405,maxCooler:170,maxPsu:170,driveBays35:2,driveBays25:2,radiatorMounts:{front:[240,280,360],top:[240,360],rear:[120]}}},
   caseCompact:{id:'ejemplo-caja-compacta',type:'case',brand:'Ejemplo',model:'Caja compacta Black',spec:{forms:['mATX','Mini-ITX'],maxGpu:320,maxCooler:155,maxPsu:160,radiatorMounts:{front:[240],rear:[120]}}},
+  caseGlb:{id:'ejemplo-caja-glb',type:'case',brand:'Ejemplo',model:'Caja Mesh GLB',spec:{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxGpu:380,maxCooler:170,maxPsu:170,driveBays35:0,driveBays25:2,radiatorMounts:{front:[240,360],top:[240,360],rear:[120]},enclosureDims:{widthMm:230,heightMm:470,depthMm:465}}},
   coolerAir:{id:'ejemplo-torre',type:'cooler',brand:'Ejemplo',model:'Torre 158 mm',spec:{sockets:['AM5'],height:158}},
   cooler240:{id:'ejemplo-aio240',type:'cooler',brand:'Ejemplo',model:'AIO 240',spec:{sockets:['AM5'],radiatorClass:240,radiatorLength:277,radiatorWidth:120,radiatorThickness:27,radiatorFanThickness:25}},
   cooler360:{id:'ejemplo-aio360',type:'cooler',brand:'Ejemplo',model:'AIO 360 White RGB LCD',spec:{sockets:['AM5'],radiatorClass:360,radiatorLength:397,radiatorWidth:120,radiatorThickness:27,radiatorFanThickness:25}},
+  coolerAirGlb:{id:'ejemplo-torre-glb',type:'cooler',brand:'Ejemplo',model:'Torre 158 mm GLB',spec:{sockets:['AM5'],height:158}},
+  cooler240Glb:{id:'ejemplo-aio240-glb',type:'cooler',brand:'Ejemplo',model:'AIO 240 GLB',spec:{sockets:['AM5'],radiatorClass:240,radiatorLength:277,radiatorWidth:120,radiatorThickness:27,radiatorFanThickness:25}},
+  cooler360Glb:{id:'ejemplo-aio360-glb',type:'cooler',brand:'Ejemplo',model:'AIO 360 GLB',spec:{sockets:['AM5'],radiatorClass:360,radiatorLength:397,radiatorWidth:120,radiatorThickness:27,radiatorFanThickness:25}},
 };
 const byId = new Map(Object.values(samples).map(part => [part.id, part]));
 function selection() {
   return {
     cpu:'ejemplo-cpu',
-    gpu:{dual:'ejemplo-gpu-249','dual-glb':'ejemplo-gpu-249-glb',triple:'ejemplo-gpu-330',none:'-'}[document.querySelector('#gpu').value],
-    board:'ejemplo-placa',
-    ram:{'1':'ejemplo-ram-1','2':'ejemplo-ram-2','4':'ejemplo-ram-4'}[document.querySelector('#ram').value],
-    ssd:'ejemplo-ssd', psu:'ejemplo-fuente',
-    case:document.querySelector('#case').value === 'mid' ? 'ejemplo-caja' : 'ejemplo-caja-compacta',
-    cooler:{air:'ejemplo-torre',aio240:'ejemplo-aio240',aio360:'ejemplo-aio360'}[document.querySelector('#cooler').value],
+    gpu:{dual:'ejemplo-gpu-249','dual-glb':'ejemplo-gpu-249-glb',triple:'ejemplo-gpu-330','triple-glb':'ejemplo-gpu-330-glb','triple316-glb':'ejemplo-gpu-316-glb',none:'-'}[document.querySelector('#gpu').value],
+    board:{matx:'ejemplo-placa',atx:'ejemplo-placa-atx','atx-glb':'ejemplo-placa-atx-glb'}[document.querySelector('#board').value],
+    ram:{'1':'ejemplo-ram-1','2':'ejemplo-ram-2','4':'ejemplo-ram-4','2-glb':'ejemplo-ram-2-glb','4-glb':'ejemplo-ram-4-glb'}[document.querySelector('#ram').value],
+    ssd:{psu:'ejemplo-ssd','psu-glb':'ejemplo-ssd','ssd-glb':'ejemplo-ssd-2280-glb','both-glb':'ejemplo-ssd-2280-glb'}[document.querySelector('#psu').value],
+    psu:{psu:'ejemplo-fuente','psu-glb':'ejemplo-fuente-150-glb','ssd-glb':'ejemplo-fuente','both-glb':'ejemplo-fuente-150-glb'}[document.querySelector('#psu').value],
+    case:{mid:'ejemplo-caja',compact:'ejemplo-caja-compacta','mid-glb':'ejemplo-caja-glb'}[document.querySelector('#case').value],
+    cooler:{air:'ejemplo-torre','air-glb':'ejemplo-torre-glb',aio240:'ejemplo-aio240','aio240-glb':'ejemplo-aio240-glb',aio360:'ejemplo-aio360','aio360-glb':'ejemplo-aio360-glb'}[document.querySelector('#cooler').value],
   };
 }
 function clearances(sel) {

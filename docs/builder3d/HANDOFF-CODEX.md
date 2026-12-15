@@ -42,3 +42,24 @@ sube en vertical desde la ranura bajo el conector: el anclaje debe
 seguir en el borde superior para no rehacer la ruta). Comparador A/B
 procedural vs GLB se hará en la página experimental con la misma
 cámara/luz/configuración registrando triángulos, draw calls y carga.
+
+## Night Shift 003 (actualización)
+
+PCM-013 entregado completo: `codex/pcm-013-shared-assets` en
+GABIDUCHE/piezaclave-media-studio, commit
+`b3c4c579917f8b1e40ff1865e7065aebfe25458f`, PR #10: 19 GLB,
+16.411.340 bytes. Integrado en `preview/pc-builder-3d` (PR #341
+borrador): catálogo `GLB_ASSETS`, registro solo de referencias
+experimentales de ejemplo, adaptadores independientes por categoría
+(GPU dual/triple 316/triple blanca 330, ventiladores 120/140, RAM,
+bomba+radiadores AIO 240/360 con tubos desde racores, torre 158,
+placa ATX, caja 230×470×465 con layout exacto, fuente 150, SSD 2280),
+LOD1 GPU por calidad/dispositivo/distancia, carga diferida por pieza
+(nunca los 16,41 MB de golpe), caché LRU acotada a 6 MB y fallback
+procedural ante cualquier rechazo (hash, licencia, medidas, anclajes).
+La GPU dual 1.1 ya está publicada en la rama (163f991) y verificada en
+la preview de Cloudflare por SHA-256. El resto de binarios no puede
+subirse con el conector GitHub de Muse (solo UTF-8): ver
+`ASSET-TRANSFER-REQUEST.json` para la transferencia con git normal.
+Sin `productReviewed`: todo sigue `generic-illustrative` con aviso
+«Recreación ilustrativa». Detalle en `NIGHT-SHIFT-003.md`.

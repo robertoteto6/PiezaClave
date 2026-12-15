@@ -263,6 +263,14 @@ const adapters = {
         .map(([pos, sizes]) => pos + ' ' + sizes.join('/'));
       if (mounts.length) out.verified.push('radiadores: ' + mounts.join(' · '));
     }
+    // Envolvente exacta declarada en la ficha experimental (caja GLB
+    // PCM-013): medidas del activo ilustrativo, no de un producto real.
+    if (spec.enclosureDims?.widthMm && spec.enclosureDims?.heightMm && spec.enclosureDims?.depthMm) {
+      out.enclosure = { ...spec.enclosureDims, exactShell: true, panel: 'glass',
+        frontFans: 3, rearFans: 1, front: 'mesh' };
+      out.generic.push('caja ilustrativa Blender de ' + spec.enclosureDims.widthMm + ' × ' +
+        spec.enclosureDims.heightMm + ' × ' + spec.enclosureDims.depthMm + ' mm');
+    }
     const profile = caseSources.get(part.reference);
     if (profile) {
       out.enclosure = { ...profile };
@@ -411,9 +419,10 @@ export function layoutFor(model) {
   // Conservar las medidas de ficha incluso si la escena necesita holgura
   // adicional. Solo usar la caja a escala cuando el interior genérico cabe.
   const shell = box?.enclosure;
-  const measured = shell && !mount && boardH + 168 <= shell.heightMm &&
+  const exactShell = shell?.exactShell === true;
+  const measured = exactShell || (shell && !mount && boardH + 168 <= shell.heightMm &&
     gpuLenMm + 62 <= shell.depthMm && (cooler?.dims.heightMm ?? 155) + 52 <= shell.widthMm &&
-    (model.parts.gpu?.dims.heightMm ?? 125) + 54 <= shell.widthMm;
+    (model.parts.gpu?.dims.heightMm ?? 125) + 54 <= shell.widthMm);
   const depthMm = measured ? shell.depthMm : Math.round(Math.max(330, boardW + 105, (limits.maxGpuMm ?? 0) + 78, gpuLenMm + 78,
     mount === 'top' ? radLenMm + 92 : 0,
     mount === 'front' ? Math.max(gpuLenMm + 146, boardW + 172) : 0));
@@ -423,15 +432,17 @@ export function layoutFor(model) {
   const aioFrameHalfMm = cooler?.kind === 'aio' ? (cooler.fanSizeMm / 2 - 6) * 1.08 : 0;
   const widthMm = measured ? shell.widthMm : Math.round(Math.max(185, (limits.maxCoolerMm ?? 0) + 62, (cooler?.dims.heightMm ?? 0) + 72,
     mount === 'top' ? 2 * aioFrameHalfMm + ramHeightMm + 80 : 0));
-  const trayXMm = widthMm / 2 - 16;          // bandeja de la placa
+  // Caja GLB exacta: bandeja, origen de placa y cubrefuente del activo
+  // PCM-013 (layout del manifiesto), no los genéricos del procedural.
+  const trayXMm = exactShell ? 77 : widthMm / 2 - 16;
   const boardFaceXMm = trayXMm - 14;         // cara de la placa hacia el cristal
-  const shroudTopMm = 112;                   // cubrefuente ilustrativo
+  const shroudTopMm = exactShell ? 105 : 112;
   // La placa se alinea por arriba (E/S trasera junto al ventilador
   // trasero), no por abajo: en mATX/Mini-ITX el socket quedaba a 18 mm
   // del slot PCIe y el ventilador de la torre atravesaba la gráfica.
-  const boardBottomMm = heightMm - 48 - boardH;
+  const boardBottomMm = exactShell ? 120 : heightMm - 48 - boardH;
   const rearZMmm = -depthMm / 2;
-  const boardRearZMmm = rearZMmm + 42;
+  const boardRearZMmm = exactShell ? -210.5 : rearZMmm + 42;
   const cpuYMm = boardBottomMm + boardH - 78;
   return {
     shell: { widthMm, heightMm, depthMm, illustrative: !measured },
@@ -445,7 +456,7 @@ export function layoutFor(model) {
     aioMount: mount,
     // Todo lo que mueve ventiladores de otra pieza entra en la firma:
     // si cambia, el visor reconstruye el conjunto y no queda clipping.
-    signature: [widthMm, heightMm, depthMm, boardH, boardW, mount ?? '-',
+    signature: [widthMm, heightMm, depthMm, boardH, boardW, mount ?? '-', exactShell ? 'exact' : '-',
       model.parts.gpu?.connector, model.parts.ssd?.kind, model.parts.ssd?.dims.lengthMm,
       gpuLenMm, model.parts.gpu?.dims.heightMm ?? 0, model.parts.gpu?.dims.thicknessMm ?? 0,
       ramHeightMm, model.parts.ram?.moduleCount ?? 0,
@@ -902,12 +913,20 @@ function cableCandidates(model, L) {
           id: `gpu-power-${i}-${s}`, label: conn.label ?? 'PCIe', radiusMm: r,
           material: s ? 'accent' : 'cable', sagMm: 3,
           waypoints: [
-            ...fromPsu(1, i, P.case?.driveBays35 > 0 ? Math.min(riseX + 26, -82) : riseX + 26, [riseX, shroud, connZ + dz]),
-            wp([riseX, shroud + 46, connZ + dz], true),
+            ...(P.case?.enclosure?.exactShell ? [
+              wp([socket(1, i)[0], socket(1, i)[1], socket(1, i)[2] + 11]),
+              wp([socket(1, i)[0] - 12, 34, socket(1, i)[2] + 40], true),
+              wp([riseX + 18, 26, connZ + dz - 8], true),
+              wp([riseX + 4, shroud - 24, connZ + dz], true),
+            ] : fromPsu(1, i, P.case?.driveBays35 > 0 ? Math.min(riseX + 26, -82) : riseX + 26, [riseX, shroud, connZ + dz])),
+            wp([riseX + 6, shroud + 24, connZ + dz], true),
+            wp([riseX, shroud + 58, connZ + dz], true),
             wp([riseX, gpuTopY + 16, connZ + dz], true),
-            wp([riseX + 10, gpuTopY + 38, connZ + dz * .7]),
-            wp([connX - 14, gpuTopY + 50, connZ + dz * .5]),
-            wp([connX, gpuTopY + 38, connZ + dz * .4]),
+            wp([riseX + 18, gpuTopY + 32, connZ + dz * .7]),
+            wp([connX - 40, gpuTopY + 54, connZ + dz * .6]),
+            wp([connX - 22, gpuTopY + 66, connZ + dz * .5]),
+            wp([connX - 6, gpuTopY + 48, connZ + dz * .4]),
+            wp([connX, gpuTopY + 36, connZ + dz * .4]),
             wp([connX, gpuTopY + 24, connZ + dz * .4]),
           ],
           supports: s === 0 ? [
@@ -1018,14 +1037,16 @@ function cableCandidates(model, L) {
         // Sale hacia el frontal librando el bloque E/S y corre tras el
         // PCB (entre placa y bandeja) hasta la cabecera, como en real.
         waypoints: [
-          wp([fx + fr - 6, fy - fr + 12, fz + 18]),
-          wp([fx + fr - 6, boardTop + 16, fz + 18]),
-          wp([trayX - 3, boardTop + 16, fz + 20]),
+          wp([P.case?.enclosure?.exactShell ? Math.max(fx + fr - 6, bx - 14) : fx + fr - 6,
+            fy - fr + 12, fz + (P.case?.enclosure?.exactShell ? 27 : 18)]),
+          wp([P.case?.enclosure?.exactShell ? Math.max(fx + fr - 6, bx - 14) : fx + fr - 6,
+            boardTop + 24, fz + (P.case?.enclosure?.exactShell ? 27 : 18)]),
+          wp([trayX - 3, boardTop + 24, fz + 20]),
           wp([trayX - 3, headers.sysFanTop[1] + 8, boardFront + 12]),
           wp([bx - 12, headers.sysFanTop[1] + 8, boardFront + 10]),
           wp([headers.sysFanTop[0] - 4, headers.sysFanTop[1] + 6, headers.sysFanTop[2] + 7], true),
         ],
-        supports: [clip(fx + fr - 6, boardTop + 12, fz + 14), clip(trayX - 3, boardTop + 12, fz + 20), clip(trayX - 8, headers.sysFanTop[1] + 8, boardFront + 14)],
+        supports: [clip(P.case?.enclosure?.exactShell ? Math.max(fx + fr - 6, bx - 14) : fx + fr - 6, boardTop + 20, fz + (P.case?.enclosure?.exactShell ? 27 : 18)), clip(trayX - 3, boardTop + 20, fz + 20), clip(trayX - 8, headers.sysFanTop[1] + 8, boardFront + 14)],
         connectors: [
           { posMm: [fx + fr - 2, fy - fr + 10, fz + 12], sizeMm: [10, 8, 10], dirMm: [1, -0.4, 0.4], latch: false },
           { posMm: [headers.sysFanTop[0] - 2, headers.sysFanTop[1] + 4, headers.sysFanTop[2]], sizeMm: [10, 10, 14], dirMm: [0.4, 0.6, 0], latch: false },
@@ -1075,18 +1096,28 @@ function cableCandidates(model, L) {
     // Bomba a CPU_FAN: tramo corto con caída entre la bomba y la
     // cabecera, sin tocar la RAM (termina antes del primer módulo).
     const { xMm: cx0, yMm: cy0, zMm: cz0 } = L.cpu;
+    const exactShell = P.case?.enclosure?.exactShell === true;
     add({
       id: 'aio-pump', label: 'Bomba AIO a CPU_FAN', radiusMm: 2.2, material: 'cable', sagMm: 9,
-      waypoints: [
+      // Caja exacta estrecha: tramo bajo, bajo los ventiladores del
+      // radiador superior y antes del primer módulo RAM.
+      waypoints: exactShell ? [
+        wp([cx0 - 38, cy0 + 30, cz0 + 40]),
+        wp([cx0 - 20, cy0 + 34, headers.cpuFan[2] - 12]),
+        wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
+      ] : [
         wp([cx0 - 46, cy0 + 38, cz0 + 8]),
         wp([cx0 - 46, cy0 + 48, cz0 + 8]),
         wp([cx0 - 44, cy0 + 56, Math.min(cz0 + 52, headers.cpuFan[2] - 4)]),
         wp([headers.cpuFan[0] - 16, headers.cpuFan[1] + 6, headers.cpuFan[2] - 16]),
         wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
       ],
-      supports: [clip(cx0 - 42, cy0 + 58, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
+      supports: [exactShell ? clip(cx0 - 20, cy0 + 34, headers.cpuFan[2] - 12)
+        : clip(cx0 - 42, cy0 + 58, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
       connectors: [
-        { posMm: [cx0 - 46, cy0 + 36, cz0 + 8], sizeMm: [12, 10, 14], dirMm: [-0.6, 0.6, 0.4], latch: false },
+        exactShell
+          ? { posMm: [cx0 - 38, cy0 + 30, cz0 + 40], sizeMm: [12, 10, 14], dirMm: [0.4, 0.4, 0.6], latch: false }
+          : { posMm: [cx0 - 46, cy0 + 36, cz0 + 8], sizeMm: [12, 10, 14], dirMm: [-0.6, 0.6, 0.4], latch: false },
         { posMm: [headers.cpuFan[0] - 3, headers.cpuFan[1] + 3, headers.cpuFan[2]], sizeMm: [10, 11, 15], dirMm: [-0.5, 0.5, -0.4], latch: false },
       ],
     });
@@ -1103,8 +1134,9 @@ function cableCandidates(model, L) {
         id: 'aio-fans', label: 'Ventiladores AIO', radiusMm: 2.2, material: 'accent', sagMm: 7,
         waypoints: [
           wp(start),
-          wp([start[0] + 16, start[1] + 5, start[2] + 24]),
-          wp([channelX - 16, start[1] + 12, start[2] + 48]),
+          wp([start[0] + 16, start[1] + 5, Math.min(start[2] + 24, L.frontZMmm - 64)]),
+          wp([channelX - 16, start[1] + 12, Math.min(start[2] + 48, channelZ + 4)]),
+          wp([channelX - 20, start[1] + 6, channelZ - 14]),
           wp([channelX - 16, Math.min(H - 52, start[1] + 10), channelZ + 4]),
           wp([channelX - 15, Math.min(H - 48, start[1] + 2), channelZ + 30]),
           wp([channelX - 14, headers.sysFanTop[1] + 34, channelZ + 4]),
@@ -1163,13 +1195,43 @@ function cableCandidates(model, L) {
     // Dos curvas cúbicas por manguera. La salida del depósito queda
     // en el lateral exterior del radiador, fuera del disco del ventilador.
     const rad = fanPlacements(model, L).find(f => f.radiator)?.radiator;
-    if (rad) for (const sign of [-1, 1]) {
+    if (rad && P.case?.enclosure?.exactShell && rad.horizontal) {
+      // Caja exacta: las mangueras suben por el hueco entre ventiladores
+      // del radiador (lado bandeja, sin tocar RAM ni cristal) hasta el
+      // tanque frontal del radiador.
+      const [rx, ry, rz] = rad.centerMm, len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
+      const gapZ = L.ramSlotsZMmm + 86;
+      for (const sign of [-1, 1]) {
+        const a = [L.cpu.xMm - 38, L.cpu.yMm + sign * 13, L.cpu.zMm + 46];
+        const b = [rx + (cooler.dims.widthMm ?? 120) / 2 + 8, ry + 6, rz + len / 2 - 22 + sign * 10];
+        const pts = [a,
+          [a[0] - 14, a[1] + 10, a[2] + 42],
+          [12, L.cpu.yMm + 25, gapZ - 18 + sign * 2],
+          [b[0] - 6, L.cpu.yMm + 26, gapZ - 8 + sign * 2],
+          [b[0], L.cpu.yMm + 34, gapZ + sign * 2],
+          [b[0], ry - 16, gapZ + sign * 2],
+          [b[0], ry + 2, gapZ + 22 + sign * 2],
+          [b[0], ry + 6, Math.max(gapZ + 44, b[2] - 44)],
+          b];
+        const pointsMm = [];
+        for (let i = 0; i < pts.length - 1; i++)
+          for (let j = i === 0 ? 0 : 1; j <= 10; j++) {
+            const t = j / 10, u = pts[i], v = pts[i + 1];
+            const sag = Math.sin(t * Math.PI) * 4;
+            pointsMm.push([u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t - sag * .3,
+              u[2] + (v[2] - u[2]) * t]);
+          }
+        routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
+          pointsMm, fittings: [a, b], material: 'cable', supports: [], connectors: [] });
+      }
+    } else if (rad) for (const sign of [-1, 1]) {
       const [rx, ry, rz] = rad.centerMm, len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
       const edge = rx - (cooler.dims.widthMm ?? 120) / 2;
+      const hoseX = Math.max(edge - 9, -W / 2 + 17);
       const a = [L.cpu.xMm - 76, L.cpu.yMm + sign * 13, L.cpu.zMm + 8];
-      const b = [edge - 9, rad.horizontal ? ry : ry + len * .24 + sign * 12,
+      const b = [hoseX, rad.horizontal ? ry : ry + len * .24 + sign * 12,
         rad.horizontal ? rz + len * .27 - sign * 12 : rz];
-      const elbow = [edge - 12, Math.min(a[1] + 8, b[1] - 34), b[2] - 45];
+      const elbow = [hoseX - 3, Math.min(a[1] + 8, b[1] - 34), b[2] - 45];
       const pointsMm = [a];
       const arc = (u, v, w, end) => {
         for (let j = 1; j <= 18; j++) {
@@ -1178,7 +1240,7 @@ function cableCandidates(model, L) {
         }
       };
       arc(a, [a[0] - 60, a[1], a[2]], [elbow[0], elbow[1] - 26, elbow[2] - 40], elbow);
-      arc(elbow, [elbow[0], elbow[1] + 13, elbow[2] + 20], [edge - 16, b[1], b[2]], b);
+      arc(elbow, [elbow[0], elbow[1] + 13, elbow[2] + 20], [hoseX - 4, b[1], b[2]], b);
       routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
         pointsMm, fittings: [a, b], material: 'cable', supports: [], connectors: [] });
     }

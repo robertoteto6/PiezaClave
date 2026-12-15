@@ -1,31 +1,104 @@
-// Registro revisado por referencia. Solo recursos locales e inmutables.
-// Véase docs/builder3d/HANDOFF-CODEX.md para el esquema de admisión.
+// Registro revisado por referencia y adaptadores GLB por categoría
+// (Night Shift 003, biblioteca PCM-013 de Blender). Solo recursos locales
+// e inmutables, cargados bajo demanda: nunca se descarga la biblioteca
+// entera (19 GLB, 16,41 MB), solo los activos del montaje seleccionado.
+// Véase docs/builder3d/HANDOFF-CODEX.md y ASSET-TRANSFER-REQUEST.json.
+// Los modelos son recreaciones ilustrativas genéricas: el registro solo
+// adjudica referencias experimentales de ejemplo cuyos parámetros
+// coinciden con el activo; ninguna pieza real del catálogo queda
+// adjudicada a un modelo sin productReviewed.
 import * as THREE from './vendor-three.module.min.js';
 import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
-import { gpuPowerPorts } from './adapter.js';
-import { disposeObject } from './components.js';
+import { gpuPowerPorts, fanPlacements } from './adapter.js';
+import { disposeObject, guidedTube, wordmark } from './components.js';
 
-// PCM-013 dual 1.1 (Blender, ilustrativa): solo la referencia experimental
-// del comparador A/B; ninguna pieza real del catálogo queda adjudicada.
-export const GLB_REGISTRY = Object.freeze({
-  'ejemplo-gpu-249-glb': Object.freeze({
-    id: 'gpu_2fan-249__grafito', version: '1.1',
-    url: './models/gpu_2fan-249__grafito__v1.1.glb',
-    license: 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.',
-    sourceCommit: '1636143ea29a8896e5a7d6309baca5d940c491a2',
-    commercialUse: true, redistribution: true,
-    sha256: '067afb2b50d0ebb678b2bbd94703f755a04586cabc6a1411962ba5ea61849e13',
-  }),
+export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
+const asset = (id, version, category, file, sha256, sourceCommit, bytes, triangles, primitives) => Object.freeze({
+  id, version, category, url: './models/' + file, sha256, sourceCommit, bytes, triangles, primitives,
+  license: GLB_LICENSE, commercialUse: true, redistribution: true,
 });
-const parsedCache = new Map();
+// Catálogo PCM-013 (manifest.json de GABIDUCHE/piezaclave-media-studio,
+// rama codex/pcm-013-shared-assets). La dual 1.0 queda catalogada pero no
+// registrada: la 1.1 la sustituye y no se registran alternativas en la
+// misma clave. El terminal cable_16pin se cataloga para el adaptador de
+// cableado; su registro de uso es interno (ver tryLoadGlbAsset).
+export const GLB_ASSETS = Object.freeze({
+  'gpu_2fan-249__grafito@1.0': asset('gpu_2fan-249__grafito', '1.0', 'gpu', 'gpu_2fan-249__grafito__v1.0.glb', '51cf84b471092afb153b92da32cc139938e956e71884a701b69b43cab856cd88', '4e24a42b291d303d592ef5cd0a3b9d1b758ab84c', 1724544, 33996, 24),
+  'gpu_3fan-316__grafito@1.0': asset('gpu_3fan-316__grafito', '1.0', 'gpu', 'gpu_3fan-316__grafito__v1.0.glb', '3c53359d068845889ef30ac5cc04953cd514cfcaebe9a38151e620cf9e6ccc2d', '1636143ea29a8896e5a7d6309baca5d940c491a2', 2297656, 45552, 27),
+  'fan_120__grafito@1.0': asset('fan_120__grafito', '1.0', 'fan', 'fan_120__grafito__v1.0.glb', '01855857a93d7d5225ac07a36711d7ad95c6594b51a9a985fcc24be5583298e6', '1636143ea29a8896e5a7d6309baca5d940c491a2', 679084, 13968, 7),
+  'fan_140__grafito@1.0': asset('fan_140__grafito', '1.0', 'fan', 'fan_140__grafito__v1.0.glb', '2b77c828bc5d84346fa6bf8a46d752f3dd3f15366551d48d8f0993b95f05611f', '1636143ea29a8896e5a7d6309baca5d940c491a2', 680032, 13968, 7),
+  'gpu_2fan-249__grafito__lod1@1.0': asset('gpu_2fan-249__grafito__lod1', '1.0', 'gpu', 'gpu_2fan-249__grafito__lod1__v1.0.glb', 'a1b7952c4d5924a8472284ff17cfa8130875eedc093c56ae834b49c7e7333d96', '1636143ea29a8896e5a7d6309baca5d940c491a2', 690844, 13080, 24),
+  'gpu_3fan-316__grafito__lod1@1.0': asset('gpu_3fan-316__grafito__lod1', '1.0', 'gpu', 'gpu_3fan-316__grafito__lod1__v1.0.glb', '6f5e81f0b1314a17e4db8b96c755ccdcbd3bd4204787d2ebe0c6fe2d0ee3b16e', '1636143ea29a8896e5a7d6309baca5d940c491a2', 849368, 16272, 27),
+  'gpu_2fan-249__grafito@1.1': asset('gpu_2fan-249__grafito', '1.1', 'gpu', 'gpu_2fan-249__grafito__v1.1.glb', '067afb2b50d0ebb678b2bbd94703f755a04586cabc6a1411962ba5ea61849e13', '1636143ea29a8896e5a7d6309baca5d940c491a2', 1724896, 33996, 24),
+  'ram_dimm-133__grafito@1.0': asset('ram_dimm-133__grafito', '1.0', 'ram', 'ram_dimm-133__grafito__v1.0.glb', '57d95ff64b0a7cb1d350ac4f44519148e14220ef6dac246db4642cc59bc5893a', 'ddc44d6eb7f85cf9cfe4b806f7ed55484388aeab', 295852, 5384, 7),
+  'aio_pump-72__grafito@1.0': asset('aio_pump-72__grafito', '1.0', 'aio', 'aio_pump-72__grafito__v1.0.glb', '4e700d0e0f406d7839f742946fe4d93e8f02bb8af2cab47944f384e55ca87f96', 'ddc44d6eb7f85cf9cfe4b806f7ed55484388aeab', 498204, 9952, 14),
+  'radiator_240__grafito@1.0': asset('radiator_240__grafito', '1.0', 'radiator', 'radiator_240__grafito__v1.0.glb', 'aa07be3f16b14be1cda0392d633ef4911b3be84482e35b435405eb426956bba2', 'ddc44d6eb7f85cf9cfe4b806f7ed55484388aeab', 313512, 6052, 10),
+  'radiator_360__grafito@1.0': asset('radiator_360__grafito', '1.0', 'radiator', 'radiator_360__grafito__v1.0.glb', '46dce186162156b93339eac04aa56e3f44789e0e137e77cd6420dfd91a900c07', 'ddc44d6eb7f85cf9cfe4b806f7ed55484388aeab', 391584, 7640, 10),
+  'cooler_tower-158__grafito@1.0': asset('cooler_tower-158__grafito', '1.0', 'cooler', 'cooler_tower-158__grafito__v1.0.glb', '302e4147aa03673fcdecca0b97950db412a62fe25ddcfb96505e32134a16c95d', 'ddc44d6eb7f85cf9cfe4b806f7ed55484388aeab', 607676, 12312, 12),
+  'motherboard_atx__grafito@1.0': asset('motherboard_atx__grafito', '1.0', 'motherboard', 'motherboard_atx__grafito__v1.0.glb', '561d0491cca9758aaf6e5d3345ff9c33861701a6a79a846d1ea8b339859a3c0f', '77bd97c37c75e3fbda952706a7844cfd5f3a88dc', 1206704, 22596, 7),
+  'case_mid__grafito@1.0': asset('case_mid__grafito', '1.0', 'case', 'case_mid__grafito__v1.0.glb', '07727db05b372a0b6a352914d9862623d93b150ba6687a4152e695053437b460', '77bd97c37c75e3fbda952706a7844cfd5f3a88dc', 624636, 11396, 15),
+  'psu_150__grafito@1.0': asset('psu_150__grafito', '1.0', 'psu', 'psu_150__grafito__v1.0.glb', 'd8bb3e796b9be3d4796e01d09fb2a9b501831990787f827ad2daf46e3d46e3f9', '77bd97c37c75e3fbda952706a7844cfd5f3a88dc', 515492, 10096, 10),
+  'ssd_m2-2280__grafito@1.0': asset('ssd_m2-2280__grafito', '1.0', 'ssd', 'ssd_m2-2280__grafito__v1.0.glb', 'f45b36a43db72bf556c4201ec0bd0470df02b1363d3927daeb7883fcf1790c8e', '77bd97c37c75e3fbda952706a7844cfd5f3a88dc', 80764, 1416, 5),
+  'cable_16pin__grafito@1.0': asset('cable_16pin__grafito', '1.0', 'cable', 'cable_16pin__grafito__v1.0.glb', '2c0bfbd06a20a026a2e31a2bd45b301f3b2ab30cb3c1bf469529eba2135a5d73', '77bd97c37c75e3fbda952706a7844cfd5f3a88dc', 84856, 1644, 6),
+  'gpu_3fan-330__blanco@1.0': asset('gpu_3fan-330__blanco', '1.0', 'gpu', 'gpu_3fan-330__blanco__v1.0.glb', 'c6af7ef3e3b51c33ccc8fac3259de806473a9036d2dc35dbb9b557de65b34692', '60c79f8cea5403ffd234735f93ea83911f95ba03', 2292292, 45888, 27),
+  'gpu_3fan-330__blanco__lod1@1.0': asset('gpu_3fan-330__blanco__lod1', '1.0', 'gpu', 'gpu_3fan-330__blanco__lod1__v1.0.glb', '57d68c8a47b2c09aa927646b7a44d9833eda2b7ffb5ab8bf8427da9871dd3e8f', '60c79f8cea5403ffd234735f93ea83911f95ba03', 853344, 16444, 27),
+});
+const A = key => GLB_ASSETS[key];
+// Registro por referencia experimental. `assets` lista los GLB que el
+// adaptador de la categoría monta (p. ej. AIO = bomba + radiador +
+// ventiladores); `lod1` es la variante reducida cuando PCM-013 la
+// entrega. La entrada principal conserva los campos históricos.
+const reg = (main, extra = {}) => Object.freeze({ ...A(main), ...extra });
+export const GLB_REGISTRY = Object.freeze({
+  'ejemplo-gpu-249-glb': reg('gpu_2fan-249__grafito@1.1', { lod1: A('gpu_2fan-249__grafito__lod1@1.0') }),
+  'ejemplo-gpu-316-glb': reg('gpu_3fan-316__grafito@1.0', { lod1: A('gpu_3fan-316__grafito__lod1@1.0') }),
+  'ejemplo-gpu-330-glb': reg('gpu_3fan-330__blanco@1.0', { lod1: A('gpu_3fan-330__blanco__lod1@1.0') }),
+  'ejemplo-ram-2-glb': reg('ram_dimm-133__grafito@1.0'),
+  'ejemplo-ram-4-glb': reg('ram_dimm-133__grafito@1.0'),
+  'ejemplo-torre-glb': reg('cooler_tower-158__grafito@1.0'),
+  'ejemplo-aio240-glb': reg('aio_pump-72__grafito@1.0', {
+    assets: [A('aio_pump-72__grafito@1.0'), A('radiator_240__grafito@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-aio360-glb': reg('aio_pump-72__grafito@1.0', {
+    assets: [A('aio_pump-72__grafito@1.0'), A('radiator_360__grafito@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-placa-atx-glb': reg('motherboard_atx__grafito@1.0'),
+  'ejemplo-caja-glb': reg('case_mid__grafito@1.0', {
+    assets: [A('case_mid__grafito@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-fuente-150-glb': reg('psu_150__grafito@1.0'),
+  'ejemplo-ssd-2280-glb': reg('ssd_m2-2280__grafito@1.0'),
+});
 export function glbEntryFor(partId, registry = GLB_REGISTRY) {
   const entry = registry?.[partId];
   return entry && typeof entry.url === 'string' && entry.url ? entry : null;
+}
+// LOD: alta = activo completo; media/baja, móvil o lejos = LOD1 si existe.
+// La distancia solo degrada, nunca mejora sobre la calidad elegida.
+export function lodForQuality(quality, { mobile = false, distanceM = 0 } = {}) {
+  if (quality === 'baja' || quality === 'media') return 1;
+  if (quality === 'alta') return 0;
+  return (mobile || distanceM > 1.35) ? 1 : 0; // auto
+}
+export function entryAssets(entry, lod = 0) {
+  if (!entry) return [];
+  const main = lod >= 1 && entry.lod1 ? entry.lod1 : entry;
+  if (!entry.assets) return [main];
+  return entry.assets.map(a => (a === entry || a.id === entry.id && a.version === entry.version) ? main : a);
 }
 
 function check(condition, message) {
   if (!condition) throw new Error(message);
 }
+
+/* Caché acotada de GLB parseados (LRU por bytes): reutilizar entre
+ * instancias sin retener la biblioteca. Los bytes crudos se liberan tras
+ * parsear; las geometrías comparten los arrays parseados y se liberan
+ * con disposeObject al sustituir la pieza. */
+const CACHE_MAX_BYTES = 6_000_000;
+const parsedCache = new Map();
+let parsedCacheBytes = 0;
+export function glbCacheStats() {
+  return { entries: parsedCache.size, bytes: parsedCacheBytes, maxBytes: CACHE_MAX_BYTES };
+}
+export function clearGlbCache() { parsedCache.clear(); parsedCacheBytes = 0; }
 
 async function boundedBody(response) {
   check(response.ok && !response.redirected && Number(response.headers.get('content-length') ?? 0) <= MAX_BYTES,
@@ -48,82 +121,39 @@ async function boundedBody(response) {
 }
 
 async function readEntry(entry, fetchImpl, signal) {
-  check(/^\.\/models\/[a-z0-9][a-z0-9_.-]*\.glb$/.test(entry.url) && /^[a-f0-9]{64}$/.test(entry.sha256) &&
+  check(/^.\/models\/[a-z0-9][a-z0-9_.-]*\.glb$/.test(entry.url) && /^[a-f0-9]{64}$/.test(entry.sha256) &&
     entry.commercialUse === true && entry.redistribution === true && entry.license && entry.sourceCommit &&
     /^[a-f0-9]{40}$/.test(entry.sourceCommit), 'Registro local sin autorización completa');
-  if (parsedCache.has(entry.sha256)) return parsedCache.get(entry.sha256);
+  const hit = parsedCache.get(entry.sha256);
+  if (hit) { parsedCache.delete(entry.sha256); parsedCache.set(entry.sha256, hit); return hit.parsed; }
   const bytes = await boundedBody(await fetchImpl(new URL(entry.url, import.meta.url), {
     signal, redirect: 'error', credentials: 'omit', mode: 'same-origin',
   }));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   check(Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') === entry.sha256, 'SHA-256 incorrecto');
   const parsed = parseGlb(bytes);
-  if (parsedCache.size >= 3) parsedCache.delete(parsedCache.keys().next().value);
-  parsedCache.set(entry.sha256, parsed);
+  parsedCache.set(entry.sha256, { parsed, bytes: bytes.byteLength });
+  parsedCacheBytes += bytes.byteLength;
+  while (parsedCacheBytes > CACHE_MAX_BYTES && parsedCache.size > 1) {
+    const [key, old] = parsedCache.entries().next().value;
+    parsedCache.delete(key); parsedCacheBytes -= old.bytes;
+  }
   return parsed;
 }
 
-const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 1.00001;
+const near = (a, b, tol = 1.00001) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
 const validPoint = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
-function alignGpu(local, params, layout, meta, nodes) {
-  const dims = meta.dimensions_mm;
-  const mm = [dims.length, dims.height, dims.thickness];
-  const actual = [params.dims.lengthMm, params.dims.heightMm, params.dims.thicknessMm];
-  const bounds = new THREE.Box3().setFromObject(local, true);
-  const extent = bounds.getSize(new THREE.Vector3()).multiplyScalar(1000).toArray();
-  const center = bounds.getCenter(new THREE.Vector3()).multiplyScalar(1000).toArray();
-  check(mm.every((v, k) => near(v, actual[k]) && near(v, extent[k]) && near(center[k], 0)), 'Escala, ejes u origen incompatibles');
-  const fans = meta.fans;
-  check(fans?.count === (params.fansDocumented ?? params.fansFromName) &&
-    Number.isInteger(fans.count) && fans.count > 0 && fans.rotor_nodes?.length === fans.count &&
-    new Set(fans.rotor_nodes).size === fans.count, 'Ventiladores sin verificar');
-  for (const name of fans.rotor_nodes) {
-    const matches = [...nodes.values()].filter(o => o.name === name);
-    check(/^fan_rotor_\d+$/.test(name) && matches.length === 1, 'Rotor ausente o duplicado');
-    const rotor = matches[0], pivot = rotor.getWorldPosition(new THREE.Vector3());
-    const axis = rotor.getWorldDirection(new THREE.Vector3());
-    const envelope = new THREE.Box3().setFromObject(rotor, true);
-    const hub = envelope.getCenter(new THREE.Vector3());
-    check(!envelope.isEmpty() && axis.z > .999 && pivot.z > 0 &&
-      Math.hypot(pivot.x - hub.x, pivot.y - hub.y) <= .001, 'Pivote descentrado o eje de giro incorrecto');
-    rotor.name = 'rotor';
-  }
-  // Base dextrógira X → +Z, Y → −X, Z → −Y. El envoltorio exterior
-  // recibe los desplazamientos de entrada y explosión sin perder esta base.
-  local.rotation.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(0,0,1), new THREE.Vector3(-1,0,0), new THREE.Vector3(0,-1,0)));
-  local.position.set(layout.boardFaceXMm - mm[1] / 2, layout.gpuSlotYMm - mm[2] / 2,
-    layout.rearZMmm + 18 + mm[0] / 2).multiplyScalar(.001);
-  local.updateMatrixWorld(true);
-  const anchors = meta.connectors;
-  check(Array.isArray(anchors) && anchors.every(c => validPoint(c.position_m) &&
-    c.position_m.every((v, k) => Math.abs(v * 1000) <= mm[k] / 2 + 1)), 'Anclaje fuera de la malla');
-  const edge = anchors.filter(c => c.type === 'pcie-16x');
-  check(edge.length === 1 && near(edge[0].position_m[1] * 1000, -mm[1] / 2), 'Inserción PCIe incorrecta');
-  const sockets = anchors.filter(c => c.type !== 'pcie-16x');
-  const ports = gpuPowerPorts(params, layout);
-  check(params.connector && sockets.length === ports.length, 'Número de conectores incorrecto');
-  for (const port of ports) {
-    const i = sockets.findIndex(c => {
-      const p = local.localToWorld(new THREE.Vector3(...c.position_m)).multiplyScalar(1000);
-      return c.type === port.kind && near(p.x, port.centerMm[0]) &&
-        near(p.y, layout.gpuSlotYMm) && near(p.z, port.centerMm[2]);
-    });
-    check(i >= 0, 'Toma de alimentación desalineada');
-    sockets.splice(i, 1);
-  }
-  return [local.position.x, layout.gpuSlotYMm / 1000, local.position.z];
-}
 
-function groupFromGlb(parsed, params, layout, entry) {
-  const { ok, meta } = validateGlbContract(parsed, params.type);
+// Construye el grupo local (sin colocar) desde el GLB parseado y valida
+// identidad, licencia, envolvente centrada y rotores.
+function localFromGlb(parsed, entry, expectedCategory) {
+  const { ok, meta } = validateGlbContract(parsed, expectedCategory);
   check(ok && meta.schema === 1 && meta.id === entry.id && meta.version === entry.version &&
     meta.source?.repo === 'GABIDUCHE/piezaclave-media-studio' && meta.source.commit === entry.sourceCommit &&
-    meta.license === entry.license && ['generic-illustrative','dimensional','product-accurate'].includes(meta.fidelity),
+    meta.license === entry.license && ['generic-illustrative', 'dimensional', 'product-accurate'].includes(meta.fidelity),
     'Identidad, licencia o procedencia incompatible');
   check(meta.fidelity !== 'product-accurate' || entry.productReviewed === true, 'Falta revisión del producto');
-  const outer = new THREE.Group(), local = new THREE.Group(), nodes = new Map();
-  outer.add(local);
+  const local = new THREE.Group(), nodes = new Map();
   try {
     for (const { index, parent, transform, name } of parsed.nodes) {
       const node = new THREE.Group();
@@ -140,36 +170,345 @@ function groupFromGlb(parsed, params, layout, entry) {
       if (mesh.indices) geometry.setIndex(new THREE.BufferAttribute(mesh.indices.array, 1));
       if (mesh.normals) geometry.setAttribute('normal', new THREE.BufferAttribute(mesh.normals.array, 3));
       else geometry.computeVertexNormals();
-      const color = m?.baseColor ?? [1,1,1,1];
+      const color = m?.baseColor ?? [1, 1, 1, 1];
       const object = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
         color: new THREE.Color(...color.slice(0, 3)), metalness: m?.metallic ?? 1, roughness: m?.roughness ?? 1,
         transparent: !!m?.blend, opacity: m?.blend ? color[3] : 1, side: m?.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
-        emissive: new THREE.Color(...(m?.emissive ?? [0,0,0])),
+        emissive: new THREE.Color(...(m?.emissive ?? [0, 0, 0])),
       }));
       object.castShadow = true; object.receiveShadow = true;
+      if (mesh.name === 'case_glass') {
+        object.name = 'glass';
+        // Presentación del visor: el cristal GLB (alpha 0,17 a doble cara)
+        // velaba el interior; mismo criterio que el cristal procedural.
+        object.material.opacity = Math.min(object.material.opacity, .08);
+        object.material.depthWrite = false;
+        object.castShadow = false; object.receiveShadow = false;
+        object.renderOrder = 10;
+      }
+      if (mesh.name === 'case_psu_shroud') object.name = 'psu-shroud';
       nodes.get(mesh.node).add(object);
     }
-    const anchor = alignGpu(local, params, layout, meta, nodes);
-    const fidelity = meta.fidelity === 'product-accurate' ? 'exacta-glb' :
-      meta.fidelity === 'dimensional' ? 'parametrizada' : 'ilustrativa';
-    outer.userData = { id: params.type, label: params.label, fidelity, anchor, params, glb: true,
-      disclaimer: fidelity === 'exacta-glb' ? '' : 'Recreación ilustrativa. Consulta la ficha del fabricante para comprobar medidas.' };
-    outer.traverse(o => { o.userData.componentId = params.type; });
-    return outer;
+    // Rotores: pivote centrado, eje local +Z; se renombran a 'rotor' para
+    // que el visor los anime igual que los procedurales.
+    const fans = meta.fans ?? { count: 0, rotor_nodes: [] };
+    check(Number.isInteger(fans.count) && fans.count >= 0 && (fans.rotor_nodes?.length ?? 0) === fans.count &&
+      new Set(fans.rotor_nodes).size === fans.count, 'Ventiladores sin verificar');
+    local.updateMatrixWorld(true);
+    for (const name of fans.rotor_nodes) {
+      const matches = [...nodes.values()].filter(o => o.name === name);
+      check(/^fan_rotor_\d+$/.test(name) && matches.length === 1, 'Rotor ausente o duplicado');
+      const rotor = matches[0], pivot = rotor.getWorldPosition(new THREE.Vector3());
+      const axis = rotor.getWorldDirection(new THREE.Vector3());
+      const envelope = new THREE.Box3().setFromObject(rotor, true);
+      const hub = envelope.getCenter(new THREE.Vector3());
+      check(!envelope.isEmpty() && Math.abs(axis.z) > .999 &&
+        Math.hypot(pivot.x - hub.x, pivot.y - hub.y) <= .002, 'Pivote descentrado o eje de giro incorrecto');
+      rotor.name = 'rotor';
+    }
+    const dims = meta.dimensions_mm;
+    const mm = meta.category === 'gpu' ? [dims.length, dims.height, dims.thickness]
+      : [dims.width, dims.height, dims.depth];
+    const bounds = new THREE.Box3().setFromObject(local, true);
+    const extent = bounds.getSize(new THREE.Vector3()).multiplyScalar(1000).toArray();
+    const center = bounds.getCenter(new THREE.Vector3()).multiplyScalar(1000).toArray();
+    // La caja tiene origen en el centro del suelo (layout.origin), el
+    // resto de activos están centrados en el origen.
+    const floorOrigin = meta.layout?.origin === 'floor-center';
+    check(mm.every((v, k) => near(v, extent[k], 1.6) &&
+      near(center[k], floorOrigin && k === 1 ? mm[1] / 2 : 0, 1.6)), 'Escala, ejes u origen incompatibles');
+    check(Array.isArray(meta.connectors) && meta.connectors.every(c => validPoint(c.position_m)),
+      'Anclajes inválidos');
+    return { local, meta, mm };
   } catch (error) {
-    disposeObject(outer);
+    disposeObject(local);
     throw error;
   }
 }
 
-export async function tryLoadGlb(params, { layout, registry = GLB_REGISTRY, fetchImpl = fetch, signal, onReject } = {}) {
-  const entry = glbEntryFor(params?.id, registry);
-  if (!entry || !layout || params.type !== 'gpu') return null;
+// Coloca un grupo local con una base ortonormal dextrógira (columnas =
+// imagen de X/Y/Z locales) y posición en mm. Devuelve el envoltorio.
+function place(local, basis, posMm) {
+  const m = new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(...basis[0]), new THREE.Vector3(...basis[1]), new THREE.Vector3(...basis[2]));
+  check(Math.abs(m.determinant() - 1) < 1e-6, 'Base no dextrógira');
+  local.rotation.setFromRotationMatrix(m);
+  local.position.set(posMm[0] / 1000, posMm[1] / 1000, posMm[2] / 1000);
+  local.updateMatrixWorld(true);
+  return local;
+}
+const anchorWorld = (local, positionM) =>
+  local.localToWorld(new THREE.Vector3(...positionM)).multiplyScalar(1000).toArray();
+const connectorsOf = (meta, type) => meta.connectors.filter(c => c.type === type);
+
+/* ---------- Adaptadores por categoría ----------
+ * Cada adaptador recibe los activos ya cargados ({entry, local, meta, mm})
+ * y los parámetros del configurador + layout, valida que los parámetros
+ * coinciden con el activo y coloca las piezas en los mismos anclajes que
+ * usa el procedural (única fuente de verdad: adapter.js). Si algo no
+ * coincide, lanza y el visor conserva el procedural (fallback). */
+const ADAPTERS = {
+  gpu([gpu], params, layout) {
+    const [len, height, thick] = gpu.mm;
+    check(near(len, params.dims.lengthMm) && near(height, params.dims.heightMm) &&
+      near(thick, params.dims.thicknessMm), 'Medidas GPU incompatibles');
+    check(gpu.meta.fans.count === (params.fansDocumented ?? params.fansFromName), 'Ventiladores GPU incompatibles');
+    // Base X→+Z, Y→−X, Z→−Y: bracket trasero, inserción a la placa,
+    // ventiladores hacia abajo como en el procedural.
+    place(gpu.local, [[0, 0, 1], [-1, 0, 0], [0, -1, 0]],
+      [layout.boardFaceXMm - height / 2, layout.gpuSlotYMm - thick / 2,
+       layout.rearZMmm + 18 + len / 2]);
+    const edge = connectorsOf(gpu.meta, 'pcie-16x');
+    check(edge.length === 1 && near(edge[0].position_m[1] * 1000, -height / 2), 'Inserción PCIe incorrecta');
+    const sockets = connectorsOf(gpu.meta, '16-pin').concat(connectorsOf(gpu.meta, '8-pin'));
+    const ports = gpuPowerPorts(params, layout);
+    check(params.connector && sockets.length === ports.length, 'Número de conectores incorrecto');
+    for (const port of ports) {
+      const i = sockets.findIndex(c => {
+        const p = anchorWorld(gpu.local, c.position_m);
+        return c.type === port.kind && near(p[0], port.centerMm[0]) &&
+          near(p[1], layout.gpuSlotYMm) && near(p[2], port.centerMm[2]);
+      });
+      check(i >= 0, 'Toma de alimentación desalineada');
+      sockets.splice(i, 1);
+    }
+    return { anchorMm: [layout.boardFaceXMm - height / 2, layout.gpuSlotYMm + 28,
+      layout.rearZMmm + 18 + len / 2] };
+  },
+  ram([dimm], params, layout, model, load) {
+    const height = params.dims.heightMm ?? 40;
+    check(near(dimm.mm[1], height) && near(dimm.mm[0], 133, 1), 'Módulo DIMM incompatible');
+    const count = params.moduleCount ?? 2;
+    const start = count === 1 ? 1 : 0, step = count === 2 ? 2 : 1;
+    const group = new THREE.Group();
+    // Local: X longitud 133 (vertical en escena), Y alto 40 (hacia el
+    // cristal, contactos −Y contra la placa), Z grosor 8.
+    for (let i = 0; i < count; i++) {
+      const slot = Math.min(3, start + i * step);
+      const z = layout.ramSlotsZMmm + slot * 17;
+      const copy = i === 0 ? dimm.local : load.clone(dimm);
+      place(copy, [[0, 1, 0], [-1, 0, 0], [0, 0, 1]],
+        [layout.boardFaceXMm - height / 2, layout.cpu.yMm - 6, z]);
+      const contact = anchorWorld(copy, connectorsOf(dimm.meta, 'dimm')[0].position_m);
+      check(near(contact[0], layout.boardFaceXMm), 'Contactos DIMM fuera de la ranura');
+      group.add(copy);
+    }
+    return { group, anchorMm: [layout.boardFaceXMm - height, layout.cpu.yMm + 86, layout.ramSlotsZMmm + 26] };
+  },
+  cooler(assets, params, layout, model, load) {
+    if (params.kind === 'aio') return adaptAio(assets, params, layout, model, load);
+    const [tower] = assets;
+    check(near(tower.mm[1], params.dims.heightMm), 'Altura de torre incompatible');
+    // Local: X ancho 126 (eje Z escena), Y alto 158 (hacia el cristal),
+    // Z fondo 88 (vertical escena), base −Y sobre la CPU, rotor +Z.
+    const bx = layout.cpu.xMm;
+    place(tower.local, [[0, 1, 0], [-1, 0, 0], [0, 0, 1]],
+      [bx - tower.mm[1] / 2 - 8, layout.cpu.yMm, layout.cpu.zMm]);
+    const cold = anchorWorld(tower.local, connectorsOf(tower.meta, 'cold-plate')[0].position_m);
+    check(Math.abs(cold[0] - (bx - 8)) <= 2 && near(cold[1], layout.cpu.yMm, 16) &&
+      near(cold[2], layout.cpu.zMm, 16), 'Base de torre fuera del socket');
+    return { anchorMm: [bx - tower.mm[1] - 8, layout.cpu.yMm + 100, layout.cpu.zMm] };
+  },
+  board([board], params, layout) {
+    check(params.form === 'ATX' && near(board.mm[0], params.dims.widthMm) &&
+      near(board.mm[1], params.dims.heightMm), 'Placa incompatible');
+    // Local: X ancho 244 (hacia el frontal), Y alto 305, Z fondo 36
+    // (componentes +Z hacia el cristal). Cara de componentes en
+    // boardFaceXMm y borde trasero en boardRearZMmm, como el procedural.
+    place(board.local, [[0, 0, 1], [0, 1, 0], [-1, 0, 0]],
+      [layout.boardFaceXMm - 10,
+       layout.boardBottomMm + board.mm[1] / 2,
+       layout.boardRearZMmm + board.mm[0] / 2]);
+    const cpu = anchorWorld(board.local, connectorsOf(board.meta, 'cpu')[0].position_m);
+    check(near(cpu[1], layout.cpu.yMm, 12) && near(cpu[2], layout.cpu.zMm, 40),
+      'Socket de la placa desalineado con el layout');
+    return { anchorMm: [layout.boardFaceXMm - 10, layout.boardBottomMm + board.mm[1] + 8,
+      layout.boardRearZMmm + 10] };
+  },
+  case(assets, params, layout, model, load) {
+    const [box, fan] = assets;
+    const { widthMm: W, heightMm: H, depthMm: D } = layout.shell;
+    check(near(box.mm[0], W) && near(box.mm[1], H) && near(box.mm[2], D),
+      'Envolvente de caja incompatible con el layout');
+    // Local ya en ejes de escena: cristal −X, frontal +Z, origen suelo.
+    place(box.local, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [0, 0, 0]);
+    const group = new THREE.Group(); group.add(box.local);
+    // Ventiladores frontales GLB en los anclajes del activo, visibles tras
+    // la malla frontal; el trasero conserva el procedural de la caja.
+    const fronts = connectorsOf(box.meta, 'front-fan');
+    check(fan && fronts.length >= 2, 'Ventiladores frontales sin anclaje');
+    fronts.forEach((anchor, i) => {
+      const copy = i === 0 ? fan.local : load.clone(fan);
+      const p = anchor.position_m.map(v => v * 1000);
+      place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [p[0], p[1], p[2] - fan.mm[2] / 2]);
+      group.add(copy);
+    });
+    const rear = fanPlacements(model, layout).find(p => p.id === 'case-rear');
+    if (rear) {
+      const copy = load.clone(fan);
+      place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rear.centerMm);
+      group.add(copy);
+    }
+    // Logo exacto sobre el cubrefuente, como en la caja procedural.
+    if (typeof document !== 'undefined') {
+      const mark = wordmark(group, 190, [-106, 56, 62]);
+      mark.name = 'psu-shroud'; mark.renderOrder = 5;
+    }
+    return { group, anchorMm: [-W / 2, H + 10, D * .32] };
+  },
+  psu([psu], params, layout) {
+    check(near(psu.mm[0], params.dims.lengthMm) && near(psu.mm[2], params.dims.heightMm ?? 86) &&
+      near(psu.mm[1], params.dims.widthMm ?? 150), 'Fuente incompatible');
+    // Local: X/Y 150×150, Z 86, ventilador +Z (arriba en escena),
+    // modular −Y (hacia el frontal). Misma posición que el procedural.
+    const cx = layout.shell.widthMm / 2 - psu.mm[1] / 2 - 12;
+    const cz = layout.rearZMmm + 14 + psu.mm[0] / 2;
+    place(psu.local, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [cx, 16 + psu.mm[2] / 2, cz]);
+    const modular = connectorsOf(psu.meta, 'modular').map(c => anchorWorld(psu.local, c.position_m));
+    check(modular.length === 10 && modular.every(p => near(p[2], cz + psu.mm[0] / 2)),
+      'Sockets modulares fuera del frontal de la fuente');
+    return { anchorMm: [cx - psu.mm[1] / 2, 34, cz - psu.mm[0] / 2] };
+  },
+  ssd([ssd], params, layout, model) {
+    check(params.kind === 'm2' && near(ssd.mm[1], params.dims.lengthMm ?? 80) &&
+      near(ssd.mm[0], params.dims.widthMm ?? 22), 'SSD incompatible');
+    const boardW = model?.parts.board?.dims.widthMm ?? 244;
+    const len = ssd.mm[1];
+    const z = layout.boardRearZMmm + boardW - 58 - len / 2;
+    const y = layout.gpuSlotYMm - 58;
+    // Local: X 22 (vertical escena), Y 80 (hacia el frontal, inserción
+    // −Y en el conector trasero), Z 4 (hacia el cristal).
+    place(ssd.local, [[0, -1, 0], [0, 0, 1], [-1, 0, 0]],
+      [layout.boardFaceXMm - 7, y, z]);
+    const m2 = anchorWorld(ssd.local, connectorsOf(ssd.meta, 'm2')[0].position_m);
+    check(near(m2[2], z - len / 2, 2), 'Conector M.2 desalineado');
+    return { anchorMm: [layout.boardFaceXMm - 24, y + 26, z] };
+  },
+};
+
+function adaptAio(assets, params, layout, model, load) {
+  const [pump, radiator, fan] = assets;
+  const len = params.dims.lengthMm ?? params.radiatorClass + 32;
+  check(near(radiator.mm[0], len) && near(radiator.mm[1], params.dims.widthMm ?? 120) &&
+    near(radiator.mm[2], params.dims.thicknessMm ?? 27), 'Radiador incompatible');
+  check(fan && near(fan.mm[0], params.fanSizeMm), 'Ventilador AIO incompatible');
+  const group = new THREE.Group();
+  const { xMm: bx, yMm: cy, zMm: cz } = layout.cpu;
+  // Bomba: placa fría −Z local contra la CPU; racores +X local hacia el
+  // frontal/superior. Base X→+Z, Y→+Y, Z→−X (cara +Z local al cristal).
+  place(pump.local, [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [bx - 38, cy, cz]);
+  const cold = anchorWorld(pump.local, connectorsOf(pump.meta, 'cold-plate')[0].position_m);
+  check(near(cold[0], bx - 14, 2) && near(cold[1], cy, 2) && near(cold[2], cz, 16),
+    'Placa fría fuera del socket');
+  group.add(pump.local);
+  // Radiador y ventiladores en las posiciones con holgura de
+  // fanPlacements (misma fuente que el procedural y los tests).
+  const placements = fanPlacements(model, layout).filter(p => p.id.startsWith('aio-'));
+  check(placements.length === params.fans, 'Colocaciones AIO incompatibles');
+  const rad = placements[0].radiator;
+  if (rad.horizontal) {
+    // Superior: X local (longitud) → Z escena, salidas +Z local hacia abajo.
+    place(radiator.local, [[0, 0, -1], [1, 0, 0], [0, -1, 0]], rad.centerMm);
+  } else {
+    // Frontal: longitud vertical, salidas +Z local hacia el interior.
+    place(radiator.local, [[0, 1, 0], [1, 0, 0], [0, 0, -1]], rad.centerMm);
+  }
+  group.add(radiator.local);
+  placements.forEach((placement, i) => {
+    const copy = i === 0 ? fan.local : load.clone(fan);
+    const c = placement.centerMm;
+    if (placement.axis === 'y') place(copy, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], c);
+    else place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], c);
+    group.add(copy);
+  });
+  // Tubos desde los racores reales de bomba y radiador, guiados sin
+  // atravesar RAM/GPU: salen hacia el cristal, suben pegados al canal
+  // frontal de la placa y entran en el radiador por su cara interior.
+  const hoseMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: .72, metalness: .08 });
+  const pumpPorts = connectorsOf(pump.meta, 'hose').map(c => anchorWorld(pump.local, c.position_m));
+  const radPorts = connectorsOf(radiator.meta, 'hose').map(c => anchorWorld(radiator.local, c.position_m));
+  check(pumpPorts.length === 2 && radPorts.length === 2, 'Racores AIO incompletos');
+  const ramTopX = layout.boardFaceXMm - (model?.parts.ram?.dims.heightMm ?? 40);
+  pumpPorts.forEach((from, i) => {
+    const to = radPorts[i];
+    const clearX = Math.min(from[0] - 34, ramTopX - 26, to[0] - 10);
+    const midY = Math.max(from[1], to[1]) - 30;
+    const points = rad.horizontal
+      ? [from, [from[0] - 18, from[1] + 6, from[2] + 26], [clearX, midY, from[2] + 66],
+         [clearX, to[1] - 34, to[2] - 30], [to[0], to[1] - 26, to[2]], to]
+      : [from, [from[0] - 18, from[1] + 6, from[2] + 30], [clearX, from[1] + 44, to[2] - 92],
+         [to[0] - 30, to[1] - 40, to[2] - 44], [to[0], to[1] - 18, to[2] - 26], to];
+    const tube = new THREE.Mesh(guidedTube(points, 5.4, 'alta'), hoseMat);
+    tube.castShadow = true; tube.receiveShadow = true;
+    group.add(tube);
+    for (const p of [from, to]) {
+      const fitting = new THREE.Mesh(new THREE.CylinderGeometry(.0075, .0075, .017, 14),
+        new THREE.MeshStandardMaterial({ color: 0x8a939c, roughness: .38, metalness: .82 }));
+      fitting.position.set(p[0] / 1000, p[1] / 1000, p[2] / 1000);
+      fitting.rotation.z = Math.PI / 2;
+      group.add(fitting);
+    }
+  });
+  return { group, anchorMm: [rad.centerMm[0] - radiator.mm[1] / 2, rad.centerMm[1] + 32, rad.centerMm[2]],
+    hosePortsMm: { pump: pumpPorts, radiator: radPorts } };
+}
+
+// Ventilador suelto (adaptador independiente reutilizable): coloca un
+// fan_120/140 en un centro/eje de fanPlacements.
+export async function tryLoadGlbFan(sizeMm, placement, { fetchImpl = fetch, signal, onReject } = {}) {
+  const entry = A(sizeMm === 140 ? 'fan_140__grafito@1.0' : 'fan_120__grafito@1.0');
   try {
+    check(near(sizeMm, sizeMm === 140 ? 140 : 120), 'Tamaño de ventilador no catalogado');
     const parsed = await readEntry(entry, fetchImpl, signal);
-    if (signal?.aborted) return null;
-    return groupFromGlb(parsed, params, layout, entry);
+    const loaded = localFromGlb(parsed, entry, 'fan');
+    const c = placement.centerMm;
+    if (placement.axis === 'y') place(loaded.local, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], c);
+    else if (placement.axis === 'x') place(loaded.local, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], c);
+    else place(loaded.local, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], c);
+    loaded.local.userData = { glb: true, assetId: entry.id, version: entry.version };
+    return loaded.local;
   } catch (error) {
+    if (!signal?.aborted) onReject?.(error.message);
+    return null;
+  }
+}
+
+const CATEGORY_OF = { gpu: 'gpu', ram: 'ram', cooler: null, board: 'motherboard',
+  case: 'case', psu: 'psu', ssd: 'ssd' };
+
+export async function tryLoadGlb(params, { layout, model = null, registry = GLB_REGISTRY,
+    fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+  const entry = glbEntryFor(params?.id, registry);
+  if (!entry || !layout || !ADAPTERS[params.type]) return null;
+  const assets = entryAssets(entry, lod);
+  const loaded = [];
+  try {
+    for (const assetEntry of assets) {
+      const parsed = await readEntry(assetEntry, fetchImpl, signal);
+      if (signal?.aborted) throw new Error('abortado');
+      const expected = assetEntry.category ?? CATEGORY_OF[params.type];
+      loaded.push({ entry: assetEntry, ...localFromGlb(parsed, assetEntry, expected) });
+    }
+    const load = {
+      clone: item => localFromGlb(parsedCache.get(item.entry.sha256)?.parsed ??
+        (() => { throw new Error('Activo no cacheado para clonar'); })(), item.entry, item.meta.category).local,
+    };
+    const result = ADAPTERS[params.type](loaded, params, layout, model, load);
+    const outer = new THREE.Group();
+    outer.add(result.group ?? loaded[0].local);
+    const fidelity = loaded[0].meta.fidelity === 'product-accurate' ? 'exacta-glb'
+      : loaded[0].meta.fidelity === 'dimensional' ? 'parametrizada' : 'ilustrativa';
+    outer.userData = { id: params.type, label: params.label, fidelity, params, glb: true,
+      anchor: result.anchorMm.map(v => v / 1000),
+      assets: assets.map(a => ({ id: a.id, version: a.version, bytes: a.bytes ?? null,
+        triangles: a.triangles ?? null, lod })),
+      hosePortsMm: result.hosePortsMm ?? null,
+      disclaimer: fidelity === 'exacta-glb' ? ''
+        : 'Recreación ilustrativa. Consulta la ficha del fabricante para comprobar medidas.' };
+    outer.traverse(o => { o.userData.componentId = params.type; });
+    return outer;
+  } catch (error) {
+    for (const item of loaded) disposeObject(item.local);
     if (!signal?.aborted) onReject?.(error.message);
     return null;
   }

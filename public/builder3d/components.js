@@ -210,7 +210,7 @@ function tube(group, pointsMm, rMm, material) {
   const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, mm(rMm), 8), material);
   mesh.castShadow = true; group.add(mesh); return mesh;
 }
-function wordmark(group, widthMm, posMm, rotY = -Math.PI / 2) {
+export function wordmark(group, widthMm, posMm, rotY = -Math.PI / 2) {
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(mm(widthMm), mm(widthMm * 230 / 990)),
     new THREE.MeshBasicMaterial({ map: wordmarkTexture(), transparent: true, opacity: .97, depthWrite: false }));

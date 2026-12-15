@@ -84,8 +84,9 @@ test('contrato GLB: exige licencia comercial, categoría y dimensiones', () => {
   assert.equal(otraCategoria.ok, false);
 });
 
-test('registro GLB: solo la referencia experimental PCM-013, resto procedural', () => {
-  assert.deepEqual(Object.keys(GLB_REGISTRY), ['ejemplo-gpu-249-glb']);
+test('registro GLB: solo referencias experimentales PCM-013, resto procedural', () => {
+  assert.ok(Object.keys(GLB_REGISTRY).every(k => k.startsWith('ejemplo-')));
+  assert.ok(Object.keys(GLB_REGISTRY).includes('ejemplo-gpu-249-glb'));
   const entry = GLB_REGISTRY['ejemplo-gpu-249-glb'];
   assert.equal(entry.id, 'gpu_2fan-249__grafito');
   assert.equal(entry.version, '1.1');

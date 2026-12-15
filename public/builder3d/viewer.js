@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb } from './models.js';
+import { tryLoadGlb, lodForQuality, glbCacheStats } from './models.js';
 
 const EXPLODE = {
   case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
@@ -180,7 +180,8 @@ export function createViewer(container, options = {}) {
   }, { signal });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     lost = false; contextLost = false; lightStudio(); resize();
-    firstFrame = true; lastFps = performance.now(); frames = 0;
+    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
   scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? 1.0 : .72));
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? 1.05 : .45);
@@ -369,15 +370,19 @@ export function createViewer(container, options = {}) {
     wiring.textContent = count ? 'Cableado ilustrativo parcial. ' + count +
       (count === 1 ? ' conexión sin recorrido seguro.' : ' conexiones sin recorrido seguro.') : '';
   }
+  const currentLod = () => lodForQuality(prefs.quality, {
+    mobile: stage.clientWidth < 600 || (navigator.hardwareConcurrency ?? 8) <= 4,
+    distanceM: spherical.radius });
   function setQuality(value) {
     const previousDetail = detailLevel();
+    const previousLod = currentLod();
     qualityFactor = value === 'auto' && softwareGL ? .5 : 1;
     prefs.quality = value; qualitySelect.value = value;
     renderer.shadowMap.enabled = value !== 'baja';
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
     // El nivel de detalle forma parte de la geometría: si cambia, se
     // reconstruyen piezas y cableado conservando cámara y selección.
-    if (model && detailLevel() !== previousDetail) {
+    if (model && (detailLevel() !== previousDetail || currentLod() !== previousLod)) {
       for (const type of BUILDER3D_CATEGORIES) replaceType(type, false);
       rebuildCables();
       if (selectedType) select(selectedType, { notify: false });
@@ -608,15 +613,17 @@ export function createViewer(container, options = {}) {
       else { pc.remove(old); disposeObject(old); }
     }
     if (animate && ENTER_MS) entering.set(type, { obj: next, start: performance.now() });
-    // GLB exacto si está registrado; si falla, queda el procedural.
+    // GLB Blender si la referencia está registrada y los parámetros
+    // coinciden; si falla o no está publicado, queda el procedural.
+    // Solo se descargan los activos de la pieza seleccionada.
     const params = model.parts[type];
     const token = (glbTokens.get(type) ?? 0) + 1;
     glbTokens.set(type, token);
     glbRequests.get(type)?.abort();
-    if (params?.type === 'gpu') {
+    if (params) {
       const request = new AbortController();
       glbRequests.set(type, request);
-      tryLoadGlb(params, { layout, signal: request.signal }).then(glbGroup => {
+      tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal }).then(glbGroup => {
         if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
           if (glbGroup) disposeObject(glbGroup);
           return;
@@ -906,6 +913,9 @@ export function createViewer(container, options = {}) {
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
       contextLost, triangles: renderer.info.render.triangles,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted, visible: cablesObj?.visible },
+      glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb
+        ? { assets: obj.userData.assets, fidelity: obj.userData.fidelity } : null])),
+      glbCache: glbCacheStats(), lod: currentLod(),
       memory: { ...renderer.info.memory },
       selected: selectedType,
       present: model ? [...model.present] : [],

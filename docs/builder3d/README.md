@@ -14,9 +14,11 @@ desplegar en producción sin autorización expresa y separada.
 - **Modelos parametrizados (Fase 3):** geometría procedural propia generada
   desde datos documentados del catálogo (ver `COBERTURA-DIMENSIONAL.md`),
   con etiqueta de fidelidad por pieza: parametrizada / parcial / ilustrativa.
-  Soporte híbrido GLB con fallback procedural (`models.js`, registro vacío
-  hasta tener modelos con licencia verificada; ver
-  `contrato-media-studio.md`).
+  Soporte híbrido GLB con fallback procedural (`models.js`): biblioteca
+  Blender PCM-013 (19 GLB ilustrativos con licencia verificada) con
+  adaptadores por categoría, LOD y carga diferida; solo referencias
+  experimentales de ejemplo, ninguna pieza real adjudicada (ver
+  `NIGHT-SHIFT-003.md` y `ASSET-TRANSFER-REQUEST.json`).
 - **Fidelidad visual (iteración 14/12/2026):** generadores por categoría
   con rasgos reales parametrizados: GPU (carcasa, ventiladores sin marco
   encastrados, backplate con ventana de aletas, heatpipes, bracket con
