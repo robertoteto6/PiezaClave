@@ -100,50 +100,8 @@ Escenario CSS 375×520, DPR del dispositivo ≥ cap. En automático móvil
 No se afirma ningún FPS físico: falta benchmark en iPhone/RTX 5070/
 portátil/M5. SwiftShader solo sirve como regresión funcional.
 
-- Tests visor: `node --test test/builder3d-*.test.js` → 96/96 verdes
-  en local tras la auditoría, NS007, NS008 y el pulido (incluye
-  `builder3d-auditoria-total`, `builder3d-ns007`, `builder3d-diagnostico`,
-  `builder3d-prefs` y `builder3d-highlight`).
-
-## Pulido 15/12/2026 (enlace, selección y captura)
-
-Cambios locales sobre la auditoría, NS007 y NS008 (ver PR #341):
-
-- **Enlace compartido real:** antes «Copiar enlace» escribía `calidad` y
-  `cableado` en la URL, pero nadie los leía. Ahora `prefs.js` valida al
-  abrir `calidad`, `cableado`, `vista`, `explosionada`, `etiquetas`,
-  `medidas`, `rgb`, `cristal`, `giro` y `pieza` (solo categorías del
-  visor); los valores desconocidos se ignoran. «Copiar enlace» copia el
-  estado completo, incluida la pieza enfocada, y tiene reserva de copia
-  para navegadores sin Clipboard API.
-- **Resaltado sin tinte permanente:** las mallas de una pieza comparten
-  material; guardar el emisivo por malla dejaba el material teñido al
-  deseleccionar (reproducido: 12 materiales del montaje quedaban en
-  `0x1d303d`). `highlight.js` deduplica por material y restaura color e
-  intensidad exactos. Verificado en navegador: 0 → 12 → 0 materiales
-  teñidos al seleccionar/deseleccionar.
-- **Etiquetas sin trabajo por fotograma:** los fotogramas que solo giran
-  ventiladores ya no releen `offsetWidth` ni reescriben los chips; la
-  proyección se repite únicamente cuando cambia cámara, escena o
-  selección.
-- **Captura opaca:** «Exportar imagen» compone el degradado del
-  escenario sobre el PNG (antes era transparente y el fondo se veía como
-  un hueco).
-- **Cinematográfico:** al desactivarlo se recupera el giro automático que
-  tenía el usuario en vez de dejarlo girando.
-- **Integración con NS007:** al rebasar el pulido sobre NS007, el
-  validador estricto de terminales destapó dos rutas que rozaban su
-  anfitrión: `fan-rear` subía por dentro del marco del ventilador trasero
-  y `aio-pump` salía deslizándose por la cara superior de la bomba. Ahora
-  `fan-rear` sale fuera del marco y del escudo E/S (entre `board-io` y la
-  tapa) y `aio-pump` sube por debajo del VRM superior; el montaje de
-  `builder3d-auditoria-total` usa `referenceBuildFor` y el bend Nano ya
-  resuelto, sin relajar ningún validador.
-- **Pruebas:** 96/96 del visor (`test/builder3d-*.test.js`), incluidas
-  `builder3d-prefs`, `builder3d-highlight`, `builder3d-ns007` y
-  `builder3d-diagnostico`; `npm run check` queda en 339/341 con las dos
-  pruebas de exportación que ya fallan en `main` (AdSense/hints), no por
-  este cambio.
+- Tests visor: `node --test test/builder3d-*.test.js` → 72/72 verdes
+  en local tras la auditoría (incluye `builder3d-auditoria-total`).
 
 ## Limitaciones reales / solicitud a Codex-Media Studio (no ejecutada)
 
@@ -215,3 +173,20 @@ sin ejecutar en esta auditoría:
   `PCM-017-RECEPCION.md` sin duplicar su trabajo; versión nueva si
   cambian bytes/pivotes/anclajes, validación y diagnóstico al integrar.
 - Solo preview, PR #341 borrador, sin main/producción/merge/gastos.
+
+## Conectores GPU asentados en puerto renderizado
+
+- Defecto GPU blanca: terminales de alimentación flotando sobre los
+  puertos. Causa: el cable usaba la posición genérica procedural y
+  una carcasa más ancha que el socket GLB, sin recalcular al
+  sustituir procedural -> GLB ni al cambiar LOD.
+- `models.js` mide ancla y envolvente de `gpu_power_connector` del
+  activo cargado; `viewer.js` guarda `renderedPorts` y recalcula el
+  cableado tras cada sustitución GLB/LOD; `adapter.js`
+  (`gpuPowerPorts`/`gpuTerminalSeat`) asienta el terminal con 8 mm
+  de inserción y huella contenida en el puerto. Peines 20/24 mm en
+  contacto con el mazo; alivios de conector contiguos sin huecos.
+- Revisados placa/fuente/ventiladores/líquida: sus adaptadores ya
+  validan anclas GLB contra los puertos de cableado y el recálculo
+  tras GLB cubre también esos cambios. Sin relajar validadores.
+- Tests: `builder3d-conectores.test.js` 2/2 + suite local 14/14.

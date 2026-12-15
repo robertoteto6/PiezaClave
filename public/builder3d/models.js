@@ -1702,8 +1702,27 @@ const ADAPTERS = {
       check(i >= 0, 'Toma de alimentación desalineada');
       sockets.splice(i, 1);
     }
+    // Puertos reales del GLB renderizado: ancla de cada toma y
+    // envolvente de la malla gpu_power_connector ya colocada. El
+    // cableado se recalcula con estos datos (viewer.rebuildCables),
+    // no con la posición genérica procedural. LOD0/LOD1 comparten
+    // anclas; la envolvente se mide en el activo cargado.
+    const socketNode = gpu.local.getObjectByName('gpu_power_connector');
+    const socketBox = socketNode
+      ? new THREE.Box3().setFromObject(socketNode, true) : null;
+    const ordered = connectorsOf(gpu.meta, '16-pin')
+      .concat(connectorsOf(gpu.meta, '8-pin'))
+      .sort((a, b) => a.position_m[0] - b.position_m[0]);
+    const renderedPorts = ordered.map(c => {
+      const anchor = anchorWorld(gpu.local, c.position_m);
+      const size = socketBox.getSize(new THREE.Vector3()).multiplyScalar(1000);
+      return { kind: c.type, centerMm: anchor,
+        socketTopMm: socketBox.max.y * 1000,
+        footprintMm: [size.x, size.z / ordered.length],
+        source: 'glb:' + gpu.entry.id };
+    });
     return { anchorMm: [layout.boardFaceXMm - height / 2, layout.gpuSlotYMm + 28,
-      layout.rearZMmm + 18 + len / 2] };
+      layout.rearZMmm + 18 + len / 2], ports: renderedPorts };
   },
   ram([dimm], params, layout, model, load) {
     const height = params.dims.heightMm ?? 40;
@@ -2002,6 +2021,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
       anchor: result.anchorMm.map(v => v / 1000),
       assets: assets.map(a => assetDiagnostic(a)),
       hosePortsMm: result.hosePortsMm ?? null,
+      ports: result.ports ?? null,
       disclaimer: fidelity === 'exacta-glb' ? ''
         : 'Recreación ilustrativa. Consulta la ficha del fabricante para comprobar medidas.' };
     outer.traverse(o => { o.userData.componentId = params.type; });

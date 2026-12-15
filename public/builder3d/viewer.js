@@ -9,9 +9,7 @@ import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
 import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets } from './models.js';
-import { gpuPowerPorts } from './adapter.js';
-import { applyMaterialHighlight, clearMaterialHighlight } from './highlight.js';
-import { prefsFromSearch, partFromSearch, shareParams } from './prefs.js';
+import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
 
 const EXPLODE = {
   case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
@@ -35,16 +33,10 @@ export function createViewer(container, options = {}) {
   const reducedMotion = options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const abort = new AbortController();
   const { signal } = abort;
-  // Precedencia: valores por defecto < preferencias guardadas < enlace.
-  // Así «Copiar enlace» reproduce el estado exacto aunque este navegador
-  // tenga otras preferencias guardadas.
-  const deepLinkPart = partFromSearch(location.search);
   const prefs = {
     glass: true, labels: false, autoRotate: false, exploded: 0,
     measures: false, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard',
-    view: 'perspective', connectionPoints: false, panels: true, cinematic: false,
-    ...(options.prefs ?? {}),
-    ...prefsFromSearch(location.search),
+    connectionPoints: false, panels: true, cinematic: false, ...(options.prefs ?? {}),
   };
 
   /* ---------- DOM propio del visor ---------- */
@@ -347,6 +339,9 @@ export function createViewer(container, options = {}) {
   let firstRenderMs = null, lastSubstitutionMs = null, renderCount = 0;
   const frameTimes = [];
   let cableToken = 0;
+  // Puertos reales del modelo renderizado (GLB) por tipo; al cargar
+  // un GLB o cambiar LOD se recalcula el cableado con sus anclas.
+  const renderedPorts = {};
   let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1;
   let autoLevel = initialAutoQuality({ mobile: stage.clientWidth < 600, software: softwareGL,
     cores: navigator.hardwareConcurrency ?? 8 });
@@ -458,7 +453,6 @@ export function createViewer(container, options = {}) {
   function setView(name) {
     const view = views[name]; if (!view) return;
     for (const [key, button] of Object.entries(viewButtons)) button.classList.toggle('active', key === name);
-    prefs.view = name;
     if (name === 'inside') {
       setGlass(false);
       setExploded(0, false);
@@ -466,13 +460,9 @@ export function createViewer(container, options = {}) {
     const center = home.target.clone();
     if (name === 'inside') center.y += .038;
     tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.32 : 1), center);
-    notifyPrefs();
   }
   function resetView() {
     setExploded(0, false); select(null);
-    prefs.view = 'perspective';
-    for (const [key, button] of Object.entries(viewButtons)) button.classList.toggle('active', key === 'perspective');
-    notifyPrefs();
     tweenCamera(home.spherical.theta, home.spherical.phi, home.spherical.radius);
   }
   function syncToggle(key, on, label) {
@@ -556,65 +546,25 @@ export function createViewer(container, options = {}) {
     prefs.panels = Boolean(value); syncToggle('panels', !prefs.panels);
     applyPanels(); dirty = true; notifyPrefs();
   }
-  let autoRotateBeforeCinematic = null;
   function setCinematic(value) {
     prefs.cinematic = Boolean(value); syncToggle('cinematic', prefs.cinematic);
     renderer.toneMappingExposure = prefs.cinematic ? 1.08 : .98;
-    // El modo cinematográfico gira solo, pero al salir se recupera el giro
-    // que el usuario tenía (no se queda girando sin haberlo pedido).
-    if (prefs.cinematic) {
-      autoRotateBeforeCinematic ??= prefs.autoRotate;
-      setAutoRotate(true);
-    } else if (autoRotateBeforeCinematic !== null) {
-      setAutoRotate(autoRotateBeforeCinematic); autoRotateBeforeCinematic = null;
-    }
+    if (prefs.cinematic) setAutoRotate(true);
     dirty = true; notifyPrefs();
   }
   function exportImage() {
     renderer.render(scene, camera);
-    const source = renderer.domElement;
-    const canvas = document.createElement('canvas');
-    canvas.width = source.width; canvas.height = source.height;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      // El lienzo WebGL es transparente: al compartir el PNG se veía el
-      // fondo del visor como un hueco. Se compone el mismo degradado del
-      // escenario para que la captura se lea en cualquier visor de imagen.
-      const gradient = ctx.createRadialGradient(
-        canvas.width * .5, canvas.height * .22, 8,
-        canvas.width * .5, canvas.height * .5, Math.max(canvas.width, canvas.height) * .72);
-      gradient.addColorStop(0, '#18222b'); gradient.addColorStop(.78, '#0b1016');
-      ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(source, 0, 0);
-    }
     const link = document.createElement('a');
     link.download = 'piezaclave-montaje-3d.png';
-    link.href = ctx ? canvas.toDataURL('image/png') : source.toDataURL('image/png');
+    link.href = renderer.domElement.toDataURL('image/png');
     link.click();
-  }
-  async function copyText(text) {
-    try { await navigator.clipboard.writeText(text); return true; } catch { /* sin permiso o sin HTTPS */ }
-    // Reserva para navegadores sin Clipboard API: copiar desde un campo
-    // temporal mantiene el enlace útil en local y en iOS antiguo.
-    const area = document.createElement('textarea');
-    area.value = text; area.setAttribute('readonly', '');
-    area.style.position = 'fixed'; area.style.opacity = '0'; area.style.pointerEvents = 'none';
-    document.body.append(area); area.select(); area.setSelectionRange(0, area.value.length);
-    let copied = false;
-    try { copied = document.execCommand('copy'); } catch { copied = false; }
-    area.remove();
-    return copied;
   }
   async function shareUrl(button) {
     const url = new URL(location.href);
-    const params = shareParams({
-      quality: prefs.quality, cableMode: prefs.cableMode, view: prefs.view,
-      exploded: explodeTarget, labels: prefs.labels, measures: prefs.measures,
-      rgb: prefs.rgb, glass: panelVisible(), autoRotate: prefs.autoRotate,
-      part: selectedType,
-    });
-    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-    button.textContent = await copyText(url.href) ? 'Enlace copiado' : 'No se pudo copiar';
+    url.searchParams.set('calidad', prefs.quality);
+    url.searchParams.set('cableado', prefs.cableMode);
+    try { await navigator.clipboard.writeText(url.href); button.textContent = 'Enlace copiado'; }
+    catch { button.textContent = 'No se pudo copiar'; }
     setTimeout(() => { button.textContent = 'Copiar enlace'; }, 1800);
   }
   function componentDiagnostics() {
@@ -664,7 +614,7 @@ export function createViewer(container, options = {}) {
     if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
     cablesObj = makeCables(layout, model, detailLevel(), {
       mode: prefs.cableMode === 'hidden' ? 'standard' : prefs.cableMode,
-      connectionPoints: prefs.connectionPoints });
+      connectionPoints: prefs.connectionPoints, renderedPorts });
     cablesObj.visible = prefs.cableMode !== 'hidden';
     pc.add(cablesObj);
     // Terminal 16-pin GLB: sustituye al procedural solo si carga y la
@@ -672,8 +622,10 @@ export function createViewer(container, options = {}) {
     const gpu = model?.parts.gpu;
     if (gpu?.powerConnectors?.some(c => c.kind === '16-pin')) {
       const target = cablesObj;
-      for (const port of gpuPowerPorts(gpu, layout).filter(c => c.kind === '16-pin')) {
-        tryLoadGlbCable16(port.centerMm, layout.gpuSlotYMm + 7).then(terminal => {
+      for (const port of gpuPowerPorts(gpu, layout, renderedPorts.gpu)
+          .filter(c => c.kind === '16-pin')) {
+        const seat = gpuTerminalSeat(port);
+        tryLoadGlbCable16(seat.posMm, seat.bottomMm).then(terminal => {
           if (!terminal) return;
           if (destroyed || token !== cableToken || cablesObj !== target) { disposeObject(terminal); return; }
           target.traverse(o => { if (o.name === 'gpu-terminal-16pin-procedural') o.visible = false; });
@@ -726,11 +678,15 @@ export function createViewer(container, options = {}) {
   }
 
   /* ---------- Selección ---------- */
-  let helper = null, highlighted = [];
+  let helper = null;
   function clearHighlight() {
-    // Restaura los materiales una sola vez cada uno: los comparten todas las
-    // mallas de la pieza y guardar el valor por malla dejaba la pieza teñida.
-    clearMaterialHighlight(highlighted); highlighted = [];
+    if (selectedObj) selectedObj.traverse(o => {
+      if (o.material?.emissive && o.userData.oldEmissive !== undefined) {
+        o.material.emissive.setHex(o.userData.oldEmissive);
+        o.material.emissiveIntensity = o.userData.oldEmissiveIntensity ?? 1;
+        delete o.userData.oldEmissive;
+      }
+    });
     if (helper) { scene.remove(helper); helper.geometry.dispose(); helper.material.dispose(); helper = null; }
   }
   function renderInfo() {
@@ -797,7 +753,13 @@ export function createViewer(container, options = {}) {
       button.setAttribute('aria-label', BUILDER3D_LABELS[key] + (model?.parts[key] ? '' : ' (sin elegir)'));
     }
     if (selectedObj) {
-      highlighted = applyMaterialHighlight(selectedObj);
+      selectedObj.traverse(o => {
+        if (o.material?.emissive) {
+          o.userData.oldEmissive = o.material.emissive.getHex();
+          o.userData.oldEmissiveIntensity = o.material.emissiveIntensity;
+          o.material.emissive.setHex(0x1d303d); o.material.emissiveIntensity = .38;
+        }
+      });
       helper = new THREE.Box3Helper(partBounds(selectedObj), 0x9fc3d8);
       helper.material.transparent = true; helper.material.opacity = .82;
       helper.material.depthTest = true; helper.renderOrder = 6; helper.raycast = () => {};
@@ -942,7 +904,7 @@ export function createViewer(container, options = {}) {
     const next = buildObject(type);
     if (type === 'case' && !panelVisible()) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
     finishLeaving(type); entering.delete(type);
-    parts.set(type, next); pc.add(next);
+    parts.set(type, next); pc.add(next); delete renderedPorts[type];
     if (old) {
       if (animate && ENTER_MS && LEAVE_MS) leaving.set(type, { obj: old, start: performance.now() });
       else { pc.remove(old); disposeObject(old); }
@@ -968,7 +930,11 @@ export function createViewer(container, options = {}) {
           return;
         }
         glbGroup.position.add(next.position);
+        if (glbGroup.userData.ports) renderedPorts[type] = glbGroup.userData.ports;
         delete glbRejections[type]; parts.set(type, glbGroup); pc.add(glbGroup);
+        // Procedural -> GLB (o cambio de LOD): recalcular cableado
+        // con los anclajes del modelo realmente renderizado.
+        rebuildCables();
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
         refreshDynamics(); layoutParts(performance.now()); applyPanels(); dirty = true;
@@ -1273,17 +1239,12 @@ export function createViewer(container, options = {}) {
     const idleMs = softwareGL ? 80 : ['ultra', 'alta'].includes(effectiveQuality()) ? 16 : 32;
     const idleSpin = !dirty && !animating && now - lastRender < idleMs;
     if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
-      // Las etiquetas solo se reproyectan cuando cambia la cámara, la
-      // escena o la selección. Los fotogramas que únicamente animan los
-      // rotores no vuelven a leer offsetWidth ni a escribir el DOM de los
-      // chips (era el mayor coste de maquetación por fotograma).
-      const relayout = dirty || animating;
       const renderStart = performance.now();
       renderer.render(scene, camera); dirty = false; frames++; renderCount++; lastRender = now;
       frameTimes.push(performance.now() - renderStart);
       if (frameTimes.length > 240) frameTimes.shift();
       if (firstRenderMs === null) firstRenderMs = now - createdAt;
-      if (relayout) updateLabels();
+      updateLabels();
       if (firstFrame) { firstFrame = false; loading.remove(); }
     }
     if (now - lastFps > 1000) {
@@ -1348,10 +1309,6 @@ export function createViewer(container, options = {}) {
   if (prefs.quality !== 'auto') setQuality(prefs.quality);
   viewButtons.perspective.classList.add('active');
   if (options.model) setModel(options.model, { animate: false });
-  // Enlace compartido: reproduce la vista y enfoca la pieza indicada tras
-  // cargar el modelo (antes no existiría nada que enfocar).
-  if (prefs.view !== 'perspective') setView(prefs.view);
-  if (deepLinkPart && parts.has(deepLinkPart)) select(deepLinkPart, { focus: true });
   animate();
 
   return {

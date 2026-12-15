@@ -855,17 +855,45 @@ export function fanPlacements(model, L) {
 
 // Anclajes ilustrativos compartidos por carcasa GPU, conector del cable y
 // cajas de exclusión. Nunca equivalen a la posición real de un fabricante.
-export function gpuPowerPorts(params, L) {
+export function gpuPowerPorts(params, L, renderedPorts = null) {
   const height = params.dims.heightMm ?? 125;
   const count = params.powerConnectors?.length ?? 0;
   // El extremo libre deja sitio a la torre y al radio de salida del mazo.
   let z = L.rearZMmm + 18 + (params.dims.lengthMm ? Math.max(30, params.dims.lengthMm - 22 - 32 * (count - 1)) : 66);
-  return (params.powerConnectors ?? []).map(conn => {
+  return (params.powerConnectors ?? []).map((conn, i) => {
     const widthMm = conn.kind === '16-pin' ? 34 : 24;
     const centerMm = [L.boardFaceXMm - height + 38, L.gpuSlotYMm + 13, z];
     z += widthMm + 8;
-    return { ...conn, widthMm, centerMm };
+    // Puerto procedural: caja de components.js centrada en centerMm,
+    // 15 mm de alto; su cara superior es el asiento del terminal.
+    const procedural = { ...conn, widthMm, centerMm,
+      socketTopMm: L.gpuSlotYMm + 20.5, footprintMm: [26, widthMm],
+      source: 'procedural' };
+    // Puerto renderizado (GLB): ancla y envolvente reales del activo
+    // cargado (models.js), nunca la posición genérica. Solo se acepta
+    // si tipo y orden coinciden; si no, queda el procedural honesto.
+    const rendered = renderedPorts?.[i];
+    if (!rendered || rendered.kind !== conn.kind ||
+        !Array.isArray(rendered.centerMm) || !Number.isFinite(rendered.socketTopMm) ||
+        !Array.isArray(rendered.footprintMm)) return procedural;
+    return { ...procedural, centerMm: [...rendered.centerMm],
+      socketTopMm: rendered.socketTopMm,
+      footprintMm: [...rendered.footprintMm],
+      widthMm: rendered.footprintMm[1],
+      source: rendered.source ?? 'glb' };
   });
+}
+// Terminal de cable asentado en el puerto: inserción de 8 mm dentro
+// de la carcasa del puerto y huella no mayor que la del puerto, para
+// que no flote ni sobresalga lateralmente del socket renderizado.
+export function gpuTerminalSeat(port) {
+  const insertionMm = 8, heightMm = 19;
+  const sizeMm = [Math.min(22, port.footprintMm[0]), heightMm,
+    Math.min(port.widthMm, port.footprintMm[1])];
+  const posMm = [port.centerMm[0],
+    port.socketTopMm - insertionMm + heightMm / 2, port.centerMm[2]];
+  return { posMm, sizeMm, insertionMm,
+    topMm: posMm[1] + heightMm / 2, bottomMm: posMm[1] - heightMm / 2 };
 }
 
 // Cajas obstáculo (mm) contra las que ningún ventilador ajeno debe
@@ -1126,7 +1154,7 @@ function filletWaypoints(waypoints, radiusMm, clearanceMm) {
   return out;
 }
 
-export function cableCandidates(model, L, mode = 'standard') {
+export function cableCandidates(model, L, mode = 'standard', options = {}) {
   const P = model.parts;
   const { widthMm: W, heightMm: H } = L.shell;
   const bx = L.boardFaceXMm, trayX = L.trayXMm, shroud = L.shroudTopMm;
@@ -1347,12 +1375,13 @@ export function cableCandidates(model, L, mode = 'standard') {
     // un arco 3D de radio >= spec (35 mm en 12V-2x6) y tramo recto
     // vertical de salida >= connectorClearanceMm. Un semicírculo en
     // el plano x/y no da ese radio en el vano lateral disponible.
-    const conns = gpuPowerPorts(P.gpu, L);
+    const conns = gpuPowerPorts(P.gpu, L, options.renderedPorts?.gpu);
     conns.forEach((conn, i) => {
       const wide = conn.kind === '16-pin';
       const wMm = conn.widthMm;
       const connZ = conn.centerMm[2];
       const connX = conn.centerMm[0];
+      const seat = gpuTerminalSeat(conn);
       const [riseX] = gpuExit(model, L);
       const arc = dz => {
         // Media elipse 3D: tangente vertical en subida y en bajada al
@@ -1408,22 +1437,24 @@ export function cableCandidates(model, L, mode = 'standard') {
                 (j === 1 ? -38 * Math.sin(a) : 0)), true, true);
             }),
             ...frontArc(dz),
-            wp([connX, gpuTopY + 18, connZ + dz * .4], true),
+            wp([connX, seat.topMm - 2, connZ + dz * .4], true),
           ] : [
             ...fromPsu(1, psuCol, riseX + 30, emerge),
             wp([riseX, gpuTopY + 14, Math.min(connZ + dz + 52, L.frontZMmm - 92)], true),
             ...arc(dz),
-            wp([connX, gpuTopY + 18, connZ + dz * .4], true),
+            wp([connX, seat.topMm - 2, connZ + dz * .4], true),
           ],
           supports: s === 0 ? [
             velcro(L.psuMount === 'front-top' ? connX : riseX,
               L.psuMount === 'front-top' ? gpuTopY + 60 : Math.max(shroud + 16, 44), connZ + 20),
-            comb(riseX, Math.round((Math.max(shroud, 44) + gpuTopY) / 2), connZ + 24, wide ? 36 : 28),
-            comb(riseX, Math.max(shroud + 42, gpuTopY - 24), connZ + 30, wide ? 36 : 28),
+            comb(riseX, Math.round((Math.max(shroud, 44) + gpuTopY) / 2), connZ + 24, wide ? 24 : 20),
+            comb(riseX, Math.max(shroud + 42, gpuTopY - 24), connZ + 30, wide ? 24 : 20),
           ] : [],
           connectors: s === 0 ? [
             psuConnector(1, psuCol),
-            { posMm: [connX, gpuTopY + 10, connZ], sizeMm: [22, 19, wMm], dirMm: [0, 1, 0], latch: true,
+            { posMm: seat.posMm, sizeMm: seat.sizeMm, dirMm: [0, 1, 0], latch: true,
+              socketTopMm: conn.socketTopMm, insertionMm: seat.insertionMm,
+              portSource: conn.source,
               name: wide ? 'gpu-terminal-16pin-procedural' : 'gpu-terminal-procedural', kind: conn.kind },
           ] : [],
         });
@@ -1530,26 +1561,19 @@ export function cableCandidates(model, L, mode = 'standard') {
     const rearFan = fanPlacements(model, L).find(f => f.id === 'case-rear');
     if (rearFan) {
       const [fx, fy, fz] = rearFan.centerMm, fr = rearFan.radiusMm * 1.08;
-      // Sale por fuera del marco del ventilador trasero (caja envolvente
-      // hasta x≈fx+fr+1): a fx+fr-2 el cable subía por dentro del marco y
-      // el validador estricto de terminales lo detectaba como colisión.
-      const cableX = fx + fr + 4;
       const exitX = Math.min(trayX - 8, Math.max(fx + fr + 8, bx - 6));
       const head = headers.sysFanTop;
       add({
         id: 'fan-rear', label: 'Ventilador trasero', radiusMm: 2, material: 'cable', sagMm: 7,
         waypoints: [
-          wp([cableX, fy + fr - 8, fz - 10]),
-          // Sube por fuera del marco y del escudo E/S (board-io) antes de
-          // cruzar hacia la bandeja, pero sin tocar el panel superior:
-          // banda útil entre board-io (~boardTop-2) y tapa (~boardTop+30).
-          ...(boardTop + 10 > fy + fr - 8 ? [wp([cableX, boardTop + 10, fz - 10])] : []),
-          wp([exitX, boardTop + 18, fz - 6]),
-          wp([exitX, boardTop + 18, head[2] + 26], true),
+          wp([fx + fr - 2, fy + fr - 8, fz - 10]),
+          ...(boardTop + 5 > fy + fr + 16 ? [wp([fx + fr - 2, boardTop + 5, fz - 10])] : []),
+          wp([exitX, boardTop + 24, fz - 6]),
+          wp([exitX, boardTop + 24, head[2] + 26], true),
           wp([head[0] - 6, head[1] + 22, head[2] + 14], true),
           wp([head[0] - 6, head[1] + 5, head[2] + 12], true),
         ],
-        supports: [clip(exitX, boardTop + 18, fz - 6), clip(exitX, boardTop + 18, head[2] + 26)],
+        supports: [clip(exitX, boardTop + 20, fz - 6), clip(exitX, boardTop + 24, head[2] + 26)],
         connectors: [
           { posMm: [fx + fr, fy + fr - 10, fz - 8], sizeMm: [10, 8, 10], dirMm: [1, 0.4, -0.4], latch: false },
           { posMm: [head[0] - 3, head[1] + 5, head[2]], sizeMm: [10, 10, 14], dirMm: [-0.4, 0.6, 0], latch: false },
@@ -1685,17 +1709,13 @@ export function cableCandidates(model, L, mode = 'standard') {
         wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
       ] : [
         wp([cx0 - 46, cy0 + 38, cz0 + 8]),
-        // Sale de la bomba subiendo lo justo (por encima del bloque, por
-        // debajo del VRM superior) y avanzando en z. El waypoint anterior
-        // estaba a 10 mm, filletWaypoints lo fusionaba y el filete salía
-        // en horizontal rozando la cara superior de la bomba.
-        wp([cx0 - 46, cy0 + 44, cz0 + 24]),
-        wp([cx0 - 44, cy0 + 44, Math.min(cz0 + 52, headers.cpuFan[2] - 4)]),
+        wp([cx0 - 46, cy0 + 48, cz0 + 8]),
+        wp([cx0 - 44, cy0 + 56, Math.min(cz0 + 52, headers.cpuFan[2] - 4)]),
         wp([headers.cpuFan[0] - 16, headers.cpuFan[1] + 6, headers.cpuFan[2] - 16]),
         wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
       ],
       supports: [exactShell ? clip(cx0 - 20, cy0 + 34, headers.cpuFan[2] - 12)
-        : clip(cx0 - 42, cy0 + 46, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
+        : clip(cx0 - 42, cy0 + 58, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
       connectors: [
         exactShell
           ? { posMm: [cx0 - 38, cy0 + 30, cz0 + 40], sizeMm: [12, 10, 14], dirMm: [0.4, 0.4, 0.6], latch: false }
@@ -2064,7 +2084,7 @@ export function cableRoutes(model, L, options = {}) {
   return planCables(model, L, options).routes;
 }
 
-export function planCables(model, L = layoutFor(model), { mode = 'standard' } = {}) {
+export function planCables(model, L = layoutFor(model), { mode = 'standard', renderedPorts = null } = {}) {
   // Dimensiones antes que cableado: un montaje incompatible no se
   // cablea como si cupiera; las rutas dependientes se omiten con la
   // incompatibilidad documentada y el resto sigue su curso.
@@ -2073,7 +2093,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard' } = 
     issue.routes.some(prefix => prefix === '*' || groupId.startsWith(prefix)));
   const solids = cableObstacles(model, L);
   const routes = [], omitted = [], groups = new Map();
-  for (const route of cableCandidates(model, L, mode)) {
+  for (const route of cableCandidates(model, L, mode, { renderedPorts })) {
     const group = route.id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(route);

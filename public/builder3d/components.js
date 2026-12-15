@@ -1332,7 +1332,7 @@ function connectorMesh(group, conn, routeRadiusMm) {
   const face = Math.abs(dir.x) * size[0] / 2 + Math.abs(dir.y) * size[1] / 2 + Math.abs(dir.z) * size[2] / 2;
   for (let i = 0; i < 2; i++) {
     const r = Math.max(routeRadiusMm * (1.5 - i * .25), routeRadiusMm + .8);
-    const pos = [x + dir.x * (face + 3 + i * 7), y + dir.y * (face + 3 + i * 7), z + dir.z * (face + 3 + i * 7)];
+    const pos = [x + dir.x * (face + 2.75 + i * 5.5), y + dir.y * (face + 2.75 + i * 5.5), z + dir.z * (face + 2.75 + i * 5.5)];
     const ring = cyl(holder, r, 5.5, pos, i % 2 ? M.dark() : M.plastic(), [0, 0, 0], 14);
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   }
@@ -1355,7 +1355,7 @@ function supportMesh(group, support, route, trayXMm = 104) {
   if (support.kind === 'comb') {
     // Peine bajo: banda cerrada alrededor del mazo + dientes cortos
     // internos; nada de aspas/estrella sobresaliendo del cable.
-    const w = Math.min(support.widthMm ?? 28, bundleR * 2 + 8);
+    const w = Math.min(support.widthMm ?? 20, bundleR * 2 + 4);
     box(holder, [w, 3, 9], [0, bundleR + 1, 0], M.plastic());
     box(holder, [w, 3, 9], [0, -bundleR - 1, 0], M.plastic());
     for (const side of [-1, 1]) box(holder, [3, bundleR * 2 + 2, 9], [side * (w / 2 - 1.5), 0, 0], M.plastic());
@@ -1391,10 +1391,10 @@ function supportMesh(group, support, route, trayXMm = 104) {
     tail.rotation.z = -.28; tail.raycast = () => {};
   }
 }
-export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false } = {}) {
+export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false, renderedPorts = null } = {}) {
   materialCache = new Map();
   const g = new THREE.Group();
-  const { routes, omitted } = cablePlan(model, layout, { mode });
+  const { routes, omitted } = cablePlan(model, layout, { mode, renderedPorts });
   for (const route of routes) {
     const styleMat = route.style === 'flat-ribbon' ? M.plastic()
       : route.style === 'thin-signal' ? M.cableAccent()
