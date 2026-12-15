@@ -56,3 +56,37 @@ integrará solo tras validar licencia, SHA-256, ejes, anclajes y rotores
   (falta `lib/`); se ejecutan los 41 tests del visor. El fallo de
   exportación portable sigue siendo el preexistente de main (001).
 - Pendiente revisión visual de Gabi/Roberto y prueba en GPU/móvil reales.
+
+## PCM-013 integrado (bloque 2)
+
+La rama `codex/pcm-013-shared-assets` apareció durante el bloque
+(commit de entrega `817f0358`). Descargados y verificados por SHA-256
+contra el manifiesto: dual 1.1 (1.724.896 B, 33.996 triángulos, 24
+primitivas), triple 316 (2.297.656 B, 45.552), dual LOD1 (690.844 B,
+13.080) y triple LOD1 (849.368 B, 16.272). Licencia: geometría original
+PiezaClave, uso comercial experimental y redistribución web en
+PiezaClave; fidelidad `generic-illustrative`, sin `productReviewed`.
+
+- Registro: dual 1.1 solo para la referencia experimental
+  `ejemplo-gpu-249-glb` del comparador A/B en la página experimental
+  (A procedural / B Blender, misma cámara, luz y configuración; el
+  cable sube en vertical al conector de 16 pines del GLB). Ninguna
+  pieza real del catálogo queda adjudicada al modelo ilustrativo.
+- La triple 316×110×55/16-pin no coincide con la triple de ejemplo
+  (330×140×62/2×8-pin): no se registra contra parámetros que no son
+  los suyos; queda descargada y verificada para su propio comparador.
+- Test con el GLB real: hash, contrato, anclajes, 2 rotores y 24
+  mallas aceptados por `tryLoadGlb`. Tests del visor: 42/42.
+- Comparador local (SwiftShader 50 %): A 82.112 triángulos/361 draw
+  calls; B 135.196/358 (la pasada de sombras duplica triángulos en la
+  métrica). Sin omisiones de cableado en ambas.
+- BLOQUEO de publicación del binario: el conector GitHub de Muse
+  (snapshot-push) solo admite ficheros UTF-8 y rechaza el GLB
+  («is not UTF-8»); no hay credencial git local. El código, registro,
+  comparador y allowlist del servidor van en la rama y el visor cae a
+  procedural si el GLB no está (fallback verificado). Para publicar el
+  binario hace falta que Roberto/Gabi lo suba con git o que el
+  conector admita binarios: copiar sin renombrar a
+  `public/builder3d/models/gpu_2fan-249__grafito__v1.1.glb`.
+  Los GLB verificados quedan en
+  `~/workspace/piezaclave-3d/iteracion-002/pcm013/`.

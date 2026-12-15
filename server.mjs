@@ -16,7 +16,8 @@ const resources = new Map([
   ['/builder3d/',['builder3d/index.html','text/html']],
   ['/builder3d/builder3d.css',['builder3d/builder3d.css','text/css']],
   ['/builder3d/THREE-LICENSE.txt',['builder3d/THREE-LICENSE.txt','text/plain']],
-  ...['integration','adapter','viewer','components','models','glb-parse','vendor-three.module.min'].map(name=>['/builder3d/'+name+'.js',['builder3d/'+name+'.js','text/javascript']])
+  ...['integration','adapter','viewer','components','models','glb-parse','vendor-three.module.min'].map(name=>['/builder3d/'+name+'.js',['builder3d/'+name+'.js','text/javascript']]),
+  ...['gpu_2fan-249__grafito__v1.1','gpu_3fan-316__grafito__v1.0','gpu_2fan-249__grafito__lod1__v1.0','gpu_3fan-316__grafito__lod1__v1.0'].map(name=>['/builder3d/models/'+name+'.glb',['builder3d/models/'+name+'.glb','model/gltf-binary']])
 ]);
 // Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
 // desde public/ cuando existen (en producción las genera el build).

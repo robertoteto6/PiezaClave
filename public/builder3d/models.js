@@ -5,7 +5,18 @@ import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
 import { gpuPowerPorts } from './adapter.js';
 import { disposeObject } from './components.js';
 
-export const GLB_REGISTRY = Object.freeze({});
+// PCM-013 dual 1.1 (Blender, ilustrativa): solo la referencia experimental
+// del comparador A/B; ninguna pieza real del catálogo queda adjudicada.
+export const GLB_REGISTRY = Object.freeze({
+  'ejemplo-gpu-249-glb': Object.freeze({
+    id: 'gpu_2fan-249__grafito', version: '1.1',
+    url: './models/gpu_2fan-249__grafito__v1.1.glb',
+    license: 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.',
+    sourceCommit: '1636143ea29a8896e5a7d6309baca5d940c491a2',
+    commercialUse: true, redistribution: true,
+    sha256: '067afb2b50d0ebb678b2bbd94703f755a04586cabc6a1411962ba5ea61849e13',
+  }),
+});
 const parsedCache = new Map();
 export function glbEntryFor(partId, registry = GLB_REGISTRY) {
   const entry = registry?.[partId];

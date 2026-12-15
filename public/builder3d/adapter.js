@@ -717,7 +717,7 @@ function gpuExit(model, L) {
   const z = ports.length
     ? ports.reduce((sum, c) => sum + c.centerMm[2], 0) / ports.length
     : L.rearZMmm + 18 + (d.lengthMm ?? 260) - 26;
-  return [Math.min(L.boardFaceXMm - (d.heightMm ?? 125) - 17, -78), z];
+  return [Math.min(L.boardFaceXMm - (d.heightMm ?? 125) - 17, model.parts.case?.driveBays35 > 0 ? -94 : -78), z];
 }
 export function shroudSlots(model, L) {
   const slots = [{ id: 'tray', centerXMm: L.trayXMm - 22, centerZMmm: cableChannelZ(model, L) + 4, sizeXMm: 32, sizeZMmm: 30 }];
@@ -758,7 +758,7 @@ function densify(waypoints, sagMm) {
     const span = vSub(b.p, a.p), len = vLen(span);
     const horiz = Math.hypot(span[0], span[2]);
     const sag = a.rest && b.rest ? 0 : Math.min(sagMm, horiz * .16);
-    const n = Math.max(2, Math.ceil(len / 13));
+    const n = Math.max(2, Math.ceil(len / 16));
     for (let j = i === 0 ? 0 : 1; j <= n; j++) {
       const t = j / n;
       points.push([
@@ -902,7 +902,7 @@ function cableCandidates(model, L) {
           id: `gpu-power-${i}-${s}`, label: conn.label ?? 'PCIe', radiusMm: r,
           material: s ? 'accent' : 'cable', sagMm: 3,
           waypoints: [
-            ...fromPsu(1, i, riseX + 26, [riseX, shroud, connZ + dz]),
+            ...fromPsu(1, i, P.case?.driveBays35 > 0 ? Math.min(riseX + 26, -82) : riseX + 26, [riseX, shroud, connZ + dz]),
             wp([riseX, shroud + 46, connZ + dz], true),
             wp([riseX, gpuTopY + 16, connZ + dz], true),
             wp([riseX + 10, gpuTopY + 38, connZ + dz * .7]),

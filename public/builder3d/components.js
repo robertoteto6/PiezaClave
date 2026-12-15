@@ -314,8 +314,8 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   const halo = new THREE.Mesh(sharedGeo(`halo${radiusMm}`, () => new THREE.TorusGeometry(r * .99, r * .048, 6, 40)), glow);
   halo.position.z = mm(depth) / 2 - .001; halo.raycast = () => {}; g.add(halo);
   const rotor = new THREE.Group(); rotor.name = 'rotor';
-  cyl(rotor, radiusMm * .31, depth * .86, [0, 0, 0], M.dark(), [Math.PI / 2, 0, 0], 28);
-  cyl(rotor, radiusMm * .2, depth * .92, [0, 0, 1], accent, [Math.PI / 2, 0, 0], 24);
+  cyl(rotor, radiusMm * .31, depth * .86, [0, 0, 0], M.dark(), [Math.PI / 2, 0, 0], 28).castShadow = false;
+  cyl(rotor, radiusMm * .2, depth * .92, [0, 0, 1], accent, [Math.PI / 2, 0, 0], 24).castShadow = false;
   const cap = cyl(rotor, radiusMm * .13, depth * .96, [0, 0, 2], glow, [Math.PI / 2, 0, 0], 20);
   cap.raycast = () => {};
   // Aro del buje y borde interior del marco: se lee como ventilador real
@@ -1175,7 +1175,7 @@ export function guidedTube(pointsMm, rMm, detail) {
 }
 function tubePoints(group, pointsMm, rMm, material, detail) {
   const mesh = new THREE.Mesh(guidedTube(pointsMm, rMm, detail), material);
-  mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
+  mesh.castShadow = false; mesh.receiveShadow = true; group.add(mesh); return mesh;
 }
 // Conector insertado: carcasa, pestillo y alivio de tensión escalonado
 // en la dirección de salida del cable.

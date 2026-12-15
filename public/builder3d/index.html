@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>PiezaClave · Vista 3D experimental</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real1"><meta name="theme-color" content="#06111d"><link rel="stylesheet" href="./builder3d.css">
+<title>PiezaClave · Vista 3D experimental</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real2"><meta name="theme-color" content="#06111d"><link rel="stylesheet" href="./builder3d.css">
 <style>
 body{margin:0;background:radial-gradient(ellipse 80% 420px at 85% 0,#00b0ff1a,transparent),radial-gradient(ellipse 60% 380px at 0 100%,#ff7a1a12,transparent),#06111d;color:#eaf7ff;font-family:Manrope,system-ui,sans-serif}
 header,main{max-width:1100px;margin:auto;padding:16px clamp(14px,4vw,36px)}
@@ -12,12 +12,13 @@ header a{color:#5ce4ff}.brand{display:inline-flex;gap:9px;align-items:center;tex
 .note{color:#a9c9d8;line-height:1.55;max-width:75ch}
 </style></head>
 <body>
-<header><a class="brand" href="/" aria-label="PiezaClave, inicio"><img src="/logo.svg?v=real1" alt="" width="36" height="36"><img class="wordmark" src="/logo-wordmark.svg?v=real1" alt="PIEZACLAVE · piezaclavepc.es" width="215" height="50"></a><h1>Vista 3D <span>experimental</span></h1>
+<header><a class="brand" href="/" aria-label="PiezaClave, inicio"><img src="/logo.svg?v=real2" alt="" width="36" height="36"><img class="wordmark" src="/logo-wordmark.svg?v=real2" alt="PIEZACLAVE · piezaclavepc.es" width="215" height="50"></a><h1>Vista 3D <span>experimental</span></h1>
 <p class="note">Página de prueba del visor. En el <a href="/#real-builder">configurador</a> la vista 3D se sincroniza con tu montaje real. Aquí se usan piezas de ejemplo con datos de muestra para probar sustituciones; la representación es orientativa y no garantiza compatibilidad.</p></header>
 <main>
 <div class="controls" aria-label="Controles de ejemplo">
 <label>Gráfica de ejemplo <select id="gpu">
-<option value="dual">249 mm · doble ventilador genérico</option>
+<option value="dual">249 mm · doble ventilador genérico (A procedural)</option>
+<option value="dual-glb">249 mm · Blender GLB ilustrativo (B comparador)</option>
 <option value="triple">330 mm · triple ventilador genérico</option>
 <option value="none">Sin gráfica</option></select></label>
 <label>Refrigeración de ejemplo <select id="cooler">
@@ -41,6 +42,7 @@ import { selectionToModel } from './adapter.js';
 const samples = {
   cpu:{id:'ejemplo-cpu',type:'cpu',brand:'Ejemplo',model:'CPU AM5',spec:{socket:'AM5',cores:6,threads:12,tdpW:65}},
   gpuDual:{id:'ejemplo-gpu-249',type:'gpu',brand:'Ejemplo',model:'GPU Dual 249 mm',spec:{length:249,height:126,thickness:50.6,connector:'16-pin'}},
+  gpuDualGlb:{id:'ejemplo-gpu-249-glb',type:'gpu',brand:'Ejemplo',model:'GPU Dual 249 mm GLB',spec:{length:249,height:126,thickness:50.6,connector:'16-pin'}},
   gpuTriple:{id:'ejemplo-gpu-330',type:'gpu',brand:'Ejemplo',model:'GPU Triple 330 mm White RGB',spec:{length:330,height:140,thickness:62,connector:'2x8-pin'}},
   board:{id:'ejemplo-placa',type:'board',brand:'Ejemplo',model:'Placa mATX WiFi',spec:{socket:'AM5',memory:'DDR5',form:'mATX',dimmSlots:4,nvmeSlots:2,sataPorts:4,wifi:'Wi-Fi 6E'}},
   ram2:{id:'ejemplo-ram-2',type:'ram',brand:'Ejemplo',model:'RAM RGB 32 GB',spec:{memory:'DDR5',moduleCount:2,heightMm:44,capacityGb:32,testedMt:6000,cas:36}},
@@ -58,7 +60,7 @@ const byId = new Map(Object.values(samples).map(part => [part.id, part]));
 function selection() {
   return {
     cpu:'ejemplo-cpu',
-    gpu:{dual:'ejemplo-gpu-249',triple:'ejemplo-gpu-330',none:'-'}[document.querySelector('#gpu').value],
+    gpu:{dual:'ejemplo-gpu-249','dual-glb':'ejemplo-gpu-249-glb',triple:'ejemplo-gpu-330',none:'-'}[document.querySelector('#gpu').value],
     board:'ejemplo-placa',
     ram:{'1':'ejemplo-ram-1','2':'ejemplo-ram-2','4':'ejemplo-ram-4'}[document.querySelector('#ram').value],
     ssd:'ejemplo-ssd', psu:'ejemplo-fuente',

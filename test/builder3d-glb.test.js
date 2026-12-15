@@ -84,8 +84,15 @@ test('contrato GLB: exige licencia comercial, categoría y dimensiones', () => {
   assert.equal(otraCategoria.ok, false);
 });
 
-test('registro GLB vacío por defecto: todo procedural', () => {
-  assert.deepEqual({...GLB_REGISTRY}, {});
+test('registro GLB: solo la referencia experimental PCM-013, resto procedural', () => {
+  assert.deepEqual(Object.keys(GLB_REGISTRY), ['ejemplo-gpu-249-glb']);
+  const entry = GLB_REGISTRY['ejemplo-gpu-249-glb'];
+  assert.equal(entry.id, 'gpu_2fan-249__grafito');
+  assert.equal(entry.version, '1.1');
+  assert.match(entry.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(entry.commercialUse, true);
+  assert.equal(entry.redistribution, true);
+  assert.equal(entry.productReviewed, undefined);
   assert.equal(glbEntryFor('cualquier-pieza'), null);
   assert.equal(glbEntryFor('x', {x: {url: './models/x.glb'}}).url, './models/x.glb');
 });
@@ -173,4 +180,40 @@ test('la caché no autoriza otra licencia, medida, producto, conector o URL', as
   const altered = await fixture();
   altered.entry.sha256 = 'f'.repeat(64);
   assert.equal(await altered.load(), null);
+});
+
+test('GLB PCM-013 dual 1.1 real: hash, contrato, anclajes y rotores', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { createHash } = await import('node:crypto');
+  const { selectionToModel, layoutFor } = await import('../public/builder3d/adapter.js');
+  const { tryLoadGlb } = await import('../public/builder3d/models.js');
+  let bytes;
+  try {
+    bytes = await readFile(new URL('../public/builder3d/models/gpu_2fan-249__grafito__v1.1.glb', import.meta.url));
+  } catch { return; } // binario aún no publicado en la rama: fallback procedural
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),
+    GLB_REGISTRY['ejemplo-gpu-249-glb'].sha256);
+  const part = (id, type, model, spec) => ({ id, type, model, spec });
+  const parts = {
+    cpu: part('c', 'cpu', 'CPU AM5', { socket: 'AM5' }),
+    gpu: part('ejemplo-gpu-249-glb', 'gpu', 'GPU Dual 249 mm GLB',
+      { length: 249, height: 126, thickness: 50.6, connector: '16-pin' }),
+    board: part('b', 'board', 'Placa mATX', { form: 'mATX', socket: 'AM5', memory: 'DDR5', dimmSlots: 4 }),
+    ram: null, ssd: null, psu: null, case: null, cooler: null,
+  };
+  const model = selectionToModel(
+    Object.fromEntries(Object.keys(parts).map(k => [k, parts[k] ? parts[k].id : '-'])),
+    id => Object.values(parts).find(p => p?.id === id));
+  const fetchImpl = async () => new Response(bytes, {
+    headers: { 'content-length': String(bytes.length) } });
+  let rejected = null;
+  const group = await tryLoadGlb(model.parts.gpu,
+    { layout: layoutFor(model), fetchImpl, onReject: m => { rejected = m; } });
+  assert.ok(group, 'GLB aceptado: ' + rejected);
+  assert.equal(group.userData.glb, true);
+  assert.equal(group.userData.fidelity, 'ilustrativa');
+  let rotors = 0, meshes = 0;
+  group.traverse(o => { if (o.name === 'rotor') rotors++; if (o.isMesh) meshes++; });
+  assert.equal(rotors, 2);
+  assert.equal(meshes, 24);
 });
