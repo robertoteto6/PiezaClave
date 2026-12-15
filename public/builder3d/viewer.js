@@ -305,6 +305,7 @@ export function createViewer(container, options = {}) {
   const entering = new Map(), leaving = new Map();
   const ENTER_MS = reducedMotion ? 0 : 560, LEAVE_MS = reducedMotion ? 0 : 280;
   const glbTokens = new Map(), glbRequests = new Map();
+  const glbRejections = {}; // último motivo de fallback GLB por pieza (diagnóstico)
 
   const detailLevel = () => ['baja', 'media'].includes(effectiveQuality()) ? 'baja' : 'alta';
 
@@ -811,13 +812,14 @@ export function createViewer(container, options = {}) {
     if (params) {
       const request = new AbortController();
       glbRequests.set(type, request);
-      tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal }).then(glbGroup => {
+      tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal,
+        onReject: reason => { glbRejections[type] = reason; } }).then(glbGroup => {
         if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
           if (glbGroup) disposeObject(glbGroup);
           return;
         }
         glbGroup.position.add(next.position);
-        parts.set(type, glbGroup); pc.add(glbGroup);
+        delete glbRejections[type]; parts.set(type, glbGroup); pc.add(glbGroup);
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
         refreshDynamics(); layoutParts(performance.now()); applyPanels(); dirty = true;
@@ -1155,7 +1157,7 @@ export function createViewer(container, options = {}) {
       diagnostic: diagnosticData(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb
         ? { assets: obj.userData.assets, fidelity: obj.userData.fidelity } : null])),
-      glbCache: glbCacheStats(), lod: currentLod(),
+      glbCache: glbCacheStats(), glbRejections: { ...glbRejections }, lod: currentLod(),
       memory: { ...renderer.info.memory },
       selected: selectedType,
       present: model ? [...model.present] : [],

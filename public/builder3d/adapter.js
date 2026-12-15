@@ -267,7 +267,7 @@ const adapters = {
     // PCM-013): medidas del activo ilustrativo, no de un producto real.
     if (spec.enclosureDims?.widthMm && spec.enclosureDims?.heightMm && spec.enclosureDims?.depthMm) {
       out.enclosure = { ...spec.enclosureDims, exactShell: true, panel: 'glass',
-        frontFans: 3, rearFans: 1, front: 'mesh' };
+        frontFans: spec.enclosureDims.layout?.frontFans?.length ?? 3, rearFans: 1, front: 'mesh' };
       out.generic.push('caja ilustrativa Blender de ' + spec.enclosureDims.widthMm + ' × ' +
         spec.enclosureDims.heightMm + ' × ' + spec.enclosureDims.depthMm + ' mm');
     }
@@ -434,15 +434,18 @@ export function layoutFor(model) {
     mount === 'top' ? 2 * aioFrameHalfMm + ramHeightMm + 80 : 0));
   // Caja GLB exacta: bandeja, origen de placa y cubrefuente del activo
   // PCM-013 (layout del manifiesto), no los genéricos del procedural.
-  const trayXMm = exactShell ? 77 : widthMm / 2 - 16;
+  // Layout por perfil PCM-015 si la ficha lo declara (bandeja, placa y
+  // cubrefuente propios); sin perfil, constantes del activo PCM-013.
+  const profileLayout = exactShell ? shell.layout : null;
+  const trayXMm = profileLayout?.trayXMm ?? (exactShell ? 77 : widthMm / 2 - 16);
   const boardFaceXMm = trayXMm - 14;         // cara de la placa hacia el cristal
-  const shroudTopMm = exactShell ? 105 : 112;
+  const shroudTopMm = profileLayout?.shroudTopMm ?? (exactShell ? 105 : 112);
   // La placa se alinea por arriba (E/S trasera junto al ventilador
   // trasero), no por abajo: en mATX/Mini-ITX el socket quedaba a 18 mm
   // del slot PCIe y el ventilador de la torre atravesaba la gráfica.
-  const boardBottomMm = exactShell ? 120 : heightMm - 48 - boardH;
+  const boardBottomMm = profileLayout?.boardBottomMm ?? (exactShell ? 120 : heightMm - 48 - boardH);
   const rearZMmm = -depthMm / 2;
-  const boardRearZMmm = exactShell ? -210.5 : rearZMmm + 42;
+  const boardRearZMmm = profileLayout?.boardRearZMmm ?? (exactShell ? -210.5 : rearZMmm + 42);
   const cpuYMm = boardBottomMm + boardH - 78;
   return {
     shell: { widthMm, heightMm, depthMm, illustrative: !measured },
@@ -456,7 +459,7 @@ export function layoutFor(model) {
     aioMount: mount,
     // Todo lo que mueve ventiladores de otra pieza entra en la firma:
     // si cambia, el visor reconstruye el conjunto y no queda clipping.
-    signature: [widthMm, heightMm, depthMm, boardH, boardW, mount ?? '-', exactShell ? 'exact' : '-',
+    signature: [widthMm, heightMm, depthMm, boardH, boardW, mount ?? '-', exactShell ? 'exact' : '-', profileLayout?.chassisId ?? '-',
       model.parts.gpu?.connector, model.parts.ssd?.kind, model.parts.ssd?.dims.lengthMm,
       gpuLenMm, model.parts.gpu?.dims.heightMm ?? 0, model.parts.gpu?.dims.thicknessMm ?? 0,
       ramHeightMm, model.parts.ram?.moduleCount ?? 0,
@@ -490,7 +493,13 @@ export function fanPlacements(model, L) {
   // radio y reparto para que ni el marco superior toque la tapa ni el
   // inferior el cubrefuente, y con fondo libre tras la gráfica.
   if (P.case && mount !== 'front') {
-    if (P.case.enclosure?.exactShell) {
+    if (Array.isArray(P.case.enclosure?.layout?.frontFans)) {
+      // Banco frontal del perfil PCM-015 (anclajes front-fan del activo);
+      // Vista/Nano no tienen banco frontal y no se inventa ninguno.
+      for (const [i, f] of P.case.enclosure.layout.frontFans.entries())
+        fans.push(fanBox('case-front-' + i, 'case', f.radiusMm, [f.xMm, f.yMm, f.zMm], 'z', 25, true,
+          { flow: 'intake', mount: 'front-bracket', panelGapMm: 12 }));
+    } else if (P.case.enclosure?.exactShell) {
       // Anclajes front-fan del GLB case_mid: la cara delantera del marco
       // queda a 12 mm de la malla interior (z=218,5), con espacio real
       // para filtro y soporte; no se pega el ventilador al frontal.

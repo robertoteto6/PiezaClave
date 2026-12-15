@@ -57,18 +57,107 @@ export const GLB_ASSETS = Object.freeze({
   'ssd_m2-2280__grafito__lod1@1.0': asset('ssd_m2-2280__grafito__lod1', '1.0', 'ssd', 'ssd_m2-2280__grafito__lod1__v1.0.glb', '6ab64e6fcecea77645a600477662f31e4a27f83af38bba0fa7e75cb61a7b2d83', '59c4b9f862b64c3175852f9aba5b44ef4ec96b0f', 26352, 392, 5),
   // PCM-015 (Codex PR #12, 012e28d): seis chasis modulares LOD0+LOD1;
   // binarios pendientes de transferencia, perfiles individuales abajo.
-  'case_air__black@1.0': asset('case_air__black', '1.0', 'case', 'case_air__black__v1.0.glb', 'be3e19c90f62f860c1553ff55a084346fc6be08a25402af5566f602f911ce910', '012e28df8381e99304eadbd5993091e7528dd3ae', 828468, 15340, 29),
-  'case_air__black__lod1@1.0': asset('case_air__black__lod1', '1.0', 'case', 'case_air__black__lod1__v1.0.glb', 'd365cb85d85d97f31270161c39cc0f965191c2b55946e1e7e14e3a17d01dc949', '012e28df8381e99304eadbd5993091e7528dd3ae', 265880, 4700, 29),
-  'case_vista__white@1.0': asset('case_vista__white', '1.0', 'case', 'case_vista__white__v1.0.glb', '0f18018ad391fbf425ff0a23cef9df1e18c72eecd8afa93d85e72dbc74f05fa6', '012e28df8381e99304eadbd5993091e7528dd3ae', 942556, 17544, 27),
-  'case_vista__white__lod1@1.0': asset('case_vista__white__lod1', '1.0', 'case', 'case_vista__white__lod1__v1.0.glb', '0d0d36986624f785ef5df6407ca28ab1964b739ed58513f0f238ff054d174418', '012e28df8381e99304eadbd5993091e7528dd3ae', 337924, 6040, 27),
-  'case_nano__black@1.0': asset('case_nano__black', '1.0', 'case', 'case_nano__black__v1.0.glb', '35cb1d0f3f2e3757393a381bc542558db79cf809787181546cf68061cb69b18f', '012e28df8381e99304eadbd5993091e7528dd3ae', 691160, 12784, 23),
-  'case_nano__black__lod1@1.0': asset('case_nano__black__lod1', '1.0', 'case', 'case_nano__black__lod1__v1.0.glb', '404c05160f79435270585349051689d72c84a27ffac3626d182dd8e1fe3c774f', '012e28df8381e99304eadbd5993091e7528dd3ae', 259928, 4640, 23),
-  'case_line__black@1.0': asset('case_line__black', '1.0', 'case', 'case_line__black__v1.0.glb', 'fd51185b0926af1ef7d401a3a89f2e8d8f23e9308f2cdca39f7264fa4dbf191a', '012e28df8381e99304eadbd5993091e7528dd3ae', 888880, 16424, 30),
-  'case_line__black__lod1@1.0': asset('case_line__black__lod1', '1.0', 'case', 'case_line__black__lod1__v1.0.glb', '40901295ff5a32c7d90fefed8c60604b0c3fd6edd2e874062bcf13b910efd840', '012e28df8381e99304eadbd5993091e7528dd3ae', 247368, 4344, 30),
-  'case_max__black@1.0': asset('case_max__black', '1.0', 'case', 'case_max__black__v1.0.glb', '5830634633da3c5cf7eac7604404e98e663f4805c5265c38cc325a3a9fdab108', '012e28df8381e99304eadbd5993091e7528dd3ae', 1084076, 20132, 36),
-  'case_max__black__lod1@1.0': asset('case_max__black__lod1', '1.0', 'case', 'case_max__black__lod1__v1.0.glb', '5c2bd459d8f80a9631980d2c39354cccd9c9fa878cd9c234062b6160597bc043', '012e28df8381e99304eadbd5993091e7528dd3ae', 336744, 5972, 36),
-  'case_core__white@1.0': asset('case_core__white', '1.0', 'case', 'case_core__white__v1.0.glb', '150d887cbe646abc0960bc440f7f5fcdb9e071d206adde1f4d31aaf4a9ba691d', '012e28df8381e99304eadbd5993091e7528dd3ae', 813388, 15020, 31),
-  'case_core__white__lod1@1.0': asset('case_core__white__lod1', '1.0', 'case', 'case_core__white__lod1__v1.0.glb', '63459fa33a8f9df00fdf52157fb32de19ffef47af335daefd7efff928e31eae6', '012e28df8381e99304eadbd5993091e7528dd3ae', 260000, 4572, 31),
+  'case_air__black@1.0': asset('case_air__black', '1.0', 'case', 'case_air__black__v1.0.glb', 'be3e19c90f62f860c1553ff55a084346fc6be08a25402af5566f602f911ce910', '3d352897c07b64da41521c88a191768ee01ce611', 828468, 15340, 29),
+  'case_air__black__lod1@1.0': asset('case_air__black__lod1', '1.0', 'case', 'case_air__black__lod1__v1.0.glb', 'd365cb85d85d97f31270161c39cc0f965191c2b55946e1e7e14e3a17d01dc949', '3d352897c07b64da41521c88a191768ee01ce611', 265880, 4700, 29),
+  'case_vista__white@1.0': asset('case_vista__white', '1.0', 'case', 'case_vista__white__v1.0.glb', '0f18018ad391fbf425ff0a23cef9df1e18c72eecd8afa93d85e72dbc74f05fa6', '3d352897c07b64da41521c88a191768ee01ce611', 942556, 17544, 27),
+  'case_vista__white__lod1@1.0': asset('case_vista__white__lod1', '1.0', 'case', 'case_vista__white__lod1__v1.0.glb', '0d0d36986624f785ef5df6407ca28ab1964b739ed58513f0f238ff054d174418', '3d352897c07b64da41521c88a191768ee01ce611', 337924, 6040, 27),
+  'case_nano__black@1.0': asset('case_nano__black', '1.0', 'case', 'case_nano__black__v1.0.glb', '35cb1d0f3f2e3757393a381bc542558db79cf809787181546cf68061cb69b18f', '3d352897c07b64da41521c88a191768ee01ce611', 691160, 12784, 23),
+  'case_nano__black__lod1@1.0': asset('case_nano__black__lod1', '1.0', 'case', 'case_nano__black__lod1__v1.0.glb', '404c05160f79435270585349051689d72c84a27ffac3626d182dd8e1fe3c774f', '3d352897c07b64da41521c88a191768ee01ce611', 259928, 4640, 23),
+  'case_line__black@1.0': asset('case_line__black', '1.0', 'case', 'case_line__black__v1.0.glb', 'fd51185b0926af1ef7d401a3a89f2e8d8f23e9308f2cdca39f7264fa4dbf191a', 'b44c39941de63e804ec641e895b02bde08b9ecdf', 888880, 16424, 30),
+  'case_line__black__lod1@1.0': asset('case_line__black__lod1', '1.0', 'case', 'case_line__black__lod1__v1.0.glb', '40901295ff5a32c7d90fefed8c60604b0c3fd6edd2e874062bcf13b910efd840', 'b44c39941de63e804ec641e895b02bde08b9ecdf', 247368, 4344, 30),
+  'case_max__black@1.0': asset('case_max__black', '1.0', 'case', 'case_max__black__v1.0.glb', '5830634633da3c5cf7eac7604404e98e663f4805c5265c38cc325a3a9fdab108', 'b44c39941de63e804ec641e895b02bde08b9ecdf', 1084076, 20132, 36),
+  'case_max__black__lod1@1.0': asset('case_max__black__lod1', '1.0', 'case', 'case_max__black__lod1__v1.0.glb', '5c2bd459d8f80a9631980d2c39354cccd9c9fa878cd9c234062b6160597bc043', 'b44c39941de63e804ec641e895b02bde08b9ecdf', 336744, 5972, 36),
+  'case_core__white@1.0': asset('case_core__white', '1.0', 'case', 'case_core__white__v1.0.glb', '150d887cbe646abc0960bc440f7f5fcdb9e071d206adde1f4d31aaf4a9ba691d', 'b44c39941de63e804ec641e895b02bde08b9ecdf', 813388, 15020, 31),
+  'case_core__white__lod1@1.0': asset('case_core__white__lod1', '1.0', 'case', 'case_core__white__lod1__v1.0.glb', '63459fa33a8f9df00fdf52157fb32de19ffef47af335daefd7efff928e31eae6', 'b44c39941de63e804ec641e895b02bde08b9ecdf', 260000, 4572, 31),
+  // PCM-016 (PR #13, commit 759d470): 44 perfiles × LOD0/LOD1.
+  'pf_itx@1.0': asset('pf_itx', '1.0', 'motherboard', 'pf_itx__v1.0.glb', '41f992978b65037cd862db21e73b6c6c9c8bab93e85c3d81b3262a991d489024', '41b0a59dec839259dd7578c167ef85296116fb61', 552868, 10308, 20),
+  'pf_itx__lod1@1.0': asset('pf_itx__lod1', '1.0', 'motherboard', 'pf_itx__lod1__v1.0.glb', '9e815308dce640aaad7875af3287beaca168a15c6b2eca7811a70db493797036', '41b0a59dec839259dd7578c167ef85296116fb61', 138368, 2388, 19),
+  'pf_matx@1.0': asset('pf_matx', '1.0', 'motherboard', 'pf_matx__v1.0.glb', '8398b110e9ec43bf92f0a98cabc726d120fbcd847ff81d77d967182a16882bb9', '41b0a59dec839259dd7578c167ef85296116fb61', 852676, 16160, 20),
+  'pf_matx__lod1@1.0': asset('pf_matx__lod1', '1.0', 'motherboard', 'pf_matx__lod1__v1.0.glb', 'eea32b73aa2cdd45555ddc3b833839d7c1e3b6d72e4f929761792c3d10ca1223', '41b0a59dec839259dd7578c167ef85296116fb61', 241428, 4524, 19),
+  'pf_sfx@1.0': asset('pf_sfx', '1.0', 'psu', 'pf_sfx__v1.0.glb', 'aaf891374e843e134f699f06662ea350ae172364a5e946d2a91da41c702b1b51', '41b0a59dec839259dd7578c167ef85296116fb61', 488296, 9704, 9),
+  'pf_sfx__lod1@1.0': asset('pf_sfx__lod1', '1.0', 'psu', 'pf_sfx__lod1__v1.0.glb', 'a5f6f335de02cba79059f4386687f85e07a815568321202f0fe3030e71920305', '41b0a59dec839259dd7578c167ef85296116fb61', 133448, 2616, 9),
+  'pf_low@1.0': asset('pf_low', '1.0', 'cooler', 'pf_low__v1.0.glb', '88d488eace91b1b8ced0553aa5e0a7aeda99c273106159013803bb637a5331b8', '41b0a59dec839259dd7578c167ef85296116fb61', 209504, 4336, 8),
+  'pf_low__lod1@1.0': asset('pf_low__lod1', '1.0', 'cooler', 'pf_low__lod1__v1.0.glb', '9f9872a9ed655cd7de523d83016fcd05931ce85572d5dfb879fdf72d44a90735', '41b0a59dec839259dd7578c167ef85296116fb61', 85148, 1664, 8),
+  'pf_am4@1.0': asset('pf_am4', '1.0', 'cpu', 'pf_am4__v1.0.glb', 'a2b4b33343770dd28c35f9c55bacecda25d38e0d6ae2e9d3a2faee03635781a4', '41b0a59dec839259dd7578c167ef85296116fb61', 30616, 476, 5),
+  'pf_am4__lod1@1.0': asset('pf_am4__lod1', '1.0', 'cpu', 'pf_am4__lod1__v1.0.glb', '1e5221b8b42a706feaaedad822a8ac267997bb55cdd0c36aadaba5b8ebd1cc30', '41b0a59dec839259dd7578c167ef85296116fb61', 9852, 92, 5),
+  'pf_am5@1.0': asset('pf_am5', '1.0', 'cpu', 'pf_am5__v1.0.glb', 'dd1bc901dc6fd931b413f2fc882854e3fd56c3cf4e8304a30faf0fc19164f230', '41b0a59dec839259dd7578c167ef85296116fb61', 77272, 1340, 5),
+  'pf_am5__lod1@1.0': asset('pf_am5__lod1', '1.0', 'cpu', 'pf_am5__lod1__v1.0.glb', '8a2acfe63249c8eaf99dfad918620a2bac5199d791e15ca65527b8512b2e9171', '41b0a59dec839259dd7578c167ef85296116fb61', 15040, 188, 5),
+  'pf_lga1700@1.0': asset('pf_lga1700', '1.0', 'cpu', 'pf_lga1700__v1.0.glb', 'deade3a1b8460878bc286efd52428581f30d90707b227b9d923b169aa2de27c7', '41b0a59dec839259dd7578c167ef85296116fb61', 30704, 476, 5),
+  'pf_lga1700__lod1@1.0': asset('pf_lga1700__lod1', '1.0', 'cpu', 'pf_lga1700__lod1__v1.0.glb', '045013b6ad7d40dd3a08e4f97dbc0d550c08223f142968dc34991814aa7c535c', '41b0a59dec839259dd7578c167ef85296116fb61', 9944, 92, 5),
+  'pf_lpx@1.0': asset('pf_lpx', '1.0', 'ram', 'pf_lpx__v1.0.glb', '54fff6670312102b2c5a2f6daea485ff02342256df9fda00d404369659119c4b', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 466512, 8524, 7),
+  'pf_lpx__lod1@1.0': asset('pf_lpx__lod1', '1.0', 'ram', 'pf_lpx__lod1__v1.0.glb', '827bf64f72eddbd100805bacaf16e64f8ccfcb4ad1c4643e068a809d996daef3', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 28492, 428, 6),
+  'pf_v5@1.0': asset('pf_v5', '1.0', 'ram', 'pf_v5__v1.0.glb', '54c027548d822fd705bb64d1598d4e86a8840c04b879b3386764975813cfabae', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 443016, 8092, 7),
+  'pf_v5__lod1@1.0': asset('pf_v5__lod1', '1.0', 'ram', 'pf_v5__lod1__v1.0.glb', 'fd393f08099e9c0afd96600981a29e62da984f0e8bf80283f95fa5cdee4898a4', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 25788, 380, 6),
+  'pf_vrgb@1.0': asset('pf_vrgb', '1.0', 'ram', 'pf_vrgb__v1.0.glb', '75b9e23476f8aea4a87f9caf819511d876ac3d763e218c68d53e85ebaedc84c8', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 453264, 8264, 8),
+  'pf_vrgb__lod1@1.0': asset('pf_vrgb__lod1', '1.0', 'ram', 'pf_vrgb__lod1__v1.0.glb', '5bb0fbe2c60bb96474fc99489b328cefc24f4bfead5e0d0b54f27de98c92699d', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 27360, 392, 7),
+  'pf_pro@1.0': asset('pf_pro', '1.0', 'ram', 'pf_pro__v1.0.glb', '91e792af39b8d6535e59e708c713f017e4d75d283ca80e25891c6ebca931b16c', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 379928, 6904, 8),
+  'pf_pro__lod1@1.0': asset('pf_pro__lod1', '1.0', 'ram', 'pf_pro__lod1__v1.0.glb', '56a9a2b2f20c92763be122fda7a7396abd2a9b82dc21c4cffa8200a07ce1e8c4', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 24864, 344, 7),
+  'pf_titanium@1.0': asset('pf_titanium', '1.0', 'ram', 'pf_titanium__v1.0.glb', '4cc577eb620d64908689a90c5e35950112efda56b41dfcc2b1e58692505972c9', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 610060, 11184, 9),
+  'pf_titanium__lod1@1.0': asset('pf_titanium__lod1', '1.0', 'ram', 'pf_titanium__lod1__v1.0.glb', '7371996b50a696cfae89f988b76117ffdccdec4281cf8febeb8df71265786cd6', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 45768, 736, 9),
+  'pf_fan120_pwm_black@1.0': asset('pf_fan120_pwm_black', '1.0', 'fan', 'pf_fan120_pwm_black__v1.0.glb', '1c2065027cef63990f9efc7418e7c71848080cffe9993ac58e8249f8ad6388cb', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 557620, 11464, 6),
+  'pf_fan120_pwm_black__lod1@1.0': asset('pf_fan120_pwm_black__lod1', '1.0', 'fan', 'pf_fan120_pwm_black__lod1__v1.0.glb', '1c8c2eefe4a4adeb2c96c4c5795c09e6aa80be07004b1707567cebad1d398bce', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 132264, 2728, 5),
+  'pf_fan120_pwm_white@1.0': asset('pf_fan120_pwm_white', '1.0', 'fan', 'pf_fan120_pwm_white__v1.0.glb', '4225474e6ed460d318560dc238304d7a2defeee7dd834e9ba0e932bb1e1e3a5d', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 568972, 11464, 5),
+  'pf_fan120_pwm_white__lod1@1.0': asset('pf_fan120_pwm_white__lod1', '1.0', 'fan', 'pf_fan120_pwm_white__lod1__v1.0.glb', '7f8e2b99bb3a9925bbc53b73dd510164b281278ba901fc90544355e515a14e05', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 135556, 2728, 4),
+  'pf_fan120_argb_black@1.0': asset('pf_fan120_argb_black', '1.0', 'fan', 'pf_fan120_argb_black__v1.0.glb', '80f75f7788b9baf58b98153e5d9d210782155b3d22735779d318fc4147c67477', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 630600, 12636, 7),
+  'pf_fan120_argb_black__lod1@1.0': asset('pf_fan120_argb_black__lod1', '1.0', 'fan', 'pf_fan120_argb_black__lod1__v1.0.glb', '2e8f131eea8ea2abb91f5a7a25cfeeb00c0016f854c37545053dbf5530edb441', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 155900, 3100, 6),
+  'pf_fan120_argb_white@1.0': asset('pf_fan120_argb_white', '1.0', 'fan', 'pf_fan120_argb_white__v1.0.glb', 'aef4506fc375a0519117a2c828f2267bfe1675f366afc06ce3d0aa28aeb2e221', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 630600, 12636, 7),
+  'pf_fan120_argb_white__lod1@1.0': asset('pf_fan120_argb_white__lod1', '1.0', 'fan', 'pf_fan120_argb_white__lod1__v1.0.glb', 'd1c7d2bef23e635952661dcf9e850884256489a5660f306195f2d7b5b49eb3c2', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 155896, 3100, 6),
+  'pf_fan120_frame_black@1.0': asset('pf_fan120_frame_black', '1.0', 'fan', 'pf_fan120_frame_black__v1.0.glb', '8f9f9c8c01094b055413f414c50d288fa285fd46e31370421b9e9bbf1f0aeb9d', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 718184, 14604, 9),
+  'pf_fan120_frame_black__lod1@1.0': asset('pf_fan120_frame_black__lod1', '1.0', 'fan', 'pf_fan120_frame_black__lod1__v1.0.glb', 'e5ecf4ed79bbef2a665b24874f0cdf9dfac00996f77a523f70c31f2eced5a904', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 179920, 3660, 8),
+  'pf_fan120_frame_white@1.0': asset('pf_fan120_frame_white', '1.0', 'fan', 'pf_fan120_frame_white__v1.0.glb', '4a7fdb53c201a4b43cd088034a3e9f08ff1d33650e24afddc9388f8c4c6fdbf6', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 732992, 14604, 8),
+  'pf_fan120_frame_white__lod1@1.0': asset('pf_fan120_frame_white__lod1', '1.0', 'fan', 'pf_fan120_frame_white__lod1__v1.0.glb', 'd63dc35eaee5a60c096ac0af9fe4ab7762222772f2fce363db619d9e92a95c93', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 184368, 3660, 7),
+  'pf_fan120_reverse_black@1.0': asset('pf_fan120_reverse_black', '1.0', 'fan', 'pf_fan120_reverse_black__v1.0.glb', '58b7b8dd33dbe3e9e34c0af2fcf35b000aa43746e277de8f9a9b43e29b45ac97', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 630608, 12636, 7),
+  'pf_fan120_reverse_black__lod1@1.0': asset('pf_fan120_reverse_black__lod1', '1.0', 'fan', 'pf_fan120_reverse_black__lod1__v1.0.glb', 'c7318e0b4bcc846e37c2198354228b120b5fe18cdac2f50c7bfffbaf74f11a02', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 155904, 3100, 6),
+  'pf_fan120_reverse_white@1.0': asset('pf_fan120_reverse_white', '1.0', 'fan', 'pf_fan120_reverse_white__v1.0.glb', '0d85749a4564212f81ffa1f8a74e8fc331446167c185234ab11818a26d75d083', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 630608, 12636, 7),
+  'pf_fan120_reverse_white__lod1@1.0': asset('pf_fan120_reverse_white__lod1', '1.0', 'fan', 'pf_fan120_reverse_white__lod1__v1.0.glb', '5f7cbfb948d0e3683e41367210d2beb9eeed162f34dbec0a02dbfb8f6f0498f9', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 155904, 3100, 6),
+  'pf_fan120_mirror_black@1.0': asset('pf_fan120_mirror_black', '1.0', 'fan', 'pf_fan120_mirror_black__v1.0.glb', '6ad6d0d2a9ed22b4b322e4f13aea7b2f69433e4dbd95e8e734a53601ae19cbe7', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 782560, 15944, 10),
+  'pf_fan120_mirror_black__lod1@1.0': asset('pf_fan120_mirror_black__lod1', '1.0', 'fan', 'pf_fan120_mirror_black__lod1__v1.0.glb', 'c2e88f58ca7b0da97912f58890f62089635cc4dfe4b8335755b41509b1d2aab0', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 214248, 4360, 9),
+  'pf_fan120_lcd_black@1.0': asset('pf_fan120_lcd_black', '1.0', 'fan', 'pf_fan120_lcd_black__v1.0.glb', '959f807b5e15fccd0763073ef327432a57d022e342b50a0bc3ee45b55b8a25ec', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 627692, 12788, 9),
+  'pf_fan120_lcd_black__lod1@1.0': asset('pf_fan120_lcd_black__lod1', '1.0', 'fan', 'pf_fan120_lcd_black__lod1__v1.0.glb', '0adfb328f5af4d487b87fb0bb785f276705c62b955848044019a57163cf3d2d3', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 187024, 3796, 9),
+  'pf_fan120_modular_black@1.0': asset('pf_fan120_modular_black', '1.0', 'fan', 'pf_fan120_modular_black__v1.0.glb', '8ec8214236c61944b10a39714ce64104ea36e6534cfcb34b707ab821f425649a', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 719612, 14616, 10),
+  'pf_fan120_modular_black__lod1@1.0': asset('pf_fan120_modular_black__lod1', '1.0', 'fan', 'pf_fan120_modular_black__lod1__v1.0.glb', '194dfa07b725ee36d62bff4f13fbdb22d7ab825547c5db7abd80129a2ee7d614', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 186532, 3768, 9),
+  'pf_fan120_slim_black@1.0': asset('pf_fan120_slim_black', '1.0', 'fan', 'pf_fan120_slim_black__v1.0.glb', '5cebf03eaa586945a65e8680dcf2b54b36806b932892d8c2fe3d69f59511d134', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 565548, 11760, 6),
+  'pf_fan120_slim_black__lod1@1.0': asset('pf_fan120_slim_black__lod1', '1.0', 'fan', 'pf_fan120_slim_black__lod1__v1.0.glb', 'a477aa103d54b5439f0730d39afdddf037cd2cf8f0a4efe9161f9fe03e8eeb59', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 135676, 2832, 5),
+  'pf_fan120_thick_black@1.0': asset('pf_fan120_thick_black', '1.0', 'fan', 'pf_fan120_thick_black__v1.0.glb', '6949bab2f49f9f567eac9d56354ed650e7aaaacb9e7a11fa56ed49d5b31989cb', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 582448, 11760, 6),
+  'pf_fan120_thick_black__lod1@1.0': asset('pf_fan120_thick_black__lod1', '1.0', 'fan', 'pf_fan120_thick_black__lod1__v1.0.glb', '97e2b2e2d18f41142dd72ed0f6980b1ee12e13df4bc6bc64c2de3453148ac856', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 142596, 2832, 5),
+  'pf_fan140_pwm_black@1.0': asset('pf_fan140_pwm_black', '1.0', 'fan', 'pf_fan140_pwm_black__v1.0.glb', 'f255b8f1e94594d4eaf2ac594c97a168ffb70c75692aea9e84dea2b6ea0dc82a', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 552628, 11464, 6),
+  'pf_fan140_pwm_black__lod1@1.0': asset('pf_fan140_pwm_black__lod1', '1.0', 'fan', 'pf_fan140_pwm_black__lod1__v1.0.glb', '19566dd4b7004b0883f31bb9b40bcfb43736c0aec19830460ef9dcf8d4af3c94', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 131104, 2728, 5),
+  'pf_fan140_pwm_white@1.0': asset('pf_fan140_pwm_white', '1.0', 'fan', 'pf_fan140_pwm_white__v1.0.glb', '73300a2269019c6b2f906b377573efe05dc69a035462959db99b4d1399310419', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 563976, 11464, 5),
+  'pf_fan140_pwm_white__lod1@1.0': asset('pf_fan140_pwm_white__lod1', '1.0', 'fan', 'pf_fan140_pwm_white__lod1__v1.0.glb', '5897e5bdb408cd80a5f73e558634788c12e2bf879f3eac4b9fee8e33ca154ff9', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 134400, 2728, 4),
+  'pf_fan140_argb_black@1.0': asset('pf_fan140_argb_black', '1.0', 'fan', 'pf_fan140_argb_black__v1.0.glb', '9555c21cb2d611b37d6a5a790241f89a9a15592bf8743d5864b8bf90051c4231', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 626756, 12636, 7),
+  'pf_fan140_argb_black__lod1@1.0': asset('pf_fan140_argb_black__lod1', '1.0', 'fan', 'pf_fan140_argb_black__lod1__v1.0.glb', '1952a7673bfed53ac67f4d07a878da786218b740337671294c6108d76c6bba90', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 155408, 3100, 6),
+  'pf_fan140_argb_white@1.0': asset('pf_fan140_argb_white', '1.0', 'fan', 'pf_fan140_argb_white__v1.0.glb', '4a8d2e67b75dff26b7fb1f97bc6d56ecea062ba5e362831d1d67faa3fdb20010', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 626756, 12636, 7),
+  'pf_fan140_argb_white__lod1@1.0': asset('pf_fan140_argb_white__lod1', '1.0', 'fan', 'pf_fan140_argb_white__lod1__v1.0.glb', '6640e05b0ff4f6f557cd742b87bffef589f8c3ede5f50977b718e97c7a750b8c', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 155408, 3100, 6),
+  'pf_fan140_frame_black@1.0': asset('pf_fan140_frame_black', '1.0', 'fan', 'pf_fan140_frame_black__v1.0.glb', '5de3e41e3b1bec22017e1ca1ddfd24eae96cca3f853a0abbd8a597bb95ccaf83', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 712072, 14604, 9),
+  'pf_fan140_frame_black__lod1@1.0': asset('pf_fan140_frame_black__lod1', '1.0', 'fan', 'pf_fan140_frame_black__lod1__v1.0.glb', 'e1a88f19d5cb418daa6cba31181576358d9d515ce4da826ac34165556f1929b8', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 180332, 3660, 8),
+  'pf_fan140_frame_white@1.0': asset('pf_fan140_frame_white', '1.0', 'fan', 'pf_fan140_frame_white__v1.0.glb', '5a55e01f7be2a5288e3a72e6ec7a1649edfd05598c2b0f86398b411da9fbf130', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 726880, 14604, 8),
+  'pf_fan140_frame_white__lod1@1.0': asset('pf_fan140_frame_white__lod1', '1.0', 'fan', 'pf_fan140_frame_white__lod1__v1.0.glb', '706a8d968717282857c14a57c019982a689f28fade0cac94fb96906d13bb28ed', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 184780, 3660, 7),
+  'pf_fan140_reverse_black@1.0': asset('pf_fan140_reverse_black', '1.0', 'fan', 'pf_fan140_reverse_black__v1.0.glb', 'ee71392a157ad2c5cf5cc748be547b267c3911376b241a71dee832ae98322215', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 626764, 12636, 7),
+  'pf_fan140_reverse_black__lod1@1.0': asset('pf_fan140_reverse_black__lod1', '1.0', 'fan', 'pf_fan140_reverse_black__lod1__v1.0.glb', 'c42e57e5a5a0eda2b8a1705bc217907bf9abe91c6e52dd2c923803d842023e87', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 155416, 3100, 6),
+  'pf_fan140_reverse_white@1.0': asset('pf_fan140_reverse_white', '1.0', 'fan', 'pf_fan140_reverse_white__v1.0.glb', '231268863218f2e1cf062559ecb3cf06655078b0d14f541efca7e234a3d04ff2', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 626764, 12636, 7),
+  'pf_fan140_reverse_white__lod1@1.0': asset('pf_fan140_reverse_white__lod1', '1.0', 'fan', 'pf_fan140_reverse_white__lod1__v1.0.glb', '38b68beb2a97734c6cfd260fc09cea1da818df6c43293a5d8b5022fd92884906', 'b6d56f4a52ecf9ecfeb8fd0b7b68d811b4fad90a', 155416, 3100, 6),
+  'pf_fan140_mirror_black@1.0': asset('pf_fan140_mirror_black', '1.0', 'fan', 'pf_fan140_mirror_black__v1.0.glb', 'dc3c79d3e625bbf444d83fbd8a9d3c3ad964501ab4c709e15eb60c3cc277ffd0', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 777504, 15944, 10),
+  'pf_fan140_mirror_black__lod1@1.0': asset('pf_fan140_mirror_black__lod1', '1.0', 'fan', 'pf_fan140_mirror_black__lod1__v1.0.glb', '6d74123acf7276eb1529e14d2a67f336e7fe82272f5c0c11d6d2a7a7e4f6c4c1', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 214756, 4360, 9),
+  'pf_fan140_lcd_black@1.0': asset('pf_fan140_lcd_black', '1.0', 'fan', 'pf_fan140_lcd_black__v1.0.glb', 'b2098c5341b6ad4bfd051f12749b9d1a11f30a7af7e309f11491e9d0e7c23720', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 623016, 12788, 9),
+  'pf_fan140_lcd_black__lod1@1.0': asset('pf_fan140_lcd_black__lod1', '1.0', 'fan', 'pf_fan140_lcd_black__lod1__v1.0.glb', '3559c027c749728a3575359fc6fd27854c628476548f8a6b45ad4e95f7fbee0f', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 187436, 3796, 9),
+  'pf_fan140_modular_black@1.0': asset('pf_fan140_modular_black', '1.0', 'fan', 'pf_fan140_modular_black__v1.0.glb', 'd2d508864af7750f8612a93ca0ae60721a50da1fe073a0db7ec66086ad8eaf06', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 713500, 14616, 10),
+  'pf_fan140_modular_black__lod1@1.0': asset('pf_fan140_modular_black__lod1', '1.0', 'fan', 'pf_fan140_modular_black__lod1__v1.0.glb', '86d75deceb1c7788a5b8bde15b6618896b482876a164e2c460c8430ced4419c8', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 186944, 3768, 9),
+  'pf_fan140_slim_black@1.0': asset('pf_fan140_slim_black', '1.0', 'fan', 'pf_fan140_slim_black__v1.0.glb', '09e4ac79c987388ddf98ec649713163c70dd23b09dc07922904de4a04e3e361b', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 563720, 11760, 6),
+  'pf_fan140_slim_black__lod1@1.0': asset('pf_fan140_slim_black__lod1', '1.0', 'fan', 'pf_fan140_slim_black__lod1__v1.0.glb', '5a0646d38f3b5131aa92e51d36cbc1231d1972fdd13dfdbe535f71867fdb63b3', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 134228, 2832, 5),
+  'pf_fan140_thick_black@1.0': asset('pf_fan140_thick_black', '1.0', 'fan', 'pf_fan140_thick_black__v1.0.glb', '16f6005f9e0f410cf9e3ae6b537cf84f1e93c30e2c891fff4c7299ff634c1867', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 580332, 11760, 6),
+  'pf_fan140_thick_black__lod1@1.0': asset('pf_fan140_thick_black__lod1', '1.0', 'fan', 'pf_fan140_thick_black__lod1__v1.0.glb', '937c51535881a7179bb8055491caf63d5d945e544b95caa5971f0151d23e87f7', '9915eb1338d58777d3bd8a8cf8d1713beeb86e1b', 139324, 2832, 5),
+  'pf_platinum@1.0': asset('pf_platinum', '1.0', 'ram', 'pf_platinum__v1.0.glb', '506fe3da0708622799432d6e6106e9500becb80e55f16441ef83bd1fb99a0906', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 668200, 12264, 9),
+  'pf_platinum__lod1@1.0': asset('pf_platinum__lod1', '1.0', 'ram', 'pf_platinum__lod1__v1.0.glb', '2a0dcdd6ff38dc14c944c462a3973c1f968846e943bdf641b1681cebde75180b', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 52068, 856, 9),
+  'pf_beast@1.0': asset('pf_beast', '1.0', 'ram', 'pf_beast__v1.0.glb', 'ea1569534bc5970f838dee0d400fed4906d2ae016fa0741e1dda5e4dd7caf04c', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 474600, 8676, 7),
+  'pf_beast__lod1@1.0': asset('pf_beast__lod1', '1.0', 'ram', 'pf_beast__lod1__v1.0.glb', 'e0127e65ce8d8c35689e4694815059d0d60fd8e4e94317a5a3f4fd07a3f05ad6', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 30336, 452, 7),
+  'pf_flare@1.0': asset('pf_flare', '1.0', 'ram', 'pf_flare__v1.0.glb', '28214a993898cd012305afd885dbcb22c2126cbea209e5f5cc5caa5cf9b4c162', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 451224, 8244, 7),
+  'pf_flare__lod1@1.0': asset('pf_flare__lod1', '1.0', 'ram', 'pf_flare__lod1__v1.0.glb', 'ca0753597242f9c9fd1c335539bd653a08972221a7bccb498602b5fcb4ec9521', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 27760, 404, 7),
+  'pf_z5@1.0': asset('pf_z5', '1.0', 'ram', 'pf_z5__v1.0.glb', '2cc7f705f289bf462d95921f1bcbc62774782032d4dafd0f2e5ca57e6cd744e1', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 250260, 4520, 7),
+  'pf_z5__lod1@1.0': asset('pf_z5__lod1', '1.0', 'ram', 'pf_z5__lod1__v1.0.glb', 'd4e3be4767a58714b00c79c6f6fbec78bedc694c255f98947bf2768ff34165b2', '57360ee45e51d3f06500fb4f6b125aa8a0ccb616', 18580, 232, 7),
+  'pf_dual228@1.0': asset('pf_dual228', '1.0', 'gpu', 'pf_dual228__v1.0.glb', 'db7631c5a84f70299985334fddde519bae737a69d2a3fb156463eb290e88dee7', 'e1d6471fe352a48062accd946e96492da9b73cb5', 1702048, 33864, 24),
+  'pf_dual228__lod1@1.0': asset('pf_dual228__lod1', '1.0', 'gpu', 'pf_dual228__lod1__v1.0.glb', 'c587a563bc65ddd08349e6775e79b3b425fdc6905b9e4b3abb942fa193544b53', 'e1d6471fe352a48062accd946e96492da9b73cb5', 544752, 10708, 24),
+  'pf_triple304@1.0': asset('pf_triple304', '1.0', 'gpu', 'pf_triple304__v1.0.glb', 'd0ab409eef22553456c117af594ba388a0838eb6f1444ba18de04ff6125147d8', 'e1d6471fe352a48062accd946e96492da9b73cb5', 2263844, 45576, 27),
+  'pf_triple304__lod1@1.0': asset('pf_triple304__lod1', '1.0', 'gpu', 'pf_triple304__lod1__v1.0.glb', '8d755947798847b2efbaae9b577148e6846f6b2e3afa2c5a026d4d37b4acc679', 'e1d6471fe352a48062accd946e96492da9b73cb5', 694724, 13808, 27),
 });
 const A = key => GLB_ASSETS[key];
 // Registro por referencia experimental. `assets` lista los GLB que el
@@ -104,6 +193,24 @@ export const GLB_REGISTRY = Object.freeze({
   'ejemplo-caja-core-glb': reg('case_core__white@1.0', { lod1: A('case_core__white__lod1@1.0'),
     assets: [A('case_core__white@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-ssd-2280-glb': reg('ssd_m2-2280__grafito@1.0', { lod1: A('ssd_m2-2280__grafito__lod1@1.0') }),
+  'ejemplo-cpu-am4-glb': reg('pf_am4@1.0', { lod1: A('pf_am4__lod1@1.0') }),
+  'ejemplo-cpu-am5-glb': reg('pf_am5@1.0', { lod1: A('pf_am5__lod1@1.0') }),
+  'ejemplo-cpu-lga1700-glb': reg('pf_lga1700@1.0', { lod1: A('pf_lga1700__lod1@1.0') }),
+  'ejemplo-placa-itx-glb': reg('pf_itx@1.0', { lod1: A('pf_itx__lod1@1.0') }),
+  'ejemplo-placa-matx-glb': reg('pf_matx@1.0', { lod1: A('pf_matx__lod1@1.0') }),
+  'ejemplo-fuente-sfx-glb': reg('pf_sfx@1.0', { lod1: A('pf_sfx__lod1@1.0') }),
+  'ejemplo-bajo-glb': reg('pf_low@1.0', { lod1: A('pf_low__lod1@1.0') }),
+  'ejemplo-gpu-228-glb': reg('pf_dual228@1.0', { lod1: A('pf_dual228__lod1@1.0') }),
+  'ejemplo-gpu-304-glb': reg('pf_triple304@1.0', { lod1: A('pf_triple304__lod1@1.0') }),
+  'ejemplo-ram-lpx-glb': reg('pf_lpx@1.0', { lod1: A('pf_lpx__lod1@1.0') }),
+  'ejemplo-ram-v5-glb': reg('pf_v5@1.0', { lod1: A('pf_v5__lod1@1.0') }),
+  'ejemplo-ram-vrgb-glb': reg('pf_vrgb@1.0', { lod1: A('pf_vrgb__lod1@1.0') }),
+  'ejemplo-ram-pro-glb': reg('pf_pro@1.0', { lod1: A('pf_pro__lod1@1.0') }),
+  'ejemplo-ram-titanium-glb': reg('pf_titanium@1.0', { lod1: A('pf_titanium__lod1@1.0') }),
+  'ejemplo-ram-platinum-glb': reg('pf_platinum@1.0', { lod1: A('pf_platinum__lod1@1.0') }),
+  'ejemplo-ram-beast-glb': reg('pf_beast@1.0', { lod1: A('pf_beast__lod1@1.0') }),
+  'ejemplo-ram-flare-glb': reg('pf_flare@1.0', { lod1: A('pf_flare__lod1@1.0') }),
+  'ejemplo-ram-z5-glb': reg('pf_z5@1.0', { lod1: A('pf_z5__lod1@1.0') }),
 });
 export function glbEntryFor(partId, registry = GLB_REGISTRY) {
   const entry = registry?.[partId];
@@ -143,6 +250,7 @@ export const GLB_LOD1 = Object.freeze(Object.fromEntries([
   'radiator_360__grafito', 'ssd_m2-2280__grafito',
   'case_air__black', 'case_vista__white', 'case_nano__black',
   'case_line__black', 'case_max__black', 'case_core__white',
+  'pf_itx', 'pf_matx', 'pf_sfx', 'pf_low', 'pf_am4', 'pf_am5', 'pf_lga1700', 'pf_lpx', 'pf_v5', 'pf_vrgb', 'pf_pro', 'pf_titanium', 'pf_fan120_pwm_black', 'pf_fan120_pwm_white', 'pf_fan120_argb_black', 'pf_fan120_argb_white', 'pf_fan120_frame_black', 'pf_fan120_frame_white', 'pf_fan120_reverse_black', 'pf_fan120_reverse_white', 'pf_fan120_mirror_black', 'pf_fan120_lcd_black', 'pf_fan120_modular_black', 'pf_fan120_slim_black', 'pf_fan120_thick_black', 'pf_fan140_pwm_black', 'pf_fan140_pwm_white', 'pf_fan140_argb_black', 'pf_fan140_argb_white', 'pf_fan140_frame_black', 'pf_fan140_frame_white', 'pf_fan140_reverse_black', 'pf_fan140_reverse_white', 'pf_fan140_mirror_black', 'pf_fan140_lcd_black', 'pf_fan140_modular_black', 'pf_fan140_slim_black', 'pf_fan140_thick_black', 'pf_platinum', 'pf_beast', 'pf_flare', 'pf_z5', 'pf_dual228', 'pf_triple304',
 ].map(id => [id + '@1.0', GLB_ASSETS[id + '__lod1@1.0']])));
 export function lodVariant(asset, lod = 0) {
   if (lod < 1 || !asset) return asset;
@@ -566,6 +674,681 @@ export const CHASSIS_PROFILES = Object.freeze({
     }
   }
 });
+// PCM-016: 26 perfiles de ventilador (flujo normal/inverso, zonas de
+// iluminación, conectores PWM/ARGB/RGB/USB según tipo; sin luz por LED).
+export const FAN_PROFILES = Object.freeze({
+ "pf_fan120_pwm_black": {
+  "mode": "pwm",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 7,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_pwm_white": {
+  "mode": "pwm",
+  "finish": "white",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 7,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_argb_black": {
+  "mode": "argb",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_argb_white": {
+  "mode": "argb",
+  "finish": "white",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_frame_black": {
+  "mode": "frame",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "rgb12v4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_frame_white": {
+  "mode": "frame",
+  "finish": "white",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "rgb12v4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_reverse_black": {
+  "mode": "reverse",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "reverse",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "+Z",
+  "spin": -1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_reverse_white": {
+  "mode": "reverse",
+  "finish": "white",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "reverse",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "+Z",
+  "spin": -1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_mirror_black": {
+  "mode": "mirror",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "infinity-mirror",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_lcd_black": {
+  "mode": "lcd",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "lcd",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip",
+   "lcd": "mat_screen"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3",
+   "usb2"
+  ],
+  "screen": {
+   "resolution": [
+    240,
+    240
+   ],
+   "node": "fan_screen"
+  },
+  "link": []
+ },
+ "pf_fan120_modular_black": {
+  "mode": "modular",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   25
+  ],
+  "diameter": 109.4,
+  "fanType": "modular",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "proprietary"
+  ],
+  "screen": null,
+  "link": [
+   "+X",
+   "-X"
+  ]
+ },
+ "pf_fan120_slim_black": {
+  "mode": "slim",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   15
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan120_thick_black": {
+  "mode": "thick",
+  "finish": "black",
+  "size": [
+   120,
+   120,
+   30
+  ],
+  "diameter": 109.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_pwm_black": {
+  "mode": "pwm",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 7,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_pwm_white": {
+  "mode": "pwm",
+  "finish": "white",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 7,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_argb_black": {
+  "mode": "argb",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_argb_white": {
+  "mode": "argb",
+  "finish": "white",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_frame_black": {
+  "mode": "frame",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "rgb12v4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_frame_white": {
+  "mode": "frame",
+  "finish": "white",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "rgb12v4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_reverse_black": {
+  "mode": "reverse",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "reverse",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "+Z",
+  "spin": -1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_reverse_white": {
+  "mode": "reverse",
+  "finish": "white",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "reverse",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "blades": "mat_frost"
+  },
+  "flow": "+Z",
+  "spin": -1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_mirror_black": {
+  "mode": "mirror",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "infinity-mirror",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_lcd_black": {
+  "mode": "lcd",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "lcd",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip",
+   "lcd": "mat_screen"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4",
+   "argb5v3",
+   "usb2"
+  ],
+  "screen": {
+   "resolution": [
+    240,
+    240
+   ],
+   "node": "fan_screen"
+  },
+  "link": []
+ },
+ "pf_fan140_modular_black": {
+  "mode": "modular",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   25
+  ],
+  "diameter": 129.4,
+  "fanType": "modular",
+  "blades": 9,
+  "zones": {
+   "hub": "mat_hub",
+   "rim": "mat_diffuser",
+   "side": "mat_strip"
+  },
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "proprietary"
+  ],
+  "screen": null,
+  "link": [
+   "+X",
+   "-X"
+  ]
+ },
+ "pf_fan140_slim_black": {
+  "mode": "slim",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   15
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ },
+ "pf_fan140_thick_black": {
+  "mode": "thick",
+  "finish": "black",
+  "size": [
+   140,
+   140,
+   30
+  ],
+  "diameter": 129.4,
+  "fanType": "standard",
+  "blades": 9,
+  "zones": {},
+  "flow": "-Z",
+  "spin": 1,
+  "connectors": [
+   "pwm4"
+  ],
+  "screen": null,
+  "link": []
+ }
+});
+// Fidelidad PCM-016 por perfil: dimensional acredita envolvente;
+// generic-illustrative representa familia. Ningún comercial asignado
+// sin productReviewed (EQUIVALENCES: automaticMatch=false en todo).
+export const PCM016_FIDELITY = Object.freeze({
+ "pf_itx": "generic-illustrative",
+ "pf_matx": "generic-illustrative",
+ "pf_sfx": "generic-illustrative",
+ "pf_low": "generic-illustrative",
+ "pf_am4": "generic-illustrative",
+ "pf_am5": "generic-illustrative",
+ "pf_lga1700": "generic-illustrative",
+ "pf_lpx": "dimensional",
+ "pf_v5": "dimensional",
+ "pf_vrgb": "dimensional",
+ "pf_pro": "dimensional",
+ "pf_titanium": "dimensional",
+ "pf_fan120_pwm_black": "generic-illustrative",
+ "pf_fan120_pwm_white": "generic-illustrative",
+ "pf_fan120_argb_black": "generic-illustrative",
+ "pf_fan120_argb_white": "generic-illustrative",
+ "pf_fan120_frame_black": "generic-illustrative",
+ "pf_fan120_frame_white": "generic-illustrative",
+ "pf_fan120_reverse_black": "generic-illustrative",
+ "pf_fan120_reverse_white": "generic-illustrative",
+ "pf_fan120_mirror_black": "generic-illustrative",
+ "pf_fan120_lcd_black": "generic-illustrative",
+ "pf_fan120_modular_black": "generic-illustrative",
+ "pf_fan120_slim_black": "generic-illustrative",
+ "pf_fan120_thick_black": "generic-illustrative",
+ "pf_fan140_pwm_black": "generic-illustrative",
+ "pf_fan140_pwm_white": "generic-illustrative",
+ "pf_fan140_argb_black": "generic-illustrative",
+ "pf_fan140_argb_white": "generic-illustrative",
+ "pf_fan140_frame_black": "generic-illustrative",
+ "pf_fan140_frame_white": "generic-illustrative",
+ "pf_fan140_reverse_black": "generic-illustrative",
+ "pf_fan140_reverse_white": "generic-illustrative",
+ "pf_fan140_mirror_black": "generic-illustrative",
+ "pf_fan140_lcd_black": "generic-illustrative",
+ "pf_fan140_modular_black": "generic-illustrative",
+ "pf_fan140_slim_black": "generic-illustrative",
+ "pf_fan140_thick_black": "generic-illustrative",
+ "pf_platinum": "dimensional",
+ "pf_beast": "dimensional",
+ "pf_flare": "generic-illustrative",
+ "pf_z5": "generic-illustrative",
+ "pf_dual228": "dimensional",
+ "pf_triple304": "dimensional"
+});
 export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
 // Compatibilidad dimensional sin deformaciones: solo compara límites
 // declarados del perfil; nunca escala caja ni componente para encajar.
@@ -760,6 +1543,12 @@ const connectorsOf = (meta, type) => meta.connectors.filter(c => c.type === type
  * usa el procedural (única fuente de verdad: adapter.js). Si algo no
  * coincide, lanza y el visor conserva el procedural (fallback). */
 const ADAPTERS = {
+  cpu([cpu], params, layout) {
+    // PCM-016: asiento ilustrativo sobre el socket, sin deformar.
+    place(cpu.local, [[0, 0, 1], [0, 1, 0], [-1, 0, 0]],
+      [layout.cpu.xMm - cpu.mm[2] / 2, layout.cpu.yMm, layout.cpu.zMm]);
+    return { anchorMm: [layout.cpu.xMm - cpu.mm[2], layout.cpu.yMm + 30, layout.cpu.zMm] };
+  },
   gpu([gpu], params, layout) {
     const [len, height, thick] = gpu.mm;
     check(near(len, params.dims.lengthMm) && near(height, params.dims.heightMm) &&
@@ -789,7 +1578,7 @@ const ADAPTERS = {
   },
   ram([dimm], params, layout, model, load) {
     const height = params.dims.heightMm ?? 40;
-    check(near(dimm.mm[1], height) && near(dimm.mm[0], 133, 1), 'Módulo DIMM incompatible');
+    check(near(dimm.mm[1], height, 1.6) && near(dimm.mm[0], 133.35, 2.5), 'Módulo DIMM incompatible');
     const count = params.moduleCount ?? 2;
     const start = count === 1 ? 1 : 0, step = count === 2 ? 2 : 1;
     const group = new THREE.Group();
@@ -810,6 +1599,12 @@ const ADAPTERS = {
   cooler(assets, params, layout, model, load) {
     if (params.kind === 'aio') return adaptAio(assets, params, layout, model, load);
     const [tower] = assets;
+    if (tower.mm[2] < 60 && near(tower.mm[2], params.dims.heightMm, 1.6)) {
+      // Perfil bajo PCM-016: 88×88×44.5, ventilador horizontal sobre CPU.
+      place(tower.local, [[0, 0, 1], [-1, 0, 0], [0, 1, 0]],
+        [layout.cpu.xMm - tower.mm[2] / 2 - 8, layout.cpu.yMm, layout.cpu.zMm]);
+      return { anchorMm: [layout.cpu.xMm - tower.mm[2] - 8, layout.cpu.yMm + 60, layout.cpu.zMm] };
+    }
     check(near(tower.mm[1], params.dims.heightMm), 'Altura de torre incompatible');
     // Local: X ancho 126 (eje Z escena), Y alto 158 (hacia el cristal),
     // Z fondo 88 (vertical escena), base −Y sobre la CPU, rotor +Z.
@@ -822,8 +1617,8 @@ const ADAPTERS = {
     return { anchorMm: [bx - tower.mm[1] - 8, layout.cpu.yMm + 100, layout.cpu.zMm] };
   },
   board([board], params, layout) {
-    check(params.form === 'ATX' && near(board.mm[0], params.dims.widthMm) &&
-      near(board.mm[1], params.dims.heightMm), 'Placa incompatible');
+    check(near(board.mm[0], params.dims.widthMm, 1.6) &&
+      near(board.mm[1], params.dims.heightMm, 1.6), 'Placa incompatible');
     // Local: X ancho 244 (hacia el frontal), Y alto 305, Z fondo 36
     // (componentes +Z hacia el cristal). Cara de componentes en
     // boardFaceXMm y borde trasero en boardRearZMmm, como el procedural.
@@ -831,8 +1626,8 @@ const ADAPTERS = {
       [layout.boardFaceXMm - 10,
        layout.boardBottomMm + board.mm[1] / 2,
        layout.boardRearZMmm + board.mm[0] / 2]);
-    const cpu = anchorWorld(board.local, connectorsOf(board.meta, 'cpu')[0].position_m);
-    check(near(cpu[1], layout.cpu.yMm, 12) && near(cpu[2], layout.cpu.zMm, 40),
+    const cpu = anchorWorld(board.local, (connectorsOf(board.meta, 'cpu')[0] ?? connectorsOf(board.meta, 'socket')[0]).position_m);
+    check(near(cpu[1], layout.cpu.yMm, 20) && near(cpu[2], layout.cpu.zMm, 48),
       'Socket de la placa desalineado con el layout');
     return { anchorMm: [layout.boardFaceXMm - 10, layout.boardBottomMm + board.mm[1] + 8,
       layout.boardRearZMmm + 10] };
@@ -848,7 +1643,9 @@ const ADAPTERS = {
     // Ventiladores frontales GLB en los anclajes del activo, visibles tras
     // la malla frontal; el trasero conserva el procedural de la caja.
     const anchors = connectorsOf(box.meta, 'front-fan');
-    check(fan && anchors.length >= 2, 'Ventiladores frontales sin anclaje');
+    // Vista (lateral/suelo) y Nano (superior) no tienen banco frontal:
+    // no se inventan ventiladores frontales para esos chasis.
+    check(fan, 'Ventilador de caja sin activo');
     // Posiciones validadas de fanPlacements (separación real del panel),
     // no pegadas al anclaje del activo: panel → filtro → soporte → fan.
     const fronts = fanPlacements(model, layout).filter(p => p.id.startsWith('case-front'));
@@ -868,9 +1665,11 @@ const ADAPTERS = {
       mesh.castShadow = true; mesh.receiveShadow = true;
       group.add(mesh); return mesh;
     };
-    addBox([W - 36, H - 52, 2], [0, H / 2, D / 2 - 24], filterMat, 'front-filter', .11);
-    for (const sx of [-1, 1])
-      addBox([7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 29], stackMat, 'front-bracket', .06);
+    if (fronts.length) {
+      addBox([W - 36, H - 52, 2], [0, H / 2, D / 2 - 24], filterMat, 'front-filter', .11);
+      for (const sx of [-1, 1])
+        addBox([7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 29], stackMat, 'front-bracket', .06);
+    }
     const screwMat = new THREE.MeshStandardMaterial({ color: 0x9aa4ae, roughness: .35, metalness: .85 });
     for (const placement of fronts) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       const screw = new THREE.Mesh(new THREE.CylinderGeometry(.0032, .0032, .004, 12), screwMat);
@@ -886,8 +1685,9 @@ const ADAPTERS = {
       group.add(copy);
     }
     // Logo exacto sobre el cubrefuente, como en la caja procedural.
-    if (typeof document !== 'undefined') {
-      const mark = wordmark(group, 190, [-106, 56, 62]);
+    if (typeof document !== 'undefined' && layout.shroudTopMm >= 40) {
+      const mark = wordmark(group, Math.min(190, D * .42),
+        [-W / 2 + 9, layout.shroudTopMm / 2, D * .13]);
       mark.name = 'psu-shroud'; mark.renderOrder = 5;
     }
     return { group, anchorMm: [-W / 2, H + 10, D * .32] };
@@ -1017,7 +1817,7 @@ export async function tryLoadGlbCable16(portMm, gpuTopYMm,
   }
 }
 
-const CATEGORY_OF = { gpu: 'gpu', ram: 'ram', cooler: null, board: 'motherboard',
+const CATEGORY_OF = { gpu: 'gpu', ram: 'ram', cooler: null, board: 'motherboard', cpu: 'cpu',
   case: 'case', psu: 'psu', ssd: 'ssd' };
 
 export async function tryLoadGlb(params, { layout, model = null, registry = GLB_REGISTRY,
