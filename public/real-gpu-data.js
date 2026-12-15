@@ -1263,6 +1263,9 @@ const gpuBoardRows=[
   ["powercolor-red-devil-rx9070gre-12g","PowerColor","Red Devil Radeon RX 9070 GRE 12 GB","RX9070GRE 12G-E/OC",2025,340,750,"2x8-pin","12 GB GDDR6","https://www.overclockers.co.uk/powercolor-radeon-rx-9070-gre-red-devil-12gb-gddr6-pci-express-graphics-card/GRA-PWC-08279.html","",{psuBasis:"Mínimo del fabricante",height:132,thickness:69},{tdpW:220,boostMhz:2920,ean:'4713436175995'}],
   // Lote 105 (2026-12-11): ASRock RX 9050 Challenger 4GB (RX9050 CL 4G), ficha oficial ASRock; 4 GB GDDR6 en bus 64-bit, mismo PCB/refrigerador que la Challenger 8GB (249x132x41), TBP 92W (AMD). OEM (sin retail): sin EAN ni PVP.
   ["asrock-rx9050-challenger-4g","ASRock","Radeon RX 9050 Challenger 4GB","RX9050 CL 4G",2026,249,450,"8-pin","4 GB GDDR6","https://www.asrock.com/Graphics-Card/AMD/Radeon%20RX%209050%20Challenger%204GB/index.us.asp","",{height:132,thickness:41},{tdpW:92,boostMhz:2600}],
+  // Lote 277 (2026-12-14): lanzamientos recientes con ficha oficial del fabricante; sin PVP oficial publicado ni EAN verificado.
+  ["msi-5080-cod-mw4-edition-oc","MSI","GeForce RTX 5080 16G COD MW4 EDITION OC","G5080-16MW4EC",2026,344,850,"16-pin","16 GB GDDR7","https://www.msi.com/Graphics-Card/GeForce-RTX-5080-16G-COD-MW4-EDITION-OC/Specification","",{height:144,thickness:52},{tdpW:360,boostMhz:2700}],
+  ["asus-dual-5060-o8g-a","ASUS","Dual GeForce RTX 5060 8 GB OC Edition Advanced","DUAL-RTX5060-O8G-A",2026,228,550,"8-pin","8 GB GDDR7","https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g-a/techspec/","",{height:123,thickness:50},{boostMhz:2550}],
 ];
 const boardConnectorLabel={none:'Sin conector de alimentación auxiliar','6-pin':'1 × PCIe de 6 pines','8+6-pin':'1 × PCIe de 8 pines y 1 × PCIe de 6 pines','8-pin':'1 × PCIe de 8 pines','16-pin':'1 × 16 pines','2x8-pin':'2 × PCIe de 8 pines','3x8-pin':'3 × PCIe de 8 pines'};
 const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,psuMin,connector,memory,source,lengthNote='',dimensions={},extra={}])=>board(
@@ -1291,7 +1294,7 @@ export default [
   ...family('NVIDIA','GeForce ','Ampere',nvidia,[
     ['RTX 3090 Ti',2022,'24 GB GDDR6X'],['RTX 3090',2020,'24 GB GDDR6X'],['RTX 3080 Ti',2021,'12 GB GDDR6X'],
     ['RTX 3080',2020,'10 o 12 GB GDDR6X'],['RTX 3070 Ti',2021,'8 GB GDDR6X'],
-    ['RTX 3070',2020,'8 GB GDDR6'],['RTX 3060 Ti',2020,'8 GB de VRAM'],
+    ['RTX 3070',2020,'8 GB GDDR6',undefined,{tdpW:220}],['RTX 3060 Ti',2020,'8 GB de VRAM',undefined,{tdpW:200}],
     ['RTX 3060',2021,'8 o 12 GB GDDR6','https://www.nvidia.com/es-es/geforce/graphics-cards/30-series/rtx-3060-3060ti/'],
     ['RTX 3050 8 GB',2022,'8 GB GDDR6'],['RTX 3050 6 GB',2024,'6 GB GDDR6']
   ]),
@@ -1329,7 +1332,7 @@ export default [
   ]),
   ...family('AMD','Radeon ','RDNA 2',amd6000,[
     ['RX 6950 XT',2022,'16 GB GDDR6'],['RX 6900 XT',2020,'16 GB GDDR6'],['RX 6800 XT',2020,'16 GB GDDR6'],
-    ['RX 6800',2020,'16 GB GDDR6'],['RX 6750 XT',2022,'12 GB GDDR6'],['RX 6700 XT',2021,'12 GB GDDR6'],
+    ['RX 6800',2020,'16 GB GDDR6',undefined,{tdpW:250}],['RX 6750 XT',2022,'12 GB GDDR6'],['RX 6700 XT',2021,'12 GB GDDR6',undefined,{tdpW:230}],
     ['RX 6700',2022,'10 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700.html'],
     ['RX 6650 XT',2022,'8 GB GDDR6'],['RX 6600 XT',2021,'8 GB GDDR6'],['RX 6600',2021,'8 GB GDDR6'],
     ['RX 6500 XT',2022,'4 u 8 GB GDDR6'],['RX 6400',2022,'4 GB GDDR6']
