@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "mission": "PCM-014",
+  "status": "registered-awaiting-binary-transfer",
+  "source": {
+    "repo": "GABIDUCHE/piezaclave-media-studio",
+    "branch": "codex/pcm-014-lod-optimization",
+    "commit": "e4ac620d5c31f65475ebb4540149c7bb33cb15e0",
+    "pr": 11,
+    "manifest": "docs/PCM-014/ASSET-TRANSFER-PCM-014.json",
+    "assetSourceCommit": "59c4b9f862b64c3175852f9aba5b44ef4ec96b0f"
+  },
+  "destination": {
+    "repo": "robertoteto6/PiezaClave",
+    "branch": "preview/pc-builder-3d",
+    "pr": 341,
+    "baseHeadBeforeNightShift005": "d70360f9b151d662e604423425166a74b123fc8d"
+  },
+  "results": {
+    "trianglesPct": -66.1,
+    "verticesPct": -67.2,
+    "bytesPct": -66.1,
+    "validated": "11/11",
+    "primitivesUnchanged": true,
+    "originalsIntact": 19
+  },
+  "integration": {
+    "registry": "public/builder3d/models.js GLB_ASSETS + GLB_LOD1",
+    "lodSelection": "ultra/alta=LOD0, media/baja=LOD1, auto por nivel efectivo/distancia/móvil",
+    "secondaryAssets": "entryAssets sustituye también secundarios (caja+ventiladores, bomba+radiador+ventiladores AIO)",
+    "fallback": "si falta el binario o falla SHA/contrato, procedural sin romper la escena",
+    "serverAllowlist": "verificar rutas .glb nuevas en server.mjs/Cloudflare al transferir"
+  },
+  "assets": [
+    {
+      "id": "fan_120__grafito__lod1",
+      "version": "1.0",
+      "category": "fan",
+      "origin": "assets/shared3d/fan/fan_120__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/fan_120__grafito__lod1__v1.0.glb",
+      "sha256": "c08aea83bffa61bc4d502fcca5cc5946d68cacaa4e3442464096e96446c476e5",
+      "bytes": 261372,
+      "triangles": 5504,
+      "primitives": 7,
+      "lod0": "fan_120__grafito"
+    },
+    {
+      "id": "motherboard_atx__grafito__lod1",
+      "version": "1.0",
+      "category": "motherboard",
+      "origin": "assets/shared3d/motherboard/motherboard_atx__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/motherboard_atx__grafito__lod1__v1.0.glb",
+      "sha256": "4283e182af8d9a5418df41f5cef6b4959a82eecae7689e2d87298d70d3794d29",
+      "bytes": 306260,
+      "triangles": 5534,
+      "primitives": 7,
+      "lod0": "motherboard_atx__grafito"
+    },
+    {
+      "id": "ram_dimm-133__grafito__lod1",
+      "version": "1.0",
+      "category": "ram",
+      "origin": "assets/shared3d/ram/ram_dimm-133__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/ram_dimm-133__grafito__lod1__v1.0.glb",
+      "sha256": "eeba3699c8685035ef39d1774193485adadb2676219da35d0adf8e31ff24d433",
+      "bytes": 71884,
+      "triangles": 1220,
+      "primitives": 7,
+      "lod0": "ram_dimm-133__grafito"
+    },
+    {
+      "id": "case_mid__grafito__lod1",
+      "version": "1.0",
+      "category": "case",
+      "origin": "assets/shared3d/case/case_mid__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_mid__grafito__lod1__v1.0.glb",
+      "sha256": "df1845c1c685144a43fb44cb84f931c4c84e4f06a44fb8fc9585a379ed246f3b",
+      "bytes": 166264,
+      "triangles": 2820,
+      "primitives": 15,
+      "lod0": "case_mid__grafito"
+    },
+    {
+      "id": "cooler_tower-158__grafito__lod1",
+      "version": "1.0",
+      "category": "cooler",
+      "origin": "assets/shared3d/cooler/cooler_tower-158__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/cooler_tower-158__grafito__lod1__v1.0.glb",
+      "sha256": "020cda3d2cd33f8e16401522c0257661ef3a4cbcd52eba47e9fe16be432076af",
+      "bytes": 229856,
+      "triangles": 4716,
+      "primitives": 12,
+      "lod0": "cooler_tower-158__grafito"
+    },
+    {
+      "id": "psu_150__grafito__lod1",
+      "version": "1.0",
+      "category": "psu",
+      "origin": "assets/shared3d/psu/psu_150__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/psu_150__grafito__lod1__v1.0.glb",
+      "sha256": "a335e5998e28c1635c8c34905eb03f70c5ea03f2bae10fc0df77bc40abb34cbd",
+      "bytes": 212848,
+      "triangles": 4240,
+      "primitives": 10,
+      "lod0": "psu_150__grafito"
+    },
+    {
+      "id": "aio_pump-72__grafito__lod1",
+      "version": "1.0",
+      "category": "aio",
+      "origin": "assets/shared3d/aio/aio_pump-72__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/aio_pump-72__grafito__lod1__v1.0.glb",
+      "sha256": "4f5061c11eca3266848bb526e89655e3fa945d111c13dadb1a2b236195f60994",
+      "bytes": 178916,
+      "triangles": 3648,
+      "primitives": 14,
+      "lod0": "aio_pump-72__grafito"
+    },
+    {
+      "id": "radiator_360__grafito__lod1",
+      "version": "1.0",
+      "category": "radiator",
+      "origin": "assets/shared3d/radiator/radiator_360__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/radiator_360__grafito__lod1__v1.0.glb",
+      "sha256": "b7e953a8fd09cb43a4d4d72dc6188c5b1e3687e46b05be62a362ae6e2e87f4c5",
+      "bytes": 157792,
+      "triangles": 3004,
+      "primitives": 10,
+      "lod0": "radiator_360__grafito"
+    },
+    {
+      "id": "fan_140__grafito__lod1",
+      "version": "1.0",
+      "category": "fan",
+      "origin": "assets/shared3d/fan/fan_140__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/fan_140__grafito__lod1__v1.0.glb",
+      "sha256": "75749395b287600ecc591a429d1ab90e4cf7f91f7c623dc41710fc2fac29ca69",
+      "bytes": 262608,
+      "triangles": 5552,
+      "primitives": 7,
+      "lod0": "fan_140__grafito"
+    },
+    {
+      "id": "radiator_240__grafito__lod1",
+      "version": "1.0",
+      "category": "radiator",
+      "origin": "assets/shared3d/radiator/radiator_240__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/radiator_240__grafito__lod1__v1.0.glb",
+      "sha256": "914ada0b44b6e4130db39e71a78a5e2ff9c1f9a38c0cebc644427b9ce97c1d30",
+      "bytes": 123052,
+      "triangles": 2304,
+      "primitives": 10,
+      "lod0": "radiator_240__grafito"
+    },
+    {
+      "id": "ssd_m2-2280__grafito__lod1",
+      "version": "1.0",
+      "category": "ssd",
+      "origin": "assets/shared3d/ssd/ssd_m2-2280__grafito__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/ssd_m2-2280__grafito__lod1__v1.0.glb",
+      "sha256": "6ab64e6fcecea77645a600477662f31e4a27f83af38bba0fa7e75cb61a7b2d83",
+      "bytes": 26352,
+      "triangles": 392,
+      "primitives": 5,
+      "lod0": "ssd_m2-2280__grafito"
+    }
+  ],
+  "acceptance": [
+    "30 GLB en public/builder3d/models",
+    "SHA-256 y bytes exactos por activo",
+    "media/baja cargan LOD1 incluidos secundarios",
+    "ultra/alta siguen en LOD0",
+    "sin omisiones nuevas de cableado",
+    "preview sirve los 11 con 200 model/gltf-binary"
+  ]
+}

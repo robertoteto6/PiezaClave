@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "renderer": "SwiftShader (software); no GPU física",
+  "baselineHead": "d70360f9b151d662e604423425166a74b123fc8d",
+  "before": {
+    "inicial": {
+      "drawCalls": 179,
+      "triangles": 33608
+    },
+    "A-compacto": {
+      "drawCalls": 202,
+      "triangles": 94776
+    },
+    "B-premium": {
+      "drawCalls": 194,
+      "triangles": 256766,
+      "routes": 23
+    },
+    "C-movil": {
+      "drawCalls": 179,
+      "triangles": 41052
+    }
+  },
+  "after": {
+    "inicial": {
+      "drawCalls": 99,
+      "triangles": 33608
+    },
+    "A-compacto": {
+      "drawCalls": 95,
+      "triangles": 94776
+    },
+    "B-premium-ultra": {
+      "drawCalls": 105,
+      "triangles": 256766
+    },
+    "B-premium-alta": {
+      "drawCalls": 105,
+      "triangles": 256766
+    },
+    "B-media": {
+      "drawCalls": 78,
+      "triangles": 104868,
+      "note": "LOD1 GPU presente; secundarios PCM-014 pendientes, fallback procedural"
+    },
+    "B-baja": {
+      "drawCalls": 75,
+      "triangles": 104868
+    },
+    "B-cableado-premium": {
+      "drawCalls": 105,
+      "triangles": 256766,
+      "routes": 26,
+      "omitted": []
+    },
+    "C-movil": {
+      "drawCalls": 99,
+      "triangles": 41052
+    }
+  },
+  "drawCallDeltaPct": {
+    "premium": -46,
+    "compacto": -53,
+    "movil": -45
+  },
+  "targets": {
+    "premiumMinus30Pct": true,
+    "premiumApprox140": 105,
+    "movilApprox80": 99,
+    "movilTargetNote": "no alcanzado sin borrar detalle esencial (rotores, cristal, paneles, conectores)"
+  },
+  "tests": "57/57 builder3d",
+  "actions": "bloqueado cuota/facturación, no aprobado"
+}

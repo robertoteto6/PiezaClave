@@ -70,9 +70,10 @@ Calidad ULTRA/ALTA/MEDIA/BAJA + auto con histéresis, caché de sombras,
 montajes experimentales A/B/C y animación de ensamblaje en preview.
 Codo gpu-power AIO240+triple316 resuelto sin tocar el validador.
 Transferencia binaria: el conector de Muse no expone fetch_file/
-create_blob Base64 (comprobado 2026-12-15); 18 GLB siguen pendientes en
-`ASSET-TRANSFER-REQUEST.json` para ChatGPT/git. Nuevo encargo
-`PCM-014-LOD-REQUEST.md` (LOD1 resto de categorías, ordenado por
-impacto; ojo: `entryAssets` solo sustituye el activo principal) y
+create_blob Base64 (comprobado 2026-12-15); ChatGPT transfirió después
+los 18 GLB (d70360f, 19/19 SHA verificados). PCM-014 completado por
+Codex (e4ac620, PR #11): 11 LOD1 registrados en Night Shift 005 con
+LOD también en secundarios; binarios pendientes de transferencia.
+Contrato en `PCM-014-INTEGRATION.json`.
 `FIDELIDAD-CATALOGO.md` (selección real verificada, sin adjudicar GLB
 genéricos con medidas distintas). Detalle en `NIGHT-SHIFT-004.md`.

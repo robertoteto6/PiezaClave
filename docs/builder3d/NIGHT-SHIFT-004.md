@@ -1,5 +1,9 @@
 # Night Shift 004 · Full Blender PC · Realism · Performance
 
+> Estado superado: los 19 GLB PCM-013 fueron transferidos después
+> (d70360f) y verificados por SHA-256 en preview. Este documento
+> conserva el estado histórico de su noche.
+
 Base: Night Shift 003 (`eecadff`), rama única `preview/pc-builder-3d`,
 PR #341 en borrador. Sin main/merge/producción/DNS/Cloudflare/
 facturación. Presupuesto 0 €. PCM-013 en `b3c4c57` (PR #10), 19 GLB

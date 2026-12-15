@@ -138,7 +138,10 @@ procedural parametrizado.
 - El color solo se aplica si el nombre comercial dice White/Black/Blanco/
   Negro/gris/silver. RGB, mesh, cristal, pantalla y disipador de SSD
   igual: solo si el nombre comercial lo declara.
-- Sin modelos GLB todavía: registro vacío a propósito (licencias).
+- GLB PCM-013: 19/19 binarios transferidos y verificados por SHA-256
+  (d70360f); registro solo de referencias experimentales de ejemplo,
+  ninguna pieza real adjudicada sin revisión. PCM-014 añade 11 LOD1
+  registrados, pendientes de transferencia binaria.
 - Los FPS de las métricas locales son de SwiftShader (WebGL por software),
   no de una GPU real.
 
@@ -173,6 +176,6 @@ procedural parametrizado.
 - Montajes experimentales A/B/C, calidad ULTRA/ALTA/MEDIA/BAJA + auto
   con histéresis, caché de sombras y animación de ensamblaje.
 - Codo gpu-power AIO 240 + triple 316 resuelto; 52/52 tests del visor.
-- Transferencia de 18 GLB sigue pendiente (conector sin Base64);
-  encargo LOD en `PCM-014-LOD-REQUEST.md`.
+- Transferencia de 18 GLB completada después por ChatGPT (d70360f,
+  19/19 SHA verificados); PCM-014 completado por Codex (e4ac620).
 - Detalle y métricas en `NIGHT-SHIFT-004.md`.

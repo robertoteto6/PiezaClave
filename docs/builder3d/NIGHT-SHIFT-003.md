@@ -1,5 +1,9 @@
 # Night Shift 003 · Full Blender Integration (PCM-013)
 
+> Estado superado: los 19 GLB PCM-013 fueron transferidos después
+> (d70360f) y verificados por SHA-256 en preview. Este documento
+> conserva el estado histórico de su noche.
+
 Base: Night Shift 002 (`56460b5`) + GPU dual GLB 1.1 publicada por
 ChatGPT (`163f991`), rama única `preview/pc-builder-3d`, PR #341 en
 borrador. Sin main/merge/producción. Presupuesto 0 €.
