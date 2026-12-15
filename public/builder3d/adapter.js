@@ -907,6 +907,25 @@ function cableCandidates(model, L) {
       const connZ = conn.centerMm[2];
       const connX = conn.centerMm[0];
       const [riseX] = gpuExit(model, L);
+      // Arco semielíptico sobre la gráfica: tangente vertical en la
+      // subida y en la entrada al conector, sin el pico de los puntos
+      // sueltos anteriores (en la triple 316 de la caja exacta el codo
+      // del ápice medía ~7 mm frente a los 9,2 del validador). La
+      // altura escala con el vano subida-conector para que el radio
+      // de curvatura del ápice (rx²/ry) se mantenga amplio también en
+      // vanos cortos; el peine junto a la subida guía el arco, así que
+      // sus puntos van apoyados y sin caída entre ellos.
+      const spanMm = connX - riseX;
+      const arcRyMm = Math.min(44, Math.max(26, spanMm * .55));
+      const arcSteps = Math.max(6, Math.min(10, Math.round(spanMm / 9)));
+      const arc = dz => Array.from({ length: arcSteps + 1 }, (_, k) => {
+        const t = k / arcSteps, a = Math.PI * (1 - t);
+        return wp([
+          (riseX + connX) / 2 + spanMm / 2 * Math.cos(a),
+          gpuTopY + 24 + arcRyMm * Math.sin(a),
+          connZ + dz * (1 - .6 * t),
+        ], true);
+      });
       const strands = wide ? [[0, 5.4]] : [[-5, 3.1], [5, 3.1]];
       strands.forEach(([dz, r], s) => {
         add({
@@ -922,12 +941,7 @@ function cableCandidates(model, L) {
             wp([riseX + 6, shroud + 24, connZ + dz], true),
             wp([riseX, shroud + 58, connZ + dz], true),
             wp([riseX, gpuTopY + 16, connZ + dz], true),
-            wp([riseX + 18, gpuTopY + 32, connZ + dz * .7]),
-            wp([connX - 40, gpuTopY + 54, connZ + dz * .6]),
-            wp([connX - 22, gpuTopY + 66, connZ + dz * .5]),
-            wp([connX - 6, gpuTopY + 48, connZ + dz * .4]),
-            wp([connX, gpuTopY + 36, connZ + dz * .4]),
-            wp([connX, gpuTopY + 24, connZ + dz * .4]),
+            ...arc(dz),
           ],
           supports: s === 0 ? [
             velcro(riseX, shroud + 16, connZ),

@@ -70,12 +70,30 @@ export function glbEntryFor(partId, registry = GLB_REGISTRY) {
   const entry = registry?.[partId];
   return entry && typeof entry.url === 'string' && entry.url ? entry : null;
 }
-// LOD: alta = activo completo; media/baja, móvil o lejos = LOD1 si existe.
-// La distancia solo degrada, nunca mejora sobre la calidad elegida.
+// Calidad gráfica (Night Shift 004): ULTRA/ALTA = activo completo;
+// MEDIA/BAJA = LOD1 si existe. La distancia solo degrada, nunca mejora
+// sobre la calidad elegida. En auto manda el nivel efectivo medido.
+export const QUALITY_LEVELS = Object.freeze(['ultra', 'alta', 'media', 'baja']);
 export function lodForQuality(quality, { mobile = false, distanceM = 0 } = {}) {
   if (quality === 'baja' || quality === 'media') return 1;
-  if (quality === 'alta') return 0;
-  return (mobile || distanceM > 1.35) ? 1 : 0; // auto
+  if (quality === 'alta' || quality === 'ultra') return 0;
+  return (mobile || distanceM > 1.35) ? 1 : 0; // auto sin nivel efectivo
+}
+// Auto con histéresis: baja un nivel solo con FPS sostenidos bajos y sube
+// solo con margen amplio, para no oscilar entre niveles cada segundo.
+// Devuelve el nivel efectivo siguiente (nunca salta más de un nivel).
+export function nextAutoQuality(current, fps, { mobile = false, software = false } = {}) {
+  const levels = software || mobile ? ['alta', 'media', 'baja'] : QUALITY_LEVELS;
+  const index = Math.max(0, levels.indexOf(current));
+  if (!Number.isFinite(fps) || fps <= 0) return levels[index];
+  if (fps < 26 && index < levels.length - 1) return levels[index + 1];
+  if (fps > 57 && index > 0) return levels[index - 1];
+  return levels[index];
+}
+export function initialAutoQuality({ mobile = false, software = false, cores = 8 } = {}) {
+  if (software) return 'media';
+  if (mobile || cores <= 4) return 'media';
+  return 'alta';
 }
 export function entryAssets(entry, lod = 0) {
   if (!entry) return [];

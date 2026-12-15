@@ -10,7 +10,7 @@ import {
 } from '../public/builder3d/adapter.js';
 
 const part = (id, type, model, spec) => ({ id, type, model, spec });
-function modelFor({ form = 'ATX', gpu, cooler, ramModules = 2, ramH = 44, ssd = 'NVMe 2280', modular = 'modular' }) {
+function modelFor({ form = 'ATX', gpu, cooler, ramModules = 2, ramH = 44, ssd = 'NVMe 2280', modular = 'modular', exact = false }) {
   const parts = {
     cpu: part('c', 'cpu', 'CPU AM5', { socket: 'AM5' }),
     gpu: gpu ? part('g', 'gpu', gpu.model ?? 'GPU', gpu.spec) : null,
@@ -18,7 +18,8 @@ function modelFor({ form = 'ATX', gpu, cooler, ramModules = 2, ramH = 44, ssd = 
     ram: part('r', 'ram', 'RAM RGB', { memory: 'DDR5', moduleCount: ramModules, heightMm: ramH, capacityGb: 32 }),
     ssd: part('s', 'ssd', 'SSD', { storage: ssd, capacity: '1 TB' }),
     psu: part('p', 'psu', 'Fuente', { watts: 750, form: 'ATX', length: 140, modular }),
-    case: part('k', 'case', 'Caja Mesh', { forms: ['ATX', 'mATX', 'Mini-ITX'], maxGpu: 405, maxCooler: 170, radiatorMounts: { front: [240, 360], top: [240, 360] } }),
+    case: part('k', 'case', 'Caja Mesh', { forms: ['ATX', 'mATX', 'Mini-ITX'], maxGpu: 405, maxCooler: 170, radiatorMounts: { front: [240, 360], top: [240, 360] },
+      ...(exact ? { enclosureDims: { widthMm: 230, heightMm: 470, depthMm: 465 } } : {}) }),
     cooler: part('h', 'cooler', 'Cooler', cooler),
   };
   const selection = Object.fromEntries(Object.keys(parts).map(k => [k, parts[k] ? k : '-']));
@@ -231,4 +232,36 @@ test('front-panel, fan-front y cooler-fan se rutean en todos los formatos', () =
           .filter(i => !i.kind.startsWith('bend'));
         assert.deepEqual(issues, [], form + ' ' + JSON.stringify(issues.slice(0, 3)));
       }
+});
+
+test('codo gpu-power triple 316 en caja exacta: sin bend ni omisiones', () => {
+  // Regresión Night Shift 003: AIO 240 + triple 316 (16 pines) en la
+  // caja GLB exacta dejaba un codo de ~7 mm en el ápice sobre la GPU
+  // frente a los 9,2 mm del validador (5,4 × 1,7). El arco
+  // semielíptico de subida/entrada lo resuelve sin desactivar el
+  // validador ni forzar la ruta: cero issues completos, no solo bend.
+  const gpu316 = { spec: { length: 316, height: 110, thickness: 55, connector: '16-pin' } };
+  for (const gpu of [GPUS[0], gpu316, GPUS[1]])
+    for (const cooler of COOLERS) {
+      const m = modelFor({ gpu, cooler, ramModules: 4, ramH: 40, exact: true });
+      const L = layoutFor(m), label = gpu.spec.length + '/' + (cooler.radiatorClass ?? 'torre');
+      assert.deepEqual(planCables(m, L).omitted, [], label + ' sin omisiones');
+      assert.deepEqual(validateCableRoutes(m, L), [], label + ' sin issues (bend incluido)');
+    }
+  // RAM alta en la misma caja: la ruta GPU sigue presente y sin codo
+  // (las mangueras AIO ya se omitían por ram-0 antes de este cambio).
+  const tall = modelFor({ gpu: gpu316, cooler: COOLERS[1], ramModules: 4, ramH: 58, exact: true });
+  const tallL = layoutFor(tall);
+  assert.ok(planCables(tall, tallL).routes.some(r => r.id === 'gpu-power-0-0'));
+  assert.deepEqual(validateCableRoutes(tall, tallL).filter(i => i.route.startsWith('gpu-power')), []);
+  // Triple 316 en caja genérica, los tres formatos y RAM alta: el
+  // mismo arco deja el codo por encima del umbral sin omisiones.
+  for (const form of ['ATX', 'mATX', 'Mini-ITX'])
+    for (const cooler of COOLERS) {
+      const m = modelFor({ form, gpu: gpu316, cooler, ramModules: 4, ramH: 58 });
+      const L = layoutFor(m), label = form + '/' + (cooler.radiatorClass ?? 'torre');
+      assert.deepEqual(planCables(m, L).omitted, [], label + ' sin omisiones');
+      assert.deepEqual(validateCableRoutes(m, L)
+        .filter(i => i.kind === 'bend' && i.route.startsWith('gpu-power')), [], label + ' sin codo GPU');
+    }
 });

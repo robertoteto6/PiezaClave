@@ -7,14 +7,23 @@ body{margin:0;background:radial-gradient(ellipse 80% 420px at 85% 0,#00b0ff1a,tr
 header,main{max-width:1100px;margin:auto;padding:16px clamp(14px,4vw,36px)}
 header a{color:#5ce4ff}.brand{display:inline-flex;gap:9px;align-items:center;text-decoration:none;font-weight:850;letter-spacing:-.04em;color:#eaf7ff}.brand img{width:48px;height:48px;border-radius:22%;object-fit:cover}.brand .wordmark{width:auto;height:46px;max-width:52vw;object-fit:contain;border-radius:8px}.brand b{color:#ff7a1a;font-weight:850}h1{margin:10px 0 8px;font-weight:800;letter-spacing:-.02em}h1 span{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-.controls label{display:grid;gap:4px;font-size:.85rem;color:#a9c9d8}
-.controls select{min-height:40px;border:1px solid #1d4b63;border-radius:8px;background:#0a1e2e;color:#eaf7ff;padding:6px}
+.controls label{display:grid;gap:4px;font-size:.85rem;color:#a9c9d8;min-width:0;max-width:100%;flex:1 1 220px}
+.controls select{width:100%;max-width:100%;min-height:40px;border:1px solid #1d4b63;border-radius:8px;background:#0a1e2e;color:#eaf7ff;padding:6px}
 .note{color:#a9c9d8;line-height:1.55;max-width:75ch}
 </style></head>
 <body>
 <header><a class="brand" href="/" aria-label="PiezaClave, inicio"><img src="/logo.svg?v=real2" alt="" width="36" height="36"><img class="wordmark" src="/logo-wordmark.svg?v=real2" alt="PIEZACLAVE · piezaclavepc.es" width="215" height="50"></a><h1>Vista 3D <span>experimental</span></h1>
 <p class="note">Página de prueba del visor. En el <a href="/#real-builder">configurador</a> la vista 3D se sincroniza con tu montaje real. Aquí se usan piezas de ejemplo con datos de muestra para probar sustituciones; la representación es orientativa y no garantiza compatibilidad.</p></header>
 <main>
+<div class="controls" aria-label="Montajes experimentales de referencia">
+<label>Montaje experimental <select id="preset">
+<option value="">Personalizado (selectores de abajo)</option>
+<option value="compacto">A · Gaming compacto: GPU dual GLB + torre + RAM 2</option>
+<option value="premium">B · Gaming premium: triple blanca GLB + AIO 360 GLB + RAM 4 + cristal</option>
+<option value="movil">C · Optimizado móvil: LOD1 + calidad baja</option>
+</select></label>
+</div>
+<p class="note">Los montajes A/B/C son pruebas del motor con modelos ilustrativos genéricos, no configuraciones comerciales certificadas ni garantía de compatibilidad física.</p>
 <div class="controls" aria-label="Controles de ejemplo">
 <label>Gráfica de ejemplo <select id="gpu">
 <option value="dual">249 mm · doble ventilador genérico (A procedural)</option>
@@ -113,6 +122,25 @@ try {
   for (const select of document.querySelectorAll('.controls select')) {
     select.addEventListener('change', () => viewer.setModel(model()));
   }
+  const setSelect = (id, value) => { document.querySelector(id).value = value; };
+  document.querySelector('#preset').addEventListener('change', event => {
+    const preset = event.target.value;
+    if (!preset) return;
+    if (preset === 'compacto') {
+      setSelect('#gpu', 'dual-glb'); setSelect('#cooler', 'air-glb'); setSelect('#ram', '2-glb');
+      setSelect('#board', 'matx'); setSelect('#case', 'compact'); setSelect('#psu', 'psu');
+      viewer.setQuality('alta'); viewer.setGlass(true);
+    } else if (preset === 'premium') {
+      setSelect('#gpu', 'triple-glb'); setSelect('#cooler', 'aio360-glb'); setSelect('#ram', '4-glb');
+      setSelect('#board', 'atx-glb'); setSelect('#case', 'mid-glb'); setSelect('#psu', 'both-glb');
+      viewer.setQuality('ultra'); viewer.setGlass(true);
+    } else if (preset === 'movil') {
+      setSelect('#gpu', 'dual-glb'); setSelect('#cooler', 'air'); setSelect('#ram', '2');
+      setSelect('#board', 'matx'); setSelect('#case', 'mid'); setSelect('#psu', 'psu');
+      viewer.setQuality('baja'); viewer.setGlass(true);
+    }
+    viewer.setModel(model());
+  });
 } catch (error) {
   console.error(error);
   document.querySelector('#fallback').hidden = false;

@@ -63,3 +63,16 @@ subirse con el conector GitHub de Muse (solo UTF-8): ver
 `ASSET-TRANSFER-REQUEST.json` para la transferencia con git normal.
 Sin `productReviewed`: todo sigue `generic-illustrative` con aviso
 «Recreación ilustrativa». Detalle en `NIGHT-SHIFT-003.md`.
+
+## Night Shift 004 (actualización)
+
+Calidad ULTRA/ALTA/MEDIA/BAJA + auto con histéresis, caché de sombras,
+montajes experimentales A/B/C y animación de ensamblaje en preview.
+Codo gpu-power AIO240+triple316 resuelto sin tocar el validador.
+Transferencia binaria: el conector de Muse no expone fetch_file/
+create_blob Base64 (comprobado 2026-12-15); 18 GLB siguen pendientes en
+`ASSET-TRANSFER-REQUEST.json` para ChatGPT/git. Nuevo encargo
+`PCM-014-LOD-REQUEST.md` (LOD1 resto de categorías, ordenado por
+impacto; ojo: `entryAssets` solo sustituye el activo principal) y
+`FIDELIDAD-CATALOGO.md` (selección real verificada, sin adjudicar GLB
+genéricos con medidas distintas). Detalle en `NIGHT-SHIFT-004.md`.

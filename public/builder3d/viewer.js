@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, lodForQuality, glbCacheStats } from './models.js';
+import { tryLoadGlb, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality } from './models.js';
 
 const EXPLODE = {
   case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
@@ -86,6 +86,7 @@ export function createViewer(container, options = {}) {
   explodeRange.setAttribute('aria-label', 'Grado de separación de la vista explosionada');
   explodeRange.addEventListener('input', () => setExploded(Number(explodeRange.value) / 100), { signal });
   explodeLabel.append(explodeRange); actionsGroup.append(explodeLabel);
+  addToggle('assembly', 'Ensamblaje', () => playAssembly());
   addToggle('labels', 'Etiquetas', () => setLabels(!prefs.labels));
   addToggle('measures', 'Medidas', () => setMeasures(!prefs.measures));
   addToggle('glass', 'Ocultar cristal', () => setGlass(!panelVisible()));
@@ -94,7 +95,7 @@ export function createViewer(container, options = {}) {
   const qualityLabel = el('label', 'b3d-slider', 'Calidad ');
   const qualitySelect = document.createElement('select');
   qualitySelect.setAttribute('aria-label', 'Calidad gráfica del visor');
-  for (const [value, label] of [['auto', 'Automática'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]) {
+  for (const [value, label] of [['auto', 'Automática'], ['ultra', 'Ultra'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]) {
     const option = el('option', '', label); option.value = value; qualitySelect.append(option);
   }
   qualitySelect.value = prefs.quality;
@@ -136,6 +137,10 @@ export function createViewer(container, options = {}) {
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Caché de sombras: la pasada de sombra solo se repite cuando cambia la
+  // geometría/posición (modelo, explosionada, ensamblaje, calidad), no en
+  // cada frame de cámara o giro de ventiladores.
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   stage.prepend(renderer.domElement);
@@ -235,13 +240,27 @@ export function createViewer(container, options = {}) {
   let dirty = true, visible = true, destroyed = false, contextLost = false;
   let frames = 0, fps = 0, lastFps = performance.now();
   let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .8 : 1;
+  let autoLevel = initialAutoQuality({ mobile: stage.clientWidth < 600, software: softwareGL,
+    cores: navigator.hardwareConcurrency ?? 8 });
+  let autoCooldownUntil = 0;
+  const effectiveQuality = () => prefs.quality === 'auto' ? autoLevel : prefs.quality;
   let explode = prefs.exploded, explodeTarget = prefs.exploded;
+  let assemblyStart = 0;
+  const ASSEMBLY_ORDER = ['case', 'psu', 'board', 'cpu', 'ram', 'ssd', 'cooler', 'gpu'];
+  function playAssembly() {
+    if (reducedMotion) { setExploded(0, false); return; }
+    explode = 1; explodeTarget = 0; prefs.exploded = 0;
+    assemblyStart = performance.now();
+    syncToggle('explode', false); explodeRange.value = '0';
+    tweenCamera(home.spherical.theta, home.spherical.phi, home.spherical.radius * 1.12, home.target);
+    renderer.shadowMap.needsUpdate = true; dirty = true; notifyPrefs();
+  }
   let camTween = null, lastInteract = 0;
   const entering = new Map(), leaving = new Map();
   const ENTER_MS = reducedMotion ? 0 : 560, LEAVE_MS = reducedMotion ? 0 : 280;
   const glbTokens = new Map(), glbRequests = new Map();
 
-  const detailLevel = () => prefs.quality === 'baja' ? 'baja' : 'alta';
+  const detailLevel = () => ['baja', 'media'].includes(effectiveQuality()) ? 'baja' : 'alta';
 
   function refreshDynamics() {
     rotors = []; rgbMaterials = [];
@@ -255,7 +274,7 @@ export function createViewer(container, options = {}) {
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    const cap = prefs.quality === 'baja' ? 1 : prefs.quality === 'media' ? 1.25 : 1.6;
+    const cap = { baja: 1, media: 1.25, alta: 1.6, ultra: 2 }[effectiveQuality()] ?? 1.6;
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, softwareGL ? 1 : 1.3), cap) * qualityFactor);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -370,24 +389,42 @@ export function createViewer(container, options = {}) {
     wiring.textContent = count ? 'Cableado ilustrativo parcial. ' + count +
       (count === 1 ? ' conexión sin recorrido seguro.' : ' conexiones sin recorrido seguro.') : '';
   }
-  const currentLod = () => lodForQuality(prefs.quality, {
+  const currentLod = () => lodForQuality(effectiveQuality(), {
     mobile: stage.clientWidth < 600 || (navigator.hardwareConcurrency ?? 8) <= 4,
     distanceM: spherical.radius });
+  function applyQualityLevel() {
+    const level = effectiveQuality();
+    renderer.shadowMap.enabled = level !== 'baja';
+    const shadowRes = softwareGL ? 512
+      : { ultra: 2048, alta: 1024, media: 512, baja: 512 }[level] ?? 1024;
+    if (key.shadow.mapSize.x !== shadowRes) {
+      key.shadow.mapSize.set(shadowRes, shadowRes);
+      key.shadow.map?.dispose(); key.shadow.map = null;
+    }
+    renderer.shadowMap.needsUpdate = true;
+  }
+  function rebuildForQuality(previousDetail = null, previousLod = null) {
+    if (!model) return;
+    if (previousDetail !== null && !(detailLevel() !== previousDetail || currentLod() !== previousLod)) return;
+    for (const type of BUILDER3D_CATEGORIES) replaceType(type, false);
+    rebuildCables();
+    if (selectedType) select(selectedType, { notify: false });
+    refreshDynamics(); layoutParts(performance.now());
+    renderer.shadowMap.needsUpdate = true;
+  }
   function setQuality(value) {
     const previousDetail = detailLevel();
     const previousLod = currentLod();
     qualityFactor = value === 'auto' && softwareGL ? .5 : 1;
+    const wasAuto = prefs.quality === 'auto';
     prefs.quality = value; qualitySelect.value = value;
-    renderer.shadowMap.enabled = value !== 'baja';
+    if (value === 'auto' && !wasAuto) autoLevel = initialAutoQuality({
+      mobile: stage.clientWidth < 600, software: softwareGL, cores: navigator.hardwareConcurrency ?? 8 });
+    applyQualityLevel();
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
     // El nivel de detalle forma parte de la geometría: si cambia, se
     // reconstruyen piezas y cableado conservando cámara y selección.
-    if (model && (detailLevel() !== previousDetail || currentLod() !== previousLod)) {
-      for (const type of BUILDER3D_CATEGORIES) replaceType(type, false);
-      rebuildCables();
-      if (selectedType) select(selectedType, { notify: false });
-      refreshDynamics(); layoutParts(performance.now());
-    }
+    rebuildForQuality(previousDetail, previousLod);
     resize(); dirty = true; notifyPrefs();
   }
 
@@ -671,6 +708,7 @@ export function createViewer(container, options = {}) {
       rebuildCables();
     }
     rebuildMeasures();
+    renderer.shadowMap.needsUpdate = true;
     refreshDynamics();
     layoutParts(performance.now());
     dirty = true;
@@ -680,7 +718,15 @@ export function createViewer(container, options = {}) {
   function layoutParts(now) {
     for (const [type, obj] of parts) {
       const d = EXPLODE[type] ?? [0, 0, 0];
-      obj.position.set(d[0] * explode, d[1] * explode, d[2] * explode);
+      // Ensamblaje escalonado: cada pieza entra en orden de montaje real.
+      let factor = explode;
+      if (assemblyStart) {
+        const order = Math.max(0, ASSEMBLY_ORDER.indexOf(type));
+        const t = THREE.MathUtils.clamp((now - assemblyStart - order * 260) / 900, 0, 1);
+        factor = 1 - easeInOut(t);
+        if (t >= 1 && order === ASSEMBLY_ORDER.length - 1) assemblyStart = 0;
+      }
+      obj.position.set(d[0] * factor, d[1] * factor, d[2] * factor);
       const en = entering.get(type);
       if (en) {
         const t = Math.min(1, (now - en.start) / ENTER_MS), k = 1 - easeOut(t), e = ENTRY[type] ?? [-.18, 0, 0];
@@ -692,7 +738,7 @@ export function createViewer(container, options = {}) {
         if (!o.userData.explodeDir) return;
         o.userData.basePos ??= o.position.clone();
         const b = o.userData.basePos, ed = o.userData.explodeDir;
-        o.position.set(b.x + ed[0] * explode, b.y + ed[1] * explode, b.z + ed[2] * explode);
+        o.position.set(b.x + ed[0] * factor, b.y + ed[1] * factor, b.z + ed[2] * factor);
       });
     }
     for (const [type, item] of [...leaving]) {
@@ -702,7 +748,7 @@ export function createViewer(container, options = {}) {
       item.obj.rotation.y = .14 * k;
       if (t >= 1) finishLeaving(type);
     }
-    if (cablesObj) cablesObj.visible = explode < .001 && !entering.size && !leaving.size;
+    if (cablesObj) cablesObj.visible = explode < .001 && !assemblyStart && !entering.size && !leaving.size;
   }
 
   /* ---------- Interacción ---------- */
@@ -836,7 +882,12 @@ export function createViewer(container, options = {}) {
       if (Math.abs(explodeTarget - explode) <= .0005) explode = explodeTarget;
       animating = true;
     }
-    if (entering.size || leaving.size || animating) { layoutParts(now); animating = true; }
+    if (assemblyStart) animating = true;
+    if (entering.size || leaving.size || animating) {
+      layoutParts(now); animating = true;
+      if (entering.size || leaving.size || assemblyStart || Math.abs(explodeTarget - explode) > .0005)
+        renderer.shadowMap.needsUpdate = true;
+    }
     const fanSpeed = reducedMotion ? 0 : 7;
     for (const rotor of rotors) rotor.rotation.z -= dt * fanSpeed;
     if (prefs.rgb && !reducedMotion) {
@@ -859,15 +910,26 @@ export function createViewer(container, options = {}) {
     if (now - lastFps > 1000) {
       fps = frames * 1000 / (now - lastFps); frames = 0; lastFps = now;
       if (prefs.quality === 'auto' && (animating || pointers.size) && fps > 0) {
+        // Resolución dinámica primero (barata); nivel de calidad después,
+        // con histéresis y enfriamiento para no oscilar ni reconstruir en bucle.
         if (fps < 28 && qualityFactor > .5) { qualityFactor = Math.max(.5, qualityFactor - .15); resize(); }
         else if (fps > 55 && qualityFactor < (softwareGL ? .75 : 1)) {
           qualityFactor = Math.min(softwareGL ? .75 : 1, qualityFactor + .1); resize();
+        }
+        if (now > autoCooldownUntil && (fps < 24 || fps > 58)) {
+          const next = nextAutoQuality(autoLevel, fps, {
+            mobile: stage.clientWidth < 600, software: softwareGL });
+          if (next !== autoLevel) {
+            const prevDetail = detailLevel(), prevLod = currentLod();
+            autoLevel = next; autoCooldownUntil = now + 6000; setQuality('auto');
+            rebuildForQuality(prevDetail, prevLod);
+          }
         }
       }
       metrics.textContent = `${fps.toFixed(0)} FPS · ` +
         `${renderer.info.render.triangles.toLocaleString('es-ES')} triángulos · ` +
         `${renderer.info.render.calls} draw calls · resolución ${(qualityFactor * 100).toFixed(0)} %` +
-        `${softwareGL ? ' · WebGL por software' : ''}`;
+        ` · calidad ${effectiveQuality()}${softwareGL ? ' · WebGL por software' : ''}`;
     }
   }
 
@@ -908,7 +970,7 @@ export function createViewer(container, options = {}) {
 
   return {
     setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
-    setAutoRotate, setExploded, setRgb, setQuality, destroy,
+    setAutoRotate, setExploded, setRgb, setQuality, playAssembly, destroy,
     getState: () => ({
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
       contextLost, triangles: renderer.info.render.triangles,
@@ -923,7 +985,7 @@ export function createViewer(container, options = {}) {
       prefs: { ...prefs }, exploded: explode,
       entering: entering.size, leaving: leaving.size,
       camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius },
-      softwareGL, destroyed, lost, visible, qualityFactor,
+      softwareGL, destroyed, lost, visible, qualityFactor, effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
     }),
     // Solo para tests/depuración local; no es API del configurador.
     _internals: { renderer, scene, camera, parts, stage },

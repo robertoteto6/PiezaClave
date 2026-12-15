@@ -167,3 +167,12 @@ procedural parametrizado.
   estáticas (`mergeStatic`); recuperación de contexto WebGL.
   Métricas locales SwiftShader en el informe Night Shift, no GPU real.
 - Detalle y pendientes en `NIGHT-SHIFT-001.md`.
+
+## Night Shift 004 (15/12/2026)
+
+- Montajes experimentales A/B/C, calidad ULTRA/ALTA/MEDIA/BAJA + auto
+  con histéresis, caché de sombras y animación de ensamblaje.
+- Codo gpu-power AIO 240 + triple 316 resuelto; 52/52 tests del visor.
+- Transferencia de 18 GLB sigue pendiente (conector sin Base64);
+  encargo LOD en `PCM-014-LOD-REQUEST.md`.
+- Detalle y métricas en `NIGHT-SHIFT-004.md`.
