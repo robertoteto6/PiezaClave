@@ -11,7 +11,7 @@ import {
   categoryPages, categoryPage, partPage, partPath, guidePage, valueGuidePage,
   guidesIndexPage, budgetGuides, valueGuides, resolutionGuides, resolutionGuidePage,
   usageGuides, usageGuidePage, howToGuides, howToGuidePage,
-  duplicatedTitleIds, sitemapXml,
+  duplicatedTitleIds, sitemapXml, gpuComparisons,
   guidesUpdatedOn, organizationId, websiteId,
 } from '../scripts/generate-static.mjs';
 
@@ -230,8 +230,12 @@ test('sitemap: lastmod de guías = revisión editorial y de fichas = revisión d
   for (const guide of [...budgetGuides, ...valueGuides, ...resolutionGuides, ...usageGuides, ...howToGuides]) {
     assert.equal(lastmodOf('/guias/' + guide.slug + '/'), guidesUpdatedOn, guide.slug);
   }
+  assert.equal(lastmodOf('/comparativas/'), guidesUpdatedOn);
+  for (const comparison of gpuComparisons) {
+    assert.equal(lastmodOf('/comparativas/' + comparison.slug + '/'), guidesUpdatedOn, comparison.slug);
+  }
   assert.equal(lastmodOf(partPath(realProducts[0])), realCheckedOn, 'ficha = catálogo');
   assert.equal(xml.match(/<loc>/g).length,
-    1 + categoryPages.length + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length,
-    'número de URLs sin cambios');
+    1 + categoryPages.length + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length,
+    'número de URLs: home, categorías, guías, comparativas y fichas');
 });

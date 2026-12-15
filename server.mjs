@@ -15,7 +15,7 @@ const resources = new Map([
 ]);
 // Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
 // desde public/ cuando existen (en producción las genera el build).
-const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias)(?:\/[a-z0-9-]+)?\/$/;
+const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias|comparativas)(?:\/[a-z0-9-]+)?\/$/;
 export const server = createServer(async (req, res)=>{
   const path=req.url?.split('?')[0];
   const resource=resources.get(path)??(staticPage.test(path)?[path.slice(1)+'index.html','text/html']:undefined);
