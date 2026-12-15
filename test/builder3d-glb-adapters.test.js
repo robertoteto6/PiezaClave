@@ -54,10 +54,10 @@ async function assetPresent(entry) {
   } catch { return false; }
 }
 
-test('catálogo PCM-013: 19 activos con hash, licencia y presupuesto', () => {
+test('catálogo PCM-013+014: 30 activos con hash, licencia y presupuesto', () => {
   const assets = Object.values(GLB_ASSETS);
-  assert.equal(assets.length, 19);
-  assert.equal(assets.reduce((s, a) => s + a.bytes, 0), 16411340);
+  assert.equal(assets.length, 30);
+  assert.equal(assets.reduce((s, a) => s + a.bytes, 0), 18408544);
   for (const a of assets) {
     assert.match(a.sha256, /^[a-f0-9]{64}$/);
     assert.match(a.sourceCommit, /^[a-f0-9]{40}$/);
@@ -81,6 +81,11 @@ test('LOD por calidad, dispositivo y distancia', () => {
   assert.equal(entryAssets(dual, 0)[0].version, '1.1');
   assert.match(entryAssets(dual, 1)[0].id, /lod1/);
   assert.ok(entryAssets(dual, 1)[0].bytes < entryAssets(dual, 0)[0].bytes);
+  // PCM-014: LOD1 también en secundarios de compuestos.
+  assert.deepEqual(entryAssets(GLB_REGISTRY['ejemplo-aio360-glb'], 1).map(a => a.id),
+    ['aio_pump-72__grafito__lod1', 'radiator_360__grafito__lod1', 'fan_120__grafito__lod1']);
+  assert.deepEqual(entryAssets(GLB_REGISTRY['ejemplo-caja-glb'], 1).map(a => a.id),
+    ['case_mid__grafito__lod1', 'fan_120__grafito__lod1']);
   // Carga diferida: ningún montaje descarga la biblioteca entera.
   for (const entry of Object.values(GLB_REGISTRY))
     assert.ok(entryAssets(entry, 0).reduce((s, a) => s + a.bytes, 0) < 3_000_000);
@@ -94,10 +99,10 @@ test('adaptadores GLB por categoría con ficheros reales presentes', async () =>
   for (const type of ['gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler']) {
     const params = model.parts[type];
     const entry = GLB_REGISTRY[params.id];
-    const present = await Promise.all(entryAssets(entry, 1).map(assetPresent));
+    const present = await Promise.all(entryAssets(entry, 0).map(assetPresent));
     if (!present.every(Boolean)) continue; // binario pendiente de transferencia
     let rejected = null;
-    const group = await tryLoadGlb(params, {layout, model, fetchImpl: localFetch, lod: 1,
+    const group = await tryLoadGlb(params, {layout, model, fetchImpl: localFetch, lod: 0,
       onReject: m => rejected = m});
     assert.ok(group, type + ' aceptado: ' + rejected);
     assert.equal(group.userData.glb, true);

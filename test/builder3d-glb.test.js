@@ -216,5 +216,5 @@ test('GLB PCM-013 dual 1.1 real: hash, contrato, anclajes y rotores', async () =
   let rotors = 0, meshes = 0;
   group.traverse(o => { if (o.name === 'rotor') rotors++; if (o.isMesh) meshes++; });
   assert.equal(rotors, 2);
-  assert.equal(meshes, 24);
+  assert.ok(meshes < 24, 'fusión estática reduce mallas: ' + meshes);
 });

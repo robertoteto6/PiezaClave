@@ -26,12 +26,12 @@ test('rejilla perforada legible y ventiladores visibles tras ella', () => {
 });
 
 test('cubrefuente con logo real y ventana de fuente documentada', () => {
-  assert.match(components, /logo-wordmark\.svg\?v=real1/);
+  assert.match(components, /logo-wordmark\.svg\?v=real2/);
   assert.match(components, /model\?\.parts\?\.psu/);
   assert.doesNotMatch(components, /PIEZA.*CLAVE.*fillText/);
 });
 
 test('cambiar la calidad reconstruye geometría y cableado', () => {
   assert.match(viewer, /detailLevel\(\) !== previousDetail/);
-  assert.match(viewer, /cablesObj = makeCables\(layout, model, detailLevel\(\)\)/);
+  assert.match(viewer, /cablesObj = makeCables\(layout, model, detailLevel\(\), \{/);
 });
