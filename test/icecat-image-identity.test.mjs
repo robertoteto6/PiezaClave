@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {addVerifiedRows, entryFromApi, imageUrls, parseArgs} from '../scripts/update-icecat-images.mjs';
+import {addVerifiedRows, entryFromApi, imageUrls, parseArgs, rowsByTypeForCatalog} from '../scripts/update-icecat-images.mjs';
 
 const part = {id: 'test-board', brand: 'ASUS', ean: '4711387466414', reference: '90MB1H60-M0EAY0'};
 const hi = 'https://images.icecat.biz/img/gallery/' + 'a'.repeat(40) + '.jpg';
@@ -52,5 +52,18 @@ test('targeting an exact ID cannot write or be combined with other scan modes', 
     ['--limit', '5', '--id', 'test-board'], ['--limit', '0'], ['--limit', '1.5']]) {
     assert.throws(() => parseArgs(args));
   }
+});
+
+test('merged image rows are grouped by catalog type and unknown images fail closed', () => {
+  const rows = {
+    [part.id]: entryFromApi(part, payload({GTIN: [part.ean]})),
+    other: ['4711377193887', 'a', 'b']
+  };
+  const parts = [{id: part.id, type: 'board'}, {id: 'other', type: 'gpu'}];
+  const grouped = rowsByTypeForCatalog(rows, parts);
+  assert.deepEqual(Object.keys(grouped), ['board', 'gpu']);
+  assert.equal(grouped.board[part.id][0], part.ean);
+  assert.throws(() => rowsByTypeForCatalog({unknown: rows.other}, parts), /sin tipo de catálogo/);
+  assert.throws(() => rowsByTypeForCatalog({[part.id]: rows[part.id]}, [{id: part.id, type: 'hdd'}]), /sin tipo/);
 });
 

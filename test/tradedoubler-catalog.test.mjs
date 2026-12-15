@@ -173,6 +173,27 @@ test('candidate conflicts across GTIN, identities and variants are quarantined b
   b.catalogueReview[0].gtin='00730143314275';
   assert.equal(summarizeTradeDoubler([p,b],realProducts).partCandidatesSeenInBoth,1);
 });
+test('coverage rejects malformed catalogue and photo candidates',async()=>{
+  const {summarizeTradeDoubler}=await import('../lib/tradedoubler-coverage.mjs');
+  const malformedPhoto=run(), photoBeep=run(make('beep'),'beep');
+  malformedPhoto.photoReview[0].gtin='0730143314275';
+  assert.throws(()=>summarizeTradeDoubler([malformedPhoto,photoBeep],realProducts),/Candidato de imagen no válido/);
+  const nullPhoto=run(), nullBeep=run(make('beep'),'beep');
+  nullPhoto.photoReview[0]=null;
+  assert.throws(()=>summarizeTradeDoubler([nullPhoto,nullBeep],realProducts),/Candidato de imagen no válido/);
+  for(const entry of [null,{merchantId:'pcbox',brand:'AMD',type:'cpu',reference:'   ',gtin:null}]){
+    const bad=run(), beep=run(make('beep'),'beep');
+    bad.catalogueReview.push(entry);
+    assert.throws(()=>summarizeTradeDoubler([bad,beep],realProducts),/Candidato de ficha no válido/);
+  }
+  const empty=run(), emptyBeep=run(make('beep'),'beep');
+  Object.assign(empty,{total:0,scanned:0,complete:true,observations:[],photoReview:[],catalogueReview:[]});
+  assert.throws(()=>summarizeTradeDoubler([empty,emptyBeep],realProducts),/Lote no válido/);
+  const nullOffer=run(), offerBeep=run(make('beep'),'beep');
+  Object.assign(nullOffer,{total:2,scanned:2,complete:true,observations:[...nullOffer.observations,null]});
+  assert.throws(()=>summarizeTradeDoubler([nullOffer,offerBeep],realProducts),/no corresponde/);
+});
+
 test('catalogued B760-P II was only added once and flags AM5, DDR4 and a small case',()=>{
   const board='msi-pro-b760-p-ii';
   assert.equal(realProducts.filter(p=>p.id===board).length,1);

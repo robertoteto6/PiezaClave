@@ -96,6 +96,13 @@ test('app.js hidrata una selección guardada fuera de base, detecta incompatibil
   assert.equal(core.realProducts.length,5494);
   assert.equal(core.realProducts.at(-1).id,'seagate-st16000dm001','orden canónico: los HDD cierran el catálogo');
   assert.equal(core.realBrands.length,74);
+  for(const id of ['sparkle-arc-a380-elf','zotac-3050-eco-8gb','asus-tuf-b850m-plus-ii',
+    'asus-prime-a520m-r','msi-pro-b760-p-ii','kingston-valueram-ddr4-3200-8gb-kvr32n22s8',
+    'intenso-top-m2-sata-128gb','intenso-top-m2-sata-256gb','intenso-top-m2-sata-512gb','intenso-top-m2-sata-1tb']){
+    assert.ok(core.realProducts.some(part=>part.id===id),'ficha cargada desde bloque diferido: '+id);
+  }
+  assert.equal(core.realById.get('asus-prime-a520m-r')?.image?.ean,'4711387466414','foto del bloque de placas');
+  assert.equal(core.realById.get('asus-tuf-b850m-plus-ii')?.image?.ean,'4711636181853','foto del bloque de placas');
   assert.ok(core.realBiosEvidence({...core.realPresets.am4,board:'asrock-b450m-pro4'}));
   assert.match(q('#real-slot-board').textContent,/B450M Pro4/);
   assert.match(q('#real-slot-psu').textContent,/EDGE 1000/);

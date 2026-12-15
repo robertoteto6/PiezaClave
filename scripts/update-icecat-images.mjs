@@ -194,6 +194,17 @@ export function addVerifiedRows(currentImages, newRows) {
   return merged;
 }
 
+export function rowsByTypeForCatalog(mergedRows, parts) {
+  const typeById = new Map(parts.map((part) => [part.id, part.type]));
+  const grouped = {};
+  for (const [id, row] of Object.entries(mergedRows)) {
+    const type = typeById.get(id);
+    if (!IMAGE_TYPES.includes(type)) throw new Error('Foto sin tipo de catálogo: ' + id);
+    (grouped[type] ??= {})[id] = row;
+  }
+  return grouped;
+}
+
 export function parseArgs(argv) {
   const options = {dryRun: false, check: false, limit: null};
   for (let i = 0; i < argv.length; i++) {
@@ -293,13 +304,7 @@ async function main() {
   }
   const merged = addVerifiedRows(realImages, rows);
   const date = new Date().toISOString().slice(0, 10);
-  const typeById = new Map(realProducts.map((part) => [part.id, part.type]));
-  const typeRowsByType = {};
-  for (const [id, row] of Object.entries(merged)) {
-    const found = typeById.get(id);
-    if (!IMAGE_TYPES.includes(found)) throw new Error('Foto sin tipo de catálogo: ' + id);
-    (typeRowsByType[found] ??= {})[id] = row;
-  }
+  const mergedByType = rowsByTypeForCatalog(merged, realProducts);
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const versionParts = pkg.version.match(/^(\d+)\.(\d{1,2})\.0$/);
   const release = versionParts ? versionParts[1] + '.' + versionParts[2].padStart(2, '0') : pkg.version;
@@ -316,7 +321,7 @@ async function main() {
     if (!Object.keys(rowsByType[type] ?? {}).length) continue;
     await writeAtomic(
       new URL('../public/' + imageModuleFile(type), import.meta.url),
-      formatImageModule(typeRowsByType[type] ?? {}, date, type)
+      formatImageModule(mergedByType[type] ?? {}, date, type)
     );
   }
   await writeAtomic(
