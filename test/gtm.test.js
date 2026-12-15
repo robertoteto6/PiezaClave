@@ -1,0 +1,174 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {applyConsentPreferences, consentUpdateFor, consentUpdateForPreferences, nextScrollThreshold, normalizeConsentPrefs, sanitizeAnalyticsParams, trackEvent, vitalRating} from '../public/analytics.js';
+import {budgetGuides, categoryPage, guidePage, partPage} from '../scripts/generate-static.mjs';
+import {realProducts} from '../public/real-catalog.js';
+
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('el consentimiento mapea la elección a los cuatro ámbitos de Consent Mode v2', () => {
+  assert.deepEqual(consentUpdateFor('granted'), {
+    ad_storage: 'granted', analytics_storage: 'granted',
+    ad_user_data: 'granted', ad_personalization: 'granted',
+  });
+  assert.deepEqual(consentUpdateFor('denied'), {
+    ad_storage: 'denied', analytics_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied',
+  });
+  // Cualquier otro valor (incluido undefined) se trata como denegado.
+  assert.equal(consentUpdateFor(undefined).analytics_storage, 'denied');
+});
+
+test('preferencias granulares: medición y publicidad van por separado', () => {
+  // Formato actual (JSON) y heredado (cadenas) normalizan igual.
+  assert.deepEqual(normalizeConsentPrefs({analytics: true, ads: false}), {analytics: true, ads: false});
+  assert.deepEqual(normalizeConsentPrefs('granted'), {analytics: true, ads: true});
+  assert.deepEqual(normalizeConsentPrefs('denied'), {analytics: false, ads: false});
+  assert.equal(normalizeConsentPrefs(''), null);
+  assert.equal(normalizeConsentPrefs(undefined), null);
+  // Mapeo a Consent Mode: cada categoría manda sobre sus ámbitos.
+  assert.deepEqual(consentUpdateForPreferences({analytics: true, ads: false}), {
+    analytics_storage: 'granted', ad_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied',
+  });
+  assert.deepEqual(consentUpdateForPreferences({analytics: false, ads: true}), {
+    analytics_storage: 'denied', ad_storage: 'granted',
+    ad_user_data: 'granted', ad_personalization: 'granted',
+  });
+  // applyConsentPreferences no rompe sin ventana/localStorage (tests en Node).
+  assert.equal(applyConsentPreferences({analytics: true, ads: false}), true);
+  assert.deepEqual(sanitizeAnalyticsParams({consent_analytics: true, consent_ads: false, choice: 'custom'}),
+    {consent_analytics: true, consent_ads: false, choice: 'custom'});
+});
+
+test('el registro de errores no incluye mensajes ni trazas', async () => {
+  const analytics = await read('public/analytics.js');
+  assert.ok(analytics.includes("trackEvent('js_error', {source})"), 'evento js_error solo con la clase de error');
+  assert.ok(!analytics.includes('event.message'), 'sin mensajes de error en dataLayer');
+  assert.ok(analytics.includes("send('window_error')") && analytics.includes("send('unhandled_rejection')"), 'clases acordadas');
+});
+
+test('los parámetros de evento salen de una lista cerrada y acotada', () => {
+  assert.deepEqual(sanitizeAnalyticsParams({
+    part_type: 'gpu', part_id: 'msi-5080-gaming-trio-oc', pieces_count: 8, has_filters: true,
+    // Nada de esto puede llegar a GTM: importes, búsqueda libre, nombres ni montaje.
+    amountCents: 129900, amount: '1299', search: 'rtx 5080', buildName: 'Mi PC',
+    parts: ['a', 'b'], nested: {x: 1},
+  }), {part_type: 'gpu', part_id: 'msi-5080-gaming-trio-oc', pieces_count: 8, has_filters: true});
+  // Textos con caracteres fuera de lo permitido y números enormes se descartan.
+  assert.deepEqual(sanitizeAnalyticsParams({part_id: 'con ñ y €€', pieces_count: 10 ** 9, source: ''}), {});
+  assert.deepEqual(sanitizeAnalyticsParams(null), {});
+});
+
+test('las valoraciones de Web Vitals siguen los umbrales oficiales', () => {
+  assert.equal(vitalRating('lcp', 2500), 'good');
+  assert.equal(vitalRating('lcp', 2501), 'needs-improvement');
+  assert.equal(vitalRating('lcp', 4001), 'poor');
+  assert.equal(vitalRating('inp', 200), 'good');
+  assert.equal(vitalRating('cls', 0.1), 'good');
+  assert.equal(vitalRating('cls', 0.26), 'poor');
+  assert.equal(vitalRating('desconocida', 1), null);
+  assert.equal(vitalRating('lcp', NaN), null);
+  // Los parámetros de web_vitals/scroll_depth pasan la lista cerrada.
+  assert.deepEqual(sanitizeAnalyticsParams({metric_name: 'lcp', metric_rating: 'good', metric_value: 2100, scroll_percent: 75}),
+    {metric_name: 'lcp', metric_rating: 'good', metric_value: 2100, scroll_percent: 75});
+});
+
+test('la profundidad de scroll avanza por umbrales sin repetir', () => {
+  const reached = new Set();
+  assert.equal(nextScrollThreshold(reached, 10), null);
+  assert.equal(nextScrollThreshold(reached, 25), 25);
+  reached.add(25);
+  assert.equal(nextScrollThreshold(reached, 80), 50);
+  reached.add(50); reached.add(75);
+  assert.equal(nextScrollThreshold(reached, 100), 90);
+  reached.add(90);
+  assert.equal(nextScrollThreshold(reached, 100), null);
+});
+
+test('sin ventana (Node) trackEvent no rompe ni publica nada', () => {
+  assert.equal(trackEvent('part_selected', {part_type: 'gpu'}), typeof window === 'undefined' ? false : trackEvent('part_selected', {part_type: 'gpu'}));
+  assert.equal(trackEvent('Nombre Inválido'), false);
+  assert.equal(trackEvent('x'), false);
+});
+
+test('portada y estáticas comparten el mismo contrato de consentimiento', async () => {
+  const [home, generator] = await Promise.all([read('public/index.html'), read('scripts/generate-static.mjs')]);
+  const consentSnippet = `gtag('consent','default',{ad_storage:pkAds?'granted':'denied',analytics_storage:pkAnalytics?'granted':'denied',ad_user_data:pkAds?'granted':'denied',ad_personalization:pkAds?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:pkPrefs?0:500})`;
+  assert.ok(generator.includes("pkPrefs={analytics:true,ads:true}") && generator.includes('JSON.parse(pkRaw)'),
+    'los defaults leen el formato granular y el heredado');
+  assert.ok(home.includes(consentSnippet), 'portada: snippet de consentimiento');
+  assert.ok(generator.includes(consentSnippet), 'estáticas: el mismo snippet (si cambia uno, cambia el otro)');
+  for (const [name, source] of [['portada', home], ['generador', generator]]) {
+    assert.ok(!source.includes('adsbygoogle.js'), name + ': sin AdSense directo');
+    assert.ok(source.includes('id="consent-banner"'), name + ': aviso de consentimiento');
+    assert.ok(source.includes('data-consent-choice="granted"') && source.includes('data-consent-choice="denied"'),
+      name + ': botones Aceptar/Rechazar');
+    assert.ok(source.includes('data-consent-configure') && source.includes('id="consent-config"'),
+      name + ': botón Configurar y panel granular');
+    assert.ok(source.includes('data-consent-analytics') && source.includes('data-consent-ads') && source.includes('data-consent-save'),
+      name + ': casillas de medición/publicidad y guardado');
+    assert.ok(source.includes('data-consent-reopen'), name + ': reapertura desde el pie');
+  }
+  const page = partPage(realProducts.find((p) => p.image?.medium) ?? realProducts[0], '3.24');
+  assert.ok(page.includes('<script type="module" src="/analytics.js?v=3.24"></script>'), 'la ficha carga analytics.js');
+  assert.ok(page.indexOf("gtag('consent','default'") < page.indexOf('googletagmanager.com/gtm.js'),
+    'la ficha también fija el consentimiento antes de GTM');
+  // Contexto de página en dataLayer antes de GTM (segmentación en GA4/GTM).
+  assert.ok(home.includes("dataLayer.push({page_type:'home',page_path:'/'})"), 'portada: page_type home y page_path limpio');
+  assert.ok(home.indexOf("page_type:'home'") < home.indexOf('googletagmanager.com/gtm.js'), 'portada: el contexto precede a GTM');
+  const part = realProducts.find((p) => p.image?.medium) ?? realProducts[0];
+  assert.ok(page.includes('"page_type":"part"') && page.includes('"part_id":"' + part.id + '"') && page.includes('"part_type":"' + part.type + '"'),
+    'ficha: page_type/part_id/part_type');
+  assert.ok(page.includes('"page_path":"/') && page.includes('/' + part.id + '/"'), 'ficha: page_path sin query ni hash');
+  const category = categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.24');
+  assert.ok(category.includes('"page_type":"category"') && category.includes('"part_type":"gpu"'), 'categoría: page_type/part_type');
+  const guide = guidePage(budgetGuides[0], realProducts, '3.24');
+  assert.ok(guide.includes('"page_type":"guide"') && guide.includes('"guide_slug":"' + budgetGuides[0].slug + '"')
+    && guide.includes('"page_path":"/guias/' + budgetGuides[0].slug + '/"'), 'guía: page_type/guide_slug/page_path');
+});
+
+test('la app solo publica los eventos acordados y sin datos personales', async () => {
+  const app = await read('public/app.js');
+  const names = [...app.matchAll(/trackEvent\('([a-z_]+)'/g)].map((m) => m[1]);
+  const expected = new Set([
+    'part_selected', 'part_removed', 'build_started_empty', 'build_preset_applied',
+    'build_saved', 'build_loaded_saved', 'build_exported', 'catalog_no_results', 'catalog_search',
+    'gaming_build_applied', 'upgrade_applied', 'benchmark_csv_exported',
+    'benchmarks_opened', 'upgrade_opened', 'compare_opened', 'part_compared',
+  ]);
+  for (const name of names) assert.ok(expected.has(name), 'evento no acordado: ' + name);
+  for (const name of expected) assert.ok(names.includes(name), 'falta el evento ' + name);
+  const trackLines = app.split('\n').filter((line) => line.includes('trackEvent('));
+  assert.ok(app.includes('seconds_since_load'), 'la primera pieza incluye el tiempo desde la carga');
+  for (const line of trackLines) {
+    assert.ok(!line.includes('amount'), 'sin importes en eventos: ' + line.trim());
+    assert.ok(!line.includes('search.value'), 'sin texto de búsqueda en eventos: ' + line.trim());
+    assert.ok(!line.includes('entry.name'), 'sin nombres de montajes en eventos: ' + line.trim());
+  }
+});
+
+test('impresión del aviso y navegación por anclas conocidas van a dataLayer', async () => {
+  const analytics = await read('public/analytics.js');
+  assert.ok(analytics.includes("trackEvent('consent_banner_shown', {source: 'banner'})"), 'denominador del consent rate');
+  assert.ok(analytics.includes("trackEvent('hash_navigation', {source: hash})"), 'evento de navegación por ancla');
+  assert.ok(analytics.includes("'gaming-cpu'") && analytics.includes("'real-builder'"), 'anclas conocidas cerradas');
+  assert.ok(analytics.includes('KNOWN_HASHES.has(hash)'), 'un hash arbitrario nunca se publica');
+  assert.ok(analytics.includes("trackEvent('session_start', {source: type})"), 'inicio de sesión con tipo de navegación');
+  assert.ok(analytics.includes('window.PiezaClaveAnalytics = Object.freeze('), 'handle de depuración para consola/Preview');
+});
+
+test('los enlaces de Amazon llevan el marcado de evento en la app y en las fichas', async () => {
+  const app = await read('public/app.js');
+  assert.ok(app.includes("link.dataset.analyticsEvent='amazon_click'"), 'app: amazon_click');
+  assert.ok(app.includes("link.dataset.linkKind=url.includes('/dp/')?'direct':'search'"), 'app: tipo de enlace');
+  const withAmazon = realProducts.find((p) => p.type === 'cpu');
+  const page = partPage(withAmazon, '3.24');
+  assert.ok(page.includes('data-analytics-event="amazon_click"'), 'ficha: amazon_click');
+  assert.ok(page.includes('data-part-id="' + withAmazon.id + '"'), 'ficha: identificador de la pieza');
+  // Ficha oficial: mismo marcado delegado, en la app (4 puntos) y en la ficha.
+  assert.ok((app.match(/analyticsEvent='official_click'/g) || []).length >= 4, 'app: official_click en catálogo, resumen, comparador y guardados');
+  assert.ok(page.includes('data-analytics-event="official_click"'), 'ficha: official_click');
+  assert.ok(page.includes('data-analytics-event="part_to_builder"'), 'ficha: clic hacia el configurador');
+});

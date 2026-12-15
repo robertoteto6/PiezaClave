@@ -1,5 +1,18 @@
 # Cambios de PiezaClave
 
+## v3.25 - 15 de diciembre de 2026
+
+- GTM con Consent Mode v2: defaults denegados antes del contenedor y aviso accesible «Aceptar todo / Rechazar» en la portada y las páginas estáticas, con reapertura desde «Privacidad y cookies» en el pie.
+- AdSense ya no se carga con script directo (duplicaba el tag del contenedor): carga solo desde GTM cuando hay consentimiento publicitario. La guía `docs/GTM.md` fija qué tags, triggers y consentimientos debe tener el contenedor.
+- Eventos mínimos del embudo en `dataLayer` (elegir/quitar pieza, empezar vacío, ejemplo, guardar/cargar, exportar en TXT/JSON/enlace, sin resultados, aplicar gaming/mejora y clic en Amazon), sin importes personales, texto de búsqueda ni nombres de montajes.
+- La exportación sin servidor sale sin GTM, sin aviso de consentimiento y sin cargar medición ni publicidad.
+- Contexto de página en `dataLayer` (`page_type` y, en fichas y categorías, la pieza o el tipo) antes del contenedor, para segmentar GA4 por plantilla sin tocar el código del contenedor más que crear las variables.
+- Medición de campo de Core Web Vitals (FCP, LCP, CLS e INP con su valoración oficial) y profundidad de scroll en guías y configurador, una vez por umbral; la primera pieza elegida incluye los segundos desde la carga.
+- El aviso de consentimiento suma «Configurar» con casillas independientes de medición y publicidad («Guardar mi elección»), guardado en JSON y compatible con la elección anterior; los errores JS se registran en `dataLayer` solo por clase, sin mensajes.
+- Afinado de medición: `wait_for_update` a 0 cuando ya hay elección guardada, evento de impresión del aviso para el consent rate, navegación por anclas propias conocidas, clics a la ficha oficial del fabricante y exportación CSV de benchmarks.
+- Búsqueda en el catálogo medida por longitud y resultados (sin el texto), clic desde la ficha hacia el configurador marcado, y `page_path` limpio en el contexto de página para que los enlaces compartidos no ensucien GA4.
+- Aperturas de benchmarks, «Mejorar mi PC» y comparador de fichas registradas solo al abrir, inicio de sesión con tipo de navegación y handle `window.PiezaClaveAnalytics` para depurar GTM en consola.
+
 ## v3.24 - 14 de diciembre de 2026
 
 - Sesión SEO: 11 guías nuevas (calidad precio, 1440p, streaming, montar y silencioso), portada con enlazado editorial, suelo de enlazado interno en las fichas, enlaces a benchmarks funcionales, CSS ligero para las páginas estáticas y corrección del EAN de las WD SN770M.

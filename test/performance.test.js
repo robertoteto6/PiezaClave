@@ -77,7 +77,11 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
     assert.ok(!html.includes('/style.css'), name + ': sin la hoja completa del configurador');
     assert.ok(!html.includes('/app.js'), name + ': sin JS de la app');
     assert.ok(html.includes('googletagmanager.com/gtm.js'), name + ': GTM sigue presente');
-    assert.ok(html.includes('<script async src="https://pagead2.googlesyndication.com/'), name + ': AdSense async sigue presente');
+    assert.ok(!html.includes('adsbygoogle.js'), name + ': sin AdSense directo (solo vía GTM con consentimiento)');
+    assert.ok(html.includes("gtag('consent','default'") && html.indexOf("gtag('consent','default'") < html.indexOf('googletagmanager.com/gtm.js'),
+      name + ': Consent Mode por defecto antes de GTM');
+    assert.ok(html.includes('<script type="module" src="/analytics.js'), name + ': módulo de consentimiento/analytics');
+    assert.ok(html.includes('id="consent-banner"') && html.includes('data-consent-reopen'), name + ': aviso y reapertura de consentimiento');
     const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1];
     assert.ok(!jsonLd.includes('\n'), name + ': JSON-LD compacto');
     assert.doesNotThrow(() => JSON.parse(jsonLd), name + ': JSON-LD parseable');
@@ -174,6 +178,8 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   assert.doesNotMatch(html, /rel="(?:preload|modulepreload|preconnect)"/);
   assert.ok(!html.includes('Módulos de datos de segundo nivel'), 'sin comentario huérfano de modulepreload');
   assert.ok(!html.includes('href="/favicon.svg'), 'sin favicon externo en la portátil');
+  assert.ok(!html.includes('googletagmanager.com'), 'sin GTM en la portátil');
+  assert.ok(!html.includes('<section class="consent-banner"'), 'sin aviso de consentimiento en la portátil');
   assert.ok(!html.includes('src="/logo.svg'), 'sin logo de cabecera externo en la portátil');
   assert.ok(!html.includes('src="/logo-wordmark.svg'), 'sin wordmark externo en la portátil');
   assert.ok(html.includes('data:image/svg+xml;base64,'), 'logo de cabecera incrustado en la portátil');

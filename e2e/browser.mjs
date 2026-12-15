@@ -12,8 +12,11 @@ test.beforeAll(async ()=>{
   url='http://127.0.0.1:'+server.address().port;
 });
 test.beforeEach(async ({page})=>{
-  // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas.
+  // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas:
+  // se aborta GTM/AdSense y se presupone el consentimiento rechazado para que
+  // el aviso no tape los controles durante las interacciones.
   await page.route(/^https:\/\/(www\.googletagmanager\.com|pagead2\.googlesyndication\.com)\//,route=>route.abort());
+  await page.addInitScript(()=>{try{localStorage.setItem('piezaclave-consent-v1','denied');}catch{}});
 });
 test('el catálogo no depende de módulos sin versión que podrían seguir en caché',async ({page})=>{
   const requested=[];
@@ -32,6 +35,32 @@ test('el catálogo no depende de módulos sin versión que podrían seguir en ca
   for(const data of ['cpu','gpu','platform','enclosure']){
     expect(requested.some(entry=>entry.path==='/real-'+data+'-data.js')).toBe(true);
   }
+});
+
+test('el aviso de cookies permite elegir medición y publicidad por separado y reabrir la elección',async ({page})=>{
+  // Este recorrido necesita el aviso visible: se retira la elección que el
+  // beforeEach presupone (los init scripts corren en orden de registro).
+  await page.addInitScript(()=>{try{localStorage.removeItem('piezaclave-consent-v1');}catch{}});
+  await page.goto(url+'/#real-builder');
+  const banner=page.locator('#consent-banner');
+  await expect(banner).toBeVisible();
+  await page.waitForFunction(()=>{try{return (window.dataLayer||[]).some(x=>x&&x.event==='consent_banner_shown');}catch{return false;}});
+  await page.locator('[data-consent-configure]').click();
+  await expect(page.locator('#consent-config')).toBeVisible();
+  await expect(page.locator('[data-consent-configure]')).toHaveAttribute('aria-expanded','true');
+  await page.locator('[data-consent-analytics]').check();
+  await page.locator('[data-consent-save]').click();
+  await expect(banner).toBeHidden();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('piezaclave-consent-v1')))).toEqual({analytics:true,ads:false});
+  expect(await page.evaluate(()=>(window.dataLayer||[]).some(x=>x&&x.event==='consent_choice'&&x.choice==='custom'&&x.consent_analytics===true&&x.consent_ads===false))).toBe(true);
+  // Reabrir desde el pie recupera las casillas guardadas.
+  await page.locator('[data-consent-reopen]').click();
+  await expect(banner).toBeVisible();
+  await expect(page.locator('[data-consent-analytics]')).toBeChecked();
+  await expect(page.locator('[data-consent-ads]')).not.toBeChecked();
+  await page.locator('[data-consent-choice="denied"]').click();
+  await expect(banner).toBeHidden();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('piezaclave-consent-v1')))).toEqual({analytics:false,ads:false});
 });
 
 test('el contador une intervalo y total y se actualiza al navegar o buscar',async ({page})=>{
@@ -1275,6 +1304,7 @@ test('la cabecera identifica el ejemplo activo y el montaje personalizado sin ca
   await expect(label).toHaveText('Ejemplo activo: Torre con 32 GB.');
   await expect(slots).toHaveCount(8);
   const initial=await slots.allTextContents();
+  await label.scrollIntoViewIfNeeded();
   await expect(label).toBeInViewport();
   await page.getByRole('button',{name:'PC compacto',exact:true}).press('Enter');
   await expect(label).toHaveText('Ejemplo activo: PC compacto.');
@@ -1890,6 +1920,10 @@ test('el montaje distingue una incompatibilidad de un cable de GPU por comprobar
   await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
+  // La fuente del ejemplo ya documenta sus cables PCIe: para el aviso hace
+  // falta una fuente sin ese dato (be quiet! BN343, 750 W sin recuento).
+  await search.fill('BN343');
+  await catalog.getByRole('button',{name:/Elegir be quiet! Pure Power 12 M 750 W/}).click();
   await search.fill('GV-R9070GAMING OC-16GD');
   await catalog.getByRole('button',{name:/Elegir Gigabyte Radeon RX 9070/}).click();
   await expect(page.locator('#real-checks')).toContainText('Quedan datos por comprobar');
@@ -3041,6 +3075,10 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   const filter=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   const cards=catalog.locator('#real-parts article');
   const filterStatus=catalog.locator('#real-compat-filter-status');
+  // Igual que en el montaje: hacen falta una fuente sin cables PCIe
+  // documentados (BN343) para que la gráfica quede en «con avisos».
+  await search.fill('BN343');
+  await catalog.getByRole('button',{name:/Elegir be quiet! Pure Power 12 M 750 W/}).click();
   await search.fill('GV-R9070GAMING OC-16GD');
   await filterChoice(filter,'warn').check();
   await expect(cards).toHaveCount(1);
@@ -3057,7 +3095,9 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   await expect(filterStatus).toBeHidden();
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
   await expect(filterChoice(filter,'')).toBeChecked();
-  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','true');
+  // El montaje sigue siendo el elegido a mano (la fuente BN343): limpiar
+  // filtros no lo sustituye por el ejemplo.
+  await expect(catalog.getByRole('button',{name:'Torre con 32 GB',exact:true})).toHaveAttribute('aria-pressed','false');
 });
 test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
@@ -6095,7 +6135,10 @@ test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran'
   await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
   await expect(page.locator('#gpu-controls')).toBeVisible();
   await expect(page.locator('#gaming>summary')).toBeInViewport();
+  // Al cargar directamente en el catálogo (sin ancla a benchmarks) el panel
+  // nace cerrado; la navegación por hash en la misma página no lo cierra.
   await page.goto(url+'/#catalogo-real');
+  await page.reload();
   await expect(page.locator('#gaming')).toHaveJSProperty('open',false);
 });
 

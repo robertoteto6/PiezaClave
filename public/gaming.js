@@ -1,7 +1,7 @@
-import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.24';
+import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.25';
 
-import {games} from './gaming-data.js?v=3.24';
-import {campaigns} from './gaming-campaigns.js?v=3.24';
+import {games} from './gaming-data.js?v=3.25';
+import {campaigns} from './gaming-campaigns.js?v=3.25';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 

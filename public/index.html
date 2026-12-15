@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Consent Mode v2: debe ejecutarse antes del snippet de GTM -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var pkPrefs=null;try{var pkRaw=localStorage.getItem('piezaclave-consent-v1');if(pkRaw==='granted')pkPrefs={analytics:true,ads:true};else if(pkRaw==='denied')pkPrefs={analytics:false,ads:false};else if(pkRaw)pkPrefs=JSON.parse(pkRaw);}catch(e){}var pkAnalytics=!!(pkPrefs&&pkPrefs.analytics===true);var pkAds=!!(pkPrefs&&pkPrefs.ads===true);gtag('consent','default',{ad_storage:pkAds?'granted':'denied',analytics_storage:pkAnalytics?'granted':'denied',ad_user_data:pkAds?'granted':'denied',ad_personalization:pkAds?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:pkPrefs?0:500});dataLayer.push({page_type:'home',page_path:'/'});</script>
+  <!-- /Consent Mode v2 -->
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -10,8 +13,6 @@
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-MR9J3LQ8');</script>
   <!-- End Google Tag Manager -->
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#06111d">
   <meta name="description" content="Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.">
   <link rel="canonical" href="https://piezaclavepc.es/">
@@ -67,21 +68,21 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/logo-fondo.svg" as="image" type="image/svg+xml" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.24">
+  <link rel="stylesheet" href="/style.css?v=3.25">
   <!-- Módulos de datos de segundo nivel: sin esto el navegador no los
        descubre hasta descargar y parsear app.js y sus imports directos.
        fetchpriority=low para no competir con el CSS, la fuente ni la
        imagen principal; la lista la contrasta test/performance.test.js
        contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-cpu-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-gpu-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-platform-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-enclosure-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/real-image-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/gaming-data.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/gaming-campaigns.js?v=3.24" fetchpriority="low">
-  <link rel="modulepreload" href="/price-data.js?v=3.24" fetchpriority="low">
-  <script type="module" src="/app.js?v=3.24"></script>
+  <link rel="modulepreload" href="/real-cpu-data.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/real-gpu-data.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/real-platform-data.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/real-enclosure-data.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/real-image-data.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/gaming-data.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/gaming-campaigns.js?v=3.25" fetchpriority="low">
+  <link rel="modulepreload" href="/price-data.js?v=3.25" fetchpriority="low">
+  <script type="module" src="/app.js?v=3.25"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -857,7 +858,20 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real2" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real2" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.24 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real2" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real2" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.25 · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es. Los enlaces «Ver en Amazon» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.</span></footer>
   </div>
+  <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
+    <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>
+    <div class="consent-actions">
+      <button type="button" class="button" data-consent-choice="granted">Aceptar todo</button>
+      <button type="button" class="button muted" data-consent-choice="denied">Rechazar</button>
+      <button type="button" class="button muted" data-consent-configure aria-expanded="false" aria-controls="consent-config">Configurar</button>
+    </div>
+    <div class="consent-config" id="consent-config" hidden>
+      <label class="consent-option"><input type="checkbox" data-consent-analytics><span><strong>Medición de uso.</strong> Nos ayuda a entender qué partes del configurador se usan.</span></label>
+      <label class="consent-option"><input type="checkbox" data-consent-ads><span><strong>Publicidad.</strong> Permite mostrar anuncios personalizados.</span></label>
+      <div class="consent-actions"><button type="button" class="button" data-consent-save>Guardar mi elección</button></div>
+    </div>
+  </section>
 </body>
 </html>
