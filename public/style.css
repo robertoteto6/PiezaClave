@@ -1838,6 +1838,7 @@ body:has(.home-masthead){
   white-space:nowrap;
 }
 .real-quick-chip-clear{
+  position:relative;
   display:inline-grid;
   place-items:center;
   flex:none;
@@ -1849,6 +1850,11 @@ body:has(.home-masthead){
   background:rgba(255,255,255,.1);
   color:currentColor;
   transition:background .15s,color .15s;
+}
+.real-quick-chip-clear::after{
+  content:"";
+  position:absolute;
+  inset:-9px;
 }
 .real-quick-chip-clear:hover,.real-quick-chip-clear:focus-visible{
   background:rgba(255,255,255,.22);
@@ -1907,6 +1913,25 @@ body:has(.home-masthead){
 .home-header-search .real-quick-item:hover{
   border-color:#35506c;
   background:#131f2e;
+}
+.home-header-search .real-quick-thumb{
+  background:#16212e;
+  border:1px solid #243446;
+  opacity:.35;
+  transition:opacity .16s,background .16s,border-color .16s;
+}
+.home-header-search .real-quick-thumb[data-loaded="1"]{
+  background:#f2f6fa;
+  border-color:transparent;
+  opacity:1;
+}
+.home-header-search .real-quick-info .real-price-state{
+  margin-top:2px;
+  font-size:.76rem;
+  font-variant-numeric:tabular-nums;
+}
+.home-header-search .real-quick-info .real-price-state:is([data-price-state="one"],[data-price-state="compared"],[data-price-state="tie"]){
+  color:#ffad72;
 }
 .home-header-search .real-quick-actions .button:not(.muted){
   background:linear-gradient(135deg,var(--brand-cyan),var(--brand-blue));
@@ -2177,25 +2202,6 @@ body:has(.home-masthead){
   background:#162331;
   color:#5ce2ff;
 }
-
-.home-masthead+main .real-quick-search{margin:2px 0 14px}
-.home-masthead+main .real-quick-search-field{
-  min-height:48px;
-  padding:0 14px;
-  border:1px solid #253444;
-  border-radius:12px;
-  background:#0a1017;
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.32);
-  transition:border-color .16s,box-shadow .16s,background .16s;
-}
-.home-masthead+main .real-quick-search-field:focus-within{
-  border-color:var(--brand-blue);
-  background:#0d141e;
-  box-shadow:0 0 0 3px rgba(0,176,255,.16),inset 0 1px 3px rgba(0,0,0,.22);
-}
-.home-masthead+main .real-quick-search-field:focus-within svg{color:#4ce2ff}
-.home-masthead+main .real-quick-search-field input{font-size:.94rem}
-.home-masthead+main .real-quick-search-field input::placeholder{color:#8196ab}
 
 /* Tarjetas de las 8 piezas: superficie refinada, paleta de marca y jerarquía escaneable */
 .home-masthead+main .real-build-slots{gap:12px;margin-bottom:14px}
