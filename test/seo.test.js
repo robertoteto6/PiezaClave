@@ -11,15 +11,33 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   const markup = await read('public/index.html');
   const description = markup.match(/<meta name="description" content="([^"]+)">/)?.[1];
   assert.ok(description, 'meta description');
-  assert.ok(description.length >= 120 && description.length <= 160, 'descripción entre 120 y 160 caracteres');
+  assert.ok(description.length >= 120 && description.length <= 155, 'descripción entre 120 y 155 caracteres, sin truncar');
   assert.ok(markup.includes(`<link rel="canonical" href="${site}/">`), 'canonical');
   assert.ok(markup.includes('<meta property="og:title"'), 'Open Graph');
   assert.ok(markup.includes('<meta name="twitter:card" content="summary">'), 'Twitter Card');
+  const title = markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
+  assert.ok(title.length <= 65, 'título sin truncar en resultados: ' + title.length);
+  assert.ok(title.startsWith('Configurador de PC gaming'), 'la búsqueda principal abre el título');
+  assert.ok(markup.includes(`<meta property="og:title" content="${title}">`), 'og:title = título');
+  assert.ok(markup.includes(`<meta name="twitter:title" content="${title}">`), 'twitter:title = título');
+  assert.ok(markup.includes(`<meta property="og:description" content="${description}">`), 'og:description = meta');
   const jsonLd = JSON.parse(markup.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)?.[1] ?? 'null');
-  assert.equal(jsonLd['@type'], 'WebApplication');
-  assert.equal(jsonLd.name, 'PiezaClave');
-  assert.equal(jsonLd.url, site + '/');
-  assert.equal(jsonLd.inLanguage, 'es');
+  const graph = jsonLd['@graph'];
+  assert.ok(Array.isArray(graph), 'JSON-LD con @graph');
+  const byType = Object.fromEntries(graph.map((node) => [node['@type'], node]));
+  for (const type of ['Organization', 'WebSite', 'WebApplication']) {
+    assert.ok(byType[type], type + ' presente');
+    assert.equal(byType[type].name, 'PiezaClave', type);
+    assert.equal(byType[type].url, site + '/', type);
+  }
+  assert.equal(byType.WebSite.publisher['@id'], byType.Organization['@id']);
+  assert.equal(byType.WebApplication.isPartOf['@id'], byType.WebSite['@id']);
+  assert.equal(byType.WebApplication.publisher['@id'], byType.Organization['@id']);
+  assert.equal(byType.Organization.logo, site + '/favicon.svg');
+  assert.equal(byType.WebApplication.inLanguage, 'es-ES');
+  assert.equal(byType.WebApplication.description, description, 'la descripción estructurada es la visible en la meta');
+  assert.ok(!JSON.stringify(jsonLd).includes('SearchAction'), 'sin SearchAction: el buscador del catálogo no tiene URL de búsqueda');
+  assert.ok(!JSON.stringify(jsonLd).includes('offers'), 'sin ofertas ni precios en datos estructurados');
 });
 
 test('la portada lleva el snippet de Google Tag Manager con el contenedor del sitio', async () => {
@@ -38,10 +56,17 @@ test('la portada lleva el script de Google AdSense con el ID de editor del sitio
 
 test('la portada enlaza el favicon como archivo real', async () => {
   const markup = await read('public/index.html');
-  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), 'favicon como archivo');
+  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real2">'), 'favicon como archivo');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
   const favicon = await read('public/favicon.svg');
-  assert.ok(favicon.includes("M12 3 21 8v8l-9 5-9-5V8z"), 'favicon con la marca del sitio');
+  assert.ok(favicon.includes('data:image/webp;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC sin fondo');
+  const logo = await read('public/logo.svg');
+  assert.ok(logo.includes('data:image/webp;base64,') && !logo.includes('M12 3 21 8'), 'logo con el monograma PC sin fondo');
+  const wordmark = await read('public/logo-wordmark.svg');
+  assert.ok(wordmark.includes('data:image/webp;base64,'), 'wordmark sin fondo');
+  assert.ok(markup.includes('/logo.svg?v=real2'), 'monograma real en cabecera');
+  assert.ok(markup.includes('/logo-wordmark.svg?v=real2'), 'wordmark real en cabecera');
+  assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
 });
 
 test('los recursos de marca y la página 404 se sirven con su tipo de contenido', async () => {
@@ -49,7 +74,7 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
     for (const [path, type] of [
-      ['/favicon.svg', 'image/svg+xml'], ['/404.html', 'text/html'],
+      ['/favicon.svg', 'image/svg+xml'], ['/logo.svg', 'image/svg+xml'], ['/logo-wordmark.svg', 'image/svg+xml'], ['/og-piezaclave.svg', 'image/svg+xml'], ['/404.html', 'text/html'],
     ]) {
       const res = await fetch(base + path);
       assert.equal(res.status, 200, path);
@@ -97,7 +122,7 @@ test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', as
 });
 
 test('las páginas estáticas generadas se sirven y las rutas heredadas redirigen', async () => {
-  const {generateStatic, legacyFeaturedIds, budgetGuides, gpuComparisons} = await import('../scripts/generate-static.mjs');
+  const {generateStatic, legacyFeaturedIds, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons} = await import('../scripts/generate-static.mjs');
   const {realProducts} = await import('../public/real-catalog.js');
   const {partPagePath} = await import('../public/builder-common.js');
   const {mkdtemp, readFile} = await import('node:fs/promises');
@@ -114,7 +139,46 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const serverSource = await read('server.mjs');
   assert.match(serverSource, /\|guias\|comparativas\)/, 'server.mjs reconoce las rutas estáticas /guias/ y /comparativas/');
+});
+
+test('la portada explica el configurador en texto visible y enlaza categorías, guías y benchmarks', async () => {
+  const markup = await read('public/index.html');
+  assert.equal(markup.match(/<h1[\s>]/g).length, 1, 'un solo h1');
+  const visible = markup.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+  for (const phrase of [
+    'Configurador de PC gaming',
+    'Compara procesador, tarjeta gráfica, placa base y memoria RAM con fichas de datos oficiales',
+    'Configura tu PC gaming pieza a pieza',
+    'sin publicar precios ni disponibilidad de tienda',
+  ]) assert.ok(visible.includes(phrase), 'texto visible: ' + phrase);
+  const section = markup.match(/<section class="home-seo"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(section, 'sección editorial de portada');
+  for (const href of [
+    '#real-builder', '/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/',
+    '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/',
+    '/guias/pc-gaming-800-euros/', '/guias/pc-gaming-1000-euros/', '/guias/pc-gaming-1500-euros/',
+    '/guias/pc-gaming-1440p/', '/guias/pc-streaming-gaming/', '/guias/pc-gaming-silencioso/',
+    '/guias/como-montar-un-pc-paso-a-paso/', '#gaming',
+  ]) assert.ok(section.includes(`href="${href}"`), 'enlace interno ' + href);
+  // Las anclas enlazadas existen en la propia portada y no se enlaza a rutas
+  // de trabajos aún no publicados en esta base.
+  for (const id of ['real-builder', 'catalogo-real', 'gaming']) {
+    assert.ok(markup.includes(`id="${id}"`), 'ancla real #' + id);
+  }
+  assert.ok(markup.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
+  assert.ok(!/pc-gaming-(600|2000)-euros/.test(markup), 'sin enlaces a guías sin publicar');
+  const nav = markup.match(/<nav class="category-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.ok(nav.includes('<a href="#gaming">Benchmarks de gaming</a>'), 'benchmarks en la nav inferior');
+});
+
+test('la página 404 sigue sin indexar y enlaza al configurador, categorías y guías', async () => {
+  const markup = await read('public/404.html');
+  assert.ok(markup.includes('<meta name="robots" content="noindex">'), 'noindex');
+  assert.equal(markup.match(/<h1[\s>]/g).length, 1, 'un solo h1');
+  for (const href of ['/', '/#real-builder', '/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/guias/']) {
+    assert.ok(markup.includes(`href="${href}"`), 'enlace 404 ' + href);
+  }
 });
