@@ -12,7 +12,7 @@ Son cifras de fichas de tienda, no de componentes distintos. En ambas muestras s
 ## Ejecutar una revisión privada
 
 1. Guarda una o varias páginas JSON autorizadas del mismo feed en `local-data/`, en orden y sin repetir páginas. Guarda el token en un gestor de secretos: **no lo incluyas** en archivos, comandos compartidos, logs ni en el sitio. El identificador web de publisher no es el token.
-2. Ejecuta `node scripts/tradedoubler-catalog-preview.mjs pcbox ID_WEB local-data/pcbox-p1.json` (o `beep`). El informe se escribe en `local-data/tradedoubler-<comercio>-para-revisar.json`; no se sobrescribe y Git lo ignora. Una muestra se identifica como incompleta.
+2. Ejecuta `node scripts/tradedoubler-catalog-preview.mjs pcbox ID_WEB local-data/pcbox-p1.json` (o `beep`). El informe se escribe en `local-data/tradedoubler-<lote>.json`; el CLI entrega el nombre exacto. No se sobrescribe y Git lo ignora. Una muestra se identifica como incompleta.
 3. Revisa las coincidencias por referencia exacta o GTIN más referencia. Variantes ambiguas o referencias contradictorias no se unen. Los candidatos a nuevas fichas requieren ficha oficial del fabricante antes de añadirse; ni títulos de tienda ni categorías alimentan las reglas de compatibilidad.
 4. Las fotos asociadas a un GTIN exacto se anotan como candidatas, no se descargan ni se publican automáticamente. Se mantienen las fotos ya documentadas de Icecat. Comprueba las condiciones de reutilización de cada origen antes de mostrar fotos de tienda.
 5. Cada observación separa el enlace directo y el afiliado validado, precio, stock, porte y fecha. El CLI deja IVA y ámbito del envío por comprobar y no activa la publicación. Antes de publicar comprueba varias fichas de cada fuente, IVA, destinos de envío y caducidad; adapta la salida pública al formato exacto del enlace de seguimiento, sin permitir consultas genéricas ni URLs que contengan credenciales.
@@ -38,7 +38,7 @@ Para reproducir el análisis con los archivos autorizados y el total actual del 
 ```sh
 node scripts/tradedoubler-catalog-preview.mjs pcbox ID_WEB --unlimited TOTAL_PCBOX local-data/pcbox-unlimited.json
 node scripts/tradedoubler-catalog-preview.mjs beep ID_WEB --unlimited TOTAL_BEEP local-data/beep-unlimited.json
-node scripts/tradedoubler-catalog-preview.mjs --report local-data/tradedoubler-pcbox-para-revisar.json local-data/tradedoubler-beep-para-revisar.json
+node scripts/tradedoubler-catalog-preview.mjs --report local-data/LOTE_PCBOX.json local-data/LOTE_BEEP.json
 ```
 
 El informe agregado se puede revisar sin compartir URLs con seguimiento, precios, catálogos brutos ni claves. Cualquier recuento nuevo se obtiene de las descargas del día; no se reutilizan estos totales como configuración.
@@ -82,3 +82,34 @@ El comparador sigue sin ofertas nuevas en \`public/price-data.js\`. Los datos br
 La comprobación privada de checkout exige ahora \`evidenceKind: "final-checkout-quote"\`, \`deliveryMethod: "standard-home"\`, un \`postcode\` peninsular de prueba, \`peninsulaTermsConfirmed: true\` y \`checkoutTotalCents\` coherente con producto y envío. Un resumen de carrito anterior a seleccionar el destino no cuenta. Un conflicto con el porte del feed se identifica por separado y bloquea la fila. No se guardan direcciones ni datos de pago.
 
 Reejecutados los mismos 51.681 registros: **251** fichas enlazadas (**250** PCBox, **246** Beep), **245** comparables antes de pruebas de checkout (**221** con el mismo total), **1.656** candidatas de ficha y **117** de foto. Frente al lote anterior: +3 fichas nuevas, +2 cruces netos tras apartar la MSI, 0 fotos reutilizadas y 0 ofertas listas para publicación.
+
+
+## Trazabilidad de las comprobaciones
+
+Para revisar ofertas, proporciona un lote completo y vigente de cada tienda, generado por el importador en formato actual. Un lote ausente, parcial, duplicado o con el identificador de otro feed invalida el conjunto; no se usa el lote sano para simular una comparación de las dos tiendas. Conserva el lote anterior y su archivo fuente para recuperación. El identificador y la huella SHA-256 se usan para enlazar el lote y la comprobación, no como firma de autenticidad.
+
+Además de los campos de checkout descritos arriba, cada comprobación privada debe incluir:
+
+- `batchId` y `inputSha256` copiados del lote completo correspondiente; la comprobación se toma después de generar ese lote.
+- `retailerMpn` y `gtin` observados para la variante en checkout. Si el feed no informa GTIN, solo se permite `gtin: null` y un MPN exacto; con GTIN en el feed, debe verificarse y coincidir, incluidos los equivalentes GS1 con relleno de ceros.
+- Evidencia para **una sola unidad nueva y en stock** a domicilio. No uses un precio anunciado para «desde», un resumen sin destino, ni una equivalencia de catálogo para rellenar una referencia de tienda.
+
+Las ofertas repetidas para un mismo SKU y los distintos SKUs comparables de una misma tienda que apuntan a la misma ficha no se eligen por precio: quedan fuera hasta aclarar cuál representa la variante. La salida del CLI distingue falta de prueba, prueba duplicada, variante incorrecta, caducidad e importes contradictorios; solo imprime los recuentos, no las evidencias, enlaces ni códigos postales. Este paso **no activa la publicación**.
+
+## Ampliación y auditoría de la misma descarga
+
+| Indicador | Revisión previa | Esta revisión |
+|---|---:|---:|
+| Registros procesados PCBox / Beep | 25.915 / 25.766 | 25.915 / 25.766 |
+| Fichas coincidentes PCBox / Beep | 250 / 246 | 252 / 248 |
+| Fichas coincidentes únicas | 251 | 253 |
+| Fichas con dos ofertas en stock y porte informado en feed | 245 | 247 |
+| De las anteriores, con el mismo total informado | 221 | 222 |
+| Candidatas nuevas sin validar fabricante/variante | 1.656 | 1.654 |
+| Fotos incorporadas / candidatas exactas | 0 / 117 | 0 / 119 |
+| Ofertas aptas para revisión de publicación | 0 | 0 |
+
+- [ASUS TUF GAMING B850M-PLUS II, especificación oficial](https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b850m-plus-ii/techspec/): AM5, DDR5, micro-ATX y tres M.2 PCIe; uno acepta 2242/2260, los tres aceptan 2280. El configurador solo selecciona una unidad; no presupone tres ranuras aptas para un formato corto. [ASUS España confirma MPN 90MB1MT0-M0EAY0 y GTIN 4711636181853](https://estore.asus.com/es/90mb1mt0-m0eay0-tuf-gaming-b850m-plus-ii.html). No se une a la variante Wi-Fi ni a la versión que no dice II.
+- [Sparkle Intel Arc A380 ELF 6 GB, ficha oficial](https://www.sparkle.com.tw/files/20240202124124576.pdf#page=1): SKU SA380E-6G, GTIN 4711342290139, 75 W, 152,6 mm. [La referencia de distribución 1A1-S00394100G](https://www.infortisa.com/producto/sparkle-vga-intel-arc-a380-elf-ed-6g-ddr6-single-f271224125503/) solo se acepta si la oferta declara ese mismo GTIN exacto. No se une a Arc A380 GENIE ni a modelos de otras marcas.
+- El simulacro de publicación dejó 500 ofertas sin prueba individual de checkout (252 PCBox y 248 Beep). Esta es una barrera independiente de los descartes del importador. PCBox/Beep: 35/31 GTIN inválidos; 202/203 discrepancias GTIN–MPN; 10/10 conflictos; 1/1 referencia de tienda ambigua de la MSI; 1/1 caso adicional de variante ambigua; 9/9 categorías no compatibles; 23.765/23.626 fuera del catálogo; 1.640/1.637 registros candidatos.
+- Para fotografías compatibles con la licencia abierta ya existente, `node scripts/update-icecat-images.mjs --id asus-tuf-b850m-plus-ii` revisa una ficha exacta sin escribir. Se exige confirmación del GTIN, de la marca y del MPN si Icecat lo indica. La actualización general añade sin reemplazar las fotos ya validadas; los fallos de red no borran entradas. No se publicaron fotos ni se atribuyeron derechos a imágenes de los comercios.

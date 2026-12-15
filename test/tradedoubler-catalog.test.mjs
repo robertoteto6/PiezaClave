@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {previewTradeDoubler,normalizeGtin,tdStores} from '../lib/tradedoubler-catalog.mjs';
 import {realChecks,realPresets,realProducts} from '../public/real-catalog.js';
 import {comparePilot} from '../lib/price-pilot.mjs';
+import {prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 
 const asOf='2026-12-15T17:00:00.000Z', modified=Date.parse('2026-12-15T10:00:00.000Z');
 const publisherId='1000000'; // Synthetic affiliate identifier.
@@ -174,32 +175,87 @@ test('catalogued B760-P II was only added once and flags AM5, DDR4 and a small c
   assert.ok(!good.issues.some(x=>/zócalo|memoria|interfaz de este SSD/.test(x)));
   assert.ok(realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board,ssd:'intenso-top-m2-sata-256gb'}).issues.some(x=>x.includes('no admite una unidad SATA M.2')));
 });
-test('publication stays opt-in and requires a fresh exact checkout confirmation',async()=>{
-  const {prepareTradeDoublerSnapshot}=await import('../lib/tradedoubler-publication.mjs');
-  const {pricesFor}=await import('../public/price-view.js');
-  const batch=run(), o=batch.observations[0];
-  const proof={merchantId:'pcbox',providerOfferId:o.providerOfferId,checkedAt:asOf,
+function sealedBatch(store,asOf='2026-12-15T16:30:00.000Z'){
+  const inputSha256=(store==='pcbox'?'1':'2').repeat(64);
+  return {...run(make(store),store,{asOf}),inputSha256,
+    batchId:tradeDoublerBatchId(store,asOf,inputSha256)};
+}
+function exampleProof(batch){
+  const o=batch.observations[0];
+  return {merchantId:'pcbox',providerOfferId:o.providerOfferId,checkedAt:asOf,
+    batchId:batch.batchId,inputSha256:batch.inputSha256,
+    retailerMpn:o.retailerMpn,gtin:'4034303025886',
     landingUrl:o.url,productId:part.id,brand:part.brand,reference:part.reference,vatIncluded:true,
     standardSingleItemDelivery:true,noMandatorySurcharge:true,zone:'ES-PENINSULA',currency:'EUR',
     stock:'in-stock',condition:'new',priceCents:4800,shippingCents:390,checkoutTotalCents:5190,
     evidenceKind:'final-checkout-quote',deliveryMethod:'standard-home',postcode:'28001',peninsulaTermsConfirmed:true};
-  const opts={parts:realProducts,publisherId,asOf,approvals:[proof]};
-  assert.equal(prepareTradeDoublerSnapshot([batch],opts).status,'publication-disabled');
-  const ready={...opts,enabled:true};
-  const rows=prepareTradeDoublerSnapshot([batch],ready).rows;
+}
+test('publication stays opt-in and requires a fresh exact checkout confirmation',async()=>{
+  const {pricesFor}=await import('../public/price-view.js');
+  const batch=sealedBatch('pcbox'), beep=sealedBatch('beep');
+  const proof=exampleProof(batch);
+  const review=(approvals,extra={})=>prepareTradeDoublerSnapshot([batch,beep],
+    {parts:realProducts,publisherId,asOf,approvals,enabled:true,...extra});
+  assert.equal(review([proof],{enabled:false}).status,'publication-disabled');
+  const {rows,rejections}=review([proof]);
   assert.equal(rows[0].merchantGroup,'ticnova');
   assert.equal(pricesFor(part,rows,Date.parse(asOf)).ranked[0].total,5190);
-  for(const key of ['vatIncluded','noMandatorySurcharge','standardSingleItemDelivery']){
-    assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,approvals:[{...proof,[key]:false}]}).rows.length,0);
+  assert.deepEqual(rejections,{'missing-checkout-proof':1});
+  assert.equal(Object.hasOwn(rows[0],'postcode'),false);
+  assert.equal(Object.hasOwn(rows[0],'inputSha256'),false);
+  for(const field of ['vatIncluded','noMandatorySurcharge','standardSingleItemDelivery']){
+    assert.equal(review([{...proof,[field]:false}]).rejections['checkout-offer-not-comparable'],1);
   }
   for(const change of [{shippingCents:0},{priceCents:4799},{condition:'refurbished'},{stock:'out-of-stock'},{zone:'ES-CANARIAS'}]){
-    assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,approvals:[{...proof,...change}]}).rows.length,0);
+    assert.equal(review([{...proof,...change}]).rows.length,0);
   }
-  assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,asOf:'2026-12-15T23:00:00.000Z'}).rows.length,0);
-  assert.equal(prepareTradeDoublerSnapshot([{...batch,complete:false}],ready).rows.length,0);
-  assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,approvals:[proof,proof]}).rows.length,0);
-  o.affiliateUrl+='&token=not-real';
-  assert.equal(prepareTradeDoublerSnapshot([batch],ready).rows.length,0);
+  assert.equal(review([proof],{asOf:'2026-12-15T23:00:00.000Z'}).rejections['invalid-or-stale-proof-time'],1);
+  assert.equal(review([proof,proof]).rejections['duplicate-checkout-proof'],1);
+  batch.observations[0].affiliateUrl+='&token=not-real';
+  assert.equal(review([proof]).rejections['invalid-affiliate-link'],1);
+});
+test('both complete batches must have correct feed, clock and source fingerprint metadata',()=>{
+  const batch=sealedBatch('pcbox'), beep=sealedBatch('beep');
+  const opts={parts:realProducts,publisherId,asOf,approvals:[exampleProof(batch)],enabled:true};
+  const failures=[
+    [[batch],'missing-merchant-batch'],
+    [[batch,batch],'ambiguous-batch-selection'],
+    [[batch,{...beep,store:'unknown'}],'invalid-batch-selection'],
+    [[batch,{...beep,complete:false}],'incomplete-batch'],
+    [[batch,{...beep,feedId:batch.feedId}],'invalid-batch-provenance'],
+    [[{...batch,inputSha256:'nope'},beep],'invalid-batch-provenance'],
+    [[{...batch,asOf:'2026-12-15T17:00:01.000Z'},beep],'invalid-batch-time']
+  ];
+  for(const [batches,status] of failures){
+    const checked=prepareTradeDoublerSnapshot(batches,opts);
+    assert.deepEqual([checked.status,checked.rows.length],[status,0]);
+  }
+  assert.equal(prepareTradeDoublerSnapshot([batch,beep],{...opts,asOf:'2026-12-17T05:30:00.000Z'}).status,'stale-batch');
+});
+test('checkout cannot be reused from another batch or claimed for a different exact MPN or GTIN',()=>{
+  const batch=sealedBatch('pcbox'), beep=sealedBatch('beep'), proof=exampleProof(batch);
+  const checked=(b,p)=>prepareTradeDoublerSnapshot([b,beep],{parts:realProducts,publisherId,asOf,approvals:[p],enabled:true});
+  for(const change of [{batchId:beep.batchId},{inputSha256:beep.inputSha256}]){
+    assert.equal(checked(batch,{...proof,...change}).rejections['proof-batch-mismatch'],1);
+  }
+  assert.equal(checked(sealedBatch('pcbox','2026-12-15T16:40:00.000Z'),proof).rejections['proof-batch-mismatch'],1);
+  assert.equal(checked(batch,{...proof,checkedAt:'2026-12-15T16:29:59.999Z'}).rejections['invalid-or-stale-proof-time'],1);
+  for(const change of [{retailerMpn:'3832440-B'},{gtin:'4034303025887'},{gtin:null}]){
+    assert.equal(checked(batch,{...proof,...change}).rejections['checkout-variant-mismatch'],1);
+  }
+  assert.equal(checked(batch,{...proof,gtin:'04034303025886'}).rows.length,1);
+});
+test('duplicate offers and competing new SKUs at a single merchant are quarantined',()=>{
+  const batch=sealedBatch('pcbox'), beep=sealedBatch('beep'), proof=exampleProof(batch);
+  const opts={parts:realProducts,publisherId,asOf,approvals:[proof],enabled:true};
+  const o=batch.observations[0], verify=other=>prepareTradeDoublerSnapshot([
+    {...batch,total:2,scanned:2,observations:[o,other]},beep
+  ],opts);
+  assert.equal(verify({...o}).rejections['duplicate-feed-offer'],1);
+  const competing={...o,providerOfferId:o.providerOfferId.replace('sample1','sample2'),
+    affiliateUrl:o.affiliateUrl.replace('-sample1)','-sample2)')};
+  assert.equal(verify(competing).rejections['multiple-merchant-skus'],2);
+  assert.equal(verify({...competing,stock:'out-of-stock'}).rows.length,1);
 });
 test('a malformed secondary shipping field does not silently disappear',()=>{
   const p=make();
@@ -237,4 +293,30 @@ test('new graphics, motherboard and desktop RAM preserve exact compatibility dis
   const check=realChecks({...realPresets.am4,board:a.id,ram:k.id,ssd:'intenso-top-m2-sata-256gb'});
   assert.ok(!check.issues.some(x=>/memoria no coincide|no admite una unidad SATA M.2/.test(x)));
   assert.ok(realChecks({...realPresets.am5,board:a.id}).issues.some(x=>/zócalo/.test(x)));
+});
+test('distribution reference for Arc A380 ELF resolves only with manufacturer EAN',()=>{
+  const p=make(), row=p.products[0];
+  row.categories[0].name='Componentes de ordenador > Tarjetas gráficas';
+  row.brand='SPARKLE';
+  row.identifiers.mpn='1A1-S00394100G';
+  row.fields[0]=f('gtin','4711342290139');
+  assert.equal(run(p).observations[0].productId,'sparkle-arc-a380-elf');
+  assert.equal(run(p).observations[0].retailerMpn,'1A1-S00394100G');
+  row.fields[0]=f('gtin','4034303025886');
+  assert.equal(run(p).rejected['identity-conflict'],1);
+  row.fields.shift();
+  assert.equal(run(p).rejected['alias-requires-exact-gtin'],1);
+  row.identifiers.mpn='SA380E-6G';
+  assert.equal(run(p).observations[0].match,'brand+mpn');
+});
+test('exact new ASUS board and Sparkle graphics retain distinct compatibility',()=>{
+  const board='asus-tuf-b850m-plus-ii', gpu='sparkle-arc-a380-elf';
+  assert.equal(realProducts.filter(p=>p.id===board).length,1);
+  assert.equal(realProducts.filter(p=>p.id===gpu).length,1);
+  assert.equal(realProducts.find(p=>p.id===gpu).spec.connector,'none');
+  const ok=realChecks({...realPresets.am5,board,gpu});
+  assert.equal(ok.issues.length,0);
+  assert.ok(realChecks({...realPresets.am4,board,gpu,ssd:'intenso-top-m2-sata-256gb'}).issues
+    .some(x=>x.includes('no admite una unidad SATA M.2')));
+  assert.ok(realChecks({...realPresets.am4,board,gpu}).issues.some(x=>x.includes('zócalos distintos')));
 });

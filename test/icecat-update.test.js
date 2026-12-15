@@ -8,7 +8,7 @@ const part = {id: 'asus-5060-dual-oc', brand: 'ASUS', ean: '4711636057899'};
 const apiOk = {
   msg: 'OK',
   data: {
-    GeneralInfo: {Brand: 'ASUS', Title: 'ASUS Dual RTX 5060'},
+    GeneralInfo: {Brand: 'ASUS', GTIN: [part.ean], Title: 'ASUS Dual RTX 5060'},
     Image: {
       HighPic: 'https://images.icecat.biz/img/gallery/f0aaa94c64240f81463e925b86eaa3cd9a7742b3.jpg',
       LowPic: 'https://images.icecat.biz/img/gallery_lows/dc18524ba8ac35135b8c2504c9c2c9a86e1e10ce.jpg',
@@ -83,3 +83,4 @@ test('parseArgs entiende --dry-run, --check y --limit', () => {
   assert.deepEqual(parseArgs(['--check', '--limit', '5']), {dryRun: false, check: true, limit: 5});
   assert.throws(() => parseArgs(['--inventado']));
 });
+

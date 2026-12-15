@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readText} from '../lib/read-price-input.mjs';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
-import {prepareTradeDoublerSnapshot} from '../lib/tradedoubler-publication.mjs';
+import {prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {summarizeTradeDoubler} from '../lib/tradedoubler-coverage.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
@@ -28,7 +28,7 @@ async function main(){
     const approvals=args[2]?safeJson(await readLocal(args[2],8*1024*1024),'Las comprobaciones'):[];
     const review=prepareTradeDoublerSnapshot(batches,{parts:realProducts,publisherId,
       asOf:new Date().toISOString(),approvals,enabled:true});
-    console.log(JSON.stringify({status:review.status,ofertasAptasParaRevision:review.rows.length,descartesCotizacion:review.quoteRejections??{},publicadas:0},null,2));
+    console.log(JSON.stringify({status:review.status,ofertasAptasParaRevision:review.rows.length,descartesVerificacion:review.rejections,descartesCotizacion:review.quoteRejections,publicadas:0},null,2));
     return;
   }
   if(store==='--report'){
@@ -76,7 +76,7 @@ async function main(){
   if(whole)pages=splitUnlimitedFeed(pages[0],expected);
   const result=previewTradeDoubler(pages,{store,publisherId,parts:realProducts,asOf:new Date().toISOString()});
   result.inputSha256=hash.digest('hex');
-  result.batchId=store+'-'+result.asOf.replace(/[:.]/g,'-')+'-'+result.inputSha256.slice(0,12);
+  result.batchId=tradeDoublerBatchId(store,result.asOf,result.inputSha256);
   const output='tradedoubler-'+result.batchId+'.json';
   const temp=join(root,'.td-'+randomUUID()+'.tmp');
   await writeFile(temp,JSON.stringify(result,null,2)+'\n',{flag:'wx',mode:0o600});

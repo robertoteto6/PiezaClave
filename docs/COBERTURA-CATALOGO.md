@@ -11,8 +11,8 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 603 | 423 | 180 | 194 | 202 | 207 | 0 | AMD, Intel |
-| Tarjetas gráficas | 1285 | 1196 | 89 | 40 | 103 | 1095 | 47 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
-| Placas base | 460 | 457 | 3 | 25 | 63 | 295 | 77 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
+| Tarjetas gráficas | 1286 | 1197 | 89 | 40 | 103 | 1095 | 48 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
+| Placas base | 461 | 458 | 3 | 25 | 63 | 295 | 78 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
 | Memoria RAM | 580 | 580 | 0 | 4 | 1 | 11 | 564 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 533 | 533 | 0 | 52 | 140 | 265 | 76 | ADATA, Corsair, Crucial, Gigabyte, Intenso, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 558 | 550 | 8 | 2 | 27 | 323 | 206 | ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Lian Li, Montech, MSI, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
@@ -436,3 +436,6 @@ La versión 3.23 contiene 2.089 combinaciones en 41 placas. Hay 933 con una vers
 Para revisar las 37 placas ASUS AM5, abre la lista de CPU enlazada en cada registro de `boardCpuEvidence` en `public/real-platform-data.js`. Comprueba el nombre completo de la placa, incluidos sufijos WiFi y revisiones, y el modelo exacto del procesador. Solo se incorporan filas válidas para todas las revisiones de PCB. Si hay varias filas del mismo modelo, deben coincidir en PCB y BIOS. Conserva los ceros iniciales de la BIOS y usa `all` únicamente cuando figure en la columna de BIOS. Omite las coincidencias dudosas. Una combinación ausente no demuestra incompatibilidad.
 
 Ejemplo con el Ryzen 7 9800X3D en las listas de ASUS para [ROG STRIX B650E-F GAMING WIFI](https://www.asus.com/uk/supportonly/rog%20strix%20b650e-f%20gaming%20wifi/helpdesk_cpu/) (2613) y [TUF GAMING B850-PLUS WIFI](https://www.asus.com/uk/supportonly/tuf%20gaming%20b850-plus%20wifi/helpdesk_cpu/) (todas).
+
+
+En TradeDoubler, la cobertura de catálogo no equivale a cobertura de ofertas publicables. La comprobación de publicación necesita lotes completos de PCBox y Beep, y evidencia de checkout vinculada al lote, al SKU de tienda y, cuando existe, a su GTIN. Se excluyen comparaciones con más de un SKU vigente de la misma tienda para una ficha hasta su revisión. Véase [piloto de TradeDoubler](./TRADEDOUBLER-PILOTO.md).

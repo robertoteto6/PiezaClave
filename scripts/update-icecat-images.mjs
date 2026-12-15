@@ -5,8 +5,9 @@
 // ficha Icecat coincide con la del catálogo (con alias conocidos).
 //
 // Uso:
-//   node scripts/update-icecat-images.mjs            regenera el mapa
+//   node scripts/update-icecat-images.mjs            añade al mapa las fotos verificadas
 //   node scripts/update-icecat-images.mjs --dry-run  informa sin escribir
+//   node scripts/update-icecat-images.mjs --id ID    comprueba una ficha sin escribir
 //   node scripts/update-icecat-images.mjs --check    HEAD a cada URL del
 //                                                    mapa e informa rotas
 //   --limit N   procesa solo las N primeras fichas candidatas (pruebas)
@@ -20,7 +21,8 @@
 //          (500 px, para tarjetas; puede faltar en datos antiguos)
 // El EAN guardado es el usado para obtener la foto: un test lo contrasta
 // con el EAN actual de la ficha para detectar fotos desactualizadas.
-import {writeFile} from 'node:fs/promises';
+import {rename, rm, writeFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 export const ICECAT_USER = 'PiezaClavePc';
@@ -50,12 +52,38 @@ const suffixOf = (url, folder) => {
 
 export const hashOf = (suffix) => Buffer.from(suffix, 'base64url').toString('hex');
 
+// Icecat JSON: GeneralInfo.GTIN solo contiene GTIN confirmados. GTINs incluye
+// el estado explícito y puede contener identificadores no confirmados.
+function gtinKey(value) {
+  if (typeof value !== 'string' || !/^(?:\d{8}|\d{12,14})$/.test(value) || /^0+$/.test(value)) return null;
+  let sum = 0;
+  for (let i = value.length - 1; i >= 0; i--) {
+    sum += Number(value[i]) * ((value.length - 1 - i) % 2 ? 3 : 1);
+  }
+  return sum % 10 === 0 ? value.padStart(14, '0') : null;
+}
+
+function identityMatches(part, info) {
+  if (!brandMatches(part.brand, info?.Brand)) return false;
+  const expected = gtinKey(part.ean);
+  if (!expected) return false;
+  const listed = Array.isArray(info.GTIN) && info.GTIN.some((id) => gtinKey(id) === expected);
+  const approved = Array.isArray(info.GTINs) ? info.GTINs.filter((entry) => gtinKey(entry?.GTIN) === expected) : [];
+  if (approved.some((entry) => entry.IsApproved !== true)) return false;
+  if (!listed && !approved.length) return false;
+  if (info.BrandPartCode != null && info.BrandPartCode !== '') {
+    if (typeof info.BrandPartCode !== 'string' || typeof part.reference !== 'string' || !part.reference.trim()) return false;
+    if (part.reference.trim().toUpperCase() !== info.BrandPartCode.trim().toUpperCase()) return false;
+  }
+  return true;
+}
+
 // Construye la fila compacta [ean, src, thumb, medium?] desde la respuesta
 // de la API para una ficha, o null si no hay foto válida y verificada.
 export function entryFromApi(part, api) {
   const data = api?.msg === 'OK' ? api.data : null;
   if (!data?.Image?.HighPic || !data.Image.LowPic) return null;
-  if (!brandMatches(part.brand, data.GeneralInfo?.Brand)) return null;
+  if (!identityMatches(part, data.GeneralInfo)) return null;
   const src = suffixOf(data.Image.HighPic, 'gallery');
   const thumb = suffixOf(data.Image.LowPic, 'gallery_lows');
   if (!src || !thumb) return null;
@@ -132,13 +160,43 @@ export function diffRows(currentImages, nextRows) {
   return {added, removed, changed};
 }
 
+// Solo se añaden filas nuevas. Los fallos de red, cambios de cobertura,
+// candidatos no revisados y fotos previas no modifican el mapa existente.
+export function addVerifiedRows(currentImages, newRows) {
+  const merged = Object.create(null);
+  for (const [id, image] of Object.entries(currentImages)) {
+    const src = suffixOf(image.src, 'gallery');
+    const thumb = suffixOf(image.thumb, 'gallery_lows');
+    const medium = suffixOf(image.medium, 'gallery_mediums');
+    if (!src || !thumb || (image.medium && !medium)) {
+      throw new Error('Foto existente con formato no reconocido: ' + id + ' (mapa sin cambios)');
+    }
+    merged[id] = medium ? [image.ean, src, thumb, medium] : [image.ean, src, thumb];
+  }
+  for (const [id, row] of Object.entries(newRows)) {
+    if (!Object.hasOwn(merged, id)) merged[id] = row;
+  }
+  return merged;
+}
+
 export function parseArgs(argv) {
   const options = {dryRun: false, check: false, limit: null};
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--dry-run') options.dryRun = true;
     else if (argv[i] === '--check') options.check = true;
-    else if (argv[i] === '--limit') options.limit = Number(argv[++i]);
+    else if (argv[i] === '--limit') {
+      options.limit = Number(argv[++i]);
+      if (!Number.isSafeInteger(options.limit) || options.limit < 1) throw new Error('--limit requiere un entero positivo');
+    } else if (argv[i] === '--id') {
+      const id = argv[++i];
+      if (!id || !/^[a-z0-9][a-z0-9-]*$/.test(id) || options.id) throw new Error('--id requiere un único ID de catálogo');
+      options.id = id;
+    }
     else throw new Error('Opción no reconocida: ' + argv[i]);
+  }
+  if (options.id) {
+    if (options.limit || options.check) throw new Error('--id no se combina con --limit ni --check');
+    options.dryRun = true;
   }
   return options;
 }
@@ -185,7 +243,13 @@ async function main() {
     return;
   }
   const {realProducts} = await import('../public/real-catalog.js');
-  let candidates = realProducts.filter((part) => part.ean && SPONSOR_BRANDS.has(part.brand));
+  let candidates = realProducts.filter((part) => gtinKey(part.ean) && SPONSOR_BRANDS.has(part.brand));
+  if (options.id) {
+    candidates = candidates.filter((part) => part.id === options.id);
+    if (!candidates.length) throw new Error('ID sin ficha elegible con GTIN verificado y marca patrocinadora: ' + options.id);
+  } else {
+    candidates = candidates.filter((part) => !Object.hasOwn(realImages, part.id));
+  }
   if (options.limit) candidates = candidates.slice(0, options.limit);
   const rows = {};
   let rejected = 0;
@@ -194,33 +258,30 @@ async function main() {
     if (row) rows[part.id] = row; else rejected++;
     await sleep(120);
   }
-  // Con --limit el diff se acota a las fichas procesadas: el resto del
-  // mapa no son «bajas», simplemente no se han consultado.
-  const current = options.limit
-    ? Object.fromEntries(candidates.map((part) => part.id)
-      .filter((id) => realImages[id]).map((id) => [id, realImages[id]]))
-    : realImages;
-  const {added, removed, changed} = diffRows(current, rows);
+  const additions = Object.keys(rows).filter((id) => !Object.hasOwn(realImages, id));
   console.log('Candidatas: ' + candidates.length + ' · con foto: ' + Object.keys(rows).length
-    + ' · sin foto/rechazadas: ' + rejected);
-  console.log('Altas: ' + added.length + ' · bajas: ' + removed.length + ' · cambios: ' + changed.length);
-  for (const [label, ids] of [['ALTA', added], ['BAJA', removed], ['CAMBIO', changed]]) {
-    for (const id of ids.slice(0, 20)) console.log('  ' + label + ' ' + id);
-    if (ids.length > 20) console.log('  … y ' + (ids.length - 20) + ' más');
-  }
-  if (options.limit) {
-    console.log('Con --limit no se escribe el mapa (sería parcial).');
+    + ' · rechazadas o sin foto verificada (no se copian): ' + rejected);
+  console.log('Altas: ' + additions.length + ' · fotos existentes conservadas: ' + Object.keys(realImages).length);
+  for (const id of additions.slice(0, 20)) console.log('  ALTA ' + id);
+  if (additions.length > 20) console.log('  … y ' + (additions.length - 20) + ' más');
+  if (options.dryRun || options.limit || !additions.length) {
+    console.log('Mapa sin cambios.');
     return;
   }
-  if (options.dryRun) {
-    console.log('Dry-run: no se ha escrito nada.');
-    return;
-  }
+  const merged = addVerifiedRows(realImages, rows);
   const date = new Date().toISOString().slice(0, 10);
-  await writeFile(new URL('../public/real-image-data.js', import.meta.url), formatImageModule(rows, date));
+  const output = new URL('../public/real-image-data.js', import.meta.url);
+  const temp = new URL(`real-image-data.js.${randomUUID()}.tmp`, output);
+  try {
+    await writeFile(temp, formatImageModule(merged, date), {flag: 'wx'});
+    await rename(temp, output);
+  } finally {
+    await rm(temp, {force: true});
+  }
   console.log('Mapa regenerado: public/real-image-data.js');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 }
+
