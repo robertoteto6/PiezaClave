@@ -182,8 +182,8 @@ export function createViewer(container, options = {}) {
     lost = false; contextLost = false; lightStudio(); resize();
     firstFrame = true; lastFps = performance.now(); frames = 0;
   }, { signal });
-  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x23282e, softwareGL ? 1.35 : .95));
-  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? 1.5 : .55);
+  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? 1.0 : .72));
+  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? 1.05 : .45);
   fill.position.set(1, .4, -.8); scene.add(fill);
   const key = new THREE.DirectionalLight(0xfff6ec, 2.1);
   key.position.set(-1.1, .95, .55); key.castShadow = true;
@@ -194,7 +194,7 @@ export function createViewer(container, options = {}) {
   scene.add(key);
   const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.4, .55, -.44); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
-  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 2.3 : 1.85, 1.8);
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.7 : 1.45, 1.8);
   interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .55 : .4);
@@ -204,7 +204,7 @@ export function createViewer(container, options = {}) {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d');
     const grad = x.createRadialGradient(128, 128, 10, 128, 128, 128);
-    grad.addColorStop(0, '#1d232a'); grad.addColorStop(.55, '#11161c'); grad.addColorStop(1, '#0c1015');
+    grad.addColorStop(0, '#161c22'); grad.addColorStop(.55, '#0e1319'); grad.addColorStop(1, '#0c1015');
     x.fillStyle = grad; x.fillRect(0, 0, 256, 256);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(1.18, 48),
@@ -636,7 +636,8 @@ export function createViewer(container, options = {}) {
     layout = layoutFor(model);
     // Encuadre según el tamaño de la envolvente, conservando el ángulo.
     const fitRadius = THREE.MathUtils.clamp(
-      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.74, .9, 1.54);
+      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.5
+      * (camera.aspect < 1 ? Math.min(1.5, .84 / Math.max(.5, camera.aspect)) : 1), .8, 1.6);
     home.spherical.radius = fitRadius;
     home.target.set(0, layout.shell.heightMm / 2000, 0);
     if (!previous) {

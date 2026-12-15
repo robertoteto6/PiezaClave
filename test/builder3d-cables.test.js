@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   selectionToModel, layoutFor, fanPlacements, fanObstacleBoxes,
-  cableRoutes, shroudSlots, planCables, cableConflict, cableObstacles,
+  cableRoutes, shroudSlots, planCables, cableConflict, cableObstacles, cablePlan, validateCableRoutes,
 } from '../public/builder3d/adapter.js';
 
 const part = (id, type, model, spec) => ({ id, type, model, spec });
@@ -122,12 +122,19 @@ test('cada cable principal tiene conectores en ambos extremos y apoyos', () => {
     assert.ok(r.connectors.length >= 2, id + ' conector en ambos extremos');
     assert.ok(r.supports.length >= 1, id + ' con clip/brida/peine');
   }
-  // Caída natural: el vano diagonal PCIe cuelga bajo la cuerda recta.
-  const pcie = byId('gpu-power-0-0').pointsMm;
-  const mid = pcie[Math.floor(pcie.length * .72)];
-  const a = pcie[Math.floor(pcie.length * .55)], b = pcie[pcie.length - 1];
-  const chordY = a[1] + (b[1] - a[1]) * (mid[2] - a[2]) / (b[2] - a[2]);
-  assert.ok(mid[1] < chordY + 30, 'vano PCIe con caída, no tenso ni flotante');
+  // Subida PCIe apoyada: emerge de la ranura bajo el conector y sube en
+  // vertical (sin vano diagonal colgando), con brida y dos peines.
+  const L = layoutFor(model);
+  for (const id of ['gpu-power-0-0', 'gpu-power-1-0']) {
+    const route = byId(id);
+    assert.ok(route.supports.length >= 3, id + ' brida + peines en la subida');
+    const rise = route.pointsMm.filter(pt => pt[1] > L.shroudTopMm + 8 && pt[1] < L.gpuSlotYMm + 10);
+    assert.ok(rise.length >= 3, id + ' tramo vertical sobre el cubrefuente');
+    const zs = rise.map(pt => pt[2]), xs = rise.map(pt => pt[0]);
+    assert.ok(Math.max(...zs) - Math.min(...zs) <= 14,
+      id + ' subida vertical: deriva z ' + Math.round(Math.max(...zs) - Math.min(...zs)) + ' mm');
+    assert.ok(Math.max(...xs) - Math.min(...xs) <= 14, id + ' subida pegada a la cara lateral');
+  }
 });
 
 test('un cruce entre muestras, una tangencia y un extremo ocupado se rechazan', () => {
@@ -184,4 +191,44 @@ test('sin caja ni fuente no se añaden terminales de chasis o de alimentación',
   const model = modelFor({ gpu: GPUS[1], cooler: COOLERS[0] });
   model.parts.case = model.parts.psu = null;
   assert.ok(cableRoutes(model, layoutFor(model)).every(r => r.id === 'cooler-fan'));
+});
+
+test('validateCableRoutes: sin cristal/tapa/ranuras ni extremos flotantes en la matriz', () => {
+  for (const form of ['ATX', 'mATX', 'Mini-ITX']) for (const gpu of GPUS.slice(0, 3))
+    for (const cooler of COOLERS) {
+      const m = modelFor({ form, gpu, cooler, ramModules: 4, ramH: 58 });
+      const L = layoutFor(m);
+      const issues = validateCableRoutes(m, L)
+        .filter(i => ['glass', 'top-panel', 'shroud', 'connector-start', 'connector-end'].includes(i.kind));
+      assert.deepEqual(issues, [], form + ' ' + gpu + ' ' + JSON.stringify(cooler));
+    }
+});
+
+test('cablePlan omite con motivo lo no documentado', () => {
+  const m = modelFor({ gpu: GPUS[1], cooler: COOLERS[0] });
+  m.parts.board.sataPorts = 0;
+  m.parts.ssd = { kind: 'sata25', dims: { lengthMm: 100, widthMm: 70, thicknessMm: 7 } };
+  const plan = cablePlan(m, layoutFor(m));
+  assert.ok(!plan.routes.some(r => r.id === 'sata-data'));
+  assert.ok(plan.omitted.some(o => o.id === 'sata-data'));
+  const m2 = modelFor({ gpu: GPUS[1], cooler: COOLERS[0] });
+  m2.parts.psu = null;
+  assert.ok(cablePlan(m2, layoutFor(m2)).omitted.some(o => o.id === 'psu-cables'));
+});
+
+test('front-panel, fan-front y cooler-fan se rutean en todos los formatos', () => {
+  // Regresión Night Shift 002: en mATX/Mini-ITX estas rutas se omitían por
+  // gpu-body/tower; ahora llegan bajo/sobre la gráfica y rodeando la torre.
+  for (const form of ['ATX', 'mATX', 'Mini-ITX'])
+    for (const gpu of GPUS.slice(0, 4))
+      for (const cooler of COOLERS) {
+        const m = modelFor({ form, gpu, cooler, ramModules: 4, ramH: 58 });
+        const L = layoutFor(m), { routes, omitted } = planCables(m, L);
+        assert.deepEqual(omitted, [], form + ' sin omisiones: ' + JSON.stringify(omitted));
+        for (const prefix of ['front-panel-0', 'fan-front-0'])
+          assert.ok(routes.some(r => r.id === prefix), form + ' ' + prefix);
+        const issues = validateCableRoutes(m, L)
+          .filter(i => !i.kind.startsWith('bend'));
+        assert.deepEqual(issues, [], form + ' ' + JSON.stringify(issues.slice(0, 3)));
+      }
 });

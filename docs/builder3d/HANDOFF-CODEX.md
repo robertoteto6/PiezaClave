@@ -30,3 +30,15 @@ Las pruebas negativas cubren offsets, ciclos, índices fuera de rango, NaN, jera
 ## Cableado del visor (Night Shift 001)
 
 `planCables`/`cableConflict` certifican mazos completos contra obstáculos; `validateCableRoutes` añade cristal, tapa, ranuras del cubrefuente, extremos en conector, apoyos y curvatura; `cablePlan` registra omisiones honestas. Anclajes: `gpuPowerPorts`, `boardHeaders`, `cableGrommets`, `shroudSlots`. Todo genérico ilustrativo: el catálogo no documenta cables.
+
+## Night Shift 002 (actualización)
+
+PCM-013 sigue sin rama pública en las comprobaciones de este bloque.
+Cuando aparezca la GPU dual: entregar manifest + HANDOFF con SHA-256,
+licencia comercial/redistribución, dimensiones 249×126×50,6 mm sin
+estirar la malla, nodos `fan_rotor_01/02`, conector 16-pin en la
+superficie superior coincidiendo con `gpuPowerPorts` (el cable ahora
+sube en vertical desde la ranura bajo el conector: el anclaje debe
+seguir en el borde superior para no rehacer la ruta). Comparador A/B
+procedural vs GLB se hará en la página experimental con la misma
+cámara/luz/configuración registrando triángulos, draw calls y carga.
