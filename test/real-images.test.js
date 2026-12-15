@@ -181,7 +181,128 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   assert.equal(withoutPhoto.querySelector('img'), null, 'sin foto no hay imagen');
   const placeholder = withoutPhoto.querySelector('.real-card-photo-placeholder');
   assert.ok(placeholder, 'sin foto hay marcador que alinea la tarjeta');
+  assert.equal(withoutPhoto.querySelector('.real-card-photo-area')?.dataset.photoState, 'empty');
   assert.match(placeholder.textContent, /Fuente/);
+});
+
+test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento de srcset y fotos en comparador, resumen y búsqueda rápida', async (t) => {
+  const dom = init(t);
+  const DialogProto = dom.window.HTMLDialogElement.prototype;
+  DialogProto.showModal ??= function () { this.setAttribute('open', ''); };
+  DialogProto.close ??= function () {
+    this.removeAttribute('open');
+    this.dispatchEvent(new dom.window.Event('close'));
+  };
+  await import('../public/app.js?photo-system');
+  const search = document.querySelector('#real-search');
+  const category = document.querySelector('#real-category');
+
+  // 1) Reintento de srcset: si falla la variante medium, limpia srcset y prueba thumb antes de retirar.
+  search.value = 'DUAL-RTX5070-O12G';
+  search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  const retryCard = [...document.querySelectorAll('#real-parts .real-card')].find((c) => c.dataset.reference === 'DUAL-RTX5070-O12G');
+  const retryArea = retryCard.querySelector('.real-card-photo-area');
+  assert.equal(retryArea.dataset.photoState, 'loading', 'estado loading mientras descarga');
+  const retryImg = retryCard.querySelector('img.real-card-photo');
+  const retryPart = realProducts.find((p) => p.reference === 'DUAL-RTX5070-O12G');
+  Object.defineProperty(retryImg, 'currentSrc', {configurable: true, value: retryPart.image.medium});
+  retryImg.dispatchEvent(new dom.window.Event('error'));
+  assert.ok(retryCard.querySelector('img.real-card-photo'), 'conserva img al reintentar thumb');
+  assert.equal(retryImg.hasAttribute('srcset'), false, 'retira srcset tras fallo de medium');
+  assert.equal(retryImg.src, retryPart.image.thumb, 'cae a thumb');
+  retryImg.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(retryArea.dataset.photoState, 'ready', 'estado ready tras cargar');
+
+  // 2) Galería con varias fotos visibles, zoom 2x, estado HD y navegación con botones y teclado.
+  search.value = '';
+  category.value = 'gpu';
+  category.dispatchEvent(new dom.window.Event('change', {bubbles: true}));
+  const cardsWithPhoto = [...document.querySelectorAll('#real-parts .real-card')].filter((c) => c.querySelector('img.real-card-photo'));
+  assert.ok(cardsWithPhoto.length >= 2, 'varias gráficas con foto en la página');
+  for (const card of cardsWithPhoto.slice(0, 3)) {
+    card.querySelector('img.real-card-photo').dispatchEvent(new dom.window.Event('load'));
+  }
+  const createdImgs = [];
+  const origCreate = document.createElement.bind(document);
+  document.createElement = (tag, options) => {
+    const el = origCreate(tag, options);
+    if (String(tag).toLowerCase() === 'img') createdImgs.push(el);
+    return el;
+  };
+  t.after(() => { dom.window.document.createElement = origCreate; });
+
+  cardsWithPhoto[0].querySelector('button.real-photo-zoom').click();
+  const dialog = document.querySelector('.real-photo-dialog');
+  assert.ok(dialog, 'visor abierto');
+  const status = dialog.querySelector('.real-photo-status');
+  assert.equal(status.hidden, false, 'muestra estado mientras carga alta resolución');
+  assert.match(status.textContent, /Cargando alta resolución/);
+  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / 3');
+  assert.ok(dialog.querySelector('.real-photo-links a[href^="/tarjetas-graficas/"]'), 'enlace a la ficha técnica');
+  assert.ok(dialog.querySelector('.real-photo-links a[href^="https://images.icecat.biz/"]'), 'enlace a imagen original');
+
+  // Carga HD limpia el indicador.
+  const firstFull = createdImgs.at(-1);
+  firstFull.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(status.hidden, true, 'oculta estado al cargar HD');
+
+  // Zoom 2x mediante botón y reinicio al cambiar de foto.
+  const zoomToggle = dialog.querySelector('.real-photo-zoom-toggle');
+  const frame = dialog.querySelector('.real-photo-frame');
+  assert.equal(zoomToggle.getAttribute('aria-pressed'), 'false');
+  zoomToggle.click();
+  assert.equal(zoomToggle.getAttribute('aria-pressed'), 'true');
+  assert.equal(frame.dataset.zoomed, 'true');
+  assert.equal(zoomToggle.textContent, 'Ajustar');
+
+  // Navegación con ArrowRight avanza a la foto 2 y reinicia zoom.
+  dialog.dispatchEvent(new dom.window.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
+  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '2 / 3');
+  assert.equal(frame.dataset.zoomed, 'false', 'reinicia zoom al cambiar de foto');
+  assert.equal(zoomToggle.getAttribute('aria-pressed'), 'false');
+  // Si falla el original en la segunda foto, conserva vista previa con etiqueta discreta.
+  createdImgs.at(-1).dispatchEvent(new dom.window.Event('error'));
+  assert.equal(status.hidden, false);
+  assert.equal(status.textContent, 'Vista previa');
+
+  // Navegación con botón anterior vuelve a la foto 1.
+  dialog.querySelector('button[aria-label="Foto anterior"]').click();
+  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / 3');
+  dialog.close();
+  assert.equal(document.querySelector('.real-photo-dialog'), null);
+
+  // 3) Comparador técnico muestra miniaturas clicables y marcador alineado si falta foto.
+  const gpuWithPhoto = realProducts.find((p) => p.type === 'gpu' && p.image);
+  const gpuWithoutPhoto = realProducts.find((p) => p.type === 'gpu' && !p.image);
+  search.value = gpuWithPhoto.reference;
+  search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  document.querySelector(`#real-parts button[data-compare-id="${gpuWithPhoto.id}"]`).click();
+  search.value = gpuWithoutPhoto.reference;
+  search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  document.querySelector(`#real-parts button[data-compare-id="${gpuWithoutPhoto.id}"]`).click();
+  document.querySelector('#real-compare-jump').click();
+  const compareTable = document.querySelector('#real-compare-table');
+  const comparePhotoBtn = compareTable.querySelector('.real-compare-photo-btn');
+  assert.ok(comparePhotoBtn, 'foto clicable en cabecera del comparador');
+  assert.ok(compareTable.querySelector('.real-compare-photo-empty'), 'marcador alineado para pieza sin foto');
+  comparePhotoBtn.click();
+  assert.ok(document.querySelector('.real-photo-dialog'), 'ampliación desde el comparador');
+  document.querySelector('.real-photo-dialog').close();
+
+  // 4) Resumen del montaje: miniatura clicable para ampliar.
+  const summaryBtn = document.querySelector('#real-summary .real-thumb-btn');
+  assert.ok(summaryBtn, 'miniatura clicable en el resumen del montaje');
+  summaryBtn.click();
+  assert.ok(document.querySelector('.real-photo-dialog'), 'ampliación desde el resumen');
+  document.querySelector('.real-photo-dialog').close();
+
+  // 5) Búsqueda rápida: muestra miniatura decorativa para fichas con foto.
+  const quick = document.querySelector('#real-quick-search-input');
+  quick.value = gpuWithPhoto.reference;
+  quick.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  const quickThumb = document.querySelector('#real-quick-search-results .real-quick-thumb');
+  assert.ok(quickThumb, 'miniatura en búsqueda rápida');
+  assert.equal(quickThumb.getAttribute('aria-hidden'), 'true');
 });
 
 test('la exportación sin conexión no enlaza imágenes remotas', async () => {

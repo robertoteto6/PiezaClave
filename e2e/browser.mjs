@@ -6341,6 +6341,9 @@ test('amplía la foto bajo demanda y conserva la vista previa si falla el origin
   await expect(zoom).toBeFocused();
   await zoom.press('Enter');
   await expect(dialog.locator('img')).toHaveAttribute('src',part.image.src);
+  const zoomToggle=dialog.getByRole('button',{name:'Ampliar 2×'});
+  await zoomToggle.click();
+  await expect(dialog.getByRole('button',{name:'Ajustar'})).toHaveAttribute('aria-pressed','true');
   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await dialog.getByRole('button',{name:'Cerrar'}).click();
   await expect(dialog).toHaveCount(0);

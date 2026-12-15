@@ -146,69 +146,126 @@ function setupRealCatalog(){
     return link;
   }
   function partPhoto(part,className,onError){
-    // Foto real de producto (Icecat) enlazada desde su CDN. Solo en la web
-    // publicada: la exportación sin conexión lleva el mapa vacío y, como
-    // los enlaces de Amazon, no se renderiza en file:. Si el CDN falla, la
-    // imagen se retira y onError recupera el diseño sin fotografía.
+    // Foto Icecat solo en web; si falla medium reintenta miniatura antes de retirar.
     if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
-    const img=node('img','',className);
+    const img=node('img','',className), fallback=part.image.thumb||part.image.src;
     img.alt='Foto de '+partName(part);
-    img.setAttribute('width','400');
-    img.setAttribute('height','300');
-    img.setAttribute('loading','lazy');
-    img.setAttribute('decoding','async');
-    img.setAttribute('referrerpolicy','no-referrer');
-    img.addEventListener('error',()=>{img.remove();onError?.();},{once:true});
+    img.setAttribute('width','400');img.setAttribute('height','300');
+    img.setAttribute('loading','lazy');img.setAttribute('decoding','async');img.setAttribute('referrerpolicy','no-referrer');
+    let retried=false, failed=false;
+    img.addEventListener('error',()=>{
+      if(failed)return;
+      if(!retried&&img.srcset&&img.currentSrc&&img.currentSrc!==fallback){
+        retried=true;img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=fallback;return;
+      }
+      failed=true;img.remove();onError?.();
+    });
     if(part.image.medium&&className==='real-card-photo'){
-      img.sizes='auto, (max-width: 700px) 45vw, 320px';
+      img.sizes='(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
       img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
     }
-    img.src=part.image.thumb||part.image.src;
+    img.src=fallback;
     return img;
   }
-  function enlargePhoto(part,preview){
-    const dialog=node('dialog','','real-photo-dialog');
-    const title=node('h2',partName(part));
-    title.id='real-photo-title';
-    dialog.setAttribute('aria-labelledby',title.id);
+  const photoGallery=(root,itemSel,idKey,imgSel)=>[...root.querySelectorAll(itemSel)].flatMap(el=>{
+    if(el.closest('details:not([open])'))return [];
+    const img=el.querySelector(imgSel), item=realById.get(el.dataset[idKey]);
+    return img&&item?.image?[{part:item,preview:img}]:[];
+  });
+  function thumbZoomButton(part,className,btnClass,onError,getGallery){
+    let btn;
+    const thumb=partPhoto(part,className,()=>{btn?.remove();onError?.();});
+    if(!thumb)return null;
+    btn=node('button','',btnClass);btn.type='button';
+    btn.setAttribute('aria-label','Ampliar foto de '+partName(part));
+    thumb.alt='';btn.append(thumb);
+    btn.addEventListener('click',()=>enlargePhoto(part,thumb,getGallery()));
+    return btn;
+  }
+  const summaryThumb=(part,row)=>thumbZoomButton(part,'real-summary-thumb','real-thumb-btn',()=>row.classList.remove('real-summary-row-photo'),
+    ()=>photoGallery($('#real-summary'),'.real-summary-row[data-part-id]','partId','.real-summary-thumb'));
+  function enlargePhoto(initialPart,initialPreview,gallery){
+    const items=gallery?.length?gallery:[{part:initialPart,preview:initialPreview}];
+    let index=Math.max(0,items.findIndex(item=>item.part.id===initialPart.id)), full=null;
+    const dialog=node('dialog','','real-photo-dialog'), title=node('h2',partName(initialPart));
+    title.id='real-photo-title';dialog.setAttribute('aria-labelledby',title.id);
+    const controls=node('div','','real-photo-controls');
+    const zoomBtn=node('button','Ampliar 2×','button muted real-photo-zoom-toggle');
+    zoomBtn.type='button';zoomBtn.setAttribute('aria-pressed','false');
     const close=node('button','Cerrar','button muted');
-    close.type='button';
-    close.addEventListener('click',()=>dialog.close());
+    close.type='button';close.addEventListener('click',()=>dialog.close());
+    controls.append(zoomBtn,close);
     // Conserva la vista previa mientras llega el original o si falla.
-    const frame=node('div','','real-photo-frame');
-    const previewSrc=preview.currentSrc||preview.src;
-    const small=preview.cloneNode(false);
-    small.removeAttribute('srcset');
-    small.removeAttribute('sizes');
-    small.src=previewSrc;
-    small.alt='Foto de '+partName(part);
-    small.loading='eager';
-    frame.append(small);
-    let full=null;
-    if(part.image.src&&part.image.src!==previewSrc){
-      full=node('img');
-      full.alt='Foto de '+partName(part);
-      full.referrerPolicy='no-referrer';
-      full.decoding='async';
-      full.addEventListener('load',()=>{if(dialog.isConnected)frame.replaceChildren(full);},{once:true});
-    }
-    dialog.append(title,close,frame,node('small',part.reference+' · Icecat'));
-    dialog.addEventListener('close',()=>{
-      if(full&&!full.complete)full.src='';
-      dialog.remove();
-    },{once:true});
-    dialog.addEventListener('click',event=>{
-      if(event.target===dialog)dialog.close();
+    const stage=node('div','','real-photo-stage'), frame=node('div','','real-photo-frame');
+    const status=node('span','','real-photo-status');
+    status.setAttribute('role','status');status.hidden=true;
+    stage.append(frame,status);
+    const setZoomed=on=>{
+      frame.dataset.zoomed=on?'true':'false';
+      zoomBtn.setAttribute('aria-pressed',String(on));
+      zoomBtn.textContent=on?'Ajustar':'Ampliar 2×';
+      if(!on){frame.style.removeProperty('--zoom-x');frame.style.removeProperty('--zoom-y');}
+    };
+    const toggleZoom=()=>setZoomed(frame.dataset.zoomed!=='true');
+    zoomBtn.addEventListener('click',toggleZoom);
+    frame.addEventListener('click',toggleZoom);
+    frame.addEventListener('pointermove',e=>{
+      if(frame.dataset.zoomed!=='true')return;
+      const r=frame.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      frame.style.setProperty('--zoom-x',Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)).toFixed(1)+'%');
+      frame.style.setProperty('--zoom-y',Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100)).toFixed(1)+'%');
     });
-    document.body.append(dialog);
-    dialog.showModal();
-    if(full)full.src=part.image.src;
+    const nav=items.length>1?node('div','','real-photo-nav'):null;
+    const counter=nav?node('span','','real-photo-counter'):null;
+    if(nav){
+      const mk=(txt,lbl,d)=>{const b=node('button',txt,'button muted');b.type='button';b.setAttribute('aria-label',lbl);b.addEventListener('click',()=>showSlide(index+d));return b;};
+      nav.append(mk('‹ Anterior','Foto anterior',-1),counter,mk('Siguiente ›','Foto siguiente',1));
+    }
+    const foot=node('div','','real-photo-foot'), meta=node('small'), links=node('div','','real-photo-links');
+    foot.append(meta,links);
+    function showSlide(target,loadNow=true){
+      if(full&&!full.complete)full.src='';
+      full=null;index=(target+items.length)%items.length;
+      const {part,preview}=items[index], previewSrc=preview.currentSrc||preview.src;
+      title.textContent=partName(part);setZoomed(false);
+      const small=preview.cloneNode(false);
+      small.className='';small.removeAttribute('srcset');small.removeAttribute('sizes');
+      small.src=previewSrc;small.alt='Foto de '+partName(part);small.loading='eager';
+      frame.replaceChildren(small);status.hidden=true;status.textContent='';
+      if(part.image.src&&part.image.src!==previewSrc){
+        full=node('img');full.alt='Foto de '+partName(part);
+        full.referrerPolicy='no-referrer';full.decoding='async';
+        status.textContent='Cargando alta resolución…';status.hidden=false;
+        const req=full;
+        req.addEventListener('load',()=>{if(dialog.isConnected&&full===req){frame.replaceChildren(req);status.hidden=true;status.textContent='';}},{once:true});
+        req.addEventListener('error',()=>{if(dialog.isConnected&&full===req){status.textContent='Vista previa';status.hidden=false;}},{once:true});
+        if(loadNow)req.src=part.image.src;
+      }
+      if(counter)counter.textContent=(index+1)+' / '+items.length;
+      meta.textContent=part.reference+' · '+categories[part.type]+' · Icecat';
+      links.replaceChildren();
+      if(location.protocol!=='file:'){
+        const a=node('a','Ver ficha');a.href=partPagePath(part);a.setAttribute('aria-label','Ver ficha técnica de '+partName(part));links.append(a);
+      }
+      if(part.image.src){
+        const raw=node('a','Imagen original');raw.href=part.image.src;raw.target='_blank';raw.rel='noopener noreferrer';
+        raw.setAttribute('aria-label','Imagen original de '+partName(part)+' (abre otra pestaña)');links.append(raw);
+      }
+    }
+    showSlide(index,false);
+    dialog.append(title,controls,stage,...(nav?[nav]:[]),foot);
+    dialog.addEventListener('close',()=>{if(full&&!full.complete)full.src='';dialog.remove();},{once:true});
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    if(items.length>1)dialog.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'){e.preventDefault();showSlide(index-1);}
+      else if(e.key==='ArrowRight'){e.preventDefault();showSlide(index+1);}
+    });
+    document.body.append(dialog);dialog.showModal();
+    if(full)full.src=items[index].part.image.src;
   }
   function cardPhotoArea(part){
-    // Área de foto 4/3 siempre presente para alinear las tarjetas de la
-    // fila: foto real si la hay; si no (o si el CDN falla), marcador
-    // discreto con el icono y el nombre de la categoría.
-    const area=node('div','','real-card-photo-area');
+    const area=node('div','','real-card-photo-area');area.dataset.photoState='empty';
     const placeholder=()=>{
       const mark=node('div','','real-card-photo-placeholder');
       mark.setAttribute('aria-hidden','true');
@@ -216,24 +273,19 @@ function setupRealCatalog(){
       return mark;
     };
     const mountZoom=photo=>{
-      const zoom=node('button','','real-photo-zoom');
-      zoom.type='button';
-      zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
-      photo.alt='';
-      const icon=node('span','⤢');
-      icon.setAttribute('aria-hidden','true');
+      area.dataset.photoState='ready';
+      const zoom=node('button','','real-photo-zoom'), icon=node('span','⤢');
+      zoom.type='button';zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+      photo.alt='';icon.setAttribute('aria-hidden','true');
       zoom.append(photo,icon);
-      zoom.addEventListener('click',()=>enlargePhoto(part,photo));
+      zoom.addEventListener('click',()=>enlargePhoto(part,photo,photoGallery(grid,'.real-card[data-part-id]','partId','button.real-photo-zoom img')));
       area.replaceChildren(zoom);
     };
-    const photo=partPhoto(part,'real-card-photo',()=>area.replaceChildren(placeholder()));
+    const photo=partPhoto(part,'real-card-photo',()=>{area.dataset.photoState='empty';area.replaceChildren(placeholder());});
     area.append(placeholder());
     if(photo){
       if(photo.complete&&photo.naturalWidth>0)mountZoom(photo);
-      else{
-        photo.addEventListener('load',()=>mountZoom(photo),{once:true});
-        area.append(photo);
-      }
+      else{area.dataset.photoState='loading';photo.addEventListener('load',()=>mountZoom(photo),{once:true});area.append(photo);}
     }
     return area;
   }
@@ -1408,8 +1460,18 @@ function setupRealCatalog(){
     const head=node('thead'), headings=node('tr');
     const field=node('th','Dato');field.scope='col';
     const replacing=Boolean(replacementType&&slotPartType(replacementType)===data.type&&category.value===data.type);
+    const anyPhoto=data.parts.some(p=>p.image&&/^https?:$/.test(document.location.protocol));
     headings.append(field,...data.parts.map(part=>{
-      const cell=node('th',partName(part));cell.scope='col';cell.dataset.comparePart=part.id;
+      const cell=node('th','','');cell.scope='col';cell.dataset.comparePart=part.id;
+      if(anyPhoto){
+        const box=node('div','','real-compare-photo');
+        const empty=()=>{const m=node('div','','real-compare-photo-empty');m.setAttribute('aria-hidden','true');m.append(makeSlotIcon(part.type));return m;};
+        const btn=thumbZoomButton(part,'real-compare-thumb','real-compare-photo-btn',()=>box.replaceChildren(empty()),
+          ()=>photoGallery(compareTable,'th[data-compare-part]','comparePart','.real-compare-thumb'));
+        box.append(btn??empty());
+        cell.append(box);
+      }
+      cell.append(node('span',partName(part),'real-compare-part-name'));
       const slot=targetSlotFor(part.type);
       const active=chosen[slot]===part.id;
       if(active){
@@ -1900,6 +1962,7 @@ function setupRealCatalog(){
       const label=slotLabels[type];
       const part=realById.get(chosen[type]);
       const row=node('li','','real-summary-row');
+      if(part)row.dataset.partId=part.id;
       const info=node('div','','real-summary-info');
       info.append(node('span',label,'real-summary-category'),node('strong',partName(part),'real-summary-model'));
       if(part)info.append(node('small',part.reference,'subtle real-summary-reference'),priceStateNode(part));
@@ -1909,8 +1972,8 @@ function setupRealCatalog(){
       alternatives.id='real-summary-alternatives-'+type;
       alternatives.setAttribute('aria-label',(part?'Buscar alternativas para ':'Añadir ')+label);
       alternatives.addEventListener('click',event=>browseAlternatives(type,event,{fromSummary:true}));
-      const thumb=partPhoto(part,'real-summary-thumb',()=>row.classList.remove('real-summary-row-photo'));
-      if(thumb){row.classList.add('real-summary-row-photo');row.append(thumb);}
+      const thumbBtn=part&&summaryThumb(part,row);
+      if(thumbBtn){row.classList.add('real-summary-row-photo');row.append(thumbBtn);}
       if(!part){actions.append(alternatives);row.append(info,actions);return row;}
       const official=node('a','Ficha oficial');
       official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
@@ -2276,6 +2339,7 @@ function setupRealCatalog(){
     function makeCard(part){
       const card=node('article','','match real-card');
       card.dataset.reference=part.reference;
+      card.dataset.partId=part.id;
       card.dataset.type=part.type;
       const meta=node('div','','real-card-meta');
       meta.append(node('small',categories[part.type],'real-card-category'));
@@ -2483,6 +2547,21 @@ function setupRealCatalog(){
     if(compareOpen)showComparison();
     if(!quickResults.hidden)renderQuickSearch();
   }
+  function hydrateVisiblePhotos(){
+    for(const card of grid.querySelectorAll('.real-card[data-part-id]')){
+      const part=realById.get(card.dataset.partId);
+      const area=card.querySelector('.real-card-photo-area');
+      if(part?.image&&area?.dataset.photoState==='empty')area.replaceWith(cardPhotoArea(part));
+    }
+    for(const row of $('#real-summary').querySelectorAll('.real-summary-row[data-part-id]')){
+      if(row.classList.contains('real-summary-row-photo'))continue;
+      const part=realById.get(row.dataset.partId);
+      const btn=part&&summaryThumb(part,row);
+      if(btn){row.classList.add('real-summary-row-photo');row.prepend(btn);}
+    }
+    if(compareOpen)showComparison();
+    if(!quickResults.hidden)renderQuickSearch();
+  }
   function ensureCatalogForType(type){
     const partType=type?slotPartType(type):'';
     if(isTypeLoaded(partType)&&isImagesLoaded(partType))return Promise.resolve();
@@ -2492,8 +2571,10 @@ function setupRealCatalog(){
       if(!isActiveView())return;
       const size=realById.size, images=isImagesLoaded(partType), full=isFullCatalogLoaded();
       if(size===lastSize&&images===lastImages&&full===lastFull)return;
+      const onlyImages=size===lastSize&&full===lastFull&&images!==lastImages;
       lastSize=size;lastImages=images;lastFull=full;
-      onCatalogHydrated();
+      if(onlyImages)hydrateVisiblePhotos();
+      else onCatalogHydrated();
     };
     // Las fotos son prescindibles: su fallo no bloquea la hidratación de datos.
     const images=loadCatalogForType(partType,{withImages:true}).catch(()=>{}).then(notify);
@@ -2860,6 +2941,8 @@ function setupRealCatalog(){
           focusCatalogSearch({openKeyboard:false});
         });
         actions.append(inspect);
+        const thumb=partPhoto(part,'real-quick-thumb',()=>item.classList.remove('real-quick-item-photo'));
+        if(thumb){thumb.alt='';thumb.setAttribute('aria-hidden','true');item.classList.add('real-quick-item-photo');item.append(thumb);}
         item.append(info,actions);
         list.append(item);
       }
