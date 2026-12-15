@@ -285,7 +285,7 @@ export function createViewer(container, options = {}) {
   let firstRenderMs = null, lastSubstitutionMs = null, renderCount = 0;
   const frameTimes = [];
   let cableToken = 0;
-  let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .8 : 1;
+  let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1;
   let autoLevel = initialAutoQuality({ mobile: stage.clientWidth < 600, software: softwareGL,
     cores: navigator.hardwareConcurrency ?? 8 });
   let autoCooldownUntil = 0;
@@ -327,7 +327,7 @@ export function createViewer(container, options = {}) {
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    const cap = { baja: 1, media: 1.25, alta: 1.6, ultra: 2 }[effectiveQuality()] ?? 1.6;
+    const cap = { baja: 1.25, media: 1.5, alta: 1.75, ultra: 2 }[effectiveQuality()] ?? 1.6;
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, softwareGL ? 1 : 1.3), cap) * qualityFactor);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -366,7 +366,7 @@ export function createViewer(container, options = {}) {
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const radius = THREE.MathUtils.clamp(size * 1.48 / Math.min(1, camera.aspect * 1.2), .36, home.spherical.radius);
+    const radius = THREE.MathUtils.clamp(size * 1.72 / Math.min(1, camera.aspect * 1.2), camera.aspect < 1 ? .54 : .46, home.spherical.radius);
     const angles = { gpu: [-1.3, 1.84], ram: [-1.02, 1.45], board: [-1.52, 1.4], psu: [-1.52, 1.5], cooler: [-1, 1.35] };
     const [theta, phi] = angles[type] ?? [spherical.theta, spherical.phi];
     tweenCamera(theta, phi, radius, center);
@@ -651,7 +651,7 @@ export function createViewer(container, options = {}) {
         if (o.material?.emissive) {
           o.userData.oldEmissive = o.material.emissive.getHex();
           o.userData.oldEmissiveIntensity = o.material.emissiveIntensity;
-          o.material.emissive.setHex(0x2c4657); o.material.emissiveIntensity = .85;
+          o.material.emissive.setHex(0x1d303d); o.material.emissiveIntensity = .38;
         }
       });
       helper = new THREE.Box3Helper(new THREE.Box3().setFromObject(selectedObj), 0x9fc3d8);
@@ -1065,7 +1065,7 @@ export function createViewer(container, options = {}) {
     }
     if (helper && selectedObj && (dirty || animating)) {
       helper.box.setFromObject(selectedObj);
-      helper.material.opacity = reducedMotion ? .55 : .48 + .12 * Math.sin(now / 420);
+      helper.material.opacity = reducedMotion ? .3 : .26 + .08 * Math.sin(now / 420);
     }
     // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
@@ -1086,7 +1086,7 @@ export function createViewer(container, options = {}) {
       if (prefs.quality === 'auto' && (animating || pointers.size) && fps > 0) {
         // Resolución dinámica primero (barata); nivel de calidad después,
         // con histéresis y enfriamiento para no oscilar ni reconstruir en bucle.
-        if (fps < 28 && qualityFactor > .5) { qualityFactor = Math.max(.5, qualityFactor - .15); resize(); }
+        if (fps < 28 && qualityFactor > (softwareGL ? .5 : .68)) { qualityFactor = Math.max(softwareGL ? .5 : .68, qualityFactor - .12); resize(); }
         else if (fps > 55 && qualityFactor < (softwareGL ? .75 : 1)) {
           qualityFactor = Math.min(softwareGL ? .75 : 1, qualityFactor + .1); resize();
         }

@@ -147,7 +147,7 @@ const M = {
   },
   glowOrange: () => new THREE.MeshBasicMaterial({ color: 0xffb37a }),
   pcb: () => mat(0xc9d2da, .72, .08, { map: pcbTexture(), envMapIntensity: .35 }),
-  carbon: () => mat(0x6b7682, .58, .18, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00014 }),
+  carbon: () => mat(0x49525d, .58, .18, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00014 }),
   copper: () => mat(0xa06a3c, .36, .92, { envMapIntensity: .85 }),
   nickel: () => mat(0xc3ccd4, .3, .95, { envMapIntensity: 1 }),
   gold: () => mat(0xc8a44e, .34, .95, { envMapIntensity: .9 }),
@@ -174,7 +174,7 @@ const M = {
     clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .55,
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x30363e, .88, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
+  cable: () => mat(0x22272e, .9, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
   cableAccent: () => mat(0x232930, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .1, depthWrite: false }),
 };
@@ -473,7 +473,7 @@ function makeCase(params, L, model, detail) {
     box(g, [4, 5, D * .3], [-W * .46 - 1, 30 + i * 13, D * .3], M.black(), 'psu-shroud');
   // Logo real grande sobre placa cepillada, protagonista del cubrefuente.
   box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
-  wordmark(g, Math.min(214, D * .47), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
+  wordmark(g, Math.min(168, D * .38), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [108, 74, 146], [-W * .1, 56, D / 2 - 110], M.brushedDark(), '', true);
     labelPlane(g, 'HDD', (params.driveBays35) + ' × 3,5″', 64, [-W * .1 - 56, 62, D / 2 - 110]);
@@ -658,11 +658,14 @@ function makeGpu(params, L, model, detail) {
   nose.rotation.x = -.1;
   box(g, [height * .9, 7, len * .9], [cx, topY - thick + 2, cz], M.black());
   // Backplate metálico con ventana de aletas y tornillería.
-  box(g, [height * .97, 6, len * .98], [cx, topY + 3, cz], white ? M.silver() : M.brushedDark(), '', true);
-  box(g, [height * .52, 4, len * .34], [cx - height * .12, topY + 7, rearZ + len * .78], M.black());
+  // Backplate oscuro mate: la ventana de escape se lee como aletas
+  // hundidas tras un marco, no como una placa plateada en blanco.
+  box(g, [height * .97, 6, len * .98], [cx, topY + 3, cz],
+    white ? M.whitePlastic() : mat(0x22282f, .52, .55, { roughnessMap: brushedTexture(), envMapIntensity: .45 }), '', true);
+  box(g, [height * .56, 3, len * .36], [cx - height * .12, topY + 6.5, rearZ + len * .78], M.black());
   if (detail !== 'baja') {
-    finStack(g, [height * .48, 5, len * .3], [cx - height * .12, topY + 8, rearZ + len * .78],
-      9, 'z', M.silver());
+    finStack(g, [height * .48, 4, len * .3], [cx - height * .12, topY + 7, rearZ + len * .78],
+      11, 'z', mat(0x39434d, .48, .7, { roughnessMap: brushedTexture(), envMapIntensity: .4 }));
     for (const dz of [-len * .44, -len * .16, len * .16, len * .44])
       for (const dx of [-height * .38, height * .38])
         screw(g, [cx + dx, topY + 7, cz + dz], [0, 0, 0], 3.2);
@@ -759,8 +762,8 @@ function makeRam(params, L, model, detail) {
     const slot = Math.min(slots - 1, start + i * step);
     const z = L.ramSlotsZMmm + slot * 17;
     const x = L.boardFaceXMm - height / 2;
-    const spreader = () => params.colorName === 'white' ? M.silver()
-      : params.colorName === 'grey' ? mat(0x69737d, .46, .6) : M.brushedDark();
+    const spreader = () => params.colorName === 'white' ? M.whitePlastic()
+      : params.colorName === 'grey' ? mat(0x59636d, .5, .55, { envMapIntensity: .45 }) : mat(0x252c34, .54, .6, { roughnessMap: brushedTexture(), envMapIntensity: .45 });
     // PCB + disipador con ranuras y franja diagonal.
     box(g, [height * .92, 133, 3], [x + 2, L.cpu.yMm - 6, z], M.pcb());
     box(g, [height - 5, 125, 7], [x - 1, L.cpu.yMm - 6, z], spreader(), '', true);
@@ -774,12 +777,11 @@ function makeRam(params, L, model, detail) {
     if (detail !== 'baja') for (let j = 0; j < 5; j++)
       box(g, [height * .8, 3, 9], [x, L.cpu.yMm - 48 + j * 24, z], M.black());
     // Difusor superior: luminoso solo si el nombre declara RGB.
-    box(g, [height * .92, 9, 8], [x, L.cpu.yMm + 63, z], rgb ? M.glowCyan() : M.silver()).raycast = () => {};
+    box(g, [height * .92, 9, 8], [x, L.cpu.yMm + 63, z], rgb ? M.glowCyan() : M.brushedDark()).raycast = () => {};
     if (rgb && detail !== 'baja') for (let j = 0; j < 4; j++)
       box(g, [height * .94, 10, 2], [x, L.cpu.yMm + 63, z - 3 + j * 2], M.plastic()).raycast = () => {};
-    if (params.memory) labelPlane(g, params.memory,
-      params.capacityGb ? Math.round(params.capacityGb / count) + ' GB' : '', 62,
-      [x - height / 2 - 3, L.cpu.yMm - 18, z], -Math.PI / 2, Math.PI / 2);
+    // Sin etiqueta en el canto: desde el cristal el módulo se lee por
+    // su disipador opaco y el difusor superior, no como cristal fantasma.
     // Contactos dorados y clips DIMM.
     box(g, [10, 120, 4], [L.boardFaceXMm - 4, L.cpu.yMm - 6, z], M.gold());
     for (const s of [-1, 1]) box(g, [13, 15, 11], [x - 3, L.cpu.yMm + s * 72, z], M.plastic());
@@ -869,7 +871,7 @@ function makeCooler(params, L, model, detail) {
   }
   const fins = detail === 'baja' ? 9 : 19;
   finStack(g, [height * .8, finHeight, finDepth], [cx, cy, towerZ], fins, 'z',
-    white ? M.silver() : mat(0x7e8a96, .42, .82, { roughnessMap: brushedTexture(), envMapIntensity: .8 }));
+    white ? M.silver() : mat(0x626e7a, .48, .75, { roughnessMap: brushedTexture(), envMapIntensity: .55 }));
   for (const s of [-1, 1]) box(g, [height * .84, finHeight, 4], [cx, cy, towerZ + s * (finDepth / 2 + 2)],
     white ? M.whitePlastic() : M.dark(), '', true);
   box(g, [height * .86, 13, finDepth + 8], [cx, cy + finHeight / 2 + 7, towerZ],
