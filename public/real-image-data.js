@@ -23,13 +23,13 @@
 // Generado el 2026-12-15.
 // Bloque combinado para Node: el navegador carga las fotos por tipo.
 
-import {realImages as cpuImages} from './real-image-cpu-data.js?v=3.27';
-import {realImages as gpuImages} from './real-image-gpu-data.js?v=3.27';
-import {realImages as boardImages} from './real-image-board-data.js?v=3.27';
-import {realImages as ramImages} from './real-image-ram-data.js?v=3.27';
-import {realImages as ssdImages} from './real-image-ssd-data.js?v=3.27';
-import {realImages as psuImages} from './real-image-psu-data.js?v=3.27';
-import {realImages as caseImages} from './real-image-case-data.js?v=3.27';
-import {realImages as coolerImages} from './real-image-cooler-data.js?v=3.27';
+import {realImages as cpuImages} from './real-image-cpu-data.js?v=3.28';
+import {realImages as gpuImages} from './real-image-gpu-data.js?v=3.28';
+import {realImages as boardImages} from './real-image-board-data.js?v=3.28';
+import {realImages as ramImages} from './real-image-ram-data.js?v=3.28';
+import {realImages as ssdImages} from './real-image-ssd-data.js?v=3.28';
+import {realImages as psuImages} from './real-image-psu-data.js?v=3.28';
+import {realImages as caseImages} from './real-image-case-data.js?v=3.28';
+import {realImages as coolerImages} from './real-image-cooler-data.js?v=3.28';
 
 export const realImages=Object.freeze({...cpuImages,...gpuImages,...boardImages,...ramImages,...ssdImages,...psuImages,...caseImages,...coolerImages});
