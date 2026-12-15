@@ -419,9 +419,22 @@ export function createViewer(container, options = {}) {
     dirty = true; notifyPrefs();
   }
   function applyPanels() {
-    parts.get('case')?.traverse(o => {
-      if (['front-panel', 'front-filter', 'front-bracket', 'rear-mesh', 'rear-bracket', 'top-panel', 'top-mesh'].includes(o.name))
-        o.visible = prefs.panels;
+    const caseObj = parts.get('case');
+    if (!caseObj || !layout) return;
+    const halfDepth = layout.shell.depthMm / 2000;
+    caseObj.traverse(o => {
+      if (['front-panel', 'front-filter', 'front-bracket', 'rear-mesh', 'rear-bracket', 'top-panel', 'top-mesh'].includes(o.name)) {
+        o.visible = prefs.panels; return;
+      }
+      // Caja GLB: paneles sin nombre propio; se detectan por envolvente
+      // pegada al frontal/trasera, sin tocar ventiladores ni cristal.
+      if (!o.isMesh || o.name === 'glass' || o.name === 'psu-shroud') return;
+      if (o.userData.panelCandidate === undefined) {
+        const box = new THREE.Box3().setFromObject(o, true);
+        o.userData.panelCandidate = !box.isEmpty() &&
+          (box.min.z > halfDepth - .035 || box.max.z < -halfDepth + .02);
+      }
+      if (o.userData.panelCandidate) o.visible = prefs.panels;
     });
   }
   function setPanels(value) {
