@@ -54,10 +54,10 @@ async function assetPresent(entry) {
   } catch { return false; }
 }
 
-test('catálogo PCM-013+014: 30 activos con hash, licencia y presupuesto', () => {
+test('catálogo PCM-013+014+015: 42 activos con hash, licencia y presupuesto', () => {
   const assets = Object.values(GLB_ASSETS);
-  assert.equal(assets.length, 30);
-  assert.equal(assets.reduce((s, a) => s + a.bytes, 0), 18408544);
+  assert.equal(assets.length, 42);
+  assert.equal(assets.reduce((s, a) => s + a.bytes, 0), 18408544 + 6956372);
   for (const a of assets) {
     assert.match(a.sha256, /^[a-f0-9]{64}$/);
     assert.match(a.sourceCommit, /^[a-f0-9]{40}$/);

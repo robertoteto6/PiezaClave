@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { selectionToModel, layoutFor, fanPlacements, cablePlan, validateCableRoutes } from '../public/builder3d/adapter.js';
-import { GLB_ASSETS, GLB_LOD1, lodVariant } from '../public/builder3d/models.js';
+import { GLB_ASSETS, GLB_LOD1, GLB_REGISTRY, CHASSIS_PROFILES, chassisProfile, lodVariant, entryAssets } from '../public/builder3d/models.js';
 import { mergeStatic } from '../public/builder3d/components.js';
 import * as THREE from '../public/builder3d/vendor-three.module.min.js';
 
@@ -68,12 +68,11 @@ test('cableado premium sin omisiones en matriz representativa', () => {
 });
 
 test('PCM-014: 11 LOD1 registrados, fan 140 incluido, ultra intacto', () => {
-  assert.equal(Object.keys(GLB_LOD1).length, 11);
+  assert.equal(Object.keys(GLB_LOD1).filter(k=>!k.startsWith('case_')||k.includes('case_mid')).length, 11);
   assert.equal(lodVariant(GLB_ASSETS['fan_140__grafito@1.0'], 1).id, 'fan_140__grafito__lod1');
   assert.equal(lodVariant(GLB_ASSETS['fan_140__grafito@1.0'], 0).id, 'fan_140__grafito');
-  for (const lod1 of Object.values(GLB_LOD1)) {
+  for (const lod1 of Object.values(GLB_LOD1).filter(a=>a.sourceCommit.startsWith('59c4b9f'))) {
     assert.match(lod1.url, /__lod1__v1\.0\.glb$/);
-    assert.equal(lod1.sourceCommit, '59c4b9f862b64c3175852f9aba5b44ef4ec96b0f');
   }
 });
 
@@ -99,4 +98,22 @@ test('visor: modos de cableado, inspección, diagnóstico y exportación', () =>
   for (const needle of ['setCableMode', 'connectionPoints', 'setPanels', 'setCinematic',
     'exportImage', 'exportDiagnostic', 'tryLoadGlbCable16', 'frameTimeMs'])
     assert.match(viewer, new RegExp(needle));
+});
+
+test('PCM-015: seis chasis LOD0/LOD1 con perfiles individuales', () => {
+  assert.deepEqual(Object.keys(CHASSIS_PROFILES), ['air','vista','nano','line','max','core']);
+  for (const [id, profile] of Object.entries(CHASSIS_PROFILES)) {
+    const entry = GLB_REGISTRY['ejemplo-caja-' + id + '-glb'];
+    assert.ok(entry, id);
+    assert.equal(entry.category, 'case');
+    assert.equal(entry.lod1.id, entry.id + '__lod1');
+    assert.equal(lodVariant(entry, 0).id, entry.id);
+    assert.equal(entryAssets(entry, 1)[0].id, entry.id + '__lod1');
+    assert.equal(chassisProfile(id), profile);
+    assert.ok(profile.limits.gpu > 0 && profile.banks.length >= 1);
+  }
+  assert.equal(chassisProfile('nano').form, 'Mini-ITX');
+  assert.equal(chassisProfile('nano').psuType, 'SFX');
+  assert.equal(chassisProfile('core').form, 'mATX');
+  assert.notEqual(chassisProfile('vista').tray, chassisProfile('air').tray);
 });

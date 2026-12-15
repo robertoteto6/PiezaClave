@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "mission": "PCM-015",
+  "status": "registered-awaiting-binary-transfer",
+  "source": {
+    "repo": "GABIDUCHE/piezaclave-media-studio",
+    "branch": "codex/pcm-015-modular-chassis",
+    "commit": "012e28df8381e99304eadbd5993091e7528dd3ae",
+    "pr": 12,
+    "manifest": "docs/PCM-015/ASSET-TRANSFER-PCM-015.json"
+  },
+  "destination": {
+    "repo": "robertoteto6/PiezaClave",
+    "branch": "preview/pc-builder-3d",
+    "pr": 341
+  },
+  "chassis": [
+    "air",
+    "vista",
+    "nano",
+    "line",
+    "max",
+    "core"
+  ],
+  "assets": [
+    {
+      "id": "case_air__black",
+      "lod": 0,
+      "origin": "assets/shared3d/case/case_air__black__v1.0.glb",
+      "destination": "public/builder3d/models/case_air__black__v1.0.glb",
+      "sha256": "be3e19c90f62f860c1553ff55a084346fc6be08a25402af5566f602f911ce910",
+      "bytes": 828468,
+      "triangles": 15340,
+      "dimensions_mm": {
+        "width": 246,
+        "height": 498,
+        "depth": 482
+      },
+      "profile": "air",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_air__black__lod1",
+      "lod": 1,
+      "origin": "assets/shared3d/case/case_air__black__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_air__black__lod1__v1.0.glb",
+      "sha256": "d365cb85d85d97f31270161c39cc0f965191c2b55946e1e7e14e3a17d01dc949",
+      "bytes": 265880,
+      "triangles": 4700,
+      "dimensions_mm": {
+        "width": 246,
+        "height": 498,
+        "depth": 482
+      },
+      "profile": "air",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_vista__white",
+      "lod": 0,
+      "origin": "assets/shared3d/case/case_vista__white__v1.0.glb",
+      "destination": "public/builder3d/models/case_vista__white__v1.0.glb",
+      "sha256": "0f18018ad391fbf425ff0a23cef9df1e18c72eecd8afa93d85e72dbc74f05fa6",
+      "bytes": 942556,
+      "triangles": 17544,
+      "dimensions_mm": {
+        "width": 322,
+        "height": 502,
+        "depth": 520
+      },
+      "profile": "vista",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_vista__white__lod1",
+      "lod": 1,
+      "origin": "assets/shared3d/case/case_vista__white__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_vista__white__lod1__v1.0.glb",
+      "sha256": "0d0d36986624f785ef5df6407ca28ab1964b739ed58513f0f238ff054d174418",
+      "bytes": 337924,
+      "triangles": 6040,
+      "dimensions_mm": {
+        "width": 322,
+        "height": 502,
+        "depth": 520
+      },
+      "profile": "vista",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_nano__black",
+      "lod": 0,
+      "origin": "assets/shared3d/case/case_nano__black__v1.0.glb",
+      "destination": "public/builder3d/models/case_nano__black__v1.0.glb",
+      "sha256": "35cb1d0f3f2e3757393a381bc542558db79cf809787181546cf68061cb69b18f",
+      "bytes": 691160,
+      "triangles": 12784,
+      "dimensions_mm": {
+        "width": 202,
+        "height": 306,
+        "depth": 388
+      },
+      "profile": "nano",
+      "form": "Mini-ITX",
+      "psuType": "SFX"
+    },
+    {
+      "id": "case_nano__black__lod1",
+      "lod": 1,
+      "origin": "assets/shared3d/case/case_nano__black__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_nano__black__lod1__v1.0.glb",
+      "sha256": "404c05160f79435270585349051689d72c84a27ffac3626d182dd8e1fe3c774f",
+      "bytes": 259928,
+      "triangles": 4640,
+      "dimensions_mm": {
+        "width": 202,
+        "height": 306,
+        "depth": 388
+      },
+      "profile": "nano",
+      "form": "Mini-ITX",
+      "psuType": "SFX"
+    },
+    {
+      "id": "case_line__black",
+      "lod": 0,
+      "origin": "assets/shared3d/case/case_line__black__v1.0.glb",
+      "destination": "public/builder3d/models/case_line__black__v1.0.glb",
+      "sha256": "fd51185b0926af1ef7d401a3a89f2e8d8f23e9308f2cdca39f7264fa4dbf191a",
+      "bytes": 888880,
+      "triangles": 16424,
+      "dimensions_mm": {
+        "width": 248,
+        "height": 496,
+        "depth": 490
+      },
+      "profile": "line",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_line__black__lod1",
+      "lod": 1,
+      "origin": "assets/shared3d/case/case_line__black__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_line__black__lod1__v1.0.glb",
+      "sha256": "40901295ff5a32c7d90fefed8c60604b0c3fd6edd2e874062bcf13b910efd840",
+      "bytes": 247368,
+      "triangles": 4344,
+      "dimensions_mm": {
+        "width": 248,
+        "height": 496,
+        "depth": 490
+      },
+      "profile": "line",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_max__black",
+      "lod": 0,
+      "origin": "assets/shared3d/case/case_max__black__v1.0.glb",
+      "destination": "public/builder3d/models/case_max__black__v1.0.glb",
+      "sha256": "5830634633da3c5cf7eac7604404e98e663f4805c5265c38cc325a3a9fdab108",
+      "bytes": 1084076,
+      "triangles": 20132,
+      "dimensions_mm": {
+        "width": 280,
+        "height": 584,
+        "depth": 594
+      },
+      "profile": "max",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_max__black__lod1",
+      "lod": 1,
+      "origin": "assets/shared3d/case/case_max__black__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_max__black__lod1__v1.0.glb",
+      "sha256": "5c2bd459d8f80a9631980d2c39354cccd9c9fa878cd9c234062b6160597bc043",
+      "bytes": 336744,
+      "triangles": 5972,
+      "dimensions_mm": {
+        "width": 280,
+        "height": 584,
+        "depth": 594
+      },
+      "profile": "max",
+      "form": "ATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_core__white",
+      "lod": 0,
+      "origin": "assets/shared3d/case/case_core__white__v1.0.glb",
+      "destination": "public/builder3d/models/case_core__white__v1.0.glb",
+      "sha256": "150d887cbe646abc0960bc440f7f5fcdb9e071d206adde1f4d31aaf4a9ba691d",
+      "bytes": 813388,
+      "triangles": 15020,
+      "dimensions_mm": {
+        "width": 236,
+        "height": 410,
+        "depth": 428
+      },
+      "profile": "core",
+      "form": "mATX",
+      "psuType": "ATX"
+    },
+    {
+      "id": "case_core__white__lod1",
+      "lod": 1,
+      "origin": "assets/shared3d/case/case_core__white__lod1__v1.0.glb",
+      "destination": "public/builder3d/models/case_core__white__lod1__v1.0.glb",
+      "sha256": "63459fa33a8f9df00fdf52157fb32de19ffef47af335daefd7efff928e31eae6",
+      "bytes": 260000,
+      "triangles": 4572,
+      "dimensions_mm": {
+        "width": 236,
+        "height": 410,
+        "depth": 428
+      },
+      "profile": "core",
+      "form": "mATX",
+      "psuType": "ATX"
+    }
+  ],
+  "integration": {
+    "registry": "GLB_ASSETS + GLB_LOD1 + ejemplo-caja-<id>-glb",
+    "profiles": "CHASSIS_PROFILES individuales, sin offsets PCM-013",
+    "lodSelection": "ultra/alta=LOD0, media/baja=LOD1",
+    "fallback": "procedural si falta binario o falla SHA/contrato",
+    "ultra": "intacto"
+  },
+  "transfer": {
+    "pcm014Binaries": 11,
+    "pcm015Binaries": 12,
+    "total": 23,
+    "conflicts": "destinos nuevos sin solape con los 19 PCM-013 ni entre PCM-014/015"
+  }
+}

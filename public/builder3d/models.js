@@ -55,6 +55,20 @@ export const GLB_ASSETS = Object.freeze({
   'fan_140__grafito__lod1@1.0': asset('fan_140__grafito__lod1', '1.0', 'fan', 'fan_140__grafito__lod1__v1.0.glb', '75749395b287600ecc591a429d1ab90e4cf7f91f7c623dc41710fc2fac29ca69', '59c4b9f862b64c3175852f9aba5b44ef4ec96b0f', 262608, 5552, 7),
   'radiator_240__grafito__lod1@1.0': asset('radiator_240__grafito__lod1', '1.0', 'radiator', 'radiator_240__grafito__lod1__v1.0.glb', '914ada0b44b6e4130db39e71a78a5e2ff9c1f9a38c0cebc644427b9ce97c1d30', '59c4b9f862b64c3175852f9aba5b44ef4ec96b0f', 123052, 2304, 10),
   'ssd_m2-2280__grafito__lod1@1.0': asset('ssd_m2-2280__grafito__lod1', '1.0', 'ssd', 'ssd_m2-2280__grafito__lod1__v1.0.glb', '6ab64e6fcecea77645a600477662f31e4a27f83af38bba0fa7e75cb61a7b2d83', '59c4b9f862b64c3175852f9aba5b44ef4ec96b0f', 26352, 392, 5),
+  // PCM-015 (Codex PR #12, 012e28d): seis chasis modulares LOD0+LOD1;
+  // binarios pendientes de transferencia, perfiles individuales abajo.
+  'case_air__black@1.0': asset('case_air__black', '1.0', 'case', 'case_air__black__v1.0.glb', 'be3e19c90f62f860c1553ff55a084346fc6be08a25402af5566f602f911ce910', '012e28df8381e99304eadbd5993091e7528dd3ae', 828468, 15340, 29),
+  'case_air__black__lod1@1.0': asset('case_air__black__lod1', '1.0', 'case', 'case_air__black__lod1__v1.0.glb', 'd365cb85d85d97f31270161c39cc0f965191c2b55946e1e7e14e3a17d01dc949', '012e28df8381e99304eadbd5993091e7528dd3ae', 265880, 4700, 29),
+  'case_vista__white@1.0': asset('case_vista__white', '1.0', 'case', 'case_vista__white__v1.0.glb', '0f18018ad391fbf425ff0a23cef9df1e18c72eecd8afa93d85e72dbc74f05fa6', '012e28df8381e99304eadbd5993091e7528dd3ae', 942556, 17544, 27),
+  'case_vista__white__lod1@1.0': asset('case_vista__white__lod1', '1.0', 'case', 'case_vista__white__lod1__v1.0.glb', '0d0d36986624f785ef5df6407ca28ab1964b739ed58513f0f238ff054d174418', '012e28df8381e99304eadbd5993091e7528dd3ae', 337924, 6040, 27),
+  'case_nano__black@1.0': asset('case_nano__black', '1.0', 'case', 'case_nano__black__v1.0.glb', '35cb1d0f3f2e3757393a381bc542558db79cf809787181546cf68061cb69b18f', '012e28df8381e99304eadbd5993091e7528dd3ae', 691160, 12784, 23),
+  'case_nano__black__lod1@1.0': asset('case_nano__black__lod1', '1.0', 'case', 'case_nano__black__lod1__v1.0.glb', '404c05160f79435270585349051689d72c84a27ffac3626d182dd8e1fe3c774f', '012e28df8381e99304eadbd5993091e7528dd3ae', 259928, 4640, 23),
+  'case_line__black@1.0': asset('case_line__black', '1.0', 'case', 'case_line__black__v1.0.glb', 'fd51185b0926af1ef7d401a3a89f2e8d8f23e9308f2cdca39f7264fa4dbf191a', '012e28df8381e99304eadbd5993091e7528dd3ae', 888880, 16424, 30),
+  'case_line__black__lod1@1.0': asset('case_line__black__lod1', '1.0', 'case', 'case_line__black__lod1__v1.0.glb', '40901295ff5a32c7d90fefed8c60604b0c3fd6edd2e874062bcf13b910efd840', '012e28df8381e99304eadbd5993091e7528dd3ae', 247368, 4344, 30),
+  'case_max__black@1.0': asset('case_max__black', '1.0', 'case', 'case_max__black__v1.0.glb', '5830634633da3c5cf7eac7604404e98e663f4805c5265c38cc325a3a9fdab108', '012e28df8381e99304eadbd5993091e7528dd3ae', 1084076, 20132, 36),
+  'case_max__black__lod1@1.0': asset('case_max__black__lod1', '1.0', 'case', 'case_max__black__lod1__v1.0.glb', '5c2bd459d8f80a9631980d2c39354cccd9c9fa878cd9c234062b6160597bc043', '012e28df8381e99304eadbd5993091e7528dd3ae', 336744, 5972, 36),
+  'case_core__white@1.0': asset('case_core__white', '1.0', 'case', 'case_core__white__v1.0.glb', '150d887cbe646abc0960bc440f7f5fcdb9e071d206adde1f4d31aaf4a9ba691d', '012e28df8381e99304eadbd5993091e7528dd3ae', 813388, 15020, 31),
+  'case_core__white__lod1@1.0': asset('case_core__white__lod1', '1.0', 'case', 'case_core__white__lod1__v1.0.glb', '63459fa33a8f9df00fdf52157fb32de19ffef47af335daefd7efff928e31eae6', '012e28df8381e99304eadbd5993091e7528dd3ae', 260000, 4572, 31),
 });
 const A = key => GLB_ASSETS[key];
 // Registro por referencia experimental. `assets` lista los GLB que el
@@ -77,6 +91,18 @@ export const GLB_REGISTRY = Object.freeze({
   'ejemplo-caja-glb': reg('case_mid__grafito@1.0', { lod1: A('case_mid__grafito__lod1@1.0'),
     assets: [A('case_mid__grafito@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-fuente-150-glb': reg('psu_150__grafito@1.0', { lod1: A('psu_150__grafito__lod1@1.0') }),
+  'ejemplo-caja-air-glb': reg('case_air__black@1.0', { lod1: A('case_air__black__lod1@1.0'),
+    assets: [A('case_air__black@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-caja-vista-glb': reg('case_vista__white@1.0', { lod1: A('case_vista__white__lod1@1.0'),
+    assets: [A('case_vista__white@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-caja-nano-glb': reg('case_nano__black@1.0', { lod1: A('case_nano__black__lod1@1.0'),
+    assets: [A('case_nano__black@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-caja-line-glb': reg('case_line__black@1.0', { lod1: A('case_line__black__lod1@1.0'),
+    assets: [A('case_line__black@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-caja-max-glb': reg('case_max__black@1.0', { lod1: A('case_max__black__lod1@1.0'),
+    assets: [A('case_max__black@1.0'), A('fan_120__grafito@1.0')] }),
+  'ejemplo-caja-core-glb': reg('case_core__white@1.0', { lod1: A('case_core__white__lod1@1.0'),
+    assets: [A('case_core__white@1.0'), A('fan_120__grafito@1.0')] }),
   'ejemplo-ssd-2280-glb': reg('ssd_m2-2280__grafito@1.0', { lod1: A('ssd_m2-2280__grafito__lod1@1.0') }),
 });
 export function glbEntryFor(partId, registry = GLB_REGISTRY) {
@@ -115,11 +141,432 @@ export const GLB_LOD1 = Object.freeze(Object.fromEntries([
   'ram_dimm-133__grafito', 'case_mid__grafito', 'cooler_tower-158__grafito',
   'psu_150__grafito', 'aio_pump-72__grafito', 'radiator_240__grafito',
   'radiator_360__grafito', 'ssd_m2-2280__grafito',
+  'case_air__black', 'case_vista__white', 'case_nano__black',
+  'case_line__black', 'case_max__black', 'case_core__white',
 ].map(id => [id + '@1.0', GLB_ASSETS[id + '__lod1@1.0']])));
 export function lodVariant(asset, lod = 0) {
   if (lod < 1 || !asset) return asset;
   return GLB_LOD1[asset.id + '@' + asset.version] ?? asset;
 }
+// Perfiles individuales PCM-015: cada chasis usa su layout propio
+// (bandeja, origen de placa, fuente, bancos y límites); nunca se
+// reutilizan los offsets de la caja PCM-013 ni se escala entre familias.
+export const CHASSIS_PROFILES = Object.freeze({
+  "air": {
+    "id": "air",
+    "size": [
+      246,
+      498,
+      482
+    ],
+    "tray": 84,
+    "board": [
+      120,
+      -235
+    ],
+    "psu": [
+      0,
+      65,
+      -164,
+      150,
+      86,
+      150
+    ],
+    "psuType": "ATX",
+    "form": "ATX",
+    "finish": "black",
+    "slot": 260,
+    "slots": 7,
+    "shroud": 112,
+    "backGap": 35,
+    "limits": {
+      "gpu": 370,
+      "cooler": 170
+    },
+    "banks": [
+      {
+        "face": "front",
+        "n": 3,
+        "d": 120,
+        "depth": 23,
+        "radiator": 360,
+        "runCenter": 255,
+        "crossCenter": -9,
+        "filterInset": 5,
+        "mountGauge": 2
+      },
+      {
+        "face": "top",
+        "n": 2,
+        "d": 140,
+        "depth": 14,
+        "radiator": 0,
+        "runCenter": 0,
+        "crossCenter": -9,
+        "filterInset": 5,
+        "mountGauge": 2
+      }
+    ],
+    "boardSize": [
+      244,
+      305
+    ],
+    "boardSpacer": 6,
+    "design": "mesh",
+    "example": {
+      "gpu": "gpu_2fan-249__grafito",
+      "cooling": "tower",
+      "ram": 2
+    }
+  },
+  "vista": {
+    "id": "vista",
+    "size": [
+      322,
+      502,
+      520
+    ],
+    "tray": 52,
+    "board": [
+      105,
+      -254
+    ],
+    "psu": [
+      102,
+      154,
+      -183,
+      86,
+      150,
+      150
+    ],
+    "psuType": "ATX",
+    "form": "ATX",
+    "finish": "white",
+    "slot": 245,
+    "slots": 7,
+    "shroud": 0,
+    "backGap": 105,
+    "limits": {
+      "gpu": 390,
+      "cooler": 161
+    },
+    "banks": [
+      {
+        "face": "side",
+        "n": 3,
+        "d": 120,
+        "depth": 18,
+        "radiator": 0,
+        "runCenter": 257,
+        "crossCenter": 148,
+        "filterInset": 5,
+        "mountGauge": 2
+      },
+      {
+        "face": "floor",
+        "n": 3,
+        "d": 120,
+        "depth": 12,
+        "radiator": 0,
+        "runCenter": 0,
+        "crossCenter": -38,
+        "filterInset": 5,
+        "mountGauge": 2
+      },
+      {
+        "face": "top",
+        "n": 3,
+        "d": 120,
+        "depth": 16,
+        "radiator": 360,
+        "runCenter": 0,
+        "crossCenter": -38,
+        "filterInset": 5,
+        "mountGauge": 2
+      }
+    ],
+    "boardSize": [
+      244,
+      305
+    ],
+    "boardSpacer": 6,
+    "design": "panorama",
+    "example": {
+      "gpu": "gpu_3fan-330__blanco",
+      "cooling": "aio360",
+      "ram": 4
+    }
+  },
+  "nano": {
+    "id": "nano",
+    "size": [
+      202,
+      306,
+      388
+    ],
+    "tray": 75,
+    "board": [
+      51,
+      -188
+    ],
+    "psu": [
+      4,
+      167,
+      139,
+      125,
+      100,
+      63.5
+    ],
+    "psuType": "SFX",
+    "form": "Mini-ITX",
+    "finish": "black",
+    "slot": 71,
+    "slots": 3,
+    "shroud": 0,
+    "backGap": 22,
+    "limits": {
+      "gpu": 259,
+      "cooler": 128
+    },
+    "banks": [
+      {
+        "face": "top",
+        "n": 2,
+        "d": 120,
+        "depth": 11,
+        "radiator": 0,
+        "runCenter": 0,
+        "crossCenter": -9,
+        "filterInset": 5,
+        "mountGauge": 2
+      }
+    ],
+    "boardSize": [
+      170,
+      170
+    ],
+    "boardSpacer": 6,
+    "design": "sfx",
+    "example": {
+      "gpu": "gpu_2fan-249__grafito",
+      "cooling": "low",
+      "ram": 2
+    }
+  },
+  "line": {
+    "id": "line",
+    "size": [
+      248,
+      496,
+      490
+    ],
+    "tray": 85,
+    "board": [
+      122,
+      -239
+    ],
+    "psu": [
+      0,
+      65,
+      -168,
+      150,
+      86,
+      150
+    ],
+    "psuType": "ATX",
+    "form": "ATX",
+    "finish": "black",
+    "slot": 262,
+    "slots": 7,
+    "shroud": 112,
+    "backGap": 35,
+    "limits": {
+      "gpu": 378,
+      "cooler": 173
+    },
+    "banks": [
+      {
+        "face": "front",
+        "n": 2,
+        "d": 140,
+        "depth": 32,
+        "runCenter": 271,
+        "crossCenter": 0,
+        "radiator": 0,
+        "mountGauge": 2,
+        "filterInset": 17
+      },
+      {
+        "face": "top",
+        "n": 2,
+        "d": 120,
+        "depth": 15,
+        "runCenter": 0,
+        "crossCenter": -13,
+        "radiator": 0,
+        "mountGauge": 2,
+        "filterInset": 5
+      }
+    ],
+    "boardSize": [
+      244,
+      305
+    ],
+    "boardSpacer": 6,
+    "design": "line",
+    "example": {
+      "gpu": "gpu_2fan-249__grafito",
+      "cooling": "tower",
+      "ram": 2
+    }
+  },
+  "max": {
+    "id": "max",
+    "size": [
+      280,
+      584,
+      594
+    ],
+    "tray": 95,
+    "board": [
+      148,
+      -291
+    ],
+    "psu": [
+      0,
+      65,
+      -220,
+      150,
+      86,
+      150
+    ],
+    "psuType": "ATX",
+    "form": "ATX",
+    "finish": "black",
+    "slot": 288,
+    "slots": 7,
+    "shroud": 120,
+    "backGap": 41,
+    "limits": {
+      "gpu": 482,
+      "cooler": 199
+    },
+    "banks": [
+      {
+        "face": "front",
+        "n": 3,
+        "d": 140,
+        "depth": 31,
+        "runCenter": 297,
+        "crossCenter": 0,
+        "radiator": 0,
+        "mountGauge": 2,
+        "filterInset": 5
+      },
+      {
+        "face": "top",
+        "n": 3,
+        "d": 120,
+        "depth": 20,
+        "runCenter": 0,
+        "crossCenter": -22,
+        "radiator": 360,
+        "mountGauge": 2,
+        "filterInset": 5
+      },
+      {
+        "face": "rear",
+        "n": 1,
+        "d": 140,
+        "depth": 17,
+        "runCenter": 383,
+        "crossCenter": -48,
+        "radiator": 0,
+        "mountGauge": 2,
+        "filterInset": 5
+      }
+    ],
+    "boardSize": [
+      244,
+      305
+    ],
+    "boardSpacer": 6,
+    "design": "performance",
+    "example": {
+      "gpu": "gpu_3fan-316__grafito",
+      "cooling": "aio360",
+      "ram": 4
+    }
+  },
+  "core": {
+    "id": "core",
+    "size": [
+      236,
+      410,
+      428
+    ],
+    "tray": 82,
+    "board": [
+      117,
+      -208
+    ],
+    "psu": [
+      0,
+      65,
+      -137,
+      150,
+      86,
+      150
+    ],
+    "psuType": "ATX",
+    "form": "mATX",
+    "finish": "white",
+    "slot": 198,
+    "slots": 4,
+    "shroud": 112,
+    "backGap": 32,
+    "limits": {
+      "gpu": 316,
+      "cooler": 164
+    },
+    "banks": [
+      {
+        "face": "front",
+        "n": 2,
+        "d": 120,
+        "depth": 19,
+        "runCenter": 238,
+        "crossCenter": 0,
+        "radiator": 0,
+        "mountGauge": 2,
+        "filterInset": 5
+      },
+      {
+        "face": "top",
+        "n": 2,
+        "d": 120,
+        "depth": 13,
+        "runCenter": 0,
+        "crossCenter": -18,
+        "radiator": 0,
+        "mountGauge": 2,
+        "filterInset": 5
+      }
+    ],
+    "boardSize": [
+      244,
+      244
+    ],
+    "boardSpacer": 6,
+    "design": "compact",
+    "example": {
+      "gpu": "gpu_2fan-249__grafito",
+      "cooling": "tower",
+      "ram": 2
+    }
+  }
+});
+export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
 export function entryAssets(entry, lod = 0) {
   if (!entry) return [];
   const main = lod >= 1 && entry.lod1 ? entry.lod1 : lodVariant(entry, lod);
