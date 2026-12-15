@@ -7,7 +7,7 @@
 //   cerrar repetidamente no acumula contextos WebGL ni fugas.
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
-import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
+import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
 import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
 
@@ -183,9 +183,11 @@ export function createViewer(container, options = {}) {
   const metrics = el('p', 'b3d-metrics');
   const wiring = el('p', 'b3d-wiring');
   wiring.setAttribute('role', 'status');
+  const fitHud = el('div', 'b3d-fit-hud');
+  fitHud.setAttribute('aria-label', 'Holguras del montaje');
   const fitWarning = el('p', 'b3d-fit-warning');
   fitWarning.setAttribute('role', 'alert'); fitWarning.hidden = true;
-  container.append(stage, toolbar, chips, info, fitWarning, wiring, metrics);
+  container.append(stage, toolbar, chips, info, fitHud, fitWarning, wiring, metrics);
 
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -635,8 +637,7 @@ export function createViewer(container, options = {}) {
     }
     const count = cablesObj.userData.omitted.length;
     wiring.hidden = !count;
-    wiring.textContent = count ? 'Cableado ilustrativo parcial. ' + count +
-      (count === 1 ? ' conexión sin recorrido seguro.' : ' conexiones sin recorrido seguro.') : '';
+    wiring.textContent = count ? 'Algún cable no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido.' : '';
   }
   const currentLod = () => lodForQuality(effectiveQuality(), {
     mobile: stage.clientWidth < 600 || (navigator.hardwareConcurrency ?? 8) <= 4,
@@ -712,19 +713,16 @@ export function createViewer(container, options = {}) {
           (assets ? ' · ' + assets : ' · sin GLB registrado') +
           (d.fallback ? ' · fallback: ' + d.fallback.label + ' (' + d.fallback.detail + ')' : '')));
       }
-      if (params.verified.length) info.append(el('p', 'b3d-verified', 'Documentado: ' + params.verified.join(' · ')));
-      if (selectedObj?.userData.disclaimer) info.append(el('p', 'b3d-generic', selectedObj.userData.disclaimer));
+      if (diagnostic && params.verified.length) info.append(el('p', 'b3d-verified', 'Documentado: ' + params.verified.join(' · ')));
       if (params.source3d) {
         const link = el('a', 'b3d-source', 'Ficha del fabricante');
         link.href = params.source3d; link.target = '_blank'; link.rel = 'noopener noreferrer';
         info.append(link);
-        if (params.enclosure && layout.shell.illustrative)
-          info.append(el('p', 'b3d-generic', 'La escena amplía la envolvente para alojar el interior ilustrativo.'));
       }
-      if (params.generic.length) info.append(el('p', 'b3d-generic', 'Genérico (no documentado): ' + params.generic.join(' · ')));
+      if (diagnostic && params.generic.length) info.append(el('p', 'b3d-generic', 'Genérico (no documentado): ' + params.generic.join(' · ')));
       const dimText = Object.entries(params.dims ?? {}).filter(([, v]) => v)
         .map(([k, v]) => k.replace('Mm', '') + ' ' + v + ' mm').join(' · ');
-      if (dimText) info.append(el('p', 'b3d-metrics', 'Medidas usadas: ' + dimText));
+      if (dimText) info.append(el('p', 'b3d-metrics', 'Medidas: ' + dimText));
     } else {
       info.append(el('p', 'b3d-generic', 'Hueco vacío: elige una pieza en el configurador para verla aquí.'));
     }
@@ -943,7 +941,25 @@ export function createViewer(container, options = {}) {
       });
     }
   }
+  function renderFitHud() {
+    fitHud.replaceChildren();
+    if (!model) return;
+    const rows = clearanceHud(model);
+    if (!rows.length) return;
+    fitHud.append(el('p', 'b3d-fit-title', '¿Encaja en la caja?'));
+    for (const row of rows) {
+      const button = el('button', 'b3d-fit-row b3d-fit-' + row.state,
+        row.label + ': ' + row.text);
+      button.type = 'button';
+      button.setAttribute('aria-label', row.label + ': ' + row.text + '. Ver en el modelo');
+      button.addEventListener('click', () => select(row.type, { focus: true }), { signal });
+      fitHud.append(button);
+    }
+    fitHud.append(el('p', 'b3d-fit-note',
+      'Vista orientativa: confirma siempre las medidas en la ficha del fabricante antes de comprar.'));
+  }
   function updateFitWarning() {
+    renderFitHud();
     const issues = [];
     if (model && layout) {
       const P = model.parts, shell = layout.shell;

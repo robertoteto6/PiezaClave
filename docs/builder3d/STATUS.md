@@ -190,3 +190,13 @@ sin ejecutar en esta auditoría:
   validan anclas GLB contra los puertos de cableado y el recálculo
   tras GLB cubre también esos cambios. Sin relajar validadores.
 - Tests: `builder3d-conectores.test.js` 2/2 + suite local 14/14.
+
+## UX profesional: comercial separado de técnico
+
+- Normal: sin GLB/procedural/mesh/LOD ni listas genéricas repetidas;
+  una nota orientativa única. `?debug=1` conserva diagnóstico completo.
+- HUD «¿Encaja en la caja?» desde límites del motor
+  (`clearanceHud`): gráfica/disipador/fuente/RAM/radiador con
+  encaja/justo/incompatible/sin datos; tocar una fila enfoca la
+  región en el modelo. Sin tocar index/style/app de Roberto salvo
+  `builder3d.css` del visor.

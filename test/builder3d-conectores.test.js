@@ -76,3 +76,14 @@ test('procedural y GLB dan asientos distintos: se recalcula al sustituir', () =>
     whiteGlbPorts(model, L).map(p => ({ ...p, kind: '16-pin' })));
   assert.ok(bad.every(p => p.source === 'procedural'));
 });
+
+test('HUD de holguras desde límites del motor, sin valores manuales', async () => {
+  const { clearanceHud } = await import('../public/builder3d/adapter.js');
+  const model = premiumModel();
+  model.parts.case.limits = { maxGpuMm: 320, maxGpuHeightMm: 150, maxPsuMm: 200 };
+  const rows = clearanceHud(model);
+  const gpu = rows.find(r => r.label.includes('largo'));
+  assert.equal(gpu.state, 'conflict'); // 330 > 320
+  assert.equal(gpu.marginMm, -10);
+  assert.ok(rows.every(r => !/GLB|procedural|LOD|mesh/i.test(r.text)));
+});

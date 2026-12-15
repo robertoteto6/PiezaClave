@@ -20,10 +20,10 @@ export const BUILDER3D_LABELS = {
   ssd: 'Almacenamiento', psu: 'Fuente', case: 'Caja', cooler: 'Refrigeración',
 };
 export const FIDELITY_LABELS = {
-  parametrizada: 'Parametrizada con datos documentados',
-  parcial: 'Parcial: datos documentados + partes genéricas',
-  ilustrativa: 'Ilustrativa genérica',
-  'exacta-glb': 'Modelo GLB con licencia verificada',
+  parametrizada: 'Medidas del fabricante',
+  parcial: 'Medidas del fabricante; aspecto orientativo',
+  ilustrativa: 'Aspecto y medidas orientativos',
+  'exacta-glb': 'Medidas del fabricante',
 };
 
 // Definiciones estándar de formato (no son medidas del producto concreto):
@@ -351,6 +351,38 @@ export function clearanceStatus(row) {
   if (row.marginMm < 0) return { state: 'conflict', label: 'Supera el límite documentado en ' + Math.abs(row.marginMm) + ' mm' };
   if (row.marginMm === 0) return { state: 'tight', label: 'Sin margen nominal (justo en el límite)' };
   return { state: 'ok', label: row.marginMm + ' mm de margen nominal' };
+}
+
+// HUD comercial de holguras: límites del motor (ficha de la caja),
+// nunca valores manuales. Estado encaja/justo/incompatible/sin datos.
+export function clearanceHud(model) {
+  const P = model?.parts ?? {}, limits = P.case?.limits ?? {};
+  const row = (type, label, value, limit) => {
+    if (!value || !limit) return { type, label, state: 'unknown',
+      text: 'Sin datos suficientes para comprobarlo' };
+    const margin = Math.round(limit - value);
+    return { type, label, valueMm: value, limitMm: limit, marginMm: margin,
+      state: margin < 0 ? 'conflict' : margin <= 5 ? 'tight' : 'ok',
+      text: margin < 0 ? `Supera el límite en ${-margin} mm`
+        : margin <= 5 ? `Encaja justo (${margin} mm de margen)`
+        : `Encaja (${margin} mm de margen)` };
+  };
+  const rows = [
+    row('gpu', 'Gráfica (largo)', P.gpu?.dims.lengthMm, limits.maxGpuMm),
+    row('gpu', 'Gráfica (alto)', P.gpu?.dims.heightMm, limits.maxGpuHeightMm),
+    row('cooler', 'Disipador (alto)', P.cooler?.kind === 'air' ? P.cooler.dims.heightMm : null, limits.maxCoolerMm),
+    row('psu', 'Fuente (largo)', P.psu?.dims.lengthMm, limits.maxPsuMm),
+    row('ram', 'Memoria (alto)', P.ram?.dims.heightMm, limits.maxRamMm),
+  ].filter(r => P[r.type]);
+  if (P.cooler?.kind === 'aio') {
+    const mounts = P.case?.radiatorMounts;
+    const supported = mounts ? Object.values(mounts).flat().includes(P.cooler.radiatorClass) : null;
+    rows.push({ type: 'cooler', label: 'Radiador ' + P.cooler.radiatorClass + ' mm',
+      state: supported === null ? 'unknown' : supported ? 'ok' : 'conflict',
+      text: supported === null ? 'Sin datos suficientes para comprobarlo'
+        : supported ? 'Montaje documentado en la caja' : 'Sin montaje documentado en la caja' });
+  }
+  return rows;
 }
 
 // Traduce la selección del configurador. `getPart(id)` y `clearances`
