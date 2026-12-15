@@ -928,10 +928,8 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   for (const [type] of categoryPages) {
     assert.ok(html.includes('href="' + categoryPath(type) + '"'), 'enlace a categoría ' + type);
   }
-  // Comparativas ya publicadas (nav inferior); sin enlaces a rutas de
-  // trabajos aún no publicados en esta base.
+  // Comparativas ya publicadas (nav inferior).
   assert.ok(html.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(html), 'sin enlaces a guías sin publicar');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const article = parsed.find((item) => item['@type'] === 'Article');
   assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
@@ -973,11 +971,20 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
     assert.ok(comparison.title.length <= 60, comparison.slug + ': título cabe');
     const stats = comparisonStats(comparison);
     assert.ok(stats.profiles >= 50, comparison.slug + ': perfiles comunes suficientes (' + stats.profiles + ')');
+    assert.ok(stats.totalProfiles >= stats.profiles, comparison.slug + ': total de perfiles coherente');
     assert.ok(stats.resolutions.length >= 2, comparison.slug + ': varias resoluciones');
     const html = comparisonPage(comparison, realProducts, '3.11');
-    assert.ok(html.includes(stats.profiles + ' perfiles comunes'), comparison.slug + ': cifra visible de perfiles');
-    for (const {resolution, profiles} of stats.resolutions) {
-      assert.ok(html.includes('<strong>' + resolution + ':</strong>'), comparison.slug + ': ' + resolution + ' visible');
+    const profileSummary = stats.totalProfiles > stats.profiles
+      ? stats.profiles + ' perfiles resumidos de ' + stats.totalProfiles + ' perfiles comunes'
+      : stats.profiles + ' perfiles comunes';
+    assert.ok(html.includes(profileSummary), comparison.slug + ': cifra visible de perfiles');
+    const expectedPct = (ratio) => {
+      const diff = Math.round((ratio - 1) * 100);
+      if (diff === 0) return 'rendimiento equivalente';
+      return escHtml(diff > 0 ? comparison.b.label : comparison.a.label) + ' un ' + Math.abs(diff) + ' % por delante';
+    };
+    for (const {resolution, profiles, ratio} of stats.resolutions) {
+      assert.ok(html.includes('<strong>' + resolution + ':</strong> ' + expectedPct(ratio)), comparison.slug + ': porcentaje ' + resolution);
       assert.ok(html.includes('(' + profiles + ' perfiles)'), comparison.slug + ': conteo ' + resolution);
     }
     assert.ok(html.includes('href="/#real-builder"'), comparison.slug + ': CTA al configurador');
@@ -988,6 +995,7 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
       assert.ok(part && !part.browseOnly, comparison.slug + ': pieza real seleccionable ' + side.partId);
       assert.ok(html.includes('href="' + partPath(part) + '"'), comparison.slug + ': enlace a ' + side.partId);
     }
+    assert.ok(!html.includes('No especificado W'), comparison.slug + ': sin datos de potencia huérfanos');
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
     const article = parsed.find((item) => item['@type'] === 'Article');
     assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave'

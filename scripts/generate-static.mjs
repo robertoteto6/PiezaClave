@@ -32,7 +32,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-14';
+export const guidesUpdatedOn = '2026-12-15';
 const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
@@ -1895,7 +1895,7 @@ export const gpuComparisons = [
       'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
     ],
     faqs: [
-      ['¿Cuál rinde más, la RTX 5070 o la RX 9070 XT?', 'En los perfiles comunes documentados, la RX 9070 XT rinde más en rasterizado en las tres resoluciones medidas. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070 XT?', 'En los perfiles comunes documentados, la RX 9070 XT rinde más en rasterizado en las resoluciones resumidas. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
       ['¿Importan los 16 GB de VRAM de la RX 9070 XT?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
       ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo indica la fuente recomendada y el conector: la RTX 5070 usa 12V-2x6 y la RX 9070 XT, conectores PCIe clásicos. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
@@ -1912,7 +1912,7 @@ export const gpuComparisons = [
       'Las cifras salen de los benchmarks documentados de PiezaClave, solo con perfiles donde ambas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios.',
     ],
     faqs: [
-      ['¿Cuál rinde más, la RTX 5060 Ti 16 GB o la RX 9060 XT 16 GB?', 'Están muy cerca en rasterizado en los perfiles comunes documentados, con ventaja pequeña según la resolución. La RTX 5060 Ti aporta DLSS y mejor trazado de rayos; la RX 9060 XT, FSR abierto.'],
+      ['¿Cuál rinde más, la RTX 5060 Ti 16 GB o la RX 9060 XT 16 GB?', 'Están muy cerca en rasterizado en los perfiles comunes documentados. La RTX 5060 Ti aporta DLSS y mejor trazado de rayos; la RX 9060 XT, FSR abierto.'],
       ['¿Por qué las versiones de 16 GB y no las de 8 GB?', 'Porque 8 GB ya se quedan cortos en juegos recientes a 1440p y empiezan a limitar a 1080p con texturas altas. Con 16 GB, la gráfica envejece por potencia, no por memoria.'],
       ['¿Para qué resolución es cada una?', 'Ambas están pensadas para 1080p a altas tasas y 1440p con reescalado (DLSS o FSR). A 4K nativo se quedan cortas en títulos exigentes.'],
     ],
@@ -1925,17 +1925,19 @@ export const comparisonPath = (comparison) => '/comparativas/' + comparison.slug
 // perfiles (juego + resolución + ajustes) donde constan ambas GPU.
 export function comparisonStats(comparison, gamesData = games) {
   const byResolution = new Map();
-  let profiles = 0;
-  const gameNames = new Set();
+  let totalProfiles = 0;
+  const allGames = new Set();
   for (const game of gamesData) {
     for (const [resolution, , rows] of game.profiles) {
       const rowA = rows.find((row) => row[0] === comparison.a.bench);
       const rowB = rows.find((row) => row[0] === comparison.b.bench);
       if (!rowA || !rowB) continue;
-      profiles++;
-      gameNames.add(game.name);
-      if (!byResolution.has(resolution)) byResolution.set(resolution, []);
-      byResolution.get(resolution).push(rowB[1] / rowA[1]);
+      totalProfiles++;
+      allGames.add(game.name);
+      if (!byResolution.has(resolution)) byResolution.set(resolution, {ratios: [], games: new Set()});
+      const entry = byResolution.get(resolution);
+      entry.ratios.push(rowB[1] / rowA[1]);
+      entry.games.add(game.name);
     }
   }
   const geoMean = (values) => Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length);
@@ -1943,11 +1945,15 @@ export function comparisonStats(comparison, gamesData = games) {
   // Resoluciones con menos de 5 perfiles comunes no se resumen: un solo
   // perfil no representa la resolución y daría una cifra engañosa.
   const resolutions = [...byResolution.entries()]
-    .filter(([, ratios]) => ratios.length >= 5)
+    .filter(([, entry]) => entry.ratios.length >= 5)
     .sort(([x], [y]) => order.indexOf(x) - order.indexOf(y))
-    .map(([resolution, ratios]) => ({resolution, profiles: ratios.length, ratio: geoMean(ratios)}));
+    .map(([resolution, entry]) => ({resolution, profiles: entry.ratios.length, ratio: geoMean(entry.ratios)}));
   const shownProfiles = resolutions.reduce((sum, item) => sum + item.profiles, 0);
-  return {profiles: shownProfiles, games: gameNames.size, resolutions};
+  const shownGames = new Set();
+  for (const [resolution, entry] of byResolution) {
+    if (entry.ratios.length >= 5) for (const name of entry.games) shownGames.add(name);
+  }
+  return {profiles: shownProfiles, totalProfiles, games: shownGames.size, totalGames: allGames.size, resolutions};
 }
 
 function comparisonFaqLd(comparison) {
@@ -2010,6 +2016,15 @@ export function comparisonPage(comparison, parts, version) {
     const winner = diff > 0 ? comparison.b.label : comparison.a.label;
     return esc(winner) + ' un ' + Math.abs(diff) + ' % por delante';
   };
+  const profilesSummary = stats.totalProfiles > stats.profiles
+    ? `${stats.profiles} perfiles resumidos de ${stats.totalProfiles} perfiles comunes`
+    : `${stats.profiles} perfiles comunes`;
+  const powerText = (part) => {
+    const details = [];
+    if (part.spec?.tdpW != null) details.push('consumo de ' + esc(part.spec.tdpW) + ' W');
+    if (part.spec?.psuMin != null) details.push('fuente recomendada de ' + esc(part.spec.psuMin) + ' W');
+    return details.length ? ', ' + details.join(' y ') + ' según su ficha verificada' : ' según su ficha verificada';
+  };
   const others = gpuComparisons.filter((other) => other.slug !== comparison.slug);
   return head({title: comparison.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Comparativas', '/comparativas/'], [comparison.a.label + ' vs ' + comparison.b.label]])}
@@ -2018,14 +2033,14 @@ export function comparisonPage(comparison, parts, version) {
       <section class="static-editorial">
 ${comparison.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>Rendimiento en benchmarks documentados</h2>
-        <p>Media geométrica de los FPS medios en ${stats.profiles} perfiles comunes de ${stats.games} juegos, comparando solo el mismo juego, resolución y ajustes:</p>
+        <p>Media geométrica de los FPS medios en ${profilesSummary} de ${stats.games} juegos, comparando solo el mismo juego, resolución y ajustes. Solo se resumen resoluciones con al menos 5 perfiles comunes.</p>
         <ul>
 ${stats.resolutions.map(({resolution, profiles, ratio}) => `          <li><strong>${esc(resolution)}:</strong> ${pct(ratio)} (${profiles} perfiles).</li>`).join('\n')}
         </ul>
         <p>El detalle por juego, con equipo, drivers y método de cada campaña, está en los <a href="/#gaming">benchmarks de gaming</a> de PiezaClave.</p>
         <h2>Modelos de referencia en el catálogo</h2>
         <ul>
-${sides.map((side) => `          <li><strong>${esc(side.label)}:</strong> <a href="${partPath(side.part)}">${esc(partDisplayName(side.part, duplicated.has(side.part.id)))}</a>, consumo de ${esc(side.part.spec?.tdpW ?? 'No especificado')} W y fuente recomendada de ${esc(side.part.spec?.psuMin ?? 'No especificado')} W según su ficha verificada.</li>`).join('\n')}
+${sides.map((side) => `          <li><strong>${esc(side.label)}:</strong> <a href="${partPath(side.part)}">${esc(partDisplayName(side.part, duplicated.has(side.part.id)))}</a>${powerText(side.part)}.</li>`).join('\n')}
         </ul>
         <div class="static-actions">
           <a class="button muted" href="/#real-builder">Abrir el configurador</a>

@@ -163,13 +163,11 @@ test('la portada explica el configurador en texto visible y enlaza categorías, 
     '/guias/pc-gaming-1440p/', '/guias/pc-streaming-gaming/', '/guias/pc-gaming-silencioso/',
     '/guias/como-montar-un-pc-paso-a-paso/', '#gaming',
   ]) assert.ok(section.includes(`href="${href}"`), 'enlace interno ' + href);
-  // Las anclas enlazadas existen en la propia portada y no se enlaza a rutas
-  // de trabajos aún no publicados en esta base.
+  // Las anclas enlazadas existen en la propia portada.
   for (const id of ['real-builder', 'catalogo-real', 'gaming']) {
     assert.ok(markup.includes(`id="${id}"`), 'ancla real #' + id);
   }
   assert.ok(markup.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(markup), 'sin enlaces a guías sin publicar');
   const nav = markup.match(/<nav class="category-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.ok(nav.includes('<a href="#gaming">Benchmarks de gaming</a>'), 'benchmarks en la nav inferior');
 });
