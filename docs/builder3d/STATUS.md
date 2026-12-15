@@ -20,7 +20,13 @@ Sin main, producción, merge ni gastos. Ultra = LOD0 intacto.
   activo, 26 perfiles de ventilador, fidelidad dimensional/ilustrativa
   separada, adaptadores placa Mini-ITX/mATX, SFX, bajo perfil, CPU,
   RAM y GPU paramétricas. Ningún comercial asignado sin productReviewed.
-- Tests visor 64/64 verdes en local.
+- Tests visor 66/66 verdes en local.
+- Auditoría placa captura Gabi: ventana de aletas del backplate GPU
+  oscura (no placa plateada), RAM opaca, encuadre de foco menos
+  cerrado, resolución móvil mínima 68 % (antes 50 %). Commit 8bbddbd.
+- Mobile 2.0: objetivos 44 px, sin scroll horizontal en toolbar/
+  chips, panel «Más», safe areas/dvh, inmersivo CSS sin fullscreen
+  (iPhone), pinch con pan por centroide y fin de gesto sin salto.
 
 ## Pendiente / dependencias
 

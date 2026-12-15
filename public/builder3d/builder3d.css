@@ -4,7 +4,7 @@
    Identidad del logo (public/logo.svg): cian #00d4ff -> azul #00b0ff ->
    naranja #ff7a1a sobre tinta #06111d. Degradado solo en acentos/activos;
    texto siempre sobre fondos con contraste accesible. */
-.b3d-stage{position:relative;height:min(62vh,560px);min-height:340px;border:1px solid #22313d;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 90% 80% at 50% 22%,#18222b,#0b1016 78%);touch-action:none}
+.b3d-stage{position:relative;height:min(62dvh,560px);min-height:340px;border:1px solid #22313d;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 90% 80% at 50% 22%,#18222b,#0b1016 78%);touch-action:none}
 .b3d-stage:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
 .b3d-stage canvas{display:block;width:100%;height:100%}
 .b3d-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -69,13 +69,23 @@
   .b3d-label-chip,.b3d-btn,.b3d-chip{transition:none}
 }
 
-.b3d-wiring{font:500 .78rem/1.5 system-ui,sans-serif;color:#c5cfdb;margin:.4rem 0}
-.b3d-stage .b3d-label-chip[hidden]{display:none}
-@media (max-width:540px){
-  .b3d-stage .b3d-label-chip{font-size:.67rem;padding:5px 6px;max-width:45%;overflow:hidden;text-overflow:ellipsis}
-  .b3d-chip,.b3d-btn{min-height:40px}
+/* Mobile 2.0: protagonista, 44px, sin scroll horizontal, safe areas */
+.b3d-more{display:none}
+@media(max-width:760px){
+  .b3d-stage{height:min(58dvh,520px);min-height:320px;touch-action:pan-y}
+  .b3d-toolbar{flex-wrap:wrap;overflow:visible}
+  .b3d-group{flex-wrap:wrap}
+  .b3d-group-views{flex:1 1 100%;justify-content:space-between}
+  .b3d-btn{min-height:44px;padding:10px 12px;font-size:.86rem}
+  .b3d-chip{min-height:44px;padding:10px 13px;font-size:.84rem}
+  .b3d-chips{flex-wrap:wrap;overflow:visible}
+  .b3d-label-chip{min-height:36px;padding:8px 12px}
+  .b3d-slider select{min-height:44px}
+  .b3d-slider input[type=range]{min-height:44px}
+  .b3d-more{display:inline-flex;align-items:center}
+  .b3d-group-settings{display:none;flex:1 1 100%}
+  .b3d-toolbar.b3d-show-more .b3d-group-settings{display:flex}
+  .b3d-info{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
 }
-@media (prefers-reduced-motion:reduce){.b3d-stage *{transition:none!important}}
-
-.b3d-leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#9dddfb73;stroke-width:1}
-.b3d-source{color:#92ddff;text-decoration:underline;text-underline-offset:.2em}
+.b3d-immersive{position:fixed!important;inset:0;z-index:999;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:#06111d}
+.b3d-immersive .b3d-stage{height:min(72dvh,760px)}

@@ -146,7 +146,7 @@ export function createViewer(container, options = {}) {
   const resetButton = el('button', 'b3d-btn', 'Restablecer'); resetButton.type = 'button';
   resetButton.addEventListener('click', () => resetView(), { signal }); settingsGroup.append(resetButton);
   const fsButton = el('button', 'b3d-btn', 'Pantalla completa'); fsButton.type = 'button';
-  fsButton.hidden = !document.fullscreenEnabled;
+  fsButton.textContent = document.fullscreenEnabled ? 'Pantalla completa' : 'Ampliar';
   document.addEventListener('fullscreenchange', () => {
     fsButton.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
     resize();
@@ -155,10 +155,19 @@ export function createViewer(container, options = {}) {
     const target = options.fullscreenTarget ?? container;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else await target.requestFullscreen();
-    } catch { fsButton.textContent = 'Pantalla completa no disponible'; }
+      else if (document.fullscreenEnabled) await target.requestFullscreen();
+      else { target.classList.toggle('b3d-immersive'); resize(); }
+    } catch { target.classList.toggle('b3d-immersive'); resize(); }
   }, { signal }); settingsGroup.append(fsButton);
 
+  const moreButton = el('button', 'b3d-btn b3d-more', 'Más'); moreButton.type = 'button';
+  moreButton.setAttribute('aria-expanded', 'false');
+  moreButton.addEventListener('click', () => {
+    const open = toolbar.classList.toggle('b3d-show-more');
+    moreButton.setAttribute('aria-expanded', String(open));
+    moreButton.textContent = open ? 'Menos' : 'Más';
+  }, { signal });
+  actionsGroup.append(moreButton);
   const chips = el('div', 'b3d-chips');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', 'Seleccionar componente en el modelo');
@@ -906,7 +915,7 @@ export function createViewer(container, options = {}) {
   }
 
   /* ---------- Interacción ---------- */
-  const pointers = new Map(); let lastPinch = 0, moved = 0;
+  const pointers = new Map(); let lastPinch = 0, lastCentroid = null, moved = 0;
   const raycaster = new THREE.Raycaster();
   function raycastPart(event) {
     const rect = stage.getBoundingClientRect();
@@ -958,8 +967,14 @@ export function createViewer(container, options = {}) {
     lastInteract = performance.now();
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const centroid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (lastPinch && distance > 1) spherical.radius = THREE.MathUtils.clamp(spherical.radius * lastPinch / distance, .3, 2.1);
-      lastPinch = distance;
+      if (lastCentroid) {
+        const scale = spherical.radius * 2 * Math.tan(camera.fov * Math.PI / 360) / stage.clientHeight;
+        pan.add(new THREE.Vector3(-(centroid.x - lastCentroid.x), centroid.y - lastCentroid.y, 0)
+          .applyQuaternion(camera.quaternion).multiplyScalar(scale));
+      }
+      lastPinch = distance; lastCentroid = centroid;
     } else if (event.shiftKey || (event.buttons & 2)) {
       // Pan con botón derecho: en pointermove `button` vale -1; el estado
       // real está en el bitmask `buttons` (2 = derecho). Bug de Fase 1.
@@ -972,8 +987,12 @@ export function createViewer(container, options = {}) {
     applyCamera();
   }, { signal });
   const endPointer = event => {
+    if (!pointers.has(event.pointerId)) return;
     const wasDrag = moved >= 5;
-    pointers.delete(event.pointerId); lastPinch = 0;
+    pointers.delete(event.pointerId); lastPinch = 0; lastCentroid = null;
+    // Al levantar un dedo del pellizco, el restante continúa sin salto:
+    // su referencia ya es la última posición registrada.
+    if (pointers.size === 1) moved = Math.max(moved, 5);
     if (!wasDrag && event.type === 'pointerup' && event.button === 0) select(raycastPart(event));
   };
   stage.addEventListener('pointerup', endPointer, { signal });

@@ -14,3 +14,15 @@ test('auditoría: backplate GPU oscuro, RAM opaca, encuadre y resolución móvil
   assert.match(viewer, /softwareGL \? \.5 : \.68/);
   assert.match(viewer, /camera\.aspect < 1 \? \.54 : \.46/);
 });
+
+test('mobile 2.0: 44px, sin scroll horizontal, gestos e inmersivo', () => {
+  const css = readFileSync(new URL('../public/builder3d/builder3d.css', import.meta.url), 'utf8');
+  assert.match(css, /min-height:44px/);
+  assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /58dvh/);
+  assert.match(css, /b3d-immersive/);
+  const viewer = readFileSync(new URL('../public/builder3d/viewer.js', import.meta.url), 'utf8');
+  assert.match(viewer, /lastCentroid/);
+  assert.match(viewer, /b3d-show-more/);
+  assert.match(viewer, /pointercancel/);
+});
