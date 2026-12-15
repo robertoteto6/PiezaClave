@@ -423,8 +423,8 @@ export function layoutFor(model) {
   const measured = exactShell || (shell && !mount && boardH + 168 <= shell.heightMm &&
     gpuLenMm + 62 <= shell.depthMm && (cooler?.dims.heightMm ?? 155) + 52 <= shell.widthMm &&
     (model.parts.gpu?.dims.heightMm ?? 125) + 54 <= shell.widthMm);
-  const depthMm = measured ? shell.depthMm : Math.round(Math.max(330, boardW + 105, (limits.maxGpuMm ?? 0) + 78, gpuLenMm + 78,
-    mount === 'top' ? radLenMm + 92 : 0,
+  const depthMm = measured ? shell.depthMm : Math.round(Math.max(330, boardW + 105, (limits.maxGpuMm ?? 0) + 96, gpuLenMm + 96,
+    mount === 'top' ? radLenMm + 126 : 0,
     mount === 'front' ? Math.max(gpuLenMm + 146, boardW + 172) : 0));
   const heightMm = measured ? shell.heightMm : Math.round(Math.max(440, boardH + 168,
     mount === 'front' ? radLenMm + 148 : 0));
@@ -490,24 +490,36 @@ export function fanPlacements(model, L) {
   // radio y reparto para que ni el marco superior toque la tapa ni el
   // inferior el cubrefuente, y con fondo libre tras la gráfica.
   if (P.case && mount !== 'front') {
-    const count = P.case?.enclosure?.frontFans ?? (H >= 460 ? 3 : 2);
-    const radius = Math.min(56, (H - 156) / (count * 2.16), (W / 2 - 18) / 1.08);
-    const half = radius * 1.08;
-    const y0 = L.shroudTopMm + 14 + half, y1 = H - 20 - half;
-    // Paso fijo de 130 mm centrado en el hueco (como en un frontal real),
-    // sin estirar la separación hasta tapa y cubrefuente.
-    const step = Math.min(130, (y1 - y0) / Math.max(1, count - 1));
-    const yStart = (y0 + y1) / 2 - step * (count - 1) / 2;
-    for (let i = 0; i < count; i++)
-      fans.push(fanBox('case-front-' + i, 'case', radius,
-        [0, yStart + step * i, D / 2 - 24], 'z', 22));
+    if (P.case.enclosure?.exactShell) {
+      // Anclajes front-fan del GLB case_mid: la cara delantera del marco
+      // queda a 12 mm de la malla interior (z=218,5), con espacio real
+      // para filtro y soporte; no se pega el ventilador al frontal.
+      for (const [i, y] of [114, 234, 354].entries())
+        fans.push(fanBox('case-front-' + i, 'case', 54, [0, y, 194], 'z', 25, true,
+          { flow: 'intake', mount: 'front-bracket', panelGapMm: 12 }));
+    } else {
+      const count = P.case?.enclosure?.frontFans ?? (H >= 460 ? 3 : 2);
+      const radius = Math.min(56, (H - 156) / (count * 2.16), (W / 2 - 18) / 1.08);
+      const half = radius * 1.08;
+      const y0 = L.shroudTopMm + 14 + half, y1 = H - 20 - half;
+      const step = Math.min(130, (y1 - y0) / Math.max(1, count - 1));
+      const yStart = (y0 + y1) / 2 - step * (count - 1) / 2;
+      for (let i = 0; i < count; i++)
+        fans.push(fanBox('case-front-' + i, 'case', radius,
+          [0, yStart + step * i, D / 2 - 40], 'z', 25, true,
+          { flow: 'intake', mount: 'front-bracket', panelGapMm: 9 }));
+    }
   }
   // Trasero: desplazado hacia el cristal para no solapar el bloque E/S.
   if (P.case) {
     const radius = Math.min(53, (W / 2 - 18) / 1.08);
-    const x = Math.max(-W / 2 + 12 + radius * 1.08,
+    const exactTop360 = P.case.enclosure?.exactShell && mount === 'top' &&
+      (P.cooler?.dims.lengthMm ?? 0) >= 380;
+    const x = exactTop360 ? -25 : Math.max(-W / 2 + 12 + radius * 1.08,
       Math.min(10, L.boardFaceXMm - 33 - radius * 1.08));
-    fans.push(fanBox('case-rear', 'case', radius, [x, H - 110, L.rearZMmm + 36], 'z', 22));
+    fans.push(fanBox('case-rear', 'case', radius,
+      [x, exactTop360 ? H - 150 : H - 110, L.rearZMmm + 34], 'z', 25, true,
+      { flow: 'exhaust', mount: 'rear-bracket', panelGapMm: 6 }));
   }
   // Gráfica: sin marco, encastrados bajo la carcasa (parte de la GPU).
   if (P.gpu) {
@@ -543,19 +555,23 @@ export function fanPlacements(model, L) {
       const x = clampMm(Math.min(-10, L.boardFaceXMm - ramHeightMm - half - 7),
         -W / 2 + half + 11, W / 2 - half - 11);
       const y = H - 34 - (thick + fanThick) / 2;
-      const z = clampMm(Math.min(L.frontZMmm - len / 2 - 42, L.cpu.zMm + len / 2 - 60),
-        L.rearZMmm + 56 + len / 2, L.frontZMmm - 42 - len / 2);
+      const exactTop = P.case?.enclosure?.exactShell;
+      const z = exactTop && len >= 380 ? -24 : clampMm(
+        Math.min(L.frontZMmm - len / 2 - 64, L.cpu.zMm + len / 2 - 60),
+        L.rearZMmm + 64 + len / 2, L.frontZMmm - 64 - len / 2);
       for (let i = 0; i < cooler.fans; i++)
         fans.push(fanBox('aio-top-' + i, 'cooler', radius,
           [x, y - thick / 2, z - len / 2 + len * (i + .5) / cooler.fans], 'y', fanThick, true,
-          { radiator: { centerMm: [x, y + fanThick / 2, z], horizontal: true } }));
+          { flow: 'exhaust', mount: 'top-bracket', panelGapMm: 19,
+            radiator: { centerMm: [x, y + fanThick / 2, z], horizontal: true } }));
     } else {
-      const z = L.frontZMmm - 54 - (thick + fanThick) / 2;
+      const z = L.frontZMmm - 46 - (thick + fanThick) / 2;
       const y = clampMm(L.cpu.yMm + 30, L.shroudTopMm + len / 2 + 10, H - len / 2 - 20);
       for (let i = 0; i < cooler.fans; i++)
         fans.push(fanBox('aio-front-' + i, 'cooler', radius,
           [0, y - len / 2 + len * (i + .5) / cooler.fans, z - thick / 2], 'z', fanThick, true,
-          { radiator: { centerMm: [0, y, z + fanThick / 2], horizontal: false } }));
+          { flow: 'intake', mount: 'front-bracket', panelGapMm: 28,
+            radiator: { centerMm: [0, y, z + fanThick / 2], horizontal: false } }));
     }
   } else if (cooler) {
     const height = cooler.dims.heightMm ?? 155;
@@ -660,7 +676,7 @@ export function fanObstacleBoxes(model, L) {
       [L.boardFaceXMm, L.boardBottomMm, L.boardRearZMmm],
       [L.boardFaceXMm + 8, L.boardBottomMm + boardH, L.boardRearZMmm + boardW]));
     boxes.push(box('board-io', 'board',
-      [L.boardFaceXMm - 26, L.boardBottomMm + boardH - 166, L.boardRearZMmm - 12],
+      [L.boardFaceXMm - 18, L.boardBottomMm + boardH - 166, L.boardRearZMmm - 12],
       [L.boardFaceXMm + 6, L.boardBottomMm + boardH - 2, L.boardRearZMmm + 32]));
     boxes.push(box('board-vrm-rear', 'board',
       [L.boardFaceXMm - 24, L.cpu.yMm - 48, L.boardRearZMmm + 14],
@@ -751,8 +767,13 @@ export function boardHeaders(model, L) {
   return {
     cpuFan: [L.boardFaceXMm - 6, top - 40, L.ramSlotsZMmm - 30],
     sysFanTop: [L.boardFaceXMm - 6, top - 44, front - 5],
+    sysFanRear: [L.boardFaceXMm - 6, top - 34, L.boardRearZMmm + 54],
     sysFanBottom: [L.boardFaceXMm - 6, L.boardBottomMm + 8, front - 62],
     frontPanel: [L.boardFaceXMm - 6, L.boardBottomMm + 9, front - (boardW < 190 ? 52 : 58)],
+    usb3: [L.boardFaceXMm - 6, L.gpuSlotYMm + 86, front - 18],
+    audio: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm - 8, boardH < 190 ? front - 34 : L.boardRearZMmm + 34],
+    argb: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm - 8, front - 92],
+    usb2: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm - 8, front - 126],
   };
 }
 
@@ -782,7 +803,7 @@ function densify(waypoints, sagMm) {
   return points;
 }
 
-function cableCandidates(model, L) {
+export function cableCandidates(model, L, mode = 'standard') {
   const P = model.parts;
   const { widthMm: W, heightMm: H } = L.shell;
   const bx = L.boardFaceXMm, trayX = L.trayXMm, shroud = L.shroudTopMm;
@@ -799,6 +820,15 @@ function cableCandidates(model, L) {
   const channelX = trayX - 12;
   const routes = [];
   const add = route => {
+    route.style ??= route.id.startsWith('hose') ? 'rubber-hose'
+      : route.id.includes('usb3') ? 'flat-ribbon'
+      : route.id.startsWith('atx24') || route.id.startsWith('gpu-power') || route.id === 'eps' ? 'braided-sleeved'
+      : route.radiusMm <= 2.2 ? 'thin-signal' : 'sleeved';
+    route.minBendMm = Math.round(route.radiusMm * 1.7 * 10) / 10;
+    if (mode === 'premium' && route.waypoints.length > 5 && !route.id.startsWith('hose')) {
+      const p = route.waypoints[Math.floor(route.waypoints.length / 2)].p;
+      route.supports = [...(route.supports ?? []), velcro(p[0], p[1], p[2])];
+    }
     route.pointsMm = roundPath(densify(route.waypoints, route.sagMm ?? 7));
     delete route.waypoints;
     routes.push(route);
@@ -950,7 +980,8 @@ function cableCandidates(model, L) {
           ] : [],
           connectors: s === 0 ? [
             psuConnector(1, i),
-            { posMm: [connX, gpuTopY + 10, connZ], sizeMm: [22, 19, wMm], dirMm: [0, 1, 0], latch: true },
+            { posMm: [connX, gpuTopY + 10, connZ], sizeMm: [22, 19, wMm], dirMm: [0, 1, 0], latch: true,
+              name: wide ? 'gpu-terminal-16pin-procedural' : 'gpu-terminal-procedural', kind: conn.kind },
           ] : [],
         });
       });
@@ -980,12 +1011,12 @@ function cableCandidates(model, L) {
       id: 'sata-data', label: 'Datos SATA', radiusMm: 2.2, material: 'accent', sagMm: 4,
       waypoints: [
         wp([bx - 18, L.boardBottomMm + 34, boardFront - 30]),
-        wp([channelX - 18, shroud + 26, channelZ - 6]),
+        wp([channelX - 18, shroud + 15, channelZ - 6]),
         wp([channelX - 30, shroud + 4, rear - 40], true),
         wp([-24, cy + 3, rear - 18], true),
         wp([-16, cy + 3, rear - 9]),
       ],
-      supports: [clip(channelX - 18, shroud + 30, channelZ - 6)],
+      supports: [clip(channelX - 18, shroud + 70, channelZ - 6)],
       connectors: [
         { posMm: [bx - 10, L.boardBottomMm + 34, boardFront - 30], sizeMm: [15, 11, 13], dirMm: [-1, 0, 0], latch: true },
         { posMm: [-16, cy + 3, rear - 5], sizeMm: [16, 8, 11], dirMm: [0, 0, -1], latch: false },
@@ -1006,15 +1037,15 @@ function cableCandidates(model, L) {
       : headerY + lift > gpuBottomY - 6 ? gpuBottomY - 6 : headerY + lift;
     // Frontal de la caja: mazo fino desde la E/S superior bajando por
     // el canal frontal con clips hasta la cabecera del borde inferior.
-    const ioZ = Math.min(L.frontZMmm - 30, Math.max(L.frontZMmm - 64, P.gpu ? gpuEndZ + 36 : 0));
+    const ioZ = Math.min(L.frontZMmm - 72, Math.max(L.frontZMmm - 88, P.gpu ? gpuEndZ + 36 : 0));
     for (let i = 0; i < 4; i++) {
       const dx = i * 3;
       add({
         id: 'front-panel-' + i, label: 'Frontal de la caja', radiusMm: 1.7,
         material: i === 3 ? 'accent' : 'cable', sagMm: 3,
         waypoints: [
-          wp([-W * .16 + dx * 2, H - 21, L.frontZMmm - 56]),
-          wp([channelX - 6 + dx, H - 23 - i * 1.5, L.frontZMmm - 56]),
+          wp([-W * .16 + dx * 2, H - 21, L.frontZMmm - 72]),
+          wp([channelX - 6 + dx, H - 23 - i * 1.5, L.frontZMmm - 72]),
           wp([channelX - 6 + dx, H - 74 - i * 6, ioZ]),
           wp([channelX - 4 + dx, grommets[2].yMm, channelZ + 14]),
           wp([channelX - 4 + dx, grommets[0].yMm, channelZ + 14]),
@@ -1031,12 +1062,12 @@ function cableCandidates(model, L) {
           wp([headers.frontPanel[0] - 14 + dx, headerEndY(headers.frontPanel[1], i * 3), headers.frontPanel[2]]),
         ],
         supports: i === 0 ? [
-          clip(channelX - 2, H - 70, ioZ - 6),
-          velcro(channelX - 2, grommets[1].yMm, channelZ + 14),
-          clip(channelX - 2, grommets[0].yMm, channelZ + 14),
+          clip(channelX + 9, H - 70, ioZ - 6),
+          velcro(channelX + 9, grommets[1].yMm, channelZ + 14),
+          clip(channelX + 9, grommets[0].yMm, channelZ + 14),
         ] : [],
         connectors: i === 0 ? [
-          { posMm: [-W * .16 + 6, H - 17, L.frontZMmm - 56], sizeMm: [52, 9, 20], dirMm: [0, -1, 0], latch: false },
+          { posMm: [-W * .16 + 6, H - 17, L.frontZMmm - 72], sizeMm: [52, 9, 20], dirMm: [0, -1, 0], latch: false },
           { posMm: [headers.frontPanel[0] - 4, headerEndY(headers.frontPanel[1], 4), headers.frontPanel[2]], sizeMm: [11, 13, 42], dirMm: [-1, 0, 0], latch: false },
         ] : [],
       });
@@ -1050,20 +1081,25 @@ function cableCandidates(model, L) {
         id: 'fan-rear', label: 'Ventilador trasero', radiusMm: 2, material: 'cable', sagMm: 6,
         // Sale hacia el frontal librando el bloque E/S y corre tras el
         // PCB (entre placa y bandeja) hasta la cabecera, como en real.
-        waypoints: [
-          wp([P.case?.enclosure?.exactShell ? Math.max(fx + fr - 6, bx - 14) : fx + fr - 6,
-            fy - fr + 12, fz + (P.case?.enclosure?.exactShell ? 27 : 18)]),
-          wp([P.case?.enclosure?.exactShell ? Math.max(fx + fr - 6, bx - 14) : fx + fr - 6,
-            boardTop + 24, fz + (P.case?.enclosure?.exactShell ? 27 : 18)]),
+        waypoints: P.case?.enclosure?.exactShell ? [
+          wp([fx + fr - 4, fy + fr, fz + 12]),
+          wp([fx + fr + 5, boardTop + 20, fz + 12]),
+          wp([headers.sysFanRear[0] - 2, boardTop + 20, headers.sysFanRear[2] - 10], true),
+          wp([headers.sysFanRear[0] - 6, boardTop - 25, headers.sysFanRear[2] - 10], true),
+          wp([headers.sysFanRear[0] - 6, headers.sysFanRear[1] + 4, headers.sysFanRear[2]], true),
+        ] : [
+          wp([fx + fr - 6, fy - fr + 12, fz + 18]),
+          wp([fx + fr - 6, boardTop + 24, fz + 18]),
+        ].concat(P.case?.enclosure?.exactShell ? [] : [
           wp([trayX - 3, boardTop + 24, fz + 20]),
           wp([trayX - 3, headers.sysFanTop[1] + 8, boardFront + 12]),
           wp([bx - 12, headers.sysFanTop[1] + 8, boardFront + 10]),
           wp([headers.sysFanTop[0] - 4, headers.sysFanTop[1] + 6, headers.sysFanTop[2] + 7], true),
-        ],
-        supports: [clip(P.case?.enclosure?.exactShell ? Math.max(fx + fr - 6, bx - 14) : fx + fr - 6, boardTop + 20, fz + (P.case?.enclosure?.exactShell ? 27 : 18)), clip(trayX - 3, boardTop + 20, fz + 20), clip(trayX - 8, headers.sysFanTop[1] + 8, boardFront + 14)],
+        ]),
+        supports: P.case?.enclosure?.exactShell ? [clip(fx + fr + 5, boardTop + 20, fz + 12), clip(headers.sysFanRear[0] - 2, boardTop + 20, headers.sysFanRear[2] - 10)] : [clip(fx + fr - 6, boardTop + 20, fz + 18), clip(trayX - 3, boardTop + 20, fz + 20), clip(trayX - 8, headers.sysFanTop[1] + 8, boardFront + 14)],
         connectors: [
-          { posMm: [fx + fr - 2, fy - fr + 10, fz + 12], sizeMm: [10, 8, 10], dirMm: [1, -0.4, 0.4], latch: false },
-          { posMm: [headers.sysFanTop[0] - 2, headers.sysFanTop[1] + 4, headers.sysFanTop[2]], sizeMm: [10, 10, 14], dirMm: [0.4, 0.6, 0], latch: false },
+          { posMm: P.case?.enclosure?.exactShell ? [fx + fr - 2, fy + fr - 2, fz + 12] : [fx + fr - 2, fy - fr + 10, fz + 12], sizeMm: [10, 8, 10], dirMm: [1, -0.4, 0.4], latch: false },
+          { posMm: P.case?.enclosure?.exactShell ? [headers.sysFanRear[0] - 2, headers.sysFanRear[1] + 4, headers.sysFanRear[2]] : [headers.sysFanTop[0] - 2, headers.sysFanTop[1] + 4, headers.sysFanTop[2]], sizeMm: [10, 10, 14], dirMm: [0.4, 0.6, 0], latch: false },
         ],
       });
     }
@@ -1076,35 +1112,109 @@ function cableCandidates(model, L) {
         id: 'fan-front-' + i, label: 'Ventilador frontal', radiusMm: 2,
         material: i % 2 ? 'accent' : 'cable', sagMm: 6,
         waypoints: [
-          wp([fx + fr - 4, fy - fr + 14, fz - 16]),
-          wp([channelX + 2, fy - fr - 6, ioZ - 8]),
-          wp([channelX + 2, fy > grommets[1].yMm ? Math.min(grommets[1].yMm, fy - fr - 24) : grommets[1].yMm, channelZ + 20]),
+          wp([fx + fr - 4, Math.max(fy - fr + 14, shroud + 18), fz - 16]),
+          wp([channelX + 7, Math.max(fy - fr - 6, shroud + 24), L.frontZMmm - 64]),
+          wp([channelX + 7, fy > grommets[1].yMm ? Math.min(grommets[1].yMm, fy - fr - 24) : grommets[1].yMm, channelZ + 20]),
           // Mini-ITX: cabecera sobre la gráfica, llegada por el hueco
           // entre gráfica y RAM; si no, pegado al cubrefuente.
           ...(headers.sysFanBottom[1] > gpuTopY - 20 ? [
-            wp([channelX + 2, headers.sysFanBottom[1] + 18 + i * 4, channelZ + 20], true),
-            wp([channelX + 2, gpuTopY + 5, channelZ + 20], true),
+            wp([channelX + 7, headers.sysFanBottom[1] + 18 + i * 4, channelZ + 20], true),
+            wp([channelX + 7, gpuTopY + 5, channelZ + 20], true),
             wp([bx - 18, gpuTopY + 5, boardFront - 20], true),
           ] : [
-            wp([channelX + 2, shroud + 18 + i * 3, channelZ + 20]),
+            wp([channelX + 7, shroud + 18 + i * 3, channelZ + 20]),
             wp([bx - 18, shroud + 14 + i * 3, boardFront + 4]),
             wp([bx - 20, shroud + 16 + i * 3, boardFront - 56]),
           ]),
           wp([headers.sysFanBottom[0] - 8, headerEndY(headers.sysFanBottom[1], i * 5), headers.sysFanBottom[2]], true),
         ],
         supports: i === 0 ? [
-          clip(channelX + 2, grommets[1].yMm, channelZ + 20),
-          velcro(channelX + 2, headers.sysFanBottom[1] > gpuTopY - 20
+          clip(channelX + 7, grommets[1].yMm, channelZ + 20),
+          velcro(channelX + 7, headers.sysFanBottom[1] > gpuTopY - 20
             ? headers.sysFanBottom[1] + 18 : grommets[0].yMm + 16, channelZ + 20),
         ] : [],
         connectors: [
-          { posMm: [fx + fr, fy - fr + 12, fz - 14], sizeMm: [10, 8, 10], dirMm: [1, -0.4, -0.4], latch: false },
+          { posMm: [fx + fr, Math.max(fy - fr + 12, shroud + 18), fz - 14], sizeMm: [10, 8, 10], dirMm: [1, -0.4, -0.4], latch: false },
           ...(i === 0 ? [{ posMm: [headers.sysFanBottom[0] - 3, headerEndY(headers.sysFanBottom[1], 5), headers.sysFanBottom[2]], sizeMm: [10, 12, 15], dirMm: [-1, 0.3, 0], latch: false }] : []),
         ],
       });
     });
   }
 
+  if (mode === 'premium' && P.board && P.case) {
+    const io = [W * .28, H - 21, L.frontZMmm - 72];
+    const channelRoute = (id, label, radiusMm, header, endLift = 0, material = 'cable') => add({
+      id, label, radiusMm, material, sagMm: 3,
+      waypoints: [
+        wp(io), wp([bx + (radiusMm > 3 ? 5 : 11), H - 26, io[2]]),
+        wp([bx + (radiusMm > 3 ? 5 : 11), Math.min(H - 34, Math.max(header[1] + 54, grommets[1].yMm)), channelZ + 24]),
+        ...(header[1] < L.gpuSlotYMm - 40 ? [
+          wp([bx + 11, shroud + 18, channelZ + 24]),
+          wp([header[0], shroud + 7, channelZ + 24]),
+          wp([header[0], shroud + 7, header[2]]),
+          wp([header[0], header[1] + endLift, header[2]]),
+        ] : [
+          wp([bx + (radiusMm > 3 ? 5 : 11), header[1] + 22 + endLift, channelZ + 24]),
+          wp([bx + 5, header[1] + endLift, channelZ]),
+        ]),
+      ],
+      supports: [clip(bx + (radiusMm > 3 ? 5 : 11), Math.min(H - 40, header[1] + 54), channelZ + 24),
+        velcro(bx + (radiusMm > 3 ? 5 : 11), header[1] + 24 + endLift, channelZ + 24)],
+      connectors: [
+        { posMm: [io[0], io[1] + 4, io[2]], sizeMm: [34, 9, 18], dirMm: [0, -1, 0], latch: false },
+        { posMm: header[1] < L.gpuSlotYMm - 40 ? [header[0] - 4, header[1] + endLift, header[2]] : [bx + 1, header[1] + endLift, channelZ], sizeMm: [12, 14, 24], dirMm: [-1, 0, 0], latch: true },
+      ],
+    });
+    channelRoute('front-usb3', 'USB frontal', 4.2, headers.usb3, 6);
+    channelRoute('front-audio', 'Audio frontal HD', 1.8, headers.audio, 0, 'accent');
+    const argbFans = fanPlacements(model, L).filter(f => f.id.startsWith('case-front') || f.id.startsWith('aio-'));
+    if (argbFans.length) {
+      const fan = argbFans.at(-1);
+      add({
+        id: 'argb-chain', label: 'ARGB ventiladores', radiusMm: 1.6, material: 'accent', sagMm: 4,
+        waypoints: [
+          wp([fan.centerMm[0] + fan.radiusMm, fan.centerMm[1] - fan.radiusMm * .7, fan.centerMm[2] - 18]),
+          wp([channelX + 7, Math.min(H - 34, Math.max(headers.argb[1] + 70, fan.centerMm[1] - fan.radiusMm - 18)), channelZ + 28]),
+          ...(headers.argb[1] < L.gpuSlotYMm - 40 ? [
+            wp([channelX + 9, shroud + 25, channelZ + 28]),
+            wp([headers.argb[0], shroud + 25, channelZ + 28]),
+            wp([headers.argb[0], shroud + 25, headers.argb[2]]),
+            wp([headers.argb[0], headers.argb[1], headers.argb[2]]),
+          ] : [
+            wp([bx + 5, headers.argb[1], channelZ]),
+          ]),
+        ],
+        supports: [velcro(channelX + 7, headers.argb[1] + 28, channelZ + 28)],
+        connectors: [
+          { posMm: [fan.centerMm[0] + fan.radiusMm + 4, fan.centerMm[1] - fan.radiusMm * .7, fan.centerMm[2] - 18], sizeMm: [10, 8, 12], dirMm: [1, -.4, -.4], latch: false },
+          { posMm: headers.argb[1] < L.gpuSlotYMm - 40 ? [headers.argb[0] - 4, headers.argb[1], headers.argb[2]] : [bx + 1, headers.argb[1], channelZ], sizeMm: [10, 10, 16], dirMm: [-1, 0, 0], latch: false },
+        ],
+      });
+    }
+    if (P.cooler?.kind === 'aio') add({
+      id: 'aio-control-usb', label: 'Control AIO USB', radiusMm: 1.8, material: 'accent', sagMm: 5,
+      waypoints: [
+        wp([bx - 42, L.cpu.yMm + 34, L.cpu.zMm + 12]),
+        wp([bx - 44, L.cpu.yMm + 105, L.cpu.zMm + 12], true),
+        wp([bx - 44, L.cpu.yMm + 105, L.cpu.zMm + 72], true),
+        wp([bx - 44, L.cpu.yMm + 105, L.cpu.zMm + 188], true),
+        wp([channelX + 7, L.cpu.yMm + 105, channelZ + 18], true),
+        ...(headers.usb2[1] < L.gpuSlotYMm - 40 ? [
+          wp([channelX + 9, shroud + 15, channelZ + 18]),
+          wp([headers.usb2[0], shroud + 15, channelZ + 18]),
+          wp([headers.usb2[0], shroud + 15, headers.usb2[2]]),
+          wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]]),
+        ] : [
+          wp([bx + 5, headers.usb2[1], channelZ]),
+        ]),
+      ],
+      supports: [clip(channelX + 7, L.cpu.yMm + 60, channelZ + 18)],
+      connectors: [
+        { posMm: [bx - 42, L.cpu.yMm + 34, L.cpu.zMm + 12], sizeMm: [12, 10, 14], dirMm: [-.5, .5, .5], latch: false },
+        { posMm: headers.usb2[1] < L.gpuSlotYMm - 40 ? [headers.usb2[0] - 4, headers.usb2[1], headers.usb2[2]] : [bx + 1, headers.usb2[1], channelZ], sizeMm: [10, 10, 18], dirMm: [-1, 0, 0], latch: false },
+      ],
+    });
+  }
   const cooler = P.cooler;
   if (P.board && cooler?.kind === 'aio') {
     // Bomba a CPU_FAN: tramo corto con caída entre la bomba y la
@@ -1141,25 +1251,30 @@ function cableCandidates(model, L) {
     if (aioFans.length) {
       const first = aioFans[0], last = aioFans[aioFans.length - 1];
       const top = L.aioMount !== 'front';
+      const topZ = Math.max(channelZ, headers.sysFanTop[2] + 54);
       const start = top
         ? [last.maxMm[0] + 3, last.centerMm[1] + 6, last.centerMm[2] + last.radiusMm * .6]
         : [last.radiusMm, last.centerMm[1] + last.radiusMm * .6, last.centerMm[2] - 16];
       add({
         id: 'aio-fans', label: 'Ventiladores AIO', radiusMm: 2.2, material: 'accent', sagMm: 7,
-        waypoints: [
+        waypoints: top ? [
+          wp(start),
+          wp([channelX - 23, start[1] + 12, topZ + 4]),
+          wp([channelX - 16, start[1] + 18, topZ + 4]),
+          wp([channelX - 16, headers.sysFanTop[1] + 34, topZ - 42]),
+          wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 18], true),
+          wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 4], true),
+        ] : [
           wp(start),
           wp([start[0] + 16, start[1] + 5, Math.min(start[2] + 24, L.frontZMmm - 64)]),
           wp([channelX - 16, start[1] + 12, Math.min(start[2] + 48, channelZ + 4)]),
-          wp([channelX - 20, start[1] + 6, channelZ - 14]),
-          wp([channelX - 16, Math.min(H - 52, start[1] + 10), channelZ + 4]),
-          wp([channelX - 15, Math.min(H - 48, start[1] + 2), channelZ + 30]),
-          wp([channelX - 14, headers.sysFanTop[1] + 34, channelZ + 4]),
+          wp([channelX - 16, headers.sysFanTop[1] + 34, channelZ + 4]),
           wp([headers.sysFanTop[0] - 10, headers.sysFanTop[1] + 12, headers.sysFanTop[2] + 18]),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 4]),
         ],
         supports: [
           clip(channelX - 16, Math.min(H - 58, start[1] + 4), channelZ + 4),
-          velcro(channelX - 14, headers.sysFanTop[1] + 40, channelZ + 4),
+          velcro(channelX - 16, headers.sysFanTop[1] + 40, topZ - 40),
         ],
         connectors: [
           { posMm: [start[0] + 3, start[1], start[2]], sizeMm: [10, 8, 12], dirMm: [1, 0.3, 0.3], latch: false },
@@ -1219,24 +1334,25 @@ function cableCandidates(model, L) {
         const a = [L.cpu.xMm - 38, L.cpu.yMm + sign * 13, L.cpu.zMm + 46];
         const b = [rx + (cooler.dims.widthMm ?? 120) / 2 + 8, ry + 6, rz + len / 2 - 22 + sign * 10];
         const pts = [a,
-          [a[0] - 14, a[1] + 10, a[2] + 42],
-          [12, L.cpu.yMm + 25, gapZ - 18 + sign * 2],
-          [b[0] - 6, L.cpu.yMm + 26, gapZ - 8 + sign * 2],
-          [b[0], L.cpu.yMm + 34, gapZ + sign * 2],
-          [b[0], ry - 16, gapZ + sign * 2],
-          [b[0], ry + 2, gapZ + 22 + sign * 2],
-          [b[0], ry + 6, Math.max(gapZ + 44, b[2] - 44)],
+          [0, L.cpu.yMm + 8 + sign * 6, gapZ - 58],
+          [b[0], L.cpu.yMm + 18 + sign * 6, gapZ + 2],
+          [b[0], ry - 22, gapZ + 18],
           b];
+        // Catmull-Rom uniforme: curvatura continua sin codos de polilínea;
+        // los puntos muestreados son exactamente los que dibuja guidedTube.
         const pointsMm = [];
-        for (let i = 0; i < pts.length - 1; i++)
-          for (let j = i === 0 ? 0 : 1; j <= 10; j++) {
-            const t = j / 10, u = pts[i], v = pts[i + 1];
-            const sag = Math.sin(t * Math.PI) * 4;
-            pointsMm.push([u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t - sag * .3,
-              u[2] + (v[2] - u[2]) * t]);
+        const ext = [[a[0] + 28, a[1], a[2] - 24], ...pts, [b[0], b[1], b[2] + 34]];
+        for (let i = 1; i < ext.length - 2; i++)
+          for (let j = i === 1 ? 0 : 1; j <= 12; j++) {
+            const t = j / 12, t2 = t * t, t3 = t2 * t;
+            const m1 = k => .5 * (ext[i + 1][k] - ext[i - 1][k]);
+            const m2 = k => .5 * (ext[i + 2][k] - ext[i][k]);
+            pointsMm.push([0, 1, 2].map(k =>
+              (2 * t3 - 3 * t2 + 1) * ext[i][k] + (t3 - 2 * t2 + t) * m1(k) +
+              (-2 * t3 + 3 * t2) * ext[i + 1][k] + (t3 - t2) * m2(k)));
           }
         routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
-          pointsMm, fittings: [a, b], material: 'cable', supports: [], connectors: [] });
+          pointsMm, fittings: [a, b], material: 'cable', style: 'rubber-hose', minBendMm: 9.2, supports: [], connectors: [] });
       }
     } else if (rad) for (const sign of [-1, 1]) {
       const [rx, ry, rz] = rad.centerMm, len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
@@ -1256,7 +1372,7 @@ function cableCandidates(model, L) {
       arc(a, [a[0] - 60, a[1], a[2]], [elbow[0], elbow[1] - 26, elbow[2] - 40], elbow);
       arc(elbow, [elbow[0], elbow[1] + 13, elbow[2] + 20], [hoseX - 4, b[1], b[2]], b);
       routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
-        pointsMm, fittings: [a, b], material: 'cable', supports: [], connectors: [] });
+        pointsMm, fittings: [a, b], material: 'cable', style: 'rubber-hose', minBendMm: 9.2, supports: [], connectors: [] });
     }
   }
   return routes;
@@ -1361,7 +1477,7 @@ export function cableConflict(route, solids) {
       pts.some(p => p.length !== 3 || !p.every(Number.isFinite))) return 'invalid';
   const socket = id === 'fan-rear' ? 'fan:case-rear' :
     id.startsWith('fan-front-') ? 'fan:case-front-' + id.split('-').at(-1) :
-    id === 'aio-pump' ? 'pump' : null;
+    id === 'aio-pump' || id === 'aio-control-usb' ? 'pump' : null;
   for (const solid of solids) {
     const host = solid.id === socket ||
       (id === 'cooler-fan' && solid.id.startsWith('fan:cooler-')) ||
@@ -1377,14 +1493,14 @@ export function cableConflict(route, solids) {
   return null;
 }
 
-export function cableRoutes(model, L) {
-  return planCables(model, L).routes;
+export function cableRoutes(model, L, options = {}) {
+  return planCables(model, L, options).routes;
 }
 
-export function planCables(model, L = layoutFor(model)) {
+export function planCables(model, L = layoutFor(model), { mode = 'standard' } = {}) {
   const solids = cableObstacles(model, L);
   const routes = [], omitted = [], groups = new Map();
-  for (const route of cableCandidates(model, L)) {
+  for (const route of cableCandidates(model, L, mode)) {
     const group = route.id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(route);
@@ -1431,7 +1547,8 @@ const FAN_OWNER = routeId =>
   routeId.startsWith('fan-front') ? ['case-front'] :
   routeId === 'aio-fans' ? ['aio-'] :
   routeId === 'cooler-fan' || routeId === 'aio-pump' ? ['cooler-'] : [];
-export function validateCableRoutes(model, L, routes = cableRoutes(model, L)) {
+export function validateCableRoutes(model, L, routesOrOptions = {}) {
+  const routes = Array.isArray(routesOrOptions) ? routesOrOptions : cableRoutes(model, L, routesOrOptions);
   const issues = [];
   const obstacles = fanObstacleBoxes(model, L).filter(b => b.id !== 'psu-shroud');
   const fans = fanPlacements(model, L);
@@ -1519,8 +1636,8 @@ export function validateCableRoutes(model, L, routes = cableRoutes(model, L)) {
 
 // Omisiones honestas sobre planCables: nunca cables a conectores no
 // documentados ni excedentes sobre lo que la fuente declara.
-export function cablePlan(model, L = layoutFor(model)) {
-  const plan = planCables(model, L);
+export function cablePlan(model, L = layoutFor(model), options = {}) {
+  const plan = planCables(model, L, options);
   const P = model.parts, omitted = [...plan.omitted];
   let routes = plan.routes;
   if (!P.psu) omitted.push({ id: 'psu-cables', reason: 'sin fuente' });

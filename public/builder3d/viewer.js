@@ -8,7 +8,8 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality } from './models.js';
+import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality } from './models.js';
+import { gpuPowerPorts } from './adapter.js';
 
 const EXPLODE = {
   case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
@@ -34,7 +35,8 @@ export function createViewer(container, options = {}) {
   const { signal } = abort;
   const prefs = {
     glass: true, labels: false, autoRotate: false, exploded: 0,
-    measures: false, rgb: false, quality: 'auto', ...(options.prefs ?? {}),
+    measures: false, rgb: false, quality: 'auto', cableMode: 'standard',
+    connectionPoints: false, panels: true, cinematic: false, ...(options.prefs ?? {}),
   };
 
   /* ---------- DOM propio del visor ---------- */
@@ -101,6 +103,27 @@ export function createViewer(container, options = {}) {
   qualitySelect.value = prefs.quality;
   qualitySelect.addEventListener('change', () => setQuality(qualitySelect.value), { signal });
   qualityLabel.append(qualitySelect); settingsGroup.append(qualityLabel);
+  const cableLabel = el('label', 'b3d-slider', 'Cableado ');
+  const cableSelect = document.createElement('select');
+  cableSelect.setAttribute('aria-label', 'Modo de cableado');
+  for (const [value, label] of [['standard', 'Estándar'], ['premium', 'Premium'], ['hidden', 'Oculto (inspección)']]) {
+    const option = el('option', '', label); option.value = value; cableSelect.append(option);
+  }
+  cableSelect.value = prefs.cableMode;
+  cableSelect.addEventListener('change', () => setCableMode(cableSelect.value), { signal });
+  cableLabel.append(cableSelect); settingsGroup.append(cableLabel);
+  addToggle('connectionPoints', 'Puntos de conexión', () => setConnectionPoints(!prefs.connectionPoints), settingsGroup);
+  addToggle('panels', 'Retirar frontal/trasero', () => setPanels(!prefs.panels), settingsGroup);
+  addToggle('cinematic', 'Cinematográfico', () => setCinematic(!prefs.cinematic), settingsGroup);
+  const exportButton = el('button', 'b3d-btn', 'Exportar imagen'); exportButton.type = 'button';
+  exportButton.addEventListener('click', () => exportImage(), { signal }); settingsGroup.append(exportButton);
+  const shareButton = el('button', 'b3d-btn', 'Copiar enlace'); shareButton.type = 'button';
+  shareButton.addEventListener('click', () => shareUrl(shareButton), { signal }); settingsGroup.append(shareButton);
+  const diagnostic = new URLSearchParams(location.search).has('debug') || options.debug;
+  if (diagnostic) {
+    const diagButton = el('button', 'b3d-btn', 'Exportar diagnóstico JSON'); diagButton.type = 'button';
+    diagButton.addEventListener('click', () => exportDiagnostic(), { signal }); settingsGroup.append(diagButton);
+  }
   const resetButton = el('button', 'b3d-btn', 'Restablecer'); resetButton.type = 'button';
   resetButton.addEventListener('click', () => resetView(), { signal }); settingsGroup.append(resetButton);
   const fsButton = el('button', 'b3d-btn', 'Pantalla completa'); fsButton.type = 'button';
@@ -239,6 +262,10 @@ export function createViewer(container, options = {}) {
   let model = null, layout = null, selectedType = null, selectedObj = null;
   let dirty = true, visible = true, destroyed = false, contextLost = false;
   let frames = 0, fps = 0, lastFps = performance.now();
+  const createdAt = performance.now();
+  let firstRenderMs = null, lastSubstitutionMs = null, renderCount = 0;
+  const frameTimes = [];
+  let cableToken = 0;
   let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .8 : 1;
   let autoLevel = initialAutoQuality({ mobile: stage.clientWidth < 600, software: softwareGL,
     cores: navigator.hardwareConcurrency ?? 8 });
@@ -380,10 +407,95 @@ export function createViewer(container, options = {}) {
     if (!value) for (const material of rgbMaterials) material.color.setHex(0x7fdcff);
     dirty = true; notifyPrefs();
   }
+  function setCableMode(value) {
+    prefs.cableMode = ['standard', 'premium', 'hidden'].includes(value) ? value : 'standard';
+    cableSelect.value = prefs.cableMode;
+    if (model) rebuildCables();
+    dirty = true; notifyPrefs();
+  }
+  function setConnectionPoints(value) {
+    prefs.connectionPoints = Boolean(value); syncToggle('connectionPoints', prefs.connectionPoints);
+    if (model) rebuildCables();
+    dirty = true; notifyPrefs();
+  }
+  function applyPanels() {
+    parts.get('case')?.traverse(o => {
+      if (['front-panel', 'front-filter', 'front-bracket', 'rear-mesh', 'rear-bracket', 'top-panel', 'top-mesh'].includes(o.name))
+        o.visible = prefs.panels;
+    });
+  }
+  function setPanels(value) {
+    prefs.panels = Boolean(value); syncToggle('panels', !prefs.panels);
+    applyPanels(); dirty = true; notifyPrefs();
+  }
+  function setCinematic(value) {
+    prefs.cinematic = Boolean(value); syncToggle('cinematic', prefs.cinematic);
+    renderer.toneMappingExposure = prefs.cinematic ? 1.22 : 1.12;
+    if (prefs.cinematic) setAutoRotate(true);
+    dirty = true; notifyPrefs();
+  }
+  function exportImage() {
+    renderer.render(scene, camera);
+    const link = document.createElement('a');
+    link.download = 'piezaclave-montaje-3d.png';
+    link.href = renderer.domElement.toDataURL('image/png');
+    link.click();
+  }
+  async function shareUrl(button) {
+    const url = new URL(location.href);
+    url.searchParams.set('calidad', prefs.quality);
+    url.searchParams.set('cableado', prefs.cableMode);
+    try { await navigator.clipboard.writeText(url.href); button.textContent = 'Enlace copiado'; }
+    catch { button.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { button.textContent = 'Copiar enlace'; }, 1800);
+  }
+  function diagnosticData() {
+    const sorted = [...frameTimes].sort((a, b) => a - b);
+    const pct = q => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
+    return {
+      generatedAt: new Date().toISOString(), softwareGL,
+      userAgent: navigator.userAgent, devicePixelRatio,
+      viewport: [stage.clientWidth, stage.clientHeight],
+      canvas: [renderer.domElement.width, renderer.domElement.height],
+      quality: prefs.quality, effectiveQuality: effectiveQuality(), lod: currentLod(),
+      cableMode: prefs.cableMode, fps, frameTimeMs: { p50: pct(.5), p95: pct(.95), p99: pct(.99), samples: sorted.length },
+      drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      memory: { ...renderer.info.memory }, glbCache: glbCacheStats(),
+      firstRenderMs, lastSubstitutionMs, renderCount,
+      wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted },
+      parts: model ? Object.fromEntries(Object.entries(model.parts).map(([k, v]) => [k, v?.id ?? null])) : {},
+      glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb ? obj.userData.assets : null])),
+    };
+  }
+  function exportDiagnostic() {
+    const blob = new Blob([JSON.stringify(diagnosticData(), null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.download = 'piezaclave-builder3d-diagnostico.json';
+    link.href = URL.createObjectURL(blob); link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   function rebuildCables() {
+    const token = ++cableToken;
     if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
-    cablesObj = makeCables(layout, model, detailLevel());
+    cablesObj = makeCables(layout, model, detailLevel(), {
+      mode: prefs.cableMode === 'hidden' ? 'standard' : prefs.cableMode,
+      connectionPoints: prefs.connectionPoints });
+    cablesObj.visible = prefs.cableMode !== 'hidden';
     pc.add(cablesObj);
+    // Terminal 16-pin GLB: sustituye al procedural solo si carga y la
+    // ruta sigue vigente (sin carreras al cambiar piezas rápido).
+    const gpu = model?.parts.gpu;
+    if (gpu?.powerConnectors?.some(c => c.kind === '16-pin')) {
+      const target = cablesObj;
+      for (const port of gpuPowerPorts(gpu, layout).filter(c => c.kind === '16-pin')) {
+        tryLoadGlbCable16(port.centerMm, layout.gpuSlotYMm + 7).then(terminal => {
+          if (!terminal) return;
+          if (destroyed || token !== cableToken || cablesObj !== target) { disposeObject(terminal); return; }
+          target.traverse(o => { if (o.name === 'gpu-terminal-16pin-procedural') o.visible = false; });
+          target.add(terminal); dirty = true;
+        });
+      }
+    }
     const count = cablesObj.userData.omitted.length;
     wiring.hidden = !count;
     wiring.textContent = count ? 'Cableado ilustrativo parcial. ' + count +
@@ -640,6 +752,7 @@ export function createViewer(container, options = {}) {
     return params ? makePart(params, layout, model, detailLevel()) : makeGhost(type, layout);
   }
   function replaceType(type, animate) {
+    const substitutionStart = performance.now();
     const old = parts.get(type);
     const next = buildObject(type);
     if (type === 'case' && !panelVisible()) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
@@ -669,7 +782,8 @@ export function createViewer(container, options = {}) {
         parts.set(type, glbGroup); pc.add(glbGroup);
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
-        refreshDynamics(); layoutParts(performance.now()); dirty = true;
+        refreshDynamics(); layoutParts(performance.now()); applyPanels(); dirty = true;
+        lastSubstitutionMs = performance.now() - substitutionStart;
       });
     }
   }
@@ -702,7 +816,7 @@ export function createViewer(container, options = {}) {
       button.classList.toggle('missing', !model.parts[type]);
       button.setAttribute('aria-label', BUILDER3D_LABELS[type] + (model.parts[type] ? '' : ' (sin elegir)'));
     }
-    syncPsuShroud(); syncPanel();
+    syncPsuShroud(); syncPanel(); applyPanels();
     // Cableado: se reconstruye si cambia cualquier pieza que conecta.
     if (!previous || layoutChanged || changed.length) {
       rebuildCables();
@@ -748,7 +862,7 @@ export function createViewer(container, options = {}) {
       item.obj.rotation.y = .14 * k;
       if (t >= 1) finishLeaving(type);
     }
-    if (cablesObj) cablesObj.visible = explode < .001 && !assemblyStart && !entering.size && !leaving.size;
+    if (cablesObj) cablesObj.visible = prefs.cableMode !== 'hidden' && explode < .001 && !assemblyStart && !entering.size && !leaving.size;
   }
 
   /* ---------- Interacción ---------- */
@@ -903,7 +1017,11 @@ export function createViewer(container, options = {}) {
     const continuous = !reducedMotion && (rotors.length || prefs.rgb);
     const idleSpin = !dirty && !animating && now - lastRender < (softwareGL ? 80 : 32);
     if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
-      renderer.render(scene, camera); dirty = false; frames++; lastRender = now;
+      const renderStart = performance.now();
+      renderer.render(scene, camera); dirty = false; frames++; renderCount++; lastRender = now;
+      frameTimes.push(performance.now() - renderStart);
+      if (frameTimes.length > 240) frameTimes.shift();
+      if (firstRenderMs === null) firstRenderMs = now - createdAt;
       updateLabels();
       if (firstFrame) { firstFrame = false; loading.remove(); }
     }
@@ -963,6 +1081,9 @@ export function createViewer(container, options = {}) {
   setRgb(prefs.rgb); setExploded(prefs.exploded, false);
   explode = explodeTarget;
   if (prefs.measures) syncToggle('measures', true);
+  syncToggle('connectionPoints', prefs.connectionPoints);
+  syncToggle('panels', !prefs.panels);
+  if (prefs.cinematic) setCinematic(true);
   if (prefs.quality !== 'auto') setQuality(prefs.quality);
   viewButtons.perspective.classList.add('active');
   if (options.model) setModel(options.model, { animate: false });
@@ -970,11 +1091,14 @@ export function createViewer(container, options = {}) {
 
   return {
     setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
-    setAutoRotate, setExploded, setRgb, setQuality, playAssembly, destroy,
+    setAutoRotate, setExploded, setRgb, setQuality, setCableMode, setConnectionPoints,
+    setPanels, setCinematic, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
     getState: () => ({
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
       contextLost, triangles: renderer.info.render.triangles,
-      wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted, visible: cablesObj?.visible },
+      wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted,
+        visible: cablesObj?.visible, mode: prefs.cableMode, routeStyles: cablesObj?.userData.routes },
+      diagnostic: diagnosticData(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb
         ? { assets: obj.userData.assets, fidelity: obj.userData.fidelity } : null])),
       glbCache: glbCacheStats(), lod: currentLod(),

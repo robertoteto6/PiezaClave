@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, planCables, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts } from './adapter.js';
+import { fanPlacements, cablePlan, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -286,7 +286,7 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   const bladeMat = mat(opts.bladeColor ?? 0x46525e, .4, .26, { emissive: 0x11161c, emissiveIntensity: .55 });
   if (framed) {
     // Marco cuadrado con esquinas reforzadas y almohadillas antivibración.
-    const frame = radiusMm * 2.16, bar = radiusMm * .2;
+    const frame = opts.frameMm ?? radiusMm * 2.16, bar = Math.max(9, radiusMm * .2);
     for (const s of [-1, 1]) {
       box(g, [frame, bar, depth], [0, s * (frame / 2 - bar / 2), 0], M.dark());
       box(g, [bar, frame - bar * 2, depth], [s * (frame / 2 - bar / 2), 0, 0], M.dark());
@@ -342,7 +342,8 @@ function placePlacement(group, placement, accent, glow, detail, opts = {}) {
   const rot = opts.rot ?? (placement.axis === 'y' ? [Math.PI / 2, 0, 0]
     : placement.axis === 'x' ? [0, Math.PI / 2, 0] : [0, 0, 0]);
   const f = placeFan(group, placement.radiusMm, placement.centerMm, rot, accent, glow, detail,
-    { framed: placement.framed, depthMm: placement.depthMm, ...opts, rot: undefined });
+    { framed: placement.framed, depthMm: placement.depthMm,
+      frameMm: placement.axis === 'x' ? placement.sizeMm[2] : placement.sizeMm[0], ...opts, rot: undefined });
   f.name = 'fan:' + placement.id;
   f.userData.fanBoundsMm = { minMm: placement.minMm, maxMm: placement.maxMm };
   return f;
@@ -388,6 +389,37 @@ function makeCase(params, L, model, detail) {
   const frontAccent = box(g, [4, H * .8, 3], [-W / 2 + 22, H / 2, D / 2 + 1], rgb ? M.glowCyan() : M.brushedDark());
   frontAccent.raycast = () => {};
   explodeWith([0, 0, .16], front, frontAccent, ...frontBars);
+  // Pila frontal real: panel/malla → filtro → soporte con raíles y
+  // tornillos → ventilador. Cada capa se separa en la explosionada.
+  const frontFans = placementsFor(model, L, 'case-front');
+  const filter = meshPanel(g, params, W - 34, H - 48, [0, H / 2, D / 2 - 21], [0, 0, 0], 'front-filter');
+  const filterFrame = [
+    box(g, [W - 30, 5, 3], [0, H - 24, D / 2 - 21], M.brushedDark(), 'front-filter'),
+    box(g, [W - 30, 5, 3], [0, 24, D / 2 - 21], M.brushedDark(), 'front-filter'),
+  ];
+  explodeWith([0, 0, .11], filter, ...filterFrame);
+  const bracket = [];
+  for (const sx of [-1, 1])
+    bracket.push(box(g, [7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 26], M.brushedDark(), 'front-bracket'));
+  for (const fan of frontFans) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const sc = cyl(g, 3.2, 4, [sx * 52, fan.centerMm[1] + sy * 52, D / 2 - 24.5],
+      M.nickel(), [Math.PI / 2, 0, 0], 12);
+    sc.name = 'front-bracket'; bracket.push(sc);
+  }
+  explodeWith([0, 0, .06], ...bracket);
+  const rearFan = placementsFor(model, L, 'case-rear')[0];
+  if (rearFan) {
+    const rearBracket = [];
+    for (const sx of [-1, 1])
+      rearBracket.push(box(g, [6, rearFan.sizeMm[1] + 8, 2.5],
+        [rearFan.centerMm[0] + sx * 52, rearFan.centerMm[1], -D / 2 + 19], M.brushedDark(), 'rear-bracket'));
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const sc = cyl(g, 3.2, 4, [rearFan.centerMm[0] + sx * 52,
+        rearFan.centerMm[1] + sy * 52, -D / 2 + 21], M.nickel(), [Math.PI / 2, 0, 0], 12);
+      sc.name = 'rear-bracket'; rearBracket.push(sc);
+    }
+    explodeWith([0, 0, -.06], ...rearBracket);
+  }
   // Trasera por segmentos con hueco real para el ventilador trasero:
   // malla perforada sobre él, ranuras PCIe ventiladas y hueco PSU.
   const fanHole = {x0: -58, x1: 78, y0: H - 178, y1: H - 42};
@@ -461,11 +493,13 @@ function makeCase(params, L, model, detail) {
   // Pasacables con goma en el canal junto al borde frontal de la
   // placa: mismas posiciones que usan las rutas de cableado.
   for (const gr of cableGrommets(model, L)) {
-    box(g, [8, 64, 34], [gr.xMm, gr.yMm, gr.zMm], M.black());
-    box(g, [10, 52, 20], [gr.xMm, gr.yMm, gr.zMm], M.plastic());
-    box(g, [11, 40, 7], [gr.xMm, gr.yMm, gr.zMm], M.cable());
-    box(g, [11, 6, 18], [gr.xMm, gr.yMm + 24, gr.zMm], M.cableAccent());
-    box(g, [11, 6, 18], [gr.xMm, gr.yMm - 24, gr.zMm], M.cableAccent());
+    // Marco con hendidura real: dos labios de goma dejan pasar el mazo.
+    box(g, [8, 64, 5], [gr.xMm, gr.yMm, gr.zMm - 14.5], M.black(), 'grommet');
+    box(g, [8, 64, 5], [gr.xMm, gr.yMm, gr.zMm + 14.5], M.black(), 'grommet');
+    box(g, [8, 6, 34], [gr.xMm, gr.yMm + 29, gr.zMm], M.black(), 'grommet');
+    box(g, [8, 6, 34], [gr.xMm, gr.yMm - 29, gr.zMm], M.black(), 'grommet');
+    box(g, [6, 52, 3], [gr.xMm - 2, gr.yMm, gr.zMm - 5], M.plastic(), 'grommet');
+    box(g, [6, 52, 3], [gr.xMm - 2, gr.yMm, gr.zMm + 5], M.plastic(), 'grommet');
   }
   // Ventiladores genéricos (no documentados): frontales + trasero, en las
   // posiciones con holgura de fanPlacements (sin tocar tapa, cubrefuente,
@@ -964,78 +998,104 @@ function makeStorage(params, L, model, detail) {
  * calls de ~1700 a decenas sin cambiar la geometría visible. Se excluyen
  * rotores (animados), cristal/fantasmas (transparencia), objetos con
  * explodeDir (se mueven en la explosionada) e InstancedMesh. */
+const MERGE_EXCLUDE = new Set(['glass', 'ghost', 'psu-shroud', 'front-panel', 'front-filter',
+  'front-bracket', 'rear-bracket', 'rear-mesh', 'top-panel', 'top-mesh', 'grommet',
+  'gpu-terminal-16pin-procedural', 'gpu-terminal-procedural', 'connection-point']);
+function materialSignature(m) {
+  return [m.type, m.color?.getHexString?.() ?? '', m.roughness, m.metalness,
+    m.emissive?.getHexString?.() ?? '', m.emissiveIntensity, m.map?.uuid ?? '',
+    m.roughnessMap?.uuid ?? '', m.bumpMap?.uuid ?? '', m.bumpScale ?? '',
+    m.alphaMap?.uuid ?? '', m.alphaTest, m.transparent, m.opacity, m.side,
+    m.envMapIntensity, m.depthWrite, m.flatShading, m.vertexColors, m.blending,
+    m.clearcoat ?? '', m.userData.rgb ? 'rgb' : ''].join('|');
+}
 export function mergeStatic(group) {
   group.updateMatrixWorld(true);
   const inverse = new THREE.Matrix4().copy(group.matrixWorld).invert();
-  const buckets = new Map(), lines = [];
-  const eligible = [];
+  const buckets = new Map(), lines = [], eligible = [];
   group.traverse(o => {
     let node = o, blocked = false;
     while (node && node !== group) {
-      if (node.name === 'rotor' || node.userData.explodeDir) { blocked = true; break; }
+      if (node.name === 'rotor' || node.userData.explodeDir || MERGE_EXCLUDE.has(node.name)) { blocked = true; break; }
       node = node.parent;
     }
     if (blocked) return;
     if (o.isLineSegments && o.name === 'edge') { lines.push(o); return; }
-    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.index) return;
-    if (o.name === 'glass' || o.name === 'ghost') return;
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return;
     const material = o.material;
     if (!material || Array.isArray(material) || material.transparent) return;
-    if (!o.geometry.attributes.position || !o.geometry.attributes.normal ||
-        !o.geometry.attributes.uv) return;
     eligible.push(o);
   });
   for (const mesh of eligible) {
-    const key = mesh.material.uuid + '|' + mesh.castShadow + '|' + mesh.receiveShadow;
+    const key = materialSignature(mesh.material) + '|' + mesh.castShadow + '|' +
+      mesh.receiveShadow + '|' + mesh.renderOrder;
     if (!buckets.has(key)) buckets.set(key, { material: mesh.material, meshes: [] });
     buckets.get(key).meshes.push(mesh);
   }
   const mergeGeometries = meshes => {
     let vertexCount = 0, indexCount = 0;
-    for (const m of meshes) {
-      vertexCount += m.geometry.attributes.position.count;
-      indexCount += m.geometry.index.count;
-    }
+    const prepared = meshes.map(m => {
+      let geometry = m.geometry;
+      if (!geometry.attributes.normal) {
+        geometry = geometry.clone(); geometry.computeVertexNormals();
+      }
+      vertexCount += geometry.attributes.position.count;
+      indexCount += geometry.index ? geometry.index.count : geometry.attributes.position.count;
+      return { mesh: m, geometry };
+    });
     const position = new Float32Array(vertexCount * 3);
     const normal = new Float32Array(vertexCount * 3);
     const uv = new Float32Array(vertexCount * 2);
     const index = new Uint32Array(indexCount);
     let vOff = 0, iOff = 0;
-    const matrix = new THREE.Matrix4(), normalMatrix = new THREE.Matrix3();
-    const vector = new THREE.Vector3();
-    for (const m of meshes) {
+    const matrix = new THREE.Matrix4(), normalMatrix = new THREE.Matrix3(), vector = new THREE.Vector3();
+    for (const { mesh: m, geometry } of prepared) {
       matrix.multiplyMatrices(inverse, m.matrixWorld);
       normalMatrix.getNormalMatrix(matrix);
-      const pos = m.geometry.attributes.position, nor = m.geometry.attributes.normal;
-      const uvAttr = m.geometry.attributes.uv;
+      const pos = geometry.attributes.position, nor = geometry.attributes.normal, uvAttr = geometry.attributes.uv;
       for (let i = 0; i < pos.count; i++) {
         vector.fromBufferAttribute(pos, i).applyMatrix4(matrix);
         position.set([vector.x, vector.y, vector.z], (vOff + i) * 3);
         vector.fromBufferAttribute(nor, i).applyMatrix3(normalMatrix).normalize();
         normal.set([vector.x, vector.y, vector.z], (vOff + i) * 3);
-        uv.set([uvAttr.getX(i), uvAttr.getY(i)], (vOff + i) * 2);
+        if (uvAttr) uv.set([uvAttr.getX(i), uvAttr.getY(i)], (vOff + i) * 2);
       }
-      const idx = m.geometry.index.array;
-      for (let i = 0; i < idx.length; i++) index[iOff + i] = idx[i] + vOff;
-      vOff += pos.count; iOff += idx.length;
+      if (geometry.index) {
+        const idx = geometry.index.array;
+        for (let i = 0; i < idx.length; i++) index[iOff + i] = idx[i] + vOff;
+        iOff += idx.length;
+      } else {
+        for (let i = 0; i < pos.count; i++) index[iOff + i] = vOff + i;
+        iOff += pos.count;
+      }
+      vOff += pos.count;
+      if (geometry !== m.geometry) geometry.dispose();
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    geometry.computeBoundingSphere();
     return geometry;
   };
   for (const { material, meshes } of buckets.values()) {
     if (meshes.length < 2) continue;
-    const merged = new THREE.Mesh(mergeGeometries(meshes), material);
+    // Material clonado por cubeta/pieza: el resaltado sigue siendo por
+    // componente aunque dos piezas compartan firma PBR.
+    const mergedMaterial = material.clone();
+    mergedMaterial.userData = { ...material.userData };
+    const merged = new THREE.Mesh(mergeGeometries(meshes), mergedMaterial);
     merged.castShadow = meshes[0].castShadow;
     merged.receiveShadow = meshes[0].receiveShadow;
+    merged.renderOrder = meshes[0].renderOrder;
     merged.userData.componentId = group.userData.id;
     group.add(merged);
+    const disposed = new Set();
     for (const mesh of meshes) {
       mesh.removeFromParent();
       if (!mesh.geometry.userData.shared) mesh.geometry.dispose();
+      if (!disposed.has(mesh.material)) { disposed.add(mesh.material); mesh.material.dispose(); }
     }
   }
   if (lines.length > 1) {
@@ -1181,24 +1241,30 @@ function tubePoints(group, pointsMm, rMm, material, detail) {
 // en la dirección de salida del cable.
 function connectorMesh(group, conn, routeRadiusMm) {
   const [x, y, z] = conn.posMm, size = conn.sizeMm;
-  box(group, size, conn.posMm, M.plastic(), '', true);
+  const holder = new THREE.Group();
+  holder.name = conn.name ?? '';
+  group.add(holder);
+  box(holder, size, conn.posMm, M.plastic(), '', true);
   const dir = new THREE.Vector3(...conn.dirMm).normalize();
   if (conn.latch) {
-    const latch = box(group, [4, Math.min(16, size[1] * .5), Math.min(14, size[2] * .55)],
-      [x - size[0] / 2 - 1, y + size[1] * .18, z], M.brushedDark());
-    latch.rotation.z = .18;
+    const latch = conn.kind === '16-pin'
+      ? box(holder, [Math.min(14, size[0] * .6), 3.5, Math.min(16, size[2] * .5)],
+          [x, y + size[1] / 2 + 1.5, z], M.brushedDark())
+      : box(holder, [4, Math.min(16, size[1] * .5), Math.min(14, size[2] * .55)],
+          [x - size[0] / 2 - 1, y + size[1] * .18, z], M.brushedDark());
+    if (conn.kind !== '16-pin') latch.rotation.z = .18;
   }
   // Alivio: tres anillos decrecientes desde la cara de salida.
   const face = Math.abs(dir.x) * size[0] / 2 + Math.abs(dir.y) * size[1] / 2 + Math.abs(dir.z) * size[2] / 2;
   for (let i = 0; i < 2; i++) {
     const r = Math.max(routeRadiusMm * (1.5 - i * .25), routeRadiusMm + .8);
     const pos = [x + dir.x * (face + 3 + i * 7), y + dir.y * (face + 3 + i * 7), z + dir.z * (face + 3 + i * 7)];
-    const ring = cyl(group, r, 5.5, pos, i % 2 ? M.dark() : M.plastic(), [0, 0, 0], 14);
+    const ring = cyl(holder, r, 5.5, pos, i % 2 ? M.dark() : M.plastic(), [0, 0, 0], 14);
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   }
 }
 // Apoyo: clip atornillado a la bandeja, brida de velcro o peine.
-function supportMesh(group, support, route) {
+function supportMesh(group, support, route, trayXMm = 104) {
   const pos = support.posMm;
   // Dirección local de la ruta en el apoyo (para orientar la banda).
   let nearest = 0, best = Infinity;
@@ -1209,13 +1275,19 @@ function supportMesh(group, support, route) {
   const a = route.pointsMm[Math.max(0, nearest - 1)], b = route.pointsMm[Math.min(route.pointsMm.length - 1, nearest + 1)];
   const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
   if (support.kind === 'comb') {
+    // Peine ranurado: dos placas laterales y dientes entre hilos, sin
+    // caja maciza atravesando el mazo.
     const w = support.widthMm ?? 28;
-    const size = support.axis === 'y' ? [13, w, 8] : [13, 8, w];
-    box(group, size, pos, M.plastic(), '', true);
-    const teeth = 3;
+    for (const side of [-1, 1]) {
+      const off = side * (w / 2 - 1.5);
+      box(group, support.axis === 'y' ? [13, 3, 8] : [13, 8, 3],
+        support.axis === 'y' ? [pos[0], pos[1] + off, pos[2]] : [pos[0], pos[1], pos[2] + off],
+        M.plastic());
+    }
+    const teeth = 5;
     for (let i = 0; i < teeth; i++) {
       const off = (i / (teeth - 1) - .5) * (w - 8);
-      box(group, support.axis === 'y' ? [15, 3, 10] : [15, 10, 3],
+      box(group, support.axis === 'y' ? [15, 2.2, 10] : [15, 10, 2.2],
         support.axis === 'y' ? [pos[0], pos[1] + off, pos[2]] : [pos[0], pos[1], pos[2] + off],
         M.dark());
     }
@@ -1231,7 +1303,7 @@ function supportMesh(group, support, route) {
   band.castShadow = true; group.add(band);
   if (support.kind === 'clip') {
     // Pata hasta la bandeja (o al borde más cercano) con tornillo.
-    const postLen = Math.max(8, 104 - pos[0]);
+    const postLen = Math.max(8, trayXMm - pos[0]);
     if (pos[0] > 30) {
       box(group, [postLen, 5, 9], [pos[0] + postLen / 2, pos[1] - bundleR + 2, pos[2]], M.brushedDark());
       screw(group, [pos[0] + postLen - 3, pos[1] - bundleR + 2, pos[2]], [0, 0, Math.PI / 2], 3.2);
@@ -1244,28 +1316,39 @@ function supportMesh(group, support, route) {
     tail.rotation.z = .35;
   }
 }
-export function makeCables(layout, model, detail = 'alta') {
+export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false } = {}) {
   materialCache = new Map();
   const g = new THREE.Group();
-  const { routes, omitted } = planCables(model, layout);
+  const { routes, omitted } = cablePlan(model, layout, { mode });
   for (const route of routes) {
-    tubePoints(g, route.pointsMm, route.radiusMm,
-      route.material === 'accent' ? M.cableAccent() : M.cable(), detail);
+    const styleMat = route.style === 'flat-ribbon' ? M.plastic()
+      : route.style === 'thin-signal' ? M.cableAccent()
+      : route.material === 'accent' ? M.cableAccent() : M.cable();
+    tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail);
     for (const [x, y, z] of route.fittings ?? []) {
       cyl(g, 7.5, 17, [x + 6, y, z], M.brushedDark(), [0, 0, Math.PI / 2], 14);
       cyl(g, 8, 3, [x, y, z], M.nickel(), [0, 0, Math.PI / 2], 14);
     }
     for (const conn of route.connectors) {
-      if (detail === 'baja') box(g, conn.sizeMm, conn.posMm, M.plastic());
-      else connectorMesh(g, conn, route.radiusMm);
+      if (detail === 'baja') {
+        const holder = new THREE.Group(); holder.name = conn.name ?? ''; g.add(holder);
+        box(holder, conn.sizeMm, conn.posMm, M.plastic());
+      } else connectorMesh(g, conn, route.radiusMm);
+      if (connectionPoints) {
+        const marker = new THREE.Mesh(new THREE.SphereGeometry(.007, 12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffb37a, depthTest: false, transparent: true, opacity: .9 }));
+        marker.position.set(...conn.posMm.map(mm));
+        marker.name = 'connection-point'; marker.renderOrder = 18; marker.raycast = () => {};
+        g.add(marker);
+      }
     }
     if (detail !== 'baja') for (const support of route.supports) {
       const distance = p => Math.hypot(...p.map((v, k) => v - support.posMm[k]));
       const posMm = route.pointsMm.reduce((a, b) => distance(a) < distance(b) ? a : b);
-      if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route);
+      if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route, layout.trayXMm);
     }
   }
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length};
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, style: r.style, minBendMm: r.minBendMm }))};
   batchHardware(g);
   // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   mergeStatic(g);
