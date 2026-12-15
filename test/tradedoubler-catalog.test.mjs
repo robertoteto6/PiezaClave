@@ -171,7 +171,8 @@ test('catalogued B760-P II was only added once and flags AM5, DDR4 and a small c
   assert.ok(bad.issues.some(x=>x.includes('zócalos distintos')));
   assert.ok(bad.issues.some(x=>x.includes('memoria')));
   const good=realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board});
-  assert.ok(!good.issues.some(x=>/zócalo|memoria/.test(x)));
+  assert.ok(!good.issues.some(x=>/zócalo|memoria|interfaz de este SSD/.test(x)));
+  assert.ok(realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board,ssd:'intenso-top-m2-sata-256gb'}).issues.some(x=>x.includes('no admite una unidad SATA M.2')));
 });
 test('publication stays opt-in and requires a fresh exact checkout confirmation',async()=>{
   const {prepareTradeDoublerSnapshot}=await import('../lib/tradedoubler-publication.mjs');

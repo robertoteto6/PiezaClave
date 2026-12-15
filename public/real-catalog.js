@@ -43,7 +43,7 @@ export const realProducts=[
   part('samsung-990-pro-1tb','ssd','Samsung','990 PRO 1 TB','MZ-V9P1T0BW',samsung('MZ-V9P1T0BW'),{storage:'NVMe 2280',capacity:'1 TB'},'1 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022,{launchPrice:{amountCents:16999,currency:'USD',source:'https://news.samsung.com/us/samsung-990-pro-series-ssds-pre-order-november-1st/',year:2022},ean:'8806094215021'}),
   part('samsung-990-pro-2tb','ssd','Samsung','990 PRO 2 TB','MZ-V9P2T0BW',samsung('MZ-V9P2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022,{launchPrice:{amountCents:28999,currency:'USD',source:'https://news.samsung.com/us/samsung-990-pro-series-ssds-pre-order-november-1st/',year:2022},ean:'8806094215038'}),
   part('msi-pro-b760-p-ii','board','MSI','PRO B760-P II','PRO B760-P II','https://es.msi.com/Motherboard/PRO-B760-P-II/Specification',
-    {socket:'LGA1700',memory:'DDR5',form:'ATX',storage:[2242,2260,2280],nvmeSlots:2,sataPorts:4,sataM2Sizes:[],dimmSlots:4},
+    {socket:'LGA1700',memory:'DDR5',form:'ATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],nvmeSlots:2,sataPorts:4,sataM2Sizes:[],dimmSlots:4},
     'LGA1700 · DDR5 · ATX · 2 ranuras M.2 PCIe 4.0 ×4 · 4 puertos SATA'),
   ...[['128gb','128 GB','3832430','4034303025855'],['256gb','256 GB','3832440','4034303025886'],
     ['512gb','512 GB','3832450','4034303025916'],['1tb','1 TB','3832460','4034303028740']].map(([key,capacity,reference,ean])=>
