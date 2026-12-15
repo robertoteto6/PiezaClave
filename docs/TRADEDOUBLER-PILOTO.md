@@ -42,3 +42,33 @@ node scripts/tradedoubler-catalog-preview.mjs --report local-data/tradedoubler-p
 ```
 
 El informe agregado se puede revisar sin compartir URLs con seguimiento, precios, catálogos brutos ni claves. Cualquier recuento nuevo se obtiene de las descargas del día; no se reutilizan estos totales como configuración.
+
+## Segunda revisión: controles antes de publicar (15/12/2026)
+
+Sobre los mismos dos catálogos, no una descarga nueva, para que la comparación sea reproducible:
+
+| Indicador | Antes | Después |
+|---|---:|---:|
+| Registros procesados PCBox / Beep | 25.915 / 25.766 | 25.915 / 25.766 |
+| Fichas coincidentes PCBox / Beep | 244 / 240 | 248 / 244 |
+| Fichas coincidentes únicas | 245 | 249 |
+| Fichas con dos ofertas, stock y porte informado | 239 | 243 |
+| Dos ofertas con el mismo total informado | 215 | 219 |
+| Fichas nuevas publicables por identidad (acumuladas en la PR, no publicadas) | 4 | 5 |
+| Identidades candidatas, aún sin validar fabricante/variante | 1.663 | 1.659 |
+| Fotos incorporadas / candidatas exactas | 0 / 122 | 0 / 115 |
+| Ofertas aptas para publicación con revisión individual | 0 | 0 |
+
+La diferencia de fotos es deliberada: siete fichas no superan ahora el cruce adicional de categoría/selección y quedan fuera de la lista activa; ninguna foto existente se modifica. De cada feed, PCBox/Beep: 35/31 GTIN inválidos; 202/203 discrepancias GTIN–MPN, 10/10 conflictos de identidad, 1/1 ambigüedades, 9/9 categorías no compatibles, 23.765/23.626 fuera del catálogo y 1.645/1.642 candidatas a verificar. Los 405 avisos GTIN–MPN señalan **204 fichas distintas** pendientes de investigar; no equivalen a 204 altas recuperables. No se hallaron colisiones de GTIN entre las candidatas válidas de este lote; si aparecen, se excluyen del recuento deduplicado y se reportan. No se detectaron precios contradictorios entre las coincidencias que pasaron los filtros de estas descargas.
+
+Alta confirmada: [MSI PRO B760-P II](https://es.msi.com/Motherboard/PRO-B760-P-II/Specification), sin inventar GTIN ni fecha, con LGA1700, DDR5, ATX y M.2 PCIe documentados. Tres coincidencias recuperadas sin duplicar fichas: [AMD 5500F Tray](https://www.amd.com/es/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5500f.html), [Intel i5-12600 boxed](https://www.intel.com/content/www/us/en/products/sku/96149/intel-core-i512600-processor-18m-cache-up-to-4-80-ghz/ordering.html) y [Gigabyte RTX 5060 Ti WINDFORCE MAX OC **16G**](https://www.gigabyte.com/es/Graphics-Card/GV-N506TWF2MAX-OC-16GD/sp). El código con espacio de Gigabyte es un alias de esa referencia concreta, nunca de 8 GB ni sin OC. Las revisiones sin metadata inequívoca y la taxonomía genérica de discos no se promocionan automáticamente.
+
+### Precios y fotos
+
+- Las condiciones públicas de [PCBox](https://www.pcbox.com/pagina/condiciones-generales-de-venta) y [Beep](https://www.beep.es/pagina/condiciones-generales-de-venta) indican IVA incluido y, para el envío estándar aplicable a estos componentes, 3,90 € por pedido inferior a 50 € y gratis desde 50 €. Esto no verifica que cada valor del feed esté vigente ni que se aplique a cualquier carrito o destino. Para cada oferta, registra una comprobación de la variante exacta, estado, stock y precio en EUR con IVA, envío estándar peninsular de una sola pieza y ausencia de recargos obligatorios. Si el total o el dato de envío difiere del feed, no se acepta.
+- \`--publication-check ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [local-data/comprobaciones.json]\` cuenta las filas aptas para una revisión privada; no publica ni muestra los enlaces. Las comprobaciones son una lista local por comercio y oferta con \`merchantId\`, \`providerOfferId\`, \`productId\`, \`brand\`, \`reference\`, \`landingUrl\`, \`checkedAt\` UTC, \`zone\`, \`currency\`, \`priceCents\`, \`shippingCents\`, \`condition\`, \`stock\` y booleanos explícitos \`vatIncluded\`, \`standardSingleItemDelivery\` y \`noMandatorySurcharge\`. Caduca como máximo a las seis horas de comprobado o 36 horas desde el feed, lo que suceda primero. No se suma el envío individual como si fuera el de un carrito combinado.
+- El formato de enlace se restringe al publisher, programa, feed, oferta y destino esperados; no se permite añadir parámetros arbitrarios. Los enlaces renderizados como afiliados se identifican en texto y para lectores de pantalla, y conservan \`rel="sponsored noopener noreferrer"\`. El comparador distingue tiendas, pero identifica a ambas como Ticnova sin asumir existencias independientes.
+- La [API](https://dev.tradedoubler.com/products/publisher/) proporciona URLs de imagen. El [acuerdo de publisher](https://publishers.tradedoubler.com/files/legal/en-publisher-agreement.pdf#page=2) exige derechos sobre el contenido publicado; las fichas de programa no acreditan por sí solas permiso de descarga, republicación u optimización. Se mantienen candidatas privadas y el flujo [Open Icecat](https://iceclog.com/open-content-license/) existente con sus resoluciones y carga diferida. No se descargó ninguna imagen de comercio.
+- Cada nueva importación escribe un archivo nuevo con fecha UTC y huella SHA-256 del archivo o conjunto recibido. El enlace atómico evita reemplazar lotes anteriores; \`--report ... --previous ...\` controla lotes parciales, caída de registros inferior al 90 % del anterior o de coincidencias inferior al 80 %. El CLI solo informa: no cambia el último lote aprobado ni archivos públicos. Para recuperación elige el último lote verificado e íntegro, sin volver a activar filas que hayan caducado.
+
+El comparador sigue sin ofertas nuevas en \`public/price-data.js\`. Los datos brutos, comprobaciones y fotos se quedan fuera de Git y del frontend.

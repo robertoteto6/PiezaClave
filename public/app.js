@@ -204,11 +204,14 @@ function setupRealCatalog(){
     priceMessage.textContent=status==='empty'?(unranked.length?'Hay precios verificados, pero falta el envío. No se pueden ordenar por total.':'No hay ofertas verificadas para esta referencia. No podemos calcular un precio todavía.'):
       status==='one'?'Solo una tienda tiene un total verificado. Aún no se puede comparar entre tiendas.':
       status==='tie'?'Hay un empate en el menor coste total.':'Ofertas con envío ordenadas por coste total.';
+    if([...ranked,...unranked].filter(o=>o.merchantGroup==='ticnova').length>1){
+      priceMessage.textContent+=' PCBox y Beep son del mismo grupo; sus existencias no se tratan como fuentes independientes.';
+    }
     priceRows.replaceChildren(...[...ranked,...unranked].map(offer=>{
       const item=node('li','','real-price-offer');
       const link=node('a',offer.merchant);
       link.href=offer.url;link.target='_blank';link.rel=offer.affiliate===true?'sponsored noopener noreferrer':'noopener noreferrer';
-      link.setAttribute('aria-label',offer.merchant+' (abre otra pestaña)');
+      link.setAttribute('aria-label',offer.merchant+(offer.affiliate===true?', enlace de afiliado':'')+' (abre otra pestaña)');
       item.append(link,node('span','Vendido por '+offer.seller));
       const values=node('dl');
       const fmt=c=>eur.format(c/100);

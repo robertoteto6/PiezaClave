@@ -1,8 +1,10 @@
-import {realpath,writeFile} from 'node:fs/promises';
+import {mkdir,realpath,writeFile,link,unlink} from 'node:fs/promises';
+import {createHash,randomUUID} from 'node:crypto';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readText} from '../lib/read-price-input.mjs';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
+import {prepareTradeDoublerSnapshot} from '../lib/tradedoubler-publication.mjs';
 import {summarizeTradeDoubler} from '../lib/tradedoubler-coverage.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
@@ -15,13 +17,43 @@ async function readLocal(file,maxBytes){
 }
 async function main(){
   const [store,publisherId,...args]=process.argv.slice(2);
+  await mkdir(root,{mode:0o700,recursive:true});
   if(await realpath(root)!==root)throw Error('local-data no puede ser un enlace.');
+  if(store==='--publication-check'){
+    if(!/^\\d{1,12}$/.test(publisherId??'')||args.length<2||args.length>3){
+      throw Error('Uso: --publication-check ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [local-data/comprobaciones.json]');
+    }
+    const batches=[];
+    for(const file of args.slice(0,2))batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
+    const approvals=args[2]?safeJson(await readLocal(args[2],8*1024*1024),'Las comprobaciones'):[];
+    const review=prepareTradeDoublerSnapshot(batches,{parts:realProducts,publisherId,
+      asOf:new Date().toISOString(),approvals,enabled:true});
+    console.log(JSON.stringify({status:review.status,ofertasAptasParaRevision:review.rows.length,publicadas:0},null,2));
+    return;
+  }
   if(store==='--report'){
     const files=[publisherId,...args];
-    if(files.length!==2||files.some(f=>!f))throw Error('Uso: --report local-data/lote-pcbox.json local-data/lote-beep.json');
+    const mark=files.indexOf('--previous');
+    const inputs=mark<0?files:files.slice(0,mark);
+    const previous=mark<0?[]:files.slice(mark+1);
+    if(inputs.length!==2||inputs.some(f=>!f)||(mark>=0&&previous.length!==2))throw Error('Uso: --report lote-pcbox.json lote-beep.json [--previous anterior-pcbox.json anterior-beep.json]');
     const batches=[];
-    for(const file of files)batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
-    console.log(JSON.stringify(summarizeTradeDoubler(batches,realProducts),null,2));
+    for(const file of inputs)batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
+    const result=summarizeTradeDoubler(batches,realProducts);
+    if(previous.length){
+      const older=[];
+      for(const file of previous)older.push(safeJson(await readLocal(file,48*1024*1024),'El lote anterior'));
+      const baseline=summarizeTradeDoubler(older,realProducts);
+      result.drift=Object.fromEntries(Object.entries(result.stores).map(([name,value])=>{
+        const prior=baseline.stores[name];
+        const drops=(ratio,value,previous)=>previous>0&&value/previous<ratio;
+        return [name,{priorComplete:prior?.complete===true,complete:value.complete,
+          rowsDelta:prior?value.rowsRead-prior.rowsRead:null,
+          matchesDelta:prior?value.mappedProducts-prior.mappedProducts:null,
+          reviewRequired:!prior?.complete||!value.complete||drops(.9,value.rowsRead,prior.rowsRead)||drops(.8,value.mappedProducts,prior.mappedProducts)}];
+      }));
+    }
+    console.log(JSON.stringify(result,null,2));
     return;
   }
   const whole=args[0]==='--unlimited';
@@ -33,16 +65,23 @@ async function main(){
   if(whole&&(!expected||files.length!==1))throw Error('Uso: tienda ID_WEB --unlimited TOTAL_DEL_PANEL local-data/catalogo.json');
   let pages=[];
   let bytes=0;
+  const hash=createHash('sha256');
   for(const file of files){
     const page=await readLocal(file,whole?100*1024*1024:8*1024*1024);
     bytes+=Buffer.byteLength(page);
+    hash.update(String(Buffer.byteLength(page))+':').update(page);
     if(bytes>100*1024*1024)throw Error('El lote local excede 100 MiB.');
     pages.push(safeJson(page,'La página'));
   }
   if(whole)pages=splitUnlimitedFeed(pages[0],expected);
   const result=previewTradeDoubler(pages,{store,publisherId,parts:realProducts,asOf:new Date().toISOString()});
-  const output='tradedoubler-'+store+'-para-revisar.json';
-  await writeFile(join(root,output),JSON.stringify(result,null,2)+'\n',{flag:'wx',mode:0o600});
+  result.inputSha256=hash.digest('hex');
+  result.batchId=store+'-'+result.asOf.replace(/[:.]/g,'-')+'-'+result.inputSha256.slice(0,12);
+  const output='tradedoubler-'+result.batchId+'.json';
+  const temp=join(root,'.td-'+randomUUID()+'.tmp');
+  await writeFile(temp,JSON.stringify(result,null,2)+'\n',{flag:'wx',mode:0o600});
+  try{await link(temp,join(root,output));}finally{await unlink(temp);}
+
   console.log(JSON.stringify({store,total:result.total,leidas:result.scanned,completo:result.complete,
     ofertas:result.observations.length,candidatos:result.catalogueReview.length,fotosPorRevisar:result.photoReview.length,
     descartes:result.rejected,output:'local-data/'+output},null,2));

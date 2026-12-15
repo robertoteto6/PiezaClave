@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {previewTradeDoubler,normalizeGtin,tdStores} from '../lib/tradedoubler-catalog.mjs';
-import {realProducts} from '../public/real-catalog.js';
+import {realChecks,realPresets,realProducts} from '../public/real-catalog.js';
 import {comparePilot} from '../lib/price-pilot.mjs';
 
 const asOf='2026-12-15T17:00:00.000Z', modified=Date.parse('2026-12-15T10:00:00.000Z');
@@ -107,4 +107,100 @@ test('Unlimited accepts the observed category key and tracking type only with it
   row.categories[0].name=row.categories[0].tdCategoryName;
   row.offers[0].productUrl=row.offers[0].productUrl.replace('ttid(3)','ttid(1)');
   assert.equal(run(p).rejected['invalid-affiliate-link'],1);
+});
+
+test('both sale price fields must independently match the latest history',()=>{
+  const p=make(), fields=p.products[0].fields;
+  fields.push(f('sale_price','47.99 EUR'));
+  assert.equal(run(p).rejected['conflicting-declared-price'],1);
+  fields.at(-1).value='48.00 EUR';
+  assert.equal(run(p).observations.length,1);
+  fields.at(-1).value='48.00 USD';
+  assert.equal(run(p).rejected['invalid-declared-price'],1);
+  fields.at(-1).value='47.99 EUR';fields.find(x=>x.name==='SalePrice').value='47.99';
+  assert.equal(run(p).rejected['declared-price-history-mismatch'],1);
+});
+test('same-date price history conflicts fail irrespective of array order or age',()=>{
+  const p=make(), h=p.products[0].offers[0].priceHistory;
+  h.push({date:modified,price:{value:'48.00',currency:'EUR'}});
+  assert.equal(run(p).observations.length,1);
+  h.at(-1).price.currency='USD';
+  assert.equal(run(p).rejected['conflicting-price-history'],1);
+  h.reverse();
+  assert.equal(run(p).rejected['conflicting-price-history'],1);
+  h.shift();
+  h.push({date:modified-1,price:{value:'48.00',currency:'EUR'}},{date:modified-1,price:{value:'49.00',currency:'EUR'}});
+  assert.equal(run(p).rejected['conflicting-price-history'],1);
+  h.pop();h.push({date:modified+1,price:{value:'48.00',currency:'EUR'}});
+  assert.equal(run(p).rejected['unconfirmed-price'],1);
+});
+test('an explicitly malformed barcode never falls back to MPN',()=>{
+  for(const value of [4034303025886,'003','a'.repeat(800),'4034303025887',' 4034303025886 ','',null,{},'0'.repeat(13)]){
+    const p=make();p.products[0].fields[0].value=value;
+    assert.equal(run(p).rejected['invalid-gtin'],1,JSON.stringify(value).slice(0,30));
+  }
+});
+test('generic internal drive is never treated as SSD; HDD match retains local type and interface',()=>{
+  const p=make(), row=p.products[0];
+  row.categories[0].name='Componentes de ordenador > Discos duros > Discos duros internos';
+  assert.equal(run(p).rejected['not-selectable-or-category-mismatch'],1);
+  row.fields.shift();row.identifiers.mpn='Unverified HDD';
+  assert.equal(run(p).catalogueReview.length,0);
+  row.brand='Seagate';row.identifiers.mpn='ST6000DM003';
+  const o=run(p).observations[0];
+  assert.equal(o.reference,'ST6000DM003');
+  assert.equal(realProducts.find(x=>x.id===o.productId).spec.storage,'SATA 3.5');
+});
+test('candidate conflicts across GTIN, identities and variants are quarantined before deduplication',async()=>{
+  const {summarizeTradeDoubler}=await import('../lib/tradedoubler-coverage.mjs');
+  const p=run(), b=run(make('beep'),'beep');
+  p.catalogueReview.push({merchantId:'pcbox',brand:'AMD',type:'cpu',reference:'BOX1',gtin:'0730143314275'});
+  b.catalogueReview.push({merchantId:'beep',brand:'Intel',type:'cpu',reference:'TRAY1',gtin:'0730143314275'});
+  let result=summarizeTradeDoubler([p,b],realProducts);
+  assert.deepEqual([result.distinctPartCandidates,result.candidateIdentitiesQuarantined,result.conflictingCandidateGtins],[0,2,1]);
+  b.catalogueReview[0]={merchantId:'beep',brand:'amd',type:'cpu',reference:'BOX1',gtin:'4034303025886'};
+  result=summarizeTradeDoubler([p,b],realProducts);
+  assert.equal(result.candidateIdentitiesQuarantined,1);
+  b.catalogueReview[0].gtin='00730143314275';
+  assert.equal(summarizeTradeDoubler([p,b],realProducts).partCandidatesSeenInBoth,1);
+});
+test('catalogued B760-P II was only added once and flags AM5, DDR4 and a small case',()=>{
+  const board='msi-pro-b760-p-ii';
+  assert.equal(realProducts.filter(p=>p.id===board).length,1);
+  const bad=realChecks({...realPresets.am4,board});
+  assert.ok(bad.issues.some(x=>x.includes('zócalos distintos')));
+  assert.ok(bad.issues.some(x=>x.includes('memoria')));
+  const good=realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board});
+  assert.ok(!good.issues.some(x=>/zócalo|memoria/.test(x)));
+});
+test('publication stays opt-in and requires a fresh exact checkout confirmation',async()=>{
+  const {prepareTradeDoublerSnapshot}=await import('../lib/tradedoubler-publication.mjs');
+  const {pricesFor}=await import('../public/price-view.js');
+  const batch=run(), o=batch.observations[0];
+  const proof={merchantId:'pcbox',providerOfferId:o.providerOfferId,checkedAt:asOf,
+    landingUrl:o.url,productId:part.id,brand:part.brand,reference:part.reference,vatIncluded:true,
+    standardSingleItemDelivery:true,noMandatorySurcharge:true,zone:'ES-PENINSULA',currency:'EUR',
+    stock:'in-stock',condition:'new',priceCents:4800,shippingCents:390};
+  const opts={parts:realProducts,publisherId,asOf,approvals:[proof]};
+  assert.equal(prepareTradeDoublerSnapshot([batch],opts).status,'publication-disabled');
+  const ready={...opts,enabled:true};
+  const rows=prepareTradeDoublerSnapshot([batch],ready).rows;
+  assert.equal(rows[0].merchantGroup,'ticnova');
+  assert.equal(pricesFor(part,rows,Date.parse(asOf)).ranked[0].total,5190);
+  for(const key of ['vatIncluded','noMandatorySurcharge','standardSingleItemDelivery']){
+    assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,approvals:[{...proof,[key]:false}]}).rows.length,0);
+  }
+  for(const change of [{shippingCents:0},{priceCents:4799},{condition:'refurbished'},{stock:'out-of-stock'},{zone:'ES-CANARIAS'}]){
+    assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,approvals:[{...proof,...change}]}).rows.length,0);
+  }
+  assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,asOf:'2026-12-15T23:00:00.000Z'}).rows.length,0);
+  assert.equal(prepareTradeDoublerSnapshot([{...batch,complete:false}],ready).rows.length,0);
+  assert.equal(prepareTradeDoublerSnapshot([batch],{...ready,approvals:[proof,proof]}).rows.length,0);
+  o.affiliateUrl+='&token=not-real';
+  assert.equal(prepareTradeDoublerSnapshot([batch],ready).rows.length,0);
+});
+test('a malformed secondary shipping field does not silently disappear',()=>{
+  const p=make();
+  p.products[0].fields.push(f('shipping',23));
+  assert.equal(run(p).observations[0].listedShippingCents,null);
 });
