@@ -80,3 +80,31 @@ test('the official Ryzen 5700X box code resolves to the existing model, without 
   row.fields[0].value='4034303025886';
   assert.equal(run(p).rejected['identity-conflict'],1);
 });
+
+test('dual-store coverage deduplicates photos and separates complete from sampled batches',async()=>{
+  const {summarizeTradeDoubler}=await import('../lib/tradedoubler-coverage.mjs');
+  const p=make(), b=make('beep');
+  b.productHeader.totalHits=3;
+  const report=summarizeTradeDoubler([run(p),run(b,'beep')],realProducts);
+  assert.equal(report.allFeedsComplete,false);
+  assert.deepEqual([report.mappedProducts,report.comparableBeforePublicationChecks,report.identicalListedTotals,report.distinctPhotoCandidates],[1,1,1,1]);
+  assert.equal(report.pricesPublished,0);
+  assert.throws(()=>summarizeTradeDoubler([run(p),run(p)],realProducts),/repetido/);
+});
+
+test('Unlimited accepts the observed category key and tracking type only with its exact panel count',async()=>{
+  const {splitUnlimitedFeed}=await import('../lib/tradedoubler-catalog.mjs');
+  const p=make(), row=p.products[0];
+  row.categories[0]={tdCategoryName:row.categories[0].name};
+  row.offers[0].productUrl=row.offers[0].productUrl.replace('ttid(19)','ttid(3)');
+  assert.throws(()=>splitUnlimitedFeed({products:p.products},2),/no coincide/);
+  const pages=splitUnlimitedFeed({products:p.products},1);
+  const r=previewTradeDoubler(pages,{store:'pcbox',publisherId,parts:realProducts,asOf});
+  assert.equal(r.observations[0].productId,part.id);
+  assert.equal(r.complete,true);
+  row.categories[0].name='Otra categoria';
+  assert.equal(run(p).rejected['category-conflict'],1);
+  row.categories[0].name=row.categories[0].tdCategoryName;
+  row.offers[0].productUrl=row.offers[0].productUrl.replace('ttid(3)','ttid(1)');
+  assert.equal(run(p).rejected['invalid-affiliate-link'],1);
+});
