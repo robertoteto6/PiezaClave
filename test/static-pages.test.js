@@ -319,7 +319,7 @@ test('las guías por presupuesto usan piezas reales compatibles, sin precios y c
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.equal(budgetGuides.length, 3);
+  assert.equal(budgetGuides.length, 5);
   for (const guide of budgetGuides) {
     assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
     assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen completo para /guias/');
@@ -930,7 +930,6 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   }
   // Sin enlaces a rutas de trabajos no publicados en esta base.
   assert.ok(!html.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(html), 'sin enlaces a guías sin publicar');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const article = parsed.find((item) => item['@type'] === 'Article');
   assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
