@@ -3,16 +3,17 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
-const [template,css,js]=await Promise.all([
+const [rawTemplate,css,js]=await Promise.all([
   read('public/index.html'),read('public/style.css'),
   build({entryPoints:[fileURLToPath(new URL('public/app.js',root))],bundle:true,write:false,format:'iife',minify:true,target:'es2022',
     plugins:[{name:'precios-solo-en-la-web',setup(builder){
       builder.onLoad({filter:/[/\\]public[/\\]price-data\.js$/},()=>({contents:'export const publishedPrices=Object.freeze([]);',loader:'js'}));
       // Las fotos de producto se enlazan desde el CDN de Icecat en la web;
       // la exportación sin conexión no carga recursos remotos.
-      builder.onLoad({filter:/[/\\]public[/\\]real-image-data\.js$/},()=>({contents:'export const realImages=Object.freeze({});',loader:'js'}));
+      builder.onLoad({filter:/[/\\]public[/\\]real-image(?:-[a-z]+)?-data\.js$/},()=>({contents:'export const realImages=Object.freeze({});',loader:'js'}));
     }}]})
 ]);
+const template=rawTemplate.replace(/\r\n/g,'\n');
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.
 let portableCss=css;
 for(const [file,mime] of [['logo-fondo.svg','image/svg+xml'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){
@@ -31,10 +32,10 @@ const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
-  .replaceAll('"/favicon.svg?v=real2"','"'+brandData['favicon.svg']+'"')
+  .replaceAll('"/favicon.svg?v=real3"','"'+brandData['favicon.svg']+'"')
   .replaceAll('"/favicon.svg"','"'+brandData['favicon.svg']+'"')
-  .replaceAll('"/logo.svg?v=real2"','"'+brandData['logo.svg']+'"')
-  .replaceAll('"/logo-wordmark.svg?v=real2"','"'+brandData['logo-wordmark.svg']+'"')
+  .replaceAll('"/logo.svg?v=real3"','"'+brandData['logo.svg']+'"')
+  .replaceAll('"/logo-wordmark.svg?v=real3"','"'+brandData['logo-wordmark.svg']+'"')
   .replace(/  <!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
   .replace(/  <link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')

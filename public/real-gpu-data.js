@@ -1376,4 +1376,6 @@ export default [
   board('sapphire-pulse-rx7600-8g','Sapphire','PULSE Radeon RX 7600 8G','11324-01-20G',
     'https://www.sapphiretech.com/es-es/consumer/pulse-radeon-rx-7600-8g-gddr6',
     {length:240,psuMin:550,connector:'8-pin',psuBasis:'Mínimo del fabricante',height:107.1,thickness:44.07},'8 GB GDDR6 · 240 mm · 1 × PCIe de 8 pines · Mínimo de fuente según Sapphire: 550 W',2023,{tdpW:185,boostMhz:2755,ean:'4895106293618'}),
+  {"id":"sparkle-arc-a380-elf","type":"gpu","brand":"Sparkle","model":"Intel Arc A380 ELF 6 GB","reference":"SA380E-6G","source":"https://www.sparkle.com.tw/files/20240202124124576.pdf","spec":{"length":152.6,"height":100,"thickness":35.7,"psuMin":350,"connector":"none","tdpW":75},"summary":"6 GB GDDR6 · 152,6 mm · doble ranura · sin alimentación auxiliar · Sparkle recomienda 350 W","ean":"4711342290139"},
+  {"id":"zotac-3050-eco-8gb","type":"gpu","brand":"Zotac","model":"GeForce RTX 3050 ECO 8 GB","reference":"ZT-A30500K-10M","source":"https://www.zotac.com/download/mediadrivers/External/GraphicsCard/3050/Brochure/ZT-A30500K-10M-brochure.pdf","spec":{"length":222.3,"height":116.8,"thickness":41.4,"psuMin":450,"connector":"6-pin","tdpW":115,"boostMhz":1777},"summary":"8 GB GDDR6 · 222,3 mm · 1 × PCIe de 6 pines · Zotac recomienda 450 W","ean":"4895173626524"},
 ];

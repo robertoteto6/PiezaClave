@@ -56,7 +56,7 @@ test('la portada lleva el script de Google AdSense con el ID de editor del sitio
 
 test('la portada enlaza el favicon como archivo real', async () => {
   const markup = await read('public/index.html');
-  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real2">'), 'favicon como archivo');
+  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real3">'), 'favicon como archivo');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
   const favicon = await read('public/favicon.svg');
   assert.ok(favicon.includes('data:image/webp;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC sin fondo');
@@ -64,8 +64,8 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(logo.includes('data:image/webp;base64,') && !logo.includes('M12 3 21 8'), 'logo con el monograma PC sin fondo');
   const wordmark = await read('public/logo-wordmark.svg');
   assert.ok(wordmark.includes('data:image/webp;base64,'), 'wordmark sin fondo');
-  assert.ok(markup.includes('/logo.svg?v=real2'), 'monograma real en cabecera');
-  assert.ok(markup.includes('/logo-wordmark.svg?v=real2'), 'wordmark real en cabecera');
+  assert.ok(markup.includes('/logo.svg?v=real3'), 'monograma real en cabecera');
+  assert.ok(markup.includes('/logo-wordmark.svg?v=real3'), 'wordmark real en cabecera');
   assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
 });
 

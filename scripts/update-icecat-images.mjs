@@ -1,5 +1,5 @@
-// Actualiza public/real-image-data.js cruzando los EAN verificados del
-// catálogo contra Open Icecat (cuenta PiezaClavePc, licencia abierta).
+// Actualiza los bloques public/real-image-*-data.js y el índice public/real-image-data.js
+// cruzando los EAN verificados del catálogo contra Open Icecat (cuenta PiezaClavePc, licencia abierta).
 // Solo las marcas patrocinadoras de Open Icecat devuelven datos; el resto
 // de fichas queda sin foto. Cada foto se acepta solo si la marca de la
 // ficha Icecat coincide con la del catálogo (con alias conocidos).
@@ -21,7 +21,7 @@
 //          (500 px, para tarjetas; puede faltar en datos antiguos)
 // El EAN guardado es el usado para obtener la foto: un test lo contrasta
 // con el EAN actual de la ficha para detectar fotos desactualizadas.
-import {rename, rm, writeFile} from 'node:fs/promises';
+import {readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
@@ -124,11 +124,15 @@ const HEADER = `// Fotos reales de producto procedentes de Open Icecat (cuenta P
 // actual de la ficha para detectar fotos desactualizadas si un lote lo cambia.
 `;
 
-export function formatImageModule(rows, date) {
+export const IMAGE_TYPES = ['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'];
+export const imageModuleFile = (type) => 'real-image-' + type + '-data.js';
+
+export function formatImageModule(rows, date, type) {
   const entries = Object.keys(rows).sort()
     .map((id) => '  ' + JSON.stringify(id) + ':' + JSON.stringify(rows[id]))
     .join(',\n');
-  return HEADER + '// Generado el ' + date + '.\n\n'
+  return HEADER + '// Generado el ' + date + '.\n'
+    + (type ? '// Bloque de fotos: ' + type + '.\n' : '') + '\n'
     + 'const rows={\n' + entries + '\n};\n\n'
     + 'const hex=(suffix)=>[...atob(suffix.replaceAll(\'-\',\'+\').replaceAll(\'_\',\'/\'))]\n'
     + '  .map((char)=>char.charCodeAt(0).toString(16).padStart(2,\'0\')).join(\'\');\n'
@@ -140,6 +144,17 @@ export function formatImageModule(rows, date) {
     + '    ...(medium?{medium:\'https://images.icecat.biz/img/gallery_mediums/\'+hex(medium)+\'.jpg\'}:{})\n'
     + '  })])\n'
     + '));\n';
+}
+
+export function formatImageBundle(date, release = '3.25') {
+  const imports = IMAGE_TYPES
+    .map((type) => 'import {realImages as ' + type + 'Images} from \'./' + imageModuleFile(type) + '?v=' + release + '\';')
+    .join('\n');
+  const merged = IMAGE_TYPES.map((type) => '...' + type + 'Images').join(',');
+  return HEADER + '// Generado el ' + date + '.\n'
+    + '// Bloque combinado para Node: el navegador carga las fotos por tipo.\n\n'
+    + imports + '\n\n'
+    + 'export const realImages=Object.freeze({' + merged + '});\n';
 }
 
 // Diferencias entre el mapa actual (objetos realImages) y filas nuevas.
@@ -252,10 +267,14 @@ async function main() {
   }
   if (options.limit) candidates = candidates.slice(0, options.limit);
   const rows = {};
+  const rowsByType = {};
   let rejected = 0;
   for (const part of candidates) {
     const row = await fetchEntry(part).catch(() => null);
-    if (row) rows[part.id] = row; else rejected++;
+    if (row) {
+      rows[part.id] = row;
+      (rowsByType[part.type] ??= {})[part.id] = row;
+    } else rejected++;
     await sleep(120);
   }
   const additions = Object.keys(rows).filter((id) => !Object.hasOwn(realImages, id));
@@ -264,21 +283,47 @@ async function main() {
   console.log('Altas: ' + additions.length + ' · fotos existentes conservadas: ' + Object.keys(realImages).length);
   for (const id of additions.slice(0, 20)) console.log('  ALTA ' + id);
   if (additions.length > 20) console.log('  … y ' + (additions.length - 20) + ' más');
-  if (options.dryRun || options.limit || !additions.length) {
+  if (options.dryRun || options.limit) {
+    console.log(options.dryRun ? 'Dry-run: no se ha escrito nada.' : 'Con --limit no se escribe el mapa (sería parcial).');
+    return;
+  }
+  if (!additions.length) {
     console.log('Mapa sin cambios.');
     return;
   }
   const merged = addVerifiedRows(realImages, rows);
   const date = new Date().toISOString().slice(0, 10);
-  const output = new URL('../public/real-image-data.js', import.meta.url);
-  const temp = new URL(`real-image-data.js.${randomUUID()}.tmp`, output);
-  try {
-    await writeFile(temp, formatImageModule(merged, date), {flag: 'wx'});
-    await rename(temp, output);
-  } finally {
-    await rm(temp, {force: true});
+  const typeById = new Map(realProducts.map((part) => [part.id, part.type]));
+  const typeRowsByType = {};
+  for (const [id, row] of Object.entries(merged)) {
+    const found = typeById.get(id);
+    if (!IMAGE_TYPES.includes(found)) throw new Error('Foto sin tipo de catálogo: ' + id);
+    (typeRowsByType[found] ??= {})[id] = row;
   }
-  console.log('Mapa regenerado: public/real-image-data.js');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const versionParts = pkg.version.match(/^(\d+)\.(\d{1,2})\.0$/);
+  const release = versionParts ? versionParts[1] + '.' + versionParts[2].padStart(2, '0') : pkg.version;
+  const writeAtomic = async (url, content) => {
+    const temp = new URL(url.pathname.split('/').at(-1) + '.' + randomUUID() + '.tmp', url);
+    try {
+      await writeFile(temp, content, {flag: 'wx'});
+      await rename(temp, url);
+    } finally {
+      await rm(temp, {force: true});
+    }
+  };
+  for (const type of IMAGE_TYPES) {
+    if (!Object.keys(rowsByType[type] ?? {}).length) continue;
+    await writeAtomic(
+      new URL('../public/' + imageModuleFile(type), import.meta.url),
+      formatImageModule(typeRowsByType[type] ?? {}, date, type)
+    );
+  }
+  await writeAtomic(
+    new URL('../public/real-image-data.js', import.meta.url),
+    formatImageBundle(date, release)
+  );
+  console.log('Mapa regenerado: public/real-image-<tipo>-data.js y public/real-image-data.js');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

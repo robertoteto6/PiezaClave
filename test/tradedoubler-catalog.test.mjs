@@ -152,6 +152,14 @@ test('generic internal drive is never treated as SSD; HDD match retains local ty
   assert.equal(o.reference,'ST6000DM003');
   assert.equal(realProducts.find(x=>x.id===o.productId).spec.storage,'SATA 3.5');
 });
+test('generic internal drive also rejects 2.5-inch SATA SSDs',()=>{
+  const p=make(), row=p.products[0];
+  row.categories[0].name='Componentes de ordenador > Discos duros > Discos duros internos';
+  row.brand='Samsung';row.identifiers.mpn='MZ-76Q1T0BW';row.fields[0]=f('gtin','8801643443757');
+  const r=run(p);
+  assert.equal(r.rejected['not-selectable-or-category-mismatch'],1);
+  assert.equal(r.observations.length,0);
+});
 test('candidate conflicts across GTIN, identities and variants are quarantined before deduplication',async()=>{
   const {summarizeTradeDoubler}=await import('../lib/tradedoubler-coverage.mjs');
   const p=run(), b=run(make('beep'),'beep');

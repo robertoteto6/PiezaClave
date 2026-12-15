@@ -293,7 +293,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-replace-current #real-replace-reference{margin:0;min-width:0;font:500 .78rem/1.35 var(--mono)}
 .real-replace-current strong{color:#f2f3ee;font-size:.95rem}
 @container real-browser (min-width:38rem){
-  .real-replace-current{grid-template-columns:minmax(0,1fr) max-content;gap:8px 18px}
+  .real-replace-current{grid-template-columns:minmax(0,1fr) minmax(0,19rem);gap:8px 18px}
   .real-current-part{grid-template-columns:max-content minmax(0,1fr);align-items:baseline;column-gap:8px}
   .real-replace-current #real-replace-reference{grid-column:2}
   .real-current-compare{justify-content:end}
@@ -338,6 +338,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-current-compare{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .real-current-compare .button{display:inline-flex;align-items:center;gap:.45em;min-height:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal;text-align:start}
 .real-current-compare{min-inline-size:0}
+#real-replace-compare-note{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere}
 #real-replace-catalog{background:#243141;color:var(--blue);border-color:#475e72}
 #real-replace-catalog:hover{background:#314556;border-color:#7693a9}
 .real-current-compare-check{display:none;flex:none;width:1em;height:1em}
@@ -958,7 +959,7 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
   background-size:36px 36px; mask-image:linear-gradient(95deg,transparent 19%,black 58%,#0007);
 }
 .builder-cover::after {
-  background:url("/logo-fondo.svg") right center / contain no-repeat;
+  background:url("/logo-fondo.svg?v=real3") right center / contain no-repeat;
   mask-image:linear-gradient(90deg,transparent 46%,black 60%);
 }
 .builder-kicker {
@@ -1110,7 +1111,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
   .builder-cover { padding:20px 16px 16px; border-radius:15px; }
   .builder-cover {
     background:linear-gradient(90deg,#070d14fa 0%,#070d14eb 55%,#070d14ad 100%),
-      url("/logo-fondo.svg") 72% 54% / cover no-repeat #091117;
+      url("/logo-fondo.svg?v=real3") 72% 54% / cover no-repeat #091117;
   }
   .builder-cover::after {
     background:linear-gradient(0deg,#070d14b3,transparent 42%);
@@ -1164,7 +1165,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
   .builder-cover>* { max-width:100%; }
   .builder-cover {
     background:linear-gradient(90deg,#070d14f7 0%,#070d14e6 70%,#070d14b3 100%),
-      url("/logo-fondo.svg") 72% 54% / cover no-repeat #091117;
+      url("/logo-fondo.svg?v=real3") 72% 54% / cover no-repeat #091117;
   }
   .real-slot-top { padding-right:0; }
   .real-slot::after { display:none; }
@@ -1601,3 +1602,54 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .brand-wordmark{display:block;height:50px;width:auto;max-width:min(300px,52vw);object-fit:contain;border-radius:8px}
 .footer-wordmark{height:36px;width:auto;max-width:190px;object-fit:contain;border-radius:6px}
 @media (max-width:560px){.brand-mark{width:44px;height:44px}.brand-wordmark{height:40px;max-width:48vw}}
+
+/* Búsqueda global rápida en el configurador */
+.real-quick-search{position:relative;margin:12px 0 14px}
+.real-quick-search-field{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid #455666;border-radius:10px;background:#0e151d}
+.real-quick-search-field:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px #00b0ff33}
+.real-quick-search-field svg{width:18px;height:18px;flex:none;color:var(--sub)}
+.real-quick-search-field input{flex:1;min-width:0;border:0;background:transparent;color:#f4f7fb;font-size:.96rem;padding:10px 0;outline:none}
+.real-quick-search-field input::placeholder{color:#8fa1b3}
+.real-quick-status{margin:6px 0 0;color:#b8d7ea}
+.real-quick-results{margin-top:8px;padding:10px;border:1px solid #3c4e5e;border-radius:12px;background:#111a24;box-shadow:0 12px 28px #00000070}
+.real-quick-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.real-quick-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 12px;border:1px solid #263340;border-radius:9px;background:#0d141c}
+.real-quick-info{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.real-quick-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.real-quick-cat{font-size:.74rem;font-weight:750;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.real-quick-badge{font-size:.72rem;font-weight:750;padding:2px 7px;border-radius:999px;border:1px solid transparent}
+.real-quick-badge[data-level="ok"]{background:#122b23;border-color:#2c6e54;color:#9de8c5}
+.real-quick-badge[data-level="pending"]{background:#2c2414;border-color:#745c2a;color:#ffd89b}
+.real-quick-badge[data-level="issue"]{background:#33181a;border-color:#883c42;color:#ffb4b9}
+.real-quick-badge[data-level="current"]{background:#12273a;border-color:#2f6c9a;color:#a5daff}
+.real-quick-name{font-size:.95rem;color:#f4f7fb;overflow-wrap:anywhere}
+.real-quick-actions{display:flex;flex-wrap:wrap;gap:6px}
+.real-quick-actions .button{min-height:44px;padding:7px 11px;font-size:.82rem}
+.real-quick-all{width:100%;margin-top:10px;min-height:42px;text-align:center}
+.real-quick-empty{margin:4px 2px}
+
+/* Segunda unidad de almacenamiento opcional */
+.real-secondary-storage{margin:10px 0 4px}
+.real-ssd2-add{display:inline-flex;align-items:center;gap:8px;min-height:44px;width:100%;justify-content:center;border-style:dashed;border-color:#445666;background:#101822;color:#d6e3ee}
+.real-ssd2-add:hover{border-color:var(--blue);background:#152230;color:#ffffff}
+.real-ssd2-add svg{width:16px;height:16px;flex:none}
+.real-ssd2-active{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:12px 14px;border:1px solid #354656;border-radius:12px;background:#111a23}
+.real-ssd2-info{display:grid;gap:4px;min-width:0;flex:1 1 220px}
+.real-ssd2-actions{display:flex;flex-wrap:wrap;gap:8px}
+.real-ssd2-actions .button{min-height:40px;padding:8px 12px;font-size:.84rem}
+
+/* Hoja de impresión limpia para guardar el montaje en PDF */
+@media print{
+  :root,body{background:#fff!important;color:#111!important;color-scheme:light}
+  .skip,.top-nav,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
+  .shell{max-width:none;padding:0}
+  .masthead{border-bottom:2px solid #111;padding-block:4px;min-height:0}
+  .brand-name,.brand-name span,#real-builder-title,h2,h3,h4,strong{color:#111!important}
+  .subtle,.real-slot-top,.real-summary-category{color:#444!important}
+  .real-layout{display:block!important}
+  .real-builder,.real-build,.real-slot,.real-ssd2-active,.real-checks,.real-summary-panel,.real-clearances{background:#fff!important;border-color:#bbb!important;box-shadow:none!important;color:#111!important}
+  .real-build-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .real-slot,.real-ssd2-active,.real-summary-row,.real-check-group li{break-inside:avoid}
+  .real-summary-thumb{display:none!important}
+  a{text-decoration:none;color:#111!important}
+}

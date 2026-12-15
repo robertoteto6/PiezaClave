@@ -141,7 +141,7 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">${image ? `
   <meta name="twitter:image" content="${esc(image)}">` : ''}
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real3">
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -156,8 +156,8 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <div class="shell">
     <header class="masthead">
       <a href="/" class="brand" aria-label="PiezaClave, inicio">
-        <img class="brand-mark" src="/logo.svg?v=real2" alt="PiezaClave" width="52" height="52">
-        <img class="brand-wordmark" src="/logo-wordmark.svg?v=real2" alt="PIEZACLAVE · piezaclavepc.es" width="230" height="53">
+        <img class="brand-mark" src="/logo.svg?v=real3" alt="PiezaClave" width="52" height="52">
+        <img class="brand-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="230" height="53">
       </a>
       <nav class="top-nav" aria-label="Secciones">
         <a class="top-nav-primary" aria-label="Monta tu PC" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
@@ -172,7 +172,7 @@ function foot(version) {
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
     .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul>${nav}</ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real2" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real2" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
 </body>
 </html>
@@ -258,6 +258,22 @@ export function partTitle(part, {disambiguate = false} = {}) {
 // el texto de los enlaces, no solo el título.
 export function partDisplayName(part, disambiguate = false) {
   return disambiguate ? `${partName(part)} (${part.reference})` : partName(part);
+}
+
+// Enlazado editorial desde la ficha: benchmarks documentados para CPU/GPU y
+// guías de montaje donde esta pieza forma parte del equipo recomendado. Da a
+// las fichas (la cola larga que posiciona) salida hacia el contenido que
+// convierte, sin depender de rutas aún no publicadas.
+export function partEditorialLinks(part) {
+  const links = [];
+  if (part.type === 'cpu') links.push(['/?benchmarks=cpu#gaming', 'Benchmarks de gaming de procesadores']);
+  if (part.type === 'gpu') links.push(['/#gaming', 'Benchmarks de gaming de tarjetas gráficas']);
+  for (const guide of budgetGuides) {
+    if (guide.parts.some(([id]) => id === part.id)) {
+      links.push([guidePath(guide), 'En la guía: PC gaming por ' + guide.budget]);
+    }
+  }
+  return links;
 }
 
 // Meta descripción de ficha construida para caber en 155 caracteres sin
@@ -353,6 +369,12 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
 ${valuePick ? `      <section class="static-editorial">
         <h2>Este modelo en la guía calidad precio</h2>
         <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. PiezaClave no publica precios ni disponibilidad: contrasta el precio del día entre vecinos antes de decidir.</p>
+      </section>
+` : ''}${partEditorialLinks(part).length ? `      <section class="static-related">
+        <h2>Guías y benchmarks</h2>
+        <ul class="static-list">
+${partEditorialLinks(part).map(([href, label]) => `          <li><a href="${esc(href)}">${esc(label)}</a></li>`).join('\n')}
+        </ul>
       </section>
 ` : ''}${related.length ? `      <section class="static-related">
         <h2>${relatedHeadingByType[part.type]}${related.every((rel) => rel.brand === part.brand) ? ` de ${esc(part.brand)}` : ''}</h2>

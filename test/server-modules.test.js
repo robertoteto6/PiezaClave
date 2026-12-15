@@ -20,7 +20,7 @@ async function importedModules() {
     if (seen.has(name)) continue;
     seen.add(name);
     const source = await readFile(new URL('../public/' + name, import.meta.url), 'utf8');
-    for (const match of source.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)) {
+    for (const match of source.matchAll(/(?:from\s+|import\s*\(?\s*)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)) {
       queue.push(match[1]);
     }
   }
