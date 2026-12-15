@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
-function init(context){
-  const dom=new JSDOM(markup,{url:'https://configurador.test/'});
+function init(context,url='https://configurador.test/'){
+  const dom=new JSDOM(markup,{url});
   const names=['document','location','history','navigator','localStorage','confirm'];
   const old=Object.fromEntries(names.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
   for(const key of names)Object.defineProperty(globalThis,key,{
@@ -16,12 +16,19 @@ function init(context){
   });
   return dom;
 }
+// jsdom no implementa el desplazamiento: se registra la llamada para
+// comprobar que el enlace lleva al panel, no solo que lo abre.
+function watchBenchmarkScroll(){
+  const scrolls=[];
+  document.querySelector('#gaming').scrollIntoView=options=>scrolls.push(options);
+  return scrolls;
+}
 test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',async t=>{
   init(t);
   localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
   await import('../public/app.js');
   const q=s=>document.querySelector(s);
-  assert.match(document.title,/^PiezaClave\b/);
+  assert.equal(document.title,'Configurador de PC gaming y comparador de piezas | PiezaClave');
   assert.equal(q('#real-builder h1').textContent,'Monta tu PC');
   assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8);
   assert.match(q('#real-build-price').textContent,/Total no disponible/);
@@ -29,7 +36,93 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent==='Sin precio verificado'));
   assert.ok(document.querySelectorAll('#real-parts .real-price-state').length>0);
   assert.equal(q('#parts,#demo-precios,#premontados,#budget,.mobile-cart'),null);
-  assert.doesNotMatch(q('main').textContent,/Tienda demo|PC Delta|PC Órbita|€/);
+  // Sin precios demo en la app; la sección editorial de portada (dentro de
+  // main) sí nombra presupuestos de guía en euros, que no son ofertas.
+  const mainSinEditorial=q('main').cloneNode(true);
+  mainSinEditorial.querySelector('.home-seo')?.remove();
+  assert.doesNotMatch(mainSinEditorial.textContent,/Tienda demo|PC Delta|PC Órbita|€/);
+  assert.equal(q('#gaming').open,false,'sin enlace a benchmarks el panel sigue cerrado');
+});
+
+test('desde Tus piezas se puede cancelar, vaciar y recuperar el montaje',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?summary-clear');
+  const q=s=>document.querySelector(s);
+  const panel=q('#real-summary-panel'), clear=q('#real-summary-clear'), undo=q('#real-summary-undo'), dialog=q('#start-confirm');
+  panel.open=true;
+  // jsdom no implementa showModal ni el cierre con method="dialog".
+  dialog.showModal=()=>{dialog.open=true;};
+  const closeDialog=value=>{
+    dialog.returnValue=value;
+    dialog.open=false;
+    dialog.dispatchEvent(new dom.window.Event('close'));
+  };
+  assert.equal(clear.hidden,false);
+  assert.equal(undo.hidden,true);
+  // Un montaje guardado debe permanecer intacto tras vaciar el actual.
+  q('#real-saved-name').value='Montaje de prueba';
+  q('#real-saved-form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+  const savedBefore=localStorage.getItem('piezaclave-real-builds-v1');
+  assert.match(savedBefore,/Montaje de prueba/);
+  clear.click();
+  assert.equal(dialog.open,true);
+  closeDialog('');
+  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.equal(document.activeElement,clear);
+  clear.click();
+  closeDialog('empty');
+  assert.equal(clear.hidden,true);
+  assert.equal(q('#start-empty').hidden,true);
+  assert.equal(undo.hidden,false);
+  assert.equal(q('#real-summary-tools').hidden,false);
+  assert.ok([...document.querySelectorAll('#real-summary .real-summary-model')]
+    .every(model=>model.textContent==='Sin elegir'));
+  assert.match(q('#real-builder-identity').textContent,/0 de 8 piezas/);
+  assert.ok(Object.values(JSON.parse(localStorage.getItem('piezaclave-real-v1')))
+    .every(id=>id==='-'));
+  assert.equal(document.activeElement,q('#real-slot-cpu'));
+  assert.equal(localStorage.getItem('piezaclave-real-builds-v1'),savedBefore,
+    'los montajes guardados no se borran al empezar de cero');
+  assert.match(q('#real-saved-list').textContent,/Montaje de prueba/);
+  undo.click();
+  assert.equal(clear.hidden,false);
+  assert.equal(q('#start-empty').hidden,false);
+  assert.equal(undo.hidden,true);
+  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.equal(document.activeElement,clear);
+});
+
+test('desde Tus piezas se puede quitar una pieza y recuperarla',async t=>{
+  init(t);
+  await import('../public/app.js?summary-remove');
+  const q=s=>document.querySelector(s);
+  q('#real-summary-panel').open=true;
+  assert.equal(document.querySelectorAll('#real-summary .real-summary-remove').length,8);
+  q('#real-summary-remove-gpu').click();
+  assert.equal(q('#real-summary-remove-gpu'),null);
+  assert.match(q('#real-summary').textContent,/Sin elegir/);
+  assert.doesNotMatch(q('#real-summary').textContent,/RTX 5070/);
+  assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
+  const saved=JSON.parse(localStorage.getItem('piezaclave-real-v1'));
+  assert.equal(saved.gpu,'-');
+  assert.equal(saved.cpu,'ryzen-7600');
+  assert.equal(q('#real-summary-clear').hidden,false);
+  assert.equal(q('#real-summary-undo-remove').hidden,false);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/,
+    'el botón indica qué pieza se recuperará');
+  assert.equal(document.activeElement,q('#real-summary-alternatives-gpu'));
+  // Se pueden deshacer varias eliminaciones consecutivas, en orden inverso.
+  q('#real-summary-remove-cpu').click();
+  assert.match(q('#real-builder-identity').textContent,/6 de 8 piezas/);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*Ryzen 5 7600/);
+  q('#real-summary-undo-remove').click();
+  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/);
+  q('#real-summary-undo-remove').click();
+  assert.match(q('#real-summary').textContent,/RTX 5070/);
+  assert.equal(q('#real-summary-undo-remove').hidden,true);
+  assert.equal(document.activeElement,q('#real-summary-remove-gpu'));
 });
 
 test('la portada, el changelog, el paquete y el lockfile llevan la misma versión',async ()=>{
@@ -70,7 +163,7 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
   assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+rel="stylesheet"/);
   const preview=new JSDOM(html,{url:'file:///demo/PiezaClave.html',runScripts:'dangerously'});
   try{
-    assert.match(preview.window.document.title,/^PiezaClave\b/);
+    assert.equal(preview.window.document.title,'Configurador de PC gaming y comparador de piezas | PiezaClave');
     const d=preview.window.document;
     assert.equal(d.querySelectorAll('#real-build-slots .real-slot').length,8);
     assert.equal(d.querySelector('#demo-precios,#premontados,#budget'),null);
@@ -137,4 +230,97 @@ test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',
   assert.match(q('#upgrade-result').textContent,/Cambios: 1 /);
   q('#upgrade-close').click();
   assert.match(q('#real-slot-gpu').textContent,/5070/);
+});
+
+test('llegar con ?benchmarks=cpu#gaming abre los benchmarks de procesador',async t=>{
+  init(t,'https://configurador.test/?benchmarks=cpu#gaming');
+  const scrolls=watchBenchmarkScroll();
+  await import('../public/app.js?benchmarks-cpu');
+  const q=s=>document.querySelector(s);
+  assert.equal(q('#gaming').open,true,'panel abierto');
+  assert.equal(q('#cpu-mode').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#gpu-mode').getAttribute('aria-pressed'),'false');
+  assert.equal(q('#cpu-controls').hidden,false,'controles de CPU visibles');
+  assert.equal(q('#gpu-controls').hidden,true,'controles de GPU ocultos');
+  assert.match(q('#game-count').textContent,/juegos/);
+  assert.match(q('#game-answer').textContent,/FPS/,'resultado de CPU renderizado');
+  assert.deepEqual(scrolls,[{block:'start',behavior:'instant'}],'desplaza al panel');
+  assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8,'configurador intacto');
+});
+
+test('llegar con ?benchmarks=gpu#gaming abre los benchmarks de gráfica',async t=>{
+  init(t,'https://configurador.test/?benchmarks=gpu#gaming');
+  const scrolls=watchBenchmarkScroll();
+  await import('../public/app.js?benchmarks-gpu');
+  const q=s=>document.querySelector(s);
+  assert.equal(q('#gaming').open,true,'panel abierto');
+  assert.equal(q('#gpu-mode').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#cpu-mode').getAttribute('aria-pressed'),'false');
+  assert.equal(q('#gpu-controls').hidden,false,'controles de GPU visibles');
+  assert.equal(q('#cpu-controls').hidden,true,'controles de CPU ocultos');
+  assert.match(q('#game-answer').textContent,/FPS/,'resultado de GPU renderizado');
+  assert.deepEqual(scrolls,[{block:'start',behavior:'instant'}],'desplaza al panel');
+});
+
+test('llegar solo con #gaming abre el panel en modo gráficas',async t=>{
+  init(t,'https://configurador.test/#gaming');
+  const scrolls=watchBenchmarkScroll();
+  await import('../public/app.js?benchmarks-hash');
+  const q=s=>document.querySelector(s);
+  assert.equal(q('#gaming').open,true,'el hash abre el <details>');
+  assert.equal(q('#gpu-mode').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#gpu-controls').hidden,false);
+  assert.deepEqual(scrolls,[{block:'start',behavior:'instant'}],'desplaza al panel');
+});
+
+test('?benchmarks=cpu sin hash también abre en modo procesador',async t=>{
+  init(t,'https://configurador.test/?benchmarks=cpu');
+  const scrolls=watchBenchmarkScroll();
+  await import('../public/app.js?benchmarks-sin-hash');
+  const q=s=>document.querySelector(s);
+  assert.equal(q('#gaming').open,true,'panel abierto');
+  assert.equal(q('#cpu-controls').hidden,false,'modo CPU aplicado');
+  assert.deepEqual(scrolls,[{block:'start',behavior:'instant'}],'desplaza al panel');
+});
+
+test('un parámetro de benchmarks no secuestra otra ancla ni un valor inválido abre',async t=>{
+  init(t,'https://configurador.test/?benchmarks=cpu#catalogo-real');
+  const scrolls=watchBenchmarkScroll();
+  await import('../public/app.js?benchmarks-otra-ancla');
+  const q=s=>document.querySelector(s);
+  assert.equal(q('#gaming').open,false,'manda #catalogo-real');
+  assert.equal(q('#cpu-controls').hidden,true,'no se cambia el modo');
+  assert.deepEqual(scrolls,[],'sin desplazamiento al panel');
+});
+
+test('un valor de benchmarks desconocido no abre el panel',async t=>{
+  init(t,'https://configurador.test/?benchmarks=xyz');
+  const scrolls=watchBenchmarkScroll();
+  await import('../public/app.js?benchmarks-invalido');
+  const q=s=>document.querySelector(s);
+  assert.equal(q('#gaming').open,false);
+  assert.deepEqual(scrolls,[]);
+});
+
+test('navegar a #gaming dentro de la página abre el panel y conserva el modo',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?benchmarks-navegacion');
+  const q=s=>document.querySelector(s);
+  const panel=q('#gaming'),link=q('.category-nav a[href="#gaming"]');
+  assert.equal(panel.open,false,'cerrado al cargar sin enlace');
+  location.hash='#gaming';
+  dom.window.dispatchEvent(new dom.window.Event('hashchange'));
+  assert.equal(panel.open,true,'hashchange abre el panel');
+  assert.equal(q('#gpu-controls').hidden,false,'modo gráficas por defecto');
+  panel.open=false;
+  link.click();
+  assert.equal(panel.open,true,'clic con el hash ya en #gaming también abre');
+  q('#cpu-mode').click();
+  panel.open=false;
+  location.hash='#catalogo-real';
+  dom.window.dispatchEvent(new dom.window.Event('hashchange'));
+  assert.equal(panel.open,false,'otra ancla no lo abre');
+  link.click();
+  assert.equal(panel.open,true,'el enlace de la portada lo reabre');
+  assert.equal(q('#cpu-controls').hidden,false,'conserva el modo elegido por el usuario');
 });
