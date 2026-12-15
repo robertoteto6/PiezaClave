@@ -10,7 +10,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
 import { gpuPowerPorts, fanPlacements } from './adapter.js';
-import { disposeObject, wordmark, mergeStatic } from './components.js';
+import { disposeObject, wordmark, mergeStatic, meshPanel } from './components.js';
 
 export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
 const asset = (id, version, category, file, sha256, sourceCommit, bytes, triangles, primitives) => Object.freeze({
@@ -1353,7 +1353,7 @@ export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
 // Compatibilidad dimensional sin deformaciones: solo compara límites
 // declarados del perfil; nunca escala caja ni componente para encajar.
 export function checkChassisFit(profile, { gpuMm = null, coolerMm = null,
-  boardForm = null, psuType = null } = {}) {
+  boardForm = null, psuType = null, radiatorMm = null } = {}) {
   if (!profile) return { ok: false, issues: ['perfil desconocido'] };
   const issues = [];
   if (gpuMm != null && gpuMm > profile.limits.gpu)
@@ -1365,6 +1365,8 @@ export function checkChassisFit(profile, { gpuMm = null, coolerMm = null,
     issues.push('placa ' + boardForm + ' no admitida en chasis ' + profile.form);
   if (psuType && psuType !== profile.psuType)
     issues.push('fuente ' + psuType + ' distinta de ' + profile.psuType);
+  if (radiatorMm != null && !profile.banks.some(bank => bank.radiator === radiatorMm))
+    issues.push('radiador ' + radiatorMm + ' sin banco compatible en ' + profile.id);
   return { ok: issues.length === 0, issues };
 }
 // Asociación fabricante/MPN: solo entradas revisadas con fuente; vacío
@@ -1466,11 +1468,27 @@ function localFromGlb(parsed, entry, expectedCategory) {
       if (mesh.normals) geometry.setAttribute('normal', new THREE.BufferAttribute(mesh.normals.array, 3));
       else geometry.computeVertexNormals();
       const color = m?.baseColor ?? [1, 1, 1, 1];
+      const matName = String(m?.name ?? '').toLowerCase();
+      const rgbMaterial = /(^|_)(cyan|amber|led|rgb|argb)(_|$)/.test(matName);
+      const base = new THREE.Color(...color.slice(0, 3));
+      let metalness = Math.min(m?.metallic ?? .25, .72);
+      let roughness = Math.max(m?.roughness ?? .55, .38);
+      if (matName.includes('pcb')) { base.setHex(0x0b0e11); metalness = .05; roughness = .74; }
+      else if (matName.includes('silver') || matName.includes('aluminium') || matName.includes('aluminum')) {
+        metalness = Math.min(metalness, .62); roughness = Math.max(roughness, .46);
+      } else if (Math.max(...color.slice(0, 3)) > .62) {
+        base.multiplyScalar(.8); roughness = Math.max(roughness, .55); metalness = Math.min(metalness, .42);
+      }
+      if (rgbMaterial) base.setHex(0x232a31); // difusor apagado hasta que RGB se active
       const object = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-        color: new THREE.Color(...color.slice(0, 3)), metalness: m?.metallic ?? 1, roughness: m?.roughness ?? 1,
+        color: base, metalness, roughness, envMapIntensity: .42,
         transparent: !!m?.blend, opacity: m?.blend ? color[3] : 1, side: m?.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
-        emissive: new THREE.Color(...(m?.emissive ?? [0, 0, 0])),
+        emissive: new THREE.Color(0x000000),
       }));
+      if (rgbMaterial) {
+        object.material.userData.rgb = true;
+        object.material.userData.glbBaseColor = color.slice(0, 3);
+      }
       object.castShadow = true; object.receiveShadow = true;
       if (mesh.name === 'case_glass') {
         object.name = 'glass';
@@ -1657,7 +1675,7 @@ const ADAPTERS = {
     });
     const stackMat = new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: .55, metalness: .65 });
     const filterMat = new THREE.MeshStandardMaterial({ color: 0x171c21, roughness: .9, metalness: .1,
-      transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false });
+      transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false });
     const addBox = (size, pos, mat, name, explodeZ) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0] / 1000, size[1] / 1000, size[2] / 1000), mat);
       mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
@@ -1670,7 +1688,7 @@ const ADAPTERS = {
       for (const sx of [-1, 1])
         addBox([7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 29], stackMat, 'front-bracket', .06);
     }
-    const screwMat = new THREE.MeshStandardMaterial({ color: 0x9aa4ae, roughness: .35, metalness: .85 });
+    const screwMat = new THREE.MeshStandardMaterial({ color: 0x8d99a4, roughness: .46, metalness: .66, envMapIntensity: .48 });
     for (const placement of fronts) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       const screw = new THREE.Mesh(new THREE.CylinderGeometry(.0032, .0032, .004, 12), screwMat);
       screw.position.set(sx * .052, (placement.centerMm[1] + sy * 52) / 1000, (D / 2 - 27.5) / 1000);
@@ -1684,9 +1702,36 @@ const ADAPTERS = {
       place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rear.centerMm);
       group.add(copy);
     }
+    if (!layout.chassisId && typeof document !== 'undefined') {
+      // case_mid GLB: panel trasero/superior legibles sobre el marco del
+      // activo (los chasis PCM-015 ya traen su geometría y no se duplican).
+      const rearParams = { colorName: params.colorName };
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x232a31, roughness: .62, metalness: .28, envMapIntensity: .36 });
+      const addRear = (size, pos) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0] / 1000, size[1] / 1000, size[2] / 1000), frameMat);
+        mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
+        mesh.name = 'rear-mesh'; mesh.castShadow = true; mesh.receiveShadow = true;
+        group.add(mesh); return mesh;
+      };
+      const fanY = rear?.centerMm[1] ?? H - 110, fanX = rear?.centerMm[0] ?? 0;
+      addRear([W, 14, 8], [0, H - 7, -D / 2 + 4]);
+      addRear([W, 14, 8], [0, 7, -D / 2 + 4]);
+      addRear([14, H, 8], [-W / 2 + 7, H / 2, -D / 2 + 4]);
+      addRear([14, H, 8], [W / 2 - 7, H / 2, -D / 2 + 4]);
+      meshPanel(group, rearParams, 124, 124, [fanX, fanY, -D / 2 + 5], [0, Math.PI, 0], 'rear-mesh');
+      for (let i = 0; i < 7; i++)
+        addRear([104, 13, 5], [-8, layout.gpuSlotYMm + 34 - i * 21, -D / 2 + 5]);
+      const [pcx, pcy] = layout.psuBoxMm.centerMm, [psx, psy] = layout.psuBoxMm.sizeMm;
+      addRear([psx + 16, 7, 6], [pcx, pcy + psy / 2 + 4, -D / 2 + 4]);
+      addRear([psx + 16, 7, 6], [pcx, pcy - psy / 2 - 4, -D / 2 + 4]);
+      addRear([7, psy + 14, 6], [pcx - psx / 2 - 4, pcy, -D / 2 + 4]);
+      addRear([7, psy + 14, 6], [pcx + psx / 2 + 4, pcy, -D / 2 + 4]);
+      meshPanel(group, rearParams, W * .72, D * .62, [0, H + 1, -D * .05],
+        [-Math.PI / 2, 0, 0], 'top-mesh');
+    }
     // Logo exacto sobre el cubrefuente, como en la caja procedural.
     if (typeof document !== 'undefined' && layout.shroudTopMm >= 40) {
-      const mark = wordmark(group, Math.min(190, D * .42),
+      const mark = wordmark(group, Math.min(118, D * .3),
         [-W / 2 + 9, layout.shroudTopMm / 2, D * .13]);
       mark.name = 'psu-shroud'; mark.renderOrder = 5;
     }

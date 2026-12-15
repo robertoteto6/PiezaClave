@@ -183,7 +183,9 @@ export function createViewer(container, options = {}) {
   const metrics = el('p', 'b3d-metrics');
   const wiring = el('p', 'b3d-wiring');
   wiring.setAttribute('role', 'status');
-  container.append(stage, toolbar, chips, info, wiring, metrics);
+  const fitWarning = el('p', 'b3d-fit-warning');
+  fitWarning.setAttribute('role', 'alert'); fitWarning.hidden = true;
+  container.append(stage, toolbar, chips, info, fitWarning, wiring, metrics);
 
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -193,7 +195,7 @@ export function createViewer(container, options = {}) {
   // cada frame de cámara o giro de ventiladores.
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .98;
   stage.prepend(renderer.domElement);
   const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
   const glRenderer = glInfo ? String(renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL)) : '';
@@ -225,7 +227,7 @@ export function createViewer(container, options = {}) {
     studio = pmrem.fromScene(env, .045);
     scene.environment = studio.texture;
     disposeObject(env);
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .68;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .52;
     pmrem.dispose();
   }
   lightStudio();
@@ -239,22 +241,22 @@ export function createViewer(container, options = {}) {
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? 1.0 : .72));
-  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? 1.05 : .45);
+  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .9 : .62));
+  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .95 : .38);
   fill.position.set(1, .4, -.8); scene.add(fill);
-  const key = new THREE.DirectionalLight(0xfff6ec, 2.1);
+  const key = new THREE.DirectionalLight(0xfff6ec, 1.85);
   key.position.set(-1.1, .95, .55); key.castShadow = true;
   const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
   key.shadow.mapSize.set(shadowRes, shadowRes);
   Object.assign(key.shadow.camera, { left: -.6, right: .6, top: .8, bottom: -.2, near: .2, far: 3 });
   key.shadow.bias = -0.0002; key.shadow.normalBias = .004; key.shadow.radius = 6;
   scene.add(key);
-  const rim = new THREE.PointLight(0xd7e3ee, .55, 2.4); rim.position.set(.4, .55, -.44); scene.add(rim);
+  const rim = new THREE.PointLight(0xd7e3ee, .44, 2.4); rim.position.set(.4, .55, -.44); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
-  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.7 : 1.45, 1.8);
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.45 : 1.18, 1.8);
   interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
-  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .55 : .4);
+  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .48 : .34);
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
 
   { // Suelo de estudio mate con degradado limpio y sombra de contacto suave.
@@ -272,7 +274,7 @@ export function createViewer(container, options = {}) {
     const sc = document.createElement('canvas'); sc.width = sc.height = 128;
     const sx = sc.getContext('2d');
     const sgrad = sx.createRadialGradient(64, 64, 6, 64, 64, 64);
-    sgrad.addColorStop(0, 'rgba(0,0,0,.55)'); sgrad.addColorStop(.62, 'rgba(0,0,0,.32)');
+    sgrad.addColorStop(0, 'rgba(0,0,0,.62)'); sgrad.addColorStop(.62, 'rgba(0,0,0,.38)');
     sgrad.addColorStop(1, 'rgba(0,0,0,0)');
     sx.fillStyle = sgrad; sx.fillRect(0, 0, 128, 128);
     const stex = new THREE.CanvasTexture(sc);
@@ -321,6 +323,7 @@ export function createViewer(container, options = {}) {
   const FAN_TARGET_RAD_S = { gpu: 18, cooler: 16, case: 14, psu: 10 };
   function refreshDynamics() {
     rotors = []; rgbMaterials = [];
+    const seenRgb = new Set();
     for (const [type, obj] of parts) obj.traverse(o => {
       if (o.name === 'rotor') {
         o.userData.fanType = o.userData.fanType ?? 'standard';
@@ -329,8 +332,14 @@ export function createViewer(container, options = {}) {
         rotors.push(o);
       }
       const materials = Array.isArray(o.material) ? o.material : [o.material];
-      for (const material of materials) if (material?.userData.rgb) rgbMaterials.push(material);
+      for (const material of materials) if (material?.userData.rgb && !seenRgb.has(material)) { seenRgb.add(material); rgbMaterials.push(material); }
     });
+    // Reaplicar estado tras construir/sustituir piezas (incl. GLB): el
+    // setRgb inicial corre antes de que existan materiales RGB.
+    if (!prefs.rgb) for (const material of rgbMaterials) {
+      material.color.setHex(0x232a31);
+      if (material.emissive) material.emissive.setHex(0x000000);
+    }
   }
 
   function resize() {
@@ -368,10 +377,24 @@ export function createViewer(container, options = {}) {
   // Encuadre al seleccionar desde chips/etiquetas: la pieza elegida puede
   // quedar pequeña tras el cristal; se lleva el objetivo a su centro y se
   // acerca según su tamaño, conservando la orientación actual.
+  function partBounds(obj) {
+    const box = new THREE.Box3();
+    const excluded = new Set(['edge', 'glass', 'ghost', 'psu-shroud', 'front-panel',
+      'front-filter', 'front-bracket', 'rear-mesh', 'rear-bracket', 'top-panel',
+      'top-mesh', 'grommet', 'connection-point']);
+    obj.updateMatrixWorld(true);
+    obj.traverse(o => {
+      if (!o.isMesh || !o.visible || excluded.has(o.name)) return;
+      const materials = Array.isArray(o.material) ? o.material : [o.material];
+      if (materials.some(m => m?.transparent)) return;
+      box.union(new THREE.Box3().setFromObject(o, true));
+    });
+    return box.isEmpty() ? new THREE.Box3().setFromObject(obj, true) : box;
+  }
   function focusPart(type) {
     const obj = parts.get(type);
     if (!obj) return;
-    const box = new THREE.Box3().setFromObject(obj);
+    const box = partBounds(obj);
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
@@ -439,7 +462,7 @@ export function createViewer(container, options = {}) {
   }
   function setRgb(value) {
     prefs.rgb = value; syncToggle('rgb', value);
-    if (!value) for (const material of rgbMaterials) { material.color.setHex(0x2a3138); if (material.emissive) material.emissive.setHex(0x000000); }
+    if (!value) for (const material of rgbMaterials) { material.color.setHex(0x232a31); if (material.emissive) material.emissive.setHex(0x000000); }
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
@@ -478,7 +501,7 @@ export function createViewer(container, options = {}) {
   }
   function setCinematic(value) {
     prefs.cinematic = Boolean(value); syncToggle('cinematic', prefs.cinematic);
-    renderer.toneMappingExposure = prefs.cinematic ? 1.22 : 1.12;
+    renderer.toneMappingExposure = prefs.cinematic ? 1.08 : .98;
     if (prefs.cinematic) setAutoRotate(true);
     dirty = true; notifyPrefs();
   }
@@ -575,7 +598,7 @@ export function createViewer(container, options = {}) {
   function setQuality(value) {
     const previousDetail = detailLevel();
     const previousLod = currentLod();
-    qualityFactor = value === 'auto' && softwareGL ? .5 : 1;
+    qualityFactor = value === 'auto' ? (softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1) : 1;
     const wasAuto = prefs.quality === 'auto';
     prefs.quality = value; qualitySelect.value = value;
     if (value === 'auto' && !wasAuto) autoLevel = initialAutoQuality({
@@ -663,9 +686,9 @@ export function createViewer(container, options = {}) {
           o.material.emissive.setHex(0x1d303d); o.material.emissiveIntensity = .38;
         }
       });
-      helper = new THREE.Box3Helper(new THREE.Box3().setFromObject(selectedObj), 0x9fc3d8);
-      helper.material.transparent = true; helper.material.opacity = .55;
-      helper.material.depthTest = false; helper.renderOrder = 20; helper.raycast = () => {};
+      helper = new THREE.Box3Helper(partBounds(selectedObj), 0x9fc3d8);
+      helper.material.transparent = true; helper.material.opacity = .82;
+      helper.material.depthTest = true; helper.renderOrder = 6; helper.raycast = () => {};
       scene.add(helper);
     }
     renderInfo();
@@ -708,7 +731,7 @@ export function createViewer(container, options = {}) {
       entries.push({
         chip, line, obj,
         x: (projV.x * .5 + .5) * w, y: (-projV.y * .5 + .5) * h,
-        cw: chip.offsetWidth || 90, ch: chip.offsetHeight || 24,
+        cw: Math.min(chip.offsetWidth || 90, Math.max(72, w - 16)), ch: chip.offsetHeight || 24,
       });
     }
     entries.sort((a, b) => a.x - b.x);
@@ -720,8 +743,10 @@ export function createViewer(container, options = {}) {
       let remaining = reserve;
       for (const entry of column) {
         const { chip, cw, ch } = entry;
-        const top = THREE.MathUtils.clamp(entry.y - ch / 2, bottom, h - remaining - 6);
-        const x = side || entries.length === 1 && entry.x > w / 2 ? w - cw - 9 : 9;
+        const wantedTop = THREE.MathUtils.clamp(entry.y - ch / 2, bottom, h - remaining - 6);
+        const top = THREE.MathUtils.clamp(wantedTop, 8, Math.max(8, h - ch - 8));
+        const wantedX = side || entries.length === 1 && entry.x > w / 2 ? w - cw - 9 : 9;
+        const x = THREE.MathUtils.clamp(wantedX, 8, Math.max(8, w - cw - 8));
         chip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(top) + 'px)';
         const left = x < w / 2 - cw / 2, start = left ? x + cw : x;
         if (w > 480 && (left ? entry.x > start : entry.x < start)) {
@@ -836,6 +861,38 @@ export function createViewer(container, options = {}) {
       });
     }
   }
+  function updateFitWarning() {
+    const issues = [];
+    if (model && layout) {
+      const P = model.parts, shell = layout.shell;
+      const boardH = P.board?.dims.heightMm, boardW = P.board?.dims.widthMm;
+      if (boardH && layout.boardBottomMm + boardH > shell.heightMm + 1)
+        issues.push('la placa sobresale por encima de la caja');
+      if (boardW && layout.boardRearZMmm + boardW > shell.depthMm / 2 + 1)
+        issues.push('la placa sobresale por el frontal');
+      if (P.gpu?.dims.lengthMm && layout.rearZMmm + 18 + P.gpu.dims.lengthMm > shell.depthMm / 2 + 1)
+        issues.push('la gráfica no cabe en el fondo de la caja');
+      if (P.cooler?.kind === 'air' && P.cooler.dims.heightMm &&
+          layout.boardFaceXMm - P.cooler.dims.heightMm < -shell.widthMm / 2 + 2)
+        issues.push('el disipador supera el ancho útil hasta el cristal');
+      if (P.cooler?.kind === 'aio') {
+        const mounts = P.case?.radiatorMounts;
+        const supported = !mounts || Object.values(mounts).flat().includes(P.cooler.radiatorClass);
+        if (!supported) issues.push('radiador ' + P.cooler.radiatorClass + ' sin montaje documentado en esta caja');
+      }
+      const [pcx, pcy, pcz] = layout.psuBoxMm.centerMm, [psx, psy, psz] = layout.psuBoxMm.sizeMm;
+      if (Math.abs(pcx) + psx / 2 > shell.widthMm / 2 + 1 || pcy + psy / 2 > shell.heightMm + 1 ||
+          Math.abs(pcz) + psz / 2 > shell.depthMm / 2 + 1)
+        issues.push('la fuente queda fuera de la envolvente del chasis');
+      for (const row of model.clearances ?? [])
+        if (row.state === 'conflict') issues.push('holgura en conflicto: ' + row.type);
+    }
+    fitWarning.hidden = !issues.length;
+    fitWarning.textContent = issues.length
+      ? '⚠ Compatibilidad: ' + [...new Set(issues)].join(' · ') +
+        '. La vista es orientativa y no deforma piezas para encajarlas.' : '';
+    return issues;
+  }
   function setModel(nextModel, { animate = true } = {}) {
     const previous = model;
     const previousLayout = layout;
@@ -844,7 +901,7 @@ export function createViewer(container, options = {}) {
     // Encuadre según el tamaño de la envolvente, conservando el ángulo.
     const fitRadius = THREE.MathUtils.clamp(
       Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.5
-      * (camera.aspect < 1 ? Math.min(1.5, .84 / Math.max(.5, camera.aspect)) : 1), .8, 1.6);
+      * (camera.aspect < 1 ? Math.min(1.5, .84 / Math.max(.5, camera.aspect)) : 1), .52, 1.6);
     home.spherical.radius = fitRadius;
     home.target.set(0, layout.shell.heightMm / 2000, 0);
     if (!previous) {
@@ -853,6 +910,14 @@ export function createViewer(container, options = {}) {
       spherical.radius = fitRadius * (explodeTarget > .5 ? 1.32 : 1);
       target.copy(home.target);
       applyCamera();
+    }
+    const shellChanged = previousLayout && ['widthMm', 'heightMm', 'depthMm']
+      .some(k => Math.abs(previousLayout.shell[k] - layout.shell[k]) > 1);
+    if (previous && shellChanged) {
+      // Nuevo chasis: reencuadrar por su tamaño conservando el ángulo
+      // (Nano no queda diminuto abajo tras venir de una torre grande).
+      spherical.radius = fitRadius * (explodeTarget > .5 ? 1.32 : 1);
+      target.copy(home.target); pan.set(0, 0, 0); applyCamera();
     }
     const layoutChanged = previousLayout && previousLayout.signature !== layout.signature;
     const replaced = diffModels(previous, model);
@@ -870,7 +935,7 @@ export function createViewer(container, options = {}) {
     if (!previous || layoutChanged || changed.length) {
       rebuildCables();
     }
-    rebuildMeasures();
+    rebuildMeasures(); updateFitWarning();
     renderer.shadowMap.needsUpdate = true;
     refreshDynamics();
     layoutParts(performance.now());

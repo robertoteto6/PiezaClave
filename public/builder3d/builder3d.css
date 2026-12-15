@@ -8,7 +8,7 @@
 .b3d-stage:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
 .b3d-stage canvas{display:block;width:100%;height:100%}
 .b3d-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.b3d-label-chip{position:absolute;left:0;top:0;pointer-events:auto;padding:3px 9px;border:1px solid #ffffff2b;border-radius:999px;background:#06111dd9;color:#d9f3ff;font:600 .72rem/1.25 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,border-color .15s ease}
+.b3d-label-chip{position:absolute;left:0;top:0;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;pointer-events:auto;padding:3px 9px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;border:1px solid #ffffff2b;border-radius:999px;background:#06111dd9;color:#d9f3ff;font:600 .72rem/1.25 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,border-color .15s ease}
 .b3d-label-chip.missing{opacity:.55;border-style:dashed}
 .b3d-label-chip:hover{border-color:#00d4ff88;background:#0a2233d9}
 .b3d-label-chip.active{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);border-color:transparent;color:#06111d;font-weight:800}
@@ -43,6 +43,7 @@
 .b3d-verified{color:#8fe3c0}
 .b3d-generic{color:#ffb37a}
 .b3d-info .b3d-btn{margin-top:6px;border-color:#1d6f8f;color:#5ce4ff}
+.b3d-fit-warning{margin:10px 0 0;padding:9px 13px;border:1px solid #7a4a26;border-left:3px solid #ff7a1a;border-radius:10px;background:#241408;color:#ffd9b8;font-size:.86rem;line-height:1.45}
 .b3d-metrics{margin:8px 2px 0;color:#7d9db0;font-size:.74rem}
 .b3d-summary-list,.b3d-clearance-list,.b3d-check-list{margin:6px 0;padding-left:18px;line-height:1.5;font-size:.86rem}
 .b3d-clearance-list li[data-state=ok]{color:#8fe3c0}

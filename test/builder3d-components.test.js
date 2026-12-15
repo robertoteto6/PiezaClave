@@ -20,8 +20,8 @@ test('aletas instanciadas: una pila es un draw call, no uno por aleta', () => {
 });
 
 test('rejilla perforada legible y ventiladores visibles tras ella', () => {
-  assert.match(components, /alphaTest: \.28/);
-  assert.match(components, /wMm \/ 28/);
+  assert.match(components, /alphaTest: \.32/);
+  assert.match(components, /wMm \/ 34/);
   assert.match(components, /bladeTone/);
 });
 

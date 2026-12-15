@@ -65,12 +65,13 @@ header a{color:#5ce4ff}.brand{display:inline-flex;gap:9px;align-items:center;tex
 <option value="max-glb">Max 280×584×594 · Blender GLB</option>
 <option value="core-glb">Core 236×410×428 · mATX Blender GLB</option></select></label>
 </div>
+<p id="fit-warning" class="note" role="alert" hidden></p>
 <section id="mount" aria-label="Visor tridimensional de ejemplo"></section>
 <div id="fallback" hidden><h2>Vista 3D no disponible</h2><p>Tu navegador no ofrece WebGL2. El configurador convencional sigue funcionando.</p></div>
 </main>
 <script type="module">
 import { selectionToModel } from './adapter.js';
-import { CHASSIS_PROFILES } from './models.js';
+import { CHASSIS_PROFILES, checkChassisFit } from './models.js';
 // Datos de muestra para la página de prueba; no son fichas del catálogo.
 const samples = {
   cpu:{id:'ejemplo-cpu',type:'cpu',brand:'Ejemplo',model:'CPU AM5',spec:{socket:'AM5',cores:6,threads:12,tdpW:65}},
@@ -118,7 +119,7 @@ for (const profile of Object.values(CHASSIS_PROFILES)) {
         .map(bank => [bank.face, [bank.radiator]])),
       enclosureDims: { widthMm: w, heightMm: h, depthMm: d, layout: {
         chassisId: profile.id, trayXMm: profile.tray - 6,
-        shroudTopMm: profile.shroud || 24, boardBottomMm: profile.board[0],
+        shroudTopMm: profile.shroud, boardBottomMm: profile.board[0],
         boardRearZMmm: profile.board[1],
         frontFans: front ? Array.from({ length: front.n }, (_, i) => ({
           xMm: front.crossCenter, radiusMm: front.d / 2 - 6,
@@ -147,12 +148,31 @@ function clearances(sel) {
     cooler.radiatorClass ? {type:'cooler',sizeMm:null,limitMm:null,marginMm:null,status:'radiador'} : row('cooler',cooler.height,box.maxCooler)];
 }
 const model = () => selectionToModel(selection(), id => byId.get(id), clearances(selection()));
+function updateFitWarning() {
+  const sel = selection();
+  const profile = Object.values(CHASSIS_PROFILES)
+    .find(p => sel.case === 'ejemplo-caja-' + p.id + '-glb');
+  const warning = document.querySelector('#fit-warning');
+  if (!profile) { warning.hidden = true; return; }
+  const gpu = byId.get(sel.gpu)?.spec, cooler = byId.get(sel.cooler).spec;
+  const board = byId.get(sel.board).spec, psu = byId.get(sel.psu).spec;
+  const fit = checkChassisFit(profile, {
+    gpuMm: gpu?.length ?? null,
+    coolerMm: cooler.radiatorClass ? null : cooler.height,
+    boardForm: board.form, psuType: psu.form,
+    radiatorMm: cooler.radiatorClass ?? null,
+  });
+  warning.hidden = fit.ok;
+  warning.textContent = fit.ok ? '' :
+    '⚠ Montaje no compatible con ' + profile.id + ': ' + fit.issues.join(' · ') +
+    '. Se muestra solo como prueba visual; no se deforma ninguna pieza para encajarla.';
+}
 try {
   const { createViewer } = await import('./viewer.js');
   const viewer = createViewer(document.querySelector('#mount'), { model: model() });
-  window.__builder3d = viewer;
+  window.__builder3d = viewer; updateFitWarning();
   for (const select of document.querySelectorAll('.controls select')) {
-    select.addEventListener('change', () => viewer.setModel(model()));
+    select.addEventListener('change', () => { updateFitWarning(); viewer.setModel(model()); });
   }
   const setSelect = (id, value) => { document.querySelector(id).value = value; };
   document.querySelector('#preset').addEventListener('change', event => {
@@ -171,7 +191,7 @@ try {
       setSelect('#board', 'matx'); setSelect('#case', 'mid'); setSelect('#psu', 'psu');
       viewer.setQuality('baja'); viewer.setGlass(true);
     }
-    viewer.setModel(model());
+    updateFitWarning(); viewer.setModel(model());
   });
 } catch (error) {
   console.error(error);

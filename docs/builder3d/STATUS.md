@@ -10,7 +10,7 @@ Sin main, producción, merge ni gastos. Ultra = LOD0 intacto.
 - Seis chasis Air/Vista/Nano/Line/Max/Core seleccionables en la página
   experimental, layout por perfil individual (bandeja/placa/cubrefuente/
   banco frontal propios, sin offsets PCM-013), GLB LOD0 y LOD1 cargando
-  sin fallback en los seis. Air sin omisiones de cableado.
+  sin fallback en los seis.
 - LOD automático por calidad: ultra/alta LOD0, media/baja/auto-degradado
   LOD1 en GPU, placa, RAM, fuente, SSD, caja y refrigeración.
 - Presets A/B/C, RGB apagado/rainbow, móvil 375 sin overflow.
@@ -20,22 +20,117 @@ Sin main, producción, merge ni gastos. Ultra = LOD0 intacto.
   activo, 26 perfiles de ventilador, fidelidad dimensional/ilustrativa
   separada, adaptadores placa Mini-ITX/mATX, SFX, bajo perfil, CPU,
   RAM y GPU paramétricas. Ningún comercial asignado sin productReviewed.
-- Tests visor 66/66 verdes en local.
-- Auditoría placa captura Gabi: ventana de aletas del backplate GPU
-  oscura (no placa plateada), RAM opaca, encuadre de foco menos
-  cerrado, resolución móvil mínima 68 % (antes 50 %). Commit 8bbddbd.
 - Mobile 2.0: objetivos 44 px, sin scroll horizontal en toolbar/
   chips, panel «Más», safe areas/dvh, inmersivo CSS sin fullscreen
   (iPhone), pinch con pan por centroide y fin de gesto sin salto.
+
+## Auditoría total 15/12/2026 (capturas + addenda NS006)
+
+Correcciones locales, sin declarar perfecto y pendientes de revisión
+visual física de Gabriel/Roberto:
+
+- RGB: difusores procedurales y materiales GLB `cyan/amber/led/rgb`
+  nacen apagados (`0x232a31`, emisivo negro) y `refreshDynamics()`
+  reaplica el estado tras construir, sustituir o cargar GLB. Sin anillos,
+  bujes, RAM, franjas GPU/caja ni bomba cian/naranja con RGB off.
+- Etiquetas inventadas eliminadas (`GPU`, `AIR`, `AIO`, `ATX 24`, `M.2`,
+  DDR/socket, `MODULAR`, `HDD`, `PSU`, capacidad SSD, cabeceras). Solo
+  queda potencia PSU pequeña/documentada y el wordmark exacto PiezaClave
+  reducido a máx. 118 mm y contenido en el cubrefuente cuando existe.
+- Materiales/exposición: PCB negro mate neutro, silver/aluminio
+  anodizado, blancos mate, carbon/RAM sin checkerboard, RAM opaca oscura
+  con difusor superior apagado, backplate blanco con ventana/surcos/
+  tornillos, exposición 0,98 (cinematográfico 1,08), entorno/luces
+  reducidos y sombra de contacto reforzada. GLB: tratamiento por nombre
+  de material (PCB, silver, blancos, LED) sin editar binarios.
+- Caja: mesh con tesela 34 mm y `alphaTest .32`, filtro frontal liso
+  translúcido (sin segunda malla/moiré), acentos apagados, panel trasero
+  procedural con huecos reales de ventilador/PCIe/E-S/PSU, overlay
+  trasero/superior legible solo para `case_mid` GLB sin perfil, bandeja
+  dibujada en `trayXMm..trayXMm+12` como el obstáculo.
+- Radiador/bomba/torre: núcleo aleteado oscuro legible, tanques, raíles,
+  tornillos y racores; bomba sin rombo/logo inventado ni texto `AIO`;
+  heatpipe caps pequeños, oscuros y enrasados. AIO sin banco compatible
+  ya no se inventa en el frontal (`aioMountFor` devuelve `null`).
+- Compatibilidad: aviso visible en visor y página experimental si placa,
+  GPU, disipador, fuente o radiador salen de la envolvente/límites; no se
+  deforma ninguna pieza para encajarla. Encuadre por tamaño de chasis
+  (`fitRadius` mín. 0,52 y reencuadre al cambiar envolvente), foco y
+  highlight desde geometría real visible con depth test, chips de
+  etiqueta clampados dentro del viewport.
+- Cables: `CABLE_SPECS` por tipo con sección `[ancho, alto]`, forma
+  redondo/plano/mallado, bend absoluto y holgura de conector; 12V-2x6
+  bend/holgura 35 mm. Sin `radiusMm * 1.7`. Tolerancia extremo-conector
+  por distancia a caja ≤12 mm y slack `inConnector` +3. Render de
+  sección plana para cables planos; velcro/clip/peine como manga/banda
+  baja pegada al mazo, sin estrella/X ni peines flotantes apilados.
+- Vista/Nano `shroud=0` respetado en página, layout, paneles, slots y
+  rutas: sin cubrefuente inventado. PSU dibujada en `psuBoxMm` real
+  (bajo cubrefuente, cámara trasera Vista o jaula SFX frontal Nano) y
+  sockets alineados con la rejilla del adaptador.
+
+### Omisiones de cableado, montaje de referencia del diagnóstico
+
+Antes → después, sin relajar validadores:
+
+| Chasis | Antes | Después |
+| --- | --- | --- |
+| Air | `[]` | `[]` |
+| Vista | atx24, eps, gpu-power-0, fan-rear | `[]` |
+| Nano | atx24, eps, gpu-power-0, front-panel, fan-rear, cooler-fan | `[]` |
+| Line | fan-front | `[]` |
+| Max | fan-rear | `[]` |
+| Core | front-panel, fan-front, fan-rear | `[]` |
+
+Desviación honesta restante: en Nano, `gpu-power-0-0` (12V-2x6 desde la
+jaula SFX frontal) mide bend 24 mm frente a la spec de 35 mm; el
+validador lo sigue reportando y el test de auditoría lo fija como
+desviación conocida, no como aprobado. El resto de chasis de referencia
+queda sin issues; el caso exacto AIO 240/360 + GPU triple ya no deja el
+bend `aio-fans` de 9 mm.
+
+### Resolución móvil comparativa (sin FPS físicos inventados)
+
+Escenario CSS 375×520, DPR del dispositivo ≥ cap. En automático móvil
+`qualityFactor=0,9`; en calidad manual, 1,0. Píxeles = 375×520×DPR².
+
+| Calidad | Cap DPR | DPR auto móvil | Píxeles auto | Píxeles factor 1,0 | Diferencia |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baja | 1,25 | 1,125 | 246.797 | 304.688 | −19 % |
+| Media | 1,50 | 1,350 | 355.388 | 438.750 | −19 % |
+| Alta | 1,75 | 1,575 | 483.722 | 597.188 | −19 % |
+| Ultra | 2,00 | 1,800 | 631.800 | 780.000 | −19 % |
+
+No se afirma ningún FPS físico: falta benchmark en iPhone/RTX 5070/
+portátil/M5. SwiftShader solo sirve como regresión funcional.
+
+- Tests visor: `node --test test/builder3d-*.test.js` → 72/72 verdes
+  en local tras la auditoría (incluye `builder3d-auditoria-total`).
+
+## Limitaciones reales / solicitud a Codex-Media Studio (no ejecutada)
+
+El código puede apagar y atenuar materiales GLB por nombre, pero no
+puede corregir geometría original sin reexportar. Solicitud pendiente,
+sin ejecutar en esta auditoría:
+
+- Separar materiales LED reales como `mat_led_*` y dejar acentos
+  decorativos no LED en materiales mate; retirar rombo/logo inventado de
+  bomba, franjas ámbar tipo ranura en GPU y puntos cian/naranja de placa.
+- Reexportar PCB negro mate, silver anodizado y blancos mate; RAM con
+  disipador opaco sin checkerboard y difusor superior discreto.
+- Panel trasero y mesh superior con geometría/alpha legibles en el GLB,
+  radiador con aletas/ventiladores/tanques legibles y ventilador trasero
+  blanco no quemado.
+- Revisar en origen cualquier etiqueta/marca inventada y el wordmark
+  contenido en cubrefuente; no escalar ni deformar activos para encajar.
 
 ## Pendiente / dependencias
 
 - Transferencia de los 88 binarios PCM-016 por ChatGPT en un único commit
   binario a destinos exactos (`PCM-016-INTEGRATION.json`), sin código.
   Hasta entonces caen a procedural sin romperse; no declarar cargados.
-- Cableado Vista/Nano/Core: omisiones honestas documentadas (cubrefuente/
-  cámara trasera Vista, top-panel Nano, GPU en Core) — rutas por cámara
-  trasera pendientes, validadores sin relajar.
+- Bend Nano 12V-2x6 de 24 mm frente a spec 35 mm: requiere ruta física
+  mejor o revisión del activo/jaula SFX; no relajar el validador.
 - Benchmark físico RTX 5070 / Iris Xe / M5 / iPhone y revisión visual
   Gabriel/Roberto. GitHub Actions bloqueado por cuota de Roberto.
 - Night Shifts 007–011 solo tras dependencias satisfechas (binarios
@@ -45,3 +140,4 @@ Sin main, producción, merge ni gastos. Ultra = LOD0 intacto.
 
 - Binarios: `274aaba390510721232e66c0050eee57a7d8d349`
 - Código NS006+PCM-016: commit de esta actualización (ver PR #341).
+- Auditoría total 15/12: cambios locales sin push en esta sesión.

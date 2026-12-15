@@ -25,18 +25,18 @@ function canvasTexture(key, w, h, draw) {
   return tex;
 }
 const pcbTexture = () => canvasTexture('pcb', 256, 256, (x, w, h) => {
-  // PCB negro azulado mate: pistas, vías y serigrafía genérica discreta.
-  x.fillStyle = '#0e1319'; x.fillRect(0, 0, w, h);
-  x.strokeStyle = 'rgba(140,170,195,.42)'; x.lineWidth = 1.3;
+  // PCB negro mate neutro: pistas y vías discretas, sin tinte teal.
+  x.fillStyle = '#0a0d10'; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(122,136,150,.28)'; x.lineWidth = 1.3;
   for (let i = 0; i < 52; i++) {
     const y = (i * 37) % h; x.beginPath(); x.moveTo(0, y);
     x.lineTo(w * .35 + (i % 5) * 18, y); x.lineTo(w * .55 + (i % 5) * 18, y + 22); x.lineTo(w, y + 22); x.stroke();
   }
-  x.fillStyle = 'rgba(198,212,224,.5)';
+  x.fillStyle = 'rgba(176,188,198,.34)';
   for (let i = 0; i < 90; i++) x.fillRect((i * 53) % w, (i * 91) % h, 3, 3);
-  x.strokeStyle = 'rgba(220,232,242,.34)'; x.lineWidth = 2;
+  x.strokeStyle = 'rgba(205,216,224,.2)'; x.lineWidth = 2;
   for (let i = 0; i < 7; i++) x.strokeRect(14 + (i % 3) * 78, 16 + Math.floor(i / 3) * 82, 58, 62);
-  x.fillStyle = 'rgba(220,232,242,.4)';
+  x.fillStyle = 'rgba(205,216,224,.24)';
   for (let i = 0; i < 26; i++) x.fillRect(18 + (i % 6) * 40, 226 + Math.floor(i / 6) * 7, 24, 3);
 });
 // Funda trenzada de cable: diagonales cruzadas repetidas a lo largo del tubo.
@@ -66,11 +66,11 @@ const brushedTexture = () => canvasTexture('brushed', 128, 128, (x, w, h) => {
   }
 });
 const carbonTexture = () => canvasTexture('carbon', 96, 96, (x, w, h) => {
-  x.fillStyle = '#10161f'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#14181d'; x.fillRect(0, 0, w, h);
   for (let r = 0; r < 6; r++) for (let col = 0; col < 6; col++) {
-    x.fillStyle = (r + col) % 2 ? '#1a2431' : '#0b1119';
+    x.fillStyle = (r + col) % 2 ? '#181e25' : '#10141a';
     x.fillRect(col * 16, r * 16, 16, 16);
-    x.fillStyle = 'rgba(215,227,238,.10)'; x.fillRect(col * 16, r * 16, 16, 2);
+    x.fillStyle = 'rgba(215,227,238,.045)'; x.fillRect(col * 16, r * 16, 16, 2);
   }
 });
 // Etiqueta genérica segura (sin marcas): texto técnico corto sobre placa.
@@ -127,56 +127,56 @@ const mat = (color, roughness = .55, metalness = .3, extra = {}) => {
       { color, roughness, metalness, envMapIntensity: .45, ...extra }));
   return materialCache.get(key);
 };
-const shellColor = params => params?.colorName === 'white' ? 0xe2e6ea : params?.colorName === 'black' ? 0x191d22 : params?.colorName === 'grey' ? 0x7d8791 : 0x2a3138;
+const shellColor = params => params?.colorName === 'white' ? 0xd2d8de : params?.colorName === 'black' ? 0x191d22 : params?.colorName === 'grey' ? 0x6f7983 : 0x2a3138;
 const M = {
   // PBR coherente: acero pintado/plástico mate, metal cepillado, PCB mate.
   black: () => mat(0x171b20, .58, .28),
   dark: () => mat(0x232a31, .62, .22),
-  shell: params => mat(shellColor(params), .52, .18),
-  silver: () => mat(0x9aa6b1, .38, .85, { roughnessMap: brushedTexture(), envMapIntensity: .9 }),
-  brushedDark: () => mat(0x2e363f, .46, .8, { roughnessMap: brushedTexture(), envMapIntensity: .8 }),
-  cyan: () => mat(0x0e7ea8, .42, .3, { emissive: 0x06394d, emissiveIntensity: .5 }),
-  orange: () => mat(0xd96a1e, .5, .25, { emissive: 0x3d1c04, emissiveIntensity: .5 }),
+  shell: params => mat(shellColor(params), .62, .1, { envMapIntensity: .34 }),
+  silver: () => mat(0x8d99a4, .47, .66, { roughnessMap: brushedTexture(), envMapIntensity: .48 }),
+  brushedDark: () => mat(0x2e363f, .52, .6, { roughnessMap: brushedTexture(), envMapIntensity: .52 }),
+  cyan: () => mat(0x155e75, .52, .18, { envMapIntensity: .34 }),
+  orange: () => mat(0xa85218, .56, .14, { envMapIntensity: .34 }),
   // Difusores LED apagados/suaves por defecto; el modo RGB los recolorea.
   glowCyan: () => {
     if (!materialCache.has('glowCyan')) {
-      const m = new THREE.MeshBasicMaterial({ color: 0x7fdcff });
+      const m = new THREE.MeshBasicMaterial({ color: 0x232a31 }); // difusor apagado por defecto
       m.userData.rgb = true; materialCache.set('glowCyan', m);
     }
     return materialCache.get('glowCyan');
   },
-  glowOrange: () => new THREE.MeshBasicMaterial({ color: 0xffb37a }),
-  pcb: () => mat(0xc9d2da, .72, .08, { map: pcbTexture(), envMapIntensity: .35 }),
-  carbon: () => mat(0x49525d, .58, .18, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00014 }),
-  copper: () => mat(0xa06a3c, .36, .92, { envMapIntensity: .85 }),
-  nickel: () => mat(0xc3ccd4, .3, .95, { envMapIntensity: 1 }),
-  gold: () => mat(0xc8a44e, .34, .95, { envMapIntensity: .9 }),
+  glowOrange: () => new THREE.MeshBasicMaterial({ color: 0x7a4a26 }), // LED de encendido tenue, no halo
+  pcb: () => mat(0xd8dde1, .78, .04, { map: pcbTexture(), envMapIntensity: .26 }),
+  carbon: () => mat(0xa7b0ba, .62, .12, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00008, envMapIntensity: .34 }),
+  copper: () => mat(0x8f5c33, .42, .8, { envMapIntensity: .52 }),
+  nickel: () => mat(0xaeb8c0, .38, .82, { envMapIntensity: .58 }),
+  gold: () => mat(0xb89448, .4, .82, { envMapIntensity: .52 }),
   plastic: () => mat(0x1c2127, .72, .05),
-  whitePlastic: () => mat(0xd3d9df, .6, .05),
+  whitePlastic: () => mat(0xc7ced5, .68, .02, { envMapIntensity: .34 }),
   // Acento de marca (azul del logo) en detalles de piezas.
-  accent: params => params?.colorName === 'white' ? mat(0x7fcbe8, .42, .5)
-    : params?.colorName === 'grey' ? mat(0x2e6b87, .46, .55) : mat(0x0e7ea8, .44, .5, { emissive: 0x06394d, emissiveIntensity: .35 }),
+  accent: params => params?.colorName === 'white' ? mat(0x5b7d8f, .52, .32, { envMapIntensity: .38 })
+    : params?.colorName === 'grey' ? mat(0x33596b, .54, .36, { envMapIntensity: .38 }) : mat(0x1d5a73, .52, .34, { envMapIntensity: .38 }),
   mesh: (params, wMm = 200, hMm = 200) => {
     const alpha = meshAlpha().clone();
     alpha.userData = { shared: false };
-    // Tesela de ~28 mm: agujero de ~6 mm, legible sin moiré y deja ver
+    // Tesela de ~34 mm: agujero legible sin moiré y deja ver
     // aspas y halo tras la rejilla frontal/trasera/superior.
-    alpha.repeat.set(Math.max(1, wMm / 28), Math.max(1, hMm / 28));
+    alpha.repeat.set(Math.max(1, wMm / 34), Math.max(1, hMm / 34));
     alpha.anisotropy = 8; alpha.needsUpdate = true;
     return new THREE.MeshStandardMaterial({
-      color: shellColor(params), alphaMap: alpha, alphaTest: .28, side: THREE.DoubleSide,
-      roughness: .58, metalness: .45, envMapIntensity: .35,
+      color: shellColor(params), alphaMap: alpha, alphaTest: .32, side: THREE.DoubleSide,
+      roughness: .66, metalness: .3, envMapIntensity: .28,
     });
   },
   // Cristal templado: reflejo sutil de estudio, sin tinte azul neón.
   glass: () => new THREE.MeshPhysicalMaterial({
     color: 0xaebfcc, transparent: true, opacity: .05, roughness: .04, metalness: 0,
-    clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .55,
+    clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .44,
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x22272e, .9, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
+  cable: () => mat(0x22272e, .94, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
   cableAccent: () => mat(0x232930, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
-  ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .1, depthWrite: false }),
+  ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .07, depthWrite: false }),
 };
 
 function edgeMaterial() {
@@ -225,7 +225,7 @@ function labelPlane(group, text, sub, widthMm, posMm, rotY = -Math.PI / 2, rotZ 
 }
 // Panel de malla perforada (plano único, alphaTest: sin orden de
 // transparencia, deja pasar luz/sombra al no proyectar sombra sólida).
-function meshPanel(group, params, wMm, hMm, posMm, rot = [0, 0, 0], name = '') {
+export function meshPanel(group, params, wMm, hMm, posMm, rot = [0, 0, 0], name = '') {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(mm(wMm), mm(hMm)), M.mesh(params, wMm, hMm));
   mesh.position.set(...posMm.map(mm)); mesh.rotation.set(...rot);
   mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = name;
@@ -283,7 +283,7 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   const g = new THREE.Group(); const r = mm(radiusMm);
   const framed = opts.framed !== false;
   const depth = opts.depthMm ?? 22;
-  const bladeMat = mat(opts.bladeColor ?? 0x46525e, .4, .26, { emissive: 0x11161c, emissiveIntensity: .55 });
+  const bladeMat = mat(opts.bladeColor ?? 0x3d4852, .56, .12, { envMapIntensity: .34 });
   if (framed) {
     // Marco cuadrado con esquinas reforzadas y almohadillas antivibración.
     const frame = opts.frameMm ?? radiusMm * 2.16, bar = Math.max(9, radiusMm * .2);
@@ -357,9 +357,9 @@ function makeCase(params, L, model, detail) {
   const shell = () => M.shell(params);
   const rgb = params.traits?.includes('rgb');
   // Bandeja con recortes de gestión (visibles en explosionada) y pasacables.
-  box(g, [12, H, D], [W / 2 - 6, H / 2, 0], mat(0x12161c, .66, .18), '', true);
-  box(g, [4, 150, 150], [W / 2 - 13, H - 130, L.boardRearZMmm + 96], M.black());
-  box(g, [4, 90, 200], [W / 2 - 13, 190, 30], M.black());
+  box(g, [12, H, D], [L.trayXMm + 6, H / 2, 0], mat(0x12161c, .66, .18), '', true);
+  box(g, [4, 150, 150], [L.trayXMm - 2, H - 130, L.boardRearZMmm + 96], M.black());
+  box(g, [4, 90, 200], [L.trayXMm - 2, 190, 30], M.black());
   // Conjuntos que se desplazan juntos en la vista explosionada: cada
   // subconjunto (tapa, frontal, cristal con su marco) comparte dirección
   // para no partirse en paneles flotantes desalineados.
@@ -392,7 +392,10 @@ function makeCase(params, L, model, detail) {
   // Pila frontal real: panel/malla → filtro → soporte con raíles y
   // tornillos → ventilador. Cada capa se separa en la explosionada.
   const frontFans = placementsFor(model, L, 'case-front');
-  const filter = meshPanel(g, params, W - 34, H - 48, [0, H / 2, D / 2 - 21], [0, 0, 0], 'front-filter');
+  const filter = box(g, [W - 34, H - 48, 1.5], [0, H / 2, D / 2 - 21],
+    new THREE.MeshStandardMaterial({ color: shellColor(params), transparent: true, opacity: .15,
+      roughness: .92, metalness: 0, depthWrite: false, side: THREE.DoubleSide }), 'front-filter');
+  filter.castShadow = false; filter.raycast = () => {};
   const filterFrame = [
     box(g, [W - 30, 5, 3], [0, H - 24, D / 2 - 21], M.brushedDark(), 'front-filter'),
     box(g, [W - 30, 5, 3], [0, 24, D / 2 - 21], M.brushedDark(), 'front-filter'),
@@ -422,20 +425,51 @@ function makeCase(params, L, model, detail) {
   }
   // Trasera por segmentos con hueco real para el ventilador trasero:
   // malla perforada sobre él, ranuras PCIe ventiladas y hueco PSU.
-  const fanHole = {x0: -58, x1: 78, y0: H - 178, y1: H - 42};
-  box(g, [fanHole.x0 + W / 2, H, 12], [(-W / 2 + fanHole.x0) / 2, H / 2, -D / 2 + 6], shell(), '', true);
-  box(g, [W / 2 - fanHole.x1, H, 12], [(fanHole.x1 + W / 2) / 2, H / 2, -D / 2 + 6], shell(), '', true);
-  box(g, [fanHole.x1 - fanHole.x0, H - fanHole.y1, 12],
-    [(fanHole.x0 + fanHole.x1) / 2, (fanHole.y1 + H) / 2, -D / 2 + 6], shell());
-  box(g, [fanHole.x1 - fanHole.x0, fanHole.y0, 12],
-    [(fanHole.x0 + fanHole.x1) / 2, fanHole.y0 / 2, -D / 2 + 6], shell());
+  const fanHole = rearFan ? { x0: rearFan.centerMm[0] - 62, x1: rearFan.centerMm[0] + 62,
+      y0: rearFan.centerMm[1] - 62, y1: rearFan.centerMm[1] + 62 }
+    : { x0: -58, x1: 78, y0: H - 178, y1: H - 42 };
+  const boardH = model?.parts?.board?.dims.heightMm ?? 305;
+  const rearOpenings = [fanHole,
+    { x0: -64, x1: 48, y0: L.gpuSlotYMm - 150, y1: L.gpuSlotYMm + 48 },
+    { x0: L.boardFaceXMm - 30, x1: L.boardFaceXMm + 10,
+      y0: L.boardBottomMm + boardH - 166, y1: L.boardBottomMm + boardH - 2 }];
+  const psuRear = L.psuMount === 'front-top' ? null : {
+    x0: L.psuBoxMm.centerMm[0] - L.psuBoxMm.sizeMm[0] / 2 - 8,
+    x1: L.psuBoxMm.centerMm[0] + L.psuBoxMm.sizeMm[0] / 2 + 8,
+    y0: L.psuBoxMm.centerMm[1] - L.psuBoxMm.sizeMm[1] / 2 - 8,
+    y1: L.psuBoxMm.centerMm[1] + L.psuBoxMm.sizeMm[1] / 2 + 8 };
+  if (psuRear) rearOpenings.push(psuRear);
+  const clampRear = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const rearYs = [...new Set([0, H, ...rearOpenings.flatMap(o =>
+    [clampRear(o.y0, 0, H), clampRear(o.y1, 0, H)])])].sort((a, b) => a - b);
+  for (let i = 0; i + 1 < rearYs.length; i++) {
+    const y0 = rearYs[i], y1 = rearYs[i + 1], ym = (y0 + y1) / 2;
+    if (y1 - y0 < 1) continue;
+    let spans = [[-W / 2, W / 2]];
+    for (const o of rearOpenings) {
+      if (ym < o.y0 || ym > o.y1) continue;
+      const ox0 = clampRear(o.x0, -W / 2, W / 2), ox1 = clampRear(o.x1, -W / 2, W / 2);
+      spans = spans.flatMap(([a, b]) => [[a, Math.min(b, ox0)], [Math.max(a, ox1), b]]
+        .filter(([u, v]) => v - u > 1));
+    }
+    for (const [a, b] of spans)
+      box(g, [b - a, y1 - y0, 12], [(a + b) / 2, ym, -D / 2 + 6], shell(), '', true);
+  }
   meshPanel(g, params, fanHole.x1 - fanHole.x0, fanHole.y1 - fanHole.y0,
     [(fanHole.x0 + fanHole.x1) / 2, (fanHole.y0 + fanHole.y1) / 2, -D / 2 + 6], [0, Math.PI, 0], 'rear-mesh');
   for (let i = 0; i < 7; i++) {
-    box(g, [112, 17, 4], [-8, L.gpuSlotYMm + 34 - i * 21, -D / 2 - 2], M.brushedDark());
-    box(g, [96, 6, 5], [-8, L.gpuSlotYMm + 34 - i * 21, -D / 2 - 2], M.black());
+    const y = L.gpuSlotYMm + 34 - i * 21;
+    box(g, [104, 15, 4], [-8, y, -D / 2 + 6], M.brushedDark(), 'rear-mesh');
+    box(g, [88, 5, 5], [-8, y, -D / 2 + 6], M.black(), 'rear-mesh');
   }
-  box(g, [W * .78, 96, 5], [0, 62, -D / 2 - 2], M.black());
+  if (psuRear) {
+    const pw = psuRear.x1 - psuRear.x0, ph = psuRear.y1 - psuRear.y0;
+    const px = (psuRear.x0 + psuRear.x1) / 2, py = (psuRear.y0 + psuRear.y1) / 2;
+    box(g, [pw, 6, 6], [px, psuRear.y1 - 3, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
+    box(g, [pw, 6, 6], [px, psuRear.y0 + 3, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
+    box(g, [6, ph, 6], [psuRear.x0 + 3, py, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
+    box(g, [6, ph, 6], [psuRear.x1 - 3, py, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
+  }
   // Marco + cristal templado con borde serigrafiado y tornillos.
   const glassParts = [
     box(g, [7, H * .92, 11], [-W / 2 + 4, H / 2, D / 2 - 14], M.brushedDark()),
@@ -465,18 +499,18 @@ function makeCase(params, L, model, detail) {
   }
   // Ventana del cubrefuente: se lee la etiqueta de la fuente documentada.
   const psuParams = model?.parts?.psu;
-  box(g, [4, 62, 168], [-W * .46 - 1, 56, -D * .22], M.black(), 'psu-shroud', true);
-  if (psuParams) labelPlane(g, (psuParams.watts ?? '—') + ' W',
-    [psuParams.efficiency, psuParams.modular].filter(Boolean).join(' · ') || 'Fuente',
-    138, [-W * .46 - 4, 56, -D * .22]).name = 'psu-shroud';
-  if (detail !== 'baja') for (let i = 0; i < 4; i++)
-    box(g, [4, 5, D * .3], [-W * .46 - 1, 30 + i * 13, D * .3], M.black(), 'psu-shroud');
-  // Logo real grande sobre placa cepillada, protagonista del cubrefuente.
-  box(g, [3, 58, Math.min(226, D * .5)], [-W * .46 - 1, 62, D * .2], M.brushedDark(), 'psu-shroud');
-  wordmark(g, Math.min(168, D * .38), [-W * .46 - 4, 62, D * .2]).name = 'psu-shroud';
+  if (L.hasShroud) {
+    box(g, [4, 52, 120], [-W * .46 - 1, 56, -D * .22], M.black(), 'psu-shroud', true);
+    if (psuParams) labelPlane(g, (psuParams.watts ?? '—') + ' W',
+      psuParams.efficiency || '', 92, [-W * .46 - 4, 56, -D * .22]).name = 'psu-shroud';
+    if (detail !== 'baja') for (let i = 0; i < 4; i++)
+      box(g, [4, 4, D * .12], [-W * .46 - 1, 36 + i * 11, D * .02], M.black(), 'psu-shroud');
+    // Wordmark exacto reducido y contenido en el lateral del cubrefuente.
+    box(g, [3, 44, Math.min(150, D * .36)], [-W * .46 - 1, 56, D * .18], M.brushedDark(), 'psu-shroud');
+    wordmark(g, Math.min(118, D * .3), [-W * .46 - 4, 56, D * .18]).name = 'psu-shroud';
+  }
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [108, 74, 146], [-W * .1, 56, D / 2 - 110], M.brushedDark(), '', true);
-    labelPlane(g, 'HDD', (params.driveBays35) + ' × 3,5″', 64, [-W * .1 - 56, 62, D / 2 - 110]);
   }
   for (const x of [-W * .38, W * .38]) for (const z of [-D * .38, D * .38]) {
     cyl(g, 16, 16, [x, -6, z], M.plastic(), [0, 0, 0], 18);
@@ -504,7 +538,7 @@ function makeCase(params, L, model, detail) {
   // Ventiladores genéricos (no documentados): frontales + trasero, en las
   // posiciones con holgura de fanPlacements (sin tocar tapa, cubrefuente,
   // gráfica ni bloque E/S; el AIO frontal sustituye a los frontales).
-  const bladeTone = params.colorName === 'white' ? 0xe2e8ee : 0xb9c9d6;
+  const bladeTone = params.colorName === 'white' ? 0xc7cfd6 : 0x9fb0bd;
   for (const placement of placementsFor(model, L, 'case-'))
     placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
       { bladeColor: bladeTone, rot: placement.id === 'case-rear' ? [0, 0, Math.PI] : undefined });
@@ -530,11 +564,6 @@ function makeBoard(params, L, model, detail) {
       box(g, [.6, 1.6, 1.6], [x - .4, y, z0 + 89], M.gold());
     }
   }
-  // Serigrafía genérica discreta.
-  if (detail !== 'baja') {
-    labelPlane(g, params.memory ?? 'DDR', params.socket ?? '', 74, [x - 1, y0 + 30, z0 + w - 52]);
-    labelPlane(g, 'M.2', 'PCIe NVMe', 56, [x - 1, L.gpuSlotYMm - 86, z0 + w - 66]);
-  }
   // Socket con marco de retención y palanca (la CPU va encima).
   const cpuY = L.cpu.yMm, cpuZ = L.cpu.zMm;
   box(g, [8, 76, 76], [x - 4, cpuY, cpuZ], M.plastic(), '', true);
@@ -552,7 +581,7 @@ function makeBoard(params, L, model, detail) {
     for (let i = 0; i < 5; i++)
       box(g, [10, 9, 9], [x - 5, cpuY + 34, cpuZ - 52 + i * 13], M.black());
   }
-  // Chipset con disipador y etiqueta genérica.
+  // Chipset con disipador aleteado.
   box(g, [16, 56, 56], [x - 8, y0 + 54, z0 + 48], M.brushedDark(), '', true);
   finStack(g, [6, 48, 48], [x - 18, y0 + 54, z0 + 48], detail === 'baja' ? 3 : 7, 'y', M.silver());
   box(g, [4, 10, 48], [x - 20, y0 + 54, z0 + 48], M.accent(params)).raycast = () => {};
@@ -598,7 +627,6 @@ function makeBoard(params, L, model, detail) {
   }
   // Alimentación y cabeceras: ATX 24, EPS, SATA según puertos, fan, frontal.
   box(g, [17, 54, 15], [x - 9, Math.max(y0 + h * .52, L.gpuSlotYMm + 38), z0 + w - 14], M.plastic(), '', true);
-  if (detail !== 'baja') labelPlane(g, 'ATX 24', '', 44, [x - 18, Math.max(y0 + h * .52, L.gpuSlotYMm + 38), z0 + w - 14]);
   box(g, [17, 19, 23], [x - 9, y0 + h - 22, z0 + 50], M.plastic(), '', true);
   const sata = Math.min(6, params.sataPorts ?? 4);
   for (let i = 0; i < sata; i++)
@@ -606,12 +634,11 @@ function makeBoard(params, L, model, detail) {
   // Cabeceras CPU_FAN / SYS_FAN / frontal en las posiciones exactas
   // donde terminan los cables (boardHeaders en adapter.js).
   const headers = boardHeaders(model, L);
-  for (const [key, label] of [['cpuFan', 'CPU_FAN'], ['sysFanTop', 'SYS_FAN'], ['sysFanBottom', 'SYS_FAN']]) {
+  for (const key of ['cpuFan', 'sysFanTop', 'sysFanBottom']) {
     const [hx, hy, hz] = headers[key];
     box(g, [12, 11, 17], [hx, hy, hz], M.plastic(), '', true);
     if (detail !== 'baja') {
       for (let i = 0; i < 4; i++) box(g, [7, 2.4, 2.4], [hx - 8, hy, hz - 6 + i * 4], M.gold());
-      labelPlane(g, label, '', 40, [hx - 7, hy + 15, hz]);
     }
   }
   box(g, [12, 13, 46], [headers.frontPanel[0], headers.frontPanel[1], headers.frontPanel[2]], M.plastic(), '', true); // frontal
@@ -628,11 +655,10 @@ function makeBoard(params, L, model, detail) {
 function makeCpu(params, L, model, detail) {
   const g = new THREE.Group(); const { xMm: x, yMm: y, zMm: z } = L.cpu;
   const intel = /^LGA/i.test(params.socket ?? '');
-  // Sustrato + IHS con etiqueta genérica del zócalo (sin marcas).
-  box(g, [7, 54, 54], [x - 7, y, z], mat(intel ? 0x1d4e5e : 0x14532d, .62, .1), '', true);
+  // Sustrato + IHS sin marcas ni serigrafía inventada.
+  box(g, [7, 54, 54], [x - 7, y, z], mat(intel ? 0x24333a : 0x22332a, .64, .08), '', true);
   box(g, [9, 44, 44], [x - 14, y, z], M.nickel(), '', true);
   box(g, [3, 36, 36], [x - 19, y, z], M.silver());
-  if (params.socket) labelPlane(g, params.socket, params.cores ? params.cores + ' núcleos' : '', 40, [x - 21, y, z]);
   for (const s of [-1, 1]) {
     box(g, [5, 66, 7], [x - 6, y, z + s * 33], M.brushedDark());
     box(g, [5, 7, 66], [x - 6, y + s * 33, z], M.brushedDark());
@@ -651,53 +677,53 @@ function makeGpu(params, L, model, detail) {
   const topY = L.gpuSlotYMm;                        // backplate arriba
   const cx = L.boardFaceXMm - height / 2;
   const white = params.colorName === 'white';
-  const shroud = () => white ? M.whitePlastic() : params.colorName === 'grey' ? mat(0x69737d, .5, .35) : M.carbon();
+  const shroud = () => white ? M.whitePlastic() : params.colorName === 'grey' ? mat(0x626c76, .56, .28, { envMapIntensity: .38 }) : M.carbon();
   // Cuerpo principal + morro delantero en ángulo y faldón inferior.
-  box(g, [height, thick, len * .94], [cx, topY - thick / 2, rearZ + len * .47], shroud(), '', true);
-  const nose = box(g, [height * .94, thick * .9, len * .12], [cx, topY - thick / 2, rearZ + len * .925], shroud(), '', true);
+  box(g, [height - 14, thick, len * .94], [cx - 7, topY - thick / 2, rearZ + len * .47], shroud(), '', true);
+  const nose = box(g, [height - 18, thick * .9, len * .12], [cx - 8, topY - thick / 2, rearZ + len * .925], shroud(), '', true);
   nose.rotation.x = -.1;
-  box(g, [height * .9, 7, len * .9], [cx, topY - thick + 2, cz], M.black());
+  box(g, [height * .84, 7, len * .9], [cx - 8, topY - thick + 2, cz], M.black());
   // Backplate metálico con ventana de aletas y tornillería.
   // Backplate oscuro mate: la ventana de escape se lee como aletas
   // hundidas tras un marco, no como una placa plateada en blanco.
-  box(g, [height * .97, 6, len * .98], [cx, topY + 3, cz],
-    white ? M.whitePlastic() : mat(0x22282f, .52, .55, { roughnessMap: brushedTexture(), envMapIntensity: .45 }), '', true);
+  box(g, [height - 18, 6, len * .98], [cx - 9, topY + 3, cz],
+    white ? M.whitePlastic() : mat(0x22282f, .58, .42, { roughnessMap: brushedTexture(), envMapIntensity: .38 }), '', true);
   box(g, [height * .56, 3, len * .36], [cx - height * .12, topY + 6.5, rearZ + len * .78], M.black());
   if (detail !== 'baja') {
     finStack(g, [height * .48, 4, len * .3], [cx - height * .12, topY + 7, rearZ + len * .78],
       11, 'z', mat(0x39434d, .48, .7, { roughnessMap: brushedTexture(), envMapIntensity: .4 }));
+    for (const dz of [-len * .34, -len * .12, len * .1])
+      box(g, [height * .68, 1.4, 3], [cx - 10, topY + 6.6, cz + dz], M.black());
     for (const dz of [-len * .44, -len * .16, len * .16, len * .44])
-      for (const dx of [-height * .38, height * .38])
+      for (const dx of [-height * .38, height * .3])
         screw(g, [cx + dx, topY + 7, cz + dz], [0, 0, 0], 3.2);
   }
-  const chamfer = box(g, [height * .96, 9, len * .9], [cx, topY - 2, cz], shroud(), '', true);
+  const chamfer = box(g, [height - 16, 9, len * .9], [cx - 8, topY - 2, cz], shroud(), '', true);
   chamfer.rotation.z = .1;
   const sculpt = box(g, [4, thick * .62, len * .34], [cx - height / 2 - 3, topY - thick * .5, rearZ + len * .72],
     white ? M.whitePlastic() : M.carbon(), '', true);
   sculpt.rotation.x = -.16;
   // Lateral visible tras el cristal: panel, franja, rejillas, etiqueta.
-  box(g, [5, thick * .78, len * .92], [cx - height / 2 - 1, topY - thick / 2, cz], white ? M.silver() : M.brushedDark(), '', true);
+  box(g, [5, thick * .78, len * .92], [cx - height / 2 - 1, topY - thick / 2, cz], white ? M.whitePlastic() : M.brushedDark(), '', true);
   box(g, [4, 5, len * .62], [cx - height / 2 - 4, topY - thick * .22, cz - len * .04],
-    params.traits?.includes('rgb') ? M.glowCyan() : M.accent(params)).raycast = () => {};
+    params.traits?.includes('rgb') ? M.glowCyan() : M.brushedDark()).raycast = () => {};
   box(g, [4, 5, len * .5], [cx - height / 2 - 4, topY - thick * .82, cz + len * .08],
-    white ? M.brushedDark() : M.silver()).raycast = () => {};
+    M.brushedDark()).raycast = () => {};
   if (detail !== 'baja') {
     box(g, [3, thick * .43, len * .46], [cx - height / 2 - 4, topY - thick * .52, rearZ + len * .31], M.black());
     for (let i = 0; i < 25; i++) {
-      const rib = box(g, [2, thick * .39, 1.6], [cx - height / 2 - 6, topY - thick * .52, rearZ + len * (.1 + i * .017)], M.silver());
+      const rib = box(g, [2, thick * .39, 1.6], [cx - height / 2 - 6, topY - thick * .52, rearZ + len * (.1 + i * .017)], M.brushedDark());
       rib.rotation.x = -.3;
     }
     for (const dz of [.07, .56, .9]) {
       const brace = box(g, [5, thick * .76, 8], [cx - height / 2 - 5, topY - thick * .5, rearZ + len * dz], M.brushedDark());
       brace.rotation.x = -.29;
     }
-    labelPlane(g, 'GPU', params.powerConnectors?.[0]?.label ?? '', Math.min(118, len * .42),
-      [cx - height / 2 - 5, topY - thick / 2, cz + len * .18]);
     for (const dz of [-len * .42, len * .42]) screw(g, [cx - height / 2 - 4, topY - thick * .3, cz + dz]);
   }
   // Aletas y heatpipes visibles por abajo y en el extremo de escape.
   if (detail !== 'baja') {
-    finStack(g, [height * .82, 13, len * .88], [cx, topY - thick - 5, cz], 17, 'z', M.silver());
+    finStack(g, [height * .8, 13, len * .88], [cx - 5, topY - thick - 5, cz], 17, 'z', mat(0x3a434c, .52, .58, { envMapIntensity: .4 }));
     for (const dx of [-height * .26, 0, height * .26])
       heatpipe(g, [[cx + dx, topY - thick - 12, rearZ + 18],
         [cx + dx, topY - thick - 14, cz], [cx + dx, topY - thick - 10, rearZ + len - 20]], 3.2);
@@ -709,15 +735,15 @@ function makeGpu(params, L, model, detail) {
     cyl(g, fanR * 1.12, 6, [cx, topY - thick - 3, z], M.black(), [0, 0, 0], 36);
     const shroudRing = new THREE.Mesh(sharedGeo('gpuRing' + Math.round(fanR),
       () => new THREE.TorusGeometry(mm(fanR * 1.08), mm(2.6), 6, 40)),
-      white ? M.silver() : M.brushedDark());
+      white ? M.whitePlastic() : M.brushedDark());
     shroudRing.rotation.x = Math.PI / 2;
     shroudRing.position.set(mm(cx), mm(topY - thick - 6), mm(z));
     shroudRing.castShadow = true; g.add(shroudRing);
     placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-      { bladeColor: white ? 0xd6dce2 : 0x46545f });
+      { bladeColor: white ? 0xc7cfd6 : 0x46545f });
   }
   // Bracket I/O trasero ventilado con puertos genéricos DP/HDMI.
-  box(g, [height * .82, 104, 8], [cx, topY - 44, rearZ - 5], M.silver(), '', true);
+  box(g, [height * .78, 104, 8], [cx - 5, topY - 44, rearZ - 5], M.brushedDark(), '', true);
   if (detail !== 'baja') for (let i = 0; i < 6; i++)
     box(g, [height * .6, 6, 4], [cx, topY - 84 + i * 13, rearZ - 10], M.black());
   for (let i = 0; i < 4; i++) {
@@ -736,16 +762,15 @@ function makeGpu(params, L, model, detail) {
       box(g, [4, 4, 4], [conn.centerMm[0] - 7 + (j % 2) * 14, topY + 21, z - wMm / 2 + 6 + Math.floor(j / 2) * 9], M.gold());
   });
   if (detail !== 'baja') {
-    labelPlane(g, 'GPU', params.powerConnectors?.[0]?.label ?? 'PCIe',
-      Math.min(110, len * .36), [cx, topY + 9, rearZ + len * .3], -Math.PI / 2, Math.PI / 2)
-      .rotation.set(-Math.PI / 2, 0, Math.PI / 2);
     for (let i = 0; i < 5; i++)
       box(g, [height * .5, 4, 7], [cx, topY - thick * .3 - i * thick * .13, rearZ + len * .99], M.black());
   }
   // Soporte antisag en gráficas largas.
   if (len >= 290) {
-    cyl(g, 6, Math.max(24, topY - thick - L.shroudTopMm), [cx - height / 3, (topY - thick + L.shroudTopMm) / 2, rearZ + len - 26], M.brushedDark(), [0, 0, 0], 14);
-    box(g, [34, 7, 34], [cx - height / 3, L.shroudTopMm + 4, rearZ + len - 26], M.black());
+    const supportBaseY = L.hasShroud ? L.shroudTopMm : 18;
+    cyl(g, 6, Math.max(24, topY - thick - supportBaseY),
+      [cx - height / 3, (topY - thick + supportBaseY) / 2, rearZ + len - 26], M.brushedDark(), [0, 0, 0], 14);
+    box(g, [34, 7, 34], [cx - height / 3, supportBaseY + 4, rearZ + len - 26], M.black());
   }
   return tag(g, params, [cx - height / 2, topY + 28, cz]);
 }
@@ -762,20 +787,20 @@ function makeRam(params, L, model, detail) {
     const slot = Math.min(slots - 1, start + i * step);
     const z = L.ramSlotsZMmm + slot * 17;
     const x = L.boardFaceXMm - height / 2;
-    const spreader = () => params.colorName === 'white' ? M.whitePlastic()
-      : params.colorName === 'grey' ? mat(0x59636d, .5, .55, { envMapIntensity: .45 }) : mat(0x252c34, .54, .6, { roughnessMap: brushedTexture(), envMapIntensity: .45 });
+    const spreader = () => params.colorName === 'white' ? mat(0xb9c1c8, .64, .22, { envMapIntensity: .34 })
+      : params.colorName === 'grey' ? mat(0x4d565f, .58, .42, { envMapIntensity: .38 }) : mat(0x22282f, .58, .48, { roughnessMap: brushedTexture(), envMapIntensity: .38 });
     // PCB + disipador con ranuras y franja diagonal.
     box(g, [height * .92, 133, 3], [x + 2, L.cpu.yMm - 6, z], M.pcb());
     box(g, [height - 5, 125, 7], [x - 1, L.cpu.yMm - 6, z], spreader(), '', true);
     for (let j = 0; j < 6; j++) {
-      const groove = box(g, [4, 16, 8], [x - height / 2 - 1, L.cpu.yMm - 54 + j * 21, z], M.dark());
-      groove.rotation.z = .22;
+      const groove = box(g, [2, 14, 7.6], [x - height / 2 + 2, L.cpu.yMm - 54 + j * 21, z], M.dark());
+      groove.rotation.z = .18;
     }
-    box(g, [3, 118, 4], [x - height / 2 - 1, L.cpu.yMm - 6, z], rgb ? M.glowCyan() : M.nickel());
+    box(g, [3, 118, 4], [x - height / 2 - 1, L.cpu.yMm - 6, z], rgb ? M.glowCyan() : M.brushedDark());
     if (detail !== 'baja') for (let j = 0; j < 17; j++)
       box(g, [4, 4, 3.2], [x + height / 2 - 2, L.cpu.yMm - 61 + j * 7, z], M.gold());
     if (detail !== 'baja') for (let j = 0; j < 5; j++)
-      box(g, [height * .8, 3, 9], [x, L.cpu.yMm - 48 + j * 24, z], M.black());
+      box(g, [height * .72, 1.6, 7.6], [x, L.cpu.yMm - 48 + j * 24, z], M.dark());
     // Difusor superior: luminoso solo si el nombre declara RGB.
     box(g, [height * .92, 9, 8], [x, L.cpu.yMm + 63, z], rgb ? M.glowCyan() : M.brushedDark()).raycast = () => {};
     if (rgb && detail !== 'baja') for (let j = 0; j < 4; j++)
@@ -803,11 +828,10 @@ function makeCooler(params, L, model, detail) {
     box(g, [34, 76, 76], [bx - 30, cy, cz], M.plastic(), '', true);
     cyl(g, 30, 20, [bx - 54, cy, cz], white ? M.whitePlastic() : M.brushedDark(), [0, 0, Math.PI / 2], 32);
     if (params.traits?.includes('display')) {
-      cyl(g, 24, 4, [bx - 65, cy, cz], mat(0x0d2733, .25, .2, {emissive: 0x12455c, emissiveIntensity: .8}), [0, 0, Math.PI / 2], 32);
-      labelPlane(g, 'AIO', size + ' mm', 42, [bx - 68, cy, cz]);
+      cyl(g, 24, 4, [bx - 65, cy, cz], mat(0x0d1b22, .32, .18, { emissive: 0x0a2a38, emissiveIntensity: .28 }), [0, 0, Math.PI / 2], 32);
     } else {
       const ring = new THREE.Mesh(sharedGeo('pumpRing', () => new THREE.TorusGeometry(.021, .0028, 8, 36)),
-        rgb ? M.glowCyan() : M.accent(params));
+        rgb ? M.glowCyan() : M.brushedDark());
       ring.rotation.y = Math.PI / 2; ring.position.set(mm(bx - 65), mm(cy), mm(cz));
       ring.raycast = () => {}; g.add(ring);
       cyl(g, 13, 4, [bx - 65, cy, cz], M.black(), [0, 0, Math.PI / 2], 24);
@@ -815,16 +839,33 @@ function makeCooler(params, L, model, detail) {
     let radCenter;
     const radiator = (center, horizontal) => {
       // Núcleo aleteado + tanques laterales + tornillos de ventilador.
+      const finMat = mat(0x39434d, .54, .6, { roughnessMap: brushedTexture(), envMapIntensity: .38 });
       if (horizontal) {
         box(g, [width, thick, len], center, M.dark(), '', true);
-        finStack(g, [width * .9, thick * .7, len * .92], [center[0], center[1] - thick * .18, center[2]],
-          detail === 'baja' ? 10 : 22, 'z', M.silver());
-        for (const s of [-1, 1]) box(g, [width, thick + 6, 20], [center[0], center[1], center[2] + s * (len / 2 - 10)], M.black(), '', true);
+        finStack(g, [width * .9, thick * .72, len * .92], [center[0], center[1] - thick * .16, center[2]],
+          detail === 'baja' ? 12 : 26, 'z', finMat);
+        for (const s of [-1, 1]) {
+          box(g, [width, thick + 6, 20], [center[0], center[1], center[2] + s * (len / 2 - 10)], M.black(), '', true);
+          box(g, [width * .92, 5, 10], [center[0], center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)], M.brushedDark());
+          for (const sx of [-1, 1]) cyl(g, 3, 6,
+            [center[0] + sx * width * .38, center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)],
+            M.nickel(), [0, 0, 0], 10);
+        }
+        for (const sx of [-1, 1]) cyl(g, 6, 18,
+          [center[0] + sx * width * .28, center[1], center[2] - len / 2 - 4], M.brushedDark(), [Math.PI / 2, 0, 0], 14);
       } else {
         box(g, [width, len, thick], center, M.dark(), '', true);
-        finStack(g, [width * .9, len * .92, thick * .7], [center[0], center[1], center[2] - thick * .18],
-          detail === 'baja' ? 10 : 22, 'y', M.silver());
-        for (const s of [-1, 1]) box(g, [width, 20, thick + 6], [center[0], center[1] + s * (len / 2 - 10), center[2]], M.black(), '', true);
+        finStack(g, [width * .9, len * .92, thick * .72], [center[0], center[1], center[2] - thick * .16],
+          detail === 'baja' ? 12 : 26, 'y', finMat);
+        for (const s of [-1, 1]) {
+          box(g, [width, 20, thick + 6], [center[0], center[1] + s * (len / 2 - 10), center[2]], M.black(), '', true);
+          box(g, [10, len * .92, 5], [center[0] + s * (width / 2 - 8), center[1], center[2] + thick / 2 + 3], M.brushedDark());
+          for (const sy of [-1, 1]) cyl(g, 3, 6,
+            [center[0] + s * (width / 2 - 8), center[1] + sy * len * .38, center[2] + thick / 2 + 3],
+            M.nickel(), [Math.PI / 2, 0, 0], 10);
+        }
+        for (const sx of [-1, 1]) cyl(g, 6, 18,
+          [center[0] + sx * width * .28, center[1] + len / 2 + 4, center[2]], M.brushedDark(), [0, 0, 0], 14);
       }
     };
     // Radiador y ventiladores en la posición con holgura calculada:
@@ -835,7 +876,7 @@ function makeCooler(params, L, model, detail) {
     radiator(rad.centerMm, rad.horizontal);
     for (const placement of placements)
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-        { bladeColor: white ? 0xd6dce2 : 0x46545f });
+        { bladeColor: white ? 0xc7cfd6 : 0x46545f });
     radCenter = rad.centerMm;
     return tag(g, params, [radCenter[0] - width / 2, radCenter[1] + 32, radCenter[2]]);
   }
@@ -843,11 +884,11 @@ function makeCooler(params, L, model, detail) {
   const height = params.dims.heightMm ?? 155;
   if (params.profile === 'bajo' || height <= 75) {
     const cx = bx - height / 2 - 6;
-    finStack(g, [height * .62, 96, 96], [cx + height * .14, cy, cz], detail === 'baja' ? 7 : 13, 'y', M.silver());
+    finStack(g, [height * .62, 96, 96], [cx + height * .14, cy, cz], detail === 'baja' ? 7 : 13, 'y', mat(0x46515b, .54, .58, { envMapIntensity: .4 }));
     box(g, [10, 104, 104], [bx - 14, cy, cz], M.copper(), '', true);
     for (const placement of placementsFor(model, L, 'cooler-low'))
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-        { bladeColor: white ? 0xd6dce2 : 0x46545f });
+        { bladeColor: white ? 0xc7cfd6 : 0x46545f });
     for (const dz of [-30, 30]) heatpipe(g, [[bx - 18, cy - 34, cz + dz], [cx, cy - 42, cz + dz], [cx - 8, cy, cz + dz]], 3);
     return tag(g, params, [cx - height / 2, cy + 66, cz]);
   }
@@ -864,30 +905,29 @@ function makeCooler(params, L, model, detail) {
     // Bordes de las láminas visibles desde el lateral de la torre.
     for (let j = 0; j < 26; j++) {
       const y = cy - finHeight * .46 + j * finHeight * .036;
-      box(g, [3, 1.4, finDepth - 5], [cx - height * .405, y, towerZ], M.silver());
+      box(g, [3, 1.4, finDepth - 5], [cx - height * .405, y, towerZ], M.brushedDark());
     }
     for (const s of [-1, 1])
       box(g, [5, finHeight, 4], [cx - height * .42, cy, towerZ + s * (finDepth / 2 - 4)], M.dark());
   }
   const fins = detail === 'baja' ? 9 : 19;
   finStack(g, [height * .8, finHeight, finDepth], [cx, cy, towerZ], fins, 'z',
-    white ? M.silver() : mat(0x626e7a, .48, .75, { roughnessMap: brushedTexture(), envMapIntensity: .55 }));
+    white ? mat(0xaeb7bf, .56, .44, { envMapIntensity: .4 }) : mat(0x59636d, .54, .58, { roughnessMap: brushedTexture(), envMapIntensity: .42 }));
   for (const s of [-1, 1]) box(g, [height * .84, finHeight, 4], [cx, cy, towerZ + s * (finDepth / 2 + 2)],
     white ? M.whitePlastic() : M.dark(), '', true);
   box(g, [height * .86, 13, finDepth + 8], [cx, cy + finHeight / 2 + 7, towerZ],
     white ? M.whitePlastic() : M.brushedDark(), '', true);
   box(g, [height * .6, 4, 20], [cx, cy + finHeight / 2 + 15, towerZ],
-    rgb ? M.glowCyan() : M.accent(params)).raycast = () => {};
-  labelPlane(g, 'AIR', height + ' mm', 58, [cx - height * .44, cy + finHeight * .28, towerZ + finDepth / 2 + 5], 0);
+    rgb ? M.glowCyan() : M.brushedDark()).raycast = () => {};
   placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-    { bladeColor: white ? 0xd6dce2 : 0x46545f });
+    { bladeColor: white ? 0xc7cfd6 : 0x46545f });
   for (const dy of [-finHeight * .32, finHeight * .32])
     cyl(g, 2.2, finDepth + 30, [cx - height * .3, cy + dy, towerZ + 8], M.nickel(), [Math.PI / 2, 0, 0], 8);
   for (const dz of [-32, -11, 11, 32]) {
     const pipeZ = towerZ + dz * finDepth / 94;
     heatpipe(g, [[bx - 20, cy - finHeight / 2 - 2, cz + dz], [bx - 34, cy - 10, cz + dz],
       [cx + height * .18, cy + finHeight / 2 - 6, pipeZ]], 3.4);
-    cyl(g, 5, 11, [cx + height * .18, cy + finHeight / 2 + 12, pipeZ], M.copper(), [0, 0, 0], 12);
+    cyl(g, 3.4, 6, [cx + height * .18, cy + finHeight / 2 + 10, pipeZ], M.nickel(), [0, 0, 0], 12);
   }
   box(g, [34, 13, 56], [bx - 18, cy - finHeight / 2 - 5, cz], M.copper(), '', true);
   box(g, [16, 70, 70], [bx - 10, cy, cz], M.plastic());
@@ -896,60 +936,62 @@ function makeCooler(params, L, model, detail) {
 
 function makePsu(params, L, model, detail) {
   const g = new THREE.Group();
-  const len = params.dims.lengthMm ?? 150;
-  const width = params.dims.widthMm ?? 150;
-  const height = params.dims.heightMm ?? 86;
-  const cz = L.rearZMmm + 14 + len / 2;
-  const cx = L.shell.widthMm / 2 - width / 2 - 12;
+  const [cx, cy, cz] = L.psuBoxMm.centerMm;
+  const [width, height, len] = L.psuBoxMm.sizeMm;
   const white = params.colorName === 'white';
-  box(g, [width, height, len], [cx, 16 + height / 2, cz],
-    white ? M.whitePlastic() : M.dark(), '', true);
-  // Ventilador superior tras rejilla concéntrica + radios, dentro de la
-  // carcasa (antes sobresalía sobre la tapa de la fuente).
+  box(g, [width, height, len], [cx, cy, cz], white ? M.whitePlastic() : M.dark(), '', true);
   for (const placement of placementsFor(model, L, 'psu'))
-    placePlacement(g, placement, M.accent(params), M.glowCyan(), detail);
-  if (detail !== 'baja') {
+    placePlacement(g, placement, M.brushedDark(), M.glowCyan(), detail);
+  if (detail !== 'baja' && L.psuMount === 'shroud') {
     for (const rMm of [18, 30, 42, 54]) {
-      if (rMm > width / 2 - 8) continue;
+      if (rMm > Math.min(width, len) / 2 - 8) continue;
       const ringMesh = new THREE.Mesh(sharedGeo('grille' + rMm,
         () => new THREE.TorusGeometry(mm(rMm), .0016, 6, 40)), M.brushedDark());
       ringMesh.rotation.x = Math.PI / 2;
-      ringMesh.position.set(mm(cx), mm(16 + height + 3), mm(cz));
+      ringMesh.position.set(mm(cx), mm(cy + height / 2 + 2), mm(cz));
       ringMesh.raycast = () => {}; g.add(ringMesh);
     }
     for (let i = 0; i < 4; i++) {
-      const spoke = box(g, [width * .78, 3, 5], [cx, 16 + height + 3, cz], M.brushedDark());
+      const spoke = box(g, [Math.min(width, len) * .78, 2.5, 4],
+        [cx, cy + height / 2 + 2, cz], M.brushedDark());
       spoke.rotation.y = i * Math.PI / 4; spoke.raycast = () => {};
     }
   }
-  // Lateral visible: etiqueta con potencia/eficiencia documentadas.
-  labelPlane(g, (params.watts ?? '—') + ' W',
-    [params.efficiency, params.modular].filter(Boolean).join(' · ') || params.form || '',
-    Math.min(118, len * .78), [cx - width / 2 - 2, 16 + height * .52, cz]);
-  for (const dz of [-len * .42, len * .42]) screw(g, [cx - width / 2 - 2, 16 + height * .85, cz + dz]);
-  // Trasera: rejilla, toma IEC, interruptor y etiqueta.
+  // Solo dato documentado plausible: potencia (+eficiencia si consta), pequeño.
+  labelPlane(g, (params.watts ?? '—') + ' W', params.efficiency || '',
+    Math.min(92, len * .62), [cx - width / 2 - 2, cy, cz]);
+  for (const dz of [-len * .42, len * .42])
+    screw(g, [cx - width / 2 - 2, cy + height * .34, cz + dz]);
+  // Trasera real de la caja PSU: rejilla, IEC e interruptor apagado.
   if (detail !== 'baja') for (let i = 0; i < 6; i++)
-    box(g, [width * .62, 5, 4], [cx - width * .08, 28 + i * 11, cz - len / 2 - 2], M.black());
-  box(g, [36, 30, 9], [cx + width * .3, 16 + height * .44, cz - len / 2 - 3], M.plastic(), '', true);
-  box(g, [22, 18, 5], [cx + width * .3, 16 + height * .44, cz - len / 2 - 8], M.black());
-  box(g, [22, 15, 9], [cx - width * .34, 16 + height * .44, cz - len / 2 - 3], M.dark(), '', true);
-  box(g, [14, 8, 4], [cx - width * .34, 16 + height * .44, cz - len / 2 - 8], M.orange());
-  // Frontal: sockets modulares solo si consta modular/semi; si no, mazo fijo.
+    box(g, [width * .58, 4.5, 4], [cx - width * .1, cy - height * .28 + i * height * .11, cz - len / 2 - 2], M.black());
+  box(g, [Math.min(36, width * .3), 28, 9], [cx + width * .3, cy, cz - len / 2 - 3], M.plastic(), '', true);
+  box(g, [Math.min(22, width * .2), 17, 5], [cx + width * .3, cy, cz - len / 2 - 8], M.black());
+  box(g, [20, 14, 9], [cx - width * .36, cy, cz - len / 2 - 3], M.dark(), '', true);
+  box(g, [12, 7, 4], [cx - width * .36, cy, cz - len / 2 - 8], M.orange());
   if (params.modular && params.modular !== 'no modular') {
-    const rows = [[.68, 3], [.36, 4]];
-    for (const [fy, n] of rows) for (let i = 0; i < n; i++) {
-      box(g, [23, 14, 9], [cx - width / 2 + 28 + i * 33, 16 + height * fy, cz + len / 2 + 2], M.plastic(), '', true);
-      box(g, [15, 7, 4], [cx - width / 2 + 28 + i * 33, 16 + height * fy, cz + len / 2 + 7], M.black());
+    // Misma rejilla que socket() en adapter.js según montaje.
+    const socketPos = (row, i) => L.psuMount === 'front-top'
+      ? [cx - 36 + i * 24, cy - height / 2 - 2, cz + (row === 0 ? 14 : -14)]
+      : L.psuMount === 'rear-chamber'
+        ? [cx - 24 + i * 16, cy + (row === 0 ? 32 : -32), cz + len / 2 + 2]
+        : [cx - width / 2 + 28 + i * 33, cy + height * (row === 0 ? .18 : -.14), cz + len / 2 + 2];
+    const rows = L.psuMount === 'rear-chamber' ? [[0, 4], [1, 4]] : [[0, 3], [1, 4]];
+    for (const [row, n] of rows) for (let i = 0; i < n; i++) {
+      const pos = socketPos(row, i);
+      const size = L.psuMount === 'front-top' ? [21, 7, 13] : [21, 13, 7];
+      box(g, size, pos, M.plastic(), '', true);
+      const inner = [...pos];
+      if (L.psuMount === 'front-top') inner[1] -= 3; else inner[2] += 3;
+      box(g, L.psuMount === 'front-top' ? [15, 3, 8] : [15, 7, 3], inner, M.black());
     }
-    if (detail !== 'baja') labelPlane(g, 'MODULAR', params.connectors?.join(' · ') ?? '',
-      92, [cx, 16 + height * .88, cz + len / 2 + 3], 0);
+  } else if (L.psuMount === 'front-top') {
+    cyl(g, 12, 14, [cx - width * .18, cy - height / 2 - 5, cz], M.plastic(), [0, 0, 0], 18);
   } else {
-    cyl(g, 13, 16, [cx - width * .18, 16 + height * .5, cz + len / 2 + 6], M.plastic(), [Math.PI / 2, 0, 0], 18);
-    if (detail !== 'baja') labelPlane(g, 'PSU', params.form ?? '', 64, [cx + width * .18, 16 + height * .5, cz + len / 2 + 3], 0);
+    cyl(g, 12, 14, [cx - width * .18, cy, cz + len / 2 + 5], M.plastic(), [Math.PI / 2, 0, 0], 18);
   }
-  return tag(g, params, [cx - width / 2, 34, cz - len / 2]);
+  return tag(g, params, [cx - width / 2, cy + height / 2 + 18, cz - len / 2]);
 }
-
 function makeStorage(params, L, model, detail) {
   const g = new THREE.Group();
   if (params.kind === 'm2') {
@@ -963,26 +1005,22 @@ function makeStorage(params, L, model, detail) {
     box(g, [7, 18, 8], [L.boardFaceXMm - 7, y, z - len / 2 + 3], M.gold());
     if (heatsink) {
       box(g, [11, 24, len * .86], [L.boardFaceXMm - 13, y, z + 3], M.brushedDark(), '', true);
-      finStack(g, [5, 20, len * .8], [L.boardFaceXMm - 20, y, z + 3], 7, 'y', M.silver());
-      box(g, [3, 4, len * .7], [L.boardFaceXMm - 23, y, z + 3], M.accent(params)).raycast = () => {};
+      finStack(g, [5, 20, len * .8], [L.boardFaceXMm - 20, y, z + 3], 7, 'y', M.brushedDark());
+      box(g, [3, 4, len * .7], [L.boardFaceXMm - 23, y, z + 3], M.brushedDark()).raycast = () => {};
     } else {
       for (let i = 0; i < 4; i++)
         box(g, [8, 15, 13], [L.boardFaceXMm - 11, y, z - len / 2 + 20 + i * (len - 34) / 3], M.plastic(), '', true);
       box(g, [8, 13, 13], [L.boardFaceXMm - 11, y, z + len / 2 - 12], M.black(), '', true); // controladora
-      box(g, [3, 17, len * .58], [L.boardFaceXMm - 16, y, z + len * .08], M.silver());
+      box(g, [3, 17, len * .58], [L.boardFaceXMm - 16, y, z + len * .08], M.brushedDark());
     }
-    labelPlane(g, params.capacity ?? 'M.2', params.storage ?? '', Math.min(64, len * .8),
-      [L.boardFaceXMm - (heatsink ? 24 : 18), y, z + 2]);
     screw(g, [L.boardFaceXMm - 12, y, z + len / 2 + 5]);
     return tag(g, params, [L.boardFaceXMm - 24, y + 26, z]);
   }
   const is35 = params.kind === 'sata35';
   const w = params.dims.widthMm ?? 70, len = params.dims.lengthMm ?? 100, t = params.dims.thicknessMm ?? 7;
-  const cz = L.frontZMmm - 96, cy = L.shroudTopMm + 16 + t / 2;
+  const cz = L.frontZMmm - 96, cy = (L.hasShroud ? L.shroudTopMm + 16 : 24) + t / 2;
   box(g, [w, t + 9, len], [0, cy, cz], M.brushedDark(), '', true);
-  box(g, [w * .84, 4, len * .84], [0, cy + t / 2 + 6, cz], M.silver(), '', true);
-  labelPlane(g, params.capacity ?? 'SATA', params.storage ?? '', Math.min(82, len * .72),
-    [-w / 2 - 2, cy, cz]);
+  box(g, [w * .84, 4, len * .84], [0, cy + t / 2 + 6, cz], M.brushedDark(), '', true);
   for (const dx of [-w * .38, w * .38]) for (const dz of [-len * .4, len * .4])
     screw(g, [dx, cy + t / 2 + 9, cz + dz], [0, 0, 0], 3);
   if (is35) {
@@ -1189,7 +1227,7 @@ export function makeGhost(type, layout) {
     board: [[8, 280, 244], [layout.boardFaceXMm + 4, layout.boardBottomMm + 140, layout.boardRearZMmm + 122]],
     ram: [[40, 133, 40], [layout.boardFaceXMm - 20, layout.cpu.yMm - 6, layout.ramSlotsZMmm + 26]],
     ssd: [[8, 22, 80], [layout.boardFaceXMm - 8, layout.gpuSlotYMm - 58, layout.boardRearZMmm + 140]],
-    psu: [[150, 86, 150], [layout.shell.widthMm / 2 - 87, 59, layout.rearZMmm + 89]],
+    psu: [layout.psuBoxMm.sizeMm, layout.psuBoxMm.centerMm],
     case: [[layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm], [0, layout.shell.heightMm / 2, 0]],
     cooler: [[150, 140, 100], [layout.cpu.xMm - 82, layout.cpu.yMm, layout.cpu.zMm]],
   };
@@ -1223,7 +1261,7 @@ export function disposeObject(root) {
  * alivio de tensión en ambos extremos, clips a la bandeja, bridas de
  * velcro en pasacables y peines en ATX/PCIe. Genérico (el catálogo no
  * documenta cables), pero bien colocado y sin atravesar componentes. */
-export function guidedTube(pointsMm, rMm, detail) {
+export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null) {
   // Tensión baja: la ruta sigue los puntos de paso (pasacables/bordes) sin
   // combarse flotando entre ellos.
   const points = pointsMm.map(p => new THREE.Vector3(...p.map(mm)));
@@ -1239,10 +1277,38 @@ export function guidedTube(pointsMm, rMm, detail) {
       return out.subVectors(points[Math.min(i + 1, segments)], points[Math.max(i - 1, 0)]).normalize();
     }
   }
-  return new THREE.TubeGeometry(new GuidedPath(), segments, mm(rMm), detail === 'baja' ? 5 : 6);
+  const geometry = new THREE.TubeGeometry(new GuidedPath(), segments, mm(rMm), detail === 'baja' ? 5 : 8);
+  if (sectionMm && shape === 'plano') {
+    // Sección plana real: escala radial por anillo según ancho/alto de
+    // CABLE_SPECS, conservando centro y tangente de la ruta validada.
+    const pos = geometry.attributes.position;
+    const radial = detail === 'baja' ? 5 : 8;
+    const wide = Math.max(.55, Math.min(1.65, sectionMm[0] / (2 * rMm)));
+    const flat = Math.max(.28, Math.min(.82, sectionMm[1] / (2 * rMm)));
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let ring = 0; ring <= segments; ring++) {
+      const center = points[Math.min(ring, segments)];
+      const tangent = new THREE.Vector3().subVectors(
+        points[Math.min(ring + 1, segments)], points[Math.max(ring - 1, 0)]).normalize();
+      const side = new THREE.Vector3().crossVectors(up, tangent);
+      if (side.lengthSq() < .01) side.set(1, 0, 0); else side.normalize();
+      const normal = new THREE.Vector3().crossVectors(tangent, side).normalize();
+      for (let j = 0; j <= radial; j++) {
+        const idx = ring * (radial + 1) + j;
+        if (idx >= pos.count) break;
+        const v = new THREE.Vector3().fromBufferAttribute(pos, idx).sub(center);
+        const a = v.dot(side) * wide, b = v.dot(normal) * flat;
+        const out = center.clone().addScaledVector(side, a).addScaledVector(normal, b);
+        pos.setXYZ(idx, out.x, out.y, out.z);
+      }
+    }
+    pos.needsUpdate = true; geometry.computeVertexNormals();
+  }
+  return geometry;
 }
-function tubePoints(group, pointsMm, rMm, material, detail) {
-  const mesh = new THREE.Mesh(guidedTube(pointsMm, rMm, detail), material);
+function tubePoints(group, pointsMm, rMm, material, detail, route = null) {
+  const mesh = new THREE.Mesh(guidedTube(pointsMm, rMm, detail,
+    route?.sectionMm ?? null, route?.shape ?? null), material);
   mesh.castShadow = false; mesh.receiveShadow = true; group.add(mesh); return mesh;
 }
 // Conector insertado: carcasa, pestillo y alivio de tensión escalonado
@@ -1274,7 +1340,6 @@ function connectorMesh(group, conn, routeRadiusMm) {
 // Apoyo: clip atornillado a la bandeja, brida de velcro o peine.
 function supportMesh(group, support, route, trayXMm = 104) {
   const pos = support.posMm;
-  // Dirección local de la ruta en el apoyo (para orientar la banda).
   let nearest = 0, best = Infinity;
   route.pointsMm.forEach((p, i) => {
     const d = Math.hypot(p[0] - pos[0], p[1] - pos[1], p[2] - pos[2]);
@@ -1282,46 +1347,48 @@ function supportMesh(group, support, route, trayXMm = 104) {
   });
   const a = route.pointsMm[Math.max(0, nearest - 1)], b = route.pointsMm[Math.min(route.pointsMm.length - 1, nearest + 1)];
   const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+  const bundleR = Math.max(4, Math.min(13, (route.sectionMm?.[0] ?? route.radiusMm * 2) / 2 + 1.5));
+  const holder = new THREE.Group();
+  holder.position.set(...pos.map(mm));
+  holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+  group.add(holder);
   if (support.kind === 'comb') {
-    // Peine ranurado: dos placas laterales y dientes entre hilos, sin
-    // caja maciza atravesando el mazo.
-    const w = support.widthMm ?? 28;
-    for (const side of [-1, 1]) {
-      const off = side * (w / 2 - 1.5);
-      box(group, support.axis === 'y' ? [13, 3, 8] : [13, 8, 3],
-        support.axis === 'y' ? [pos[0], pos[1] + off, pos[2]] : [pos[0], pos[1], pos[2] + off],
-        M.plastic());
-    }
-    const teeth = 5;
-    for (let i = 0; i < teeth; i++) {
-      const off = (i / (teeth - 1) - .5) * (w - 8);
-      box(group, support.axis === 'y' ? [15, 2.2, 10] : [15, 10, 2.2],
-        support.axis === 'y' ? [pos[0], pos[1] + off, pos[2]] : [pos[0], pos[1], pos[2] + off],
-        M.dark());
+    // Peine bajo: banda cerrada alrededor del mazo + dientes cortos
+    // internos; nada de aspas/estrella sobresaliendo del cable.
+    const w = Math.min(support.widthMm ?? 28, bundleR * 2 + 8);
+    box(holder, [w, 3, 9], [0, bundleR + 1, 0], M.plastic());
+    box(holder, [w, 3, 9], [0, -bundleR - 1, 0], M.plastic());
+    for (const side of [-1, 1]) box(holder, [3, bundleR * 2 + 2, 9], [side * (w / 2 - 1.5), 0, 0], M.plastic());
+    for (let i = 0; i < 5; i++) {
+      const off = (i / 4 - .5) * (w - 10);
+      box(holder, [1.8, bundleR * 1.25, 7], [off, 0, 0], M.dark());
     }
     return;
   }
-  const bundleR = route.id.startsWith('atx24') ? 13 : route.radiusMm + 2.2;
-  const band = new THREE.Mesh(
-    new THREE.TorusGeometry(mm(bundleR), mm(support.kind === 'velcro' ? 3 : 1.8), 6, 20),
+  // Manga corta pegada al mazo (velcro/clip), orientada con la ruta.
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(mm(bundleR + 1.2), mm(bundleR + 1.2),
+      mm(support.kind === 'velcro' ? 13 : 9), 18, 1, true),
     support.kind === 'velcro' ? M.dark() : M.brushedDark());
-  band.position.set(...pos.map(mm));
-  band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
-  if (support.kind === 'velcro') band.scale.set(1, 1, 1.6);
-  band.castShadow = true; group.add(band);
+  sleeve.rotation.x = Math.PI / 2;
+  sleeve.castShadow = true; holder.add(sleeve);
+  const seam = box(holder, [3, 2.5, support.kind === 'velcro' ? 13 : 9],
+    [0, bundleR + 1.6, 0], M.black());
+  seam.raycast = () => {};
   if (support.kind === 'clip') {
-    // Pata hasta la bandeja (o al borde más cercano) con tornillo.
-    const postLen = Math.max(8, trayXMm - pos[0]);
-    if (pos[0] > 30) {
-      box(group, [postLen, 5, 9], [pos[0] + postLen / 2, pos[1] - bundleR + 2, pos[2]], M.brushedDark());
-      screw(group, [pos[0] + postLen - 3, pos[1] - bundleR + 2, pos[2]], [0, 0, Math.PI / 2], 3.2);
-    } else {
-      box(group, [9, 5, 14], [pos[0], pos[1] - bundleR - 2, pos[2]], M.brushedDark());
+    // Pata solo si la bandeja está realmente cerca; si no, clip cerrado
+    // sobre el mazo sin poste flotante.
+    const postLen = trayXMm - pos[0];
+    if (postLen > 6 && postLen < 72) {
+      const post = box(group, [postLen, 4.5, 8],
+        [pos[0] + postLen / 2, pos[1] - bundleR + 1, pos[2]], M.brushedDark());
+      post.raycast = () => {};
+      screw(group, [pos[0] + postLen - 3, pos[1] - bundleR + 1, pos[2]], [0, 0, Math.PI / 2], 3);
     }
   } else {
-    // Cola de la brida de velcro, pegada al mazo.
-    const tail = box(group, [3, 22, 9], [pos[0] - bundleR - 2, pos[1] - 8, pos[2]], M.dark());
-    tail.rotation.z = .35;
+    // Cola corta tangente a la manga, no aspa vertical.
+    const tail = box(holder, [9, 2.5, 12], [bundleR + 3, bundleR * .55, 0], M.dark());
+    tail.rotation.z = -.28; tail.raycast = () => {};
   }
 }
 export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false } = {}) {
@@ -1332,7 +1399,7 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
     const styleMat = route.style === 'flat-ribbon' ? M.plastic()
       : route.style === 'thin-signal' ? M.cableAccent()
       : route.material === 'accent' ? M.cableAccent() : M.cable();
-    tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail);
+    tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail, route);
     for (const [x, y, z] of route.fittings ?? []) {
       cyl(g, 7.5, 17, [x + 6, y, z], M.brushedDark(), [0, 0, Math.PI / 2], 14);
       cyl(g, 8, 3, [x, y, z], M.nickel(), [0, 0, Math.PI / 2], 14);
@@ -1344,7 +1411,7 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
       } else connectorMesh(g, conn, route.radiusMm);
       if (connectionPoints) {
         const marker = new THREE.Mesh(new THREE.SphereGeometry(.007, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0xffb37a, depthTest: false, transparent: true, opacity: .9 }));
+          new THREE.MeshBasicMaterial({ color: 0xd98a4a, depthTest: false, transparent: true, opacity: .9 }));
         marker.position.set(...conn.posMm.map(mm));
         marker.name = 'connection-point'; marker.renderOrder = 18; marker.raycast = () => {};
         g.add(marker);
@@ -1356,7 +1423,7 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
       if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route, layout.trayXMm);
     }
   }
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, style: r.style, minBendMm: r.minBendMm }))};
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape, minBendMm: r.minBendMm }))};
   batchHardware(g);
   // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   mergeStatic(g);
