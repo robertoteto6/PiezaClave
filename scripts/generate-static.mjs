@@ -32,7 +32,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-15';
+export const guidesUpdatedOn = '2026-12-14';
 const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
