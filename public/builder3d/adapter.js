@@ -406,23 +406,24 @@ export function aioMountFor(model) {
 }
 
 
-/* Mecánica de cables por tipo (auditoría 15/12): sección real aprox.
- * [ancho, alto] mm, forma, radio mínimo de curvatura absoluto y tramo
- * recto libre tras el conector. Sustituye al genérico radiusMm*1.7:
- * un 12V-2x6 no se dobla como un PWM ni un SATA plano como un mazo
- * mallado. Valores conservadores de montaje, no certificación. */
+/* Mecánica de cables por tipo (auditoría 15/12, NS007): sección real
+ * aprox. del mazo [ancho, alto] mm, forma, hilos en que se dibuja,
+ * radio mínimo de curvatura absoluto y tramo recto libre tras el
+ * conector. Sustituye al genérico radiusMm*1.7: un 12V-2x6 no se
+ * dobla como un PWM ni un SATA plano como un mazo mallado. Valores
+ * conservadores de montaje, no certificación. */
 export const CABLE_SPECS = Object.freeze({
-  atx24:       { sectionMm: [24, 12], shape: 'mallado', minBendMm: 20, connectorClearanceMm: 12 },
+  atx24:       { sectionMm: [24, 12], shape: 'mallado', strands: 6, minBendMm: 20, connectorClearanceMm: 12 },
   eps:         { sectionMm: [16, 9],  shape: 'mallado', minBendMm: 18, connectorClearanceMm: 12 },
-  pcie8:       { sectionMm: [16, 9],  shape: 'mallado', minBendMm: 18, connectorClearanceMm: 12 },
-  pcie6:       { sectionMm: [13, 9],  shape: 'mallado', minBendMm: 16, connectorClearanceMm: 12 },
+  pcie8:       { sectionMm: [16, 9],  shape: 'mallado', strands: 2, minBendMm: 18, connectorClearanceMm: 12 },
+  pcie6:       { sectionMm: [13, 9],  shape: 'mallado', strands: 2, minBendMm: 16, connectorClearanceMm: 12 },
   gpu16:       { sectionMm: [18, 9],  shape: 'mallado', minBendMm: 35, connectorClearanceMm: 35 },
   'sata-power':{ sectionMm: [15, 4],  shape: 'plano',   minBendMm: 15, connectorClearanceMm: 12 },
   'sata-data': { sectionMm: [8, 2.5], shape: 'plano',   minBendMm: 12, connectorClearanceMm: 10 },
   usb3:        { sectionMm: [18, 5],  shape: 'plano',   minBendMm: 20, connectorClearanceMm: 16 },
   usb2:        { sectionMm: [9, 3.5], shape: 'plano',   minBendMm: 10, connectorClearanceMm: 8 },
   audio:       { sectionMm: [9, 3.5], shape: 'plano',   minBendMm: 10, connectorClearanceMm: 8 },
-  'front-panel':{ sectionMm: [10, 3], shape: 'plano',   minBendMm: 10, connectorClearanceMm: 8 },
+  'front-panel':{ sectionMm: [10, 3], shape: 'plano', strands: 4,   minBendMm: 10, connectorClearanceMm: 8 },
   pwm:         { sectionMm: [9, 3],   shape: 'plano',   minBendMm: 10, connectorClearanceMm: 8 },
   rgb:         { sectionMm: [10, 3],  shape: 'plano',   minBendMm: 10, connectorClearanceMm: 8 },
   argb:        { sectionMm: [9, 3],   shape: 'plano',   minBendMm: 10, connectorClearanceMm: 8 },
@@ -447,24 +448,71 @@ export function cableSpecFor(route) {
   return 'pwm';
 }
 
+/* Radio de colisión desde la sección real, no solo del hilo dibujado:
+ * en un mazo de un hilo manda el semigrosor de la sección (EPS
+ * 16x9 -> 4,5 mm, no los 3,6 del tubo) si supera al radio de render;
+ * el ancho de la sección va en el plano del apoyo/codo, no normal a
+ * él, así que no se usa como radio (sería la diagonal). En mazos
+ * dibujados por hilos (ATX24 x6, PCIe x2, frontal x4) cada hilo ya
+ * lleva su radio y la sección es la del conjunto. */
+export function cableCollisionRadiusMm(route) {
+  if (Number.isFinite(route?.collisionRadiusMm) && route.collisionRadiusMm > 0)
+    return route.collisionRadiusMm;
+  const spec = CABLE_SPECS[route?.spec ?? cableSpecFor(route ?? {})];
+  const radius = route?.radiusMm ?? 2;
+  if (!spec || (spec.strands ?? 1) > 1) return radius;
+  return Math.max(radius, Math.min(...spec.sectionMm) / 2);
+}
+
+/* Volumen terminal exento en los validadores (NS007): solo la
+ * inserción/salida dentro de la caja del conector de ese extremo,
+ * con presupuesto de arco fijo. Nunca todo el sólido anfitrión
+ * (fuente/ventilador/bomba) ni connectorClearanceMm+18 de arco: la
+ * holgura recta del 12V-2x6 (35 mm) no es profundidad de inserción. */
+export const TERMINAL_EXEMPT_MM = Object.freeze({ start: 18, end: 12 });
+
 /* Geometría de chasis PCM-015 que el GLB realmente dibuja (perfil en
  * models.js): cubrefuente (0 = doble cámara / SFX frontal, sin
  * cubrefuente inventado), slot PCIe y caja de la fuente con su cara
  * modular. Render y validadores comparten esta tabla. */
 export const CHASSIS_LAYOUT = Object.freeze({
-  air:   { shroudTopMm: 112, slotYMm: 260, psuMount: 'shroud',
+  air:   { shroudTopMm: 112, slotYMm: 260, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
+           maxGpuMm: 370, maxCoolerMm: 170, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -164], sizeMm: [150, 86, 150] } },
-  vista: { shroudTopMm: 0, slotYMm: 245, psuMount: 'rear-chamber',
+  vista: { shroudTopMm: 0, slotYMm: 245, psuMount: 'rear-chamber', boardForm: 'ATX', psuForm: 'ATX',
+           maxGpuMm: 390, maxCoolerMm: 161, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [102, 154, -183], sizeMm: [86, 150, 150] } },
-  nano:  { shroudTopMm: 0, slotYMm: 71, psuMount: 'front-top',
+  // Nano: placa Mini-ITX, disipador hasta 128 y jaula SFX frontal de
+  // 100 mm de fondo; una ATX de 150 no es una SFX y no se deforma.
+  nano:  { shroudTopMm: 0, slotYMm: 71, psuMount: 'front-top', boardForm: 'Mini-ITX', psuForm: 'SFX',
+           maxGpuMm: 259, maxCoolerMm: 128, maxPsuLengthMm: 100,
            psuBoxMm: { centerMm: [4, 167, 139], sizeMm: [125, 100, 63.5] } },
-  line:  { shroudTopMm: 112, slotYMm: 262, psuMount: 'shroud',
+  line:  { shroudTopMm: 112, slotYMm: 262, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
+           maxGpuMm: 378, maxCoolerMm: 173, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -168], sizeMm: [150, 86, 150] } },
-  max:   { shroudTopMm: 120, slotYMm: 288, psuMount: 'shroud',
+  max:   { shroudTopMm: 120, slotYMm: 288, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
+           maxGpuMm: 482, maxCoolerMm: 199, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -220], sizeMm: [150, 86, 150] } },
-  core:  { shroudTopMm: 112, slotYMm: 198, psuMount: 'shroud',
+  core:  { shroudTopMm: 112, slotYMm: 198, psuMount: 'shroud', boardForm: 'mATX', psuForm: 'ATX',
+           maxGpuMm: 316, maxCoolerMm: 164, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -137], sizeMm: [150, 86, 150] } },
 });
+
+// Caja de la fuente con sus dimensiones reales orientadas por montaje,
+// anclada a la cara fija del chasis (trasera en cubrefuente/cámara,
+// techo+frontal en la jaula SFX). Sin fuente o sin medidas, la caja
+// de referencia del perfil. Una ATX en Nano se dibuja ATX (y la
+// validación la marca incompatible), nunca encogida a SFX.
+function psuBoxFor(chassis, dims) {
+  const { widthMm: w, heightMm: h, lengthMm: l } = dims ?? {};
+  if (!chassis || !(w > 0 && h > 0 && l > 0)) return chassis?.psuBoxMm ?? null;
+  const [cx, cy, cz] = chassis.psuBoxMm.centerMm, [sx, sy, sz] = chassis.psuBoxMm.sizeMm;
+  if (chassis.psuMount === 'front-top')
+    return { centerMm: [cx, cy + sy / 2 - l / 2, cz + sz / 2 - h / 2], sizeMm: [w, l, h] };
+  if (chassis.psuMount === 'rear-chamber')
+    return { centerMm: [cx, cy, cz - sz / 2 + l / 2], sizeMm: [h, w, l] };
+  return { centerMm: [cx, cy - sy / 2 + h / 2, cz - sz / 2 + l / 2], sizeMm: [w, h, l] };
+}
 
 export function layoutFor(model) {
   const board = model.parts.board;
@@ -512,7 +560,7 @@ export function layoutFor(model) {
     : profileLayout?.shroudTopMm ?? (exactShell ? 105 : 112);
   const hasShroud = shroudTopMm >= 40;
   const psuDims = model.parts.psu?.dims ?? {};
-  const psuBoxMm = chassis ? chassis.psuBoxMm : {
+  const psuBoxMm = chassis ? psuBoxFor(chassis, psuDims) : {
     centerMm: [widthMm / 2 - (psuDims.widthMm ?? 150) / 2 - 12,
       16 + (psuDims.heightMm ?? 86) / 2,
       -depthMm / 2 + 14 + (psuDims.lengthMm ?? 150) / 2],
@@ -542,8 +590,100 @@ export function layoutFor(model) {
       model.parts.gpu?.connector, model.parts.ssd?.kind, model.parts.ssd?.dims.lengthMm,
       gpuLenMm, model.parts.gpu?.dims.heightMm ?? 0, model.parts.gpu?.dims.thicknessMm ?? 0,
       ramHeightMm, model.parts.ram?.moduleCount ?? 0,
-      cooler?.kind ?? '-', cooler?.dims.heightMm ?? 0, radLenMm, cooler?.fanSizeMm ?? 0].join('x'),
+      cooler?.kind ?? '-', cooler?.dims.heightMm ?? 0, radLenMm, cooler?.fanSizeMm ?? 0,
+      model.parts.psu?.form ?? '-', psuDims.lengthMm ?? 0, psuDims.widthMm ?? 0,
+      psuDims.heightMm ?? 0].join('x'),
   };
+}
+
+/* Validación dimensional previa al cableado (NS007): compara las
+ * piezas con los límites/formas declarados de la caja o, en chasis
+ * PCM-015, con su perfil (Nano: cooler <=128, fuente SFX de <=100,
+ * placa Mini-ITX). Sin dato no hay incompatibilidad inventada. Cada
+ * issue nombra los prefijos de ruta que dependen de esa pieza para
+ * que planCables las omita documentadas en vez de cablear un montaje
+ * que no cabe o deformar la pieza hasta que quepa. */
+const BOARD_FORM_ALLOWANCE = { ATX: ['ATX', 'mATX', 'Mini-ITX'],
+  'E-ATX': ['E-ATX', 'ATX', 'mATX', 'Mini-ITX'], mATX: ['mATX', 'Mini-ITX'],
+  'Mini-ITX': ['Mini-ITX'] };
+const PSU_ROUTES = ['atx24', 'eps', 'gpu-power', 'sata-power'];
+export function validateBuildDimensions(model, L = layoutFor(model)) {
+  const P = model.parts, issues = [];
+  const chassis = L.chassisId ? CHASSIS_LAYOUT[L.chassisId] : null;
+  const limits = P.case?.limits ?? {};
+  const add = (part, kind, detail, routes, actualMm = null, limitMm = null) =>
+    issues.push({ part, kind, detail, routes, actualMm, limitMm });
+  if (P.board?.form) {
+    const allowed = P.case?.forms?.length ? P.case.forms
+      : chassis ? BOARD_FORM_ALLOWANCE[chassis.boardForm] : null;
+    if (allowed && !allowed.includes(P.board.form))
+      add('board', 'board-form',
+        'placa ' + P.board.form + ' no admitida (admite ' + allowed.join(', ') + ')', ['*']);
+  }
+  const maxGpuMm = limits.maxGpuMm ?? chassis?.maxGpuMm ?? null;
+  if (P.gpu?.dims.lengthMm && maxGpuMm && P.gpu.dims.lengthMm > maxGpuMm)
+    add('gpu', 'gpu-length', 'GPU ' + P.gpu.dims.lengthMm + ' mm supera límite ' + maxGpuMm + ' mm',
+      ['gpu-power', 'front-panel'], P.gpu.dims.lengthMm, maxGpuMm);
+  if (P.gpu?.dims.heightMm && limits.maxGpuHeightMm && P.gpu.dims.heightMm > limits.maxGpuHeightMm)
+    add('gpu', 'gpu-height', 'GPU ' + P.gpu.dims.heightMm + ' mm de alto supera límite ' +
+      limits.maxGpuHeightMm + ' mm', ['gpu-power'], P.gpu.dims.heightMm, limits.maxGpuHeightMm);
+  if (P.gpu?.dims.thicknessMm && limits.maxGpuThicknessMm &&
+      P.gpu.dims.thicknessMm > limits.maxGpuThicknessMm)
+    add('gpu', 'gpu-thickness', 'GPU ' + P.gpu.dims.thicknessMm + ' mm de grosor supera límite ' +
+      limits.maxGpuThicknessMm + ' mm', ['gpu-power'], P.gpu.dims.thicknessMm, limits.maxGpuThicknessMm);
+  const maxCoolerMm = limits.maxCoolerMm ?? chassis?.maxCoolerMm ?? null;
+  if (P.cooler?.kind === 'air' && P.cooler.dims.heightMm && maxCoolerMm &&
+      P.cooler.dims.heightMm > maxCoolerMm)
+    add('cooler', 'cooler-height', 'disipador ' + P.cooler.dims.heightMm +
+      ' mm supera límite ' + maxCoolerMm + ' mm', ['cooler-fan'],
+      P.cooler.dims.heightMm, maxCoolerMm);
+  if (P.cooler?.kind === 'aio' && P.case?.radiatorMounts &&
+      !Object.values(P.case.radiatorMounts).flat().includes(P.cooler.radiatorClass))
+    add('cooler', 'radiator-mount', 'radiador ' + P.cooler.radiatorClass +
+      ' sin banco compatible en esta caja', ['aio-pump', 'aio-fans', 'hose', 'cooler-fan'],
+      P.cooler.radiatorClass, null);
+  if (P.ram?.dims.heightMm && P.cooler?.ramMaxMm && P.ram.dims.heightMm > P.cooler.ramMaxMm)
+    add('ram', 'ram-height', 'RAM ' + P.ram.dims.heightMm + ' mm supera holgura del disipador ' +
+      P.cooler.ramMaxMm + ' mm', ['cooler-fan'], P.ram.dims.heightMm, P.cooler.ramMaxMm);
+  if (P.psu?.form) {
+    const allowed = P.case?.psuForms?.length ? P.case.psuForms
+      : chassis ? [chassis.psuForm] : null;
+    // SFX-L comparte cara SFX; su fondo lo juzga el límite de longitud.
+    const formOk = !allowed || allowed.includes(P.psu.form) ||
+      (P.psu.form === 'SFX-L' && allowed.includes('SFX'));
+    if (!formOk)
+      add('psu', 'psu-form', 'fuente ' + P.psu.form + ' no admitida (admite ' +
+        allowed.join(', ') + ')', PSU_ROUTES);
+  }
+  const maxPsuMm = limits.maxPsuMm ?? chassis?.maxPsuLengthMm ?? null;
+  if (P.psu?.dims.lengthMm && maxPsuMm && P.psu.dims.lengthMm > maxPsuMm)
+    add('psu', 'psu-length', 'fuente ' + P.psu.dims.lengthMm + ' mm supera límite ' +
+      maxPsuMm + ' mm', PSU_ROUTES, P.psu.dims.lengthMm, maxPsuMm);
+  // Envolvente del chasis exacto: sobresalir es incompatibilidad
+  // aunque no haya límite declarado (misma regla que el aviso del
+  // visor). No duplica un issue ya registrado para esa pieza.
+  if (chassis || P.case?.enclosure?.exactShell) {
+    const shell = L.shell, seen = part => issues.some(i => i.part === part);
+    const boardH = P.board?.dims.heightMm, boardW = P.board?.dims.widthMm;
+    if (P.board && !seen('board') && ((boardH && L.boardBottomMm + boardH > shell.heightMm + 1) ||
+        (boardW && L.boardRearZMmm + boardW > shell.depthMm / 2 + 1)))
+      add('board', 'board-envelope', 'la placa sobresale de la envolvente del chasis', ['*']);
+    if (P.gpu?.dims.lengthMm && !seen('gpu') &&
+        L.rearZMmm + 18 + P.gpu.dims.lengthMm > shell.depthMm / 2 + 1)
+      add('gpu', 'gpu-envelope', 'la gráfica no cabe en el fondo de la caja',
+        ['gpu-power', 'front-panel'], P.gpu.dims.lengthMm, null);
+    if (P.cooler?.kind === 'air' && P.cooler.dims.heightMm && !seen('cooler') &&
+        L.boardFaceXMm - P.cooler.dims.heightMm < -shell.widthMm / 2 + 2)
+      add('cooler', 'cooler-envelope', 'el disipador supera el ancho útil hasta el cristal',
+        ['cooler-fan'], P.cooler.dims.heightMm, null);
+    if (P.psu && !seen('psu')) {
+      const [pcx, pcy, pcz] = L.psuBoxMm.centerMm, [psx, psy, psz] = L.psuBoxMm.sizeMm;
+      if (Math.abs(pcx) + psx / 2 > shell.widthMm / 2 + 1 || pcy + psy / 2 > shell.heightMm + 1 ||
+          pcy - psy / 2 < -1 || Math.abs(pcz) + psz / 2 > shell.depthMm / 2 + 1)
+        add('psu', 'psu-envelope', 'la fuente queda fuera de la envolvente del chasis', PSU_ROUTES);
+    }
+  }
+  return { ok: issues.length === 0, issues };
 }
 
 /* Colocación de todos los ventiladores con holguras calculadas.
@@ -932,19 +1072,41 @@ function filletWaypoints(waypoints, radiusMm, clearanceMm) {
   const arcPos = [0];
   for (let i = 1; i < pts.length; i++) arcPos[i] = arcPos[i - 1] + segLen(i - 1);
   const total = arcPos.at(-1);
+  const deflectionAt = i => {
+    const u = vUnit(vSub(pts[i - 1].p, pts[i].p)), v = vUnit(vSub(pts[i + 1].p, pts[i].p));
+    const cos = Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]));
+    return Math.PI - Math.acos(cos);
+  };
+  // Recortes en dos pasadas: dos codos vecinos no pueden comerse más
+  // que el tramo que comparten; si se solapan, la polilínea retrocede
+  // sobre sí misma (ATX24 en Vista: bend fantasma de 3 mm en el
+  // emerge de la cámara trasera). Se escalan proporcionalmente.
+  const trims = new Array(pts.length).fill(0);
+  for (let i = 1; i < pts.length - 1; i++) {
+    if (pts[i].arc) continue;
+    const deflection = deflectionAt(i);
+    if (deflection < .12) continue;
+    let trim = Math.min(R * Math.tan(deflection / 2), R * 1.8,
+      segLen(i - 1) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .62),
+      segLen(i) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .62));
+    if (arcPos[i] > clearanceMm) trim = Math.min(trim, arcPos[i] - clearanceMm + R * .4);
+    if (total - arcPos[i] > clearanceMm)
+      trim = Math.min(trim, total - arcPos[i] - clearanceMm + R * .4);
+    trims[i] = Math.max(0, trim);
+  }
+  for (let i = 1; i < pts.length - 2; i++) {
+    const seg = segLen(i), sum = trims[i] + trims[i + 1];
+    if (sum > seg * .98 && sum > 0) {
+      const k = seg * .98 / sum; trims[i] *= k; trims[i + 1] *= k;
+    }
+  }
   const out = [pts[0]];
   for (let i = 1; i < pts.length - 1; i++) {
     const p = pts[i].p;
     const u = vUnit(vSub(pts[i - 1].p, p)), v = vUnit(vSub(pts[i + 1].p, p));
-    const cos = Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]));
-    const deflection = Math.PI - Math.acos(cos);
+    const deflection = deflectionAt(i);
     if (pts[i].arc || deflection < .12) { out.push(pts[i]); continue; }
-    let trim = Math.min(R * Math.tan(deflection / 2), R * 1.8,
-      segLen(i - 1) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .62), segLen(i) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .62));
-    if (arcPos[i] > clearanceMm) trim = Math.min(trim, arcPos[i] - clearanceMm + R * .4);
-    if (total - arcPos[i] > clearanceMm)
-      trim = Math.min(trim, total - arcPos[i] - clearanceMm + R * .4);
-    trim = Math.max(0, trim);
+    const trim = trims[i];
     if (trim < 1) { out.push(pts[i]); continue; }
     const effR = trim / Math.tan(deflection / 2);
     const a = p.map((val, j) => val + u[j] * trim);
@@ -989,6 +1151,7 @@ export function cableCandidates(model, L, mode = 'standard') {
     const spec = CABLE_SPECS[route.spec];
     route.sectionMm = [...spec.sectionMm];
     route.shape = spec.shape;
+    route.collisionRadiusMm = cableCollisionRadiusMm(route);
     route.minBendMm = spec.minBendMm;
     route.connectorClearanceMm = spec.connectorClearanceMm;
     if (mode === 'premium' && route.waypoints.length > 5 && !route.id.startsWith('hose')) {
@@ -1025,13 +1188,20 @@ export function cableCandidates(model, L, mode = 'standard') {
   const modular = psu && psu.modular && psu.modular !== 'no modular';
   const socketDir = L.psuMount === 'front-top' ? [0, -1, 0] : [0, 0, 1];
   const socket = (row, i) => {
+    // Rejilla sobre la cara modular real: con una fuente menor que la
+    // de referencia ningún socket queda fuera de su carcasa.
+    const clampFace = (v, c, size) => size > 24
+      ? clampMm(v, c - size / 2 + 11, c + size / 2 - 11) : c;
     if (!modular) return L.psuMount === 'front-top'
       ? [pcx - psx * .18, pcy - psy / 2, pcz] : [pcx - psx * .18, pcy, pcz + psz / 2];
     if (L.psuMount === 'front-top')
-      return [pcx - 36 + i * 24, pcy - psy / 2, pcz + (row === 0 ? 14 : -14)];
+      return [clampFace(pcx - 36 + i * 24, pcx, psx), pcy - psy / 2,
+        clampFace(pcz + (row === 0 ? 14 : -14), pcz, psz)];
     if (L.psuMount === 'rear-chamber')
-      return [pcx - 24 + i * 16, pcy + (row === 0 ? 32 : -32), pcz + psz / 2];
-    return [pcx - psx / 2 + 28 + i * 33, pcy + psy * (row === 0 ? .18 : -.14), pcz + psz / 2];
+      return [clampFace(pcx - 24 + i * 16, pcx, psx),
+        clampFace(pcy + (row === 0 ? 32 : -32), pcy, psy), pcz + psz / 2];
+    return [clampFace(pcx - psx / 2 + 28 + i * 33, pcx, psx),
+      clampFace(pcy + psy * (row === 0 ? .18 : -.14), pcy, psy), pcz + psz / 2];
   };
   const psuConnector = (row, i) => {
     const s = socket(row, i);
@@ -1102,8 +1272,11 @@ export function cableCandidates(model, L, mode = 'standard') {
         ] : [
           ...fromPsu(0, L.psuMount === 'rear-chamber' ? (i < 3 ? 2 : 3) : (i < 3 ? 0 : 1), channelX - 16 + dx, emerge),
           ...([
-            ...(L.psuMount === 'rear-chamber' ? [] :
-              [wp([channelX + dx, Math.max(grommets[0]?.yMm ?? shroud + 48, shroud + 48), channelZ])]),
+            ...(L.psuMount === 'rear-chamber'
+              // Subida vertical por el canal tras emerger de la cámara
+              // trasera: sin ella el mazo gira en diagonal al arco.
+              ? [wp([channelX + dx, atxY + dy - 48, channelZ], true)]
+              : [wp([channelX + dx, Math.max(grommets[0]?.yMm ?? shroud + 48, shroud + 48), channelZ])]),
             // Arco amplio y/z (R30) del canal vertical a la entrada
             // frontal del conector, con x cerrando hacia la placa.
             ...Array.from({ length: 5 }, (_, k) => {
@@ -1210,6 +1383,12 @@ export function cableCandidates(model, L, mode = 'standard') {
         });
       };
       const strands = wide ? [[0, 5.4]] : [[-5, 3.1], [5, 3.1]];
+      // Nano 12V-2x6: salir por la columna derecha de la jaula SFX
+      // da al giro en U bajo la jaula diámetro suficiente para el
+      // bend de 35 mm; desde la izquierda el diámetro útil (~52 mm)
+      // lo dejaba en 24 mm. PCIe 8 pines (bend 18) no lo necesita.
+      const psuCol = L.psuMount === 'rear-chamber' || (L.psuMount === 'front-top' && wide)
+        ? i + 2 : i;
       strands.forEach(([dz, r], s) => {
         const emerge = L.psuMount === 'rear-chamber'
           ? [channelX, grommets[0].yMm, channelZ]
@@ -1221,7 +1400,7 @@ export function cableCandidates(model, L, mode = 'standard') {
           waypoints: L.psuMount === 'front-top' ? [
             ...Array.from({ length: 17 }, (_, k) => {
               const a = k / 16 * Math.PI;
-              const sx = pcx - 36 + i * 24, sy = pcy - psy / 2 - 11;
+              const sx = pcx - 36 + psuCol * 24, sy = pcy - psy / 2 - 11;
               const p0 = [sx, sy, pcz - 14], p3 = [-84, gpuTopY + 70, connZ + 94];
               const center = p0.map((v, j) => (v + p3[j]) / 2);
               const axisA = p0.map((v, j) => (v - p3[j]) / 2);
@@ -1231,7 +1410,7 @@ export function cableCandidates(model, L, mode = 'standard') {
             ...frontArc(dz),
             wp([connX, gpuTopY + 18, connZ + dz * .4], true),
           ] : [
-            ...fromPsu(1, L.psuMount === 'rear-chamber' ? i + 2 : i, riseX + 30, emerge),
+            ...fromPsu(1, psuCol, riseX + 30, emerge),
             wp([riseX, gpuTopY + 14, Math.min(connZ + dz + 52, L.frontZMmm - 92)], true),
             ...arc(dz),
             wp([connX, gpuTopY + 18, connZ + dz * .4], true),
@@ -1243,7 +1422,7 @@ export function cableCandidates(model, L, mode = 'standard') {
             comb(riseX, Math.max(shroud + 42, gpuTopY - 24), connZ + 30, wide ? 36 : 28),
           ] : [],
           connectors: s === 0 ? [
-            psuConnector(1, L.psuMount === 'rear-chamber' ? i + 2 : i),
+            psuConnector(1, psuCol),
             { posMm: [connX, gpuTopY + 10, connZ], sizeMm: [22, 19, wMm], dirMm: [0, 1, 0], latch: true,
               name: wide ? 'gpu-terminal-16pin-procedural' : 'gpu-terminal-procedural', kind: conn.kind },
           ] : [],
@@ -1414,7 +1593,8 @@ export function cableCandidates(model, L, mode = 'standard') {
       id, label, radiusMm, material, sagMm: 3,
       waypoints: [
         wp(io), wp([bx + (radiusMm > 3 ? 5 : 11), H - 26, io[2]]),
-        wp([bx + (radiusMm > 3 ? 5 : 11), Math.min(H - 34, Math.max(header[1] + 54, grommets[1].yMm)), channelZ + 24]),
+        // Sin pasacables (Nano, SFX frontal) no hay grommet que leer.
+        wp([bx + (radiusMm > 3 ? 5 : 11), Math.min(H - 34, Math.max(header[1] + 54, grommets[1]?.yMm ?? header[1] + 54)), channelZ + 24]),
         ...(header[1] < L.gpuSlotYMm - 40 ? [
           wp([bx + 11, shroud + 18, channelZ + 24]),
           wp([header[0], shroud + 7, channelZ + 24]),
@@ -1640,7 +1820,7 @@ export function cableCandidates(model, L, mode = 'standard') {
         }
         routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
           pointsMm, fittings: [a, b], material: 'cable', style: 'rubber-hose', spec: 'hose',
-          sectionMm: [...CABLE_SPECS.hose.sectionMm], shape: 'redondo',
+          sectionMm: [...CABLE_SPECS.hose.sectionMm], shape: 'redondo', collisionRadiusMm: 5.5,
           minBendMm: CABLE_SPECS.hose.minBendMm, connectorClearanceMm: CABLE_SPECS.hose.connectorClearanceMm,
           supports: [], connectors: [] });
       }
@@ -1663,7 +1843,7 @@ export function cableCandidates(model, L, mode = 'standard') {
       arc(elbow, [elbow[0], elbow[1] + 13, elbow[2] + 20], [hoseX - 4, b[1], b[2]], b);
       routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
         pointsMm, fittings: [a, b], material: 'cable', style: 'rubber-hose', spec: 'hose',
-          sectionMm: [...CABLE_SPECS.hose.sectionMm], shape: 'redondo',
+          sectionMm: [...CABLE_SPECS.hose.sectionMm], shape: 'redondo', collisionRadiusMm: 5.5,
           minBendMm: CABLE_SPECS.hose.minBendMm, connectorClearanceMm: CABLE_SPECS.hose.connectorClearanceMm,
           supports: [], connectors: [] });
     }
@@ -1822,36 +2002,48 @@ function roundPath(points, radiusMm = 10, clearanceMm = 8) {
   return out;
 }
 
-export function cableConflict(route, solids) {
-  const { pointsMm: pts, radiusMm: r, id } = route;
-  if (!(r > 0 && Number.isFinite(r)) || pts.length < 2 ||
+/* Cajas terminales de un extremo: conectores del mazo (los hilos
+ * secundarios comparten el conector dibujado) y racores, cercanos a
+ * ese extremo. Es el único volumen exento de colisión. */
+function terminalBoxes(route, bundleConnectors, endPoint, budgetMm) {
+  const boxes = [...(bundleConnectors ?? route.connectors ?? []),
+    ...(route.fittings ?? []).map(posMm => ({ posMm, sizeMm: [18, 18, 18] }))];
+  return boxes.filter(c => Math.hypot(...[0, 1, 2].map(k =>
+    Math.max(Math.abs(endPoint[k] - c.posMm[k]) - c.sizeMm[k] / 2, 0))) <= budgetMm);
+}
+// +3 mm de bota/salida del terminal sobre la caja del conector; el
+// volumen sigue siendo el del conector, no el del sólido anfitrión.
+const inTerminalBox = (point, boxes, radiusMm) => boxes.some(c =>
+  [0, 1, 2].every(k => Math.abs(point[k] - c.posMm[k]) <= c.sizeMm[k] / 2 + radiusMm + 3));
+
+export function cableConflict(route, solids, bundleConnectors = null) {
+  const pts = route.pointsMm, r = cableCollisionRadiusMm(route);
+  if (!(r > 0 && Number.isFinite(r)) || !Array.isArray(pts) || pts.length < 2 ||
       pts.some(p => p.length !== 3 || !p.every(Number.isFinite))) return 'invalid';
-  const socket = id === 'fan-rear' ? 'fan:case-rear' :
-    id.startsWith('fan-front-') ? 'fan:case-front-' + id.split('-').at(-1) :
-    id === 'aio-pump' || id === 'aio-control-usb' ? 'pump' : null;
-  const gpuSocket = id.match(/^gpu-power-(\d+)-/)?.[1];
-  // Longitud de arco desde cada extremo: el alojamiento del propio
-  // terminal (marco del ventilador, conector GPU, socket de fuente)
-  // solo exime la porción de inserción/salida, nunca el vano libre.
+  // Auditoría NS007: antes hostStart/hostEnd eximían todo el sólido
+  // anfitrión (fuente, marco de ventilador, conector GPU) durante
+  // connectorClearanceMm+18/+12 de arco (53 mm en 12V-2x6). Ahora la
+  // exención exige a la vez presupuesto de arco terminal fijo y que
+  // el tramo en contacto esté dentro de la caja del conector de ese
+  // extremo; fuera de ese volumen, el anfitrión colisiona como todo.
   const arcFromStart = [0], arcFromEnd = new Array(pts.length).fill(0);
   for (let i = 1; i < pts.length; i++)
     arcFromStart[i] = arcFromStart[i - 1] + vLen(vSub(pts[i], pts[i - 1]));
   for (let i = pts.length - 2; i >= 0; i--)
     arcFromEnd[i] = arcFromEnd[i + 1] + vLen(vSub(pts[i + 1], pts[i]));
-  const clearance = route.connectorClearanceMm ?? 12;
+  const startBoxes = terminalBoxes(route, bundleConnectors, pts[0], TERMINAL_EXEMPT_MM.start);
+  const endBoxes = terminalBoxes(route, bundleConnectors, pts.at(-1), TERMINAL_EXEMPT_MM.end);
   for (const solid of solids) {
-    const hostStart = solid.id === socket ||
-      (id === 'cooler-fan' && solid.id.startsWith('fan:cooler-')) ||
-      (id === 'aio-fans' && solid.id.startsWith('fan:aio-')) ||
-      (solid.id === 'psu' && /^(atx24|eps|gpu-power|sata-power)/.test(id));
-    const hostEnd = gpuSocket !== undefined && solid.id === 'gpu-connector-' + gpuSocket;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], hit = segmentContact(a, b, r, solid);
       if (!hit) continue;
       const segLen = vLen(vSub(b, a));
-      if (hostStart && hit.every(t => arcFromStart[i - 1] + t * segLen <= clearance + 18)) continue;
-      if (hostEnd && hit.every(t => arcFromEnd[i] + (1 - t) * segLen <= clearance + 12)) continue;
-      return solid.id;
+      const hitPoints = hit.map(t => a.map((v, k) => v + (b[k] - v) * t));
+      const exemptStart = hit.every(t => arcFromStart[i - 1] + t * segLen <= TERMINAL_EXEMPT_MM.start) &&
+        hitPoints.every(point => inTerminalBox(point, startBoxes, r));
+      const exemptEnd = hit.every(t => arcFromEnd[i] + (1 - t) * segLen <= TERMINAL_EXEMPT_MM.end) &&
+        hitPoints.every(point => inTerminalBox(point, endBoxes, r));
+      if (!exemptStart && !exemptEnd) return solid.id;
     }
   }
   return null;
@@ -1862,6 +2054,12 @@ export function cableRoutes(model, L, options = {}) {
 }
 
 export function planCables(model, L = layoutFor(model), { mode = 'standard' } = {}) {
+  // Dimensiones antes que cableado: un montaje incompatible no se
+  // cablea como si cupiera; las rutas dependientes se omiten con la
+  // incompatibilidad documentada y el resto sigue su curso.
+  const incompatibilities = validateBuildDimensions(model, L).issues;
+  const blockedBy = groupId => incompatibilities.find(issue =>
+    issue.routes.some(prefix => prefix === '*' || groupId.startsWith(prefix)));
   const solids = cableObstacles(model, L);
   const routes = [], omitted = [], groups = new Map();
   for (const route of cableCandidates(model, L, mode)) {
@@ -1870,12 +2068,16 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard' } = 
     groups.get(group).push(route);
   }
   for (const [id, bundle] of groups) {
-    const reason = !model.parts.case && !['aio-pump','cooler-fan','hose'].includes(id) ? 'case' :
-      bundle.map(route => cableConflict(route, solids)).find(Boolean);
-    if (reason) omitted.push({ id, reason });
+    const blocked = blockedBy(id);
+    const bundleConnectors = bundle.flatMap(route => route.connectors ?? []);
+    const reason = blocked ? 'dimension:' + blocked.kind
+      : !model.parts.case && !['aio-pump','cooler-fan','hose'].includes(id) ? 'case'
+      : bundle.map(route => cableConflict(route, solids, bundleConnectors)).find(Boolean);
+    if (reason) omitted.push(blocked
+      ? { id, reason, detail: blocked.detail } : { id, reason });
     else routes.push(...bundle);
   }
-  return { routes, omitted };
+  return { routes, omitted, incompatibilities };
 }
 
 // Validación geométrica ilustrativa (no certificación física): complementa
@@ -1906,11 +2108,6 @@ function distToFanMm(p, fan) {
   return Math.hypot(Math.max(dAxis, 0), Math.max(dRadial, 0)) +
     Math.min(Math.max(dAxis, dRadial), 0);
 }
-const FAN_OWNER = routeId =>
-  routeId === 'fan-rear' ? ['case-rear'] :
-  routeId.startsWith('fan-front-') ? ['case-front-' + routeId.split('-').at(-1)] :
-  routeId === 'aio-fans' ? ['aio-'] :
-  routeId === 'cooler-fan' ? ['cooler-'] : [];
 export function validateCableRoutes(model, L, routesOrOptions = {}) {
   const routes = Array.isArray(routesOrOptions) ? routesOrOptions : cableRoutes(model, L, routesOrOptions);
   const issues = [];
@@ -1932,23 +2129,24 @@ export function validateCableRoutes(model, L, routesOrOptions = {}) {
       .flatMap(r => r.connectors);
     const connectors = [...bundleConnectors,
       ...(route.fittings ?? []).map(posMm => ({ posMm, sizeMm: [18, 18, 18] }))];
-    const ownFan = FAN_OWNER(route.id);
-    const gpuSocket = route.id.match(/^gpu-power-(\d+)-/)?.[1];
-    const inConnector = p => connectors.some(c =>
-      Math.abs(p[0] - c.posMm[0]) <= c.sizeMm[0] / 2 + route.radiusMm + 3 &&
-      Math.abs(p[1] - c.posMm[1]) <= c.sizeMm[1] / 2 + route.radiusMm + 3 &&
-      Math.abs(p[2] - c.posMm[2]) <= c.sizeMm[2] / 2 + route.radiusMm + 3);
-    const hostAt = (id, i) =>
-      (arcPos[i] <= clearance + 18 &&
-        (id === 'psu' && /^(atx24|eps|gpu-power|sata-power)/.test(route.id) ||
-         id === 'pump' && (route.id === 'aio-pump' || route.id === 'aio-control-usb'))) ||
-      (totalArc - arcPos[i] <= clearance + 12 &&
-        gpuSocket !== undefined && id === 'gpu-connector-' + gpuSocket);
+    const collisionR = cableCollisionRadiusMm(route);
+    // Auditoría NS007: antes inConnector eximía cualquier punto del
+    // recorrido dentro de cualquier conector del mazo (+3 mm) y
+    // hostAt todo el sólido anfitrión durante clearance+18/+12.
+    // Ahora solo exime el volumen terminal de ese extremo: caja del
+    // conector (+3 de bota) y presupuesto de arco fijo, igual que
+    // cableConflict. Un paso a mitad de ruta por un conector ajeno
+    // o por la fuente/bomba ya no queda tapado.
+    const startBoxes = terminalBoxes(route, bundleConnectors, pts[0], TERMINAL_EXEMPT_MM.start);
+    const endBoxes = terminalBoxes(route, bundleConnectors, pts.at(-1), TERMINAL_EXEMPT_MM.end);
+    const inTerminal = (p, i) =>
+      (arcPos[i] <= TERMINAL_EXEMPT_MM.start && inTerminalBox(p, startBoxes, collisionR)) ||
+      (totalArc - arcPos[i] <= TERMINAL_EXEMPT_MM.end && inTerminalBox(p, endBoxes, collisionR));
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
-      if (p[0] - route.radiusMm <= -L.shell.widthMm / 2 + 6)
+      if (p[0] - collisionR <= -L.shell.widthMm / 2 + 6)
         issues.push({ route: route.id, kind: 'glass', detail: p.map(Math.round) });
-      if (p[1] + route.radiusMm >= L.shell.heightMm - 4)
+      if (p[1] + collisionR >= L.shell.heightMm - 4)
         issues.push({ route: route.id, kind: 'top-panel', detail: p.map(Math.round) });
       if (i > 0 && L.hasShroud) {
         const q = pts[i - 1];
@@ -1960,17 +2158,15 @@ export function validateCableRoutes(model, L, routesOrOptions = {}) {
             issues.push({ route: route.id, kind: 'shroud', detail: [Math.round(x), Math.round(z)] });
         }
       }
-      if (inConnector(p)) continue;
+      if (inTerminal(p, i)) continue;
       for (const b of obstacles) {
-        if (hostAt(b.id, i)) continue;
-        if (distToBoxMm(p, b) < route.radiusMm - .6) {
+        if (distToBoxMm(p, b) < collisionR - .6) {
           issues.push({ route: route.id, kind: 'obstacle:' + b.id, detail: p.map(Math.round) });
           break;
         }
       }
       for (const fan of fans) {
-        if (ownFan.some(prefix => fan.id.startsWith(prefix)) && arcPos[i] <= clearance + 18) continue;
-        if (distToFanMm(p, fan) < route.radiusMm - .6) {
+        if (distToFanMm(p, fan) < collisionR - .6) {
           issues.push({ route: route.id, kind: 'fan:' + fan.id, detail: p.map(Math.round) });
           break;
         }
@@ -2040,6 +2236,7 @@ export function validateCableRoutes(model, L, routesOrOptions = {}) {
 // documentados ni excedentes sobre lo que la fuente declara.
 export function cablePlan(model, L = layoutFor(model), options = {}) {
   const plan = planCables(model, L, options);
+  const incompatibilities = plan.incompatibilities ?? [];
   const P = model.parts, omitted = [...plan.omitted];
   let routes = plan.routes;
   if (!P.psu) omitted.push({ id: 'psu-cables', reason: 'sin fuente' });
@@ -2063,5 +2260,5 @@ export function cablePlan(model, L = layoutFor(model), options = {}) {
     routes = routes.filter(r => r.id !== 'sata-data');
     omitted.push({ id: 'sata-data', reason: 'placa sin puertos SATA documentados' });
   }
-  return { routes, omitted };
+  return { routes, omitted, incompatibilities };
 }

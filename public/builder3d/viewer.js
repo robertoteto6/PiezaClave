@@ -195,7 +195,16 @@ export function createViewer(container, options = {}) {
   // cada frame de cámara o giro de ventiladores.
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .98;
+  // Comparativa A/B: ACES (defecto, aspecto actual) frente a Neutral de
+  // Khronos (hue más fiel, blancos/RGB menos desaturados) con
+  // ?tonemapping=neutral u options.toneMapping='neutral', misma exposición
+  // para que la comparación sea justa. Sin parámetro no cambia nada.
+  const toneMappingName = (options.toneMapping
+    ?? new URLSearchParams(location.search).get('tonemapping')) === 'neutral'
+    && THREE.NeutralToneMapping !== undefined ? 'neutral' : 'aces';
+  renderer.toneMapping = toneMappingName === 'neutral'
+    ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .98;
   stage.prepend(renderer.domElement);
   const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
   const glRenderer = glInfo ? String(renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL)) : '';
@@ -219,11 +228,12 @@ export function createViewer(container, options = {}) {
       mesh.position.set(...pos); mesh.lookAt(0, 0, 0); env.add(mesh);
     };
     // Softboxes de estudio neutros: sin tintes neón en los reflejos.
-    panel(0xffffff, [-3, 4, 2], [5, 3]); panel(0xdfe7ee, [4, 1, -3], [4, 2]);
-    panel(0xf2ece4, [-4, .5, 3], [3, 1.6]); panel(0x2a3138, [0, -4, 0], [6, 6]);
+    panel(0xffffff, [-3, 4, 2], [5, 3]); panel(0xe4e7ea, [4, 1, -3], [4, 2]);
+    panel(0xededed, [-4, .5, 3], [3, 1.6]); panel(0x2b2e33, [0, -4, 0], [6, 6]);
     const pmrem = new THREE.PMREMGenerator(renderer);
-    panel(0x9acfff, [-1.5, 1, -3], [.42, 4]);
-    panel(0xffcc98, [1.2, 1, 3], [.4, 3]);
+    // Tiras de acento neutras (antes azul/ámbar: teñían cristal y metal).
+    panel(0xdfe3e8, [-1.5, 1, -3], [.42, 4]);
+    panel(0xe8e4de, [1.2, 1, 3], [.4, 3]);
     studio = pmrem.fromScene(env, .045);
     scene.environment = studio.texture;
     disposeObject(env);
@@ -244,7 +254,7 @@ export function createViewer(container, options = {}) {
   scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .9 : .62));
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .95 : .38);
   fill.position.set(1, .4, -.8); scene.add(fill);
-  const key = new THREE.DirectionalLight(0xfff6ec, 1.85);
+  const key = new THREE.DirectionalLight(0xf8f5f0, 1.85);
   key.position.set(-1.1, .95, .55); key.castShadow = true;
   const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
   key.shadow.mapSize.set(shadowRes, shadowRes);
@@ -259,6 +269,34 @@ export function createViewer(container, options = {}) {
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .48 : .34);
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
 
+  // Apoyo: el suelo se coloca a la cota real de las patas (bounds del
+  // chasis, procedural o GLB) y el blob de contacto se escala a la huella
+  // del chasis; antes suelo fijo a -20 mm, blob a -18 mm (atravesaba las
+  // patas, que bajan a -19 mm) y tamaño fijo 560x800 mm para cualquier caja.
+  let floorMesh = null, contactMesh = null;
+  const support = { floorY: -.019, contactMm: [280, 550] };
+  function updateSupport() {
+    const obj = parts.get('case');
+    let bottom = -.019; // patas procedurales: base a -19 mm
+    if (obj) {
+      const box = partBounds(obj);
+      // Sin el desplazamiento de entrada/explosionada del grupo.
+      if (!box.isEmpty()) bottom = THREE.MathUtils.clamp(box.min.y - obj.position.y, -.045, .005);
+    }
+    const wMm = layout?.shell.widthMm ?? 215, dMm = layout?.shell.depthMm ?? 474;
+    // Huella + margen corto de penumbra, desplazada hacia donde cae la
+    // sombra de la luz clave (desde -x/+z hacia +x/-z): localizada, un
+    // solo plano sin pasada extra (la dinámica ya va cacheada).
+    support.floorY = bottom;
+    support.contactMm = [Math.round(wMm + 64), Math.round(dMm + 76)];
+    if (floorMesh) floorMesh.position.y = bottom;
+    if (contactMesh) {
+      contactMesh.scale.set(support.contactMm[0] / 1000, support.contactMm[1] / 1000, 1);
+      // 0,4 mm sobre el suelo: sin z-fighting y pegada a las patas.
+      contactMesh.position.set(.012, bottom + .0004, -.014);
+    }
+    dirty = true;
+  }
   { // Suelo de estudio mate con degradado limpio y sombra de contacto suave.
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d');
@@ -268,20 +306,25 @@ export function createViewer(container, options = {}) {
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(1.18, 48),
       new THREE.MeshStandardMaterial({ map: tex, roughness: .88, metalness: 0, envMapIntensity: .25 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = -.02; floor.receiveShadow = true;
-    floor.raycast = () => {}; scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.position.y = support.floorY; floor.receiveShadow = true;
+    floor.raycast = () => {}; scene.add(floor); floorMesh = floor;
     // Blob de contacto: ancla la caja al suelo aunque la sombra dinámica sea suave.
     const sc = document.createElement('canvas'); sc.width = sc.height = 128;
     const sx = sc.getContext('2d');
     const sgrad = sx.createRadialGradient(64, 64, 6, 64, 64, 64);
-    sgrad.addColorStop(0, 'rgba(0,0,0,.62)'); sgrad.addColorStop(.62, 'rgba(0,0,0,.38)');
-    sgrad.addColorStop(1, 'rgba(0,0,0,0)');
+    sgrad.addColorStop(0, 'rgba(0,0,0,.58)'); sgrad.addColorStop(.55, 'rgba(0,0,0,.34)');
+    sgrad.addColorStop(.82, 'rgba(0,0,0,.12)'); sgrad.addColorStop(1, 'rgba(0,0,0,0)');
     sx.fillStyle = sgrad; sx.fillRect(0, 0, 128, 128);
     const stex = new THREE.CanvasTexture(sc);
-    const contact = new THREE.Mesh(new THREE.PlaneGeometry(.56, .8),
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({ map: stex, transparent: true, depthWrite: false }));
-    contact.rotation.x = -Math.PI / 2; contact.position.y = -.018;
+    contact.rotation.x = -Math.PI / 2;
     contact.renderOrder = 1; contact.raycast = () => {}; scene.add(contact);
+    contactMesh = contact;
+    // Valores por defecto hasta el primer setModel (parts/layout aún no
+    // existen en este punto de la construcción).
+    contact.scale.set(support.contactMm[0] / 1000, support.contactMm[1] / 1000, 1);
+    contact.position.set(.012, support.floorY + .0004, -.014);
   }
 
   const pc = new THREE.Group(); scene.add(pc);
@@ -529,6 +572,7 @@ export function createViewer(container, options = {}) {
       viewport: [stage.clientWidth, stage.clientHeight],
       canvas: [renderer.domElement.width, renderer.domElement.height],
       quality: prefs.quality, effectiveQuality: effectiveQuality(), lod: currentLod(),
+      toneMapping: toneMappingName, support: { floorYMm: Math.round(support.floorY * 1000), contactMm: support.contactMm },
       cableMode: prefs.cableMode, fps, frameTimeMs: { p50: pct(.5), p95: pct(.95), p99: pct(.99), samples: sorted.length },
       drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       memory: { ...renderer.info.memory }, glbCache: glbCacheStats(),
@@ -857,6 +901,7 @@ export function createViewer(container, options = {}) {
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
         refreshDynamics(); layoutParts(performance.now()); applyPanels(); dirty = true;
+        if (type === 'case') updateSupport();
         lastSubstitutionMs = performance.now() - substitutionStart;
       });
     }
@@ -938,7 +983,7 @@ export function createViewer(container, options = {}) {
     rebuildMeasures(); updateFitWarning();
     renderer.shadowMap.needsUpdate = true;
     refreshDynamics();
-    layoutParts(performance.now());
+    layoutParts(performance.now()); updateSupport();
     dirty = true;
     return changed;
   }

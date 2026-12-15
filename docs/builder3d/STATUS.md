@@ -82,12 +82,8 @@ Antes → después, sin relajar validadores:
 | Max | fan-rear | `[]` |
 | Core | front-panel, fan-front, fan-rear | `[]` |
 
-Desviación honesta restante: en Nano, `gpu-power-0-0` (12V-2x6 desde la
-jaula SFX frontal) mide bend 24 mm frente a la spec de 35 mm; el
-validador lo sigue reportando y el test de auditoría lo fija como
-desviación conocida, no como aprobado. El resto de chasis de referencia
-queda sin issues; el caso exacto AIO 240/360 + GPU triple ya no deja el
-bend `aio-fans` de 9 mm.
+Desviación Nano resuelta en NS007: ruta por columna derecha de la jaula
+SFX, bend 24→≥35 mm sin relajar el validador (ver sección NS007).
 
 ### Resolución móvil comparativa (sin FPS físicos inventados)
 
@@ -129,8 +125,6 @@ sin ejecutar en esta auditoría:
 - Transferencia de los 88 binarios PCM-016 por ChatGPT en un único commit
   binario a destinos exactos (`PCM-016-INTEGRATION.json`), sin código.
   Hasta entonces caen a procedural sin romperse; no declarar cargados.
-- Bend Nano 12V-2x6 de 24 mm frente a spec 35 mm: requiere ruta física
-  mejor o revisión del activo/jaula SFX; no relajar el validador.
 - Benchmark físico RTX 5070 / Iris Xe / M5 / iPhone y revisión visual
   Gabriel/Roberto. GitHub Actions bloqueado por cuota de Roberto.
 - Night Shifts 007–011 solo tras dependencias satisfechas (binarios
@@ -140,4 +134,21 @@ sin ejecutar en esta auditoría:
 
 - Binarios: `274aaba390510721232e66c0050eee57a7d8d349`
 - Código NS006+PCM-016: commit de esta actualización (ver PR #341).
-- Auditoría total 15/12: cambios locales sin push en esta sesión.
+- Auditoría total 15/12: `4590fe0` en preview.
+- Night Shift 007: commit de esta actualización sobre `4590fe0` (ver PR #341).
+
+## Night Shift 007 (15/12/2026)
+- Montajes de referencia compatibles por chasis (`referenceBuildFor`):
+  Nano cooler 124≤128 mm y PSU SFX 100 mm, sin ATX 150 encogida.
+- `validateBuildDimensions` antes del cableado; rutas de piezas
+  incompatibles omitidas como `dimension:<kind>`, sin deformar.
+- Bend Nano 12V-2x6 resuelto por columna derecha jaula SFX: 24→≥35 mm.
+- Volumen terminal limitado a caja del conector (+3 mm bota, arco
+  18/12 mm); eliminadas exenciones host/inConnector amplias.
+- Secciones reales en colisión (`cableCollisionRadiusMm`).
+- Apoyo/sombra a huella real del chasis y cota de patas; estudio
+  neutro; A/B `?tonemapping=neutral` misma exposición 0,98.
+- Tests NS007: 8/8 en sandbox con stubs de hermanos; en repo directo.
+- PCM-016: 88 GLB siguen pendientes; HEAD seguro para transferencia
+  binaria única sin tocar destinos/hashes (ver PCM-016-INTEGRATION).
+- Pendiente: benchmark físico, revisión Gabriel/Roberto, Actions cuota.

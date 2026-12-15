@@ -1353,7 +1353,7 @@ export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
 // Compatibilidad dimensional sin deformaciones: solo compara límites
 // declarados del perfil; nunca escala caja ni componente para encajar.
 export function checkChassisFit(profile, { gpuMm = null, coolerMm = null,
-  boardForm = null, psuType = null, radiatorMm = null } = {}) {
+  boardForm = null, psuType = null, psuLengthMm = null, radiatorMm = null } = {}) {
   if (!profile) return { ok: false, issues: ['perfil desconocido'] };
   const issues = [];
   if (gpuMm != null && gpuMm > profile.limits.gpu)
@@ -1363,12 +1363,70 @@ export function checkChassisFit(profile, { gpuMm = null, coolerMm = null,
   const forms = { ATX: ['ATX','mATX','Mini-ITX'], mATX: ['mATX','Mini-ITX'], 'Mini-ITX': ['Mini-ITX'] };
   if (boardForm && !(forms[profile.form] ?? []).includes(boardForm))
     issues.push('placa ' + boardForm + ' no admitida en chasis ' + profile.form);
-  if (psuType && psuType !== profile.psuType)
+  // SFX-L comparte cara SFX; en la jaula SFX frontal (Nano) su fondo
+  // lo limita la longitud de la jaula, no el nombre del formato.
+  if (psuType && psuType !== profile.psuType &&
+      !(profile.psuType === 'SFX' && psuType === 'SFX-L'))
     issues.push('fuente ' + psuType + ' distinta de ' + profile.psuType);
+  if (psuLengthMm != null && profile.psuType === 'SFX' && psuLengthMm > profile.psu[4])
+    issues.push('fuente ' + psuLengthMm + ' mm supera jaula SFX de ' + profile.psu[4] + ' mm');
   if (radiatorMm != null && !profile.banks.some(bank => bank.radiator === radiatorMm))
     issues.push('radiador ' + radiatorMm + ' sin banco compatible en ' + profile.id);
   return { ok: issues.length === 0, issues };
 }
+/* Montaje de referencia diagnóstico por chasis (NS007): misma base
+ * ilustrativa en los seis, adaptada a lo que cada chasis admite —
+ * placa de su formato, fuente de su tipo (Nano SFX de 100 mm, no
+ * ATX de 150) y disipador bajo su límite (Nano 124 <= 128, no la
+ * torre de 155 del resto). Antes el diagnóstico reutilizaba un
+ * montaje incompatible en Nano/Core y el cableado lo disimulaba.
+ * Devuelve piezas crudas {type,id,spec} para partToParams /
+ * selectionToModel del adaptador; no es un producto real ni asigna
+ * ningún comercial. El banco frontal sale del perfil: Vista/Nano
+ * no tienen y no se inventa ninguno. */
+export function referenceBuildFor(chassisId) {
+  const profile = CHASSIS_PROFILES[chassisId];
+  if (!profile) return null;
+  const forms = { ATX: ['ATX', 'mATX', 'Mini-ITX'], mATX: ['mATX', 'Mini-ITX'],
+    'Mini-ITX': ['Mini-ITX'] }[profile.form];
+  const front = profile.banks.find(bank => bank.face === 'front');
+  const frontFans = front ? Array.from({ length: front.n }, (_, i) => ({
+    xMm: front.crossCenter ?? 0,
+    yMm: front.runCenter + (i - (front.n - 1) / 2) * front.d,
+    zMm: profile.size[2] / 2 - 40, radiusMm: front.d / 2 - 6 })) : [];
+  const part = (type, spec) => ({ type, id: 'reference-' + chassisId + '-' + type,
+    brand: 'PiezaClave', model: 'Referencia ' + chassisId, reference: '', spec });
+  const coolerMm = Math.min(155, profile.limits.cooler - 4);
+  const psuLengthMm = profile.psuType === 'SFX' ? profile.psu[4] : 150;
+  return {
+    chassisId, profile,
+    summary: { boardForm: profile.form, psuType: profile.psuType, psuLengthMm,
+      coolerMm, gpuMm: 249 },
+    parts: {
+      cpu: part('cpu', { socket: 'AM5', cores: 8, threads: 16 }),
+      gpu: part('gpu', { length: 249, height: 125, thickness: 50, connector: '16-pin' }),
+      board: part('board', { form: profile.form, socket: 'AM5', memory: 'DDR5',
+        dimmSlots: 4, nvmeSlots: 2, sataPorts: 4 }),
+      ram: part('ram', { moduleCount: 2, heightMm: 40, memory: 'DDR5' }),
+      ssd: part('ssd', { storage: 'M.2 2280 NVMe', capacity: '1 TB' }),
+      psu: part('psu', { form: profile.psuType, length: psuLengthMm, watts: 750,
+        modular: 'totalmente modular', pcie8Count: 3 }),
+      case: part('case', { forms, maxGpu: profile.limits.gpu,
+        maxCooler: profile.limits.cooler,
+        ...(profile.psuType === 'SFX' ? { maxPsu: profile.psu[4] } : {}),
+        psuForms: [profile.psuType],
+        radiatorMounts: Object.fromEntries(profile.banks
+          .filter(bank => bank.radiator).map(bank => [bank.face, [bank.radiator]])),
+        enclosureDims: { widthMm: profile.size[0], heightMm: profile.size[1],
+          depthMm: profile.size[2],
+          layout: { chassisId, trayXMm: profile.tray,
+            boardBottomMm: profile.board[0], boardRearZMmm: profile.board[1],
+            shroudTopMm: profile.shroud, frontFans } } }),
+      cooler: part('cooler', { height: coolerMm }),
+    },
+  };
+}
+
 // Asociación fabricante/MPN: solo entradas revisadas con fuente; vacío
 // hasta productReviewed. Los ejemplos ilustrativos no son MPN reales.
 export const MPN_REGISTRY = Object.freeze({});
