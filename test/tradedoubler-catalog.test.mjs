@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {previewTradeDoubler,normalizeGtin,tdStores} from '../lib/tradedoubler-catalog.mjs';
 import {realChecks,realPresets,realProducts} from '../public/real-catalog.js';
 import {comparePilot} from '../lib/price-pilot.mjs';
-import {prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
+import {planTradeDoublerCheckout,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 
 const asOf='2026-12-15T17:00:00.000Z', modified=Date.parse('2026-12-15T10:00:00.000Z');
 const publisherId='1000000'; // Synthetic affiliate identifier.
@@ -319,4 +319,30 @@ test('exact new ASUS board and Sparkle graphics retain distinct compatibility',(
   assert.ok(realChecks({...realPresets.am4,board,gpu,ssd:'intenso-top-m2-sata-256gb'}).issues
     .some(x=>x.includes('no admite una unidad SATA M.2')));
   assert.ok(realChecks({...realPresets.am4,board,gpu}).issues.some(x=>x.includes('zócalos distintos')));
+});
+
+test('private checkout plan emits only eligible exact offers with blank checkout evidence',()=>{
+  const batch=sealedBatch('pcbox'), beep=sealedBatch('beep');
+  const opts={parts:realProducts,publisherId,asOf};
+  const plan=planTradeDoublerCheckout([batch,beep],opts);
+  assert.equal(plan.status,'private-review-plan');
+  assert.equal(plan.items.length,1);
+  assert.equal(plan.items[0].productId,part.id);
+  assert.deepEqual(plan.items[0].offers.map(x=>x.merchantId),['beep','pcbox']);
+  for(const entry of plan.items[0].offers){
+    assert.ok(entry.landingUrl.startsWith('https://www.'));
+    assert.equal(entry.expectedFeed.shippingCents,390);
+    assert.equal(entry.proofDraft.shippingCents,null);
+    assert.equal(entry.proofDraft.gtin,null);
+    assert.equal(entry.proofDraft.vatIncluded,false);
+    assert.equal(Object.hasOwn(entry,'affiliateUrl'),false);
+    assert.equal(Object.hasOwn(entry.proofDraft,'affiliateUrl'),false);
+  }
+  const approvals=plan.items.flatMap(x=>x.offers.map(x=>x.proofDraft));
+  assert.equal(prepareTradeDoublerSnapshot([batch,beep],{...opts,approvals,enabled:true}).rows.length,0);
+  assert.deepEqual(planTradeDoublerCheckout([batch],opts).items,[]);
+  assert.equal(planTradeDoublerCheckout([batch,beep],{...opts,productId:'samsung-990-pro-1tb'}).status,
+    'no-candidate-for-review');
+  assert.throws(()=>planTradeDoublerCheckout([batch,beep],{...opts,limit:26}),/límite/);
+  assert.throws(()=>planTradeDoublerCheckout([batch,beep],{...opts,productId:'../wrong'}),/límite/);
 });

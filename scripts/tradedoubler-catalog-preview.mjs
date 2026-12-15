@@ -4,7 +4,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readText} from '../lib/read-price-input.mjs';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
-import {prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
+import {planTradeDoublerCheckout,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {summarizeTradeDoubler} from '../lib/tradedoubler-coverage.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
@@ -15,10 +15,32 @@ async function readLocal(file,maxBytes){
   if(dirname(path)!==root)throw Error('Guarda los archivos directamente en local-data/.');
   return readText(path,'El archivo',maxBytes);
 }
+async function writePrivateJson(name,content){
+  const temp=join(root,'.td-'+randomUUID()+'.tmp');
+  await writeFile(temp,JSON.stringify(content,null,2)+'\n',{flag:'wx',mode:0o600});
+  try{await link(temp,join(root,name));}finally{await unlink(temp);}
+}
 async function main(){
   const [store,publisherId,...args]=process.argv.slice(2);
   await mkdir(root,{mode:0o700,recursive:true});
   if(await realpath(root)!==root)throw Error('local-data no puede ser un enlace.');
+  if(store==='--checkout-plan'){
+    if(!/^\d{1,12}$/.test(publisherId??'')||![2,4].includes(args.length)||
+      (args.length===4&&!['--limit','--product'].includes(args[2])))throw Error(
+        'Uso: --checkout-plan ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [--limit N | --product ID]');
+    const batches=[];
+    for(const file of args.slice(0,2))batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
+    const asOf=new Date().toISOString();
+    const options=args[2]==='--limit'?{limit:/^\d{1,2}$/.test(args[3])?Number(args[3]):NaN}:
+      args[2]==='--product'?{productId:args[3]}:{};
+    const plan=planTradeDoublerCheckout(batches,{parts:realProducts,publisherId,asOf,...options});
+    const output=plan.items.length?'tradedoubler-checkout-'+asOf.replace(/[:.]/g,'-')+'.json':null;
+    if(output)await writePrivateJson(output,{asOf,...plan});
+    console.log(JSON.stringify({status:plan.status,fichas:plan.items.length,
+      ofertas:plan.items.reduce((total,x)=>total+x.offers.length,0),descartes:plan.rejections,
+      output:output?'local-data/'+output:null,publicadas:0},null,2));
+    return;
+  }
   if(store==='--publication-check'){
     if(!/^\d{1,12}$/.test(publisherId??'')||args.length<2||args.length>3){
       throw Error('Uso: --publication-check ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [local-data/comprobaciones.json]');
@@ -78,9 +100,7 @@ async function main(){
   result.inputSha256=hash.digest('hex');
   result.batchId=tradeDoublerBatchId(store,result.asOf,result.inputSha256);
   const output='tradedoubler-'+result.batchId+'.json';
-  const temp=join(root,'.td-'+randomUUID()+'.tmp');
-  await writeFile(temp,JSON.stringify(result,null,2)+'\n',{flag:'wx',mode:0o600});
-  try{await link(temp,join(root,output));}finally{await unlink(temp);}
+  await writePrivateJson(output,result);
 
   console.log(JSON.stringify({store,total:result.total,leidas:result.scanned,completo:result.complete,
     ofertas:result.observations.length,candidatos:result.catalogueReview.length,fotosPorRevisar:result.photoReview.length,

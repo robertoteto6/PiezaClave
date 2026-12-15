@@ -20,7 +20,7 @@
 //          (500 px, tarjetas; puede faltar en datos anteriores a su uso)
 // El EAN es el usado para obtener la foto; un test lo contrasta con el EAN
 // actual de la ficha para detectar fotos desactualizadas si un lote lo cambia.
-// Generado el 2026-12-14.
+// Generado el 2026-12-15.
 
 const rows={
   "acer-b570-nitro-oc":["4711474221131","J3pY_IbbxtgUQHVrli65nSF2whU","mwYH8NCrWcn7gTz6nvIHG-5GB5A","zmAruVmyFuQDhgJyuRytB3Eo8BE"],
@@ -209,6 +209,7 @@ const rows={
   "asus-prime-850g":["4711387192658","ozU0i8DS8Fi_jNuWpsVi78bqq68","OJ90wC_0XGitW7P0E_51KZxkycQ","ZCbzgU91LWEZ6qNYvwQQgNbhpZ0"],
   "asus-prime-850g-black-edition":["4711636288194","luAm1jhsbI1wDOG6he_aUok4OeU","vsDCQVlrMM5mt058okii2kG4XmA","ENVO_-AEJohQNRPkelz9boNyWnA"],
   "asus-prime-a320m-k":["4712900672060","5JeI5UoyMx-vU1SQMI7h4JeW7eg","QTbsKct5NSNJSwlrYS7ekJVqhdc","5JeI5UoyMx-vU1SQMI7h4JeW7eg"],
+  "asus-prime-a520m-r":["4711387466414","LquyJM87Cp5qJXoiRImJbzxm4Kc","VGWyIg5pGbvHbjUGyqXA-HVdmP4","tlt5C4-ngw84nq7TOL--Z6WmejQ"],
   "asus-prime-a620m-k":["4711387242087","i1cNtvsITex0g8XCmhqVOaeYzd0","eattruPKXfbOi2mdQiK1MIPeJGQ","U8TefaVQK3kUKzm09eht40M7cBs"],
   "asus-prime-ap201":["4711081771821","yhNIONo_uSyT3FhOcHdQnlPYMbA","3-7QWuihuZGNJpdcwXqKJat24wM","p9TG2-nwkmoCKMegUWcVheieu1g"],
   "asus-prime-ap201-tg-black":["4711081771838","ctLyJrFaybWG7nm6DQ-WEH54Sp0","KPCBg-YRXepzt3jvel0Yl8EYwJQ","wMATnKMRoCuDKn9BqNp08qidRQU"],
@@ -398,6 +399,7 @@ const rows={
   "asus-tuf-b850-e-wifi":["4711387987544","Znz7WOLmx4tNJWIET6DzDo9M1lU","yOhoMEYwILn7NXWRM0rCmz3vWIQ","QOkejobtIGdID-Or66JlZ67Ecj8"],
   "asus-tuf-b850-plus-wifi":["4711387781609","qGU5UbdT58pIIA93zcvw0-Izz24","z9OcSOOYbnmJN5_n1xhui2Vf_uQ","mB5epxiC-LW2A4iLp4dm4dcIAMQ"],
   "asus-tuf-b850-pro-wifi7-w-neo":["4711636435994","rUvTDrw9BYmB_z3Ya37H_LlxXbs","TsD9j6YvucNoVEpBhbFpK5aHiBs","IPox12gGFMunq-dnLMcWkr2Hrfo"],
+  "asus-tuf-b850m-plus-ii":["4711636181853","haes02t9tiUvNMsuqCPzp1MIgt0","bi3rKnuolQyExwn00Yf_0WOilbU","ifV36AIS7u1rV7WU88mOPJIOY9M"],
   "asus-tuf-b850m-plus-wifi":["4711387764916","taYbN3B-50FyOFWhjmg89c10a4s","UJcDBN160psii5fvpUOclKX7JfY","bLnObPNsPaIHddkhBEHRRxP3xlw"],
   "asus-tuf-b860-plus-wifi":["4711387815144","mj3GzQJ5vcqnxd4bSRIQEFSdJIY","kIfXmlJ9jXnLJQ4j4ySgmIZEbz8","Ezh79VD--4k9N2jOpM_l7-ss9co"],
   "asus-tuf-b860m-plus-wifi":["4711387783092","pt89v2n0ysslNCBnjJv9R2THb7k","sIAO2QLamP9Ge3Vu327KYN_3rY8","IFFPsyjJAjXwTFCOP4eNGDr3YyI"],
