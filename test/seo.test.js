@@ -122,7 +122,7 @@ test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', as
 });
 
 test('las páginas estáticas generadas se sirven y las rutas heredadas redirigen', async () => {
-  const {generateStatic, legacyFeaturedIds, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides} = await import('../scripts/generate-static.mjs');
+  const {generateStatic, legacyFeaturedIds, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons} = await import('../scripts/generate-static.mjs');
   const {realProducts} = await import('../public/real-catalog.js');
   const {partPagePath} = await import('../public/builder-common.js');
   const {mkdtemp, readFile} = await import('node:fs/promises');
@@ -139,9 +139,9 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const serverSource = await read('server.mjs');
-  assert.match(serverSource, /\|guias\)/, 'server.mjs reconoce la ruta estática /guias/');
+  assert.match(serverSource, /\|guias\|comparativas\)/, 'server.mjs reconoce las rutas estáticas /guias/ y /comparativas/');
 });
 
 test('la portada explica el configurador en texto visible y enlaza categorías, guías y benchmarks', async () => {
@@ -168,7 +168,7 @@ test('la portada explica el configurador en texto visible y enlaza categorías, 
   for (const id of ['real-builder', 'catalogo-real', 'gaming']) {
     assert.ok(markup.includes(`id="${id}"`), 'ancla real #' + id);
   }
-  assert.ok(!markup.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
+  assert.ok(markup.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
   assert.ok(!/pc-gaming-(600|2000)-euros/.test(markup), 'sin enlaces a guías sin publicar');
   const nav = markup.match(/<nav class="category-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.ok(nav.includes('<a href="#gaming">Benchmarks de gaming</a>'), 'benchmarks en la nav inferior');

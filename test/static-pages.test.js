@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -40,7 +40,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -49,7 +49,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
   const outDir = pathToFileURL(dir + '/');
   const pages = await generateStatic({outDir, today: '2026-12-12', version: '3.11'});
-  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
   // Listado completo por marca más los destacados editoriales, que se repiten
@@ -60,9 +60,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 11, '8 categorías, guías, sitemap y redirecciones');
+  assert.equal(entries.length, 12, '8 categorías, guías, comparativas, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {
@@ -928,8 +928,9 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   for (const [type] of categoryPages) {
     assert.ok(html.includes('href="' + categoryPath(type) + '"'), 'enlace a categoría ' + type);
   }
-  // Sin enlaces a rutas de trabajos no publicados en esta base.
-  assert.ok(!html.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
+  // Comparativas ya publicadas (nav inferior); sin enlaces a rutas de
+  // trabajos aún no publicados en esta base.
+  assert.ok(html.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
   assert.ok(!/pc-gaming-(600|2000)-euros/.test(html), 'sin enlaces a guías sin publicar');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const article = parsed.find((item) => item['@type'] === 'Article');
@@ -958,4 +959,53 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
   const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
+});
+
+
+test('las comparativas usan benchmarks documentados, sin precios y con FAQ visible', async () => {
+  const {comparisonPage, comparisonsIndexPage, comparisonPath, comparisonStats, guidesUpdatedOn} = await import('../scripts/generate-static.mjs');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.equal(gpuComparisons.length, 2);
+  for (const comparison of gpuComparisons) {
+    assert.ok(comparison.meta.length <= 155, comparison.slug + ': meta fuente sin truncar');
+    assert.ok(comparison.title.length <= 60, comparison.slug + ': título cabe');
+    const stats = comparisonStats(comparison);
+    assert.ok(stats.profiles >= 50, comparison.slug + ': perfiles comunes suficientes (' + stats.profiles + ')');
+    assert.ok(stats.resolutions.length >= 2, comparison.slug + ': varias resoluciones');
+    const html = comparisonPage(comparison, realProducts, '3.11');
+    assert.ok(html.includes(stats.profiles + ' perfiles comunes'), comparison.slug + ': cifra visible de perfiles');
+    for (const {resolution, profiles} of stats.resolutions) {
+      assert.ok(html.includes('<strong>' + resolution + ':</strong>'), comparison.slug + ': ' + resolution + ' visible');
+      assert.ok(html.includes('(' + profiles + ' perfiles)'), comparison.slug + ': conteo ' + resolution);
+    }
+    assert.ok(html.includes('href="/#real-builder"'), comparison.slug + ': CTA al configurador');
+    assert.ok(html.includes('href="/#gaming"'), comparison.slug + ': enlace a benchmarks');
+    assert.ok(html.includes('<meta property="og:type" content="article">'), comparison.slug + ': og:type article');
+    for (const side of [comparison.a, comparison.b]) {
+      const part = realProducts.find((item) => item.id === side.partId);
+      assert.ok(part && !part.browseOnly, comparison.slug + ': pieza real seleccionable ' + side.partId);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), comparison.slug + ': enlace a ' + side.partId);
+    }
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    const article = parsed.find((item) => item['@type'] === 'Article');
+    assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave'
+      && article?.dateModified === guidesUpdatedOn && article?.mainEntityOfPage?.['@id'],
+      comparison.slug + ': Article completo');
+    const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+    for (const [q, a] of comparison.faqs) {
+      assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), comparison.slug + ': ' + q);
+      assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), comparison.slug + ': respuesta visible de ' + q);
+    }
+    assert.ok(!JSON.stringify(parsed).includes('offers'), comparison.slug + ': sin ofertas inventadas');
+    const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    assert.ok(meta.length <= 155 && !meta.endsWith('…'), comparison.slug + ': meta completa');
+    assert.ok(sitemapXml(realProducts, '2026-12-12').includes('<loc>https://piezaclavepc.es' + comparisonPath(comparison) + '</loc>'));
+  }
+  const index = comparisonsIndexPage('3.11');
+  for (const comparison of gpuComparisons) {
+    assert.ok(index.includes('href="' + comparisonPath(comparison) + '"'), comparison.slug);
+    assert.ok(index.includes(escHtml(comparison.summary)), comparison.slug + ': resumen en el índice');
+  }
 });
