@@ -271,3 +271,12 @@ sin ejecutar en esta auditoría:
   resto de suite sigue sin ejecutarse en snapshot parcial
   (`vendor-three.module.min.js` ausente), no se declara verde.
   148 GLB PCM-016/017 siguen sin transferir.
+- 15/12 23:35 CET: HEAD `f7026ec` reverificado y preview sirviendo
+  ese build exacto (SHA-256 de `viewer.js` idéntico, `/builder3d/`
+  200). Sin escritor concurrente. Defectos corregidos: al volver de
+  pestaña oculta/fuera de pantalla la ventana FPS arrancaba de la
+  época oculta y degradaba la calidad automática con FPS artificial;
+  ahora se reinicia la medición. `webglcontextrestored` marca
+  `needsUpdate` también en materiales en array. Tests marathon 6/6.
+  148 GLB PCM-016/017 siguen sin transferir; benchmark físico y
+  revisión Gabriel/Roberto pendientes.

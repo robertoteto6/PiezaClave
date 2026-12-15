@@ -25,3 +25,12 @@ test('updateLabels cachea texto y tamaño de etiqueta por chip', () => {
   assert.match(viewer, /chip\.dataset\.labelText !== labelKey/);
   assert.doesNotMatch(viewer, /cw: Math\.min\(chip\.offsetWidth/);
 });
+
+test('volver de pestaña oculta no degrada la calidad automática', () => {
+  assert.match(viewer, /if \(!visible \|\| document\.hidden \|\| lost\) \{[\s\S]{0,300}lastFrame = lastFps = performance\.now\(\); frames = 0;/);
+});
+
+test('contexto restaurado marca también materiales en array', () => {
+  assert.match(viewer, /webglcontextrestored[\s\S]{0,300}\[\]\.concat\(o\.material \?\? \[\]\)/);
+  assert.doesNotMatch(viewer, /o\.material\.needsUpdate/);
+});

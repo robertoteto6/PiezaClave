@@ -250,7 +250,10 @@ export function createViewer(container, options = {}) {
   }, { signal });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     lost = false; contextLost = false; lightStudio(); resize();
-    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    scene.traverse(o => {
+      for (const material of [].concat(o.material ?? []))
+        if (material) material.needsUpdate = true;
+    });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
   scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .9 : .62));
@@ -1264,7 +1267,13 @@ export function createViewer(container, options = {}) {
   function animate() {
     if (destroyed) return;
     raf = requestAnimationFrame(animate);
-    if (!visible || document.hidden || lost) return;
+    if (!visible || document.hidden || lost) {
+      // Sin render no hay FPS que medir: al volver, la ventana de
+      // medición arranca de cero para no degradar la calidad
+      // automática con un FPS artificialmente bajo.
+      lastFrame = lastFps = performance.now(); frames = 0;
+      return;
+    }
     const now = performance.now(), dt = Math.min((now - lastFrame) / 1000, .05); lastFrame = now;
     let animating = false;
     if (camTween) {
