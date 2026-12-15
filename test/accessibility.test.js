@@ -13,9 +13,11 @@ const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 function staticPages() {
   const conFoto = realProducts.find((p) => p.image?.medium);
   const sinFoto = realProducts.find((p) => !p.image);
+  const conPrecio = realProducts.find((p) => p.id === 'ryzen-7800x3d');
   return {
     fichaConFoto: partPage(conFoto, '3.23'),
     fichaSinFoto: partPage(sinFoto, '3.23'),
+    fichaConPrecio: partPage(conPrecio, '3.26'),
     categoria: categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
     guia: guidePage(budgetGuides[0], realProducts, '3.23'),
     // Todas las guías calidad precio, no solo la primera: así la guía de

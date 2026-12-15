@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## v3.27 - 15 de diciembre de 2026
+
+- Las páginas estáticas de fichas (`/<categoría>/<id>/`) muestran la comparativa de precios vigentes de PCBox, Beep y futuras tiendas con enlaces `rel="sponsored"`, aviso de grupo Ticnova y desglose de producto, envío y total.
+
 ## v3.26 - 15 de diciembre de 2026
 
 - Primer lote real de precios y enlaces de afiliado de PCBox y Beep (TradeDoubler), con comparador multi-tienda preparado para incorporar más comercios.

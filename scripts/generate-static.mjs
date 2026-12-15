@@ -10,10 +10,21 @@ import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn, catalogBuildUrl, emptySlot} from '../public/real-catalog.js';
 import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
+import {publishedPrices} from '../public/price-data.js';
+import {pricesFor, priceSummary} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
 import {campaigns} from '../public/gaming-campaigns.js';
 
 const site = 'https://piezaclavepc.es';
+const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
+const staticCheckedAt = new Intl.DateTimeFormat('es-ES', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid'});
+const pricesByProduct = new Map();
+for (const row of publishedPrices) {
+  if (!row?.productId) continue;
+  const list = pricesByProduct.get(row.productId) ?? [];
+  list.push(row);
+  pricesByProduct.set(row.productId, list);
+}
 
 // Identidad única del sitio en datos estructurados: el grafo completo
 // (Organization + WebSite + WebApplication) vive en la portada y el resto
@@ -401,7 +412,66 @@ export function partMetaDescription(part) {
   return withClosing.length <= max ? withClosing : base;
 }
 
-export function partPage(part, version, {disambiguate = false, related = [], duplicatedIds = new Set()} = {}) {
+function partPricesSection(part, {prices, now = Date.now()} = {}) {
+  const rows = prices ?? pricesByProduct.get(part.id) ?? [];
+  if (!rows.length) return {summary: null, html: ''};
+  const {ranked, unranked, status} = pricesFor(part, rows, now);
+  const offers = [...ranked, ...unranked];
+  if (!offers.length) return {summary: null, html: ''};
+  const fmt = (c) => staticEur.format(c / 100);
+  const summary = priceSummary(part, rows, now, fmt);
+  const bestTotal = ranked.length ? ranked[0].total : null;
+  const tiedAtBest = bestTotal !== null && ranked.filter((o) => o.total === bestTotal).length > 1;
+  let note = status === 'empty'
+    ? 'Hay precios del comercio, pero falta confirmar el envío.'
+    : status === 'one'
+      ? `Oferta disponible en ${ranked[0].merchant} (${fmt(bestTotal)} con envío).`
+      : status === 'tie'
+        ? `Empate en el menor coste total (${fmt(bestTotal)}).`
+        : `Menor coste total en ${ranked[0].merchant} (${fmt(bestTotal)}). Ofertas ordenadas por coste total.`;
+  if (offers.filter((o) => o.merchantGroup === 'ticnova').length > 1) {
+    note += ' PCBox y Beep pertenecen al grupo Ticnova; sus existencias no se tratan como fuentes independientes.';
+  }
+  note += ' Producto nuevo · España peninsular. El precio, el stock y el envío pueden cambiar en la tienda.';
+  const items = offers.map((offer) => {
+    const isBest = offer.total !== null && offer.total === bestTotal;
+    const badge = isBest
+      ? `<span class="part-offer-badge">${tiedAtBest ? 'Empate en menor total' : 'Menor total'}</span>`
+      : offer.total !== null && bestTotal !== null
+        ? `<span class="part-offer-diff">+${esc(fmt(offer.total - bestTotal))}</span>`
+        : '<span class="part-offer-badge">Envío por confirmar</span>';
+    const sellerLine = 'Vendido por ' + offer.seller + (offer.merchantGroup === 'ticnova' ? ' · Grupo Ticnova' : '');
+    const meta = [
+      'En stock',
+      offer.priceSource === 'feed' ? 'Feed de tienda' : '',
+      'Consultado: ' + staticCheckedAt.format(offer.at),
+      offer.affiliate === true ? 'Enlace de afiliado' : ''
+    ].filter(Boolean).join(' · ');
+    const rel = offer.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+    const aria = 'Ver oferta en ' + offer.merchant + (offer.affiliate === true ? ', enlace de afiliado' : '') + ' (abre otra pestaña)';
+    return `          <li class="part-offer"${isBest ? ' data-best="true"' : ''}>
+            <div class="part-offer-head"><strong>${esc(offer.merchant)}</strong>${badge}</div>
+            <small>${esc(sellerLine)}</small>
+            <dl>
+              <div><dt>Producto (IVA incluido)</dt><dd>${esc(fmt(offer.priceCents))}</dd></div>
+              <div><dt>Envío</dt><dd>${offer.shippingCents === null ? 'Por confirmar' : esc(fmt(offer.shippingCents))}</dd></div>
+              <div><dt>Total</dt><dd>${offer.total === null ? 'No disponible' : esc(fmt(offer.total))}</dd></div>
+            </dl>
+            <small>${esc(meta)}</small>
+            <a class="button muted part-offer-link" href="${esc(offer.url)}" target="_blank" rel="${rel}" aria-label="${esc(aria)}">Ver oferta en ${esc(offer.merchant)}</a>
+          </li>`;
+  }).join('\n');
+  const html = `      <section class="part-prices" id="precios" aria-labelledby="part-prices-title">
+        <h2 id="part-prices-title">Comparar precios</h2>
+        <p class="part-prices-note">${esc(note)}</p>
+        <ul class="part-prices-list">
+${items}
+        </ul>
+      </section>\n`;
+  return {summary, html};
+}
+
+export function partPage(part, version, {disambiguate = false, related = [], duplicatedIds = new Set(), prices, now = Date.now()} = {}) {
   const displayName = partDisplayName(part, disambiguate);
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
@@ -441,13 +511,16 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   const amazon = amazonAffiliateUrl(part);
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
+  const livePrices = partPricesSection(part, {prices, now});
   const actionNote = part.browseOnly
     ? (amazon
       ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
       : 'Ficha solo informativa (visible en el catálogo, no seleccionable en el configurador).')
-    : (amazon
-      ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
-      : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
+    : livePrices.summary
+      ? `${esc(livePrices.summary.label)} · Los enlaces a tiendas pueden ser de afiliado.`
+      : (amazon
+        ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
+        : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <section class="part-hero">${part.image?.src ? `
@@ -471,7 +544,7 @@ ${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd
           <p class="part-note">${actionNote}</p>
         </div>
       </section>
-      <section class="part-specs">
+${livePrices.html}      <section class="part-specs">
         <h2>Especificaciones de ${esc(displayName)}</h2>
         <div class="part-grid">
           <div class="real-card-specs">

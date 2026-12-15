@@ -1393,7 +1393,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-editorial ul:not(.static-list) li,.static-editorial ol li{margin-block:4px}
 .static-editorial p a,.static-editorial ul:not(.static-list) a,.static-editorial ol a{color:var(--blue)}
 .static-page:has(.part-hero){max-width:1060px}
-.part-hero,.part-specs .real-card-specs,.part-callout,.part-cards a{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.part-hero,.part-specs .real-card-specs,.part-callout,.part-cards a,.part-offer{border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .part-hero{display:grid;gap:20px;align-items:start;margin:6px 0 24px;padding:clamp(16px,2.4vw,24px);background:linear-gradient(160deg,#131b25,#0d131b 75%)}
 .part-hero:has(.static-photo){grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(18px,3vw,28px)}
 .part-media{padding:14px;border-radius:10px;background:#f4f7fb}
@@ -1414,8 +1414,19 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .part-amz{background:#241b16;border-color:#8a5b3e;color:#ffe1d4}
 .part-amz:hover{background:#34251e;border-color:var(--accent);color:#fff}
 .part-note{margin:6px 0 0;font-size:.78rem;line-height:1.4}
-.part-specs{margin:24px 0}
-.part-specs h2{margin:0 0 12px;font-size:1.2rem;letter-spacing:-.025em}
+.part-specs,.part-prices{margin:24px 0}
+.part-specs h2,.part-prices h2{margin:0 0 12px;font-size:1.2rem;letter-spacing:-.025em}
+.part-prices-note{margin:-4px 0 12px;color:var(--sub);font-size:.84rem;line-height:1.45}
+.part-prices-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.part-offer{display:grid;gap:6px;padding:14px}
+.part-offer[data-best="true"]{border-color:#3a7a62;background:#10201d}
+.part-offer-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.part-offer dl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0}
+.part-offer dt,.part-offer small{color:var(--sub);font-size:.8rem}
+.part-offer dd{margin:0;color:var(--blue);font-weight:700}
+.part-offer-badge{padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:700;background:#17322a;color:var(--accent);border:1px solid #2d6250}
+.part-offer-diff{color:var(--warn);font-size:.82rem;font-weight:700}
+.part-offer .part-offer-link{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-top:4px}
 .part-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .part-specs .real-card-specs,.part-callout{padding:14px 16px}
 .part-specs h3{margin:0 0 8px;color:#eef3f8;font-size:.94rem}

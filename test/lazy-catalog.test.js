@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import * as core from '../public/real-catalog-core.js?v=3.26';
+import * as core from '../public/real-catalog-core.js?v=3.27';
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 
