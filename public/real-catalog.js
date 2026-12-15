@@ -21,7 +21,7 @@ const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products
 ]);
 const barracuda=[
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf',[
-    ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3,undefined,'8719706002806'],['ST2000DM005',2]
+    ['ST8000DM004',8,undefined,'8719706003766'],['ST6000DM003',6,undefined,'8719706004626'],['ST4000DM004',4,undefined,'0763649094402'],['ST3000DM007',3,undefined,'8719706002806'],['ST2000DM005',2,undefined,'0763649094396']
   ]),
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/content/dam/seagate/es_es/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-1-2501US-es_ES.pdf',[
     ['ST2000DM008',2,undefined,'0763649113653'],['ST1000DM014',1,undefined,'8719706028332']
