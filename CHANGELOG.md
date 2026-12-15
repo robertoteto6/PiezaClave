@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.28 - 16 de diciembre de 2026
+
+- Rediseño del bloque de inicio (cabecera, portada compacta, barra de juego y FPS, tarjetas de piezas, utilidades en dos columnas y montajes de ejemplo) y buscador único en cabecera con chip de filtro de componente eliminable y precios verificados.
+- Actualización de versión de recursos (`?v=3.28`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.27 - 15 de diciembre de 2026
 
 - Las páginas estáticas de fichas (`/<categoría>/<id>/`) muestran la comparativa de precios vigentes de PCBox, Beep y futuras tiendas con enlaces `rel="sponsored"`, aviso de grupo Ticnova y desglose de producto, envío y total.
