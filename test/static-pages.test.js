@@ -314,8 +314,8 @@ test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres
   }
 });
 
-test('la ficha enlaza a benchmarks y a las guías donde forma parte del montaje', async () => {
-  const {guidePath} = await import('../scripts/generate-static.mjs');
+test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma parte del montaje', async () => {
+  const {guidePath, comparisonPath} = await import('../scripts/generate-static.mjs');
   const cpu = realProducts.find((part) => part.id === 'ryzen-7600');
   const cpuHtml = partPage(cpu, '3.11');
   assert.ok(cpuHtml.includes('<h2>Guías y benchmarks</h2>'));
@@ -323,31 +323,106 @@ test('la ficha enlaza a benchmarks y a las guías donde forma parte del montaje'
   const cpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === cpu.id));
   assert.ok(cpuGuides.length > 0, 'CPU en al menos una guía');
   for (const guide of cpuGuides) assert.ok(cpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
+  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-1440p/"'), 'ryzen-7600 enlaza a guía 1440p');
+  assert.ok(cpuHtml.includes('href="/guias/pc-streaming-gaming/"'), 'ryzen-7600 enlaza a guía streaming');
+  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-silencioso/"'), 'ryzen-7600 enlaza a guía silencioso');
 
   const gpu = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
   const gpuHtml = partPage(gpu, '3.11');
   assert.ok(gpuHtml.includes('href="/#gaming"'), 'benchmarks GPU');
+  assert.ok(gpuHtml.includes('href="/comparativas/rtx-5070-vs-rx-9070-xt/"'), 'RTX 5070 enlaza a su comparativa');
   const gpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === gpu.id));
   assert.ok(gpuGuides.length > 0, 'GPU en al menos una guía');
   for (const guide of gpuGuides) assert.ok(gpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
 
-  const repeated = realProducts.find((part) => part.type !== 'cpu' && part.type !== 'gpu'
-    && budgetGuides.filter((guide) => guide.parts.some(([id]) => id === part.id)).length > 1);
-  assert.ok(repeated, 'pieza repetida en varias guías');
-  const expectedGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === repeated.id)).map((guide) => guidePath(guide));
-  assert.deepEqual(partEditorialLinks(repeated).map(([href]) => href), expectedGuides);
+  // Alternativa de una guía de resolución y modelo de guía de uso.
+  const alt1440 = realProducts.find((part) => part.id === 'sapphire-pulse-rx9070');
+  assert.ok(partEditorialLinks(alt1440).some(([href]) => href === '/guias/pc-gaming-1440p/'),
+    'alternativa en guía 1440p enlazada');
+  const quietCase = realProducts.find((part) => part.id === 'bequiet-pure-base-501-black');
+  assert.ok(partEditorialLinks(quietCase).some(([href]) => href === '/guias/pc-gaming-silencioso/'),
+    'caja de guía silenciosa enlazada');
 
-  const plain = realProducts.find((part) => part.type === 'case'
-    && !budgetGuides.some((guide) => guide.parts.some(([id]) => id === part.id)));
+  // Comparativas de GPU: coinciden por chip y VRAM exactos, sin mezclar 8 GB ni Ti.
+  const other5070 = realProducts.find((part) => part.id === 'msi-5070-ventus-oc');
+  assert.ok(partEditorialLinks(other5070).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070-xt/'),
+    'otra RTX 5070 enlaza a la comparativa de su chip');
+  const gpu5070Ti = realProducts.find((part) => part.id === 'msi-5070ti-ventus-oc');
+  assert.ok(!partEditorialLinks(gpu5070Ti).some(([href]) => href.startsWith('/comparativas/')),
+    'RTX 5070 Ti no se enlaza como RTX 5070');
+  const gpu5060Ti16 = realProducts.find((part) => part.id === 'msi-5060ti-ventus-oc-plus');
+  assert.ok(partEditorialLinks(gpu5060Ti16).some(([href]) => href === '/comparativas/rtx-5060-ti-16gb-vs-rx-9060-xt-16gb/'),
+    'RTX 5060 Ti 16 GB enlaza a su comparativa');
+  const gpu5060Ti8 = realProducts.find((part) => part.id === 'msi-5060ti-ventus-oc-plus-8g');
+  assert.ok(!partEditorialLinks(gpu5060Ti8).some(([href]) => href.startsWith('/comparativas/')),
+    'RTX 5060 Ti 8 GB no se enlaza a la comparativa de 16 GB');
+  const gpu9060Xt8 = realProducts.find((part) => part.id === 'gigabyte-rx9060xt-gaming-oc-8g');
+  assert.ok(!partEditorialLinks(gpu9060Xt8).some(([href]) => href.startsWith('/comparativas/')),
+    'RX 9060 XT 8 GB no se enlaza a la comparativa de 16 GB');
+
+  const inAnyGuide = (part) => [
+    ...budgetGuides.filter((guide) => guide.parts.some(([id]) => id === part.id)),
+    ...[...resolutionGuides, ...usageGuides].filter((guide) =>
+      guide.builds.some((build) => build.parts.some(([id]) => id === part.id) || build.alternative?.[0] === part.id)),
+  ].map((guide) => guidePath(guide));
+
+  const repeated = realProducts.find((part) => part.type !== 'cpu' && part.type !== 'gpu'
+    && inAnyGuide(part).length > 1);
+  assert.ok(repeated, 'pieza repetida en varias guías');
+  assert.deepEqual(partEditorialLinks(repeated).map(([href]) => href), inAnyGuide(repeated));
+
+  const plain = realProducts.find((part) => part.type === 'case' && inAnyGuide(part).length === 0);
   assert.ok(plain, 'caja fuera de guías');
   assert.deepEqual(partEditorialLinks(plain), []);
   assert.ok(!partPage(plain, '3.11').includes('<h2>Guías y benchmarks</h2>'));
 
+  const validComparisons = new Set(gpuComparisons.map((c) => comparisonPath(c)));
   for (const part of realProducts) {
     const links = partEditorialLinks(part);
+    assert.equal(new Set(links.map(([href]) => href)).size, links.length, part.id + ': sin enlaces duplicados');
     if (part.type === 'cpu') assert.ok(links.some(([href]) => href === '/?benchmarks=cpu#gaming'), part.id);
     if (part.type === 'gpu') assert.ok(links.some(([href]) => href === '/#gaming'), part.id);
-    for (const [href] of links) assert.ok(!href.startsWith('/comparativas'), part.id + ' ' + href);
+    for (const [href] of links) {
+      if (href.startsWith('/comparativas/')) {
+        assert.equal(part.type, 'gpu', part.id + ': solo GPU enlaza a comparativas de GPU');
+        assert.ok(validComparisons.has(href), part.id + ': comparativa existente ' + href);
+      }
+    }
+  }
+});
+
+test('la ficha estructura hero con KPIs, especificaciones divididas y jerarquía de acciones', async () => {
+  const {partHighlights} = await import('../scripts/generate-static.mjs');
+  const withPhoto = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
+  const html = partPage(withPhoto, '3.25');
+  assert.ok(html.includes('<section class="part-hero">'), 'hero presente');
+  assert.ok(html.includes('<div class="part-media">'), 'contenedor de foto');
+  assert.ok(html.includes('<dl class="part-kpis">'), 'resumen rápido de KPIs');
+  assert.ok(html.includes('class="button part-cta"'), 'CTA principal destacada');
+  assert.ok(html.includes('class="button part-amz"'), 'CTA secundaria de Amazon diferenciada');
+  assert.ok(html.includes('<h3>Especificaciones principales</h3>'), 'bloque de principales');
+  assert.ok(html.includes('<h3>Detalles técnicos</h3>'), 'bloque de detalles técnicos');
+  assert.ok(html.includes('<p class="part-note">'), 'nota aclaratoria junto a las acciones');
+  const hero = html.match(/<section class="part-hero">([\s\S]+?)<\/section>/)[1];
+  assert.ok(!hero.includes('Referencia del fabricante'), 'referencia fuera del hero');
+  assert.ok(!hero.includes('EAN'), 'EAN fuera del hero');
+  assert.ok(html.includes(`<p class="static-evidence">Ficha revisada:`), 'evidencia al pie');
+  assert.ok(html.match(/<p class="static-evidence">[^<]*Referencia del fabricante: /), 'referencia discreta al pie');
+
+  const informative = realProducts.find((part) => part.browseOnly);
+  const infoHtml = partPage(informative, '3.25');
+  assert.ok(infoHtml.includes('Solo consulta'), 'etiqueta de solo consulta en fichas informativas');
+  assert.ok(infoHtml.includes('Ficha solo informativa'), 'nota de ficha solo informativa');
+
+  // Todas las categorías generan entre 1 y 4 KPIs sin valores nulos ni "No aplica".
+  for (const [type] of categoryPages) {
+    const sample = realProducts.find((part) => part.type === type);
+    const kpis = partHighlights(sample);
+    assert.ok(kpis.length >= 1 && kpis.length <= 4, type + ': KPIs entre 1 y 4');
+    for (const [label, value] of kpis) {
+      assert.ok(label && value && value !== 'No especificado' && value !== 'No aplica',
+        `${type}: KPI válido (${label}=${value})`);
+    }
   }
 });
 

@@ -260,20 +260,112 @@ export function partDisplayName(part, disambiguate = false) {
   return disambiguate ? `${partName(part)} (${part.reference})` : partName(part);
 }
 
-// Enlazado editorial desde la ficha: benchmarks documentados para CPU/GPU y
-// guías de montaje donde esta pieza forma parte del equipo recomendado. Da a
-// las fichas (la cola larga que posiciona) salida hacia el contenido que
-// convierte, sin depender de rutas aún no publicadas.
+// Chip normalizado y VRAM de una gráfica para enlazar comparativas del mismo
+// chip y variante de memoria sin mezclar versiones (p. ej. 8 GB frente a 16 GB
+// o RTX 5070 frente a RTX 5070 Ti).
+function gpuChipKey(part) {
+  if (part.type !== 'gpu') return '';
+  const match = part.model.match(/\b(RTX|GTX|GT|RX|Arc)\s*([AB]?\d{3,4})(?:\s*(XTX|XT|GRE|Ti(?:\s*SUPER)?|SUPER))?\b/i);
+  if (!match) return '';
+  const series = match[1].toUpperCase() === 'ARC' ? 'Arc' : match[1].toUpperCase();
+  const num = match[2].toUpperCase();
+  const suffix = (match[3] ?? '').trim().toUpperCase().replace(/^TI\b/, 'Ti').replace(/\bSUPER\b/, 'Super');
+  return [series, num, suffix].filter(Boolean).join(' ');
+}
+
+function gpuVramLabel(part) {
+  const mem = realCardRows(part).find(([label]) => label === 'Memoria')?.[1] ?? '';
+  const match = mem.match(/^(\d+)\s*GB\b/i);
+  return match ? match[1] + ' GB' : '';
+}
+
+function comparisonMatchesPart(comparison, part) {
+  if (part.type !== 'gpu') return false;
+  if (comparison.a.partId === part.id || comparison.b.partId === part.id) return true;
+  const chip = gpuChipKey(part);
+  if (!chip) return false;
+  const vram = gpuVramLabel(part);
+  const withVram = vram ? chip + ' ' + vram : chip;
+  return [comparison.a.bench, comparison.b.bench].some((bench) => bench === chip || bench === withVram);
+}
+
+// Enlazado editorial desde la ficha: benchmarks documentados para CPU/GPU,
+// comparativas de chips de GPU y guías de montaje (presupuesto, resolución y
+// uso) donde esta pieza forma parte del equipo recomendado o su alternativa.
 export function partEditorialLinks(part) {
   const links = [];
-  if (part.type === 'cpu') links.push(['/?benchmarks=cpu#gaming', 'Benchmarks de gaming de procesadores']);
-  if (part.type === 'gpu') links.push(['/#gaming', 'Benchmarks de gaming de tarjetas gráficas']);
+  const seen = new Set();
+  const add = (href, label) => {
+    if (seen.has(href)) return;
+    seen.add(href);
+    links.push([href, label]);
+  };
+  if (part.type === 'cpu') add('/?benchmarks=cpu#gaming', 'Benchmarks de gaming de procesadores');
+  if (part.type === 'gpu') {
+    add('/#gaming', 'Benchmarks de gaming de tarjetas gráficas');
+    for (const comparison of gpuComparisons) {
+      if (comparisonMatchesPart(comparison, part)) {
+        add(comparisonPath(comparison), `Comparativa: ${comparison.a.label} vs ${comparison.b.label}`);
+      }
+    }
+  }
   for (const guide of budgetGuides) {
     if (guide.parts.some(([id]) => id === part.id)) {
-      links.push([guidePath(guide), 'En la guía: PC gaming por ' + guide.budget]);
+      add(guidePath(guide), 'En la guía: PC gaming por ' + guide.budget);
+    }
+  }
+  for (const guide of [...resolutionGuides, ...usageGuides]) {
+    if (guide.builds.some((build) => build.parts.some(([id]) => id === part.id) || build.alternative?.[0] === part.id)) {
+      add(guidePath(guide), 'En la guía: ' + guide.heading);
     }
   }
   return links;
+}
+
+const highlightPriority = {
+  cpu: ['Zócalo', 'Núcleos', 'TDP', 'Frecuencia boost', 'Hilos'],
+  gpu: ['Memoria', 'TDP/TBP', 'Potencia de fuente publicada', 'Conector de alimentación', 'Frecuencia boost'],
+  board: ['Zócalo', 'Formato', 'Tipo de memoria', 'Ranuras para SSD NVMe documentadas', 'Wi-Fi integrado documentado', 'Ranuras de RAM'],
+  ram: ['Tipo de memoria', 'Capacidad del kit', 'Velocidad del perfil', 'Latencia CAS del perfil', 'Módulos'],
+  ssd: ['Capacidad nominal', 'Interfaz y formato'],
+  psu: ['Potencia nominal', 'Eficiencia 80 PLUS', 'Versión ATX', 'Modularidad', 'Conectores de gráfica'],
+  case: ['Formatos de placa', 'Longitud máxima de gráfica', 'Altura máxima de disipador', 'Formatos de fuente'],
+  cooler: ['Altura de disipador de aire de serie', 'Clase nominal de radiador', 'RAM máxima de serie', 'Zócalos documentados'],
+};
+
+const highlightShortLabels = {
+  'Potencia de fuente publicada': 'Fuente publicada',
+  'Conector de alimentación': 'Conector',
+  'Ranuras para SSD NVMe documentadas': 'Ranuras NVMe',
+  'Wi-Fi integrado documentado': 'Wi-Fi',
+  'Velocidad del perfil': 'Velocidad',
+  'Latencia CAS del perfil': 'Latencia CAS',
+  'Longitud máxima de gráfica': 'GPU máx.',
+  'Altura máxima de disipador': 'Disipador máx.',
+  'Altura de disipador de aire de serie': 'Altura',
+  'Clase nominal de radiador': 'Radiador',
+  'RAM máxima de serie': 'RAM máx.',
+  'Zócalos documentados': 'Zócalos',
+};
+
+// Hasta 4 cifras verificadas clave para el resumen rápido del hero de la ficha.
+export function partHighlights(part, cardRows = realCardRows(part)) {
+  const byLabel = new Map(cardRows.filter(([, value]) => value !== null && value !== 'No aplica'));
+  const order = highlightPriority[part.type] ?? [];
+  const chosen = [];
+  const pick = (label) => {
+    if (!byLabel.has(label) || chosen.length >= 4) return;
+    let value = String(byLabel.get(label));
+    if (label === 'Zócalos documentados' && value.length > 28 && part.spec?.sockets?.length) {
+      value = `${part.spec.sockets.length} compatibles`;
+    }
+    chosen.push([highlightShortLabels[label] ?? label, value]);
+    byLabel.delete(label);
+  };
+  for (const label of order) pick(label);
+  for (const label of [...byLabel.keys()]) pick(label);
+  if (chosen.length < 3 && part.year) chosen.push(['Lanzamiento', String(part.year)]);
+  return chosen;
 }
 
 // Meta descripción de ficha construida para caber en 155 caracteres sin
@@ -335,54 +427,85 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   if (part.ean?.length === 13) jsonLd.gtin13 = part.ean;
   if (part.ean?.length === 12) jsonLd.gtin12 = part.ean;
   if (part.image?.src) jsonLd.image = part.image.src;
-  const rows = [...realCardRows(part), ...realDetailRows(part)];
+  const cardRows = realCardRows(part);
+  const detailRows = realDetailRows(part);
+  const highlights = partHighlights(part, cardRows);
   // Solo las fichas recomendadas en una guía «mejor X calidad precio»
   // enlazan de vuelta a su guía, con su gama en esa selección. Es un
-  // enlace contextual distinto de una eventual sección genérica de
-  // guías/benchmarks en todas las fichas: si ambas conviven, esta sigue
-  // aportando el porqué de este modelo concreto sin duplicar texto.
+  // enlace contextual distinto de la sección de guías/comparativas/benchmarks:
+  // ambas conviven sin duplicar texto ni enlaces.
   // El encabezado de relacionados solo nombra la marca si todos lo son:
   // las fichas de grupos pequeños completan la lista con otras marcas.
   const valuePick = valueGuidePickForPart(part);
+  const editorialLinks = partEditorialLinks(part);
   const amazon = amazonAffiliateUrl(part);
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
+  const actionNote = part.browseOnly
+    ? (amazon
+      ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
+      : 'Ficha solo informativa (visible en el catálogo, no seleccionable en el configurador).')
+    : (amazon
+      ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
+      : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
-      <p class="static-kicker">${esc(category)}</p>
-      <h1>${esc(displayName)}</h1>
-      <p class="static-reference">Referencia del fabricante: ${esc(part.reference)}</p>${part.image?.src ? `
-      <img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-      ${part.summary ? `<p class="static-summary">${esc(part.summary)}</p>` : ''}
-      <div class="real-card-specs">
-        <h2 class="visually-hidden">Especificaciones de ${esc(displayName)}</h2>
-        <dl class="real-spec-grid">
-          ${specRowsHtml(rows)}
-        </dl>
-        ${part.launchPrice ? '<small class="real-launch-price-note">Precio de salida del fabricante, no una oferta actual.</small>' : ''}
-      </div>
-      <div class="static-actions">
-        <a class="button muted" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
-        ${amazon ? `<a class="button muted" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
-        <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
-      </div>
-${valuePick ? `      <section class="static-editorial">
+      <section class="part-hero">${part.image?.src ? `
+        <div class="part-media"><img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>` : ''}
+        <div class="part-head">
+          <div class="part-meta">
+            <p class="static-kicker">${esc(category)}</p>${part.year ? `
+            <span class="part-tag">${esc(part.year)}</span>` : ''}${part.browseOnly ? `
+            <span class="part-tag part-tag-warn">Solo consulta</span>` : ''}
+          </div>
+          <h1>${esc(displayName)}</h1>${part.summary ? `
+          <p class="static-summary">${esc(part.summary)}</p>` : ''}${highlights.length ? `
+          <dl class="part-kpis">
+${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('\n')}
+          </dl>` : ''}
+          <div class="static-actions">
+            <a class="button part-cta" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
+            ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
+            <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
+          </div>
+          <p class="part-note">${actionNote}</p>
+        </div>
+      </section>
+      <section class="part-specs">
+        <h2>Especificaciones de ${esc(displayName)}</h2>
+        <div class="part-grid">
+          <div class="real-card-specs">
+            <h3>Especificaciones principales</h3>
+            <dl class="real-spec-grid">
+              ${specRowsHtml(cardRows)}
+            </dl>
+          </div>
+          <div class="real-card-specs">
+            <h3>Detalles técnicos</h3>
+            <dl class="real-spec-grid">
+              ${specRowsHtml(detailRows)}
+            </dl>
+            ${part.launchPrice ? '<small class="real-launch-price-note">Precio de salida del fabricante, no una oferta actual.</small>' : ''}
+          </div>
+        </div>
+      </section>
+${valuePick ? `      <section class="static-editorial part-callout">
         <h2>Este modelo en la guía calidad precio</h2>
         <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. PiezaClave no publica precios ni disponibilidad: contrasta el precio del día entre vecinos antes de decidir.</p>
       </section>
-` : ''}${partEditorialLinks(part).length ? `      <section class="static-related">
+` : ''}${editorialLinks.length ? `      <section class="static-related">
         <h2>Guías y benchmarks</h2>
-        <ul class="static-list">
-${partEditorialLinks(part).map(([href, label]) => `          <li><a href="${esc(href)}">${esc(label)}</a></li>`).join('\n')}
+        <ul class="part-cards">
+${editorialLinks.map(([href, label]) => `          <li><a href="${esc(href)}"><strong>${esc(label)}</strong></a></li>`).join('\n')}
         </ul>
       </section>
 ` : ''}${related.length ? `      <section class="static-related">
         <h2>${relatedHeadingByType[part.type]}${related.every((rel) => rel.brand === part.brand) ? ` de ${esc(part.brand)}` : ''}</h2>
-        <ul class="static-list">
-${related.map((rel) => `          <li><a href="${partPath(rel)}">${esc(partDisplayName(rel, duplicatedIds.has(rel.id)))}</a></li>`).join('\n')}
+        <ul class="part-cards">
+${related.map((rel) => `          <li><a href="${partPath(rel)}"><strong>${esc(partDisplayName(rel, duplicatedIds.has(rel.id)))}</strong>${rel.summary ? `<span>${esc(rel.summary)}</span>` : ''}</a></li>`).join('\n')}
         </ul>
       </section>
-` : ''}      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante.</p>
+` : ''}      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante. Referencia del fabricante: ${esc(part.reference)}.</p>
     </main>
 ` + foot(version);
 }
