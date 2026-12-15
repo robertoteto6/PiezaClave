@@ -1,5 +1,5 @@
-import {categories} from './builder-common.js?v=3.24';
-import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.24';
+import {categories,slotLabels} from './builder-common.js?v=3.25';
+import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.25';
 
 const key='piezaclave-presupuesto-v1';
 const currency=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
@@ -17,8 +17,9 @@ export function setupBudget(products,initial){
   const clear=view.querySelector('#personal-clear');
   const warning=view.querySelector('#personal-storage');
   const comparison=document.querySelector('#personal-comparison');
-  let selection=initial,compared=null,stored;
+  let stored;
   try{stored=JSON.parse(localStorage.getItem(key));}catch{warning.hidden=false;}
+  const pendingAmounts=Array.isArray(stored?.amounts)?stored.amounts.filter(entry=>Array.isArray(entry)&&!products.has(entry[0])&&Number.isSafeInteger(entry[1])&&entry[1]>=0&&entry[1]<=99999999):[];
   const budget=readBudget(stored,products);
   limit.value=editable(budget.limit);
 
@@ -47,16 +48,30 @@ export function setupBudget(products,initial){
     meter.hidden=!budget.limit;
     meter.max=budget.limit??1;
     meter.value=Math.min(subtotal,meter.max);
-    clear.disabled=!budget.limit&&!budget.amounts.size&&!view.querySelector('[aria-invalid=true]');
+    clear.disabled=!budget.limit&&!budget.amounts.size&&!pendingAmounts.length&&!view.querySelector('[aria-invalid=true]');
     if(compared)compare(...compared);
   }
   function save(){
     try{
-      if(!budget.limit&&!budget.amounts.size)localStorage.removeItem(key);
-      else localStorage.setItem(key,JSON.stringify({limit:budget.limit,amounts:[...budget.amounts]}));
+      const remaining=pendingAmounts.filter(([id])=>!products.has(id));
+      const allAmounts=[...budget.amounts,...remaining];
+      if(!budget.limit&&!allAmounts.length)localStorage.removeItem(key);
+      else localStorage.setItem(key,JSON.stringify({limit:budget.limit,amounts:allAmounts}));
       warning.hidden=true;
     }catch{warning.hidden=false;}
     update();
+  }
+  function syncAmountInputs(id,except){
+    if(!id)return;
+    for(const slot of Object.keys(slotLabels)){
+      if(selection[slot]!==id)continue;
+      const other=view.querySelector('#personal-'+slot);
+      if(!other||other===except)continue;
+      other.value=editable(budget.amounts.get(id));
+      other.removeAttribute('aria-invalid');
+      const otherError=other.closest('.budget-row')?.querySelector('.budget-error');
+      if(otherError)otherError.hidden=true;
+    }
   }
   function bind(input,id,error){
     input.setAttribute('aria-describedby',error.id);
@@ -69,6 +84,7 @@ export function setupBudget(products,initial){
       else if(invalid||amount===null)budget.amounts.delete(id);
       else budget.amounts.set(id,amount);
       save();
+      syncAmountInputs(id,input);
     };
     input.onblur=()=>{
       if(error.hidden)input.value=editable(id?budget.amounts.get(id):budget.limit);
@@ -79,7 +95,7 @@ export function setupBudget(products,initial){
     selection=next;
     renderEnergy(next);
     rows.replaceChildren();
-    for(const [type,category] of Object.entries(categories)){
+    for(const [type,category] of Object.entries(slotLabels)){
       const part=products.get(next[type]);
       if(!part)continue;
       const row=document.querySelector('#personal-row').content.cloneNode(true);
@@ -95,10 +111,12 @@ export function setupBudget(products,initial){
     view.querySelector('#personal-empty').hidden=Boolean(rows.childElementCount);
     update();
   }
+  let selection=initial,compared=null;
   clear.addEventListener('click',()=>{
     if(!confirm('¿Borrar el límite y todos tus importes, incluidos los de otros montajes? Las piezas se conservarán.'))return;
     budget.limit=null;
     budget.amounts.clear();
+    pendingAmounts.length=0;
     limit.value='';
     limit.removeAttribute('aria-invalid');
     view.querySelector('#personal-limit-error').hidden=true;
@@ -107,15 +125,39 @@ export function setupBudget(products,initial){
     limit.focus();
   });
   render(initial);
-  function preview(part,amount){
-    return previewAmount(selection,part.type,part.id,amount,budget);
+  function hydrate(fullCatalog=false){
+    if(!pendingAmounts.length)return;
+    const recovered=readBudget({amounts:pendingAmounts},products).amounts;
+    let changed=false;
+    for(let i=pendingAmounts.length-1;i>=0;i--){
+      const [id]=pendingAmounts[i];
+      if(!products.has(id)){
+        if(fullCatalog){pendingAmounts.splice(i,1);changed=true;}
+        continue;
+      }
+      if(recovered.has(id)&&!budget.amounts.has(id)){budget.amounts.set(id,recovered.get(id));changed=true;}
+      pendingAmounts.splice(i,1);
+    }
+    if(changed){
+      try{
+        const remaining=pendingAmounts.filter(([id])=>!products.has(id));
+        const allAmounts=[...budget.amounts,...remaining];
+        if(!budget.limit&&!allAmounts.length)localStorage.removeItem(key);
+        else localStorage.setItem(key,JSON.stringify({limit:budget.limit,amounts:allAmounts}));
+      }catch{warning.hidden=false;}
+      render(selection);
+    }
+  }
+  function preview(part,amount,slot=part.type){
+    return previewAmount(selection,slot,part.id,amount,budget);
   }
   function applyAmount(id,amount){
     if(amount===null)budget.amounts.delete(id);
     else budget.amounts.set(id,amount);
     save();
+    syncAmountInputs(id,null);
   }
-  return {render,compare,preview,applyAmount,amountFor:id=>budget.amounts.get(id)??null};
+  return {render,compare,preview,applyAmount,hydrate,get hasPendingStored(){return pendingAmounts.length>0;},amountFor:id=>budget.amounts.get(id)??null};
 }
 
 function setupEnergy(products){

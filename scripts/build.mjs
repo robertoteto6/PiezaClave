@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
-const [template,css,js]=await Promise.all([
+const [rawTemplate,css,js]=await Promise.all([
   read('public/index.html'),read('public/style.css'),
   build({entryPoints:[fileURLToPath(new URL('public/app.js',root))],bundle:true,write:false,format:'iife',minify:true,target:'es2022',
     plugins:[{name:'precios-solo-en-la-web',setup(builder){
@@ -13,6 +13,7 @@ const [template,css,js]=await Promise.all([
       builder.onLoad({filter:/[/\\]public[/\\]real-image-data\.js$/},()=>({contents:'export const realImages=Object.freeze({});',loader:'js'}));
     }}]})
 ]);
+const template=rawTemplate.replace(/\r\n/g,'\n');
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.
 let portableCss=css;
 for(const [file,mime] of [['logo-fondo.svg','image/svg+xml'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){

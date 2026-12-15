@@ -15,7 +15,7 @@ test.beforeEach(async ({page})=>{
   // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas.
   await page.route(/^https:\/\/(www\.googletagmanager\.com|pagead2\.googlesyndication\.com)\//,route=>route.abort());
 });
-test('el catálogo no depende de módulos sin versión que podrían seguir en caché',async ({page})=>{
+test('el catálogo y los benchmarks cargan de forma diferida con módulos versionados',async ({page})=>{
   const requested=[];
   await page.route(/\.js(?:\?[^#]*)?$/,route=>{
     const resource=new URL(route.request().url());
@@ -24,14 +24,30 @@ test('el catálogo no depende de módulos sin versión que podrían seguir en ca
     requested.push({path:resource.pathname,revision});
     return revision?route.continue():route.abort();
   });
-  await page.goto(url+'/#real-builder');
-  await expect(page.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
+  await page.goto(url+'/');
+  await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
   const app=new URL(await page.locator('script[type=module]').getAttribute('src'),url);
-  const revisions=new Set(requested.map(entry=>entry.revision));
-  expect(revisions).toEqual(new Set([app.searchParams.get('v')]));
-  for(const data of ['cpu','gpu','platform','enclosure']){
-    expect(requested.some(entry=>entry.path==='/real-'+data+'-data.js')).toBe(true);
+  const version=app.searchParams.get('v');
+  const hasPath=path=>requested.some(entry=>entry.path===path);
+  expect(new Set(requested.map(entry=>entry.revision))).toEqual(new Set([version]));
+  for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-platform-data.js','/real-enclosure-data.js','/real-image-data.js','/gaming.js','/gaming-data.js','/gaming-campaigns.js','/cpu-gaming.js']){
+    expect(hasPath(path)).toBe(false);
   }
+  await page.locator('a[href="#catalogo-real"]').first().click();
+  await expect(page.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
+  for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-platform-data.js','/real-enclosure-data.js','/real-image-data.js']){
+    expect(hasPath(path)).toBe(true);
+  }
+  expect(hasPath('/cpu-gaming.js')).toBe(false);
+  await page.locator('#gaming > summary').click();
+  await expect(page.locator('#gaming')).toHaveAttribute('open','');
+  await page.locator('#cpu-mode').click();
+  await expect(page.locator('#cpu-controls')).toBeVisible();
+  await expect(page.locator('#game-answer')).toContainText('FPS');
+  for(const path of ['/gaming.js','/gaming-data.js','/gaming-campaigns.js','/cpu-gaming.js']){
+    expect(hasPath(path)).toBe(true);
+  }
+  expect(new Set(requested.map(entry=>entry.revision))).toEqual(new Set([version]));
 });
 
 test('el contador une intervalo y total y se actualiza al navegar o buscar',async ({page})=>{
@@ -242,7 +258,7 @@ test('los filtros activos muestran nombre, valor y contador sin alterar el monta
 test('el filtro único de compatibilidad deja más espacio a las fichas móviles',async ({page,isMobile})=>{
   test.skip(!isMobile,'Comprobación de espacio en móvil');
   await page.goto(url+'/#real-builder');
-  const models=page.locator('.real-slot-model');
+  const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
   await page.locator('#real-slot-gpu').tap();
   const panel=page.locator('#real-active-filters');
@@ -270,7 +286,7 @@ test('navegar entre piezas o volver al catálogo con un toque no activa el tecla
   test.skip(!isMobile,'Comprobación de entrada táctil');
   await page.goto(url+'/#real-builder');
   const search=page.locator('#real-search'), label=page.locator('#real-search-visible-label');
-  const models=page.locator('.real-slot-model');
+  const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
   await search.fill('MZ-V9P2T0BW');
   await expect(page.locator('#real-parts article')).toHaveCount(1);
@@ -301,16 +317,17 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
   const grid=page.locator('#real-parts');
   const badge=grid.locator('.real-card-category').first();
   const model=grid.locator('article h3').first();
-  const reference=grid.locator('.real-card-reference').first();
+  const specs=grid.locator('.real-card-specs').first();
   const cards=grid.locator('article');
-  const models=page.locator('.real-slot-model');
+  const models=page.locator('#real-build-slots .real-slot-model');
   const selected=await models.allTextContents();
   expect(await badge.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
   await page.locator('#real-slot-gpu').tap();
   await expect(page.locator('#real-replace-title')).toContainText(/gráfica/i);
   await expect(badge).toHaveText('Tarjeta gráfica');
   expect(await badge.evaluate(el=>el.offsetWidth)).toBe(1);
-  await expect(reference).toBeVisible();
+  await expect(specs).toBeVisible();
+  await expect(cards.first()).toHaveAttribute('data-reference',/\S/);
   await expect(model).toBeVisible();
   await expect(cards.first().locator('.real-candidate-badge')).toBeVisible();
   await expect(cards.first().getByRole('button',{name:/Elegir /})).toBeVisible();
@@ -325,7 +342,8 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
   const card=page.locator('#real-parts article').first();
   await expect(card.locator('.real-card-category')).toHaveText('Tarjeta gráfica');
-  await expect(card.locator('.real-card-reference')).toContainText('DUAL-RTX5070-O12G');
+  await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
+  await expect(card.locator('h3')).toContainText('ASUS Dual GeForce RTX 5070');
   await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
   await expect(card.getByRole('button',{name:/Elegir ASUS Dual GeForce RTX 5070/})).toHaveAttribute('aria-pressed','true');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -334,10 +352,10 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
     const actions=el.querySelector('.real-card-actions').getBoundingClientRect();
     const compare=el.querySelector('.real-compare-toggle').getBoundingClientRect();
     const badge=el.querySelector('.real-candidate-badge').getBoundingClientRect();
-    const detail=el.querySelector('p').getBoundingClientRect();
+    const detail=el.querySelector('.real-card-specs').getBoundingClientRect();
     return Math.abs(choose.width-actions.width)<1&&choose.bottom<=compare.top&&badge.bottom<=detail.top&&
       document.documentElement.scrollWidth<=innerWidth&&
-      [...el.querySelectorAll('button,a')].every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
+      [...el.querySelectorAll('button,a')].filter(c=>c.checkVisibility()).every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1);
   })).toBe(true);
   const choose=card.locator('.real-select'), compare=card.locator('.real-compare-toggle');
   const pricing=card.locator('.real-price-action'), source=card.locator('.real-card-evidence a');
@@ -346,7 +364,7 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   await expect(status).toHaveText('Sin precio verificado');
   expect((await status.boundingBox()).y).toBeGreaterThan(actions.y+actions.height);
   await choose.focus();
-  for(const control of [compare,pricing,source]){
+  for(const control of [compare,pricing,card.locator('.real-amazon-action'),source]){
     await page.keyboard.press('Tab');
     await expect(control).toBeFocused();
   }
@@ -356,7 +374,7 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
   for(const width of [320,390]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
-    const before=await page.locator('.real-slot-model').allTextContents();
+    const before=await page.locator('#real-build-slots .real-slot-model').allTextContents();
     await page.locator('#real-slot-gpu').press('Enter');
     await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
     const card=page.locator('#real-parts article').first();
@@ -382,7 +400,7 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(price).toBeFocused();
-    expect(await page.locator('.real-slot-model').allTextContents()).toEqual(before);
+    expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(before);
   }
 });
 
@@ -1028,7 +1046,7 @@ test('el toque abre dos fichas sin enfocar un campo de texto',async ({page,isMob
   await page.goto(url+'/#real-builder');
   const gpu=page.locator('#real-slot-gpu');
   const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
-  const models=page.locator('.real-slot-model');
+  const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
   await gpu.tap();
   await expect(page.locator('#real-search-visible-label')).toBeFocused();
@@ -1566,7 +1584,7 @@ test('la revisión compacta presenta cada aviso encima de sus acciones sin recor
   await expect(checks.locator('.real-check-icon')).toHaveText('!');
   await expect(checks.locator('.real-check-icon')).toHaveAttribute('aria-hidden','true');
   await expect(checks.locator('.real-check-count')).toHaveCount(0);
-  await expect(page.locator('.real-slot-model')).toHaveCount(8);
+  await expect(page.locator('#real-build-slots .real-slot-model')).toHaveCount(8);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await checks.evaluate(el=>{
     const row=(selector,actions)=>{
@@ -1602,7 +1620,7 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await expect(catalog.getByRole('button',{name:'Torre con 16 GB',exact:true})).toHaveAttribute('aria-pressed','true');
   await catalog.getByText('Exportar o compartir',{exact:true}).click();
   const download=page.waitForEvent('download');
-  await catalog.getByRole('button',{name:'Descargar lista de piezas'}).click();
+  await catalog.getByRole('button',{name:'Descargar lista (.txt)'}).click();
   const file=await download;
   expect(file.suggestedFilename()).toBe('PiezaClave-componentes-reales.txt');
   const list=await readFile(await file.path(),'utf8');
@@ -3599,10 +3617,10 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   await expect(back).toBeVisible();
   await expect(back).toHaveText('Mis montajes');
   await expect(diff.getByText('No cambia tu montaje.',{exact:true})).toBeVisible();
-  const before=await catalog.locator('.real-slot-model').allTextContents();
+  const before=await catalog.locator('#real-build-slots .real-slot-model').allTextContents();
   expect(before).toHaveLength(8);
   await back.press('Enter');
-  expect(await catalog.locator('.real-slot-model').allTextContents()).toEqual(before);
+  expect(await catalog.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(before);
   await expect(entry).toBeFocused();
   await expect.poll(()=>entry.evaluate(el=>{
     const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
@@ -4435,7 +4453,7 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   expect(copied).toContain('BIOS P5.30');
   expect(copied).toContain('u=695');
   const event=page.waitForEvent('download');
-  await catalog.getByRole('button',{name:'Descargar lista de piezas'}).click();
+  await catalog.getByRole('button',{name:'Descargar lista (.txt)'}).click();
   expect(await readFile(await (await event).path(),'utf8')).toBe(copied);
   await page.evaluate(()=>{window.__blockListCopy=true;});
   await copy.click();
@@ -4916,7 +4934,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   await expect(catalog.locator('#real-builder-health')).toHaveText('Sin conflictos detectados');
   await catalog.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
   const download=page.waitForEvent('download');
-  await catalog.getByRole('button',{name:'Descargar lista de piezas',exact:true}).press('Enter');
+  await catalog.getByRole('button',{name:'Descargar lista (.txt)',exact:true}).press('Enter');
   const file=await download;
   const contents=await readFile(await file.path(),'utf8');
   expect(contents).toContain('100-100001015BOX');
@@ -4963,7 +4981,7 @@ for(const width of [320,390,1440])test(`formato y acciones de exportación se di
   const output=page.locator('#real-output');
   await expect(output.locator('summary')).toBeFocused();
   const options=[
-    ['Lista de piezas','.txt',['#real-list-copy','#real-download']],
+    ['Lista de piezas','.txt / .md',['#real-list-copy','#real-markdown-copy','#real-download','#real-print']],
     ['Archivo del montaje','.json',['#real-file-download','#real-file-choose']],
     ['Enlace al configurador','URL',['#real-build-copy']]
   ];
@@ -5156,10 +5174,10 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     await expect(search).toBeFocused();
     await search.fill('DUAL-RTX5070-O12G');
     const card=page.locator('#real-parts article').filter({has:page.getByRole('heading',{name:'ASUS Dual GeForce RTX 5070 12 GB OC',exact:true})});
-    const category=card.locator('.real-card-category'), reference=card.locator('.real-card-reference');
+    const category=card.locator('.real-card-category');
     await expect(category).toHaveText('Tarjeta gráfica');
     expect(await category.evaluate(el=>el.offsetWidth)).toBe(1);
-    await expect(reference).toContainText('DUAL-RTX5070-O12G');
+    await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
     expect((await card.getByRole('button',{name:/Elegir ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -5295,6 +5313,8 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
+  await page.locator('#real-search').focus();
+  await expect(page.locator('#real-coverage')).toBeVisible();
   const tray=page.getByRole('group',{name:'Comparar fichas',exact:true});
   const status=tray.getByRole('status');
   const jump=tray.getByRole('button',{name:'Ver comparación',exact:true});
@@ -5686,6 +5706,8 @@ for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1440,100,tru
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
+    await page.locator('#real-search').focus();
+    await expect(page.locator('#real-coverage')).toBeVisible();
     const toggle=page.locator('#real-summary-title');
     await toggle.press('Enter');
     const row=page.locator('#real-summary .real-summary-row').first();
@@ -5921,6 +5943,8 @@ for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,fal
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
+    await page.locator('#real-search').focus();
+    await expect(page.locator('#real-coverage')).toBeVisible();
     const pieces=page.locator('#real-build-slots .real-slot-model');
     const before=await pieces.allTextContents();
     await page.locator('#real-slot-gpu').press('Enter');
@@ -5950,7 +5974,7 @@ for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,fal
 test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',async ({page})=>{
   await page.route('https://**',route=>route.abort());
   await page.goto(url);
-  const start=page.locator('#start-empty'), slots=page.locator('.real-slot-model');
+  const start=page.locator('#start-empty'), slots=page.locator('#real-build-slots .real-slot-model');
   const original=await slots.allTextContents();
   await start.click();
   await page.keyboard.press('Escape');
@@ -6321,4 +6345,17 @@ test('amplía la foto bajo demanda y conserva la vista previa si falla el origin
   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await dialog.getByRole('button',{name:'Cerrar'}).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('compatibilidad avanzada en montajes compartidos y al recargar',async ({page})=>{
+  const build={...realPresets.am4,board:'msi-b450-tomahawk-max',case:'nzxt-h5-flow-2024-black'};
+  await page.goto(catalogBuildUrl(build,url));
+  await page.locator('#real-shared-load').click();
+  const checks=page.locator('#real-checks');
+  await expect(checks).toContainText('SATA5 y SATA6');
+  await expect(checks).toContainText('no tiene conector interno USB-C frontal');
+  await page.goto(url);
+  await expect(checks).toContainText('SATA5 y SATA6');
+  await expect(checks).toContainText('no tiene conector interno USB-C frontal');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

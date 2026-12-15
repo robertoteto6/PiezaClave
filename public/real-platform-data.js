@@ -4,7 +4,7 @@ const part=(id,type,brand,model,reference,source,spec,summary,year,browseOnly=fa
   ...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})
 });
 const board=(id,brand,model,source,socket,memory,form,sizes,year,only=false,platform,sataPorts,sataM2Sizes,dimmSlots,extra={})=>part(
-  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots}),...(extra.wifi?{wifi:extra.wifi}:{}),...(extra.nvmeSlots===undefined?{}:{nvmeSlots:extra.nvmeSlots})},
+  id,'board',brand,model,model,source,{socket,memory,form,storage:sizes.map(size=>'NVMe '+size),...(platform?{platform}:{}),...(sataPorts===undefined?{}:{sataPorts}),...(sataM2Sizes===undefined?{}:{sataM2Sizes}),...(dimmSlots===undefined?{}:{dimmSlots}),...(extra.maxRamGb?{maxRamGb:extra.maxRamGb}:{}),...(extra.wifi?{wifi:extra.wifi}:{}),...(extra.nvmeSlots===undefined?{}:{nvmeSlots:extra.nvmeSlots})},
   socket+' · '+memory+' · '+form+' · M.2 NVMe '+sizes.join('/')+(sataPorts===undefined?'':' · '+sataPorts+' puertos SATA')+(sataM2Sizes?.length?' · M.2 SATA '+sataM2Sizes.join('/') :''),year,only,extra
 );
 const miniItxAm5=(id,brand,model,source,nvmeLinks,wifi,extra={})=>part(
@@ -313,8 +313,8 @@ export const boardCpuEvidence={
 };
 export default [
   // Placas antiguas LGA1151: las familias del chipset se guardan por separado.
-  board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200',6,[2242,2260,2280,22110],4,{wifi:'Sin Wi-Fi integrado',nvmeSlots:2,ean:'4712900572018'}),
-  board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4,{ean:'4719072594152',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
+  board('asus-z270f','ASUS','ROG STRIX Z270F GAMING','https://rog.asus.com/motherboards/rog-strix/rog-strix-z270f-gaming-model/spec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-100-200',6,[2242,2260,2280,22110],4,{maxRamGb:64,wifi:'Sin Wi-Fi integrado',nvmeSlots:2,ean:'4712900572018'}),
+  board('msi-z390-a-pro','MSI','Z390-A PRO',msi('Z390-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4,{maxRamGb:128,ean:'4719072594152',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
   board('asrock-b450m-pro4','ASRock','B450M Pro4',asrock('B450M Pro4'),'AM4','DDR4','mATX',[2242,2260,2280],2018,false,undefined,4,[2230,2242,2260,2280],4,{ean:'4717677336276',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
   board('asrock-b550m-pro4','ASRock','B550M Pro4',asrock('B550M Pro4'),'AM4','DDR4','mATX',[2280],2020,false,undefined,6,[2280],4,{ean:'4710483931598',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
   board('asrock-b650m-pro-rs','ASRock','B650M Pro RS',asrock('B650M Pro RS'),'AM5','DDR5','mATX',[2260,2280],2023,undefined,undefined,4,[],4,{ean:'4710483943096',wifi:'Sin Wi-Fi integrado',nvmeSlots:3}),
@@ -336,8 +336,8 @@ export default [
   board('msi-b860-tomahawk-wifi','MSI','MAG B860 TOMAHAWK WIFI',msi('MAG-B860-TOMAHAWK-WIFI'),'LGA1851','DDR5','ATX',[2242,2260,2280,22110],2025,false,undefined,4,[],4,{ean:'4711377279642',wifi:'Wi-Fi 7',nvmeSlots:3}),
 
   // Segunda tanda: más plataformas DDR4 históricas, AM5 y LGA1851.
-  board('asus-prime-z370-a','ASUS','PRIME Z370-A','https://www.asus.com/es/motherboards-components/motherboards/prime/prime-z370-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-300',6,[2242,2260,2280],4,{ean:'889349843376',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
-  board('asrock-b365m-pro4','ASRock','B365M Pro4','https://download.asrock.com/Manual/B365M%20Pro4.pdf#page=8','LGA1151','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-300',6,[2242,2260,2280,22110],4,{ean:'4717677338027',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
+  board('asus-prime-z370-a','ASUS','PRIME Z370-A','https://www.asus.com/es/motherboards-components/motherboards/prime/prime-z370-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280],2017,false,'intel-300',6,[2242,2260,2280],4,{maxRamGb:64,ean:'889349843376',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
+  board('asrock-b365m-pro4','ASRock','B365M Pro4','https://download.asrock.com/Manual/B365M%20Pro4.pdf#page=8','LGA1151','DDR4','mATX',[2242,2260,2280],undefined,false,'intel-300',6,[2242,2260,2280,22110],4,{maxRamGb:64,ean:'4717677338027',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
   board('gigabyte-ga-ab350-gaming-3','Gigabyte','GA-AB350-Gaming 3 (rev. 1.x)',giga('GA-AB350-Gaming-3-rev-1x'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,6,[2242,2260,2280,22110],4,{ean:'4719331801281',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
   board('msi-x370-gaming-pro-carbon','MSI','X370 GAMING PRO CARBON',msi('X370-GAMING-PRO-CARBON'),'AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,6,[2242,2260,2280,22110],4,{ean:'824142143650',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
   board('asrock-ab350-pro4','ASRock','AB350 Pro4',asrock('AB350 Pro4'),'AM4','DDR4','ATX',[2242,2260,2280],2017,false,undefined,6,[2230,2242,2260,2280,22110],4,{ean:'4717677333169',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
@@ -360,7 +360,6 @@ export default [
   miniItxAm5("gigabyte-b650i-ax-r11","Gigabyte","B650I AX (rev. 1.1)","https://www.gigabyte.com/Motherboard/B650I-AX-rev-11/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E",{ean:'4719331859190'}),
   miniItxAm5("gigabyte-b650i-ax-r12","Gigabyte","B650I AX (rev. 1.2)","https://www.gigabyte.com/es/Motherboard/B650I-AX-rev-12/sp",["PCIe 4.0 ×4/×2"],"Wi-Fi 6E",{ean:'4719331859190'}),
   board('asus-rog-strix-b650e-i-gaming-wifi','ASUS','ROG STRIX B650E-I GAMING WIFI',rog('b650e-i-gaming-wifi'),'AM5','DDR5','Mini-ITX',[2242,2260,2280],undefined,false,undefined,2,[],2,{ean:'4711081957881',wifi:'Wi-Fi 6E',nvmeSlots:2}),
-  board('msi-mpg-b650i-edge-wifi','MSI','MPG B650I EDGE WIFI',msi('MPG-B650I-EDGE-WIFI'),'AM5','DDR5','Mini-ITX',[2260,2280],2022,false,undefined,4,[],2,{ean:'4711377010146',wifi:'Wi-Fi 6E',nvmeSlots:2}),
   board('asrock-b650e-pg-itx-wifi','ASRock','B650E PG-ITX WiFi','https://pg.asrock.com/MB/AMD/B650E%20PG-ITX%20WiFi/index.es.asp','AM5','DDR5','Mini-ITX',[2280],2022,false,undefined,2,[],2,{ean:'4710483941078',wifi:'Wi-Fi 6E',nvmeSlots:2}),
   // Esta placa AM4 usa orificios Intel LGA115X para el disipador: no aplicar la regla AM4 genérica.
   part('asrock-x570-phantom-gaming-itx-tb3','board','ASRock','X570 Phantom Gaming-ITX/TB3','X570 Phantom Gaming-ITX/TB3',
@@ -840,10 +839,10 @@ board('msi-pro-h810m-b','MSI','PRO H810M-B',msi('PRO-H810M-B'),'LGA1851','DDR5',
 board('asus-prime-a320m-k','ASUS','PRIME A320M-K','https://www.asus.com/hk-en/motherboards-components/motherboards/prime/prime-a320m-k/techspec/','AM4','DDR4','mATX',[2242,2260,2280],2017,false,undefined,4,[2242,2260,2280],2,{ean:'4712900672060',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
 board('gigabyte-h410m-s2h-r1x','Gigabyte','H410M S2H (rev. 1.x)',giga('H410M-S2H-rev-1x'),'LGA1200','DDR4','mATX',[2242,2260,2280],2020,false,'intel-10-only',4,[2242,2260,2280],2,{wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
 board('msi-b460m-a-pro','MSI','B460M-A PRO',msi('B460M-A-PRO'),'LGA1200','DDR4','mATX',[2242,2260,2280],2020,false,'intel-10-only',6,[2242,2260,2280],2,{wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
-board('asus-prime-z270-a','ASUS','PRIME Z270-A','https://www.asus.com/hk-en/motherboards-components/motherboards/prime/prime-z270-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-100-200',6,[2242,2260,2280,22110],4,{ean:'4712900578850',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
-board('msi-z370-a-pro','MSI','Z370-A PRO',msi('Z370-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-300',6,[2242,2260,2280,22110],4,{wifi:'Sin Wi-Fi integrado',nvmeSlots:1,ean:'4719072540395'}),
-board('gigabyte-z390-ud-r10','Gigabyte','Z390 UD (rev. 1.0)','https://www.aorus.com/Motherboards/Z390-UD-rev-10/specification','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4,{ean:'4719331804411',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
-board('asus-prime-b365m-a','ASUS','PRIME B365M-A','https://www.asus.com/me-en/motherboards-components/motherboards/prime/prime-b365m-a/techspec/','LGA1151','DDR4','mATX',[2242,2260,2280],2019,false,'intel-300',6,[2242,2260,2280],4,{ean:'192876239032',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
+board('asus-prime-z270-a','ASUS','PRIME Z270-A','https://www.asus.com/hk-en/motherboards-components/motherboards/prime/prime-z270-a/techspec/','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-100-200',6,[2242,2260,2280,22110],4,{maxRamGb:64,ean:'4712900578850',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
+board('msi-z370-a-pro','MSI','Z370-A PRO',msi('Z370-A-PRO'),'LGA1151','DDR4','ATX',[2242,2260,2280,22110],2017,false,'intel-300',6,[2242,2260,2280,22110],4,{maxRamGb:64,wifi:'Sin Wi-Fi integrado',nvmeSlots:1,ean:'4719072540395'}),
+board('gigabyte-z390-ud-r10','Gigabyte','Z390 UD (rev. 1.0)','https://www.aorus.com/Motherboards/Z390-UD-rev-10/specification','LGA1151','DDR4','ATX',[2242,2260,2280,22110],2018,false,'intel-300',6,[2242,2260,2280,22110],4,{maxRamGb:128,ean:'4719331804411',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
+board('asus-prime-b365m-a','ASUS','PRIME B365M-A','https://www.asus.com/me-en/motherboards-components/motherboards/prime/prime-b365m-a/techspec/','LGA1151','DDR4','mATX',[2242,2260,2280],2019,false,'intel-300',6,[2242,2260,2280],4,{maxRamGb:64,ean:'192876239032',wifi:'Sin Wi-Fi integrado',nvmeSlots:2}),
 board('asus-prime-x370-pro','ASUS','PRIME X370-PRO','https://edgeup.asus.com/2017/ryzen-am4-motherboard-guide/4/','AM4','DDR4','ATX',[2242,2260,2280,22110],2017,false,undefined,8,[2242,2260,2280,22110],4,{ean:'889349665367',wifi:'Sin Wi-Fi integrado',nvmeSlots:1}),
   // Vigesimoséptima tanda: H810M GAMING WIFI6E y PRIME B350-PLUS (semillas), PRIME X470-PRO, Z490 GAMING PLUS, PRO Z690-A WIFI DDR4, MAG H670 TOMAHAWK WIFI DDR4, PRIME H770-PLUS, PRIME H510M-E y B840M DS3H (revisión 2026-12-10).
 board('msi-h810m-gaming-wifi6e','MSI','H810M GAMING WIFI6E',msi('H810M-GAMING-WIFI6E'),'LGA1851','DDR5','mATX',[2260,2280],2025,false,undefined,4,[],2,{wifi:'Wi-Fi 6E',nvmeSlots:1}),
@@ -2051,3 +2050,44 @@ ssd('gigabyte-aorus-gen4-7300-1tb','Gigabyte','AORUS Gen4 7300 1 TB','AG4731TB N
   ssd('gigabyte-aorus-gen4-7000s-prem-1tb','Gigabyte','AORUS Gen4 7000s Prem. 1 TB','GP-AG70S1TB-P','https://www.aorus.com/SSD/AORUS-Gen4-7000s-Prem-SSD-1TB/specification','1 TB','4.0',2021,true),
   ssd('gigabyte-aorus-gen4-7000s-prem-2tb','Gigabyte','AORUS Gen4 7000s Prem. 2 TB','GP-AG70S2TB-P','https://www.aorus.com/SSD/AORUS-Gen4-7000s-Prem-SSD-2TB/specification','2 TB','4.0',2021,true),
 ];
+// Valores de las fichas oficiales de cada referencia. Cero indica ausencia documentada.
+export const connectionSpecs={
+  'asrock-b850-steel-legend-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-b450-tomahawk-max':{frontUsbC:0,maxRamGb:128,maxRamBios:'ComboPI 1.0.0.3'},
+  'msi-b550-tomahawk-wifi':{frontUsbC:5,maxRamGb:128},
+  'msi-b650-gaming-plus-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-b650-tomahawk-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-b650m-gaming-plus-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-b860-tomahawk-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-h410m-a-pro':{frontUsbC:0,maxRamGb:64},
+  'msi-mag-b650m-mortar-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-mag-b850-tomahawk-max-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-mag-b850m-mortar-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-mag-b860m-mortar-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-mag-x870-tomahawk-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-mag-z890-tomahawk-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-mpg-b650-carbon-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-mpg-b760i-edge-wifi':{frontUsbC:10,maxRamGb:128},
+  'msi-mpg-b760i-edge-wifi-ddr4':{frontUsbC:10,maxRamGb:64},
+  'msi-mpg-b850-edge-ti-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-mpg-b850i-edge-ti-wifi':{frontUsbC:10,maxRamGb:128},
+  'msi-mpg-x870e-carbon-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-mpg-z890-carbon-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-mpg-z890-edge-ti-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-pro-b760m-a-wifi-ddr4':{frontUsbC:5,maxRamGb:128},
+  'msi-pro-b760m-p-ddr4':{frontUsbC:0,maxRamGb:128},
+  'msi-pro-b850-p-wifi':{frontUsbC:5,maxRamGb:256},
+  'msi-pro-b850m-a-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-pro-b860-p-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-pro-x870-p-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-pro-z790-p-wifi':{frontUsbC:10,maxRamGb:256},
+  'msi-pro-z890-a-wifi':{frontUsbC:20,maxRamGb:256},
+  'msi-x370-gaming-pro-carbon':{frontUsbC:0,maxRamGb:128,maxRamBios:'ComboPI 1.0.0.3'},
+  'msi-z390-a-pro':{frontUsbC:0},
+  'msi-z790-a-wifi-ddr5':{frontUsbC:10,maxRamGb:256},
+};
+export const sharedSlots={
+  'msi-b450-tomahawk-max':{sataM2Sizes:[2242,2260,2280,22110],sataPorts:6,sataM2DisabledPort:'SATA5 y SATA6',nvmeDisabledPorts:'SATA5 y SATA6'},
+  'msi-z390-a-pro':{sataM2Sizes:[2242,2260,2280,22110],sataPorts:6,sataM2DisabledPort:'SATA2'},
+  'msi-x370-gaming-pro-carbon':{sataM2Sizes:[2242,2260,2280,22110],sataM2DisabledPort:'SATA3',sharedSlot:'M2_2',sharedNvme:['NVMe 2242','NVMe 2260','NVMe 2280'],nvmeDisabledPorts:'PCI_E6'}
+};

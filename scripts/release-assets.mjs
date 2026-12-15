@@ -15,7 +15,7 @@ for(const file of files){
     ? before.replace(/((?:href|src)="\/(?:style\.css|app\.js))(?:\?v=[0-9.]+)?"/g,'$1?v='+release+'"')
         .replace(/(<link rel="modulepreload" href="\/[a-z][a-z0-9-]*\.js)(?:\?v=[0-9.]+)?(")/g,'$1?v='+release+'$2')
         .replace(/(<footer>[^\n]*<span>)v[0-9.]+ ·/,'$1v'+release+' ·')
-    : before.replace(/(\bfrom\s+['"]\.\/[a-z][a-z0-9-]*\.js)(?:\?v=[0-9.]+)?(['"])/g,'$1?v='+release+'$2');
+    : before.replace(/((?:\bfrom\s+|\bimport\s*\(\s*)['"]\.\/[a-z][a-z0-9-]*\.js)(?:\?v=[0-9.]+)?(['"])/g,'$1?v='+release+'$2');
   if(after!==before)await writeFile(new URL(path,root),after);
 }
 execFileSync(process.execPath,['scripts/component-pages.mjs','--write'],{cwd:root});

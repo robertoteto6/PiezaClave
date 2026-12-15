@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partEditorialLinks, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -311,6 +311,43 @@ test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres
     } else {
       assert.ok((title + ' | PiezaClave').length > 60, 'sin sufijo solo si no cabía: ' + title);
     }
+  }
+});
+
+test('la ficha enlaza a benchmarks y a las guías donde forma parte del montaje', async () => {
+  const {guidePath} = await import('../scripts/generate-static.mjs');
+  const cpu = realProducts.find((part) => part.id === 'ryzen-7600');
+  const cpuHtml = partPage(cpu, '3.11');
+  assert.ok(cpuHtml.includes('<h2>Guías y benchmarks</h2>'));
+  assert.ok(cpuHtml.includes('href="/?benchmarks=cpu#gaming"'), 'benchmarks CPU');
+  const cpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === cpu.id));
+  assert.ok(cpuGuides.length > 0, 'CPU en al menos una guía');
+  for (const guide of cpuGuides) assert.ok(cpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
+
+  const gpu = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
+  const gpuHtml = partPage(gpu, '3.11');
+  assert.ok(gpuHtml.includes('href="/#gaming"'), 'benchmarks GPU');
+  const gpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === gpu.id));
+  assert.ok(gpuGuides.length > 0, 'GPU en al menos una guía');
+  for (const guide of gpuGuides) assert.ok(gpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
+
+  const repeated = realProducts.find((part) => part.type !== 'cpu' && part.type !== 'gpu'
+    && budgetGuides.filter((guide) => guide.parts.some(([id]) => id === part.id)).length > 1);
+  assert.ok(repeated, 'pieza repetida en varias guías');
+  const expectedGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === repeated.id)).map((guide) => guidePath(guide));
+  assert.deepEqual(partEditorialLinks(repeated).map(([href]) => href), expectedGuides);
+
+  const plain = realProducts.find((part) => part.type === 'case'
+    && !budgetGuides.some((guide) => guide.parts.some(([id]) => id === part.id)));
+  assert.ok(plain, 'caja fuera de guías');
+  assert.deepEqual(partEditorialLinks(plain), []);
+  assert.ok(!partPage(plain, '3.11').includes('<h2>Guías y benchmarks</h2>'));
+
+  for (const part of realProducts) {
+    const links = partEditorialLinks(part);
+    if (part.type === 'cpu') assert.ok(links.some(([href]) => href === '/?benchmarks=cpu#gaming'), part.id);
+    if (part.type === 'gpu') assert.ok(links.some(([href]) => href === '/#gaming'), part.id);
+    for (const [href] of links) assert.ok(!href.startsWith('/comparativas'), part.id + ' ' + href);
   }
 });
 

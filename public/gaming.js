@@ -1,7 +1,10 @@
-import {realProducts,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.24';
+// La fachada completa a propósito: los montajes de prueba usan piezas de todos
+// los bloques diferidos. No cambiar a real-catalog-core sin cargar antes cada
+// bloque que usen platforms/makeBuild.
+import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.25';
 
-import {games} from './gaming-data.js?v=3.24';
-import {campaigns} from './gaming-campaigns.js?v=3.24';
+import {games} from './gaming-data.js?v=3.25';
+import {campaigns} from './gaming-campaigns.js?v=3.25';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 
@@ -36,7 +39,7 @@ const cards={
   'RTX 4090':'asus-tuf-4090-o24g','RTX 5060':'asus-5060-dual-oc','RTX 5060 Ti 16 GB':'pny-5060ti-verto-dual-16',
   'RTX 5070':'asus-5070-dual-oc','RTX 5070 Ti':'msi-5070ti-ventus-oc','RTX 5080':'msi-5080-gaming-trio-oc'
 };
-const parts=new Map(realProducts.map(p=>[p.id,p]));
+const parts=realById;
 const sources=['corsair-rm750e-2025','corsair-rm850x-2024','corsair-rm1000x-2024'];
 
 export const cpuSocket=id=>parts.get(id)?.spec.socket;
@@ -54,7 +57,7 @@ export function makeBuild(cpu,model){
   const platform=platforms[cpuSocket(cpu)];
   if(!spec||!platform)return null;
   for(const psu of sources){
-    if(parts.get(psu).spec.watts<(spec.psuRecommended??spec.psuMin))continue;
+    if(!parts.get(psu)?.spec||parts.get(psu).spec.watts<(spec.psuRecommended??spec.psuMin))continue;
     const build={...realPresets.am5,...platform,cpu,gpu,psu,cooler:'noctua-nh-d15s'};
     const {issues,warnings}=realChecks(build);
     if(!issues.length&&!warnings.length)return {build,warnings};

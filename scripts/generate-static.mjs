@@ -260,6 +260,22 @@ export function partDisplayName(part, disambiguate = false) {
   return disambiguate ? `${partName(part)} (${part.reference})` : partName(part);
 }
 
+// Enlazado editorial desde la ficha: benchmarks documentados para CPU/GPU y
+// guías de montaje donde esta pieza forma parte del equipo recomendado. Da a
+// las fichas (la cola larga que posiciona) salida hacia el contenido que
+// convierte, sin depender de rutas aún no publicadas.
+export function partEditorialLinks(part) {
+  const links = [];
+  if (part.type === 'cpu') links.push(['/?benchmarks=cpu#gaming', 'Benchmarks de gaming de procesadores']);
+  if (part.type === 'gpu') links.push(['/#gaming', 'Benchmarks de gaming de tarjetas gráficas']);
+  for (const guide of budgetGuides) {
+    if (guide.parts.some(([id]) => id === part.id)) {
+      links.push([guidePath(guide), 'En la guía: PC gaming por ' + guide.budget]);
+    }
+  }
+  return links;
+}
+
 // Meta descripción de ficha construida para caber en 155 caracteres sin
 // truncar con «…»: nombre y referencia siempre; del resumen se añaden los
 // fragmentos completos (separados por «·») que quepan junto al cierre, y
@@ -353,6 +369,12 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
 ${valuePick ? `      <section class="static-editorial">
         <h2>Este modelo en la guía calidad precio</h2>
         <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. PiezaClave no publica precios ni disponibilidad: contrasta el precio del día entre vecinos antes de decidir.</p>
+      </section>
+` : ''}${partEditorialLinks(part).length ? `      <section class="static-related">
+        <h2>Guías y benchmarks</h2>
+        <ul class="static-list">
+${partEditorialLinks(part).map(([href, label]) => `          <li><a href="${esc(href)}">${esc(label)}</a></li>`).join('\n')}
+        </ul>
       </section>
 ` : ''}${related.length ? `      <section class="static-related">
         <h2>${relatedHeadingByType[part.type]}${related.every((rel) => rel.brand === part.brand) ? ` de ${esc(part.brand)}` : ''}</h2>

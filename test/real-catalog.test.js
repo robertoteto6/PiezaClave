@@ -1009,6 +1009,76 @@ test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamie
   assert.deepEqual(psus['Modularidad'],['Modular','No modular']);
 });
 
+test('la capacidad total de RAM se comprueba independientemente del número de ranuras',()=>{
+  const board='asus-z270f',ram='kingston-fury-128-3200';
+  const result=realChecks({board,ram},{includeIssueDetails:true});
+  assert.equal(result.issues.length,1);
+  assert.match(result.issues[0],/128 GB supera los 64 GB/);
+  assert.deepEqual(result.issueDetails[0].types,['ram','board']);
+  assert.deepEqual(realCandidateChecker({ram})(board).issues,result.issues);
+  assert.deepEqual(realChecks({board,ram:'kingston-fury-64-3200'}).issues,[]);
+  assert.deepEqual(realChecks({board:'msi-z390-a-pro',ram}).issues,[]);
+  assert.deepEqual(realChecks({board:realPresets.am4.board,ram}).issues,[]);
+  assert.equal(realChecks({board,ram:'kingston-fury-128-5600'}).issues.length,1);
+});
+
+test('la placa permite comprobar el anclaje antes de elegir CPU sin duplicar conflictos',()=>{
+  const {board,cpu}=realStarter,cooler='noctua-nh-l9i-17xx';
+  const result=realChecks({board,cooler},{includeIssueDetails:true});
+  assert.match(result.issues[0],/anclaje.*AM5/);
+  assert.deepEqual(result.issueDetails[0].types,['cooler','board']);
+  assert.deepEqual(realCandidateChecker({board})(cooler).issues,result.issues);
+  assert.deepEqual(realChecks({board,cooler,cpu}).issues,result.issues);
+  assert.deepEqual(realCandidateChecker({board,cooler})(cpu).issues,[]);
+  assert.deepEqual(realChecks({board,cooler:realStarter.cooler}).issues,[]);
+  assert.deepEqual(realChecks({cooler}).issues,[]);
+});
+
+test('USB-C frontal distingue ausencia, límite, datos pendientes y conexión sin limitación conocida',()=>{
+  const box='nzxt-h5-flow-2024-black';
+  const check=board=>realChecks({case:box,board},{includeWarningDetails:true});
+  const absent=check('msi-b450-tomahawk-max');
+  assert.deepEqual(absent.issues,[]);
+  assert.deepEqual(absent.warningDetails[0].types,['board','case']);
+  assert.match(absent.warnings[0],/no tiene conector interno/);
+  assert.match(check(realStarter.board).warnings[0],/20 Gbit.*10 Gbit/);
+  assert.match(check(realPresets.am4.board).warnings[0],/5 Gbit/);
+  assert.match(check('asus-z270f').warnings[0],/Confirma/);
+  assert.deepEqual(check('msi-mag-b850-tomahawk-max-wifi').warnings,[]);
+  assert.deepEqual(realChecks({board:realStarter.board,case:'corsair-4000d-airflow-black'}).warnings,[]);
+  assert.deepEqual(realCandidateChecker({board:realStarter.board})(box).warnings,check(realStarter.board).warnings);
+  const rows=new Map(realComparison(['msi-b450-tomahawk-max',realStarter.board,'asus-z270f']).rows);
+  assert.deepEqual(rows.get('Conector USB-C frontal'),['Sin conector','10 Gbit/s',null]);
+});
+
+test('la interfaz del SSD y la ranura determinan qué conexión queda inactiva',()=>{
+  const sata='western-digital-blue-sa510-m2-1tb',nvme=realStarter.ssd;
+  for(const [board,onSata,onNvme] of [
+    ['msi-b450-tomahawk-max',/SATA5 y SATA6/,/SATA5 y SATA6/],
+    ['msi-x370-gaming-pro-carbon',/M2_2.*SATA3/,/M2_2.*PCI_E6/],
+    ['msi-z390-a-pro',/SATA2/,null]
+  ]){
+    const check=ssd=>realChecks({board,ssd});
+    assert.deepEqual(check(sata).issues,[]);
+    assert.match(check(sata).warnings[0],onSata);
+    if(onNvme)assert.match(check(nvme).warnings[0],onNvme);
+    else assert.deepEqual(check(nvme).warnings,[]);
+    assert.doesNotMatch(check('western-digital-blue-sa510-1tb').warnings.join(' '),/desactiva/);
+  }
+});
+
+test('el aviso de BIOS para 128 GB se limita a las referencias y la capacidad documentadas',()=>{
+  const ram='kingston-fury-128-3200';
+  for(const board of ['msi-x370-gaming-pro-carbon','msi-b450-tomahawk-max']){
+    const result=realChecks({board,ram});
+    assert.deepEqual(result.issues,[]);
+    assert.match(result.warnings.join(' '),/128 GB.*ComboPI 1\.0\.0\.3/);
+    for(const kit of ['kingston-fury-64-3200','kingston-fury-128-5600'])
+      assert.doesNotMatch(realChecks({board,ram:kit}).warnings.join(' '),/ComboPI/);
+  }
+  assert.doesNotMatch(realChecks({board:'msi-z390-a-pro',ram}).warnings.join(' '),/ComboPI/);
+});
+
 test('ningún archivo de public/ tiene claves de objeto duplicadas',async()=>{
   const {build}=await import('esbuild');
   const {readdir}=await import('node:fs/promises');

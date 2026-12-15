@@ -168,6 +168,48 @@ test('la home precarga solo los módulos de datos de segundo nivel', async () =>
     'modulepreload = módulos de segundo nivel del grafo');
 });
 
+test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 310 KB', async () => {
+  const html = await read('public/index.html');
+  const heavyModules = [
+    'real-catalog.js',
+    'real-cpu-data.js',
+    'real-gpu-data.js',
+    'real-platform-data.js',
+    'real-enclosure-data.js',
+    'real-image-data.js',
+    'gaming.js',
+    'gaming-data.js',
+    'gaming-campaigns.js',
+    'cpu-gaming.js',
+  ];
+  const staticImportsOf = async (name) => {
+    const code = await read('public/' + name);
+    return {
+      code,
+      deps: [...code.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)].map((m) => m[1]),
+    };
+  };
+  const seen = new Set();
+  const queue = ['app.js'];
+  let totalBytes = 0;
+  while (queue.length) {
+    const name = queue.pop();
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const {code, deps} = await staticImportsOf(name);
+    totalBytes += Buffer.byteLength(code, 'utf8');
+    for (const dep of deps) {
+      if (!seen.has(dep)) queue.push(dep);
+    }
+  }
+  const preloaded = [...html.matchAll(/<link rel="modulepreload" href="\/([^"?]+)(?:\?[^"]*)?"/g)].map((m) => m[1]);
+  for (const mod of heavyModules) {
+    assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
+    assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
+  }
+  assert.ok(totalBytes < 310_000, 'grafo estático inicial < 310 KB (actual: ' + totalBytes + ' B)');
+});
+
 test('la exportación sin conexión no conserva resource hints', async () => {
   execFileSync(process.execPath, ['scripts/build.mjs'], {cwd: new URL('../', import.meta.url)});
   const html = await read('dist/PiezaClave.html');
