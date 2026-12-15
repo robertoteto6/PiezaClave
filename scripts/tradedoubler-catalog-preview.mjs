@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {readText} from '../lib/read-price-input.mjs';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
 import {planTradeDoublerCheckout,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
-import {summarizeTradeDoubler} from '../lib/tradedoubler-coverage.mjs';
+import {compareTradeDoublerBatches,summarizeTradeDoubler} from '../lib/tradedoubler-coverage.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
 const root=fileURLToPath(new URL('../local-data',import.meta.url));
@@ -54,27 +54,26 @@ async function main(){
     return;
   }
   if(store==='--report'){
-    const files=[publisherId,...args];
+    const argv=[publisherId,...args];
+    const strict=argv.at(-1)==='--require-stable';
+    const files=strict?argv.slice(0,-1):argv;
     const mark=files.indexOf('--previous');
     const inputs=mark<0?files:files.slice(0,mark);
     const previous=mark<0?[]:files.slice(mark+1);
-    if(inputs.length!==2||inputs.some(f=>!f)||(mark>=0&&previous.length!==2))throw Error('Uso: --report lote-pcbox.json lote-beep.json [--previous anterior-pcbox.json anterior-beep.json]');
+    if(inputs.length!==2||inputs.some(f=>!f)||(mark>=0&&previous.length!==2)||(strict&&mark<0)){
+      throw Error('Uso: --report lote-pcbox.json lote-beep.json [--previous anterior-pcbox.json anterior-beep.json [--require-stable]]');
+    }
     const batches=[];
     for(const file of inputs)batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
-    const result=summarizeTradeDoubler(batches,realProducts);
+    let result;
     if(previous.length){
       const older=[];
       for(const file of previous)older.push(safeJson(await readLocal(file,48*1024*1024),'El lote anterior'));
-      const baseline=summarizeTradeDoubler(older,realProducts);
-      result.drift=Object.fromEntries(Object.entries(result.stores).map(([name,value])=>{
-        const prior=baseline.stores[name];
-        const drops=(ratio,value,previous)=>previous>0&&value/previous<ratio;
-        return [name,{priorComplete:prior?.complete===true,complete:value.complete,
-          rowsDelta:prior?value.rowsRead-prior.rowsRead:null,
-          matchesDelta:prior?value.mappedProducts-prior.mappedProducts:null,
-          reviewRequired:!prior?.complete||!value.complete||drops(.9,value.rowsRead,prior.rowsRead)||drops(.8,value.mappedProducts,prior.mappedProducts)}];
-      }));
+      result=compareTradeDoublerBatches(batches,older,realProducts);
+    }else{
+      result=summarizeTradeDoubler(batches,realProducts);
     }
+    if(strict&&result.batchDecision==='retain-previous-for-review')process.exitCode=2;
     console.log(JSON.stringify(result,null,2));
     return;
   }

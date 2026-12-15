@@ -156,3 +156,13 @@ Se recuperan ocho procesadores y una placa **ya existentes**. Todas las equivale
 | ASUS TUF GAMING B850M-PLUS WIFI | [90MB1IY0-M0EAY0](https://estore.asus.com/es/90mb1iy0-m0eay0-tuf-gaming-b850m-plus-wifi.html) (no WIFI7 W ni II) |
 
 Reejecutados 51.681 registros: **264** fichas enlazadas (**263** PCBox, **259** Beep), **258** cruces preliminares, **228** totales idénticos, **1.629** candidatas de ficha, **125** candidatas de imagen (las nuevas siguen sin autorizarse) y **0** ofertas listas. Los descartes GTIN–MPN bajaron de 202/203 a 193/194. Las 522 observaciones que cumplen los requisitos del feed siguen sin comprobación individual de checkout.
+
+### Detectar lotes anómalos y conservar el anterior
+
+```sh
+node scripts/tradedoubler-catalog-preview.mjs --report local-data/PCBOX_NUEVO.json local-data/BEEP_NUEVO.json --previous local-data/PCBOX_REVISADO.json local-data/BEEP_REVISADO.json --require-stable
+```
+
+Usa como referencia un par previamente revisado, no el último importado a ciegas. El informe devuelve motivos por tienda: lote parcial o ausente, metadatos de fecha/huella inválidos, fecha de importación no posterior, reutilización de la misma huella, caída de más del 10 % en registros o del 20 % en fichas enlazadas u ofertas comparables. Los límites exactos del 10 % y 20 % no disparan por sí solos la revisión.
+
+`retain-previous-for-review` indica que no se debe sustituir el par revisado. Con `--require-stable` el comando sigue imprimiendo solo agregados y termina con código 2. Sin el indicador conserva el modo informativo. Una huella repetida sirve para reproducir un análisis pero no demuestra una nueva descarga. `no-anomaly-detected` no autoriza publicar ni acredita disponibilidad ni checkout. El comando no modifica el catálogo público ni los lotes. Mantén el último par fiable para investigación, pero no reutilices una cotización caducada para publicar.

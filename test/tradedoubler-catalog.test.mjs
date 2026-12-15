@@ -423,3 +423,34 @@ test('documented boxed CPUs and ASUS WIFI require the exact MPN plus catalogued 
   row.identifiers.mpn='100-000000910';row.fields[0]=f('gtin','0730143314930');
   assert.equal(run(p).rejected['gtin-reference-needs-review'],1);
 });
+
+test('batch drift diagnoses replay, inverted timestamps and partial/missing merchants',async()=>{
+  const {compareTradeDoublerBatches}=await import('../lib/tradedoubler-coverage.mjs');
+  const old=[sealedBatch('pcbox'),sealedBatch('beep')];
+  const newer=old.map((batch,i)=>({...batch,asOf:'2026-12-15T16:45:00.000Z',
+    inputSha256:(i?'4':'3').repeat(64)}));
+  assert.equal(compareTradeDoublerBatches(newer,old,realProducts).batchDecision,'no-anomaly-detected');
+  let diagnosis=compareTradeDoublerBatches([{...newer[0],inputSha256:old[0].inputSha256},newer[1]],old,realProducts);
+  assert.equal(diagnosis.batchDecision,'retain-previous-for-review');
+  assert.deepEqual(diagnosis.drift.pcbox.reasons,['identical-input-sha256']);
+  assert.deepEqual(compareTradeDoublerBatches(old,newer,realProducts).drift.beep.reasons,['current-not-newer']);
+  diagnosis=compareTradeDoublerBatches([{...newer[0],total:2,complete:false}],old,realProducts);
+  assert.deepEqual(diagnosis.drift.pcbox.reasons,['current-incomplete-or-missing']);
+  assert.deepEqual(diagnosis.drift.beep.reasons,['current-incomplete-or-missing']);
+  assert.deepEqual(compareTradeDoublerBatches(newer,[old[0]],realProducts).drift.beep.reasons,['baseline-incomplete-or-missing']);
+  diagnosis=compareTradeDoublerBatches([{...newer[0],inputSha256:'not-a-sha'},newer[1]],old,realProducts);
+  assert.deepEqual(diagnosis.drift.pcbox.reasons,['missing-or-invalid-batch-metadata']);
+});
+test('batch drift distinguishes lost rows, mapping and comparability at fixed cutoffs',async()=>{
+  const {compareTradeDoublerBatches}=await import('../lib/tradedoubler-coverage.mjs');
+  const old=[sealedBatch('pcbox'),sealedBatch('beep')].map(b=>({...b,total:10,scanned:10}));
+  const current=old.map((b,i)=>({...b,asOf:'2026-12-15T16:45:00.000Z',inputSha256:(i?'4':'3').repeat(64),total:9,scanned:9}));
+  assert.equal(compareTradeDoublerBatches(current,old,realProducts).batchDecision,'no-anomaly-detected');
+  current[0]={...current[0],total:8,scanned:8,observations:[]};
+  current[1]={...current[1],observations:current[1].observations.map(o=>({...o,listedShippingCents:null}))};
+  const d=compareTradeDoublerBatches(current,old,realProducts);
+  assert.deepEqual(d.drift.pcbox.reasons,['row-count-drop','mapped-products-drop','comparable-coverage-drop']);
+  assert.deepEqual(d.drift.beep.reasons,['comparable-coverage-drop']);
+  assert.deepEqual([d.drift.pcbox.rowsDelta,d.drift.pcbox.matchesDelta,d.drift.beep.comparableDelta],[-2,-1,-1]);
+  assert.equal(d.pricesPublished,0);
+});
