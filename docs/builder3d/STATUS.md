@@ -100,8 +100,40 @@ Escenario CSS 375×520, DPR del dispositivo ≥ cap. En automático móvil
 No se afirma ningún FPS físico: falta benchmark en iPhone/RTX 5070/
 portátil/M5. SwiftShader solo sirve como regresión funcional.
 
-- Tests visor: `node --test test/builder3d-*.test.js` → 72/72 verdes
-  en local tras la auditoría (incluye `builder3d-auditoria-total`).
+- Tests visor: `node --test test/builder3d-*.test.js` → 84/84 verdes
+  en local tras la auditoría y el pulido (incluye
+  `builder3d-auditoria-total`, `builder3d-prefs` y `builder3d-highlight`).
+
+## Pulido 15/12/2026 (enlace, selección y captura)
+
+Cambios locales sobre la auditoría, sin push en esta sesión:
+
+- **Enlace compartido real:** antes «Copiar enlace» escribía `calidad` y
+  `cableado` en la URL, pero nadie los leía. Ahora `prefs.js` valida al
+  abrir `calidad`, `cableado`, `vista`, `explosionada`, `etiquetas`,
+  `medidas`, `rgb`, `cristal`, `giro` y `pieza` (solo categorías del
+  visor); los valores desconocidos se ignoran. «Copiar enlace» copia el
+  estado completo, incluida la pieza enfocada, y tiene reserva de copia
+  para navegadores sin Clipboard API.
+- **Resaltado sin tinte permanente:** las mallas de una pieza comparten
+  material; guardar el emisivo por malla dejaba el material teñido al
+  deseleccionar (reproducido: 12 materiales del montaje quedaban en
+  `0x1d303d`). `highlight.js` deduplica por material y restaura color e
+  intensidad exactos. Verificado en navegador: 0 → 12 → 0 materiales
+  teñidos al seleccionar/deseleccionar.
+- **Etiquetas sin trabajo por fotograma:** los fotogramas que solo giran
+  ventiladores ya no releen `offsetWidth` ni reescriben los chips; la
+  proyección se repite únicamente cuando cambia cámara, escena o
+  selección.
+- **Captura opaca:** «Exportar imagen» compone el degradado del
+  escenario sobre el PNG (antes era transparente y el fondo se veía como
+  un hueco).
+- **Cinematográfico:** al desactivarlo se recupera el giro automático que
+  tenía el usuario en vez de dejarlo girando.
+- **Pruebas:** 84/84 del visor (`test/builder3d-*.test.js`), incluidas
+  `builder3d-prefs` y `builder3d-highlight`; `npm run check` queda en
+  327/329 con las dos pruebas de exportación que ya fallan en `main`
+  (AdSense/hints), no por este cambio.
 
 ## Limitaciones reales / solicitud a Codex-Media Studio (no ejecutada)
 

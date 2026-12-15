@@ -118,6 +118,46 @@ try {
   assert.equal(await fallback.locator('#real-build-slots .real-slot').count(), 8);
   assert.match(await fallback.locator('#builder3d-summary').textContent(), /5070/);
   await fallback.close();
+
+  // Enlace compartido: el estado llega al abrir y la pieza enfocada. Al
+  // deseleccionar, ningún material compartido queda teñido.
+  const linked = await browser.newPage({viewport: {width: 1280, height: 900}});
+  linked.on('pageerror', error => errors.push('enlace: ' + String(error)));
+  await linked.goto(base + '/builder3d/?calidad=baja&vista=front&pieza=gpu&etiquetas=1',
+    {waitUntil: 'networkidle'});
+  await linked.waitForSelector('#mount canvas', {timeout: 30000});
+  await linked.waitForTimeout(1500);
+  const tintCount = () => linked.evaluate(() => {
+    const seen = new Set(); let tinted = 0;
+    window.__builder3d._internals.scene.traverse(object => {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (!material?.emissive || seen.has(material)) continue;
+        seen.add(material);
+        if (material.emissive.getHex() === 0x1d303d) tinted++;
+      }
+    });
+    return tinted;
+  });
+  const linkedState = await linked.evaluate(() => {
+    const state = window.__builder3d.getState();
+    return {
+      selected: state.selected, view: state.prefs.view, quality: state.effectiveQuality,
+      labels: !document.querySelector('.b3d-labels').hidden,
+      frontActive: document.querySelector('[data-view="front"]')?.classList.contains('active'),
+    };
+  });
+  assert.equal(linkedState.selected, 'gpu', 'el enlace enfoca su pieza');
+  assert.equal(linkedState.view, 'front', 'el enlace aplica su vista');
+  assert.equal(linkedState.quality, 'baja', 'el enlace aplica su calidad');
+  assert.equal(linkedState.labels, true, 'el enlace muestra etiquetas');
+  assert.equal(linkedState.frontActive, true);
+  const tintedLinked = await tintCount();
+  assert.ok(tintedLinked > 0, 'la pieza enfocada está resaltada');
+  await linked.evaluate(() => window.__builder3d.select(null));
+  await linked.waitForTimeout(400);
+  assert.equal(await tintCount(), 0, 'deseleccionar restaura los materiales compartidos');
+  await linked.close();
 } finally {
   await browser.close();
 }

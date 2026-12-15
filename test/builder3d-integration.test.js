@@ -49,7 +49,7 @@ test('el servidor sirve los módulos del visor', async t => {
   for (const path of ['/builder3d/', '/builder3d/builder3d.css',
     '/builder3d/integration.js', '/builder3d/adapter.js', '/builder3d/viewer.js',
     '/builder3d/components.js', '/builder3d/models.js', '/builder3d/glb-parse.js',
-    '/builder3d/vendor-three.module.min.js']) {
+    '/builder3d/highlight.js', '/builder3d/prefs.js', '/builder3d/vendor-three.module.min.js']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     await response.text();

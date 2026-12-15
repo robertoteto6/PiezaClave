@@ -85,7 +85,14 @@ desplegar en producción sin autorización expresa y separada.
   `button`), vistas con transición, explosionada con slider, etiquetas,
   cristal, RGB opcional, giro automático, pantalla completa, selección
   bidireccional visor ↔ listado (resalta la pieza y permite localizarla),
-  teclado completo y `prefers-reduced-motion`.
+  teclado completo y `prefers-reduced-motion`. Las preferencias visuales y
+  la pieza enfocada viajan en el enlace (`calidad`, `cableado`, `vista`,
+  `explosionada`, toggles y `pieza`), de modo que «Copiar enlace»
+  reproduce la escena al abrirla.
+- **Selección legible:** el resaltado se aplica una vez por material
+  compartido y se restaura exacto al deseleccionar (sin dejar piezas
+  teñidas). La captura PNG compone el fondo del estudio para no exportar
+  transparencia.
 - **UI:** escritorio con el visor junto al listado (sticky) y móvil con
   pestañas «Piezas / Vista 3D».
 - **Rendimiento (Fase 5):** Three.js se carga con dynamic import solo al
@@ -108,6 +115,8 @@ desplegar en producción sin autorización expresa y separada.
 | `public/builder3d/components.js` | Generadores procedurales por categoría + cableado + fantasmas de hueco vacío. |
 | `public/builder3d/models.js` | Registro GLB híbrido con fallback procedural. |
 | `public/builder3d/glb-parse.js` | Parser GLB mínimo puro + validación del contrato. |
+| `public/builder3d/prefs.js` | Estado visual del enlace: validación al abrir y parámetros al copiar. |
+| `public/builder3d/highlight.js` | Resaltado por material (deduplicado) y restauración exacta. |
 | `public/builder3d/index.html` | Página de prueba con piezas de ejemplo (`/builder3d/`). |
 | `test/builder3d-*.test.js` | Tests del adaptador, GLB e integración. |
 | `e2e/builder3d.mjs` | Validación en navegador (Playwright) del flujo completo. |
