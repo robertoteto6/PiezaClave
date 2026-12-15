@@ -38,7 +38,7 @@ Comprueba en **Vista previa** el orden completo: al cargar, ningún tag de medic
   - `official_click` (`part_id`, `part_type`) — clic a la ficha oficial del fabricante, desde el configurador o una ficha.
   - `benchmark_csv_exported` (`source`: `gpu` / `cpu`).
   - `benchmarks_opened` (`source`: `gpu` / `cpu`), `upgrade_opened` (`source`: `open` / `resume`), `compare_opened` (`pieces_count`), `part_compared` (`part_type`, `part_id`, `pieces_count`) — aperturas de las tres funciones principales; solo en la transición a abierto.
-  - `session_start` (`source`: tipo de navegación `navigate` / `reload` / `back_forward` / `prerender`).
+  - `session_start` (`source`: tipo de navegación `navigate` / `reload` / `back_forward` / `prerender`) — una vez por sesión de pestaña, no en cada página.
   - `js_error` (`source`: `window_error` / `unhandled_rejection`; nunca el mensaje ni la traza) — una vez por clase y página.
   - `part_selected` (`part_type`, `part_id`, `source`: `catalog` / `comparison`; solo la primera de la sesión lleva `seconds_since_load`).
   - `web_vitals` (`metric_name`: `fcp` / `lcp` / `cls` / `inp`, `metric_rating`: `good` / `needs-improvement` / `poor`, `metric_value`: ms, o milésimas en `cls`).

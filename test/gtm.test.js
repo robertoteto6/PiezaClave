@@ -156,6 +156,8 @@ test('impresión del aviso y navegación por anclas conocidas van a dataLayer', 
   assert.ok(analytics.includes("'gaming-cpu'") && analytics.includes("'real-builder'"), 'anclas conocidas cerradas');
   assert.ok(analytics.includes('KNOWN_HASHES.has(hash)'), 'un hash arbitrario nunca se publica');
   assert.ok(analytics.includes("trackEvent('session_start', {source: type})"), 'inicio de sesión con tipo de navegación');
+  assert.ok(analytics.includes("sessionStorage.getItem(sessionStorageKey)") && analytics.includes('piezaclave-analytics-session-v1'),
+    'session_start solo una vez por sesión de pestaña');
   assert.ok(analytics.includes('window.PiezaClaveAnalytics = Object.freeze('), 'handle de depuración para consola/Preview');
 });
 

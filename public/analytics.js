@@ -327,12 +327,18 @@ export function initHashNavigation() {
 }
 
 let sessionReady = false;
+const sessionStorageKey = 'piezaclave-analytics-session-v1';
 
-// Inicio de sesión con su tipo de navegación (navigate/reload/back_forward):
-// separa visitas nuevas de recargas y vueltas atrás en el embudo.
+// Inicio de sesión con su tipo de navegación (navigate/reload/back_forward),
+// una sola vez por sesión de pestaña (sessionStorage): sin la guarda, cada
+// página estática de la misma visita emitiría otro session_start.
 export function initSessionStart() {
   if (sessionReady || typeof window === 'undefined') return;
   sessionReady = true;
+  try {
+    if (window.sessionStorage.getItem(sessionStorageKey)) return;
+    window.sessionStorage.setItem(sessionStorageKey, '1');
+  } catch { /* sin sessionStorage se emite en cada carga, como antes */ }
   let type = 'navigate';
   try {
     type = window.performance?.getEntriesByType?.('navigation')?.[0]?.type || 'navigate';
@@ -371,7 +377,11 @@ if (typeof window !== 'undefined') {
 }
 
 if (typeof document !== 'undefined') {
-  const start = () => { initConsentBanner(); initTrackedClicks(); initWebVitals(); initScrollDepth(); initErrorTracking(); initHashNavigation(); initSessionStart(); };
+  // Errores y sesión no necesitan el DOM: se registran ya, para no perder
+  // los fallos de los primeros scripts ni desplazar el inicio de sesión.
+  initErrorTracking();
+  initSessionStart();
+  const start = () => { initConsentBanner(); initTrackedClicks(); initWebVitals(); initScrollDepth(); initHashNavigation(); };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, {once: true});
   } else {

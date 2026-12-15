@@ -11,7 +11,7 @@
 - El aviso de consentimiento suma «Configurar» con casillas independientes de medición y publicidad («Guardar mi elección»), guardado en JSON y compatible con la elección anterior; los errores JS se registran en `dataLayer` solo por clase, sin mensajes.
 - Afinado de medición: `wait_for_update` a 0 cuando ya hay elección guardada, evento de impresión del aviso para el consent rate, navegación por anclas propias conocidas, clics a la ficha oficial del fabricante y exportación CSV de benchmarks.
 - Búsqueda en el catálogo medida por longitud y resultados (sin el texto), clic desde la ficha hacia el configurador marcado, y `page_path` limpio en el contexto de página para que los enlaces compartidos no ensucien GA4.
-- Aperturas de benchmarks, «Mejorar mi PC» y comparador de fichas registradas solo al abrir, inicio de sesión con tipo de navegación y handle `window.PiezaClaveAnalytics` para depurar GTM en consola.
+- Aperturas de benchmarks, «Mejorar mi PC» y comparador de fichas registradas solo al abrir, inicio de sesión (una vez por pestaña) con tipo de navegación y handle `window.PiezaClaveAnalytics` para depurar GTM en consola.
 
 ## v3.24 - 14 de diciembre de 2026
 
