@@ -13,6 +13,7 @@ import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../pu
 import {publishedPrices} from '../public/price-data.js';
 import {pricesFor, priceSummary} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
+import {writeFavicons} from './favicon.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
 
 const site = 'https://piezaclavepc.es';
@@ -36,7 +37,7 @@ const organizationLd = () => ({
   '@id': organizationId,
   name: 'PiezaClave',
   url: site + '/',
-  logo: site + '/favicon.svg',
+  logo: site + '/favicon.png',
 });
 
 // Fecha de revisión del contenido editorial de las guías. Es distinta de
@@ -153,6 +154,8 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta name="twitter:description" content="${esc(description)}">${image ? `
   <meta name="twitter:image" content="${esc(image)}">` : ''}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real3">
+  <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png?v=real4">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=real4">
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -2650,6 +2653,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version));
     pages++;
   }
+  await writeFavicons(outDir, writeFile);
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));
   await writeFile(new URL('_redirects', outDir), redirectsFile(products));
   return pages;

@@ -4,14 +4,14 @@ import {createHash} from 'node:crypto';
 import {brotliCompressSync,gzipSync,constants} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 const resources = new Map([
-  ['/logo-fondo.svg',['logo-fondo.svg','image/svg+xml']], ['/torre.webp',['torre.webp','image/webp']], ['/piezas.webp',['piezas.webp','image/webp']],
+  ['/logo-fondo.svg',['logo-fondo.svg','image/svg+xml']], ['/torre.webp',['torre.webp','image/webp']], ['/torre-tematica.svg',['torre-tematica.svg','image/svg+xml']], ['/piezas.webp',['piezas.webp','image/webp']],
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
   ['/static.css',['static.css','text/css']],
   ['/robots.txt',['robots.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']],
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/logo.svg',['logo.svg','image/svg+xml']],
   ['/logo-wordmark.svg',['logo-wordmark.svg','image/svg+xml']], ['/og-piezaclave.svg',['og-piezaclave.svg','image/svg+xml']], ['/favicon.ico',['favicon.ico','image/x-icon']],
-  ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']],
+  ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']], ['/favicon.png',['favicon.png','image/png']],
   ['/404.html',['404.html','text/html']],
   ...['app','gaming','gaming-data','gaming-campaigns','cpu-gaming','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','real-catalog','real-catalog-core','real-cpu-data','real-gpu-data','real-board-data','real-ram-data','real-ssd-data','real-psu-data','real-case-data','real-cooler-data','real-image-data','real-image-cpu-data','real-image-gpu-data','real-image-board-data','real-image-ram-data','real-image-ssd-data','real-image-psu-data','real-image-case-data','real-image-cooler-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);

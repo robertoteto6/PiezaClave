@@ -1,6 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
+import {faviconPng180Base64} from './favicon.mjs';
 const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
 const [rawTemplate,css,js]=await Promise.all([
@@ -16,7 +17,7 @@ const [rawTemplate,css,js]=await Promise.all([
 const template=rawTemplate.replace(/\r\n/g,'\n');
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.
 let portableCss=css;
-for(const [file,mime] of [['logo-fondo.svg','image/svg+xml'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){
+for(const [file,mime] of [['torre-tematica.svg','image/svg+xml'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){
   const bytes=await readFile(new URL('public/'+file,root));
   portableCss=portableCss.replaceAll('url("/'+file+'")','url("data:'+mime+';base64,'+bytes.toString('base64')+'")');
 }
@@ -33,6 +34,8 @@ const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
   .replaceAll('"/favicon.svg?v=real3"','"'+brandData['favicon.svg']+'"')
+  .replaceAll('"/favicon.png?v=real4"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
+  .replaceAll('"/apple-touch-icon.png?v=real4"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
   .replaceAll('"/favicon.svg"','"'+brandData['favicon.svg']+'"')
   .replaceAll('"/logo.svg?v=real3"','"'+brandData['logo.svg']+'"')
   .replaceAll('"/logo-wordmark.svg?v=real3"','"'+brandData['logo-wordmark.svg']+'"')

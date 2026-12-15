@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp, readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {writeFavicons} from '../scripts/favicon.mjs';
 import {server} from '../server.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -33,7 +35,7 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.equal(byType.WebSite.publisher['@id'], byType.Organization['@id']);
   assert.equal(byType.WebApplication.isPartOf['@id'], byType.WebSite['@id']);
   assert.equal(byType.WebApplication.publisher['@id'], byType.Organization['@id']);
-  assert.equal(byType.Organization.logo, site + '/favicon.svg');
+  assert.equal(byType.Organization.logo, site + '/favicon.png');
   assert.equal(byType.WebApplication.inLanguage, 'es-ES');
   assert.equal(byType.WebApplication.description, description, 'la descripción estructurada es la visible en la meta');
   assert.ok(!JSON.stringify(jsonLd).includes('SearchAction'), 'sin SearchAction: el buscador del catálogo no tiene URL de búsqueda');
@@ -57,6 +59,10 @@ test('la portada lleva el script de Google AdSense con el ID de editor del sitio
 test('la portada enlaza el favicon como archivo real', async () => {
   const markup = await read('public/index.html');
   assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real3">'), 'favicon como archivo');
+  // Google Search no admite favicon SVG/WebP: necesita PNG/ICO cuadrado >48.
+  assert.ok(markup.includes('<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png?v=real4">'), 'favicon PNG para buscadores');
+  assert.ok(markup.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=real4">'), 'apple-touch-icon PNG');
+  assert.ok(markup.includes('<link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">'), 'la portada precarga la torre con colores temáticos');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
   const favicon = await read('public/favicon.svg');
   assert.ok(favicon.includes('data:image/webp;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC sin fondo');
@@ -67,6 +73,21 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(markup.includes('/logo.svg?v=real3'), 'monograma real en cabecera');
   assert.ok(markup.includes('/logo-wordmark.svg?v=real3'), 'wordmark real en cabecera');
   assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
+});
+
+test('el build genera favicon PNG e ICO válidos para buscadores', async () => {
+  const {writeFile} = await import('node:fs/promises');
+  const dir = await mkdtemp(tmpdir() + '/piezaclave-favicon-');
+  await writeFavicons(new URL('file://' + dir + '/'), writeFile);
+  const png = await readFile(dir + '/favicon.png');
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'firma PNG');
+  assert.equal(png.readUInt32BE(16), 180, 'ancho 180');
+  assert.equal(png.readUInt32BE(20), 180, 'alto 180');
+  const apple = await readFile(dir + '/apple-touch-icon.png');
+  assert.ok(apple.equals(png), 'apple-touch-icon es el mismo PNG 180');
+  const ico = await readFile(dir + '/favicon.ico');
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], 'cabecera ICO');
+  assert.equal(ico[6], 48, 'ICO de 48x48');
 });
 
 test('los recursos de marca y la página 404 se sirven con su tipo de contenido', async () => {
