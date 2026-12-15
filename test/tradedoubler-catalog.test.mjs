@@ -395,3 +395,31 @@ test('official boxed references reconnect X3D CPUs without accepting tray or sim
     assert.equal(run(p).observations.length,0);
   }
 });
+test('documented boxed CPUs and ASUS WIFI require the exact MPN plus catalogued GTIN',()=>{
+  const models=[
+    ['AMD','100-100000910WOF','ryzen-7800x3d','0730143314930'],
+    ['AMD','100-100001368WOF','ryzen-9900x3d','0730143315579'],
+    ['AMD','100-100000593WOF','ryzen-7600x','0730143314442'],
+    ['AMD','100-100000591WOF','ryzen-7700x','0730143314428'],
+    ['Intel','BX8071514500','intel-core-i5-14500','5032037279178'],
+    ['Intel','BX8071514700','intel-core-i7-14700','5032037279239'],
+    ['Intel','BX8071512700K','intel-core-i7-12700k','5032037233989'],
+    ['Intel','BX8071514100F','intel-core-i3-14100f','5032037279093'],
+    ['Asus','90MB1IY0-M0EAY0','asus-tuf-b850m-plus-wifi','4711387764916']
+  ];
+  for(const [brand,mpn,id,gtin] of models)for(const store of ['pcbox','beep']){
+    const p=make(store), row=p.products[0];
+    row.categories[0].name='Componentes de ordenador > '+(brand==='Asus'?'Placas Base':'Procesadores');
+    row.brand=brand;row.identifiers.mpn=mpn;row.fields[0]=f('gtin',gtin);
+    assert.deepEqual(run(p,store).observations.map(o=>[o.productId,o.match]),[[id,'gtin+mpn']]);
+    // A code of the other supported variant must not resolve even with a valid check digit.
+    row.fields[0]=f('gtin',brand==='Asus'?'4711636181853':'4034303025886');
+    assert.equal(run(p,store).rejected['identity-conflict'],1);
+    row.fields.shift();
+    assert.equal(run(p,store).rejected['alias-requires-exact-gtin'],1);
+  }
+  const p=make(), row=p.products[0];
+  row.categories[0].name='Procesadores';row.brand='AMD';
+  row.identifiers.mpn='100-000000910';row.fields[0]=f('gtin','0730143314930');
+  assert.equal(run(p).rejected['gtin-reference-needs-review'],1);
+});

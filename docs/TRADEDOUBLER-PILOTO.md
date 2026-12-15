@@ -138,3 +138,21 @@ Se añadieron dos equivalencias exactas del producto en caja, confirmadas por AM
 El importador aparta a `scopeReview` accesorios claros mal clasificados (Arduino o Raspberry Pi, soportes/cables de gráfica y accesorios de caja), sin utilizar títulos para asignar precios. Se excluyeron **23 identidades** del recuento de candidatas a piezas (23 filas PCBox y 23 Beep: 13 placas de desarrollo o accesorios, 4 accesorios de gráfica y 6 de caja por tienda). Las filas quedan localmente revisables, no se publican ni se borran. El informe de cobertura tampoco usa la más barata de varias referencias comparables en una tienda: cuenta esa ficha en identidad, y bloquea la comparación en esa tienda hasta resolver el SKU.
 
 Balance sobre 51.681 registros: **255** fichas enlazadas (**254** PCBox, **250** Beep), **249** cruces con las dos tiendas antes del checkout (**224** con el mismo total), **1.629** candidatas de ficha por verificar, **117** de foto, dos imágenes autorizadas en la rama y **0** ofertas listas para publicación. Son 504 observaciones sin prueba individual. No se simulan comprobaciones pendientes ni se cambia el sitio.
+
+### Equivalencias de SKU con evidencia del fabricante
+
+Se recuperan ocho procesadores y una placa **ya existentes**. Todas las equivalencias de esta tabla requieren simultáneamente marca, MPN oficial y GTIN exactos. El GTIN se cruzó con el catálogo de PiezaClave y los dos feeds; no se atribuye al fabricante cuando su página no publica el identificador. Los sufijos F, K, X3D o WIFI no son intercambiables, y una edición de bandeja no hereda el código de caja. No cambia la identidad canónica ni se crea otra ficha.
+
+| Modelo | Referencia oficial |
+|---|---|
+| AMD Ryzen 7 7800X3D | [100-100000910WOF](https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html) |
+| AMD Ryzen 9 9900X3D | [100-100001368WOF](https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x3d.html) |
+| AMD Ryzen 5 7600X | [100-100000593WOF](https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600x.html) |
+| AMD Ryzen 7 7700X | [100-100000591WOF](https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7700x.html) |
+| Intel Core i5-14500 | [BX8071514500](https://www.intel.com/content/www/us/en/products/sku/236784/intel-core-i5-processor-14500-24m-cache-up-to-5-00-ghz/ordering.html?orderingCode=BX8071514500) |
+| Intel Core i7-14700 | [BX8071514700](https://www.intel.com/content/www/us/en/products/sku/236781/intel-core-i7-processor-14700-33m-cache-up-to-5-40-ghz/ordering.html) |
+| Intel Core i7-12700K | [BX8071512700K](https://www.intel.com/content/www/us/en/products/sku/134594/intel-core-i712700k-processor-25m-cache-up-to-5-00-ghz/ordering.html) |
+| Intel Core i3-14100F | [BX8071514100F](https://www.intel.com/content/www/us/en/products/sku/236786/intel-core-i3-processor-14100f-12m-cache-up-to-4-70-ghz/ordering.html) |
+| ASUS TUF GAMING B850M-PLUS WIFI | [90MB1IY0-M0EAY0](https://estore.asus.com/es/90mb1iy0-m0eay0-tuf-gaming-b850m-plus-wifi.html) (no WIFI7 W ni II) |
+
+Reejecutados 51.681 registros: **264** fichas enlazadas (**263** PCBox, **259** Beep), **258** cruces preliminares, **228** totales idénticos, **1.629** candidatas de ficha, **125** candidatas de imagen (las nuevas siguen sin autorizarse) y **0** ofertas listas. Los descartes GTIN–MPN bajaron de 202/203 a 193/194. Las 522 observaciones que cumplen los requisitos del feed siguen sin comprobación individual de checkout.
