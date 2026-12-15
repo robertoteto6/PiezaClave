@@ -32,7 +32,7 @@ async function waitFor(fn,timeout=2000){
 
 test('el núcleo del catálogo parte ligero y con los 3 montajes base válidos',()=>{
   assert.equal(core.isFullCatalogLoaded(),false);
-  for(const chunk of ['cpu','gpu','platform','enclosure']){
+  for(const chunk of ['cpu','gpu','board','ram','ssd','psu','case','cooler']){
     assert.equal(core.isChunkLoaded(chunk),false,chunk+' sin cargar al inicio');
   }
   assert.equal(core.isImagesLoaded(),false);
@@ -47,11 +47,33 @@ test('el núcleo del catálogo parte ligero y con los 3 montajes base válidos',
 test('loadCatalogForType carga solo el bloque solicitado sin hidratar el resto ni las imágenes',async ()=>{
   await core.loadCatalogForType('cpu',{withImages:false});
   assert.equal(core.isChunkLoaded('cpu'),true);
-  assert.equal(core.isChunkLoaded('platform'),false);
-  assert.equal(core.isChunkLoaded('enclosure'),false);
+  assert.equal(core.isChunkLoaded('board'),false);
+  assert.equal(core.isChunkLoaded('ram'),false);
+  assert.equal(core.isChunkLoaded('ssd'),false);
+  assert.equal(core.isChunkLoaded('psu'),false);
+  assert.equal(core.isChunkLoaded('case'),false);
+  assert.equal(core.isChunkLoaded('cooler'),false);
   assert.equal(core.isImagesLoaded(),false);
   assert.equal(core.isFullCatalogLoaded(),false);
   assert.ok(core.realProducts.filter(part=>part.type==='cpu').length>20,'CPUs cargadas tras pedir cpu');
+  assert.equal(core.isImagesLoaded('cpu'),false);
+  await core.loadCatalogForType('psu',{withImages:false});
+  assert.equal(core.isChunkLoaded('psu'),true);
+  assert.equal(core.isChunkLoaded('board'),false);
+  assert.equal(core.isChunkLoaded('ram'),false);
+  assert.equal(core.isChunkLoaded('ssd'),false);
+  assert.equal(core.isChunkLoaded('case'),false);
+  assert.equal(core.isChunkLoaded('cooler'),false);
+  assert.equal(core.isFullCatalogLoaded(),false);
+  assert.ok(core.realProducts.filter(part=>part.type==='psu').length>100,'fuentes cargadas tras pedir psu');
+  await core.loadCatalogForType('ram',{withImages:true});
+  assert.equal(core.isChunkLoaded('ram'),true);
+  assert.equal(core.isChunkLoaded('board'),false);
+  assert.equal(core.isChunkLoaded('ssd'),false);
+  assert.equal(core.isImagesLoaded('ram'),true);
+  assert.equal(core.isImagesLoaded('psu'),false);
+  assert.equal(core.isImagesLoaded(),false);
+  assert.ok(core.realProducts.filter(part=>part.type==='ram').length>100,'RAM cargada tras pedir ram');
 });
 
 test('app.js hidrata una selección guardada fuera de base, detecta incompatibilidades y permite búsqueda rápida y restauración',async t=>{

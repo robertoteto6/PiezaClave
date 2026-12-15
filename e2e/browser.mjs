@@ -30,12 +30,12 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   const version=app.searchParams.get('v');
   const hasPath=path=>requested.some(entry=>entry.path===path);
   expect(new Set(requested.map(entry=>entry.revision))).toEqual(new Set([version]));
-  for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-platform-data.js','/real-enclosure-data.js','/real-image-data.js','/gaming.js','/gaming-data.js','/gaming-campaigns.js','/cpu-gaming.js']){
+  for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js','/gaming.js','/gaming-data.js','/gaming-campaigns.js','/cpu-gaming.js']){
     expect(hasPath(path)).toBe(false);
   }
   await page.locator('a[href="#catalogo-real"]').first().click();
   await expect(page.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
-  for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-platform-data.js','/real-enclosure-data.js','/real-image-data.js']){
+  for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js']){
     expect(hasPath(path)).toBe(true);
   }
   expect(hasPath('/cpu-gaming.js')).toBe(false);
@@ -5311,7 +5311,7 @@ for(const width of [320,390,1440])test(`la revisión muestra el resultado sin pr
 
 for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay fichas a ${width} px con texto al 200%`,async ({page})=>{
   await page.setViewportSize({width,height:800});
-  await page.goto(url+'/#real-builder');
+  await page.goto(url+'/#catalogo-real');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   await page.locator('#real-search').focus();
   await expect(page.locator('#real-coverage')).toBeVisible();
@@ -5704,7 +5704,7 @@ for(const [width,scale,cols] of [[320,100,2],[320,200,1],[900,100,2],[1280,100,4
 for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1440,100,true],[1440,200,false]]){
   test('las acciones de Tus piezas comparten fila cuando caben a '+width+'px, '+scale+'%',async ({page})=>{
     await page.setViewportSize({width,height:800});
-    await page.goto(url+'/#real-builder');
+    await page.goto(url+'/#catalogo-real');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
     await page.locator('#real-search').focus();
     await expect(page.locator('#real-coverage')).toBeVisible();
@@ -5941,7 +5941,7 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
 for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,false]]){
   test(`recuento junto a compatibilidad a ${width}px, ${scale}%`,async ({page})=>{
     await page.setViewportSize({width,height:820});
-    await page.goto(url+'/#real-builder');
+    await page.goto(url+'/#catalogo-real');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
     await page.locator('#real-search').focus();
     await expect(page.locator('#real-coverage')).toBeVisible();

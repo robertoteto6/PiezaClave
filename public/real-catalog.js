@@ -1,8 +1,12 @@
 // Catálogo completo de modelos documentados. No es un feed de tiendas.
 import cpuData from './real-cpu-data.js?v=3.25';
 import gpuData from './real-gpu-data.js?v=3.25';
-import platformData,{boardCpuEvidence,connectionSpecs as platformConnectionSpecs,sharedSlots as platformSharedSlots} from './real-platform-data.js?v=3.25';
-import enclosureData,{connectionSpecs as enclosureConnectionSpecs} from './real-enclosure-data.js?v=3.25';
+import boardData,{boardCpuEvidence,connectionSpecs as boardConnectionSpecs,sharedSlots as boardSharedSlots} from './real-board-data.js?v=3.25';
+import ramData from './real-ram-data.js?v=3.25';
+import ssdData from './real-ssd-data.js?v=3.25';
+import psuData from './real-psu-data.js?v=3.25';
+import caseData,{connectionSpecs as caseConnectionSpecs} from './real-case-data.js?v=3.25';
+import coolerData from './real-cooler-data.js?v=3.25';
 import {realImages} from './real-image-data.js?v=3.25';
 import {
   realProducts as coreProducts,
@@ -12,8 +16,12 @@ import {
 
 registerCatalogChunk('cpu',cpuData);
 registerCatalogChunk('gpu',gpuData);
-registerCatalogChunk('platform',platformData,boardCpuEvidence,{connectionSpecs:platformConnectionSpecs,sharedSlots:platformSharedSlots});
-registerCatalogChunk('enclosure',enclosureData,undefined,{connectionSpecs:enclosureConnectionSpecs});
+registerCatalogChunk('board',boardData,boardCpuEvidence,{connectionSpecs:boardConnectionSpecs,sharedSlots:boardSharedSlots});
+registerCatalogChunk('ram',ramData);
+registerCatalogChunk('ssd',ssdData);
+registerCatalogChunk('psu',psuData);
+registerCatalogChunk('case',caseData,undefined,{connectionSpecs:caseConnectionSpecs});
+registerCatalogChunk('cooler',coolerData);
 registerCatalogImages(realImages);
 
 export const realProducts=coreProducts;

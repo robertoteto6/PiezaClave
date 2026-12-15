@@ -90,9 +90,9 @@ const indexEntry=p=>({
 const searchIndex=new Map(realProducts.map(p=>[p.id,indexEntry(p)]));
 
 export const typeToCatalogChunk=Object.freeze({
-  cpu:'cpu',gpu:'gpu',board:'platform',ram:'platform',ssd:'platform',psu:'enclosure',case:'enclosure',cooler:'enclosure'
+  cpu:'cpu',gpu:'gpu',board:'board',ram:'ram',ssd:'ssd',psu:'psu',case:'case',cooler:'cooler'
 });
-export const catalogChunks=Object.freeze(['cpu','gpu','platform','enclosure']);
+export const catalogChunks=Object.freeze(['cpu','gpu','board','ram','ssd','psu','case','cooler']);
 const loadedChunks=new Set();
 const pendingChunks=new Map();
 let loadedImages=null;
@@ -112,11 +112,11 @@ export function registerCatalogParts(items){
   }
   if(added){syncBrands();rebuildCatalogOrder();}
 }
-// Orden canónico estable: base, cpu, gpu, platform, enclosure y HDD al final,
+// Orden canónico estable: base, cpu, gpu, placa, RAM, SSD, fuente, caja, disipador y HDD al final,
 // sin depender del orden en que lleguen los bloques diferidos.
 const baseProducts=[...realProducts];
 const chunkGroups=new Map();
-const chunkOrder=['cpu','gpu','platform','enclosure','hdd'];
+const chunkOrder=['cpu','gpu','board','ram','ssd','psu','case','cooler','hdd'];
 function rebuildCatalogOrder(){
   const seen=new Set(),ordered=[];
   const add=item=>{if(item&&!seen.has(item.id)){seen.add(item.id);ordered.push(item);}};
@@ -134,27 +134,39 @@ export function registerCatalogChunk(key,items,evidence,specs={}){
   loadedChunks.add(key);
 }
 registerCatalogChunk('hdd',[...x300,...barracuda]);
-export function registerCatalogImages(images){
-  if(loadedChunks.has('images')&&loadedImages===images)return;
-  loadedImages=images&&typeof images==='object'?images:null;
-  if(loadedImages){
-    for(const product of realProducts){
-      const image=loadedImages[product.id];
-      if(image)product.image=image;
-    }
+const imageChunkKey=type=>'images:'+type;
+export function registerCatalogImages(images,type){
+  if(!images||typeof images!=='object')return;
+  if(!loadedImages)loadedImages={};
+  Object.assign(loadedImages,images);
+  for(const product of realProducts){
+    const image=images[product.id];
+    if(image)product.image=image;
   }
-  loadedChunks.add('images');
+  if(type)loadedChunks.add(imageChunkKey(type));
+  else for(const key of catalogChunks)loadedChunks.add(imageChunkKey(key));
 }
 const chunkLoaders={
   cpu:()=>import('./real-cpu-data.js?v=3.25').then(m=>registerCatalogChunk('cpu',m.default)),
   gpu:()=>import('./real-gpu-data.js?v=3.25').then(m=>registerCatalogChunk('gpu',m.default)),
-  platform:()=>import('./real-platform-data.js?v=3.25').then(m=>registerCatalogChunk('platform',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
-  enclosure:()=>import('./real-enclosure-data.js?v=3.25').then(m=>registerCatalogChunk('enclosure',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
-  images:()=>import('./real-image-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages))
+  board:()=>import('./real-board-data.js?v=3.25').then(m=>registerCatalogChunk('board',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
+  ram:()=>import('./real-ram-data.js?v=3.25').then(m=>registerCatalogChunk('ram',m.default)),
+  ssd:()=>import('./real-ssd-data.js?v=3.25').then(m=>registerCatalogChunk('ssd',m.default)),
+  psu:()=>import('./real-psu-data.js?v=3.25').then(m=>registerCatalogChunk('psu',m.default)),
+  case:()=>import('./real-case-data.js?v=3.25').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
+  cooler:()=>import('./real-cooler-data.js?v=3.25').then(m=>registerCatalogChunk('cooler',m.default)),
+  'images:cpu':()=>import('./real-image-cpu-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'cpu')),
+  'images:gpu':()=>import('./real-image-gpu-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'gpu')),
+  'images:board':()=>import('./real-image-board-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'board')),
+  'images:ram':()=>import('./real-image-ram-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'ram')),
+  'images:ssd':()=>import('./real-image-ssd-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'ssd')),
+  'images:psu':()=>import('./real-image-psu-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'psu')),
+  'images:case':()=>import('./real-image-case-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'case')),
+  'images:cooler':()=>import('./real-image-cooler-data.js?v=3.25').then(m=>registerCatalogImages(m.realImages,'cooler'))
 };
 export const isChunkLoaded=key=>loadedChunks.has(key);
 export const isFullCatalogLoaded=()=>catalogChunks.every(key=>loadedChunks.has(key));
-export const isImagesLoaded=()=>loadedChunks.has('images');
+export const isImagesLoaded=type=>type?loadedChunks.has(imageChunkKey(type)):Object.keys(typeToCatalogChunk).every(key=>loadedChunks.has(imageChunkKey(key)));
 export const isTypeLoaded=type=>type?loadedChunks.has(typeToCatalogChunk[type]):isFullCatalogLoaded();
 export function loadCatalogChunk(key){
   if(!Object.hasOwn(chunkLoaders,key))return Promise.reject(new Error('Unknown catalog chunk: '+key));
@@ -165,9 +177,10 @@ export function loadCatalogChunk(key){
   return promise;
 }
 export function loadCatalogForType(type,{withImages=true}={}){
+  const types=type&&Object.hasOwn(typeToCatalogChunk,type)?[type]:Object.keys(typeToCatalogChunk);
   const keys=[
-    ...(type&&Object.hasOwn(typeToCatalogChunk,type)?[typeToCatalogChunk[type]]:catalogChunks),
-    ...(withImages?['images']:[])
+    ...types.map(t=>typeToCatalogChunk[t]),
+    ...(withImages?types.map(imageChunkKey):[])
   ];
   return Promise.all(keys.map(loadCatalogChunk));
 }

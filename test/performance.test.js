@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
+import {get as httpGet} from 'node:http';
+import {gunzipSync,brotliDecompressSync} from 'node:zlib';
 import {realProducts} from '../public/real-catalog.js';
 import {partPage, categoryPage, guidePage, valueGuidePage, resolutionGuidePage, usageGuidePage, howToGuidePage, guidesIndexPage, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides} from '../scripts/generate-static.mjs';
 import {server} from '../server.mjs';
@@ -144,10 +146,10 @@ test('el servidor local sirve static.css', async (t) => {
   await response.text();
 });
 
-test('la home precarga solo los módulos de datos de segundo nivel', async () => {
+test('la home precarga los módulos del grafo estático inicial', async () => {
   const html = await read('public/index.html');
   const version = html.match(/\/style\.css\?v=([0-9.]+)/)[1];
-  const preloaded = [...html.matchAll(/<link rel="modulepreload" href="\/([^"?]+)\?v=([0-9.]+)" fetchpriority="low">/g)]
+  const preloaded = [...html.matchAll(/<link rel="modulepreload" href="\/([^"?]+)\?v=([0-9.]+)"[^>]*>/g)]
     .map((m) => [m[1], m[2]]);
   assert.ok(preloaded.length > 0, 'hay modulepreload');
   for (const [name, v] of preloaded) assert.equal(v, version, name + ': misma versión que el resto');
@@ -164,8 +166,9 @@ test('la home precarga solo los módulos de datos de segundo nivel', async () =>
       if (dep !== 'app.js' && !level1.has(dep)) level2.add(dep);
     }
   }
-  assert.deepEqual(preloaded.map(([name]) => name).sort(), [...level2].sort(),
-    'modulepreload = módulos de segundo nivel del grafo');
+  const expected = new Set([...level1, ...level2]);
+  assert.deepEqual(preloaded.map(([name]) => name).sort(), [...expected].sort(),
+    'modulepreload = imports directos y de segundo nivel del grafo');
 });
 
 test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 310 KB', async () => {
@@ -174,9 +177,21 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     'real-catalog.js',
     'real-cpu-data.js',
     'real-gpu-data.js',
-    'real-platform-data.js',
-    'real-enclosure-data.js',
+    'real-board-data.js',
+    'real-ram-data.js',
+    'real-ssd-data.js',
+    'real-psu-data.js',
+    'real-case-data.js',
+    'real-cooler-data.js',
     'real-image-data.js',
+    'real-image-cpu-data.js',
+    'real-image-gpu-data.js',
+    'real-image-board-data.js',
+    'real-image-ram-data.js',
+    'real-image-ssd-data.js',
+    'real-image-psu-data.js',
+    'real-image-case-data.js',
+    'real-image-cooler-data.js',
     'gaming.js',
     'gaming-data.js',
     'gaming-campaigns.js',
@@ -219,4 +234,57 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   assert.ok(!html.includes('src="/logo.svg'), 'sin logo de cabecera externo en la portátil');
   assert.ok(!html.includes('src="/logo-wordmark.svg'), 'sin wordmark externo en la portátil');
   assert.ok(html.includes('data:image/svg+xml;base64,'), 'logo de cabecera incrustado en la portátil');
+});
+
+test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revalidan el HTML', async () => {
+  const headers = await read('public/_headers');
+  assert.match(headers, /^\/\*\n  Cache-Control: public, max-age=0, must-revalidate\n  X-Content-Type-Options: nosniff\n/m);
+  const immutable = [...headers.matchAll(/^(\/[^\n*]+)\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable$/gm)]
+    .map((match) => match[1]).sort();
+  const entries = await readdir(new URL('../public/', import.meta.url), {withFileTypes: true});
+  const assets = entries
+    .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2)$/.test(entry.name))
+    .map((entry) => '/' + entry.name).sort();
+  assert.deepEqual(immutable, assets, 'cada recurso estático tiene su regla inmutable y no sobra ninguna');
+  assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');
+  assert.ok(!immutable.includes('/index.html') && !immutable.includes('/404.html'), 'el HTML no es inmutable');
+});
+
+const httpRequest = (url, headers = {}) => new Promise((resolve, reject) => {
+  const request = httpGet(url, {headers}, (response) => {
+    const chunks = [];
+    response.on('data', (chunk) => chunks.push(chunk));
+    response.on('end', () => resolve({
+      status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks)
+    }));
+  });
+  request.on('error', reject);
+});
+
+test('el servidor local cachea, comprime y responde 304 con ETag', async (t) => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const gz = await httpRequest(base + '/app.js?v=3.25', {'Accept-Encoding': 'gzip'});
+  assert.equal(gz.status, 200);
+  assert.equal(gz.headers['content-encoding'], 'gzip');
+  assert.equal(gz.headers['vary'], 'Accept-Encoding');
+  assert.equal(gz.headers['cache-control'], 'public, max-age=31536000, immutable');
+  assert.ok(gz.headers.etag);
+  assert.match(gunzipSync(gz.body).toString('utf8'), /^import /);
+  const br = await httpRequest(base + '/style.css?v=3.25', {'Accept-Encoding': 'br'});
+  assert.equal(br.status, 200);
+  assert.equal(br.headers['content-encoding'], 'br');
+  assert.match(brotliDecompressSync(br.body).toString('utf8'), /\.brand-mark/);
+  const cached = await httpRequest(base + '/app.js?v=3.25', {'If-None-Match': gz.headers.etag});
+  assert.equal(cached.status, 304);
+  assert.equal(cached.body.length, 0);
+  assert.equal(cached.headers.etag, gz.headers.etag);
+  const html = await httpRequest(base + '/');
+  assert.equal(html.status, 200);
+  assert.equal(html.headers['cache-control'], 'public, max-age=0, must-revalidate');
+  assert.equal(html.headers['content-encoding'], undefined, 'sin compresión si no se solicita');
+  const svg = await httpRequest(base + '/logo.svg?v=real3', {'Accept-Encoding': 'gzip'});
+  assert.equal(svg.headers['content-encoding'], 'gzip');
+  assert.equal(svg.headers['cache-control'], 'public, max-age=31536000, immutable');
 });
