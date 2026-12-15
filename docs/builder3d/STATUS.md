@@ -100,14 +100,14 @@ Escenario CSS 375×520, DPR del dispositivo ≥ cap. En automático móvil
 No se afirma ningún FPS físico: falta benchmark en iPhone/RTX 5070/
 portátil/M5. SwiftShader solo sirve como regresión funcional.
 
-- Tests visor: `node --test test/builder3d-*.test.js` → 92/92 verdes
-  en local tras la auditoría, NS007 y el pulido (incluye
-  `builder3d-auditoria-total`, `builder3d-ns007`, `builder3d-prefs` y
-  `builder3d-highlight`).
+- Tests visor: `node --test test/builder3d-*.test.js` → 96/96 verdes
+  en local tras la auditoría, NS007, NS008 y el pulido (incluye
+  `builder3d-auditoria-total`, `builder3d-ns007`, `builder3d-diagnostico`,
+  `builder3d-prefs` y `builder3d-highlight`).
 
 ## Pulido 15/12/2026 (enlace, selección y captura)
 
-Cambios locales sobre la auditoría y NS007 (ver PR #341):
+Cambios locales sobre la auditoría, NS007 y NS008 (ver PR #341):
 
 - **Enlace compartido real:** antes «Copiar enlace» escribía `calidad` y
   `cableado` en la URL, pero nadie los leía. Ahora `prefs.js` valida al
@@ -139,10 +139,11 @@ Cambios locales sobre la auditoría y NS007 (ver PR #341):
   tapa) y `aio-pump` sube por debajo del VRM superior; el montaje de
   `builder3d-auditoria-total` usa `referenceBuildFor` y el bend Nano ya
   resuelto, sin relajar ningún validador.
-- **Pruebas:** 92/92 del visor (`test/builder3d-*.test.js`), incluidas
-  `builder3d-prefs`, `builder3d-highlight` y `builder3d-ns007`;
-  `npm run check` queda en 335/337 con las dos pruebas de exportación que
-  ya fallan en `main` (AdSense/hints), no por este cambio.
+- **Pruebas:** 96/96 del visor (`test/builder3d-*.test.js`), incluidas
+  `builder3d-prefs`, `builder3d-highlight`, `builder3d-ns007` y
+  `builder3d-diagnostico`; `npm run check` queda en 339/341 con las dos
+  pruebas de exportación que ya fallan en `main` (AdSense/hints), no por
+  este cambio.
 
 ## Limitaciones reales / solicitud a Codex-Media Studio (no ejecutada)
 
