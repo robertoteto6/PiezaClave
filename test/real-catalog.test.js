@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {realProducts,realPresets,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl} from '../public/real-catalog.js';
-import {boardCpuEvidence} from '../public/real-platform-data.js';
+import {boardCpuEvidence} from '../public/real-board-data.js';
 
 test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendientes',()=>{
   const base=realPresets.sff, gpuRows=selection=>realClearances(selection,{gpuDimensions:true}).filter(row=>row.type==='gpu');

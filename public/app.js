@@ -2417,16 +2417,20 @@ function setupRealCatalog(){
   }
   function ensureCatalogForType(type){
     const partType=type?slotPartType(type):'';
-    if(isTypeLoaded(partType)&&isImagesLoaded())return Promise.resolve();
-    const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
+    if(isTypeLoaded(partType)&&isImagesLoaded(partType))return Promise.resolve();
+    let lastSize=realById.size, lastImages=isImagesLoaded(partType), lastFull=isFullCatalogLoaded();
     catalogLoadError=false;
-    // Las fotos son prescindibles: su fallo no bloquea la hidratación de datos.
-    const images=loadCatalogForType(partType,{withImages:true}).catch(()=>{});
-    const data=loadCatalogForType(partType,{withImages:false});
-    return data.then(()=>{
+    const notify=()=>{
       if(!isActiveView())return;
-      if(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull)onCatalogHydrated();
-    },error=>{
+      const size=realById.size, images=isImagesLoaded(partType), full=isFullCatalogLoaded();
+      if(size===lastSize&&images===lastImages&&full===lastFull)return;
+      lastSize=size;lastImages=images;lastFull=full;
+      onCatalogHydrated();
+    };
+    // Las fotos son prescindibles: su fallo no bloquea la hidratación de datos.
+    const images=loadCatalogForType(partType,{withImages:true}).catch(()=>{}).then(notify);
+    const data=loadCatalogForType(partType,{withImages:false});
+    return data.then(notify,error=>{
       if(!isActiveView())throw error;
       catalogLoadError=true;
       // Hidratación parcial: lo ya cargado puede resolver huecos concretos.
@@ -2648,15 +2652,19 @@ function setupRealCatalog(){
     ramHeight.focus();
   });
   for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight,psuLength])input.addEventListener('input',()=>{
-    if(input===search){userTouchedCatalogFilter=true;pendingSharedPartId=null;}
-    resetPage();
+    if(input!==search){resetPage();return;}
+    userTouchedCatalogFilter=true;pendingSharedPartId=null;
+    page=1;
+    if(category.value||search.value.trim().length>=1)prefetchCatalog(category.value);
+    showParts();
   });
   for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',()=>{
     if(control===category||control===brand){userTouchedCatalogFilter=true;pendingSharedPartId=null;}
     resetPage();
   });
-  search.addEventListener('focus',()=>prefetchCatalog(category.value));
-  brand.addEventListener('focus',()=>prefetchCatalog());
+  const prefetchChosenCategory=()=>{if(category.value)prefetchCatalog(category.value);};
+  search.addEventListener('focus',prefetchChosenCategory);
+  brand.addEventListener('focus',prefetchChosenCategory);
   // La apertura inicial en escritorio (línea 272) dispara toggle en una tarea
   // posterior: no debe contar como interacción ni precargar todo el catálogo.
   let advancedToggleReady=false;
@@ -2808,7 +2816,6 @@ function setupRealCatalog(){
     quickStatus.textContent=!matches.length&&!isFullCatalogLoaded()?(catalogLoadError?'No se pudo cargar el catálogo completo.':'Cargando catálogo...'):
       matches.length===1?'1 coincidencia.':matches.length?matches.length+' coincidencias.':'Sin coincidencias.';
   }
-  quickInput.addEventListener('focus',()=>prefetchCatalog());
   quickInput.addEventListener('input',()=>{
     quickStatus.textContent='';
     if(quickInput.value.trim().length>=2)prefetchCatalog();

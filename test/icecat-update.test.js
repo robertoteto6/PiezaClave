@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  brandMatches, entryFromApi, imageUrls, formatImageModule, diffRows, parseArgs
+  brandMatches, entryFromApi, imageUrls, formatImageModule, formatImageBundle, IMAGE_TYPES, diffRows, parseArgs
 } from '../scripts/update-icecat-images.mjs';
 
 const part = {id: 'asus-5060-dual-oc', brand: 'ASUS', ean: '4711636057899'};
@@ -62,6 +62,14 @@ test('formatImageModule genera un módulo importable que reconstruye las URLs', 
     thumb: apiOk.data.Image.LowPic,
     medium: apiOk.data.Image.Pic500x500
   });
+});
+
+test('formatImageBundle enlaza los ocho bloques de fotos por tipo', () => {
+  const source = formatImageBundle('2026-12-14', '3.25');
+  assert.equal(IMAGE_TYPES.length, 8);
+  for (const type of IMAGE_TYPES) {
+    assert.ok(source.includes("'./real-image-" + type + "-data.js?v=3.25'"), type);
+  }
 });
 
 test('diffRows detecta altas, bajas y cambios para el dry-run', () => {
