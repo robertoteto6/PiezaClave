@@ -97,7 +97,10 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   });
 
   await import('../public/app.js?ui-price-test');
-  const {loadPublishedPrices} = await import('../public/price-view.js?v=3.25');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const m = pkg.version.match(/^(\d+)\.(\d{1,2})\.0$/);
+  const release = m[1] + '.' + m[2].padStart(2, '0');
+  const {loadPublishedPrices} = await import('../public/price-view.js?v=' + release);
   await loadPublishedPrices();
   await new Promise((resolve) => setTimeout(resolve, 0));
 

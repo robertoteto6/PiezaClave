@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v3.26 - 15 de diciembre de 2026
+
+- Primer lote real de precios y enlaces de afiliado de PCBox y Beep (TradeDoubler), con comparador multi-tienda preparado para incorporar más comercios.
+- Mejor precio y tienda visibles en tarjetas del catálogo, casillas de «Piezas de mi PC» y resumen del montaje, más diálogo comparador con ordenación por coste total con envío, diferencia frente a la menor oferta, procedencia, aviso del grupo Ticnova y marcado `rel="sponsored"`.
+- Carga diferida y revalidación HTTP de `price-data.js` (`max-age=0, must-revalidate`) y sincronización automática programada cada 12 horas.
+
 ## v3.25 - 14 de diciembre de 2026
 
 - Catálogo de carga diferida: la portada arranca con el núcleo y descarga cada bloque (CPU, GPU, plataforma, caja y fotos) cuando se necesita, con hidratación de selecciones, enlaces y guardados.
