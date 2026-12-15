@@ -20,7 +20,7 @@ async function main(){
   await mkdir(root,{mode:0o700,recursive:true});
   if(await realpath(root)!==root)throw Error('local-data no puede ser un enlace.');
   if(store==='--publication-check'){
-    if(!/^\\d{1,12}$/.test(publisherId??'')||args.length<2||args.length>3){
+    if(!/^\d{1,12}$/.test(publisherId??'')||args.length<2||args.length>3){
       throw Error('Uso: --publication-check ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [local-data/comprobaciones.json]');
     }
     const batches=[];
