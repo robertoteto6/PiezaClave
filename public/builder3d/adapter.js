@@ -1530,19 +1530,26 @@ export function cableCandidates(model, L, mode = 'standard') {
     const rearFan = fanPlacements(model, L).find(f => f.id === 'case-rear');
     if (rearFan) {
       const [fx, fy, fz] = rearFan.centerMm, fr = rearFan.radiusMm * 1.08;
+      // Sale por fuera del marco del ventilador trasero (caja envolvente
+      // hasta x≈fx+fr+1): a fx+fr-2 el cable subía por dentro del marco y
+      // el validador estricto de terminales lo detectaba como colisión.
+      const cableX = fx + fr + 4;
       const exitX = Math.min(trayX - 8, Math.max(fx + fr + 8, bx - 6));
       const head = headers.sysFanTop;
       add({
         id: 'fan-rear', label: 'Ventilador trasero', radiusMm: 2, material: 'cable', sagMm: 7,
         waypoints: [
-          wp([fx + fr - 2, fy + fr - 8, fz - 10]),
-          ...(boardTop + 5 > fy + fr + 16 ? [wp([fx + fr - 2, boardTop + 5, fz - 10])] : []),
-          wp([exitX, boardTop + 24, fz - 6]),
-          wp([exitX, boardTop + 24, head[2] + 26], true),
+          wp([cableX, fy + fr - 8, fz - 10]),
+          // Sube por fuera del marco y del escudo E/S (board-io) antes de
+          // cruzar hacia la bandeja, pero sin tocar el panel superior:
+          // banda útil entre board-io (~boardTop-2) y tapa (~boardTop+30).
+          ...(boardTop + 10 > fy + fr - 8 ? [wp([cableX, boardTop + 10, fz - 10])] : []),
+          wp([exitX, boardTop + 18, fz - 6]),
+          wp([exitX, boardTop + 18, head[2] + 26], true),
           wp([head[0] - 6, head[1] + 22, head[2] + 14], true),
           wp([head[0] - 6, head[1] + 5, head[2] + 12], true),
         ],
-        supports: [clip(exitX, boardTop + 20, fz - 6), clip(exitX, boardTop + 24, head[2] + 26)],
+        supports: [clip(exitX, boardTop + 18, fz - 6), clip(exitX, boardTop + 18, head[2] + 26)],
         connectors: [
           { posMm: [fx + fr, fy + fr - 10, fz - 8], sizeMm: [10, 8, 10], dirMm: [1, 0.4, -0.4], latch: false },
           { posMm: [head[0] - 3, head[1] + 5, head[2]], sizeMm: [10, 10, 14], dirMm: [-0.4, 0.6, 0], latch: false },
@@ -1678,13 +1685,17 @@ export function cableCandidates(model, L, mode = 'standard') {
         wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
       ] : [
         wp([cx0 - 46, cy0 + 38, cz0 + 8]),
-        wp([cx0 - 46, cy0 + 48, cz0 + 8]),
-        wp([cx0 - 44, cy0 + 56, Math.min(cz0 + 52, headers.cpuFan[2] - 4)]),
+        // Sale de la bomba subiendo lo justo (por encima del bloque, por
+        // debajo del VRM superior) y avanzando en z. El waypoint anterior
+        // estaba a 10 mm, filletWaypoints lo fusionaba y el filete salía
+        // en horizontal rozando la cara superior de la bomba.
+        wp([cx0 - 46, cy0 + 44, cz0 + 24]),
+        wp([cx0 - 44, cy0 + 44, Math.min(cz0 + 52, headers.cpuFan[2] - 4)]),
         wp([headers.cpuFan[0] - 16, headers.cpuFan[1] + 6, headers.cpuFan[2] - 16]),
         wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 4, headers.cpuFan[2]]),
       ],
       supports: [exactShell ? clip(cx0 - 20, cy0 + 34, headers.cpuFan[2] - 12)
-        : clip(cx0 - 42, cy0 + 58, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
+        : clip(cx0 - 42, cy0 + 46, Math.min(cz0 + 54, headers.cpuFan[2] - 2))],
       connectors: [
         exactShell
           ? { posMm: [cx0 - 38, cy0 + 30, cz0 + 40], sizeMm: [12, 10, 14], dirMm: [0.4, 0.4, 0.6], latch: false }

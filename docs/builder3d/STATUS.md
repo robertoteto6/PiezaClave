@@ -100,13 +100,14 @@ Escenario CSS 375×520, DPR del dispositivo ≥ cap. En automático móvil
 No se afirma ningún FPS físico: falta benchmark en iPhone/RTX 5070/
 portátil/M5. SwiftShader solo sirve como regresión funcional.
 
-- Tests visor: `node --test test/builder3d-*.test.js` → 84/84 verdes
-  en local tras la auditoría y el pulido (incluye
-  `builder3d-auditoria-total`, `builder3d-prefs` y `builder3d-highlight`).
+- Tests visor: `node --test test/builder3d-*.test.js` → 92/92 verdes
+  en local tras la auditoría, NS007 y el pulido (incluye
+  `builder3d-auditoria-total`, `builder3d-ns007`, `builder3d-prefs` y
+  `builder3d-highlight`).
 
 ## Pulido 15/12/2026 (enlace, selección y captura)
 
-Cambios locales sobre la auditoría, sin push en esta sesión:
+Cambios locales sobre la auditoría y NS007 (ver PR #341):
 
 - **Enlace compartido real:** antes «Copiar enlace» escribía `calidad` y
   `cableado` en la URL, pero nadie los leía. Ahora `prefs.js` valida al
@@ -130,10 +131,18 @@ Cambios locales sobre la auditoría, sin push en esta sesión:
   un hueco).
 - **Cinematográfico:** al desactivarlo se recupera el giro automático que
   tenía el usuario en vez de dejarlo girando.
-- **Pruebas:** 84/84 del visor (`test/builder3d-*.test.js`), incluidas
-  `builder3d-prefs` y `builder3d-highlight`; `npm run check` queda en
-  327/329 con las dos pruebas de exportación que ya fallan en `main`
-  (AdSense/hints), no por este cambio.
+- **Integración con NS007:** al rebasar el pulido sobre NS007, el
+  validador estricto de terminales destapó dos rutas que rozaban su
+  anfitrión: `fan-rear` subía por dentro del marco del ventilador trasero
+  y `aio-pump` salía deslizándose por la cara superior de la bomba. Ahora
+  `fan-rear` sale fuera del marco y del escudo E/S (entre `board-io` y la
+  tapa) y `aio-pump` sube por debajo del VRM superior; el montaje de
+  `builder3d-auditoria-total` usa `referenceBuildFor` y el bend Nano ya
+  resuelto, sin relajar ningún validador.
+- **Pruebas:** 92/92 del visor (`test/builder3d-*.test.js`), incluidas
+  `builder3d-prefs`, `builder3d-highlight` y `builder3d-ns007`;
+  `npm run check` queda en 335/337 con las dos pruebas de exportación que
+  ya fallan en `main` (AdSense/hints), no por este cambio.
 
 ## Limitaciones reales / solicitud a Codex-Media Studio (no ejecutada)
 

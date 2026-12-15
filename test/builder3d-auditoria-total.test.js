@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CABLE_SPECS, selectionToModel, layoutFor, cablePlan, validateCableRoutes,
-  shroudPanels, shroudSlots, aioMountFor,
+  CABLE_SPECS, layoutFor, cablePlan, validateCableRoutes,
+  shroudPanels, shroudSlots, aioMountFor, partToParams,
 } from '../public/builder3d/adapter.js';
-import { CHASSIS_PROFILES, checkChassisFit } from '../public/builder3d/models.js';
+import { CHASSIS_PROFILES, checkChassisFit, referenceBuildFor } from '../public/builder3d/models.js';
 
 const read = rel => readFileSync(new URL('../' + rel, import.meta.url), 'utf8');
 const components = read('public/builder3d/components.js');
@@ -15,40 +15,14 @@ const adapter = read('public/builder3d/adapter.js');
 const index = read('public/builder3d/index.html');
 const css = read('public/builder3d/builder3d.css');
 
+// Montaje de referencia compatible de cada chasis (NS007): placa de su
+// formato, fuente de su tipo y disipador bajo su límite. El fixture
+// incompatible anterior ocultaba que Nano/Core no admiten ATX 150/158.
 function referenceModel(profile) {
-  const [w, h, d] = profile.size;
-  const front = profile.banks.find(bank => bank.face === 'front');
-  const part = (id, type, spec) => ({ id, type, model: id, spec });
-  const parts = {
-    cpu: part('cpu', 'cpu', { socket: 'AM5' }),
-    gpu: part('gpu', 'gpu', { length: 249, height: 126, thickness: 50.6, connector: '16-pin' }),
-    board: part('board', 'board', { socket: 'AM5', memory: 'DDR5', form: profile.form, dimmSlots: 4 }),
-    ram: part('ram', 'ram', { memory: 'DDR5', moduleCount: 2, heightMm: 40 }),
-    ssd: part('ssd', 'ssd', { storage: 'NVMe 2280' }),
-    psu: part('psu', 'psu', { watts: 750, form: profile.psuType, length: 150, modular: 'modular' }),
-    cooler: part('cooler', 'cooler', { sockets: ['AM5'], height: 158 }),
-    case: part('ejemplo-caja-' + profile.id + '-glb', 'case', {
-      forms: [profile.form], psuForm: profile.psuType,
-      maxGpu: profile.limits.gpu, maxCooler: profile.limits.cooler, maxPsu: 170,
-      radiatorMounts: Object.fromEntries(profile.banks.filter(b => b.radiator)
-        .map(b => [b.face, [b.radiator]])),
-      enclosureDims: { widthMm: w, heightMm: h, depthMm: d, layout: {
-        chassisId: profile.id, trayXMm: profile.tray - 6,
-        // Deliberadamente el antiguo valor falso: el perfil manda y
-        // Vista/Nano deben seguir con shroud 0.
-        shroudTopMm: profile.shroud || 24, boardBottomMm: profile.board[0],
-        boardRearZMmm: profile.board[1],
-        frontFans: front ? Array.from({ length: front.n }, (_, i) => ({
-          xMm: front.crossCenter, radiusMm: front.d / 2 - 6,
-          yMm: front.runCenter + (i - (front.n - 1) / 2) * front.d,
-          zMm: d / 2 - front.depth - 13.5 })) : [],
-      } },
-    }),
-  };
-  const byId = new Map(Object.values(parts).map(p => [p.id, p]));
-  return selectionToModel(
-    Object.fromEntries(Object.entries(parts).map(([t, p]) => [t, p.id])),
-    id => byId.get(id));
+  const reference = referenceBuildFor(profile.id);
+  const parts = Object.fromEntries(Object.entries(reference.parts)
+    .map(([type, raw]) => [type, partToParams(raw)]));
+  return { parts };
 }
 
 test('auditoría total: RGB apagado nace apagado y se reaplica tras rebuild/GLB', () => {
@@ -107,14 +81,10 @@ test('auditoría total: seis chasis sin omisiones evitables en montaje de refere
     const plan = cablePlan(model, L);
     assert.deepEqual(plan.omitted.map(o => o.id), expected[profile.id], profile.id);
     const issues = validateCableRoutes(model, L, plan.routes);
-    if (profile.id === 'nano') {
-      // Desviación honesta conocida: 12V-2x6 en jaula SFX frontal,
-      // bend medido 24 mm frente a spec 35; no se relaja el validador.
-      assert.deepEqual(issues.map(i => [i.route, i.kind, i.detail]),
-        [['gpu-power-0-0', 'bend', 24]]);
-    } else {
-      assert.deepEqual(issues, [], profile.id + ' ' + JSON.stringify(issues));
-    }
+    // NS007 resolvió el bend Nano de 24 mm (ruta por la columna derecha de
+    // la jaula SFX, ≥35 mm): los seis perfiles quedan sin issues con el
+    // validador intacto.
+    assert.deepEqual(issues, [], profile.id + ' ' + JSON.stringify(issues));
     for (const route of plan.routes) {
       assert.ok(route.spec && route.sectionMm && route.shape, profile.id + ' ' + route.id);
       assert.equal(route.minBendMm, CABLE_SPECS[route.spec].minBendMm);
