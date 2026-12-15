@@ -17,7 +17,7 @@ const [rawTemplate,css,js]=await Promise.all([
 const template=rawTemplate.replace(/\r\n/g,'\n');
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.
 let portableCss=css;
-for(const [file,mime] of [['torre.webp','image/webp'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){
+for(const [file,mime] of [['torre-tematica.svg','image/svg+xml'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){
   const bytes=await readFile(new URL('public/'+file,root));
   portableCss=portableCss.replaceAll('url("/'+file+'")','url("data:'+mime+';base64,'+bytes.toString('base64')+'")');
 }

@@ -175,3 +175,7 @@
 /torre.webp*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+/torre-tematica.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

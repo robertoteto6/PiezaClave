@@ -62,7 +62,7 @@ test('la portada enlaza el favicon como archivo real', async () => {
   // Google Search no admite favicon SVG/WebP: necesita PNG/ICO cuadrado >48.
   assert.ok(markup.includes('<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png?v=real4">'), 'favicon PNG para buscadores');
   assert.ok(markup.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=real4">'), 'apple-touch-icon PNG');
-  assert.ok(markup.includes('<link rel="preload" href="/torre.webp" as="image" type="image/webp" fetchpriority="high">'), 'la portada vuelve a precargar la torre');
+  assert.ok(markup.includes('<link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">'), 'la portada precarga la torre con colores temáticos');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
   const favicon = await read('public/favicon.svg');
   assert.ok(favicon.includes('data:image/webp;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC sin fondo');

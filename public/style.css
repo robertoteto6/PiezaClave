@@ -1009,7 +1009,7 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 }
 .builder-cover::after {
   inset:5% 5% 4% auto; width:45%; max-width:470px;
-  background:center / contain no-repeat url("/torre.webp");
+  background:center / contain no-repeat url("/torre-tematica.svg");
   mix-blend-mode:screen; mask-image:radial-gradient(ellipse 52% 64% at 50% 46%,black 65%,transparent 100%);
 }
 .builder-kicker {
@@ -1995,7 +1995,7 @@ body:has(.home-masthead){
 }
 .home-masthead+main .builder-cover::after{
   inset:4% 3% 2% auto; width:46%; max-width:520px;
-  background:center / contain no-repeat url("/torre.webp");
+  background:center / contain no-repeat url("/torre-tematica.svg");
   mix-blend-mode:screen;
   mask-image:radial-gradient(ellipse 54% 66% at 50% 46%,black 62%,transparent 100%);
 }
@@ -2542,7 +2542,7 @@ body:has(.home-masthead){
   }
   .home-masthead+main .builder-cover::after{
     inset:0 0 auto auto; width:62%; height:72%;
-    background:url("/torre.webp") 100% 0% / contain no-repeat;
+    background:url("/torre-tematica.svg") 100% 0% / contain no-repeat;
     mix-blend-mode:screen; opacity:.5;
     mask-image:radial-gradient(ellipse 80% 62% at 94% 6%,black 0%,transparent 72%);
   }
