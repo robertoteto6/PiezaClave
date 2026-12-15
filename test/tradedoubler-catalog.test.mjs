@@ -181,7 +181,8 @@ test('publication stays opt-in and requires a fresh exact checkout confirmation'
   const proof={merchantId:'pcbox',providerOfferId:o.providerOfferId,checkedAt:asOf,
     landingUrl:o.url,productId:part.id,brand:part.brand,reference:part.reference,vatIncluded:true,
     standardSingleItemDelivery:true,noMandatorySurcharge:true,zone:'ES-PENINSULA',currency:'EUR',
-    stock:'in-stock',condition:'new',priceCents:4800,shippingCents:390};
+    stock:'in-stock',condition:'new',priceCents:4800,shippingCents:390,checkoutTotalCents:5190,
+    evidenceKind:'final-checkout-quote',deliveryMethod:'standard-home',postcode:'28001',peninsulaTermsConfirmed:true};
   const opts={parts:realProducts,publisherId,asOf,approvals:[proof]};
   assert.equal(prepareTradeDoublerSnapshot([batch],opts).status,'publication-disabled');
   const ready={...opts,enabled:true};
@@ -204,4 +205,36 @@ test('a malformed secondary shipping field does not silently disappear',()=>{
   const p=make();
   p.products[0].fields.push(f('shipping',23));
   assert.equal(run(p).observations[0].listedShippingCents,null);
+});
+test('a guest-cart placeholder is not delivery evidence; contradictory shipping is rejected',async()=>{
+  const {checkoutQuoteProblem}=await import('../lib/tradedoubler-publication.mjs');
+  const offer={priceCents:4600,listedShippingCents:390};
+  const quote={evidenceKind:'final-checkout-quote',deliveryMethod:'standard-home',peninsulaTermsConfirmed:true,
+    postcode:'30001',priceCents:4600,shippingCents:390,checkoutTotalCents:4990};
+  assert.equal(checkoutQuoteProblem(quote,offer),null);
+  for(const postcode of ['07001','35001','38001','51001','52001','111','3000A']){
+    assert.equal(checkoutQuoteProblem({...quote,postcode},offer),'checkout-shipping-unverified');
+  }
+  assert.equal(checkoutQuoteProblem({...quote,evidenceKind:'guest-cart'},offer),'checkout-shipping-unverified');
+  assert.equal(checkoutQuoteProblem({...quote,shippingCents:0,checkoutTotalCents:4600},offer),'shipping-differs-from-feed');
+  assert.equal(checkoutQuoteProblem({...quote,checkoutTotalCents:5090},offer),'checkout-total-unreconciled');
+});
+test('a generic MSI model title does not validate ambiguous retailer SKUs',()=>{
+  const p=make(), row=p.products[0];
+  row.brand='MSI';row.identifiers.mpn='PRO B760-P II';row.fields.shift();
+  row.categories[0].name='Componentes de ordenador > Placas Base';
+  const r=run(p);
+  assert.equal(r.rejected['retailer-sku-unresolved'],1);
+  assert.equal(r.identityReview[0].reference,'PRO B760-P II');
+  assert.equal(r.observations.length,0);
+});
+test('new graphics, motherboard and desktop RAM preserve exact compatibility distinctions',()=>{
+  const find=id=>realProducts.find(p=>p.id===id);
+  const z=find('zotac-3050-eco-8gb'), a=find('asus-prime-a520m-r'), k=find('kingston-valueram-ddr4-3200-8gb-kvr32n22s8');
+  assert.deepEqual([z.reference,z.ean,z.spec.connector],['ZT-A30500K-10M','4895173626524','6-pin']);
+  assert.deepEqual([a.reference,a.ean,a.spec.dimmSlots],['90MB1H60-M0EAY0','4711387466414',2]);
+  assert.deepEqual([k.reference,k.spec.memory,k.spec.moduleCount,k.ean],['KVR32N22S8/8','DDR4',1,undefined]);
+  const check=realChecks({...realPresets.am4,board:a.id,ram:k.id,ssd:'intenso-top-m2-sata-256gb'});
+  assert.ok(!check.issues.some(x=>/memoria no coincide|no admite una unidad SATA M.2/.test(x)));
+  assert.ok(realChecks({...realPresets.am5,board:a.id}).issues.some(x=>/zócalo/.test(x)));
 });

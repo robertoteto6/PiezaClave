@@ -28,7 +28,7 @@ async function main(){
     const approvals=args[2]?safeJson(await readLocal(args[2],8*1024*1024),'Las comprobaciones'):[];
     const review=prepareTradeDoublerSnapshot(batches,{parts:realProducts,publisherId,
       asOf:new Date().toISOString(),approvals,enabled:true});
-    console.log(JSON.stringify({status:review.status,ofertasAptasParaRevision:review.rows.length,publicadas:0},null,2));
+    console.log(JSON.stringify({status:review.status,ofertasAptasParaRevision:review.rows.length,descartesCotizacion:review.quoteRejections??{},publicadas:0},null,2));
     return;
   }
   if(store==='--report'){
