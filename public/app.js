@@ -43,6 +43,8 @@ function setupRealCatalog(){
   const priceHeading=$('#real-build-price strong'), priceDetail=$('#real-build-price span');
   let dialogPart=null, priceTimer=null;
   function setText(el,copy){if(el.textContent!==copy)el.textContent=copy;}
+  function mkBtn(text,cls,aria,fn){const b=node('button',text,cls);b.type='button';if(aria)b.setAttribute('aria-label',aria);if(fn)b.addEventListener('click',fn);return b;}
+  function extLink(text,href,aria,cls='',rel='noopener noreferrer'){const a=node('a',text,cls);a.href=href;a.target='_blank';a.rel=rel;if(aria)a.setAttribute('aria-label',aria+' (abre otra pestaña)');return a;}
   function formatEur(cents){return eur.format(cents/100);}
   function priceInfo(part,now){return priceSummary(part,undefined,now,formatEur);}
   function applyPriceState(element,part,now){
@@ -140,9 +142,8 @@ function setupRealCatalog(){
     if(!/^https?:$/.test(document.location.protocol))return null;
     const url=amazonAffiliateUrl(part);
     if(!url)return null;
-    const link=node('a','Ver en Amazon','button muted real-amazon-action');
-    link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';
-    link.setAttribute('aria-label','Ver en Amazon: '+(url.includes('/dp/')?partName(part):'buscar '+partName(part))+', enlace de afiliado (abre otra pestaña)');
+    const link=extLink('Ver en Amazon',url,'Ver en Amazon: '+(url.includes('/dp/')?partName(part):'buscar '+partName(part))+', enlace de afiliado','button muted real-amazon-action');
+    link.rel='sponsored noopener noreferrer';
     return link;
   }
   function partPhoto(part,className,onError){
@@ -190,11 +191,9 @@ function setupRealCatalog(){
     const dialog=node('dialog','','real-photo-dialog'), title=node('h2',partName(initialPart));
     title.id='real-photo-title';dialog.setAttribute('aria-labelledby',title.id);
     const controls=node('div','','real-photo-controls');
-    const zoomBtn=node('button','Ampliar 2×','button muted real-photo-zoom-toggle');
-    zoomBtn.type='button';zoomBtn.setAttribute('aria-pressed','false');
-    const close=node('button','Cerrar','button muted');
-    close.type='button';close.addEventListener('click',()=>dialog.close());
-    controls.append(zoomBtn,close);
+    const zoomBtn=mkBtn('Ampliar 2×','button muted real-photo-zoom-toggle');
+    zoomBtn.setAttribute('aria-pressed','false');
+    controls.append(zoomBtn,mkBtn('Cerrar','button muted','',()=>dialog.close()));
     // Conserva la vista previa mientras llega el original o si falla.
     const stage=node('div','','real-photo-stage'), frame=node('div','','real-photo-frame');
     const status=node('span','','real-photo-status');
@@ -218,10 +217,7 @@ function setupRealCatalog(){
     });
     const nav=items.length>1?node('div','','real-photo-nav'):null;
     const counter=nav?node('span','','real-photo-counter'):null;
-    if(nav){
-      const mk=(txt,lbl,d)=>{const b=node('button',txt,'button muted');b.type='button';b.setAttribute('aria-label',lbl);b.addEventListener('click',()=>showSlide(index+d));return b;};
-      nav.append(mk('‹ Anterior','Foto anterior',-1),counter,mk('Siguiente ›','Foto siguiente',1));
-    }
+    if(nav)nav.append(mkBtn('‹ Anterior','button muted','Foto anterior',()=>showSlide(index-1)),counter,mkBtn('Siguiente ›','button muted','Foto siguiente',()=>showSlide(index+1)));
     const foot=node('div','','real-photo-foot'), meta=node('small'), links=node('div','','real-photo-links');
     foot.append(meta,links);
     function showSlide(target,loadNow=true){
@@ -248,10 +244,7 @@ function setupRealCatalog(){
       if(location.protocol!=='file:'){
         const a=node('a','Ver ficha');a.href=partPagePath(part);a.setAttribute('aria-label','Ver ficha técnica de '+partName(part));links.append(a);
       }
-      if(part.image.src){
-        const raw=node('a','Imagen original');raw.href=part.image.src;raw.target='_blank';raw.rel='noopener noreferrer';
-        raw.setAttribute('aria-label','Imagen original de '+partName(part)+' (abre otra pestaña)');links.append(raw);
-      }
+      if(part.image.src)links.append(extLink('Imagen original',part.image.src,'Imagen original de '+partName(part)));
     }
     showSlide(index,false);
     dialog.append(title,controls,stage,...(nav?[nav]:[]),foot);
@@ -332,12 +325,7 @@ function setupRealCatalog(){
       meta.append(node('small','En stock'+sourceNote+' · Consultado: '+checkedAt.format(offer.at)));
       if(offer.affiliate===true)meta.append(node('small','Enlace de afiliado'));
       item.append(meta);
-      if(online){
-        const link=node('a','Ver oferta en '+offer.merchant,'button muted real-price-offer-link');
-        link.href=offer.url;link.target='_blank';link.rel=offer.affiliate===true?'sponsored noopener noreferrer':'noopener noreferrer';
-        link.setAttribute('aria-label','Ver oferta en '+offer.merchant+(offer.affiliate===true?', enlace de afiliado':'')+' (abre otra pestaña)');
-        item.append(link);
-      }
+      if(online)item.append(extLink('Ver oferta en '+offer.merchant,offer.url,'Ver oferta en '+offer.merchant+(offer.affiliate===true?', enlace de afiliado':''),'button muted real-price-offer-link',offer.affiliate===true?'sponsored noopener noreferrer':'noopener noreferrer'));
       return item;
     }));
     priceRows.hidden=priceRows.childElementCount===0;
@@ -475,7 +463,7 @@ function setupRealCatalog(){
   const brand=$('#real-brand'), era=$('#real-era'), selectable=$('#real-selectable'), compatible=$('#real-compatible'), order=$('#real-order');
   let page=1;
   let compareIds=[], compareOpen=false, lastComparedCard=null;
-  let replacementType=null, lastSwap=null, alternativesFromSummary=false;
+  let replacementType=null, quickFilterSlot=null, lastSwap=null, alternativesFromSummary=false;
   const comparison=$('#real-comparison'), comparisonTitle=$('#real-comparison-title');
   const compareTable=$('#real-compare-table'), compareJump=$('#real-compare-jump'), compareStatus=$('#real-compare-status'), compareBar=$('#real-compare-bar');
   const differences=$('#real-compare-differences'), differencesLabel=$('#real-compare-differences-label');
@@ -1124,50 +1112,28 @@ function setupRealCatalog(){
         const part=realById.get(state[type]), name=partName(part);
         const row=node('div'), term=node('dt',label), value=node('dd');
         if(!part){value.textContent=name;row.append(term,value);list.append(row);continue;}
-        const official=node('a',name);
-        official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
-        official.setAttribute('aria-label','Ficha oficial de '+name+' (abre otra pestaña)');
-        value.append(official);
+        value.append(extLink(name,part.source,'Ficha oficial de '+name));
         if(part.reference!==name)value.append(node('small',part.reference,'subtle'));
         row.append(term,value);list.append(row);
       }
       full.append(disclosure,list);
       info.append(identity,parts,full);
       const controls=node('div','','saved-build-controls');
-      const load=node('button','Cargar','part-jump real-saved-load');
-      load.type='button';
-      load.setAttribute('aria-label','Cargar montaje real: '+entry.name);
-      load.setAttribute('aria-describedby',status.id);
-      load.addEventListener('click',()=>{
-        if(serializeRealBuildCode(chosen)===entry.code){
-          realSavedStatus.textContent='Ya estás usando este montaje.';
-          return;
-        }
+      const load=mkBtn('Cargar','part-jump real-saved-load','Cargar montaje real: '+entry.name,()=>{
+        if(serializeRealBuildCode(chosen)===entry.code){realSavedStatus.textContent='Ya estás usando este montaje.';return;}
         const before={...chosen};
         if(!setSelection({...state}))return;
-        previousSavedLoad={before,entry};
-        syncSavedLoadUndo();
+        previousSavedLoad={before,entry};syncSavedLoadUndo();
         realSavedStatus.textContent='Montaje real cargado: '+entry.name+'. Puedes deshacer la carga.';
       });
-      const compareSaved=node('button','Comparar','part-jump real-saved-compare');
-      compareSaved.type='button';
-      compareSaved.setAttribute('aria-label','Comparar con mi montaje actual: '+entry.name);
+      load.setAttribute('aria-describedby',status.id);
+      const compareSaved=mkBtn('Comparar','part-jump real-saved-compare','Comparar con mi montaje actual: '+entry.name,()=>showSavedComparison(entry));
       compareSaved.setAttribute('aria-controls',diffPanel.id);
-      compareSaved.addEventListener('click',()=>showSavedComparison(entry));
-      const copy=node('button','Enlace','part-jump');
-      copy.type='button';
+      const copy=mkBtn('Enlace','part-jump','Copiar enlace de montaje real: '+entry.name,()=>copyRealBuild(state,realSavedStatus,realSavedCopyLink));
       copy.hidden=!catalogBuildUrl(state,location.href);
-      copy.setAttribute('aria-label','Copiar enlace de montaje real: '+entry.name);
-      copy.addEventListener('click',()=>copyRealBuild(state,realSavedStatus,realSavedCopyLink));
-      const renameButton=node('button','Renombrar','part-jump real-saved-rename');
-      renameButton.type='button';
-      renameButton.setAttribute('aria-label','Renombrar montaje: '+entry.name);
+      const renameButton=mkBtn('Renombrar','part-jump real-saved-rename','Renombrar montaje: '+entry.name,()=>startRename(entry));
       renameButton.setAttribute('aria-haspopup','dialog');
-      renameButton.addEventListener('click',()=>startRename(entry));
-      const remove=node('button','Eliminar','part-jump');
-      remove.type='button';
-      remove.setAttribute('aria-label','Eliminar montaje real: '+entry.name);
-      remove.addEventListener('click',()=>{
+      const remove=mkBtn('Eliminar','part-jump','Eliminar montaje real: '+entry.name,()=>{
         if(!confirm('¿Eliminar el montaje real guardado «'+entry.name+'»?'))return;
         realSaved=realSaved.filter(item=>item!==entry);
         const saved=persistRealSaved();
@@ -1481,18 +1447,13 @@ function setupRealCatalog(){
       if(replacing){
         const evidence=checkCandidate(part.id);
         if(active&&lastSwap?.fromComparison&&lastSwap.type===slot){
-          const undo=node('button','Deshacer cambio','button muted real-compare-choice');
-          undo.type='button';
-          undo.addEventListener('click',()=>undoReplacement(part.id));
-          cell.append(undo);
+          cell.append(mkBtn('Deshacer cambio','button muted real-compare-choice','',()=>undoReplacement(part.id)));
         }else if(!active&&evidence&&!evidence.issues.length){
-          const choose=node('button','Elegir esta pieza','button real-compare-choice');
-          choose.type='button';choose.dataset.compareChoose='';
-          choose.setAttribute('aria-label','Elegir esta pieza: '+partName(part));
-          choose.addEventListener('click',()=>{
+          const choose=mkBtn('Elegir esta pieza','button real-compare-choice','Elegir esta pieza: '+partName(part),()=>{
             if(!setSelection({...chosen,[slot]:part.id},slot,true))return;
             focusComparisonPart(part.id);
           });
+          choose.dataset.compareChoose='';
           cell.append(choose);
           if(evidence.warnings.length){
             const pending=node('span','Hay comprobaciones pendientes','real-compare-choice-note');
@@ -1504,15 +1465,13 @@ function setupRealCatalog(){
           cell.append(node('span',evidence?'No se puede elegir: incompatibilidad':'Solo ficha informativa','real-compare-choice-note'));
         }
       }
-      const remove=node('button','Quitar','button muted real-compare-remove');
-      remove.type='button';remove.dataset.compareRemove=part.id;
-      remove.setAttribute('aria-label','Quitar de comparación: '+partName(part));
-      remove.addEventListener('click',()=>{
+      const remove=mkBtn('Quitar','button muted real-compare-remove','Quitar de comparación: '+partName(part),()=>{
         const index=compareIds.indexOf(part.id);
         changeComparison(part.id);
         const buttons=[...compareTable.querySelectorAll('[data-compare-remove]')];
         (buttons[Math.min(index,buttons.length-1)]??search).focus({preventScroll:buttons.length>0});
       });
+      remove.dataset.compareRemove=part.id;
       cell.append(remove);
       return cell;
     }));
@@ -1553,12 +1512,7 @@ function setupRealCatalog(){
         return list;
       }));
     }
-    appendRow('Fuente',data.parts.map(part=>{
-      const source=node('a','Ficha oficial');
-      source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
-      source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');
-      return source;
-    }));
+    appendRow('Fuente',data.parts.map(part=>extLink('Ficha oficial',part.source,'Ficha oficial de '+partName(part))));
     table.append(head,body);
     const scroll=compareTable.scrollLeft;
     compareTable.replaceChildren(table);
@@ -1792,7 +1746,7 @@ function setupRealCatalog(){
         change.type='button';
         change.dataset.type=type;
         change.id=slotId(type);
-        change.setAttribute('aria-controls','real-parts');
+        change.setAttribute('aria-controls','real-quick-search-input');
         const head=node('span','','real-slot-top');
         const shortLabel={gpu:'Gráfica',ram:'RAM',ssd:'SSD / HDD'}[type]??categoryLabel;
         head.append(makeSlotIcon(type),node('span',shortLabel));
@@ -1812,7 +1766,7 @@ function setupRealCatalog(){
         slotPrice.hidden=true;
         foot.append(arrow);
         change.append(head,node('strong','','real-slot-model'),slotPrice,foot);
-        change.addEventListener('click',event=>browseAlternatives(type,event));
+        change.addEventListener('click',()=>openQuickSearchForSlot(type));
         item.append(change,review);
         buildSlots.append(item);
       }
@@ -1845,10 +1799,10 @@ function setupRealCatalog(){
         review.removeAttribute('aria-label');
         change.removeAttribute('aria-describedby');
       }
-      const replacing=type===replacementType;
+      const replacing=type===replacementType, currentSlot=replacing||type===quickFilterSlot;
       const resumePage=replacing&&page>1;
       setText(change.querySelector('.real-slot-resume-copy'),resumePage?'Ver pág. '+page:'Ver alternativas');
-      if(replacing)change.setAttribute('aria-current','true');
+      if(currentSlot)change.setAttribute('aria-current','true');
       else change.removeAttribute('aria-current');
       change.setAttribute('aria-label',(empty?'Añadir ':'Cambiar ')+categories[type]+': '+model+(resumePage?' · Ver página '+page+' de alternativas':replacing?' · Ver alternativas':''));
     }
@@ -1967,22 +1921,14 @@ function setupRealCatalog(){
       info.append(node('span',label,'real-summary-category'),node('strong',partName(part),'real-summary-model'));
       if(part)info.append(node('small',part.reference,'subtle real-summary-reference'),priceStateNode(part));
       const actions=node('div','','real-summary-actions');
-      const alternatives=node('button',part?'Buscar alternativas':'Añadir pieza','button muted real-summary-alternatives');
-      alternatives.type='button';
+      const alternatives=mkBtn(part?'Buscar alternativas':'Añadir pieza','button muted real-summary-alternatives',(part?'Buscar alternativas para ':'Añadir ')+label,event=>browseAlternatives(type,event,{fromSummary:true}));
       alternatives.id='real-summary-alternatives-'+type;
-      alternatives.setAttribute('aria-label',(part?'Buscar alternativas para ':'Añadir ')+label);
-      alternatives.addEventListener('click',event=>browseAlternatives(type,event,{fromSummary:true}));
       const thumbBtn=part&&summaryThumb(part,row);
       if(thumbBtn){row.classList.add('real-summary-row-photo');row.append(thumbBtn);}
       if(!part){actions.append(alternatives);row.append(info,actions);return row;}
-      const official=node('a','Ficha oficial');
-      official.href=part.source;official.target='_blank';official.rel='noopener noreferrer';
-      official.setAttribute('aria-label','Ficha oficial de '+partName(part)+' en mi montaje (abre otra pestaña)');
-      const remove=node('button','Quitar pieza','button muted real-summary-remove');
-      remove.type='button';
+      const official=extLink('Ficha oficial',part.source,'Ficha oficial de '+partName(part)+' en mi montaje');
+      const remove=mkBtn('Quitar pieza','button muted real-summary-remove','Quitar '+label+' de mi montaje',()=>removeSummaryPart(type));
       remove.id='real-summary-remove-'+type;
-      remove.setAttribute('aria-label','Quitar '+label+' de mi montaje');
-      remove.addEventListener('click',()=>removeSummaryPart(type));
       actions.append(alternatives,priceAction(part));
       const amazon=amazonAction(part);
       if(amazon)actions.append(amazon);
@@ -2015,13 +1961,7 @@ function setupRealCatalog(){
     for(const [i,{message,types,clearance}] of current.issueDetails.entries()){
       const item=node('li');
       const actions=node('div','','real-issue-actions');
-      for(const type of types){
-        const button=node('button',slotLabels[type],'button muted');
-        button.type='button';
-        button.setAttribute('aria-label','Ver alternativas de '+slotLabels[type]);
-        button.addEventListener('click',event=>browseAlternatives(type,event));
-        actions.append(button);
-      }
+      for(const type of types)actions.append(mkBtn(slotLabels[type],'button muted','Ver alternativas de '+slotLabels[type],event=>browseAlternatives(type,event)));
       const shortcut=clearanceShortcut(clearance);
       if(shortcut)actions.append(shortcut);
       if(types.length)item.append(reviewAffectedParts(types));
@@ -2033,12 +1973,7 @@ function setupRealCatalog(){
     for(const [i,{message,types,evidence,clearance,clearanceAction}] of current.warningDetails.entries()){
       const item=node('li');
       const actions=node('div','','real-pending-sources');
-      const addSource=(label,href,description)=>{
-        const link=node('a',label);
-        link.href=href;link.target='_blank';link.rel='noopener noreferrer';
-        link.setAttribute('aria-label',(description??label)+' (abre otra pestaña)');
-        actions.append(link);
-      };
+      const addSource=(label,href,description)=>actions.append(extLink(label,href,description??label));
       if(evidence)addSource('Consultar lista oficial de CPU y BIOS de '+evidence.brand,evidence.source);
       for(const type of types){
         const part=realById.get(chosen[type]);
@@ -2086,35 +2021,18 @@ function setupRealCatalog(){
   }
   function showActiveFilters(){
     const replacing=replacementType&&category.value===slotPartType(replacementType);
-    const option=control=>control.selectedOptions[0]?.textContent??'';
+    const opt=c=>c.value&&(c.selectedOptions[0]?.textContent??'');
+    const mm=c=>c.valueAsNumber>=1?formatRealMm(c.valueAsNumber):'';
     const descriptors=[
-      [search,'Búsqueda',search.value.trim()],
-      [category,'Tipo',!replacing&&category.value&&option(category)],
-      [storage,'Interfaz',storage.value&&option(storage)],
-      [storageCapacity,'Capacidad',storageCapacity.value&&option(storageCapacity)],
-      [psuForm,'Formato de fuente',psuForm.value&&option(psuForm)],
-      [psuWatts,'Potencia nominal',psuWatts.value&&option(psuWatts)],
-      [psuLength,'Longitud de fuente',psuLength.valueAsNumber>=1?formatRealMm(psuLength.valueAsNumber):''],
-      [psuCase,'Caja de mi PC',psuCase.value&&option(psuCase)],
-      [gpuLength,'Longitud máxima',gpuLength.valueAsNumber>=1?formatRealMm(gpuLength.valueAsNumber):''],
-      [boardSocket,'Zócalo de placa',boardSocket.value&&option(boardSocket)],
-      [boardMemory,'Memoria de placa',boardMemory.value&&option(boardMemory)],
-      [boardForm,'Formato de placa',boardForm.value&&option(boardForm)],
-      [ramGeneration,'Generación de RAM',ramGeneration.value&&option(ramGeneration)],
-      [ramCapacity,'Capacidad de RAM',ramCapacity.value&&option(ramCapacity)],
-      [ramModules,'Módulos de RAM',ramModules.value&&option(ramModules)],
-      [ramHeight,'Altura de RAM',ramHeight.valueAsNumber>=1?formatRealMm(ramHeight.valueAsNumber):''],
-      [coolingKind,'Refrigeración',coolingKind.value&&option(coolingKind)],
-      [coolerHeight,'Altura de serie',coolerHeight.valueAsNumber>=1?formatRealMm(coolerHeight.valueAsNumber):''],
-      [radiatorSize,'Radiador',radiatorSize.value&&option(radiatorSize)],
-      [caseBoard,'Placa admitida',caseBoard.value&&option(caseBoard)],
-      [caseGpu,'Hueco mínimo para gráfica',caseGpu.valueAsNumber>=1?formatRealMm(caseGpu.valueAsNumber):''],
-      [gpuConnector,'Conector',gpuConnector.value&&option(gpuConnector)],
-      [brand,'Marca',brand.value&&option(brand)],
-      [era,'Año',era.value&&option(era)],
-      [compatible,'Compatibilidad',compatible.value&&option(compatible)],
-      [selectable,'Selección',selectable.checked?'Solo piezas seleccionables':''],
-      [order,'Orden',order.value&&option(order)]
+      [search,'Búsqueda',search.value.trim()],[category,'Tipo',!replacing&&opt(category)],[storage,'Interfaz',opt(storage)],
+      [storageCapacity,'Capacidad',opt(storageCapacity)],[psuForm,'Formato de fuente',opt(psuForm)],[psuWatts,'Potencia nominal',opt(psuWatts)],
+      [psuLength,'Longitud de fuente',mm(psuLength)],[psuCase,'Caja de mi PC',opt(psuCase)],[gpuLength,'Longitud máxima',mm(gpuLength)],
+      [boardSocket,'Zócalo de placa',opt(boardSocket)],[boardMemory,'Memoria de placa',opt(boardMemory)],[boardForm,'Formato de placa',opt(boardForm)],
+      [ramGeneration,'Generación de RAM',opt(ramGeneration)],[ramCapacity,'Capacidad de RAM',opt(ramCapacity)],[ramModules,'Módulos de RAM',opt(ramModules)],
+      [ramHeight,'Altura de RAM',mm(ramHeight)],[coolingKind,'Refrigeración',opt(coolingKind)],[coolerHeight,'Altura de serie',mm(coolerHeight)],
+      [radiatorSize,'Radiador',opt(radiatorSize)],[caseBoard,'Placa admitida',opt(caseBoard)],[caseGpu,'Hueco mínimo para gráfica',mm(caseGpu)],
+      [gpuConnector,'Conector',opt(gpuConnector)],[brand,'Marca',opt(brand)],[era,'Año',opt(era)],[compatible,'Compatibilidad',opt(compatible)],
+      [selectable,'Selección',selectable.checked?'Solo piezas seleccionables':''],[order,'Orden',opt(order)]
     ].filter(([, ,value])=>value);
     cleanTechnical.hidden=!descriptors.some(([control])=>technicalFilterFields.includes(control));
     const extraCount=descriptors.filter(([control])=>advanced.contains(control)).length;
@@ -2362,54 +2280,33 @@ function setupRealCatalog(){
       }else if(part.launchPrice){
         detail.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
       }
-      const source=node('a','Ficha oficial');
-      source.href=part.source;source.target='_blank';source.rel='noopener noreferrer';
-      source.setAttribute('aria-label','Ficha oficial de '+partName(part)+' (abre otra pestaña)');
+      const source=extLink('Ficha oficial',part.source,'Ficha oficial de '+partName(part));
       const verifyDate=realCheckedOn.split('-').reverse().join('/');
       const evidence=node('div','','real-card-evidence');
       evidence.append(source,node('small','Revisada: '+verifyDate));
       const actions=node('div','','real-card-actions');
-      const compare=node('button','Comparar','button muted real-compare-toggle');
-      compare.type='button';compare.dataset.compareId=part.id;
-      compare.setAttribute('aria-label','Comparar ficha: '+partName(part));
-      compare.addEventListener('click',()=>{
+      const compare=mkBtn('Comparar','button muted real-compare-toggle','Comparar ficha: '+partName(part),()=>{
         if(!compareRestriction(part))lastComparedCard=part.id;
         changeComparison(part.id,compare);
       });
-      card.append(cardPhotoArea(part));
-      card.append(meta,title);
+      compare.dataset.compareId=part.id;
+      card.append(cardPhotoArea(part),meta,title);
       if(part.browseOnly){
         card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));
       }else{
-        const badge=node('span','','real-candidate-badge');
-        badge.hidden=true;card.append(badge);
-        const hint=node('small','','real-hint');
-        hint.id='real-hint-'+part.id;
-        card.append(hint);
-        const note=node('small','','trial-note');
-        note.hidden=true;
-        card.append(note);
-        const trial=node('button','Probar cambio','button muted trial-open');
-        trial.type='button';
-        trial.setAttribute('aria-haspopup','dialog');
-        trial.setAttribute('aria-label','Probar cambio con '+partName(part));
-        trial.addEventListener('click',()=>{
-          const slot=targetSlotFor(part.type);
-          const change=previewPartChange(chosen,part.id,undefined,{slot});
+        const badge=node('span','','real-candidate-badge'), hint=node('small','','real-hint'), note=node('small','','trial-note');
+        badge.hidden=note.hidden=true;hint.id='real-hint-'+part.id;
+        card.append(badge,hint,note);
+        const select=mkBtn('Elegir','button muted real-select','Elegir '+partName(part)+' para el montaje real',()=>{
+          const slot=targetSlotFor(part.type);setSelection({...chosen,[slot]:part.id},slot);
+        });
+        select.dataset.realId=part.id;select.setAttribute('aria-describedby',hint.id);
+        const trial=mkBtn('Probar cambio','button muted trial-open','Probar cambio con '+partName(part),()=>{
+          const slot=targetSlotFor(part.type), change=previewPartChange(chosen,part.id,undefined,{slot});
           if(!change||!upgrade.allows(change.next))return;
-          showTrial(realById.get(chosen[slot]),part,change,()=>{
-            select.focus({preventScroll:true});
-            if(!setSelection(change.next,slot))return;
-          },slot);
+          showTrial(realById.get(chosen[slot]),part,change,()=>{select.focus({preventScroll:true});setSelection(change.next,slot);},slot);
         });
-        const select=node('button','Elegir','button muted real-select');
-        select.type='button';select.dataset.realId=part.id;
-        select.setAttribute('aria-label','Elegir '+partName(part)+' para el montaje real');
-        select.setAttribute('aria-describedby',hint.id);
-        select.addEventListener('click',()=>{
-          const slot=targetSlotFor(part.type);
-          setSelection({...chosen,[slot]:part.id},slot);
-        });
+        trial.setAttribute('aria-haspopup','dialog');
         actions.append(trial,select);
       }
       card.append(detail);
@@ -2867,114 +2764,140 @@ function setupRealCatalog(){
       view.print();
     }else restore();
   });
-  const quickInput=$('#real-quick-search-input'), quickResults=$('#real-quick-search-results'), quickStatus=$('#real-quick-search-status');
-  function closeQuickSearch(){
-    quickResults.hidden=true;
-    quickInput.setAttribute('aria-expanded','false');
-  }
-  function renderQuickSearch(){
-    const query=quickInput.value.trim();
-    if(query.length<2){
-      quickResults.replaceChildren();
-      closeQuickSearch();
-      return;
+  const quickBox=$('#real-quick-search'), quickInput=$('#real-quick-search-input'), quickResults=$('#real-quick-search-results'), quickStatus=$('#real-quick-search-status');
+  const quickChip=$('#real-quick-filter-chip'), quickChipLabel=$('#real-quick-filter-label'), quickChipClear=$('#real-quick-filter-clear');
+  const defaultQuickPlaceholder=quickInput.placeholder;
+  const quickLabel=type=>({gpu:'Gráfica',ram:'RAM',ssd:'SSD / HDD',psu:'Fuente'}[type]??categories[type]??slotLabels[type]??type);
+  const quickTarget=part=>quickFilterSlot&&slotPartType(quickFilterSlot)===part.type?quickFilterSlot:targetSlotFor(part.type);
+  function syncQuickSlotHighlight(){
+    for(const slotBtn of buildSlots.querySelectorAll('.real-slot')){
+      const active=slotBtn.dataset.type===replacementType||slotBtn.dataset.type===quickFilterSlot;
+      if(active)slotBtn.setAttribute('aria-current','true');else slotBtn.removeAttribute('aria-current');
     }
-    const matches=filterRealParts(query,'');
-    const checker=realCandidateChecker(chosen,{slot:replacementType});
+  }
+  function closeQuickSearch(){quickResults.hidden=true;quickInput.setAttribute('aria-expanded','false');}
+  function setQuickFilter(type,{focus=false,scroll=false,open=false}={}){
+    quickFilterSlot=type||null;
+    const partType=quickFilterSlot?slotPartType(quickFilterSlot):'';
+    const label=partType?quickLabel(partType):'';
+    if(quickChipLabel)quickChipLabel.textContent=label;
+    if(quickChip){
+      if(partType)quickChip.dataset.type=partType;else delete quickChip.dataset.type;
+      quickChip.hidden=!partType;
+    }
+    quickChipClear?.setAttribute('aria-label',label?'Quitar filtro de '+label:'Quitar filtro de componente');
+    quickBox?.classList.toggle('has-filter',Boolean(partType));
+    quickInput.placeholder=label?'Buscar '+label.toLowerCase()+' (modelo o referencia)':defaultQuickPlaceholder;
+    syncQuickSlotHighlight();
+    if(partType)prefetchCatalog(partType);
+    if(scroll)quickBox?.scrollIntoView?.({behavior:'smooth',block:'start'});
+    if(focus){try{quickInput.focus({preventScroll:Boolean(scroll)});}catch{quickInput.focus();}}
+    if(open)renderQuickSearch({forceOpen:true});
+  }
+  function openQuickSearchForSlot(type){
+    if(quickFilterSlot!==type)quickInput.value='';
+    quickStatus.textContent='';
+    setQuickFilter(type,{focus:true,scroll:true,open:true});
+  }
+  function clearQuickFilter(){
+    setQuickFilter(null,{focus:true});
+    if(quickInput.value.trim().length>=2){prefetchCatalog();renderQuickSearch({forceOpen:true});return;}
+    quickResults.replaceChildren();closeQuickSearch();
+    quickStatus.textContent='Filtro de componente quitado.';
+  }
+  function renderQuickSearch({forceOpen=false}={}){
+    const query=quickInput.value.trim(), filterType=quickFilterSlot?slotPartType(quickFilterSlot):'';
+    if(!filterType&&query.length<2){quickResults.replaceChildren();closeQuickSearch();return;}
+    if(filterType&&!forceOpen&&!query&&quickResults.hidden)return;
+    const raw=filterRealParts(query,filterType);
+    const checker=realCandidateChecker(chosen,{slot:quickFilterSlot||replacementType});
+    const matches=filterType&&!query?[...raw].sort((a,b)=>{
+      const rank=p=>{const s=quickTarget(p);if(chosen[s]===p.id)return 0;if(p.browseOnly)return 4;const e=checker(p.id);return e?.issues.length?3:e?.warnings.length?2:1;};
+      return rank(a)-rank(b);
+    }):raw;
+    const loaded=filterType?isTypeLoaded(filterType):isFullCatalogLoaded();
     quickResults.replaceChildren();
-    if(!matches.length&&!isFullCatalogLoaded()){
+    if(!matches.length&&!loaded){
       if(catalogLoadError){
-        quickResults.append(node('p','No se pudo cargar el catálogo completo. Comprueba tu conexión.','subtle compact real-quick-empty'));
-        const retry=node('button','Reintentar carga','button muted');
-        retry.type='button';
-        retry.addEventListener('click',()=>{prefetchCatalog();renderQuickSearch();quickInput.focus();});
-        quickResults.append(retry);
-      }else{
-        quickResults.append(node('p','Cargando catálogo...','subtle compact real-quick-empty'));
-      }
+        quickResults.append(node('p','No se pudo cargar el catálogo completo. Comprueba tu conexión.','subtle compact real-quick-empty'),
+          mkBtn('Reintentar carga','button muted','',()=>{prefetchCatalog(filterType);renderQuickSearch({forceOpen:true});quickInput.focus();}));
+      }else quickResults.append(node('p','Cargando catálogo...','subtle compact real-quick-empty'));
     }else if(!matches.length){
-      quickResults.append(node('p','Sin coincidencias para «'+query+'».','subtle compact real-quick-empty'));
+      const label=filterType?quickLabel(filterType):'';
+      quickResults.append(node('p',query?(label?'Sin coincidencias en '+label+' para «'+query+'».':'Sin coincidencias para «'+query+'».'):'No hay piezas disponibles en esta categoría.','subtle compact real-quick-empty'));
     }else{
       const list=node('ul','','real-quick-list');
       list.setAttribute('role','list');
       for(const part of matches.slice(0,8)){
-        const item=node('li','','real-quick-item');
-        const info=node('div','','real-quick-info');
-        const top=node('div','','real-quick-meta');
-        const slot=targetSlotFor(part.type);
+        const item=node('li','','real-quick-item'), info=node('div','','real-quick-info'), top=node('div','','real-quick-meta');
+        const slot=quickTarget(part), active=chosen[slot]===part.id;
         top.append(node('span',slotLabels[slot],'real-quick-cat'));
-        const active=chosen[slot]===part.id;
         if(!part.browseOnly){
-          const evidence=checker(part.id);
-          const level=active?'current':evidence?.issues.length?'issue':evidence?.warnings.length?'pending':'ok';
+          const ev=checker(part.id), level=active?'current':ev?.issues.length?'issue':ev?.warnings.length?'pending':'ok';
           const tag=node('span',active?'En tu montaje':level==='issue'?'Conflicto':level==='pending'?'Con avisos':'Compatible','real-quick-badge');
-          tag.dataset.level=level;
-          top.append(tag);
+          tag.dataset.level=level;top.append(tag);
         }
-        info.append(top,node('strong',partName(part),'real-quick-name'),node('small',part.reference,'subtle'));
+        info.append(top,node('strong',partName(part),'real-quick-name'),node('small',part.reference,'subtle'),priceStateNode(part));
         const actions=node('div','','real-quick-actions');
         if(!part.browseOnly){
-          const pick=node('button',active?'Elegida':'Elegir','button'+(active?' muted':''));
-          pick.type='button';
-          pick.disabled=active;
-          pick.setAttribute('aria-label','Elegir '+partName(part)+' en '+slotLabels[slot]);
-          pick.addEventListener('click',()=>{
+          const pick=mkBtn(active?'Elegida':'Elegir','button'+(active?' muted':''),'Elegir '+partName(part)+' en '+slotLabels[slot],()=>{
             if(!setSelection({...chosen,[slot]:part.id},slot))return;
             quickStatus.textContent='Elegido: '+slotLabels[slot]+' · '+partName(part)+'.';
-            quickInput.value='';
-            closeQuickSearch();
-            quickInput.focus();
+            quickInput.value='';closeQuickSearch();quickInput.focus();
           });
-          actions.append(pick);
+          pick.disabled=active;actions.append(pick);
         }
-        const inspect=node('button','Ver ficha','button muted');
-        inspect.type='button';
-        inspect.setAttribute('aria-label','Ver '+partName(part)+' en el catálogo');
-        inspect.addEventListener('click',()=>{
-          clearCatalogFilters();
-          userTouchedCatalogFilter=true;
-          pendingSharedPartId=null;
-          search.value=part.reference;
-          category.value=part.type;
-          resetPage();
-          closeQuickSearch();
-          focusCatalogSearch({openKeyboard:false});
-        });
-        actions.append(inspect);
+        actions.append(mkBtn('Ver ficha','button muted','Ver '+partName(part)+' en el catálogo',()=>{
+          clearCatalogFilters();userTouchedCatalogFilter=true;pendingSharedPartId=null;
+          search.value=part.reference;category.value=part.type;resetPage();closeQuickSearch();focusCatalogSearch({openKeyboard:false});
+        }));
         const thumb=partPhoto(part,'real-quick-thumb',()=>item.classList.remove('real-quick-item-photo'));
-        if(thumb){thumb.alt='';thumb.setAttribute('aria-hidden','true');item.classList.add('real-quick-item-photo');item.append(thumb);}
-        item.append(info,actions);
-        list.append(item);
+        if(thumb){
+          thumb.alt='';thumb.setAttribute('aria-hidden','true');
+          if(thumb.complete&&thumb.naturalWidth>0)thumb.dataset.loaded='1';
+          else thumb.addEventListener('load',()=>{thumb.dataset.loaded='1';},{once:true});
+          item.classList.add('real-quick-item-photo');item.append(thumb);
+        }
+        item.append(info,actions);list.append(item);
       }
       quickResults.append(list);
-      if(matches.length>8){
-        const more=node('button','Ver los '+matches.length+' resultados en el catálogo →','button muted real-quick-all');
-        more.type='button';
-        more.addEventListener('click',()=>{
-          clearCatalogFilters();
-          userTouchedCatalogFilter=true;
-          pendingSharedPartId=null;
-          search.value=query;
-          resetPage();
+      if(matches.length>8||(filterType&&loaded&&matches.length)){
+        quickResults.append(mkBtn(filterType?'Ver los '+matches.length+' modelos de '+quickLabel(filterType).toLowerCase()+' en el catálogo →':'Ver los '+matches.length+' resultados en el catálogo →','button muted real-quick-all','',event=>{
           closeQuickSearch();
-          focusCatalogSearch({openKeyboard:false});
-        });
-        quickResults.append(more);
+          if(quickFilterSlot){const target=quickFilterSlot;setQuickFilter(null);browseAlternatives(target,event);if(query){search.value=query;resetPage();}}
+          else{clearCatalogFilters();userTouchedCatalogFilter=true;pendingSharedPartId=null;search.value=query;resetPage();focusCatalogSearch({openKeyboard:false});}
+        }));
       }
     }
-    quickResults.hidden=false;
-    quickInput.setAttribute('aria-expanded','true');
-    quickStatus.textContent=!matches.length&&!isFullCatalogLoaded()?(catalogLoadError?'No se pudo cargar el catálogo completo.':'Cargando catálogo...'):
+    quickResults.hidden=false;quickInput.setAttribute('aria-expanded','true');
+    quickStatus.textContent=!matches.length&&!loaded?(catalogLoadError?'No se pudo cargar el catálogo completo.':'Cargando catálogo...'):
       matches.length===1?'1 coincidencia.':matches.length?matches.length+' coincidencias.':'Sin coincidencias.';
   }
   quickInput.addEventListener('input',()=>{
     quickStatus.textContent='';
-    if(quickInput.value.trim().length>=2)prefetchCatalog();
-    renderQuickSearch();
+    if(quickFilterSlot)prefetchCatalog(slotPartType(quickFilterSlot));
+    else if(quickInput.value.trim().length>=2)prefetchCatalog();
+    renderQuickSearch({forceOpen:Boolean(quickFilterSlot)});
   });
-  quickInput.addEventListener('keydown',event=>{if(event.key==='Escape'&&!quickResults.hidden){event.preventDefault();closeQuickSearch();}});
-  quickResults.addEventListener('keydown',event=>{if(event.key==='Escape'&&!quickResults.hidden){event.preventDefault();closeQuickSearch();quickInput.focus();}});
-  document.addEventListener('click',event=>{if(!quickResults.hidden&&!event.target.closest?.('.real-quick-search'))closeQuickSearch();});
+  for(const ev of ['focus','click'])quickInput.addEventListener(ev,()=>{if(quickFilterSlot&&quickResults.hidden)renderQuickSearch({forceOpen:true});});
+  quickChipClear?.addEventListener('click',clearQuickFilter);
+  quickInput.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!quickResults.hidden){event.preventDefault();closeQuickSearch();}
+    else if(event.key==='ArrowDown'&&!quickResults.hidden){event.preventDefault();quickResults.querySelector('button:not(:disabled)')?.focus();}
+    else if(event.key==='Backspace'&&quickFilterSlot&&!quickInput.value){event.preventDefault();clearQuickFilter();}
+  });
+  quickResults.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!quickResults.hidden){event.preventDefault();closeQuickSearch();quickInput.focus();}
+    else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      const btns=[...quickResults.querySelectorAll('button:not(:disabled)')];
+      const idx=btns.indexOf(document.activeElement);
+      if(idx<0)return;
+      event.preventDefault();
+      if(event.key==='ArrowUp'&&idx===0)quickInput.focus();
+      else btns[Math.min(btns.length-1,Math.max(0,idx+(event.key==='ArrowDown'?1:-1)))].focus();
+    }
+  });
+  document.addEventListener('click',event=>{if(!quickResults.hidden&&!event.target.closest?.('.real-quick-search')&&!event.target.closest?.('.real-slot'))closeQuickSearch();});
   function downloadLocalFile(content,mime,name){
     const url=URL.createObjectURL(new Blob([content],{type:mime}));
     const link=node('a');link.href=url;link.download=name;
@@ -3360,8 +3283,7 @@ function setupRealCatalog(){
       }
       row.append(title,node('td',cpuNumber.format(score.average)),node('td',cpuNumber.format(score.low)));
     }
-    const source=node('a',test.credit);
-    source.href=test.source;source.target='_blank';source.rel='noopener noreferrer';
+    const source=extLink(test.credit,test.source);
     const platforms=[from.socket,to.socket].sort().join(' y ');
     results.replaceChildren(source,node('p',platformChange?
       'Entre '+platforms+' cambia la placa y puede cambiar la RAM. La diferencia corresponde al conjunto.':

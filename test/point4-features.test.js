@@ -177,6 +177,23 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   assert.equal(quickResults.hidden, true, 'cierra desplegable tras elegir');
   assert.match(q('#real-slot-cpu').textContent, /Ryzen 7 9700X/);
 
+  // 1b. Pulsar una tarjeta del grid lleva al buscador con chip visible y eliminable
+  const quickChip = q('#real-quick-filter-chip');
+  const quickChipLabel = q('#real-quick-filter-label');
+  const quickChipClear = q('#real-quick-filter-clear');
+  assert.equal(quickChip.hidden, true, 'sin filtro de componente al inicio');
+  q('#real-slot-gpu').click();
+  assert.equal(quickChip.hidden, false, 'muestra el chip de filtro al pulsar Gráfica');
+  assert.equal(quickChipLabel.textContent, 'Gráfica');
+  assert.equal(document.activeElement, quickInput, 'enfoca el buscador de cabecera');
+  assert.equal(quickResults.hidden, false, 'abre resultados filtrados por Gráfica');
+  const cats = [...quickResults.querySelectorAll('.real-quick-cat')].map(el => el.textContent);
+  assert.ok(cats.length > 0 && cats.every(c => c === 'Tarjeta gráfica'), 'solo muestra tarjetas gráficas');
+  quickChipClear.click();
+  assert.equal(quickChip.hidden, true, 'eliminar el chip quita el filtro visual');
+  assert.equal(quickResults.hidden, true, 'cierra resultados si el buscador queda vacío');
+  assert.equal(document.activeElement, quickInput, 'mantiene el foco en el buscador');
+
   // 2. Segunda unidad opcional desde la UI
   assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length, 8);
   assert.equal(q('#real-ssd2-active').hidden, true);

@@ -33,8 +33,9 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js','/gaming.js','/gaming-data.js','/gaming-campaigns.js','/cpu-gaming.js']){
     expect(hasPath(path)).toBe(false);
   }
-  await page.locator('a[href="#catalogo-real"]').first().click();
+  await page.locator('#real-quick-search-input').fill('RTX');
   await expect(page.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
+  await page.keyboard.press('Escape');
   for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js']){
     expect(hasPath(path)).toBe(true);
   }
@@ -80,6 +81,20 @@ async function showAdvancedFilters(catalog){
   const panel=catalog.locator('#real-advanced');
   if(await panel.getAttribute('open')===null)await panel.locator('summary').click();
 }
+async function openCatalogFromSlot(page,target,mode='enter'){
+  const locator=typeof target==='string'?page.locator('#real-slot-'+target):target;
+  if(mode==='tap')await locator.tap();
+  else if(mode==='click')await locator.click();
+  else if(mode==='dispatch')await locator.dispatchEvent('click',{button:0,detail:0});
+  else await locator.press('Enter');
+  const all=page.locator('#real-quick-search-results .real-quick-all');
+  await expect(all).toBeVisible();
+  if(mode==='tap')await all.tap();
+  else if(mode==='click')await all.click();
+  else if(mode==='dispatch')await all.dispatchEvent('click',{button:0,detail:0});
+  else await all.press('Enter');
+  await expect(page.locator('#real-replace')).toBeVisible();
+}
 
 test('las alternativas dejan a la vista las fichas y recuerdan los filtros abiertos en cada pieza',async ({page})=>{
   await page.setViewportSize({width:1440,height:900});
@@ -88,7 +103,7 @@ test('las alternativas dejan a la vista las fichas y recuerdan los filtros abier
   const models=page.locator('#real-build-slots .real-slot-model');
   const original=await models.allTextContents();
   await expect(advanced).toHaveAttribute('open','');
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await expect(advanced).not.toHaveAttribute('open','');
   await expect(toggle).toHaveText('Filtros avanzados 1 activo');
   await expect(page.locator('#real-parts article').first()).toBeVisible();
@@ -111,7 +126,7 @@ test('las alternativas dejan a la vista las fichas y recuerdan los filtros abier
   await expect(advanced).toHaveAttribute('open','');
   await toggle.press('Enter');
   await page.locator('#real-search').fill('RTX 5070');
-  await page.locator('#real-slot-ssd').press('Enter');
+  await openCatalogFromSlot(page,'ssd');
   await toggle.press('Enter');
   await page.locator('#real-replace-catalog').press('Enter');
   await expect(advanced).not.toHaveAttribute('open','');
@@ -260,7 +275,7 @@ test('el filtro único de compatibilidad deja más espacio a las fichas móviles
   await page.goto(url+'/#real-builder');
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
-  await page.locator('#real-slot-gpu').tap();
+  await openCatalogFromSlot(page,'gpu','tap');
   const panel=page.locator('#real-active-filters');
   const heading=panel.locator('#real-active-filters-label');
   const chip=panel.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)',exact:true});
@@ -290,7 +305,7 @@ test('navegar entre piezas o volver al catálogo con un toque no activa el tecla
   const before=await models.allTextContents();
   await search.fill('MZ-V9P2T0BW');
   await expect(page.locator('#real-parts article')).toHaveCount(1);
-  await page.locator('#real-slot-gpu').tap();
+  await openCatalogFromSlot(page,'gpu','tap');
   await openPieceJump(page);
   const jump=page.locator('#real-replace-jump');
   await jump.getByLabel('Alternativas para otra pieza').selectOption('ram');
@@ -302,7 +317,7 @@ test('navegar entre piezas o volver al catálogo con un toque no activa el tecla
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   await expect(page.locator('#real-parts article')).toHaveCount(1);
   await expect(label).toBeFocused();
-  await page.locator('#real-slot-ram').tap();
+  await openCatalogFromSlot(page,'ram','tap');
   await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).tap();
   await expect(search).toHaveValue('');
   await expect(label).toBeFocused();
@@ -322,7 +337,7 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
   const models=page.locator('#real-build-slots .real-slot-model');
   const selected=await models.allTextContents();
   expect(await badge.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
-  await page.locator('#real-slot-gpu').tap();
+  await openCatalogFromSlot(page,'gpu','tap');
   await expect(page.locator('#real-replace-title')).toContainText(/gráfica/i);
   await expect(badge).toHaveText('Tarjeta gráfica');
   expect(await badge.evaluate(el=>el.offsetWidth)).toBe(1);
@@ -338,7 +353,7 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
 
 test('la ficha separa compatibilidad y elección de las acciones secundarias',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
   const card=page.locator('#real-parts article').first();
   await expect(card.locator('.real-card-category')).toHaveText('Tarjeta gráfica');
@@ -375,7 +390,7 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     const before=await page.locator('#real-build-slots .real-slot-model').allTextContents();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     await page.locator('#real-search').fill('DUAL-RTX5070-O12G');
     const card=page.locator('#real-parts article').first();
     const compare=card.getByRole('button',{name:/Comparar ficha/});
@@ -488,7 +503,7 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
 test('la barra del montaje conserva sus dos accesos sin tapar la revisión con letra grande',async ({page,isMobile})=>{
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   const dock=page.getByRole('navigation',{name:'Accesos del catálogo real'});
   const backward=dock.getByRole('link',{name:'Volver a mi pieza',exact:true});
   const review=dock.getByRole('link',{name:'Revisar el montaje',exact:true});
@@ -507,16 +522,14 @@ test('la barra del montaje conserva sus dos accesos sin tapar la revisión con l
 
 test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await page.goto(url);
-  const nav=page.getByRole('navigation',{name:'Secciones'});
+  const headerSearch=page.getByRole('search',{name:'Buscador de componentes'});
   const builder=page.getByRole('heading',{name:'Monta tu PC',level:1});
   await expect(builder).toBeVisible();
-  await expect(page.locator('.hero')).toHaveCount(0);
-  expect((await builder.boundingBox()).y).toBeLessThan(190);
+  await expect(headerSearch.getByRole('searchbox')).toBeVisible();
+  await expect(page.locator('.hero, .top-nav')).toHaveCount(0);
+  expect((await builder.boundingBox()).y).toBeLessThan(isMobile?240:190);
   const catalog=page.getByRole('region',{name:'Componentes reales'});
-  await expect(nav.getByRole('link')).toHaveCount(2);
   await expect(page.locator('#demo-precios, #premontados, .mobile-cart')).toHaveCount(0);
-  await nav.getByRole('link',{name:'Monta tu PC',exact:true}).click();
-  await expect(page).toHaveURL(/#real-builder$/);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   await expect(slots.getByRole('button')).toHaveCount(8);
   await expect(slots.locator('svg[aria-hidden="true"]')).toHaveCount(8);
@@ -538,6 +551,10 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await expect(gpu.getByText('Cambiar',{exact:true})).toBeVisible();
   await gpu.press('Enter');
   await expect(gpu).toHaveAttribute('aria-current','true');
+  await expect(page.locator('#real-quick-filter-chip')).toBeVisible();
+  await expect(page.locator('#real-quick-filter-label')).toHaveText('Gráfica');
+  await expect(page.locator('#real-quick-search-input')).toBeFocused();
+  await page.locator('#real-quick-search-results .real-quick-all').press('Enter');
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await expect(search).toBeFocused();
   await expect(catalog.locator('#real-replace-title')).toHaveText('Cambiar pieza: Tarjeta gráfica');
@@ -546,8 +563,6 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await catalog.getByRole('button',{name:'Torre con 16 GB',exact:true}).click();
   await expect(gpu).toContainText('RTX 5060');
   await catalog.getByRole('button',{name:'Ver todo el catálogo',exact:true}).click();
-  await nav.getByRole('link',{name:'Catálogo real',exact:true}).click();
-  await expect(page).toHaveURL(/#catalogo-real$/);
   await expect(catalog.locator('#real-coverage')).toHaveText(realProducts.length+' fichas documentadas · '+realBrands.length+' marcas');
   await catalog.getByRole('link',{name:'Revisar el montaje'}).click();
   await expect(page).toHaveURL(/#real-build-title$/);
@@ -569,14 +584,14 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
       return label.top>=dock.bottom&&input.bottom<=innerHeight&&(!together||title.top>=dock.bottom);
     });
   }
-  await slot.press('Enter');
+  await openCatalogFromSlot(page,slot);
   await expect(search).toBeFocused();
   await expect(search).toHaveAccessibleDescription(/Cambiar pieza: Tarjeta gráfica.*RTX 5070/);
   await expect(current).toBeInViewport();
   await expect.poll(fit).toBe(true);
   await search.fill('RTX 5070');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  await slot.press('Enter');
+  await openCatalogFromSlot(page,slot);
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('RTX 5070');
   await expect.poll(fit).toBe(true);
@@ -739,7 +754,7 @@ for(const [width,scale,compact] of [[1440,100,true],[1440,200,true],[760,200,fal
 test('el selector de otra pieza se distingue de los filtros con letra ampliada',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   const search=page.locator('#real-search');
   const panel=page.locator('#real-replace-switch');
   const toggle=panel.locator('summary');
@@ -783,7 +798,7 @@ test('muestra un solo selector de pieza y recupera el filtro al salir de alterna
   const original=await models.allTextContents();
   await expect(filter).toBeVisible();
   await expect(target).toHaveCount(0);
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await expect(filter).toHaveCount(0);
   await expect(target).toHaveCount(0);
   await openPieceJump(page);
@@ -832,7 +847,7 @@ test('vuelve a la búsqueda y página del catálogo tras explorar alternativas',
   const pageLabel=page.locator('#real-page-label');
   await expect(pageLabel).toContainText('Página 2');
   const firstModel=await page.locator('#real-parts h3').first().textContent();
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await expect(search).toHaveValue('');
   await search.fill('RTX 5070');
   await openPieceJump(page);
@@ -851,12 +866,12 @@ test('vuelve a la búsqueda y página del catálogo tras explorar alternativas',
   await expect(pageLabel).toBeInViewport();
   await expect(page.locator('#real-parts h3').first()).toHaveText(firstModel);
   expect(await models.allTextContents()).toEqual(original);
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await expect(back).toBeVisible();
   await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
   await expect(search).toHaveValue('');
   await expect(category).toHaveValue('');
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await expect(back).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
@@ -868,7 +883,7 @@ test('salta a alternativas de otra pieza sin cambiar el montaje antes de elegirl
   const target=jump.getByLabel('Alternativas para otra pieza');
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await page.locator('#real-search').fill('RTX 5070');
   await openPieceJump(page);
   await target.selectOption('ram');
@@ -899,7 +914,7 @@ test('recupera búsquedas y filtros independientes sin cambiar el montaje al vol
     await expect(search).toBeFocused();
     await expect(category).toHaveValue(type);
   }
-  await page.locator('#real-slot-ssd').press('Enter');
+  await openCatalogFromSlot(page,'ssd');
   await search.fill('Samsung');
   const advanced=page.locator('#real-advanced');
   await showAdvancedFilters(page);
@@ -930,7 +945,7 @@ test('recupera búsquedas y filtros independientes sin cambiar el montaje al vol
   expect(await models.allTextContents()).toEqual(before);
 
   await page.locator('#real-replace-all').press('Enter');
-  await page.locator('#real-slot-ssd').press('Enter');
+  await openCatalogFromSlot(page,'ssd');
   await expect(search).toHaveValue('');
   await expect(filterChoice(ssdCapacity,'')).toBeChecked();
   await expect(brand).toHaveValue('');
@@ -949,7 +964,7 @@ test('restablece filtros de esta pieza sin salir del montaje ni perder deshacer'
     await jump.getByLabel('Alternativas para otra pieza').selectOption(type);
     await jump.getByRole('button',{name:'Ver alternativas',exact:true}).press('Enter');
   }
-  await page.locator('#real-slot-ssd').press('Enter');
+  await openCatalogFromSlot(page,'ssd');
   await expect(clear).toBeHidden();
   await search.fill('MZ-V9P2T0BW');
   await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
@@ -988,7 +1003,7 @@ test('deshace la última sustitución al explorar otra categoría sin borrar su 
   const panel=page.locator('#real-replace'), search=page.locator('#real-search');
   const ssd=page.locator('#real-slot-ssd'), ram=page.locator('#real-slot-ram');
   const installedRam=await ram.locator('.real-slot-model').innerText();
-  await ssd.press('Enter');
+  await openCatalogFromSlot(page,ssd);
   await search.fill('MZ-V9P2T0BW');
   await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).click();
   await expect(ssd).toContainText('Samsung 990 PRO 2 TB');
@@ -1047,7 +1062,7 @@ test('el toque abre dos fichas sin enfocar un campo de texto',async ({page,isMob
   const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
-  await gpu.tap();
+  await openCatalogFromSlot(page,gpu,'tap');
   await expect(page.locator('#real-search-visible-label')).toBeFocused();
   await expect(search).not.toBeFocused();
   const cards=page.locator('#real-parts .real-card');
@@ -1076,7 +1091,7 @@ test('la cuadrícula del montaje tiene un título visible y permite abrir altern
   expect(a.y+a.height).toBeLessThan(b.y);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
   const models=await slots.locator('.real-slot-model').allTextContents();
-  await cpu.press('Enter');
+  await openCatalogFromSlot(page,cpu);
   await expect(page.getByRole('searchbox',{name:/Buscar por modelo/})).toBeFocused();
   await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
   await expect(cpu).toBeFocused();
@@ -1298,7 +1313,7 @@ test('la cabecera identifica el ejemplo activo y el montaje personalizado sin ca
   await page.locator('#real-preset-undo').press('Enter');
   await expect(label).toHaveText('Ejemplo activo: Torre con 32 GB.');
   expect(await slots.allTextContents()).toEqual(initial);
-  await page.getByRole('button',{name:/Cambiar Almacenamiento/}).press('Enter');
+  await openCatalogFromSlot(page,page.getByRole('button',{name:/Cambiar Almacenamiento/}));
   await page.locator('#real-search').fill('MZ-V9P2T0BW');
   await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
   await expect(label).toHaveText('Montaje personalizado.');
@@ -1357,7 +1372,7 @@ test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtro
   await expect(undo).toBeHidden();
   await am5.click();
   await expect(undo).toBeHidden();
-  await slots.getByRole('button',{name:/Cambiar Almacenamiento/}).click();
+  await openCatalogFromSlot(page,slots.getByRole('button',{name:/Cambiar Almacenamiento/}),'click');
   await search.fill('MZ-V9P2T0BW');
   await setSsd.click();
   const custom=await slots.getByRole('button').allTextContents();
@@ -1395,7 +1410,7 @@ test('previsualiza las piezas y avisos de un ejemplo sin cargarlo hasta decidir'
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   const original=await slots.getByRole('button').allTextContents();
   const storage=catalog.getByRole('button',{name:/Cambiar Almacenamiento/});
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
   const saved=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
@@ -1482,7 +1497,7 @@ test('la confirmación de cambio agrupa revisar y deshacer antes de la navegaci�
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#real-replace');
   const search=page.getByRole('searchbox',{name:/Buscar por modelo/});
-  await page.getByRole('button',{name:/Cambiar Almacenamiento/}).press('Enter');
+  await openCatalogFromSlot(page,page.getByRole('button',{name:/Cambiar Almacenamiento/}));
   const actions=panel.getByRole('group',{name:'Acciones del cambio'});
   const status=panel.getByRole('status');
   await expect(actions).toBeHidden();
@@ -1598,8 +1613,7 @@ test('la revisión compacta presenta cada aviso encima de sus acciones sin recor
 });
 
 test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset y persistencia',async ({page})=>{
-  await page.goto(url);
-  await page.getByRole('navigation',{name:'Secciones'}).getByRole('link',{name:'Catálogo real',exact:true}).click();
+  await page.goto(url+'/#catalogo-real');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await expect(catalog.getByRole('article')).toHaveCount(realPageSize);
   await expect(catalog.getByRole('link',{name:/Ficha oficial de ASUS Dual GeForce RTX 5070/})).toHaveAttribute('href',/^https:\/\/www\.asus\.com\//);
@@ -1661,7 +1675,7 @@ test('al paginar mantiene el montaje y deja el inicio de los resultados a la vis
   const search=page.locator('#real-search'), first=page.locator('#real-parts article').first();
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await search.fill('RTX');
   const firstModel=await first.getByRole('heading').innerText();
   await first.getByRole('button',{name:/Comparar ficha/}).click();
@@ -1709,7 +1723,7 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
     const submit=jump.getByRole('button',{name:'Ver alternativas',exact:true});
     if(isMobile)await submit.tap();else await submit.press('Enter');
   }
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await search.fill('RTX');
   const firstPage=await first.innerText();
   await page.locator('#real-next').press('Enter');
@@ -1722,7 +1736,7 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   await expect(gpu.getByText('Ver pág. 2',{exact:true})).toBeVisible();
   await expect(gpu).toHaveAccessibleName(/Cambiar Tarjeta gráfica.*Ver página 2 de alternativas/);
   await expect(page.locator('#real-slot-ram').getByText('Cambiar',{exact:true})).toBeVisible();
-  if(isMobile)await gpu.tap();else await gpu.press('Enter');
+  await openCatalogFromSlot(page,gpu,isMobile?'tap':'enter');
   await expect(label).toBeFocused();
   await expect(first).toHaveText(secondPage,{useInnerText:true});
   await expect(first).toBeInViewport();
@@ -1752,7 +1766,7 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
 
 test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   const search=page.locator('#real-search'), models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
   await search.fill('RTX');
@@ -1882,7 +1896,7 @@ test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaj
   await expect(back).toBeFocused();
   await returnToSearch();
   await expect(search).toHaveValue('MZ-V9P2T0BW');
-  await page.locator('#real-slot-gpu').press('Enter');
+  await openCatalogFromSlot(page,'gpu');
   await search.fill('RTX');
   await page.locator('#real-next').press('Enter');
   await returnToSearch();
@@ -2195,7 +2209,7 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
   await expect(skip).toBeFocused();
   await skip.press('Enter');
   await expect(page).toHaveURL(/#real-builder$/);
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const dock=catalog.getByRole('navigation',{name:'Accesos del catálogo real'});
   await expect(search).toBeFocused();
@@ -2221,7 +2235,7 @@ test('elegir y deshacer dejan visible el foco de comparación con texto al 200%'
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const storage=page.getByRole('button',{name:/Cambiar Almacenamiento/});
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   const search=page.locator('#real-search');
   await page.locator('#real-replace-compare').press('Enter');
   await search.fill('MZ-V9P2T0BW');
@@ -2264,7 +2278,7 @@ test('elige y deshace desde la comparación sin perder el contexto',async ({page
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   const storage=slots.getByRole('button',{name:/Cambiar Almacenamiento/});
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await catalog.locator('#real-replace-compare').click();
   await search.fill('MZ-V9P2T0BW');
@@ -2299,7 +2313,7 @@ test('la comparación no ofrece sustituir por una pieza incompatible o informati
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const cpu=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button',{name:/Cambiar Procesador/});
-  await cpu.press('Enter');
+  await openCatalogFromSlot(page,cpu);
   await catalog.locator('#real-compatible').selectOption('',{force:true});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('100-100000927BOX');
@@ -2318,7 +2332,7 @@ test('desde la comparación distingue una comprobación pendiente de un bloqueo'
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const gpu=catalog.getByRole('list',{name:'Piezas de mi PC'}).getByRole('button',{name:/Cambiar Tarjeta gráfica/});
-  await gpu.press('Enter');
+  await openCatalogFromSlot(page,gpu);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('GeForce RTX 2070 SUPER VENTUS OC');
   await catalog.locator('[data-compare-id="msi-rtx2070super-ventus-oc"]').click();
@@ -2343,7 +2357,7 @@ test('la barra del catálogo devuelve el foco a la pieza que se está cambiando'
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   const original=await slots.locator('.real-slot-model').allTextContents();
   await expect(dock.getByRole('link',{name:'Volver al montaje',exact:true})).toHaveAttribute('href','#real-builder');
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   await search.fill('MZ-V9P2T0BW');
   const results=catalog.locator('#real-parts article').last();
   await results.scrollIntoViewIfNeeded();
@@ -2353,11 +2367,11 @@ test('la barra del catálogo devuelve el foco a la pieza que se está cambiando'
   await expect(page).toHaveURL(/#real-slot-ssd$/);
   await expect(storage).toBeFocused();
   await expect(storage).toBeInViewport();
-  await ram.press('Enter');
+  await openCatalogFromSlot(page,ram);
   await expect(back).toHaveAttribute('href','#real-slot-ram');
   await back.press('Enter');
   await expect(ram).toBeFocused();
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   await catalog.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
   await expect(dock.getByRole('link',{name:'Volver al montaje',exact:true})).toHaveAttribute('href','#real-builder');
@@ -2374,7 +2388,7 @@ test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite 
   const initialGpu=await gpu.innerText();
   const panel=catalog.locator('#real-replace');
   await expect(panel).toBeHidden();
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await expect(search).toBeFocused();
   await expect(panel).toContainText('Cambiar pieza: Almacenamiento');
@@ -2387,7 +2401,7 @@ test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite 
   await expect(page).toHaveURL(/#real-slot-ssd$/);
   await expect(storage).toBeFocused();
   await expect(storage).toBeInViewport();
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   await expect(search).toBeFocused();
   const next=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
@@ -2402,7 +2416,7 @@ test('al cambiar una pieza conserva el contexto, actualiza el montaje y permite 
   await back.click();
   await expect(page).toHaveURL(/#real-slot-ssd$/);
   await expect(storage).toBeFocused();
-  await storage.press('Enter');
+  await openCatalogFromSlot(page,storage);
   await expect(search).toHaveValue('MZ-V9P2T0BW');
   const undo=panel.getByRole('button',{name:'Deshacer cambio'});
   await expect(undo).toBeVisible();
@@ -2422,7 +2436,7 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
   const ssd=slots.getByRole('button',{name:/Cambiar Almacenamiento/});
-  await ssd.press('Enter');
+  await openCatalogFromSlot(page,ssd);
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
   const grid=catalog.locator('#real-parts');
@@ -2445,14 +2459,14 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 1 TB/})).toBeVisible();
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
   await expect(ssd).toContainText('Samsung 990 PRO 1 TB');
-  await slots.getByRole('button',{name:/Cambiar Procesador/}).click();
+  await openCatalogFromSlot(page,slots.getByRole('button',{name:/Cambiar Procesador/}),'click');
   await expect(current).toHaveAttribute('aria-disabled','true');
   await expect(current).toHaveAccessibleDescription(/mismo tipo/);
   await expect(note).not.toHaveClass(/visually-hidden/);
   await expect(note).toBeVisible();
   await expect(check).toBeHidden();
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/})).toBeVisible();
-  await ssd.press('Enter');
+  await openCatalogFromSlot(page,ssd);
   await current.press('Enter');
   await expect(current).toHaveAttribute('aria-pressed','false');
   await expect(compare.getByRole('columnheader',{name:/Samsung 990 PRO 1 TB/})).toHaveCount(0);
@@ -2464,7 +2478,7 @@ test('la pieza activa ofrece volver a sus alternativas sin cambiar el montaje',a
   const gpu=page.locator('#real-slot-gpu'),cpu=page.locator('#real-slot-cpu');
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
-  await gpu.press('Enter');
+  await openCatalogFromSlot(page,gpu);
   const search=page.locator('#real-search');
   await search.fill('DUAL-RTX5070-O12G');
   await page.locator('#real-replace-back').press('Enter');
@@ -2474,7 +2488,7 @@ test('la pieza activa ofrece volver a sus alternativas sin cambiar el montaje',a
   await expect(gpu.getByText('Cambiar',{exact:true})).toBeHidden();
   await expect(cpu.getByText('Cambiar',{exact:true})).toBeVisible();
   expect(await gpu.evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true);
-  await gpu.press('Enter');
+  await openCatalogFromSlot(page,gpu);
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('DUAL-RTX5070-O12G');
   await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
@@ -2486,7 +2500,7 @@ test('las alternativas explican avisos y conflictos antes de elegir una gráfica
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const gpu=catalog.getByRole('button',{name:/Cambiar Tarjeta gráfica/});
-  await gpu.click();
+  await openCatalogFromSlot(page,gpu,'click');
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('GV-R9070GAMING OC-16GD');
   const badge=catalog.locator('#real-parts article').first().locator('.real-candidate-badge');
@@ -2899,7 +2913,7 @@ test('la categoría de alternativas no se quita como un filtro normal',async ({p
   const chips=catalog.getByRole('list',{name:'Filtros activos'});
   const typeChip=chips.getByRole('button',{name:/Quitar filtro Tipo/});
   const panel=catalog.locator('#real-replace');
-  await catalog.locator('#real-slot-ssd').press('Enter');
+  await openCatalogFromSlot(page,'ssd');
   await expect(typeChip).toHaveCount(0);
   await search.fill('MZ-V9P2T0BW');
   await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
@@ -3021,7 +3035,7 @@ test('sin resultados al buscar una referencia propone quitar solo el filtro que 
   const results=catalog.locator('#real-results');
   const model=ssd.locator('.real-slot-model');
   const original=await model.innerText();
-  await ssd.press('Enter');
+  await openCatalogFromSlot(page,ssd);
   await showAdvancedFilters(catalog);
   await search.fill('MZ-V9P2T0BW');
   await era.selectOption('2020-2022');
@@ -4918,7 +4932,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   const release='v'+pkg.version.replace(/^(\d+)\.(\d+)\.0$/,(_,a,b)=>a+'.'+b.padStart(2,'0'));
   await expect(page.locator('footer')).toContainText(release);
   await page.getByRole('link',{name:'Saltar al configurador'}).press('Enter');
-  await cpu.press('Enter');
+  await openCatalogFromSlot(page,cpu);
   await expect(search).toBeFocused();
   await expect(catalog.locator('#real-category')).toHaveValue('cpu');
   await expect(catalog.locator('#real-replace-current')).toContainText('Ryzen 5 7600');
@@ -5039,7 +5053,7 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
     const search=page.locator('#real-search');
     await expect(step).toHaveCount(0);
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     const current=page.getByRole('region',{name:'Cambiar pieza: Tarjeta gráfica',exact:true});
     await expect(current.locator('.real-current-part')).toContainText('RTX 5070');
     await expect(current.getByRole('button',{name:'Comparar pieza actual',exact:true})).toBeVisible();
@@ -5066,7 +5080,7 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     const current=page.locator('#real-replace-current'), ref=page.locator('#real-replace-reference');
     const label=page.locator('.real-current-part > span');
     const compare=page.locator('#real-replace-compare');
@@ -5097,7 +5111,7 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     const search=page.locator('#real-search'), form=page.locator('.real-filters');
     const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
     const wide=width>=1280&&scale===100;
@@ -5138,7 +5152,7 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     const search=page.locator('#real-search');
     await search.fill('RTX');
     const active=page.getByRole('list',{name:'Filtros activos 2',exact:true});
@@ -5169,7 +5183,7 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
     const search=page.locator('#real-search');
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     await expect(search).toBeFocused();
     await search.fill('DUAL-RTX5070-O12G');
     const card=page.locator('#real-parts article').filter({has:page.getByRole('heading',{name:'ASUS Dual GeForce RTX 5070 12 GB OC',exact:true})});
@@ -5368,7 +5382,7 @@ test('el catálogo lleva directo a la búsqueda y las alternativas conservan su 
     await expect(discovery.getByRole('heading')).toHaveCount(0);
     await expect(discovery.locator(':scope > :not([hidden]):visible').first()).toHaveAttribute('role','search');
     expect((await catalog.boundingBox()).y).toBeLessThan((await search.boundingBox()).y);
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     await expect(discovery.getByRole('heading')).toHaveCount(1);
     await expect(alternative).toHaveCount(1);
     expect((await alternative.boundingBox()).height).toBeLessThanOrEqual(1);
@@ -5539,28 +5553,29 @@ test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',a
   }
 });
 
-test('la cabecera da prioridad al configurador y conserva los dos accesos al ampliar texto',async ({page})=>{
+test('la cabecera integra el buscador y el chip de filtro eliminable al ampliar texto',async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url);
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-    const nav=page.getByRole('navigation',{name:'Secciones'});
-    const builder=nav.getByRole('link',{name:'Monta tu PC',exact:true});
-    const catalog=nav.getByRole('link',{name:'Catálogo real',exact:true});
     const brand=page.getByRole('link',{name:'PiezaClave, inicio',exact:true});
-    const a=await builder.boundingBox(),b=await catalog.boundingBox(),c=await brand.boundingBox();
-    for(const box of [a,b,c]) {
+    const searchBox=page.locator('#real-quick-search-input');
+    const c=await brand.boundingBox(), s=await searchBox.boundingBox();
+    for(const box of [c,s]){
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.x+box.width).toBeLessThanOrEqual(width);
     }
-    if(width<660)expect(a.y).toBeGreaterThanOrEqual(c.y+c.height);
-    expect(await builder.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(await catalog.evaluate(el=>getComputedStyle(el).backgroundColor));
+    if(width<780)expect(s.y).toBeGreaterThanOrEqual(c.y+c.height);
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await brand.focus(); await page.keyboard.press('Tab'); await expect(builder).toBeFocused();
-    await page.keyboard.press('Tab'); await expect(catalog).toBeFocused();
-    await catalog.press('Enter'); await expect(page).toHaveURL(/#catalogo-real$/);
-    await builder.press('Enter'); await expect(page).toHaveURL(/#real-builder$/);
+    await brand.focus(); await page.keyboard.press('Tab'); await expect(searchBox).toBeFocused();
+    await page.locator('#real-slot-gpu').click();
+    await expect(page.locator('#real-quick-filter-chip')).toBeVisible();
+    await expect(page.locator('#real-quick-filter-label')).toHaveText('Gráfica');
+    await expect(page.locator('#real-quick-search-results .real-quick-item').first()).toBeVisible();
+    await page.locator('#real-quick-filter-clear').click();
+    await expect(page.locator('#real-quick-filter-chip')).toBeHidden();
+    await expect(searchBox).toBeFocused();
     expect(await slots.allTextContents()).toEqual(before);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
@@ -5599,12 +5614,10 @@ test('cargar un ejemplo reúne la confirmación y deshacer, incluso con texto am
 test('la entrada al catálogo muestra el alcance y lleva directamente a la búsqueda',async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
-    await page.goto(url);
+    await page.goto(url+'/#catalogo-real');
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-    const nav=page.getByRole('navigation',{name:'Secciones'});
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await nav.getByRole('link',{name:'Catálogo real',exact:true}).press('Enter');
     await expect(page).toHaveURL(/#catalogo-real$/);
     const intro=page.locator('#catalogo-real');
     const heading=intro.getByRole('heading',{name:'Componentes reales',exact:true});
@@ -5692,7 +5705,7 @@ for(const [width,scale,cols] of [[320,100,2],[320,200,1],[900,100,2],[1280,100,4
     expect(await slots.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(cols);
     expect(await cards.evaluateAll(els=>els.every(el=>el.offsetHeight>=44&&el.scrollWidth<=el.clientWidth+1&&el.querySelector('.real-slot-model').scrollWidth<=el.querySelector('.real-slot-model').clientWidth+1))).toBe(true);
     const gpu=slots.locator('.real-slot[data-type=gpu]');
-    await gpu.press('Enter');
+    await openCatalogFromSlot(page,gpu);
     await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
     await expect(gpu).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -5759,7 +5772,7 @@ for(const [width,scale] of [[320,200],[1440,100]]){
     expect(await summaryGpu.evaluate(el=>document.querySelector('.real-entry-links').getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1)).toBe(true);
     await expect(search).toHaveValue('RTX 5070');
     const gpu=page.locator('#real-build-slots .real-slot[data-type=gpu]');
-    await gpu.press('Enter');
+    await openCatalogFromSlot(page,gpu);
     await expect(back).toBeHidden();
     await expect(search).toHaveValue('RTX 5070');
     await page.getByRole('link',{name:'Volver a mi PC',exact:true}).press('Enter');
@@ -5800,7 +5813,7 @@ for(const [width,scale,link] of [[320,200,'#real-dock-back'],[1440,100,'#real-re
     await summaryGpu.press('Enter');
     await expect(search).toHaveValue('RTX 5070');
     const mainGpu=page.locator('#real-slot-gpu');
-    await mainGpu.press('Enter');
+    await openCatalogFromSlot(page,mainGpu);
     await expect(page.locator('#real-dock-back')).toHaveAccessibleName('Volver a mi pieza');
     await expect(page.locator('#real-dock-back')).toHaveAttribute('href','#real-slot-gpu');
     expect(await slots.allTextContents()).toEqual(before);
@@ -5814,7 +5827,7 @@ test('un clic sin datos táctiles también abre alternativas sin teclado en móv
   const label=page.locator('#real-search-visible-label'), search=page.locator('#real-search');
   const slots=page.locator('#real-build-slots .real-slot-model');
   const before=await slots.allTextContents();
-  await page.locator('#real-slot-gpu').dispatchEvent('click',{button:0,detail:0});
+  await openCatalogFromSlot(page,'gpu','dispatch');
   await expect(label).toBeFocused();
   await expect(search).not.toBeFocused();
   await page.keyboard.press('Tab');
@@ -5839,7 +5852,7 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
     const a=await other.boundingBox(), b=await filters.boundingBox();
     if(beside){
@@ -5865,7 +5878,7 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100]]){
     const pieces=page.locator('#real-build-slots .real-slot-model');
     const before=await pieces.allTextContents();
     expect(before).toHaveLength(8);
-    await page.locator('#real-slot-ram').press('Enter');
+    await openCatalogFromSlot(page,'ram');
     await showAdvancedFilters(page);
     const capacity=page.getByRole('radiogroup',{name:'Capacidad mínima de RAM',exact:true});
     const first=capacity.getByRole('radio',{name:'Sin mínimo',exact:true});
@@ -5885,11 +5898,11 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100]]){
       const span=label.querySelector('span'), rect=label.getBoundingClientRect();
       return rect.width>=44&&rect.height>=44&&rect.right<=innerWidth&&span.scrollWidth<=span.clientWidth+1;
     }))).toBe(true);
-    await page.locator('#real-slot-ssd').press('Enter');
+    await openCatalogFromSlot(page,'ssd');
     await showAdvancedFilters(page);
     await expect(page.getByRole('radiogroup',{name:'Interfaz de almacenamiento',exact:true})).toBeVisible();
     await expect(capacity).toBeHidden();
-    await page.locator('#real-slot-ram').press('Enter');
+    await openCatalogFromSlot(page,'ram');
     await expect(thirtyTwo).toBeChecked();
     await chip.press('Enter');
     await expect(first).toBeChecked();
@@ -5905,7 +5918,7 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
     const pieces=page.locator('#real-build-slots .real-slot-model');
     const before=await pieces.allTextContents();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     await showAdvancedFilters(page);
     const group=page.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
     await expect(group.getByRole('combobox')).toHaveCount(0);
@@ -5924,10 +5937,10 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
       const rect=label.getBoundingClientRect();
       return rect.width>=44&&rect.height>=44&&rect.right<=innerWidth;
     }))).toBe(true);
-    await page.locator('#real-slot-ssd').press('Enter');
+    await openCatalogFromSlot(page,'ssd');
     await showAdvancedFilters(page);
     await expect(warn).toBeChecked();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     await expect(strict).toBeChecked();
     await strict.focus();
     await page.keyboard.press('ArrowLeft');
@@ -5946,7 +5959,7 @@ for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,fal
     await expect(page.locator('#real-coverage')).toBeVisible();
     const pieces=page.locator('#real-build-slots .real-slot-model');
     const before=await pieces.allTextContents();
-    await page.locator('#real-slot-gpu').press('Enter');
+    await openCatalogFromSlot(page,'gpu');
     const bar=page.locator('.real-results-bar');
     const active=page.getByRole('list',{name:'Filtros activos 1',exact:true});
     const chip=active.getByRole('button',{name:/Quitar filtro Compatibilidad/});
@@ -5988,7 +6001,7 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
       await expect(slots).toHaveText(original);
     }
   }
-  await page.locator('#real-slot-cpu').click();
+  await openCatalogFromSlot(page,'cpu','click');
   await expect(page.locator('#real-replace-compare')).toBeHidden();
   await page.locator('button[data-real-id]').first().click();
   await expect(slots.first()).not.toHaveText('Sin elegir');
@@ -6082,7 +6095,7 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await page.click('[data-real-id="ryzen-5600"]');
   await expect(page.locator('#personal-cpu')).toHaveValue('');
   await page.fill('#personal-cpu','99,90');
-  await page.click('#real-slot-cpu');
+  await openCatalogFromSlot(page,'cpu','click');
   await expect(page.locator('.trial-note:visible').first()).toContainText('Resuelve el conflicto');
   await trial('ryzen-7600').click();
   await expect(dialog).toContainText('Conflictos que desaparecerían');
@@ -6359,5 +6372,40 @@ test('compatibilidad avanzada en montajes compartidos y al recargar',async ({pag
   await page.goto(url);
   await expect(checks).toContainText('SATA5 y SATA6');
   await expect(checks).toContainText('no tiene conector interno USB-C frontal');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('pulsar una pieza del grid abre el buscador de cabecera con chip eliminable y teclado',async ({page})=>{
+  await page.goto(url);
+  const input=page.locator('#real-quick-search-input');
+  const chip=page.locator('#real-quick-filter-chip');
+  const clear=page.locator('#real-quick-filter-clear');
+  const results=page.locator('#real-quick-search-results');
+  const gpuSlot=page.locator('#real-slot-gpu');
+  await expect(chip).toBeHidden();
+  await gpuSlot.click();
+  await expect(chip).toBeVisible();
+  await expect(page.locator('#real-quick-filter-label')).toHaveText('Gráfica');
+  await expect(gpuSlot).toHaveAttribute('aria-current','true');
+  await expect(input).toBeFocused();
+  await expect(results.locator('.real-quick-item').first()).toBeVisible();
+  await expect(results.locator('.real-quick-item .real-price-state').first()).toBeVisible();
+  const cats=await results.locator('.real-quick-cat').allTextContents();
+  expect(cats.length).toBeGreaterThan(0);
+  expect(cats.every(c=>c==='Tarjeta gráfica')).toBe(true);
+  await input.press('ArrowDown');
+  await expect(results.locator('button:not(:disabled)').first()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(input).toBeFocused();
+  await input.fill('5060');
+  await expect(results.locator('.real-quick-item').first()).toContainText('5060');
+  await clear.click();
+  await expect(chip).toBeHidden();
+  await expect(gpuSlot).not.toHaveAttribute('aria-current','true');
+  await expect(input).toBeFocused();
+  await page.locator('#real-slot-ram').click();
+  await expect(page.locator('#real-quick-filter-label')).toHaveText('RAM');
+  await input.press('Backspace');
+  await expect(chip).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
