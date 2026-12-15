@@ -319,7 +319,7 @@ test('las guías por presupuesto usan piezas reales compatibles, sin precios y c
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.equal(budgetGuides.length, 3);
+  assert.equal(budgetGuides.length, 5);
   for (const guide of budgetGuides) {
     assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
     assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen completo para /guias/');

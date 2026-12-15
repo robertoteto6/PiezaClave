@@ -11,7 +11,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 603 | 423 | 180 | 194 | 202 | 207 | 0 | AMD, Intel |
-| Tarjetas gráficas | 1282 | 1193 | 89 | 40 | 103 | 1093 | 46 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
+| Tarjetas gráficas | 1284 | 1195 | 89 | 40 | 103 | 1095 | 46 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
 | Placas base | 458 | 455 | 3 | 25 | 63 | 295 | 75 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
 | Memoria RAM | 579 | 579 | 0 | 4 | 1 | 11 | 563 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 529 | 529 | 0 | 52 | 140 | 265 | 72 | ADATA, Corsair, Crucial, Gigabyte, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |

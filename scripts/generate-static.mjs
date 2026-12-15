@@ -669,6 +669,31 @@ ${sections}
 // precios de tienda cambian y PiezaClave no publica precios ni stock).
 export const budgetGuides = [
   {
+    slug: 'pc-gaming-600-euros',
+    budget: '600 €',
+    title: 'PC gaming por 600 €: montaje recomendado | PiezaClave',
+    summary: 'Ryzen 5 5600, RX 7600, 16 GB DDR4 y SSD NVMe de 1 TB',
+    meta: 'Montaje orientativo de PC gaming por unos 600 €: Ryzen 5 5600, RX 7600, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas en PiezaClave.',
+    intro: [
+      'Con unos 600 € de presupuesto orientativo se monta un PC gaming capaz para jugar a 1080p con ajustes altos en la mayoría de títulos actuales. En este rango manda la tarjeta gráfica: placa, caja y memoria se eligen maduras y económicas para no restarle presupuesto.',
+      'La plataforma AM4 con DDR4 y el disipador de serie del procesador dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta, y PiezaClave no publica precios ni disponibilidad.',
+    ],
+    parts: [
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con disipador de serie incluido, suficiente para acompañar a la gráfica a 1080p.'],
+      ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
+      ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; ampliar a 32 GB es la mejora más barata a futuro.'],
+      ['asus-dual-rx7600-o8g', 'Tarjeta gráfica', 'RX 7600 de 8 GB, pensada para 1080p con ajustes altos y FSR.'],
+      ['crucial-p3-plus-1tb', 'Almacenamiento', 'SSD NVMe de 1 TB para sistema y biblioteca de juegos.'],
+      ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para una gráfica superior más adelante.'],
+      ['fractal-pop-air-solid', 'Caja', 'Torre media con buen flujo de aire y espacio para la gráfica.'],
+    ],
+    faqs: [
+      ['¿Qué se puede jugar con un PC gaming de 600 €?', 'A 1080p, la mayoría de juegos actuales con ajustes altos; en títulos muy exigentes, ajustes medios y reescalado FSR. Es un equipo de entrada pensado para 1080p, no para 1440p.'],
+      ['¿Merece la pena estirarse a la guía de 800 €?', 'Si puedes, sí: la RX 9060 XT de 16 GB de esa guía da un salto grande de rendimiento y de VRAM. Si el presupuesto es cerrado, este montaje deja la fuente y la caja listas para cambiar solo la gráfica.'],
+      ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
+    ],
+  },
+  {
     slug: 'pc-gaming-800-euros',
     budget: '800 €',
     title: 'PC gaming por 800 €: montaje recomendado | PiezaClave',
@@ -743,6 +768,32 @@ export const budgetGuides = [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y puede con 4K usando DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
       ['¿RTX 5070 o RX 9070 XT?', 'La RTX 5070 destaca en DLSS y trazado de rayos; la RX 9070 XT ofrece 16 GB de VRAM y un rendimiento rasterizado muy alto. Revisa los benchmarks documentados por juego antes de elegir.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia, que va aparte.'],
+    ],
+  },
+  {
+    slug: 'pc-gaming-2000-euros',
+    budget: '2.000 €',
+    title: 'PC gaming por 2.000 €: montaje recomendado | PiezaClave',
+    summary: 'Ryzen 7 9800X3D, RTX 5070 Ti, 32 GB DDR5-6000 CL30 y SSD Gen4 de 2 TB',
+    meta: 'Montaje orientativo de PC gaming por unos 2.000 €: Ryzen 7 9800X3D, RTX 5070 Ti, 32 GB DDR5-6000 CL30 y SSD de 2 TB, con fichas verificadas.',
+    intro: [
+      'Con unos 2.000 € de presupuesto orientativo se monta un PC gaming de gama alta para 1440p con tasas muy elevadas y para 4K con ajustes altos y reescalado. Es el rango donde procesador y gráfica dejan de ser un compromiso.',
+      'El Ryzen 7 9800X3D es la referencia en gaming por su caché 3D apilada y la RTX 5070 Ti aporta 16 GB de VRAM y DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario.',
+    ],
+    parts: [
+      ['ryzen-9800x3d', 'Procesador', 'Ocho núcleos Zen 5 con caché 3D apilada, el procesador gaming de referencia.'],
+      ['asrock-b850-steel-legend-wifi', 'Placa base', 'B850 ATX con WiFi y ranuras M.2 de sobra para ampliar.'],
+      ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30, la combinación de referencia para jugar.'],
+      ['gigabyte-5070ti-gaming-oc', 'Tarjeta gráfica', 'RTX 5070 Ti de 16 GB para 1440p a tasas altas y 4K con DLSS.'],
+      ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
+      ['corsair-rm850e-2025', 'Fuente de alimentación', '850 W con margen para esta gráfica y el procesador.'],
+      ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla, buen flujo de aire y montaje cómodo.'],
+      ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+    ],
+    faqs: [
+      ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas muy elevadas, y para 4K con ajustes altos usando DLSS en muchos juegos. A 1080p va sobrado salvo en esports a tasas extremas.'],
+      ['¿RTX 5070 Ti o RX 9070 XT?', 'La RTX 5070 Ti destaca en DLSS y trazado de rayos con 16 GB de VRAM; la RX 9070 XT ofrece un rendimiento rasterizado muy alto. Revisa los benchmarks documentados por juego antes de elegir.'],
+      ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia o 4K, que va aparte.'],
     ],
   },
 ];
@@ -1729,6 +1780,11 @@ export function howToGuidePage(guide, version) {
   const categoryLinks = categoryPages
     .map(([type, plural]) => `<a href="${categoryPath(type)}">${esc(plural.toLowerCase())}</a>`)
     .join(', ');
+  const budgetLinkList = budgetGuides.map((budgetGuide, index) =>
+    `<a href="${guidePath(budgetGuide)}">${index === 0 ? 'PC gaming por ' : 'por '}${esc(budgetGuide.budget)}</a>`);
+  const budgetLinks = budgetLinkList.length === 1
+    ? budgetLinkList[0]
+    : budgetLinkList.slice(0, -1).join(', ') + ' y ' + budgetLinkList.at(-1);
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía de montaje paso a paso</p>
@@ -1740,7 +1796,7 @@ ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${guide.compatibility.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
-        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> montas el equipo completo y compruebas esas compatibilidades entre piezas antes de comprar. Si partes de cero, las guías por presupuesto proponen montajes completos orientativos —<a href="${guidePath(budgetGuides[0])}">PC gaming por ${esc(budgetGuides[0].budget)}</a>, <a href="${guidePath(budgetGuides[1])}">por ${esc(budgetGuides[1].budget)}</a> y <a href="${guidePath(budgetGuides[2])}">por ${esc(budgetGuides[2].budget)}</a>— y la guía <a href="${guidePath(resolutionGuides[0])}">«${esc(resolutionGuides[0].heading)}»</a> ordena tres niveles según tu monitor. Para elegir cada pieza por gama y uso, mira las guías calidad precio, como la de <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> o la de <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>, y el resto en el <a href="/guias/">índice de guías</a>.</p>
+        <p>En el <a href="/#real-builder">configurador de PiezaClave</a> montas el equipo completo y compruebas esas compatibilidades entre piezas antes de comprar. Si partes de cero, las guías por presupuesto proponen montajes completos orientativos —${budgetLinks}— y la guía <a href="${guidePath(resolutionGuides[0])}">«${esc(resolutionGuides[0].heading)}»</a> ordena tres niveles según tu monitor. Para elegir cada pieza por gama y uso, mira las guías calidad precio, como la de <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> o la de <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>, y el resto en el <a href="/guias/">índice de guías</a>.</p>
         <p>Antes de decidir procesador y gráfica, los <a href="/#gaming">benchmarks de gaming documentados</a> muestran el rendimiento por juego, resolución y ajustes de cada campaña de pruebas, con su equipo diferenciado; para procesadores, la vista <a href="/?benchmarks=cpu#gaming">de benchmarks de CPU</a>. Y cada pieza se puede revisar en su categoría: ${categoryLinks}.</p>
         <h2>Herramientas y preparación</h2>
         <ul>
