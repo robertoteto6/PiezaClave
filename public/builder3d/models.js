@@ -1657,6 +1657,7 @@ function check(condition, message) {
  * con disposeObject al sustituir la pieza. */
 const CACHE_MAX_BYTES = 6_000_000;
 const parsedCache = new Map();
+const inFlight = new Map();
 let parsedCacheBytes = 0;
 export function glbCacheStats() {
   return { entries: parsedCache.size, bytes: parsedCacheBytes, maxBytes: CACHE_MAX_BYTES };
@@ -1689,19 +1690,44 @@ async function readEntry(entry, fetchImpl, signal) {
     /^[a-f0-9]{40}$/.test(entry.sourceCommit), 'Registro local sin autorización completa');
   const hit = parsedCache.get(entry.sha256);
   if (hit) { parsedCache.delete(entry.sha256); parsedCache.set(entry.sha256, hit); return hit.parsed; }
-  const bytes = await boundedBody(await fetchImpl(new URL(entry.url, import.meta.url), {
-    signal, redirect: 'error', credentials: 'omit', mode: 'same-origin',
-  }));
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  check(Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') === entry.sha256, 'SHA-256 incorrecto');
-  const parsed = parseGlb(bytes);
-  parsedCache.set(entry.sha256, { parsed, bytes: bytes.byteLength });
-  parsedCacheBytes += bytes.byteLength;
-  while (parsedCacheBytes > CACHE_MAX_BYTES && parsedCache.size > 1) {
-    const [key, old] = parsedCache.entries().next().value;
-    parsedCache.delete(key); parsedCacheBytes -= old.bytes;
+  // Sustituciones rápidas/repetidas del mismo activo comparten una sola
+  // descarga y un solo parseo. La cancelación es por suscriptor: solo se
+  // aborta la red cuando ya nadie espera ese GLB.
+  let flight = inFlight.get(entry.sha256);
+  if (!flight) {
+    const controller = new AbortController();
+    const promise = (async () => {
+      const bytes = await boundedBody(await fetchImpl(new URL(entry.url, import.meta.url), {
+        signal: controller.signal, redirect: 'error', credentials: 'omit', mode: 'same-origin',
+      }));
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      check(Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') === entry.sha256, 'SHA-256 incorrecto');
+      const parsed = parseGlb(bytes);
+      parsedCache.set(entry.sha256, { parsed, bytes: bytes.byteLength });
+      parsedCacheBytes += bytes.byteLength;
+      while (parsedCacheBytes > CACHE_MAX_BYTES && parsedCache.size > 1) {
+        const [key, old] = parsedCache.entries().next().value;
+        parsedCache.delete(key); parsedCacheBytes -= old.bytes;
+      }
+      return parsed;
+    })();
+    flight = { promise, controller, refs: 0 };
+    inFlight.set(entry.sha256, flight);
+    promise.finally(() => { if (inFlight.get(entry.sha256) === flight) inFlight.delete(entry.sha256); })
+      .catch(() => {});
   }
-  return parsed;
+  flight.refs++;
+  const onAbort = () => { if (--flight.refs === 0) flight.controller.abort(); };
+  if (signal?.aborted) onAbort();
+  else signal?.addEventListener('abort', onAbort, { once: true });
+  try {
+    const parsed = await flight.promise;
+    if (signal?.aborted) throw new Error('abortado');
+    return parsed;
+  } finally {
+    signal?.removeEventListener('abort', onAbort);
+    if (!signal?.aborted) flight.refs--;
+  }
 }
 
 const near = (a, b, tol = 1.00001) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
@@ -2293,7 +2319,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
         const parsed = await readEntry(assetEntry, fetchImpl, signal);
         if (signal?.aborted) throw new Error('abortado');
         const expected = assetEntry.category ?? CATEGORY_OF[params.type];
-        loaded.push({ entry: assetEntry, ...localFromGlb(parsed, assetEntry, expected) });
+        loaded.push({ entry: assetEntry, parsed, ...localFromGlb(parsed, assetEntry, expected) });
       } catch (error) {
         // Ventilador PCM-017 aún no transferido: no tumba la caja/AIO
         // GLB; se sustituye por el fan publicado del mismo tamaño y
@@ -2303,15 +2329,17 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
         const fallback = lodVariant(A(profile.size[0] === 140
           ? 'fan_140__grafito@1.0' : 'fan_120__grafito@1.0'), lod);
         const parsed = await readEntry(fallback, fetchImpl, signal);
-        loaded.push({ entry: fallback, ...localFromGlb(parsed, fallback, 'fan') });
+        loaded.push({ entry: fallback, parsed, ...localFromGlb(parsed, fallback, 'fan') });
         assetFallbacks.push({ requested: assetDiagnostic(assetEntry),
           rendered: assetDiagnostic(fallback),
           fallback: classifyGlbFallback(error.message) });
       }
     }
+    // Clonar desde el parseo ya cargado, no desde la LRU: cargar varios
+    // activos grandes puede expulsar de caché el primero antes de que el
+    // adaptador clone sus ventiladores y tumbar toda la pieza a procedural.
     const load = {
-      clone: item => localFromGlb(parsedCache.get(item.entry.sha256)?.parsed ??
-        (() => { throw new Error('Activo no cacheado para clonar'); })(), item.entry, item.meta.category).local,
+      clone: item => localFromGlb(item.parsed, item.entry, item.meta.category).local,
     };
     const result = ADAPTERS[params.type](loaded, params, layout, model, load);
     const outer = new THREE.Group();

@@ -34,3 +34,21 @@ test('contexto restaurado marca también materiales en array', () => {
   assert.match(viewer, /webglcontextrestored[\s\S]{0,300}\[\]\.concat\(o\.material \?\? \[\]\)/);
   assert.doesNotMatch(viewer, /o\.material\.needsUpdate/);
 });
+
+const models = readFileSync(new URL('../public/builder3d/models.js', import.meta.url), 'utf8');
+
+test('descargas GLB simultáneas del mismo activo se deduplican', () => {
+  assert.match(models, /const inFlight = new Map\(\);/);
+  assert.match(models, /let flight = inFlight\.get\(entry\.sha256\);/);
+  assert.match(models, /if \(--flight\.refs === 0\) flight\.controller\.abort\(\);/);
+});
+
+test('clonar ventiladores no depende de seguir en la caché LRU', () => {
+  assert.match(models, /clone: item => localFromGlb\(item\.parsed,/);
+  assert.doesNotMatch(models, /Activo no cacheado para clonar/);
+});
+
+test('cerrar el visor libera la caché GLB y auto adapta con ventiladores', () => {
+  assert.match(viewer, /disposeShared\(\); clearGlbCache\(\);/);
+  assert.match(viewer, /animating \|\| pointers\.size \|\| continuous/);
+});

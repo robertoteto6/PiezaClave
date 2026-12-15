@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport } from './models.js';
+import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
 
 const EXPLODE = {
@@ -1344,7 +1344,7 @@ export function createViewer(container, options = {}) {
     }
     if (now - lastFps > 1000) {
       fps = frames * 1000 / (now - lastFps); frames = 0; lastFps = now;
-      if (prefs.quality === 'auto' && (animating || pointers.size) && fps > 0) {
+      if (prefs.quality === 'auto' && (animating || pointers.size || continuous) && fps > 0) {
         // Resolución dinámica primero (barata); nivel de calidad después,
         // con histéresis y enfriamiento para no oscilar ni reconstruir en bucle.
         if (fps < 28 && qualityFactor > (softwareGL ? .5 : .68)) { qualityFactor = Math.max(softwareGL ? .5 : .68, qualityFactor - .12); resize(); }
@@ -1387,7 +1387,7 @@ export function createViewer(container, options = {}) {
     scene.remove(pc, measureGroup);
     disposeObject(scene);
     studio?.dispose(); key.shadow.dispose();
-    disposeShared();
+    disposeShared(); clearGlbCache();
     renderer.dispose();
     renderer.forceContextLoss?.();
     renderer.domElement.remove();

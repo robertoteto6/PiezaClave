@@ -280,3 +280,19 @@ sin ejecutar en esta auditoría:
   `needsUpdate` también en materiales en array. Tests marathon 6/6.
   148 GLB PCM-016/017 siguen sin transferir; benchmark físico y
   revisión Gabriel/Roberto pendientes.
+- 16/12 00:32 CET: HEAD real `ba98680` (continuación 23:35), no
+  `f7026ec`. PR #341 sigue borrador y `mergeable_state=dirty` contra
+  `main` `28c1670`; main avanzó con rediseño de inicio/buscador
+  (PR #356), precios en fichas (PR #355) e invalidación de caché
+  v3.28 (PR #357). Estrategia sin fusionar: cuando Gabi/Roberto lo
+  autoricen, traer main a una rama preview de resolución, conservar
+  íntegro `public/builder3d/`+docs/tests y reaplicar solo los hooks de
+  integración sobre los archivos compartidos nuevos de Roberto,
+  verificando configurador y visor; nunca force ni main directo.
+  Rendimiento/estabilidad: descargas GLB simultáneas del mismo activo
+  deduplicadas con cancelación por suscriptor, clonado de ventiladores
+  desde el parseo cargado (la LRU ya no puede tumbar la pieza al
+  expulsarlo), caché GLB liberada al cerrar el visor y controlador
+  automático activo también con ventiladores/RGB continuos.
+  Tests marathon 9/9; resto de suite no ejecutable en snapshot parcial.
+  148 GLB siguen sin transferir; sin benchmark físico nuevo.
