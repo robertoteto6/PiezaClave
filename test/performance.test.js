@@ -119,8 +119,10 @@ test('static.css es el subconjunto fiel de style.css que usan las estáticas', a
   // heredan de su contenedor y no tienen regla propia ni en style.css.
   const sinReglaPropia = new Set(['image-credit', 'static-faq', 'static-related']);
   const conFoto = realProducts.find((p) => p.image?.medium && p.launchPrice) ?? realProducts.find((p) => p.image?.medium);
+  const conPrecio = realProducts.find((p) => p.id === 'ryzen-7800x3d');
   const pages = [
     partPage(conFoto, '3.23'),
+    partPage(conPrecio, '3.26'),
     categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
     guidePage(budgetGuides[0], realProducts, '3.23'),
     ...valueGuides.map((guide) => valueGuidePage(guide, realProducts, '3.23')),

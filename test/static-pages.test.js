@@ -1129,3 +1129,42 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
     assert.ok(index.includes(escHtml(comparison.summary)), comparison.slug + ': resumen en el índice');
   }
 });
+
+test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene JSON-LD sin offers', () => {
+  const cpu = realProducts.find((p) => p.id === 'ryzen-7800x3d');
+  const now = Date.parse('2026-12-15T18:00:00.000Z');
+  const samplePrices = [
+    {
+      productId: cpu.id, brand: cpu.brand, reference: cpu.reference, zone: 'ES-PENINSULA',
+      merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', merchantGroup: 'ticnova',
+      currency: 'EUR', priceCents: 33120, shippingCents: 0, vatIncluded: true,
+      stock: 'in-stock', condition: 'new', observedAt: '2026-12-15T12:00:00.000Z',
+      expiresAt: '2026-12-17T00:00:00.000Z', affiliate: true, priceSource: 'feed',
+      url: 'https://pdt.tradedoubler.com/click?a(1000000)p(341632)product(50247-1)ttid(3)url(https%3A%2F%2Fwww.pcbox.com%2Fproduct%2F7800x3d)'
+    },
+    {
+      productId: cpu.id, brand: cpu.brand, reference: cpu.reference, zone: 'ES-PENINSULA',
+      merchantId: 'beep', merchant: 'Beep', seller: 'Beep', merchantGroup: 'ticnova',
+      currency: 'EUR', priceCents: 34048, shippingCents: 0, vatIncluded: true,
+      stock: 'in-stock', condition: 'new', observedAt: '2026-12-15T12:00:00.000Z',
+      expiresAt: '2026-12-17T00:00:00.000Z', affiliate: true, priceSource: 'feed',
+      url: 'https://pdt.tradedoubler.com/click?a(1000000)p(347347)product(51903-1)ttid(3)url(https%3A%2F%2Fwww.beep.es%2Fproduct%2F7800x3d)'
+    }
+  ];
+  const html = partPage(cpu, '3.26', {prices: samplePrices, now});
+  assert.ok(html.includes('<section class="part-prices" id="precios"'), 'sección de precios');
+  assert.ok(html.includes('Menor total'), 'etiqueta de menor total');
+  assert.ok(html.includes('331,20'), 'precio PCBox');
+  assert.ok(html.includes('340,48'), 'precio Beep');
+  assert.ok(html.includes('+9,28'), 'diferencia frente al menor total');
+  assert.ok(html.includes('PCBox y Beep pertenecen al grupo Ticnova'), 'aviso grupo Ticnova');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en PCBox, enlace de afiliado (abre otra pestaña)">Ver oferta en PCBox</a>'), 'enlace PCBox');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en Beep, enlace de afiliado (abre otra pestaña)">Ver oferta en Beep</a>'), 'enlace Beep');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const product = parsed.find((item) => item['@type'] === 'Product');
+  assert.equal(product.offers, undefined, 'JSON-LD sigue sin offers');
+
+  // Con ofertas caducadas no se muestra la sección de precios.
+  const expiredHtml = partPage(cpu, '3.26', {prices: samplePrices, now: Date.parse('2026-12-17T00:00:01.000Z')});
+  assert.ok(!expiredHtml.includes('class="part-prices"'), 'ofertas caducadas ocultas');
+});
