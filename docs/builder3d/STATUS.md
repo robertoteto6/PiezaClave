@@ -135,7 +135,7 @@ sin ejecutar en esta auditoría:
 - Binarios: `274aaba390510721232e66c0050eee57a7d8d349`
 - Código NS006+PCM-016: commit de esta actualización (ver PR #341).
 - Auditoría total 15/12: `4590fe0` en preview.
-- Night Shift 007: commit de esta actualización sobre `4590fe0` (ver PR #341).
+- Night Shift 007: `ff77846` en preview (ver PR #341).
 
 ## Night Shift 007 (15/12/2026)
 - Montajes de referencia compatibles por chasis (`referenceBuildFor`):
@@ -152,3 +152,24 @@ sin ejecutar en esta auditoría:
 - PCM-016: 88 GLB siguen pendientes; HEAD seguro para transferencia
   binaria única sin tocar destinos/hashes (ver PCM-016-INTEGRATION).
 - Pendiente: benchmark físico, revisión Gabriel/Roberto, Actions cuota.
+
+## Night Shift 008 — diagnóstico por componente + recepción PCM-017
+
+- Diagnóstico por componente en `?debug=1` (línea en la ficha de la
+  pieza seleccionada), export JSON y `getState().components`: cada
+  pieza declara `rendered` GLB/procedural, `state`
+  (glb / procedural-pending-glb / procedural-fallback /
+  procedural-no-glb-registered), `assetId`, `version`, `lod`,
+  activos cargados y solicitados con URL/SHA-256/sourceCommit/bytes/
+  triángulos, fidelidad y motivo de fallback clasificado
+  (asset-not-published, asset-integrity, adapter-incompatible,
+  load-cancelled, load-error). Ante un defecto visual se sabe
+  exactamente qué modelo se está viendo.
+- PCM-016: contrato de transferencia intacto; 88 GLB pendientes de
+  commit binario único de ChatGPT sobre el HEAD vigente, destinos y
+  hashes sin tocar. Hasta entonces, procedural con fallback
+  diagnosticado, sin declarar cargados.
+- PCM-017 (Codex, geometrías originales): recepción preparada en
+  `PCM-017-RECEPCION.md` sin duplicar su trabajo; versión nueva si
+  cambian bytes/pivotes/anclajes, validación y diagnóstico al integrar.
+- Solo preview, PR #341 borrador, sin main/producción/merge/gastos.

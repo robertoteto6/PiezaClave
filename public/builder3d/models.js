@@ -1439,6 +1439,59 @@ export function entryAssets(entry, lod = 0) {
     (a.id === entry.id && a.version === entry.version) ? main : lodVariant(a, lod));
 }
 
+
+/* Diagnóstico por componente (NS008): identifica exactamente qué se
+ * está viendo ante un defecto visual. No descarga nada: solo describe el
+ * activo registrado/cargado y clasifica el motivo de fallback. PCM-017
+ * podrá sustituir geometrías manteniendo assetId/version/LOD o subiendo
+ * versión; el diagnóstico seguirá señalando el activo real renderizado. */
+export function assetDiagnostic(asset) {
+  if (!asset) return null;
+  return {
+    assetId: asset.id, version: asset.version, category: asset.category ?? null,
+    lod: asset.id.includes('__lod1') ? 1 : 0,
+    url: asset.url ?? null, sha256: asset.sha256 ?? null,
+    sourceCommit: asset.sourceCommit ?? null,
+    bytes: asset.bytes ?? null, triangles: asset.triangles ?? null,
+  };
+}
+export function classifyGlbFallback(reason) {
+  const text = String(reason ?? '');
+  if (!text) return null;
+  if (/404|no encontrado|not found|respuesta GLB inválida/i.test(text))
+    return { code: 'asset-not-published', label: 'GLB registrado pero aún no publicado/transferido', detail: text };
+  if (/sha|hash|integridad|bytes|presupuesto/i.test(text))
+    return { code: 'asset-integrity', label: 'GLB rechazado por integridad/tamaño', detail: text };
+  if (/incompatible|desalinead|fuera de|incorrect|sin activo|sin anclajes|incomplet/i.test(text))
+    return { code: 'adapter-incompatible', label: 'GLB incompatible con parámetros/anclajes', detail: text };
+  if (/abort/i.test(text))
+    return { code: 'load-cancelled', label: 'Carga GLB cancelada por sustitución', detail: text };
+  return { code: 'load-error', label: 'Error cargando/validando GLB', detail: text };
+}
+export function componentDiagnostic({ type, partId = null, label = null,
+  rendered = 'procedural', assets = [], requestedAssets = [], requestedLod = 0,
+  pending = false, fallbackReason = null, fidelity = null } = {}) {
+  const fallback = classifyGlbFallback(fallbackReason);
+  const state = rendered === 'glb' ? 'glb'
+    : pending ? 'procedural-pending-glb'
+    : fallback ? 'procedural-fallback'
+    : requestedAssets.length ? 'procedural'
+    : 'procedural-no-glb-registered';
+  return {
+    type, partId, label, rendered, state, fidelity,
+    requestedLod, lod: assets[0]?.lod ?? null,
+    assetId: assets[0]?.assetId ?? requestedAssets[0]?.assetId ?? null,
+    version: assets[0]?.version ?? requestedAssets[0]?.version ?? null,
+    assets, requestedAssets,
+    fallback: rendered === 'glb' ? null : fallback,
+    fallbackReason: rendered === 'glb' ? null : (fallbackReason ?? null),
+  };
+}
+export function requestedGlbAssets(partId, lod = 0, registry = GLB_REGISTRY) {
+  const entry = glbEntryFor(partId, registry);
+  return entry ? entryAssets(entry, lod).map(assetDiagnostic) : [];
+}
+
 function check(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -1947,8 +2000,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
       : loaded[0].meta.fidelity === 'dimensional' ? 'parametrizada' : 'ilustrativa';
     outer.userData = { id: params.type, label: params.label, fidelity, params, glb: true,
       anchor: result.anchorMm.map(v => v / 1000),
-      assets: assets.map(a => ({ id: a.id, version: a.version, bytes: a.bytes ?? null,
-        triangles: a.triangles ?? null, lod: a.id.includes('__lod1') ? 1 : 0 })),
+      assets: assets.map(a => assetDiagnostic(a)),
       hosePortsMm: result.hosePortsMm ?? null,
       disclaimer: fidelity === 'exacta-glb' ? ''
         : 'Recreación ilustrativa. Consulta la ficha del fabricante para comprobar medidas.' };

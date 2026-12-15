@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality } from './models.js';
+import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets } from './models.js';
 import { gpuPowerPorts } from './adapter.js';
 
 const EXPLODE = {
@@ -360,6 +360,7 @@ export function createViewer(container, options = {}) {
   const ENTER_MS = reducedMotion ? 0 : 560, LEAVE_MS = reducedMotion ? 0 : 280;
   const glbTokens = new Map(), glbRequests = new Map();
   const glbRejections = {}; // último motivo de fallback GLB por pieza (diagnóstico)
+  const glbPending = new Set(); // piezas con GLB en carga (aún procedural)
 
   const detailLevel = () => ['baja', 'media'].includes(effectiveQuality()) ? 'baja' : 'alta';
 
@@ -563,6 +564,20 @@ export function createViewer(container, options = {}) {
     catch { button.textContent = 'No se pudo copiar'; }
     setTimeout(() => { button.textContent = 'Copiar enlace'; }, 1800);
   }
+  function componentDiagnostics() {
+    return Object.fromEntries(BUILDER3D_CATEGORIES.map(type => {
+      const obj = parts.get(type), params = model?.parts[type] ?? null;
+      const rendered = obj?.userData.glb ? 'glb' : 'procedural';
+      return [type, componentDiagnostic({
+        type, partId: params?.id ?? null, label: params?.label ?? null,
+        rendered, assets: rendered === 'glb' ? (obj.userData.assets ?? []) : [],
+        requestedAssets: params ? requestedGlbAssets(params.id, currentLod()) : [],
+        requestedLod: currentLod(), pending: glbPending.has(type),
+        fallbackReason: glbRejections[type] ?? null,
+        fidelity: obj?.userData.fidelity ?? params?.fidelity ?? null,
+      })];
+    }));
+  }
   function diagnosticData() {
     const sorted = [...frameTimes].sort((a, b) => a - b);
     const pct = q => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
@@ -579,7 +594,9 @@ export function createViewer(container, options = {}) {
       firstRenderMs, lastSubstitutionMs, renderCount,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted },
       parts: model ? Object.fromEntries(Object.entries(model.parts).map(([k, v]) => [k, v?.id ?? null])) : {},
+      components: componentDiagnostics(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb ? obj.userData.assets : null])),
+      glbRejections: { ...glbRejections }, glbPending: [...glbPending],
     };
   }
   function exportDiagnostic() {
@@ -682,6 +699,14 @@ export function createViewer(container, options = {}) {
     if (params) {
       const fidelity = selectedObj?.userData.fidelity ?? params.fidelity;
       info.append(el('p', 'b3d-fidelity', FIDELITY_LABELS[fidelity] ?? fidelity));
+      if (diagnostic) {
+        const d = componentDiagnostics()[selectedType];
+        const assets = (d.assets.length ? d.assets : d.requestedAssets)
+          .map(a => a.assetId + '@' + a.version + ' LOD' + a.lod).join(' + ');
+        info.append(el('p', 'b3d-metrics', 'Diagnóstico: ' + d.state +
+          (assets ? ' · ' + assets : ' · sin GLB registrado') +
+          (d.fallback ? ' · fallback: ' + d.fallback.label + ' (' + d.fallback.detail + ')' : '')));
+      }
       if (params.verified.length) info.append(el('p', 'b3d-verified', 'Documentado: ' + params.verified.join(' · ')));
       if (selectedObj?.userData.disclaimer) info.append(el('p', 'b3d-generic', selectedObj.userData.disclaimer));
       if (params.source3d) {
@@ -890,8 +915,11 @@ export function createViewer(container, options = {}) {
     if (params) {
       const request = new AbortController();
       glbRequests.set(type, request);
+      if (requestedGlbAssets(params.id, currentLod()).length) glbPending.add(type);
+      else delete glbRejections[type];
       tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal,
         onReject: reason => { glbRejections[type] = reason; } }).then(glbGroup => {
+        if (glbTokens.get(type) === token) glbPending.delete(type);
         if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
           if (glbGroup) disposeObject(glbGroup);
           return;
@@ -1286,7 +1314,8 @@ export function createViewer(container, options = {}) {
       diagnostic: diagnosticData(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb
         ? { assets: obj.userData.assets, fidelity: obj.userData.fidelity } : null])),
-      glbCache: glbCacheStats(), glbRejections: { ...glbRejections }, lod: currentLod(),
+      components: componentDiagnostics(),
+      glbCache: glbCacheStats(), glbRejections: { ...glbRejections }, glbPending: [...glbPending], lod: currentLod(),
       memory: { ...renderer.info.memory },
       selected: selectedType,
       present: model ? [...model.present] : [],
