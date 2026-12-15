@@ -296,3 +296,17 @@ sin ejecutar en esta auditoría:
   automático activo también con ventiladores/RGB continuos.
   Tests marathon 9/9; resto de suite no ejecutable en snapshot parcial.
   148 GLB siguen sin transferir; sin benchmark físico nuevo.
+- 16/12 00:47 CET: HEAD `ddd3bd9` reverificado, sin escritor
+  concurrente. Estrés calidad/LOD/sustitución: el cambio de LOD
+  borraba `renderedPorts` y reconstruía el cableado con posiciones
+  genéricas (conectores flotantes transitorios) y otra vez por cada
+  GLB que llegaba; ahora conserva anclajes de la misma pieza y solo
+  reconstruye cables si los anclajes cambian. Sustitución rápida ya
+  no deja `glbPending`/rechazo de la pieza anterior ni acepta
+  rechazos de peticiones obsoletas. `disposeObject` deduplica
+  geometría/material/textura compartidos y fusionar/instanciar no
+  libera materiales aún referenciados por rotores/paneles (evita
+  recompilaciones). Tests marathon 12/12; resto de suite no
+  ejecutable en snapshot parcial. 148 GLB siguen sin transferir;
+  preview de `ddd3bd9` responde pero propagación del build nuevo
+  pendiente de verificar tras este checkpoint.

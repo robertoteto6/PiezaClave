@@ -703,7 +703,11 @@ export function createViewer(container, options = {}) {
   function rebuildForQuality(previousDetail = null, previousLod = null) {
     if (!model) return;
     if (previousDetail !== null && !(detailLevel() !== previousDetail || currentLod() !== previousLod)) return;
-    for (const type of BUILDER3D_CATEGORIES) replaceType(type, false);
+    // Misma pieza, otro LOD/detalle: conservar los anclajes reales ya
+    // medidos. Borrarlos reconstruía el cableado con posiciones
+    // genéricas (conectores flotantes transitorios) y otra vez por
+    // cada GLB que llegaba.
+    for (const type of BUILDER3D_CATEGORIES) replaceType(type, false, { preservePorts: true });
     rebuildCables();
     if (selectedType) select(selectedType, { notify: false });
     refreshDynamics(); layoutParts(performance.now());
@@ -966,13 +970,14 @@ export function createViewer(container, options = {}) {
     const params = model.parts[type];
     return params ? makePart(params, layout, model, detailLevel()) : makeGhost(type, layout);
   }
-  function replaceType(type, animate) {
+  function replaceType(type, animate, { preservePorts = false } = {}) {
     const substitutionStart = performance.now();
     const old = parts.get(type);
     const next = buildObject(type);
     if (type === 'case' && !panelVisible()) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
     finishLeaving(type); entering.delete(type);
-    parts.set(type, next); pc.add(next); delete renderedPorts[type];
+    parts.set(type, next); pc.add(next);
+    if (!preservePorts) delete renderedPorts[type];
     if (old) {
       if (animate && ENTER_MS && LEAVE_MS) leaving.set(type, { obj: old, start: performance.now() });
       else { pc.remove(old); disposeObject(old); }
@@ -985,24 +990,33 @@ export function createViewer(container, options = {}) {
     const token = (glbTokens.get(type) ?? 0) + 1;
     glbTokens.set(type, token);
     glbRequests.get(type)?.abort();
+    if (!params || !requestedGlbAssets(params.id, currentLod()).length) {
+      // Sin GLB que esperar: ni pendiente ni rechazo de la pieza
+      // anterior pueden quedar atribuidos a esta.
+      glbPending.delete(type); delete glbRejections[type];
+      if (!params) delete renderedPorts[type];
+    }
     if (params) {
       const request = new AbortController();
       glbRequests.set(type, request);
       if (requestedGlbAssets(params.id, currentLod()).length) glbPending.add(type);
-      else delete glbRejections[type];
       tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal,
-        onReject: reason => { glbRejections[type] = reason; } }).then(glbGroup => {
+        onReject: reason => { if (glbTokens.get(type) === token) glbRejections[type] = reason; } })
+        .then(glbGroup => {
         if (glbTokens.get(type) === token) glbPending.delete(type);
         if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
           if (glbGroup) disposeObject(glbGroup);
           return;
         }
         glbGroup.position.add(next.position);
+        const portsBefore = JSON.stringify(renderedPorts[type] ?? null);
         if (glbGroup.userData.ports) renderedPorts[type] = glbGroup.userData.ports;
         delete glbRejections[type]; parts.set(type, glbGroup); pc.add(glbGroup);
-        // Procedural -> GLB (o cambio de LOD): recalcular cableado
-        // con los anclajes del modelo realmente renderizado.
-        rebuildCables();
+        // Procedural -> GLB: recalcular cableado con los anclajes del
+        // modelo realmente renderizado. En un cambio de LOD los
+        // anclajes son los mismos: reconstruir cables (y recargar el
+        // terminal 16-pin) por cada pieza era churn sin cambio visual.
+        if (JSON.stringify(renderedPorts[type] ?? null) !== portsBefore) rebuildCables();
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
         refreshDynamics(); layoutParts(performance.now()); applyPanels(); dirty = true;

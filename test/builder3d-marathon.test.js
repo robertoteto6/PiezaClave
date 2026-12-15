@@ -52,3 +52,26 @@ test('cerrar el visor libera la caché GLB y auto adapta con ventiladores', () =
   assert.match(viewer, /disposeShared\(\); clearGlbCache\(\);/);
   assert.match(viewer, /animating \|\| pointers\.size \|\| continuous/);
 });
+
+const components = readFileSync(new URL('../public/builder3d/components.js', import.meta.url), 'utf8');
+
+test('cambio de LOD conserva anclajes reales y no reconstruye cables si no cambian', () => {
+  assert.match(viewer, /replaceType\(type, false, \{ preservePorts: true \}\)/);
+  assert.match(viewer, /if \(!preservePorts\) delete renderedPorts\[type\];/);
+  assert.match(viewer, /const portsBefore = JSON\.stringify\(renderedPorts\[type\] \?\? null\);/);
+  assert.match(viewer, /if \(JSON\.stringify\(renderedPorts\[type\] \?\? null\) !== portsBefore\) rebuildCables\(\);/);
+});
+
+test('sustitución rápida no deja pendiente ni rechazo de la pieza anterior', () => {
+  assert.match(viewer, /if \(!params \|\| !requestedGlbAssets\(params\.id, currentLod\(\)\)\.length\) \{/);
+  assert.match(viewer, /glbPending\.delete\(type\); delete glbRejections\[type\];/);
+  assert.match(viewer, /onReject: reason => \{ if \(glbTokens\.get\(type\) === token\) glbRejections\[type\] = reason; \}/);
+});
+
+test('disposeObject deduplica recursos compartidos y fusionar no libera material en uso', () => {
+  assert.match(components, /const seen = new Set\(\);/);
+  assert.match(components, /if \(o\.geometry && !o\.geometry\.userData\.shared && once\(o\.geometry\)\)/);
+  assert.match(components, /function releaseMaterial\(refs, material\)/);
+  assert.match(components, /releaseMaterial\(refs, mesh\.material\);/);
+  assert.doesNotMatch(components, /disposed\.add\(mesh\.material\)/);
+});

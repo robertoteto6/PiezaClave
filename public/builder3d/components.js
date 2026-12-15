@@ -1057,8 +1057,25 @@ function materialSignature(m) {
     m.envMapIntensity, m.depthWrite, m.flatShading, m.vertexColors, m.blending,
     m.clearcoat ?? '', m.userData.rgb ? 'rgb' : ''].join('|');
 }
+// Referencias a cada material dentro del grupo: fusionar/instanciar no
+// debe liberar un material que otra malla (rotor, panel, nombre) sigue
+// usando, porque three lo reinicializa recompilando el programa.
+function materialRefs(root) {
+  const refs = new Map();
+  root.traverse(o => {
+    for (const material of [].concat(o.material ?? []))
+      if (material) refs.set(material, (refs.get(material) ?? 0) + 1);
+  });
+  return refs;
+}
+function releaseMaterial(refs, material) {
+  const left = (refs.get(material) ?? 1) - 1;
+  refs.set(material, left);
+  if (left <= 0) material.dispose();
+}
 export function mergeStatic(group) {
   group.updateMatrixWorld(true);
+  const refs = materialRefs(group);
   const buckets = new Map(), lines = [], eligible = [];
   group.traverse(o => {
     let node = o, blocked = false, anchor = group, mergeName = '';
@@ -1144,11 +1161,10 @@ export function mergeStatic(group) {
     merged.userData.componentId = group.userData.id;
     if (mergeName) merged.name = mergeName;
     anchor.add(merged);
-    const disposed = new Set();
     for (const mesh of meshes) {
       mesh.removeFromParent();
       if (!mesh.geometry.userData.shared) mesh.geometry.dispose();
-      if (!disposed.has(mesh.material)) { disposed.add(mesh.material); mesh.material.dispose(); }
+      releaseMaterial(refs, mesh.material);
     }
   }
   if (lines.length > 1) {
@@ -1186,6 +1202,7 @@ const FACTORIES = {
 // los rotores y los paneles de la explosionada conservan su propio espacio.
 function batchHardware(root) {
   const groups = new Map();
+  const refs = materialRefs(root);
   root.updateMatrixWorld(true);
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || o.name || o.children.length || o.userData.explodeDir ||
@@ -1214,7 +1231,10 @@ function batchHardware(root) {
       batch.setMatrixAt(i, o.matrixWorld.clone().scale(new THREE.Vector3(...scale)));
       o.removeFromParent();
       o.geometry.dispose();
-      if (o.material !== first.material) o.material.dispose();
+      // El material del lote sigue vivo en el InstancedMesh; los demás
+      // solo se liberan si ninguna otra malla los referencia.
+      if (o.material !== first.material) releaseMaterial(refs, o.material);
+      else refs.set(o.material, (refs.get(o.material) ?? 1) - 1);
     });
     root.add(batch);
   }
@@ -1249,14 +1269,22 @@ export function makeGhost(type, layout) {
 
 /* Libera geometrías/materiales propios; respeta texturas/geometrías compartidas. */
 export function disposeObject(root) {
+  // Deduplicar: muchas mallas comparten material/geometría/textura y
+  // repetir dispose() por malla disparaba eventos y trabajo inútil en
+  // cada sustitución/reconstrucción (estrés de calidad/LOD).
+  const seen = new Set();
+  const once = resource => {
+    if (!resource || seen.has(resource)) return false;
+    seen.add(resource); return true;
+  };
   root.traverse(o => {
-    if (o.isInstancedMesh) o.dispose();
-    if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+    if (o.isInstancedMesh && once(o)) o.dispose();
+    if (o.geometry && !o.geometry.userData.shared && once(o.geometry)) o.geometry.dispose();
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for (const material of materials) {
-      if (!material) continue;
+      if (!material || !once(material)) continue;
       for (const value of Object.values(material)) {
-        if (value?.isTexture && !value.userData.shared) value.dispose();
+        if (value?.isTexture && !value.userData.shared && once(value)) value.dispose();
       }
       material.dispose?.();
     }
