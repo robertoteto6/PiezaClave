@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { selectionToModel, layoutFor, fanPlacements, cablePlan, validateCableRoutes } from '../public/builder3d/adapter.js';
-import { GLB_ASSETS, GLB_LOD1, GLB_REGISTRY, CHASSIS_PROFILES, chassisProfile, lodVariant, entryAssets } from '../public/builder3d/models.js';
+import { GLB_ASSETS, GLB_LOD1, GLB_REGISTRY, CHASSIS_PROFILES, chassisProfile, checkChassisFit, mpnEntry, lodVariant, entryAssets } from '../public/builder3d/models.js';
 import { mergeStatic } from '../public/builder3d/components.js';
 import * as THREE from '../public/builder3d/vendor-three.module.min.js';
 
@@ -116,4 +116,11 @@ test('PCM-015: seis chasis LOD0/LOD1 con perfiles individuales', () => {
   assert.equal(chassisProfile('nano').psuType, 'SFX');
   assert.equal(chassisProfile('core').form, 'mATX');
   assert.notEqual(chassisProfile('vista').tray, chassisProfile('air').tray);
+});
+
+test('compatibilidad chasis sin deformar y MPN solo revisado', () => {
+  assert.equal(checkChassisFit(chassisProfile('air'), { gpuMm: 249, coolerMm: 158, boardForm: 'ATX', psuType: 'ATX' }).ok, true);
+  assert.equal(checkChassisFit(chassisProfile('nano'), { gpuMm: 330 }).ok, false);
+  assert.equal(checkChassisFit(chassisProfile('nano'), { boardForm: 'ATX', psuType: 'ATX' }).issues.length, 2);
+  assert.equal(mpnEntry('ejemplo-caja-air-glb'), null);
 });

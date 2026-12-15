@@ -567,6 +567,27 @@ export const CHASSIS_PROFILES = Object.freeze({
   }
 });
 export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
+// Compatibilidad dimensional sin deformaciones: solo compara límites
+// declarados del perfil; nunca escala caja ni componente para encajar.
+export function checkChassisFit(profile, { gpuMm = null, coolerMm = null,
+  boardForm = null, psuType = null } = {}) {
+  if (!profile) return { ok: false, issues: ['perfil desconocido'] };
+  const issues = [];
+  if (gpuMm != null && gpuMm > profile.limits.gpu)
+    issues.push('GPU ' + gpuMm + ' mm supera límite ' + profile.limits.gpu + ' mm');
+  if (coolerMm != null && coolerMm > profile.limits.cooler)
+    issues.push('disipador ' + coolerMm + ' mm supera límite ' + profile.limits.cooler + ' mm');
+  const forms = { ATX: ['ATX','mATX','Mini-ITX'], mATX: ['mATX','Mini-ITX'], 'Mini-ITX': ['Mini-ITX'] };
+  if (boardForm && !(forms[profile.form] ?? []).includes(boardForm))
+    issues.push('placa ' + boardForm + ' no admitida en chasis ' + profile.form);
+  if (psuType && psuType !== profile.psuType)
+    issues.push('fuente ' + psuType + ' distinta de ' + profile.psuType);
+  return { ok: issues.length === 0, issues };
+}
+// Asociación fabricante/MPN: solo entradas revisadas con fuente; vacío
+// hasta productReviewed. Los ejemplos ilustrativos no son MPN reales.
+export const MPN_REGISTRY = Object.freeze({});
+export function mpnEntry(mpn) { return MPN_REGISTRY[mpn] ?? null; }
 export function entryAssets(entry, lod = 0) {
   if (!entry) return [];
   const main = lod >= 1 && entry.lod1 ? entry.lod1 : lodVariant(entry, lod);
