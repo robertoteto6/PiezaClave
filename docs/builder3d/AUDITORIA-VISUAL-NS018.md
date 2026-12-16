@@ -55,3 +55,14 @@ Gabriel/Roberto. Los 68 GLB PCM-022 resolverían terminales y
 fundas en primer plano, no el router ni estos defectos de layout;
 ver NS018-PCM022-023.md. `webDistribution=false`: no servir en
 Cloudflare.
+
+## NS019 · Después (mismos montajes/cámaras, sin desplegar)
+
+Router premium: Air/Vista/Max/Nano 0 omisiones y 0 issues en los
+montajes de auditoría; Core/Line solo omisión honesta de banco.
+RAM RGB off desaturada, Nano malla perforada, trasera con detalle
+procedural y bandeja retirable, UI sin vistas duplicadas ni
+truncados, oclusión por primer opaco. Capturas:
+`~/workspace/piezaclave-3d/ns018/auditoria-ns019/` frente a
+`auditoria-valida/` (antes). SwiftShader = emulador; benchmark
+físico y revisión Gabriel/Roberto siguen pendientes.

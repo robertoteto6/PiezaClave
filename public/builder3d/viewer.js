@@ -448,8 +448,15 @@ export function createViewer(container, options = {}) {
   const rotorState = new Map();
   function restoreRgbOff(material) {
     const base = material.userData.glbBaseColor;
-    if (base) material.color.setRGB(base[0], base[1], base[2]);
-    else material.color.setHex(0x232a31);
+    if (base) {
+      // RGB off: difusor apagado = color original desaturado y
+      // oscurecido (plástico lechoso), no cian saturado a plena luz.
+      const lum = .2126 * base[0] + .7152 * base[1] + .0722 * base[2];
+      material.color.setRGB(
+        (base[0] * .22 + lum * .78) * .42,
+        (base[1] * .22 + lum * .78) * .42,
+        (base[2] * .22 + lum * .78) * .42);
+    } else material.color.setHex(0x232a31);
     if (material.userData.glbBaseOpacity !== undefined)
       material.opacity = material.userData.glbBaseOpacity;
     if (material.emissive) material.emissive.setHex(0x000000);
@@ -532,7 +539,7 @@ export function createViewer(container, options = {}) {
   }
   applyCamera();
 
-  const views = { inside: [-1.34, 1.48, .92], perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.25, 1], top: [-.7, .12, 1.1] };
+  const views = { inside: [-1.34, 1.48, .92], perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.32, 1.14], top: [-.7, .12, 1.1] };
   function tweenCamera(toTheta, toPhi, toRadius, toTarget = null) {
     let dTheta = (toTheta - spherical.theta) % (Math.PI * 2);
     if (dTheta > Math.PI) dTheta -= Math.PI * 2;
@@ -1407,6 +1414,13 @@ export function createViewer(container, options = {}) {
   /* ---------- Interacción ---------- */
   const pointers = new Map(); let lastPinch = 0, lastCentroid = null, moved = 0;
   const raycaster = new THREE.Raycaster();
+  const chainVisible = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
+  const hitTransparent = item => {
+    const mats = [].concat(item.object.material ?? []);
+    return item.object.name === 'glass' || item.object.name === 'edge' ||
+      item.object.name === 'ghost' || item.object.name === 'connection-point' ||
+      (mats.length > 0 && mats.every(m => m?.transparent && (m.opacity ?? 1) < .6));
+  };
   function raycastPart(event) {
     const rect = stage.getBoundingClientRect();
     const pointer = new THREE.Vector2(
@@ -1418,11 +1432,14 @@ export function createViewer(container, options = {}) {
     // que haya detrás en vez de bloquear la selección. Se salta también el
     // fantasma de «caja sin elegir»: su cara frontal envolvía todo el
     // interior y se quedaba con cualquier clic en un montaje vacío.
-    const hit = raycaster.intersectObjects([...parts.values()], true)
-      .find(item => item.object.userData.componentId && item.object.name !== 'glass'
-        && item.object.visible && item.object.name !== 'edge'
-        && !(item.object.name === 'ghost' && item.object.userData.componentId === 'case'));
-    return hit ? hit.object.userData.componentId : null;
+    // Oclusión: el primer impacto opaco manda; no se selecciona lo
+    // que hay tras una pieza opaca (antes find saltaba el oclusor).
+    for (const item of raycaster.intersectObjects([...parts.values()], true)) {
+      if (!chainVisible(item.object) || hitTransparent(item)) continue;
+      if (item.object.name === 'ghost' && item.object.userData.componentId === 'case') continue;
+      return item.object.userData.componentId ?? null;
+    }
+    return null;
   }
   // Accesorio bajo el cursor (botones/puertos/tornillos/anclajes/
   // soportes/filtros/fijaciones/racores/conectores): tooltip propio;
@@ -1434,12 +1451,15 @@ export function createViewer(container, options = {}) {
       -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     const roots = [...parts.values(), ...(cablesObj?.visible ? [cablesObj] : [])];
-    const hit = raycaster.intersectObjects(roots, true)
-      .find(item => item.object.visible && item.object.name !== 'glass' &&
-        item.object.name !== 'edge' && item.object.userData.accessoryLabel &&
-        (prefs.cableMode === 'inspection' ||
-         !['rear-panel', 'filter'].includes(item.object.userData.accessory)));
-    return hit ? hit.object.userData.accessoryLabel : null;
+    for (const item of raycaster.intersectObjects(roots, true)) {
+      if (!chainVisible(item.object) || hitTransparent(item)) continue;
+      const o = item.object;
+      if (o.userData.accessoryLabel && (prefs.cableMode === 'inspection' ||
+          !['rear-panel', 'filter'].includes(o.userData.accessory)))
+        return o.userData.accessoryLabel;
+      return null; // primer opaco sin accesorio: oculta lo de detrás
+    }
+    return null;
   }
   let lastHover = 0;
   function hideTooltip() { tooltip.hidden = true; stage.style.cursor = ''; }

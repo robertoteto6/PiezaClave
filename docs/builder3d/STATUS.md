@@ -712,3 +712,11 @@ accesorios procedurales interactivos, español natural, foto.
 Tests 101/101. PCM-022 binarios no disponibles ni servibles
 (webDistribution=false); contrato en `NS018-PCM022-023.md`,
 evidencia en MUSE-STATUS §12. Codex sin cuota, sin esperar PCM-023.
+
+## NS019 (16-17/12, rama temporal, sin despliegue)
+Preview = NS017 `d3f0025`; NS018 `ec3a1d8` temporal no desplegado
+(verificado por HEADs). NS019: omisiones premium Air/Vista/Max
+resueltas en montajes auditoría (0/0), Core/Line sin radiador
+inventado, RAM RGB off desaturada, Nano malla, trasera legible +
+bandeja retirable, UI sin duplicados/truncados, oclusión raycast.
+Detalle y checkpoints en `MUSE-STATUS.md` §14.

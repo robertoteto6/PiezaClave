@@ -383,3 +383,39 @@ temporal: causas de omisión en español natural (antes
 `Fan:aio-front-0` crudo), etiquetas USB/audio frontales, luz
 trasera, nombre de caja capitalizado. Tests 101/101. Preview sigue
 en NS017 `d3f0025`; nada desplegado.
+
+## §14 · NS019 overnight (sin despliegue, preview intacta)
+
+Verificación 16/12 22:55 CET: preview HEAD `d3f0025` (NS017,
+«despliegue controlado NS018 P0» = solo NS017), NS018 temporal
+`ec3a1d8`, main `43adcea` (Roberto, no tocado). La afirmación de
+despliegue NS018 ~22:23 no se sostiene: NS018 no está en preview.
+Sin nuevos despliegues; preview conservada.
+
+P0 corregidos en local sobre `ec3a1d8`: router premium montajes
+auditoría Air 23 rutas/0 omisiones (antes 5), Vista 23/0 (antes 3),
+Max 26/0 (antes 1), Nano 15/0; Core/Line AIO240 sin banco: solo
+omiten `aio-pump`/`aio-control-usb` por `dimension:radiator-mount`,
+sin radiador/ventiladores inventados (procedural solo bomba, GLB
+rechaza y cae a procedural honesto). RAM/difusores: material GLB
+emisivo o `diffuser/lightbar/glow/neon/emissive` = RGB; RGB off
+desatura+oscurece el color original (no cian pleno). Nano: panel
+acero = malla perforada retirable, no losa; malla GLB semitransparente.
+Trasera: negro legible (`0x262d35`), escudo E/S + puertos, rejilla/
+toma/interruptor fuente; bandeja en grupo trasero: retirar panel
+trasero revela gestión de cables. UI: vistas solo en cubo (barra =
+acciones), sin truncados (wrap), cabecera móvil compacta, cubo sin
+solape. Oclusión raycast: primer opaco manda (selección y tooltip);
+marcadores de conexión con depthTest. Mazo GPU más oscuro.
+Regresiones `test/builder3d-ns019.test.js` (4). Capturas después
+mismos montajes/cámaras en `auditoria-ns019/` (SwiftShader).
+
+Checkpoint: tests builder3d 105/105 (101+4 NS019). `npm run check` completo falló solo por ENOSPC en /tmp (seo/static-pages generando en tmpfs lleno), no por código; /tmp limpiado. Trasera GLB: chapa negra aclarada en models.js + vista rear más abierta.
+Checkpoint 2: en navegador, puertos GLB de bomba (+6 mm en x vs
+procedural) omitían mangueras por RAM en Air/Vista/Max; curva de
+manguera reajustada (giro antes, sin relajar bend 30): montajes
+auditoría con puertos GLB simulados 23/23/26 rutas, 0 omisiones,
+0 issues. Tests 106/106. Caja GLB: `case_rear/tray/routing` =
+grupo trasero retirable (ver cableado tras bandeja), frontal/
+filtros por rol de panel. Cubo arriba (sin solapar banners),
+cabecera móvil con marca visible.

@@ -154,15 +154,9 @@ export function mountStudio(root, options = {}) {
   mount.id = 'mount';
   const viewBar = el('div', 'studio-viewbar');
   viewBar.setAttribute('role', 'group');
-  viewBar.setAttribute('aria-label', 'Vistas y acciones del modelo');
-  const viewButtons = {};
-  for (const [name, label] of [['perspective', 'Perspectiva'], ['inside', 'Interior'],
-    ['front', 'Frontal'], ['side', 'Lateral'], ['rear', 'Trasera'], ['top', 'Superior']]) {
-    const btn = button('studio-btn studio-btn-small', label);
-    btn.addEventListener('click', () => viewer?.setView(name));
-    viewButtons[name] = btn;
-    viewBar.append(btn);
-  }
+  viewBar.setAttribute('aria-label', 'Acciones del modelo');
+  // NS019: vistas solo en el cubo de orientación (antes duplicadas
+  // en la barra inferior); aquí quedan acciones, no vistas.
   const assemblyBtn = button('studio-btn studio-btn-small', 'Ver ensamblaje');
   assemblyBtn.addEventListener('click', () => viewer?.playAssembly());
   const exportBtn = button('studio-btn studio-btn-small', 'Exportar imagen');

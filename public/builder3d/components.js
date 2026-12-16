@@ -127,7 +127,7 @@ const mat = (color, roughness = .55, metalness = .3, extra = {}) => {
       { color, roughness, metalness, envMapIntensity: .45, ...extra }));
   return materialCache.get(key);
 };
-const shellColor = params => params?.colorName === 'white' ? 0xd2d8de : params?.colorName === 'black' ? 0x191d22 : params?.colorName === 'grey' ? 0x6f7983 : 0x2a3138;
+const shellColor = params => params?.colorName === 'white' ? 0xd2d8de : params?.colorName === 'black' ? 0x262d35 : params?.colorName === 'grey' ? 0x6f7983 : 0x343e47; // NS019: negro legible, no losa
 const M = {
   // PBR coherente: acero pintado/plástico mate, metal cepillado, PCB mate.
   black: () => mat(0x171b20, .58, .28),
@@ -180,8 +180,8 @@ const M = {
     clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .3,
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x22272e, .94, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
-  cableAccent: () => mat(0x232930, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
+  cable: () => mat(0x14181d, .94, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
+  cableAccent: () => mat(0x171c22, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .07, depthWrite: false }),
 };
 
@@ -390,9 +390,14 @@ function makeCase(params, L, model, detail) {
   const shell = () => M.shell(params);
   const rgb = params.traits?.includes('rgb');
   // Bandeja con recortes de gestión (visibles en explosionada) y pasacables.
-  box(g, [12, H, D], [L.trayXMm + 6, H / 2, 0], mat(0x12161c, .66, .18), '', true);
-  box(g, [4, 150, 150], [L.trayXMm - 2, H - 130, L.boardRearZMmm + 96], M.black());
-  box(g, [4, 90, 200], [L.trayXMm - 2, 190, 30], M.black());
+  // Bandeja = parte del grupo trasero: al retirar panel trasero se
+  // revela la gestión de cables tras la bandeja (canal + bridas).
+  markAccessory(box(g, [12, H, D], [L.trayXMm + 6, H / 2, 0], mat(0x232b33, .66, .18), '', true),
+    'rear-panel', { label: 'Bandeja de la placa', panelRole: 'rear-panel' });
+  markAccessory(box(g, [4, 150, 150], [L.trayXMm - 2, H - 130, L.boardRearZMmm + 96], M.dark()),
+    'rear-panel', { label: 'Recorte de la bandeja', panelRole: 'rear-panel' });
+  markAccessory(box(g, [4, 90, 200], [L.trayXMm - 2, 190, 30], M.dark()),
+    'rear-panel', { label: 'Recorte de la bandeja', panelRole: 'rear-panel' });
   // Conjuntos que se desplazan juntos en la vista explosionada: cada
   // subconjunto (tapa, frontal, cristal con su marco) comparte dirección
   // para no partirse en paneles flotantes desalineados.
@@ -511,6 +516,26 @@ function makeCase(params, L, model, detail) {
     markAccessory(box(g, [6, ph, 6], [psuRear.x0 + 3, py, -D / 2 + 3], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
     markAccessory(box(g, [6, ph, 6], [psuRear.x1 - 3, py, -D / 2 + 3], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
   }
+  // Detalle trasero procedural legible: escudo E/S, rejilla y toma
+  // de la fuente con interruptor (genéricos, sin marcas).
+  {
+    const ioY = L.boardBottomMm + boardH - 84;
+    markAccessory(box(g, [42, 158, 3], [L.boardFaceXMm - 8, ioY, -D / 2 + 2], M.silver(), '', true),
+      'rear-panel', { label: 'Escudo de conexiones trasero', panelRole: 'rear-mesh' });
+    for (let i = 0; i < 4; i++)
+      markAccessory(box(g, [26, 12, 4], [L.boardFaceXMm - 8, ioY + 54 - i * 30, -D / 2 + 1], M.black()),
+        'rear-panel', { label: 'Puerto trasero', panelRole: 'rear-mesh' });
+    if (psuRear) {
+      const px2 = (psuRear.x0 + psuRear.x1) / 2, py2 = (psuRear.y0 + psuRear.y1) / 2;
+      markAccessory(meshPanel(g, params, (psuRear.x1 - psuRear.x0) * .62, (psuRear.y1 - psuRear.y0) * .8,
+        [px2 - 22, py2, -D / 2 + 4], [0, Math.PI, 0]),
+        'rear-panel', { label: 'Rejilla de la fuente', panelRole: 'rear-mesh' });
+      markAccessory(box(g, [30, 24, 5], [psuRear.x1 - 26, py2 + 14, -D / 2 + 2], M.black(), '', true),
+        'rear-panel', { label: 'Toma de corriente de la fuente', panelRole: 'rear-mesh' });
+      markAccessory(box(g, [22, 12, 5], [psuRear.x1 - 26, py2 - 16, -D / 2 + 2], M.dark()),
+        'rear-panel', { label: 'Interruptor de la fuente', panelRole: 'rear-mesh' });
+    }
+  }
   // Marco + cristal templado con borde serigrafiado y tornillos.
   const glassParts = [
     box(g, [7, H * .92, 11], [-W / 2 + 4, H / 2, D / 2 - 14], M.brushedDark()),
@@ -518,8 +543,12 @@ function makeCase(params, L, model, detail) {
     box(g, [7, 11, D * .92], [-W / 2 + 4, H * .955, 0], M.brushedDark()),
     box(g, [7, 11, D * .92], [-W / 2 + 4, H * .045, 0], M.brushedDark()),
   ];
-  const glass = box(g, [4, H * .9, D * .92], [-W / 2 + 4, H / 2, 0], params.enclosure?.panel === 'steel' ? shell() : M.glass(), 'glass');
-  glass.castShadow = glass.receiveShadow = params.enclosure?.panel === 'steel';
+  // Panel de acero = malla perforada (Nano): se ve el interior y el
+  // interruptor de cristal/panel lo retira igual que el cristal.
+  const glass = params.enclosure?.panel === 'steel'
+    ? meshPanel(g, params, D * .92, H * .9, [-W / 2 + 4, H / 2, 0], [0, Math.PI / 2, 0], 'glass')
+    : box(g, [4, H * .9, D * .92], [-W / 2 + 4, H / 2, 0], M.glass(), 'glass');
+  glass.castShadow = false; glass.receiveShadow = params.enclosure?.panel !== 'steel';
   glassParts.push(glass);
   for (const s of [-1, 1]) {
     glassParts.push(box(g, [5, 10, D * .92], [-W / 2 + 4, H / 2 + s * H * .445, 0], M.black(), 'glass'));
@@ -942,6 +971,11 @@ function makeCooler(params, L, model, detail) {
     // superior desplazado hacia el cristal (libra RAM y trasero),
     // frontal con fondo libre tras la gráfica y sobre el cubrefuente.
     const placements = placementsFor(model, L, 'aio-');
+    if (!placements.length) {
+      // Sin banco documentado: solo bomba, sin radiador inventado.
+      // El aviso de incompatibilidad lo da la validación de caja.
+      return tag(g, params, [bx - 70, cy + 48, cz]);
+    }
     const rad = placements[0].radiator;
     radiator(rad.centerMm, rad.horizontal);
     for (const placement of placements)
@@ -1540,9 +1574,9 @@ export const CABLE_COLORS = Object.freeze({ negro: 0x22272e, blanco: 0xe8e4da,
   rojo: 0x8e2323, azul: 0x1d4e89, naranja: 0xb85c1e, morado: 0x4b2a6b });
 function addConnectionMarker(group, posMm) {
   const marker = new THREE.Mesh(new THREE.SphereGeometry(.007, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xd98a4a, depthTest: false, transparent: true, opacity: .9 }));
+    new THREE.MeshBasicMaterial({ color: 0xd98a4a, depthTest: true, transparent: true, opacity: .95 }));
   marker.position.set(...posMm.map(mm));
-  marker.name = 'connection-point'; marker.renderOrder = 18; marker.raycast = () => {};
+  marker.name = 'connection-point'; marker.renderOrder = 7; marker.raycast = () => {};
   group.add(marker);
   return marker;
 }

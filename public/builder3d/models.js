@@ -1830,10 +1830,22 @@ function localFromGlb(parsed, entry, expectedCategory) {
       else geometry.computeVertexNormals();
       const color = m?.baseColor ?? [1, 1, 1, 1];
       const matName = String(m?.name ?? '').toLowerCase();
-      const rgbMaterial = /(^|_)(cyan|amber|led|rgb|argb)(_|$)/.test(matName);
+      // NS019: difusor = nombre LED/difusor o emisivo GLB material;
+      // antes la RAM (mat_diffuser emisivo) quedaba cian con RGB off.
+      const emissiveMax = Math.max(...(m?.emissive ?? [0, 0, 0]));
+      const rgbMaterial = /(^|_)(cyan|amber|led|rgb|argb|diffuser|lightbar|glow|neon|emissive)(_|$)/.test(matName)
+        || emissiveMax > .04;
       const base = new THREE.Color(...color.slice(0, 3));
       let metalness = Math.min(m?.metallic ?? .25, .72);
       let roughness = Math.max(m?.roughness ?? .55, .38);
+      if (expectedCategory === 'case' && Math.max(...color.slice(0, 3)) < .09) {
+        // Chapa negra GLB legible: trasera no es losa (auditoría NS018).
+        base.lerp(new THREE.Color(0x59636d), .42); roughness = Math.max(roughness, .58);
+      }
+      if (/(mesh|grille|perforat)/.test(matName) && !m?.blend) {
+        // Malla GLB sin alpha: no debe ser losa opaca que tape interior.
+        base.lerp(new THREE.Color(0x8b98a3), .35); roughness = Math.max(roughness, .62);
+      }
       if (matName.includes('pcb')) { base.setHex(0x0b0e11); metalness = .05; roughness = .74; }
       else if (matName.includes('silver') || matName.includes('aluminium') || matName.includes('aluminum')) {
         metalness = Math.min(metalness, .62); roughness = Math.max(roughness, .46);
@@ -1854,6 +1866,12 @@ function localFromGlb(parsed, entry, expectedCategory) {
         object.material.userData.glbBaseOpacity = m?.blend ? color[3] : 1;
         object.material.userData.materialName = matName;
       }
+      if (/(mesh|grille|perforat)/.test(matName) && mesh.name !== 'case_glass') {
+        object.material.transparent = true;
+        object.material.opacity = Math.min(object.material.opacity, .30);
+        object.material.depthWrite = false; object.renderOrder = 5;
+        object.castShadow = false;
+      }
       if (m?.blend && mesh.name !== 'case_glass') {
         // Transparencia (Prism) antes que el cristal (renderOrder 10),
         // sin escribir profundidad: orden estable tras el cristal.
@@ -1872,6 +1890,24 @@ function localFromGlb(parsed, entry, expectedCategory) {
         object.renderOrder = 10;
       }
       if (mesh.name === 'case_psu_shroud') object.name = 'psu-shroud';
+      // NS019: nombres GLB de caja = grupos retirables reales.
+      // Trasera/bandeja/canal se ocultan con el panel trasero para
+      // ver la gestión de cables; frontal/filtros con paneles.
+      const caseGroup = {
+        case_rear: ['rear-panel', 'Panel trasero', 'rear-panel'],
+        case_tray: ['rear-panel', 'Bandeja de la placa', 'rear-panel'],
+        case_routing: ['rear-panel', 'Canal de cables trasero', 'rear-panel'],
+        case_grommets: ['anchor', 'Anclaje pasacables', 'grommet'],
+        case_front: ['bracket', 'Panel frontal', 'front-panel'],
+        case_filter_front: ['filter', 'Filtro frontal', 'front-filter'],
+        case_filter_top: ['filter', 'Filtro superior', 'top-mesh'],
+      }[mesh.name];
+      if (caseGroup) {
+        object.userData.accessory = caseGroup[0];
+        object.userData.accessoryLabel = caseGroup[1];
+        object.userData.panelRole = caseGroup[2];
+        if (!object.name) object.name = caseGroup[2];
+      }
       nodes.get(mesh.node).add(object);
     }
     // Rotores: pivote centrado, eje local +Z; se renombran a 'rotor' para
@@ -2235,7 +2271,7 @@ function adaptAio(assets, params, layout, model, load) {
   // Radiador y ventiladores en las posiciones con holgura de
   // fanPlacements (misma fuente que el procedural y los tests).
   const placements = fanPlacements(model, layout).filter(p => p.id.startsWith('aio-'));
-  check(placements.length === params.fans, 'Colocaciones AIO incompatibles');
+  check(placements.length > 0 && placements.length === params.fans, 'Sin banco de radiador compatible');
   const rad = placements[0].radiator;
   if (rad.horizontal) {
     // Superior: X local (longitud) → Z escena, salidas +Z local hacia abajo.
