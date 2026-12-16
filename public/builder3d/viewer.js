@@ -156,13 +156,15 @@ export function createViewer(container, options = {}) {
     fsButton.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
     resize();
   }, { signal });
+  // Objetivo único de pantalla completa/inmersivo: destroy() debe poder
+  // deshacer exactamente lo que este botón activa sobre el panel.
+  const fullscreenTarget = options.fullscreenTarget ?? container;
   fsButton.addEventListener('click', async () => {
-    const target = options.fullscreenTarget ?? container;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.fullscreenEnabled) await target.requestFullscreen();
-      else { target.classList.toggle('b3d-immersive'); resize(); }
-    } catch { target.classList.toggle('b3d-immersive'); resize(); }
+      else if (document.fullscreenEnabled) await fullscreenTarget.requestFullscreen();
+      else { fullscreenTarget.classList.toggle('b3d-immersive'); resize(); }
+    } catch { fullscreenTarget.classList.toggle('b3d-immersive'); resize(); }
   }, { signal }); settingsGroup.append(fsButton);
 
   const moreButton = el('button', 'b3d-btn b3d-more', 'Más'); moreButton.type = 'button';
@@ -1410,6 +1412,15 @@ export function createViewer(container, options = {}) {
     if (destroyed) return;
     destroyed = true;
     cancelAnimationFrame(raf);
+    // Salir de pantalla completa/inmersivo: si no, el panel destruido
+    // quedaba fijo a pantalla completa (inmersivo iPhone: clase
+    // .b3d-immersive tapando la página y heredada al reabrir; fullscreen
+    // real: panel vacío en pantalla completa). Solo se sale si el
+    // elemento en fullscreen es el nuestro, no uno ajeno de la página.
+    fullscreenTarget.classList.remove('b3d-immersive');
+    if (document.fullscreenElement === fullscreenTarget) {
+      try { document.exitFullscreen()?.catch(() => {}); } catch { /* ya fuera */ }
+    }
     abort.abort();
     for (const request of glbRequests.values()) request.abort();
     glbRequests.clear();

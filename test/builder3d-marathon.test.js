@@ -75,3 +75,19 @@ test('disposeObject deduplica recursos compartidos y fusionar no libera material
   assert.match(components, /releaseMaterial\(refs, mesh\.material\);/);
   assert.doesNotMatch(components, /disposed\.add\(mesh\.material\)/);
 });
+
+test('destroy sale de pantalla completa/inmersivo y no deja el panel atrapado', () => {
+  // Cerrar en inmersivo (iPhone, sin Fullscreen API) dejaba
+  // .b3d-immersive (fixed, inset 0, z-index 999) sobre el panel ya
+  // destruido, tapando la página y heredándose al reabrir; en
+  // fullscreen real el panel quedaba en pantalla completa vacío.
+  const destroy = viewer.slice(viewer.indexOf('function destroy()'));
+  assert.match(destroy.slice(0, 900),
+    /fullscreenTarget\.classList\.remove\('b3d-immersive'\)/);
+  assert.match(destroy.slice(0, 900),
+    /if \(document\.fullscreenElement === fullscreenTarget\)/);
+  assert.match(destroy.slice(0, 900), /document\.exitFullscreen\(\)/);
+  // Un único objetivo compartido entre el botón y destroy().
+  assert.match(viewer, /const fullscreenTarget = options\.fullscreenTarget \?\? container;/);
+  assert.doesNotMatch(viewer, /const target = options\.fullscreenTarget/);
+});

@@ -418,3 +418,31 @@ sin ejecutar en esta auditoría:
   preview vuelve a ser la del ancestro sin panel 3D; el laboratorio
   sigue en /builder3d/), `mergeable_state` de PR #341 y conflictos
   residuales con el main vigente de Roberto.
+
+### Marathon continuación 16/12 03:20 CET — cierre en fullscreen/inmersivo
+
+- HEAD de partida reverificado `2d252a9` en `preview/pc-builder-3d`,
+  PR #341 borrador, `mergeable_state=clean` contra la base registrada
+  `28c1670`; `main` vigente de Roberto en `79bbd5a`, sin tocar.
+  Propagación NS012 verificada por el coordinador: preview
+  `/builder3d/` sirve `api.js`/`rights.js`/`viewer.js`/`models.js`/
+  `builder3d.css` con SHA-256 idénticos a este snapshot, home de
+  76.415 B sin referencias a builder3d y `rights.js` con 200 (la
+  nota de 404 de NS011 queda obsoleta).
+- Defecto corregido (solo `public/builder3d/viewer.js`): `destroy()`
+  no salía de pantalla completa ni retiraba el modo inmersivo.
+  Cerrar el visor en inmersivo (iPhone, sin Fullscreen API) dejaba
+  `.b3d-immersive` (fijo, inset 0, z-index 999) sobre el panel ya
+  destruido, tapando la página y heredándose al reabrir; en
+  fullscreen real el panel quedaba vacío en pantalla completa.
+  Ahora un único `fullscreenTarget` compartido entre el botón y
+  `destroy()`, que retira la clase y llama a `exitFullscreen()` solo
+  si el elemento en fullscreen es el propio (no uno ajeno).
+- Test nuevo en `builder3d-marathon.test.js` (fallaba antes del
+  arreglo): 36/36 con marathon+rights+touch+integration y
+  `node --check viewer.js` OK. Sin capturas: cambio de ciclo de
+  vida, no visual; verificación en iPhone real pendiente de Gabi.
+- Pendiente honesto: 148 GLB PCM-016/017 sin transferir por
+  ChatGPT (no integrados, destinos/hashes intactos), benchmark
+  físico RTX 5070/Iris Xe/M5/iPhone y revisión visual
+  Gabriel/Roberto. Sin main/merge/producción/force/gastos.
