@@ -23,7 +23,8 @@ export const DEFAULT_PREFS = Object.freeze({
   quality: 'auto', glass: true, labels: false, measures: false,
   rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1,
   rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
-  cableMode: 'standard', exploded: 0, workspace: 'montaje',
+  cableMode: 'standard', cableColor: 'negro', cableCombs: true,
+  cableTies: 'velcro', exploded: 0, workspace: 'montaje',
   autoRotate: false, connectionPoints: false, panelsOff: false,
   cinematic: false, fanProfile: 'equilibrado', fanFlow: false,
   backdrop: 'estudio', lighting: 'neutra',
@@ -32,13 +33,15 @@ const ENUMS = {
   quality: ['auto', 'ultra', 'alta', 'media', 'baja'],
   rgbMode: ['rainbow', 'static', 'breathing'],
   cableMode: ['standard', 'premium', 'hidden'],
+  cableColor: ['negro', 'blanco', 'rojo', 'azul', 'naranja', 'morado'],
+  cableTies: ['velcro', 'brida', 'ninguna'],
   workspace: WORKSPACES.map(w => w.id),
   fanProfile: ['silencioso', 'equilibrado', 'rendimiento', 'parado'],
   backdrop: ['estudio', 'oscuro', 'claro', 'azul'],
   lighting: ['neutra', 'calida', 'fria', 'foto'],
 };
 const BOOLS = ['glass', 'labels', 'measures', 'rgb', 'autoRotate',
-  'connectionPoints', 'panelsOff', 'cinematic', 'fanFlow'];
+  'connectionPoints', 'panelsOff', 'cinematic', 'fanFlow', 'cableCombs'];
 const clamp01 = (v, d) => Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d;
 export function normalizePrefs(prefs, base = DEFAULT_PREFS) {
   const src = prefs && typeof prefs === 'object' && !Array.isArray(prefs) ? prefs : {};

@@ -686,11 +686,17 @@ sin ejecutar en esta auditoría:
   ventiladores, flujo orientativo, fondos/iluminación, presets.
   Evidencia MUSE-STATUS §9.
 
-## Despliegue preview NS016 (16/12/2026)
+### NS017 UX Layout Recovery + Cable Management 16/12
 
-Preview `be3c5bf` (PR #376 desde candidata `49c4a0d`, main
-`5806836` sincronizado vía PR #375, 4 obsoletos borrados).
-Cloudflare verificado: Studio servido en
-https://preview-pc-builder-3d.piezaclave.pages.dev/builder3d/
-con viewer/studio SHA-256 = NS016, 190 GLB, build exacto OK,
-tests 88/88. Detalle en MUSE-STATUS.md §10.
+- P0 layout: grid areas explícitas, 4 combinaciones de paneles y
+  anchos 375-3440 verificados con rects; visor nunca nulo.
+- Rediseño limpio sin degradados/óvalos, iconos vectoriales, cubo
+  de orientación, aislar/centrar, tutorial, A/B, restablecer
+  interfaz, toast 4 s. Catálogo 62 piezas, 0 registradas sin
+  exponer (AIO pro incluidos); refrigeración Aire/AIO/personalizada
+  (recepción PCM-022).
+- Cables: referencia 6 chasis 0/0; ATX GPU corta corregido;
+  2 codos PWM documentados y omisiones honestas con causa.
+  Cable Studio (color/peines/sujeción) + inspección/aislamiento.
+- Tests 94/94. Rama temporal; preview sin desplegar hasta
+  autorización. Evidencia MUSE-STATUS §11.

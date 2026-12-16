@@ -52,7 +52,7 @@ export function createViewer(container, options = {}) {
   const { signal } = abort;
   const prefs = {
     glass: true, labels: false, autoRotate: false, exploded: 0,
-    measures: false, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard',
+    measures: false, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard', cableColor: 'negro', cableCombs: true, cableTies: 'velcro',
     connectionPoints: false, panels: true, cinematic: false,
     rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
     fanProfile: 'equilibrado', fanFlow: false, backdrop: 'estudio',
@@ -652,6 +652,21 @@ export function createViewer(container, options = {}) {
     if (model) rebuildCables();
     dirty = true; notifyPrefs();
   }
+  let isolateRouteId = null;
+  function setCableStyle(style = {}) {
+    if (['negro','blanco','rojo','azul','naranja','morado'].includes(style.color))
+      prefs.cableColor = style.color;
+    if (typeof style.combs === 'boolean') prefs.cableCombs = style.combs;
+    if (['velcro','brida','ninguna'].includes(style.ties)) prefs.cableTies = style.ties;
+    if (model) rebuildCables();
+    dirty = true; notifyPrefs();
+  }
+  function setCableIsolation(routeId) {
+    isolateRouteId = routeId || null;
+    if (model) rebuildCables();
+    dirty = true;
+    return isolateRouteId;
+  }
   function setConnectionPoints(value) {
     prefs.connectionPoints = Boolean(value); syncToggle('connectionPoints', prefs.connectionPoints);
     if (model) rebuildCables();
@@ -765,7 +780,9 @@ export function createViewer(container, options = {}) {
     if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
     cablesObj = makeCables(layout, model, detailLevel(), {
       mode: prefs.cableMode === 'hidden' ? 'standard' : prefs.cableMode,
-      connectionPoints: prefs.connectionPoints, renderedPorts });
+      connectionPoints: prefs.connectionPoints, renderedPorts,
+      cableStyle: { color: prefs.cableColor, combs: prefs.cableCombs,
+        ties: prefs.cableTies }, isolateRouteId });
     cablesObj.visible = prefs.cableMode !== 'hidden';
     pc.add(cablesObj);
     // Terminal 16-pin GLB: sustituye al procedural solo si carga y la
@@ -942,6 +959,19 @@ export function createViewer(container, options = {}) {
     dirty = true;
     if (focus && selectedType) focusPart(selectedType);
     if (notify) options.onSelect?.(selectedType);
+  }
+
+  // NS017 · Aislar componente: oculta el resto de piezas y el
+  // cableado sin tocar el montaje; al desactivar restaura todo.
+  let isolatedType = null;
+  function setIsolated(type) {
+    isolatedType = type && parts.has(type) ? type : null;
+    for (const [key, obj] of parts)
+      obj.visible = !isolatedType || key === isolatedType;
+    if (cablesObj) cablesObj.visible = !isolatedType && prefs.cableMode !== 'hidden';
+    if (!isolatedType) syncPsuShroud();
+    dirty = true;
+    return isolatedType;
   }
 
   /* Etiquetas HTML proyectadas. */
@@ -1562,9 +1592,9 @@ export function createViewer(container, options = {}) {
   animate();
 
   return {
-    setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
+    setModel, select, setView, resetView, setIsolated, setGlass, setLabels, setMeasures,
     setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
-    setQuality, setCableMode, setConnectionPoints,
+    setQuality, setCableMode, setCableStyle, setCableIsolation, setConnectionPoints,
     setPanels, setCinematic, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
     getState: () => ({
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
