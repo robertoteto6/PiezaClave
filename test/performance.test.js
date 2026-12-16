@@ -155,9 +155,7 @@ test('la home precarga solo los módulos de datos de segundo nivel', async () =>
   // datos que el navegador no descubriría hasta parsear el nivel 1.
   const importsOf = async (name) => {
     const code = await read('public/' + name);
-    // Resolver relativos al directorio del módulo (p. ej. builder3d/).
-    const dir = name.includes('/') ? name.slice(0, name.lastIndexOf('/') + 1) : '';
-    return [...code.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)].map((m) => dir + m[1]);
+    return [...code.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)].map((m) => m[1]);
   };
   const level1 = new Set(await importsOf('app.js'));
   const level2 = new Set();

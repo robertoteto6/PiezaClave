@@ -1601,35 +1601,3 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .brand-wordmark{display:block;height:50px;width:auto;max-width:min(300px,52vw);object-fit:contain;border-radius:8px}
 .footer-wordmark{height:36px;width:auto;max-width:190px;object-fit:contain;border-radius:6px}
 @media (max-width:560px){.brand-mark{width:44px;height:44px}.brand-wordmark{height:40px;max-width:48vw}}
-
-/* Vista 3D experimental (Fase 2): armazón del panel junto al listado.
-   Los estilos internos del visor se cargan solo al abrirlo. */
-.builder3d-tabs{display:none}
-.builder3d-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-.builder3d-panel{position:relative;border:1px solid #1d4b63;border-radius:12px;padding:14px;background:radial-gradient(ellipse 90% 60% at 85% 0,#00b0ff14,transparent),radial-gradient(ellipse 70% 50% at 0 100%,#ff7a1a10,transparent),linear-gradient(160deg,#0a1826,#06111d 78%);min-width:0;overflow:hidden}
-.builder3d-panel::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--brand-gradient)}
-.builder3d-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.builder3d-head h3{display:flex;align-items:center;gap:9px;margin:0;font-size:1.05rem;letter-spacing:-.02em}
-.builder3d-head h3 img{flex:none;border-radius:22%}
-.builder3d-head h3 span{color:var(--brand-orange);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
-.builder3d-status{color:var(--sub);font-size:.86rem;line-height:1.5;margin:8px 0}
-.builder3d-details{margin-top:10px;color:#d7e3ee}
-.builder3d-details>summary{cursor:pointer;font-weight:700;min-height:32px}
-.builder3d-details h3{font-size:.92rem;margin:12px 0 4px}
-#real-build-slots>li.builder3d-located{outline:2px solid var(--brand-cyan);box-shadow:0 0 0 4px #00d4ff26;outline-offset:2px;border-radius:12px}
-@container real-workspace (min-width:62rem){
-  .builder3d-layout{grid-template-columns:minmax(0,1.25fr) minmax(360px,.95fr)}
-  .builder3d-panel{position:sticky;top:12px}
-}
-@media(max-width:760px){
-  .builder3d-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-  .builder3d-tabs button{min-height:44px;border:1px solid #435361;border-radius:9px;background:#1a2530;color:#e8eff5;font-weight:720;cursor:pointer}
-  .builder3d-tabs button[aria-selected=true]{background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue));border-color:transparent;color:var(--ink)}
-  .builder3d-layout[data-mobile-tab="parts"] .builder3d-panel{display:none}
-  .builder3d-layout[data-mobile-tab="3d"] #real-build-slots{display:none}
-}
-
-/* Identidad en acciones del visor/configurador relacionado */
-#builder3d-open{background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue));color:var(--ink);font-weight:800}
-#builder3d-open:hover{background:linear-gradient(90deg,#5ce4ff,var(--brand-cyan));color:var(--ink)}
-.builder3d-details>summary:hover{color:var(--brand-cyan)}

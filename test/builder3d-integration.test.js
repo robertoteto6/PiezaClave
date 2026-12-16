@@ -1,29 +1,42 @@
+// NS012: aislamiento completo del visor. La integración con la web
+// principal queda extraída en docs/builder3d/INTEGRATION-PATCH.md; estas
+// pruebas verifican el laboratorio independiente y la interfaz pública.
+// Las aserciones de integración futura están documentadas en ese parche.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
-test('el configurador no carga Three.js hasta abrir la vista 3D', async () => {
-  const [app, integration, index] = await Promise.all([
-    read('public/app.js'), read('public/builder3d/integration.js'), read('public/index.html'),
+test('la web principal no carga el visor (aislamiento NS012)', async () => {
+  const [app, index, style] = await Promise.all([
+    read('public/app.js'), read('public/index.html'), read('public/style.css'),
   ]);
-  assert.doesNotMatch(app, /vendor-three|from '\.\/builder3d\/viewer/);
-  assert.doesNotMatch(integration, /vendor-three/);
-  assert.match(integration, /await import\('\.\/viewer\.js\?v=3\.24'\)/, 'carga diferida del visor');
-  assert.doesNotMatch(index, /builder3d\/viewer|vendor-three/, 'sin precarga 3D en la home');
-  assert.match(index, /id="builder3d-open"/);
-  assert.match(index, /id="builder3d-tab-3d"/, 'pestaña móvil Vista 3D');
+  assert.doesNotMatch(app, /builder3d/, 'app.js sin hooks 3D');
+  assert.doesNotMatch(index, /builder3d/, 'index.html sin panel 3D');
+  assert.doesNotMatch(style, /builder3d/, 'style.css sin estilos del visor');
 });
 
-test('sincronización por el único punto de cambio, sin estado paralelo', async () => {
-  const [app, integration] = await Promise.all([
-    read('public/app.js'), read('public/builder3d/integration.js'),
+test('interfaz pública versionada e integración de referencia conservadas', async () => {
+  const [api, integration, css] = await Promise.all([
+    read('public/builder3d/api.js'), read('public/builder3d/integration.js'),
+    read('public/builder3d/builder3d.css'),
   ]);
-  assert.match(app, /builder3d\?\.notify\(\)/, 'notify dentro de setSelection');
-  assert.equal((app.match(/builder3d\?\.notify\(\)/g) ?? []).length, 1, 'un solo enganche');
-  assert.match(app, /getSelection:\(\)=>chosen/, 'lee la selección real');
-  assert.doesNotMatch(integration, /localStorage\.setItem\([^,]*selection/i, 'no persiste selección paralela');
+  assert.match(api, /BUILDER3D_API_VERSION = '1\.0\.0'/);
+  for (const name of ['createViewer', 'selectionToModel', 'setupBuilder3d', 'publicationGate']) {
+    assert.ok(api.includes(name), name);
+  }
+  assert.doesNotMatch(integration, /vendor-three/, 'Three.js diferido');
+  assert.match(integration, /await import\('\.\/viewer\.js/, 'carga diferida del visor');
+  assert.match(css, /\.builder3d-panel\{/, 'armazón del panel en builder3d.css');
+});
+
+test('laboratorio autónomo /builder3d/ sin la web principal', async () => {
+  const lab = await read('public/builder3d/index.html');
+  assert.match(lab, /from '\.\/adapter\.js'/);
+  assert.match(lab, /await import\('\.\/viewer\.js'\)/);
+  assert.doesNotMatch(lab, /app\.js|style\.css/, 'sin dependencias de la home');
 });
 
 test('pan con botón derecho usa buttons, no button (bug Fase 1)', async () => {
@@ -41,17 +54,28 @@ test('destroy libera renderer, observers y listeners', async () => {
   }
 });
 
-test('el servidor sirve los módulos del visor', async t => {
-  const {server} = await import('../server.mjs');
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => server.close());
-  const base = 'http://127.0.0.1:' + server.address().port;
+test('servidor propio del visor sirve el laboratorio sin server.mjs', async t => {
+  const server = spawn(process.execPath,
+    ['public/builder3d/dev-server.mjs', '0'], {stdio: ['ignore', 'pipe', 'inherit']});
+  t.after(() => server.kill());
+  const port = await new Promise(resolve => {
+    server.stdout.on('data', d => {
+      const m = String(d).match(/localhost:(\d+)/);
+      if (m) resolve(Number(m[1]));
+    });
+  });
+  const base = 'http://127.0.0.1:' + port;
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(base + '/builder3d/')).ok) break; } catch { /* arranque */ }
+    await new Promise(r => setTimeout(r, 100));
+  }
   for (const path of ['/builder3d/', '/builder3d/builder3d.css',
-    '/builder3d/integration.js', '/builder3d/adapter.js', '/builder3d/viewer.js',
-    '/builder3d/components.js', '/builder3d/models.js', '/builder3d/glb-parse.js',
-    '/builder3d/highlight.js', '/builder3d/prefs.js', '/builder3d/vendor-three.module.min.js']) {
+    '/builder3d/api.js', '/builder3d/adapter.js', '/builder3d/viewer.js',
+    '/builder3d/models.js', '/builder3d/rights.js']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     await response.text();
   }
+  const escape = await fetch(base + '/builder3d/../app.js');
+  assert.notEqual(escape.status, 200, 'sin salir del laboratorio');
 });

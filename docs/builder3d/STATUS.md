@@ -383,3 +383,38 @@ sin ejecutar en esta auditoría:
   reinicia línea base sin salto.
 - Tests `builder3d-touch.test.js` 4/4; 29/29 con marathon+rights.
   Verificación en iPhone real pendiente de Gabi.
+
+### NS012 — Aislamiento completo del visor (16/12/2026)
+
+- Acuerdo Gabriel/Roberto: visor aparte de la web principal mientras
+  Roberto actualiza `main`; integración (desplegable/apartado) posterior.
+- HEADs al auditar: preview `75300ad`, main `1a01181`, ancestro común
+  `28c1670`. Respaldo creado: rama `preview/pc-builder-3d-backup-ns012`
+  en `75300ad` (sin perder commits/modelos/docs).
+- Auditoría del diferencial PR #341 (120 archivos): fuera de
+  `public/builder3d/`, `docs/builder3d/` y tests del visor solo había
+  `public/app.js`, `public/index.html`, `public/style.css`,
+  `scripts/build.mjs`, `scripts/check.mjs`, `server.mjs`,
+  `test/performance.test.js`, `test/server-modules.test.js` y
+  `e2e/builder3d*.mjs` (pruebas del visor).
+- Integración anticipada extraída a `docs/builder3d/INTEGRATION-PATCH.md`
+  (diffs exactos + allowlist de server.mjs resumida) y los 8 archivos
+  compartidos restaurados al ancestro `28c1670`: el diferencial queda
+  solo con archivos del visor. `main` intacto, sin force ni reescritura.
+- Estilos del panel/tabs trasladados a `builder3d.css` con fallbacks de
+  variables; laboratorio `/builder3d/` autónomo (adapter+viewer, sin
+  app.js/style.css) con selección, ejemplos, controles y diagnóstico.
+- Servidor propio `public/builder3d/dev-server.mjs` (solo sirve el
+  laboratorio, anti path-traversal); no depende de server.mjs/build.mjs.
+- Interfaz pública versionada `public/builder3d/api.js`
+  (`BUILDER3D_API_VERSION 1.0.0`): createViewer, selectionToModel,
+  setupBuilder3d (referencia conservada en integration.js) y puerta de
+  derechos NS011. Registro/adaptadores/permisos/contratos PCM-016/017 y
+  NS010/011 intactos; contrato de 148 GLB sin tocar.
+- Tests: `builder3d-integration.test.js` reescrito como aislamiento
+  (web principal sin builder3d, API, laboratorio, dev-server);
+  35/35 con marathon+rights+touch en snapshot local.
+- Pendiente tras el push: verificar propagación en preview (la home de
+  preview vuelve a ser la del ancestro sin panel 3D; el laboratorio
+  sigue en /builder3d/), `mergeable_state` de PR #341 y conflictos
+  residuales con el main vigente de Roberto.

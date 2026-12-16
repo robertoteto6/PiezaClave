@@ -1,6 +1,5 @@
 /* Visor 3D PiezaClave: estilos internos, cargados solo al abrir la vista 3D
-   (y en la página experimental /builder3d/). El armazón del panel vive en
-   style.css para no penalizar el configurador convencional.
+   (y en la página experimental /builder3d/). NS012: incluye también el armazón del panel (antes en style.css).
    Identidad del logo (public/logo.svg): cian #00d4ff -> azul #00b0ff ->
    naranja #ff7a1a sobre tinta #06111d. Degradado solo en acentos/activos;
    texto siempre sobre fondos con contraste accesible. */
@@ -103,3 +102,34 @@
 .b3d-fit-conflict{border-left:3px solid #e06a4a;background:#241009}
 .b3d-fit-unknown{border-left:3px solid #5a6b76;color:#9db4c2}
 .b3d-fit-note{margin:0;color:#8fb4c6;font-size:.78rem;line-height:1.45}
+
+/* NS012: armazón del panel/tabs trasladado desde style.css (aislamiento).
+   Variables de la web principal con fallback propio para funcionar en el
+   laboratorio autónomo y en la futura integración. */
+.builder3d-tabs{display:none}
+.builder3d-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.builder3d-panel{position:relative;border:1px solid #1d4b63;border-radius:12px;padding:14px;background:radial-gradient(ellipse 90% 60% at 85% 0,#00b0ff14,transparent),radial-gradient(ellipse 70% 50% at 0 100%,#ff7a1a10,transparent),linear-gradient(160deg,#0a1826,#06111d 78%);min-width:0;overflow:hidden}
+.builder3d-panel::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--brand-gradient,linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a))}
+.builder3d-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.builder3d-head h3{display:flex;align-items:center;gap:9px;margin:0;font-size:1.05rem;letter-spacing:-.02em}
+.builder3d-head h3 img{flex:none;border-radius:22%}
+.builder3d-head h3 span{color:var(--brand-orange,#ff7a1a);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.builder3d-status{color:var(--sub,#9db4c2);font-size:.86rem;line-height:1.5;margin:8px 0}
+.builder3d-details{margin-top:10px;color:#d7e3ee}
+.builder3d-details>summary{cursor:pointer;font-weight:700;min-height:32px}
+.builder3d-details h3{font-size:.92rem;margin:12px 0 4px}
+#real-build-slots>li.builder3d-located{outline:2px solid var(--brand-cyan,#00d4ff);box-shadow:0 0 0 4px #00d4ff26;outline-offset:2px;border-radius:12px}
+@container real-workspace (min-width:62rem){
+  .builder3d-layout{grid-template-columns:minmax(0,1.25fr) minmax(360px,.95fr)}
+  .builder3d-panel{position:sticky;top:12px}
+}
+@media(max-width:760px){
+  .builder3d-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .builder3d-tabs button{min-height:44px;border:1px solid #435361;border-radius:9px;background:#1a2530;color:#e8eff5;font-weight:720;cursor:pointer}
+  .builder3d-tabs button[aria-selected=true]{background:linear-gradient(90deg,var(--brand-cyan,#00d4ff),var(--brand-blue,#00b0ff));border-color:transparent;color:var(--ink,#06111d)}
+  .builder3d-layout[data-mobile-tab="parts"] .builder3d-panel{display:none}
+  .builder3d-layout[data-mobile-tab="3d"] #real-build-slots{display:none}
+}
+#builder3d-open{background:linear-gradient(90deg,var(--brand-cyan,#00d4ff),var(--brand-blue,#00b0ff));color:var(--ink,#06111d);font-weight:800}
+#builder3d-open:hover{background:linear-gradient(90deg,#5ce4ff,var(--brand-cyan,#00d4ff));color:var(--ink,#06111d)}
+.builder3d-details>summary:hover{color:var(--brand-cyan,#00d4ff)}
