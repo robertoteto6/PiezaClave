@@ -1383,7 +1383,14 @@ function supportMesh(group, support, route, trayXMm = 104) {
   });
   const a = route.pointsMm[Math.max(0, nearest - 1)], b = route.pointsMm[Math.min(route.pointsMm.length - 1, nearest + 1)];
   const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
-  const bundleR = Math.max(4, Math.min(13, (route.sectionMm?.[0] ?? route.radiusMm * 2) / 2 + 1.5));
+  // Solo los mazos por hilos (ATX/frontal/GPU) llevan apoyo de conjunto;
+  // en un cable único la manga abraza el tubo dibujado. Con el ancho de
+  // sección (EPS 16 mm) la manga era un anillo enorme flotando alrededor
+  // de un tubo de 7,2 mm: eso leía como clip suelto en la captura.
+  const isBundle = /^(atx24|front-panel|gpu-power)/.test(route.id);
+  const bundleR = isBundle
+    ? Math.max(4, Math.min(13, (route.sectionMm?.[0] ?? route.radiusMm * 2) / 2 + 1.5))
+    : route.radiusMm + 1.6;
   const holder = new THREE.Group();
   holder.position.set(...pos.map(mm));
   holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
@@ -1408,14 +1415,17 @@ function supportMesh(group, support, route, trayXMm = 104) {
     support.kind === 'velcro' ? M.dark() : M.brushedDark());
   sleeve.rotation.x = Math.PI / 2;
   sleeve.castShadow = true; holder.add(sleeve);
-  const seam = box(holder, [3, 2.5, support.kind === 'velcro' ? 13 : 9],
-    [0, bundleR + 1.6, 0], M.black());
-  seam.raycast = () => {};
+  if (support.kind === 'velcro') {
+    // Costura solo en la brida; en el clip era una lengüeta suelta
+    // sobre el cable, sin nada que la sujetara.
+    const seam = box(holder, [3, 2.5, 13], [0, bundleR + 1.6, 0], M.black());
+    seam.raycast = () => {};
+  }
   if (support.kind === 'clip') {
     // Pata solo si la bandeja está realmente cerca; si no, clip cerrado
     // sobre el mazo sin poste flotante.
     const postLen = trayXMm - pos[0];
-    if (postLen > 6 && postLen < 72) {
+    if (postLen > 4 && postLen < 72) {
       const post = box(group, [postLen, 4.5, 8],
         [pos[0] + postLen / 2, pos[1] - bundleR + 1, pos[2]], M.brushedDark());
       post.raycast = () => {};

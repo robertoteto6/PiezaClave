@@ -573,3 +573,46 @@ sin ejecutar en esta auditoría:
   preparada en COMMERCIAL-MAPPING sin equivalencias ni permisos
   inventados. Pendiente: despliegue Cloudflare, 134 GLB, benchmark
   físico y revisión Gabriel/Roberto.
+
+### Cable EPS «chueco» 16/12 13:33 CET — corrección tras captura de Gabi
+
+- Gabi lo vio primero: en la muestra, el EPS superior hacía un bucle
+  ondulado sobre placa/RAM con clips que leían flotantes. Causa:
+  `densify()` aplicaba la caída parabólica a cada tramo entre
+  waypoints guía (joroba en cada waypoint, valle en cada tramo; en
+  Air el tramo superior oscilaba y 443→457 mm), la ruta subía 12 mm
+  antes de bajar al conector y la manga del clip se dimensionaba con
+  el ancho de sección (16 mm) alrededor de un tubo de 7,2 mm, con
+  lengüeta de costura suelta.
+- Corrección (solo visor, NS011/NS012 intactos): la caída solo actúa
+  en vanos libres largos (>90 mm, sin apoyo en los extremos) y suave
+  (≤7 % de la proyección); el EPS recorre el borde superior en línea
+  recta pegado a la bandeja (`trayX-18`), sin waypoint intermedio ni
+  subida previa, baja en vertical al conector y lleva dos clips
+  superiores sobre la ruta con pata a la bandeja. Frontal, ventilador
+  trasero/frontales y cooler-fan: recorridos de canal apoyados sin
+  ondulación. Manga de clip/velcro pegada al tubo en cables únicos
+  (los mazos ATX/frontal/GPU conservan apoyo de conjunto) y costura
+  solo en velcro.
+- Auditoría de todas las rutas (6 chasis × estándar/premium,
+  numérica + capturas perspectiva/lateral/superior/trasera en
+  Air/Vista/Nano/Core mATX con servidor independiente y
+  Chromium/SwiftShader): sin omisiones nuevas ni issues de colisión;
+  reversiones verticales restantes ≤1,3 mm en filetes del suelo.
+  Capturas antes/después en
+  `~/workspace/piezaclave-3d/cable-chueco-017/capturas/`
+  (`antes-air-placa-eps.png`, `despues-air-placa-eps.png`,
+  `despues-air-lateral.png`, entre otras).
+- Tests locales 65/65 (suite `builder3d-*.test.js` en copia con
+  vendor/glb-parse de snapshot anterior, no incluidos en el push),
+  con regresión nueva `test/builder3d-cable-eps.test.js`: EPS
+  superior recto (Δy ≤1,5 mm) y clips sobre la ruta en los 6 chasis,
+  y ninguna ruta de referencia ondula.
+- Nota de estado: entre `303b4b4` y `2a24150` entró `42c82c3`
+  (PCM-018: 88 PCM-016 + 46 PCM-017), así que la rama web ya tiene
+  los 190 GLB; la sección anterior («quedan 134») queda superada.
+  Pendiente honesto: propagación Cloudflare de este checkpoint
+  (preview aún sin aterrizar despliegues desde `409fcd0`; no
+  declarado verificado en preview), benchmark físico y revisión
+  Gabriel/Roberto en hardware real. Sin main/merge/producción/force/
+  gastos ni archivos compartidos con Roberto.

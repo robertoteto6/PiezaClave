@@ -1091,15 +1091,19 @@ const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const vLen = a => Math.hypot(...a);
 const vUnit = a => { const l = vLen(a) || 1; return a.map(v => v / l); };
 
-// Densifica la ruta: tramos apoyados rectos; vanos libres con caída
-// parabólica (gravedad) proporcional a su proyección horizontal.
+// Densifica la ruta: tramos apoyados rectos; solo los vanos libres
+// largos cuelgan con caída parabólica suave. Aplicar la caída a cada
+// tramo entre waypoints guía creaba una ondulación (joroba en cada
+// waypoint, valle en cada tramo) en recorridos apoyados como el EPS
+// superior: un cable sujeto con clips va recto, no serpentea.
 function densify(waypoints, sagMm) {
   const points = [];
   for (let i = 0; i < waypoints.length - 1; i++) {
     const a = waypoints[i], b = waypoints[i + 1];
     const span = vSub(b.p, a.p), len = vLen(span);
     const horiz = Math.hypot(span[0], span[2]);
-    const sag = a.arc || b.arc || (a.rest && b.rest) ? 0 : Math.min(sagMm, horiz * .16);
+    const sag = a.arc || b.arc || a.rest || b.rest || horiz < 90
+      ? 0 : Math.min(sagMm, horiz * .07);
     const n = Math.max(2, Math.ceil(len / 16));
     for (let j = i === 0 ? 0 : 1; j <= n; j++) {
       const t = j / n;
@@ -1367,35 +1371,37 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       });
     }
     // EPS CPU: sube por el canal frontal y recorre el borde superior
-    // de la placa apoyado en clips, con caída suave, hasta entrar por
-    // arriba en el conector EPS (la trasera la ocupan E/S y ventilador).
+    // de la placa en línea recta, pegado a la bandeja y sujeto con
+    // clips atornillados a ella, hasta bajar en vertical al conector
+    // EPS (la trasera la ocupan E/S y ventilador). Sin waypoint
+    // intermedio ni subida previa al conector: eso, con la caída por
+    // tramos, hacía el bucle ondulado sobre placa/RAM que vio Gabi.
     const epsZ = L.boardRearZMmm + 44, topRunY = Math.min(boardTop + 24, H - 30);
+    const epsTopX = trayX - 18;
     const epsEmerge = L.psuMount === 'rear-chamber'
       ? [channelX - 10, grommets.at(-1).yMm, channelZ]
       : L.psuMount === 'front-top' ? [trayX - 8, topRunY, boardFront + 28]
       : [channelX - 14, shroud, channelZ + 10];
     add({
-      id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 6,
+      id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 0,
       waypoints: [
         ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 3, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge)),
-        ...(L.psuMount === 'front-top' ? [
-          wp([bx - 16, topRunY, epsZ + 46]),
-        ] : L.psuMount === 'rear-chamber' ? [
-          wp([bx - 16, topRunY, boardFront - 30]),
-          wp([bx - 8, topRunY, (boardFront + epsZ) / 2]),
+        ...(L.psuMount === 'front-top' ? [] : L.psuMount === 'rear-chamber' ? [
+          wp([epsTopX, topRunY, boardFront - 40], true),
         ] : [
-          wp([channelX - 10, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), channelZ + 8]),
-          wp([channelX - 10, topRunY, channelZ + 8]),
-          wp([bx - 16, topRunY, boardFront - 70]),
-          wp([bx - 8, topRunY, (boardFront + epsZ) / 2]),
+          wp([channelX - 10, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), channelZ + 8], true),
+          wp([channelX - 10, topRunY, channelZ + 8], true),
+          wp([epsTopX, topRunY, boardFront - 40], true),
         ]),
-        wp([bx - 8, Math.min(boardTop + 36, H - 22), epsZ + 6]),
-        wp([bx - 8, boardTop - 12, epsZ + 6]),
+        wp([epsTopX, topRunY, epsZ + 6], true),
+        wp([bx - 10, boardTop - 12, epsZ + 6], true),
       ],
       supports: [
-        ...(grommets[1] ? [velcro(channelX - 10, grommets[1].yMm, channelZ + 8)] : []),
-        clip(channelX - 10, topRunY - 6, channelZ + 8),
-        clip(bx - 16, topRunY, epsZ + 70),
+        ...(grommets[1] && L.psuMount === 'shroud'
+          ? [velcro(channelX - 10, grommets[1].yMm, channelZ + 8)] : []),
+        ...(L.psuMount === 'shroud' ? [clip(channelX - 10, topRunY, channelZ + 8)] : []),
+        clip(epsTopX, topRunY, Math.max(epsZ + 90, boardFront - 110)),
+        clip(epsTopX, topRunY, epsZ + 44),
       ],
       connectors: [
         L.psuMount === 'rear-chamber' ? psuConnector(1, 3) : psuConnector(0, 2),
@@ -1553,7 +1559,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const head = headers.frontPanel;
       add({
         id: 'front-panel-' + i, label: 'Frontal de la caja', radiusMm: 1.7,
-        material: i === 3 ? 'accent' : 'cable', sagMm: 5,
+        material: i === 3 ? 'accent' : 'cable', sagMm: 2,
         waypoints: L.psuMount === 'front-top' ? [
           // Nano: baja por la cara frontal (delante de la jaula SFX),
           // corre sobre la gráfica y entra en la cabecera por el
@@ -1566,10 +1572,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           head[1] > gpuTopY - 10 ? wp([bx - 4, gpuTopY + 4, head[2] + 18], true)
             : wp([bx - 8, headerEndY(head[1], i * 3), head[2] - 6 + dx], true),
         ] : [
-          wp([-W * .16 + dx * 2, H - 21, L.frontZMmm - 21]),
-          wp([trayX - 7 + dx * .3, H - 23 - i * 1.5, L.frontZMmm - 21]),
-          wp([trayX - 7 + dx * .3, lowY + 34 + i * 3, L.frontZMmm - 21]),
-          wp([trayX - 7 + dx * .3, lowY + 30 + i * 3, channelZ + 14]),
+          wp([-W * .16 + dx * 2, H - 21, L.frontZMmm - 21], true),
+          wp([trayX - 7 + dx * .3, H - 23 - i * 1.5, L.frontZMmm - 21], true),
+          wp([trayX - 7 + dx * .3, lowY + 34 + i * 3, L.frontZMmm - 21], true),
+          wp([trayX - 7 + dx * .3, lowY + 30 + i * 3, channelZ + 14], true),
           ...(head[1] > gpuTopY - 10 ? [
             wp([channelX - 8 + dx, gpuTopY + 14, channelZ + 10]),
             wp([bx - 4, gpuTopY + 6, boardFront + 24], true),
@@ -1600,11 +1606,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const exitX = Math.min(trayX - 8, Math.max(fx + fr + 8, bx - 6));
       const head = headers.sysFanTop;
       add({
-        id: 'fan-rear', label: 'Ventilador trasero', radiusMm: 2, material: 'cable', sagMm: 7,
+        id: 'fan-rear', label: 'Ventilador trasero', radiusMm: 2, material: 'cable', sagMm: 0,
         waypoints: [
           wp([fx + fr - 2, fy + fr - 8, fz - 10]),
           ...(boardTop + 5 > fy + fr + 16 ? [wp([fx + fr - 2, boardTop + 5, fz - 10])] : []),
-          wp([exitX, boardTop + 24, fz - 6]),
+          wp([exitX, boardTop + 24, fz - 6], true),
           wp([exitX, boardTop + 24, head[2] + 26], true),
           wp([head[0] - 6, head[1] + 22, head[2] + 14], true),
           wp([head[0] - 6, head[1] + 5, head[2] + 12], true),
@@ -1626,11 +1632,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const dropY = Math.max(lowY + 8 + i * 3, Math.min(fy - fr - 10, gromY(1, fy)));
       add({
         id: 'fan-front-' + i, label: 'Ventilador frontal', radiusMm: 2,
-        material: i % 2 ? 'accent' : 'cable', sagMm: 7,
+        material: i % 2 ? 'accent' : 'cable', sagMm: 3,
         waypoints: [
           wp([fx + fr - 2, Math.max(fy - fr + 14, lowY + 10), fz - 16]),
-          wp([channelX + 7, Math.max(fy - fr - 4, lowY + 12), L.frontZMmm - 64]),
-          wp([channelX + 7, dropY, channelZ + 20]),
+          wp([channelX + 7, Math.max(fy - fr - 4, lowY + 12), L.frontZMmm - 64], true),
+          wp([channelX + 7, dropY, channelZ + 20], true),
           ...(head[1] > gpuTopY - 20 ? [
             wp([channelX + 7, gpuTopY + 14 + i * 3, channelZ + 20], true),
             wp([bx - 4, gpuTopY + 6, boardFront + 24], true),
@@ -1808,7 +1814,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       // torre y sobre la gráfica, hasta CPU_FAN.
       const boardSide = rearTowerFan && fx - fr - 14 < -W / 2 + 18;
       add({
-        id: 'cooler-fan', label: 'Ventilador CPU a CPU_FAN', radiusMm: 2, material: 'cable', sagMm: 6,
+        id: 'cooler-fan', label: 'Ventilador CPU a CPU_FAN', radiusMm: 2, material: 'cable', sagMm: 3,
         waypoints: boardSide ? [
           wp([fx + fr - 2, fy - fr + 14, fz + 10]),
           wp([bx - 12, gpuTopY + 10, fz + 10], true),
