@@ -1,18 +1,18 @@
 // Catálogo completo de modelos documentados. No es un feed de tiendas.
-import cpuData from './real-cpu-data.js?v=3.34';
-import gpuData from './real-gpu-data.js?v=3.34';
-import boardData,{boardCpuEvidence,connectionSpecs as boardConnectionSpecs,sharedSlots as boardSharedSlots} from './real-board-data.js?v=3.34';
-import ramData from './real-ram-data.js?v=3.34';
-import ssdData from './real-ssd-data.js?v=3.34';
-import psuData from './real-psu-data.js?v=3.34';
-import caseData,{connectionSpecs as caseConnectionSpecs} from './real-case-data.js?v=3.34';
-import coolerData from './real-cooler-data.js?v=3.34';
-import {realImages} from './real-image-data.js?v=3.34';
+import cpuData from './real-cpu-data.js?v=3.35';
+import gpuData from './real-gpu-data.js?v=3.35';
+import boardData,{boardCpuEvidence,connectionSpecs as boardConnectionSpecs,sharedSlots as boardSharedSlots} from './real-board-data.js?v=3.35';
+import ramData from './real-ram-data.js?v=3.35';
+import ssdData from './real-ssd-data.js?v=3.35';
+import psuData from './real-psu-data.js?v=3.35';
+import caseData,{connectionSpecs as caseConnectionSpecs} from './real-case-data.js?v=3.35';
+import coolerData from './real-cooler-data.js?v=3.35';
+import {realImages} from './real-image-data.js?v=3.35';
 import {
   realProducts as coreProducts,
   registerCatalogChunk,
   registerCatalogImages
-} from './real-catalog-core.js?v=3.34';
+} from './real-catalog-core.js?v=3.35';
 
 registerCatalogChunk('cpu',cpuData);
 registerCatalogChunk('gpu',gpuData);
@@ -85,4 +85,4 @@ export {
   loadCatalogChunk,
   loadCatalogForType,
   loadFullCatalog
-} from './real-catalog-core.js?v=3.34';
+} from './real-catalog-core.js?v=3.35';
