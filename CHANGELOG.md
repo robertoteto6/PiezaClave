@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.36 - 16 de diciembre de 2026
+
+- Integración Propelbon (Neobyte y Aussar) preparada y apagada por defecto: sin variables de entorno no se descarga ni se publica ningún precio nuevo. Activación y requisitos en `docs/PROPELBON.md`.
+- La galería acepta varias fotos por oferta (`imageUrls`), para la segunda imagen del feed de Neobyte cuando se active.
+
 ## v3.35 - 16 de diciembre de 2026
 
 - Swipe táctil del visor de fotos fiable: gestos con pointer events y `touch-action:pan-y`, dominancia horizontal para cambiar de foto y supresión del click sintético posterior, que ya no deja la foto nueva ampliada 2×. Con zoom activo, arrastrar explora la ampliada sin desactivarla al soltar.

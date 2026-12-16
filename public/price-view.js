@@ -6,7 +6,7 @@ let loaded=false, loading=null;
 export async function loadPublishedPrices(){
   if(loaded)return publishedPrices;
   if(!loading){
-    loading=import('./price-data.js?v=3.35')
+    loading=import('./price-data.js?v=3.36')
       .then(mod=>{
         if(Array.isArray(mod?.publishedPrices))publishedPrices=Object.freeze(mod.publishedPrices);
         loaded=true;
@@ -55,21 +55,21 @@ export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
   return {count:parts.length,covered,shippingPending,missing:parts.length-covered-shippingPending,subtotal:covered?subtotal:null};
 }
 
-// Fotos de tienda de la ficha: una por oferta vigente, deduplicadas por
-// ruta de imagen (PCBox y Beep comparten CDN y URL; el ?v= es versión).
-// Cada foto vive en su oferta: si esta caduca o sale del feed, la foto cae.
-const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com)\//;
+// Fotos de tienda: deduplicadas por ruta; viven en su oferta y caducan con ella.
+const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com|www\.neobyte\.es|www\.aussar\.es)\//;
 export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
   if(!part)return [];
   const {ranked,unranked}=pricesFor(part,rows,now);
   const seen=new Set(), photos=[];
   for(const offer of [...ranked,...unranked]){
-    if(!feedImageHost.test(offer.imageUrl??''))continue;
-    let key;
-    try{key=new URL(offer.imageUrl).pathname.toLowerCase();}catch{continue;}
-    if(seen.has(key))continue;
-    seen.add(key);
-    photos.push({src:offer.imageUrl,merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
+    for(const src of offer.imageUrls??[offer.imageUrl]){
+      if(!feedImageHost.test(src??''))continue;
+      let key;
+      try{key=new URL(src).pathname.toLowerCase();}catch{continue;}
+      if(seen.has(key))continue;
+      seen.add(key);
+      photos.push({src,merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
+    }
   }
   return photos;
 }

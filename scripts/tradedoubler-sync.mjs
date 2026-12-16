@@ -18,6 +18,7 @@ import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
+import {parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
 const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds';
@@ -62,7 +63,7 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7}={}){
   const prevCounts=countByStore(previousRows);
   const reasons=[];
   if(!nextRows.length)reasons.push('no-publishable-offers');
-  for(const store of new Set([...Object.keys(tdStores),...Object.keys(prevCounts)])){
+  for(const store of new Set([...Object.keys(tdStores),...Object.keys(propelbonStores),...Object.keys(prevCounts)])){
     const prev=prevCounts[store]??0;
     const curr=nextCounts[store]??0;
     if(prev>=10&&curr<Math.floor(prev*minRatio)){
@@ -173,6 +174,31 @@ export async function discoverMediaMarktFeedId(token,fetchImpl=fetch){
   return Number(candidates[0].feedId??candidates[0].id);
 }
 
+// Propelbon (Neobyte/Aussar) apagado por defecto: solo se descarga si su
+// variable PROPELBON_<TIENDA>=1 y la URL de exportación API secreta están
+// en el entorno. Un fallo suyo no bloquea PCBox/Beep, como MediaMarkt.
+export async function fetchPropelbonOffers(store,{env=process.env,parts=realProducts,asOf,maxAgeHours=36,feedPhotos=false,fetchImpl=fetch}={}){
+  const cfg=propelbonStores[store];
+  const url=(env[cfg.envUrl]??'').trim();
+  if(!url.startsWith('https://'))throw Error('Falta la URL de exportación de '+cfg.label+'.');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
+  let text;
+  try{
+    const res=await fetchImpl(url,{headers:{'Accept':'text/csv','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
+    if(!res.ok)throw Error('Propelbon devolvió HTTP '+res.status+' para '+cfg.label+'.');
+    text=await res.text();
+  }catch(err){
+    if(err?.name==='AbortError')throw Error('Tiempo de espera agotado descargando '+cfg.label+'.');
+    // Nunca exponer la URL secreta de exportación en los logs.
+    throw Error(err?.message?.startsWith('Propelbon devolvió')?err.message:'Error de red descargando '+cfg.label+'.');
+  }finally{clearTimeout(timer);}
+  if(Buffer.byteLength(text,'utf8')>MAX_FEED_BYTES)throw Error('El feed de '+cfg.label+' supera el límite permitido.');
+  const rows=parseCsv(text);
+  if(!rows.length)throw Error('El feed de '+cfg.label+' no devolvió productos.');
+  return propelbonOffers(rows,{store,parts,asOf,maxAgeHours,feedPhotos,photoExclusions:feedPhotoExclusions});
+}
+
 export async function syncTradeDoublerFeeds({
   token,
   publisherId,
@@ -186,6 +212,7 @@ export async function syncTradeDoublerFeeds({
   mediamarktEnabled=true,
   mediamarktFeedId=null,
   feedPhotos=false,
+  env=process.env,
   fetchImpl=fetch
 }={}){
   if(typeof publisherId!=='string'||!/^\d{1,12}$/.test(publisherId)){
@@ -238,7 +265,21 @@ export async function syncTradeDoublerFeeds({
     parts,publisherId,asOf,maxAgeHours,requireAllStores:!allowSingleStore,enabled:true,
     feedPhotos,photoExclusions:feedPhotoExclusions
   });
-  const merged=mergePriceSnapshots([td.rows,...extraLists],{asOf});
+  const propelbonLists=[],propelbonPhotoCandidates=[];
+  for(const store of propelbonEnabledStores(env)){
+    try{
+      const result=await fetchPropelbonOffers(store,{env,parts,asOf,maxAgeHours,
+        feedPhotos:env.PROPELBON_FEED_PHOTOS==='1',fetchImpl});
+      propelbonLists.push(result.offers);
+      feedStats[store]={feedId:propelbonStores[store].feed,total:result.total,
+        scanned:result.scanned,observations:result.offers.length,rejected:result.rejected};
+      propelbonPhotoCandidates.push(...result.offers.filter(o=>o.imageUrl)
+        .map(o=>({productId:o.productId,merchantId:store,imageUrl:o.imageUrl})));
+    }catch(err){
+      feedStats[store]={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
+    }
+  }
+  const merged=mergePriceSnapshots([td.rows,...propelbonLists,...extraLists],{asOf});
   const drift=checkSyncDrift(merged.rows,previousRows);
   const byMerchant=Object.create(null), byProduct=new Map();
   for(const row of merged.rows){
@@ -265,7 +306,7 @@ export async function syncTradeDoublerFeeds({
     fichasConFotoFeed:new Set(merged.rows.filter(r=>r.imageUrl).map(r=>r.productId)).size,
     // Auditoría visual previa: candidatas exactas (sin token) para revisar
     // escritorio/móvil y descartar en lib/feed-photo-exclusions.mjs.
-    fotoCandidatas:batches.flatMap(b=>b.photoReview.map(x=>({productId:x.productId,merchantId:x.merchantId,imageUrl:x.imageUrl}))),
+    fotoCandidatas:[...batches.flatMap(b=>b.photoReview.map(x=>({productId:x.productId,merchantId:x.merchantId,imageUrl:x.imageUrl}))),...propelbonPhotoCandidates],
     descartesFusion:merged.rejected,
     drift,
     primeraCaducidad:earliestExpiresAt
