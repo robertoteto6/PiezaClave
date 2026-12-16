@@ -310,3 +310,28 @@ sin ejecutar en esta auditoría:
   ejecutable en snapshot parcial. 148 GLB siguen sin transferir;
   preview de `ddd3bd9` responde pero propagación del build nuevo
   pendiente de verificar tras este checkpoint.
+
+## NS011 Commercial Digital Twins & Rights (16/12/2026)
+
+- HEAD de partida `94e06fc`; 148 GLB PCM-016/017 siguen sin transferir,
+  contrato estable, sin anteponer lo comercial a bloqueos técnicos.
+  `supervision/muse/docs/supervision/MUSE-STATUS.md` no localizado en
+  el workspace local; no se inventa su contenido.
+- Registro de derechos independiente del motor:
+  `public/builder3d/rights.js` + tests 8/8 (20/20 con marathon).
+  Estados pendiente/autorizado/restringido/revocado; ausencia de
+  información nunca autoriza; puerta bloquea publicación comercial de
+  restringidos/pendientes/revocados/caducados/sin evidencia y el uso
+  IA sin permiso explícito.
+- Auditoría 190 GLB propios: licencia solo experimental con flags
+  commercialUse/redistribution contradictorios; quedan `restringido`
+  (experimental sí, comercial no) hasta autorización documentada.
+- Open Icecat 1.4 §10 verificado: prohibido usar su contenido para
+  ML/generación algorítmica/IA; fotos/Tours3d nunca entrada de
+  generación. Afiliación Amazon/PCBox/Beep no es licencia de PI.
+- Noctua: único fabricante con CAD oficial público verificado
+  (dimensiones exactas, aspas modificadas, sin redistribución web
+  expresa) → piloto de autorización. Resto sin CAD público localizado.
+- Entregables: RIGHTS-REGISTRY, COMMERCIAL-MAPPING (piloto 20, 0/20
+  asignadas sin revisión), MANUFACTURER-ASSETS, INTEGRATION-CONTRACT.
+  Sin tocar archivos compartidos con Roberto ni fusionar main.
