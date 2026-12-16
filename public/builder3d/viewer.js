@@ -1208,10 +1208,25 @@ export function createViewer(container, options = {}) {
   }
   stage.addEventListener('pointerdown', event => {
     if (event.target.closest('.b3d-label-chip')) return;
-    stage.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); moved = pointers.size > 1 ? 5 : 0;
+    // Captura segura: en Safari iOS setPointerCapture puede lanzar si el
+    // puntero ya no está activo; sin captura el gesto sigue por los
+    // listeners del escenario gracias a touch-action:none.
+    try { stage.setPointerCapture(event.pointerId); } catch { /* sin captura */ }
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    moved = pointers.size > 1 ? 5 : 0;
+    if (pointers.size === 2) { lastPinch = 0; lastCentroid = null; }
     camTween = null; lastInteract = performance.now(); hideTooltip(); hint.classList.add('b3d-hint-done');
   }, { signal });
+  // Safari iOS: aunque el canvas declara touch-action:none, el navegador
+  // puede quedarse el gesto para scroll/zoom de página y cortar el
+  // movimiento con pointercancel. Bloquear el comportamiento por defecto
+  // SOLO mientras hay dedos sobre el escenario; fuera del canvas el
+  // scroll de la página no se toca.
+  stage.addEventListener('touchmove', event => {
+    if (pointers.size) event.preventDefault();
+  }, { passive: false, signal });
+  for (const type of ['gesturestart', 'gesturechange'])
+    stage.addEventListener(type, event => event.preventDefault(), { passive: false, signal });
   stage.addEventListener('pointermove', event => {
     if (!pointers.has(event.pointerId)) { hover(event); return; }
     const prev = pointers.get(event.pointerId);
@@ -1244,6 +1259,7 @@ export function createViewer(container, options = {}) {
     if (!pointers.has(event.pointerId)) return;
     const wasDrag = moved >= 5;
     pointers.delete(event.pointerId); lastPinch = 0; lastCentroid = null;
+    try { stage.releasePointerCapture(event.pointerId); } catch { /* ya liberado */ }
     // Al levantar un dedo del pellizco, el restante continúa sin salto:
     // su referencia ya es la última posición registrada.
     if (pointers.size === 1) moved = Math.max(moved, 5);

@@ -6,7 +6,7 @@
    texto siempre sobre fondos con contraste accesible. */
 .b3d-stage{position:relative;height:min(62dvh,560px);min-height:340px;border:1px solid #22313d;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 90% 80% at 50% 22%,#18222b,#0b1016 78%);touch-action:none}
 .b3d-stage:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
-.b3d-stage canvas{display:block;width:100%;height:100%}
+.b3d-stage canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .b3d-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .b3d-label-chip{position:absolute;left:0;top:0;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;pointer-events:auto;padding:3px 9px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;border:1px solid #ffffff2b;border-radius:999px;background:#06111dd9;color:#d9f3ff;font:600 .72rem/1.25 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,border-color .15s ease}
 .b3d-label-chip.missing{opacity:.55;border-style:dashed}
@@ -73,7 +73,12 @@
 /* Mobile 2.0: protagonista, 44px, sin scroll horizontal, safe areas */
 .b3d-more{display:none}
 @media(max-width:760px){
-  .b3d-stage{height:min(58dvh,520px);min-height:320px;touch-action:pan-y}
+  /* touch-action:none SOLO en el escenario/canvas: el gesto 3D (rotar,
+     pellizcar, desplazar) no debe competir con el scroll de la página,
+     que con pan-y se quedaba el arrastre vertical/diagonal y cortaba el
+     movimiento con pointercancel. Fuera del canvas la página sigue
+     desplazándose con normalidad y el visor no atrapa al usuario. */
+  .b3d-stage{height:min(58dvh,520px);min-height:320px;touch-action:none;overscroll-behavior:contain}
   .b3d-toolbar{flex-wrap:wrap;overflow:visible}
   .b3d-group{flex-wrap:wrap}
   .b3d-group-views{flex:1 1 100%;justify-content:space-between}

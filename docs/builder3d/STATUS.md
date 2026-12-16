@@ -365,3 +365,21 @@ sin ejecutar en esta auditoría:
 - Sin tocar archivos compartidos con Roberto; `rights.js` sigue fuera
   de la allowlist de `server.mjs` (404 en preview conocido) hasta
   coordinar ese cambio con Roberto.
+
+### Gestos táctiles móvil (defecto Gabi, 16/12/2026)
+
+- Causa: en móvil el escenario declaraba `touch-action:pan-y`; al
+  arrastrar en vertical/diagonal el navegador se quedaba el gesto para
+  scroll de página, disparaba `pointercancel` y el movimiento 3D se
+  cortaba (también al ampliar con dos dedos si un dedo derivaba).
+- Corrección solo en `builder3d.css`/`viewer.js`: escenario y canvas
+  con `touch-action:none` + `overscroll-behavior:contain`; fuera del
+  canvas la página sigue desplazándose y el visor no atrapa.
+- Safari iOS: `touchmove` no pasivo con preventDefault solo mientras
+  hay dedos sobre el escenario y bloqueo de `gesturestart/change`
+  (zoom de página) dentro del visor.
+- Pointer capture segura (try/catch Safari) y liberada en
+  pointerup/cancel/lostpointercapture; segundo dedo del pellizco
+  reinicia línea base sin salto.
+- Tests `builder3d-touch.test.js` 4/4; 29/29 con marathon+rights.
+  Verificación en iPhone real pendiente de Gabi.
