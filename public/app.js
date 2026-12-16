@@ -1,8 +1,8 @@
-import {setupChangeTrial} from './change-trial.js?v=3.32';
-import {buildPower} from './personal-budget.js?v=3.32';
-import {setupBudget,money} from './budget-view.js?v=3.32';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotoFor} from './price-view.js?v=3.32';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.32';
+import {setupChangeTrial} from './change-trial.js?v=3.33';
+import {buildPower} from './personal-budget.js?v=3.33';
+import {setupBudget,money} from './budget-view.js?v=3.33';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.33';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.33';
 
 import {
   groupRealFamilies,previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,filterRealParts,
@@ -11,7 +11,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.32';
+} from './real-catalog-core.js?v=3.33';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -120,7 +120,7 @@ function setupRealCatalog(){
     }
     for(const card of document.querySelectorAll('.real-card[data-part-id]')){
       const part=realById.get(card.dataset.partId),area=card.querySelector('.real-card-photo-area');
-      if(part&&area&&(feedPhotoFor(part,undefined,now)?.merchantId??'')!==(area.dataset.feedPhoto??''))area.replaceWith(cardPhotoArea(part));
+      if(part&&area&&feedPhotosFor(part,undefined,now).map(f=>f.merchantId).join(',')!==(area.dataset.feedPhoto??''))area.replaceWith(cardPhotoArea(part));
     }
     schedulePriceRefresh();
   }
@@ -153,10 +153,20 @@ function setupRealCatalog(){
     link.rel='sponsored noopener noreferrer';
     return link;
   }
+  // Todas las fotos distintas de la ficha: Icecat primero y después una
+  // por tienda (deduplicadas en feedPhotosFor), cada una con su fuente.
+  function partPhotos(part){
+    if(!online||!part)return [];
+    const photos=[];
+    if(part.image?.src)photos.push({kind:'icecat',src:part.image.src,thumb:part.image.thumb||part.image.src,medium:part.image.medium,source:'Icecat'});
+    for(const feed of feedPhotosFor(part))photos.push({kind:'feed',src:feed.src,thumb:feed.src,source:feed.merchant,merchant:feed.merchant,merchantId:feed.merchantId,url:feed.url});
+    return photos;
+  }
   function partPhoto(part,className,onError){
-    // Icecat o, sin ella, foto del feed ligada a su oferta. Solo en web.
-    const feed=online&&part&&!part.image?feedPhotoFor(part):null;
-    if(!online||(!part?.image&&!feed))return null;
+    // Foto principal: Icecat o, sin ella, la primera de tienda. Solo web.
+    const main=partPhotos(part)[0];
+    if(!main)return null;
+    const feed=main.kind==='feed'?main:null;
     const img=node('img','',className), fallback=feed?feed.src:(part.image.thumb||part.image.src);
     if(feed){img.dataset.feedMerchant=feed.merchant;img.dataset.feedUrl=feed.url;}
     img.alt='Foto de '+partName(part);
@@ -177,11 +187,15 @@ function setupRealCatalog(){
     img.src=fallback;
     return img;
   }
+  // Galería entre piezas (foto principal de cada una) y galería propia
+  // (todas las fotos de una ficha). Ítem: {part, photo, previewSrc}.
   const photoGallery=(root,itemSel,idKey,imgSel)=>[...root.querySelectorAll(itemSel)].flatMap(el=>{
     if(el.closest('details:not([open])'))return [];
     const img=el.querySelector(imgSel), item=realById.get(el.dataset[idKey]);
-    return img&&item?.image?[{part:item,preview:img}]:[];
+    const photo=item?partPhotos(item)[0]:null;
+    return img&&photo?[{part:item,photo,preview:img,previewSrc:img.currentSrc||img.src}]:[];
   });
+  const ownPhotoGallery=(part,preview)=>partPhotos(part).map(photo=>({part,photo,previewSrc:photo.thumb}));
   const feedLink=(part,photo,cls)=>{
     const link=extLink('',photo.dataset.feedUrl,'Ver oferta de '+partName(part)+' en '+photo.dataset.feedMerchant+', enlace de afiliado',cls,'sponsored noopener noreferrer');
     link.append(photo);return link;
@@ -190,17 +204,20 @@ function setupRealCatalog(){
     let btn;
     const thumb=partPhoto(part,className,()=>{btn?.remove();onError?.();});
     if(!thumb)return null;
-    if(thumb.dataset.feedUrl){thumb.alt='';return btn=feedLink(part,thumb,btnClass);}
+    const photos=partPhotos(part);
+    if(thumb.dataset.feedUrl&&photos.length<2){thumb.alt='';return btn=feedLink(part,thumb,btnClass);}
     btn=node('button','',btnClass);btn.type='button';
-    btn.setAttribute('aria-label','Ampliar foto de '+partName(part));
+    btn.setAttribute('aria-label',(photos.length>1?'Ver '+photos.length+' fotos de ':'Ampliar foto de ')+partName(part));
     thumb.alt='';btn.append(thumb);
-    btn.addEventListener('click',()=>enlargePhoto(part,thumb,getGallery()));
+    btn.addEventListener('click',()=>enlargePhoto(part,thumb,photos.length>1?ownPhotoGallery(part,thumb):getGallery()));
     return btn;
   }
   const summaryThumb=(part,row)=>thumbZoomButton(part,'real-summary-thumb','real-thumb-btn',()=>row.classList.remove('real-summary-row-photo'),
     ()=>photoGallery($('#real-summary'),'.real-summary-row[data-part-id]','partId','.real-summary-thumb'));
   function enlargePhoto(initialPart,initialPreview,gallery){
-    const items=gallery?.length?gallery:[{part:initialPart,preview:initialPreview}];
+    const fallbackPhoto=partPhotos(initialPart)[0];
+    const items=gallery?.length?gallery:(fallbackPhoto?[{part:initialPart,photo:fallbackPhoto,previewSrc:initialPreview?.currentSrc||initialPreview?.src||fallbackPhoto.thumb}]:[]);
+    if(!items.length)return;
     let index=Math.max(0,items.findIndex(item=>item.part.id===initialPart.id)), full=null;
     const dialog=node('dialog','','real-photo-dialog'), title=node('h2',partName(initialPart));
     title.id='real-photo-title';dialog.setAttribute('aria-labelledby',title.id);
@@ -229,39 +246,68 @@ function setupRealCatalog(){
       frame.style.setProperty('--zoom-x',Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)).toFixed(1)+'%');
       frame.style.setProperty('--zoom-y',Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100)).toFixed(1)+'%');
     });
+    // Deslizar en táctil cambia de foto (sin zoom activo).
+    let touchX=null;
+    frame.addEventListener('touchstart',e=>{touchX=e.changedTouches[0]?.clientX??null;},{passive:true});
+    frame.addEventListener('touchend',e=>{
+      if(touchX===null||items.length<2||frame.dataset.zoomed==='true')return;
+      const dx=(e.changedTouches[0]?.clientX??touchX)-touchX;touchX=null;
+      if(Math.abs(dx)>48)showSlide(index+(dx<0?1:-1));
+    },{passive:true});
     const nav=items.length>1?node('div','','real-photo-nav'):null;
     const counter=nav?node('span','','real-photo-counter'):null;
     if(nav)nav.append(mkBtn('‹ Anterior','button muted','Foto anterior',()=>showSlide(index-1)),counter,mkBtn('Siguiente ›','button muted','Foto siguiente',()=>showSlide(index+1)));
+    // Miniaturas diferidas: solo se cargan al abrir el visor.
+    const thumbs=items.length>1&&items.every(item=>item.part.id===initialPart.id)?node('div','','real-photo-thumbs'):null;
+    const thumbBtns=[];
+    if(thumbs){
+      thumbs.setAttribute('role','group');
+      thumbs.setAttribute('aria-label','Fotos de '+partName(initialPart));
+      items.forEach((item,i)=>{
+        const btn=node('button','','real-photo-thumb');btn.type='button';
+        btn.setAttribute('aria-label','Foto '+(i+1)+' de '+items.length+': '+partName(item.part)+' ('+item.photo.source+')');
+        const img=node('img');img.src=item.photo.thumb;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+        img.addEventListener('error',()=>btn.remove(),{once:true});
+        btn.append(img);
+        btn.addEventListener('click',()=>showSlide(i));
+        thumbBtns.push(btn);thumbs.append(btn);
+      });
+    }
     const foot=node('div','','real-photo-foot'), meta=node('small'), links=node('div','','real-photo-links');
     foot.append(meta,links);
     function showSlide(target,loadNow=true){
       if(full&&!full.complete)full.src='';
       full=null;index=(target+items.length)%items.length;
-      const {part,preview}=items[index], previewSrc=preview.currentSrc||preview.src;
+      const {part,photo,preview,previewSrc}=items[index];
       title.textContent=partName(part);setZoomed(false);
-      const small=preview.cloneNode(false);
+      const small=preview?preview.cloneNode(false):node('img');
       small.className='';small.removeAttribute('srcset');small.removeAttribute('sizes');
-      small.src=previewSrc;small.alt='Foto de '+partName(part);small.loading='eager';
+      small.src=previewSrc||photo.thumb;
+      small.alt='Foto de '+partName(part)+' ('+photo.source+')';small.loading='eager';small.referrerPolicy='no-referrer';
       frame.replaceChildren(small);status.hidden=true;status.textContent='';
-      if(part.image.src&&part.image.src!==previewSrc){
-        full=node('img');full.alt='Foto de '+partName(part);
+      if(photo.src&&photo.src!==small.src){
+        full=node('img');full.alt='Foto de '+partName(part)+' ('+photo.source+')';
         full.referrerPolicy='no-referrer';full.decoding='async';
         status.textContent='Cargando alta resolución…';status.hidden=false;
         const req=full;
         req.addEventListener('load',()=>{if(dialog.isConnected&&full===req){frame.replaceChildren(req);status.hidden=true;status.textContent='';}},{once:true});
         req.addEventListener('error',()=>{if(dialog.isConnected&&full===req){status.textContent='Vista previa';status.hidden=false;}},{once:true});
-        if(loadNow)req.src=part.image.src;
+        if(loadNow)req.src=photo.src;
       }
       if(counter)counter.textContent=(index+1)+' / '+items.length;
-      meta.textContent=part.reference+' · '+categories[part.type]+' · Icecat';
+      thumbBtns.forEach((btn,i)=>{
+        if(i===index)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
+      });
+      meta.textContent=part.reference+' · '+categories[part.type]+' · '+photo.source;
       links.replaceChildren();
       if(online){
         const a=node('a','Ver ficha');a.href=partPagePath(part);a.setAttribute('aria-label','Ver ficha técnica de '+partName(part));links.append(a);
       }
-      if(part.image.src)links.append(extLink('Imagen original',part.image.src,'Imagen original de '+partName(part)));
+      if(photo.kind==='feed'&&photo.url)links.append(extLink('Ver oferta en '+photo.merchant,photo.url,'Ver oferta de '+partName(part)+' en '+photo.merchant+', enlace de afiliado','','sponsored noopener noreferrer'));
+      else if(photo.src)links.append(extLink('Imagen original',photo.src,'Imagen original de '+partName(part)));
     }
     showSlide(index,false);
-    dialog.append(title,controls,stage,...(nav?[nav]:[]),foot);
+    dialog.append(title,controls,stage,...(thumbs?[thumbs]:[]),...(nav?[nav]:[]),foot);
     dialog.addEventListener('close',()=>{if(full&&!full.complete)full.src='';dialog.remove();},{once:true});
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
     if(items.length>1)dialog.addEventListener('keydown',e=>{
@@ -269,7 +315,7 @@ function setupRealCatalog(){
       else if(e.key==='ArrowRight'){e.preventDefault();showSlide(index+1);}
     });
     document.body.append(dialog);dialog.showModal();
-    if(full)full.src=items[index].part.image.src;
+    if(full)full.src=items[index].photo.src;
   }
   function cardPhotoArea(part){
     const area=node('div','','real-card-photo-area');area.dataset.photoState='empty';
@@ -281,16 +327,19 @@ function setupRealCatalog(){
     };
     const mountZoom=photo=>{
       area.dataset.photoState='ready';
-      if(photo.dataset.feedUrl){
-        area.dataset.feedPhoto=photo.dataset.feedMerchant;
+      const photos=partPhotos(part);
+      area.dataset.feedPhoto=photos.filter(f=>f.kind==='feed').map(f=>f.merchantId).join(',');
+      if(photo.dataset.feedUrl&&photos.length<2){
         photo.alt='Foto de '+partName(part)+' en '+photo.dataset.feedMerchant;
         area.replaceChildren(feedLink(part,photo,'real-photo-feed-link'));return;
       }
-      const zoom=node('button','','real-photo-zoom'), icon=node('span','⤢');
-      zoom.type='button';zoom.setAttribute('aria-label','Ampliar foto de '+partName(part));
+      const zoom=node('button','','real-photo-zoom'), icon=node('span',photos.length>1?photos.length+' fotos':'⤢');
+      zoom.type='button';
+      zoom.setAttribute('aria-label',(photos.length>1?'Ver '+photos.length+' fotos de ':'Ampliar foto de ')+partName(part));
       photo.alt='';icon.setAttribute('aria-hidden','true');
+      if(photos.length>1)icon.className='real-photo-count';
       zoom.append(photo,icon);
-      zoom.addEventListener('click',()=>enlargePhoto(part,photo,photoGallery(grid,'.real-card[data-part-id]','partId','button.real-photo-zoom img')));
+      zoom.addEventListener('click',()=>enlargePhoto(part,photo,photos.length>1?ownPhotoGallery(part,photo):photoGallery(grid,'.real-card[data-part-id]','partId','button.real-photo-zoom img')));
       area.replaceChildren(zoom);
     };
     const photo=partPhoto(part,'real-card-photo',()=>{area.dataset.photoState='empty';area.replaceChildren(placeholder());});
@@ -502,7 +551,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.32').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.33').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -512,7 +561,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.32')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.33')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});

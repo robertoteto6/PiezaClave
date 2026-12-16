@@ -596,6 +596,11 @@ test('feed photos publish only after audit gate and exclusions, tied to the offe
   assert.equal(on.rows[0].merchantGroup,'ticnova');
   const excluded=prepareTradeDoublerFeedSnapshot(batches,{parts:realProducts,publisherId,asOf,enabled:true,feedPhotos:true,photoExclusions:new Set([part.id])});
   assert.equal(excluded.rows.some(r=>r.imageUrl),false);
+  // Con foto Icecat, la de tienda también se publica: es la segunda foto
+  // de la galería (Icecat primero en la UI).
+  const withIcecat=realProducts.map(p=>p.id===part.id?{...p,image:{src:'https://images.icecat.biz/img/gallery/x.jpg'}}:p);
+  const gallery=prepareTradeDoublerFeedSnapshot(batches,{parts:withIcecat,publisherId,asOf,enabled:true,feedPhotos:true});
+  assert.equal(gallery.rows.filter(r=>r.imageUrl).length,2,'foto de tienda también con Icecat');
 });
 
 test('mediamarkt discovery and optional failure do not block required stores',async()=>{

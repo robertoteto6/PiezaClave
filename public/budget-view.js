@@ -1,5 +1,5 @@
-import {categories,slotLabels} from './builder-common.js?v=3.32';
-import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.32';
+import {categories,slotLabels} from './builder-common.js?v=3.33';
+import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.33';
 
 const key='piezaclave-presupuesto-v1';
 const currency=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});

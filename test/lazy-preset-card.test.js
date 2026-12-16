@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import * as core from '../public/real-catalog-core.js?v=3.32';
+import * as core from '../public/real-catalog-core.js?v=3.33';
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 

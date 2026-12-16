@@ -1170,3 +1170,36 @@ test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene
   const expiredHtml = partPage(cpu, '3.26', {prices: samplePrices, now: Date.parse('2026-12-17T00:00:01.000Z')});
   assert.ok(!expiredHtml.includes('class="part-prices"'), 'ofertas caducadas ocultas');
 });
+
+test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto de tienda en og ni JSON-LD', () => {
+  const part = realProducts.find((p) => p.image?.src && p.ean?.length === 13);
+  assert.ok(part, 'ficha con foto Icecat');
+  const now = Date.parse('2026-12-16T12:00:00.000Z');
+  const row = (merchantId, merchant, imageUrl, priceCents) => ({
+    productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+    merchantId, merchant, seller: merchant, currency: 'EUR', priceCents, shippingCents: 0,
+    vatIncluded: true, stock: 'in-stock', condition: 'new',
+    observedAt: '2026-12-16T11:00:00.000Z', expiresAt: '2026-12-17T11:00:00.000Z',
+    url: 'https://pdt.tradedoubler.com/click?x=' + merchantId, imageUrl
+  });
+  const prices = [
+    row('pcbox', 'PCBox', 'https://pcbox.vteximg.com.br/arquivos/ids/123/foto.jpg?v=1', 9000),
+    row('beep', 'Beep', 'https://beepes.vteximg.com.br/arquivos/ids/123/foto.jpg?v=2', 9100),
+    row('mediamarkt', 'MediaMarkt', 'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_1/fee_786_587_png', 9200)
+  ];
+  const html = partPage(part, '3.33', {prices, now});
+  assert.ok(html.includes('part-gallery'), 'galería visible');
+  assert.equal((html.match(/part-gallery-radio/g) || []).length, 3, 'Icecat + PCBox + MediaMarkt; Beep deduplicada');
+  assert.ok(html.includes('Foto 1 de 3') && html.includes('(Icecat)'), 'primera foto Icecat');
+  assert.ok(html.includes('Foto: PCBox') && html.includes('Foto: MediaMarkt'), 'fuente por foto');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'foto de tienda enlazada a la oferta');
+  assert.ok(html.includes(`<meta property="og:image" content="${part.image.src}">`), 'og:image solo Icecat');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
+  assert.equal(jsonLd.image, part.image.src, 'JSON-LD solo Icecat');
+  assert.ok(!JSON.stringify(jsonLd).includes('vteximg'), 'sin foto de tienda en JSON-LD');
+  // Sin ofertas vigentes, solo queda la foto Icecat y no hay galería.
+  const expired = partPage(part, '3.33', {prices, now: Date.parse('2026-12-18T12:00:00.000Z')});
+  assert.ok(!expired.includes('part-gallery'), 'fotos de tienda caducan con la oferta');
+  assert.ok(expired.includes('Foto: Icecat'));
+});

@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn, catalogBuildUrl, emptySlot} from '../public/real-catalog.js';
 import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
 import {publishedPrices} from '../public/price-data.js';
-import {pricesFor, priceSummary, feedPhotoFor} from '../public/price-view.js';
+import {pricesFor, priceSummary, feedPhotosFor} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
 import {writeFavicons} from './favicon.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
@@ -472,6 +472,38 @@ ${items}
   return {summary, html};
 }
 
+// Galería de la ficha: Icecat primero y después una foto por tienda
+// (deduplicadas). Sin JS de la app: radios + CSS intercambian la foto
+// principal y las miniaturas son etiquetas accesibles por teclado. Cada
+// foto de tienda va enlazada a su oferta y caduca con ella en el build;
+// ninguna se usa como og:image ni en JSON-LD (eso sigue siendo Icecat).
+function partPhotos(part, prices, now) {
+  const photos = [];
+  if (part.image?.src) photos.push({kind: 'icecat', src: part.image.src, thumb: part.image.thumb || part.image.src, medium: part.image.medium, source: 'Icecat'});
+  for (const feed of feedPhotosFor(part, prices ?? pricesByProduct.get(part.id) ?? [], now)) {
+    photos.push({kind: 'feed', src: feed.src, thumb: feed.src, source: feed.merchant, merchant: feed.merchant, url: feed.url});
+  }
+  return photos;
+}
+
+function partMediaHtml(part, displayName, prices, now) {
+  const photos = partPhotos(part, prices, now);
+  if (!photos.length) return '';
+  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  const figure = (photo, eager) => photo.kind === 'feed'
+    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · <a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer">Ver oferta (enlace de afiliado)</a></figcaption></figure>`
+    : `<figure class="part-figure">${img(photo, eager)}<figcaption>Foto: Icecat</figcaption></figure>`;
+  if (photos.length === 1) return `\n        <div class="part-media">${figure(photos[0], true)}</div>`;
+  const name = 'fotos-' + part.id;
+  const slides = photos.map((photo, i) =>
+    `<input class="part-gallery-radio" type="radio" name="${esc(name)}" id="${esc(name)}-${i}"${i === 0 ? ' checked' : ''} aria-label="Foto ${i + 1} de ${photos.length}: ${esc(displayName)} (${esc(photo.source)})">${figure(photo, i === 0)}`
+  ).join('');
+  const thumbs = photos.map((photo, i) =>
+    `<label class="part-thumb" for="${esc(name)}-${i}"><img src="${esc(photo.thumb)}" alt="" width="96" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${esc(photo.source)}</span></label>`
+  ).join('');
+  return `\n        <div class="part-media part-gallery" role="group" aria-label="Fotos de ${esc(displayName)}">${slides}<div class="part-thumbs">${thumbs}</div></div>`;
+}
+
 export function partPage(part, version, {disambiguate = false, related = [], duplicatedIds = new Set(), prices, now = Date.now()} = {}) {
   const displayName = partDisplayName(part, disambiguate);
   const category = categories[part.type];
@@ -513,10 +545,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
   const livePrices = partPricesSection(part, {prices, now});
-  // Foto del feed de tienda (GTIN exacto, sin foto Icecat): se muestra
-  // enlazada a la oferta de afiliado y caduca con ella en el siguiente
-  // build. No se usa como og:image ni en JSON-LD.
-  const feedPhoto = part.image?.src ? null : feedPhotoFor(part, prices ?? pricesByProduct.get(part.id) ?? [], now);
+  const mediaHtml = partMediaHtml(part, displayName, prices, now);
   const actionNote = part.browseOnly
     ? (amazon
       ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
@@ -528,9 +557,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
         : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
-      <section class="part-hero">${part.image?.src ? `
-        <div class="part-media"><img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>` : feedPhoto ? `
-        <div class="part-media"><a href="${esc(feedPhoto.url)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver oferta de ${esc(displayName)} en ${esc(feedPhoto.merchant)}, enlace de afiliado (abre otra pestaña)"><img class="static-photo" src="${esc(feedPhoto.src)}" alt="Foto de ${esc(displayName)} en ${esc(feedPhoto.merchant)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></a></div>` : ''}
+      <section class="part-hero">${mediaHtml}
         <div class="part-head">
           <div class="part-meta">
             <p class="static-kicker">${esc(category)}</p>${part.year ? `
