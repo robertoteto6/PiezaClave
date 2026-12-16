@@ -58,6 +58,15 @@ export function createViewer(container, options = {}) {
     fanProfile: 'equilibrado', fanFlow: false, backdrop: 'estudio',
     lighting: 'neutra', ...(options.prefs ?? {}),
   };
+  // NS018 accesorios P4: representación visual separable (no es
+  // simulación electrónica). powerOn=false para ventiladores, RGB y
+  // LED virtual; rearPanel/filters/screws muestran/ocultan grupos.
+  prefs.accessories = { powerOn: true, rearPanel: true, filters: true, screws: true,
+    ...(options.prefs?.accessories ?? {}) };
+  for (const k of Object.keys(prefs.accessories))
+    prefs.accessories[k] = prefs.accessories[k] !== false;
+  if (!['standard', 'premium', 'inspection', 'hidden'].includes(prefs.cableMode))
+    prefs.cableMode = 'standard';
   // NS016: el motor también valida lo que recibe (defensa en profundidad;
   // Studio ya normaliza, el laboratorio clásico puede pasar cualquier cosa).
   if (!['rainbow', 'static', 'breathing'].includes(prefs.rgbMode)) prefs.rgbMode = 'rainbow';
@@ -162,7 +171,8 @@ export function createViewer(container, options = {}) {
   const cableLabel = el('label', 'b3d-slider', 'Cableado ');
   const cableSelect = document.createElement('select');
   cableSelect.setAttribute('aria-label', 'Modo de cableado');
-  for (const [value, label] of [['standard', 'Estándar'], ['premium', 'Premium'], ['hidden', 'Oculto (inspección)']]) {
+  for (const [value, label] of [['standard', 'Estándar'], ['premium', 'Premium'],
+      ['inspection', 'Inspección'], ['hidden', 'Oculto']]) {
     const option = el('option', '', label); option.value = value; cableSelect.append(option);
   }
   cableSelect.value = prefs.cableMode;
@@ -392,7 +402,7 @@ export function createViewer(container, options = {}) {
   const measureGroup = new THREE.Group(); scene.add(measureGroup);
   const parts = new Map();
   let cablesObj = null;
-  let rotors = [], rgbMaterials = [];
+  let rotors = [], rgbMaterials = [], ledMaterials = [];
   let model = null, layout = null, selectedType = null, selectedObj = null;
   let dirty = true, visible = true, destroyed = false, contextLost = false;
   let frames = 0, fps = 0, lastFps = performance.now();
@@ -441,8 +451,9 @@ export function createViewer(container, options = {}) {
     if ('emissiveIntensity' in material) material.emissiveIntensity = 0;
   }
   function refreshDynamics() {
-    rotors = []; rgbMaterials = [];
-    const seenRgb = new Set();
+    rotors = []; rgbMaterials = []; ledMaterials = [];
+    const seenRgb = new Set(), seenLed = new Set();
+    const rgbClones = new Map();
     for (const [type, obj] of parts) {
       let rotorIndex = 0;
       obj.traverse(o => {
@@ -450,7 +461,8 @@ export function createViewer(container, options = {}) {
         o.userData.fanType = o.userData.fanType ?? 'standard';
         o.userData.spinSign ??= o.userData.fanType === 'reverse' ? 1 : -1;
         o.userData.targetRadS = (FAN_TARGET_RAD_S[type] ?? 14) *
-          ({ silencioso: .45, equilibrado: 1, rendimiento: 1.6, parado: 0 }[prefs.fanProfile] ?? 1);
+          ({ silencioso: .45, equilibrado: 1, rendimiento: 1.6, parado: 0 }[prefs.fanProfile] ?? 1) *
+          (prefs.accessories.powerOn ? 1 : 0);
         const key = o.userData.placementId ?? type + ':' + rotorIndex++;
         o.userData.rotorKey = key;
         const saved = rotorState.get(key);
@@ -462,22 +474,38 @@ export function createViewer(container, options = {}) {
         o.userData.currentRadS ??= 0;
         rotors.push(o);
       }
-      // NS016 zonas RGB: el material compartido se clona por tipo de
-      // pieza para poder apagar/encender cada zona sin afectar a otra.
-      if (o.material && !Array.isArray(o.material) && o.material.userData.rgb
-          && o.material.userData.rgbZone !== type) {
-        o.material = o.material.clone();
-        o.material.userData = { ...o.material.userData, rgb: true, rgbZone: type };
+      // NS016 zonas RGB: el primer tipo adopta el material compartido
+      // y solo se clona (una vez por material+tipo) si otro tipo lo
+      // usa; antes cada malla clonaba y abandonaba el original.
+      if (o.material && !Array.isArray(o.material) && o.material.userData.rgb) {
+        if (!o.material.userData.rgbZone) o.material.userData.rgbZone = type;
+        else if (o.material.userData.rgbZone !== type) {
+          const key = o.material.uuid + '|' + type;
+          if (!rgbClones.has(key)) {
+            const clone = o.material.clone();
+            clone.userData = { ...o.material.userData, rgb: true, rgbZone: type };
+            rgbClones.set(key, clone);
+          }
+          o.material = rgbClones.get(key);
+        }
       }
       const materials = Array.isArray(o.material) ? o.material : [o.material];
-      for (const material of materials) if (material?.userData.rgb && !seenRgb.has(material)) { seenRgb.add(material); rgbMaterials.push(material); }
+      for (const material of materials) {
+        if (material?.userData.rgb && !seenRgb.has(material)) { seenRgb.add(material); rgbMaterials.push(material); }
+        if (material?.userData.led && !seenLed.has(material)) { seenLed.add(material); ledMaterials.push(material); }
+      }
       });
     }
     // Reaplicar estado tras construir/sustituir piezas (incl. GLB): el
     // setRgb inicial corre antes de que existan materiales RGB.
     for (const material of rgbMaterials)
-      if (!prefs.rgb || prefs.rgbZones[material.userData.rgbZone] === false)
+      if (!prefs.rgb || !prefs.accessories.powerOn ||
+          prefs.rgbZones[material.userData.rgbZone] === false)
         restoreRgbOff(material);
+    // LED virtual de encendido: representación visual, no electrónica.
+    for (const material of ledMaterials)
+      material.color.setHex(prefs.accessories.powerOn
+        ? (material.userData.ledOnColor ?? 0x7a4a26) : 0x232a31);
   }
 
   function resize() {
@@ -518,8 +546,8 @@ export function createViewer(container, options = {}) {
   function partBounds(obj) {
     const box = new THREE.Box3();
     const excluded = new Set(['edge', 'glass', 'ghost', 'psu-shroud', 'front-panel',
-      'front-filter', 'front-bracket', 'rear-mesh', 'rear-bracket', 'top-panel',
-      'top-mesh', 'grommet', 'connection-point']);
+      'filter', 'bracket', 'screw', 'rear-panel', 'top-panel',
+      'top-mesh', 'anchor', 'control', 'port', 'connection-point']);
     obj.updateMatrixWorld(true);
     obj.traverse(o => {
       if (!o.isMesh || !o.visible || excluded.has(o.name)) return;
@@ -567,7 +595,11 @@ export function createViewer(container, options = {}) {
   const panelVisible = () => steelPanel() ? steelVisible : prefs.glass;
   function syncPanel() {
     const value = panelVisible();
-    parts.get('case')?.traverse(o => { if (o.name === 'glass') o.visible = value; });
+    parts.get('case')?.traverse(o => {
+      if (o.name === 'glass') o.visible = value;
+      if (o.userData.panelRole === 'glass' && o.userData.accessory === 'screw')
+        o.visible = value && prefs.accessories.screws;
+    });
     const label = steelPanel() ? 'panel de acero' : model?.parts.case?.enclosure ? 'cristal' : 'lateral';
     syncToggle('glass', !value, (value ? 'Ocultar ' : 'Mostrar ') + label);
   }
@@ -600,7 +632,8 @@ export function createViewer(container, options = {}) {
   }
   function setRgb(value) {
     prefs.rgb = value; syncToggle('rgb', value);
-    if (!value) for (const material of rgbMaterials) restoreRgbOff(material);
+    if (!value || !prefs.accessories.powerOn)
+      for (const material of rgbMaterials) restoreRgbOff(material);
     dirty = true; notifyPrefs();
   }
   function setRgbStyle({ mode, color, brightness, zones } = {}) {
@@ -643,11 +676,17 @@ export function createViewer(container, options = {}) {
     }[prefs.lighting];
     key.color.setHex(presets.key); key.intensity = presets.keyI;
     fill.intensity = softwareGL ? presets.fillI * 2.2 : presets.fillI;
+    // Foto = inspección neutra: todas las fuentes blancas, sin tinte.
+    const foto = prefs.lighting === 'foto';
+    fill.color.setHex(foto ? 0xffffff : 0xdfe8f0);
+    interior.color.setHex(foto ? 0xffffff : 0xf4f7fa);
+    glassFill.color.setHex(foto ? 0xffffff : 0xe9f0f5);
+    rim.color.setHex(foto ? 0xffffff : 0xd7e3ee);
     if (!prefs.cinematic) renderer.toneMappingExposure = presets.exposure;
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
-    prefs.cableMode = ['standard', 'premium', 'hidden'].includes(value) ? value : 'standard';
+    prefs.cableMode = ['standard', 'premium', 'inspection', 'hidden'].includes(value) ? value : 'standard';
     cableSelect.value = prefs.cableMode;
     if (model) rebuildCables();
     dirty = true; notifyPrefs();
@@ -672,17 +711,30 @@ export function createViewer(container, options = {}) {
     if (model) rebuildCables();
     dirty = true; notifyPrefs();
   }
+  const PANEL_ROLES = new Set(['front-panel', 'front-filter', 'front-bracket',
+    'rear-mesh', 'rear-bracket', 'rear-panel', 'top-panel', 'top-mesh']);
+  const accessoryAllowed = o => {
+    const kind = o.userData.accessory;
+    if (kind === 'rear-panel') return prefs.accessories.rearPanel;
+    if (kind === 'filter') return prefs.accessories.filters;
+    if (kind === 'screw') return prefs.accessories.screws;
+    return true;
+  };
   function applyPanels() {
     const caseObj = parts.get('case');
     if (!caseObj || !layout) return;
     const halfDepth = layout.shell.depthMm / 2000;
     caseObj.traverse(o => {
-      if (['front-panel', 'front-filter', 'front-bracket', 'rear-mesh', 'rear-bracket', 'top-panel', 'top-mesh'].includes(o.name)) {
-        o.visible = prefs.panels; return;
+      const role = o.userData.panelRole ?? o.name;
+      if (PANEL_ROLES.has(role)) {
+        // Visibilidad final = paneles permitidos Y accesorio permitido:
+        // setPanels y setAccessories no se pisan entre sí.
+        o.visible = prefs.panels && accessoryAllowed(o); return;
       }
       // Caja GLB: paneles sin nombre propio; se detectan por envolvente
       // pegada al frontal/trasera, sin tocar ventiladores ni cristal.
-      if (!o.isMesh || o.name === 'glass' || o.name === 'psu-shroud') return;
+      if (!o.isMesh || o.name === 'glass' || o.name === 'psu-shroud' ||
+          o.userData.accessory) return;
       if (o.userData.panelCandidate === undefined) {
         const box = new THREE.Box3().setFromObject(o, true);
         o.userData.panelCandidate = !box.isEmpty() &&
@@ -690,6 +742,36 @@ export function createViewer(container, options = {}) {
       }
       if (o.userData.panelCandidate) o.visible = prefs.panels;
     });
+  }
+  function applyAccessories() {
+    const roots = [...parts.values(), ...(cablesObj ? [cablesObj] : [])];
+    for (const root of roots) root.traverse(o => {
+      if (!['rear-panel', 'filter', 'screw'].includes(o.userData.accessory)) return;
+      const role = o.userData.panelRole ?? o.name;
+      const base = PANEL_ROLES.has(role) ? prefs.panels
+        : role === 'glass' ? panelVisible() : true;
+      o.visible = base && accessoryAllowed(o);
+    });
+  }
+  function setAccessories(partial = {}) {
+    for (const k of ['powerOn', 'rearPanel', 'filters', 'screws'])
+      if (typeof partial[k] === 'boolean') prefs.accessories[k] = partial[k];
+    refreshDynamics();
+    applyPanels(); applyAccessories(); syncPanel();
+    dirty = true; notifyPrefs();
+    return { ...prefs.accessories };
+  }
+  function accessoryDiagnostics() {
+    const counts = {};
+    const roots = [...parts.values(), ...(cablesObj ? [cablesObj] : [])];
+    for (const root of roots) root.traverse(o => {
+      const kind = o.userData.accessory;
+      if (!kind || !o.isMesh) return;
+      counts[kind] ??= { found: 0, visible: 0 };
+      counts[kind].found++;
+      if (o.visible) counts[kind].visible++;
+    });
+    return { ...prefs.accessories, groups: counts };
   }
   function setPanels(value) {
     prefs.panels = Boolean(value); syncToggle('panels', !prefs.panels);
@@ -759,7 +841,9 @@ export function createViewer(container, options = {}) {
       drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       memory: { ...renderer.info.memory }, glbCache: glbCacheStats(),
       firstRenderMs, lastSubstitutionMs, renderCount,
-      wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted },
+      wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted,
+        routeDetails: cablesObj?.userData.routes ?? [] },
+      accessories: accessoryDiagnostics(),
       mode: rightsContext.mode, territory: rightsContext.territory,
       officialAssets: commercial ? Object.keys(official).length : null,
       parts: model ? Object.fromEntries(Object.entries(model.parts).map(([k, v]) => [k, v?.id ?? null])) : {},
@@ -779,12 +863,17 @@ export function createViewer(container, options = {}) {
     const token = ++cableToken;
     if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
     cablesObj = makeCables(layout, model, detailLevel(), {
-      mode: prefs.cableMode === 'hidden' ? 'standard' : prefs.cableMode,
-      connectionPoints: prefs.connectionPoints, renderedPorts,
+      // Inspección = premium + puntos de conexión visibles; oculto
+      // sigue construyendo el montaje estándar sin mostrarlo.
+      mode: prefs.cableMode === 'hidden' ? 'standard'
+        : prefs.cableMode === 'inspection' ? 'premium' : prefs.cableMode,
+      connectionPoints: prefs.connectionPoints || prefs.cableMode === 'inspection',
+      renderedPorts,
       cableStyle: { color: prefs.cableColor, combs: prefs.cableCombs,
         ties: prefs.cableTies }, isolateRouteId });
     cablesObj.visible = prefs.cableMode !== 'hidden';
     pc.add(cablesObj);
+    applyAccessories();
     // Terminal 16-pin GLB: sustituye al procedural solo si carga y la
     // ruta sigue vigente (sin carreras al cambiar piezas rápido).
     const gpu = model?.parts.gpu;
@@ -1153,7 +1242,12 @@ export function createViewer(container, options = {}) {
         }
         glbGroup.position.add(next.position);
         const portsBefore = JSON.stringify(renderedPorts[type] ?? null);
-        if (glbGroup.userData.ports) renderedPorts[type] = glbGroup.userData.ports;
+        // NS018: el cooler GLB aporta hosePortsMm (racores reales);
+        // sin ellos se borra el anclaje viejo en vez de conservarlo.
+        const rendered = type === 'cooler'
+          ? glbGroup.userData.hosePortsMm : glbGroup.userData.ports;
+        if (rendered) renderedPorts[type] = rendered;
+        else delete renderedPorts[type];
         delete glbRejections[type]; parts.set(type, glbGroup); pc.add(glbGroup);
         // Procedural -> GLB: recalcular cableado con los anclajes del
         // modelo realmente renderizado. En un cambio de LOD los
@@ -1162,7 +1256,8 @@ export function createViewer(container, options = {}) {
         if (JSON.stringify(renderedPorts[type] ?? null) !== portsBefore) rebuildCables();
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
-        refreshDynamics(); layoutParts(performance.now()); applyPanels(); dirty = true;
+        refreshDynamics(); layoutParts(performance.now());
+        applyPanels(); applyAccessories(); syncPanel(); dirty = true;
         if (type === 'case') updateSupport();
         lastSubstitutionMs = performance.now() - substitutionStart;
       });
@@ -1255,7 +1350,7 @@ export function createViewer(container, options = {}) {
       button.classList.toggle('missing', !model.parts[type]);
       button.setAttribute('aria-label', BUILDER3D_LABELS[type] + (model.parts[type] ? '' : ' (sin elegir)'));
     }
-    syncPsuShroud(); syncPanel(); applyPanels();
+    syncPsuShroud(); syncPanel(); applyPanels(); applyAccessories();
     // Cableado: se reconstruye si cambia cualquier pieza que conecta.
     if (!previous || layoutChanged || changed.length) {
       rebuildCables();
@@ -1324,15 +1419,34 @@ export function createViewer(container, options = {}) {
         && !(item.object.name === 'ghost' && item.object.userData.componentId === 'case'));
     return hit ? hit.object.userData.componentId : null;
   }
+  // Accesorio bajo el cursor (botones/puertos/tornillos/anclajes/
+  // soportes/filtros/fijaciones/racores/conectores): tooltip propio;
+  // el clic sigue seleccionando la pieza madre.
+  function raycastAccessory(event) {
+    const rect = stage.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      (event.clientX - rect.left) / rect.width * 2 - 1,
+      -(event.clientY - rect.top) / rect.height * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const roots = [...parts.values(), ...(cablesObj?.visible ? [cablesObj] : [])];
+    const hit = raycaster.intersectObjects(roots, true)
+      .find(item => item.object.visible && item.object.name !== 'glass' &&
+        item.object.name !== 'edge' && item.object.userData.accessoryLabel &&
+        (prefs.cableMode === 'inspection' ||
+         !['rear-panel', 'filter'].includes(item.object.userData.accessory)));
+    return hit ? hit.object.userData.accessoryLabel : null;
+  }
   let lastHover = 0;
   function hideTooltip() { tooltip.hidden = true; stage.style.cursor = ''; }
   function hover(event) {
     if (event.pointerType !== 'mouse') return;
     const now = performance.now(); if (now - lastHover < 70) return; lastHover = now;
-    const type = raycastPart(event);
-    if (!type) { hideTooltip(); return; }
+    const accessoryLabel = raycastAccessory(event);
+    const type = accessoryLabel ? null : raycastPart(event);
+    if (!accessoryLabel && !type) { hideTooltip(); return; }
     const rect = stage.getBoundingClientRect();
-    tooltip.textContent = BUILDER3D_LABELS[type] + (model?.parts[type] ? ': ' + model.parts[type].label : ' · sin elegir');
+    tooltip.textContent = accessoryLabel ??
+      (BUILDER3D_LABELS[type] + (model?.parts[type] ? ': ' + model.parts[type].label : ' · sin elegir'));
     tooltip.hidden = false;
     // Acotar al escenario: junto al borde derecho/abajo el tooltip se
     // cortaba (overflow hidden), justo donde suelen estar GPU y fuente.
@@ -1486,7 +1600,7 @@ export function createViewer(container, options = {}) {
       if (rotor.userData.rotorKey) rotorState.set(rotor.userData.rotorKey,
         { phase: rotor.rotation.z, currentRadS: next });
     }
-    if (prefs.rgb) {
+    if (prefs.rgb && prefs.accessories.powerOn) {
       const brightness = prefs.rgbBrightness ?? 1;
       const wave = prefs.rgbMode === 'breathing' && !reducedMotion
         ? .55 + .45 * Math.sin(now / 1400) : 1;
@@ -1504,7 +1618,10 @@ export function createViewer(container, options = {}) {
     }
     // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
-    const continuous = !reducedMotion && (rotors.length || prefs.rgb);
+    const spinning = rotors.some(r => Math.abs(r.userData.currentRadS ?? 0) > .05);
+    const continuous = !reducedMotion &&
+      ((rotors.length && prefs.accessories.powerOn) || spinning ||
+       (prefs.rgb && prefs.accessories.powerOn));
     const idleMs = softwareGL ? 80 : ['ultra', 'alta'].includes(effectiveQuality()) ? 16 : 32;
     const idleSpin = !dirty && !animating && now - lastRender < idleMs;
     if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
@@ -1586,6 +1703,7 @@ export function createViewer(container, options = {}) {
   syncToggle('connectionPoints', prefs.connectionPoints);
   syncToggle('panels', !prefs.panels);
   if (prefs.cinematic) setCinematic(true);
+  setAccessories(prefs.accessories);
   if (prefs.quality !== 'auto') setQuality(prefs.quality);
   viewButtons.perspective.classList.add('active');
   if (options.model) setModel(options.model, { animate: false });
@@ -1595,7 +1713,7 @@ export function createViewer(container, options = {}) {
     setModel, select, setView, resetView, setIsolated, setGlass, setLabels, setMeasures,
     setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
     setQuality, setCableMode, setCableStyle, setCableIsolation, setConnectionPoints,
-    setPanels, setCinematic, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
+    setPanels, setCinematic, setAccessories, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
     getState: () => ({
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
       contextLost, triangles: renderer.info.render.triangles,
@@ -1607,6 +1725,7 @@ export function createViewer(container, options = {}) {
       components: componentDiagnostics(), fans: fanDiagnostics(),
       glbCache: glbCacheStats(), glbRejections: { ...glbRejections }, glbPending: [...glbPending], lod: currentLod(),
       memory: { ...renderer.info.memory },
+      accessories: accessoryDiagnostics(),
       selected: selectedType,
       present: model ? [...model.present] : [],
       missing: model ? [...model.missing] : [],

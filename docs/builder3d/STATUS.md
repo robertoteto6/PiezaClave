@@ -700,3 +700,15 @@ sin ejecutar en esta auditoría:
   Cable Studio (color/peines/sujeción) + inspección/aislamiento.
 - Tests 94/94. Rama temporal; preview sin desplegar hasta
   autorización. Evidencia MUSE-STATUS §11.
+
+## NS018 (16/12/2026, rama temporal `ns018/studio-cable-engine`)
+
+NS017 desplegado en preview (merge `d3f0025`, PR #377, 94/94,
+build exacto exit 0, 190 GLB conservados). NS018 sin desplegar:
+mangueras AIO Vista/Max/Air en puertos reales (`hosePortsFor`,
+renderedPorts.cooler), Air sin caída procedural de caja, terminales
+con perfil/orientación auditada, rutas from/to, modo inspección,
+accesorios procedurales interactivos, español natural, foto.
+Tests 101/101. PCM-022 binarios no disponibles ni servibles
+(webDistribution=false); contrato en `NS018-PCM022-023.md`,
+evidencia en MUSE-STATUS §12. Codex sin cuota, sin esperar PCM-023.

@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, cablePlan, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts } from './adapter.js';
+import { fanPlacements, cablePlan, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts, hosePortsFor } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -145,7 +145,11 @@ const M = {
     }
     return materialCache.get('glowCyan');
   },
-  glowOrange: () => new THREE.MeshBasicMaterial({ color: 0x7a4a26 }), // LED de encendido tenue, no halo
+  glowOrange: () => {
+    const m = new THREE.MeshBasicMaterial({ color: 0x7a4a26 }); // LED de encendido tenue, no halo
+    m.userData.led = true; m.userData.ledOnColor = 0x7a4a26;
+    return m;
+  },
   pcb: () => mat(0xd8dde1, .78, .04, { map: pcbTexture(), envMapIntensity: .26 }),
   carbon: () => mat(0xa7b0ba, .62, .12, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00008, envMapIntensity: .34 }),
   copper: () => mat(0x8f5c33, .42, .8, { envMapIntensity: .52 }),
@@ -170,8 +174,10 @@ const M = {
   },
   // Cristal templado: reflejo sutil de estudio, sin tinte azul neón.
   glass: () => new THREE.MeshPhysicalMaterial({
-    color: 0xaebfcc, transparent: true, opacity: .05, roughness: .04, metalness: 0,
-    clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .44,
+    // NS018 P6: cristal menos oscuro (opacidad .032 y tinte claro);
+    // sin transmisión, que oscurece y cuesta un pase extra.
+    color: 0xd7e6ee, transparent: true, opacity: .032, roughness: .04, metalness: 0,
+    clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .3,
     side: THREE.FrontSide, depthWrite: false,
   }),
   cable: () => mat(0x22272e, .94, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
@@ -231,10 +237,29 @@ export function meshPanel(group, params, wMm, hMm, posMm, rot = [0, 0, 0], name 
   mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = name;
   group.add(mesh); return mesh;
 }
+/* Accesorios procedurales NS018 (propios, separables, sin duplicar
+ * activos PCM-022/190): botones, puertos, tornillos, anclajes,
+ * soportes, filtros, panel trasero, fijaciones y racores llevan
+ * nombre + userData.accessory para mostrar/ocultar e inspeccionar
+ * (hover) sin fusionarse con la pieza madre. panelRole conserva el
+ * rol histórico de panel para coordinar con setPanels del viewer. */
+export const ACCESSORY_LABELS = Object.freeze({
+  'rear-panel': 'Panel trasero', filter: 'Filtro de polvo',
+  screw: 'Tornillo', bracket: 'Soporte', anchor: 'Anclaje pasacables',
+  control: 'Botón de encendido', port: 'Puerto frontal',
+  fixing: 'Fijación de cable', 'hose-fitting': 'Racor AIO',
+  connector: 'Conector',
+});
+export function markAccessory(obj, kind, { name = kind, label = null, panelRole = null } = {}) {
+  obj.userData.accessory = kind;
+  obj.userData.accessoryLabel = label ?? ACCESSORY_LABELS[kind] ?? kind;
+  if (panelRole) obj.userData.panelRole = panelRole;
+  if (name) obj.name = name;
+  return obj;
+}
 // Tornillo con ranura: cabeza cilíndrica + cruz oscura simplificada.
 function screw(group, posMm, rot = [0, 0, Math.PI / 2], rMm = 3.6) {
-  cyl(group, rMm, 3.4, posMm, M.nickel(), rot, 14);
-  return group;
+  return markAccessory(cyl(group, rMm, 3.4, posMm, M.nickel(), rot, 14), 'screw');
 }
 // Pila de aletas finas orientada según eje ('z' apila en z, 'y' en y, 'x' en x).
 function finStack(group, sizeMm, posMm, count, axis = 'z', material = M.silver()) {
@@ -383,6 +408,8 @@ function makeCase(params, L, model, detail) {
   box(top, [W * .72, 14, D * .23], [0, H - 7, D * .385], shell());
   const topMesh = meshPanel(g, params, W * .72, D * .66, [0, H + 1, -D * .06], [-Math.PI / 2, 0, 0], 'top-mesh');
   const topStrip = box(g, [W * .78, 3, 10], [0, H + 1, D * .28], M.brushedDark(), 'top-mesh');
+  markAccessory(topMesh, 'filter', { name: 'top-mesh', label: 'Filtro superior', panelRole: 'top-mesh' });
+  markAccessory(topStrip, 'filter', { name: 'top-mesh', label: 'Filtro superior', panelRole: 'top-mesh' });
   explodeWith([0, .14, 0], top, topMesh, topStrip);
   box(g, [W, 18, D], [0, 9, 0], shell());
   // Frontal: marco + malla (mesh si el nombre lo declara; si no, malla
@@ -402,32 +429,36 @@ function makeCase(params, L, model, detail) {
   const frontFans = placementsFor(model, L, 'case-front');
   const filter = box(g, [W - 34, H - 48, 1.5], [0, H / 2, D / 2 - 21],
     new THREE.MeshStandardMaterial({ color: shellColor(params), transparent: true, opacity: .15,
-      roughness: .92, metalness: 0, depthWrite: false, side: THREE.DoubleSide }), 'front-filter');
+      roughness: .92, metalness: 0, depthWrite: false, side: THREE.DoubleSide }), 'filter');
   filter.castShadow = false; filter.raycast = () => {};
+  markAccessory(filter, 'filter', { panelRole: 'front-filter' });
   const filterFrame = [
-    box(g, [W - 30, 5, 3], [0, H - 24, D / 2 - 21], M.brushedDark(), 'front-filter'),
-    box(g, [W - 30, 5, 3], [0, 24, D / 2 - 21], M.brushedDark(), 'front-filter'),
+    box(g, [W - 30, 5, 3], [0, H - 24, D / 2 - 21], M.brushedDark(), 'filter'),
+    box(g, [W - 30, 5, 3], [0, 24, D / 2 - 21], M.brushedDark(), 'filter'),
   ];
+  filterFrame.forEach(o => markAccessory(o, 'filter', { panelRole: 'front-filter' }));
   explodeWith([0, 0, .11], filter, ...filterFrame);
   const bracket = [];
   for (const sx of [-1, 1])
-    bracket.push(box(g, [7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 26], M.brushedDark(), 'front-bracket'));
+    bracket.push(markAccessory(box(g, [7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 26], M.brushedDark()),
+      'bracket', { label: 'Soporte frontal', panelRole: 'front-bracket' }));
   for (const fan of frontFans) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     const sc = cyl(g, 3.2, 4, [sx * 52, fan.centerMm[1] + sy * 52, D / 2 - 24.5],
       M.nickel(), [Math.PI / 2, 0, 0], 12);
-    sc.name = 'front-bracket'; bracket.push(sc);
+    markAccessory(sc, 'screw', { panelRole: 'front-bracket' }); bracket.push(sc);
   }
   explodeWith([0, 0, .06], ...bracket);
   const rearFan = placementsFor(model, L, 'case-rear')[0];
   if (rearFan) {
     const rearBracket = [];
     for (const sx of [-1, 1])
-      rearBracket.push(box(g, [6, rearFan.sizeMm[1] + 8, 2.5],
-        [rearFan.centerMm[0] + sx * 52, rearFan.centerMm[1], -D / 2 + 19], M.brushedDark(), 'rear-bracket'));
+      rearBracket.push(markAccessory(box(g, [6, rearFan.sizeMm[1] + 8, 2.5],
+        [rearFan.centerMm[0] + sx * 52, rearFan.centerMm[1], -D / 2 + 19], M.brushedDark()),
+        'bracket', { label: 'Soporte trasero', panelRole: 'rear-bracket' }));
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       const sc = cyl(g, 3.2, 4, [rearFan.centerMm[0] + sx * 52,
         rearFan.centerMm[1] + sy * 52, -D / 2 + 21], M.nickel(), [Math.PI / 2, 0, 0], 12);
-      sc.name = 'rear-bracket'; rearBracket.push(sc);
+      markAccessory(sc, 'screw', { panelRole: 'rear-bracket' }); rearBracket.push(sc);
     }
     explodeWith([0, 0, -.06], ...rearBracket);
   }
@@ -461,22 +492,24 @@ function makeCase(params, L, model, detail) {
         .filter(([u, v]) => v - u > 1));
     }
     for (const [a, b] of spans)
-      box(g, [b - a, y1 - y0, 12], [(a + b) / 2, ym, -D / 2 + 6], shell(), '', true);
+      markAccessory(box(g, [b - a, y1 - y0, 12], [(a + b) / 2, ym, -D / 2 + 6], shell(), '', true),
+        'rear-panel', { panelRole: 'rear-panel' });
   }
-  meshPanel(g, params, fanHole.x1 - fanHole.x0, fanHole.y1 - fanHole.y0,
-    [(fanHole.x0 + fanHole.x1) / 2, (fanHole.y0 + fanHole.y1) / 2, -D / 2 + 6], [0, Math.PI, 0], 'rear-mesh');
+  markAccessory(meshPanel(g, params, fanHole.x1 - fanHole.x0, fanHole.y1 - fanHole.y0,
+    [(fanHole.x0 + fanHole.x1) / 2, (fanHole.y0 + fanHole.y1) / 2, -D / 2 + 6], [0, Math.PI, 0]),
+    'rear-panel', { label: 'Rejilla trasera', panelRole: 'rear-mesh' });
   for (let i = 0; i < 7; i++) {
     const y = L.gpuSlotYMm + 34 - i * 21;
-    box(g, [104, 15, 4], [-8, y, -D / 2 + 6], M.brushedDark(), 'rear-mesh');
-    box(g, [88, 5, 5], [-8, y, -D / 2 + 6], M.black(), 'rear-mesh');
+    markAccessory(box(g, [104, 15, 4], [-8, y, -D / 2 + 6], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
+    markAccessory(box(g, [88, 5, 5], [-8, y, -D / 2 + 6], M.black()), 'rear-panel', { panelRole: 'rear-mesh' });
   }
   if (psuRear) {
     const pw = psuRear.x1 - psuRear.x0, ph = psuRear.y1 - psuRear.y0;
     const px = (psuRear.x0 + psuRear.x1) / 2, py = (psuRear.y0 + psuRear.y1) / 2;
-    box(g, [pw, 6, 6], [px, psuRear.y1 - 3, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
-    box(g, [pw, 6, 6], [px, psuRear.y0 + 3, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
-    box(g, [6, ph, 6], [psuRear.x0 + 3, py, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
-    box(g, [6, ph, 6], [psuRear.x1 - 3, py, -D / 2 + 3], M.brushedDark(), 'rear-mesh');
+    markAccessory(box(g, [pw, 6, 6], [px, psuRear.y1 - 3, -D / 2 + 3], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
+    markAccessory(box(g, [pw, 6, 6], [px, psuRear.y0 + 3, -D / 2 + 3], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
+    markAccessory(box(g, [6, ph, 6], [psuRear.x0 + 3, py, -D / 2 + 3], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
+    markAccessory(box(g, [6, ph, 6], [psuRear.x1 - 3, py, -D / 2 + 3], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
   }
   // Marco + cristal templado con borde serigrafiado y tornillos.
   const glassParts = [
@@ -494,7 +527,7 @@ function makeCase(params, L, model, detail) {
     for (const t of [-1, 1]) {
       const sc = cyl(g, 6, 8, [-W / 2 + 1, H / 2 + s * H * .42, t * D * .42],
         M.silver(), [0, 0, Math.PI / 2], 16);
-      sc.name = 'glass';
+      markAccessory(sc, 'screw', { label: 'Tornillo del cristal', panelRole: 'glass' });
       glassParts.push(sc);
     }
   }
@@ -525,23 +558,32 @@ function makeCase(params, L, model, detail) {
     cyl(g, 11, 8, [x, -15, z], M.black(), [0, 0, 0], 18);
   }
   // E/S frontal superior genérica: encendido, USB-A, USB-C, audio.
-  const controls = new THREE.Group(); g.add(controls); explodeWith([0, .14, 0], controls);
+  const controls = new THREE.Group(); controls.name = 'controls';
+  g.add(controls); explodeWith([0, .14, 0], controls);
   const btn = new THREE.Mesh(sharedGeo('btn', () => new THREE.TorusGeometry(.011, .0022, 6, 24)), M.glowOrange());
-  btn.rotation.x = Math.PI / 2; btn.position.set(mm(-W * .32), mm(H + 2), mm(D * .4)); btn.raycast = () => {}; controls.add(btn);
-  cyl(controls, 7, 5, [-W * .32, H + 1, D * .4], M.black(), [0, 0, 0], 18);
-  for (let i = 0; i < 2; i++) box(controls, [17, 6, 9], [-W * .12 + i * 34, H + 1, D * .4], M.black(), '', true);
-  box(controls, [12, 5, 7], [W * .14, H + 1, D * .4], M.black(), '', true);
-  cyl(controls, 4.5, 5, [W * .3, H + 1, D * .4], M.black(), [0, 0, 0], 14);
+  btn.rotation.x = Math.PI / 2; btn.position.set(mm(-W * .32), mm(H + 2), mm(D * .4));
+  btn.userData.led = true; markAccessory(btn, 'control', { label: 'LED de encendido' });
+  controls.add(btn);
+  markAccessory(cyl(controls, 7, 5, [-W * .32, H + 1, D * .4], M.black(), [0, 0, 0], 18), 'control');
+  for (let i = 0; i < 2; i++)
+    markAccessory(box(controls, [17, 6, 9], [-W * .12 + i * 34, H + 1, D * .4], M.black(), '', true),
+      'port', { label: 'Puerto USB-A frontal' });
+  markAccessory(box(controls, [12, 5, 7], [W * .14, H + 1, D * .4], M.black(), '', true),
+    'port', { label: 'Puerto USB-C frontal' });
+  markAccessory(cyl(controls, 4.5, 5, [W * .3, H + 1, D * .4], M.black(), [0, 0, 0], 14),
+    'port', { label: 'Jack de audio frontal' });
   // Pasacables con goma en el canal junto al borde frontal de la
   // placa: mismas posiciones que usan las rutas de cableado.
   for (const gr of cableGrommets(model, L)) {
+    const anchorParts = [];
     // Marco con hendidura real: dos labios de goma dejan pasar el mazo.
-    box(g, [8, 64, 5], [gr.xMm, gr.yMm, gr.zMm - 14.5], M.black(), 'grommet');
-    box(g, [8, 64, 5], [gr.xMm, gr.yMm, gr.zMm + 14.5], M.black(), 'grommet');
-    box(g, [8, 6, 34], [gr.xMm, gr.yMm + 29, gr.zMm], M.black(), 'grommet');
-    box(g, [8, 6, 34], [gr.xMm, gr.yMm - 29, gr.zMm], M.black(), 'grommet');
-    box(g, [6, 52, 3], [gr.xMm - 2, gr.yMm, gr.zMm - 5], M.plastic(), 'grommet');
-    box(g, [6, 52, 3], [gr.xMm - 2, gr.yMm, gr.zMm + 5], M.plastic(), 'grommet');
+    anchorParts.push(box(g, [8, 64, 5], [gr.xMm, gr.yMm, gr.zMm - 14.5], M.black()));
+    anchorParts.push(box(g, [8, 64, 5], [gr.xMm, gr.yMm, gr.zMm + 14.5], M.black()));
+    anchorParts.push(box(g, [8, 6, 34], [gr.xMm, gr.yMm + 29, gr.zMm], M.black()));
+    anchorParts.push(box(g, [8, 6, 34], [gr.xMm, gr.yMm - 29, gr.zMm], M.black()));
+    anchorParts.push(box(g, [6, 52, 3], [gr.xMm - 2, gr.yMm, gr.zMm - 5], M.plastic()));
+    anchorParts.push(box(g, [6, 52, 3], [gr.xMm - 2, gr.yMm, gr.zMm + 5], M.plastic()));
+    anchorParts.forEach(o => markAccessory(o, 'anchor', { panelRole: 'grommet' }));
   }
   // Ventiladores genéricos (no documentados): frontales + trasero, en las
   // posiciones con holgura de fanPlacements (sin tocar tapa, cubrefuente,
@@ -822,6 +864,21 @@ function makeRam(params, L, model, detail) {
   return tag(g, params, [L.boardFaceXMm - height, L.cpu.yMm + 86, L.ramSlotsZMmm + 26]);
 }
 
+/* Racor procedural separable centrado en el puerto real: collar +
+ * tuerca orientados según la tangente de salida del puerto. */
+function hoseFitting(group, posMm, dirMm, label) {
+  const holder = new THREE.Group();
+  holder.position.set(...posMm.map(mm));
+  holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(...dirMm).normalize());
+  group.add(holder);
+  const collar = cyl(holder, 7.5, 17, [0, -4, 0], M.brushedDark(), [0, 0, 0], 14);
+  const nut = cyl(holder, 8.4, 4, [0, 3, 0], M.nickel(), [0, 0, 0], 6);
+  markAccessory(holder, 'hose-fitting', { label });
+  collar.userData.accessory = 'hose-fitting'; collar.userData.accessoryLabel = label;
+  nut.userData.accessory = 'hose-fitting'; nut.userData.accessoryLabel = label;
+  return holder;
+}
 function makeCooler(params, L, model, detail) {
   const g = new THREE.Group(); const { xMm: bx, yMm: cy, zMm: cz } = L.cpu;
   const rgb = params.traits?.includes('rgb');
@@ -844,6 +901,9 @@ function makeCooler(params, L, model, detail) {
       ring.raycast = () => {}; g.add(ring);
       cyl(g, 13, 4, [bx - 65, cy, cz], M.black(), [0, 0, Math.PI / 2], 24);
     }
+    // Racores de la bomba en los puertos de hosePortsFor (+Z).
+    for (const port of hosePortsFor(model, L)?.pump ?? [])
+      hoseFitting(g, port, [0, 0, 1], 'Racor de la bomba');
     let radCenter;
     const radiator = (center, horizontal) => {
       // Núcleo aleteado + tanques laterales + tornillos de ventilador.
@@ -855,12 +915,13 @@ function makeCooler(params, L, model, detail) {
         for (const s of [-1, 1]) {
           box(g, [width, thick + 6, 20], [center[0], center[1], center[2] + s * (len / 2 - 10)], M.black(), '', true);
           box(g, [width * .92, 5, 10], [center[0], center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)], M.brushedDark());
-          for (const sx of [-1, 1]) cyl(g, 3, 6,
+          for (const sx of [-1, 1]) markAccessory(cyl(g, 3, 6,
             [center[0] + sx * width * .38, center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)],
-            M.nickel(), [0, 0, 0], 10);
+            M.nickel(), [0, 0, 0], 10), 'screw', { label: 'Tornillo de ventilador del radiador' });
         }
-        for (const sx of [-1, 1]) cyl(g, 6, 18,
-          [center[0] + sx * width * .28, center[1], center[2] - len / 2 - 4], M.brushedDark(), [Math.PI / 2, 0, 0], 14);
+        // Racores del tanque trasero: mismas posiciones que hosePortsFor.
+        for (const port of hosePortsFor(model, L)?.radiator ?? [])
+          hoseFitting(g, port, [0, -1, 0], 'Racor del radiador');
       } else {
         box(g, [width, len, thick], center, M.dark(), '', true);
         finStack(g, [width * .9, len * .92, thick * .72], [center[0], center[1], center[2] - thick * .16],
@@ -868,12 +929,13 @@ function makeCooler(params, L, model, detail) {
         for (const s of [-1, 1]) {
           box(g, [width, 20, thick + 6], [center[0], center[1] + s * (len / 2 - 10), center[2]], M.black(), '', true);
           box(g, [10, len * .92, 5], [center[0] + s * (width / 2 - 8), center[1], center[2] + thick / 2 + 3], M.brushedDark());
-          for (const sy of [-1, 1]) cyl(g, 3, 6,
+          for (const sy of [-1, 1]) markAccessory(cyl(g, 3, 6,
             [center[0] + s * (width / 2 - 8), center[1] + sy * len * .38, center[2] + thick / 2 + 3],
-            M.nickel(), [Math.PI / 2, 0, 0], 10);
+            M.nickel(), [Math.PI / 2, 0, 0], 10), 'screw', { label: 'Tornillo de ventilador del radiador' });
         }
-        for (const sx of [-1, 1]) cyl(g, 6, 18,
-          [center[0] + sx * width * .28, center[1] + len / 2 + 4, center[2]], M.brushedDark(), [0, 0, 0], 14);
+        // Racores del tanque superior: mismas posiciones que hosePortsFor.
+        for (const port of hosePortsFor(model, L)?.radiator ?? [])
+          hoseFitting(g, port, [0, 0, -1], 'Racor del radiador');
       }
     };
     // Radiador y ventiladores en la posición con holgura calculada:
@@ -1046,8 +1108,9 @@ function makeStorage(params, L, model, detail) {
  * calls de ~1700 a decenas sin cambiar la geometría visible. Se excluyen
  * rotores (animados), cristal/fantasmas (transparencia), objetos con
  * explodeDir (se mueven en la explosionada) e InstancedMesh. */
-const MERGE_EXCLUDE = new Set(['glass', 'ghost', 'psu-shroud', 'front-panel', 'front-filter',
-  'front-bracket', 'rear-bracket', 'rear-mesh', 'top-panel', 'top-mesh', 'grommet',
+const MERGE_EXCLUDE = new Set(['glass', 'ghost', 'psu-shroud', 'front-panel', 'filter',
+  'bracket', 'screw', 'rear-panel', 'top-panel', 'top-mesh', 'anchor', 'control',
+  'port', 'fixing', 'hose-fitting', 'connector',
   'gpu-terminal-16pin-procedural', 'gpu-terminal-procedural', 'connection-point']);
 function materialSignature(m) {
   return [m.type, m.color?.getHexString?.() ?? '', m.roughness, m.metalness,
@@ -1079,15 +1142,24 @@ export function mergeStatic(group) {
   const buckets = new Map(), lines = [], eligible = [];
   group.traverse(o => {
     let node = o, blocked = false, anchor = group, mergeName = '';
+    let accessory = null, accessoryLabel = null, panelRole = null;
     while (node && node !== group) {
       if (node.name === 'rotor') { blocked = true; break; }
       if (!mergeName && MERGE_EXCLUDE.has(node.name)) mergeName = node.name;
+      if (!accessory && node.userData.accessory) {
+        accessory = node.userData.accessory;
+        accessoryLabel = node.userData.accessoryLabel ?? null;
+      }
+      if (!panelRole && node.userData.panelRole) panelRole = node.userData.panelRole;
       if (node.userData.explodeDir && anchor === group) anchor = node;
       node = node.parent;
     }
     if (blocked) return;
     o.userData.mergeAnchor = anchor;
     o.userData.mergeName = mergeName;
+    o.userData.mergeAccessory = accessory;
+    o.userData.mergeAccessoryLabel = accessoryLabel;
+    o.userData.mergePanelRole = panelRole;
     if (o.isLineSegments && o.name === 'edge') { lines.push(o); return; }
     if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return;
     const material = o.material;
@@ -1095,9 +1167,14 @@ export function mergeStatic(group) {
     eligible.push(o);
   });
   for (const mesh of eligible) {
-    const key = mesh.userData.mergeAnchor.uuid + '|' + mesh.userData.mergeName + '|' + materialSignature(mesh.material) + '|' + mesh.castShadow + '|' +
+    const key = mesh.userData.mergeAnchor.uuid + '|' + mesh.userData.mergeName + '|' +
+      (mesh.userData.mergeAccessory ?? '') + '|' + (mesh.userData.mergeAccessoryLabel ?? '') + '|' +
+      (mesh.userData.mergePanelRole ?? '') + '|' +
+      materialSignature(mesh.material) + '|' + mesh.castShadow + '|' +
       mesh.receiveShadow + '|' + mesh.renderOrder;
-    if (!buckets.has(key)) buckets.set(key, { material: mesh.material, meshes: [], anchor: mesh.userData.mergeAnchor, mergeName: mesh.userData.mergeName });
+    if (!buckets.has(key)) buckets.set(key, { material: mesh.material, meshes: [], anchor: mesh.userData.mergeAnchor, mergeName: mesh.userData.mergeName,
+      accessory: mesh.userData.mergeAccessory, accessoryLabel: mesh.userData.mergeAccessoryLabel,
+      panelRole: mesh.userData.mergePanelRole });
     buckets.get(key).meshes.push(mesh);
   }
   const mergeGeometries = (meshes, anchor = group) => {
@@ -1148,7 +1225,7 @@ export function mergeStatic(group) {
     geometry.computeBoundingSphere();
     return geometry;
   };
-  for (const { material, meshes, anchor, mergeName } of buckets.values()) {
+  for (const { material, meshes, anchor, mergeName, accessory, accessoryLabel, panelRole } of buckets.values()) {
     if (meshes.length < 2) continue;
     // Material clonado por cubeta/pieza: el resaltado sigue siendo por
     // componente aunque dos piezas compartan firma PBR.
@@ -1160,6 +1237,12 @@ export function mergeStatic(group) {
     merged.renderOrder = meshes[0].renderOrder;
     merged.userData.componentId = group.userData.id;
     if (mergeName) merged.name = mergeName;
+    if (accessory) {
+      merged.userData.accessory = accessory;
+      merged.userData.accessoryLabel = accessoryLabel ?? ACCESSORY_LABELS[accessory] ?? accessory;
+      if (!merged.name) merged.name = accessory;
+    }
+    if (panelRole) merged.userData.panelRole = panelRole;
     anchor.add(merged);
     for (const mesh of meshes) {
       mesh.removeFromParent();
@@ -1206,9 +1289,10 @@ function batchHardware(root) {
   root.updateMatrixWorld(true);
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || o.name || o.children.length || o.userData.explodeDir ||
+        o.userData.accessory ||
         o.material.transparent || o.material.userData.rgb || o.geometry.userData.shared) return;
     for (let p = o.parent; p && p !== root; p = p.parent)
-      if (p.name || p.userData.explodeDir) return;
+      if (p.name || p.userData.explodeDir || p.userData.accessory) return;
     const g = o.geometry, m = o.material, p = g.parameters;
     const cube = g.type === 'BoxGeometry';
     if (!cube && (g.type !== 'CylinderGeometry' || p.radiusTop !== p.radiusBottom || p.openEnded)) return;
@@ -1349,7 +1433,7 @@ function tubePoints(group, pointsMm, rMm, material, detail, route = null) {
 }
 // Conector insertado: carcasa, pestillo y alivio de tensión escalonado
 // en la dirección de salida del cable.
-function connectorMesh(group, conn, routeRadiusMm) {
+function connectorMesh(group, conn, routeRadiusMm, route = null) {
   const [x, y, z] = conn.posMm, size = conn.sizeMm;
   const holder = new THREE.Group();
   holder.name = conn.name ?? '';
@@ -1372,6 +1456,18 @@ function connectorMesh(group, conn, routeRadiusMm) {
     const ring = cyl(holder, r, 5.5, pos, i % 2 ? M.dark() : M.plastic(), [0, 0, 0], 14);
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   }
+  // Terminal separable e inspeccionable; perfil detallado si existe
+  // (route.terminalProfile), genérico honesto si no.
+  const label = route?.terminalProfile
+    ? route.terminalProfile.title + ' · ' + route.to
+    : 'Conector · ' + (route?.to ?? route?.label ?? '');
+  markAccessory(holder, 'connector', { name: conn.name ?? 'connector', label });
+  holder.traverse(o => {
+    if (o !== holder && o.isMesh) {
+      o.userData.accessory = 'connector'; o.userData.accessoryLabel = label;
+    }
+  });
+  return holder;
 }
 // Apoyo: clip atornillado a la bandeja, brida de velcro o peine.
 function supportMesh(group, support, route, trayXMm = 104) {
@@ -1395,6 +1491,9 @@ function supportMesh(group, support, route, trayXMm = 104) {
   holder.position.set(...pos.map(mm));
   holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
   group.add(holder);
+  markAccessory(holder, 'fixing', {
+    label: support.kind === 'comb' ? 'Peine de cable'
+      : support.kind === 'velcro' ? 'Brida de velcro' : 'Clip de cable' });
   if (support.kind === 'comb') {
     // Peine bajo: banda cerrada alrededor del mazo + dientes cortos
     // internos; nada de aspas/estrella sobresaliendo del cable.
@@ -1439,6 +1538,14 @@ function supportMesh(group, support, route, trayXMm = 104) {
 }
 export const CABLE_COLORS = Object.freeze({ negro: 0x22272e, blanco: 0xe8e4da,
   rojo: 0x8e2323, azul: 0x1d4e89, naranja: 0xb85c1e, morado: 0x4b2a6b });
+function addConnectionMarker(group, posMm) {
+  const marker = new THREE.Mesh(new THREE.SphereGeometry(.007, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xd98a4a, depthTest: false, transparent: true, opacity: .9 }));
+  marker.position.set(...posMm.map(mm));
+  marker.name = 'connection-point'; marker.renderOrder = 18; marker.raycast = () => {};
+  group.add(marker);
+  return marker;
+}
 export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false, renderedPorts = null, cableStyle = {}, isolateRouteId = null } = {}) {
   materialCache = new Map();
   const g = new THREE.Group();
@@ -1455,22 +1562,27 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
         ['braided-sleeved', 'sleeved'].includes(route.style))
       styleMat.color.setHex(CABLE_COLORS[cableStyle.color]);
     tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail, route);
-    for (const [x, y, z] of route.fittings ?? []) {
-      cyl(g, 7.5, 17, [x + 6, y, z], M.brushedDark(), [0, 0, Math.PI / 2], 14);
-      cyl(g, 8, 3, [x, y, z], M.nickel(), [0, 0, Math.PI / 2], 14);
-    }
+    // Racores de manguera centrados en el puerto real y orientados
+    // con la tangente de la ruta (antes desplazados +6 en X).
+    (route.fittings ?? []).forEach((fit, fi) => {
+      const pts = route.pointsMm;
+      const near = fi === 0 ? pts[Math.min(3, pts.length - 1)] : pts[Math.max(0, pts.length - 4)];
+      const dir = fi === 0
+        ? [fit[0] - near[0], fit[1] - near[1], fit[2] - near[2]]
+        : [near[0] - fit[0], near[1] - fit[1], near[2] - fit[2]];
+      // Con cooler procedural el racor ya lo dibuja makeCooler en el
+      // mismo puerto (duplicarlo exacto parpadea); con GLB el collar
+      // marca el anclaje renderizado real.
+      if (route.hosePortsSource === 'glb')
+        hoseFitting(g, fit, dir, fi === 0 ? 'Racor de la bomba' : 'Racor del radiador');
+      if (connectionPoints) addConnectionMarker(g, fit);
+    });
     for (const conn of route.connectors) {
       if (detail === 'baja') {
         const holder = new THREE.Group(); holder.name = conn.name ?? ''; g.add(holder);
         box(holder, conn.sizeMm, conn.posMm, M.plastic());
-      } else connectorMesh(g, conn, route.radiusMm);
-      if (connectionPoints) {
-        const marker = new THREE.Mesh(new THREE.SphereGeometry(.007, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0xd98a4a, depthTest: false, transparent: true, opacity: .9 }));
-        marker.position.set(...conn.posMm.map(mm));
-        marker.name = 'connection-point'; marker.renderOrder = 18; marker.raycast = () => {};
-        g.add(marker);
-      }
+      } else connectorMesh(g, conn, route.radiusMm, route);
+      if (connectionPoints) addConnectionMarker(g, conn.posMm);
     }
     if (detail !== 'baja') for (const support of route.supports) {
       if (support.kind === 'comb' && cableStyle.combs === false) continue;
@@ -1481,10 +1593,16 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
       if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route, layout.trayXMm);
     }
   }
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, label: r.label, style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape, minBendMm: r.minBendMm, supports: r.supports?.length ?? 0 }))};
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, label: r.label, from: r.from, to: r.to,
+      style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape,
+      minBendMm: r.minBendMm, supports: r.supports?.length ?? 0,
+      terminalProfile: r.terminalProfile ?? null,
+      hosePortsSource: r.hosePortsSource ?? null }))};
   batchHardware(g);
-  // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   mergeStatic(g);
-  g.traverse(o => { o.raycast = () => {}; });
+  // No interactivo: un clic sobre un cable no debe seleccionar la
+  // fuente. Los accesorios separables (conectores, racores,
+  // fijaciones) sí conservan raycast para inspección por hover.
+  g.traverse(o => { if (!o.userData.accessory) o.raycast = () => {}; });
   return g;
 }

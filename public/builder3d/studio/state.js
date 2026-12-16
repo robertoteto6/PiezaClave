@@ -24,6 +24,7 @@ export const DEFAULT_PREFS = Object.freeze({
   rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1,
   rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
   cableMode: 'standard', cableColor: 'negro', cableCombs: true,
+  powerOn: true, rearPanel: true, filters: true, screws: true,
   cableTies: 'velcro', exploded: 0, workspace: 'montaje',
   autoRotate: false, connectionPoints: false, panelsOff: false,
   cinematic: false, fanProfile: 'equilibrado', fanFlow: false,
@@ -32,7 +33,7 @@ export const DEFAULT_PREFS = Object.freeze({
 const ENUMS = {
   quality: ['auto', 'ultra', 'alta', 'media', 'baja'],
   rgbMode: ['rainbow', 'static', 'breathing'],
-  cableMode: ['standard', 'premium', 'hidden'],
+  cableMode: ['standard', 'premium', 'hidden', 'inspection'],
   cableColor: ['negro', 'blanco', 'rojo', 'azul', 'naranja', 'morado'],
   cableTies: ['velcro', 'brida', 'ninguna'],
   workspace: WORKSPACES.map(w => w.id),
@@ -41,7 +42,8 @@ const ENUMS = {
   lighting: ['neutra', 'calida', 'fria', 'foto'],
 };
 const BOOLS = ['glass', 'labels', 'measures', 'rgb', 'autoRotate',
-  'connectionPoints', 'panelsOff', 'cinematic', 'fanFlow', 'cableCombs'];
+  'connectionPoints', 'panelsOff', 'cinematic', 'fanFlow', 'cableCombs',
+  'powerOn', 'rearPanel', 'filters', 'screws'];
 const clamp01 = (v, d) => Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d;
 export function normalizePrefs(prefs, base = DEFAULT_PREFS) {
   const src = prefs && typeof prefs === 'object' && !Array.isArray(prefs) ? prefs : {};
@@ -284,7 +286,8 @@ export function completeness(selection) {
 export const STUDIO_PRESETS_KEY = 'piezaclave-studio-presets-v1';
 export const AESTHETIC_PREF_KEYS = ['rgb', 'rgbMode', 'rgbColor',
   'rgbBrightness', 'rgbZones', 'glass', 'labels', 'cableMode',
-  'fanProfile', 'fanFlow', 'backdrop', 'lighting', 'autoRotate'];
+  'fanProfile', 'fanFlow', 'backdrop', 'lighting', 'autoRotate',
+  'powerOn', 'rearPanel', 'filters', 'screws'];
 const readPresets = storage => {
   try {
     const data = JSON.parse(storage?.getItem(STUDIO_PRESETS_KEY) ?? '[]');

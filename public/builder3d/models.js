@@ -9,8 +9,8 @@
 // adjudicada a un modelo sin productReviewed.
 import * as THREE from './vendor-three.module.min.js';
 import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
-import { gpuPowerPorts, fanPlacements, CABLE_SPECS } from './adapter.js';
-import { disposeObject, wordmark, mergeStatic, meshPanel } from './components.js';
+import { gpuPowerPorts, fanPlacements, CABLE_SPECS, CONNECTOR_ASSET_BY_SPEC } from './adapter.js';
+import { disposeObject, wordmark, mergeStatic, meshPanel, markAccessory } from './components.js';
 import { ownGlbRights, assertAssetUsable, deploymentGate } from './rights.js';
 
 export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
@@ -1505,10 +1505,51 @@ export function validateConnectorProfile(assetId) {
   return { ok, assetId, spec: profile.spec, profile,
     reason: ok ? null : 'spec-mismatch:' + profile.spec };
 }
-export const CONNECTOR_ASSET_BY_SPEC = Object.freeze({
-  atx24: 'pro_atx24', eps: 'pro_eps', pcie8: 'pro_pcie', gpu16: 'pro_gpu16',
-  'sata-power': 'pro_satap', 'sata-data': 'pro_satad', pwm: 'pro_pwm',
-  argb: 'pro_argb', rgb: 'pro_rgb', usb2: 'pro_usb', audio: 'pro_audio' });
+// Fuente única en adapter.js (rutas/terminalProfile); se reexporta
+// para no duplicar el mapa spec -> perfil detallado.
+export { CONNECTOR_ASSET_BY_SPEC };
+/* Auditoría de orientación de conectores NS018: lista los registros
+ * GLB de categoría cable sin eje/orientación suficiente en el
+ * registro JS, sin inventar ejes. Los 11 perfiles PCM-017 LOD0
+ * tienen eje +Z en CONNECTOR_PROFILES; el terminal heredado y las
+ * variantes __lod1 no llevan eje directo en JS (su orientación solo
+ * consta en los anchors del binario, que tryLoadGlbConnector valida
+ * al cargar: plug +Z / exit -Z). PCM-022 contó 36 anchors heredados
+ * dentro de los GLB; desde el registro JS solo son enumerables estos
+ * registros, y la auditoría lo declara en vez de fabricar el resto.
+ * Con `records` (metadata cargada: [{id|assetId, axis|orientation|
+ * dir|connectors:[{kind,axis,...}]}]) audita esos conectores. */
+export function auditConnectorOrientation(records = null) {
+  const axisOf = r => r?.axis ?? r?.orientation ?? r?.dirMm ?? r?.dir ?? null;
+  if (Array.isArray(records)) {
+    const missing = [];
+    for (const record of records) {
+      const id = record?.assetId ?? record?.id ?? null;
+      const connectors = Array.isArray(record?.connectors) ? record.connectors : [record];
+      for (const conn of connectors) {
+        if (!axisOf(conn) && !axisOf(record))
+          missing.push({ assetId: id, connector: conn?.kind ?? conn?.name ?? null,
+            reason: 'sin eje/orientación en metadata' });
+      }
+    }
+    return { source: 'metadata', total: records.length, missing,
+      missingCount: missing.length };
+  }
+  const cables = Object.values(GLB_ASSETS).filter(a => a.category === 'cable');
+  const missing = cables
+    .filter(a => !CONNECTOR_PROFILES[a.id])
+    .map(a => ({ assetId: a.id, version: a.version, category: a.category,
+      reason: a.id.endsWith('__lod1')
+        ? 'variante LOD1 sin eje directo en registro JS (perfil LOD0 con eje +Z)'
+        : 'terminal heredado sin perfil ni eje en registro JS' }));
+  return { source: 'registry', total: cables.length,
+    withAxis: cables.length - missing.length, missing,
+    missingCount: missing.length,
+    note: 'PCM-022: 36 anchors heredados dentro de los GLB; enumerables ' +
+      'desde el registro JS solo estos registros sin eje directo. ' +
+      'No se inventan ejes: al cargar, tryLoadGlbConnector exige ' +
+      'anchors plug +Z / exit -Z en el binario.' };
+}
 export function chassisProfile(id) { return CHASSIS_PROFILES[id] ?? null; }
 // Compatibilidad dimensional sin deformaciones: solo compara límites
 // declarados del perfil; nunca escala caja ni componente para encajar.
@@ -2049,8 +2090,24 @@ const ADAPTERS = {
     check(fan, 'Ventilador de caja sin activo');
     // Posiciones validadas de fanPlacements (separación real del panel),
     // no pegadas al anclaje del activo: panel → filtro → soporte → fan.
-    const fronts = fanPlacements(model, layout).filter(p => p.id.startsWith('case-front'));
-    check(fronts.length === anchors.length, 'Ventiladores frontales incompatibles');
+    const placements = fanPlacements(model, layout);
+    const fronts = placements.filter(p => p.id.startsWith('case-front'));
+    // NS018 Air AIO frontal: el radiador ocupa el banco y fanPlacements
+    // ya no emite case-front; contar solo fronts (0) contra anchors (3)
+    // tumbaba toda la caja GLB a procedural. El banco está ocupado,
+    // no ausente: fronts + aio-front debe igualar los anchors.
+    const aioFronts = placements.filter(p => p.id.startsWith('aio-front'));
+    const assetFallbacks = [];
+    if (fronts.length + aioFronts.length !== anchors.length) {
+      // Desajuste real: no se inventan ventiladores; la caja GLB se
+      // conserva sin ventiladores frontales GLB y el diagnóstico lo
+      // declara en assetFallbacks en vez de caer a procedural.
+      assetFallbacks.push({ kind: 'front-fan-bank',
+        reason: 'banco frontal incompatible: anchors=' + anchors.length +
+          ' case-front=' + fronts.length + ' aio-front=' + aioFronts.length,
+        rendered: 'case-glb-sin-ventiladores-frontales' });
+      fronts.length = 0;
+    }
     const usedFans = new Set();
     fronts.forEach(placement => {
       const copy = pickFan([fan, fanFallback], placement, load, usedFans);
@@ -2060,23 +2117,27 @@ const ADAPTERS = {
     const stackMat = new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: .55, metalness: .65 });
     const filterMat = new THREE.MeshStandardMaterial({ color: 0x171c21, roughness: .9, metalness: .1,
       transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false });
-    const addBox = (size, pos, mat, name, explodeZ) => {
+    const addBox = (size, pos, mat, kind, explodeZ, label = null, panelRole = null) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0] / 1000, size[1] / 1000, size[2] / 1000), mat);
       mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
-      mesh.name = name; mesh.userData.explodeDir = [0, 0, explodeZ];
+      mesh.userData.explodeDir = [0, 0, explodeZ];
       mesh.castShadow = true; mesh.receiveShadow = true;
+      markAccessory(mesh, kind, { label, panelRole });
       group.add(mesh); return mesh;
     };
-    if (fronts.length) {
-      addBox([W - 36, H - 52, 2], [0, H / 2, D / 2 - 24], filterMat, 'front-filter', .11);
+    const bankOccupied = fronts.length + aioFronts.length > 0;
+    if (bankOccupied) {
+      addBox([W - 36, H - 52, 2], [0, H / 2, D / 2 - 24], filterMat, 'filter', .11, null, 'front-filter');
       for (const sx of [-1, 1])
-        addBox([7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 29], stackMat, 'front-bracket', .06);
+        addBox([7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 29], stackMat, 'bracket', .06,
+          'Soporte frontal', 'front-bracket');
     }
     const screwMat = new THREE.MeshStandardMaterial({ color: 0x8d99a4, roughness: .46, metalness: .66, envMapIntensity: .48 });
-    for (const placement of fronts) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    for (const placement of [...fronts, ...aioFronts]) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       const screw = new THREE.Mesh(new THREE.CylinderGeometry(.0032, .0032, .004, 12), screwMat);
       screw.position.set(sx * .052, (placement.centerMm[1] + sy * 52) / 1000, (D / 2 - 27.5) / 1000);
-      screw.rotation.x = Math.PI / 2; screw.name = 'front-bracket';
+      screw.rotation.x = Math.PI / 2;
+      markAccessory(screw, 'screw', { panelRole: 'front-bracket' });
       screw.userData.explodeDir = [0, 0, .06];
       group.add(screw);
     }
@@ -2094,7 +2155,8 @@ const ADAPTERS = {
       const addRear = (size, pos) => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0] / 1000, size[1] / 1000, size[2] / 1000), frameMat);
         mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
-        mesh.name = 'rear-mesh'; mesh.castShadow = true; mesh.receiveShadow = true;
+        markAccessory(mesh, 'rear-panel', { panelRole: 'rear-mesh' });
+        mesh.castShadow = true; mesh.receiveShadow = true;
         group.add(mesh); return mesh;
       };
       const fanY = rear?.centerMm[1] ?? H - 110, fanX = rear?.centerMm[0] ?? 0;
@@ -2102,7 +2164,8 @@ const ADAPTERS = {
       addRear([W, 14, 8], [0, 7, -D / 2 + 4]);
       addRear([14, H, 8], [-W / 2 + 7, H / 2, -D / 2 + 4]);
       addRear([14, H, 8], [W / 2 - 7, H / 2, -D / 2 + 4]);
-      meshPanel(group, rearParams, 124, 124, [fanX, fanY, -D / 2 + 5], [0, Math.PI, 0], 'rear-mesh');
+      markAccessory(meshPanel(group, rearParams, 124, 124, [fanX, fanY, -D / 2 + 5], [0, Math.PI, 0]),
+        'rear-panel', { label: 'Rejilla trasera', panelRole: 'rear-mesh' });
       for (let i = 0; i < 7; i++)
         addRear([104, 13, 5], [-8, layout.gpuSlotYMm + 34 - i * 21, -D / 2 + 5]);
       const [pcx, pcy] = layout.psuBoxMm.centerMm, [psx, psy] = layout.psuBoxMm.sizeMm;
@@ -2110,8 +2173,9 @@ const ADAPTERS = {
       addRear([psx + 16, 7, 6], [pcx, pcy - psy / 2 - 4, -D / 2 + 4]);
       addRear([7, psy + 14, 6], [pcx - psx / 2 - 4, pcy, -D / 2 + 4]);
       addRear([7, psy + 14, 6], [pcx + psx / 2 + 4, pcy, -D / 2 + 4]);
-      meshPanel(group, rearParams, W * .72, D * .62, [0, H + 1, -D * .05],
-        [-Math.PI / 2, 0, 0], 'top-mesh');
+      markAccessory(meshPanel(group, rearParams, W * .72, D * .62, [0, H + 1, -D * .05],
+        [-Math.PI / 2, 0, 0]),
+        'filter', { name: 'top-mesh', label: 'Filtro superior', panelRole: 'top-mesh' });
     }
     // Logo exacto sobre el cubrefuente, como en la caja procedural.
     if (typeof document !== 'undefined' && layout.shroudTopMm >= 40) {
@@ -2119,7 +2183,7 @@ const ADAPTERS = {
         [-W / 2 + 9, layout.shroudTopMm / 2, D * .13]);
       mark.name = 'psu-shroud'; mark.renderOrder = 5;
     }
-    return { group, anchorMm: [-W / 2, H + 10, D * .32] };
+    return { group, anchorMm: [-W / 2, H + 10, D * .32], assetFallbacks };
   },
   psu([psu], params, layout) {
     check(near(psu.mm[0], params.dims.lengthMm) && near(psu.mm[2], params.dims.heightMm ?? 86) &&
@@ -2188,8 +2252,9 @@ function adaptAio(assets, params, layout, model, load) {
     else place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], c);
     group.add(copy);
   });
-  // Tubos: única fuente validada, las rutas hose-* de adapter.js.
-  // Aquí solo se exponen los racores reales para diagnóstico.
+  // Tubos: rutas hose-* de adapter.js. Los racores reales se exponen
+  // en hosePortsMm y viewer los guarda en renderedPorts.cooler para
+  // que las mangueras salgan/entren por los anclajes renderizados.
   const pumpPorts = connectorsOf(pump.meta, 'hose').map(c => anchorWorld(pump.local, c.position_m));
   const radPorts = connectorsOf(radiator.meta, 'hose').map(c => anchorWorld(radiator.local, c.position_m));
   check(pumpPorts.length === 2 && radPorts.length === 2, 'Racores AIO incompletos');
@@ -2376,7 +2441,8 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
     outer.userData = { id: params.type, label: params.label, fidelity, params, glb: true,
       anchor: result.anchorMm.map(v => v / 1000),
       assets: assets.map(a => assetDiagnostic(a)),
-      hosePortsMm: result.hosePortsMm ?? null, assetFallbacks,
+      hosePortsMm: result.hosePortsMm ?? null,
+      assetFallbacks: [...assetFallbacks, ...(result.assetFallbacks ?? [])],
       ports: result.ports ?? null,
       disclaimer: fidelity === 'exacta-glb' ? ''
         : 'Recreación ilustrativa. Consulta la ficha del fabricante para comprobar medidas.' };

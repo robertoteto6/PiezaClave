@@ -480,6 +480,56 @@ export function cableSpecFor(route) {
   return 'pwm';
 }
 
+/* Perfil detallado PCM-017 compatible por spec (models.js guarda el
+ * perfil completo y el GLB; aquí solo la identidad para que la ruta
+ * declare qué terminal detallado le corresponde en vez de «genérico»).
+ * Solo specs con sección/bend/holgura idénticos a CABLE_SPECS: pcie6,
+ * usb3, front-panel, aio-pump y hose no tienen perfil compatible y
+ * quedan genéricos honestos, sin reutilizar un perfil parecido. */
+export const CONNECTOR_ASSET_BY_SPEC = Object.freeze({
+  atx24: 'pro_atx24', eps: 'pro_eps', pcie8: 'pro_pcie', gpu16: 'pro_gpu16',
+  'sata-power': 'pro_satap', 'sata-data': 'pro_satad', pwm: 'pro_pwm',
+  argb: 'pro_argb', rgb: 'pro_rgb', usb2: 'pro_usb', audio: 'pro_audio' });
+const TERMINAL_TITLES = { atx24: 'ATX 24', eps: 'EPS 4+4', pcie8: 'PCIe 6+2',
+  gpu16: 'GPU 12V-2x6', 'sata-power': 'SATA · alimentación',
+  'sata-data': 'SATA · datos', pwm: 'PWM', argb: 'ARGB', rgb: 'RGB',
+  usb2: 'USB interno', audio: 'Audio frontal' };
+export function terminalProfileForSpec(spec) {
+  const assetId = CONNECTOR_ASSET_BY_SPEC[spec];
+  if (!assetId || !CABLE_SPECS[spec]) return null;
+  return { assetId, spec, title: TERMINAL_TITLES[spec], axis: '+Z',
+    detailed: true, sectionMm: [...CABLE_SPECS[spec].sectionMm],
+    minBendMm: CABLE_SPECS[spec].minBendMm,
+    connectorClearanceMm: CABLE_SPECS[spec].connectorClearanceMm };
+}
+// Origen/destino en español natural para inspección en Studio.
+// Sin pinouts: solo extremos que la ruta realmente conecta.
+export function routeEndpoints(route, model = null) {
+  const id = route?.id ?? '';
+  const modular = model?.parts?.psu?.modular &&
+    model.parts.psu.modular !== 'no modular';
+  const psu = modular ? 'Fuente modular' : 'Fuente';
+  if (id.startsWith('atx24')) return { from: psu, to: 'Placa base · ATX 24' };
+  if (id === 'eps') return { from: psu, to: 'Placa base · EPS CPU' };
+  if (id.startsWith('gpu-power')) return { from: psu,
+    to: 'Tarjeta gráfica · ' + (route.connectorKind === '16-pin'
+      ? '12V-2x6' : route.connectorKind === '6-pin' ? 'PCIe 6 pines' : 'PCIe 8 pines') };
+  if (id === 'sata-power') return { from: psu, to: 'Disco SATA · alimentación' };
+  if (id === 'sata-data') return { from: 'Placa base · SATA', to: 'Disco SATA · datos' };
+  if (id.startsWith('front-panel')) return { from: 'Caja · panel frontal', to: 'Placa base · panel frontal' };
+  if (id === 'fan-rear') return { from: 'Ventilador trasero', to: 'Placa base · SYS_FAN' };
+  if (id.startsWith('fan-front')) return { from: 'Ventilador frontal', to: 'Placa base · SYS_FAN' };
+  if (id === 'front-usb3') return { from: 'Caja · USB frontal', to: 'Placa base · USB interno' };
+  if (id === 'front-audio') return { from: 'Caja · audio frontal', to: 'Placa base · audio frontal' };
+  if (id === 'argb-chain') return { from: 'Ventiladores ARGB', to: 'Placa base · ARGB' };
+  if (id === 'aio-control-usb') return { from: 'Bomba AIO · USB', to: 'Placa base · USB interno' };
+  if (id === 'aio-pump') return { from: 'Bomba AIO', to: 'Placa base · CPU_FAN' };
+  if (id === 'aio-fans') return { from: 'Ventiladores del radiador', to: 'Placa base · SYS_FAN' };
+  if (id === 'cooler-fan') return { from: 'Ventilador CPU', to: 'Placa base · CPU_FAN' };
+  if (id.startsWith('hose')) return { from: 'Bomba AIO', to: 'Radiador AIO' };
+  return { from: route?.label ?? 'Origen', to: 'Destino' };
+}
+
 /* Radio de colisión desde la sección real, no solo del hilo dibujado:
  * en un mazo de un hilo manda el semigrosor de la sección (EPS
  * 16x9 -> 4,5 mm, no los 3,6 del tubo) si supera al radio de render;
@@ -735,6 +785,90 @@ function fanBox(id, owner, radiusMm, centerMm, axis, depthMm, framed = true, ext
   };
 }
 
+/* Colocación del radiador AIO: única fuente para ventiladores,
+ * racores procedurales (components.js), puertos GLB (models.js) y
+ * mangueras. Los ventiladores van a pitch real del tamaño (120 mm en
+ * un 360: centros a 120, no a len/3=132, que metía el marco trasero
+ * sobre el racor del tanque). En frontal con banco documentado
+ * (frontFans del perfil, p. ej. Air 3×120 en y=135/255/375) el
+ * radiador se centra en el banco y sus ventiladores ocupan esos
+ * anclajes; antes el centro genérico (y=279,5) desalineaba banco,
+ * ventiladores y racores y la caja GLB caía a procedural. */
+export function aioRadiatorPlacement(model, L) {
+  const P = model.parts, cooler = P.cooler;
+  if (cooler?.kind !== 'aio') return null;
+  const { widthMm: W, heightMm: H } = L.shell;
+  const mount = L.aioMount ?? aioMountFor(model);
+  const len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
+  const width = cooler.dims.widthMm ?? 120;
+  const thick = cooler.dims.thicknessMm ?? 27;
+  const fanThick = cooler.dims.fanThicknessMm ?? 25;
+  const pitch = cooler.fanSizeMm ?? 120;
+  const mid = (cooler.fans - 1) / 2;
+  if (mount === 'top') {
+    const half = Math.max((cooler.fanSizeMm / 2 - 6) * 1.08, width / 2);
+    const ramHeightMm = P.ram?.dims.heightMm ?? 40;
+    const x = clampMm(Math.min(-10, L.boardFaceXMm - ramHeightMm - half - 7),
+      -W / 2 + half + 11, W / 2 - half - 11);
+    const y = H - 18 - (thick + fanThick) / 2;
+    const exactTop = P.case?.enclosure?.exactShell;
+    const z = exactTop && len >= 380 ? -24 : clampMm(
+      Math.min(L.frontZMmm - len / 2 - 64, L.cpu.zMm + len / 2 - 60),
+      L.rearZMmm + 64 + len / 2, L.frontZMmm - 64 - len / 2);
+    return { mount, horizontal: true, centerMm: [x, y + fanThick / 2, z],
+      fanCenterMm: [x, y - thick / 2, z], lengthMm: len, widthMm: width,
+      thicknessMm: thick, fanThicknessMm: fanThick,
+      fanCentersMm: Array.from({ length: cooler.fans }, (_, i) =>
+        [x, y - thick / 2, z + (i - mid) * pitch]) };
+  }
+  const z = L.frontZMmm - 46 - (thick + fanThick) / 2;
+  const bank = P.case?.enclosure?.layout?.frontFans;
+  const onBank = Array.isArray(bank) && bank.length === cooler.fans;
+  const x = onBank ? bank.reduce((sum, f) => sum + f.xMm, 0) / bank.length : 0;
+  const y = onBank ? bank.reduce((sum, f) => sum + f.yMm, 0) / bank.length
+    : clampMm(L.cpu.yMm + 30, L.shroudTopMm + len / 2 + 10, H - len / 2 - 20);
+  return { mount: mount ?? 'front', horizontal: false,
+    centerMm: [x, y, z + fanThick / 2], fanCenterMm: [x, y, z - thick / 2],
+    lengthMm: len, widthMm: width, thicknessMm: thick,
+    fanThicknessMm: fanThick, onBank,
+    fanCentersMm: Array.from({ length: cooler.fans }, (_, i) => onBank
+      ? [bank[i].xMm, bank[i].yMm, z - thick / 2]
+      : [x, y + (i - mid) * pitch, z - thick / 2]) };
+}
+
+/* Puertos de manguera: única fuente de verdad. Procedural = convención
+ * medida del GLB (PCM-022): bomba [cpu.x-44, cpu.y±13, cpu.z+46] con
+ * salida +Z; radiador horizontal [rad.x±28, rad.y-13,5, rad.z-len/2+10]
+ * salida -Y; vertical [rad.x±22, rad.y+len/2-10, rad.z-13,5] salida -Z.
+ * Si el GLB renderizado aporta hosePortsMm válido se usa tal cual
+ * (ordenado bomba por y, radiador por x para emparejar sin cruces);
+ * nunca se mezclan anclajes renderizados con procedurales. */
+export function hosePortsFor(model, L, renderedHosePorts = null) {
+  const cooler = model?.parts?.cooler;
+  if (cooler?.kind !== 'aio' || !L) return null;
+  const rad = aioRadiatorPlacement(model, L);
+  if (!rad) return null;
+  const valid = list => Array.isArray(list) && list.length === 2 &&
+    list.every(q => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite));
+  const dirs = { pumpDirMm: [0, 0, 1],
+    radiatorDirMm: rad.horizontal ? [0, -1, 0] : [0, 0, -1] };
+  if (valid(renderedHosePorts?.pump) && valid(renderedHosePorts?.radiator)) {
+    return { pump: [...renderedHosePorts.pump].sort((a, b) => a[1] - b[1]).map(q => [...q]),
+      radiator: [...renderedHosePorts.radiator].sort((a, b) => a[0] - b[0]).map(q => [...q]),
+      ...dirs, source: 'glb', horizontal: rad.horizontal, mount: rad.mount,
+      radiatorCenterMm: [...rad.centerMm] };
+  }
+  const { xMm: cx, yMm: cy, zMm: cz } = L.cpu;
+  const [rx, ry, rz] = rad.centerMm, len = rad.lengthMm;
+  return {
+    pump: [-1, 1].map(sign => [cx - 44, cy + sign * 13, cz + 46]),
+    radiator: rad.horizontal
+      ? [-1, 1].map(sign => [rx + sign * 28, ry - 13.5, rz - len / 2 + 10])
+      : [-1, 1].map(sign => [rx + sign * 22, ry + len / 2 - 10, rz - 13.5]),
+    ...dirs, source: 'procedural', horizontal: rad.horizontal,
+    mount: rad.mount, radiatorCenterMm: [...rad.centerMm] };
+}
+
 export function fanPlacements(model, L) {
   const P = model.parts;
   const { widthMm: W, heightMm: H, depthMm: D } = L.shell;
@@ -743,20 +877,29 @@ export function fanPlacements(model, L) {
   // Frontales genéricos de la caja (sustituidos por el AIO si va frontal):
   // radio y reparto para que ni el marco superior toque la tapa ni el
   // inferior el cubrefuente, y con fondo libre tras la gráfica.
-  if (P.case && mount !== 'front') {
+  const aioRad = aioRadiatorPlacement(model, L);
+  const occupiedFront = mount === 'front' && aioRad
+    ? aioRad.fanCentersMm : [];
+  const frontOccupied = (x, y) => occupiedFront.some(([fx, fy]) =>
+    Math.abs(fx - x) < 44 && Math.abs(fy - y) < (P.cooler?.fanSizeMm ?? 120) * .75);
+  if (P.case) {
     if (Array.isArray(P.case.enclosure?.layout?.frontFans)) {
       // Banco frontal del perfil PCM-015 (anclajes front-fan del activo);
       // Vista/Nano no tienen banco frontal y no se inventa ninguno.
-      for (const [i, f] of P.case.enclosure.layout.frontFans.entries())
+      for (const [i, f] of P.case.enclosure.layout.frontFans.entries()) {
+        if (frontOccupied(f.xMm, f.yMm)) continue;
         fans.push(fanBox('case-front-' + i, 'case', f.radiusMm, [f.xMm, f.yMm, f.zMm], 'z', 25, true,
           { flow: 'intake', mount: 'front-bracket', panelGapMm: 12 }));
+      }
     } else if (P.case.enclosure?.exactShell) {
       // Anclajes front-fan del GLB case_mid: la cara delantera del marco
       // queda a 12 mm de la malla interior (z=218,5), con espacio real
       // para filtro y soporte; no se pega el ventilador al frontal.
-      for (const [i, y] of [114, 234, 354].entries())
+      for (const [i, y] of [114, 234, 354].entries()) {
+        if (frontOccupied(0, y)) continue;
         fans.push(fanBox('case-front-' + i, 'case', 54, [0, y, 194], 'z', 25, true,
           { flow: 'intake', mount: 'front-bracket', panelGapMm: 12 }));
+      }
     } else {
       const count = P.case?.enclosure?.frontFans ?? (H >= 460 ? 3 : 2);
       const radius = Math.min(56, (H - 156) / (count * 2.16), (W / 2 - 18) / 1.08);
@@ -764,10 +907,12 @@ export function fanPlacements(model, L) {
       const y0 = L.shroudTopMm + 14 + half, y1 = H - 20 - half;
       const step = Math.min(130, (y1 - y0) / Math.max(1, count - 1));
       const yStart = (y0 + y1) / 2 - step * (count - 1) / 2;
-      for (let i = 0; i < count; i++)
+      for (let i = 0; i < count; i++) {
+        if (frontOccupied(0, yStart + step * i)) continue;
         fans.push(fanBox('case-front-' + i, 'case', radius,
           [0, yStart + step * i, D / 2 - 40], 'z', 25, true,
           { flow: 'intake', mount: 'front-bracket', panelGapMm: 9 }));
+      }
     }
   }
   // Trasero: desplazado hacia el cristal para no solapar el bloque E/S.
@@ -810,38 +955,17 @@ export function fanPlacements(model, L) {
         [pc[0], pc[1] + ps[1] / 2 - 10, pc[2]], 'y', 16, false));
   }
   const cooler = P.cooler;
-  if (cooler?.kind === 'aio') {
-    const len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
-    const width = cooler.dims.widthMm ?? 120;
-    const thick = cooler.dims.thicknessMm ?? 27;
-    const fanThick = cooler.dims.fanThicknessMm ?? 25;
+  if (cooler?.kind === 'aio' && aioRad) {
     const radius = cooler.fanSizeMm / 2 - 6;
-    const half = Math.max(radius * 1.08, width / 2);
-    if (mount === 'top') {
-      // Hacia el cristal hasta librar la RAM; fondo libre tras el
-      // ventilador trasero y delante del frontal.
-      const ramHeightMm = P.ram?.dims.heightMm ?? 40;
-      const x = clampMm(Math.min(-10, L.boardFaceXMm - ramHeightMm - half - 7),
-        -W / 2 + half + 11, W / 2 - half - 11);
-      const y = H - 18 - (thick + fanThick) / 2;
-      const exactTop = P.case?.enclosure?.exactShell;
-      const z = exactTop && len >= 380 ? -24 : clampMm(
-        Math.min(L.frontZMmm - len / 2 - 64, L.cpu.zMm + len / 2 - 60),
-        L.rearZMmm + 64 + len / 2, L.frontZMmm - 64 - len / 2);
-      for (let i = 0; i < cooler.fans; i++)
-        fans.push(fanBox('aio-top-' + i, 'cooler', radius,
-          [x, y - thick / 2, z - len / 2 + len * (i + .5) / cooler.fans], 'y', fanThick, true,
-          { flow: 'exhaust', mount: 'top-bracket', panelGapMm: 19,
-            radiator: { centerMm: [x, y + fanThick / 2, z], horizontal: true } }));
-    } else {
-      const z = L.frontZMmm - 46 - (thick + fanThick) / 2;
-      const y = clampMm(L.cpu.yMm + 30, L.shroudTopMm + len / 2 + 10, H - len / 2 - 20);
-      for (let i = 0; i < cooler.fans; i++)
-        fans.push(fanBox('aio-front-' + i, 'cooler', radius,
-          [0, y - len / 2 + len * (i + .5) / cooler.fans, z - thick / 2], 'z', fanThick, true,
-          { flow: 'intake', mount: 'front-bracket', panelGapMm: 28,
-            radiator: { centerMm: [0, y, z + fanThick / 2], horizontal: false } }));
-    }
+    aioRad.fanCentersMm.forEach((centerMm, i) => {
+      fans.push(fanBox((aioRad.horizontal ? 'aio-top-' : 'aio-front-') + i,
+        'cooler', radius, centerMm, aioRad.horizontal ? 'y' : 'z',
+        aioRad.fanThicknessMm, true,
+        { flow: aioRad.horizontal ? 'exhaust' : 'intake',
+          mount: aioRad.horizontal ? 'top-bracket' : 'front-bracket',
+          panelGapMm: aioRad.horizontal ? 19 : 28,
+          radiator: { centerMm: aioRad.centerMm, horizontal: aioRad.horizontal } }));
+    });
   } else if (cooler) {
     const height = cooler.dims.heightMm ?? 155;
     const { xMm: bx, yMm: cy, zMm: cz } = L.cpu;
@@ -1196,6 +1320,59 @@ function filletWaypoints(waypoints, radiusMm, clearanceMm) {
   return out;
 }
 
+/* Curva de manguera AIO NS018: salida recta de la bomba en +Z (24 mm,
+ * el clearance del racor), arco de radio 40/34 mm hacia el cristal
+ * que gira sin cruzar el plano de la RAM, Bezier con tangente
+ * continua hasta el corredor del radiador y entrada por el racor
+ * real con su tangente (-Y superior / +Z frontal). El filete
+ * genérico de waypoints concentraba el giro (radio 16-29 mm <
+ * minBend 30) y la aproximación recta tocaba las esquinas expandidas
+ * de los ventiladores trasero/superior; esta curva densa mantiene
+ * radio >= 30 sin relajar ningún validador. */
+export function hoseCurvePoints(ports, i) {
+  const a = ports.pump[i], b = ports.radiator[i];
+  const addV = (u, v) => u.map((x, k) => x + v[k]);
+  const subV = (u, v) => u.map((x, k) => x - v[k]);
+  const mulV = (u, f) => u.map(x => x * f);
+  const unitV = u => mulV(u, 1 / (Math.hypot(...u) || 1));
+  const out = [[...a]];
+  const cubic = (p0, c1, c2, p3) => {
+    const n = Math.max(6, Math.ceil(Math.hypot(...subV(p3, p0)) / 6));
+    for (let j = 1; j <= n; j++) {
+      const t = j / n, s = 1 - t;
+      out.push([0, 1, 2].map(k =>
+        s * s * s * p0[k] + 3 * s * s * t * c1[k] +
+        3 * s * t * t * c2[k] + t * t * t * p3[k]));
+    }
+  };
+  const R = i ? 34 : 40, cx = a[0] - R, cz = a[2] + 24;
+  out.push([a[0], a[1], a[2] + 12], [a[0], a[1], cz]);
+  const endDeg = ports.horizontal ? 155 : 64;
+  for (let d = 6; d <= endDeg; d += 6) {
+    const t = d * Math.PI / 180;
+    out.push([cx + R * Math.cos(t), a[1] + 34 * d / endDeg, cz + R * Math.sin(t)]);
+  }
+  const arcEnd = out[out.length - 1], th = endDeg * Math.PI / 180;
+  const tangent = unitV([-Math.sin(th), 34 / (R * th), Math.cos(th)]);
+  if (ports.horizontal) {
+    // Punto medio en la ventana entre las esquinas expandidas del
+    // ventilador trasero (abajo) y el superior (arriba): se cruza
+    // hacia atrás en diagonal y se entra vertical al racor.
+    const midF = [b[0] + 4, b[1] - 36, b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
+    const dirM = unitV([-8, 16, -14]);
+    cubic(arcEnd, addV(arcEnd, mulV(tangent, 72)), subV(midF, mulV(dirM, 56)), midF);
+    cubic(midF, addV(midF, mulV(dirM, 22)), subV(endF, [0, 34, 0]), endF);
+  } else {
+    const P = [b[0], b[1] - 70, b[2] - 92], Q = [b[0], b[1], b[2] - 48];
+    const dirPQ = unitV(subV(Q, P));
+    const startF = subV(Q, mulV(dirPQ, 34)), endF = addV(Q, [0, 0, 34]);
+    cubic(arcEnd, addV(arcEnd, mulV(tangent, 48)), subV(startF, mulV(dirPQ, 58)), startF);
+    cubic(startF, addV(startF, mulV(dirPQ, 24)), subV(endF, [0, 0, 24]), endF);
+  }
+  out.push([...b]);
+  return out;
+}
+
 export function cableCandidates(model, L, mode = 'standard', options = {}) {
   const P = model.parts;
   const { widthMm: W, heightMm: H } = L.shell;
@@ -1224,6 +1401,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     route.collisionRadiusMm = cableCollisionRadiusMm(route);
     route.minBendMm = spec.minBendMm;
     route.connectorClearanceMm = spec.connectorClearanceMm;
+    // Inspección Studio: origen/destino naturales y perfil detallado
+    // compatible (o null honesto si solo hay terminal genérico).
+    const endpoints = routeEndpoints(route, model);
+    route.from ??= endpoints.from;
+    route.to ??= endpoints.to;
+    route.terminalProfile = terminalProfileForSpec(route.spec);
     if (mode === 'premium' && route.waypoints.length > 5 && !route.id.startsWith('hose')) {
       // Brida premium solo donde el mazo va apoyado (canal/cubrefuente),
       // nunca una estrella flotante a mitad de un vano libre.
@@ -1231,7 +1414,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       if (p[0] > trayX - 34 || p[1] < shroud + 34)
         route.supports = [...(route.supports ?? []), velcro(p[0], p[1], p[2])];
     }
-    route.pointsMm = densify(
+    route.pointsMm ??= densify(
       filletWaypoints(route.waypoints, spec.minBendMm, spec.connectorClearanceMm),
       route.sagMm ?? 7);
     // Apoyos pegados al cable real (tras filete y caída), nunca
@@ -1902,70 +2085,23 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     }
   }
   if (cooler?.kind === 'aio') {
-    // Dos curvas cúbicas por manguera. La salida del depósito queda
-    // en el lateral exterior del radiador, fuera del disco del ventilador.
-    const rad = fanPlacements(model, L).find(f => f.radiator)?.radiator;
-    if (rad && P.case?.enclosure?.exactShell && rad.horizontal) {
-      // Caja exacta: las mangueras suben por el hueco entre ventiladores
-      // del radiador (lado bandeja, sin tocar RAM ni cristal) hasta el
-      // tanque frontal del radiador.
-      const [rx, ry, rz] = rad.centerMm, len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
-      const gapZ = L.ramSlotsZMmm + 86;
-      for (const sign of [-1, 1]) {
-        const a = [L.cpu.xMm - 38, L.cpu.yMm + sign * 13, L.cpu.zMm + 46];
-        const b = [rx + (cooler.dims.widthMm ?? 120) / 2 + 8, ry + 6, rz + len / 2 - 22 + sign * 10];
-        const pts = [a,
-          [0, L.cpu.yMm + 8 + sign * 6, gapZ - 58],
-          [b[0], L.cpu.yMm + 18 + sign * 6, gapZ + 16],
-          [b[0], ry - 30, gapZ + 34],
-          b];
-        // Catmull-Rom uniforme: curvatura continua sin codos de polilínea;
-        // los puntos muestreados son exactamente los que dibuja guidedTube.
-        const pointsMm = [];
-        const ext = [[a[0] + 28, a[1], a[2] - 24], ...pts, [b[0], b[1], b[2] + 34]];
-        for (let i = 1; i < ext.length - 2; i++)
-          for (let j = i === 1 ? 0 : 1; j <= 12; j++) {
-            const t = j / 12, t2 = t * t, t3 = t2 * t;
-            const m1 = k => .5 * (ext[i + 1][k] - ext[i - 1][k]);
-            const m2 = k => .5 * (ext[i + 2][k] - ext[i][k]);
-            pointsMm.push([0, 1, 2].map(k =>
-              (2 * t3 - 3 * t2 + 1) * ext[i][k] + (t3 - 2 * t2 + t) * m1(k) +
-              (-2 * t3 + 3 * t2) * ext[i + 1][k] + (t3 - t2) * m2(k)));
-          }
-        for (let pass = 0; pass < 7; pass++) {
-          const prev = pointsMm.map(q => [...q]);
-          for (let i = 1; i < pointsMm.length - 1; i++)
-            pointsMm[i] = prev[i].map((v, k) =>
-              v * .5 + (prev[i - 1][k] + prev[i + 1][k]) * .25);
-        }
-        routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
-          pointsMm, fittings: [a, b], material: 'cable', style: 'rubber-hose', spec: 'hose',
-          sectionMm: [...CABLE_SPECS.hose.sectionMm], shape: 'redondo', collisionRadiusMm: 5.5,
-          minBendMm: CABLE_SPECS.hose.minBendMm, connectorClearanceMm: CABLE_SPECS.hose.connectorClearanceMm,
-          supports: [], connectors: [] });
-      }
-    } else if (rad) for (const sign of [-1, 1]) {
-      const [rx, ry, rz] = rad.centerMm, len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
-      const edge = rx - (cooler.dims.widthMm ?? 120) / 2;
-      const hoseX = Math.max(edge - 9, -W / 2 + 17);
-      const a = [L.cpu.xMm - 76, L.cpu.yMm + sign * 13, L.cpu.zMm + 8];
-      const b = [hoseX, rad.horizontal ? ry : ry + len * .24 + sign * 12,
-        rad.horizontal ? rz + len * .27 - sign * 12 : rz];
-      const elbow = [hoseX - 3, Math.min(a[1] + 8, b[1] - 34), b[2] - 45];
-      const pointsMm = [a];
-      const arc = (u, v, w, end) => {
-        for (let j = 1; j <= 18; j++) {
-          const t = j / 18, s = 1 - t;
-          pointsMm.push(u.map((val, k) => s ** 3 * val + 3 * s * s * t * v[k] + 3 * s * t * t * w[k] + t ** 3 * end[k]));
-        }
-      };
-      arc(a, [a[0] - 60, a[1], a[2]], [elbow[0], elbow[1] - 26, elbow[2] - 40], elbow);
-      arc(elbow, [elbow[0], elbow[1] + 13, elbow[2] + 20], [hoseX - 4, b[1], b[2]], b);
-      routes.push({ id: sign < 0 ? 'hose-0' : 'hose-1', label: 'Circuito AIO', radiusMm: 5.4,
-        pointsMm, fittings: [a, b], material: 'cable', style: 'rubber-hose', spec: 'hose',
-          sectionMm: [...CABLE_SPECS.hose.sectionMm], shape: 'redondo', collisionRadiusMm: 5.5,
-          minBendMm: CABLE_SPECS.hose.minBendMm, connectorClearanceMm: CABLE_SPECS.hose.connectorClearanceMm,
-          supports: [], connectors: [] });
+    /* Mangueras NS018: salen/entran por hosePortsFor (procedural =
+     * convención GLB; renderizado si el GLB lo aporta), con tangente
+     * de salida en bomba (+Z) y radiador (-Y superior / -Z frontal) y
+     * corredor que no cruza DIMM: bucle frontal hacia el cristal,
+     * subida tras la RAM (superior) o avance lateral sobre la GPU
+     * (frontal). Antes: Vista cruzaba RAM-0 y Max/Air terminaban a
+     * 358/53-116 mm de los racores reales. Filete al minBend de la
+     * manguera (30 mm) sin relajar validadores. */
+    const ports = hosePortsFor(model, L, options.renderedPorts?.cooler ?? null);
+    if (ports) for (let i = 0; i < 2; i++) {
+      const a = ports.pump[i], b = ports.radiator[i];
+      add({ id: 'hose-' + i, label: 'Circuito AIO', radiusMm: 5.4,
+        material: 'cable', style: 'rubber-hose', sagMm: 0,
+        waypoints: [wp(a, true), wp(b, true)],
+        pointsMm: hoseCurvePoints(ports, i),
+        fittings: [a, b], supports: [], connectors: [],
+        hosePortsSource: ports.source });
     }
   }
   return routes;

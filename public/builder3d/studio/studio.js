@@ -11,7 +11,8 @@ import { selectionToModel } from '../adapter.js';
 import { CHASSIS_PROFILES, checkChassisFit } from '../models.js';
 import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
   searchParts, facetsFor, assessCandidate, COOLING_SUBCATEGORIES,
-  CUSTOM_LOOP_SLOTS, coolingTypeOf } from './catalog.js';
+  CUSTOM_LOOP_SLOTS, coolingTypeOf, specLabel, specValue, tagLabel,
+  isProPart } from './catalog.js';
 import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
   saveLocal, loadLocal, clearancesFor, listBuilds, saveNamedBuild,
   loadNamedBuild, duplicateBuild, renameBuild, deleteBuild,
@@ -110,6 +111,7 @@ export function mountStudio(root, options = {}) {
   for (const ws of WORKSPACES) {
     const tab = button('studio-tab', ws.label);
     tab.dataset.workspace = ws.id;
+    tab.title = ws.label;
     tab.setAttribute('role', 'tab');
     tab.addEventListener('click', () => setWorkspace(ws.id));
     tabButtons[ws.id] = tab;
@@ -177,6 +179,26 @@ export function mountStudio(root, options = {}) {
   const fitWarning = el('p', 'studio-fit-warning');
   fitWarning.setAttribute('role', 'alert');
   fitWarning.hidden = true;
+  // NS018 · Cable/manguera omitido: aviso visible desde cualquier
+  // espacio con acceso directo a la inspección y su causa.
+  const conflictBar = el('div', 'studio-conflict-bar');
+  conflictBar.hidden = true;
+  const conflictText = el('span', 'studio-conflict-text');
+  const conflictBtn = button('studio-btn studio-btn-small', 'Ver conflicto');
+  conflictBtn.dataset.action = 'view-cable-conflict';
+  conflictBtn.addEventListener('click', () => goToCableConflict());
+  conflictBar.append(conflictText, conflictBtn);
+  // NS018 · Modo fotografía: la leyenda y la salida quedan visibles
+  // aunque los paneles se oculten.
+  const photoBar = el('div', 'studio-photo-bar');
+  photoBar.hidden = true;
+  const photoExitBtn = button('studio-btn studio-btn-small',
+    'Salir del modo fotografía');
+  photoExitBtn.dataset.action = 'exit-photo-mode';
+  photoExitBtn.addEventListener('click', () => exitPhotoMode());
+  photoBar.append(el('span', 'studio-photo-label',
+    'Representación ilustrativa'), photoExitBtn);
+  let photoSnapshot = null;
   const cube = el('div', 'studio-cube');
   cube.setAttribute('role', 'group');
   cube.setAttribute('aria-label', 'Orientación de la cámara');
@@ -201,7 +223,8 @@ export function mountStudio(root, options = {}) {
     viewer?.setIsolated(isolated ? selectedType : null);
   });
   cube.append(centerBtn, isolateBtn);
-  center.append(collapseLeft, mount, cube, viewBar, fitWarning, collapseRight);
+  center.append(collapseLeft, mount, cube, viewBar, fitWarning, conflictBar,
+    photoBar, collapseRight);
   collapseLeft.addEventListener('click', () => {
     const collapsed = root.classList.toggle('studio-left-collapsed');
     collapseLeft.textContent = collapsed ? '›' : '‹';
@@ -282,6 +305,9 @@ export function mountStudio(root, options = {}) {
   buildName.placeholder = 'Nombre para guardar este montaje…';
   buildName.setAttribute('aria-label', 'Nombre del montaje');
   const libraryList = el('div', 'studio-library-list');
+  const libraryFold = el('details', 'studio-fold');
+  const librarySummary = el('summary', '', 'Mis montajes guardados');
+  libraryFold.append(librarySummary);
   const completenessLine = el('p', 'studio-note');
   completenessLine.dataset.role = 'completeness';
   function renderLibrary() {
@@ -293,12 +319,16 @@ export function mountStudio(root, options = {}) {
         catalog.listCategories().find(c => c.id === id)?.label).join(', ') : ' · completo');
     libraryList.replaceChildren();
     const builds = listBuilds(localStorage);
+    librarySummary.textContent = 'Mis montajes guardados' +
+      (builds.length ? ' (' + builds.length + ')' : '');
     if (!builds.length)
       libraryList.append(el('p', 'studio-note', 'Aún no has guardado montajes con nombre.'));
     for (const build of builds) {
       const row = el('div', 'studio-library-row');
       row.dataset.buildId = build.id;
-      row.append(el('span', 'studio-library-name', build.name));
+      const nameSpan = el('span', 'studio-library-name', build.name);
+      nameSpan.title = build.name;
+      row.append(nameSpan);
       const mk = (label, action, fn) => {
         const b = button('studio-btn studio-btn-small', label);
         b.dataset.action = action;
@@ -357,8 +387,8 @@ export function mountStudio(root, options = {}) {
   });
   const libraryActions = el('div', 'studio-library-actions');
   libraryActions.append(saveNamedBtn, exportBtn2, importBtn, clearBtn);
-  library.append(el('h3', '', 'Mis montajes'), completenessLine, buildName,
-    libraryActions, libraryList);
+  libraryFold.append(buildName, libraryActions, libraryList);
+  library.append(completenessLine, libraryFold);
   panels.montaje.append(el('h2', '', 'Tu montaje'), templatesRow, slotsList, library,
     el('p', 'studio-note',
       'Piezas de ejemplo para probar el montaje. Toca una pieza en la lista o en el modelo para ver su ficha.'));
@@ -431,7 +461,7 @@ export function mountStudio(root, options = {}) {
       c.classList.remove('active'); c.setAttribute('aria-pressed', 'false');
     }
     pickerTag.replaceChildren(new Option('Todos los filtros', ''),
-      ...catalog.tagsFor(type).map(tag => new Option(tag, tag)));
+      ...catalog.tagsFor(type).map(tag => new Option(tagLabel(tag), tag)));
     pickerFacets.replaceChildren(...facetsFor(catalog, type).map(facet => {
       const select = el('select', 'studio-filter');
       select.dataset.facet = facet.key;
@@ -473,30 +503,38 @@ export function mountStudio(root, options = {}) {
       results = results.filter(c => ['ok', 'tight'].includes(assessed.get(c.id).status));
     if (pickerType === 'cooler' && coolingFilter === 'personalizada') {
       pickerCount.textContent = 'Circuito personalizado en preparación: ' +
-        CUSTOM_LOOP_SLOTS.map(slot => slot.label).join(' · ') +
-        '. Las geometrías llegan con el siguiente lote de modelos; ' +
-        'mientras tanto puedes elegir Aire o Líquida AIO.';
+        'estas son las ranuras que recibirá tu montaje. Todavía no hay ' +
+        'piezas para elegir; mientras tanto puedes usar Aire o Líquida AIO.';
     } else pickerCount.textContent = results.length + (results.length === 1
       ? ' pieza' : ' piezas') + ' · encaje valorado contra tu montaje actual';
     pickerList.replaceChildren();
-    if (pickerType !== 'fans') {
+    if (pickerType === 'cooler' && coolingFilter === 'personalizada') {
+      for (const slot of CUSTOM_LOOP_SLOTS) {
+        const row = el('div', 'studio-slot-row');
+        row.append(el('span', 'studio-slot-row-name', slot.label),
+          el('span', 'studio-note', 'Sin pieza elegida · en preparación'));
+        pickerList.append(row);
+      }
+    }
+    if (pickerType !== 'fans' && coolingFilter !== 'personalizada') {
       const remove = button('studio-card studio-card-remove', 'Sin esta pieza');
       remove.dataset.pick = '-';
       remove.addEventListener('click', () => pick('-'));
       pickerList.append(remove);
     }
-    if (!results.length) {
+    if (!results.length && coolingFilter !== 'personalizada') {
       pickerList.append(el('p', 'studio-note',
         'Ninguna pieza coincide. Prueba a quitar filtros o la búsqueda.'));
       const clear = button('studio-btn', 'Limpiar búsqueda y filtros');
       clear.dataset.action = 'clear-filters';
       clear.addEventListener('click', () => {
         pickerSearch.value = '';
-    coolingFilter = '';
-    coolingRow.hidden = type !== 'cooler';
-    for (const c of coolingRow.querySelectorAll('[data-cooling]')) {
-      c.classList.remove('active'); c.setAttribute('aria-pressed', 'false');
-    } pickerTag.value = '';
+        coolingFilter = '';
+        coolingRow.hidden = pickerType !== 'cooler';
+        for (const c of coolingRow.querySelectorAll('[data-cooling]')) {
+          c.classList.remove('active'); c.setAttribute('aria-pressed', 'false');
+        }
+        pickerTag.value = '';
         onlyFitInput.checked = false;
         for (const sel of pickerFacets.querySelectorAll('select')) sel.value = '';
         renderPicker();
@@ -512,12 +550,16 @@ export function mountStudio(root, options = {}) {
         card.setAttribute('aria-current', 'true');
       }
       const head = el('div', 'studio-card-head');
-      head.append(el('span', 'studio-card-name', candidate.model),
-        el('span', 'studio-fit-badge', FIT_LABEL[fit.status]));
+      const cardName = el('span', 'studio-card-name', candidate.model);
+      cardName.title = candidate.model;
+      head.append(cardName);
+      if (isProPart(candidate))
+        head.append(el('span', 'studio-pro-badge', 'Pro'));
+      head.append(el('span', 'studio-fit-badge', FIT_LABEL[fit.status]));
       head.lastChild.dataset.state = fit.status;
       const chips = el('div', 'studio-card-chips');
       for (const chip of (candidate.tags ?? []).slice(0, 4))
-        chips.append(el('span', 'studio-mini-chip', chip));
+        chips.append(el('span', 'studio-mini-chip', tagLabel(chip)));
       const choose = button('studio-btn studio-btn-small',
         state.selection[pickerType] === candidate.id ? 'En tu montaje' : 'Usar esta pieza');
       choose.dataset.action = 'pick';
@@ -534,8 +576,23 @@ export function mountStudio(root, options = {}) {
       actions.append(choose, detail);
       const thumb = el('span', 'studio-thumb');
       thumb.innerHTML = iconSvg(pickerType);
-      card.append(thumb, head, el('span', 'studio-card-summary', candidate.summary),
-        el('span', 'studio-card-fit', fit.reasons.join(' · ')), chips,
+      const summaryEl = el('span', 'studio-card-summary', candidate.summary);
+      summaryEl.title = candidate.summary;
+      const fitEl = el('span', 'studio-card-fit', fit.reasons.join(' · '));
+      fitEl.title = fit.reasons.join(' · ');
+      // Datos clave con etiqueta en español; clave sin etiqueta, fuera.
+      const specLine = Object.entries(candidate.spec ?? {})
+        .filter(([key, value]) => specLabel(key) && specValue(key, value) != null)
+        .slice(0, 4)
+        .map(([key, value]) => specLabel(key) + ': ' + specValue(key, value))
+        .join(' · ');
+      card.append(thumb, head, summaryEl, fitEl);
+      if (specLine) {
+        const specsEl = el('span', 'studio-card-specs', specLine);
+        specsEl.title = specLine;
+        card.append(specsEl);
+      }
+      card.append(chips,
         el('span', 'studio-card-price', 'Sin precio: pieza de ejemplo'), actions);
       pickerList.append(card);
     }
@@ -587,15 +644,29 @@ export function mountStudio(root, options = {}) {
   selectRow(panels.estetica, 'Efecto de luz', 'rgbMode',
     [['rainbow', 'Arcoíris'], ['static', 'Estático'], ['breathing', 'Respiración']],
     () => applyPrefs());
-  toggleRow(panels.estetica, 'Cristal lateral', 'glass', v => viewer?.setGlass(v));
   toggleRow(panels.estetica, 'Etiquetas de piezas', 'labels', v => viewer?.setLabels(v));
   toggleRow(panels.estetica, 'Giro automático', 'autoRotate', v => viewer?.setAutoRotate(v));
-  selectRow(panels.estetica, 'Cableado', 'cableMode',
-    [['standard', 'Estándar'], ['premium', 'Premium'], ['hidden', 'Oculto']],
-    v => viewer?.setCableMode(v));
+  // NS018 · Caja y accesorios: encendido, cristal (la preferencia de
+  // siempre) y accesorios del motor, en una sección plegable.
+  const accessoriesFold = el('details', 'studio-fold');
+  accessoriesFold.append(el('summary', '', 'Caja y accesorios'));
+  panels.estetica.append(accessoriesFold);
+  toggleRow(accessoriesFold, 'Encendido (ventiladores y luz)', 'powerOn',
+    () => applyPrefs());
+  toggleRow(accessoriesFold, 'Cristal lateral', 'glass', v => viewer?.setGlass(v));
+  toggleRow(accessoriesFold, 'Panel posterior', 'rearPanel', () => applyPrefs());
+  toggleRow(accessoriesFold, 'Filtros de polvo', 'filters', () => applyPrefs());
+  toggleRow(accessoriesFold, 'Tornillos', 'screws', () => applyPrefs());
+  accessoriesFold.append(el('p', 'studio-note',
+    'Representación visual: mostrar u ocultar estos accesorios no ' +
+    'confirma que tu caja los incluya.'));
   // NS017 Cable Studio: color de mazo, peines y sujeción. Perfiles
-  // guardables reutilizan los presets estéticos existentes.
+  // guardables reutilizan los perfiles estéticos existentes.
   panels.estetica.append(el('h3', '', 'Cables'));
+  selectRow(panels.estetica, 'Modo de cableado', 'cableMode',
+    [['standard', 'Estándar'], ['premium', 'Premium'],
+     ['inspection', 'Inspección detallada'], ['hidden', 'Oculto']],
+    v => viewer?.setCableMode(v));
   selectRow(panels.estetica, 'Color de los mazos', 'cableColor',
     [['negro', 'Negro'], ['blanco', 'Blanco'], ['rojo', 'Rojo'],
      ['azul', 'Azul'], ['naranja', 'Naranja'], ['morado', 'Morado']],
@@ -660,6 +731,20 @@ export function mountStudio(root, options = {}) {
   const fanFlowList = el('ul', 'studio-fit');
   fanFlowList.dataset.role = 'fan-flow';
   panels.estetica.append(fanFlowList);
+  const fanLabel = id => {
+    const raw = String(id ?? '');
+    const num = raw.match(/(\d+)$/);
+    const suffix = num ? ' ' + (Number(num[1]) + 1) : '';
+    if (/front|frontal/.test(raw)) return 'Ventilador frontal' + suffix;
+    if (/rear|traser/.test(raw)) return 'Ventilador trasero' + suffix;
+    if (/top|superior/.test(raw)) return 'Ventilador superior' + suffix;
+    if (/bottom|inferior/.test(raw)) return 'Ventilador inferior' + suffix;
+    if (/gpu/.test(raw)) return 'Ventilador de la gráfica' + suffix;
+    if (/radiator|aio/.test(raw)) return 'Ventilador del radiador' + suffix;
+    if (/cooler|cpu/.test(raw)) return 'Ventilador del disipador' + suffix;
+    if (/psu|fuente/.test(raw)) return 'Ventilador de la fuente' + suffix;
+    return 'Ventilador del montaje' + suffix;
+  };
   function renderFanFlow() {
     fanFlowList.replaceChildren();
     if (!store.get().prefs.fanFlow || !viewer) return;
@@ -673,7 +758,7 @@ export function mountStudio(root, options = {}) {
       fanFlowList.append(el('li', '', 'Sin ventiladores en el montaje actual.'));
     for (const fan of fans.slice(0, 12))
       fanFlowList.append(el('li', '',
-        fan.placementId + ': ' + flowOf(String(fan.placementId))));
+        fanLabel(fan.placementId) + ': ' + flowOf(String(fan.placementId))));
     fanFlowList.append(el('li', '',
       'Orientativo visual, no es una simulación térmica ni de caudal.'));
   }
@@ -683,17 +768,32 @@ export function mountStudio(root, options = {}) {
   selectRow(panels.estetica, 'Iluminación', 'lighting',
     [['neutra', 'Neutra'], ['calida', 'Cálida'], ['fria', 'Fría'],
      ['foto', 'Foto de producto']], v => viewer?.setLighting(v));
+  // NS018 · Modo fotografía: luz de foto, paneles ocultos y leyenda
+  // de representación ilustrativa siempre visible; salir restaura.
+  const photoBtn = button('studio-btn', 'Modo fotografía');
+  photoBtn.dataset.action = 'photo-mode';
+  photoBtn.setAttribute('aria-pressed', 'false');
+  photoBtn.addEventListener('click', () =>
+    photoSnapshot ? exitPhotoMode() : enterPhotoMode());
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && photoSnapshot) exitPhotoMode();
+  });
+  panels.estetica.append(photoBtn, el('p', 'studio-note',
+    'Oculta los paneles y usa luz de foto de producto para mirar el ' +
+    'montaje sin distracciones.'));
   // Presets estéticos guardables.
   const presetName = el('input', 'studio-search');
   presetName.type = 'text'; presetName.maxLength = 60;
-  presetName.placeholder = 'Nombre del preset estético…';
-  presetName.setAttribute('aria-label', 'Nombre del preset estético');
+  presetName.placeholder = 'Nombre del perfil estético…';
+  presetName.setAttribute('aria-label', 'Nombre del perfil estético');
   const presetList = el('div', 'studio-library-list');
   function renderPresets() {
     presetList.replaceChildren();
     for (const preset of listAestheticPresets(localStorage)) {
       const row = el('div', 'studio-library-row');
-      row.append(el('span', 'studio-library-name', preset.name));
+      const presetNameSpan = el('span', 'studio-library-name', preset.name);
+      presetNameSpan.title = preset.name;
+      row.append(presetNameSpan);
       const apply = button('studio-btn studio-btn-small', 'Aplicar');
       apply.dataset.action = 'apply-preset';
       apply.addEventListener('click', () => {
@@ -709,15 +809,15 @@ export function mountStudio(root, options = {}) {
       presetList.append(row);
     }
   }
-  const savePresetBtn = button('studio-btn', 'Guardar preset estético');
+  const savePresetBtn = button('studio-btn', 'Guardar perfil estético');
   savePresetBtn.dataset.action = 'save-preset';
   savePresetBtn.addEventListener('click', () => {
     const entry = saveAestheticPreset(localStorage, presetName.value, store.get().prefs);
-    announce(entry ? 'Preset «' + entry.name + '» guardado'
-      : 'Límite de presets alcanzado; no se ha borrado ninguno');
+    announce(entry ? 'Perfil «' + entry.name + '» guardado'
+      : 'Límite de perfiles alcanzado; no se ha borrado ninguno');
     presetName.value = ''; renderPresets();
   });
-  panels.estetica.append(el('h3', '', 'Presets estéticos'), presetName,
+  panels.estetica.append(el('h3', '', 'Perfiles estéticos'), presetName,
     savePresetBtn, presetList);
   panels.estetica.append(el('p', 'studio-note',
     'El perfil de ventiladores se elige en Montaje; aquí decides luz, cristal y acabado.'));
@@ -742,46 +842,121 @@ export function mountStudio(root, options = {}) {
   explodeRow.append(explodeInput);
   const fitList = el('ul', 'studio-fit');
   panels.inspeccion.append(explodeRow, el('h3', '', '¿Encaja en la caja?'), fitList);
-  // NS017 · Inspección de cables: origen/destino por etiqueta de ruta,
-  // aislamiento visual y causa honesta si una ruta se omite.
+  // NS017/NS018 · Inspección de cables: cada ruta muestra origen →
+  // destino cuando el motor los trae (en español), se puede aislar, y
+  // una ruta omitida enseña su causa con acceso al conflicto.
   const cableList = el('div', 'studio-budget');
   cableList.dataset.role = 'cable-list';
   let isolatedCable = null;
+  let lastConflictCause = '';
+  const CABLE_LABELS = {
+    'atx24': 'Alimentación principal de la placa',
+    'eps': 'Alimentación del procesador',
+    'gpu-power': 'Alimentación de la gráfica',
+    'gpu-power-excess': 'Alimentación de la gráfica',
+    'sata-power': 'Alimentación SATA', 'sata-data': 'Datos SATA',
+    'front-panel': 'Frontal de la caja', 'fan-rear': 'Ventilador trasero',
+    'fan-front': 'Ventilador frontal', 'argb-chain': 'Luz de los ventiladores',
+    'aio-control-usb': 'Control de la refrigeración líquida',
+    'aio-pump': 'Bomba de la refrigeración líquida',
+    'aio-fans': 'Ventiladores del radiador',
+    'cooler-fan': 'Ventilador del disipador',
+    'hose': 'Mangueras del circuito líquido',
+    'psu-cables': 'Cables de la fuente', 'board-cables': 'Cables de la placa',
+  };
+  const cableGroupOf = id => String(id ?? '').replace(/-\d+$/, '');
+  const cableLabelFor = id => CABLE_LABELS[cableGroupOf(id)] ??
+    CABLE_LABELS[String(id ?? '')] ?? 'Cable del montaje';
+  const omittedCause = omitted => {
+    const cause = String(omitted?.detail ?? omitted?.reason ??
+      'sin recorrido seguro con estas piezas').trim();
+    return cause.charAt(0).toUpperCase() + cause.slice(1);
+  };
+  function goToCableConflict(cause) {
+    const text = cause || lastConflictCause;
+    setWorkspace('inspeccion');
+    store.setPrefs({ cableMode: 'inspection' });
+    applyPrefs();
+    sync({ model: false });
+    announce(text ? 'Conflicto de cableado: ' + text
+      : 'Conflicto de cableado: revisa las rutas omitidas');
+    cableList.scrollIntoView?.({ block: 'nearest' });
+  }
   function renderCables() {
     cableList.replaceChildren();
-    const wiring = viewer?.getState().wiring;
-    if (!wiring?.routes?.length) {
+    const wiring = viewer?.getState?.().wiring;
+    // El motor expone las rutas como lista (routeStyles) y el conteo
+    // aparte; se acepta también una lista directa si llega así.
+    const routes = Array.isArray(wiring?.routes) ? wiring.routes
+      : Array.isArray(wiring?.routeStyles) ? wiring.routeStyles : [];
+    const omitted = Array.isArray(wiring?.omitted) ? wiring.omitted : [];
+    lastConflictCause = omitted.length
+      ? cableLabelFor(omitted[0].id) + ': ' + omittedCause(omitted[0]) : '';
+    conflictBar.hidden = !omitted.length;
+    if (omitted.length)
+      conflictText.textContent = omitted.length === 1
+        ? 'Un cable o manguera no se muestra. ' + lastConflictCause + '.'
+        : omitted.length + ' cables o mangueras no se muestran. ' +
+          lastConflictCause + '.';
+    if (!routes.length && !omitted.length) {
       cableList.append(el('p', 'studio-note', 'Sin cables que inspeccionar todavía.'));
       return;
     }
     const seen = new Set();
-    for (const route of wiring.routes) {
-      const group = route.id.replace(/-\d+$/, '');
+    for (const route of routes) {
+      const group = cableGroupOf(route.id);
       if (seen.has(group)) continue;
       seen.add(group);
-      const row = el('div', 'studio-budget-row');
+      const row = el('div', 'studio-budget-row studio-cable-row');
+      const text = el('div', 'studio-cable-text');
+      const label = route.label ?? cableLabelFor(route.id);
+      const nameEl = el('span', 'studio-cable-name', label);
+      nameEl.title = label;
+      text.append(nameEl);
+      if (route.from || route.to) {
+        const routeEl = el('span', 'studio-cable-route',
+          (route.from ?? 'Origen sin documentar') + ' → ' +
+          (route.to ?? 'Destino sin documentar'));
+        routeEl.title = routeEl.textContent;
+        text.append(routeEl);
+      }
+      const meta = [];
+      if (Array.isArray(route.sectionMm) && route.sectionMm.length)
+        meta.push('sección ' + route.sectionMm.join('×') + ' mm');
+      if (Number.isFinite(route.minBendMm))
+        meta.push('radio mínimo de curva ' + route.minBendMm + ' mm');
+      if (Number.isFinite(route.supports))
+        meta.push(route.supports + (route.supports === 1
+          ? ' sujeción' : ' sujeciones'));
+      if (meta.length) text.append(el('span', 'studio-budget-name',
+        meta.join(' · ')));
       const btn = button('studio-btn studio-btn-small',
         isolatedCable === group ? 'Mostrar todos' : 'Aislar');
       btn.dataset.cable = group;
+      btn.setAttribute('aria-pressed', String(isolatedCable === group));
+      btn.setAttribute('aria-label',
+        (isolatedCable === group ? 'Mostrar todos los cables' : 'Aislar ' + label));
       btn.addEventListener('click', () => {
         isolatedCable = isolatedCable === group ? null : group;
         viewer?.setCableIsolation(isolatedCable);
         renderCables();
       });
-      row.append(el('span', '', route.label ?? group),
-        el('span', 'studio-budget-name',
-          (route.sectionMm ? route.sectionMm.join('×') + ' mm · ' : '') +
-          'radio mín. ' + route.minBendMm + ' mm · ' +
-          route.supports + ' sujeciones'),
-        btn);
+      row.append(text, btn);
       cableList.append(row);
     }
-    for (const omitted of wiring.omitted ?? []) {
-      const row = el('div', 'studio-budget-row');
-      row.append(el('span', '', 'No mostrado'),
-        el('span', 'studio-budget-name',
-          omitted.id + ': ' + (omitted.detail ?? omitted.reason ??
-          'sin recorrido seguro con estas piezas')));
+    for (const item of omitted) {
+      const cause = omittedCause(item);
+      const row = el('div', 'studio-budget-row studio-cable-row');
+      row.dataset.state = 'conflict';
+      const text = el('div', 'studio-cable-text');
+      text.append(el('span', 'studio-cable-name',
+          cableLabelFor(item.id) + ' · no mostrado'),
+        el('span', 'studio-cable-route', cause));
+      const btn = button('studio-btn studio-btn-small', 'Ver conflicto');
+      btn.dataset.action = 'view-cable-conflict';
+      btn.addEventListener('click', () =>
+        goToCableConflict(cableLabelFor(item.id) + ': ' + cause));
+      row.append(text, btn);
       cableList.append(row);
     }
     cableList.append(el('p', 'studio-note',
@@ -835,8 +1010,11 @@ export function mountStudio(root, options = {}) {
 
   /* ---------- Barra inferior ---------- */
   const bottomSummary = el('span', 'studio-bottom-summary');
+  const bottomChecks = el('span', 'studio-checks');
+  bottomChecks.setAttribute('aria-label', 'Verificaciones del montaje');
+  bottomChecks.hidden = true;
   const bottomPrice = el('span', 'studio-bottom-price', 'Precio: sin datos comerciales');
-  bottom.append(bottomSummary, bottomPrice);
+  bottom.append(bottomSummary, bottomChecks, bottomPrice);
 
   sheetToggle.addEventListener('click', () => {
     const open = document.body.classList.toggle('studio-sheet-open');
@@ -977,7 +1155,114 @@ export function mountStudio(root, options = {}) {
     viewer.setFanProfile(prefs.fanProfile);
     viewer.setBackdrop(prefs.backdrop);
     viewer.setLighting(prefs.lighting);
+    viewer.setAccessories?.({ powerOn: prefs.powerOn,
+      rearPanel: prefs.rearPanel, filters: prefs.filters,
+      screws: prefs.screws });
     renderFanFlow();
+  }
+  function enterPhotoMode() {
+    if (photoSnapshot) return;
+    const { prefs } = store.get();
+    photoSnapshot = { lighting: prefs.lighting, panelsOff: prefs.panelsOff };
+    store.setPrefs({ lighting: 'foto', panelsOff: true });
+    root.classList.add('studio-photo');
+    photoBar.hidden = false;
+    document.body.classList.remove('studio-sheet-open', 'studio-context-open');
+    applyPrefs();
+    sync({ model: false });
+    announce('Modo fotografía: representación ilustrativa');
+  }
+  function exitPhotoMode() {
+    if (!photoSnapshot) {
+      root.classList.remove('studio-photo');
+      photoBar.hidden = true;
+      return;
+    }
+    const restore = photoSnapshot;
+    photoSnapshot = null;
+    store.setPrefs(restore);
+    root.classList.remove('studio-photo');
+    photoBar.hidden = true;
+    applyPrefs();
+    sync({ model: false });
+    announce('Modo fotografía desactivado');
+  }
+  // NS018 · Verificaciones compactas desde diagnosticData(): solo se
+  // enseña lo que el motor realmente trae; sin datos, no se inventa.
+  function renderChecks() {
+    let diag = null;
+    try { diag = viewer?.diagnosticData?.() ?? null; } catch { diag = null; }
+    const items = [];
+    if (diag && typeof diag === 'object') {
+      const src = diag.checks ?? diag.verification ?? diag.verificaciones ?? {};
+      const pick = (...keys) => {
+        for (const key of keys) if (src?.[key] != null) return src[key];
+        for (const key of keys) if (diag[key] != null) return diag[key];
+        return null;
+      };
+      const stateOf = value => {
+        if (typeof value === 'boolean') return value;
+        if (Array.isArray(value))
+          return value.length ? value.every(row =>
+            row?.ok !== false && row?.status !== 'conflict' &&
+            !(Number.isFinite(row?.marginMm) && row.marginMm < 0)) : null;
+        if (value && typeof value === 'object') {
+          if (typeof value.ok === 'boolean') return value.ok;
+          const status = String(value.status ?? value.estado ?? '').toLowerCase();
+          if (['ok', 'correcto', 'bien'].includes(status)) return true;
+          if (['conflict', 'conflicto', 'error', 'mal'].includes(status)) return false;
+        }
+        return null;
+      };
+      const add = (label, value, title) => {
+        const ok = stateOf(value);
+        if (ok != null) items.push({ label, ok, title: title ?? label });
+      };
+      const selection = pick('selection', 'seleccion', 'selección');
+      if (stateOf(selection) != null) add('Selección', selection,
+        'Selección de piezas verificada por el motor');
+      else if (diag.parts && typeof diag.parts === 'object') {
+        const values = Object.values(diag.parts);
+        const chosen = values.filter(Boolean).length;
+        if (values.length) items.push({
+          label: 'Selección ' + chosen + '/' + values.length,
+          ok: chosen === values.length,
+          title: chosen === values.length
+            ? 'Todas las ranuras del modelo tienen pieza'
+            : 'Faltan piezas en el modelo' });
+      }
+      add('Cotas', pick('dimensions', 'cotas', 'clearances', 'holguras'),
+        'Cotas y holguras comprobadas por el motor');
+      add('Anclajes', pick('anchors', 'anclajes', 'mounts', 'fijaciones'),
+        'Anclajes comprobados por el motor');
+      const routing = pick('routing', 'recorrido');
+      if (stateOf(routing) != null) add('Recorrido', routing,
+        'Recorrido de cables comprobado por el motor');
+      else if (diag.wiring && typeof diag.wiring === 'object') {
+        const omitted = Array.isArray(diag.wiring.omitted)
+          ? diag.wiring.omitted : [];
+        const routeCount = Array.isArray(diag.wiring.routes)
+          ? diag.wiring.routes.length
+          : Number.isFinite(diag.wiring.routes) ? diag.wiring.routes : null;
+        if (routeCount != null || omitted.length) items.push({
+          label: omitted.length
+            ? 'Recorrido: ' + omitted.length +
+              (omitted.length === 1 ? ' omitido' : ' omitidos')
+            : 'Recorrido',
+          ok: !omitted.length && routeCount > 0,
+          title: omitted.length
+            ? 'Hay cables o mangueras sin recorrido seguro'
+            : 'Todos los cables tienen recorrido' });
+      }
+    }
+    bottomChecks.replaceChildren(...items.map(item => {
+      const chip = el('span', 'studio-check',
+        (item.ok ? '✓ ' : '! ') + item.label);
+      chip.dataset.state = item.ok ? 'ok' : 'warn';
+      chip.title = item.title;
+      return chip;
+    }));
+    bottomChecks.hidden = !items.length;
   }
   function modelFor(state) {
     return selectionToModel(state.selection,
@@ -1030,6 +1315,10 @@ export function mountStudio(root, options = {}) {
     if (picker.hidden)
       for (const [key, panel] of Object.entries(panels))
         panel.hidden = key !== state.prefs.workspace;
+    photoBtn.setAttribute('aria-pressed', String(Boolean(photoSnapshot)));
+    photoBtn.textContent = photoSnapshot
+      ? 'Salir del modo fotografía' : 'Modo fotografía';
+    renderChecks();
     renderPresets();
     const issues = fitIssues(state);
     fitWarning.hidden = !issues.length;
@@ -1070,6 +1359,7 @@ export function mountStudio(root, options = {}) {
       main2.children[1].append(
         el('span', 'studio-slot-cat', category.label),
         el('span', 'studio-slot-name', chosen?.model ?? 'Sin elegir'));
+      main2.title = category.label + ': ' + (chosen?.model ?? 'Sin elegir');
       main2.addEventListener('click', () => selectType(category.id, { fromList: true }));
       const change = button('studio-btn studio-btn-small', chosen ? 'Cambiar' : 'Elegir');
       change.dataset.action = 'change';
@@ -1087,8 +1377,11 @@ export function mountStudio(root, options = {}) {
     if (!chosen) {
       context.append(el('p', 'studio-note', 'Todavía no hay pieza en esta ranura.'));
     } else {
-      context.append(el('p', 'studio-context-name', chosen.model),
-        el('p', 'studio-note', chosen.summary),
+      const contextName = el('p', 'studio-context-name', chosen.model);
+      contextName.title = chosen.model;
+      const contextSummary = el('p', 'studio-note', chosen.summary);
+      contextSummary.title = chosen.summary;
+      context.append(contextName, contextSummary,
         el('p', 'studio-note',
           'Representación ilustrativa de una pieza de ejemplo: sirve para ver proporciones y encaje, no es la ficha de un producto en venta.'));
       const fit = assessCandidate(state.selection, catalog, selectedType, chosen.id);
@@ -1096,25 +1389,17 @@ export function mountStudio(root, options = {}) {
         FIT_LABEL[fit.status] + ': ' + fit.reasons.join(' · '));
       fitLine.dataset.state = fit.status;
       context.append(fitLine);
+      // Solo datos con etiqueta en español: una clave interna sin
+      // traducción se omite en vez de enseñarse cruda.
       const specs = Object.entries(chosen.spec ?? {})
-        .filter(([, v]) => ['string', 'number'].includes(typeof v));
+        .filter(([key, value]) =>
+          specLabel(key) && specValue(key, value) != null);
       if (specs.length) {
         const list = el('dl', 'studio-specs');
-        const specLabels = { length: 'Largo (mm)', height: 'Alto (mm)',
-          thickness: 'Grosor (mm)', connector: 'Conector', socket: 'Socket',
-          cores: 'Núcleos', threads: 'Hilos', tdpW: 'Consumo (W)',
-          memory: 'Memoria', form: 'Formato', dimmSlots: 'Ranuras RAM',
-          nvmeSlots: 'Ranuras M.2', sataPorts: 'Puertos SATA', wifi: 'Wi-Fi',
-          moduleCount: 'Módulos', heightMm: 'Alto (mm)',
-          capacityGb: 'Capacidad (GB)', testedMt: 'Velocidad (MT/s)',
-          cas: 'Latencia CL', storage: 'Tipo', capacity: 'Capacidad',
-          watts: 'Potencia (W)', modular: 'Modularidad',
-          efficiency: 'Eficiencia', atxVersion: 'Versión ATX',
-          maxGpu: 'Gráfica máx. (mm)', maxCooler: 'Disipador máx. (mm)',
-          maxPsu: 'Fuente máx. (mm)', radiatorClass: 'Radiador (mm)' };
         for (const [key, value] of specs) {
-          list.append(el('dt', '', specLabels[key] ?? key),
-            el('dd', '', String(value)));
+          const dd = el('dd', '', specValue(key, value));
+          dd.title = specLabel(key) + ': ' + specValue(key, value);
+          list.append(el('dt', '', specLabel(key)), dd);
         }
         context.append(list);
       }
@@ -1167,11 +1452,15 @@ export function mountStudio(root, options = {}) {
       item.dataset.state = 'conflict';
       fitList.append(item);
     }
-    const omitted = viewer?.getState().wiring?.omitted?.length ?? 0;
-    if (omitted) {
+    const omittedList = viewer?.getState?.().wiring?.omitted ?? [];
+    if (omittedList.length) {
       const item = el('li', '',
-        'Algún cable no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido.');
+        'Algún cable o manguera no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido. ');
       item.dataset.state = 'tight';
+      const btn = button('studio-btn studio-btn-small', 'Ver conflicto');
+      btn.dataset.action = 'view-cable-conflict';
+      btn.addEventListener('click', () => goToCableConflict());
+      item.append(btn);
       fitList.append(item);
     }
   }

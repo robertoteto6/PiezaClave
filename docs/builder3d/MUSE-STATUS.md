@@ -312,3 +312,62 @@ Sin pinouts inventados; lógica separada de geometrías oficiales.
 Tests: 94/94 (88 + 6 NS017). Rama temporal, sin despliegue:
 preview requiere autorización de Gabriel. Pendiente: benchmark
 físico RTX 5070/Huawei Iris Xe/iPhone y revisión Gabriel/Roberto.
+
+## 12. NS018 · Professional Studio & Cable Engine (16/12/2026)
+
+P0: NS017 publicado en preview con despliegue controlado único
+(PR #377, merge `d3f0025` sobre `99e565a`): build exacto Cloudflare
+(Node 22.23.4/npm 10.9.9, `npm clean-install --progress=false`,
+`node scripts/pages-build.mjs` exit 0, 5.543 páginas), 94/94 tests,
+canvas/paneles por boundingClientRect (desktop 782×640, móvil
+376×325, sin overflow ni errores de consola, SwiftShader emulador),
+190 GLB conservados (diff solo 10 archivos de texto; studio.css
+servido con SHA-256 idéntico a NS017, GLB de muestra 200).
+URL: https://preview-pc-builder-3d.piezaclave.pages.dev/builder3d/
+
+NS018 en rama temporal `ns018/studio-cable-engine` desde preview,
+sin despliegue (requiere autorización). Codex sin cuota: no se
+esperó PCM-023. PCM-022 (PR #18, `d314788`): docs/manifiestos/
+capturas en GitHub, ningún GLB binario; 68 GLB con
+`webDistribution=false` no se sirven ni registran. Contrato en
+`NS018-PCM022-023.md`. Ponderación 40 cableado/20 UI/20 activos/
+10 interactivos/10 rendimiento.
+
+P1 defectos PCM-022 corregidos: causa raíz, el visor no guardaba
+`hosePortsMm` del GLB en `renderedPorts`. Ahora `hosePortsFor` es
+fuente única (procedural = convención GLB medida; GLB manda si
+aporta puertos y el cableado se recalcula al cargar/cambiar LOD).
+Vista/Max/Air AIO360: 2 mangueras con extremos ≤1 mm de los
+puertos, 0 omisiones hose, 0 issues hose (antes Vista omitía por
+RAM-0, Max a 358 mm, Air huecos 53/116 mm). Air AIO frontal: la
+caja GLB ya no cae a procedural (banco frontal ocupado por el
+radiador cuenta como tal; desajuste real = diagnóstico
+`front-fan-bank`). Terminales con `terminalProfile` detallado
+cuando existe spec compatible (146/200 rutas), `null` honesto si
+no; `auditConnectorOrientation()`: 23 registros cable, 11 con eje
++Z, 12 sin eje directo en JS listados sin inventar (los 36
+heredados PCM-022 viven dentro de los binarios, no enumerables).
+Rutas con `from`/`to` en español natural; modo cable `inspection`
+(premium + puntos de conexión), `hidden` sin alterar montaje.
+
+P3/P5 interfaz: español natural (`specLabel/specValue`, variables
+internas nunca crudas), «Ver conflicto» con causa, distintivo Pro,
+posición de radiador solo documentada o conflicto con causa,
+biblioteca plegable, pestañas móvil 2×2, modo fotografía con
+leyenda ilustrativa y restauración, verificaciones compactas solo
+con datos reales. P4 accesorios procedurales propios separables
+(botones/puertos/tornillos/anclajes/soportes/filtros/fijaciones/
+racores) con `setAccessories({powerOn,rearPanel,filters,screws})`,
+tooltip al pasar por encima, encendido apaga rotores/RGB/LED
+(representación visual). P6 cristal menos oscuro, iluminación
+foto/inspección neutra, fuga de clones RGB corregida, cámara
+conservada.
+
+Validación: tests 101/101 (94 + 7 NS018), build exacto exit 0,
+auditoría Chromium SwiftShader (emulador, no físico) desktop/móvil
+4 espacios sin overflow ni errores, capturas en
+`~/workspace/piezaclave-3d/ns018/capturas/`. Restantes honestos:
+Vista `fan-rear` omitido por board-io (preexistente), codo PWM
+aio-fans Air AIO360 conocido, Nano AIO sin banco omite ATX/EPS/GPU
+por ventilador genérico (preexistente), benchmark físico y revisión
+Gabriel/Roberto pendientes. Sin main/producción/PR #353/gastos.

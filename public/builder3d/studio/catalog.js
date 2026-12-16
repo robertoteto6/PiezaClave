@@ -26,6 +26,91 @@ export const STUDIO_CATEGORIES = [
 export const MODEL_CATEGORIES = STUDIO_CATEGORIES.map(c => c.id)
   .filter(id => id !== 'fans');
 
+// NS018 · Etiquetas en español natural para fichas y selector: la
+// interfaz nunca muestra claves internas (radiatorThickness,
+// driveBays35, psuForm…). Una clave sin etiqueta se omite, no se
+// enseña cruda.
+export const SPEC_LABELS = Object.freeze({
+  socket: 'Socket', sockets: 'Sockets admitidos', cores: 'Núcleos',
+  threads: 'Hilos', tdpW: 'Consumo térmico (W)',
+  length: 'Largo (mm)', lengthMm: 'Largo (mm)', height: 'Alto (mm)',
+  heightMm: 'Alto (mm)', widthMm: 'Ancho (mm)', depthMm: 'Fondo (mm)',
+  thickness: 'Grosor (mm)', connector: 'Conector de alimentación',
+  connectors: 'Conectores de alimentación', memory: 'Memoria',
+  form: 'Formato', forms: 'Formatos de placa admitidos',
+  dimmSlots: 'Ranuras de memoria', nvmeSlots: 'Ranuras M.2',
+  sataPorts: 'Puertos SATA', wifi: 'Wi-Fi', moduleCount: 'Módulos',
+  capacityGb: 'Capacidad (GB)', testedMt: 'Velocidad probada (MT/s)',
+  cas: 'Latencia CL', storage: 'Tipo de almacenamiento',
+  capacity: 'Capacidad', watts: 'Potencia (W)', modular: 'Modularidad',
+  efficiency: 'Eficiencia', atxVersion: 'Versión ATX',
+  psuForm: 'Formato de fuente admitido',
+  maxGpu: 'Largo máximo de gráfica (mm)',
+  maxCooler: 'Alto máximo de disipador (mm)',
+  maxPsu: 'Largo máximo de fuente (mm)',
+  driveBays35: 'Bahías de 3,5 pulgadas', driveBays25: 'Bahías de 2,5 pulgadas',
+  radiatorMounts: 'Posiciones de radiador documentadas',
+  enclosureDims: 'Medidas de la caja (ancho × alto × fondo)',
+  radiatorClass: 'Radiador (mm)', radiatorLength: 'Largo del radiador (mm)',
+  radiatorWidth: 'Ancho del radiador (mm)',
+  radiatorThickness: 'Grosor del radiador (mm)',
+  radiatorFanThickness: 'Grosor de los ventiladores del radiador (mm)',
+  coolingType: 'Tipo de refrigeración',
+});
+export const specLabel = key => SPEC_LABELS[key] ?? null;
+const FACE_LABELS = { front: 'Frontal', top: 'Superior', rear: 'Trasera',
+  bottom: 'Inferior', side: 'Lateral' };
+export const radiatorFaceLabel = face => FACE_LABELS[face] ?? null;
+// Posiciones documentadas para un radiador en una caja: solo las que
+// la ficha de la caja declara; sin banco, lista vacía (no se inventa).
+export function radiatorPositionsFor(boxSpec, radiatorClass) {
+  if (!boxSpec?.radiatorMounts || !radiatorClass) return [];
+  return Object.entries(boxSpec.radiatorMounts)
+    .filter(([, sizes]) => Array.isArray(sizes) && sizes.includes(radiatorClass))
+    .map(([face]) => FACE_LABELS[face] ?? face);
+}
+const connectorLabel = v => String(v)
+  .replace(/^(\d+)x(\d+)-pin$/, '$1×$2 pines').replace(/^(\d+)-pin$/, '$1 pines');
+export function specValue(key, value) {
+  if (value == null || value === '') return null;
+  if (key === 'radiatorMounts') {
+    const rows = Object.entries(value)
+      .filter(([, sizes]) => Array.isArray(sizes) && sizes.length)
+      .map(([face, sizes]) => (FACE_LABELS[face] ?? face) + ' ' +
+        sizes.join('/') + ' mm');
+    return rows.length ? rows.join(' · ') : null;
+  }
+  if (key === 'enclosureDims') {
+    const { widthMm, heightMm, depthMm } = value ?? {};
+    return [widthMm, heightMm, depthMm].every(Number.isFinite)
+      ? `${widthMm} × ${heightMm} × ${depthMm} mm` : null;
+  }
+  if (Array.isArray(value)) {
+    if (!value.length) return null;
+    return value.map(v => key === 'connectors' ? connectorLabel(v) : String(v)).join(', ');
+  }
+  if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+  if (key === 'connector') return connectorLabel(value);
+  if (key === 'coolingType')
+    return { aire: 'Aire', aio: 'Líquida AIO',
+      personalizada: 'Líquida personalizada' }[value] ?? String(value);
+  if (key === 'modular')
+    return { modular: 'Modular', 'semi-modular': 'Semimodular',
+      'no-modular': 'No modular' }[value] ?? String(value);
+  return String(value);
+}
+// Etiquetas visibles de los filtros del selector (el valor interno
+// de búsqueda no cambia).
+const TAG_LABELS = { am5: 'AM5', am4: 'AM4', matx: 'mATX', atx: 'ATX',
+  itx: 'Mini-ITX', wifi: 'Wi-Fi', ddr5: 'DDR5', rgb: 'Con luz',
+  liquida: 'Líquida', aire: 'Aire', nvme: 'NVMe', sfx: 'SFX',
+  auto: 'Automático', 'sin-luz': 'Sin luz' };
+export const tagLabel = tag => TAG_LABELS[tag] ??
+  String(tag).replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+// Modelos Pro: distintivo visible en el selector.
+export const isProPart = part =>
+  /-pro(-|\d)/.test(part?.id ?? '') || /\bpro\b/i.test(part?.model ?? '');
+
 const part = (id, type, model, spec, summary, tags = []) => ({
   id, type, brand: 'Ejemplo', model, spec, summary, tags,
   experimental: true, price: null, offer: null,
@@ -361,11 +446,23 @@ export function assessCandidate(selection, catalog, type, id) {
         : `Altura correcta: sobran ${m} mm`);
   }
   if (type === 'cooler' && s.radiatorClass) {
-    const mounts = box?.radiatorMounts ?? {};
-    const fits = Object.values(mounts).some(list => list.includes(s.radiatorClass));
-    bump(box ? (fits ? 'ok' : 'conflict') : 'unknown',
-      fits ? `La caja admite radiador de ${s.radiatorClass} mm`
-        : `La caja no documenta montaje de ${s.radiatorClass} mm`);
+    // Posición solo si la caja la documenta; si no hay banco para
+    // este tamaño, la causa se dice tal cual.
+    const positions = radiatorPositionsFor(box, s.radiatorClass);
+    bump(!box ? 'unknown' : positions.length ? 'ok' : 'conflict',
+      !box ? 'Elige una caja para comprobar dónde va el radiador'
+        : positions.length
+          ? `Posición documentada en tu caja: ${positions.join(' o ').toLowerCase()} (radiador de ${s.radiatorClass} mm)`
+          : `Sin banco compatible en esta caja para un radiador de ${s.radiatorClass} mm`);
+  }
+  if (type === 'case') {
+    const currentCooler = get('cooler')?.spec;
+    if (currentCooler?.radiatorClass) {
+      const positions = radiatorPositionsFor(s, currentCooler.radiatorClass);
+      bump(positions.length ? 'ok' : 'conflict', positions.length
+        ? `Tu radiador de ${currentCooler.radiatorClass} mm va en posición ${positions.join(' o ').toLowerCase()}`
+        : `Sin banco compatible en esta caja para tu radiador de ${currentCooler.radiatorClass} mm`);
+    }
   }
   if (type === 'psu' && box?.maxPsu && s.length) {
     const m = box.maxPsu - s.length;
@@ -421,8 +518,8 @@ export function assessCandidate(selection, catalog, type, id) {
 }
 
 // NS017 · Refrigeración en tres subcategorías. La personalizada es
-// arquitectura de recepción para PCM-022 (Codex): ranuras modulares
-// sin geometrías propias aquí; ningún modelo se duplica en Studio.
+// arquitectura de recepción: ranuras modulares sin piezas propias
+// aquí; no se inventan componentes del circuito.
 export const COOLING_SUBCATEGORIES = Object.freeze([
   { id: 'aire', label: 'Aire' },
   { id: 'aio', label: 'Líquida AIO' },
