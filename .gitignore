@@ -11,7 +11,10 @@ local-data/
 test-results/
 playwright-report/
 
-# Páginas estáticas generadas en el build (scripts/generate-static.mjs)
+# Páginas estáticas y favicons generados en el build (scripts/generate-static.mjs)
+public/favicon.png
+public/apple-touch-icon.png
+public/favicon.ico
 public/procesadores/
 public/tarjetas-graficas/
 public/placas-base/

@@ -254,7 +254,12 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
     .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2)$/.test(entry.name))
     .map((entry) => '/' + entry.name).sort();
   assert.deepEqual(revalidated, ['/price-data.js'], 'price-data.js se revalida para reflejar ofertas vigentes');
-  assert.deepEqual(immutable, assets.filter((name) => name !== '/price-data.js'), 'cada recurso estático inmutable tiene su regla y no sobra ninguna');
+  // favicon.png y apple-touch-icon.png no están en el repo: los genera el
+  // build (scripts/favicon.mjs) y se enlazan con ?v=real4, así que su regla
+  // inmutable es correcta aunque no aparezcan al listar public/. El
+  // favicon.ico se pide sin versión, así que revalida con la regla /*.
+  const generated = ['/apple-touch-icon.png', '/favicon.png'];
+  assert.deepEqual(immutable, [...assets.filter((name) => name !== '/price-data.js'), ...generated].sort(), 'cada recurso estático inmutable tiene su regla y no sobra ninguna');
   assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');
   assert.ok(!immutable.includes('/index.html') && !immutable.includes('/404.html'), 'el HTML no es inmutable');
 });

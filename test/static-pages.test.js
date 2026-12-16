@@ -62,7 +62,13 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 12, '8 categorías, guías, comparativas, sitemap y redirecciones');
+  // 8 categorías, guías, comparativas, sitemap, redirecciones y los tres
+  // favicons que genera el build para buscadores (PNG 180, apple-touch e ICO).
+  assert.deepEqual(entries.sort(), [
+    ...categoryPages.map(([type]) => categoryPath(type).slice(1, -1)),
+    'guias', 'comparativas', 'sitemap.xml', '_redirects',
+    'favicon.png', 'apple-touch-icon.png', 'favicon.ico',
+  ].sort(), 'salida completa de la generación, sin entradas de más ni de menos');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {
