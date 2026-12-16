@@ -13,22 +13,24 @@ const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 function staticPages() {
   const conFoto = realProducts.find((p) => p.image?.medium);
   const sinFoto = realProducts.find((p) => !p.image);
+  const conPrecio = realProducts.find((p) => p.id === 'ryzen-7800x3d');
   return {
     fichaConFoto: partPage(conFoto, '3.23'),
     fichaSinFoto: partPage(sinFoto, '3.23'),
+    fichaConPrecio: partPage(conPrecio, '3.26'),
     categoria: categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
     guia: guidePage(budgetGuides[0], realProducts, '3.23'),
     // Todas las guías calidad precio, no solo la primera: así la guía de
     // fuente (y cualquier guía nueva) hereda la guarda de accesibilidad.
     ...Object.fromEntries(valueGuides.map((guide) =>
-      ['guiaCalidadPrecio:' + guide.slug, valueGuidePage(guide, realProducts, '3.24')])),
+      ['guiaCalidadPrecio:' + guide.slug, valueGuidePage(guide, realProducts, '3.25')])),
     ...Object.fromEntries(resolutionGuides.map((guide) =>
-      ['guiaResolucion:' + guide.slug, resolutionGuidePage(guide, realProducts, '3.24')])),
+      ['guiaResolucion:' + guide.slug, resolutionGuidePage(guide, realProducts, '3.25')])),
     ...Object.fromEntries(usageGuides.map((guide) =>
-      ['guiaUso:' + guide.slug, usageGuidePage(guide, realProducts, '3.24')])),
+      ['guiaUso:' + guide.slug, usageGuidePage(guide, realProducts, '3.25')])),
     ...Object.fromEntries(howToGuides.map((guide) =>
-      ['guiaMontaje:' + guide.slug, howToGuidePage(guide, '3.24')])),
-    indiceGuias: guidesIndexPage('3.24'),
+      ['guiaMontaje:' + guide.slug, howToGuidePage(guide, '3.25')])),
+    indiceGuias: guidesIndexPage('3.25'),
   };
 }
 
@@ -120,8 +122,10 @@ test('la ficha nombra la foto y encabeza las especificaciones sin aria-label en 
     'alt descriptivo de la foto de producto');
   assert.ok(!fichaSinFoto.includes('static-photo'), 'sin foto no hay img de producto');
   for (const html of [fichaConFoto, fichaSinFoto]) {
-    assert.match(html, /<h2 class="visually-hidden">Especificaciones de [^<]+<\/h2>/,
-      'encabezado de especificaciones para el esquema del documento');
+    assert.match(html, /<h2>Especificaciones de [^<]+<\/h2>/,
+      'encabezado visible de especificaciones para el esquema del documento');
+    assert.ok(html.includes('<h3>Especificaciones principales</h3>'), 'subsección de principales');
+    assert.ok(html.includes('<h3>Detalles técnicos</h3>'), 'subsección de detalles técnicos');
     assert.ok(html.includes('<dl class="real-spec-grid">'), 'dl sin aria-label ignorado');
     // Amazon: nombre accesible que empieza por el texto visible y avisa de
     // afiliado y de pestaña nueva.
@@ -205,7 +209,10 @@ test('los textos secundarios superan 4,5:1 y el foco es visible en ambas hojas',
     // supera el 3:1 de componentes no textuales.
     assert.ok(ratio(vars.blue, vars.base) >= 3, name + ': foco sobre base');
   }
-  // La nota de precio de salida es el secundario más tenue de la ficha.
+  // La nota de precio de salida y los botones/etiquetas nuevos de la ficha.
   assert.ok(ratio('#8fa6b5', '#0b1118') >= 4.5, 'nota de precio sobre fondo de specs');
   assert.ok(ratio('#a7b5c5', '#0b1118') >= 4.5, 'dt de specs sobre fondo de specs');
+  assert.ok(ratio('#ffe1d4', '#241b16') >= 4.5, 'botón Amazon en ficha');
+  assert.ok(ratio('#d7e1e9', '#17222d') >= 4.5, 'etiqueta informativa en ficha');
+  assert.ok(ratio('#ffce92', '#252018') >= 4.5, 'etiqueta solo consulta en ficha');
 });
