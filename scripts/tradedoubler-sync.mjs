@@ -20,7 +20,7 @@ import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
-const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds.json';
+const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds';
 const MAX_FEED_BYTES=120*1024*1024;
 const FETCH_TIMEOUT_MS=120000;
 const publicPriceUrl=new URL('../public/price-data.js',import.meta.url);
@@ -72,6 +72,30 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7}={}){
   return {ok:reasons.length===0,reasons,nextCounts,prevCounts};
 }
 
+// El cuerpo de error de la Products API trae código (p. ej. PF_392: feed que
+// no pertenece a un programa del token) y mensaje. Se extrae saneado y sin
+// token para que el log del build diagnostique el fallo sin adivinar.
+async function apiErrorDetail(res){
+  try{
+    const text=String(await res.text()).slice(0,1000);
+    let code='',message='';
+    try{
+      const parsed=JSON.parse(text);
+      const err=parsed?.error??parsed?.errors?.[0]??parsed;
+      code=String(err?.code??parsed?.code??'');
+      message=String(err?.message??parsed?.message??'');
+    }catch{
+      code=/PF_\d+/.exec(text)?.[0]??'';
+      message=text.replace(/<[^>]*>/g,' ');
+    }
+    const detail=[code,message].filter(Boolean).join(' ')
+      .replace(/token=[^\s&"']+/gi,'token=<redacted>')
+      .replace(/[^\p{L}\p{N} _.,:;()/-]/gu,' ')
+      .replace(/\s+/g,' ').trim().slice(0,180);
+    return detail?' ('+detail+')':'';
+  }catch{return '';}
+}
+
 async function fetchStoreFeed(store,feedId,token,fetchImpl=fetch){
   const url=buildFeedUrl(feedId,token);
   const controller=new AbortController();
@@ -81,7 +105,7 @@ async function fetchStoreFeed(store,feedId,token,fetchImpl=fetch){
       headers:{'Accept':'application/json','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},
       signal:controller.signal
     });
-    if(!res.ok)throw Error('TradeDoubler devolvió HTTP '+res.status+' para '+store+'.');
+    if(!res.ok)throw Error('TradeDoubler devolvió HTTP '+res.status+' para '+store+await apiErrorDetail(res)+'.');
     return await res.text();
   }catch(err){
     if(err?.name==='AbortError')throw Error('Tiempo de espera agotado descargando '+store+'.');
@@ -97,7 +121,7 @@ async function fetchJson(url,label,fetchImpl){
   const timer=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
   try{
     const res=await fetchImpl(url,{headers:{'Accept':'application/json','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
-    if(!res.ok)throw Error('TradeDoubler devolvió HTTP '+res.status+' en '+label+'.');
+    if(!res.ok)throw Error('TradeDoubler devolvió HTTP '+res.status+' en '+label+await apiErrorDetail(res)+'.');
     return await res.json();
   }catch(err){
     if(err?.name==='AbortError')throw Error('Tiempo de espera agotado en '+label+'.');
@@ -105,23 +129,46 @@ async function fetchJson(url,label,fetchImpl){
   }finally{clearTimeout(timer);}
 }
 
-// El feedId de MediaMarkt no es público: se descubre con el token del build
-// filtrando por programa. Solo se acepta un único feed activo/visible en EUR;
-// si hay varios, se exige fijarlo con TRADEDOUBLER_MEDIAMARKT_FEED_ID.
-export async function discoverMediaMarktFeedId(token,fetchImpl=fetch){
-  const url=FEEDS_API+';programId='+tdStores.mediamarkt.program+'?token='+encodeURIComponent(token);
-  const data=await fetchJson(url,'productFeeds MediaMarkt',fetchImpl);
+// Descubrimiento del feed de MediaMarkt conectado al token. Sintaxis
+// documentada: productFeeds;programId={id};?token=... (sin extensión antes
+// de los parámetros matrix). Si el filtro por programa no devuelve el feed,
+// se reintenta sin filtro y se empareja por programa o nombre, porque la
+// forma de `programs` varía (objetos o ids sueltos). El error final lista
+// los feeds que el token sí ve: si MediaMarkt no está, el feed aún no está
+// conectado al token/sitio en el panel y ningún fid lo arregla (PF_392).
+function feedCandidates(data){
   const feeds=Array.isArray(data)?data:(data?.feeds??data?.productFeeds??data?.items??[]);
-  const candidates=feeds.filter(feed=>{
-    const programs=feed?.programs??[];
-    const inProgram=!programs.length||programs.some(pr=>Number(pr?.programId??pr?.id)===tdStores.mediamarkt.program);
+  const programOf=pr=>Number(typeof pr==='object'&&pr!==null?(pr.programId??pr.id):pr);
+  return feeds.filter(feed=>{
+    const programs=Array.isArray(feed?.programs)?feed.programs:[];
+    const inProgram=programs.some(pr=>programOf(pr)===tdStores.mediamarkt.program)||
+      /mediamarkt/i.test(String(feed?.name??''));
     const active=feed?.active!==false&&feed?.visible!==false;
-    const currency=!feed?.currencyISOCode||feed.currencyISOCode==='EUR';
+    const currency=feed?.currencyISOCode??feed?.currency;
     const feedId=Number(feed?.feedId??feed?.id);
-    return inProgram&&active&&currency&&Number.isSafeInteger(feedId)&&feedId>0;
+    return inProgram&&active&&(!currency||currency==='EUR')&&Number.isSafeInteger(feedId)&&feedId>0;
   });
+}
+export async function discoverMediaMarktFeedId(token,fetchImpl=fetch){
+  const filtered=await fetchJson(
+    FEEDS_API+';programId='+tdStores.mediamarkt.program+';?token='+encodeURIComponent(token),
+    'productFeeds MediaMarkt',fetchImpl);
+  let candidates=feedCandidates(filtered);
+  let seen=Array.isArray(filtered)?filtered:(filtered?.feeds??[]);
   if(candidates.length!==1){
-    throw Error('MediaMarkt: '+candidates.length+' feeds candidatos; fija TRADEDOUBLER_MEDIAMARKT_FEED_ID.');
+    const all=await fetchJson(FEEDS_API+'?token='+encodeURIComponent(token),
+      'productFeeds MediaMarkt',fetchImpl);
+    const retry=feedCandidates(all);
+    if(retry.length)candidates=retry;
+    seen=Array.isArray(all)?all:(all?.feeds??seen);
+  }
+  if(candidates.length!==1){
+    const visible=seen.slice(0,12)
+      .map(f=>Number(f?.feedId??f?.id)+':'+String(f?.name??'').replace(/[^\p{L}\p{N} _.-]/gu,' ').slice(0,40))
+      .join(', ');
+    throw Error('MediaMarkt: '+candidates.length+' feeds candidatos para el token'+
+      (visible?' (visibles: '+visible+')':'')+
+      '; revisa en el panel que el feed esté conectado al sitio o fija TRADEDOUBLER_MEDIAMARKT_FEED_ID.');
   }
   return Number(candidates[0].feedId??candidates[0].id);
 }
@@ -172,8 +219,17 @@ export async function syncTradeDoublerFeeds({
   // bloquear el refresco de PCBox/Beep. El motivo queda en feedStats.
   if(mediamarktEnabled&&!allowSingleStore){
     try{
-      const feedId=mediamarktFeedId??await discoverMediaMarktFeedId(token,fetchImpl);
-      await loadStore('mediamarkt',feedId);
+      const feedId=mediamarktFeedId??tdStores.mediamarkt.feed;
+      try{
+        await loadStore('mediamarkt',feedId);
+      }catch(err){
+        // Si el fid conocido es rechazado (p. ej. PF_392), el feed conectado
+        // al token puede tener otro id: descubrirlo y reintentar una vez.
+        if(mediamarktFeedId)throw err;
+        const discovered=await discoverMediaMarktFeedId(token,fetchImpl);
+        if(discovered===feedId)throw err;
+        await loadStore('mediamarkt',discovered);
+      }
     }catch(err){
       feedStats.mediamarkt={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
     }

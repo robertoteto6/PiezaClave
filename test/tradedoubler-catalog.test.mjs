@@ -602,17 +602,41 @@ test('mediamarkt discovery and optional failure do not block required stores',as
   const {discoverMediaMarktFeedId,syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
   const fakeToken='b'.repeat(40);
   const feeds=[{feedId:777001,active:true,visible:true,currencyISOCode:'EUR',numberOfProducts:1000,programs:[{programId:270504}]}];
-  assert.equal(await discoverMediaMarktFeedId(fakeToken,async()=>({ok:true,status:200,json:async()=>feeds})),777001);
-  await assert.rejects(()=>discoverMediaMarktFeedId(fakeToken,async()=>({ok:true,status:200,json:async()=>[]})),/0 feeds candidatos/);
+  const seenUrls=[];
+  assert.equal(await discoverMediaMarktFeedId(fakeToken,async url=>{
+    seenUrls.push(url);
+    return {ok:true,status:200,json:async()=>feeds};
+  }),777001);
+  assert.match(seenUrls[0],/productFeeds;programId=270504;\?token=/);
+  // Filtro por programa vacío: reintento sin filtro, programs como ids sueltos.
+  let calls=0;
+  assert.equal(await discoverMediaMarktFeedId(fakeToken,async()=>{
+    calls++;
+    return {ok:true,status:200,json:async()=>calls===1?{feeds:[]}:{feeds:[
+      {feedId:50247,name:'PCBox ES',programs:[341632]},
+      {feedId:24915,name:'MediaMarkt ES - product feed',programs:[270504]}
+    ]}};
+  }),24915);
+  await assert.rejects(
+    ()=>discoverMediaMarktFeedId(fakeToken,async()=>({ok:true,status:200,json:async()=>({feeds:[{feedId:50247,name:'PCBox ES',programs:[341632]}]})})),
+    /0 feeds candidatos para el token \(visibles: 50247:PCBox ES\)/);
   const pcboxFeed={productHeader:{totalHits:1},products:make('pcbox').products};
   const beepFeed={productHeader:{totalHits:1},products:make('beep').products};
   const mockFetch=async url=>{
-    if(url.includes('productFeeds'))return {ok:false,status:500,json:async()=>({})};
+    if(url.includes('productFeeds'))return {ok:false,status:500,text:async()=>'',json:async()=>({})};
+    if(url.includes('fid=24915'))return {ok:false,status:400,
+      text:async()=>JSON.stringify({code:'PF_392',message:'Query against a feed not belonging to a program of caller'}),
+      json:async()=>({})};
     return {ok:true,status:200,text:async()=>url.includes('fid=50247')?JSON.stringify(pcboxFeed):JSON.stringify(beepFeed)};
   };
   const res=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,fetchImpl:mockFetch});
   assert.equal(res.canPublish,true);
   assert.deepEqual(res.porTienda,{pcbox:1,beep:1});
   assert.equal(res.feedStats.mediamarkt.status,'unavailable');
+  assert.match(res.feedStats.mediamarkt.reason,/HTTP 500 en productFeeds MediaMarkt/);
   assert.equal(res.fotoCandidatas.length,2);
+  // Con fid fijado por entorno, el 400 conserva el código PF_392 en el motivo.
+  const pinned=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,fetchImpl:mockFetch,mediamarktFeedId:24915});
+  assert.match(pinned.feedStats.mediamarkt.reason,/HTTP 400 para mediamarkt \(PF_392/);
+  assert.equal(pinned.canPublish,true);
 });
