@@ -15,6 +15,7 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.ok(description, 'meta description');
   assert.ok(description.length >= 120 && description.length <= 155, 'descripción entre 120 y 155 caracteres, sin truncar');
   assert.ok(markup.includes(`<link rel="canonical" href="${site}/">`), 'canonical');
+  assert.ok(markup.includes('<meta name="google-site-verification" content="yJo9C4Z54ONx2hIqbfRqXlSLAZw2M8QcToMPJ1Wke_s">'), 'verificación de Search Console, no eliminar');
   assert.ok(markup.includes('<meta property="og:title"'), 'Open Graph');
   assert.ok(markup.includes('<meta name="twitter:card" content="summary">'), 'Twitter Card');
   const title = markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
