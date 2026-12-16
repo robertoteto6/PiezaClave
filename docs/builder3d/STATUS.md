@@ -685,3 +685,12 @@ sin ejecutar en esta auditoría:
   en un undo, plantillas sin conflictos, zonas RGB, perfiles de
   ventiladores, flujo orientativo, fondos/iluminación, presets.
   Evidencia MUSE-STATUS §9.
+
+## Despliegue preview NS016 (16/12/2026)
+
+Preview `be3c5bf` (PR #376 desde candidata `49c4a0d`, main
+`5806836` sincronizado vía PR #375, 4 obsoletos borrados).
+Cloudflare verificado: Studio servido en
+https://preview-pc-builder-3d.piezaclave.pages.dev/builder3d/
+con viewer/studio SHA-256 = NS016, 190 GLB, build exacto OK,
+tests 88/88. Detalle en MUSE-STATUS.md §10.

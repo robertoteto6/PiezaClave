@@ -261,3 +261,38 @@ orientativo por emplazamiento (no simulación térmica), cableado
 visual existente, fondos e iluminación foto, presets estéticos
 guardables. Capturas desktop/tablet/móvil 4 modos en
 `~/workspace/piezaclave-3d/ns016-studio/capturas/` (SwiftShader).
+
+## 10. Despliegue en preview (16/12/2026, autorización Gabi)
+
+- Sincronización: candidata `hotfix/cloudflare-pages-integration`
+  igualada a main `5806836` en `.gitignore`, `public/sitemap.xml`
+  y `e2e/browser.mjs` (commit `199b46b`), merge de main en la
+  candidata vía PR #375 (merge `49c4a0d`): borrados los 4 obsoletos
+  `public/componentes/` (51 HTML), `public/featured-parts.js`,
+  `public/real-enclosure-data.js` y `public/real-platform-data.js`,
+  ausentes en main. Web de Roberto preservada (portada, catálogo,
+  afiliación, precios); main sin tocar (`5806836`).
+- Validación previa: Node v22.23.4, npm 10.9.9,
+  `npm clean-install --progress=false` OK,
+  `node scripts/pages-build.mjs` exit 0 (5.543 páginas + sitemap,
+  precios commiteados, sin credenciales), tests visor 88/88,
+  190/190 GLB con SHA de blob y tamaño = registro
+  (72.696.932 B).
+- Preview actualizada exclusivamente vía PR #376 (merge
+  `be3c5bf` en `preview/pc-builder-3d`), sin merge a main ni
+  producción. Despliegue Cloudflare verificado en
+  https://preview-pc-builder-3d.piezaclave.pages.dev/builder3d/ :
+  sirve «PiezaClave 3D Studio», `viewer.js` y `studio.js`
+  SHA-256 idénticos a NS016, `official.js` 200, GLB de muestra
+  descarga 200 (glTF), raíz sirve la web de main.
+- Auditoría visual/funcional del contenido desplegado servido en
+  local (Chromium SwiftShader, emulador no físico; el Chromium
+  local no alcanza Internet por el proxy): 4 modos
+  Montaje/Estética/Inspección/Presupuesto en desktop 1440 y móvil
+  390, paneles OK, sin overflow ni jerga interna, canvas activo,
+  cableado 17 rutas 0 omitidas, sin errores de consola (solo aviso
+  de sombra Three.js). Capturas `previewlocal-*` en
+  `~/workspace/piezaclave-3d/ns016-studio/capturas/`.
+- Pendiente honesto: prueba física en RTX 5070, Huawei Iris Xe e
+  iPhone 13 Pro (Safari real) y revisión Gabriel/Roberto. PR #341
+  sigue en borrador; su diferencial contra main es ahora el visor.
