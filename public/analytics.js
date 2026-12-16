@@ -3,8 +3,8 @@
 // El script de <head> fija los defaults de consentimiento antes de que cargue
 // GTM (denegado salvo elección guardada); este módulo muestra el banner,
 // actualiza el consentimiento al elegir y publica los eventos del embudo en
-// dataLayer. En el contenedor, cada tag (GA4, AdSense) debe exigir su
-// consentimiento (analytics_storage / ad_storage): ver docs/GTM.md.
+// dataLayer. GA4 vive en GTM y AdSense carga directo tras estos defaults;
+// ambos respetan el consentimiento granular: ver docs/GTM.md.
 //
 // Privacidad por diseño: solo salen parámetros de una lista cerrada, con
 // valores acotados. Nunca se envían importes personales, texto de búsqueda,
@@ -15,7 +15,7 @@ export const consentStorageKey = 'piezaclave-consent-v1';
 const ALLOWED_PARAMS = new Set([
   'part_type', 'part_id', 'source', 'preset_id', 'format', 'metric',
   'link_kind', 'choice', 'consent_analytics', 'consent_ads', 'pieces_count', 'changes_count', 'games_count',
-  'has_filters', 'page_type', 'page_path', 'guide_slug', 'metric_name', 'metric_rating', 'metric_value',
+  'has_filters', 'page_type', 'page_path', 'guide_slug', 'comparison_slug', 'metric_name', 'metric_rating', 'metric_value',
   'scroll_percent', 'seconds_since_load', 'query_length', 'results_count',
 ]);
 const PARAM_TEXT = /^[a-z0-9][a-z0-9_\-:/ ]{0,63}$/i;
@@ -331,7 +331,7 @@ const sessionStorageKey = 'piezaclave-analytics-session-v1';
 
 // Inicio de sesión con su tipo de navegación (navigate/reload/back_forward),
 // una sola vez por sesión de pestaña (sessionStorage): sin la guarda, cada
-// página estática de la misma visita emitiría otro session_start.
+// página estática de la misma visita emitiría otro tab_session_start.
 export function initSessionStart() {
   if (sessionReady || typeof window === 'undefined') return;
   sessionReady = true;
@@ -343,7 +343,7 @@ export function initSessionStart() {
   try {
     type = window.performance?.getEntriesByType?.('navigation')?.[0]?.type || 'navigate';
   } catch { /* se queda el valor por defecto */ }
-  trackEvent('session_start', {source: type});
+  trackEvent('tab_session_start', {source: type});
 }
 
 let errorsReady = false;

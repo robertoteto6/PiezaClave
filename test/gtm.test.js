@@ -101,7 +101,8 @@ test('portada y estáticas comparten el mismo contrato de consentimiento', async
   assert.ok(home.includes(consentSnippet), 'portada: snippet de consentimiento');
   assert.ok(generator.includes(consentSnippet), 'estáticas: el mismo snippet (si cambia uno, cambia el otro)');
   for (const [name, source] of [['portada', home], ['generador', generator]]) {
-    assert.ok(!source.includes('adsbygoogle.js'), name + ': sin AdSense directo');
+    assert.ok(source.includes('adsbygoogle.js?client=ca-pub-4781312631766864'), name + ': AdSense directo deliberado');
+    assert.ok(source.indexOf("gtag('consent','default'") < source.indexOf('adsbygoogle.js'), name + ': consent default antes de AdSense');
     assert.ok(source.includes('id="consent-banner"'), name + ': aviso de consentimiento');
     assert.ok(source.includes('data-consent-choice="granted"') && source.includes('data-consent-choice="denied"'),
       name + ': botones Aceptar/Rechazar');
@@ -155,9 +156,9 @@ test('impresión del aviso y navegación por anclas conocidas van a dataLayer', 
   assert.ok(analytics.includes("trackEvent('hash_navigation', {source: hash})"), 'evento de navegación por ancla');
   assert.ok(analytics.includes("'gaming-cpu'") && analytics.includes("'real-builder'"), 'anclas conocidas cerradas');
   assert.ok(analytics.includes('KNOWN_HASHES.has(hash)'), 'un hash arbitrario nunca se publica');
-  assert.ok(analytics.includes("trackEvent('session_start', {source: type})"), 'inicio de sesión con tipo de navegación');
+  assert.ok(analytics.includes("trackEvent('tab_session_start', {source: type})"), 'inicio de sesión con tipo de navegación');
   assert.ok(analytics.includes("sessionStorage.getItem(sessionStorageKey)") && analytics.includes('piezaclave-analytics-session-v1'),
-    'session_start solo una vez por sesión de pestaña');
+    'tab_session_start solo una vez por sesión de pestaña');
   assert.ok(analytics.includes('window.PiezaClaveAnalytics = Object.freeze('), 'handle de depuración para consola/Preview');
 });
 
@@ -170,7 +171,7 @@ test('los enlaces de Amazon llevan el marcado de evento en la app y en las ficha
   assert.ok(page.includes('data-analytics-event="amazon_click"'), 'ficha: amazon_click');
   assert.ok(page.includes('data-part-id="' + withAmazon.id + '"'), 'ficha: identificador de la pieza');
   // Ficha oficial: mismo marcado delegado, en la app (4 puntos) y en la ficha.
-  assert.ok((app.match(/analyticsEvent='official_click'/g) || []).length >= 4, 'app: official_click en catálogo, resumen, comparador y guardados');
+  assert.ok((app.match(/officialLink\(/g) || []).length >= 5, 'app: official_click en catálogo, resumen, comparador y guardados');
   assert.ok(page.includes('data-analytics-event="official_click"'), 'ficha: official_click');
   assert.ok(page.includes('data-analytics-event="part_to_builder"'), 'ficha: clic hacia el configurador');
 });

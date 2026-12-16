@@ -1,6 +1,21 @@
 // Publica únicamente observaciones validadas y autorizadas. No incluye fixtures.
-import {publishedPrices} from './price-data.js?v=3.25';
-export {publishedPrices};
+// Los precios se cargan de forma diferida para no engordar el grafo inicial.
+export let publishedPrices=Object.freeze([]);
+let loaded=false, loading=null;
+
+export async function loadPublishedPrices(){
+  if(loaded)return publishedPrices;
+  if(!loading){
+    loading=import('./price-data.js?v=3.37')
+      .then(mod=>{
+        if(Array.isArray(mod?.publishedPrices))publishedPrices=Object.freeze(mod.publishedPrices);
+        loaded=true;
+        return publishedPrices;
+      })
+      .catch(()=>{loaded=true;return publishedPrices;});
+  }
+  return loading;
+}
 const cents=(x,min)=>Number.isSafeInteger(x)&&x>=min&&x<=100000000;
 const utc=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x?Date.parse(x):NaN;
 const text=(x,max)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
@@ -40,6 +55,29 @@ export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
   return {count:parts.length,covered,shippingPending,missing:parts.length-covered-shippingPending,subtotal:covered?subtotal:null};
 }
 
+// Fotos de tienda: deduplicadas por ruta; viven en su oferta y caducan con ella.
+const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com|www\.neobyte\.es|www\.aussar\.es)\//;
+export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
+  if(!part)return [];
+  const {ranked,unranked}=pricesFor(part,rows,now);
+  const seen=new Set(), photos=[];
+  for(const offer of [...ranked,...unranked]){
+    for(const src of offer.imageUrls??[offer.imageUrl]){
+      if(!feedImageHost.test(src??''))continue;
+      let key;
+      try{key=new URL(src).pathname.toLowerCase();}catch{continue;}
+      if(seen.has(key))continue;
+      seen.add(key);
+      photos.push({src,merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
+    }
+  }
+  return photos;
+}
+
+export function feedPhotoFor(part,rows=publishedPrices,now=Date.now()){
+  return feedPhotosFor(part,rows,now)[0]??null;
+}
+
 export function nextPriceChange(rows=publishedPrices,now=Date.now()){
   let next=Infinity;
   for(const row of rows){
@@ -47,4 +85,61 @@ export function nextPriceChange(rows=publishedPrices,now=Date.now()){
     if(at<expires&&expires-at<=7*86400000&&now<expires)next=Math.min(next,now<at?at:expires);
   }
   return Number.isFinite(next)?next:null;
+}
+
+const defaultEur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+const eurText=centsValue=>defaultEur.format(centsValue/100);
+
+export function priceSummary(part,rows=publishedPrices,now=Date.now(),formatMoney=eurText){
+  const active=pricesFor(part,rows,now);
+  const {ranked,unranked,status}=active;
+  const storeCount=ranked.length+unranked.length;
+  if(!storeCount){
+    return {state:'empty',label:'Sin precio verificado',slotLabel:'',actionLabel:'Comparar precios',
+      storeCount:0,best:null,tiedMerchants:[],active};
+  }
+  if(!ranked.length){
+    const lowest=[...unranked].sort((a,b)=>a.priceCents-b.priceCents||a.merchant.localeCompare(b.merchant,'es'))[0];
+    const base=formatMoney(lowest.priceCents);
+    const label=unranked.length===1
+      ?base+' + envío en '+lowest.merchant+' · Envío por confirmar'
+      :'Desde '+base+' + envío · '+unranked.length+' tiendas · Envío por confirmar';
+    return {state:'unranked',label,slotLabel:base+' + envío',
+      actionLabel:'Comparar precios',
+      storeCount,best:null,tiedMerchants:[],active};
+  }
+  const best=ranked[0];
+  const amount=formatMoney(best.total);
+  const tied=ranked.filter(o=>o.total===best.total);
+  const tiedMerchants=tied.map(o=>o.merchant);
+  if(ranked.length===1){
+    const extra=unranked.length?' · +'+unranked.length+' por confirmar':'';
+    return {
+      state:'one',
+      label:amount+' en '+best.merchant+' (envío incl.)'+extra,
+      slotLabel:amount+' · '+best.merchant,
+      actionLabel:'Comparar precios',
+      storeCount,best,tiedMerchants,active
+    };
+  }
+  if(tied.length>1){
+    const shops=tied.length===2?tied[0].merchant+' y '+tied[1].merchant:tied.length+' tiendas';
+    const slotLabel=tied.length===2&&storeCount===2
+      ?amount+' · '+tied[0].merchant+' / '+tied[1].merchant
+      :amount+' · '+storeCount+' tiendas';
+    return {
+      state:status,
+      label:amount+' en '+shops+' · Comparar '+storeCount+' tiendas',
+      slotLabel,
+      actionLabel:'Comparar precios',
+      storeCount,best,tiedMerchants,active
+    };
+  }
+  return {
+    state:status,
+    label:amount+' en '+best.merchant+' · Comparar '+storeCount+' tiendas',
+    slotLabel:amount+' · '+best.merchant+' (+'+(storeCount-1)+')',
+    actionLabel:'Comparar precios',
+    storeCount,best,tiedMerchants,active
+  };
 }
