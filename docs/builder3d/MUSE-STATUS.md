@@ -174,3 +174,37 @@ Arquitectura completa en `STUDIO-ARQUITECTURA.md`.
   + 5 NS014). Pendiente honesto: push a la rama temporal (tarjeta
   de aprobación), benchmark físico RTX/Iris Xe/iPhone y revisión
   Gabriel/Roberto; preview Cloudflare sigue sin aterrizar (NS013).
+
+## 8. NS015 · Selector profesional y gestión de montajes (16/12/2026)
+
+- Rama temporal `ns014/piezaclave-3d-studio` creada desde NS013
+  `727165b`; checkpoint Studio `2afad21`. Sin `preview/*`, así que
+  no genera despliegue Cloudflare (regla de Roberto: solo
+  `preview/*` despliega); sin main/PR #341/PR #353/producción/gastos.
+- Auditoría previa: 75/75 tests; capturas 4 modos
+  (Montaje/Estética/Inspección/Presupuesto) × desktop 1440 / tablet
+  768 / móvil 390 sin overflow ni jerga, identidad PIEZACLAVE
+  coherente; inventario de botones y clic de vistas, espacios,
+  toggles, selector, biblioteca, undo/redo; persistencia local y
+  enlace `?build=` verificados; heap 16–36 MB y rAF SwiftShader
+  (emulador, no físico) en `ns015-studio/capturas/metricas.json`.
+- Defecto real encontrado y corregido: `selectType` reentraría en
+  `viewer.select → onSelect` hasta stack overflow al seleccionar
+  desde el modelo; ahora la selección del motor usa `fromViewer`
+  y no rellama al motor.
+- Selector NS015: búsqueda multitoken sin acentos, facetas por
+  categoría derivadas de la ficha (conector/largo, formato/socket,
+  capacidad/módulos, potencia/modularidad…), orden por relevancia/
+  encaje/nombre/medida, «solo las que encajan», contador, tarjetas
+  con distintivo y motivos de encaje contra el montaje actual
+  (Encaja/justo/no encaja/sin datos, solo con datos documentados),
+  ver ficha con vista previa y «Usar esta pieza», limpiar filtros.
+- Gestión de montajes: biblioteca local con nombre (guardar/
+  cargar/duplicar/renombrar/borrar, máx. 24), exportar/importar
+  JSON por portapapeles con validación, vaciar con deshacer y
+  medidor de completitud con piezas que faltan.
+- Registros separados intactos: catálogo experimental sin precios;
+  comercial PCM-021 con 0 activos habilitados sin derechos.
+- Tests 79/79 (75 + 4 NS015). Capturas en
+  `~/workspace/piezaclave-3d/ns015-studio/capturas/`
+  (12 modos + flujo + selector). Benchmark físico pendiente.

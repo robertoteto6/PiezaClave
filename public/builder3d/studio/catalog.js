@@ -219,3 +219,126 @@ export const STUDIO_TEMPLATES = {
 export const LEGACY_PRESETS = { compacto: 'compacto', premium: 'premium',
   movil: 'compacto', muestra017: 'gaming' };
 export const DEFAULT_SELECTION = { ...STUDIO_TEMPLATES.gaming.selection };
+
+// NS015 · Selector profesional: búsqueda multitoken sin acentos,
+// facetas derivadas de las fichas, ordenación y valoración de encaje
+// de cada candidata frente al montaje actual. Todo puro y testeable;
+// sin precios ni equivalencias comerciales inventadas.
+export const normText = s => String(s ?? '').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const FACET_DEFS = {
+  gpu: [['connector', 'Conector'], ['length', 'Largo máx.', 'max']],
+  board: [['form', 'Formato'], ['socket', 'Socket'], ['wifi', 'Wi-Fi']],
+  ram: [['capacityGb', 'Capacidad (GB)'], ['moduleCount', 'Módulos']],
+  psu: [['watts', 'Potencia (W)'], ['modular', 'Modularidad']],
+  case: [['psuForm', 'Fuente admitida']],
+  cooler: [['radiatorClass', 'Radiador (mm)'], ['height', 'Alto máx.', 'max']],
+  cpu: [['socket', 'Socket'], ['cores', 'Núcleos']],
+  ssd: [['capacity', 'Capacidad']],
+  fans: [],
+};
+export function facetsFor(catalog, type) {
+  const parts = catalog.listCategory(type);
+  return (FACET_DEFS[type] ?? []).map(([key, label, mode]) => {
+    const values = [...new Set(parts.map(p => p.spec?.[key])
+      .filter(v => v != null && v !== ''))].sort((a, b) => a - b || String(a).localeCompare(String(b)));
+    return { key, label, mode: mode ?? 'eq', values };
+  }).filter(f => f.values.length > 1);
+}
+export function searchParts(catalog, type, { query = '', tag = '',
+  facets = {}, sort = 'relevancia', selection = null } = {}) {
+  const tokens = normText(query).split(/\s+/).filter(Boolean);
+  let results = catalog.listCategory(type).filter(p => {
+    if (tag && !p.tags?.includes(tag)) return false;
+    const hay = normText([p.model, p.summary, p.brand, ...(p.tags ?? []),
+      ...Object.values(p.spec ?? {}).filter(v => ['string','number'].includes(typeof v))].join(' '));
+    if (!tokens.every(t => hay.includes(t))) return false;
+    for (const [key, value] of Object.entries(facets)) {
+      if (value === '' || value == null) continue;
+      const def = (FACET_DEFS[type] ?? []).find(d => d[0] === key);
+      const actual = p.spec?.[key];
+      if (def?.[2] === 'max') { if (!(actual <= Number(value))) return false; }
+      else if (String(actual) !== String(value)) return false;
+    }
+    return true;
+  });
+  const measure = p => p.spec?.length ?? p.spec?.height ?? p.spec?.capacityGb ?? p.spec?.watts ?? 0;
+  if (sort === 'nombre') results.sort((a, b) => a.model.localeCompare(b.model, 'es'));
+  else if (sort === 'medida-asc') results.sort((a, b) => measure(a) - measure(b));
+  else if (sort === 'medida-desc') results.sort((a, b) => measure(b) - measure(a));
+  else if (sort === 'encaje' && selection) {
+    const rank = { ok: 0, tight: 1, unknown: 2, conflict: 3 };
+    results.sort((a, b) => rank[assessCandidate(selection, catalog, type, a.id).status]
+      - rank[assessCandidate(selection, catalog, type, b.id).status]);
+  }
+  return results;
+}
+
+// Encaje de una candidata con el resto del montaje: solo reglas con
+// datos documentados en las fichas; si falta un dato, «sin datos»,
+// nunca un encaje inventado.
+export function assessCandidate(selection, catalog, type, id) {
+  const cand = catalog.getPart(id);
+  if (!cand) return { status: 'unknown', reasons: ['Sin ficha'] };
+  const get = t => catalog.getPart(t === type ? id : selection?.[t]);
+  const box = get('case')?.spec, board = get('board')?.spec;
+  const reasons = []; let worst = 'ok';
+  const bump = (status, reason) => {
+    reasons.push(reason);
+    const rank = { ok: 0, unknown: 1, tight: 2, conflict: 3 };
+    if (rank[status] > rank[worst]) worst = status;
+  };
+  const s = cand.spec ?? {};
+  if (type === 'gpu' && box?.maxGpu && s.length) {
+    const m = box.maxGpu - s.length;
+    bump(m < 0 ? 'conflict' : m < 15 ? 'tight' : 'ok',
+      m < 0 ? `Supera el hueco de la caja (${s.length} > ${box.maxGpu} mm)`
+        : `Cabe en la caja: sobran ${m} mm`);
+  }
+  if (type === 'cooler' && box?.maxCooler && s.height) {
+    const m = box.maxCooler - s.height;
+    bump(m < 0 ? 'conflict' : m < 10 ? 'tight' : 'ok',
+      m < 0 ? `Demasiado alto para la caja (${s.height} > ${box.maxCooler} mm)`
+        : `Altura correcta: sobran ${m} mm`);
+  }
+  if (type === 'cooler' && s.radiatorClass) {
+    const mounts = box?.radiatorMounts ?? {};
+    const fits = Object.values(mounts).some(list => list.includes(s.radiatorClass));
+    bump(box ? (fits ? 'ok' : 'conflict') : 'unknown',
+      fits ? `La caja admite radiador de ${s.radiatorClass} mm`
+        : `La caja no documenta montaje de ${s.radiatorClass} mm`);
+  }
+  if (type === 'psu' && box?.maxPsu && s.length) {
+    const m = box.maxPsu - s.length;
+    bump(m < 0 ? 'conflict' : 'ok', m < 0
+      ? `Fuente demasiado larga (${s.length} > ${box.maxPsu} mm)` : 'Largo de fuente correcto');
+  }
+  if (type === 'psu' && box?.psuForm && s.form)
+    bump(box.psuForm === s.form ? 'ok' : 'conflict',
+      box.psuForm === s.form ? `Formato ${s.form} admitido por la caja`
+        : `La caja pide fuente ${box.psuForm}, esta es ${s.form}`);
+  if (type === 'case' && s.forms && board?.form)
+    bump(s.forms.includes(board.form) ? 'ok' : 'conflict',
+      s.forms.includes(board.form) ? `Admite tu placa ${board.form}`
+        : `No admite tu placa ${board.form} (solo ${s.forms.join('/')})`);
+  if (type === 'board' && box?.forms && s.form)
+    bump(box.forms.includes(s.form) ? 'ok' : 'conflict',
+      box.forms.includes(s.form) ? 'La caja admite este formato'
+        : `La caja no admite ${s.form}`);
+  if (type === 'cpu' && board?.socket && s.socket)
+    bump(board.socket === s.socket ? 'ok' : 'conflict',
+      board.socket === s.socket ? `Socket ${s.socket} coincide con la placa`
+        : `Socket ${s.socket} ≠ placa ${board.socket}`);
+  if (type === 'ram' && board?.dimmSlots && s.moduleCount)
+    bump(s.moduleCount <= board.dimmSlots ? 'ok' : 'conflict',
+      s.moduleCount <= board.dimmSlots
+        ? `${s.moduleCount} módulos en ${board.dimmSlots} ranuras`
+        : `${s.moduleCount} módulos no caben en ${board.dimmSlots} ranuras`);
+  if (type === 'ram' && board?.memory && s.memory)
+    bump(board.memory === s.memory ? 'ok' : 'conflict',
+      board.memory === s.memory ? `${s.memory} coincide con la placa`
+        : `${s.memory} ≠ placa ${board.memory}`);
+  if (!reasons.length) bump('unknown', 'Sin datos suficientes para valorar el encaje');
+  return { status: worst, reasons };
+}

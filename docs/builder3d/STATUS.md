@@ -658,3 +658,16 @@ sin ejecutar en esta auditoría:
 - Rama temporal sin `preview/*` para no consumir Cloudflare; sin
   main/portada/PR #353/comercial sin derechos. Push pendiente de
   tarjeta de aprobación; benchmark físico pendiente.
+
+### NS015 16/12 — Selector profesional y biblioteca de montajes
+
+- Sobre la rama temporal `ns014/piezaclave-3d-studio` (Studio
+  `2afad21` desde NS013 `727165b`; sin despliegue Cloudflare por no
+  ser `preview/*`). Auditoría 4 modos × desktop/tablet/móvil,
+  botones, consola, memoria, persistencia/enlace/undo; corregido
+  stack overflow de selección bidireccional (`fromViewer`).
+- Búsqueda multitoken, facetas, orden, solo-encajan, tarjetas con
+  encaje motivado y ficha previa; biblioteca de montajes con
+  nombre, duplicar/renombrar/borrar, export/import JSON, vaciar y
+  completitud. Registros experimental/comercial separados, 0
+  comerciales sin derechos. Tests 79/79. Evidencia MUSE-STATUS §8.

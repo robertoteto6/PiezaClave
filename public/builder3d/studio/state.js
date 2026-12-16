@@ -142,3 +142,75 @@ export function clearancesFor(selection, catalog) {
       ? { type: 'cooler', sizeMm: null, limitMm: null, marginMm: null, status: 'radiador' }
       : row('cooler', cooler?.height, box.maxCooler)];
 }
+
+// NS015 · Biblioteca de montajes con nombre (local, sin cuentas ni
+// precios): guardar, cargar, duplicar, renombrar, borrar, exportar e
+// importar JSON. Puro sobre un storage inyectado, testeable.
+export const STUDIO_LIBRARY_KEY = 'piezaclave-studio-library-v1';
+const readLibrary = storage => {
+  try {
+    const data = JSON.parse(storage?.getItem(STUDIO_LIBRARY_KEY) ?? '[]');
+    return Array.isArray(data) ? data.filter(b => b?.id && b?.selection) : [];
+  } catch { return []; }
+};
+const writeLibrary = (storage, list) => {
+  try { storage?.setItem(STUDIO_LIBRARY_KEY, JSON.stringify(list)); return true; }
+  catch { return false; }
+};
+export function listBuilds(storage) {
+  return readLibrary(storage).map(({ id, name, savedAt, template }) =>
+    ({ id, name, savedAt, template }));
+}
+export function saveNamedBuild(storage, name, state, now = new Date()) {
+  const clean = String(name ?? '').trim().slice(0, 60) || 'Montaje sin nombre';
+  const entry = { id: 'b' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: clean, savedAt: now.toISOString(), template: state.template ?? 'personalizado',
+    selection: state.selection, prefs: state.prefs };
+  const list = [entry, ...readLibrary(storage)].slice(0, 24);
+  return writeLibrary(storage, list) ? entry : null;
+}
+export function loadNamedBuild(storage, id, catalog) {
+  const entry = readLibrary(storage).find(b => b.id === id);
+  if (!entry) return null;
+  return { name: entry.name, selection: normalizeSelection(entry.selection, catalog),
+    prefs: entry.prefs ?? {}, template: entry.template ?? 'personalizado' };
+}
+export function duplicateBuild(storage, id, now = new Date()) {
+  const entry = readLibrary(storage).find(b => b.id === id);
+  if (!entry) return null;
+  return saveNamedBuild(storage, entry.name + ' (copia)', entry, now);
+}
+export function renameBuild(storage, id, name) {
+  const clean = String(name ?? '').trim().slice(0, 60);
+  if (!clean) return false;
+  const list = readLibrary(storage);
+  const entry = list.find(b => b.id === id);
+  if (!entry) return false;
+  entry.name = clean;
+  return writeLibrary(storage, list);
+}
+export function deleteBuild(storage, id) {
+  const list = readLibrary(storage).filter(b => b.id !== id);
+  return writeLibrary(storage, list);
+}
+export function exportBuildJson(name, state) {
+  return JSON.stringify({ app: 'piezaclave-3d-studio', v: 1,
+    name: String(name ?? 'Montaje').slice(0, 60),
+    selection: state.selection, prefs: state.prefs,
+    template: state.template ?? 'personalizado' }, null, 2);
+}
+export function importBuildJson(text, catalog) {
+  try {
+    const data = JSON.parse(text);
+    if (data?.app !== 'piezaclave-3d-studio' || data?.v !== 1 || !data.selection) return null;
+    return { name: String(data.name ?? 'Montaje importado').slice(0, 60),
+      selection: normalizeSelection(data.selection, catalog),
+      prefs: data.prefs ?? {}, template: data.template ?? 'personalizado' };
+  } catch { return null; }
+}
+export function completeness(selection) {
+  const ids = CATEGORY_IDS.filter(id => id !== 'fans');
+  const chosen = ids.filter(id => selection?.[id] && selection[id] !== '-').length;
+  return { chosen, total: ids.length, pct: Math.round(100 * chosen / ids.length),
+    missing: ids.filter(id => !selection?.[id] || selection[id] === '-') };
+}

@@ -9,9 +9,12 @@
 import { createViewer } from '../viewer.js';
 import { selectionToModel } from '../adapter.js';
 import { CHASSIS_PROFILES, checkChassisFit } from '../models.js';
-import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS } from './catalog.js';
+import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
+  searchParts, facetsFor, assessCandidate } from './catalog.js';
 import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
-  saveLocal, loadLocal, clearancesFor } from './state.js';
+  saveLocal, loadLocal, clearancesFor, listBuilds, saveNamedBuild,
+  loadNamedBuild, duplicateBuild, renameBuild, deleteBuild,
+  exportBuildJson, importBuildJson, completeness } from './state.js';
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -220,7 +223,86 @@ export function mountStudio(root, options = {}) {
     templatesRow.append(btn);
   }
   const slotsList = el('div', 'studio-slots');
-  panels.montaje.append(el('h2', '', 'Tu montaje'), templatesRow, slotsList,
+  const library = el('section', 'studio-library');
+  library.setAttribute('aria-label', 'Mis montajes');
+  const buildName = el('input', 'studio-search');
+  buildName.type = 'text'; buildName.maxLength = 60;
+  buildName.placeholder = 'Nombre para guardar este montaje…';
+  buildName.setAttribute('aria-label', 'Nombre del montaje');
+  const libraryList = el('div', 'studio-library-list');
+  const completenessLine = el('p', 'studio-note');
+  completenessLine.dataset.role = 'completeness';
+  function renderLibrary() {
+    const state = store.get();
+    const done = completeness(state.selection);
+    completenessLine.textContent = 'Montaje ' + done.pct + '% completo (' +
+      done.chosen + '/' + done.total + ' piezas)' +
+      (done.missing.length ? ' · falta: ' + done.missing.map(id =>
+        catalog.listCategories().find(c => c.id === id)?.label).join(', ') : ' · completo');
+    libraryList.replaceChildren();
+    const builds = listBuilds(localStorage);
+    if (!builds.length)
+      libraryList.append(el('p', 'studio-note', 'Aún no has guardado montajes con nombre.'));
+    for (const build of builds) {
+      const row = el('div', 'studio-library-row');
+      row.dataset.buildId = build.id;
+      row.append(el('span', 'studio-library-name', build.name));
+      const mk = (label, action, fn) => {
+        const b = button('studio-btn studio-btn-small', label);
+        b.dataset.action = action;
+        b.setAttribute('aria-label', label + ' ' + build.name);
+        b.addEventListener('click', fn);
+        return b;
+      };
+      row.append(
+        mk('Cargar', 'load-build', () => {
+          const loaded = loadNamedBuild(localStorage, build.id, catalog);
+          if (loaded) { store.restore(loaded); announce('Montaje «' + build.name + '» cargado'); sync({ model: true }); }
+        }),
+        mk('Duplicar', 'duplicate-build', () => { duplicateBuild(localStorage, build.id); renderLibrary(); }),
+        mk('Renombrar', 'rename-build', () => {
+          if (buildName.value.trim()) { renameBuild(localStorage, build.id, buildName.value); buildName.value = ''; renderLibrary(); }
+          else announce('Escribe el nombre nuevo en el campo y pulsa Renombrar');
+        }),
+        mk('Borrar', 'delete-build', () => { deleteBuild(localStorage, build.id); renderLibrary(); announce('Montaje borrado'); }));
+      libraryList.append(row);
+    }
+  }
+  const saveNamedBtn = button('studio-btn', 'Guardar con nombre');
+  saveNamedBtn.dataset.action = 'save-named';
+  saveNamedBtn.addEventListener('click', () => {
+    const entry = saveNamedBuild(localStorage, buildName.value, store.get());
+    announce(entry ? 'Montaje «' + entry.name + '» guardado' : 'No se pudo guardar');
+    buildName.value = ''; renderLibrary();
+  });
+  const exportBtn2 = button('studio-btn studio-btn-ghost', 'Exportar JSON');
+  exportBtn2.dataset.action = 'export-json';
+  exportBtn2.addEventListener('click', async () => {
+    const json = exportBuildJson(buildName.value || 'Mi montaje', store.get());
+    try { await navigator.clipboard.writeText(json); announce('JSON del montaje copiado'); }
+    catch { announce('No se pudo copiar el JSON'); }
+  });
+  const importBtn = button('studio-btn studio-btn-ghost', 'Importar JSON');
+  importBtn.dataset.action = 'import-json';
+  importBtn.addEventListener('click', async () => {
+    try {
+      const imported = importBuildJson(await navigator.clipboard.readText(), catalog);
+      if (imported) { store.restore(imported); announce('Montaje «' + imported.name + '» importado'); sync({ model: true }); }
+      else announce('El portapapeles no contiene un montaje válido');
+    } catch { announce('No se pudo leer el portapapeles'); }
+  });
+  const clearBtn = button('studio-btn studio-btn-ghost', 'Vaciar montaje');
+  clearBtn.dataset.action = 'clear-build';
+  clearBtn.addEventListener('click', () => {
+    for (const c of catalog.listCategories())
+      if (c.id !== 'fans') store.setPart(c.id, '-');
+    announce('Montaje vaciado (puedes deshacer)'); sync({ model: true });
+  });
+  const libraryActions = el('div', 'studio-library-actions');
+  libraryActions.append(saveNamedBtn, exportBtn2, importBtn, clearBtn);
+  library.append(el('h3', '', 'Mis montajes'), completenessLine, buildName,
+    libraryActions, libraryList);
+  panels.montaje.append(el('h2', '', 'Tu montaje'), templatesRow, slotsList, library,
     el('p', 'studio-note',
       'Piezas de ejemplo para probar el montaje. Toca una pieza en la lista o en el modelo para ver su ficha.'));
 
@@ -235,13 +317,28 @@ export function mountStudio(root, options = {}) {
   pickerSearch.setAttribute('aria-label', 'Buscar piezas');
   const pickerTag = el('select', 'studio-filter');
   pickerTag.setAttribute('aria-label', 'Filtrar piezas');
+  const pickerFacets = el('div', 'studio-picker-facets');
+  const pickerSort = el('select', 'studio-filter');
+  pickerSort.setAttribute('aria-label', 'Ordenar piezas');
+  for (const [v, t] of [['relevancia', 'Orden: relevancia'], ['encaje', 'Orden: mejor encaje'],
+    ['nombre', 'Orden: nombre'], ['medida-asc', 'Orden: medida menor'],
+    ['medida-desc', 'Orden: medida mayor']]) pickerSort.append(new Option(t, v));
+  const pickerOnlyFit = el('label', 'studio-toggle');
+  const onlyFitInput = el('input'); onlyFitInput.type = 'checkbox';
+  onlyFitInput.dataset.action = 'only-fit';
+  pickerOnlyFit.append(onlyFitInput, el('span', '', 'Solo las que encajan'));
+  const pickerCount = el('p', 'studio-note');
+  pickerCount.setAttribute('role', 'status');
   const pickerList = el('div', 'studio-picker-list');
   const pickerClose = button('studio-btn', 'Cerrar');
   pickerClose.addEventListener('click', closePicker);
-  picker.append(pickerTitle, pickerSearch, pickerTag, pickerList, pickerClose);
+  picker.append(pickerTitle, pickerSearch, pickerTag, pickerFacets, pickerSort,
+    pickerOnlyFit, pickerCount, pickerList, pickerClose);
   left.append(picker);
   pickerSearch.addEventListener('input', renderPicker);
   pickerTag.addEventListener('change', renderPicker);
+  pickerSort.addEventListener('change', renderPicker);
+  onlyFitInput.addEventListener('change', renderPicker);
   picker.addEventListener('keydown', event => {
     if (event.key === 'Escape') closePicker();
   });
@@ -253,6 +350,16 @@ export function mountStudio(root, options = {}) {
     pickerSearch.value = '';
     pickerTag.replaceChildren(new Option('Todos los filtros', ''),
       ...catalog.tagsFor(type).map(tag => new Option(tag, tag)));
+    pickerFacets.replaceChildren(...facetsFor(catalog, type).map(facet => {
+      const select = el('select', 'studio-filter');
+      select.dataset.facet = facet.key;
+      select.setAttribute('aria-label', facet.label);
+      select.append(new Option(facet.label + ': todas', ''),
+        ...facet.values.map(v => new Option(
+          facet.mode === 'max' ? '≤ ' + v + ' mm' : String(v), String(v))));
+      select.addEventListener('change', renderPicker);
+      return select;
+    }));
     for (const panel of Object.values(panels)) panel.hidden = true;
     picker.hidden = false;
     document.body.classList.add('studio-sheet-open');
@@ -265,10 +372,23 @@ export function mountStudio(root, options = {}) {
     pickerType = null;
     setWorkspace(store.get().prefs.workspace, { keepSheet: true });
   }
+  const FIT_LABEL = { ok: 'Encaja', tight: 'Encaja justo',
+    conflict: 'No encaja', unknown: 'Encaje sin datos' };
   function renderPicker() {
     if (!pickerType) return;
     const state = store.get();
-    const results = catalog.search(pickerType, pickerSearch.value, pickerTag.value);
+    const facets = Object.fromEntries(
+      [...pickerFacets.querySelectorAll('[data-facet]')]
+        .map(sel => [sel.dataset.facet, sel.value]));
+    let results = searchParts(catalog, pickerType, {
+      query: pickerSearch.value, tag: pickerTag.value, facets,
+      sort: pickerSort.value, selection: state.selection });
+    const assessed = new Map(results.map(c =>
+      [c.id, assessCandidate(state.selection, catalog, pickerType, c.id)]));
+    if (onlyFitInput.checked)
+      results = results.filter(c => ['ok', 'tight'].includes(assessed.get(c.id).status));
+    pickerCount.textContent = results.length + (results.length === 1
+      ? ' pieza' : ' piezas') + ' · encaje valorado contra tu montaje actual';
     pickerList.replaceChildren();
     if (pickerType !== 'fans') {
       const remove = button('studio-card studio-card-remove', 'Sin esta pieza');
@@ -277,19 +397,50 @@ export function mountStudio(root, options = {}) {
       pickerList.append(remove);
     }
     if (!results.length) {
-      pickerList.append(el('p', 'studio-note', 'Ninguna pieza coincide con la búsqueda.'));
+      pickerList.append(el('p', 'studio-note',
+        'Ninguna pieza coincide. Prueba a quitar filtros o la búsqueda.'));
+      const clear = button('studio-btn', 'Limpiar búsqueda y filtros');
+      clear.dataset.action = 'clear-filters';
+      clear.addEventListener('click', () => {
+        pickerSearch.value = ''; pickerTag.value = '';
+        onlyFitInput.checked = false;
+        for (const sel of pickerFacets.querySelectorAll('select')) sel.value = '';
+        renderPicker();
+      });
+      pickerList.append(clear);
     }
     for (const candidate of results) {
-      const card = button('studio-card');
+      const fit = assessed.get(candidate.id);
+      const card = el('div', 'studio-card');
       card.dataset.pick = candidate.id;
       if (state.selection[pickerType] === candidate.id) {
         card.classList.add('active');
         card.setAttribute('aria-current', 'true');
       }
-      card.append(el('span', 'studio-card-name', candidate.model),
-        el('span', 'studio-card-summary', candidate.summary),
-        el('span', 'studio-card-price', 'Sin precio: pieza de ejemplo'));
-      card.addEventListener('click', () => pick(candidate.id));
+      const head = el('div', 'studio-card-head');
+      head.append(el('span', 'studio-card-name', candidate.model),
+        el('span', 'studio-fit-badge', FIT_LABEL[fit.status]));
+      head.lastChild.dataset.state = fit.status;
+      const chips = el('div', 'studio-card-chips');
+      for (const chip of (candidate.tags ?? []).slice(0, 4))
+        chips.append(el('span', 'studio-mini-chip', chip));
+      const choose = button('studio-btn studio-btn-small',
+        state.selection[pickerType] === candidate.id ? 'En tu montaje' : 'Usar esta pieza');
+      choose.dataset.action = 'pick';
+      choose.addEventListener('click', () => pick(candidate.id));
+      const detail = button('studio-btn studio-btn-small studio-btn-ghost', 'Ver ficha');
+      detail.dataset.action = 'detail';
+      detail.addEventListener('click', () => {
+        selectType(pickerType);
+        renderContext(candidate.id);
+        if (matchMedia('(max-width: 860px)').matches)
+          announce(candidate.model + ': ' + fit.reasons.join('. '));
+      });
+      const actions = el('div', 'studio-card-actions');
+      actions.append(choose, detail);
+      card.append(head, el('span', 'studio-card-summary', candidate.summary),
+        el('span', 'studio-card-fit', fit.reasons.join(' · ')), chips,
+        el('span', 'studio-card-price', 'Sin precio: pieza de ejemplo'), actions);
       pickerList.append(card);
     }
   }
@@ -450,11 +601,13 @@ export function mountStudio(root, options = {}) {
     renderBudget();
     renderFit();
   }
-  function selectType(type, { fromList = false } = {}) {
+  function selectType(type, { fromList = false, fromViewer = false } = {}) {
     if (!type) return;
     selectedType = type;
-    if (type !== 'fans' && !fromList) viewer?.select(type, { focus: false });
-    if (type !== 'fans' && fromList) viewer?.select(type, { focus: true });
+    // fromViewer: el motor ya seleccionó; volver a llamar a select()
+    // reentraría en onSelect en bucle (stack overflow detectado NS015).
+    if (type !== 'fans' && !fromViewer)
+      viewer?.select(type, { focus: fromList });
     renderSlots();
     renderContext();
   }
@@ -519,6 +672,7 @@ export function mountStudio(root, options = {}) {
     renderContext();
     renderFit();
     renderBudget();
+    renderLibrary();
   }
   function renderSlots() {
     const state = store.get();
@@ -547,10 +701,10 @@ export function mountStudio(root, options = {}) {
       slotsList.append(slot);
     }
   }
-  function renderContext() {
+  function renderContext(previewId = null) {
     const state = store.get();
     const category = catalog.listCategories().find(c => c.id === selectedType);
-    const chosen = catalog.getPart(state.selection[selectedType]);
+    const chosen = catalog.getPart(previewId ?? state.selection[selectedType]);
     context.replaceChildren(el('h2', '', category?.label ?? 'Pieza'));
     if (!chosen) {
       context.append(el('p', 'studio-note', 'Todavía no hay pieza en esta ranura.'));
@@ -559,6 +713,11 @@ export function mountStudio(root, options = {}) {
         el('p', 'studio-note', chosen.summary),
         el('p', 'studio-note',
           'Representación ilustrativa de una pieza de ejemplo: sirve para ver proporciones y encaje, no es la ficha de un producto en venta.'));
+      const fit = assessCandidate(state.selection, catalog, selectedType, chosen.id);
+      const fitLine = el('p', 'studio-context-fit',
+        FIT_LABEL[fit.status] + ': ' + fit.reasons.join(' · '));
+      fitLine.dataset.state = fit.status;
+      context.append(fitLine);
       const specs = Object.entries(chosen.spec ?? {})
         .filter(([, v]) => ['string', 'number'].includes(typeof v));
       if (specs.length) {
@@ -581,6 +740,16 @@ export function mountStudio(root, options = {}) {
         }
         context.append(list);
       }
+    }
+    if (previewId && previewId !== state.selection[selectedType]) {
+      const use = button('studio-btn', 'Usar esta pieza');
+      use.dataset.action = 'use-preview';
+      use.addEventListener('click', () => {
+        store.setPart(selectedType, previewId);
+        announce(catalog.getPart(previewId).model + ' en el montaje');
+        sync({ model: selectedType !== 'fans' });
+      });
+      context.append(use);
     }
     const change = button('studio-btn', chosen ? 'Cambiar pieza' : 'Elegir pieza');
     change.addEventListener('click', () => openPicker(selectedType));
@@ -656,7 +825,7 @@ export function mountStudio(root, options = {}) {
       chrome: 'minimal',
       fullscreenTarget: center,
       prefs: store.get().prefs,
-      onSelect: type => { if (type) selectType(type); },
+      onSelect: type => { if (type) selectType(type, { fromViewer: true }); },
       onPrefs: prefs => store.setPrefs(prefs),
     });
     window.__builder3d = viewer;
