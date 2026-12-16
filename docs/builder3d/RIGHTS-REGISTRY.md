@@ -1,14 +1,14 @@
 # RIGHTS-REGISTRY — NS011 (16/12/2026)
 
 Registro central de derechos independiente del motor gráfico:
-`public/builder3d/rights.js` + `test/builder3d-rights.test.js` (8/8).
+`public/builder3d/rights.js` + `test/builder3d-rights.test.js` (13/13).
 
 ## Esquema por activo
 
 `assetId`, `version`, `sha256`, `manufacturer`, `mpn`, `gtin`, `variant`,
 `author`, `rightsHolder`, `source`, `license`, `licenseEvidence`,
-`permissions{commercialDisplay, modification, glbConversion,
-webDistribution, aiUse}` (true/false/null), `attribution`, `grantedAt`,
+`permissions{experimentalUse, commercialDisplay, modification,
+glbConversion, webDistribution, aiUse}` (true/false/null), `attribution`, `grantedAt`,
 `expiresAt`, `territory`, `reviewState`, `fidelity`
 (generic/dimensional/official), `identityVerified`, `geometryVerified`.
 
@@ -59,3 +59,16 @@ reproducir la apariencia exacta con fines comerciales requiere
 autorización o encajar en excepciones (p. ej. reparación). Por eso
 `official` exige autorización del fabricante y `generic/dimensional`
 no debe copiar rasgos distintivos protegidos ni marcas.
+
+## Puerta conectada al cargador (correcciones NS011)
+
+`publicationGate(entry, {territory, identity, asset})` exige coincidencia
+exacta de fabricante/MPN/variante/GTIN y assetId/versión/SHA-256, territorio
+autorizado, no caducidad y permisos separados por uso. Experimental también
+exige autorización explícita (`experimentalUse:true`) y procedencia completa;
+pendiente/incompleto/caducado/desconocido queda fuera. `models.js` adjunta la
+entrada a cada activo y `readEntry` llama `assertEntryUsable` antes de caché y
+red en todos los `tryLoad*`; el visor declara contexto experimental/ES.
+`deploymentGate()`/`registeredDeploymentGate()` verifican todo el registro
+antes de un despliegue comercial: ningún restringido/pendiente/sin derechos
+puede colarse (pruebas negativas extremo a extremo).

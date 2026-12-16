@@ -79,3 +79,104 @@ test('mapping: nombre parecido y activo compartido sin evidencia, prohibidos', (
   assert.equal(ok.ok, true);
   assert.equal(ok.publishableCommercially, true);
 });
+
+// --- Correcciones NS011 (revisión ChatGPT): puerta conectada, no aislada.
+import { readFileSync } from 'node:fs';
+import { assertAssetUsable, deploymentGate, identityMismatches }
+  from '../public/builder3d/rights.js';
+const modelsSrc = readFileSync(new URL('../public/builder3d/models.js', import.meta.url), 'utf8');
+const viewerSrc = readFileSync(new URL('../public/builder3d/viewer.js', import.meta.url), 'utf8');
+
+test('experimental exige autorización explícita: pendiente/incompleto/caducado/desconocido fuera', () => {
+  const own = ownGlbRights({ id: 'fan_120__grafito', version: '1.0', sha256: SHA });
+  assert.equal(publicationGate(own, { territory: 'ES' }).experimental, true);
+  // Sin permiso experimental explícito, ni restringido ni autorizado entran.
+  assert.equal(publicationGate(rightsEntry({ ...own,
+    permissions: { ...own.permissions, experimentalUse: null } }),
+    { territory: 'ES' }).experimental, false);
+  assert.equal(publicationGate(rightsEntry({ ...authorized,
+    permissions: authorized.permissions })).experimental, false);
+  // Pendiente aunque declare permiso; caducado aunque lo declare.
+  assert.equal(publicationGate(rightsEntry({ ...own, reviewState: 'pendiente',
+    permissions: own.permissions }), { territory: 'ES' }).experimental, false);
+  assert.equal(publicationGate(rightsEntry({ ...own, expiresAt: '2020-01-01',
+    permissions: own.permissions }), { territory: 'ES' }).experimental, false);
+  // Procedencia desconocida (sin fuente/titular) bloquea experimental.
+  assert.equal(publicationGate(rightsEntry({ ...own, source: null, rightsHolder: null,
+    permissions: own.permissions }), { territory: 'ES' }).experimental, false);
+  // Territorio no autorizado o desconocido bloquea.
+  assert.equal(publicationGate(own, { territory: 'FR' }).experimental, false);
+  assert.equal(publicationGate(rightsEntry({ ...own, territory: null,
+    permissions: own.permissions }), { territory: 'ES' }).experimental, false);
+});
+
+test('coincidencia exacta identidad/MPN/variante/GTIN/assetId/versión/SHA', () => {
+  const entry = rightsEntry({ ...authorized, gtin: '1234567890123', variant: 'PWM',
+    territory: ['ES'], permissions: { ...authorized.permissions, experimentalUse: true } });
+  const identity = { manufacturer: 'Noctua', mpn: 'NF-A12x25', variant: 'PWM',
+    gtin: '1234567890123' };
+  const asset = { id: 'fan_noctua__oficial', version: '1.0', sha256: SHA };
+  assert.deepEqual(identityMismatches(entry, { identity, asset }), []);
+  assert.equal(publicationGate(entry, { territory: 'ES', identity, asset }).commercial, true);
+  for (const bad of [{ identity: { ...identity, mpn: 'NF-A14' } },
+      { identity: { ...identity, variant: 'FLX' } },
+      { identity: { ...identity, gtin: '9999999999999' } },
+      { identity: { ...identity, manufacturer: 'Otra' } },
+      { asset: { ...asset, id: 'otro' } },
+      { asset: { ...asset, version: '2.0' } },
+      { asset: { ...asset, sha256: 'b'.repeat(64) } }]) {
+    const gate = publicationGate(entry, { territory: 'ES', identity, asset, ...bad });
+    assert.equal(gate.commercial, false, JSON.stringify(bad));
+    assert.equal(gate.experimental, false, JSON.stringify(bad));
+    assert.equal(gate.identityMatch, false);
+  }
+  // Mapping comercial con MPN distinto: rechazado, no solo no publicable.
+  assert.equal(resolveCommercialMapping({ mpn: 'OTRO', gtin: '1234567890123' },
+    { assetId: 'fan_noctua__oficial', version: '1.0', sha256: SHA, rights: entry }).ok, false);
+});
+
+test('permisos separados: ninguno se deduce de otro', () => {
+  const onlyDisplay = rightsEntry({ ...authorized, territory: ['ES'],
+    permissions: { experimentalUse: true, commercialDisplay: true,
+      webDistribution: false, modification: false, glbConversion: false, aiUse: true } });
+  const gate = publicationGate(onlyDisplay, { territory: 'ES' });
+  assert.equal(gate.commercial, false); // falta distribución
+  assert.equal(gate.canModify, false);
+  assert.equal(gate.canConvert, false);
+  assert.equal(gate.aiGeneration, true); // IA explícita, independiente
+  assert.throws(() => assertAssetUsable(onlyDisplay, { mode: 'commercial', territory: 'ES' }),
+    /Derechos: activo bloqueado/);
+});
+
+test('despliegue comercial: ningún restringido/pendiente se cuela (extremo a extremo)', () => {
+  const own = { id: 'fan_120__grafito', version: '1.0', sha256: SHA,
+    rights: ownGlbRights({ id: 'fan_120__grafito', version: '1.0', sha256: SHA }) };
+  const okEntry = rightsEntry({ ...authorized, territory: ['ES'],
+    permissions: { ...authorized.permissions, experimentalUse: true } });
+  const ok = { id: 'fan_noctua__oficial', version: '1.0', sha256: SHA, rights: okEntry };
+  const pending = { id: 'x', version: '1', sha256: SHA, rights: rightsEntry({
+    assetId: 'x', version: '1', sha256: SHA }) };
+  const noRights = { id: 'y', version: '1', sha256: SHA };
+  const commercial = deploymentGate([ok, own, pending, noRights],
+    { mode: 'commercial', territory: 'ES' });
+  assert.equal(commercial.ok, false);
+  assert.deepEqual(commercial.blocked.map(b => b.assetId).sort(),
+    ['fan_120__grafito', 'x', 'y']);
+  const experimental = deploymentGate([own], { mode: 'experimental', territory: 'ES' });
+  assert.equal(experimental.ok, true); // integración experimental propia conservada
+});
+
+test('cargador conectado: puerta antes de caché/red y contexto en el visor', () => {
+  const readEntry = modelsSrc.slice(modelsSrc.indexOf('async function readEntry'));
+  assert.ok(readEntry.indexOf('assertEntryUsable(entry, rightsContext)')
+    < readEntry.indexOf('parsedCache.get'), 'puerta antes que caché');
+  assert.ok(readEntry.indexOf('assertEntryUsable(entry, rightsContext)')
+    < readEntry.indexOf('fetchImpl('), 'puerta antes que red');
+  assert.match(modelsSrc, /rights: ownGlbRights\(\{ id, version, sha256 \}\)/);
+  assert.match(modelsSrc, /export function registeredDeploymentGate/);
+  assert.match(modelsSrc, /code: 'rights-blocked'/);
+  // Todos los tryLoad* propagan rightsContext al cargador.
+  assert.equal((modelsSrc.match(/readEntry\((entry|assetEntry|fallback), fetchImpl, signal, rightsContext\)/g) ?? []).length, 5);
+  assert.match(viewerSrc, /const RIGHTS_CONTEXT = Object\.freeze\(\{ mode: 'experimental', territory: 'ES' \}\)/);
+  assert.equal((viewerSrc.match(/rightsContext: RIGHTS_CONTEXT/g) ?? []).length, 2);
+});

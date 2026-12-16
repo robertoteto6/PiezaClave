@@ -11,11 +11,16 @@ import * as THREE from './vendor-three.module.min.js';
 import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
 import { gpuPowerPorts, fanPlacements, CABLE_SPECS } from './adapter.js';
 import { disposeObject, wordmark, mergeStatic, meshPanel } from './components.js';
+import { ownGlbRights, assertAssetUsable, deploymentGate } from './rights.js';
 
 export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
 const asset = (id, version, category, file, sha256, sourceCommit, bytes, triangles, primitives) => Object.freeze({
   id, version, category, url: './models/' + file, sha256, sourceCommit, bytes, triangles, primitives,
   license: GLB_LICENSE, commercialUse: true, redistribution: true,
+  // NS011: cada activo lleva su entrada de derechos; el cargador exige
+  // autorización explícita del modo antes de descargar. GLB propios:
+  // experimental autorizado, comercial bloqueado hasta autorización.
+  rights: ownGlbRights({ id, version, sha256 }),
 });
 // Catálogo PCM-013 (manifest.json de GABIDUCHE/piezaclave-media-studio,
 // rama codex/pcm-013-shared-assets). La dual 1.0 queda catalogada pero no
@@ -1619,6 +1624,8 @@ export function classifyGlbFallback(reason) {
     return { code: 'asset-integrity', label: 'GLB rechazado por integridad/tamaño', detail: text };
   if (/incompatible|desalinead|fuera de|incorrect|sin activo|sin anclajes|incomplet/i.test(text))
     return { code: 'adapter-incompatible', label: 'GLB incompatible con parámetros/anclajes', detail: text };
+  if (/derechos|rights-blocked/i.test(text))
+    return { code: 'rights-blocked', label: 'GLB bloqueado por derechos/licencia', detail: text };
   if (/abort/i.test(text))
     return { code: 'load-cancelled', label: 'Carga GLB cancelada por sustitución', detail: text };
   return { code: 'load-error', label: 'Error cargando/validando GLB', detail: text };
@@ -1684,9 +1691,29 @@ async function boundedBody(response) {
   return bytes.buffer;
 }
 
-async function readEntry(entry, fetchImpl, signal) {
+// Contexto de derechos por defecto: preview experimental en ES. Un
+// despliegue comercial debe pedir mode:'commercial' explícitamente y
+// entonces ningún GLB propio (restringido) cargará.
+export const DEFAULT_RIGHTS_CONTEXT = Object.freeze({ mode: 'experimental', territory: 'ES' });
+export function assertEntryUsable(entry, rightsContext = DEFAULT_RIGHTS_CONTEXT) {
+  check(entry?.rights, 'Derechos: activo sin entrada en el registro (procedencia desconocida)');
+  return assertAssetUsable(entry.rights, { ...DEFAULT_RIGHTS_CONTEXT, ...rightsContext,
+    asset: entry });
+}
+// Manifiesto de despliegue: verifica TODOS los activos registrados
+// antes de publicar; en modo comercial hoy bloquea los 190 propios.
+export function registeredDeploymentGate(rightsContext = DEFAULT_RIGHTS_CONTEXT) {
+  return deploymentGate(Object.values(GLB_ASSETS),
+    { ...DEFAULT_RIGHTS_CONTEXT, ...rightsContext });
+}
+
+async function readEntry(entry, fetchImpl, signal, rightsContext = DEFAULT_RIGHTS_CONTEXT) {
+  // Puerta de derechos ANTES de caché y red: un activo restringido,
+  // pendiente, caducado o sin procedencia nunca se descarga ni se
+  // sirve desde caché en un modo no autorizado.
+  assertEntryUsable(entry, rightsContext);
   check(/^.\/models\/[a-z0-9][a-z0-9_.-]*\.glb$/.test(entry.url) && /^[a-f0-9]{64}$/.test(entry.sha256) &&
-    entry.commercialUse === true && entry.redistribution === true && entry.license && entry.sourceCommit &&
+    entry.license && entry.sourceCommit &&
     /^[a-f0-9]{40}$/.test(entry.sourceCommit), 'Registro local sin autorización completa');
   const hit = parsedCache.get(entry.sha256);
   if (hit) { parsedCache.delete(entry.sha256); parsedCache.set(entry.sha256, hit); return hit.parsed; }
@@ -2176,7 +2203,7 @@ function adaptAio(assets, params, layout, model, load) {
 // sin deformar; si no cabe o no está publicado, null + onReject y el
 // procedural/fallback publicado permanece (un visible por placement).
 export async function tryLoadGlbFan(sizeOrProfile, placement,
-    { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+    { fetchImpl = fetch, signal, onReject, lod = 0, rightsContext } = {}) {
   const profileId = typeof sizeOrProfile === 'string' ? sizeOrProfile
     : selectFanProfile(placement) ?? (sizeOrProfile === 140 ? 'pro_wide' : 'pro_axis');
   const profile = FAN_PROFILES[profileId];
@@ -2189,7 +2216,7 @@ export async function tryLoadGlbFan(sizeOrProfile, placement,
       const fit = fanFit(profileId, placement);
       check(fit.ok, 'Ventilador incompatible con envolvente ' + fit.reason);
     }
-    const parsed = await readEntry(entry, fetchImpl, signal);
+    const parsed = await readEntry(entry, fetchImpl, signal, rightsContext);
     const loaded = localFromGlb(parsed, entry, 'fan');
     const sizeMm = profile?.size[0] ?? sizeOrProfile;
     const depthMm = profile?.size[2] ?? 25;
@@ -2222,13 +2249,13 @@ export async function tryLoadGlbFan(sizeOrProfile, placement,
  * continuidad salida->mazo y orientación; si algo falla, null y el
  * terminal procedural permanece. Sin pinout ni modularidad deducida. */
 export async function tryLoadGlbConnector(spec, seat,
-    { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+    { fetchImpl = fetch, signal, onReject, lod = 0, rightsContext } = {}) {
   const assetId = CONNECTOR_ASSET_BY_SPEC[spec];
   try {
     check(assetId && validateConnectorProfile(assetId).ok,
       'Conector incompatible con CABLE_SPECS ' + spec);
     const entry = lodVariant(A(assetId + '@1.0'), lod);
-    const parsed = await readEntry(entry, fetchImpl, signal);
+    const parsed = await readEntry(entry, fetchImpl, signal, rightsContext);
     const loaded = localFromGlb(parsed, entry, 'cable');
     const profile = CONNECTOR_PROFILES[assetId];
     check(profile.size.every((v, i) => near(loaded.mm[i], v)),
@@ -2270,7 +2297,7 @@ export async function tryLoadGlbConnector(spec, seat,
 // Terminal 16-pin PCM-013 sobre la GPU: base del conector en gpuTop,
 // mazo hacia arriba; el procedural queda oculto solo si este carga.
 export async function tryLoadGlbCable16(portMm, gpuTopYMm,
-    { fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+    { fetchImpl = fetch, signal, onReject, lod = 0, rightsContext } = {}) {
   // PCM-017 pro_gpu16 primero (23x14x30, inserción +Z hacia abajo en
   // el puerto, salida -Z hacia el mazo ascendente); si aún no está
   // transferido, terminal PCM-013 publicado. Recalcular al sustituir
@@ -2279,11 +2306,11 @@ export async function tryLoadGlbCable16(portMm, gpuTopYMm,
     posMm: [portMm[0], gpuTopYMm + 15, portMm[2]], dirMm: [0, -1, 0],
     portMm: [portMm[0], gpuTopYMm, portMm[2]],
     cableEndMm: [portMm[0], gpuTopYMm + 30, portMm[2]] },
-    { fetchImpl, signal, lod });
+    { fetchImpl, signal, lod, rightsContext });
   if (pro) { pro.name = 'gpu-terminal-16pin-glb'; return pro; }
   const entry = A('cable_16pin__grafito@1.0');
   try {
-    const parsed = await readEntry(entry, fetchImpl, signal);
+    const parsed = await readEntry(entry, fetchImpl, signal, rightsContext);
     const loaded = localFromGlb(parsed, entry, 'cable');
     check(near(loaded.mm[0], 26) && near(loaded.mm[1], 32) && near(loaded.mm[2], 15),
       'Terminal 16-pin incompatible');
@@ -2308,7 +2335,7 @@ const CATEGORY_OF = { gpu: 'gpu', ram: 'ram', cooler: null, board: 'motherboard'
   case: 'case', psu: 'psu', ssd: 'ssd' };
 
 export async function tryLoadGlb(params, { layout, model = null, registry = GLB_REGISTRY,
-    fetchImpl = fetch, signal, onReject, lod = 0 } = {}) {
+    fetchImpl = fetch, signal, onReject, lod = 0, rightsContext } = {}) {
   const entry = glbEntryFor(params?.id, registry);
   if (!entry || !layout || !ADAPTERS[params.type]) return null;
   const assets = entryAssets(entry, lod);
@@ -2316,7 +2343,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
   try {
     for (const assetEntry of assets) {
       try {
-        const parsed = await readEntry(assetEntry, fetchImpl, signal);
+        const parsed = await readEntry(assetEntry, fetchImpl, signal, rightsContext);
         if (signal?.aborted) throw new Error('abortado');
         const expected = assetEntry.category ?? CATEGORY_OF[params.type];
         loaded.push({ entry: assetEntry, parsed, ...localFromGlb(parsed, assetEntry, expected) });
@@ -2328,7 +2355,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
         if (signal?.aborted || assetEntry.category !== 'fan' || !profile) throw error;
         const fallback = lodVariant(A(profile.size[0] === 140
           ? 'fan_140__grafito@1.0' : 'fan_120__grafito@1.0'), lod);
-        const parsed = await readEntry(fallback, fetchImpl, signal);
+        const parsed = await readEntry(fallback, fetchImpl, signal, rightsContext);
         loaded.push({ entry: fallback, parsed, ...localFromGlb(parsed, fallback, 'fan') });
         assetFallbacks.push({ requested: assetDiagnostic(assetEntry),
           rendered: assetDiagnostic(fallback),

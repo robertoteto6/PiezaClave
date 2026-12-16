@@ -11,6 +11,11 @@ import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, 
 import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
 
+// NS011: esta preview es uso experimental autorizado de GLB propios.
+// Un despliegue comercial deberá usar mode:'commercial', y entonces el
+// cargador bloqueará todo activo sin autorización comercial completa.
+const RIGHTS_CONTEXT = Object.freeze({ mode: 'experimental', territory: 'ES' });
+
 const EXPLODE = {
   case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
   ram: [-.17, .08, .02], cooler: [-.22, .06, -.02], psu: [-.12, -.01, -.06], ssd: [-.17, .04, .08],
@@ -674,7 +679,8 @@ export function createViewer(container, options = {}) {
       for (const port of gpuPowerPorts(gpu, layout, renderedPorts.gpu)
           .filter(c => c.kind === '16-pin')) {
         const seat = gpuTerminalSeat(port);
-        tryLoadGlbCable16(seat.posMm, seat.bottomMm, { lod: currentLod() }).then(terminal => {
+        tryLoadGlbCable16(seat.posMm, seat.bottomMm, { lod: currentLod(),
+          rightsContext: RIGHTS_CONTEXT }).then(terminal => {
           if (!terminal) return;
           if (destroyed || token !== cableToken || cablesObj !== target) { disposeObject(terminal); return; }
           target.traverse(o => { if (o.name === 'gpu-terminal-16pin-procedural') o.visible = false; });
@@ -1001,6 +1007,7 @@ export function createViewer(container, options = {}) {
       glbRequests.set(type, request);
       if (requestedGlbAssets(params.id, currentLod()).length) glbPending.add(type);
       tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal,
+        rightsContext: RIGHTS_CONTEXT,
         onReject: reason => { if (glbTokens.get(type) === token) glbRejections[type] = reason; } })
         .then(glbGroup => {
         if (glbTokens.get(type) === token) glbPending.delete(type);

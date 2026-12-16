@@ -8,7 +8,8 @@
 export const RIGHTS_STATES = Object.freeze(['pendiente', 'autorizado', 'restringido', 'revocado']);
 export const FIDELITY_LEVELS = Object.freeze(['generic', 'dimensional', 'official']);
 export const PERMISSION_KEYS = Object.freeze([
-  'commercialDisplay', 'modification', 'glbConversion', 'webDistribution', 'aiUse',
+  'experimentalUse', 'commercialDisplay', 'modification', 'glbConversion',
+  'webDistribution', 'aiUse',
 ]);
 
 const SHA256_RE = /^[0-9a-f]{64}$/i;
@@ -50,12 +51,15 @@ export function validateRightsEntry(entry) {
   if (!entry?.version) problems.push('version');
   if (!SHA256_RE.test(entry?.sha256 ?? '')) problems.push('sha256');
   if (!RIGHTS_STATES.includes(entry?.reviewState)) problems.push('reviewState');
-  if (entry?.reviewState === 'autorizado') {
+  // Procedencia completa para cualquier uso autorizado (experimental
+  // incluido): sin titular/fuente/licencia/evidencia no se admite.
+  if (entry?.reviewState === 'autorizado' || entry?.reviewState === 'restringido') {
     if (!entry.license) problems.push('license');
     if (!entry.licenseEvidence) problems.push('licenseEvidence');
     if (!entry.rightsHolder) problems.push('rightsHolder');
     if (!entry.source) problems.push('source');
   }
+  if (entry?.grantedAt && Number.isNaN(Date.parse(entry.grantedAt))) problems.push('grantedAt');
   if (entry?.expiresAt && Number.isNaN(Date.parse(entry.expiresAt))) problems.push('expiresAt');
   return problems;
 }
@@ -64,28 +68,107 @@ export function validateRightsEntry(entry) {
 // - experimental: preview interna (estado actual de los 190 GLB propios).
 // - commercial: publicación comercial en el configurador.
 // - aiGeneration: usar el activo/fuente como entrada de generación IA.
-export function publicationGate(entry, { now = Date.now() } = {}) {
+function territoryOk(entry, territory) {
+  if (!territory) return true;
+  const t = entry.territory;
+  if (!t) return false; // territorio desconocido nunca autoriza
+  const list = Array.isArray(t) ? t : [t];
+  return list.includes('worldwide') || list.includes(territory);
+}
+
+// Coincidencia exacta registro <-> activo/identidad comercial. GTIN solo
+// cuando la identidad lo aporta; si lo aporta y el registro no lo tiene
+// o difiere, no hay coincidencia.
+export function identityMismatches(entry, { identity = null, asset = null } = {}) {
+  const out = [];
+  const eq = (field, a, b) => { if (a != null && String(a) !== String(b ?? '')) out.push(field); };
+  if (asset) {
+    eq('assetId', asset.id ?? asset.assetId, entry?.assetId);
+    eq('version', asset.version, entry?.version);
+    if (asset.sha256 && String(asset.sha256).toLowerCase() !== String(entry?.sha256 ?? '').toLowerCase())
+      out.push('sha256');
+  }
+  if (identity) {
+    eq('manufacturer', identity.manufacturer, entry?.manufacturer);
+    eq('mpn', identity.mpn, entry?.mpn);
+    eq('variant', identity.variant, entry?.variant);
+    eq('gtin', identity.gtin, entry?.gtin);
+  }
+  return out;
+}
+
+export function publicationGate(entry, { now = Date.now(), territory = null,
+    identity = null, asset = null } = {}) {
+  const empty = { experimental: false, commercial: false, aiGeneration: false,
+    canModify: false, canConvert: false, identityMatch: false, reasons: [] };
+  if (!entry) return { ...empty, reasons: ['sin entrada en el registro de derechos'] };
   const reasons = [];
-  if (!entry) return { experimental: false, commercial: false, aiGeneration: false,
-    reasons: ['sin entrada en el registro de derechos'] };
   const problems = validateRightsEntry(entry);
   if (problems.length) reasons.push('entrada incompleta: ' + problems.join(', '));
-  if (entry.reviewState !== 'autorizado')
-    reasons.push('estado de revisión: ' + entry.reviewState);
-  if (entry.expiresAt && Date.parse(entry.expiresAt) <= now)
-    reasons.push('autorización caducada');
+  const expired = entry.expiresAt && Date.parse(entry.expiresAt) <= now;
+  if (expired) reasons.push('autorización caducada');
+  if (entry.reviewState === 'revocado') reasons.push('autorización revocada');
+  if (!territoryOk(entry, territory))
+    reasons.push('territorio no autorizado: ' + territory);
+  const mismatches = identityMismatches(entry, { identity, asset });
+  if (mismatches.length) reasons.push('identidad no coincide: ' + mismatches.join(', '));
   const p = entry.permissions ?? {};
-  const commercial = reasons.length === 0
+  const base = reasons.length === 0;
+  // Experimental exige autorización explícita para ese uso: pendiente,
+  // incompleto, caducado o procedencia desconocida quedan fuera. Un
+  // activo 'restringido' solo entra si su restricción lo permite
+  // expresamente (caso GLB propios: experimental sí, comercial no).
+  const experimental = base && p.experimentalUse === true
+    && (entry.reviewState === 'autorizado' || entry.reviewState === 'restringido');
+  if (!experimental && base)
+    reasons.push('sin autorización explícita de uso experimental (estado: '
+      + entry.reviewState + ')');
+  const commercial = base && entry.reviewState === 'autorizado'
     && p.commercialDisplay === true && p.webDistribution === true;
-  if (!commercial && reasons.length === 0)
+  if (!commercial && base && entry.reviewState === 'autorizado')
     reasons.push('faltan permisos de visualización comercial/distribución web');
+  else if (!commercial && base)
+    reasons.push('estado de revisión no comercial: ' + entry.reviewState);
   return {
-    experimental: entry.reviewState !== 'revocado',
-    commercial,
+    experimental, commercial,
+    // Permisos separados: cada uso exige el suyo, ninguno se deduce.
+    canModify: base && entry.reviewState !== 'pendiente' && p.modification === true,
+    canConvert: base && entry.reviewState !== 'pendiente' && p.glbConversion === true,
     // IA solo con permiso explícito; Icecat §10 lo prohíbe por defecto.
-    aiGeneration: commercial && p.aiUse === true,
+    aiGeneration: base && entry.reviewState === 'autorizado' && p.aiUse === true,
+    identityMatch: mismatches.length === 0,
     reasons,
   };
+}
+
+// Puerta del cargador/publicación: lanza si el activo no puede usarse en
+// el modo pedido. El cargador la invoca ANTES de descargar/cachear.
+export function assertAssetUsable(entry, { mode = 'experimental', ...ctx } = {}) {
+  const gate = publicationGate(entry, ctx);
+  const allowed = mode === 'commercial' ? gate.commercial
+    : mode === 'ai' ? gate.aiGeneration : gate.experimental;
+  if (!allowed) {
+    const error = new Error('Derechos: activo bloqueado en modo ' + mode
+      + ' (' + (entry?.assetId ?? 'sin registrar') + '): ' + gate.reasons.join('; '));
+    error.code = 'rights-blocked'; error.gate = gate;
+    throw error;
+  }
+  return gate;
+}
+
+// Proceso de publicación comercial: ningún activo restringido/pendiente/
+// caducado/desconocido puede colarse en un despliegue comercial.
+export function deploymentGate(entries, { mode = 'commercial', ...ctx } = {}) {
+  const blocked = [];
+  for (const item of entries ?? []) {
+    const entry = item?.rights ?? null;
+    const asset = item;
+    const gate = publicationGate(entry, { ...ctx, asset });
+    const allowed = mode === 'commercial' ? gate.commercial : gate.experimental;
+    if (!allowed) blocked.push({ assetId: entry?.assetId ?? asset?.id ?? null,
+      reasons: gate.reasons });
+  }
+  return { ok: blocked.length === 0, mode, checked: (entries ?? []).length, blocked };
 }
 
 // Product-accurate exige identidad y geometría verificadas además de
@@ -111,8 +194,10 @@ export function ownGlbRights(asset) {
     source: 'GABIDUCHE/piezaclave-media-studio',
     license: OWN_GLB_LICENSE,
     licenseEvidence: 'models.js GLB_LICENSE + manifiestos PCM-013..017',
-    permissions: { commercialDisplay: false, modification: true,
-      glbConversion: true, webDistribution: false, aiUse: null },
+    permissions: { experimentalUse: true, commercialDisplay: false,
+      modification: true, glbConversion: true, webDistribution: false,
+      aiUse: null },
+    territory: ['ES'],
     reviewState: 'restringido',
     fidelity: 'generic',
   });
@@ -128,7 +213,12 @@ export function resolveCommercialMapping(identity, candidate) {
     return { ok: false, reason: 'asociación por parecido de nombre prohibida' };
   if (candidate.sharedAsset && !candidate.physicalEvidence)
     return { ok: false, reason: 'activo compartido sin evidencia física' };
-  const gate = publicationGate(candidate.rights);
+  const gate = publicationGate(candidate.rights,
+    { identity, asset: { id: candidate.assetId,
+      version: candidate.version, sha256: candidate.sha256 } });
+  if (!gate.identityMatch)
+    return { ok: false, reason: 'identidad comercial/activo no coincide: '
+      + gate.reasons.join('; '), gateReasons: gate.reasons };
   return {
     ok: true,
     mpn: identity.mpn,

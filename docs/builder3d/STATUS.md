@@ -335,3 +335,33 @@ sin ejecutar en esta auditoría:
 - Entregables: RIGHTS-REGISTRY, COMMERCIAL-MAPPING (piloto 20, 0/20
   asignadas sin revisión), MANUFACTURER-ASSETS, INTEGRATION-CONTRACT.
   Sin tocar archivos compartidos con Roberto ni fusionar main.
+
+### NS011 correcciones (revisión ChatGPT, 16/12/2026)
+
+- `publicationGate()` ya no es función aislada: `models.js` adjunta la
+  entrada de derechos a cada activo (`ownGlbRights`) y `readEntry`
+  invoca `assertEntryUsable` ANTES de caché y red en todos los
+  `tryLoad*` (componentes, ventiladores, conectores, terminal 16-pin).
+  El visor declara contexto explícito experimental/ES; un despliegue
+  comercial con `mode:'commercial'` bloquearía los 190 GLB propios.
+  Fallback clasificado `rights-blocked` en diagnóstico.
+- Experimental exige autorización explícita (`experimentalUse:true`) +
+  procedencia completa (titular/fuente/licencia/evidencia) + territorio
+  autorizado + no caducado/revocado. Pendiente, incompleto o
+  procedencia desconocida no entra ni en experimental. Integración
+  experimental autorizada de GLB propios y contrato de transferencia
+  de 148 GLB conservados intactos.
+- Coincidencia exacta identidad comercial/fabricante/MPN/variante/GTIN
+  (si la identidad lo aporta) y assetId/versión/SHA-256 autorizado;
+  cualquier diferencia bloquea experimental y comercial y rechaza el
+  mapping. Permisos separados experimental/visualización/modificación/
+  conversión/distribución/IA: ninguno se deduce de otro.
+- `deploymentGate()` + `registeredDeploymentGate()` para el futuro
+  proceso de publicación: verifica todo el registro antes de publicar.
+  Pruebas negativas extremo a extremo: restringido/pendiente/sin
+  derechos no se cuelan en despliegue comercial; experimental propio
+  sí pasa. Tests rights 13/13, 25/25 con marathon; resto de suite no
+  ejecutable en snapshot parcial.
+- Sin tocar archivos compartidos con Roberto; `rights.js` sigue fuera
+  de la allowlist de `server.mjs` (404 en preview conocido) hasta
+  coordinar ese cambio con Roberto.
