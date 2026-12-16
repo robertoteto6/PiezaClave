@@ -432,9 +432,6 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
       : status === 'tie'
         ? `Empate en el menor coste total (${fmt(bestTotal)}).`
         : `Menor coste total en ${ranked[0].merchant} (${fmt(bestTotal)}). Ofertas ordenadas por coste total.`;
-  if (offers.filter((o) => o.merchantGroup === 'ticnova').length > 1) {
-    note += ' PCBox y Beep pertenecen al grupo Ticnova; sus existencias no se tratan como fuentes independientes.';
-  }
   note += ' Producto nuevo · España peninsular. El precio, el stock y el envío pueden cambiar en la tienda.';
   const items = offers.map((offer) => {
     const isBest = offer.total !== null && offer.total === bestTotal;
@@ -443,7 +440,7 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
       : offer.total !== null && bestTotal !== null
         ? `<span class="part-offer-diff">+${esc(fmt(offer.total - bestTotal))}</span>`
         : '<span class="part-offer-badge">Envío por confirmar</span>';
-    const sellerLine = 'Vendido por ' + offer.seller + (offer.merchantGroup === 'ticnova' ? ' · Grupo Ticnova' : '');
+    const sellerLine = 'Vendido por ' + offer.seller;
     const meta = [
       'En stock',
       offer.priceSource === 'feed' ? 'Feed de tienda' : '',

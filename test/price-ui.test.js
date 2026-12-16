@@ -131,7 +131,7 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   const dialog = document.querySelector('#real-price-dialog');
   assert.equal(dialog.hasAttribute('open'), true);
   assert.match(document.querySelector('#real-price-message').textContent, /Menor coste total en PCBox/);
-  assert.match(document.querySelector('#real-price-message').textContent, /PCBox y Beep pertenecen al grupo Ticnova/);
+  assert.doesNotMatch(document.querySelector('#real-price-message').textContent, /Ticnova/);
   const offers = [...document.querySelectorAll('#real-price-offers .real-price-offer')];
   assert.equal(offers.length, 2);
   assert.equal(offers[0].dataset.best, 'true');
@@ -144,6 +144,9 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   assert.match(pcboxLink.getAttribute('aria-label'), /Ver oferta en PCBox, enlace de afiliado/);
   assert.match(offers[1].textContent, /Beep/);
   assert.match(offers[1].textContent, /\+5,50\s*€/);
+  assert.match(offers[0].textContent, /Vendido por PCBox/);
+  assert.match(offers[1].textContent, /Vendido por Beep/);
+  assert.doesNotMatch(dialog.textContent, /Ticnova/);
 
   // 4. GPU con empate PCBox/Beep y tercera tienda futura.
   const gpuRow = summaryRows.find((row) => row.textContent.includes(gpu.reference));
