@@ -2255,6 +2255,23 @@ export const gpuComparisons = [
       ['¿Para qué resolución es cada una?', 'Ambas están pensadas para 1080p a altas tasas y 1440p con reescalado (DLSS o FSR). A 4K nativo se quedan cortas en títulos exigentes.'],
     ],
   },
+  {
+    slug: 'rtx-5080-vs-rtx-5070-ti',
+    a: {bench: 'RTX 5080', label: 'RTX 5080', partId: 'msi-5080-gaming-trio-oc'},
+    b: {bench: 'RTX 5070 Ti', label: 'RTX 5070 Ti', partId: 'msi-5070ti-ventus-oc'},
+    title: 'RTX 5080 vs RTX 5070 Ti: benchmarks | PiezaClave',
+    summary: 'RTX 5080 frente a RTX 5070 Ti, ambas de 16 GB con DLSS, con benchmarks documentados',
+    meta: 'RTX 5080 vs RTX 5070 Ti con benchmarks de gaming documentados por resolución, consumo y qué mirar al elegir en PiezaClave.',
+    intro: [
+      'La RTX 5080 y la RTX 5070 Ti comparten memoria (16 GB GDDR7) y reescalado DLSS, así que la diferencia entre ambas es de potencia bruta y de consumo, no de funciones ni de capacidad.',
+      'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
+    ],
+    faqs: [
+      ['¿Cuál rinde más, la RTX 5080 o la RTX 5070 Ti?', 'En los perfiles comunes documentados, la RTX 5080 rinde más en las tres resoluciones resumidas (1440p, UWQHD y 4K), con una ventaja que crece al subir la resolución.'],
+      ['¿Tienen la misma memoria?', 'Sí: ambas llevan 16 GB GDDR7, así que ninguna se queda antes sin VRAM. La elección es entre el extra de FPS de la RTX 5080 y el menor consumo de la RTX 5070 Ti.'],
+      ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo indica la fuente recomendada y el conector 16-pin: la RTX 5080 pide más fuente que la RTX 5070 Ti. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
+    ],
+  },
 ];
 
 export const comparisonPath = (comparison) => '/comparativas/' + comparison.slug + '/';
@@ -2349,10 +2366,12 @@ export function comparisonPage(comparison, parts, version) {
     comparisonFaqLd(comparison),
   ];
   const pct = (ratio) => {
-    const diff = Math.round((ratio - 1) * 100);
+    // Ventaja del ganador sobre el otro chip: si gana A (ratio B/A < 1) es
+    // 1/ratio - 1, no 1 - ratio, que la infravaloraría.
+    const diff = Math.round((ratio >= 1 ? ratio - 1 : 1 / ratio - 1) * 100);
     if (diff === 0) return 'rendimiento equivalente';
-    const winner = diff > 0 ? comparison.b.label : comparison.a.label;
-    return esc(winner) + ' un ' + Math.abs(diff) + ' % por delante';
+    const winner = ratio > 1 ? comparison.b.label : comparison.a.label;
+    return esc(winner) + ' un ' + diff + ' % por delante';
   };
   const profilesSummary = stats.totalProfiles > stats.profiles
     ? `${stats.profiles} perfiles resumidos de ${stats.totalProfiles} perfiles comunes`

@@ -348,7 +348,9 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   assert.ok(partEditorialLinks(other5070).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070-xt/'),
     'otra RTX 5070 enlaza a la comparativa de su chip');
   const gpu5070Ti = realProducts.find((part) => part.id === 'msi-5070ti-ventus-oc');
-  assert.ok(!partEditorialLinks(gpu5070Ti).some(([href]) => href.startsWith('/comparativas/')),
+  assert.ok(partEditorialLinks(gpu5070Ti).some(([href]) => href === '/comparativas/rtx-5080-vs-rtx-5070-ti/'),
+    'RTX 5070 Ti enlaza a su comparativa contra la RTX 5080');
+  assert.ok(!partEditorialLinks(gpu5070Ti).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070-xt/'),
     'RTX 5070 Ti no se enlaza como RTX 5070');
   const gpu5060Ti16 = realProducts.find((part) => part.id === 'msi-5060ti-ventus-oc-plus');
   assert.ok(partEditorialLinks(gpu5060Ti16).some(([href]) => href === '/comparativas/rtx-5060-ti-16gb-vs-rx-9060-xt-16gb/'),
@@ -1077,7 +1079,7 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.equal(gpuComparisons.length, 2);
+  assert.equal(gpuComparisons.length, 3);
   for (const comparison of gpuComparisons) {
     assert.ok(comparison.meta.length <= 155, comparison.slug + ': meta fuente sin truncar');
     assert.ok(comparison.title.length <= 60, comparison.slug + ': título cabe');
@@ -1091,9 +1093,9 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
       : stats.profiles + ' perfiles comunes';
     assert.ok(html.includes(profileSummary), comparison.slug + ': cifra visible de perfiles');
     const expectedPct = (ratio) => {
-      const diff = Math.round((ratio - 1) * 100);
+      const diff = Math.round((ratio >= 1 ? ratio - 1 : 1 / ratio - 1) * 100);
       if (diff === 0) return 'rendimiento equivalente';
-      return escHtml(diff > 0 ? comparison.b.label : comparison.a.label) + ' un ' + Math.abs(diff) + ' % por delante';
+      return escHtml(ratio > 1 ? comparison.b.label : comparison.a.label) + ' un ' + diff + ' % por delante';
     };
     for (const {resolution, profiles, ratio} of stats.resolutions) {
       assert.ok(html.includes('<strong>' + resolution + ':</strong> ' + expectedPct(ratio)), comparison.slug + ': porcentaje ' + resolution);
