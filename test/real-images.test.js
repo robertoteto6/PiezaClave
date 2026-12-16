@@ -25,11 +25,13 @@ test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () 
 });
 
 test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con image', () => {
-  const part = realProducts.find((p) => p.image);
+  const part = realProducts.find((p) => p.image?.medium);
   assert.ok(part, 'alguna ficha con foto');
   const html = partPage(part, '3.14');
-  assert.ok(html.includes(`<meta property="og:image" content="${part.image.src}">`), 'og:image');
-  assert.ok(html.includes(`<meta name="twitter:image" content="${part.image.src}">`), 'twitter:image');
+  assert.ok(html.includes(`<meta property="og:image" content="${part.image.medium}">`), 'og:image medium Icecat');
+  assert.ok(html.includes('<meta property="og:image:width" content="500">'), 'og:image:width');
+  assert.ok(html.includes('property="og:image:alt"'), 'og:image:alt');
+  assert.ok(html.includes(`<meta name="twitter:image" content="${part.image.medium}">`), 'twitter:image');
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'tarjeta grande');
   assert.ok(html.includes('<img class="static-photo"'), 'foto principal');
   assert.ok(html.includes('loading="eager"'), 'la foto principal no es lazy');
@@ -43,12 +45,15 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
   assert.equal(jsonLd.offers, undefined, 'sin precio ni disponibilidad inventados');
 });
 
-test('la ficha estática sin foto no inventa imagen social', () => {
+test('la ficha estática sin foto Icecat usa og:image de marca PNG 1200×630', () => {
   const part = realProducts.find((p) => !p.image);
   const html = partPage(part, '3.14');
-  assert.ok(!html.includes('og:image'), 'sin og:image');
+  assert.ok(html.includes('<meta property="og:image" content="https://piezaclavepc.es/og-piezaclave.png">'), 'og de marca');
+  assert.ok(html.includes('<meta property="og:image:width" content="1200">'), 'ancho marca');
+  assert.ok(html.includes('<meta property="og:image:height" content="630">'), 'alto marca');
+  assert.ok(html.includes('property="og:image:alt"'), 'alt marca');
   assert.ok(!html.includes('static-photo'), 'sin foto principal');
-  assert.ok(html.includes('<meta name="twitter:card" content="summary">'), 'tarjeta normal');
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'tarjeta grande');
 });
 
 const markup = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
@@ -238,6 +243,8 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
   assert.equal(status.hidden, false, 'muestra estado mientras carga alta resolución');
   assert.match(status.textContent, /Cargando alta resolución/);
   assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / 3');
+  assert.match(dialog.querySelector('[aria-live="polite"]').textContent, /Foto 1 de 3/, 'anuncio live');
+  assert.equal(document.activeElement, dialog.querySelector('.real-photo-zoom-toggle'), 'foco inicial en el visor');
   assert.ok(dialog.querySelector('.real-photo-links a[href^="/tarjetas-graficas/"]'), 'enlace a la ficha técnica');
   assert.ok(dialog.querySelector('.real-photo-links a[href^="https://images.icecat.biz/"]'), 'enlace a imagen original');
 

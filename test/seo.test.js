@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {writeFavicons} from '../scripts/favicon.mjs';
+import {writeOgImage} from '../scripts/og-image.mjs';
 import {server} from '../server.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -82,13 +83,19 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(wordmark.includes('data:image/webp;base64,'), 'wordmark sin fondo');
   assert.ok(markup.includes('/logo.svg?v=real3'), 'monograma real en cabecera');
   assert.ok(markup.includes('/logo-wordmark.svg?v=real3'), 'wordmark real en cabecera');
-  assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
+  assert.ok(markup.includes('og-piezaclave.png'), 'og PNG de marca');
+  assert.ok(markup.includes('og:image:width" content="1200"'), 'og ancho');
 });
 
 test('el build genera favicon PNG e ICO válidos para buscadores', async () => {
   const {writeFile} = await import('node:fs/promises');
   const dir = await mkdtemp(tmpdir() + '/piezaclave-favicon-');
   await writeFavicons(new URL('file://' + dir + '/'), writeFile);
+  await writeOgImage(new URL('file://' + dir + '/'), writeFile);
+  const og = await readFile(dir + '/og-piezaclave.png');
+  assert.deepEqual([...og.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'og firma PNG');
+  assert.equal(og.readUInt32BE(16), 1200, 'og ancho 1200');
+  assert.equal(og.readUInt32BE(20), 630, 'og alto 630');
   const png = await readFile(dir + '/favicon.png');
   assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'firma PNG');
   assert.equal(png.readUInt32BE(16), 192, 'ancho 192 (múltiplo de 48)');

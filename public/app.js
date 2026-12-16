@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.37';
-import {buildPower} from './personal-budget.js?v=3.37';
-import {setupBudget,money} from './budget-view.js?v=3.37';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.37';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.37';
-import {trackEvent} from './analytics.js?v=3.37';
+import {setupChangeTrial} from './change-trial.js?v=3.38';
+import {buildPower} from './personal-budget.js?v=3.38';
+import {setupBudget,money} from './budget-view.js?v=3.38';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.38';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.38';
+import {trackEvent} from './analytics.js?v=3.38';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -14,7 +14,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.37';
+} from './real-catalog-core.js?v=3.38';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -48,6 +48,8 @@ function setupRealCatalog(){
   const checkedAt=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'});
   const priceHeading=$('#real-build-price strong'), priceDetail=$('#real-build-price span');
   let dialogPart=null, priceTimer=null;
+  const photoRebuilders=new WeakMap();
+  let photoDialogRefresh=null;
   function setText(el,copy){if(el.textContent!==copy)el.textContent=copy;}
   function mkBtn(text,cls,aria,fn){const b=node('button',text,cls);b.type='button';if(aria)b.setAttribute('aria-label',aria);if(fn)b.addEventListener('click',fn);return b;}
   function extLink(text,href,aria,cls='',rel='noopener noreferrer'){const a=node('a',text,cls);a.href=href;a.target='_blank';a.rel=rel;if(aria)a.setAttribute('aria-label',aria+' (abre otra pestaña)');return a;}
@@ -124,8 +126,22 @@ function setupRealCatalog(){
     }
     for(const card of document.querySelectorAll('.real-card[data-part-id]')){
       const part=realById.get(card.dataset.partId),area=card.querySelector('.real-card-photo-area');
-      if(part&&area&&feedPhotosFor(part,undefined,now).map(f=>f.merchantId).join(',')!==(area.dataset.feedPhoto??''))area.replaceWith(cardPhotoArea(part));
+      if(part&&area&&feedPhotosFor(part,undefined,now).map(f=>f.merchantId).join(',')!==(area.dataset.feedPhoto??'')){
+        const hadFocus=area.contains(document.activeElement),fresh=cardPhotoArea(part);
+        area.replaceWith(fresh);
+        if(hadFocus)fresh.querySelector('button,a')?.focus({preventScroll:true});
+      }
     }
+    // Resumen y comparador: la miniatura caduca con su oferta, igual que la tarjeta.
+    for(const el of document.querySelectorAll('[data-photo-part]')){
+      const part=realById.get(el.dataset.photoPart);
+      if(!part||feedPhotosFor(part,undefined,now).map(f=>f.merchantId).join(',')===(el.dataset.feedPhoto??''))continue;
+      const hadFocus=el.contains(document.activeElement)||document.activeElement===el;
+      const fresh=photoRebuilders.get(el)?.();
+      if(fresh)el.replaceWith(fresh);else el.remove();
+      if(hadFocus)(fresh??el.parentElement)?.querySelector?.('button,a')?.focus({preventScroll:true});
+    }
+    photoDialogRefresh?.(now);
     schedulePriceRefresh();
   }
   function schedulePriceRefresh(){
@@ -215,7 +231,10 @@ function setupRealCatalog(){
   const ownPhotoGallery=(part,preview)=>partPhotos(part).map(photo=>({part,photo,previewSrc:photo.thumb}));
   const feedLink=(part,photo,cls)=>{
     const link=extLink('',photo.dataset.feedUrl,'Ver oferta de '+partName(part)+' en '+photo.dataset.feedMerchant+', enlace de afiliado',cls,'sponsored noopener noreferrer');
-    link.append(photo);return link;
+    // Señal visual: esta foto no amplía, sale a la tienda.
+    const badge=node('span',photo.dataset.feedMerchant+' ↗','real-feed-badge');
+    badge.setAttribute('aria-hidden','true');
+    link.append(photo,badge);return link;
   };
   function thumbZoomButton(part,className,btnClass,onError,getGallery){
     let btn;
@@ -225,8 +244,14 @@ function setupRealCatalog(){
     });
     if(!thumb)return null;
     const photos=partPhotos(part);
-    if(thumb.dataset.feedUrl&&photos.length<2){thumb.alt='';return btn=feedLink(part,thumb,btnClass);}
-    btn=node('button','',btnClass);btn.type='button';
+    const register=el=>{
+      el.dataset.photoPart=part.id;
+      el.dataset.feedPhoto=photos.filter(f=>f.kind==='feed').map(f=>f.merchantId).join(',');
+      photoRebuilders.set(el,()=>thumbZoomButton(part,className,btnClass,onError,getGallery));
+      return el;
+    };
+    if(thumb.dataset.feedUrl&&photos.length<2){thumb.alt='';return btn=register(feedLink(part,thumb,btnClass));}
+    btn=register(node('button','',btnClass));btn.type='button';
     btn.setAttribute('aria-label',(photos.length>1?'Ver '+photos.length+' fotos de ':'Ampliar foto de ')+partName(part));
     thumb.alt='';btn.append(thumb);
     btn.addEventListener('click',()=>enlargePhoto(part,thumb,partPhotos(part).length>1?ownPhotoGallery(part,thumb):getGallery()));
@@ -249,6 +274,8 @@ function setupRealCatalog(){
     const stage=node('div','','real-photo-stage'), frame=node('div','','real-photo-frame');
     const status=node('span','','real-photo-status');
     status.setAttribute('role','status');status.hidden=true;
+    const live=node('span','','visually-hidden');
+    live.setAttribute('role','status');live.setAttribute('aria-live','polite');
     stage.append(frame,status);
     const setZoomed=on=>{
       frame.dataset.zoomed=on?'true':'false';
@@ -304,9 +331,9 @@ function setupRealCatalog(){
     }
     const foot=node('div','','real-photo-foot'), meta=node('small'), links=node('div','','real-photo-links');
     foot.append(meta,links);
-    function dropItem(item){
+    function dropItem(item,failed=true){
       const at=items.indexOf(item);if(at<0)return;
-      markPhotoFailed(item.part,item.photo);
+      if(failed)markPhotoFailed(item.part,item.photo);
       items=items.filter(x=>x!==item);
       thumbBtns[at]?.remove();thumbBtns.splice(at,1);
       if(nav)nav.hidden=items.length<2;
@@ -343,6 +370,7 @@ function setupRealCatalog(){
         if(loadNow)req.src=photo.src;
       }
       if(counter)counter.textContent=(index+1)+' / '+items.length;
+      live.textContent='Foto '+(index+1)+' de '+items.length+', '+photo.source;
       thumbBtns.forEach((btn,i)=>{
         if(i===index)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
       });
@@ -355,14 +383,25 @@ function setupRealCatalog(){
       else if(photo.src)links.append(extLink('Imagen original',photo.src,'Imagen original de '+partName(part)));
     }
     showSlide(index,false);
-    dialog.append(title,controls,stage,...(thumbs?[thumbs]:[]),...(nav?[nav]:[]),foot);
-    dialog.addEventListener('close',()=>{if(full&&!full.complete)full.src='';dialog.remove();},{once:true});
+    dialog.append(title,controls,stage,...(thumbs?[thumbs]:[]),...(nav?[nav]:[]),foot,live);
+    // Al caducar una oferta con el visor abierto, su foto y enlace salen.
+    photoDialogRefresh=now=>{
+      let dropped=false;
+      for(const item of [...items]){
+        if(item.photo.kind!=='feed')continue;
+        const alive=feedPhotosFor(item.part,undefined,now).some(f=>f.merchantId===item.photo.merchantId&&f.url===item.photo.url);
+        if(!alive){dropped=true;dropItem(item,false);}
+      }
+      if(dropped&&items.length)showSlide(index);
+    };
+    dialog.addEventListener('close',()=>{photoDialogRefresh=null;if(full&&!full.complete)full.src='';dialog.remove();},{once:true});
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
     if(items.length>1)dialog.addEventListener('keydown',e=>{
       if(e.key==='ArrowLeft'){e.preventDefault();showSlide(index-1);}
       else if(e.key==='ArrowRight'){e.preventDefault();showSlide(index+1);}
     });
     document.body.append(dialog);dialog.showModal();
+    zoomBtn.focus({preventScroll:true});
     if(full)full.src=items[index].photo.src;
   }
   function cardPhotoArea(part){
@@ -599,7 +638,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.37').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.38').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -609,7 +648,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.37')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.38')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -1591,7 +1630,7 @@ function setupRealCatalog(){
     const head=node('thead'), headings=node('tr');
     const field=node('th','Dato');field.scope='col';
     const replacing=Boolean(replacementType&&slotPartType(replacementType)===data.type&&category.value===data.type);
-    const anyPhoto=data.parts.some(p=>p.image&&online);
+    const anyPhoto=data.parts.some(p=>partPhotos(p).length);
     headings.append(field,...data.parts.map(part=>{
       const cell=node('th','','');cell.scope='col';cell.dataset.comparePart=part.id;
       if(anyPhoto){

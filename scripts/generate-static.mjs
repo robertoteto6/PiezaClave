@@ -14,6 +14,7 @@ import {publishedPrices} from '../public/price-data.js';
 import {pricesFor, priceSummary, feedPhotosFor} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
 import {writeFavicons} from './favicon.mjs';
+import {writeOgImage} from './og-image.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
 
 const site = 'https://piezaclavepc.es';
@@ -124,7 +125,12 @@ const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 20
 // sirva) porque es el elemento principal (eager, fetchpriority=high), y se
 // hace dns-prefetch a los demás hosts de la galería; sin foto no se abre
 // ninguna de esas conexiones.
-function head({title, description, path, jsonLd, version, image, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}}) {
+const brandOgImage = site + '/og-piezaclave.png';
+function head({title, description, path, jsonLd, version, image, imageAlt, imageSize, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}}) {
+  // Sin foto Icecat, og:image de marca PNG 1200×630 (Facebook/X no aceptan SVG);
+  // nunca una foto de tienda.
+  const ogImage = image || brandOgImage;
+  const ogAlt = image ? (imageAlt || title) : 'PiezaClave, configurador y comparador de PC gaming';
   const url = site + path;
   const photoLinks = photoOrigins.map((origin, i) => `
   <link rel="${i === 0 ? 'preconnect' : 'dns-prefetch'}" href="${esc(origin)}">`).join('');
@@ -155,12 +161,17 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta property="og:site_name" content="PiezaClave">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${url}">${image ? `
-  <meta property="og:image" content="${esc(image)}">` : ''}
-  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${esc(ogImage)}">
+${(image ? imageSize : [1200, 630]) ? `
+  <meta property="og:image:width" content="${(image ? imageSize : [1200, 630])[0]}">
+  <meta property="og:image:height" content="${(image ? imageSize : [1200, 630])[1]}">` : ''}
+  <meta property="og:image:alt" content="${esc(ogAlt)}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">${image ? `
-  <meta name="twitter:image" content="${esc(image)}">` : ''}
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${esc(ogImage)}">
+  <meta name="twitter:image:alt" content="${esc(ogAlt)}">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -586,7 +597,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
       : (amazon
         ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
         : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product', photoOrigins, pageContext: {page_type: 'part', part_id: part.id, part_type: part.type}}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.medium || part.image?.src, imageSize: part.image?.medium ? [500, 500] : null, imageAlt: 'Foto de ' + displayName, ogType: 'product', photoOrigins, pageContext: {page_type: 'part', part_id: part.id, part_type: part.type}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <section class="part-hero">${mediaHtml}
         <div class="part-head">
@@ -2734,6 +2745,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     pages++;
   }
   await writeFavicons(outDir, writeFile);
+  await writeOgImage(outDir, writeFile);
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));
   await writeFile(new URL('_redirects', outDir), redirectsFile(products));
   return pages;
