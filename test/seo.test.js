@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp, readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {writeFavicons} from '../scripts/favicon.mjs';
 import {server} from '../server.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -13,6 +15,8 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.ok(description, 'meta description');
   assert.ok(description.length >= 120 && description.length <= 155, 'descripción entre 120 y 155 caracteres, sin truncar');
   assert.ok(markup.includes(`<link rel="canonical" href="${site}/">`), 'canonical');
+  assert.ok(markup.includes('<meta name="robots" content="max-image-preview:large">'), 'permite vista previa grande de imágenes');
+  assert.doesNotMatch(markup, /name="google-site-verification"/i, 'la verificación de Search Console va por DNS TXT, no en el HTML');
   assert.ok(markup.includes('<meta property="og:title"'), 'Open Graph');
   assert.ok(markup.includes('<meta name="twitter:card" content="summary">'), 'Twitter Card');
   const title = markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
@@ -33,7 +37,7 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.equal(byType.WebSite.publisher['@id'], byType.Organization['@id']);
   assert.equal(byType.WebApplication.isPartOf['@id'], byType.WebSite['@id']);
   assert.equal(byType.WebApplication.publisher['@id'], byType.Organization['@id']);
-  assert.equal(byType.Organization.logo, site + '/favicon.svg');
+  assert.equal(byType.Organization.logo, site + '/favicon.png');
   assert.equal(byType.WebApplication.inLanguage, 'es-ES');
   assert.equal(byType.WebApplication.description, description, 'la descripción estructurada es la visible en la meta');
   assert.ok(!JSON.stringify(jsonLd).includes('SearchAction'), 'sin SearchAction: el buscador del catálogo no tiene URL de búsqueda');
@@ -48,21 +52,54 @@ test('la portada lleva el snippet de Google Tag Manager con el contenedor del si
   assert.ok(markup.indexOf('googletagmanager') < markup.indexOf('<meta name="theme-color"'), 'GTM antes de los metadatos SEO');
 });
 
-test('la portada lleva el script de Google AdSense con el ID de editor del sitio', async () => {
+test('la portada carga AdSense directo tras Consent Mode (no en GTM)', async () => {
   const markup = await read('public/index.html');
-  assert.ok(markup.includes('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864'), 'script adsbygoogle');
-  assert.ok(markup.includes('crossorigin="anonymous"'), 'crossorigin');
+  assert.ok(markup.includes('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864'), 'script adsbygoogle directo');
+  assert.ok(markup.indexOf("gtag('consent','default'") < markup.indexOf('adsbygoogle.js'), 'el consent default precede a AdSense');
+  assert.ok(markup.includes("gtag('consent','default'"), 'defaults de Consent Mode antes de GTM');
+  assert.ok(markup.indexOf("gtag('consent','default'") < markup.indexOf('googletagmanager.com/gtm.js'),
+    'el consent default precede al snippet de GTM');
+  assert.ok(markup.includes('localStorage.getItem(\'piezaclave-consent-v1\')'), 'la elección guardada ajusta los defaults');
 });
 
 test('la portada enlaza el favicon como archivo real', async () => {
   const markup = await read('public/index.html');
-  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real1">'), 'favicon como archivo');
+  const notFound = await read('public/404.html');
+  // Google Search recomienda ICO/PNG cuadrado múltiplo de 48 px y URL estable
+  // (sin SVG que envuelva un WebP base64 ni parámetros ?v= cambiantes).
+  for (const [label, html] of [['portada', markup], ['404', notFound]]) {
+    assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'), label + ': favicon ICO 48x48');
+    assert.ok(html.includes('<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">'), label + ': favicon PNG 192x192');
+    assert.ok(html.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'), label + ': apple-touch-icon PNG 180x180');
+    assert.ok(!html.includes('favicon.svg'), label + ': sin favicon.svg con WebP embebido en el head');
+    assert.doesNotMatch(html, /href="\/(?:favicon\.(?:ico|png)|apple-touch-icon\.png)\?/, label + ': URLs de favicon estables sin ?v=');
+  }
+  assert.ok(markup.includes('<link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">'), 'la portada precarga la torre con colores temáticos');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
-  const favicon = await read('public/favicon.svg');
-  assert.ok(favicon.includes('data:image/jpeg;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC real');
-  assert.ok(markup.includes('/logo.svg?v=real1'), 'monograma real en cabecera');
-  assert.ok(markup.includes('/logo-wordmark.svg?v=real1'), 'wordmark real en cabecera');
+  const logo = await read('public/logo.svg');
+  assert.ok(logo.includes('data:image/webp;base64,') && !logo.includes('M12 3 21 8'), 'logo con el monograma PC sin fondo');
+  const wordmark = await read('public/logo-wordmark.svg');
+  assert.ok(wordmark.includes('data:image/webp;base64,'), 'wordmark sin fondo');
+  assert.ok(markup.includes('/logo.svg?v=real3'), 'monograma real en cabecera');
+  assert.ok(markup.includes('/logo-wordmark.svg?v=real3'), 'wordmark real en cabecera');
   assert.ok(markup.includes('og-piezaclave.svg?v=real1'), 'og con logo real');
+});
+
+test('el build genera favicon PNG e ICO válidos para buscadores', async () => {
+  const {writeFile} = await import('node:fs/promises');
+  const dir = await mkdtemp(tmpdir() + '/piezaclave-favicon-');
+  await writeFavicons(new URL('file://' + dir + '/'), writeFile);
+  const png = await readFile(dir + '/favicon.png');
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'firma PNG');
+  assert.equal(png.readUInt32BE(16), 192, 'ancho 192 (múltiplo de 48)');
+  assert.equal(png.readUInt32BE(20), 192, 'alto 192 (múltiplo de 48)');
+  const apple = await readFile(dir + '/apple-touch-icon.png');
+  assert.deepEqual([...apple.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'firma apple-touch-icon PNG');
+  assert.equal(apple.readUInt32BE(16), 180, 'apple-touch-icon ancho 180');
+  assert.equal(apple.readUInt32BE(20), 180, 'apple-touch-icon alto 180');
+  const ico = await readFile(dir + '/favicon.ico');
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], 'cabecera ICO');
+  assert.equal(ico[6], 48, 'ICO de 48x48');
 });
 
 test('los recursos de marca y la página 404 se sirven con su tipo de contenido', async () => {
@@ -90,11 +127,23 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
 
 test('el sitemap del repo es válido y el completo se genera en el build', async () => {
   // En producción, scripts/generate-static.mjs sobrescribe el sitemap con
-  // todas las categorías y fichas; el del repo es el mínimo de reserva.
+  // todas las categorías y fichas; el del repo es el mínimo de reserva sin
+  // URL heredadas que redirigen.
   const sitemap = await read('public/sitemap.xml');
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.ok(!sitemap.includes('/componentes/'), 'el sitemap de reserva no anuncia rutas heredadas 301');
+  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/', '/comparativas/']) {
+    assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`), 'ruta canónica en sitemap de reserva: ' + path);
+  }
+});
+
+test('Cloudflare Pages bloquea la indexación del espejo .pages.dev sin afectar al dominio', async () => {
+  const headers = (await read('public/_headers')).replace(/\r\n/g, '\n');
+  assert.match(headers, /^https:\/\/:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex$/m, 'noindex para .pages.dev');
+  const globalBlock = headers.match(/^\/\*\n((?:  [^\n]+\n)+)/m)?.[1] ?? '';
+  assert.doesNotMatch(globalBlock, /X-Robots-Tag:\s*noindex/i, 'el dominio principal sigue siendo indexable');
 });
 
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
@@ -118,7 +167,7 @@ test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', as
 });
 
 test('las páginas estáticas generadas se sirven y las rutas heredadas redirigen', async () => {
-  const {generateStatic, legacyFeaturedIds, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides} = await import('../scripts/generate-static.mjs');
+  const {generateStatic, legacyFeaturedIds, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons} = await import('../scripts/generate-static.mjs');
   const {realProducts} = await import('../public/real-catalog.js');
   const {partPagePath} = await import('../public/builder-common.js');
   const {mkdtemp, readFile} = await import('node:fs/promises');
@@ -135,9 +184,16 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  const sampleCategory = await readFile(join(dir, 'procesadores', 'index.html'), 'utf8');
+  assert.ok(sampleCategory.includes('<meta name="robots" content="max-image-preview:large">'), 'las estáticas declaran max-image-preview:large');
+  assert.doesNotMatch(sampleCategory, /name="google-site-verification"/i, 'las estáticas no llevan verificación HTML de Search Console');
+  assert.ok(sampleCategory.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'), 'las estáticas enlazan favicon.ico 48x48');
+  assert.ok(sampleCategory.includes('<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">'), 'las estáticas enlazan favicon.png 192x192');
+  assert.ok(sampleCategory.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'), 'las estáticas enlazan apple-touch-icon.png 180x180');
+  assert.ok(!sampleCategory.includes('favicon.svg'), 'las estáticas no enlazan favicon.svg');
   const serverSource = await read('server.mjs');
-  assert.match(serverSource, /\|guias\)/, 'server.mjs reconoce la ruta estática /guias/');
+  assert.match(serverSource, /\|guias\|comparativas\)/, 'server.mjs reconoce las rutas estáticas /guias/ y /comparativas/');
 });
 
 test('la portada explica el configurador en texto visible y enlaza categorías, guías y benchmarks', async () => {
@@ -155,17 +211,16 @@ test('la portada explica el configurador en texto visible y enlaza categorías, 
   for (const href of [
     '#real-builder', '/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/',
     '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/',
-    '/guias/pc-gaming-800-euros/', '/guias/pc-gaming-1000-euros/', '/guias/pc-gaming-1500-euros/',
+    '/guias/pc-gaming-600-euros/', '/guias/pc-gaming-800-euros/', '/guias/pc-gaming-1000-euros/',
+    '/guias/pc-gaming-1500-euros/', '/guias/pc-gaming-2000-euros/',
     '/guias/pc-gaming-1440p/', '/guias/pc-streaming-gaming/', '/guias/pc-gaming-silencioso/',
     '/guias/como-montar-un-pc-paso-a-paso/', '#gaming',
   ]) assert.ok(section.includes(`href="${href}"`), 'enlace interno ' + href);
-  // Las anclas enlazadas existen en la propia portada y no se enlaza a rutas
-  // de trabajos aún no publicados en esta base.
+  // Las anclas enlazadas existen en la propia portada.
   for (const id of ['real-builder', 'catalogo-real', 'gaming']) {
     assert.ok(markup.includes(`id="${id}"`), 'ancla real #' + id);
   }
-  assert.ok(!markup.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(markup), 'sin enlaces a guías sin publicar');
+  assert.ok(markup.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
   const nav = markup.match(/<nav class="category-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.ok(nav.includes('<a href="#gaming">Benchmarks de gaming</a>'), 'benchmarks en la nav inferior');
 });

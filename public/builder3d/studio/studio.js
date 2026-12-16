@@ -1,0 +1,992 @@
+// NS014 · PiezaClave 3D Studio: aplicación independiente sobre el
+// motor del laboratorio (viewer.js). Responsabilidades separadas:
+// catálogo (catalog.js) · estado (state.js) · interfaz (este archivo)
+// · renderizado/compatibilidad/derechos (motor existente, intacto).
+//
+// Sin jerga interna en la interfaz normal; el diagnóstico sigue en
+// ?debug=1. Sin precios inventados: el presupuesto dice «sin datos
+// comerciales» hasta que el proveedor real traiga ofertas.
+import { createViewer } from '../viewer.js';
+import { selectionToModel } from '../adapter.js';
+import { CHASSIS_PROFILES, checkChassisFit } from '../models.js';
+import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
+  searchParts, facetsFor, assessCandidate } from './catalog.js';
+import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
+  saveLocal, loadLocal, clearancesFor, listBuilds, saveNamedBuild,
+  loadNamedBuild, duplicateBuild, renameBuild, deleteBuild,
+  exportBuildJson, importBuildJson, completeness, STUDIO_LIBRARY_LIMIT,
+  listAestheticPresets, saveAestheticPreset, loadAestheticPreset,
+  deleteAestheticPreset } from './state.js';
+
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const button = (cls, text, label) => {
+  const node = el('button', cls, text);
+  node.type = 'button';
+  if (label) node.setAttribute('aria-label', label);
+  return node;
+};
+
+export function mountStudio(root, options = {}) {
+  const catalog = options.catalog ?? experimentalCatalog;
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get('build') ? decodeBuild(params.get('build'), catalog) : null;
+  const legacy = LEGACY_PRESETS[params.get('preset')];
+  const saved = loadLocal(localStorage, catalog);
+  const initial = fromUrl ?? (legacy
+    ? { selection: STUDIO_TEMPLATES[legacy].selection,
+        prefs: { quality: STUDIO_TEMPLATES[legacy].quality }, template: legacy }
+    : saved);
+  const store = createStudioState({ catalog,
+    selection: initial?.selection, prefs: initial?.prefs });
+  if (initial?.template && STUDIO_TEMPLATES[initial.template]) {
+    store.applyTemplate(initial.template, { selection: null });
+  }
+  let selectedType = 'gpu';
+  let viewer = null;
+  let pickerType = null;
+
+  root.replaceChildren();
+  root.classList.add('studio');
+
+  /* ---------- Cabecera ---------- */
+  const header = el('header', 'studio-top');
+  const brand = el('a', 'studio-brand');
+  brand.href = '/'; brand.setAttribute('aria-label', 'PiezaClave, inicio');
+  const logo = el('img'); logo.src = '/logo.svg?v=real2'; logo.alt = '';
+  logo.width = 38; logo.height = 38;
+  logo.addEventListener('error', () => logo.remove());
+  const word = el('span', 'studio-word', 'PIEZA');
+  word.append(el('b', '', 'CLAVE'));
+  const title = el('span', 'studio-title', '3D Studio');
+  brand.append(logo, word, title);
+  const badge = el('span', 'studio-badge',
+    'Experimental · representación ilustrativa, no garantiza compatibilidad');
+  const topActions = el('div', 'studio-top-actions');
+  const undoBtn = button('studio-btn', '↩ Deshacer');
+  undoBtn.dataset.action = 'undo';
+  const redoBtn = button('studio-btn', '↪ Rehacer');
+  redoBtn.dataset.action = 'redo';
+  const shareBtn = button('studio-btn', 'Compartir enlace');
+  shareBtn.dataset.action = 'share';
+  const saveBtn = button('studio-btn', 'Guardar');
+  saveBtn.dataset.action = 'save';
+  const restoreBtn = button('studio-btn', 'Restaurar');
+  restoreBtn.dataset.action = 'restore';
+  topActions.append(undoBtn, redoBtn, shareBtn, saveBtn, restoreBtn);
+  header.append(brand, badge, topActions);
+
+  /* ---------- Espacios de trabajo ---------- */
+  const tabs = el('nav', 'studio-tabs');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'Espacios de trabajo');
+  const tabButtons = {};
+  for (const ws of WORKSPACES) {
+    const tab = button('studio-tab', ws.label);
+    tab.dataset.workspace = ws.id;
+    tab.setAttribute('role', 'tab');
+    tab.addEventListener('click', () => setWorkspace(ws.id));
+    tabButtons[ws.id] = tab;
+    tabs.append(tab);
+  }
+  tabs.addEventListener('keydown', event => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+    const ids = WORKSPACES.map(w => w.id);
+    const current = ids.indexOf(store.get().prefs.workspace);
+    const next = ids[(current + (event.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length];
+    setWorkspace(next);
+    tabButtons[next].focus();
+  });
+
+  /* ---------- Estructura principal ---------- */
+  const main = el('main', 'studio-main');
+  const left = el('aside', 'studio-left');
+  left.setAttribute('aria-label', 'Panel de trabajo');
+  const center = el('section', 'studio-center');
+  center.setAttribute('aria-label', 'Visor 3D');
+  const right = el('aside', 'studio-right');
+  right.setAttribute('aria-label', 'Pieza seleccionada');
+  const collapseLeft = button('studio-collapse', '‹', 'Plegar panel de componentes');
+  const collapseRight = button('studio-collapse', '›', 'Plegar ficha de la pieza');
+  main.append(left, center, right);
+
+  const status = el('p', 'studio-status');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+
+  const bottom = el('footer', 'studio-bottom');
+  const sheetToggle = button('studio-sheet-toggle', 'Componentes y opciones');
+  sheetToggle.dataset.action = 'sheet-toggle';
+  sheetToggle.setAttribute('aria-expanded', 'false');
+
+  root.append(header, tabs, main, bottom, sheetToggle, status);
+
+  /* ---------- Visor ---------- */
+  const mount = el('div', 'studio-mount');
+  mount.id = 'mount';
+  const viewBar = el('div', 'studio-viewbar');
+  viewBar.setAttribute('role', 'group');
+  viewBar.setAttribute('aria-label', 'Vistas y acciones del modelo');
+  const viewButtons = {};
+  for (const [name, label] of [['perspective', 'Perspectiva'], ['inside', 'Interior'],
+    ['front', 'Frontal'], ['side', 'Lateral'], ['rear', 'Trasera'], ['top', 'Superior']]) {
+    const btn = button('studio-btn studio-btn-small', label);
+    btn.addEventListener('click', () => viewer?.setView(name));
+    viewButtons[name] = btn;
+    viewBar.append(btn);
+  }
+  const assemblyBtn = button('studio-btn studio-btn-small', 'Ver ensamblaje');
+  assemblyBtn.addEventListener('click', () => viewer?.playAssembly());
+  const exportBtn = button('studio-btn studio-btn-small', 'Exportar imagen');
+  exportBtn.addEventListener('click', () => viewer?.exportImage());
+  const fsBtn = button('studio-btn studio-btn-small', 'Pantalla completa');
+  fsBtn.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await center.requestFullscreen();
+      else center.classList.toggle('b3d-immersive');
+    } catch { center.classList.toggle('b3d-immersive'); }
+  });
+  viewBar.append(assemblyBtn, exportBtn, fsBtn);
+  const fitWarning = el('p', 'studio-fit-warning');
+  fitWarning.setAttribute('role', 'alert');
+  fitWarning.hidden = true;
+  center.append(collapseLeft, mount, viewBar, fitWarning, collapseRight);
+  collapseLeft.addEventListener('click', () => {
+    const collapsed = root.classList.toggle('studio-left-collapsed');
+    collapseLeft.textContent = collapsed ? '›' : '‹';
+    collapseLeft.setAttribute('aria-label',
+      collapsed ? 'Desplegar panel de componentes' : 'Plegar panel de componentes');
+  });
+  collapseRight.addEventListener('click', () => {
+    const collapsed = root.classList.toggle('studio-right-collapsed');
+    collapseRight.textContent = collapsed ? '‹' : '›';
+    collapseRight.setAttribute('aria-label',
+      collapsed ? 'Desplegar ficha de la pieza' : 'Plegar ficha de la pieza');
+  });
+  // Paneles redimensionables en escritorio (arrastre + teclado).
+  for (const [panel, side] of [[left, 'left'], [right, 'right']]) {
+    const handle = el('div', 'studio-resize');
+    handle.tabIndex = 0;
+    handle.setAttribute('role', 'separator');
+    handle.setAttribute('aria-label', 'Ancho del panel ' + (side === 'left' ? 'de componentes' : 'de la pieza'));
+    handle.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      const startX = event.clientX;
+      const startW = panel.getBoundingClientRect().width;
+      const move = e => {
+        const delta = side === 'left' ? e.clientX - startX : startX - e.clientX;
+        root.style.setProperty('--studio-' + side + '-w',
+          Math.min(460, Math.max(240, startW + delta)) + 'px');
+      };
+      const up = () => {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    });
+    handle.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      const current = panel.getBoundingClientRect().width;
+      const delta = (event.key === 'ArrowRight' ? 16 : -16) * (side === 'left' ? 1 : -1);
+      root.style.setProperty('--studio-' + side + '-w',
+        Math.min(460, Math.max(240, current + delta)) + 'px');
+    });
+    panel.append(handle);
+  }
+
+  /* ---------- Paneles por espacio ---------- */
+  const panels = {};
+  for (const ws of WORKSPACES) {
+    const panel = el('section', 'studio-panel');
+    panel.dataset.panel = ws.id;
+    panel.setAttribute('aria-label', ws.label);
+    panels[ws.id] = panel;
+    left.append(panel);
+  }
+
+  // Montaje: plantillas + ranuras de componentes.
+  const templatesRow = el('div', 'studio-templates');
+  templatesRow.setAttribute('role', 'group');
+  templatesRow.setAttribute('aria-label', 'Plantillas visuales');
+  for (const [name, template] of Object.entries(STUDIO_TEMPLATES)) {
+    const btn = button('studio-chip', template.label);
+    btn.dataset.template = name;
+    btn.addEventListener('click', () => {
+      store.applyTemplate(name, template);
+      announce('Plantilla ' + template.label + ' aplicada');
+      sync({ model: true });
+    });
+    templatesRow.append(btn);
+  }
+  const slotsList = el('div', 'studio-slots');
+  const library = el('section', 'studio-library');
+  library.setAttribute('aria-label', 'Mis montajes');
+  const buildName = el('input', 'studio-search');
+  buildName.type = 'text'; buildName.maxLength = 60;
+  buildName.placeholder = 'Nombre para guardar este montaje…';
+  buildName.setAttribute('aria-label', 'Nombre del montaje');
+  const libraryList = el('div', 'studio-library-list');
+  const completenessLine = el('p', 'studio-note');
+  completenessLine.dataset.role = 'completeness';
+  function renderLibrary() {
+    const state = store.get();
+    const done = completeness(state.selection);
+    completenessLine.textContent = 'Montaje ' + done.pct + '% completo (' +
+      done.chosen + '/' + done.total + ' piezas)' +
+      (done.missing.length ? ' · falta: ' + done.missing.map(id =>
+        catalog.listCategories().find(c => c.id === id)?.label).join(', ') : ' · completo');
+    libraryList.replaceChildren();
+    const builds = listBuilds(localStorage);
+    if (!builds.length)
+      libraryList.append(el('p', 'studio-note', 'Aún no has guardado montajes con nombre.'));
+    for (const build of builds) {
+      const row = el('div', 'studio-library-row');
+      row.dataset.buildId = build.id;
+      row.append(el('span', 'studio-library-name', build.name));
+      const mk = (label, action, fn) => {
+        const b = button('studio-btn studio-btn-small', label);
+        b.dataset.action = action;
+        b.setAttribute('aria-label', label + ' ' + build.name);
+        b.addEventListener('click', fn);
+        return b;
+      };
+      row.append(
+        mk('Cargar', 'load-build', () => {
+          const loaded = loadNamedBuild(localStorage, build.id, catalog);
+          if (loaded) { store.restore(loaded); announce('Montaje «' + build.name + '» cargado'); sync({ model: true }); }
+        }),
+        mk('Duplicar', 'duplicate-build', () => {
+          announce(duplicateBuild(localStorage, build.id)
+            ? 'Montaje duplicado'
+            : 'Biblioteca llena (' + STUDIO_LIBRARY_LIMIT + '): borra uno para duplicar');
+          renderLibrary();
+        }),
+        mk('Renombrar', 'rename-build', () => {
+          if (buildName.value.trim()) { renameBuild(localStorage, build.id, buildName.value); buildName.value = ''; renderLibrary(); }
+          else announce('Escribe el nombre nuevo en el campo y pulsa Renombrar');
+        }),
+        mk('Borrar', 'delete-build', () => { deleteBuild(localStorage, build.id); renderLibrary(); announce('Montaje borrado'); }));
+      libraryList.append(row);
+    }
+  }
+  const saveNamedBtn = button('studio-btn', 'Guardar con nombre');
+  saveNamedBtn.dataset.action = 'save-named';
+  saveNamedBtn.addEventListener('click', () => {
+    const entry = saveNamedBuild(localStorage, buildName.value, store.get());
+    announce(entry ? 'Montaje «' + entry.name + '» guardado'
+      : 'Biblioteca llena (' + STUDIO_LIBRARY_LIMIT + ' montajes): borra uno antes de guardar otro; no se ha borrado ninguno');
+    buildName.value = ''; renderLibrary();
+  });
+  const exportBtn2 = button('studio-btn studio-btn-ghost', 'Exportar JSON');
+  exportBtn2.dataset.action = 'export-json';
+  exportBtn2.addEventListener('click', async () => {
+    const json = exportBuildJson(buildName.value || 'Mi montaje', store.get());
+    try { await navigator.clipboard.writeText(json); announce('JSON del montaje copiado'); }
+    catch { announce('No se pudo copiar el JSON'); }
+  });
+  const importBtn = button('studio-btn studio-btn-ghost', 'Importar JSON');
+  importBtn.dataset.action = 'import-json';
+  importBtn.addEventListener('click', async () => {
+    try {
+      const imported = importBuildJson(await navigator.clipboard.readText(), catalog);
+      if (imported) { store.restore(imported); announce('Montaje «' + imported.name + '» importado'); sync({ model: true }); }
+      else announce('El portapapeles no contiene un montaje válido');
+    } catch { announce('No se pudo leer el portapapeles'); }
+  });
+  const clearBtn = button('studio-btn studio-btn-ghost', 'Vaciar montaje');
+  clearBtn.dataset.action = 'clear-build';
+  clearBtn.addEventListener('click', () => {
+    store.clearParts();
+    announce('Montaje vaciado (puedes deshacer)'); sync({ model: true });
+  });
+  const libraryActions = el('div', 'studio-library-actions');
+  libraryActions.append(saveNamedBtn, exportBtn2, importBtn, clearBtn);
+  library.append(el('h3', '', 'Mis montajes'), completenessLine, buildName,
+    libraryActions, libraryList);
+  panels.montaje.append(el('h2', '', 'Tu montaje'), templatesRow, slotsList, library,
+    el('p', 'studio-note',
+      'Piezas de ejemplo para probar el montaje. Toca una pieza en la lista o en el modelo para ver su ficha.'));
+
+  // Selector visual de piezas (búsqueda + filtro + tarjetas).
+  const picker = el('section', 'studio-picker');
+  picker.hidden = true;
+  picker.setAttribute('aria-label', 'Elegir pieza');
+  const pickerTitle = el('h2', '', 'Elegir pieza');
+  const pickerSearch = el('input', 'studio-search');
+  pickerSearch.type = 'search';
+  pickerSearch.placeholder = 'Buscar por nombre o medida…';
+  pickerSearch.setAttribute('aria-label', 'Buscar piezas');
+  const pickerTag = el('select', 'studio-filter');
+  pickerTag.setAttribute('aria-label', 'Filtrar piezas');
+  const pickerFacets = el('div', 'studio-picker-facets');
+  const pickerSort = el('select', 'studio-filter');
+  pickerSort.setAttribute('aria-label', 'Ordenar piezas');
+  for (const [v, t] of [['relevancia', 'Orden: relevancia'], ['encaje', 'Orden: mejor encaje'],
+    ['nombre', 'Orden: nombre'], ['medida-asc', 'Orden: medida menor'],
+    ['medida-desc', 'Orden: medida mayor']]) pickerSort.append(new Option(t, v));
+  const pickerOnlyFit = el('label', 'studio-toggle');
+  const onlyFitInput = el('input'); onlyFitInput.type = 'checkbox';
+  onlyFitInput.dataset.action = 'only-fit';
+  pickerOnlyFit.append(onlyFitInput, el('span', '', 'Solo las que encajan'));
+  const pickerCount = el('p', 'studio-note');
+  pickerCount.setAttribute('role', 'status');
+  const pickerList = el('div', 'studio-picker-list');
+  const pickerClose = button('studio-btn', 'Cerrar');
+  pickerClose.addEventListener('click', closePicker);
+  picker.append(pickerTitle, pickerSearch, pickerTag, pickerFacets, pickerSort,
+    pickerOnlyFit, pickerCount, pickerList, pickerClose);
+  left.append(picker);
+  pickerSearch.addEventListener('input', renderPicker);
+  pickerTag.addEventListener('change', renderPicker);
+  pickerSort.addEventListener('change', renderPicker);
+  onlyFitInput.addEventListener('change', renderPicker);
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closePicker();
+  });
+
+  function openPicker(type) {
+    pickerType = type;
+    const category = catalog.listCategories().find(c => c.id === type);
+    pickerTitle.textContent = 'Elegir ' + category.label.toLowerCase();
+    pickerSearch.value = '';
+    pickerTag.replaceChildren(new Option('Todos los filtros', ''),
+      ...catalog.tagsFor(type).map(tag => new Option(tag, tag)));
+    pickerFacets.replaceChildren(...facetsFor(catalog, type).map(facet => {
+      const select = el('select', 'studio-filter');
+      select.dataset.facet = facet.key;
+      select.setAttribute('aria-label', facet.label);
+      select.append(new Option(facet.label + ': todas', ''),
+        ...facet.values.map(v => new Option(
+          facet.mode === 'max' ? '≤ ' + v + ' mm' : String(v), String(v))));
+      select.addEventListener('change', renderPicker);
+      return select;
+    }));
+    for (const panel of Object.values(panels)) panel.hidden = true;
+    picker.hidden = false;
+    document.body.classList.add('studio-sheet-open');
+    sheetToggle.setAttribute('aria-expanded', 'true');
+    renderPicker();
+    pickerSearch.focus();
+  }
+  function closePicker() {
+    picker.hidden = true;
+    pickerType = null;
+    setWorkspace(store.get().prefs.workspace, { keepSheet: true });
+  }
+  const FIT_LABEL = { ok: 'Encaja', tight: 'Encaja justo',
+    conflict: 'No encaja', unknown: 'Encaje sin datos' };
+  function renderPicker() {
+    if (!pickerType) return;
+    const state = store.get();
+    const facets = Object.fromEntries(
+      [...pickerFacets.querySelectorAll('[data-facet]')]
+        .map(sel => [sel.dataset.facet, sel.value]));
+    let results = searchParts(catalog, pickerType, {
+      query: pickerSearch.value, tag: pickerTag.value, facets,
+      sort: pickerSort.value, selection: state.selection });
+    const assessed = new Map(results.map(c =>
+      [c.id, assessCandidate(state.selection, catalog, pickerType, c.id)]));
+    if (onlyFitInput.checked)
+      results = results.filter(c => ['ok', 'tight'].includes(assessed.get(c.id).status));
+    pickerCount.textContent = results.length + (results.length === 1
+      ? ' pieza' : ' piezas') + ' · encaje valorado contra tu montaje actual';
+    pickerList.replaceChildren();
+    if (pickerType !== 'fans') {
+      const remove = button('studio-card studio-card-remove', 'Sin esta pieza');
+      remove.dataset.pick = '-';
+      remove.addEventListener('click', () => pick('-'));
+      pickerList.append(remove);
+    }
+    if (!results.length) {
+      pickerList.append(el('p', 'studio-note',
+        'Ninguna pieza coincide. Prueba a quitar filtros o la búsqueda.'));
+      const clear = button('studio-btn', 'Limpiar búsqueda y filtros');
+      clear.dataset.action = 'clear-filters';
+      clear.addEventListener('click', () => {
+        pickerSearch.value = ''; pickerTag.value = '';
+        onlyFitInput.checked = false;
+        for (const sel of pickerFacets.querySelectorAll('select')) sel.value = '';
+        renderPicker();
+      });
+      pickerList.append(clear);
+    }
+    for (const candidate of results) {
+      const fit = assessed.get(candidate.id);
+      const card = el('div', 'studio-card');
+      card.dataset.pick = candidate.id;
+      if (state.selection[pickerType] === candidate.id) {
+        card.classList.add('active');
+        card.setAttribute('aria-current', 'true');
+      }
+      const head = el('div', 'studio-card-head');
+      head.append(el('span', 'studio-card-name', candidate.model),
+        el('span', 'studio-fit-badge', FIT_LABEL[fit.status]));
+      head.lastChild.dataset.state = fit.status;
+      const chips = el('div', 'studio-card-chips');
+      for (const chip of (candidate.tags ?? []).slice(0, 4))
+        chips.append(el('span', 'studio-mini-chip', chip));
+      const choose = button('studio-btn studio-btn-small',
+        state.selection[pickerType] === candidate.id ? 'En tu montaje' : 'Usar esta pieza');
+      choose.dataset.action = 'pick';
+      choose.addEventListener('click', () => pick(candidate.id));
+      const detail = button('studio-btn studio-btn-small studio-btn-ghost', 'Ver ficha');
+      detail.dataset.action = 'detail';
+      detail.addEventListener('click', () => {
+        selectType(pickerType);
+        renderContext(candidate.id);
+        if (matchMedia('(max-width: 860px)').matches)
+          announce(candidate.model + ': ' + fit.reasons.join('. '));
+      });
+      const actions = el('div', 'studio-card-actions');
+      actions.append(choose, detail);
+      card.append(head, el('span', 'studio-card-summary', candidate.summary),
+        el('span', 'studio-card-fit', fit.reasons.join(' · ')), chips,
+        el('span', 'studio-card-price', 'Sin precio: pieza de ejemplo'), actions);
+      pickerList.append(card);
+    }
+  }
+  function pick(id) {
+    const type = pickerType;
+    store.setPart(type, id);
+    closePicker();
+    // Sustituir conserva la cámara: solo se enfoca al tocar la ranura.
+    selectType(type);
+    announce(id === '-' ? 'Pieza retirada del montaje'
+      : catalog.getPart(id).model + ' en el montaje');
+    sync({ model: type !== 'fans' });
+  }
+
+  // Estética e Inspección: controles reutilizando el motor.
+  const toggleRow = (panel, label, key, apply) => {
+    const row = el('label', 'studio-toggle');
+    const input = el('input');
+    input.type = 'checkbox';
+    input.dataset.pref = key;
+    input.addEventListener('change', () => {
+      store.setPrefs({ [key]: input.checked });
+      apply(input.checked);
+      sync({ model: false });
+    });
+    row.append(input, el('span', '', label));
+    panel.append(row);
+    return input;
+  };
+  const selectRow = (panel, label, key, values, apply) => {
+    const row = el('label', 'studio-select-row', label);
+    const select = el('select');
+    select.dataset.pref = key;
+    select.setAttribute('aria-label', label);
+    for (const [value, text] of values) select.append(new Option(text, value));
+    select.addEventListener('change', () => {
+      store.setPrefs({ [key]: select.value });
+      apply(select.value);
+      sync({ model: false });
+    });
+    row.append(select);
+    panel.append(row);
+    return select;
+  };
+
+  panels.estetica.append(el('h2', '', 'Estética'));
+  toggleRow(panels.estetica, 'Iluminación RGB', 'rgb', v => viewer?.setRgb(v));
+  selectRow(panels.estetica, 'Efecto de luz', 'rgbMode',
+    [['rainbow', 'Arcoíris'], ['static', 'Estático'], ['breathing', 'Respiración']],
+    () => applyPrefs());
+  toggleRow(panels.estetica, 'Cristal lateral', 'glass', v => viewer?.setGlass(v));
+  toggleRow(panels.estetica, 'Etiquetas de piezas', 'labels', v => viewer?.setLabels(v));
+  toggleRow(panels.estetica, 'Giro automático', 'autoRotate', v => viewer?.setAutoRotate(v));
+  selectRow(panels.estetica, 'Cableado', 'cableMode',
+    [['standard', 'Estándar'], ['premium', 'Premium'], ['hidden', 'Oculto']],
+    v => viewer?.setCableMode(v));
+  selectRow(panels.estetica, 'Calidad gráfica', 'quality',
+    [['auto', 'Automática'], ['ultra', 'Ultra'], ['alta', 'Alta'],
+     ['media', 'Media'], ['baja', 'Baja']],
+    v => viewer?.setQuality(v));
+  // NS016 P2 · Zonas RGB, color/brillo, ventiladores, fondo e
+  // iluminación fotográfica. Todo orientativo visual: el flujo de
+  // aire indicado no es una simulación térmica.
+  const zoneRow = el('div', 'studio-zones');
+  zoneRow.setAttribute('role', 'group');
+  zoneRow.setAttribute('aria-label', 'Zonas de iluminación');
+  for (const [zone, label] of [['case', 'Caja'], ['gpu', 'Gráfica'],
+      ['ram', 'Memoria'], ['board', 'Placa'], ['cooler', 'Refrigeración']]) {
+    const chip = button('studio-chip', label);
+    chip.dataset.zone = zone;
+    chip.addEventListener('click', () => {
+      const zones = { ...store.get().prefs.rgbZones };
+      zones[zone] = !zones[zone];
+      store.setPrefs({ rgbZones: zones });
+      applyPrefs(); sync({ model: false });
+    });
+    zoneRow.append(chip);
+  }
+  panels.estetica.append(el('h3', '', 'Zonas de luz'), zoneRow);
+  const colorRow = el('label', 'studio-select-row', 'Color de luz');
+  const colorInput = el('input'); colorInput.type = 'color';
+  colorInput.dataset.pref = 'rgbColor';
+  colorInput.setAttribute('aria-label', 'Color de luz estático');
+  colorInput.addEventListener('input', () => {
+    store.setPrefs({ rgbColor: colorInput.value, rgbMode: 'static' });
+    applyPrefs(); sync({ model: false });
+  });
+  colorRow.append(colorInput);
+  const brightRow = el('label', 'studio-select-row', 'Brillo de luz');
+  const brightInput = el('input'); brightInput.type = 'range';
+  brightInput.min = '0'; brightInput.max = '100';
+  brightInput.setAttribute('aria-label', 'Brillo de luz');
+  brightInput.addEventListener('input', () => {
+    store.setPrefs({ rgbBrightness: Number(brightInput.value) / 100 });
+    applyPrefs();
+  });
+  brightRow.append(brightInput);
+  panels.estetica.append(colorRow, brightRow);
+  selectRow(panels.estetica, 'Giro de ventiladores', 'fanProfile',
+    [['silencioso', 'Silencioso'], ['equilibrado', 'Equilibrado'],
+     ['rendimiento', 'Rendimiento'], ['parado', 'Parados']],
+    v => viewer?.setFanProfile(v));
+  toggleRow(panels.estetica, 'Mostrar flujo de aire orientativo', 'fanFlow',
+    () => renderFanFlow());
+  const fanFlowList = el('ul', 'studio-fit');
+  fanFlowList.dataset.role = 'fan-flow';
+  panels.estetica.append(fanFlowList);
+  function renderFanFlow() {
+    fanFlowList.replaceChildren();
+    if (!store.get().prefs.fanFlow || !viewer) return;
+    const fans = viewer.getState().fans ?? [];
+    const flowOf = id => /front|frontal/.test(id) ? 'entrada de aire'
+      : /rear|traser|top|superior/.test(id) ? 'salida de aire'
+      : /gpu/.test(id) ? 'hacia el disipador de la gráfica'
+      : /cooler|cpu|radiator/.test(id) ? 'a través del disipador/radiador'
+      : 'flujo según emplazamiento';
+    if (!fans.length)
+      fanFlowList.append(el('li', '', 'Sin ventiladores en el montaje actual.'));
+    for (const fan of fans.slice(0, 12))
+      fanFlowList.append(el('li', '',
+        fan.placementId + ': ' + flowOf(String(fan.placementId))));
+    fanFlowList.append(el('li', '',
+      'Orientativo visual, no es una simulación térmica ni de caudal.'));
+  }
+  selectRow(panels.estetica, 'Fondo', 'backdrop',
+    [['estudio', 'Estudio'], ['oscuro', 'Oscuro'], ['claro', 'Claro'],
+     ['azul', 'Azul profundo']], v => viewer?.setBackdrop(v));
+  selectRow(panels.estetica, 'Iluminación', 'lighting',
+    [['neutra', 'Neutra'], ['calida', 'Cálida'], ['fria', 'Fría'],
+     ['foto', 'Foto de producto']], v => viewer?.setLighting(v));
+  // Presets estéticos guardables.
+  const presetName = el('input', 'studio-search');
+  presetName.type = 'text'; presetName.maxLength = 60;
+  presetName.placeholder = 'Nombre del preset estético…';
+  presetName.setAttribute('aria-label', 'Nombre del preset estético');
+  const presetList = el('div', 'studio-library-list');
+  function renderPresets() {
+    presetList.replaceChildren();
+    for (const preset of listAestheticPresets(localStorage)) {
+      const row = el('div', 'studio-library-row');
+      row.append(el('span', 'studio-library-name', preset.name));
+      const apply = button('studio-btn studio-btn-small', 'Aplicar');
+      apply.dataset.action = 'apply-preset';
+      apply.addEventListener('click', () => {
+        const prefs = loadAestheticPreset(localStorage, preset.id);
+        if (prefs) { store.setPrefs(prefs); applyPrefs(); sync({ model: false }); }
+      });
+      const del = button('studio-btn studio-btn-small', 'Borrar');
+      del.dataset.action = 'delete-preset';
+      del.addEventListener('click', () => {
+        deleteAestheticPreset(localStorage, preset.id); renderPresets();
+      });
+      row.append(apply, del);
+      presetList.append(row);
+    }
+  }
+  const savePresetBtn = button('studio-btn', 'Guardar preset estético');
+  savePresetBtn.dataset.action = 'save-preset';
+  savePresetBtn.addEventListener('click', () => {
+    const entry = saveAestheticPreset(localStorage, presetName.value, store.get().prefs);
+    announce(entry ? 'Preset «' + entry.name + '» guardado'
+      : 'Límite de presets alcanzado; no se ha borrado ninguno');
+    presetName.value = ''; renderPresets();
+  });
+  panels.estetica.append(el('h3', '', 'Presets estéticos'), presetName,
+    savePresetBtn, presetList);
+  panels.estetica.append(el('p', 'studio-note',
+    'El perfil de ventiladores se elige en Montaje; aquí decides luz, cristal y acabado.'));
+
+  panels.inspeccion.append(el('h2', '', 'Inspección'));
+  toggleRow(panels.inspeccion, 'Medidas y holguras', 'measures', v => viewer?.setMeasures(v));
+  toggleRow(panels.inspeccion, 'Puntos de conexión', 'connectionPoints',
+    v => viewer?.setConnectionPoints(v));
+  toggleRow(panels.inspeccion, 'Retirar frontal y trasero', 'panelsOff',
+    v => viewer?.setPanels(!v));
+  toggleRow(panels.inspeccion, 'Vista cinematográfica', 'cinematic',
+    v => viewer?.setCinematic(v));
+  const explodeRow = el('label', 'studio-select-row', 'Separar piezas');
+  const explodeInput = el('input');
+  explodeInput.type = 'range'; explodeInput.min = '0'; explodeInput.max = '100';
+  explodeInput.value = '0';
+  explodeInput.setAttribute('aria-label', 'Grado de separación de las piezas');
+  explodeInput.addEventListener('input', () => {
+    store.setPrefs({ exploded: Number(explodeInput.value) / 100 });
+    viewer?.setExploded(Number(explodeInput.value) / 100);
+  });
+  explodeRow.append(explodeInput);
+  const fitList = el('ul', 'studio-fit');
+  panels.inspeccion.append(explodeRow, el('h3', '', '¿Encaja en la caja?'), fitList);
+
+  panels.presupuesto.append(el('h2', '', 'Presupuesto'));
+  const budgetList = el('div', 'studio-budget');
+  panels.presupuesto.append(budgetList, el('p', 'studio-note',
+    'Todavía no hay precios: estas son piezas de ejemplo. Cuando el catálogo real esté conectado, aquí verás precio y tienda de cada pieza sin cambiar de pantalla.'));
+
+  /* ---------- Ficha contextual ---------- */
+  const context = el('div', 'studio-context');
+  right.append(context);
+
+  /* ---------- Barra inferior ---------- */
+  const bottomSummary = el('span', 'studio-bottom-summary');
+  const bottomPrice = el('span', 'studio-bottom-price', 'Precio: sin datos comerciales');
+  bottom.append(bottomSummary, bottomPrice);
+
+  sheetToggle.addEventListener('click', () => {
+    const open = document.body.classList.toggle('studio-sheet-open');
+    sheetToggle.setAttribute('aria-expanded', String(open));
+    sheetToggle.textContent = open ? 'Cerrar panel' : 'Componentes y opciones';
+  });
+
+  undoBtn.addEventListener('click', () => { store.undo(); sync({ model: true }); });
+  redoBtn.addEventListener('click', () => { store.redo(); sync({ model: true }); });
+  document.addEventListener('keydown', event => {
+    if (!(event.ctrlKey || event.metaKey)) return;
+    if (event.key.toLowerCase() === 'z' && !event.shiftKey) {
+      event.preventDefault(); store.undo(); sync({ model: true });
+    } else if (event.key.toLowerCase() === 'y' ||
+        (event.key.toLowerCase() === 'z' && event.shiftKey)) {
+      event.preventDefault(); store.redo(); sync({ model: true });
+    }
+  });
+  shareBtn.addEventListener('click', async () => {
+    updateUrl();
+    try {
+      await navigator.clipboard.writeText(location.href);
+      announce('Enlace copiado: lleva tu montaje y tus preferencias');
+    } catch {
+      announce('Enlace listo en la barra de direcciones');
+    }
+  });
+  saveBtn.addEventListener('click', () => {
+    announce(saveLocal(localStorage, store.get())
+      ? 'Montaje guardado en este navegador' : 'No se pudo guardar en este navegador');
+  });
+  restoreBtn.addEventListener('click', () => {
+    const local = loadLocal(localStorage, catalog);
+    if (local) { store.restore(local); announce('Montaje guardado restaurado'); }
+    else {
+      store.applyTemplate('gaming', STUDIO_TEMPLATES.gaming);
+      announce('Montaje de ejemplo restaurado');
+    }
+    sync({ model: true });
+  });
+
+  function announce(message) { status.textContent = message; }
+  function updateUrl() {
+    const url = new URL(location.href);
+    url.searchParams.set('build', encodeBuild(store.get()));
+    url.searchParams.delete('preset');
+    history.replaceState(null, '', url);
+  }
+  function setWorkspace(id, { keepSheet = false } = {}) {
+    store.setPrefs({ workspace: id });
+    for (const [key, tab] of Object.entries(tabButtons)) {
+      tab.setAttribute('aria-selected', String(key === id));
+      tab.classList.toggle('active', key === id);
+    }
+    picker.hidden = true;
+    for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== id;
+    if (!keepSheet && matchMedia('(max-width: 860px)').matches) {
+      document.body.classList.add('studio-sheet-open');
+      sheetToggle.setAttribute('aria-expanded', 'true');
+    }
+    renderBudget();
+    renderFit();
+  }
+  function selectType(type, { fromList = false, fromViewer = false } = {}) {
+    if (!type) return;
+    selectedType = type;
+    // fromViewer: el motor ya seleccionó; volver a llamar a select()
+    // reentraría en onSelect en bucle (stack overflow detectado NS015).
+    if (type !== 'fans' && !fromViewer)
+      viewer?.select(type, { focus: fromList });
+    renderSlots();
+    renderContext();
+  }
+  function applyPrefs() {
+    if (!viewer) return;
+    const { prefs } = store.get();
+    viewer.setGlass(prefs.glass);
+    viewer.setLabels(prefs.labels);
+    viewer.setMeasures(prefs.measures);
+    viewer.setCableMode(prefs.cableMode);
+    viewer.setQuality(prefs.quality);
+    // NS016 P1: RGB apagado prevalece. Elegir ventiladores con luz
+    // ya no enciende la iluminación contra la preferencia del usuario.
+    viewer.setRgbStyle({ mode: prefs.rgbMode, color: prefs.rgbColor,
+      brightness: prefs.rgbBrightness, zones: prefs.rgbZones });
+    viewer.setRgb(prefs.rgb);
+    viewer.setAutoRotate(prefs.autoRotate);
+    viewer.setConnectionPoints(prefs.connectionPoints);
+    viewer.setPanels(!prefs.panelsOff);
+    viewer.setCinematic(prefs.cinematic);
+    if (prefs.cinematic) viewer.setAutoRotate(true);
+    viewer.setExploded(prefs.exploded, false);
+    viewer.setFanProfile(prefs.fanProfile);
+    viewer.setBackdrop(prefs.backdrop);
+    viewer.setLighting(prefs.lighting);
+    renderFanFlow();
+  }
+  function modelFor(state) {
+    return selectionToModel(state.selection,
+      id => catalog.getPart(id), clearancesFor(state.selection, catalog));
+  }
+  function fitIssues(state) {
+    const profile = Object.values(CHASSIS_PROFILES)
+      .find(p => state.selection.case === 'ejemplo-caja-' + p.id + '-glb');
+    if (!profile) return [];
+    const gpu = catalog.getPart(state.selection.gpu)?.spec;
+    const cooler = catalog.getPart(state.selection.cooler)?.spec;
+    const board = catalog.getPart(state.selection.board)?.spec;
+    const psu = catalog.getPart(state.selection.psu)?.spec;
+    const fit = checkChassisFit(profile, {
+      gpuMm: gpu?.length ?? null,
+      coolerMm: cooler?.radiatorClass ? null : cooler?.height,
+      boardForm: board?.form, psuType: psu?.form,
+      radiatorMm: cooler?.radiatorClass ?? null,
+    });
+    return fit.ok ? [] : fit.issues;
+  }
+  function sync({ model = true } = {}) {
+    const state = store.get();
+    if (model && viewer) viewer.setModel(modelFor(state));
+    applyPrefs();
+    undoBtn.disabled = !store.canUndo();
+    redoBtn.disabled = !store.canRedo();
+    for (const btn of templatesRow.querySelectorAll('[data-template]')) {
+      btn.classList.toggle('active', btn.dataset.template === state.template);
+      btn.setAttribute('aria-pressed', String(btn.dataset.template === state.template));
+    }
+    for (const input of root.querySelectorAll('[data-pref]')) {
+      const value = state.prefs[input.dataset.pref];
+      if (input.type === 'checkbox') input.checked = Boolean(value);
+      else if (value != null) input.value = value;
+    }
+    explodeInput.value = String(Math.round(state.prefs.exploded * 100));
+    brightInput.value = String(Math.round(state.prefs.rgbBrightness * 100));
+    for (const chip of zoneRow.querySelectorAll('[data-zone]')) {
+      const on = state.prefs.rgbZones[chip.dataset.zone] !== false;
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', String(on));
+    }
+    // Restaurar/deshacer puede cambiar el espacio guardado: pestañas y
+    // panel visible siguen a las preferencias, sin abrir la hoja móvil.
+    for (const [key, tab] of Object.entries(tabButtons)) {
+      tab.setAttribute('aria-selected', String(key === state.prefs.workspace));
+      tab.classList.toggle('active', key === state.prefs.workspace);
+    }
+    if (picker.hidden)
+      for (const [key, panel] of Object.entries(panels))
+        panel.hidden = key !== state.prefs.workspace;
+    renderPresets();
+    const issues = fitIssues(state);
+    fitWarning.hidden = !issues.length;
+    fitWarning.textContent = issues.length
+      ? 'Ojo: ' + issues.join(' · ') + '. Se muestra como prueba visual; ninguna pieza se deforma para encajar.'
+      : '';
+    const chosen = Object.values(state.selection).filter(id => id !== '-').length;
+    bottomSummary.textContent = chosen + ' piezas en el montaje' +
+      (issues.length ? ' · revisa el encaje' : ' · sin conflictos de encaje conocidos');
+    saveLocal(localStorage, state);
+    updateUrl();
+    renderSlots();
+    renderContext();
+    renderFit();
+    renderBudget();
+    renderLibrary();
+  }
+  function renderSlots() {
+    const state = store.get();
+    slotsList.replaceChildren();
+    for (const category of catalog.listCategories()) {
+      const chosen = catalog.getPart(state.selection[category.id]);
+      const slot = el('div', 'studio-slot');
+      slot.dataset.slot = category.id;
+      if (category.id === selectedType) slot.classList.add('active');
+      const main2 = button('studio-slot-main');
+      main2.setAttribute('aria-label',
+        category.label + ': ' + (chosen?.model ?? 'sin elegir') + '. Ver ficha');
+      main2.append(el('span', 'studio-slot-icon', category.icon),
+        el('span', 'studio-slot-text',
+          ''),
+        );
+      main2.children[1].append(
+        el('span', 'studio-slot-cat', category.label),
+        el('span', 'studio-slot-name', chosen?.model ?? 'Sin elegir'));
+      main2.addEventListener('click', () => selectType(category.id, { fromList: true }));
+      const change = button('studio-btn studio-btn-small', chosen ? 'Cambiar' : 'Elegir');
+      change.dataset.action = 'change';
+      change.setAttribute('aria-label', 'Cambiar ' + category.label.toLowerCase());
+      change.addEventListener('click', () => openPicker(category.id));
+      slot.append(main2, change);
+      slotsList.append(slot);
+    }
+  }
+  function renderContext(previewId = null) {
+    const state = store.get();
+    const category = catalog.listCategories().find(c => c.id === selectedType);
+    const chosen = catalog.getPart(previewId ?? state.selection[selectedType]);
+    context.replaceChildren(el('h2', '', category?.label ?? 'Pieza'));
+    if (!chosen) {
+      context.append(el('p', 'studio-note', 'Todavía no hay pieza en esta ranura.'));
+    } else {
+      context.append(el('p', 'studio-context-name', chosen.model),
+        el('p', 'studio-note', chosen.summary),
+        el('p', 'studio-note',
+          'Representación ilustrativa de una pieza de ejemplo: sirve para ver proporciones y encaje, no es la ficha de un producto en venta.'));
+      const fit = assessCandidate(state.selection, catalog, selectedType, chosen.id);
+      const fitLine = el('p', 'studio-context-fit',
+        FIT_LABEL[fit.status] + ': ' + fit.reasons.join(' · '));
+      fitLine.dataset.state = fit.status;
+      context.append(fitLine);
+      const specs = Object.entries(chosen.spec ?? {})
+        .filter(([, v]) => ['string', 'number'].includes(typeof v));
+      if (specs.length) {
+        const list = el('dl', 'studio-specs');
+        const specLabels = { length: 'Largo (mm)', height: 'Alto (mm)',
+          thickness: 'Grosor (mm)', connector: 'Conector', socket: 'Socket',
+          cores: 'Núcleos', threads: 'Hilos', tdpW: 'Consumo (W)',
+          memory: 'Memoria', form: 'Formato', dimmSlots: 'Ranuras RAM',
+          nvmeSlots: 'Ranuras M.2', sataPorts: 'Puertos SATA', wifi: 'Wi-Fi',
+          moduleCount: 'Módulos', heightMm: 'Alto (mm)',
+          capacityGb: 'Capacidad (GB)', testedMt: 'Velocidad (MT/s)',
+          cas: 'Latencia CL', storage: 'Tipo', capacity: 'Capacidad',
+          watts: 'Potencia (W)', modular: 'Modularidad',
+          efficiency: 'Eficiencia', atxVersion: 'Versión ATX',
+          maxGpu: 'Gráfica máx. (mm)', maxCooler: 'Disipador máx. (mm)',
+          maxPsu: 'Fuente máx. (mm)', radiatorClass: 'Radiador (mm)' };
+        for (const [key, value] of specs) {
+          list.append(el('dt', '', specLabels[key] ?? key),
+            el('dd', '', String(value)));
+        }
+        context.append(list);
+      }
+    }
+    if (previewId && previewId !== state.selection[selectedType]) {
+      const use = button('studio-btn', 'Usar esta pieza');
+      use.dataset.action = 'use-preview';
+      use.addEventListener('click', () => {
+        store.setPart(selectedType, previewId);
+        announce(catalog.getPart(previewId).model + ' en el montaje');
+        sync({ model: selectedType !== 'fans' });
+      });
+      context.append(use);
+    }
+    const change = button('studio-btn', chosen ? 'Cambiar pieza' : 'Elegir pieza');
+    change.addEventListener('click', () => openPicker(selectedType));
+    context.append(change);
+    if (chosen && selectedType !== 'fans') {
+      const remove = button('studio-btn studio-btn-ghost', 'Quitar del montaje');
+      remove.addEventListener('click', () => {
+        store.setPart(selectedType, '-');
+        sync({ model: true });
+      });
+      context.append(remove);
+    }
+  }
+  function renderFit() {
+    const state = store.get();
+    const labels = { gpu: 'Gráfica', psu: 'Fuente', cooler: 'Disipador' };
+    fitList.replaceChildren();
+    for (const row of clearancesFor(state.selection, catalog)) {
+      const item = el('li');
+      if (row.status === 'radiador') {
+        item.textContent = 'Radiador: comprueba el montaje en la caja elegida';
+        item.dataset.state = 'unknown';
+      } else if (row.marginMm == null) {
+        item.textContent = labels[row.type] + ': sin medidas suficientes para comprobarlo';
+        item.dataset.state = 'unknown';
+      } else if (row.marginMm >= 0) {
+        item.textContent = `${labels[row.type]}: ${row.sizeMm} mm de ${row.limitMm} mm · sobran ${row.marginMm} mm`;
+        item.dataset.state = row.marginMm < 10 ? 'tight' : 'ok';
+      } else {
+        item.textContent = `${labels[row.type]}: ${row.sizeMm} mm supera el límite de ${row.limitMm} mm`;
+        item.dataset.state = 'conflict';
+      }
+      fitList.append(item);
+    }
+    for (const issue of fitIssues(state)) {
+      const item = el('li', '', issue);
+      item.dataset.state = 'conflict';
+      fitList.append(item);
+    }
+    const omitted = viewer?.getState().wiring?.omitted?.length ?? 0;
+    if (omitted) {
+      const item = el('li', '',
+        'Algún cable no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido.');
+      item.dataset.state = 'tight';
+      fitList.append(item);
+    }
+  }
+  function renderBudget() {
+    const state = store.get();
+    budgetList.replaceChildren();
+    for (const category of catalog.listCategories()) {
+      const chosen = catalog.getPart(state.selection[category.id]);
+      const row = el('div', 'studio-budget-row');
+      row.append(el('span', '', category.label),
+        el('span', 'studio-budget-name', chosen?.model ?? 'Sin elegir'),
+        el('span', 'studio-budget-price', chosen?.price != null
+          ? chosen.price + ' €' : 'sin precio'));
+      budgetList.append(row);
+    }
+    const total = el('div', 'studio-budget-row studio-budget-total');
+    total.append(el('span', '', 'Total'),
+      el('span', '', 'sin datos comerciales todavía'));
+    budgetList.append(total);
+  }
+
+  /* ---------- Arranque del motor (diferido: solo en Studio) ---------- */
+  const loading = el('p', 'studio-loading', 'Cargando tu montaje 3D…');
+  loading.setAttribute('role', 'status');
+  mount.append(loading);
+  try {
+    viewer = createViewer(mount, {
+      model: modelFor(store.get()),
+      chrome: 'minimal',
+      fullscreenTarget: center,
+      prefs: store.get().prefs,
+      onSelect: type => { if (type) selectType(type, { fromViewer: true }); },
+      onPrefs: prefs => store.setPrefs(prefs),
+    });
+    window.__builder3d = viewer;
+    window.__studio = { store, catalog, selectType, setWorkspace };
+    loading.remove();
+  } catch (error) {
+    console.error(error);
+    loading.textContent = 'La vista 3D no está disponible en este navegador. ' +
+      'Puedes seguir eligiendo piezas en la lista.';
+    const retry = button('studio-btn', 'Reintentar');
+    retry.addEventListener('click', () => location.reload());
+    mount.append(retry);
+  }
+  setWorkspace(store.get().prefs.workspace ?? 'montaje', { keepSheet: true });
+  document.body.classList.remove('studio-sheet-open');
+  sync({ model: false });
+  if (params.has('debug')) {
+    announce('Modo diagnóstico activo: exporta el JSON desde el visor clásico o la consola.');
+  }
+  return { store, catalog, get viewer() { return viewer; }, selectType, setWorkspace,
+    destroy() { viewer?.destroy(); root.replaceChildren(); } };
+}

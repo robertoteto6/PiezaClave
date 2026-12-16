@@ -639,3 +639,49 @@ sin ejecutar en esta auditoría:
   verificado en preview hasta que sirva los hashes nuevos.
 - Tests 70/70. Solo rama experimental, sin main/portada/PR #353/
   compartidos/force/gastos.
+
+### NS014 16/12 — PiezaClave 3D Studio
+
+- `/builder3d/` rediseñado como aplicación independiente: espacios
+  Montaje/Estética/Inspección/Presupuesto, panel de componentes con
+  selector visual (búsqueda/filtros), visor central, ficha
+  contextual plegable, barra de montaje/presupuesto; móvil con panel
+  inferior, ≥44 px y safe areas. Sin jerga interna en interfaz
+  normal; ilustrativo indicado; presupuesto sin precios inventados.
+- Módulos `studio/catalog.js` (proveedor sustituible, 9 categorías,
+  plantillas), `studio/state.js` (undo/redo, enlace, guardado
+  local), `studio/studio.js/css`; motor con `chrome:'minimal'`
+  aditivo; API 1.2.0 `mountStudio`. Arquitectura y evidencia en
+  `STUDIO-ARQUITECTURA.md` y `MUSE-STATUS.md` §7.
+- Capturas antes/después 375–1920 y flujo de interacción con
+  servidor local SwiftShader (emulador). Tests 75/75.
+- Rama temporal sin `preview/*` para no consumir Cloudflare; sin
+  main/portada/PR #353/comercial sin derechos. Push pendiente de
+  tarjeta de aprobación; benchmark físico pendiente.
+
+### NS015 16/12 — Selector profesional y biblioteca de montajes
+
+- Sobre la rama temporal `ns014/piezaclave-3d-studio` (Studio
+  `2afad21` desde NS013 `727165b`; sin despliegue Cloudflare por no
+  ser `preview/*`). Auditoría 4 modos × desktop/tablet/móvil,
+  botones, consola, memoria, persistencia/enlace/undo; corregido
+  stack overflow de selección bidireccional (`fromViewer`).
+- Búsqueda multitoken, facetas, orden, solo-encajan, tarjetas con
+  encaje motivado y ficha previa; biblioteca de montajes con
+  nombre, duplicar/renombrar/borrar, export/import JSON, vaciar y
+  completitud. Registros experimental/comercial separados, 0
+  comerciales sin derechos. Tests 79/79. Evidencia MUSE-STATUS §8.
+
+### Hotfix Cloudflare + NS016 16/12
+
+- Causa: falta `scripts/pages-build.mjs` en la rama experimental
+  (existe en main). Candidata `hotfix/cloudflare-pages-integration`
+  desde ns014 + web de main + NS016, sin despliegue (no `preview/*`).
+  Build local exacto Node 22.23.4/npm 10.9.9 sin credenciales:
+  exit 0, 5.543 estáticas, builder3d en salida. Tests 88/88.
+  Preview sin actualizar hasta autorización de despliegue único.
+- NS016 P1/P2: prefs normalizadas, biblioteca 24 sin borrado
+  silencioso, RGB apagado prevalece, restauración completa, vaciar
+  en un undo, plantillas sin conflictos, zonas RGB, perfiles de
+  ventiladores, flujo orientativo, fondos/iluminación, presets.
+  Evidencia MUSE-STATUS §9.

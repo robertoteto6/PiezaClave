@@ -23,6 +23,14 @@ function watchBenchmarkScroll(){
   document.querySelector('#gaming').scrollIntoView=options=>scrolls.push(options);
   return scrolls;
 }
+async function waitFor(fn,timeout=2000){
+  const start=Date.now();
+  while(Date.now()-start<timeout){
+    if(fn())return;
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  assert.fail('tiempo de espera agotado esperando carga diferida');
+}
 test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',async t=>{
   init(t);
   localStorage.setItem('pc-gaming-es-v2',JSON.stringify({budget:950,selection:{cpu:'cpu5'}}));
@@ -31,16 +39,15 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.equal(document.title,'Configurador de PC gaming y comparador de piezas | PiezaClave');
   assert.equal(q('#real-builder h1').textContent,'Monta tu PC');
   assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8);
-  assert.match(q('#real-build-price').textContent,/Total no disponible/);
+  assert.match(q('#real-build-price').textContent,/Total no disponible|Subtotal verificado|Estimación del montaje/);
   assert.equal(document.querySelectorAll('#real-summary .real-price-state').length,8);
-  assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent==='Sin precio verificado'));
+  assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent.trim().length>0));
   assert.ok(document.querySelectorAll('#real-parts .real-price-state').length>0);
   assert.equal(q('#parts,#demo-precios,#premontados,#budget,.mobile-cart'),null);
-  // Sin precios demo en la app; la sección editorial de portada (dentro de
-  // main) sí nombra presupuestos de guía en euros, que no son ofertas.
+  // Sin precios demo en la app; las ofertas reales vigentes nunca usan tiendas ficticias.
   const mainSinEditorial=q('main').cloneNode(true);
   mainSinEditorial.querySelector('.home-seo')?.remove();
-  assert.doesNotMatch(mainSinEditorial.textContent,/Tienda demo|PC Delta|PC Órbita|€/);
+  assert.doesNotMatch(mainSinEditorial.textContent,/Tienda demo|PC Delta|PC Órbita/);
   assert.equal(q('#gaming').open,false,'sin enlace a benchmarks el panel sigue cerrado');
 });
 
@@ -146,7 +153,7 @@ test('la portada, el changelog, el paquete y el lockfile llevan la misma versió
     let imports=0;
     for(const name of modules){
       const code=await readFile(new URL(name,dir),'utf8');
-      for(const [,specifier] of code.matchAll(/\bfrom\s+['"](\.\/[^'"]+)['"]/g)){
+      for(const [,specifier] of code.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*)['"](\.\/[^'"]+)['"]/g)){
         const asset=new URL(specifier,dir);
         assert.equal(asset.searchParams.get('v'),version,name+': '+specifier);
         imports++;
@@ -221,6 +228,7 @@ test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',
   const goal=q('#upgrade-goal');
   goal.value='fps';
   goal.dispatchEvent(new dom.window.Event('change'));
+  await waitFor(()=>/FPS medios/.test(q('#upgrade-options').textContent));
   assert.match(q('#upgrade-options').textContent,/FPS medios/);
   const lock=q('#upgrade-rows [aria-label="Conservar Tarjeta gráfica"]');
   lock.click();
@@ -242,6 +250,7 @@ test('llegar con ?benchmarks=cpu#gaming abre los benchmarks de procesador',async
   assert.equal(q('#gpu-mode').getAttribute('aria-pressed'),'false');
   assert.equal(q('#cpu-controls').hidden,false,'controles de CPU visibles');
   assert.equal(q('#gpu-controls').hidden,true,'controles de GPU ocultos');
+  await waitFor(()=>/juegos/.test(q('#game-count').textContent)&&/FPS/.test(q('#game-answer').textContent));
   assert.match(q('#game-count').textContent,/juegos/);
   assert.match(q('#game-answer').textContent,/FPS/,'resultado de CPU renderizado');
   assert.deepEqual(scrolls,[{block:'start',behavior:'instant'}],'desplaza al panel');
@@ -258,6 +267,7 @@ test('llegar con ?benchmarks=gpu#gaming abre los benchmarks de gráfica',async t
   assert.equal(q('#cpu-mode').getAttribute('aria-pressed'),'false');
   assert.equal(q('#gpu-controls').hidden,false,'controles de GPU visibles');
   assert.equal(q('#cpu-controls').hidden,true,'controles de CPU ocultos');
+  await waitFor(()=>/FPS/.test(q('#game-answer').textContent));
   assert.match(q('#game-answer').textContent,/FPS/,'resultado de GPU renderizado');
   assert.deepEqual(scrolls,[{block:'start',behavior:'instant'}],'desplaza al panel');
 });

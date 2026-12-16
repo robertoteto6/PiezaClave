@@ -116,8 +116,10 @@ test('muestra PCM-017: obstáculo del conector GPU sigue el ancla GLB renderizad
   assert.match(adapter, /gpuPowerPorts\(P\.gpu, L, renderedPorts\?\.gpu\)/);
   assert.match(adapter, /fanObstacleBoxes\(model, L, renderedPorts\)/);
   assert.match(adapter, /cableObstacles\(model, L, renderedPorts\)/);
-  const index = readFileSync(new URL('../public/builder3d/index.html', import.meta.url), 'utf8');
-  assert.match(index, /value="muestra017"/);
-  assert.match(index, /triple316-pro-glb/);
-  assert.match(index, /ejemplo-ram-pro017-glb/);
+  // NS014: la muestra vive en el catálogo Studio y el enlace legacy
+  // ?preset=muestra017 sigue resolviendo a la plantilla gaming.
+  const catalog = readFileSync(new URL('../public/builder3d/studio/catalog.js', import.meta.url), 'utf8');
+  assert.match(catalog, /muestra017: 'gaming'/);
+  assert.match(catalog, /ejemplo-gpu-316-pro-glb/);
+  assert.match(catalog, /ejemplo-ram-pro017-glb/);
 });

@@ -1,5 +1,87 @@
 # Cambios de PiezaClave
 
+## v3.37 - 16 de diciembre de 2026
+
+- GTM con Consent Mode v2 granular: defaults denegados antes del contenedor y aviso accesible «Aceptar todo / Rechazar / Configurar» (medición y publicidad por separado) en portada y páginas estáticas, con reapertura desde «Privacidad y cookies».
+- AdSense sigue cargándose con script directo tras los defaults de consentimiento, deliberadamente fuera de GTM: el contenedor solo lleva el tag GA4 y el script directo es la vía recomendada para verificación y Auto ads. Contrato y checklist en `docs/GTM.md`.
+- Eventos del embudo en `dataLayer` (pieza elegida/quitada, montaje, ejemplo, guardar/cargar, exportar, búsqueda sin texto, benchmarks, mejora, comparador, clics Amazon/oficial), contexto de página, Core Web Vitals de campo, scroll y errores JS solo por clase. La exportación sin servidor sale sin GTM, sin aviso y sin contactar con Google.
+- Presupuestos: grafo estático inicial < 348 KB y static.css < 16,5 KB por analytics.js y el aviso de consentimiento.
+- Actualización de versión de recursos (`?v=3.37`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.36 - 16 de diciembre de 2026
+
+- Integración Propelbon (Neobyte y Aussar) preparada y apagada por defecto: sin variables de entorno no se descarga ni se publica ningún precio nuevo. Activación y requisitos en `docs/PROPELBON.md`.
+- La galería acepta varias fotos por oferta (`imageUrls`), para la segunda imagen del feed de Neobyte cuando se active.
+
+## v3.35 - 16 de diciembre de 2026
+
+- Swipe táctil del visor de fotos fiable: gestos con pointer events y `touch-action:pan-y`, dominancia horizontal para cambiar de foto y supresión del click sintético posterior, que ya no deja la foto nueva ampliada 2×. Con zoom activo, arrastrar explora la ampliada sin desactivarla al soltar.
+- Fallback de foto: si la foto principal (Icecat) falla al cargar, la tarjeta cae a la siguiente foto válida (tienda) en vez de perder la galería; las fotos que dan error salen del contador y de la navegación del visor, y si la visible falla se pasa a la siguiente válida.
+- Actualización de versión de recursos (`?v=3.35`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.34 - 16 de diciembre de 2026
+
+- Arreglos de la galería de fotos: tres comillas sueltas invalidaban reglas CSS (la pastilla «N fotos» de la tarjeta y el margen de `.part-figure` en la ficha); retiradas, con `white-space:nowrap` en la pastilla y un test que rechaza selectores con comilla inicial en `style.css` y `static.css`.
+- La ficha estática declara el hueco real de la foto en `sizes` (352px en escritorio, 392px hasta 780px) en vez de 520px, así el navegador descarga la imagen Icecat medium de 500px y no la completa; la miniatura `gallery_lows` entra como candidato 200w.
+- Preconnect al host de la foto principal de la ficha también cuando es de tienda (PCBox, Beep o MediaMarkt), no solo Icecat, con dns-prefetch a los demás hosts de la galería.
+- Actualización de versión de recursos (`?v=3.34`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.33 - 16 de diciembre de 2026
+
+- Galería de varias fotos por componente: foto Icecat primero y después una foto por tienda (PCBox, Beep y MediaMarkt cuando conecte), deduplicadas cuando dos tiendas comparten la misma imagen. La tarjeta muestra la principal con contador; el visor añade miniaturas, fuente por foto, enlace a la oferta en fotos de tienda, flechas y deslizar en táctil; la ficha estática intercambia la foto principal con miniaturas sin JS de la app. Las fotos de tienda siguen ligadas a su oferta (caducan con ella) y fuera de og:image y JSON-LD.
+- La foto de tienda ya se publica también en fichas con foto Icecat (antes se descartaba), siempre con GTIN exacto y tras la puerta de auditoría visual.
+- Presupuestos: grafo estático inicial < 324 KB y static.css < 15,5 KB por el visor y la galería estática.
+- Actualización de versión de recursos (`?v=3.33`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.32 - 16 de diciembre de 2026
+
+- Afiliados de Amazon (`piezaclave-21`): corrige el ASIN del Samsung 990 PRO 2 TB sin disipador (`B0B9C4DKKG`) y reasigna `B0BM459NHM` a la variante con disipador, retira el ASIN no verificado de la MSI RTX 5080 Gaming Trio OC y amplía los enlaces directos verificados de 52 a 63 componentes destacados.
+- Las búsquedas en Amazon.es para fichas sin ASIN pasan a usar marca y modelo legibles (limpiando sufijos `rev.` y marcas duplicadas, con EAN como respaldo), evitando búsquedas vacías por códigos de barras o UPC estadounidenses.
+- Actualiza la declaración legal obligatoria de la Sección 5 del Acuerdo Operativo de Amazon EU en portada y páginas estáticas, unifica el estilo accesible del botón «Ver en Amazon» en el configurador, añade aviso breve junto al catálogo y ofrece acceso separado a Amazon en «Comparar precios» cuando no hay ofertas verificadas.
+- Actualización de versión de recursos (`?v=3.32`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.31 - 16 de diciembre de 2026
+
+- «Montajes de ejemplo» renueva sus tarjetas con icono, uso recomendado, plataforma, especificaciones y estado «En uso»; reordena y renombra los ejemplos a Gaming 1080p · AM4, Gaming 1440p · AM5, Gaming 4K · AM5 y Compacto · Mini-ITX.
+- Nuevo ejemplo Gaming 4K · AM5 con RTX 5080 y 32 GB DDR5: carga solo los bloques de catálogo que faltan, muestra «Cargando ejemplo…», cancela la carga si cambias de montaje y no aplica el ejemplo si falla; la vista previa espera la misma carga y bloquea aplicar hasta comprobar el montaje.
+- El grafo estático inicial sube a 316 154 B (límite de la prueba: 320 KB) por la lógica de los ejemplos diferidos; el catálogo pesado y los benchmarks siguen fuera de la carga inicial.
+- El montaje Compacto · Mini-ITX deja de mostrar el aviso genérico del conector de la gráfica: la ficha de la caja Cooler Master NR200 documenta que el conector está incluido en el largo y el alto; las cajas sin ese dato mantienen el aviso.
+- Actualización de versión de recursos (`?v=3.31`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.30 - 16 de diciembre de 2026
+
+- El botón «Ver ficha» del buscador de cabecera abre la URL pública del componente con sus especificaciones y precios; en el HTML exportado sin conexión mantiene el filtrado del catálogo. La navegación por teclado de la búsqueda rápida incluye los enlaces.
+- Actualización de versión de recursos (`?v=3.30`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.29 - 16 de diciembre de 2026
+
+- Favicon PNG/ICO para que Google muestre el logo en resultados y torre con colores temáticos (cian y naranja) en la portada.
+- Actualización de versión de recursos (`?v=3.29`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.28 - 16 de diciembre de 2026
+
+- Rediseño del bloque de inicio (cabecera, portada compacta, barra de juego y FPS, tarjetas de piezas, utilidades en dos columnas y montajes de ejemplo) y buscador único en cabecera con chip de filtro de componente eliminable y precios verificados.
+- Actualización de versión de recursos (`?v=3.28`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
+## v3.27 - 15 de diciembre de 2026
+
+- Las páginas estáticas de fichas (`/<categoría>/<id>/`) muestran la comparativa de precios vigentes de PCBox, Beep y futuras tiendas con enlaces `rel="sponsored"`, aviso de grupo Ticnova y desglose de producto, envío y total.
+
+## v3.26 - 15 de diciembre de 2026
+
+- Primer lote real de precios y enlaces de afiliado de PCBox y Beep (TradeDoubler), con comparador multi-tienda preparado para incorporar más comercios.
+- Mejor precio y tienda visibles en tarjetas del catálogo, casillas de «Piezas de mi PC» y resumen del montaje, más diálogo comparador con ordenación por coste total con envío, diferencia frente a la menor oferta, procedencia, aviso del grupo Ticnova y marcado `rel="sponsored"`.
+- Carga diferida y revalidación HTTP de `price-data.js` (`max-age=0, must-revalidate`) y sincronización automática programada cada 12 horas.
+
+## v3.25 - 14 de diciembre de 2026
+
+- Catálogo de carga diferida: la portada arranca con el núcleo y descarga cada bloque (CPU, GPU, plataforma, caja y fotos) cuando se necesita, con hidratación de selecciones, enlaces y guardados.
+- Segunda unidad de almacenamiento opcional, búsqueda rápida global en todo el catálogo, exportación en Markdown y resumen para imprimir/PDF.
+- Avisos físicos de radiador frontal frente a la longitud de la gráfica y de radiador superior frente a la altura de la RAM.
+- Comprobaciones ampliadas: capacidad de RAM y requisito de BIOS, anclaje del disipador desde la placa, USB-C frontal y puertos M.2 compartidos.
+- Las fichas estáticas enlazan a los benchmarks de CPU/GPU y a las guías por presupuesto donde aparece cada pieza.
+- La pieza actual ya no se estrecha en vertical al mostrar la nota de comparación restringida.
+
 ## v3.24 - 14 de diciembre de 2026
 
 - Sesión SEO: 11 guías nuevas (calidad precio, 1440p, streaming, montar y silencioso), portada con enlazado editorial, suelo de enlazado interno en las fichas, enlaces a benchmarks funcionales, CSS ligero para las páginas estáticas y corrección del EAN de las WD SN770M.

@@ -1,0 +1,363 @@
+// NS014 · Catálogo experimental de PiezaClave 3D Studio.
+//
+// Proveedor sustituible: la interfaz consume `createCatalogProvider()`
+// (listCategories/listCategory/getPart/search) y no conoce el origen.
+// Hoy sirve piezas de ejemplo con datos de muestra para probar el
+// montaje; mañana puede servir el catálogo real de PiezaClave sin
+// tocar la interfaz, siempre que cada pieza traiga id/type/spec y,
+// si es comercial, su precio/oferta documentados (aquí NO hay
+// precios: no se inventan precios, ofertas ni correspondencias).
+//
+// Los nombres visibles no llevan jerga interna (nada de códigos de
+// activo ni de motor): describen la pieza y su medida relevante.
+import { CHASSIS_PROFILES } from '../models.js';
+
+export const STUDIO_CATEGORIES = [
+  { id: 'cpu', label: 'Procesador', short: 'CPU', icon: '▣' },
+  { id: 'gpu', label: 'Tarjeta gráfica', short: 'GPU', icon: '▤' },
+  { id: 'board', label: 'Placa base', short: 'Placa', icon: '▦' },
+  { id: 'ram', label: 'Memoria RAM', short: 'RAM', icon: '▥' },
+  { id: 'ssd', label: 'Almacenamiento', short: 'SSD', icon: '▧' },
+  { id: 'psu', label: 'Fuente de alimentación', short: 'Fuente', icon: '⚡' },
+  { id: 'case', label: 'Caja', short: 'Caja', icon: '⬒' },
+  { id: 'cooler', label: 'Refrigeración', short: 'Frío', icon: '❄' },
+  { id: 'fans', label: 'Ventiladores', short: 'Ventiladores', icon: '✳' },
+];
+export const MODEL_CATEGORIES = STUDIO_CATEGORIES.map(c => c.id)
+  .filter(id => id !== 'fans');
+
+const part = (id, type, model, spec, summary, tags = []) => ({
+  id, type, brand: 'Ejemplo', model, spec, summary, tags,
+  experimental: true, price: null, offer: null,
+});
+
+// Piezas de ejemplo (mismos ids/datos que el laboratorio NS013 para
+// no romper el mapeo a modelos; solo cambia el nombre visible).
+const SAMPLES = [
+  part('ejemplo-cpu', 'cpu', 'Procesador AM5 · 6 núcleos',
+    { socket: 'AM5', cores: 6, threads: 12, tdpW: 65 },
+    'AM5 · 6 núcleos / 12 hilos · 65 W', ['am5']),
+  part('ejemplo-gpu-249', 'gpu', 'Gráfica doble ventilador · 249 mm',
+    { length: 249, height: 126, thickness: 50.6, connector: '16-pin' },
+    '249 mm · doble ventilador · conector 16 pines', ['compacta', 'doble']),
+  part('ejemplo-gpu-249-glb', 'gpu', 'Gráfica doble ventilador detallada · 249 mm',
+    { length: 249, height: 126, thickness: 50.6, connector: '16-pin' },
+    '249 mm · doble ventilador · conector 16 pines', ['compacta', 'doble', 'detallada']),
+  part('ejemplo-gpu-330', 'gpu', 'Gráfica triple blanca · 330 mm',
+    { length: 330, height: 140, thickness: 62, connector: '2x8-pin' },
+    '330 mm · triple ventilador · blanca', ['triple', 'blanca']),
+  part('ejemplo-gpu-330-glb', 'gpu', 'Gráfica triple blanca detallada · 330 mm',
+    { length: 330, height: 140, thickness: 62, connector: '2x8-pin' },
+    '330 mm · triple ventilador · blanca', ['triple', 'blanca', 'detallada']),
+  part('ejemplo-gpu-316-glb', 'gpu', 'Gráfica triple grafito · 316 mm',
+    { length: 316, height: 110, thickness: 55, connector: '16-pin' },
+    '316 mm · triple ventilador · grafito', ['triple', 'grafito']),
+  part('ejemplo-gpu-316-pro-glb', 'gpu', 'Gráfica triple grafito detallada · 316 mm',
+    { length: 316, height: 110, thickness: 55, connector: '16-pin' },
+    '316 mm · triple ventilador · grafito', ['triple', 'grafito', 'detallada']),
+  part('ejemplo-placa', 'board', 'Placa mATX WiFi',
+    { socket: 'AM5', memory: 'DDR5', form: 'mATX', dimmSlots: 4, nvmeSlots: 2, sataPorts: 4, wifi: 'Wi-Fi 6E' },
+    'mATX · AM5 · DDR5 · Wi-Fi 6E', ['matx', 'wifi']),
+  part('ejemplo-placa-atx', 'board', 'Placa ATX WiFi',
+    { socket: 'AM5', memory: 'DDR5', form: 'ATX', dimmSlots: 4, nvmeSlots: 3, sataPorts: 6, wifi: 'Wi-Fi 6E' },
+    'ATX · AM5 · DDR5 · Wi-Fi 6E', ['atx', 'wifi']),
+  part('ejemplo-placa-atx-glb', 'board', 'Placa ATX WiFi detallada',
+    { socket: 'AM5', memory: 'DDR5', form: 'ATX', dimmSlots: 4, nvmeSlots: 3, sataPorts: 6, wifi: 'Wi-Fi 6E' },
+    'ATX · AM5 · DDR5 · Wi-Fi 6E', ['atx', 'wifi', 'detallada']),
+  part('ejemplo-placa-atx-pro-glb', 'board', 'Placa ATX WiFi premium',
+    { socket: 'AM5', memory: 'DDR5', form: 'ATX', dimmSlots: 4, nvmeSlots: 3, sataPorts: 6, wifi: 'Wi-Fi 6E' },
+    'ATX · AM5 · DDR5 · Wi-Fi 6E', ['atx', 'wifi', 'detallada']),
+  part('ejemplo-ram-2', 'ram', 'Memoria 32 GB · 2 módulos',
+    { memory: 'DDR5', moduleCount: 2, heightMm: 44, capacityGb: 32, testedMt: 6000, cas: 36 },
+    'DDR5 · 2×16 GB · 6000 MT/s · 44 mm', ['32gb', 'rgb']),
+  part('ejemplo-ram-4', 'ram', 'Memoria 64 GB blanca · 4 módulos',
+    { memory: 'DDR5', moduleCount: 4, heightMm: 44, capacityGb: 64, testedMt: 5600, cas: 36 },
+    'DDR5 · 4×16 GB · 5600 MT/s · blanca', ['64gb', 'blanca']),
+  part('ejemplo-ram-1', 'ram', 'Memoria 16 GB · 1 módulo',
+    { memory: 'DDR5', moduleCount: 1, heightMm: 34, capacityGb: 16, testedMt: 5200, cas: 40 },
+    'DDR5 · 1×16 GB · 5200 MT/s · perfil bajo', ['16gb', 'baja']),
+  part('ejemplo-ram-pro017-glb', 'ram', 'Memoria 32 GB detallada · 2 módulos',
+    { memory: 'DDR5', moduleCount: 2, heightMm: 40, capacityGb: 32, testedMt: 6000, cas: 36 },
+    'DDR5 · 2×16 GB · 6000 MT/s · 40 mm', ['32gb', 'detallada']),
+  part('ejemplo-ram-2-glb', 'ram', 'Memoria 32 GB · 2 módulos (40 mm)',
+    { memory: 'DDR5', moduleCount: 2, heightMm: 40, capacityGb: 32, testedMt: 6000, cas: 36 },
+    'DDR5 · 2×16 GB · 6000 MT/s · 40 mm', ['32gb']),
+  part('ejemplo-ram-4-glb', 'ram', 'Memoria 64 GB · 4 módulos (40 mm)',
+    { memory: 'DDR5', moduleCount: 4, heightMm: 40, capacityGb: 64, testedMt: 5600, cas: 36 },
+    'DDR5 · 4×16 GB · 5600 MT/s · 40 mm', ['64gb']),
+  part('ejemplo-ssd', 'ssd', 'SSD M.2 2280 con disipador · 1 TB',
+    { storage: 'NVMe 2280', capacity: '1 TB' },
+    'NVMe 2280 · 1 TB · con disipador', ['nvme', '1tb']),
+  part('ejemplo-ssd-2280-glb', 'ssd', 'SSD M.2 2280 detallado · 1 TB',
+    { storage: 'NVMe 2280', capacity: '1 TB' },
+    'NVMe 2280 · 1 TB', ['nvme', '1tb', 'detallada']),
+  part('ejemplo-fuente', 'psu', 'Fuente ATX 750 W modular',
+    { watts: 750, form: 'ATX', length: 140, modular: 'modular', efficiency: '80 PLUS Gold', atxVersion: '3.1', connectors: ['8-pin', '2x8-pin', '16-pin'] },
+    '750 W · ATX 140 mm · modular · Gold', ['750w', 'modular']),
+  part('ejemplo-fuente-150-glb', 'psu', 'Fuente ATX 750 W detallada',
+    { watts: 750, form: 'ATX', length: 150, modular: 'modular', efficiency: '80 PLUS Gold', atxVersion: '3.1', connectors: ['8-pin', '2x8-pin', '16-pin'] },
+    '750 W · ATX 150 mm · modular · Gold', ['750w', 'modular', 'detallada']),
+  part('ejemplo-caja', 'case', 'Caja torre con rejilla e iluminación',
+    { forms: ['ATX', 'mATX', 'Mini-ITX'], psuForm: 'ATX', maxGpu: 405, maxCooler: 170, maxPsu: 170, driveBays35: 2, driveBays25: 2, radiatorMounts: { front: [240, 280, 360], top: [240, 360], rear: [120] } },
+    'ATX/mATX · gráfica hasta 405 mm · disipador hasta 170 mm', ['torre', 'rejilla']),
+  part('ejemplo-caja-compacta', 'case', 'Caja compacta negra',
+    { forms: ['mATX', 'Mini-ITX'], maxGpu: 320, maxCooler: 155, maxPsu: 160, radiatorMounts: { front: [240], rear: [120] } },
+    'mATX · gráfica hasta 320 mm · disipador hasta 155 mm', ['compacta', 'negra']),
+  part('ejemplo-caja-glb', 'case', 'Caja torre con rejilla detallada',
+    { forms: ['ATX', 'mATX', 'Mini-ITX'], psuForm: 'ATX', maxGpu: 380, maxCooler: 170, maxPsu: 170, driveBays35: 0, driveBays25: 2, radiatorMounts: { front: [240, 360], top: [240, 360], rear: [120] }, enclosureDims: { widthMm: 230, heightMm: 470, depthMm: 465 } },
+    '230×470×465 mm · gráfica hasta 380 mm', ['torre', 'rejilla', 'detallada']),
+  part('ejemplo-torre', 'cooler', 'Disipador de torre · 158 mm',
+    { sockets: ['AM5'], height: 158 }, 'Aire · 158 mm de alto', ['aire', 'torre']),
+  part('ejemplo-aio240', 'cooler', 'Refrigeración líquida 240 mm',
+    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    'Líquida · radiador 240 mm', ['liquida', '240']),
+  part('ejemplo-aio360', 'cooler', 'Refrigeración líquida 360 mm blanca',
+    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    'Líquida · radiador 360 mm · blanca', ['liquida', '360', 'blanca']),
+  part('ejemplo-torre-pro-glb', 'cooler', 'Disipador de torre detallado · 158 mm',
+    { sockets: ['AM5'], height: 158 }, 'Aire · 158 mm de alto', ['aire', 'torre', 'detallada']),
+  part('ejemplo-torre-glb', 'cooler', 'Disipador de torre · 158 mm (detallado)',
+    { sockets: ['AM5'], height: 158 }, 'Aire · 158 mm de alto', ['aire', 'torre', 'detallada']),
+  part('ejemplo-aio240-glb', 'cooler', 'Refrigeración líquida 240 mm detallada',
+    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    'Líquida · radiador 240 mm', ['liquida', '240', 'detallada']),
+  part('ejemplo-aio360-glb', 'cooler', 'Refrigeración líquida 360 mm detallada',
+    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    'Líquida · radiador 360 mm', ['liquida', '360', 'detallada']),
+  // Ventiladores: perfil visual del conjunto (el motor elige el modelo
+  // de ventilador que encaja en cada emplazamiento; no se fuerza un
+  // marco que no cabe ni se inventa compatibilidad comercial).
+  part('ventiladores-auto', 'fans', 'Ventiladores según la caja',
+    {}, 'Perfil automático: cada emplazamiento usa el ventilador que encaja', ['auto']),
+  part('ventiladores-rgb', 'fans', 'Ventiladores con iluminación',
+    {}, 'Preparados para iluminación; se enciende o apaga en Estética', ['rgb', 'iluminacion']),
+  part('ventiladores-discretos', 'fans', 'Ventiladores discretos, sin luz',
+    {}, 'Aspecto sobrio, sin luz en los ventiladores', ['sin-luz', 'discreto']),
+];
+
+// Cajas modulares: ficha derivada del perfil individual (medidas,
+// límites y bancos propios), igual que en el laboratorio NS013.
+const CASE_NAMES = {
+  air: 'Caja Air · frontal de rejilla', vista: 'Caja Vista · panorámica',
+  nano: 'Caja Nano · Mini-ITX', line: 'Caja Line · torre esbelta',
+  max: 'Caja Max · torre grande', core: 'Caja Core · mATX compacta',
+};
+for (const profile of Object.values(CHASSIS_PROFILES)) {
+  const [w, h, d] = profile.size;
+  const front = profile.banks.find(bank => bank.face === 'front');
+  const forms = { ATX: ['ATX', 'mATX', 'Mini-ITX'], mATX: ['mATX', 'Mini-ITX'],
+    'Mini-ITX': ['Mini-ITX'] }[profile.form];
+  SAMPLES.push(part('ejemplo-caja-' + profile.id + '-glb', 'case',
+    CASE_NAMES[profile.id] ?? ('Caja ' + profile.id),
+    { forms, psuForm: profile.psuType, maxGpu: profile.limits.gpu,
+      maxCooler: profile.limits.cooler, maxPsu: profile.psuType === 'SFX' ? 125 : 170,
+      driveBays35: 0, driveBays25: 2,
+      radiatorMounts: Object.fromEntries(profile.banks.filter(bank => bank.radiator)
+        .map(bank => [bank.face, [bank.radiator]])),
+      enclosureDims: { widthMm: w, heightMm: h, depthMm: d, layout: {
+        chassisId: profile.id, trayXMm: profile.tray - 6,
+        shroudTopMm: profile.shroud, boardBottomMm: profile.board[0],
+        boardRearZMmm: profile.board[1],
+        frontFans: front ? Array.from({ length: front.n }, (_, i) => ({
+          xMm: front.crossCenter, radiusMm: front.d / 2 - 6,
+          yMm: front.runCenter + (i - (front.n - 1) / 2) * front.d,
+          zMm: d / 2 - front.depth - 13.5 })) : [],
+      } } },
+    `${w}×${h}×${d} mm · gráfica hasta ${profile.limits.gpu} mm · ${forms.join('/')}`,
+    [profile.id, 'detallada']));
+}
+
+export function createCatalogProvider(parts = SAMPLES) {
+  const byId = new Map();
+  for (const p of parts) {
+    if (!p?.id || !p?.type || byId.has(p.id)) continue;
+    byId.set(p.id, Object.freeze({ ...p }));
+  }
+  const norm = s => String(s ?? '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return Object.freeze({
+    kind: 'experimental',
+    listCategories: () => STUDIO_CATEGORIES,
+    getPart: id => byId.get(id) ?? null,
+    listCategory: type => [...byId.values()].filter(p => p.type === type),
+    search(type, query = '', tag = '') {
+      const q = norm(query).trim();
+      return this.listCategory(type).filter(p =>
+        (!tag || p.tags?.includes(tag)) &&
+        (!q || norm(p.model + ' ' + p.summary + ' ' + (p.tags ?? []).join(' ')).includes(q)));
+    },
+    tagsFor(type) {
+      return [...new Set(this.listCategory(type).flatMap(p => p.tags ?? []))].sort();
+    },
+  });
+}
+
+export const experimentalCatalog = createCatalogProvider();
+
+// Plantillas visuales (montajes de ejemplo, no configuraciones
+// comerciales certificadas). `personalizado` conserva lo elegido.
+export const STUDIO_TEMPLATES = {
+  compacto: { label: 'Compacto', quality: 'alta', selection: {
+    cpu: 'ejemplo-cpu', gpu: 'ejemplo-gpu-249-glb', board: 'ejemplo-placa',
+    ram: 'ejemplo-ram-2-glb', ssd: 'ejemplo-ssd', psu: 'ejemplo-fuente',
+    case: 'ejemplo-caja-core-glb', cooler: 'ejemplo-torre-glb',
+    fans: 'ventiladores-auto' } },
+  gaming: { label: 'Gaming', quality: 'alta', selection: {
+    cpu: 'ejemplo-cpu', gpu: 'ejemplo-gpu-316-pro-glb',
+    board: 'ejemplo-placa-atx-pro-glb', ram: 'ejemplo-ram-pro017-glb',
+    ssd: 'ejemplo-ssd-2280-glb', psu: 'ejemplo-fuente-150-glb',
+    case: 'ejemplo-caja-air-glb', cooler: 'ejemplo-torre-pro-glb',
+    fans: 'ventiladores-rgb' } },
+  premium: { label: 'Premium', quality: 'ultra', selection: {
+    cpu: 'ejemplo-cpu', gpu: 'ejemplo-gpu-330-glb', board: 'ejemplo-placa-atx-glb',
+    ram: 'ejemplo-ram-4-glb', ssd: 'ejemplo-ssd-2280-glb',
+    psu: 'ejemplo-fuente-150-glb', case: 'ejemplo-caja-glb',
+    cooler: 'ejemplo-aio360-glb', fans: 'ventiladores-rgb' } },
+  personalizado: { label: 'Personalizado', quality: 'auto', selection: null },
+};
+// Compatibilidad con los enlaces del laboratorio (?preset=…).
+export const LEGACY_PRESETS = { compacto: 'compacto', premium: 'premium',
+  movil: 'compacto', muestra017: 'gaming' };
+export const DEFAULT_SELECTION = { ...STUDIO_TEMPLATES.gaming.selection };
+
+// NS015 · Selector profesional: búsqueda multitoken sin acentos,
+// facetas derivadas de las fichas, ordenación y valoración de encaje
+// de cada candidata frente al montaje actual. Todo puro y testeable;
+// sin precios ni equivalencias comerciales inventadas.
+export const normText = s => String(s ?? '').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const FACET_DEFS = {
+  gpu: [['connector', 'Conector'], ['length', 'Largo máx.', 'max']],
+  board: [['form', 'Formato'], ['socket', 'Socket'], ['wifi', 'Wi-Fi']],
+  ram: [['capacityGb', 'Capacidad (GB)'], ['moduleCount', 'Módulos']],
+  psu: [['watts', 'Potencia (W)'], ['modular', 'Modularidad']],
+  case: [['psuForm', 'Fuente admitida']],
+  cooler: [['radiatorClass', 'Radiador (mm)'], ['height', 'Alto máx.', 'max']],
+  cpu: [['socket', 'Socket'], ['cores', 'Núcleos']],
+  ssd: [['capacity', 'Capacidad']],
+  fans: [],
+};
+export function facetsFor(catalog, type) {
+  const parts = catalog.listCategory(type);
+  return (FACET_DEFS[type] ?? []).map(([key, label, mode]) => {
+    const values = [...new Set(parts.map(p => p.spec?.[key])
+      .filter(v => v != null && v !== ''))].sort((a, b) => a - b || String(a).localeCompare(String(b)));
+    return { key, label, mode: mode ?? 'eq', values };
+  }).filter(f => f.values.length > 1);
+}
+export function searchParts(catalog, type, { query = '', tag = '',
+  facets = {}, sort = 'relevancia', selection = null } = {}) {
+  const tokens = normText(query).split(/\s+/).filter(Boolean);
+  let results = catalog.listCategory(type).filter(p => {
+    if (tag && !p.tags?.includes(tag)) return false;
+    const hay = normText([p.model, p.summary, p.brand, ...(p.tags ?? []),
+      ...Object.values(p.spec ?? {}).filter(v => ['string','number'].includes(typeof v))].join(' '));
+    if (!tokens.every(t => hay.includes(t))) return false;
+    for (const [key, value] of Object.entries(facets)) {
+      if (value === '' || value == null) continue;
+      const def = (FACET_DEFS[type] ?? []).find(d => d[0] === key);
+      const actual = p.spec?.[key];
+      if (def?.[2] === 'max') { if (!(actual <= Number(value))) return false; }
+      else if (String(actual) !== String(value)) return false;
+    }
+    return true;
+  });
+  const measure = p => p.spec?.length ?? p.spec?.height ?? p.spec?.capacityGb ?? p.spec?.watts ?? 0;
+  if (sort === 'nombre') results.sort((a, b) => a.model.localeCompare(b.model, 'es'));
+  else if (sort === 'medida-asc') results.sort((a, b) => measure(a) - measure(b));
+  else if (sort === 'medida-desc') results.sort((a, b) => measure(b) - measure(a));
+  else if (sort === 'encaje' && selection) {
+    const rank = { ok: 0, tight: 1, unknown: 2, conflict: 3 };
+    results.sort((a, b) => rank[assessCandidate(selection, catalog, type, a.id).status]
+      - rank[assessCandidate(selection, catalog, type, b.id).status]);
+  }
+  return results;
+}
+
+// Encaje de una candidata con el resto del montaje: solo reglas con
+// datos documentados en las fichas; si falta un dato, «sin datos»,
+// nunca un encaje inventado.
+export function assessCandidate(selection, catalog, type, id) {
+  const cand = catalog.getPart(id);
+  if (!cand) return { status: 'unknown', reasons: ['Sin ficha'] };
+  const get = t => catalog.getPart(t === type ? id : selection?.[t]);
+  const box = get('case')?.spec, board = get('board')?.spec;
+  const reasons = []; let worst = 'ok';
+  const bump = (status, reason) => {
+    reasons.push(reason);
+    const rank = { ok: 0, unknown: 1, tight: 2, conflict: 3 };
+    if (rank[status] > rank[worst]) worst = status;
+  };
+  const s = cand.spec ?? {};
+  if (type === 'gpu' && box?.maxGpu && s.length) {
+    const m = box.maxGpu - s.length;
+    bump(m < 0 ? 'conflict' : m < 15 ? 'tight' : 'ok',
+      m < 0 ? `Supera el hueco de la caja (${s.length} > ${box.maxGpu} mm)`
+        : `Cabe en la caja: sobran ${m} mm`);
+  }
+  if (type === 'cooler' && box?.maxCooler && s.height) {
+    const m = box.maxCooler - s.height;
+    bump(m < 0 ? 'conflict' : m < 10 ? 'tight' : 'ok',
+      m < 0 ? `Demasiado alto para la caja (${s.height} > ${box.maxCooler} mm)`
+        : `Altura correcta: sobran ${m} mm`);
+  }
+  if (type === 'cooler' && s.radiatorClass) {
+    const mounts = box?.radiatorMounts ?? {};
+    const fits = Object.values(mounts).some(list => list.includes(s.radiatorClass));
+    bump(box ? (fits ? 'ok' : 'conflict') : 'unknown',
+      fits ? `La caja admite radiador de ${s.radiatorClass} mm`
+        : `La caja no documenta montaje de ${s.radiatorClass} mm`);
+  }
+  if (type === 'psu' && box?.maxPsu && s.length) {
+    const m = box.maxPsu - s.length;
+    bump(m < 0 ? 'conflict' : 'ok', m < 0
+      ? `Fuente demasiado larga (${s.length} > ${box.maxPsu} mm)` : 'Largo de fuente correcto');
+  }
+  if (type === 'psu' && box?.psuForm && s.form)
+    bump(box.psuForm === s.form ? 'ok' : 'conflict',
+      box.psuForm === s.form ? `Formato ${s.form} admitido por la caja`
+        : `La caja pide fuente ${box.psuForm}, esta es ${s.form}`);
+  if (type === 'case' && s.forms && board?.form)
+    bump(s.forms.includes(board.form) ? 'ok' : 'conflict',
+      s.forms.includes(board.form) ? `Admite tu placa ${board.form}`
+        : `No admite tu placa ${board.form} (solo ${s.forms.join('/')})`);
+  if (type === 'board' && box?.forms && s.form)
+    bump(box.forms.includes(s.form) ? 'ok' : 'conflict',
+      box.forms.includes(s.form) ? 'La caja admite este formato'
+        : `La caja no admite ${s.form}`);
+  if (type === 'cpu' && board?.socket && s.socket)
+    bump(board.socket === s.socket ? 'ok' : 'conflict',
+      board.socket === s.socket ? `Socket ${s.socket} coincide con la placa`
+        : `Socket ${s.socket} ≠ placa ${board.socket}`);
+  if (type === 'ram' && board?.dimmSlots && s.moduleCount)
+    bump(s.moduleCount <= board.dimmSlots ? 'ok' : 'conflict',
+      s.moduleCount <= board.dimmSlots
+        ? `${s.moduleCount} módulos en ${board.dimmSlots} ranuras`
+        : `${s.moduleCount} módulos no caben en ${board.dimmSlots} ranuras`);
+  if (type === 'ram' && board?.memory && s.memory)
+    bump(board.memory === s.memory ? 'ok' : 'conflict',
+      board.memory === s.memory ? `${s.memory} coincide con la placa`
+        : `${s.memory} ≠ placa ${board.memory}`);
+  const cpu = get('cpu')?.spec, psu = get('psu')?.spec, gpu = get('gpu')?.spec;
+  if (type === 'cooler' && s.sockets && cpu?.socket)
+    bump(s.sockets.includes(cpu.socket) ? 'ok' : 'conflict',
+      s.sockets.includes(cpu.socket) ? `Admite el socket ${cpu.socket}`
+        : `No documenta socket ${cpu.socket}`);
+  if (type === 'gpu' && s.connector && psu?.connectors)
+    bump(psu.connectors.includes(s.connector) ? 'ok' : 'conflict',
+      psu.connectors.includes(s.connector)
+        ? `La fuente documenta conector ${s.connector}`
+        : `La fuente no documenta conector ${s.connector}`);
+  if (type === 'psu' && s.connectors && gpu?.connector)
+    bump(s.connectors.includes(gpu.connector) ? 'ok' : 'conflict',
+      s.connectors.includes(gpu.connector)
+        ? `Documenta el conector ${gpu.connector} de tu gráfica`
+        : `No documenta el conector ${gpu.connector} de tu gráfica`);
+  if (type === 'case' && s.psuForm && psu?.form)
+    bump(s.psuForm === psu.form ? 'ok' : 'conflict',
+      s.psuForm === psu.form ? `Admite tu fuente ${psu.form}`
+        : `Pide fuente ${s.psuForm}, la tuya es ${psu.form}`);
+  if (!reasons.length) bump('unknown', 'Sin datos suficientes para valorar el encaje');
+  return { status: worst, reasons };
+}

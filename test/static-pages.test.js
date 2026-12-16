@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, partPath, categoryPath, partPage, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partEditorialLinks, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -40,7 +40,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -49,7 +49,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
   const outDir = pathToFileURL(dir + '/');
   const pages = await generateStatic({outDir, today: '2026-12-12', version: '3.11'});
-  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
   // Listado completo por marca más los destacados editoriales, que se repiten
@@ -60,9 +60,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 11, '8 categorías, guías, sitemap y redirecciones');
+  assert.equal(entries.length, 15, '8 categorías, guías, comparativas, tres iconos del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {
@@ -314,12 +314,126 @@ test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres
   }
 });
 
+test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma parte del montaje', async () => {
+  const {guidePath, comparisonPath} = await import('../scripts/generate-static.mjs');
+  const cpu = realProducts.find((part) => part.id === 'ryzen-7600');
+  const cpuHtml = partPage(cpu, '3.11');
+  assert.ok(cpuHtml.includes('<h2>Guías y benchmarks</h2>'));
+  assert.ok(cpuHtml.includes('href="/?benchmarks=cpu#gaming"'), 'benchmarks CPU');
+  const cpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === cpu.id));
+  assert.ok(cpuGuides.length > 0, 'CPU en al menos una guía');
+  for (const guide of cpuGuides) assert.ok(cpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
+  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-1440p/"'), 'ryzen-7600 enlaza a guía 1440p');
+  assert.ok(cpuHtml.includes('href="/guias/pc-streaming-gaming/"'), 'ryzen-7600 enlaza a guía streaming');
+  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-silencioso/"'), 'ryzen-7600 enlaza a guía silencioso');
+
+  const gpu = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
+  const gpuHtml = partPage(gpu, '3.11');
+  assert.ok(gpuHtml.includes('href="/#gaming"'), 'benchmarks GPU');
+  assert.ok(gpuHtml.includes('href="/comparativas/rtx-5070-vs-rx-9070-xt/"'), 'RTX 5070 enlaza a su comparativa');
+  const gpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === gpu.id));
+  assert.ok(gpuGuides.length > 0, 'GPU en al menos una guía');
+  for (const guide of gpuGuides) assert.ok(gpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
+
+  // Alternativa de una guía de resolución y modelo de guía de uso.
+  const alt1440 = realProducts.find((part) => part.id === 'sapphire-pulse-rx9070');
+  assert.ok(partEditorialLinks(alt1440).some(([href]) => href === '/guias/pc-gaming-1440p/'),
+    'alternativa en guía 1440p enlazada');
+  const quietCase = realProducts.find((part) => part.id === 'bequiet-pure-base-501-black');
+  assert.ok(partEditorialLinks(quietCase).some(([href]) => href === '/guias/pc-gaming-silencioso/'),
+    'caja de guía silenciosa enlazada');
+
+  // Comparativas de GPU: coinciden por chip y VRAM exactos, sin mezclar 8 GB ni Ti.
+  const other5070 = realProducts.find((part) => part.id === 'msi-5070-ventus-oc');
+  assert.ok(partEditorialLinks(other5070).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070-xt/'),
+    'otra RTX 5070 enlaza a la comparativa de su chip');
+  const gpu5070Ti = realProducts.find((part) => part.id === 'msi-5070ti-ventus-oc');
+  assert.ok(partEditorialLinks(gpu5070Ti).some(([href]) => href === '/comparativas/rtx-5080-vs-rtx-5070-ti/'),
+    'RTX 5070 Ti enlaza a su comparativa contra la RTX 5080');
+  assert.ok(!partEditorialLinks(gpu5070Ti).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070-xt/'),
+    'RTX 5070 Ti no se enlaza como RTX 5070');
+  const gpu5060Ti16 = realProducts.find((part) => part.id === 'msi-5060ti-ventus-oc-plus');
+  assert.ok(partEditorialLinks(gpu5060Ti16).some(([href]) => href === '/comparativas/rtx-5060-ti-16gb-vs-rx-9060-xt-16gb/'),
+    'RTX 5060 Ti 16 GB enlaza a su comparativa');
+  const gpu5060Ti8 = realProducts.find((part) => part.id === 'msi-5060ti-ventus-oc-plus-8g');
+  assert.ok(!partEditorialLinks(gpu5060Ti8).some(([href]) => href.startsWith('/comparativas/')),
+    'RTX 5060 Ti 8 GB no se enlaza a la comparativa de 16 GB');
+  const gpu9060Xt8 = realProducts.find((part) => part.id === 'gigabyte-rx9060xt-gaming-oc-8g');
+  assert.ok(!partEditorialLinks(gpu9060Xt8).some(([href]) => href.startsWith('/comparativas/')),
+    'RX 9060 XT 8 GB no se enlaza a la comparativa de 16 GB');
+
+  const inAnyGuide = (part) => [
+    ...budgetGuides.filter((guide) => guide.parts.some(([id]) => id === part.id)),
+    ...[...resolutionGuides, ...usageGuides].filter((guide) =>
+      guide.builds.some((build) => build.parts.some(([id]) => id === part.id) || build.alternative?.[0] === part.id)),
+  ].map((guide) => guidePath(guide));
+
+  const repeated = realProducts.find((part) => part.type !== 'cpu' && part.type !== 'gpu'
+    && inAnyGuide(part).length > 1);
+  assert.ok(repeated, 'pieza repetida en varias guías');
+  assert.deepEqual(partEditorialLinks(repeated).map(([href]) => href), inAnyGuide(repeated));
+
+  const plain = realProducts.find((part) => part.type === 'case' && inAnyGuide(part).length === 0);
+  assert.ok(plain, 'caja fuera de guías');
+  assert.deepEqual(partEditorialLinks(plain), []);
+  assert.ok(!partPage(plain, '3.11').includes('<h2>Guías y benchmarks</h2>'));
+
+  const validComparisons = new Set(gpuComparisons.map((c) => comparisonPath(c)));
+  for (const part of realProducts) {
+    const links = partEditorialLinks(part);
+    assert.equal(new Set(links.map(([href]) => href)).size, links.length, part.id + ': sin enlaces duplicados');
+    if (part.type === 'cpu') assert.ok(links.some(([href]) => href === '/?benchmarks=cpu#gaming'), part.id);
+    if (part.type === 'gpu') assert.ok(links.some(([href]) => href === '/#gaming'), part.id);
+    for (const [href] of links) {
+      if (href.startsWith('/comparativas/')) {
+        assert.equal(part.type, 'gpu', part.id + ': solo GPU enlaza a comparativas de GPU');
+        assert.ok(validComparisons.has(href), part.id + ': comparativa existente ' + href);
+      }
+    }
+  }
+});
+
+test('la ficha estructura hero con KPIs, especificaciones divididas y jerarquía de acciones', async () => {
+  const {partHighlights} = await import('../scripts/generate-static.mjs');
+  const withPhoto = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
+  const html = partPage(withPhoto, '3.25');
+  assert.ok(html.includes('<section class="part-hero">'), 'hero presente');
+  assert.ok(html.includes('<div class="part-media">'), 'contenedor de foto');
+  assert.ok(html.includes('<dl class="part-kpis">'), 'resumen rápido de KPIs');
+  assert.ok(html.includes('class="button part-cta"'), 'CTA principal destacada');
+  assert.ok(html.includes('class="button part-amz"'), 'CTA secundaria de Amazon diferenciada');
+  assert.ok(html.includes('<h3>Especificaciones principales</h3>'), 'bloque de principales');
+  assert.ok(html.includes('<h3>Detalles técnicos</h3>'), 'bloque de detalles técnicos');
+  assert.ok(html.includes('<p class="part-note">'), 'nota aclaratoria junto a las acciones');
+  const hero = html.match(/<section class="part-hero">([\s\S]+?)<\/section>/)[1];
+  assert.ok(!hero.includes('Referencia del fabricante'), 'referencia fuera del hero');
+  assert.ok(!hero.includes('EAN'), 'EAN fuera del hero');
+  assert.ok(html.includes(`<p class="static-evidence">Ficha revisada:`), 'evidencia al pie');
+  assert.ok(html.match(/<p class="static-evidence">[^<]*Referencia del fabricante: /), 'referencia discreta al pie');
+
+  const informative = realProducts.find((part) => part.browseOnly);
+  const infoHtml = partPage(informative, '3.25');
+  assert.ok(infoHtml.includes('Solo consulta'), 'etiqueta de solo consulta en fichas informativas');
+  assert.ok(infoHtml.includes('Ficha solo informativa'), 'nota de ficha solo informativa');
+
+  // Todas las categorías generan entre 1 y 4 KPIs sin valores nulos ni "No aplica".
+  for (const [type] of categoryPages) {
+    const sample = realProducts.find((part) => part.type === type);
+    const kpis = partHighlights(sample);
+    assert.ok(kpis.length >= 1 && kpis.length <= 4, type + ': KPIs entre 1 y 4');
+    for (const [label, value] of kpis) {
+      assert.ok(label && value && value !== 'No especificado' && value !== 'No aplica',
+        `${type}: KPI válido (${label}=${value})`);
+    }
+  }
+});
+
 test('las guías por presupuesto usan piezas reales compatibles, sin precios y con FAQ', async () => {
   const {guidePage, guidesIndexPage, guidePath, guideSelection} = await import('../scripts/generate-static.mjs');
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.equal(budgetGuides.length, 3);
+  assert.equal(budgetGuides.length, 5);
   for (const guide of budgetGuides) {
     assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
     assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen completo para /guias/');
@@ -928,9 +1042,8 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   for (const [type] of categoryPages) {
     assert.ok(html.includes('href="' + categoryPath(type) + '"'), 'enlace a categoría ' + type);
   }
-  // Sin enlaces a rutas de trabajos no publicados en esta base.
-  assert.ok(!html.includes('/comparativas/'), 'sin enlaces a comparativas sin publicar');
-  assert.ok(!/pc-gaming-(600|2000)-euros/.test(html), 'sin enlaces a guías sin publicar');
+  // Comparativas ya publicadas (nav inferior).
+  assert.ok(html.includes('href="/comparativas/"'), 'comparativas en la nav inferior');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const article = parsed.find((item) => item['@type'] === 'Article');
   assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
@@ -958,4 +1071,170 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
   const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
+});
+
+
+test('las comparativas usan benchmarks documentados, sin precios y con FAQ visible', async () => {
+  const {comparisonPage, comparisonsIndexPage, comparisonPath, comparisonStats, guidesUpdatedOn} = await import('../scripts/generate-static.mjs');
+  const escHtml = (value) => String(value)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.equal(gpuComparisons.length, 3);
+  for (const comparison of gpuComparisons) {
+    assert.ok(comparison.meta.length <= 155, comparison.slug + ': meta fuente sin truncar');
+    assert.ok(comparison.title.length <= 60, comparison.slug + ': título cabe');
+    const stats = comparisonStats(comparison);
+    assert.ok(stats.profiles >= 50, comparison.slug + ': perfiles comunes suficientes (' + stats.profiles + ')');
+    assert.ok(stats.totalProfiles >= stats.profiles, comparison.slug + ': total de perfiles coherente');
+    assert.ok(stats.resolutions.length >= 2, comparison.slug + ': varias resoluciones');
+    const html = comparisonPage(comparison, realProducts, '3.11');
+    const profileSummary = stats.totalProfiles > stats.profiles
+      ? stats.profiles + ' perfiles resumidos de ' + stats.totalProfiles + ' perfiles comunes'
+      : stats.profiles + ' perfiles comunes';
+    assert.ok(html.includes(profileSummary), comparison.slug + ': cifra visible de perfiles');
+    const expectedPct = (ratio) => {
+      const diff = Math.round((ratio >= 1 ? ratio - 1 : 1 / ratio - 1) * 100);
+      if (diff === 0) return 'rendimiento equivalente';
+      return escHtml(ratio > 1 ? comparison.b.label : comparison.a.label) + ' un ' + diff + ' % por delante';
+    };
+    for (const {resolution, profiles, ratio} of stats.resolutions) {
+      assert.ok(html.includes('<strong>' + resolution + ':</strong> ' + expectedPct(ratio)), comparison.slug + ': porcentaje ' + resolution);
+      assert.ok(html.includes('(' + profiles + ' perfiles)'), comparison.slug + ': conteo ' + resolution);
+    }
+    assert.ok(html.includes('href="/#real-builder"'), comparison.slug + ': CTA al configurador');
+    assert.ok(html.includes('href="/#gaming"'), comparison.slug + ': enlace a benchmarks');
+    assert.ok(html.includes('<meta property="og:type" content="article">'), comparison.slug + ': og:type article');
+    for (const side of [comparison.a, comparison.b]) {
+      const part = realProducts.find((item) => item.id === side.partId);
+      assert.ok(part && !part.browseOnly, comparison.slug + ': pieza real seleccionable ' + side.partId);
+      assert.ok(html.includes('href="' + partPath(part) + '"'), comparison.slug + ': enlace a ' + side.partId);
+    }
+    assert.ok(!html.includes('No especificado W'), comparison.slug + ': sin datos de potencia huérfanos');
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    const article = parsed.find((item) => item['@type'] === 'Article');
+    assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave'
+      && article?.dateModified === guidesUpdatedOn && article?.mainEntityOfPage?.['@id'],
+      comparison.slug + ': Article completo');
+    const faqSection = html.match(/<section class="static-editorial static-faq">([\s\S]+?)<\/section>/)?.[1] ?? '';
+    for (const [q, a] of comparison.faqs) {
+      assert.ok(faqSection.includes(`<h3>${escHtml(q)}</h3>`), comparison.slug + ': ' + q);
+      assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), comparison.slug + ': respuesta visible de ' + q);
+    }
+    assert.ok(!JSON.stringify(parsed).includes('offers'), comparison.slug + ': sin ofertas inventadas');
+    const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    assert.ok(meta.length <= 155 && !meta.endsWith('…'), comparison.slug + ': meta completa');
+    assert.ok(sitemapXml(realProducts, '2026-12-12').includes('<loc>https://piezaclavepc.es' + comparisonPath(comparison) + '</loc>'));
+  }
+  const index = comparisonsIndexPage('3.11');
+  for (const comparison of gpuComparisons) {
+    assert.ok(index.includes('href="' + comparisonPath(comparison) + '"'), comparison.slug);
+    assert.ok(index.includes(escHtml(comparison.summary)), comparison.slug + ': resumen en el índice');
+  }
+});
+
+test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene JSON-LD sin offers', () => {
+  const cpu = realProducts.find((p) => p.id === 'ryzen-7800x3d');
+  const now = Date.parse('2026-12-15T18:00:00.000Z');
+  const samplePrices = [
+    {
+      productId: cpu.id, brand: cpu.brand, reference: cpu.reference, zone: 'ES-PENINSULA',
+      merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', merchantGroup: 'ticnova',
+      currency: 'EUR', priceCents: 33120, shippingCents: 0, vatIncluded: true,
+      stock: 'in-stock', condition: 'new', observedAt: '2026-12-15T12:00:00.000Z',
+      expiresAt: '2026-12-17T00:00:00.000Z', affiliate: true, priceSource: 'feed',
+      url: 'https://pdt.tradedoubler.com/click?a(1000000)p(341632)product(50247-1)ttid(3)url(https%3A%2F%2Fwww.pcbox.com%2Fproduct%2F7800x3d)'
+    },
+    {
+      productId: cpu.id, brand: cpu.brand, reference: cpu.reference, zone: 'ES-PENINSULA',
+      merchantId: 'beep', merchant: 'Beep', seller: 'Beep', merchantGroup: 'ticnova',
+      currency: 'EUR', priceCents: 34048, shippingCents: 0, vatIncluded: true,
+      stock: 'in-stock', condition: 'new', observedAt: '2026-12-15T12:00:00.000Z',
+      expiresAt: '2026-12-17T00:00:00.000Z', affiliate: true, priceSource: 'feed',
+      url: 'https://pdt.tradedoubler.com/click?a(1000000)p(347347)product(51903-1)ttid(3)url(https%3A%2F%2Fwww.beep.es%2Fproduct%2F7800x3d)'
+    }
+  ];
+  const html = partPage(cpu, '3.26', {prices: samplePrices, now});
+  assert.ok(html.includes('<section class="part-prices" id="precios"'), 'sección de precios');
+  assert.ok(html.includes('Menor total'), 'etiqueta de menor total');
+  assert.ok(html.includes('331,20'), 'precio PCBox');
+  assert.ok(html.includes('340,48'), 'precio Beep');
+  assert.ok(html.includes('+9,28'), 'diferencia frente al menor total');
+  assert.ok(!html.includes('Ticnova'), 'sin mención al grupo en la ficha');
+  assert.ok(html.includes('Vendido por PCBox'), 'vendedor PCBox');
+  assert.ok(html.includes('Vendido por Beep'), 'vendedor Beep');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en PCBox, enlace de afiliado (abre otra pestaña)">Ver oferta en PCBox</a>'), 'enlace PCBox');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en Beep, enlace de afiliado (abre otra pestaña)">Ver oferta en Beep</a>'), 'enlace Beep');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const product = parsed.find((item) => item['@type'] === 'Product');
+  assert.equal(product.offers, undefined, 'JSON-LD sigue sin offers');
+
+  // Con ofertas caducadas no se muestra la sección de precios.
+  const expiredHtml = partPage(cpu, '3.26', {prices: samplePrices, now: Date.parse('2026-12-17T00:00:01.000Z')});
+  assert.ok(!expiredHtml.includes('class="part-prices"'), 'ofertas caducadas ocultas');
+});
+
+test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto de tienda en og ni JSON-LD', () => {
+  const part = realProducts.find((p) => p.image?.src && p.ean?.length === 13);
+  assert.ok(part, 'ficha con foto Icecat');
+  const now = Date.parse('2026-12-16T12:00:00.000Z');
+  const row = (merchantId, merchant, imageUrl, priceCents) => ({
+    productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+    merchantId, merchant, seller: merchant, currency: 'EUR', priceCents, shippingCents: 0,
+    vatIncluded: true, stock: 'in-stock', condition: 'new',
+    observedAt: '2026-12-16T11:00:00.000Z', expiresAt: '2026-12-17T11:00:00.000Z',
+    url: 'https://pdt.tradedoubler.com/click?x=' + merchantId, imageUrl
+  });
+  const prices = [
+    row('pcbox', 'PCBox', 'https://pcbox.vteximg.com.br/arquivos/ids/123/foto.jpg?v=1', 9000),
+    row('beep', 'Beep', 'https://beepes.vteximg.com.br/arquivos/ids/123/foto.jpg?v=2', 9100),
+    row('mediamarkt', 'MediaMarkt', 'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_1/fee_786_587_png', 9200)
+  ];
+  const html = partPage(part, '3.34', {prices, now});
+  assert.ok(html.includes('part-gallery'), 'galería visible');
+  assert.equal((html.match(/part-gallery-radio/g) || []).length, 3, 'Icecat + PCBox + MediaMarkt; Beep deduplicada');
+  assert.ok(html.includes('Foto 1 de 3') && html.includes('(Icecat)'), 'primera foto Icecat');
+  assert.ok(html.includes('Foto: PCBox') && html.includes('Foto: MediaMarkt'), 'fuente por foto');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'foto de tienda enlazada a la oferta');
+  assert.ok(html.includes(`<meta property="og:image" content="${part.image.src}">`), 'og:image solo Icecat');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
+  assert.equal(jsonLd.image, part.image.src, 'JSON-LD solo Icecat');
+  assert.ok(!JSON.stringify(jsonLd).includes('vteximg'), 'sin foto de tienda en JSON-LD');
+  // Preconnect al host de la foto principal (Icecat) y dns-prefetch a los
+  // demás hosts de la galería; Beep deduplicada no aporta host.
+  assert.ok(html.includes('<link rel="preconnect" href="https://images.icecat.biz">'), 'preconnect Icecat');
+  assert.ok(html.includes('<link rel="dns-prefetch" href="https://pcbox.vteximg.com.br">'), 'dns-prefetch PCBox');
+  assert.ok(html.includes('<link rel="dns-prefetch" href="https://assets.mmsrg.com">'), 'dns-prefetch MediaMarkt');
+  assert.ok(!html.includes('beepes.vteximg.com.br">'), 'sin dns-prefetch al host deduplicado de Beep');
+  assert.ok(html.includes('sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes del hueco real');
+  // Sin ofertas vigentes, solo queda la foto Icecat y no hay galería.
+  const expired = partPage(part, '3.34', {prices, now: Date.parse('2026-12-18T12:00:00.000Z')});
+  assert.ok(!expired.includes('part-gallery'), 'fotos de tienda caducan con la oferta');
+  assert.ok(expired.includes('Foto: Icecat'));
+});
+
+test('la ficha con foto solo de tienda preconecta con el host de la tienda', () => {
+  const part = realProducts.find((p) => !p.image?.src && p.ean?.length === 13);
+  assert.ok(part, 'ficha sin foto Icecat');
+  const now = Date.parse('2026-12-16T12:00:00.000Z');
+  const row = (merchantId, merchant, imageUrl, priceCents) => ({
+    productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+    merchantId, merchant, seller: merchant, currency: 'EUR', priceCents, shippingCents: 0,
+    vatIncluded: true, stock: 'in-stock', condition: 'new',
+    observedAt: '2026-12-16T11:00:00.000Z', expiresAt: '2026-12-17T11:00:00.000Z',
+    url: 'https://pdt.tradedoubler.com/click?x=' + merchantId, imageUrl
+  });
+  const beep = partPage(part, '3.34', {prices: [
+    row('beep', 'Beep', 'https://beepes.vteximg.com.br/arquivos/ids/456/foto.jpg?v=1', 9000)
+  ], now});
+  assert.ok(beep.includes('Foto: Beep'), 'foto de tienda visible');
+  assert.ok(beep.includes('<link rel="preconnect" href="https://beepes.vteximg.com.br">'), 'preconnect al host de Beep');
+  assert.ok(!beep.includes('images.icecat.biz'), 'sin preconnect Icecat sin foto Icecat');
+  assert.ok(!beep.includes('property="og:image"'), 'sin og:image de tienda');
+  const mediamarkt = partPage(part, '3.34', {prices: [
+    row('mediamarkt', 'MediaMarkt', 'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_2/fee_786_587_png', 9000),
+    row('pcbox', 'PCBox', 'https://pcbox.vteximg.com.br/arquivos/ids/789/foto.jpg?v=1', 9100)
+  ], now});
+  assert.ok(mediamarkt.includes('<link rel="preconnect" href="https://assets.mmsrg.com">'), 'preconnect al primer host de tienda');
+  assert.ok(mediamarkt.includes('<link rel="dns-prefetch" href="https://pcbox.vteximg.com.br">'), 'dns-prefetch al segundo host');
 });
