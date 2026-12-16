@@ -235,6 +235,7 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   assert.doesNotMatch(html, /rel="(?:preload|modulepreload|preconnect)"/);
   assert.ok(!html.includes('Módulos de datos de segundo nivel'), 'sin comentario huérfano de modulepreload');
   assert.ok(!html.includes('href="/favicon.svg'), 'sin favicon externo en la portátil');
+  assert.ok(!html.includes('href="/favicon.ico'), 'sin favicon ICO externo en la portátil');
   assert.ok(!html.includes('href="/favicon.png'), 'sin favicon PNG externo en la portátil');
   assert.ok(!html.includes('href="/apple-touch-icon.png'), 'sin apple-touch externo en la portátil');
   assert.ok(!html.includes('logo-fondo'), 'sin fondo PIEZACLAVE en la portátil: vuelve la torre');

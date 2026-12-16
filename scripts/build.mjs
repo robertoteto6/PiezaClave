@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
-import {faviconPng180Base64} from './favicon.mjs';
+import {faviconIcoBase64,faviconPng180Base64,faviconPng192Base64} from './favicon.mjs';
 const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
 const [rawTemplate,css,js]=await Promise.all([
@@ -25,7 +25,7 @@ portableCss+='\n/* '+await read('public/manrope-OFL.txt')+' */';
 // El logo de la cabecera y el favicon tampoco pueden depender de un archivo
 // externo en la versión portátil: se incrustan como data URI.
 const brandData={};
-for(const file of ['favicon.svg','logo.svg','logo-wordmark.svg']){
+for(const file of ['logo.svg','logo-wordmark.svg']){
   const bytes=await readFile(new URL('public/'+file,root));
   brandData[file]='data:image/svg+xml;base64,'+bytes.toString('base64');
 }
@@ -33,10 +33,9 @@ const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
-  .replaceAll('"/favicon.svg?v=real3"','"'+brandData['favicon.svg']+'"')
-  .replaceAll('"/favicon.png?v=real4"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
-  .replaceAll('"/apple-touch-icon.png?v=real4"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
-  .replaceAll('"/favicon.svg"','"'+brandData['favicon.svg']+'"')
+  .replaceAll('"/favicon.ico"','"data:image/x-icon;base64,'+faviconIcoBase64.replace(/\s/g,'')+'"')
+  .replaceAll('"/favicon.png"','"data:image/png;base64,'+faviconPng192Base64.replace(/\s/g,'')+'"')
+  .replaceAll('"/apple-touch-icon.png"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
   .replaceAll('"/logo.svg?v=real3"','"'+brandData['logo.svg']+'"')
   .replaceAll('"/logo-wordmark.svg?v=real3"','"'+brandData['logo-wordmark.svg']+'"')
   .replace(/  <!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')

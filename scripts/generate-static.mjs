@@ -154,9 +154,9 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">${image ? `
   <meta name="twitter:image" content="${esc(image)}">` : ''}
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real3">
-  <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png?v=real4">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=real4">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>

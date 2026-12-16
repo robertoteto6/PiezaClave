@@ -60,14 +60,18 @@ test('la portada lleva el script de Google AdSense con el ID de editor del sitio
 
 test('la portada enlaza el favicon como archivo real', async () => {
   const markup = await read('public/index.html');
-  assert.ok(markup.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real3">'), 'favicon como archivo');
-  // Google Search no admite favicon SVG/WebP: necesita PNG/ICO cuadrado >48.
-  assert.ok(markup.includes('<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png?v=real4">'), 'favicon PNG para buscadores');
-  assert.ok(markup.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=real4">'), 'apple-touch-icon PNG');
+  const notFound = await read('public/404.html');
+  // Google Search recomienda ICO/PNG cuadrado múltiplo de 48 px y URL estable
+  // (sin SVG que envuelva un WebP base64 ni parámetros ?v= cambiantes).
+  for (const [label, html] of [['portada', markup], ['404', notFound]]) {
+    assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'), label + ': favicon ICO 48x48');
+    assert.ok(html.includes('<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">'), label + ': favicon PNG 192x192');
+    assert.ok(html.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'), label + ': apple-touch-icon PNG 180x180');
+    assert.ok(!html.includes('favicon.svg'), label + ': sin favicon.svg con WebP embebido en el head');
+    assert.doesNotMatch(html, /href="\/(?:favicon\.(?:ico|png)|apple-touch-icon\.png)\?/, label + ': URLs de favicon estables sin ?v=');
+  }
   assert.ok(markup.includes('<link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">'), 'la portada precarga la torre con colores temáticos');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
-  const favicon = await read('public/favicon.svg');
-  assert.ok(favicon.includes('data:image/webp;base64,') && !favicon.includes('M12 3 21 8'), 'favicon con el monograma PC sin fondo');
   const logo = await read('public/logo.svg');
   assert.ok(logo.includes('data:image/webp;base64,') && !logo.includes('M12 3 21 8'), 'logo con el monograma PC sin fondo');
   const wordmark = await read('public/logo-wordmark.svg');
@@ -83,10 +87,12 @@ test('el build genera favicon PNG e ICO válidos para buscadores', async () => {
   await writeFavicons(new URL('file://' + dir + '/'), writeFile);
   const png = await readFile(dir + '/favicon.png');
   assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'firma PNG');
-  assert.equal(png.readUInt32BE(16), 180, 'ancho 180');
-  assert.equal(png.readUInt32BE(20), 180, 'alto 180');
+  assert.equal(png.readUInt32BE(16), 192, 'ancho 192 (múltiplo de 48)');
+  assert.equal(png.readUInt32BE(20), 192, 'alto 192 (múltiplo de 48)');
   const apple = await readFile(dir + '/apple-touch-icon.png');
-  assert.ok(apple.equals(png), 'apple-touch-icon es el mismo PNG 180');
+  assert.deepEqual([...apple.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'firma apple-touch-icon PNG');
+  assert.equal(apple.readUInt32BE(16), 180, 'apple-touch-icon ancho 180');
+  assert.equal(apple.readUInt32BE(20), 180, 'apple-touch-icon alto 180');
   const ico = await readFile(dir + '/favicon.ico');
   assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], 'cabecera ICO');
   assert.equal(ico[6], 48, 'ICO de 48x48');
@@ -178,6 +184,10 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   const sampleCategory = await readFile(join(dir, 'procesadores', 'index.html'), 'utf8');
   assert.ok(sampleCategory.includes('<meta name="robots" content="max-image-preview:large">'), 'las estáticas declaran max-image-preview:large');
   assert.doesNotMatch(sampleCategory, /name="google-site-verification"/i, 'las estáticas no llevan verificación HTML de Search Console');
+  assert.ok(sampleCategory.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'), 'las estáticas enlazan favicon.ico 48x48');
+  assert.ok(sampleCategory.includes('<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">'), 'las estáticas enlazan favicon.png 192x192');
+  assert.ok(sampleCategory.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'), 'las estáticas enlazan apple-touch-icon.png 180x180');
+  assert.ok(!sampleCategory.includes('favicon.svg'), 'las estáticas no enlazan favicon.svg');
   const serverSource = await read('server.mjs');
   assert.match(serverSource, /\|guias\|comparativas\)/, 'server.mjs reconoce las rutas estáticas /guias/ y /comparativas/');
 });
