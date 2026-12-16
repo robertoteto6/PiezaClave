@@ -1187,7 +1187,7 @@ test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto
     row('beep', 'Beep', 'https://beepes.vteximg.com.br/arquivos/ids/123/foto.jpg?v=2', 9100),
     row('mediamarkt', 'MediaMarkt', 'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_1/fee_786_587_png', 9200)
   ];
-  const html = partPage(part, '3.33', {prices, now});
+  const html = partPage(part, '3.34', {prices, now});
   assert.ok(html.includes('part-gallery'), 'galería visible');
   assert.equal((html.match(/part-gallery-radio/g) || []).length, 3, 'Icecat + PCBox + MediaMarkt; Beep deduplicada');
   assert.ok(html.includes('Foto 1 de 3') && html.includes('(Icecat)'), 'primera foto Icecat');
@@ -1198,8 +1198,41 @@ test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto
   const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
   assert.equal(jsonLd.image, part.image.src, 'JSON-LD solo Icecat');
   assert.ok(!JSON.stringify(jsonLd).includes('vteximg'), 'sin foto de tienda en JSON-LD');
+  // Preconnect al host de la foto principal (Icecat) y dns-prefetch a los
+  // demás hosts de la galería; Beep deduplicada no aporta host.
+  assert.ok(html.includes('<link rel="preconnect" href="https://images.icecat.biz">'), 'preconnect Icecat');
+  assert.ok(html.includes('<link rel="dns-prefetch" href="https://pcbox.vteximg.com.br">'), 'dns-prefetch PCBox');
+  assert.ok(html.includes('<link rel="dns-prefetch" href="https://assets.mmsrg.com">'), 'dns-prefetch MediaMarkt');
+  assert.ok(!html.includes('beepes.vteximg.com.br">'), 'sin dns-prefetch al host deduplicado de Beep');
+  assert.ok(html.includes('sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes del hueco real');
   // Sin ofertas vigentes, solo queda la foto Icecat y no hay galería.
-  const expired = partPage(part, '3.33', {prices, now: Date.parse('2026-12-18T12:00:00.000Z')});
+  const expired = partPage(part, '3.34', {prices, now: Date.parse('2026-12-18T12:00:00.000Z')});
   assert.ok(!expired.includes('part-gallery'), 'fotos de tienda caducan con la oferta');
   assert.ok(expired.includes('Foto: Icecat'));
+});
+
+test('la ficha con foto solo de tienda preconecta con el host de la tienda', () => {
+  const part = realProducts.find((p) => !p.image?.src && p.ean?.length === 13);
+  assert.ok(part, 'ficha sin foto Icecat');
+  const now = Date.parse('2026-12-16T12:00:00.000Z');
+  const row = (merchantId, merchant, imageUrl, priceCents) => ({
+    productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+    merchantId, merchant, seller: merchant, currency: 'EUR', priceCents, shippingCents: 0,
+    vatIncluded: true, stock: 'in-stock', condition: 'new',
+    observedAt: '2026-12-16T11:00:00.000Z', expiresAt: '2026-12-17T11:00:00.000Z',
+    url: 'https://pdt.tradedoubler.com/click?x=' + merchantId, imageUrl
+  });
+  const beep = partPage(part, '3.34', {prices: [
+    row('beep', 'Beep', 'https://beepes.vteximg.com.br/arquivos/ids/456/foto.jpg?v=1', 9000)
+  ], now});
+  assert.ok(beep.includes('Foto: Beep'), 'foto de tienda visible');
+  assert.ok(beep.includes('<link rel="preconnect" href="https://beepes.vteximg.com.br">'), 'preconnect al host de Beep');
+  assert.ok(!beep.includes('images.icecat.biz'), 'sin preconnect Icecat sin foto Icecat');
+  assert.ok(!beep.includes('property="og:image"'), 'sin og:image de tienda');
+  const mediamarkt = partPage(part, '3.34', {prices: [
+    row('mediamarkt', 'MediaMarkt', 'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_2/fee_786_587_png', 9000),
+    row('pcbox', 'PCBox', 'https://pcbox.vteximg.com.br/arquivos/ids/789/foto.jpg?v=1', 9100)
+  ], now});
+  assert.ok(mediamarkt.includes('<link rel="preconnect" href="https://assets.mmsrg.com">'), 'preconnect al primer host de tienda');
+  assert.ok(mediamarkt.includes('<link rel="dns-prefetch" href="https://pcbox.vteximg.com.br">'), 'dns-prefetch al segundo host');
 });
