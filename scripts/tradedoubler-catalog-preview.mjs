@@ -56,7 +56,7 @@ async function main(){
     return;
   }
   if(store==='--publish-preview'){
-    const usage='Uso: --publish-preview ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [--max-age-hours 24|36] [--extra local-data/otras-tiendas.json] [--write-public]';
+    const usage='Uso: --publish-preview ID_WEB local-data/lote-pcbox.json local-data/lote-beep.json [local-data/lote-mediamarkt.json] [--max-age-hours 24|36] [--extra local-data/otras-tiendas.json] [--write-public]';
     if(!/^\d{1,12}$/.test(publisherId??'')||args.length<2)throw Error(usage);
     const batchFiles=[], extraFiles=[];
     let maxAgeHours=36, writePublic=false, allowSingleStore=false;
@@ -78,7 +78,7 @@ async function main(){
         batchFiles.push(args[i]);
       }
     }
-    if(batchFiles.length<1||batchFiles.length>2||(!allowSingleStore&&batchFiles.length!==2))throw Error(usage);
+    if(batchFiles.length<1||batchFiles.length>3||(!allowSingleStore&&batchFiles.length<2))throw Error(usage);
     const batches=[];
     for(const file of batchFiles)batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
     const asOf=new Date().toISOString();
@@ -146,8 +146,8 @@ async function main(){
     const mark=files.indexOf('--previous');
     const inputs=mark<0?files:files.slice(0,mark);
     const previous=mark<0?[]:files.slice(mark+1);
-    if(inputs.length!==2||inputs.some(f=>!f)||(mark>=0&&previous.length!==2)||(strict&&mark<0)){
-      throw Error('Uso: --report lote-pcbox.json lote-beep.json [--previous anterior-pcbox.json anterior-beep.json [--require-stable]]');
+    if(inputs.length<2||inputs.length>3||inputs.some(f=>!f)||(mark>=0&&(previous.length<2||previous.length>3))||(strict&&mark<0)){
+      throw Error('Uso: --report lote-pcbox.json lote-beep.json [lote-mediamarkt.json] [--previous anterior-pcbox.json anterior-beep.json [anterior-mediamarkt.json] [--require-stable]]');
     }
     const batches=[];
     for(const file of inputs)batches.push(safeJson(await readLocal(file,48*1024*1024),'El lote'));
@@ -165,9 +165,12 @@ async function main(){
   }
   const whole=args[0]==='--unlimited';
   const expected=whole&&/^\d+$/.test(args[1]??'')?Number(args[1]):null;
-  const files=whole?args.slice(2):args;
+  let rest=whole?args.slice(2):args;
+  let feedId;
+  if(rest[0]==='--feed-id'){feedId=/^\d{1,12}$/.test(rest[1]??'')?Number(rest[1]):NaN;rest=rest.slice(2);}
+  const files=rest;
   if(!Object.hasOwn(tdStores,store)||!/^\d{1,12}$/.test(publisherId??'')||!files.length||files.length>500){
-    throw Error('Uso: node scripts/tradedoubler-catalog-preview.mjs pcbox|beep ID_WEB local-data/pagina.json [...]');
+    throw Error('Uso: node scripts/tradedoubler-catalog-preview.mjs pcbox|beep|mediamarkt ID_WEB [--feed-id N] local-data/pagina.json [...]');
   }
   if(whole&&(!expected||files.length!==1))throw Error('Uso: tienda ID_WEB --unlimited TOTAL_DEL_PANEL local-data/catalogo.json');
   let pages=[];
@@ -181,7 +184,7 @@ async function main(){
     pages.push(safeJson(page,'La página'));
   }
   if(whole)pages=splitUnlimitedFeed(pages[0],expected);
-  const result=previewTradeDoubler(pages,{store,publisherId,parts:realProducts,asOf:new Date().toISOString()});
+  const result=previewTradeDoubler(pages,{store,publisherId,parts:realProducts,asOf:new Date().toISOString(),feedId});
   result.inputSha256=hash.digest('hex');
   result.batchId=tradeDoublerBatchId(store,result.asOf,result.inputSha256);
   const output='tradedoubler-'+result.batchId+'.json';

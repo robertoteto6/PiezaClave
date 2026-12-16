@@ -173,5 +173,5 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   // 6. Aviso de afiliación en el pie cubre Amazon EU y TradeDoubler (PCBox y Beep).
   const disclosure = document.querySelector('footer .affiliate-disclosure').textContent;
   assert.match(disclosure, /Programa de Afiliados de Amazon EU/);
-  assert.match(disclosure, /TradeDoubler \(PCBox y Beep\)/);
+  assert.match(disclosure, /TradeDoubler \(PCBox, Beep y MediaMarkt\)/);
 });

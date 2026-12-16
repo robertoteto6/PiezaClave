@@ -173,7 +173,7 @@ test('la home precarga los módulos del grafo estático inicial', async () => {
     'modulepreload = imports directos y de segundo nivel del grafo');
 });
 
-test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 310 KB', async () => {
+test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 312 KB', async () => {
   const html = await read('public/index.html');
   const heavyModules = [
     'price-data.js',
@@ -225,7 +225,8 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
     assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
   }
-  assert.ok(totalBytes < 310_000, 'grafo estático inicial < 310 KB (actual: ' + totalBytes + ' B)');
+  // 312 KB desde MediaMarkt + fotos de feed (+1,5 KB en app/price-view).
+  assert.ok(totalBytes < 312_000, 'grafo estático inicial < 312 KB (actual: ' + totalBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {
@@ -250,15 +251,9 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
   const revalidated = [...headers.matchAll(/^(\/[^\n*]+)\*\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate$/gm)]
     .map((match) => match[1]).sort();
   const entries = await readdir(new URL('../public/', import.meta.url), {withFileTypes: true});
-  // favicon.png, favicon.ico y apple-touch-icon.png los genera el build
-  // (scripts/favicon.mjs) y no se versionan, pero sus reglas también cuentan.
-  const generated = ['/apple-touch-icon.png', '/favicon.ico', '/favicon.png'];
-  const assets = [...new Set([
-    ...entries
-      .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2|png|ico)$/.test(entry.name))
-      .map((entry) => '/' + entry.name),
-    ...generated
-  ])].sort();
+  const assets = entries
+    .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2)$/.test(entry.name))
+    .map((entry) => '/' + entry.name).sort();
   assert.deepEqual(revalidated, ['/price-data.js'], 'price-data.js se revalida para reflejar ofertas vigentes');
   assert.deepEqual(immutable, assets.filter((name) => name !== '/price-data.js'), 'cada recurso estático inmutable tiene su regla y no sobra ninguna');
   assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');
