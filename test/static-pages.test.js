@@ -1157,7 +1157,9 @@ test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene
   assert.ok(html.includes('331,20'), 'precio PCBox');
   assert.ok(html.includes('340,48'), 'precio Beep');
   assert.ok(html.includes('+9,28'), 'diferencia frente al menor total');
-  assert.ok(html.includes('PCBox y Beep pertenecen al grupo Ticnova'), 'aviso grupo Ticnova');
+  assert.ok(!html.includes('Ticnova'), 'sin mención al grupo en la ficha');
+  assert.ok(html.includes('Vendido por PCBox'), 'vendedor PCBox');
+  assert.ok(html.includes('Vendido por Beep'), 'vendedor Beep');
   assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en PCBox, enlace de afiliado (abre otra pestaña)">Ver oferta en PCBox</a>'), 'enlace PCBox');
   assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en Beep, enlace de afiliado (abre otra pestaña)">Ver oferta en Beep</a>'), 'enlace Beep');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
