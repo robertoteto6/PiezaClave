@@ -671,3 +671,17 @@ sin ejecutar en esta auditoría:
   nombre, duplicar/renombrar/borrar, export/import JSON, vaciar y
   completitud. Registros experimental/comercial separados, 0
   comerciales sin derechos. Tests 79/79. Evidencia MUSE-STATUS §8.
+
+### Hotfix Cloudflare + NS016 16/12
+
+- Causa: falta `scripts/pages-build.mjs` en la rama experimental
+  (existe en main). Candidata `hotfix/cloudflare-pages-integration`
+  desde ns014 + web de main + NS016, sin despliegue (no `preview/*`).
+  Build local exacto Node 22.23.4/npm 10.9.9 sin credenciales:
+  exit 0, 5.543 estáticas, builder3d en salida. Tests 88/88.
+  Preview sin actualizar hasta autorización de despliegue único.
+- NS016 P1/P2: prefs normalizadas, biblioteca 24 sin borrado
+  silencioso, RGB apagado prevalece, restauración completa, vaciar
+  en un undo, plantillas sin conflictos, zonas RGB, perfiles de
+  ventiladores, flujo orientativo, fondos/iluminación, presets.
+  Evidencia MUSE-STATUS §9.

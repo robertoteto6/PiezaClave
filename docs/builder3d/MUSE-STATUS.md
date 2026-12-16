@@ -208,3 +208,56 @@ Arquitectura completa en `STUDIO-ARQUITECTURA.md`.
 - Tests 79/79 (75 + 4 NS015). Capturas en
   `~/workspace/piezaclave-3d/ns015-studio/capturas/`
   (12 modos + flujo + selector). Benchmark físico pendiente.
+
+## 9. Hotfix Cloudflare Pages + NS016 (16/12/2026)
+
+Causa exacta (Roberto): build `node scripts/pages-build.mjs`,
+Node 22.23.4, npm 10.9.9, `npm clean-install --progress=false` OK;
+único `MODULE_NOT_FOUND`: `scripts/pages-build.mjs` existe en main
+(tras precios TradeDoubler) y no en la rama experimental. HEADs al
+diagnosticar: main `d0ceb33`→`5e382ef` (avanzó durante el trabajo,
+PR #373), preview `727165b`, ns014 `c0c5375`. Respaldos:
+`backup/hotfix-20261216-main-d0ceb33` (=`5e382ef`),
+`backup/hotfix-20261216-preview-727165b` (=`727165b`); el respaldo
+de ns014 no se creó (tarjeta caducada, pendiente de aprobación).
+
+Rama candidata `hotfix/cloudflare-pages-integration` desde ns014
+(conserva los 190 GLB binarios, 72.696.932 B, nombres = registro
+190/190; el conector no transfiere binarios, por eso no se parte de
+main) incorporando los archivos web de main (portada, catálogo,
+afiliación, precios, `pages-build.mjs`, `generate-static.mjs`,
+TradeDoubler) + NS014/NS015/NS016. Sin `preview/*`: no despliega.
+Diferencial pendiente conocido: snapshot sin borrados, quedan
+`public/componentes/`, `featured-parts.js`, `real-enclosure-data.js`
+y `real-platform-data.js` de la rama antigua (no referenciados por
+la web nueva; borrar en la resolución con Roberto).
+
+Reproducción local exacta (Node v22.23.4, npm 10.9.9, sin
+credenciales TradeDoubler): `npm clean-install --progress=false`
+OK; `node scripts/pages-build.mjs` exit 0, avisa de precios
+commiteados y genera 5.543 páginas estáticas + sitemap con
+`public/builder3d/` en la salida. Tests visor 88/88 (79 + 9 NS016).
+Tests web en simulación local: 429/436; los 7 fallos son de la
+simulación (faltaban CHANGELOG/cloudflare/binarios web que sí están
+en el repo), no de la integración. Preview NO actualizada: falta
+autorización para un único despliegue controlado.
+
+NS016 P1 (defectos P0 documentados y corregidos): preferencias
+URL/JSON/local sin normalizar → `normalizePrefs` whitelist/enums/
+rangos en todas las entradas y defensa en el motor; biblioteca
+borraba el montaje más antiguo al pasar de 24 → rechazo con aviso,
+sin borrado silencioso (también duplicar y presets); RGB forzado
+por ventiladores con luz → apagado prevalece; restauración
+incompleta (exploded/conexiones/paneles/cine/autoRotate/color) →
+`applyPrefs` completa + pestañas/espacio y sliders sincronizados;
+vaciar en 8 commits → un solo undo; plantilla Compacto incompatible
+(torre 158 > caja 155) → caja Core (sobran 6 mm) y test de
+plantillas sin conflictos; encaje ampliado (socket refrigeración,
+conector GPU↔fuente, formato fuente↔caja).
+NS016 P2: zonas RGB por componente (material clonado por tipo),
+color/brillo, perfiles de giro de ventiladores
+(silencioso/equilibrado/rendimiento/parados), flujo de aire
+orientativo por emplazamiento (no simulación térmica), cableado
+visual existente, fondos e iluminación foto, presets estéticos
+guardables. Capturas desktop/tablet/móvil 4 modos en
+`~/workspace/piezaclave-3d/ns016-studio/capturas/` (SwiftShader).

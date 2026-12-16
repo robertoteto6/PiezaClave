@@ -92,10 +92,10 @@ const SAMPLES = [
     { storage: 'NVMe 2280', capacity: '1 TB' },
     'NVMe 2280 · 1 TB', ['nvme', '1tb', 'detallada']),
   part('ejemplo-fuente', 'psu', 'Fuente ATX 750 W modular',
-    { watts: 750, form: 'ATX', length: 140, modular: 'modular', efficiency: '80 PLUS Gold', atxVersion: '3.1', connectors: ['8-pin', '16-pin'] },
+    { watts: 750, form: 'ATX', length: 140, modular: 'modular', efficiency: '80 PLUS Gold', atxVersion: '3.1', connectors: ['8-pin', '2x8-pin', '16-pin'] },
     '750 W · ATX 140 mm · modular · Gold', ['750w', 'modular']),
   part('ejemplo-fuente-150-glb', 'psu', 'Fuente ATX 750 W detallada',
-    { watts: 750, form: 'ATX', length: 150, modular: 'modular', efficiency: '80 PLUS Gold', atxVersion: '3.1', connectors: ['8-pin', '16-pin'] },
+    { watts: 750, form: 'ATX', length: 150, modular: 'modular', efficiency: '80 PLUS Gold', atxVersion: '3.1', connectors: ['8-pin', '2x8-pin', '16-pin'] },
     '750 W · ATX 150 mm · modular · Gold', ['750w', 'modular', 'detallada']),
   part('ejemplo-caja', 'case', 'Caja torre con rejilla e iluminación',
     { forms: ['ATX', 'mATX', 'Mini-ITX'], psuForm: 'ATX', maxGpu: 405, maxCooler: 170, maxPsu: 170, driveBays35: 2, driveBays25: 2, radiatorMounts: { front: [240, 280, 360], top: [240, 360], rear: [120] } },
@@ -130,9 +130,9 @@ const SAMPLES = [
   part('ventiladores-auto', 'fans', 'Ventiladores según la caja',
     {}, 'Perfil automático: cada emplazamiento usa el ventilador que encaja', ['auto']),
   part('ventiladores-rgb', 'fans', 'Ventiladores con iluminación',
-    {}, 'Iluminación encendida en ventiladores y memoria', ['rgb', 'iluminacion']),
+    {}, 'Preparados para iluminación; se enciende o apaga en Estética', ['rgb', 'iluminacion']),
   part('ventiladores-discretos', 'fans', 'Ventiladores discretos, sin luz',
-    {}, 'Iluminación apagada: aspecto sobrio', ['sin-luz', 'discreto']),
+    {}, 'Aspecto sobrio, sin luz en los ventiladores', ['sin-luz', 'discreto']),
 ];
 
 // Cajas modulares: ficha derivada del perfil individual (medidas,
@@ -200,7 +200,7 @@ export const STUDIO_TEMPLATES = {
   compacto: { label: 'Compacto', quality: 'alta', selection: {
     cpu: 'ejemplo-cpu', gpu: 'ejemplo-gpu-249-glb', board: 'ejemplo-placa',
     ram: 'ejemplo-ram-2-glb', ssd: 'ejemplo-ssd', psu: 'ejemplo-fuente',
-    case: 'ejemplo-caja-compacta', cooler: 'ejemplo-torre-glb',
+    case: 'ejemplo-caja-core-glb', cooler: 'ejemplo-torre-glb',
     fans: 'ventiladores-auto' } },
   gaming: { label: 'Gaming', quality: 'alta', selection: {
     cpu: 'ejemplo-cpu', gpu: 'ejemplo-gpu-316-pro-glb',
@@ -339,6 +339,25 @@ export function assessCandidate(selection, catalog, type, id) {
     bump(board.memory === s.memory ? 'ok' : 'conflict',
       board.memory === s.memory ? `${s.memory} coincide con la placa`
         : `${s.memory} ≠ placa ${board.memory}`);
+  const cpu = get('cpu')?.spec, psu = get('psu')?.spec, gpu = get('gpu')?.spec;
+  if (type === 'cooler' && s.sockets && cpu?.socket)
+    bump(s.sockets.includes(cpu.socket) ? 'ok' : 'conflict',
+      s.sockets.includes(cpu.socket) ? `Admite el socket ${cpu.socket}`
+        : `No documenta socket ${cpu.socket}`);
+  if (type === 'gpu' && s.connector && psu?.connectors)
+    bump(psu.connectors.includes(s.connector) ? 'ok' : 'conflict',
+      psu.connectors.includes(s.connector)
+        ? `La fuente documenta conector ${s.connector}`
+        : `La fuente no documenta conector ${s.connector}`);
+  if (type === 'psu' && s.connectors && gpu?.connector)
+    bump(s.connectors.includes(gpu.connector) ? 'ok' : 'conflict',
+      s.connectors.includes(gpu.connector)
+        ? `Documenta el conector ${gpu.connector} de tu gráfica`
+        : `No documenta el conector ${gpu.connector} de tu gráfica`);
+  if (type === 'case' && s.psuForm && psu?.form)
+    bump(s.psuForm === psu.form ? 'ok' : 'conflict',
+      s.psuForm === psu.form ? `Admite tu fuente ${psu.form}`
+        : `Pide fuente ${s.psuForm}, la tuya es ${psu.form}`);
   if (!reasons.length) bump('unknown', 'Sin datos suficientes para valorar el encaje');
   return { status: worst, reasons };
 }

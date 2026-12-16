@@ -1,0 +1,193 @@
+# Cabeceras de Cloudflare Pages (se aplican al desplegar public/).
+# La portada, la 404, price-data.js y las páginas estáticas se revalidan en cada visita.
+# El resto de recursos con versión en la URL (?v=...) se cachean un año como inmutables.
+# El sello * final cubre también la query de versión.
+# Al añadir un JS, CSS o imagen a public/, añade también su regla aquí.
+
+# Evita que Google indexe el espejo .pages.dev como duplicado de piezaclavepc.es.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/app.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/analytics.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/budget-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/builder-common.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/change-trial.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/cpu-gaming.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.png*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.ico*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/gaming-campaigns.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/gaming-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/gaming.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/logo-fondo.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/logo-wordmark.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/logo.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/manrope.woff2*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/og-piezaclave.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/personal-budget.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/piezas.webp*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/price-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/price-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-board-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-case-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-catalog-core.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-catalog.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-cooler-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-cpu-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-gpu-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-board-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-case-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-cooler-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-cpu-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-gpu-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-psu-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-ram-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-image-ssd-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-psu-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-ram-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-ssd-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/static.css*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/style.css*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/torre.webp*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/torre-tematica.svg*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

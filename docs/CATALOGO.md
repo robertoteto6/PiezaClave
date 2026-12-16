@@ -93,7 +93,7 @@ Al comparar dos o tres fichas del mismo tipo puedes copiar un enlace con sus ref
 ## Cómo incorporar una referencia
 
 1. Confirma la variante concreta en una fuente del fabricante y registra marca, modelo, referencia, URL HTTPS y una descripción original de sus especificaciones.
-2. Usa un ID estable en `public/real-catalog.js`; no reutilices un ID si cambian la versión o características físicas del modelo. Conserva mm, vatios y formatos normalizados.
+2. Usa un ID estable en `public/real-catalog-core.js` (la fachada `public/real-catalog.js` solo registra los bloques diferidos y reexporta); no reutilices un ID si cambian la versión o características físicas del modelo. Conserva mm, vatios y formatos normalizados.
 3. No rellenes con supuestos parámetros que no aparecen en la ficha. Si un dato no está verificado, no lo utilices para decidir compatibilidad. Verifica los límites bajo condiciones reales (ventilador frontal, orientación, radiador, etc.).
 4. Comprueba los dos montajes de referencia, añade una prueba para cualquier regla nueva y ejecuta `npm run check` y `npm run test:browser`.
 5. No añadas precios, disponibilidad ni comercios con estos datos. Una futura integración debe usar fuentes de comercio autorizadas y registrar precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».
@@ -124,3 +124,17 @@ Para las fechas de lanzamiento de las referencias originales se usaron las ficha
 | Noctua NH-U12S redux | NH-U12S redux | Anclaje AM4 y AM5 · 158 mm con ventilador | [Fabricante](https://www.noctua.at/en/products/nh-u12s-redux/specifications) |
 
 Fuentes complementarias: [cables Corsair RM-e 2025](https://www.corsair.com/es/es/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/), [límites de la fuente en Fractal Pop Air](https://support.fractal-design.com/support/solutions/articles/4000184330-pop-air-silent).
+
+### Capacidad de RAM en placas LGA1151
+
+Las fichas oficiales enlazadas en cada placa documentan cuatro ranuras DDR4. ASUS ROG STRIX Z270F GAMING, PRIME Z270-A, PRIME Z370-A, PRIME B365M-A, MSI Z370-A PRO y ASRock B365M Pro4 indican 64 GB en total. MSI Z390-A PRO y Gigabyte Z390 UD rev. 1.0 indican 128 GB. Se compara la capacidad total del kit con el límite de la placa solo si coincide la generación DDR. La ausencia de límite documentado no acredita el soporte del kit. La QVL, la BIOS y el controlador de memoria del procesador pueden imponer restricciones adicionales.
+
+### Conectividad y capacidad de placas y cajas
+
+Los datos de cada referencia proceden del apartado de especificaciones enlazado desde su ficha. En las 35 placas MSI se comprueban los conectores internos o la fila USB frontal, excluyendo los puertos traseros. En las cajas NZXT H5 y H7 Flow se utiliza la sección Front I/O Ports y en la Fractal North XL el USB-C de 20 Gbit/s. La Corsair 4000D Airflow negra solo indica USB 3.1 tipo C sin generación concreta. El aviso de velocidad compara máximos nominales, sin estimar el rendimiento del dispositivo. Un cero en frontUsbC indica ausencia confirmada, un campo omitido indica falta de datos y true confirma el puerto sin asignarle velocidad.
+
+- [B450 TOMAHAWK MAX](https://www.msi.com/Motherboard/B450-TOMAHAWK-MAX/Specification). La ranura M.2 comparte SATA5 y SATA6 con ambas interfaces.
+- [X370 GAMING PRO CARBON](https://www.msi.com/Motherboard/X370-GAMING-PRO-CARBON/Specification). Solo M2_2 afecta a SATA3 con M.2 SATA o a PCI_E6 con NVMe. M2_2 admite 2242, 2260 y 2280. M2_1 admite también 22110.
+- Tanto la B450 como la X370 anteriores requieren BIOS basada en ComboPI 1.0.0.3 o posterior para 128 GB según la nota de MSI en Memory.
+- [Z390-A PRO](https://www.msi.com/Motherboard/Z390-A-PRO/Specification). SATA2 se desactiva con M.2 SATA.
+- [B850 Steel Legend WiFi](https://www.asrock.com/mb/AMD/B850%20Steel%20Legend%20WiFi/index.asp). Cabecera USB 3.2 Gen2x2 Type-C frontal de 20 Gbit/s y hasta 256 GB de memoria según ASRock.

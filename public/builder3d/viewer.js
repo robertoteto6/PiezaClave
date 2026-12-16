@@ -53,8 +53,28 @@ export function createViewer(container, options = {}) {
   const prefs = {
     glass: true, labels: false, autoRotate: false, exploded: 0,
     measures: false, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard',
-    connectionPoints: false, panels: true, cinematic: false, ...(options.prefs ?? {}),
+    connectionPoints: false, panels: true, cinematic: false,
+    rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
+    fanProfile: 'equilibrado', fanFlow: false, backdrop: 'estudio',
+    lighting: 'neutra', ...(options.prefs ?? {}),
   };
+  // NS016: el motor también valida lo que recibe (defensa en profundidad;
+  // Studio ya normaliza, el laboratorio clásico puede pasar cualquier cosa).
+  if (!['rainbow', 'static', 'breathing'].includes(prefs.rgbMode)) prefs.rgbMode = 'rainbow';
+  if (!/^#[0-9a-fA-F]{6}$/.test(prefs.rgbColor ?? '')) prefs.rgbColor = '#7fdcff';
+  prefs.rgbBrightness = Number.isFinite(prefs.rgbBrightness)
+    ? Math.min(1, Math.max(0, prefs.rgbBrightness)) : 1;
+  prefs.exploded = Number.isFinite(prefs.exploded)
+    ? Math.min(1, Math.max(0, prefs.exploded)) : 0;
+  for (const k of ['glass', 'labels', 'autoRotate', 'measures', 'rgb',
+    'connectionPoints', 'panels', 'cinematic', 'fanFlow'])
+    prefs[k] = Boolean(prefs[k]);
+  if (!['silencioso', 'equilibrado', 'rendimiento', 'parado'].includes(prefs.fanProfile))
+    prefs.fanProfile = 'equilibrado';
+  if (!['estudio', 'oscuro', 'claro', 'azul'].includes(prefs.backdrop)) prefs.backdrop = 'estudio';
+  if (!['neutra', 'calida', 'fria', 'foto'].includes(prefs.lighting)) prefs.lighting = 'neutra';
+  prefs.rgbZones = Object.fromEntries(['case', 'gpu', 'ram', 'board', 'cooler']
+    .map(z => [z, prefs.rgbZones?.[z] !== false]));
 
   /* ---------- DOM propio del visor ---------- */
   container.replaceChildren();
@@ -429,7 +449,8 @@ export function createViewer(container, options = {}) {
       if (o.name === 'rotor') {
         o.userData.fanType = o.userData.fanType ?? 'standard';
         o.userData.spinSign ??= o.userData.fanType === 'reverse' ? 1 : -1;
-        o.userData.targetRadS = FAN_TARGET_RAD_S[type] ?? 14;
+        o.userData.targetRadS = (FAN_TARGET_RAD_S[type] ?? 14) *
+          ({ silencioso: .45, equilibrado: 1, rendimiento: 1.6, parado: 0 }[prefs.fanProfile] ?? 1);
         const key = o.userData.placementId ?? type + ':' + rotorIndex++;
         o.userData.rotorKey = key;
         const saved = rotorState.get(key);
@@ -441,13 +462,22 @@ export function createViewer(container, options = {}) {
         o.userData.currentRadS ??= 0;
         rotors.push(o);
       }
+      // NS016 zonas RGB: el material compartido se clona por tipo de
+      // pieza para poder apagar/encender cada zona sin afectar a otra.
+      if (o.material && !Array.isArray(o.material) && o.material.userData.rgb
+          && o.material.userData.rgbZone !== type) {
+        o.material = o.material.clone();
+        o.material.userData = { ...o.material.userData, rgb: true, rgbZone: type };
+      }
       const materials = Array.isArray(o.material) ? o.material : [o.material];
       for (const material of materials) if (material?.userData.rgb && !seenRgb.has(material)) { seenRgb.add(material); rgbMaterials.push(material); }
       });
     }
     // Reaplicar estado tras construir/sustituir piezas (incl. GLB): el
     // setRgb inicial corre antes de que existan materiales RGB.
-    if (!prefs.rgb) for (const material of rgbMaterials) restoreRgbOff(material);
+    for (const material of rgbMaterials)
+      if (!prefs.rgb || prefs.rgbZones[material.userData.rgbZone] === false)
+        restoreRgbOff(material);
   }
 
   function resize() {
@@ -571,6 +601,49 @@ export function createViewer(container, options = {}) {
   function setRgb(value) {
     prefs.rgb = value; syncToggle('rgb', value);
     if (!value) for (const material of rgbMaterials) restoreRgbOff(material);
+    dirty = true; notifyPrefs();
+  }
+  function setRgbStyle({ mode, color, brightness, zones } = {}) {
+    if (['rainbow', 'static', 'breathing'].includes(mode)) prefs.rgbMode = mode;
+    if (/^#[0-9a-fA-F]{6}$/.test(color ?? '')) prefs.rgbColor = color;
+    if (Number.isFinite(brightness))
+      prefs.rgbBrightness = Math.min(1, Math.max(0, brightness));
+    if (zones && typeof zones === 'object')
+      for (const z of Object.keys(prefs.rgbZones))
+        if (typeof zones[z] === 'boolean') prefs.rgbZones[z] = zones[z];
+    rgbModeSelect.value = prefs.rgbMode;
+    rgbColorInput.value = prefs.rgbColor;
+    rgbBrightnessInput.value = String(Math.round(prefs.rgbBrightness * 100));
+    refreshDynamics();
+    dirty = true; notifyPrefs();
+  }
+  function setFanProfile(value) {
+    prefs.fanProfile = ['silencioso', 'equilibrado', 'rendimiento', 'parado']
+      .includes(value) ? value : 'equilibrado';
+    refreshDynamics();
+    dirty = true; notifyPrefs();
+  }
+  function setBackdrop(value) {
+    prefs.backdrop = ['estudio', 'oscuro', 'claro', 'azul'].includes(value)
+      ? value : 'estudio';
+    const colors = { estudio: null, oscuro: 0x07090c, claro: 0xdfe5ea, azul: 0x0a1a2e };
+    scene.background = colors[prefs.backdrop] == null
+      ? null : new THREE.Color(colors[prefs.backdrop]);
+    stage.dataset.backdrop = prefs.backdrop;
+    dirty = true; notifyPrefs();
+  }
+  function setLighting(value) {
+    prefs.lighting = ['neutra', 'calida', 'fria', 'foto'].includes(value)
+      ? value : 'neutra';
+    const presets = {
+      neutra: { key: 0xf8f5f0, keyI: 1.85, fillI: .38, exposure: .98 },
+      calida: { key: 0xffd9a8, keyI: 1.9, fillI: .3, exposure: 1.0 },
+      fria: { key: 0xcfe4ff, keyI: 1.8, fillI: .45, exposure: .98 },
+      foto: { key: 0xffffff, keyI: 2.2, fillI: .55, exposure: 1.08 },
+    }[prefs.lighting];
+    key.color.setHex(presets.key); key.intensity = presets.keyI;
+    fill.intensity = softwareGL ? presets.fillI * 2.2 : presets.fillI;
+    if (!prefs.cinematic) renderer.toneMappingExposure = presets.exposure;
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
@@ -1388,6 +1461,7 @@ export function createViewer(container, options = {}) {
       const wave = prefs.rgbMode === 'breathing' && !reducedMotion
         ? .55 + .45 * Math.sin(now / 1400) : 1;
       for (const material of rgbMaterials) {
+        if (prefs.rgbZones[material.userData.rgbZone] === false) continue;
         if (prefs.rgbMode === 'static' || reducedMotion) material.color.set(prefs.rgbColor);
         else material.color.setHSL((now / 9000) % 1, .9, .62);
         material.color.multiplyScalar(Math.max(0, brightness * wave));
@@ -1476,6 +1550,7 @@ export function createViewer(container, options = {}) {
   // Preferencias iniciales sin notificar (ya vienen del llamador).
   setGlass(prefs.glass); setLabels(prefs.labels); setAutoRotate(prefs.autoRotate);
   setRgb(prefs.rgb); setExploded(prefs.exploded, false);
+  setBackdrop(prefs.backdrop); setLighting(prefs.lighting);
   explode = explodeTarget;
   if (prefs.measures) syncToggle('measures', true);
   syncToggle('connectionPoints', prefs.connectionPoints);
@@ -1488,7 +1563,8 @@ export function createViewer(container, options = {}) {
 
   return {
     setModel, select, setView, resetView, setGlass, setLabels, setMeasures,
-    setAutoRotate, setExploded, setRgb, setQuality, setCableMode, setConnectionPoints,
+    setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
+    setQuality, setCableMode, setConnectionPoints,
     setPanels, setCinematic, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
     getState: () => ({
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,

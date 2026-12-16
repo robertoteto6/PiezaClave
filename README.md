@@ -6,6 +6,8 @@
 
 La web se sirve desde `public/`. La portada utiliza `torre.webp` y la tipografía variable Manrope (licencia en `public/manrope-OFL.txt`). Las ocho ilustraciones de `piezas.webp` identifican categorías y son orientativas. La posición de cada una se define mediante `data-type` en la hoja de estilos. Al sustituir una imagen, conserva la cuadrícula de cuatro columnas y dos filas y revisa las tarjetas a 320, 375 y 1440 px.
 
+La verificación de Google Search Console se mantiene de forma centralizada por registro DNS `TXT` sobre la propiedad de dominio `piezaclavepc.es` (sin metaetiquetas `google-site-verification` en el HTML; los accesos de colaboradores se gestionan en **Search Console → Configuración → Usuarios y permisos**). Además, `public/_headers` envía `X-Robots-Tag: noindex` en `https://:project.pages.dev/*` para evitar que Google indexe el espejo de Cloudflare Pages como contenido duplicado.
+
 ## Probar
 
 - **Sin instalar nada:** descarga el archivo generado `dist/PiezaClave.html` y ábrelo en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
@@ -20,7 +22,7 @@ La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px
 
 ## Qué puedes hacer
 
-Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ejemplos** para probar una torre AM4, una AM5 o un PC compacto. Tras vaciar el montaje puedes recuperarlo hasta que cambies la selección o recargues la página. Guarda una copia si quieres conservarlo. Los borradores incompletos se pueden guardar, exportar y compartir.
+Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ejemplos** para probar un equipo gaming 1080p (AM4), 1440p (AM5), 4K (AM5) o compacto Mini-ITX. El ejemplo 4K carga sus piezas al pedirlo y puedes deshacer el cambio. Tras vaciar el montaje puedes recuperarlo hasta que cambies la selección o recargues la página. Guarda una copia si quieres conservarlo. Los borradores incompletos se pueden guardar, exportar y compartir.
 
 - Cambia cualquiera de las ocho categorías sin perder la selección. Busca por modelo o referencia exacta; filtra por especificaciones documentadas y compara hasta tres piezas del mismo tipo.
 - Revisa qué conflictos introduce una pieza antes de elegirla. Los avisos enlazan a las piezas y fichas oficiales implicadas y separan los conflictos de los datos todavía por comprobar.
@@ -37,17 +39,17 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 
 ## Flujo de trabajo
 
-1. Cambia la interfaz en `public/` o las reglas en `public/real-catalog.js` y añade una prueba si cambia el comportamiento.
+1. Cambia la interfaz en `public/` o las reglas en `public/real-catalog-core.js` (con `public/real-catalog.js` como fachada que registra los bloques diferidos) y añade una prueba si cambia el comportamiento.
 2. Ejecuta `npm run check`. Valida sintaxis, reglas, arranque HTTP, interacción en DOM y el HTML sin servidor.
 3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un ejemplo, fuerza una incompatibilidad y comprueba el estado sin precios.
 4. Para una versión, actualiza el paquete y el archivo de bloqueo con `npm version X.Y.0 --no-git-tag-version --ignore-scripts`. Ejecuta `npm run release:assets` para sincronizar las URL de los recursos web, y actualiza el changelog y la prueba de versión.
 5. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.
 
-[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
+[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [GTM, Consent Mode y eventos](docs/GTM.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
 
-## Directorio de fichas
+## Páginas de fichas y categorías
 
-Las rutas de `/componentes/` se generan desde `public/featured-parts.js` y los datos del catálogo. Para publicar otra referencia, añade su ID a la selección y ejecuta `npm run fichas`. Incluye los HTML generados y el sitemap en el mismo cambio. Conserva los ID publicados para que los enlaces sigan funcionando. La comprobación `npm run check` detecta cambios pendientes de regenerar. El servidor local admite las mismas URL sin extensión que Cloudflare Pages.
+`scripts/generate-static.mjs` genera en el build las páginas de categoría (`/procesadores/`, `/tarjetas-graficas/`, etc.), una ficha por modelo del catálogo (`/<categoría>/<id>/`) y el sitemap. Esas carpetas están en `.gitignore`: para generarlas en local ejecuta `node scripts/generate-static.mjs`. Las rutas heredadas `/componentes/<id>` y `/componentes/<id>/` de las fichas destacadas antiguas se redirigen con un 301 desde `legacyFeaturedIds` en `scripts/generate-static.mjs`; conserva esos ID para no romper enlaces. `npm run check` valida el contenido generado y las redirecciones. El servidor local sirve esas URL sin extensión cuando las páginas están generadas.
 
 ## Mi presupuesto
 

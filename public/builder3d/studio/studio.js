@@ -14,7 +14,9 @@ import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
 import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
   saveLocal, loadLocal, clearancesFor, listBuilds, saveNamedBuild,
   loadNamedBuild, duplicateBuild, renameBuild, deleteBuild,
-  exportBuildJson, importBuildJson, completeness } from './state.js';
+  exportBuildJson, importBuildJson, completeness, STUDIO_LIBRARY_LIMIT,
+  listAestheticPresets, saveAestheticPreset, loadAestheticPreset,
+  deleteAestheticPreset } from './state.js';
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -259,7 +261,12 @@ export function mountStudio(root, options = {}) {
           const loaded = loadNamedBuild(localStorage, build.id, catalog);
           if (loaded) { store.restore(loaded); announce('Montaje «' + build.name + '» cargado'); sync({ model: true }); }
         }),
-        mk('Duplicar', 'duplicate-build', () => { duplicateBuild(localStorage, build.id); renderLibrary(); }),
+        mk('Duplicar', 'duplicate-build', () => {
+          announce(duplicateBuild(localStorage, build.id)
+            ? 'Montaje duplicado'
+            : 'Biblioteca llena (' + STUDIO_LIBRARY_LIMIT + '): borra uno para duplicar');
+          renderLibrary();
+        }),
         mk('Renombrar', 'rename-build', () => {
           if (buildName.value.trim()) { renameBuild(localStorage, build.id, buildName.value); buildName.value = ''; renderLibrary(); }
           else announce('Escribe el nombre nuevo en el campo y pulsa Renombrar');
@@ -272,7 +279,8 @@ export function mountStudio(root, options = {}) {
   saveNamedBtn.dataset.action = 'save-named';
   saveNamedBtn.addEventListener('click', () => {
     const entry = saveNamedBuild(localStorage, buildName.value, store.get());
-    announce(entry ? 'Montaje «' + entry.name + '» guardado' : 'No se pudo guardar');
+    announce(entry ? 'Montaje «' + entry.name + '» guardado'
+      : 'Biblioteca llena (' + STUDIO_LIBRARY_LIMIT + ' montajes): borra uno antes de guardar otro; no se ha borrado ninguno');
     buildName.value = ''; renderLibrary();
   });
   const exportBtn2 = button('studio-btn studio-btn-ghost', 'Exportar JSON');
@@ -294,8 +302,7 @@ export function mountStudio(root, options = {}) {
   const clearBtn = button('studio-btn studio-btn-ghost', 'Vaciar montaje');
   clearBtn.dataset.action = 'clear-build';
   clearBtn.addEventListener('click', () => {
-    for (const c of catalog.listCategories())
-      if (c.id !== 'fans') store.setPart(c.id, '-');
+    store.clearParts();
     announce('Montaje vaciado (puedes deshacer)'); sync({ model: true });
   });
   const libraryActions = el('div', 'studio-library-actions');
@@ -501,6 +508,112 @@ export function mountStudio(root, options = {}) {
     [['auto', 'Automática'], ['ultra', 'Ultra'], ['alta', 'Alta'],
      ['media', 'Media'], ['baja', 'Baja']],
     v => viewer?.setQuality(v));
+  // NS016 P2 · Zonas RGB, color/brillo, ventiladores, fondo e
+  // iluminación fotográfica. Todo orientativo visual: el flujo de
+  // aire indicado no es una simulación térmica.
+  const zoneRow = el('div', 'studio-zones');
+  zoneRow.setAttribute('role', 'group');
+  zoneRow.setAttribute('aria-label', 'Zonas de iluminación');
+  for (const [zone, label] of [['case', 'Caja'], ['gpu', 'Gráfica'],
+      ['ram', 'Memoria'], ['board', 'Placa'], ['cooler', 'Refrigeración']]) {
+    const chip = button('studio-chip', label);
+    chip.dataset.zone = zone;
+    chip.addEventListener('click', () => {
+      const zones = { ...store.get().prefs.rgbZones };
+      zones[zone] = !zones[zone];
+      store.setPrefs({ rgbZones: zones });
+      applyPrefs(); sync({ model: false });
+    });
+    zoneRow.append(chip);
+  }
+  panels.estetica.append(el('h3', '', 'Zonas de luz'), zoneRow);
+  const colorRow = el('label', 'studio-select-row', 'Color de luz');
+  const colorInput = el('input'); colorInput.type = 'color';
+  colorInput.dataset.pref = 'rgbColor';
+  colorInput.setAttribute('aria-label', 'Color de luz estático');
+  colorInput.addEventListener('input', () => {
+    store.setPrefs({ rgbColor: colorInput.value, rgbMode: 'static' });
+    applyPrefs(); sync({ model: false });
+  });
+  colorRow.append(colorInput);
+  const brightRow = el('label', 'studio-select-row', 'Brillo de luz');
+  const brightInput = el('input'); brightInput.type = 'range';
+  brightInput.min = '0'; brightInput.max = '100';
+  brightInput.setAttribute('aria-label', 'Brillo de luz');
+  brightInput.addEventListener('input', () => {
+    store.setPrefs({ rgbBrightness: Number(brightInput.value) / 100 });
+    applyPrefs();
+  });
+  brightRow.append(brightInput);
+  panels.estetica.append(colorRow, brightRow);
+  selectRow(panels.estetica, 'Giro de ventiladores', 'fanProfile',
+    [['silencioso', 'Silencioso'], ['equilibrado', 'Equilibrado'],
+     ['rendimiento', 'Rendimiento'], ['parado', 'Parados']],
+    v => viewer?.setFanProfile(v));
+  toggleRow(panels.estetica, 'Mostrar flujo de aire orientativo', 'fanFlow',
+    () => renderFanFlow());
+  const fanFlowList = el('ul', 'studio-fit');
+  fanFlowList.dataset.role = 'fan-flow';
+  panels.estetica.append(fanFlowList);
+  function renderFanFlow() {
+    fanFlowList.replaceChildren();
+    if (!store.get().prefs.fanFlow || !viewer) return;
+    const fans = viewer.getState().fans ?? [];
+    const flowOf = id => /front|frontal/.test(id) ? 'entrada de aire'
+      : /rear|traser|top|superior/.test(id) ? 'salida de aire'
+      : /gpu/.test(id) ? 'hacia el disipador de la gráfica'
+      : /cooler|cpu|radiator/.test(id) ? 'a través del disipador/radiador'
+      : 'flujo según emplazamiento';
+    if (!fans.length)
+      fanFlowList.append(el('li', '', 'Sin ventiladores en el montaje actual.'));
+    for (const fan of fans.slice(0, 12))
+      fanFlowList.append(el('li', '',
+        fan.placementId + ': ' + flowOf(String(fan.placementId))));
+    fanFlowList.append(el('li', '',
+      'Orientativo visual, no es una simulación térmica ni de caudal.'));
+  }
+  selectRow(panels.estetica, 'Fondo', 'backdrop',
+    [['estudio', 'Estudio'], ['oscuro', 'Oscuro'], ['claro', 'Claro'],
+     ['azul', 'Azul profundo']], v => viewer?.setBackdrop(v));
+  selectRow(panels.estetica, 'Iluminación', 'lighting',
+    [['neutra', 'Neutra'], ['calida', 'Cálida'], ['fria', 'Fría'],
+     ['foto', 'Foto de producto']], v => viewer?.setLighting(v));
+  // Presets estéticos guardables.
+  const presetName = el('input', 'studio-search');
+  presetName.type = 'text'; presetName.maxLength = 60;
+  presetName.placeholder = 'Nombre del preset estético…';
+  presetName.setAttribute('aria-label', 'Nombre del preset estético');
+  const presetList = el('div', 'studio-library-list');
+  function renderPresets() {
+    presetList.replaceChildren();
+    for (const preset of listAestheticPresets(localStorage)) {
+      const row = el('div', 'studio-library-row');
+      row.append(el('span', 'studio-library-name', preset.name));
+      const apply = button('studio-btn studio-btn-small', 'Aplicar');
+      apply.dataset.action = 'apply-preset';
+      apply.addEventListener('click', () => {
+        const prefs = loadAestheticPreset(localStorage, preset.id);
+        if (prefs) { store.setPrefs(prefs); applyPrefs(); sync({ model: false }); }
+      });
+      const del = button('studio-btn studio-btn-small', 'Borrar');
+      del.dataset.action = 'delete-preset';
+      del.addEventListener('click', () => {
+        deleteAestheticPreset(localStorage, preset.id); renderPresets();
+      });
+      row.append(apply, del);
+      presetList.append(row);
+    }
+  }
+  const savePresetBtn = button('studio-btn', 'Guardar preset estético');
+  savePresetBtn.dataset.action = 'save-preset';
+  savePresetBtn.addEventListener('click', () => {
+    const entry = saveAestheticPreset(localStorage, presetName.value, store.get().prefs);
+    announce(entry ? 'Preset «' + entry.name + '» guardado'
+      : 'Límite de presets alcanzado; no se ha borrado ninguno');
+    presetName.value = ''; renderPresets();
+  });
+  panels.estetica.append(el('h3', '', 'Presets estéticos'), presetName,
+    savePresetBtn, presetList);
   panels.estetica.append(el('p', 'studio-note',
     'El perfil de ventiladores se elige en Montaje; aquí decides luz, cristal y acabado.'));
 
@@ -613,15 +726,27 @@ export function mountStudio(root, options = {}) {
   }
   function applyPrefs() {
     if (!viewer) return;
-    const { prefs, selection } = store.get();
+    const { prefs } = store.get();
     viewer.setGlass(prefs.glass);
     viewer.setLabels(prefs.labels);
     viewer.setMeasures(prefs.measures);
     viewer.setCableMode(prefs.cableMode);
     viewer.setQuality(prefs.quality);
-    const fansRgb = selection.fans === 'ventiladores-rgb';
-    viewer.setRgb(prefs.rgb || fansRgb);
-    if (prefs.autoRotate) viewer.setAutoRotate(true);
+    // NS016 P1: RGB apagado prevalece. Elegir ventiladores con luz
+    // ya no enciende la iluminación contra la preferencia del usuario.
+    viewer.setRgbStyle({ mode: prefs.rgbMode, color: prefs.rgbColor,
+      brightness: prefs.rgbBrightness, zones: prefs.rgbZones });
+    viewer.setRgb(prefs.rgb);
+    viewer.setAutoRotate(prefs.autoRotate);
+    viewer.setConnectionPoints(prefs.connectionPoints);
+    viewer.setPanels(!prefs.panelsOff);
+    viewer.setCinematic(prefs.cinematic);
+    if (prefs.cinematic) viewer.setAutoRotate(true);
+    viewer.setExploded(prefs.exploded, false);
+    viewer.setFanProfile(prefs.fanProfile);
+    viewer.setBackdrop(prefs.backdrop);
+    viewer.setLighting(prefs.lighting);
+    renderFanFlow();
   }
   function modelFor(state) {
     return selectionToModel(state.selection,
@@ -658,6 +783,23 @@ export function mountStudio(root, options = {}) {
       if (input.type === 'checkbox') input.checked = Boolean(value);
       else if (value != null) input.value = value;
     }
+    explodeInput.value = String(Math.round(state.prefs.exploded * 100));
+    brightInput.value = String(Math.round(state.prefs.rgbBrightness * 100));
+    for (const chip of zoneRow.querySelectorAll('[data-zone]')) {
+      const on = state.prefs.rgbZones[chip.dataset.zone] !== false;
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', String(on));
+    }
+    // Restaurar/deshacer puede cambiar el espacio guardado: pestañas y
+    // panel visible siguen a las preferencias, sin abrir la hoja móvil.
+    for (const [key, tab] of Object.entries(tabButtons)) {
+      tab.setAttribute('aria-selected', String(key === state.prefs.workspace));
+      tab.classList.toggle('active', key === state.prefs.workspace);
+    }
+    if (picker.hidden)
+      for (const [key, panel] of Object.entries(panels))
+        panel.hidden = key !== state.prefs.workspace;
+    renderPresets();
     const issues = fitIssues(state);
     fitWarning.hidden = !issues.length;
     fitWarning.textContent = issues.length
