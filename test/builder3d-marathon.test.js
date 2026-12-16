@@ -106,3 +106,18 @@ test('resaltado de selección restaura materiales compartidos y en array una sol
   assert.match(viewer, /if \(!material\?\.emissive \|\| seen\.has\(material\)\) continue;/);
   assert.doesNotMatch(viewer, /oldEmissive/);
 });
+
+test('muestra PCM-017: obstáculo del conector GPU sigue el ancla GLB renderizada', () => {
+  // Con pro_triple316 la ruta se asentaba en el puerto real del GLB
+  // pero el obstáculo gpu-connector-0 seguía en la posición
+  // procedural: la ruta colisionaba con una caja fantasma y el cable
+  // GPU se omitía (17 rutas/1 omitida -> 17/0 tras el arreglo).
+  const adapter = readFileSync(new URL('../public/builder3d/adapter.js', import.meta.url), 'utf8');
+  assert.match(adapter, /gpuPowerPorts\(P\.gpu, L, renderedPorts\?\.gpu\)/);
+  assert.match(adapter, /fanObstacleBoxes\(model, L, renderedPorts\)/);
+  assert.match(adapter, /cableObstacles\(model, L, renderedPorts\)/);
+  const index = readFileSync(new URL('../public/builder3d/index.html', import.meta.url), 'utf8');
+  assert.match(index, /value="muestra017"/);
+  assert.match(index, /triple316-pro-glb/);
+  assert.match(index, /ejemplo-ram-pro017-glb/);
+});

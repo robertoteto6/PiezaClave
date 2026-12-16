@@ -529,3 +529,47 @@ sin ejecutar en esta auditoría:
   RTX 5070/Iris Xe/M5/iPhone y revisión visual Gabriel/Roberto.
   Sin main/merge/producción/force/gastos; solo archivos del visor
   aislado, sin tocar compartidos con Roberto ni el repo de Codex.
+
+### Muestra PCM-017 y diagnóstico Cloudflare 16/12 13:10 CET
+
+- HEAD remoto verificado `303b4b4`: 14 GLB PCM-017 originales
+  (Axis, Prism, triple316, DIMM, torre, ATX, conector GPU16;
+  LOD0+LOD1) descargados de GitHub y cotejados: SHA-256 y tamaño
+  exactos contra el registro en los 14. Web 56/190, quedan 134;
+  no regenerados ni sobrescritos.
+- Cloudflare Pages: la preview sirve build anterior a `8057790`
+  (viewer.js 79.798 B frente a 80.991 B en repo; incluye NS012
+  api/rights) y los 14 GLB nuevos responden 404. Es decir, los
+  despliegues de la rama dejaron de aterrizar tras `409fcd0` o
+  están en cola/fallo de build; sin acceso al panel no se puede
+  distinguir cola de error de build. Acción para Gabriel/Roberto:
+  Cloudflare Pages → piezaclave → Deployments, rama
+  preview/pc-builder-3d, revisar estado/log de los despliegues de
+  `8057790` y `303b4b4`. Sin tocar main, billing ni contratar nada.
+- Validación con servidor independiente (`dev-server.mjs`, NS012)
+  y Chromium/SwiftShader: nueva muestra D `?preset=muestra017`
+  (GPU triple316 + DIMM + torre + ATX PCM-017, caja Air, fuente/SSD
+  GLB). Alta LOD0: gpu/board/ram/cooler `rendered=glb` sin
+  fallback; baja LOD1: mismos activos `__lod1`. Cableado 17 rutas,
+  0 omitidas tras corregir el obstáculo del conector GPU para que
+  siga el ancla GLB renderizada (antes colisionaba con la caja
+  procedural fantasma y omitía gpu-power). Ficha RAM de muestra
+  corregida a 40 mm (altura real del DIMM; con 44 el adaptador lo
+  rechazaba honestamente).
+- Axis/Prism: selección y encaje verificados en emplazamiento de
+  radiador 120×120×25 (Axis sin RGB, Prism con RGB, materiales
+  mat_led_center/vane presentes). En la caja Air los emplazamientos
+  frontales miden 118,64 mm y el trasero 116,48 mm: el marco de
+  120 mm no cabe y no se fuerza; caen a fan_120/procedural con
+  diagnóstico. Conector GPU16: anclas gpu16/exit y eje +Z/-Z en el
+  GLB; terminal asentado en el puerto real de la triple316.
+- Capturas reales (SwiftShader, no hardware físico):
+  `~/workspace/piezaclave-3d/muestra-017/capturas/muestra017-alta.png`,
+  `muestra017-baja.png`, `muestra017-rgb.png`.
+- Tests locales 32/32 (marathon+rights+touch, con regresión nueva
+  de la muestra); integración no ejecutable en snapshot parcial.
+  Aislamiento NS012 y puerta de derechos NS011 intactos; solo
+  archivos del visor. Asociación PCBox/Beep/MediaMarkt/Amazon
+  preparada en COMMERCIAL-MAPPING sin equivalencias ni permisos
+  inventados. Pendiente: despliegue Cloudflare, 134 GLB, benchmark
+  físico y revisión Gabriel/Roberto.

@@ -37,3 +37,17 @@ precio y alternativas y enlace afiliado: datos del catálogo vía
 INTEGRATION-CONTRACT, nunca del motor gráfico. Distinción visual
 discreta: «modelo ilustrativo» vs «modelo oficial» (fidelity), sin
 jerga GLB/LOD en modo comercial.
+
+## Preparación por tienda (16/12, sin equivalencias inventadas)
+
+PCBox, Beep, MediaMarkt y Amazon se tratan como fuentes de oferta
+afiliada, nunca como licencia de PI ni como evidencia de identidad
+geométrica. Asociación futura por referencia, solo con: MPN y
+variante exactos del catálogo, GTIN si existe, dimensiones de ficha
+del fabricante, activo con envolvente/anclajes compatibles y entrada
+en RIGHTS-REGISTRY autorizada para el uso previsto. Sin esos datos la
+referencia queda `pendiente` y se representa con geometría genérica
+ilustrativa o sin modelo; ningún parecido de nombre asigna activo.
+MediaMarkt se incorpora al mismo contrato que PCBox/Beep/Amazon
+(precio/enlace vía INTEGRATION-CONTRACT) sin asumir programa de
+afiliación ni permisos de imagen propios.

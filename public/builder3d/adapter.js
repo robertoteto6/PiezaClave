@@ -931,7 +931,7 @@ export function gpuTerminalSeat(port) {
 // Cajas obstáculo (mm) contra las que ningún ventilador ajeno debe
 // intersectar: gráfica con backplate y conectores, módulos RAM, PCB y
 // bloque E/S de la placa, cristal, tapa, frontal, trasera y cubrefuente.
-export function fanObstacleBoxes(model, L) {
+export function fanObstacleBoxes(model, L, renderedPorts = null) {
   const P = model.parts;
   const { widthMm: W, heightMm: H, depthMm: D } = L.shell;
   const box = (id, owner, minMm, maxMm) => ({ id, owner, minMm, maxMm });
@@ -953,12 +953,16 @@ export function fanObstacleBoxes(model, L) {
     boxes.push(box('gpu-body', 'gpu',
       [cx - height / 2 - 5, L.gpuSlotYMm - thick - 20, L.rearZMmm + 12],
       [L.boardFaceXMm - 14, L.gpuSlotYMm + 7, L.rearZMmm + 18 + len]));
-    gpuPowerPorts(P.gpu, L).forEach((conn, i) => {
+    // Obstáculo del conector en su puerto real: si el GLB renderizado
+    // aporta ancla, la caja sigue esa ancla (no la procedural), o la
+    // ruta asentada en el socket colisiona con una caja fantasma.
+    gpuPowerPorts(P.gpu, L, renderedPorts?.gpu).forEach((conn, i) => {
       const wMm = conn.widthMm;
       const z = conn.centerMm[2];
+      const top = conn.socketTopMm ?? L.gpuSlotYMm + 21;
       boxes.push(box('gpu-connector-' + i, 'gpu',
-        [conn.centerMm[0] - 14, L.gpuSlotYMm + 5, z - wMm / 2],
-        [conn.centerMm[0] + 14, L.gpuSlotYMm + 21, z + wMm / 2]));
+        [conn.centerMm[0] - 14, top - 16, z - wMm / 2],
+        [conn.centerMm[0] + 14, top, z + wMm / 2]));
     });
   }
   if (P.ram) {
@@ -1954,9 +1958,9 @@ export function segmentContact(a, b, radius, box) {
   return [lo, hi];
 }
 
-export function cableObstacles(model, L) {
+export function cableObstacles(model, L, renderedPorts = null) {
   const P = model.parts, { widthMm: W, heightMm: H, depthMm: D } = L.shell;
-  const solids = fanObstacleBoxes(model, L).filter(b => b.id !== 'psu-shroud' && (P.case || b.owner !== 'case'));
+  const solids = fanObstacleBoxes(model, L, renderedPorts).filter(b => b.id !== 'psu-shroud' && (P.case || b.owner !== 'case'));
   const box = (id, center, size) => solids.push({ id,
     minMm: center.map((v, i) => v - size[i] / 2), maxMm: center.map((v, i) => v + size[i] / 2) });
   if (P.case) {
@@ -2123,7 +2127,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
   const incompatibilities = validateBuildDimensions(model, L).issues;
   const blockedBy = groupId => incompatibilities.find(issue =>
     issue.routes.some(prefix => prefix === '*' || groupId.startsWith(prefix)));
-  const solids = cableObstacles(model, L);
+  const solids = cableObstacles(model, L, renderedPorts);
   const routes = [], omitted = [], groups = new Map();
   for (const route of cableCandidates(model, L, mode, { renderedPorts })) {
     const group = route.id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
@@ -2176,7 +2180,7 @@ export function validateCableRoutes(model, L, routesOrOptions = {}) {
   const issues = [];
   // Mismos sólidos que dibuja el visor y que usa cableConflict:
   // bandeja con pasacables, cubrefuente (si existe), fuente, torre.
-  const obstacles = cableObstacles(model, L).filter(b => !b.id.startsWith('fan:'));
+  const obstacles = cableObstacles(model, L, routesOrOptions?.renderedPorts ?? null).filter(b => !b.id.startsWith('fan:'));
   const fans = fanPlacements(model, L);
   const slots = shroudSlots(model, L);
   const bundleOf = id => id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
