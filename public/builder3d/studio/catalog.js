@@ -107,23 +107,81 @@ const SAMPLES = [
     { forms: ['ATX', 'mATX', 'Mini-ITX'], psuForm: 'ATX', maxGpu: 380, maxCooler: 170, maxPsu: 170, driveBays35: 0, driveBays25: 2, radiatorMounts: { front: [240, 360], top: [240, 360], rear: [120] }, enclosureDims: { widthMm: 230, heightMm: 470, depthMm: 465 } },
     '230×470×465 mm · gráfica hasta 380 mm', ['torre', 'rejilla', 'detallada']),
   part('ejemplo-torre', 'cooler', 'Disipador de torre · 158 mm',
-    { sockets: ['AM5'], height: 158 }, 'Aire · 158 mm de alto', ['aire', 'torre']),
+    { sockets: ['AM5'], height: 158, coolingType: 'aire' }, 'Aire · 158 mm de alto', ['aire', 'torre']),
   part('ejemplo-aio240', 'cooler', 'Refrigeración líquida 240 mm',
-    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
     'Líquida · radiador 240 mm', ['liquida', '240']),
   part('ejemplo-aio360', 'cooler', 'Refrigeración líquida 360 mm blanca',
-    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
     'Líquida · radiador 360 mm · blanca', ['liquida', '360', 'blanca']),
   part('ejemplo-torre-pro-glb', 'cooler', 'Disipador de torre detallado · 158 mm',
-    { sockets: ['AM5'], height: 158 }, 'Aire · 158 mm de alto', ['aire', 'torre', 'detallada']),
+    { sockets: ['AM5'], height: 158, coolingType: 'aire' }, 'Aire · 158 mm de alto', ['aire', 'torre', 'detallada']),
   part('ejemplo-torre-glb', 'cooler', 'Disipador de torre · 158 mm (detallado)',
-    { sockets: ['AM5'], height: 158 }, 'Aire · 158 mm de alto', ['aire', 'torre', 'detallada']),
+    { sockets: ['AM5'], height: 158, coolingType: 'aire' }, 'Aire · 158 mm de alto', ['aire', 'torre', 'detallada']),
   part('ejemplo-aio240-glb', 'cooler', 'Refrigeración líquida 240 mm detallada',
-    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
     'Líquida · radiador 240 mm', ['liquida', '240', 'detallada']),
   part('ejemplo-aio360-glb', 'cooler', 'Refrigeración líquida 360 mm detallada',
-    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25 },
+    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
     'Líquida · radiador 360 mm', ['liquida', '360', 'detallada']),
+
+  // NS017 · Piezas registradas en el motor que Studio no exponía
+  // (auditoría registro↔catálogo): CPU por socket, placa ITX/mATX,
+  // fuente SFX, perfil bajo, GPU 228/304 y perfiles RAM. Datos solo
+  // los que el propio nombre/registro documenta; el resto, sin datos.
+  part('ejemplo-cpu-am4-glb', 'cpu', 'Procesador AM4 detallado',
+    { socket: 'AM4' }, 'AM4 · modelo detallado de ejemplo', ['am4', 'detallada']),
+  part('ejemplo-cpu-am5-glb', 'cpu', 'Procesador AM5 detallado',
+    { socket: 'AM5' }, 'AM5 · modelo detallado de ejemplo', ['am5', 'detallada']),
+  part('ejemplo-cpu-lga1700-glb', 'cpu', 'Procesador LGA1700 detallado',
+    { socket: 'LGA1700' }, 'LGA1700 · modelo detallado de ejemplo', ['lga1700', 'detallada']),
+  part('ejemplo-placa-itx-glb', 'board', 'Placa Mini-ITX detallada',
+    { form: 'Mini-ITX' }, 'Mini-ITX · modelo detallado de ejemplo', ['itx', 'detallada']),
+  part('ejemplo-placa-matx-glb', 'board', 'Placa mATX detallada',
+    { form: 'mATX' }, 'mATX · modelo detallado de ejemplo', ['matx', 'detallada']),
+  part('ejemplo-fuente-sfx-glb', 'psu', 'Fuente SFX detallada',
+    { form: 'SFX' }, 'SFX · modelo detallado de ejemplo', ['sfx', 'detallada']),
+  part('ejemplo-bajo-glb', 'cooler', 'Disipador de perfil bajo detallado',
+    { coolingType: 'aire' }, 'Aire · perfil bajo · modelo detallado de ejemplo',
+    ['aire', 'perfil-bajo', 'detallada']),
+  part('ejemplo-gpu-228-glb', 'gpu', 'Gráfica doble ventilador detallada · 228 mm',
+    { length: 228 }, '228 mm · doble ventilador', ['compacta', 'doble', 'detallada']),
+  part('ejemplo-gpu-304-glb', 'gpu', 'Gráfica triple detallada · 304 mm',
+    { length: 304 }, '304 mm · triple ventilador', ['triple', 'detallada']),
+  part('ejemplo-gpu-249-pro-glb', 'gpu', 'Gráfica doble ventilador pro · 249 mm',
+    { length: 249, height: 126, thickness: 50.6, connector: '16-pin' },
+    '249 mm · doble ventilador · conector 16 pines', ['compacta', 'doble', 'detallada']),
+  part('ejemplo-gpu-330-pro-glb', 'gpu', 'Gráfica triple pro · 330 mm',
+    { length: 330, height: 140, thickness: 62, connector: '2x8-pin' },
+    '330 mm · triple ventilador', ['triple', 'detallada']),
+  // NS017 · AIO pro: bomba y radiador registrados (pro_pump/pro_rad*)
+  // que el catálogo no exponía; ahora seleccionables como AIO.
+  part('ejemplo-aio240-pro-glb', 'cooler', 'Refrigeración líquida pro · 240 mm',
+    { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120,
+      radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
+    'Líquida AIO · radiador 240 mm · bomba detallada', ['liquida', '240', 'detallada']),
+  part('ejemplo-aio360-pro-glb', 'cooler', 'Refrigeración líquida pro · 360 mm',
+    { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120,
+      radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
+    'Líquida AIO · radiador 360 mm · bomba detallada', ['liquida', '360', 'detallada']),
+  part('ejemplo-ram-lpx-glb', 'ram', 'Memoria DDR5 perfil bajo detallada',
+    {}, 'DDR5 · perfil perfil bajo · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-v5-glb', 'ram', 'Memoria DDR5 V5 detallada',
+    {}, 'DDR5 · perfil V5 · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-vrgb-glb', 'ram', 'Memoria DDR5 con luz detallada',
+    {}, 'DDR5 · perfil con luz · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-pro-glb', 'ram', 'Memoria DDR5 pro detallada',
+    {}, 'DDR5 · perfil pro · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-titanium-glb', 'ram', 'Memoria DDR5 Titanium detallada',
+    {}, 'DDR5 · perfil Titanium · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-platinum-glb', 'ram', 'Memoria DDR5 Platinum detallada',
+    {}, 'DDR5 · perfil Platinum · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-beast-glb', 'ram', 'Memoria DDR5 Beast detallada',
+    {}, 'DDR5 · perfil Beast · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-flare-glb', 'ram', 'Memoria DDR5 Flare detallada',
+    {}, 'DDR5 · perfil Flare · modelo detallado de ejemplo', ['ddr5', 'detallada']),
+  part('ejemplo-ram-z5-glb', 'ram', 'Memoria DDR5 Z5 detallada',
+    {}, 'DDR5 · perfil Z5 · modelo detallado de ejemplo', ['ddr5', 'detallada']),
   // Ventiladores: perfil visual del conjunto (el motor elige el modelo
   // de ventilador que encaja en cada emplazamiento; no se fuerza un
   // marco que no cabe ni se inventa compatibilidad comercial).
@@ -361,3 +419,22 @@ export function assessCandidate(selection, catalog, type, id) {
   if (!reasons.length) bump('unknown', 'Sin datos suficientes para valorar el encaje');
   return { status: worst, reasons };
 }
+
+// NS017 · Refrigeración en tres subcategorías. La personalizada es
+// arquitectura de recepción para PCM-022 (Codex): ranuras modulares
+// sin geometrías propias aquí; ningún modelo se duplica en Studio.
+export const COOLING_SUBCATEGORIES = Object.freeze([
+  { id: 'aire', label: 'Aire' },
+  { id: 'aio', label: 'Líquida AIO' },
+  { id: 'personalizada', label: 'Líquida personalizada' },
+]);
+export const CUSTOM_LOOP_SLOTS = Object.freeze([
+  { id: 'deposito', label: 'Depósito', accepts: ['deposito-cilindrico', 'deposito-plano'] },
+  { id: 'bomba', label: 'Bomba', accepts: ['bomba'] },
+  { id: 'radiador', label: 'Radiador', accepts: ['radiador'] },
+  { id: 'bloque-cpu', label: 'Bloque CPU', accepts: ['bloque-cpu'] },
+  { id: 'bloque-gpu', label: 'Bloque GPU', accepts: ['bloque-gpu'] },
+  { id: 'tubos', label: 'Tubos y racores', accepts: ['tubo-rigido', 'tubo-flexible'] },
+]);
+export const coolingTypeOf = part =>
+  part?.spec?.coolingType ?? (part?.spec?.radiatorClass ? 'aio' : 'aire');

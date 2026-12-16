@@ -1028,7 +1028,9 @@ export function cableChannelZ(model, L) {
   const boardW = model.parts.board?.dims.widthMm ?? 244;
   const gpu = model.parts.gpu;
   const gpuEndZ = gpu ? L.rearZMmm + 18 + (gpu.dims.lengthMm ?? 260) : -Infinity;
-  return Math.min(Math.max(L.boardRearZMmm + boardW + 24, gpuEndZ + 30), L.frontZMmm - 52);
+  // NS017: mínimo borde+58 para que el arco ATX tenga radio real
+  // también con GPU corta (con +24 el codo quedaba en ~17 mm).
+  return Math.min(Math.max(L.boardRearZMmm + boardW + 58, gpuEndZ + 30), L.frontZMmm - 52);
 }
 export function cableGrommets(model, L) {
   // Nano (SFX frontal) no cruza la bandeja: sin pasacables inventados
@@ -1155,8 +1157,8 @@ function filletWaypoints(waypoints, radiusMm, clearanceMm) {
     const deflection = deflectionAt(i);
     if (deflection < .12) continue;
     let trim = Math.min(R * Math.tan(deflection / 2), R * 1.8,
-      segLen(i - 1) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .62),
-      segLen(i) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .62));
+      segLen(i - 1) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .82),
+      segLen(i) * (radiusMm >= 35 ? .66 : radiusMm >= 18 ? .66 : .82));
     if (arcPos[i] > clearanceMm) trim = Math.min(trim, arcPos[i] - clearanceMm + R * .4);
     if (total - arcPos[i] > clearanceMm)
       trim = Math.min(trim, total - arcPos[i] - clearanceMm + R * .4);
@@ -1347,10 +1349,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
               : [wp([channelX + dx, Math.max(grommets[0]?.yMm ?? shroud + 48, shroud + 48), channelZ])]),
             // Arco amplio y/z (R30) del canal vertical a la entrada
             // frontal del conector, con x cerrando hacia la placa.
-            ...Array.from({ length: 5 }, (_, k) => {
-              const a = k / 4 * Math.PI / 2;
+            ...Array.from({ length: 9 }, (_, k) => {
+              const a = k / 8 * Math.PI / 2;
               return wp([
-                channelX + dx + (bx - 12 - channelX) * k / 4,
+                channelX + dx + (bx - 12 - channelX) * Math.sin(a) ** 3,
                 atxY + dy - 48 + 48 * Math.sin(a),
                 channelZ - Math.min(48, channelZ - boardFront - 8) * (1 - Math.cos(a)),
               ], true, true);
@@ -1389,8 +1391,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         ...(L.psuMount === 'front-top' ? [] : L.psuMount === 'rear-chamber' ? [
           wp([epsTopX, topRunY, boardFront - 40], true),
         ] : [
-          wp([channelX - 10, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), channelZ + 8], true),
-          wp([channelX - 10, topRunY, channelZ + 8], true),
+          wp([trayX - 6, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), channelZ + 8], true),
+          wp([trayX - 6, topRunY, channelZ + 8], true),
           wp([epsTopX, topRunY, boardFront - 40], true),
         ]),
         wp([epsTopX, topRunY, epsZ + 6], true),
@@ -1398,8 +1400,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       ],
       supports: [
         ...(grommets[1] && L.psuMount === 'shroud'
-          ? [velcro(channelX - 10, grommets[1].yMm, channelZ + 8)] : []),
-        ...(L.psuMount === 'shroud' ? [clip(channelX - 10, topRunY, channelZ + 8)] : []),
+          ? [velcro(trayX - 6, grommets[1].yMm, channelZ + 8)] : []),
+        ...(L.psuMount === 'shroud' ? [clip(trayX - 6, topRunY, channelZ + 8)] : []),
         clip(epsTopX, topRunY, Math.max(epsZ + 90, boardFront - 110)),
         clip(epsTopX, topRunY, epsZ + 44),
       ],
@@ -1636,7 +1638,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         waypoints: [
           wp([fx + fr - 2, Math.max(fy - fr + 14, lowY + 10), fz - 16]),
           wp([channelX + 7, Math.max(fy - fr - 4, lowY + 12), L.frontZMmm - 64], true),
-          wp([channelX + 7, dropY, channelZ + 20], true),
+          wp([channelX + 7, dropY, Math.min(channelZ + 20, L.frontZMmm - 64)], true),
           ...(head[1] > gpuTopY - 20 ? [
             wp([channelX + 7, gpuTopY + 14 + i * 3, channelZ + 20], true),
             wp([bx - 4, gpuTopY + 6, boardFront + 24], true),
@@ -1823,9 +1825,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         id: 'aio-fans', label: 'Ventiladores AIO', radiusMm: 2.2, material: 'accent', sagMm: 2,
         waypoints: top ? [
           wp(start),
-          wp([channelX - 16, start[1] + 10, Math.max(topZ - 18, start[2] - 44)]),
-          wp([channelX - 14, headers.sysFanTop[1] + 42, topZ - 24]),
-          wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 24, headers.sysFanTop[2] + 34]),
+          wp([start[0] + 30, start[1] + 4, start[2] - 16]),
+          wp([channelX - 16, start[1] + 10, start[2] - 44]),
+          wp([channelX - 14, headers.sysFanTop[1] + 68, topZ - 24]),
+          wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 40, headers.sysFanTop[2] + 52]),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 24], true),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 4], true),
         ] : [
@@ -2078,11 +2081,11 @@ function roundPath(points, radiusMm = 10, clearanceMm = 8) {
     corners.push({ i, u, v, deflection, s: arcLen[i] });
   }
   if (!corners.length) return pts;
-  const R = radiusMm * 1.18;
+  const R = radiusMm * 1.42; // NS017: margen tras remuestreo validador
   corners.forEach((c, k) => {
     const prevS = k ? corners[k - 1].s : 0, nextS = k < corners.length - 1 ? corners[k + 1].s : total;
     let trim = R * Math.tan(c.deflection / 2);
-    trim = Math.min(trim, (c.s - prevS) * .46, (nextS - c.s) * .46);
+    trim = Math.min(trim, (c.s - prevS) * .49, (nextS - c.s) * .49);
     // No comerse el tramo recto de salida del conector.
     if (c.s > clearanceMm) trim = Math.min(trim, c.s - clearanceMm + R * .4);
     if (total - c.s > clearanceMm) trim = Math.min(trim, total - c.s - clearanceMm + R * .4);

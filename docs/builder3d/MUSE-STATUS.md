@@ -262,37 +262,53 @@ visual existente, fondos e iluminación foto, presets estéticos
 guardables. Capturas desktop/tablet/móvil 4 modos en
 `~/workspace/piezaclave-3d/ns016-studio/capturas/` (SwiftShader).
 
-## 10. Despliegue en preview (16/12/2026, autorización Gabi)
+## 11. NS017 · Studio Professional UX & Layout Recovery + Cable Management (16/12/2026)
 
-- Sincronización: candidata `hotfix/cloudflare-pages-integration`
-  igualada a main `5806836` en `.gitignore`, `public/sitemap.xml`
-  y `e2e/browser.mjs` (commit `199b46b`), merge de main en la
-  candidata vía PR #375 (merge `49c4a0d`): borrados los 4 obsoletos
-  `public/componentes/` (51 HTML), `public/featured-parts.js`,
-  `public/real-enclosure-data.js` y `public/real-platform-data.js`,
-  ausentes en main. Web de Roberto preservada (portada, catálogo,
-  afiliación, precios); main sin tocar (`5806836`).
-- Validación previa: Node v22.23.4, npm 10.9.9,
-  `npm clean-install --progress=false` OK,
-  `node scripts/pages-build.mjs` exit 0 (5.543 páginas + sitemap,
-  precios commiteados, sin credenciales), tests visor 88/88,
-  190/190 GLB con SHA de blob y tamaño = registro
-  (72.696.932 B).
-- Preview actualizada exclusivamente vía PR #376 (merge
-  `be3c5bf` en `preview/pc-builder-3d`), sin merge a main ni
-  producción. Despliegue Cloudflare verificado en
-  https://preview-pc-builder-3d.piezaclave.pages.dev/builder3d/ :
-  sirve «PiezaClave 3D Studio», `viewer.js` y `studio.js`
-  SHA-256 idénticos a NS016, `official.js` 200, GLB de muestra
-  descarga 200 (glTF), raíz sirve la web de main.
-- Auditoría visual/funcional del contenido desplegado servido en
-  local (Chromium SwiftShader, emulador no físico; el Chromium
-  local no alcanza Internet por el proxy): 4 modos
-  Montaje/Estética/Inspección/Presupuesto en desktop 1440 y móvil
-  390, paneles OK, sin overflow ni jerga interna, canvas activo,
-  cableado 17 rutas 0 omitidas, sin errores de consola (solo aviso
-  de sombra Three.js). Capturas `previewlocal-*` en
-  `~/workspace/piezaclave-3d/ns016-studio/capturas/`.
-- Pendiente honesto: prueba física en RTX 5070, Huawei Iris Xe e
-  iPhone 13 Pro (Safari real) y revisión Gabriel/Roberto. PR #341
-  sigue en borrador; su diferencial contra main es ahora el visor.
+Incidencia reproducida en local (captura antes): al plegar el panel
+izquierdo, el visor caía en la columna de ancho 0 (CSS Grid sin
+posiciones explícitas: los elementos visibles se auto-colocaban) y la
+ficha ocupaba el espacio central con la cámara en columna, aunque el
+motor seguía a 59 FPS. Corrección: `grid-template-areas`
+left/center/right con `grid-area` explícito en los tres paneles,
+regla para ambos plegados, área única en móvil y ficha como hoja
+inferior en móvil. Verificado con `boundingClientRect` en las 4
+combinaciones y anchos 375/390/768/1024/1440/1920/2560/3440, altura
+reducida y zoom 200% (auditoría en
+`~/workspace/piezaclave-3d/ns017-studio/`, SwiftShader emulador).
+
+Rediseño limpio: sin degradados ni botones ovalados, iconografía
+vectorial propia por categoría, miniaturas en selector, cubo de
+orientación + Centrar/Aislar (aislamiento real en el motor),
+ajustes gráficos separados, tutorial opcional, comparación A/B en
+Presupuesto, Restablecer interfaz sin tocar el montaje,
+notificaciones con auto-cierre (4 s) y selector que se re-renderiza
+al cambiar la selección (sin estados obsoletos).
+
+Catálogo: auditoría registro↔Studio — 22 piezas registradas no
+expuestas (CPU AM4/AM5/LGA1700, placa ITX/mATX, fuente SFX, perfil
+bajo, GPU 228/304 y pro 249/330, 9 perfiles RAM y los AIO pro con
+`pro_pump`/`pro_rad240`/`pro_rad360`) ahora seleccionables; 62
+piezas, 0 registradas sin exponer. Refrigeración en tres
+subcategorías (Aire / Líquida AIO / Líquida personalizada); la
+personalizada es arquitectura de recepción PCM-022
+(`CUSTOM_LOOP_SLOTS`: depósito, bomba, radiador, bloques, tubos)
+sin duplicar geometrías de Codex.
+
+Cable Management (auditoría 6 chasis × referencia/AIO240/AIO360/
+GPU228/GPU316, validadores sin relajar): referencia 0 omisiones y
+0 issues en los 6. Corregidos: arco ATX con GPU corta (canal mínimo
+borde de placa +58 mm; codo 17→válido en los 6 chasis), horquilla
+de salida aio-fans y retorno fan-front, filete PWM más amplio y
+EPS vertical pegado a bandeja. Defectos restantes documentados:
+codo PWM aio-fans en Air+AIO360 (6 mm) y fan-front-0 en Core+GPU316
+(5-6 mm); omisiones honestas con causa (EPS Core+GPU316 por
+ventilador frontal, hose Vista+AIO360 por RAM, AIO sin banco
+compatible según chasis, Nano con AIO incompatible). Cable Studio
+en Estética (color de mazo, peines, sujeción velcro/brida/ninguna;
+perfiles en presets estéticos) e inspección de cables con
+aislamiento por ruta, sección/radio/sujeciones y causa de omisión.
+Sin pinouts inventados; lógica separada de geometrías oficiales.
+
+Tests: 94/94 (88 + 6 NS017). Rama temporal, sin despliegue:
+preview requiere autorización de Gabriel. Pendiente: benchmark
+físico RTX 5070/Huawei Iris Xe/iPhone y revisión Gabriel/Roberto.

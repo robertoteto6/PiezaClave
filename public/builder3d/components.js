@@ -1437,14 +1437,23 @@ function supportMesh(group, support, route, trayXMm = 104) {
     tail.rotation.z = -.28; tail.raycast = () => {};
   }
 }
-export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false, renderedPorts = null } = {}) {
+export const CABLE_COLORS = Object.freeze({ negro: 0x22272e, blanco: 0xe8e4da,
+  rojo: 0x8e2323, azul: 0x1d4e89, naranja: 0xb85c1e, morado: 0x4b2a6b });
+export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false, renderedPorts = null, cableStyle = {}, isolateRouteId = null } = {}) {
   materialCache = new Map();
   const g = new THREE.Group();
   const { routes, omitted } = cablePlan(model, layout, { mode, renderedPorts });
   for (const route of routes) {
+    if (isolateRouteId && route.id !== isolateRouteId &&
+        !route.id.startsWith(isolateRouteId + '-')) continue;
     const styleMat = route.style === 'flat-ribbon' ? M.plastic()
       : route.style === 'thin-signal' ? M.cableAccent()
       : route.material === 'accent' ? M.cableAccent() : M.cable();
+    // NS017 Cable Studio: color de mazo (solo mazos trenzados, no
+    // cintas planas ni mangueras) sin inventar pinouts.
+    if (cableStyle.color && CABLE_COLORS[cableStyle.color] &&
+        ['braided-sleeved', 'sleeved'].includes(route.style))
+      styleMat.color.setHex(CABLE_COLORS[cableStyle.color]);
     tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail, route);
     for (const [x, y, z] of route.fittings ?? []) {
       cyl(g, 7.5, 17, [x + 6, y, z], M.brushedDark(), [0, 0, Math.PI / 2], 14);
@@ -1464,12 +1473,15 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
       }
     }
     if (detail !== 'baja') for (const support of route.supports) {
+      if (support.kind === 'comb' && cableStyle.combs === false) continue;
+      if ((support.kind === 'velcro' || support.kind === 'clip') &&
+          cableStyle.ties === 'ninguna') continue;
       const distance = p => Math.hypot(...p.map((v, k) => v - support.posMm[k]));
       const posMm = route.pointsMm.reduce((a, b) => distance(a) < distance(b) ? a : b);
       if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route, layout.trayXMm);
     }
   }
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape, minBendMm: r.minBendMm }))};
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, label: r.label, style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape, minBendMm: r.minBendMm, supports: r.supports?.length ?? 0 }))};
   batchHardware(g);
   // No interactivo: un clic sobre un cable no debe seleccionar la fuente.
   mergeStatic(g);
