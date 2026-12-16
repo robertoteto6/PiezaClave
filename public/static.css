@@ -116,7 +116,7 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .part-media{padding:14px;border-radius:10px;background:#f4f7fb}
 .part-media:empty{display:none}
 .part-media .static-photo{width:100%;height:auto;margin:0;border-radius:6px;background:none}
-".part-figure{margin:0}
+.part-figure{margin:0}
 .part-figure figcaption{margin-top:8px;color:#33475c;font-size:.82rem}
 .part-figure figcaption a{color:#0b5f8a}
 .part-gallery .part-figure{display:none}

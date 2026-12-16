@@ -1,5 +1,12 @@
 # Cambios de PiezaClave
 
+## v3.34 - 16 de diciembre de 2026
+
+- Arreglos de la galería de fotos: tres comillas sueltas invalidaban reglas CSS (la pastilla «N fotos» de la tarjeta y el margen de `.part-figure` en la ficha); retiradas, con `white-space:nowrap` en la pastilla y un test que rechaza selectores con comilla inicial en `style.css` y `static.css`.
+- La ficha estática declara el hueco real de la foto en `sizes` (352px en escritorio, 392px hasta 780px) en vez de 520px, así el navegador descarga la imagen Icecat medium de 500px y no la completa; la miniatura `gallery_lows` entra como candidato 200w.
+- Preconnect al host de la foto principal de la ficha también cuando es de tienda (PCBox, Beep o MediaMarkt), no solo Icecat, con dns-prefetch a los demás hosts de la galería.
+- Actualización de versión de recursos (`?v=3.34`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.33 - 16 de diciembre de 2026
 
 - Galería de varias fotos por componente: foto Icecat primero y después una foto por tienda (PCBox, Beep y MediaMarkt cuando conecte), deduplicadas cuando dos tiendas comparten la misma imagen. La tarjeta muestra la principal con contador; el visor añade miniaturas, fuente por foto, enlace a la oferta en fotos de tienda, flechas y deslizar en táctil; la ficha estática intercambia la foto principal con miniaturas sin JS de la app. Las fotos de tienda siguen ligadas a su oferta (caducan con ella) y fuera de og:image y JSON-LD.

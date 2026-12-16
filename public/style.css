@@ -671,13 +671,13 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-photo-frame[data-zoomed="true"] img{transform:scale(2);transform-origin:var(--zoom-x,50%) var(--zoom-y,50%)}
 .real-photo-status{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:#101b27e6;color:#e8eef4;font-size:.76rem;font-weight:650;pointer-events:none}
 .real-photo-status[hidden]{display:none}
-".real-photo-zoom span.real-photo-count{width:auto;height:26px;padding:0 10px;font-size:.78rem;font-weight:700}
+.real-photo-zoom span.real-photo-count{width:auto;height:26px;padding:0 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .real-photo-thumbs{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:2px}
 .real-photo-thumb{flex:0 0 auto;width:72px;height:54px;padding:3px;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer}
 .real-photo-thumb img{display:block;width:100%;height:100%;object-fit:contain}
 .real-photo-thumb[aria-current="true"]{border-color:var(--blue)}
 .real-photo-thumb:focus-visible{outline:3px solid #1770aa;outline-offset:2px}
-".part-figure{margin:0}
+.part-figure{margin:0}
 .part-figure figcaption{margin-top:8px;color:#33475c;font-size:.82rem}
 .part-figure figcaption a{color:#0b5f8a}
 .part-gallery .part-figure{display:none}

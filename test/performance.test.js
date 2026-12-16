@@ -92,11 +92,14 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
     assert.ok(!pages[name].includes('rel="preconnect"'), name + ': sin preconnect innecesario');
   }
   // La foto principal reserva su hueco (sin CLS) y declara su ancho real de
-  // presentación: .shell deja clamp(16px,4vw,52px) por lado y .static-photo
-  // se topa en 520px.
+  // presentación: columna de 380px menos el padding de .part-media en
+  // escritorio (352px) y media topada en 420px hasta 780px (392px). Con
+  // 520px el navegador descargaba la Icecat completa en vez de la medium.
   assert.ok(pages.fichaConFoto.includes('width="1200" height="900"'), 'dimensiones reservadas');
   assert.ok(pages.fichaConFoto.includes('loading="eager" fetchpriority="high"'), 'foto principal prioritaria');
-  assert.ok(pages.fichaConFoto.includes('sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"'), 'sizes acorde al layout');
+  assert.ok(pages.fichaConFoto.includes('sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes acorde al hueco real');
+  assert.ok(pages.fichaConFoto.includes('/img/gallery_lows/') && pages.fichaConFoto.includes(' 200w, '), 'candidato gallery_lows 200w en srcset');
+  assert.ok(pages.fichaConFoto.includes(' 500w, ') && pages.fichaConFoto.includes(' 1600w"'), 'candidatos medium y completa en srcset');
 });
 
 test('static.css es el subconjunto fiel de style.css que usan las estáticas', async () => {
@@ -137,6 +140,24 @@ test('static.css es el subconjunto fiel de style.css que usan las estáticas', a
     if (sinReglaPropia.has(name)) continue;
     assert.ok(new RegExp('\\.' + name + '(?![\\w-])').test(staticCss), 'clase sin regla en static.css: ' + name);
   }
+});
+
+test('ningún selector CSS empieza por comilla en style.css ni static.css', async () => {
+  // Una comilla suelta delante del selector invalida la regla entera en el
+  // navegador sin que falle nada más (pasó con la pastilla «N fotos» y con
+  // .part-figure en v3.33). Las comillas de atributo ([x="y"]) son válidas.
+  for (const name of ['public/style.css', 'public/static.css']) {
+    const css = await read(name);
+    for (const rule of cssRules(css)) {
+      for (const part of selectorParts(rule.selector)) {
+        assert.ok(!/^["']/.test(part), name + ': selector inválido con comilla inicial: ' + part);
+      }
+    }
+  }
+  const [staticCss, fullCss] = await Promise.all([read('public/static.css'), read('public/style.css')]);
+  assert.ok(fullCss.includes('.real-photo-zoom span.real-photo-count{width:auto;height:26px;padding:0 10px;font-size:.78rem;font-weight:700;white-space:nowrap}'), 'pastilla «N fotos» válida y sin salto de línea');
+  assert.ok(fullCss.includes('.part-figure{margin:0}'), '.part-figure válida en style.css');
+  assert.ok(staticCss.includes('.part-figure{margin:0}'), '.part-figure válida en static.css');
 });
 
 test('el servidor local sirve static.css', async (t) => {

@@ -120,16 +120,19 @@ const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 20
 // Cabecera de las estáticas: sin JS de la app (solo GTM y AdSense, async) y
 // con public/static.css, el subconjunto de style.css que afecta a este HTML,
 // en vez de la hoja completa del configurador. Si la ficha lleva foto, se
-// preconecta con el CDN de Icecat porque la foto es el elemento principal
-// (eager, fetchpriority=high); sin foto no se abre esa conexión.
-function head({title, description, path, jsonLd, version, image, ogType = 'website'}) {
+// preconecta con el host de la foto principal (Icecat o la tienda que la
+// sirva) porque es el elemento principal (eager, fetchpriority=high), y se
+// hace dns-prefetch a los demás hosts de la galería; sin foto no se abre
+// ninguna de esas conexiones.
+function head({title, description, path, jsonLd, version, image, ogType = 'website', photoOrigins = []}) {
   const url = site + path;
+  const photoLinks = photoOrigins.map((origin, i) => `
+  <link rel="${i === 0 ? 'preconnect' : 'dns-prefetch'}" href="${esc(origin)}">`).join('');
   return `<!doctype html>
 <html lang="es-ES">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">${image ? `
-  <link rel="preconnect" href="https://images.icecat.biz">` : ''}
+  <meta name="viewport" content="width=device-width,initial-scale=1">${photoLinks}
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -486,10 +489,15 @@ function partPhotos(part, prices, now) {
   return photos;
 }
 
-function partMediaHtml(part, displayName, prices, now) {
-  const photos = partPhotos(part, prices, now);
+function partMediaHtml(part, displayName, photos) {
   if (!photos.length) return '';
-  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  // Hueco real de la foto (.part-hero + .part-media en static.css): columna
+  // de 380px menos 28px de padding en escritorio (352px); hasta 780px la
+  // media se topa en 420px (392px de foto) y por debajo manda el viewport
+  // menos los paddings de .shell, .part-hero y .part-media. Declarar 520px
+  // forzaba la descarga completa de Icecat en vez de la medium de 500px.
+  // La miniatura Icecat (gallery_lows, 200px) entra como candidato 200w.
+  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
   const figure = (photo, eager) => photo.kind === 'feed'
     ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · <a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer">Ver oferta (enlace de afiliado)</a></figcaption></figure>`
     : `<figure class="part-figure">${img(photo, eager)}<figcaption>Foto: Icecat</figcaption></figure>`;
@@ -545,7 +553,12 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
   const livePrices = partPricesSection(part, {prices, now});
-  const mediaHtml = partMediaHtml(part, displayName, prices, now);
+  const photos = partPhotos(part, prices, now);
+  const mediaHtml = partMediaHtml(part, displayName, photos);
+  const photoOrigins = [...new Set(photos.flatMap((photo) => {
+    try { const {origin, protocol} = new URL(photo.src); return protocol === 'https:' ? [origin] : []; }
+    catch { return []; }
+  }))];
   const actionNote = part.browseOnly
     ? (amazon
       ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
@@ -555,7 +568,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
       : (amazon
         ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
         : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product', photoOrigins}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <section class="part-hero">${mediaHtml}
         <div class="part-head">
