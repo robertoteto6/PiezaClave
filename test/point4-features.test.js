@@ -171,6 +171,9 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   quickInput.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
   assert.equal(quickResults.hidden, false, 'muestra desplegable de resultados rápidos');
   assert.match(quickResults.textContent, /Ryzen 7 9700X/);
+  const detailsLink = [...quickResults.querySelectorAll('a')].find(a => a.textContent === 'Ver ficha' && /9700X/.test(a.getAttribute('aria-label')));
+  assert.ok(detailsLink, 'enlace directo a la ficha del componente en la búsqueda rápida');
+  assert.equal(detailsLink.getAttribute('href'), '/procesadores/ryzen-9700x/');
   const pickBtn = [...quickResults.querySelectorAll('button')].find(b => b.textContent === 'Elegir' && /9700X/.test(b.getAttribute('aria-label')));
   assert.ok(pickBtn, 'botón Elegir directo en búsqueda rápida');
   pickBtn.click();

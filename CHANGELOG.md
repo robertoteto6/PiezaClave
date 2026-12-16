@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.30 - 16 de diciembre de 2026
+
+- El botón «Ver ficha» del buscador de cabecera abre la URL pública del componente con sus especificaciones y precios; en el HTML exportado sin conexión mantiene el filtrado del catálogo. La navegación por teclado de la búsqueda rápida incluye los enlaces.
+- Actualización de versión de recursos (`?v=3.30`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.29 - 16 de diciembre de 2026
 
 - Favicon PNG/ICO para que Google muestre el logo en resultados y torre con colores temáticos (cian y naranja) en la portada.

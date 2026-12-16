@@ -64,7 +64,7 @@ test('portada: grafo Organization + WebSite + WebApplication coherente', async (
   assert.equal(org['@id'], organizationId);
   assert.equal(org.name, 'PiezaClave');
   assert.equal(org.url, site + '/');
-  assert.equal(org.logo, site + '/favicon.svg');
+  assert.equal(org.logo, site + '/favicon.png');
   assert.equal(webSite['@id'], websiteId);
   assert.equal(webSite.name, 'PiezaClave');
   assert.equal(webSite.publisher['@id'], organizationId);

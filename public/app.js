@@ -1,8 +1,8 @@
-import {setupChangeTrial} from './change-trial.js?v=3.29';
-import {buildPower} from './personal-budget.js?v=3.29';
-import {setupBudget,money} from './budget-view.js?v=3.29';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.29';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.29';
+import {setupChangeTrial} from './change-trial.js?v=3.30';
+import {buildPower} from './personal-budget.js?v=3.30';
+import {setupBudget,money} from './budget-view.js?v=3.30';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.30';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.30';
 
 import {
   groupRealFamilies,previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,filterRealParts,
@@ -11,7 +11,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.29';
+} from './real-catalog-core.js?v=3.30';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -36,6 +36,7 @@ function specGridFrom(rows,label){
 }
 function setupRealCatalog(){
   const doc=document;
+  const online=/^https?:$/.test(document.location.protocol);
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
   const priceDialog=$('#real-price-dialog'), priceRows=$('#real-price-offers'), priceMessage=$('#real-price-message');
   const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
@@ -139,7 +140,7 @@ function setupRealCatalog(){
   function amazonAction(part){
     // Enlace de afiliado. Solo en la web publicada: en la
     // exportación sin conexión (file:) no se muestra.
-    if(!/^https?:$/.test(document.location.protocol))return null;
+    if(!online)return null;
     const url=amazonAffiliateUrl(part);
     if(!url)return null;
     const link=extLink('Ver en Amazon',url,'Ver en Amazon: '+(url.includes('/dp/')?partName(part):'buscar '+partName(part))+', enlace de afiliado','button muted real-amazon-action');
@@ -148,7 +149,7 @@ function setupRealCatalog(){
   }
   function partPhoto(part,className,onError){
     // Foto Icecat solo en web; si falla medium reintenta miniatura antes de retirar.
-    if(!part?.image||!/^https?:$/.test(document.location.protocol))return null;
+    if(!part?.image||!online)return null;
     const img=node('img','',className), fallback=part.image.thumb||part.image.src;
     img.alt='Foto de '+partName(part);
     img.setAttribute('width','400');img.setAttribute('height','300');
@@ -241,7 +242,7 @@ function setupRealCatalog(){
       if(counter)counter.textContent=(index+1)+' / '+items.length;
       meta.textContent=part.reference+' · '+categories[part.type]+' · Icecat';
       links.replaceChildren();
-      if(location.protocol!=='file:'){
+      if(online){
         const a=node('a','Ver ficha');a.href=partPagePath(part);a.setAttribute('aria-label','Ver ficha técnica de '+partName(part));links.append(a);
       }
       if(part.image.src)links.append(extLink('Imagen original',part.image.src,'Imagen original de '+partName(part)));
@@ -284,7 +285,6 @@ function setupRealCatalog(){
   }
   function renderPriceDialog(part,now){
     const {ranked,unranked,status}=pricesFor(part,undefined,now);
-    const online=/^https?:$/.test(document.location.protocol);
     const bestTotal=ranked.length?ranked[0].total:null;
     const tiedAtBest=bestTotal!==null&&ranked.filter(o=>o.total===bestTotal).length>1;
     $('#real-price-part').textContent=partName(part)+' · '+part.reference;
@@ -477,7 +477,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.29').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.30').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -487,7 +487,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.29')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.30')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -1426,7 +1426,7 @@ function setupRealCatalog(){
     const head=node('thead'), headings=node('tr');
     const field=node('th','Dato');field.scope='col';
     const replacing=Boolean(replacementType&&slotPartType(replacementType)===data.type&&category.value===data.type);
-    const anyPhoto=data.parts.some(p=>p.image&&/^https?:$/.test(document.location.protocol));
+    const anyPhoto=data.parts.some(p=>p.image&&online);
     headings.append(field,...data.parts.map(part=>{
       const cell=node('th','','');cell.scope='col';cell.dataset.comparePart=part.id;
       if(anyPhoto){
@@ -2262,7 +2262,7 @@ function setupRealCatalog(){
       const meta=node('div','','real-card-meta');
       meta.append(node('small',categories[part.type],'real-card-category'));
       const title=node('h3',partName(part));
-      if(location.protocol!=='file:'){
+      if(online){
         const link=node('a',partName(part),'part-link');
         link.href=partPagePath(part);
         title.replaceChildren(link);
@@ -2847,7 +2847,12 @@ function setupRealCatalog(){
           });
           pick.disabled=active;actions.append(pick);
         }
-        actions.append(mkBtn('Ver ficha','button muted','Ver '+partName(part)+' en el catálogo',()=>{
+        if(online){
+          const details=node('a','Ver ficha','button muted');
+          details.href=partPagePath(part);
+          details.setAttribute('aria-label','Ver ficha técnica de '+partName(part));
+          actions.append(details);
+        }else actions.append(mkBtn('Ver ficha','button muted','Ver '+partName(part)+' en el catálogo',()=>{
           clearCatalogFilters();userTouchedCatalogFilter=true;pendingSharedPartId=null;
           search.value=part.reference;category.value=part.type;resetPage();closeQuickSearch();focusCatalogSearch({openKeyboard:false});
         }));
@@ -2883,13 +2888,13 @@ function setupRealCatalog(){
   quickChipClear?.addEventListener('click',clearQuickFilter);
   quickInput.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!quickResults.hidden){event.preventDefault();closeQuickSearch();}
-    else if(event.key==='ArrowDown'&&!quickResults.hidden){event.preventDefault();quickResults.querySelector('button:not(:disabled)')?.focus();}
+    else if(event.key==='ArrowDown'&&!quickResults.hidden){event.preventDefault();quickResults.querySelector('button:not(:disabled),a[href]')?.focus();}
     else if(event.key==='Backspace'&&quickFilterSlot&&!quickInput.value){event.preventDefault();clearQuickFilter();}
   });
   quickResults.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!quickResults.hidden){event.preventDefault();closeQuickSearch();quickInput.focus();}
     else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
-      const btns=[...quickResults.querySelectorAll('button:not(:disabled)')];
+      const btns=[...quickResults.querySelectorAll('button:not(:disabled),a[href]')];
       const idx=btns.indexOf(document.activeElement);
       if(idx<0)return;
       event.preventDefault();
@@ -3047,7 +3052,7 @@ function setupRealCatalog(){
     setCompareStatus('No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.');
   }
   schedulePriceRefresh();
-  if(/^https?:$/.test(doc.location.protocol)){
+  if(online){
     loadPublishedPrices().then(rows=>{
       if(rows.length&&typeof document!=='undefined'&&document===doc&&doc.defaultView&&priceRows.isConnected)refreshPrices();
     });

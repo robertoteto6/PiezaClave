@@ -250,9 +250,15 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
   const revalidated = [...headers.matchAll(/^(\/[^\n*]+)\*\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate$/gm)]
     .map((match) => match[1]).sort();
   const entries = await readdir(new URL('../public/', import.meta.url), {withFileTypes: true});
-  const assets = entries
-    .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2)$/.test(entry.name))
-    .map((entry) => '/' + entry.name).sort();
+  // favicon.png, favicon.ico y apple-touch-icon.png los genera el build
+  // (scripts/favicon.mjs) y no se versionan, pero sus reglas también cuentan.
+  const generated = ['/apple-touch-icon.png', '/favicon.ico', '/favicon.png'];
+  const assets = [...new Set([
+    ...entries
+      .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2|png|ico)$/.test(entry.name))
+      .map((entry) => '/' + entry.name),
+    ...generated
+  ])].sort();
   assert.deepEqual(revalidated, ['/price-data.js'], 'price-data.js se revalida para reflejar ofertas vigentes');
   assert.deepEqual(immutable, assets.filter((name) => name !== '/price-data.js'), 'cada recurso estático inmutable tiene su regla y no sobra ninguna');
   assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');

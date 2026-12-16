@@ -51,6 +51,18 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   expect(new Set(requested.map(entry=>entry.revision))).toEqual(new Set([version]));
 });
 
+test('el buscador de cabecera abre la ficha completa del componente',async ({page})=>{
+  await page.goto(url+'/');
+  const input=page.locator('#real-quick-search-input');
+  await input.fill('9700X');
+  const details=page.locator('#real-quick-search-results').getByRole('link',{name:/Ver ficha técnica de AMD Ryzen 7 9700X/});
+  await expect(details).toHaveAttribute('href','/procesadores/ryzen-9700x/');
+  await details.click();
+  await expect(page).toHaveURL(/\/procesadores\/ryzen-9700x\/$/);
+  await expect(page.locator('h1')).toHaveText('AMD Ryzen 7 9700X');
+  await expect(page.locator('.part-specs')).toContainText('Especificaciones de AMD Ryzen 7 9700X');
+});
+
 test('el contador une intervalo y total y se actualiza al navegar o buscar',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   const status=page.locator('#real-results');

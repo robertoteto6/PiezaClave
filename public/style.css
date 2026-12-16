@@ -1720,6 +1720,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .real-quick-name{font-size:.95rem;color:#f4f7fb;overflow-wrap:anywhere}
 .real-quick-actions{display:flex;flex-wrap:wrap;gap:6px}
 .real-quick-actions .button{min-height:44px;padding:7px 11px;font-size:.82rem}
+.real-quick-actions a.button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .real-quick-all{width:100%;margin-top:10px;min-height:42px;text-align:center}
 .real-quick-empty{margin:4px 2px}
 
