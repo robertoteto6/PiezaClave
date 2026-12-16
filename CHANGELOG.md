@@ -1,5 +1,12 @@
 # Cambios de PiezaClave
 
+## v3.38 - 16 de diciembre de 2026
+
+- Restos de la auditoría de galería: al caducar una oferta, su foto y enlace salen también del resumen del montaje, del comparador y del visor abierto, conservando el foco; la foto única de tienda lleva insignia visual con la tienda y flecha de salida.
+- Visor accesible: anuncio en vivo «Foto N de M, fuente» al navegar y foco inicial en el control de zoom.
+- `og:image` de marca PNG 1200×630 como fallback sin foto Icecat (nunca foto de tienda), con `og:image:width/height/alt`; con Icecat, og usa la variante medium 500×500 y su alt.
+- Actualización de versión de recursos (`?v=3.38`).
+
 ## v3.37 - 16 de diciembre de 2026
 
 - GTM con Consent Mode v2 granular: defaults denegados antes del contenedor y aviso accesible «Aceptar todo / Rechazar / Configurar» (medición y publicidad por separado) en portada y páginas estáticas, con reapertura desde «Privacidad y cookies».

@@ -1195,7 +1195,7 @@ test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto
   assert.ok(html.includes('Foto 1 de 3') && html.includes('(Icecat)'), 'primera foto Icecat');
   assert.ok(html.includes('Foto: PCBox') && html.includes('Foto: MediaMarkt'), 'fuente por foto');
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'foto de tienda enlazada a la oferta');
-  assert.ok(html.includes(`<meta property="og:image" content="${part.image.src}">`), 'og:image solo Icecat');
+  assert.ok(html.includes(`<meta property="og:image" content="${part.image.medium || part.image.src}">`), 'og:image solo Icecat');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
   assert.equal(jsonLd.image, part.image.src, 'JSON-LD solo Icecat');
@@ -1230,7 +1230,8 @@ test('la ficha con foto solo de tienda preconecta con el host de la tienda', () 
   assert.ok(beep.includes('Foto: Beep'), 'foto de tienda visible');
   assert.ok(beep.includes('<link rel="preconnect" href="https://beepes.vteximg.com.br">'), 'preconnect al host de Beep');
   assert.ok(!beep.includes('images.icecat.biz'), 'sin preconnect Icecat sin foto Icecat');
-  assert.ok(!beep.includes('property="og:image"'), 'sin og:image de tienda');
+  assert.ok(beep.includes('property="og:image" content="https://piezaclavepc.es/og-piezaclave.png"'), 'og de marca, nunca de tienda');
+  assert.ok(!beep.includes('og:image" content="https://beepes'), 'sin og:image de tienda');
   const mediamarkt = partPage(part, '3.34', {prices: [
     row('mediamarkt', 'MediaMarkt', 'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_2/fee_786_587_png', 9000),
     row('pcbox', 'PCBox', 'https://pcbox.vteximg.com.br/arquivos/ids/789/foto.jpg?v=1', 9100)
