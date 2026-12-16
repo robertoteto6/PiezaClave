@@ -55,6 +55,13 @@ export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
   return {count:parts.length,covered,shippingPending,missing:parts.length-covered-shippingPending,subtotal:covered?subtotal:null};
 }
 
+export function feedPhotoFor(part,rows=publishedPrices,now=Date.now()){
+  if(!part||part.image)return null;
+  const {ranked,unranked}=pricesFor(part,rows,now);
+  const offer=[...ranked,...unranked].find(o=>/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com)\//.test(o.imageUrl??''));
+  return offer?{src:offer.imageUrl,merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url}:null;
+}
+
 export function nextPriceChange(rows=publishedPrices,now=Date.now()){
   let next=Infinity;
   for(const row of rows){

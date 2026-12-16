@@ -193,3 +193,43 @@ npm run prices:tradedoubler -- --publish-preview ID_WEB local-data/LOTE_PCBOX.js
 - `scripts/tradedoubler-autopublish.mjs` lee las credenciales desde macOS Keychain (servicio `piezaclave-tradedoubler`, cuentas `token` y `publisherId`) o entorno, crea un `git worktree` temporal limpio sobre `origin/main` para no interferir con trabajo local, ejecuta el sync y `npm run check`, y hace commit + push solo si `public/price-data.js` cambió.
 - `scripts/install-price-scheduler.mjs` instala un `LaunchAgent` de macOS (`es.piezaclavepc.prices`) cada 12 horas (log en `~/Library/Logs/piezaclave-prices.log`). Con 36 h de vigencia por oferta y refresco cada 12 h, hay dos ciclos de margen antes de que caduque un lote.
 - Alternativa sin depender del Mac: el Worker despertador de `cloudflare/price-refresh-worker/` llama cada 12 horas al deploy hook de Pages y el build (`node scripts/pages-build.mjs`, con `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` como variables solo de Production) descarga los feeds y regenera precios antes de generar las estáticas; sin variables o si el sync falla, el build conserva el `price-data.js` commiteado. Configuración paso a paso en el README de esa carpeta.
+
+
+## MediaMarkt y fotos de feed (2026-12-16)
+
+MediaMarkt España aceptó a PiezaClave en Tradedoubler (programa 270504).
+Condiciones observadas al solicitar: 1–4 % según categoría (PC/gráficas/gaming
+3 %, Apple/consolas 1 %), cookie de 1 día, feed disponible, EPC 1,68 €.
+Comisión vigente por categoría, validación y autorización de comparadores
+deben confirmarse en el panel antes de fusionar/publicar.
+
+Integración en código:
+
+- MediaMarkt es tienda opcional: el sync descubre su feedId en el build con
+  `productFeeds;programId=270504` usando el token ya guardado en Cloudflare
+  (o `TRADEDOUBLER_MEDIAMARKT_FEED_ID` si hay varios feeds). Un fallo de
+  descubrimiento/descarga/parseo queda en `feedStats.mediamarkt` y no bloquea
+  PCBox/Beep. `TRADEDOUBLER_MEDIAMARKT=0` lo desactiva.
+- Parser adaptado al formato documentado: `identifiers.ean` entero,
+  `identifiers.mpn`, imágenes `assets.mmsrg.com`, destino
+  `mediamarkt.es/es/product/....html`, envío ausente = «por confirmar»
+  (oferta no ordenada por total) y vendedor marketplace declarado rechazado.
+- Sin mención a grupos para MediaMarkt; PCBox/Beep siguen como dos tiendas.
+
+Fotos de feed (autorizadas por escrito por Publisher.ES el 2026-12-16
+cumpliendo los T&C del programa):
+
+- Solo candidatas exactas: GTIN del feed idéntico al EAN verificado de la
+  ficha, marca+referencia coincidentes, categoría coincidente y ficha sin
+  foto Icecat. URL del feed tal cual (hotlink, sin copia local).
+- La foto vive en la oferta publicada y se muestra enlazada al enlace de
+  afiliado de esa tienda (tarjeta, resumen y ficha estática). Si el producto
+  sale del feed, la foto cae en el siguiente refresco; no se usa como
+  og:image ni en JSON-LD.
+- Publicación tras auditoría visual: el sync imprime `fotoCandidatas`
+  (ficha, tienda, URL) en el log del build. Revisar escritorio/móvil,
+  descartar las que no sean el producto exacto en
+  `lib/feed-photo-exclusions.mjs` y activar con
+  `TRADEDOUBLER_FEED_PHOTOS=1` en Cloudflare Pages. Cobertura antes:
+  1.338 fotos Icecat; candidatas exactas PCBox/Beep conocidas: 119
+  (recuento en el primer build con esta integración).

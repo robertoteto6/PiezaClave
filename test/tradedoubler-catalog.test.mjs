@@ -21,14 +21,14 @@ function make(store='pcbox'){
       ...(store==='pcbox'?{shippingCost:'3.90'}:{}),priceHistory:[{date:modified,price:{value:'48.0',currency:'EUR'}}]}]}]};
 }
 function run(page=make(),store='pcbox',settings={}){return previewTradeDoubler([page],{store,publisherId,parts:realProducts,asOf,...settings});}
-test('both real feed shapes yield money, tracking and photo review without publication',()=>{
-  for(const store of Object.keys(tdStores)){
+test('both real feed shapes yield money, tracking and exact photo candidates',()=>{
+  for(const store of ['pcbox','beep']){
     const r=run(make(store),store), o=r.observations[0];
     assert.equal(r.complete,true);
     assert.deepEqual([o.productId,o.priceCents,o.listedShippingCents,o.shippingCents,o.vatIncluded,o.stock,o.match],
       [part.id,4800,390,null,null,'in-stock','gtin+mpn']);
     assert.match(o.affiliateUrl,/^https:\/\/pdt\.tradedoubler\.com/);
-    assert.equal(r.photoReview[0].publicationAllowed,false);
+    assert.equal(r.photoReview[0].publicationAllowed,true);
   }
   assert.equal(normalizeGtin('4034303025886'),'04034303025886');
   assert.equal(normalizeGtin('4034303025887'),null);
@@ -553,4 +553,66 @@ test('automated feed sync downloads, validates drift and never leaks token in er
     ()=>syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,fetchImpl:async()=>{throw Error('boom token='+fakeToken);}}),
     err=>!err.message.includes(fakeToken)
   );
+});
+
+test('mediamarkt feed shape: ean identifier, mmsrg image, shipping pending, marketplace rejected',()=>{
+  const feedId=777001;
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
+  const page={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
+    identifiers:{mpn:'3832440',ean:4034303025886},fields:[f('stock','4')],
+    productImage:{url:'https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_12345678/fee_786_587_png'},
+    categories:[{tdCategoryName:'Informática > Componentes > Discos SSD'}],
+    offers:[{feedId,productUrl,modified,sourceProductId:987654,availability:'in stock',condition:'new',
+      priceHistory:[{date:modified,price:{value:'47.99',currency:'EUR'}}]}]}]};
+  // sourceProductId numérico no coincide con el id del enlace: debe fallar cerrado.
+  assert.equal(run(page,'mediamarkt',{feedId}).rejected['invalid-affiliate-link'],1);
+  page.products[0].offers[0].sourceProductId='mm1';
+  const r=run(page,'mediamarkt',{feedId});
+  assert.equal(r.observations.length,1);
+  assert.equal(r.observations[0].listedShippingCents,null);
+  assert.match(r.observations[0].imageUrl,/assets\.mmsrg\.com/);
+  assert.equal(r.photoReview.length,1);
+  // Vendedor marketplace declarado: fuera.
+  page.products[0].fields.push(f('seller','Vendedor Tercero SL'));
+  assert.equal(run(page,'mediamarkt',{feedId}).rejected['marketplace-seller'],1);
+});
+
+test('feed photos publish only after audit gate and exclusions, tied to the offer',async()=>{
+  const {createHash}=await import('node:crypto');
+  const batch=(store)=>{
+    const page=make(store);
+    const r=run(page,store);
+    const raw=JSON.stringify(page);
+    r.inputSha256=createHash('sha256').update(raw).digest('hex');
+    r.batchId=tradeDoublerBatchId(store,r.asOf,r.inputSha256);
+    return r;
+  };
+  const batches=[batch('pcbox'),batch('beep')];
+  const off=prepareTradeDoublerFeedSnapshot(batches,{parts:realProducts,publisherId,asOf,enabled:true});
+  assert.equal(off.rows.some(r=>r.imageUrl),false,'sin auditoría no hay foto');
+  const on=prepareTradeDoublerFeedSnapshot(batches,{parts:realProducts,publisherId,asOf,enabled:true,feedPhotos:true});
+  assert.equal(on.rows.filter(r=>r.imageUrl).length,2);
+  assert.equal(on.rows[0].merchantGroup,'ticnova');
+  const excluded=prepareTradeDoublerFeedSnapshot(batches,{parts:realProducts,publisherId,asOf,enabled:true,feedPhotos:true,photoExclusions:new Set([part.id])});
+  assert.equal(excluded.rows.some(r=>r.imageUrl),false);
+});
+
+test('mediamarkt discovery and optional failure do not block required stores',async()=>{
+  const {discoverMediaMarktFeedId,syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
+  const fakeToken='b'.repeat(40);
+  const feeds=[{feedId:777001,active:true,visible:true,currencyISOCode:'EUR',numberOfProducts:1000,programs:[{programId:270504}]}];
+  assert.equal(await discoverMediaMarktFeedId(fakeToken,async()=>({ok:true,status:200,json:async()=>feeds})),777001);
+  await assert.rejects(()=>discoverMediaMarktFeedId(fakeToken,async()=>({ok:true,status:200,json:async()=>[]})),/0 feeds candidatos/);
+  const pcboxFeed={productHeader:{totalHits:1},products:make('pcbox').products};
+  const beepFeed={productHeader:{totalHits:1},products:make('beep').products};
+  const mockFetch=async url=>{
+    if(url.includes('productFeeds'))return {ok:false,status:500,json:async()=>({})};
+    return {ok:true,status:200,text:async()=>url.includes('fid=50247')?JSON.stringify(pcboxFeed):JSON.stringify(beepFeed)};
+  };
+  const res=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,fetchImpl:mockFetch});
+  assert.equal(res.canPublish,true);
+  assert.deepEqual(res.porTienda,{pcbox:1,beep:1});
+  assert.equal(res.feedStats.mediamarkt.status,'unavailable');
+  assert.equal(res.fotoCandidatas.length,2);
 });

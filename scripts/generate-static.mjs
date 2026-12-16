@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {realProducts, realCardRows, realDetailRows, realCheckedOn, catalogBuildUrl, emptySlot} from '../public/real-catalog.js';
 import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../public/builder-common.js';
 import {publishedPrices} from '../public/price-data.js';
-import {pricesFor, priceSummary} from '../public/price-view.js';
+import {pricesFor, priceSummary, feedPhotoFor} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
 import {writeFavicons} from './favicon.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
@@ -113,9 +113,9 @@ const esc = (value) => String(value)
 
 const partName = (part) => part.brand + ' ' + part.model;
 
-const disclosure = 'PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es, y colabora con programas de afiliación como TradeDoubler (PCBox y Beep) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.';
+const disclosure = 'PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es, y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.';
 
-const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved.';
+const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.';
 
 // Cabecera de las estáticas: sin JS de la app (solo GTM y AdSense, async) y
 // con public/static.css, el subconjunto de style.css que afecta a este HTML,
@@ -512,6 +512,10 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
   const livePrices = partPricesSection(part, {prices, now});
+  // Foto del feed de tienda (GTIN exacto, sin foto Icecat): se muestra
+  // enlazada a la oferta de afiliado y caduca con ella en el siguiente
+  // build. No se usa como og:image ni en JSON-LD.
+  const feedPhoto = part.image?.src ? null : feedPhotoFor(part, prices ?? pricesByProduct.get(part.id) ?? [], now);
   const actionNote = part.browseOnly
     ? (amazon
       ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
@@ -524,7 +528,8 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <section class="part-hero">${part.image?.src ? `
-        <div class="part-media"><img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>` : ''}
+        <div class="part-media"><img class="static-photo" src="${esc(part.image.medium ?? part.image.src)}"${part.image.medium ? ` srcset="${esc(part.image.medium)} 500w, ${esc(part.image.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 565px) 92vw, 520px"` : ''} alt="Foto de ${esc(displayName)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>` : feedPhoto ? `
+        <div class="part-media"><a href="${esc(feedPhoto.url)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver oferta de ${esc(displayName)} en ${esc(feedPhoto.merchant)}, enlace de afiliado (abre otra pestaña)"><img class="static-photo" src="${esc(feedPhoto.src)}" alt="Foto de ${esc(displayName)} en ${esc(feedPhoto.merchant)}" width="1200" height="900" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></a></div>` : ''}
         <div class="part-head">
           <div class="part-meta">
             <p class="static-kicker">${esc(category)}</p>${part.year ? `

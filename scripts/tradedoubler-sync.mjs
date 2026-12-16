@@ -1,4 +1,5 @@
-// Descarga automática de los feeds autorizados TradeDoubler (PCBox y Beep)
+// Descarga automática de los feeds autorizados TradeDoubler (PCBox y Beep
+// requeridos; MediaMarkt opcional, descubierto por programa en el build)
 // y regeneración atómica de public/price-data.js.
 //
 // Credenciales (nunca por argumento CLI ni en el repositorio):
@@ -13,11 +14,13 @@ import {mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
+import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
+const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds.json';
 const MAX_FEED_BYTES=120*1024*1024;
 const FETCH_TIMEOUT_MS=120000;
 const publicPriceUrl=new URL('../public/price-data.js',import.meta.url);
@@ -59,7 +62,7 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7}={}){
   const prevCounts=countByStore(previousRows);
   const reasons=[];
   if(!nextRows.length)reasons.push('no-publishable-offers');
-  for(const store of Object.keys(tdStores)){
+  for(const store of new Set([...Object.keys(tdStores),...Object.keys(prevCounts)])){
     const prev=prevCounts[store]??0;
     const curr=nextCounts[store]??0;
     if(prev>=10&&curr<Math.floor(prev*minRatio)){
@@ -89,6 +92,40 @@ async function fetchStoreFeed(store,feedId,token,fetchImpl=fetch){
   }
 }
 
+async function fetchJson(url,label,fetchImpl){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
+  try{
+    const res=await fetchImpl(url,{headers:{'Accept':'application/json','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
+    if(!res.ok)throw Error('TradeDoubler devolvió HTTP '+res.status+' en '+label+'.');
+    return await res.json();
+  }catch(err){
+    if(err?.name==='AbortError')throw Error('Tiempo de espera agotado en '+label+'.');
+    throw Error(err?.message?.includes('token=')?'Error de red en '+label+'.':(err?.message??'Error en '+label+'.'));
+  }finally{clearTimeout(timer);}
+}
+
+// El feedId de MediaMarkt no es público: se descubre con el token del build
+// filtrando por programa. Solo se acepta un único feed activo/visible en EUR;
+// si hay varios, se exige fijarlo con TRADEDOUBLER_MEDIAMARKT_FEED_ID.
+export async function discoverMediaMarktFeedId(token,fetchImpl=fetch){
+  const url=FEEDS_API+';programId='+tdStores.mediamarkt.program+'?token='+encodeURIComponent(token);
+  const data=await fetchJson(url,'productFeeds MediaMarkt',fetchImpl);
+  const feeds=Array.isArray(data)?data:(data?.feeds??data?.productFeeds??data?.items??[]);
+  const candidates=feeds.filter(feed=>{
+    const programs=feed?.programs??[];
+    const inProgram=!programs.length||programs.some(pr=>Number(pr?.programId??pr?.id)===tdStores.mediamarkt.program);
+    const active=feed?.active!==false&&feed?.visible!==false;
+    const currency=!feed?.currencyISOCode||feed.currencyISOCode==='EUR';
+    const feedId=Number(feed?.feedId??feed?.id);
+    return inProgram&&active&&currency&&Number.isSafeInteger(feedId)&&feedId>0;
+  });
+  if(candidates.length!==1){
+    throw Error('MediaMarkt: '+candidates.length+' feeds candidatos; fija TRADEDOUBLER_MEDIAMARKT_FEED_ID.');
+  }
+  return Number(candidates[0].feedId??candidates[0].id);
+}
+
 export async function syncTradeDoublerFeeds({
   token,
   publisherId,
@@ -99,6 +136,9 @@ export async function syncTradeDoublerFeeds({
   previousRows=[],
   allowSingleStore=false,
   force=false,
+  mediamarktEnabled=true,
+  mediamarktFeedId=null,
+  feedPhotos=false,
   fetchImpl=fetch
 }={}){
   if(typeof publisherId!=='string'||!/^\d{1,12}$/.test(publisherId)){
@@ -109,24 +149,38 @@ export async function syncTradeDoublerFeeds({
   }
   const batches=[];
   const feedStats=Object.create(null);
-  for(const [store,cfg] of Object.entries(tdStores)){
-    const raw=await fetchStoreFeed(store,cfg.feed,token,fetchImpl);
+  const loadStore=async(store,feedId)=>{
+    const raw=await fetchStoreFeed(store,feedId,token,fetchImpl);
     const {pages,total}=parseUnlimitedPayload(raw,store);
     const hash=createHash('sha256').update(String(Buffer.byteLength(raw,'utf8'))+':').update(raw).digest('hex');
-    const batch=previewTradeDoubler(pages,{store,publisherId,parts,asOf,maxAgeHours});
+    const batch=previewTradeDoubler(pages,{store,publisherId,parts,asOf,maxAgeHours,feedId});
     batch.inputSha256=hash;
     batch.batchId=tradeDoublerBatchId(store,batch.asOf,hash);
     batches.push(batch);
     feedStats[store]={
-      total,
-      scanned:batch.scanned,
-      complete:batch.complete,
+      feedId,total,scanned:batch.scanned,complete:batch.complete,
       observations:batch.observations.length,
-      photoCandidates:batch.photoReview.length
+      photoCandidates:batch.photoReview.length,
+      rejected:batch.rejected
     };
+    return batch;
+  };
+  for(const [store,cfg] of Object.entries(tdStores)){
+    if(cfg.required)await loadStore(store,cfg.feed);
+  }
+  // MediaMarkt es opcional: descubrir/descargar/parsear puede fallar sin
+  // bloquear el refresco de PCBox/Beep. El motivo queda en feedStats.
+  if(mediamarktEnabled&&!allowSingleStore){
+    try{
+      const feedId=mediamarktFeedId??await discoverMediaMarktFeedId(token,fetchImpl);
+      await loadStore('mediamarkt',feedId);
+    }catch(err){
+      feedStats.mediamarkt={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
+    }
   }
   const td=prepareTradeDoublerFeedSnapshot(batches,{
-    parts,publisherId,asOf,maxAgeHours,requireAllStores:!allowSingleStore,enabled:true
+    parts,publisherId,asOf,maxAgeHours,requireAllStores:!allowSingleStore,enabled:true,
+    feedPhotos,photoExclusions:feedPhotoExclusions
   });
   const merged=mergePriceSnapshots([td.rows,...extraLists],{asOf});
   const drift=checkSyncDrift(merged.rows,previousRows);
@@ -151,6 +205,11 @@ export async function syncTradeDoublerFeeds({
     fichasComparablesVariasTiendas:multiStoreProducts,
     porTienda:{...byMerchant},
     descartesFeed:td.rejections,
+    fotosPublicadas:merged.rows.filter(r=>r.imageUrl).length,
+    fichasConFotoFeed:new Set(merged.rows.filter(r=>r.imageUrl).map(r=>r.productId)).size,
+    // Auditoría visual previa: candidatas exactas (sin token) para revisar
+    // escritorio/móvil y descartar en lib/feed-photo-exclusions.mjs.
+    fotoCandidatas:batches.flatMap(b=>b.photoReview.map(x=>({productId:x.productId,merchantId:x.merchantId,imageUrl:x.imageUrl}))),
     descartesFusion:merged.rejected,
     drift,
     primeraCaducidad:earliestExpiresAt
@@ -222,8 +281,12 @@ async function main(){
     if(Array.isArray(current.publishedPrices))previousRows=current.publishedPrices;
   }catch{/* sin lote previo */}
 
+  const mmFeedRaw=(process.env.TRADEDOUBLER_MEDIAMARKT_FEED_ID??'').trim();
   const result=await syncTradeDoublerFeeds({
-    token,publisherId,maxAgeHours,extraLists,previousRows,allowSingleStore,force
+    token,publisherId,maxAgeHours,extraLists,previousRows,allowSingleStore,force,
+    mediamarktEnabled:process.env.TRADEDOUBLER_MEDIAMARKT!=='0',
+    mediamarktFeedId:/^\d{1,12}$/.test(mmFeedRaw)?Number(mmFeedRaw):null,
+    feedPhotos:process.env.TRADEDOUBLER_FEED_PHOTOS==='1'
   });
   let output=null;
   if(result.canPublish&&(writePublic||writePreview)){
