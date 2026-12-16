@@ -371,3 +371,15 @@ Vista `fan-rear` omitido por board-io (preexistente), codo PWM
 aio-fans Air AIO360 conocido, Nano AIO sin banco omite ATX/EPS/GPU
 por ventilador genérico (preexistente), benchmark físico y revisión
 Gabriel/Roberto pendientes. Sin main/producción/PR #353/gastos.
+
+## §13 · Auditoría visual exhaustiva NS018 y correcciones (sin despliegue)
+
+16/12 noche: Gabi detuvo el despliegue de NS018. Auditoría alta
+resolución 6 chasis frontal/posterior/interior, líquida
+Vista/Max/Air, 4 espacios, RGB on/off, cristal on/off, apagado y
+sin panel/filtros/tornillos (SwiftShader emulador): detalle y
+defectos en `AUDITORIA-VISUAL-NS018.md`. Correcciones en esta rama
+temporal: causas de omisión en español natural (antes
+`Fan:aio-front-0` crudo), etiquetas USB/audio frontales, luz
+trasera, nombre de caja capitalizado. Tests 101/101. Preview sigue
+en NS017 `d3f0025`; nada desplegado.

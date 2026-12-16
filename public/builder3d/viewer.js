@@ -330,6 +330,11 @@ export function createViewer(container, options = {}) {
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .48 : .34);
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
+  // Auditoría visual NS018: la vista trasera era una losa negra sin
+  // detalle (rejilla, I/O y fuente ilegibles). Relleno neutro desde
+  // atrás, sin sombras, para leer el panel posterior.
+  const rearFill = new THREE.DirectionalLight(0xe6edf3, softwareGL ? 2.4 : 1.5);
+  rearFill.position.set(.35, .6, -1.4); scene.add(rearFill);
 
   // Apoyo: el suelo se coloca a la cota real de las patas (bounds del
   // chasis, procedural o GLB) y el blob de contacto se escala a la huella

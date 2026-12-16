@@ -855,7 +855,8 @@ export function mountStudio(root, options = {}) {
     'gpu-power': 'Alimentación de la gráfica',
     'gpu-power-excess': 'Alimentación de la gráfica',
     'sata-power': 'Alimentación SATA', 'sata-data': 'Datos SATA',
-    'front-panel': 'Frontal de la caja', 'fan-rear': 'Ventilador trasero',
+    'front-panel': 'Frontal de la caja', 'front-usb3': 'USB frontal',
+    'front-audio': 'Audio frontal', 'fan-rear': 'Ventilador trasero',
     'fan-front': 'Ventilador frontal', 'argb-chain': 'Luz de los ventiladores',
     'aio-control-usb': 'Control de la refrigeración líquida',
     'aio-pump': 'Bomba de la refrigeración líquida',
@@ -867,9 +868,26 @@ export function mountStudio(root, options = {}) {
   const cableGroupOf = id => String(id ?? '').replace(/-\d+$/, '');
   const cableLabelFor = id => CABLE_LABELS[cableGroupOf(id)] ??
     CABLE_LABELS[String(id ?? '')] ?? 'Cable del montaje';
+  // Auditoría visual NS018: el motor nombra el obstáculo con ids
+  // internos (fan:aio-front-0, ram-3, gpu-body…); la interfaz los
+  // traduce a español natural, nunca los muestra crudos.
+  const obstacleLabel = reason => {
+    const r = String(reason ?? '');
+    if (/^fan:aio-/.test(r)) return 'choca con un ventilador del radiador';
+    if (/^fan:case-front/.test(r)) return 'choca con un ventilador frontal de la caja';
+    if (/^fan:gpu/.test(r)) return 'choca con un ventilador de la gráfica';
+    if (/^fan:/.test(r)) return 'choca con un ventilador';
+    if (/^ram-\d+$/.test(r)) return 'choca con un módulo de memoria';
+    if (r === 'gpu-body') return 'choca con el cuerpo de la gráfica';
+    if (r === 'board-pcb' || r === 'board-io')
+      return 'choca con la placa base';
+    if (/^dimension:/.test(r)) return 'no encaja con estas piezas';
+    return null;
+  };
   const omittedCause = omitted => {
-    const cause = String(omitted?.detail ?? omitted?.reason ??
-      'sin recorrido seguro con estas piezas').trim();
+    const detail = String(omitted?.detail ?? '').trim();
+    const cause = detail || obstacleLabel(omitted?.reason) ||
+      'sin recorrido seguro con estas piezas';
     return cause.charAt(0).toUpperCase() + cause.slice(1);
   };
   function goToCableConflict(cause) {

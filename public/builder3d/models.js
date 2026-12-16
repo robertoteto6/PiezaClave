@@ -1572,7 +1572,8 @@ export function checkChassisFit(profile, { gpuMm = null, coolerMm = null,
   if (psuLengthMm != null && profile.psuType === 'SFX' && psuLengthMm > profile.psu[4])
     issues.push('fuente ' + psuLengthMm + ' mm supera jaula SFX de ' + profile.psu[4] + ' mm');
   if (radiatorMm != null && !profile.banks.some(bank => bank.radiator === radiatorMm))
-    issues.push('radiador ' + radiatorMm + ' sin banco compatible en ' + profile.id);
+    issues.push('radiador ' + radiatorMm + ' sin banco compatible en la caja ' +
+      profile.id.charAt(0).toUpperCase() + profile.id.slice(1));
   return { ok: issues.length === 0, issues };
 }
 /* Montaje de referencia diagnóstico por chasis (NS007): misma base
