@@ -69,18 +69,18 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.31">
+  <link rel="stylesheet" href="/style.css?v=3.32">
   <!-- Precarga del grafo estático inicial de app.js: sus imports directos y el
        módulo de datos de segundo nivel. El catálogo pesado y los benchmarks
        siguen cargándose de forma diferida; la lista la contrasta
        test/performance.test.js contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-catalog-core.js?v=3.31" fetchpriority="high">
-  <link rel="modulepreload" href="/builder-common.js?v=3.31">
-  <link rel="modulepreload" href="/change-trial.js?v=3.31">
-  <link rel="modulepreload" href="/personal-budget.js?v=3.31">
-  <link rel="modulepreload" href="/budget-view.js?v=3.31">
-  <link rel="modulepreload" href="/price-view.js?v=3.31">
-  <script type="module" src="/app.js?v=3.31"></script>
+  <link rel="modulepreload" href="/real-catalog-core.js?v=3.32" fetchpriority="high">
+  <link rel="modulepreload" href="/builder-common.js?v=3.32">
+  <link rel="modulepreload" href="/change-trial.js?v=3.32">
+  <link rel="modulepreload" href="/personal-budget.js?v=3.32">
+  <link rel="modulepreload" href="/budget-view.js?v=3.32">
+  <link rel="modulepreload" href="/price-view.js?v=3.32">
+  <script type="module" src="/app.js?v=3.32"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -638,6 +638,7 @@
                   <p id="real-active-filters-label">Filtros activos <span id="real-active-filters-count"></span></p>
                   <ul id="real-filter-chips" aria-labelledby="real-active-filters-label"></ul>
                 </div>
+                <p class="subtle real-affiliate-note" id="real-affiliate-note">Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado.</p>
               </div>
               <p class="subtle" id="real-compat-filter-status" hidden></p>
             </div>
@@ -892,6 +893,7 @@
         <p id="real-price-scope" class="subtle">Producto nuevo · España peninsular. El precio, el stock y el envío proceden de la última actualización del comercio y pueden cambiar en la tienda.</p>
         <p class="subtle" id="real-price-message"></p>
         <ul class="real-price-offers" id="real-price-offers" hidden></ul>
+        <div class="real-price-amazon" id="real-price-amazon" hidden></div>
         <form method="dialog"><button class="button muted" autofocus>Cerrar comparación de precios</button></form>
       </dialog>
       <section class="home-seo" aria-labelledby="home-seo-title">
@@ -901,7 +903,7 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.31 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es, y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.32 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
   </div>
 </body>
 </html>

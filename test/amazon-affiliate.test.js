@@ -6,23 +6,36 @@ import {amazonAffiliateUrl,amazonAffiliateTag,amazonSearchUrl} from '../public/b
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
 
-test('el enlace de Amazon busca por el EAN verificado cuando la ficha lo tiene', () => {
+test('el enlace de búsqueda de Amazon usa marca y modelo legibles y limpia revisiones o marca duplicada', () => {
   assert.equal(amazonAffiliateTag, 'piezaclave-21');
-  const url = amazonSearchUrl({brand:'ASUS',model:'Dual RTX 5060 OC',ean:'4711636057899'});
-  assert.equal(url, 'https://www.amazon.es/s?k=4711636057899&tag=piezaclave-21');
-});
-
-test('sin EAN, el enlace de Amazon busca por marca y modelo', () => {
-  const url = amazonSearchUrl({brand:'AMD',model:'Ryzen 7 7800X3D'});
-  assert.equal(url, 'https://www.amazon.es/s?k=AMD%20Ryzen%207%207800X3D&tag=piezaclave-21');
+  assert.equal(
+    amazonSearchUrl({brand:'ASUS',model:'Dual RTX 5060 OC',ean:'4711636057899'}),
+    'https://www.amazon.es/s?k=ASUS%20Dual%20RTX%205060%20OC&tag=piezaclave-21',
+  );
+  assert.equal(
+    amazonSearchUrl({brand:'Gigabyte',model:'Radeon RX 7600 XT GAMING OC 16G (rev. 1.0/1.1)'}),
+    'https://www.amazon.es/s?k=Gigabyte%20Radeon%20RX%207600%20XT%20GAMING%20OC%2016G&tag=piezaclave-21',
+  );
+  assert.equal(
+    amazonSearchUrl({brand:'Gigabyte',model:'GIGABYTE EAGLE 360'}),
+    'https://www.amazon.es/s?k=GIGABYTE%20EAGLE%20360&tag=piezaclave-21',
+  );
+  assert.equal(
+    amazonSearchUrl({ean:'4711636057899'}),
+    'https://www.amazon.es/s?k=4711636057899&tag=piezaclave-21',
+  );
   assert.equal(amazonSearchUrl(null), null);
   assert.equal(amazonSearchUrl({}), null);
 });
 
-test('la portada declara la participación en el Programa de Afiliados de Amazon EU', async () => {
-  const markup = await read('public/index.html');
-  assert.ok(markup.includes('Programa de Afiliados de Amazon EU'), 'aviso de afiliación en el pie');
-  assert.ok(markup.includes('enlaces de afiliado'), 'los enlaces se identifican como de afiliado');
+test('la portada y las estáticas incluyen la declaración obligatoria del Acuerdo Operativo de Amazon EU', async () => {
+  const required = 'En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.';
+  for (const path of ['public/index.html', 'scripts/generate-static.mjs']) {
+    const content = await read(path);
+    assert.ok(content.includes(required), path + ': texto legal obligatorio de Amazon.es');
+    assert.ok(content.includes('Programa de Afiliados de Amazon EU'), path + ': aviso de afiliación en el pie');
+    assert.ok(content.includes('enlaces de afiliado'), path + ': los enlaces se identifican como de afiliado');
+  }
 });
 
 test('el botón Ver en Amazon se marca como enlace patrocinado y solo en la web publicada', async () => {
@@ -50,4 +63,27 @@ test('las RTX 5060 Ti VENTUS de 8 y 16 GB llevan a fichas distintas', async () =
   const url=id=>amazonAffiliateUrl(realProducts.find(p=>p.id===id));
   assert.equal(url('msi-5060ti-ventus-oc-plus-8g'),'https://www.amazon.es/dp/B0F32ND24S?tag=piezaclave-21');
   assert.equal(url('msi-5060ti-ventus-oc-plus'),'https://www.amazon.es/dp/B0F32NJG9T?tag=piezaclave-21');
+});
+
+test('los Samsung 990 PRO de 2 TB con y sin disipador llevan a fichas distintas', async () => {
+  const {realProducts}=await import('../public/real-catalog.js');
+  const url=id=>amazonAffiliateUrl(realProducts.find(p=>p.id===id));
+  assert.equal(url('samsung-990-pro-2tb'),'https://www.amazon.es/dp/B0B9C4DKKG?tag=piezaclave-21');
+  assert.equal(url('samsung-990-pro-2tb-heatsink'),'https://www.amazon.es/dp/B0BM459NHM?tag=piezaclave-21');
+  assert.equal(url('corsair-rm850e-2025'),'https://www.amazon.es/dp/B0DMTN5WLB?tag=piezaclave-21');
+  assert.equal(url('corsair-4000d-airflow-black'),'https://www.amazon.es/dp/B08C7BGV3D?tag=piezaclave-21');
+  assert.equal(url('noctua-nh-u12a'),'https://www.amazon.es/dp/B07PN4RDW3?tag=piezaclave-21');
+});
+
+test('no hay ASIN huérfanos en builder-common.js', async () => {
+  const [{realProducts}, source] = await Promise.all([
+    import('../public/real-catalog.js'),
+    read('public/builder-common.js'),
+  ]);
+  const keys = new Set(realProducts.map(p => p.id + ':' + p.ean));
+  const entries = [...source.matchAll(/\['([^']+)','([A-Z0-9]{10})'\]/g)];
+  assert.ok(entries.length > 0, 'hay ASIN definidos');
+  for (const [, key, asin] of entries) {
+    assert.ok(keys.has(key), `ASIN huérfano ${asin} para ${key}`);
+  }
 });

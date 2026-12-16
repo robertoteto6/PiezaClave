@@ -384,6 +384,8 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-catalog-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .real-catalog-intro h2{flex:0 1 auto}
 .real-coverage{max-inline-size:100%;margin:0;padding:4px 8px;border:1px solid #475e72;border-radius:7px;background:#1a2230;color:#bcd8ee;font-size:.78rem;font-weight:720;line-height:1.28;overflow-wrap:anywhere}
+.real-affiliate-note{margin:4px 0 0;font-size:.78rem}
+.real-affiliate-note[hidden]{display:none}
 .real-entry-links{position:sticky;top:8px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:7px 12px;margin-block:0 14px;padding:7px 9px;border:1px solid #536775;border-radius:12px;background:#17242d;box-shadow:0 8px 24px #070d1466}
 .real-dock-context,.real-dock-links{display:flex;align-items:center;gap:8px;min-width:0}
 .real-dock-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:#252f40;color:var(--blue);font-size:1.16rem}
@@ -1001,6 +1003,10 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 .real-price-offer .real-price-badge{color:var(--accent)}
 .real-price-offer .real-price-badge[data-kind="pending"]{color:var(--warn)}
 .real-price-offer .real-price-diff{color:var(--warn)}
+.real-price-amazon{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101922}
+.real-price-amazon[hidden]{display:none}
+.real-price-amazon p{margin:0}
+.real-price-amazon .real-amazon-action{justify-self:start;min-height:44px;display:inline-flex;align-items:center}
 
 .build-start { display:flex; flex-wrap:wrap; gap:.6rem; margin-block:1rem; }
 .build-start .button { min-height:44px; flex:0 1 auto; text-align:center; }
@@ -1473,8 +1479,8 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .part-kpis dd{margin:3px 0 0;font-size:.92rem;font-weight:760;overflow-wrap:anywhere}
 .part-cta{background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue));color:var(--ink);font-weight:800}
 .part-cta:hover{background:linear-gradient(90deg,#5ce4ff,var(--brand-cyan));color:var(--ink)}
-.part-amz{background:#241b16;border-color:#8a5b3e;color:#ffe1d4}
-.part-amz:hover{background:#34251e;border-color:var(--accent);color:#fff}
+.part-amz,a.button.real-amazon-action{background:#241b16;border-color:#8a5b3e;color:#ffe1d4}
+.part-amz:hover,a.button.real-amazon-action:hover{background:#34251e;border-color:var(--accent);color:#fff}
 .part-note{margin:6px 0 0;font-size:.78rem;line-height:1.4}
 .part-specs,.part-prices{margin:24px 0}
 .part-specs h2,.part-prices h2{margin:0 0 12px;font-size:1.2rem;letter-spacing:-.025em}

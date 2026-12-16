@@ -1,8 +1,8 @@
-import {setupChangeTrial} from './change-trial.js?v=3.31';
-import {buildPower} from './personal-budget.js?v=3.31';
-import {setupBudget,money} from './budget-view.js?v=3.31';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotoFor} from './price-view.js?v=3.31';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.31';
+import {setupChangeTrial} from './change-trial.js?v=3.32';
+import {buildPower} from './personal-budget.js?v=3.32';
+import {setupBudget,money} from './budget-view.js?v=3.32';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotoFor} from './price-view.js?v=3.32';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.32';
 
 import {
   groupRealFamilies,previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,filterRealParts,
@@ -11,7 +11,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.31';
+} from './real-catalog-core.js?v=3.32';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -38,7 +38,9 @@ function setupRealCatalog(){
   const doc=document;
   const online=/^https?:$/.test(document.location.protocol);
   const search=$('#real-search'), category=$('#real-category'), grid=$('#real-parts');
-  const priceDialog=$('#real-price-dialog'), priceRows=$('#real-price-offers'), priceMessage=$('#real-price-message');
+  const priceDialog=$('#real-price-dialog'), priceRows=$('#real-price-offers'), priceMessage=$('#real-price-message'), priceAmazon=$('#real-price-amazon');
+  const affiliateNote=$('#real-affiliate-note');
+  if(affiliateNote)affiliateNote.hidden=!online;
   const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
   const checkedAt=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'});
   const priceHeading=$('#real-build-price strong'), priceDetail=$('#real-build-price span');
@@ -342,6 +344,16 @@ function setupRealCatalog(){
       return item;
     }));
     priceRows.hidden=priceRows.childElementCount===0;
+    if(priceAmazon){
+      const amazon=priceRows.hidden?amazonAction(part):null;
+      if(amazon){
+        priceAmazon.replaceChildren(node('p','Amazon.es · Sin precio ni stock verificados · Enlace de afiliado','subtle compact'),amazon);
+        priceAmazon.hidden=false;
+      }else{
+        priceAmazon.replaceChildren();
+        priceAmazon.hidden=true;
+      }
+    }
   }
   let lastCatalogFocus=null, lastBuilderReviewFocus=null;
   const reviewReturn=$('#real-review-return'), builderReviewLink=$('.real-builder-check');
@@ -490,7 +502,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.31').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.32').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -500,7 +512,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.31')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.32')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});

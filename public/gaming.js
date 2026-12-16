@@ -1,10 +1,10 @@
 // La fachada completa a propósito: los montajes de prueba usan piezas de todos
 // los bloques diferidos. No cambiar a real-catalog-core sin cargar antes cada
 // bloque que usen platforms/makeBuild.
-import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.31';
+import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.32';
 
-import {games} from './gaming-data.js?v=3.31';
-import {campaigns} from './gaming-campaigns.js?v=3.31';
+import {games} from './gaming-data.js?v=3.32';
+import {campaigns} from './gaming-campaigns.js?v=3.32';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 

@@ -147,6 +147,20 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   assert.match(offers[0].textContent, /Vendido por PCBox/);
   assert.match(offers[1].textContent, /Vendido por Beep/);
   assert.doesNotMatch(dialog.textContent, /Ticnova/);
+  const amazonBox = document.querySelector('#real-price-amazon');
+  assert.equal(amazonBox.hidden, true, 'con ofertas verificadas el diálogo compara solo ofertas verificadas');
+
+  // 3b. Pieza sin ofertas verificadas: lista vacía, pero Amazon sigue accesible por separado.
+  const ramRow = summaryRows.find((row) => row.querySelector('.real-summary-category')?.textContent === 'Memoria RAM');
+  ramRow.querySelector('.real-price-action').click();
+  assert.equal(document.querySelector('#real-price-offers').hidden, true);
+  assert.equal(amazonBox.hidden, false);
+  assert.match(amazonBox.textContent, /Sin precio ni stock verificados · Enlace de afiliado/);
+  const dialogAmazonLink = amazonBox.querySelector('a.real-amazon-action');
+  assert.ok(dialogAmazonLink, 'Amazon disponible sin ofertas de feed');
+  assert.equal(dialogAmazonLink.getAttribute('rel'), 'sponsored noopener noreferrer');
+  assert.match(dialogAmazonLink.href, /^https:\/\/www\.amazon\.es\/.+tag=piezaclave-21$/);
+  assert.equal(document.querySelector('#real-affiliate-note').hidden, false);
 
   // 4. GPU con empate PCBox/Beep y tercera tienda futura.
   const gpuRow = summaryRows.find((row) => row.textContent.includes(gpu.reference));

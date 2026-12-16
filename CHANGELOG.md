@@ -1,5 +1,12 @@
 # Cambios de PiezaClave
 
+## v3.32 - 16 de diciembre de 2026
+
+- Afiliados de Amazon (`piezaclave-21`): corrige el ASIN del Samsung 990 PRO 2 TB sin disipador (`B0B9C4DKKG`) y reasigna `B0BM459NHM` a la variante con disipador, retira el ASIN no verificado de la MSI RTX 5080 Gaming Trio OC y amplía los enlaces directos verificados de 52 a 63 componentes destacados.
+- Las búsquedas en Amazon.es para fichas sin ASIN pasan a usar marca y modelo legibles (limpiando sufijos `rev.` y marcas duplicadas, con EAN como respaldo), evitando búsquedas vacías por códigos de barras o UPC estadounidenses.
+- Actualiza la declaración legal obligatoria de la Sección 5 del Acuerdo Operativo de Amazon EU en portada y páginas estáticas, unifica el estilo accesible del botón «Ver en Amazon» en el configurador, añade aviso breve junto al catálogo y ofrece acceso separado a Amazon en «Comparar precios» cuando no hay ofertas verificadas.
+- Actualización de versión de recursos (`?v=3.32`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.31 - 16 de diciembre de 2026
 
 - «Montajes de ejemplo» renueva sus tarjetas con icono, uso recomendado, plataforma, especificaciones y estado «En uso»; reordena y renombra los ejemplos a Gaming 1080p · AM4, Gaming 1440p · AM5, Gaming 4K · AM5 y Compacto · Mini-ITX.

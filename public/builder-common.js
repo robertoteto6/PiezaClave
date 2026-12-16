@@ -35,7 +35,6 @@ const amazonAsins=new Map([
   ['ryzen-8700g:0730143316125','B0CQ4JBKW3'],
   ['ryzen-9900x:0730143315296','B0D6NN87T8'],
   ['ryzen-9950x:0730143315272','B0D6NNRBGP'],
-  ['msi-5080-gaming-trio-oc:0824142395721','B0BX6LGM2X'],
   ['msi-5070ti-ventus-oc:0824142402801','B0DV9GC9SR'],
   ['msi-5070-ventus-oc:0824142405666','B0DX7GG91F'],
   ['msi-5060ti-ventus-oc-plus:0824142418567','B0F32NJG9T'],
@@ -63,13 +62,25 @@ const amazonAsins=new Map([
   ['msi-pro-b650m-a-wifi:0824142301043','B0BDS8TC1G'],
   ['msi-b550m-pro-vdh-wifi:4719072733698','B08BCR4ZRS'],
   ['kingston-fury-16-3200:0740617319903','B097K2WBL3'],
+  ['kingston-fury-32-3200:0740617319842','B097K2WKZW'],
   ['samsung-990-pro-1tb:8806094215021','B0B9C3ZVHR'],
-  ['samsung-990-pro-2tb:8806094215038','B0BM459NHM'],
+  ['samsung-990-pro-2tb:8806094215038','B0B9C4DKKG'],
+  ['samsung-990-pro-2tb-heatsink:8806094413755','B0BM459NHM'],
+  ['crucial-p3-plus-1tb:0649528918833','B0B25NXWC7'],
   ['corsair-rm750e-2025:0840006691082','B0DMTMK2Q5'],
   ['corsair-rm650e-2025:0840440485735','B0DMTLB5LJ'],
+  ['corsair-rm850e-2025:0840006691204','B0DMTN5WLB'],
+  ['msi-mag-a650bn:4719072849627','B0991TZ399'],
+  ['msi-mag-a850gl-pcie5:4711377087254','B0C3MC57D5'],
   ['coolermaster-q300l:4719512065488','B0785GRMPG'],
+  ['coolermaster-nr200-black:4719512106747','B08BFJ8V8C'],
+  ['corsair-4000d-airflow-black:0840006621904','B08C7BGV3D'],
   ['noctua-nh-u12s-redux:9010018000207','B08WPDD6GD'],
+  ['noctua-nh-u12a:9010018000160','B07PN4RDW3'],
+  ['noctua-nh-d15s-chromax-black:9010018000238','B08HM1T6RL'],
+  ['bequiet-dark-rock-pro-5:4260052190746','B0CJY3DYQ3'],
   ['coolermaster-masterliquid-240-atmos-black:4719512139943','B0CFB96JBQ'],
+  ['arctic-liquid-freezer-iii-240-black:4895213704465','B09VGX1WQH'],
 ]);
 export function amazonAffiliateUrl(part){
   const asin=amazonAsins.get(part?.id+':'+part?.ean);
@@ -77,7 +88,15 @@ export function amazonAffiliateUrl(part){
 }
 export const amazonAffiliateTag='piezaclave-21';
 export function amazonSearchUrl(part){
-  const query=part?.ean?part.ean:[part?.brand,part?.model].filter(Boolean).join(' ');
+  const brand=part?.brand?.trim()??'';
+  const model=(part?.model?.trim()??'')
+    .replace(/\s*\(rev\.?\s*[\d.x/,\s-]+\)/gi,'')
+    .replace(/\s+rev\.?\s*[\d.x/,\s-]+$/gi,'')
+    .trim();
+  const name=brand&&model&&model.toLowerCase().startsWith(brand.toLowerCase()+' ')
+    ?model
+    :[brand,model].filter(Boolean).join(' ');
+  const query=name||(typeof part?.ean==='string'?part.ean.trim():'');
   if(!query)return null;
   return 'https://www.amazon.es/s?k='+encodeURIComponent(query)+'&tag='+amazonAffiliateTag;
 }
