@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.29 - 16 de diciembre de 2026
+
+- Favicon PNG/ICO para que Google muestre el logo en resultados y torre con colores temáticos (cian y naranja) en la portada.
+- Actualización de versión de recursos (`?v=3.29`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.28 - 16 de diciembre de 2026
 
 - Rediseño del bloque de inicio (cabecera, portada compacta, barra de juego y FPS, tarjetas de piezas, utilidades en dos columnas y montajes de ejemplo) y buscador único en cabecera con chip de filtro de componente eliminable y precios verificados.
