@@ -606,9 +606,8 @@ test('las familias Samsung 970 y Kingston KC600 conservan capacidad, referencia 
   const rows=new Map(realComparison([pro.id,sata.id]).rows);
   assert.deepEqual(rows.get('Interfaz y formato'),['NVMe 2280','SATA 2.5']);
   assert.deepEqual(realChecks({...realStarter,ssd:pro.id}).issues,[]);
-  const unknown=realProducts.find(p=>p.type==='case'&&!p.browseOnly&&p.spec.driveBays25===undefined&&p.spec.forms.includes('mATX'));
-  assert.ok(unknown);
-  assert.match(realChecks({...realStarter,case:unknown.id,ssd:sata.id}).warnings.join(' '),/bahía adecuada/);
+  // Lote 279: ya no queda caja seleccionable sin bahías 2,5 documentadas.
+  assert.equal(realProducts.some(p=>p.type==='case'&&!p.browseOnly&&p.spec.driveBays25===undefined),false);
 });
 
 test('capacidad mínima: GB y TB nominales, límites exactos y combinación por interfaz',()=>{
@@ -652,8 +651,9 @@ test('SATA M.2 no es NVMe ni un disco de bahía; se comprueba por placa',()=>{
   assert.deepEqual(realChecks({...realStarter,ssd:s25}).issues,[]);
   assert.match(realChecks({...realPresets.sff,ssd:sata}).issues.join(' '),/no admite una unidad SATA M.2/);
   assert.deepEqual(realChecks({...realPresets.am4,board:'asrock-b450m-pro4',ssd:sata}).issues,[]);
+  // Lote 279: la PURE B850M documenta M.2 solo PCIe (sataM2Sizes []), ya no es desconocido.
   const unknown=realChecks({...realStarter,board:'sapphire-pure-b850m-wifi',ssd:sata});
-  assert.match(unknown.warnings.join(' '),/el soporte NVMe no basta/);
+  assert.match(unknown.issues.join(' '),/no admite una unidad SATA M.2/);
   assert.match(realChecks({...realStarter,board:'asrock-b650m-pro-rs',ssd:sata}).issues.join(' '),/no admite una unidad SATA M.2/);
   const rows=new Map(realComparison([sata,s25,'samsung-990-pro-2tb']).rows);
   assert.deepEqual(rows.get('Interfaz y formato'),['M.2 SATA 2280','SATA 2.5','NVMe 2280']);
@@ -854,10 +854,8 @@ test('un HDD SATA exige puerto, alimentación y bahía; los datos ausentes no so
   assert.ok(hdd);
   const known={...realStarter,ssd:hdd.id};
   assert.deepEqual(realChecks(known),{issues:[],warnings:[],count:8});
-  const unknown=realProducts.find(p=>p.type==='case'&&!p.browseOnly&&!p.spec.driveBays35&&p.spec.forms.includes('mATX'));
-  assert.ok(unknown);
-  assert.match(realChecks({...known,case:unknown.id}).warnings.join(' '),/bahía adecuada/);
-  assert.match(realShoppingList({...known,case:unknown.id}),/Datos por comprobar/);
+  // Lote 279: ya no queda caja seleccionable sin bahías 3,5 documentadas.
+  assert.equal(realProducts.some(p=>p.type==='case'&&!p.browseOnly&&p.spec.driveBays35===undefined),false);
 });
 test('la selección recuperada no admite IDs desconocidos ni piezas de otra categoría',()=>{
   assert.deepEqual(normalizeRealSelection(null),realStarter);

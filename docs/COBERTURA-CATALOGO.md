@@ -16,7 +16,7 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Memoria RAM | 580 | 580 | 0 | 4 | 1 | 11 | 564 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, Patriot, TeamGroup |
 | Almacenamiento | 533 | 533 | 0 | 52 | 140 | 265 | 76 | ADATA, Corsair, Crucial, Gigabyte, Intenso, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
 | Fuentes | 558 | 550 | 8 | 2 | 27 | 323 | 206 | ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Lian Li, Montech, MSI, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
-| Cajas | 611 | 604 | 7 | 10 | 80 | 317 | 204 | Antec, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, Jonsbo, Lian Li, Montech, MSI, NZXT, Phanteks, Thermaltake, TRYX |
+| Cajas | 616 | 609 | 7 | 10 | 80 | 322 | 204 | Antec, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, InWin, Jonsbo, Lian Li, Montech, MSI, NZXT, Phanteks, Thermaltake, TRYX |
 | Disipadores | 862 | 861 | 1 | 11 | 80 | 435 | 329 | ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, ID-COOLING, Jonsbo, Lian Li, Montech, MSI, Noctua, NZXT, Scythe, Thermalright, Thermaltake, TRYX |
 
 <!-- coverage:end -->
