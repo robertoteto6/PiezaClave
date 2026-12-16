@@ -1,5 +1,5 @@
 // Núcleo del catálogo de modelos documentados con soporte de carga diferida.
-import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.38';
+import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.39';
 export {secondaryStorageSlot};
 export const realCheckedOn='2026-12-16';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
@@ -40,12 +40,12 @@ export const realProducts=[
   part('samsung-990-pro-2tb','ssd','Samsung','990 PRO 2 TB','MZ-V9P2T0BW',samsung('MZ-V9P2T0BW'),{storage:'NVMe 2280',capacity:'2 TB'},'2 TB · M.2 2280 · NVMe PCIe 4.0 · variante sin disipador',2022,{launchPrice:{amountCents:28999,currency:'USD',source:'https://news.samsung.com/us/samsung-990-pro-series-ssds-pre-order-november-1st/',year:2022},ean:'8806094215038'}),
   part('corsair-rm750e-2025','psu','Corsair','RM750e (2025)','CP-9020295-EU','https://www.corsair.com/eu/en/p/psu/cp-9020295-eu/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-eu-cp-9020295-eu',{watts:750,form:'ATX',length:140,connectors:['8-pin','16-pin'],pcie8Count:2,pcie8Terminals:3,sataPower:true,has6Plus2:true},'750 W · ATX 3.1 · 140 mm · 12V-2x6 y 3 conectores 6+2 en 2 cables · 6× SATA',2025,{efficiency:'80 PLUS Gold',atxVersion:'3.1',modular:'modular',ean:'0840006691082'}),
   part('corsair-rm650e-2025','psu','Corsair','RM650e (2025)','CP-9020302-EU','https://www.corsair.com/eu/en/p/psu/cp-9020302-eu/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-eu-cp-9020302-eu',{watts:650,form:'ATX',length:140,connectors:['8-pin','16-pin'],pcie8Count:2,pcie8Terminals:3,sataPower:true,has6Plus2:true},'650 W · ATX 3.1 · 140 mm · 12V-2x6 y 3 conectores 6+2 en 2 cables · 6× SATA',2025,{efficiency:'80 PLUS Gold',atxVersion:'3.1',modular:'modular',ean:'0840440485735'}),
-  part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159,driveBays35:1,driveBays25:2,radiatorMounts:{front:[120,240],rear:[120]} },'Micro-ATX / Mini-ITX · GPU hasta 360 mm · disipador hasta 159 mm',2018,{ean:'4719512065488'}),
-  part('fractal-pop-air-solid','case','Fractal Design','Pop Air Black Solid','FD-C-POA1A-01','https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/',{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxPsu:170,maxGpu:405,maxCooler:170,driveBays35:2,driveBays25:2,radiatorMounts:{front:[120,240,280],top:[120,240],rear:[120]} },'ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · disipador hasta 170 mm',2022,{ean:'7340172703075'}),
+  part('coolermaster-q300l','case','Cooler Master','MasterBox Q300L','MCB-Q300L-KANN-S00','https://www.coolermaster.com/es-global/products/masterbox-q300l.html',{forms:['mATX','Mini-ITX'],psuForm:'ATX',maxPsu:160,maxGpu:360,maxCooler:159,driveBays35:1,driveBays25:2,radiatorMounts:{front:[120,240],rear:[120]} },'Micro-ATX / Mini-ITX · GPU hasta 360 mm · refrigeración hasta 159 mm',2018,{ean:'4719512065488'}),
+  part('fractal-pop-air-solid','case','Fractal Design','Pop Air Black Solid','FD-C-POA1A-01','https://www.fractal-design.com/es/products/cases/pop-series/pop-air/pop-air-black-solid/',{forms:['ATX','mATX','Mini-ITX'],psuForm:'ATX',maxPsu:170,maxGpu:405,maxCooler:170,driveBays35:2,driveBays25:2,radiatorMounts:{front:[120,240,280],top:[120,240],rear:[120]} },'ATX / micro-ATX / Mini-ITX · GPU hasta 405 mm con ventilador frontal · refrigeración hasta 170 mm',2022,{ean:'7340172703075'}),
   part('noctua-nh-u12s-redux','cooler','Noctua','NH-U12S redux','NH-U12S redux','https://www.noctua.at/en/products/nh-u12s-redux/specifications',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1156','LGA1200','LGA1700','LGA1851'],height:158},'158 mm · torre con ventilador NF-P12 redux-1700 PWM de 120 mm · AM4/AM5 y LGA1851/LGA1700/LGA1200/LGA115x',2021,{ean:'9010018000207'}),
   part('msi-mpg-b650i-edge-wifi','board','MSI','MPG B650I EDGE WIFI','MPG B650I EDGE WIFI','https://www.msi.com/Motherboard/MPG-B650I-EDGE-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'Mini-ITX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:2,wifi:'Wi-Fi 6E',nvmeSlots:2},'AM5 · DDR5 · Mini-ITX · M.2 NVMe 2260/2280 · 4 puertos SATA',2022,{ean:'4711377010146'}),
   part('noctua-nh-u9s-chromax-black','cooler','Noctua','NH-U9S chromax.black','NH-U9S chromax.black','https://www.noctua.at/en/products/nh-u9s-chromax-black/specifications',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1156','LGA1200','LGA1700','LGA1851','LGA1954'],height:125},'125 mm con ventilador · torre compacta con ventilador de 92 mm',2020,{ean:'9010018000252'}),
-  part('coolermaster-nr200-black','case','Cooler Master','MasterBox NR200 negra','MCB-NR200-KNNN-S00','https://www.coolermaster.com/es-global/products/masterbox-nr200.html',{forms:['Mini-ITX'],psuForms:['SFX','SFX-L'],maxPsu:130,maxGpu:330,maxGpuHeight:156,maxGpuThickness:60,gpuConnectorIncluded:true,maxCooler:155,driveBays35:1,driveBays25:2,radiatorMounts:{side:[120,140,240,280],bottom:[120,240]}},'Mini-ITX · SFX/SFX-L hasta 130 mm · GPU hasta 330 × 156 × 60 mm (conector incluido en largo y alto) · disipador hasta 155 mm con GPU horizontal; 76 mm en vertical.',2020,{ean:'4719512106747'}),
+  part('coolermaster-nr200-black','case','Cooler Master','MasterBox NR200 negra','MCB-NR200-KNNN-S00','https://www.coolermaster.com/es-global/products/masterbox-nr200.html',{forms:['Mini-ITX'],psuForms:['SFX','SFX-L'],maxPsu:130,maxGpu:330,maxGpuHeight:156,maxGpuThickness:60,gpuConnectorIncluded:true,maxCooler:155,driveBays35:1,driveBays25:2,radiatorMounts:{side:[120,140,240,280],bottom:[120,240]}},'Mini-ITX · SFX/SFX-L hasta 130 mm · GPU hasta 330 × 156 × 60 mm (conector incluido en largo y alto) · refrigeración hasta 155 mm con GPU horizontal; 76 mm en vertical.',2020,{ean:'4719512106747'}),
   part('corsair-sf750-atx31','psu','Corsair','SF750 Platinum SFX (ATX 3.1)','CP-9020284-EU','https://www.corsair.com/eu/en/p/psu/cp-9020284-eu/sf-series-sf750-fully-modular-80-plus-platinum-sfx-power-supply-eu-cp-9020284-eu',{watts:750,form:'SFX',length:100,connectors:['8-pin','16-pin'],pcie8Count:2,sataPower:true,has6Plus2:true,efficiency:'80 PLUS Platinum',atxVersion:'3.1',modular:'modular',pcie8Terminals:2},'750 W · profundidad de 100 mm · 12V-2x6 y 2 cables PCIe 6+2 independientes',2024,{ean:'0840006676300'})
 ];
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
@@ -113,7 +113,7 @@ export function registerCatalogParts(items){
   }
   if(added){syncBrands();rebuildCatalogOrder();}
 }
-// Orden canónico estable: base, cpu, gpu, placa, RAM, SSD, fuente, caja, disipador y HDD al final,
+// Orden canónico estable: base, cpu, gpu, placa, RAM, SSD, fuente, caja, refrigeración y HDD al final,
 // sin depender del orden en que lleguen los bloques diferidos.
 const baseProducts=[...realProducts];
 const chunkGroups=new Map();
@@ -148,22 +148,22 @@ export function registerCatalogImages(images,type){
   else for(const key of catalogChunks)loadedChunks.add(imageChunkKey(key));
 }
 const chunkLoaders={
-  cpu:()=>import('./real-cpu-data.js?v=3.38').then(m=>registerCatalogChunk('cpu',m.default)),
-  gpu:()=>import('./real-gpu-data.js?v=3.38').then(m=>registerCatalogChunk('gpu',m.default)),
-  board:()=>import('./real-board-data.js?v=3.38').then(m=>registerCatalogChunk('board',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
-  ram:()=>import('./real-ram-data.js?v=3.38').then(m=>registerCatalogChunk('ram',m.default)),
-  ssd:()=>import('./real-ssd-data.js?v=3.38').then(m=>registerCatalogChunk('ssd',m.default)),
-  psu:()=>import('./real-psu-data.js?v=3.38').then(m=>registerCatalogChunk('psu',m.default)),
-  case:()=>import('./real-case-data.js?v=3.38').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
-  cooler:()=>import('./real-cooler-data.js?v=3.38').then(m=>registerCatalogChunk('cooler',m.default)),
-  'images:cpu':()=>import('./real-image-cpu-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'cpu')),
-  'images:gpu':()=>import('./real-image-gpu-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'gpu')),
-  'images:board':()=>import('./real-image-board-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'board')),
-  'images:ram':()=>import('./real-image-ram-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'ram')),
-  'images:ssd':()=>import('./real-image-ssd-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'ssd')),
-  'images:psu':()=>import('./real-image-psu-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'psu')),
-  'images:case':()=>import('./real-image-case-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'case')),
-  'images:cooler':()=>import('./real-image-cooler-data.js?v=3.38').then(m=>registerCatalogImages(m.realImages,'cooler'))
+  cpu:()=>import('./real-cpu-data.js?v=3.39').then(m=>registerCatalogChunk('cpu',m.default)),
+  gpu:()=>import('./real-gpu-data.js?v=3.39').then(m=>registerCatalogChunk('gpu',m.default)),
+  board:()=>import('./real-board-data.js?v=3.39').then(m=>registerCatalogChunk('board',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
+  ram:()=>import('./real-ram-data.js?v=3.39').then(m=>registerCatalogChunk('ram',m.default)),
+  ssd:()=>import('./real-ssd-data.js?v=3.39').then(m=>registerCatalogChunk('ssd',m.default)),
+  psu:()=>import('./real-psu-data.js?v=3.39').then(m=>registerCatalogChunk('psu',m.default)),
+  case:()=>import('./real-case-data.js?v=3.39').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
+  cooler:()=>import('./real-cooler-data.js?v=3.39').then(m=>registerCatalogChunk('cooler',m.default)),
+  'images:cpu':()=>import('./real-image-cpu-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'cpu')),
+  'images:gpu':()=>import('./real-image-gpu-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'gpu')),
+  'images:board':()=>import('./real-image-board-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'board')),
+  'images:ram':()=>import('./real-image-ram-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'ram')),
+  'images:ssd':()=>import('./real-image-ssd-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'ssd')),
+  'images:psu':()=>import('./real-image-psu-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'psu')),
+  'images:case':()=>import('./real-image-case-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'case')),
+  'images:cooler':()=>import('./real-image-cooler-data.js?v=3.39').then(m=>registerCatalogImages(m.realImages,'cooler'))
 };
 export const isChunkLoaded=key=>loadedChunks.has(key);
 export const isFullCatalogLoaded=()=>catalogChunks.every(key=>loadedChunks.has(key));
@@ -330,7 +330,7 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     issues.push(message);
     if(issueDetails)issueDetails.push({message,types:types.filter(type=>piece(type)),...(clearance?{clearance}:{})});
   }
-  if(cpu&&board&&cpu.socket!==board.socket)addIssue(["cpu","board"],'El procesador y la placa usan zócalos distintos.');
+  if(cpu&&board&&cpu.socket!==board.socket)addIssue(["cpu","board"],'El procesador y la placa usan sockets distintos.');
   if(cpu&&board&&cpu.socket===board.socket&&cpu.platform&&board.platform&&board.platform!=='intel-10-only'&&cpu.platform!==board.platform)
     addIssue(["cpu","board"],'El chipset de la placa no corresponde a la generación del procesador.');
   if(cpu&&board&&cpu.socket===board.socket&&board.platform==='intel-10-only'){
@@ -338,7 +338,7 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     if(!cpu.generation)addWarning(["board","cpu"],'Confirma que el procesador es compatible con la placa Intel de 10.ª generación.');
   }
   if(cpu&&board&&cpu.socket==='LGA1151'&&board.socket==='LGA1151'&&(!cpu.platform||!board.platform))
-    addWarning(["board","cpu"],'Confirma la generación y el chipset: hay plataformas incompatibles con el mismo zócalo LGA1151.');
+    addWarning(["board","cpu"],'Confirma la generación y el chipset: hay plataformas incompatibles con el mismo socket LGA1151.');
   const bios=realBiosEvidence(selection);
   if(bios)addWarning([],bios.version==='all'?
     bios.brand+' indica compatibilidad con todas las versiones de BIOS. Confirma el modelo exacto de la placa.':
@@ -444,14 +444,14 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     else if(!Number.isFinite(box.maxPsu))addWarning(["psu","case"],'Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.',{clearance:'psu'});
   }
   if(box&&cooler&&!cooler.radiatorClass&&cooler.height>box.maxCooler)
-    addIssue(["cooler","case"],'El disipador supera la altura admitida por la caja.','cooler');
+    addIssue(["cooler","case"],'La refrigeración supera la altura admitida por la caja.','cooler');
   if(ram&&Number.isFinite(cooler?.ramMax)){
     const moduleHeight=ram.heightMm;
     if(!Number.isFinite(moduleHeight))
-      addWarning(["ram","cooler"],'Confirma la altura de los módulos RAM: el montaje de serie del disipador admite hasta '+formatRealMm(cooler.ramMax)+'.');
+      addWarning(["ram","cooler"],'Confirma la altura de los módulos RAM: el montaje de serie de la refrigeración admite hasta '+formatRealMm(cooler.ramMax)+'.');
     else if(moduleHeight>cooler.ramMax){
       if(moduleHeight>cooler.alternateRamMax)
-        addIssue(["ram","cooler"],'La RAM de '+formatRealMm(moduleHeight)+' supera los '+formatRealMm(cooler.alternateRamMax)+' del modo con más espacio documentado para este disipador.');
+        addIssue(["ram","cooler"],'La RAM de '+formatRealMm(moduleHeight)+' supera los '+formatRealMm(cooler.alternateRamMax)+' del modo con más espacio documentado para esta refrigeración.');
       else if(Number.isFinite(box?.maxCooler)&&cooler.alternateHeight>box.maxCooler&&cooler.height<=box.maxCooler)
         addIssue(["ram","cooler","case"],'La RAM de '+formatRealMm(moduleHeight)+' necesita otra posición del ventilador; ese montaje mide '+formatRealMm(cooler.alternateHeight)+' y supera la altura admitida por la caja.');
       else if(!Number.isFinite(box?.maxCooler)||cooler.height<=box.maxCooler)
@@ -488,16 +488,16 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
   if(box?.gpuSlotNote&&gpu)addWarning(["case","gpu"],box.gpuSlotNote);
   if(cooler&&board?.coolerMount){
     const fit=board.coolerFit;
-    if(fit?.rejected?.includes(selection.cooler))addIssue(["cooler","board"],'El fabricante del disipador descarta el encaje con esta placa.');
+    if(fit?.rejected?.includes(selection.cooler))addIssue(["cooler","board"],'El fabricante descarta el encaje de la refrigeración con esta placa.');
     else if(!board.coolerMount.some(socket=>cooler.sockets.includes(socket)))
-      addIssue(["cooler","board"],'La placa requiere anclaje de disipador Intel LGA115x aunque utilice un procesador AMD AM4.');
+      addIssue(["cooler","board"],'La placa requiere anclaje de refrigeración Intel LGA115x aunque utilice un procesador AMD AM4.');
     else if(!fit?.confirmed?.includes(selection.cooler))
-      addWarning(["cooler","board"],'El anclaje coincide; confirma el espacio alrededor del zócalo en la lista de compatibilidad de la placa o del disipador.');
+      addWarning(["cooler","board"],'El anclaje coincide; confirma el espacio alrededor del socket en la lista de compatibilidad de la placa o de la refrigeración.');
   }else if(cooler){
     // Mantén estable el mensaje al añadir la CPU para no atribuirle un conflicto previo.
     const socket=cpu?.socket??board?.socket;
     if(socket&&!cooler.sockets.includes(socket))
-      addIssue(["cooler",cpu?"cpu":"board"],'El disipador no incluye anclaje para el zócalo '+socket+'.');
+      addIssue(["cooler",cpu?"cpu":"board"],'La refrigeración no incluye anclaje para el socket '+socket+'.');
   }
   if(gpu&&psu){
     const brand=byId.get(selection.gpu).brand;
@@ -540,15 +540,15 @@ const caseRadiatorFields=Object.entries(radiatorPositionLabels).flatMap(([key,la
   ['Límites y condiciones · posición '+label,'radiator:'+key]
 ]);
 const compareFields={
-  cpu:[['Zócalo','socket'],['Núcleos','cores'],['Hilos','threads'],['TDP','tdpW',' W'],['Frecuencia boost','boostGhz',' GHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  cpu:[['Socket','socket'],['Núcleos','cores'],['Hilos','threads'],['TDP','tdpW',' W'],['Frecuencia boost','boostGhz',' GHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   gpu:[['Memoria','memory'],['Longitud','length',' mm'],['Altura','height',' mm'],['Grosor','thickness',' mm'],['Potencia de fuente publicada','psuMin',' W'],['Criterio de esa potencia','psuBasis'],['Fuente recomendada adicional','psuRecommended',' W'],['Conector de alimentación','connector'],['TDP/TBP','tdpW',' W'],['Frecuencia boost','boostMhz',' MHz'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
-  board:[['Zócalo','socket'],['Anclaje especial de disipador','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['RAM máxima','maxRamGb',' GB'],['Conector USB-C frontal','frontUsbC'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts'],['Puerto que se desactiva con M.2 SATA','sataM2DisabledPort'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  board:[['Socket','socket'],['Anclaje especial de refrigeración','coolerMount'],['Formato','form'],['Tipo de memoria','memory'],['Ranuras de RAM','dimmSlots'],['RAM máxima','maxRamGb',' GB'],['Conector USB-C frontal','frontUsbC'],['Wi-Fi integrado documentado','wifi'],['Ranuras para SSD NVMe documentadas','nvmeSlots'],['Formatos NVMe documentados','storage'],['Enlace PCIe por ranura NVMe','nvmeLinks'],['Formatos M.2 SATA documentados','sataM2Sizes'],['Puertos SATA','sataPorts'],['Puerto que se desactiva con M.2 SATA','sataM2DisabledPort'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   ram:[['Tipo de memoria','memory'],['Capacidad del kit','capacityGb',' GB'],['Módulos','moduleCount'],
     ['Velocidad del perfil','testedMt',' MT/s'],['Latencia CAS del perfil','cas'],['Perfiles publicados','profiles'],['Altura del módulo','heightMm',' mm'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   ssd:[['Capacidad nominal','capacity'],['Interfaz y formato','storage'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
   psu:[['Potencia nominal','watts',' W'],['Formato','form'],['Longitud','length',' mm'],['Conectores de gráfica','connectors'],['Cables PCIe independientes documentados','pcie8Count'],['Terminales PCIe 6+2 documentados','pcie8Terminals'],['Eficiencia 80 PLUS','efficiency'],['Versión ATX','atxVersion'],['Modularidad','modular'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
-  case:[['Formatos de placa','forms'],['Puerto USB-C frontal','frontUsbC'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de disipador','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Condiciones de espacio para gráfica','gpuSlotNote'],...caseRadiatorFields,['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
-  cooler:[['Zócalos documentados','sockets'],['Altura de disipador de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores (plano)','radiatorStack',' mm'],['Grosor nominal (radiador más ventilador)','nominalRadiatorStack',' mm'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']]
+  case:[['Formatos de placa','forms'],['Puerto USB-C frontal','frontUsbC'],['Formatos de fuente','psuForms'],['Longitud máxima de fuente','maxPsu',' mm'],['Longitud máxima de fuente con ventilador inferior','maxPsuWithBottomFan',' mm'],['Longitud máxima de gráfica','maxGpu',' mm'],['Altura máxima de gráfica','maxGpuHeight',' mm'],['Grosor máximo de gráfica','maxGpuThickness',' mm'],['Altura máxima de refrigeración','maxCooler',' mm'],['Bahías de 2,5 pulgadas','driveBays25'],['Bahías de 3,5 pulgadas','driveBays35'],['Condiciones de espacio para gráfica','gpuSlotNote'],...caseRadiatorFields,['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']],
+  cooler:[['Sockets documentados','sockets'],['Altura de refrigeración de aire de serie','height',' mm'],['RAM máxima de serie','ramMax',' mm'],['RAM máxima en montaje alternativo','alternateRamMax',' mm'],['Altura en montaje alternativo','alternateHeight',' mm'],['Ajuste del ventilador','alternateFan'],['Clase nominal de radiador','radiatorClass',' mm'],['Longitud real del radiador','radiatorLength',' mm'],['Ancho real del radiador','radiatorWidth',' mm'],['Grosor del radiador sin ventiladores','radiatorThickness',' mm'],['Grosor total con ventiladores (plano)','radiatorStack',' mm'],['Grosor nominal (radiador más ventilador)','nominalRadiatorStack',' mm'],['EAN','ean'],['PVP oficial de lanzamiento','launchPrice']]
 };
 const compareNumber=new Intl.NumberFormat('es-ES',{useGrouping:false,maximumFractionDigits:2});
 const compareValue=(value,unit='')=>value===undefined||value===null||value===''||(Array.isArray(value)&&value.length===0)
@@ -644,8 +644,8 @@ function ramSummaryField(part,key){
   }
   return null;
 }
-// Filas que no aplican a la pieza por su tipo de refrigeración: un disipador
-// líquido no tiene altura de torre ni RAM máxima, y uno de aire no tiene radiador.
+// Filas que no aplican a la pieza por su tipo de refrigeración: una líquida
+// no tiene altura de torre ni RAM máxima, y uno de aire no tiene radiador.
 // No es un dato que falte, así que no se marca como "No especificado".
 const coolerAirKeys=['height','ramMax','alternateRamMax','alternateHeight','alternateFan'];
 const coolerLiquidKeys=['radiatorClass','radiatorLength','radiatorWidth','radiatorThickness','radiatorStack','nominalRadiatorStack'];
@@ -735,7 +735,7 @@ export function realShoppingList(selection){
     ...(bios?['Lista oficial de CPU y BIOS de '+bios.brand+': '+bios.source]:[]),
     '',
     'Espacio nominal en la caja:',
-    ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica (longitud)',psu:'Fuente',cooler:'Disipador'}[row.type])+': '+realClearanceLabel(row)),
+    ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica (longitud)',psu:'Fuente',cooler:'Refrigeración'}[row.type])+': '+realClearanceLabel(row)),
     ...realClearances(safe,{bottomFan:true}).filter(row=>row.type==='psu'&&row.limitMm!==null)
       .map(row=>'- Fuente con ventilador inferior: '+realClearanceLabel(row)),
     'Verifica BIOS, QVL, holguras con cables y refrigeración antes de comprar.',

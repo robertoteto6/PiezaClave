@@ -57,7 +57,7 @@ export const categoryPages = [
   ['ssd', 'Almacenamiento SSD'],
   ['psu', 'Fuentes de alimentación'],
   ['case', 'Cajas'],
-  ['cooler', 'Disipadores'],
+  ['cooler', 'Refrigeración'],
 ];
 const pluralByType = new Map(categoryPages);
 
@@ -71,7 +71,7 @@ const relatedHeadingByType = {
   ssd: 'Otras unidades SSD',
   psu: 'Otras fuentes de alimentación',
   case: 'Otras cajas',
-  cooler: 'Otros disipadores',
+  cooler: 'Otra refrigeración',
 };
 
 export const partPath = partPagePath;
@@ -370,14 +370,14 @@ export function partEditorialLinks(part) {
 }
 
 const highlightPriority = {
-  cpu: ['Zócalo', 'Núcleos', 'TDP', 'Frecuencia boost', 'Hilos'],
+  cpu: ['Socket', 'Núcleos', 'TDP', 'Frecuencia boost', 'Hilos'],
   gpu: ['Memoria', 'TDP/TBP', 'Potencia de fuente publicada', 'Conector de alimentación', 'Frecuencia boost'],
-  board: ['Zócalo', 'Formato', 'Tipo de memoria', 'Ranuras para SSD NVMe documentadas', 'Wi-Fi integrado documentado', 'Ranuras de RAM'],
+  board: ['Socket', 'Formato', 'Tipo de memoria', 'Ranuras para SSD NVMe documentadas', 'Wi-Fi integrado documentado', 'Ranuras de RAM'],
   ram: ['Tipo de memoria', 'Capacidad del kit', 'Velocidad del perfil', 'Latencia CAS del perfil', 'Módulos'],
   ssd: ['Capacidad nominal', 'Interfaz y formato'],
   psu: ['Potencia nominal', 'Eficiencia 80 PLUS', 'Versión ATX', 'Modularidad', 'Conectores de gráfica'],
-  case: ['Formatos de placa', 'Longitud máxima de gráfica', 'Altura máxima de disipador', 'Formatos de fuente'],
-  cooler: ['Altura de disipador de aire de serie', 'Clase nominal de radiador', 'RAM máxima de serie', 'Zócalos documentados'],
+  case: ['Formatos de placa', 'Longitud máxima de gráfica', 'Altura máxima de refrigeración', 'Formatos de fuente'],
+  cooler: ['Altura de refrigeración de aire de serie', 'Clase nominal de radiador', 'RAM máxima de serie', 'Sockets documentados'],
 };
 
 const highlightShortLabels = {
@@ -388,11 +388,11 @@ const highlightShortLabels = {
   'Velocidad del perfil': 'Velocidad',
   'Latencia CAS del perfil': 'Latencia CAS',
   'Longitud máxima de gráfica': 'GPU máx.',
-  'Altura máxima de disipador': 'Disipador máx.',
-  'Altura de disipador de aire de serie': 'Altura',
+  'Altura máxima de refrigeración': 'Refrigeración máx.',
+  'Altura de refrigeración de aire de serie': 'Altura',
   'Clase nominal de radiador': 'Radiador',
   'RAM máxima de serie': 'RAM máx.',
-  'Zócalos documentados': 'Zócalos',
+  'Sockets documentados': 'Sockets',
 };
 
 // Hasta 4 cifras verificadas clave para el resumen rápido del hero de la ficha.
@@ -403,7 +403,7 @@ export function partHighlights(part, cardRows = realCardRows(part)) {
   const pick = (label) => {
     if (!byLabel.has(label) || chosen.length >= 4) return;
     let value = String(byLabel.get(label));
-    if (label === 'Zócalos documentados' && value.length > 28 && part.spec?.sockets?.length) {
+    if (label === 'Sockets documentados' && value.length > 28 && part.spec?.sockets?.length) {
       value = `${part.spec.sockets.length} compatibles`;
     }
     chosen.push([highlightShortLabels[label] ?? label, value]);
@@ -673,15 +673,15 @@ export const categoryEditorial = {
     criteria: [
       'Socket: debe coincidir con el de la placa base (AM5 o AM4 en AMD; LGA1851 o LGA1700 en Intel) y determina qué memoria admite la plataforma.',
       'Núcleos e hilos: 6 núcleos bastan para jugar; 8 o más si además haces streaming, edición o trabajo pesado.',
-      'TDP y refrigeración: marca el disipador que necesitas y si el procesador incluye uno de serie.',
+      'TDP y refrigeración: marca la refrigeración que necesitas y si el procesador incluye una de serie.',
       'Gráficos integrados: útiles como respaldo o para equipos sin tarjeta gráfica; los modelos terminados en F de Intel no los llevan.',
     ],
     featured: ['ryzen-7600', 'ryzen-7800x3d', 'ryzen-9800x3d', 'intel-core-ultra-7-265k'],
     faqs: [
       ['¿Qué procesador necesito para jugar?', 'Un modelo moderno de 6 u 8 núcleos rinde de sobra en la mayoría de juegos, porque el límite suele ponerlo la tarjeta gráfica. Si buscas el máximo en gaming, los Ryzen X3D con caché 3D apilada son la referencia habitual. En PiezaClave puedes ver benchmarks de gaming documentados por campaña para comparar con datos.'],
       ['¿AMD o Intel?', 'Depende de la plataforma completa: socket, placa y memoria. AMD AM5 apuesta por longevidad del socket y memoria DDR5; Intel ofrece gamas con y sin gráficos integrados y placas para DDR4 o DDR5 según el chipset. Compara el conjunto en el configurador, que comprueba la compatibilidad entre piezas.'],
-      ['¿Necesito comprar un disipador aparte?', 'Muchos procesadores de gama media incluyen disipador de serie suficiente para un uso normal. Los modelos de alto TDP o pensados para overclock no lo incluyen y necesitan un disipador por aire o refrigeración líquida acorde a su consumo.'],
-      ['¿Qué significa el TDP de la ficha?', 'Es la potencia térmica de diseño que declara el fabricante: orienta sobre el consumo y el disipador necesario, aunque el consumo real en carga puede superarlo en modelos con boost agresivo.'],
+      ['¿Necesito comprar refrigeración aparte?', 'Muchos procesadores de gama media incluyen refrigeración de serie suficiente para un uso normal. Los modelos de alto TDP o pensados para overclock no lo incluyen y necesitan refrigeración por aire o líquida acorde a su consumo.'],
+      ['¿Qué significa el TDP de la ficha?', 'Es la potencia térmica de diseño que declara el fabricante: orienta sobre el consumo y la refrigeración necesaria, aunque el consumo real en carga puede superarlo en modelos con boost agresivo.'],
     ],
   },
   gpu: {
@@ -731,13 +731,13 @@ export const categoryEditorial = {
     meta: 'Memoria RAM DDR5 y DDR4 con velocidad, latencia CL y altura verificadas. Cuánta RAM necesitas y qué mirar al elegir en PiezaClave.',
     intro: [
       'La memoria RAM guarda los datos con los que trabaja el procesador en cada momento. Cantidad, velocidad y latencia influyen en la fluidez en juegos y en cuánto puedes tener abierto a la vez. Cada ficha recoge generación DDR, capacidad, velocidad, latencia CL, voltaje y altura del módulo verificados.',
-      'En plataformas actuales la referencia gaming es DDR5-6000 CL30 en AMD AM5; en Intel, DDR5 de 6000 a 7200 MT/s según la placa. La altura del disipador del módulo importa si montas un disipador por aire grande.',
+      'En plataformas actuales la referencia gaming es DDR5-6000 CL30 en AMD AM5; en Intel, DDR5 de 6000 a 7200 MT/s según la placa. La altura del disipador del módulo importa si montas una refrigeración por aire grande.',
     ],
     criteria: [
       'Capacidad: 32 GB es el punto dulce actual para jugar; 16 GB se quedan cortos en títulos recientes con multitarea.',
       'Velocidad y latencia: en DDR5, 6000 MT/s CL30 equilibra rendimiento y estabilidad; velocidades mayores exigen placas y procesadores que las sostengan.',
       'Perfil EXPO o XMP: actívalo en la BIOS para que la memoria funcione a su velocidad anunciada y no a la base JEDEC.',
-      'Altura del módulo: compruébala frente al disipador por aire; el configurador avisa si chocan.',
+      'Altura del módulo: compruébala frente a la refrigeración por aire; el configurador avisa si chocan.',
     ],
     featured: ['corsair-vengeance-32-6000-cl30', 'gskill-trident-z5-neo-rgb-32-6000-cl30', 'kingston-fury-32-6000'],
     faqs: [
@@ -791,44 +791,44 @@ export const categoryEditorial = {
   },
   case: {
     title: 'Cajas de PC: formato y compatibilidad | PiezaClave',
-    meta: 'Cajas ATX, micro-ATX y Mini-ITX con compatibilidad de placa, gráfica y disipador verificada. Qué mirar al elegir caja en PiezaClave.',
+    meta: 'Cajas ATX, micro-ATX y Mini-ITX con compatibilidad de placa, gráfica y refrigeración verificada. Qué mirar al elegir caja en PiezaClave.',
     intro: [
-      'La caja aloja y ventila todo el equipo: decide qué placa cabe, qué longitud de gráfica admite, qué altura de disipador y qué radiadores puedes montar. Cada ficha recoge formatos admitidos y límites de tamaño verificados contra la ficha oficial.',
-      'Un frontal de malla con buen flujo de aire suele rendir mejor térmicamente que uno cerrado de cristal. Y el tamaño manda: una caja compacta exige planificar fuente, disipador y gráfica con más cuidado.',
+      'La caja aloja y ventila todo el equipo: decide qué placa cabe, qué longitud de gráfica admite, qué altura de refrigeración y qué radiadores puedes montar. Cada ficha recoge formatos admitidos y límites de tamaño verificados contra la ficha oficial.',
+      'Un frontal de malla con buen flujo de aire suele rendir mejor térmicamente que uno cerrado de cristal. Y el tamaño manda: una caja compacta exige planificar fuente, refrigeración y gráfica con más cuidado.',
     ],
     criteria: [
       'Formato de placa: ATX, micro-ATX o Mini-ITX según tu placa; el configurador comprueba que encaja.',
       'Espacio para la gráfica: longitud máxima de GPU frente a la de tu tarjeta, contando radiadores frontales si los hay.',
-      'Altura de disipador y radiadores: límite de altura por aire y tamaños de radiador líquido admitidos por posición.',
+      'Altura de refrigeración y radiadores: límite de altura por aire y tamaños de radiador líquido admitidos por posición.',
       'Flujo de aire y ventiladores: frontal ventilado y ventiladores incluidos o espacio para añadirlos.',
     ],
     featured: ['corsair-4000d-airflow-black', 'nzxt-h5-flow-2024-black', 'fractal-pop-air-solid'],
     faqs: [
       ['¿Qué tamaño de caja necesito?', 'El que admita tu placa y tu gráfica con margen. Una torre media ATX es lo más cómodo para montar y ampliar; micro-ATX y Mini-ITX ahorran espacio a cambio de más planificación.'],
       ['¿Frontal de malla o de cristal?', 'La malla ventila mejor y baja temperaturas y ruido. El cristal cerrado prima la estética; si lo eliges, compensa con más ventiladores o refrigeración líquida.'],
-      ['¿Cómo sé si mi gráfica y mi disipador caben?', 'Compara la longitud de la gráfica y la altura del disipador con los límites de la ficha de la caja. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
+      ['¿Cómo sé si mi gráfica y mi refrigeración caben?', 'Compara la longitud de la gráfica y la altura de la refrigeración con los límites de la ficha de la caja. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
       ['¿Cuántos ventiladores necesito?', 'Con dos o tres bien colocados (entrada frontal, salida trasera/superior) un equipo gaming típico va bien ventilado. Más ventiladores a baja velocidad pueden ser más silenciosos que pocos a tope.'],
     ],
   },
   cooler: {
-    title: 'Disipadores y refrigeración líquida | PiezaClave',
-    meta: 'Disipadores por aire y refrigeración líquida con altura, sockets y TDP verificados. Qué refrigeración necesita tu procesador.',
+    title: 'Refrigeración por aire y líquida | PiezaClave',
+    meta: 'Refrigeración por aire y líquida con altura, sockets y TDP verificados. Qué refrigeración necesita tu procesador.',
     intro: [
-      'El disipador mantiene el procesador a temperatura segura y en silencio: por aire, con torre y ventiladores, o con refrigeración líquida todo en uno. Cada ficha recoge tipo, altura o tamaño de radiador, sockets compatibles y capacidad térmica cuando el fabricante la declara.',
-      'Un buen disipador por aire de doble torre compite con muchas líquidas de 240 mm y no tiene bomba que pueda fallar. La líquida de 360 mm es la opción para procesadores de alto consumo o cajas donde la altura por aire no cabe.',
+      'La refrigeración mantiene el procesador a temperatura segura y en silencio: por aire, con torre y ventiladores, o con refrigeración líquida todo en uno. Cada ficha recoge tipo, altura o tamaño de radiador, sockets compatibles y capacidad térmica cuando el fabricante la declara.',
+      'Una buena refrigeración por aire de doble torre compite con muchas líquidas de 240 mm y no tiene bomba que pueda fallar. La líquida de 360 mm es la opción para procesadores de alto consumo o cajas donde la altura por aire no cabe.',
     ],
     criteria: [
       'Socket: el kit de montaje debe incluir tu socket (AM5/AM4 o LGA1851/LGA1700); revisa la ficha.',
-      'Altura o radiador: la altura del disipador por aire frente al límite de la caja, o el tamaño de radiador que admite.',
+      'Altura o radiador: la altura de la refrigeración por aire frente al límite de la caja, o el tamaño de radiador que admite.',
       'Capacidad térmica: debe cubrir el TDP de tu procesador con margen si buscas silencio.',
       'Memoria RAM: las torres grandes pueden invadir las ranuras; la altura de tus módulos importa.',
     ],
     featured: ['noctua-nh-d15-chromax-black', 'noctua-nh-u12s-redux'],
     faqs: [
       ['¿Aire o líquida?', 'Por aire es más simple, duradero y suele bastar incluso en gamas altas con una buena doble torre. La líquida de 280/360 mm da ventaja con procesadores de mucho consumo y en cajas estrechas.'],
-      ['¿Qué disipador necesita un Ryzen X3D?', 'Su consumo es moderado para su rendimiento: una torre de aire de gama media o una líquida de 240 mm lo mantienen fresco y silencioso.'],
-      ['¿Cómo sé si el disipador cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y revisa si la torre invade las ranuras de memoria frente a la altura de tus módulos. El configurador avisa de los conflictos conocidos.'],
-      ['¿Importa el socket si ya tengo un disipador antiguo?', 'Sí: cada socket tiene su anclaje. Muchas marcas ofrecen kits de actualización para sockets nuevos; la ficha indica los sockets incluidos de serie.'],
+      ['¿Qué refrigeración necesita un Ryzen X3D?', 'Su consumo es moderado para su rendimiento: una torre de aire de gama media o una líquida de 240 mm lo mantienen fresco y silencioso.'],
+      ['¿Cómo sé si la refrigeración cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y revisa si la torre invade las ranuras de memoria frente a la altura de tus módulos. El configurador avisa de los conflictos conocidos.'],
+      ['¿Importa el socket si ya tengo una refrigeración antigua?', 'Sí: cada socket tiene su anclaje. Muchas marcas ofrecen kits de actualización para sockets nuevos; la ficha indica los sockets incluidos de serie.'],
     ],
   },
 };
@@ -969,10 +969,10 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 600 €: Ryzen 5 5600, RX 7600, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas en PiezaClave.',
     intro: [
       'Con unos 600 € de presupuesto orientativo se monta un PC gaming capaz para jugar a 1080p con ajustes altos en la mayoría de títulos actuales. En este rango manda la tarjeta gráfica: placa, caja y memoria se eligen maduras y económicas para no restarle presupuesto.',
-      'La plataforma AM4 con DDR4 y el disipador de serie del procesador dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta, y PiezaClave no publica precios ni disponibilidad.',
+      'La plataforma AM4 con DDR4 y el refrigeración de serie del procesador dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta, y PiezaClave no publica precios ni disponibilidad.',
     ],
     parts: [
-      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con disipador de serie incluido, suficiente para acompañar a la gráfica a 1080p.'],
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluido, suficiente para acompañar a la gráfica a 1080p.'],
       ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
       ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; ampliar a 32 GB es la mejora más barata a futuro.'],
       ['asus-dual-rx7600-o8g', 'Tarjeta gráfica', 'RX 7600 de 8 GB, pensada para 1080p con ajustes altos y FSR.'],
@@ -994,10 +994,10 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 800 €: Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas.',
     intro: [
       'Con unos 800 € de presupuesto orientativo se puede montar un PC gaming muy capaz para jugar a 1080p con ajustes altos y a 1440p en muchos títulos. La clave en este rango es dedicar la mayor parte a la tarjeta gráfica y no gastar de más en placa o caja.',
-      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, aprovecha el disipador de serie del procesador y monta una gráfica con 16 GB de VRAM, que da margen para texturas altas durante años. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
+      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, aprovecha el refrigeración de serie del procesador y monta una gráfica con 16 GB de VRAM, que da margen para texturas altas durante años. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
     ],
     parts: [
-      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con disipador de serie incluido, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluido, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
       ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
       ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; si el presupuesto se estira, 32 GB es la primera mejora.'],
       ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT con 16 GB de VRAM, el corazón del montaje.'],
@@ -1029,7 +1029,7 @@ export const budgetGuides = [
       ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB.'],
       ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W, suficiente para este conjunto con margen.'],
       ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
-      ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire silenciosa para el procesador.'],
+      ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire silenciosa para el procesador.'],
     ],
     faqs: [
       ['¿RTX 5060 o RX 9060 XT en este presupuesto?', 'La RTX 5060 aporta DLSS y mejor trazado de rayos; la RX 9060 XT de 16 GB ofrece más VRAM. Depende de los juegos y la resolución: compara ambas fichas y los benchmarks documentados antes de decidir.'],
@@ -1055,7 +1055,7 @@ export const budgetGuides = [
       ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
       ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, potencia recomendada para esta gráfica y el procesador.'],
       ['nzxt-h5-flow-2024-black', 'Caja', 'Buen flujo de aire y espacio para componentes de gama alta.'],
-      ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+      ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y puede con 4K usando DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
@@ -1081,7 +1081,7 @@ export const budgetGuides = [
       ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
       ['corsair-rm850e-2025', 'Fuente de alimentación', '850 W con margen para esta gráfica y el procesador.'],
       ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla, buen flujo de aire y montaje cómodo.'],
-      ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+      ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas muy elevadas, y para 4K con ajustes altos usando DLSS en muchos juegos. A 1080p va sobrado salvo en esports a tasas extremas.'],
@@ -1150,7 +1150,7 @@ export const valueGuides = [
       'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por gama, especificaciones verificadas (núcleos, socket y TDP en cada ficha) y uso recomendado. Compara el precio del día del conjunto procesador, placa y memoria entre plataformas vecinas antes de comprar.',
     ],
     picks: [
-      ['ryzen-5600', 'Presupuesto ajustado y equipos AM4', 'Seis núcleos Zen 3, TDP de 65 W y disipador de serie incluido en la plataforma AM4 con memoria DDR4, la combinación madura y económica para jugar a 1080p y 1440p. Tiene sentido en montajes baratos o si ya tienes placa AM4; en un equipo nuevo valora si AM5 te compensa a la larga.'],
+      ['ryzen-5600', 'Presupuesto ajustado y equipos AM4', 'Seis núcleos Zen 3, TDP de 65 W y refrigeración de serie incluido en la plataforma AM4 con memoria DDR4, la combinación madura y económica para jugar a 1080p y 1440p. Tiene sentido en montajes baratos o si ya tienes placa AM4; en un equipo nuevo valora si AM5 te compensa a la larga.'],
       ['ryzen-5700x3d', 'Actualizar un AM4 para jugar', 'Ocho núcleos con caché 3D apilada y TDP de 105 W: la forma de alargar la vida de una placa AM4 sin cambiar placa ni memoria. Si partes de cero, la plataforma AM5 suele ser mejor inversión; si ya tienes AM4, es el salto gaming sensato.'],
       ['intel-core-i5-14400f', 'Intel económico con DDR4 o DDR5', 'Diez núcleos (16 hilos) y TDP de 65 W en LGA1700, con placas para DDR4 o DDR5 según el chipset. No lleva gráficos integrados (la F lo indica), así que necesitas tarjeta gráfica. Buena opción mixta si el conjunto con placa sale bien de precio ese día.'],
       ['ryzen-7600', 'AM5 equilibrado para equipo nuevo', 'Seis núcleos Zen 4, TDP de 65 W y memoria DDR5 en AM5: el punto de partida recomendado para un PC gaming nuevo, con socket con recorrido para actualizar el procesador sin cambiar placa ni memoria.'],
@@ -1162,7 +1162,7 @@ export const valueGuides = [
       'Plataforma completa: suma procesador, placa y memoria. AM4 con DDR4 es lo económico, AM5 con DDR5 lo actualizable, y en Intel el chipset decide si la placa es DDR4 o DDR5.',
       'Núcleos según uso: 6 bastan para jugar, 8 dan margen para streaming y trabajo ligero, y por encima solo compensa si tus programas usan todos los núcleos.',
       'Caché y rendimiento por núcleo: en gaming pesan más que el total de núcleos; por eso los X3D rinden tan bien con 8 núcleos.',
-      'TDP y disipador: un TDP de 65 W se refrigera fácil y en silencio; los modelos de 120-125 W piden un disipador acorde y a menudo no lo incluyen.',
+      'TDP y refrigeración: un TDP de 65 W se refrigera fácil y en silencio; los modelos de 120-125 W piden una refrigeración acorde y a menudo no la incluyen.',
       'Gráficos integrados: útiles como respaldo o sin gráfica dedicada; los Intel terminados en F no los llevan.',
       'Equilibrio con la gráfica: en un PC gaming, gastar de más en procesador y de menos en tarjeta gráfica es el error clásico de calidad precio.',
     ],
@@ -1226,7 +1226,7 @@ export const valueGuides = [
       ['kingston-fury-16-3200', 'DDR4 con presupuesto muy ajustado', 'Kit de 2 × 8 GB DDR4-3200 CL16 con perfil XMP 2.0 y módulos de 34 mm de altura, para plataformas AM4 o LGA1700 DDR4. Es la opción de entrada: suficiente para jugar si el presupuesto manda, pero 16 GB se quedan cortos antes que el resto del equipo, así que valora el kit de 32 GB si su precio del día no se dispara.'],
       ['kingston-fury-32-3200', 'DDR4 equilibrada para AM4 y LGA1700', 'Kit de 2 × 16 GB DDR4-3200 CL16 con XMP 2.0 y 34 mm de altura: la capacidad recomendada hoy sin cambiar de plataforma si tu placa es DDR4. En un equipo nuevo, en cambio, la plataforma DDR5 da más recorrido que seguir invirtiendo en DDR4.'],
       ['kingston-fury-32-5600-cl36', 'DDR5 de entrada sin sobreprecio de velocidad', 'Kit de 2 × 16 GB DDR5-5600 CL36 con perfiles EXPO y XMP 3.0 y 34,9 mm de altura. Rinde algo menos que un kit de 6000 MT/s, así que solo compensa si su precio del día queda claramente por debajo del de 6000 CL30; si se acercan, el escalón superior es mejor compra.'],
-      ['corsair-vengeance-32-6000-cl30', 'DDR5 de referencia para jugar', 'Kit de 2 × 16 GB DDR5-6000 CL30 con EXPO y XMP 3.0 y módulos bajos de 35 mm, que dejan sitio a un disipador por aire grande. Es la combinación equilibrada para AM5 y también válida en Intel: velocidad y latencia en el punto donde subir más apenas se nota jugando.'],
+      ['corsair-vengeance-32-6000-cl30', 'DDR5 de referencia para jugar', 'Kit de 2 × 16 GB DDR5-6000 CL30 con EXPO y XMP 3.0 y módulos bajos de 35 mm, que dejan sitio a una refrigeración por aire grande. Es la combinación equilibrada para AM5 y también válida en Intel: velocidad y latencia en el punto donde subir más apenas se nota jugando.'],
       ['kingston-fury-32-6000', 'DDR5-6000 si el CL30 sale caro ese día', 'Kit de 2 × 16 GB DDR5-6000 CL36 con EXPO y XMP 3.0 y 34,9 mm de altura. A igual velocidad, su latencia es mayor que la del kit CL30 anterior; tiene sentido solo cuando el precio del día lo deja claramente por debajo, porque jugando la diferencia entre CL30 y CL36 es pequeña.'],
       ['kingston-fury-32-6400-cl32', 'DDR5 rápida para Intel y AM5 exigente', 'Kit de 2 × 16 GB DDR5-6400 CL32 con EXPO y XMP 3.0 y 34,9 mm de altura. El salto desde 6000 MT/s se nota poco en juegos y exige que placa y procesador sostengan el perfil con estabilidad; compensa si su precio del día se acerca al del kit de 6000 CL30 o si tu trabajo aprovecha el ancho de banda extra.'],
       ['kingston-fury-64-6000-cl30', '64 GB para trabajo pesado', 'Kit de 2 × 32 GB DDR5-6000 CL30 con EXPO y XMP 3.0 y 34,9 mm de altura, en dos módulos para no cargar el controlador de memoria como harían cuatro. Para jugar es más capacidad de la necesaria; su calidad precio aparece en edición de vídeo, render, máquinas virtuales o proyectos que llenan 32 GB.'],
@@ -1237,7 +1237,7 @@ export const valueGuides = [
       'Dos módulos mejor que uno o cuatro: dos activan el doble canal con buena estabilidad a alta velocidad; cuatro cargan más el controlador y pueden obligar a bajar la velocidad.',
       'Velocidad y latencia juntas: en DDR5, 6000 MT/s CL30 equilibra rendimiento y estabilidad. Compara kits por velocidad y CL a la vez, no solo por los MT/s del nombre.',
       'Perfil EXPO o XMP: actívalo en la BIOS para trabajar a la velocidad anunciada, y comprueba que tu placa admite esa velocidad con tu procesador.',
-      'Altura del módulo frente al disipador: los kits de unos 35 mm dejan sitio a torres de aire grandes; los módulos altos con iluminación pueden chocar. El configurador avisa de los conflictos conocidos.',
+      'Altura del módulo frente a la refrigeración: los kits de unos 35 mm dejan sitio a torres de aire grandes; los módulos altos con iluminación pueden chocar. El configurador avisa de los conflictos conocidos.',
       'Precio del día entre vecinos: entre kits de igual capacidad, una oferta puede hacer que el de mejor latencia o velocidad salga mejor que el básico.',
     ],
     faqs: [
@@ -1253,25 +1253,25 @@ export const valueGuides = [
     heading: 'Mejor caja PC calidad precio',
     title: 'Mejor caja PC calidad precio | PiezaClave',
     summary: 'Micro-ATX con ventiladores incluidos, ATX amplia para gráficas largas y Mini-ITX compacta, por espacio y radiadores',
-    meta: 'Qué caja PC comprar según formato: micro-ATX, ATX y Mini-ITX por espacio para gráfica y disipador, radiadores y ventiladores incluidos.',
+    meta: 'Qué caja PC comprar según formato: micro-ATX, ATX y Mini-ITX por espacio para gráfica y refrigeración, radiadores y ventiladores incluidos.',
     selectionHeading: 'Selección por formato y espacio',
     intro: [
-      'La mejor caja PC calidad precio es la que admite tu placa, tu gráfica y tu disipador con margen, trae los ventiladores que necesitas o espacio para añadirlos, y no te obliga a cambiar la fuente. El formato manda: micro-ATX equilibra tamaño y montaje cómodo, ATX da el máximo margen para gráficas largas y radiadores, y Mini-ITX ahorra espacio a cambio de planificar cada pieza.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por formatos admitidos, espacio para gráfica y disipador, fuente, bahías, radiadores y ventiladores incluidos verificados en cada ficha. Donde la ficha no documenta los ventiladores incluidos lo decimos, porque sumarlos después cambia la cuenta: compara el precio del día de la caja más los ventiladores que le falten frente a modelos que ya los traen.',
+      'La mejor caja PC calidad precio es la que admite tu placa, tu gráfica y tu refrigeración con margen, trae los ventiladores que necesitas o espacio para añadirlos, y no te obliga a cambiar la fuente. El formato manda: micro-ATX equilibra tamaño y montaje cómodo, ATX da el máximo margen para gráficas largas y radiadores, y Mini-ITX ahorra espacio a cambio de planificar cada pieza.',
+      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por formatos admitidos, espacio para gráfica y refrigeración, fuente, bahías, radiadores y ventiladores incluidos verificados en cada ficha. Donde la ficha no documenta los ventiladores incluidos lo decimos, porque sumarlos después cambia la cuenta: compara el precio del día de la caja más los ventiladores que le falten frente a modelos que ya los traen.',
     ],
     picks: [
-      ['endorfy-signum-m30-air', 'Micro-ATX compacta con ventiladores', 'Micro-ATX y Mini-ITX con fuente ATX de hasta 180 mm, gráfica de hasta 345 mm, disipador de hasta 159 mm, radiadores de 240 mm frontal y superior y 3 ventiladores Stratus 120 PWM incluidos. Es la opción equilibrada para una placa micro-ATX sin gráfica extrema; su límite es ese espacio de gráfica y de disipador frente a cajas ATX.'],
-      ['lianli-vector-v100r-mini-black', 'Micro-ATX amplia para gráfica larga', 'Micro-ATX y Mini-ITX con gráfica de hasta 415 mm, disipador de hasta 163,5 mm, radiador superior de hasta 360 mm, fuente de hasta 200 mm y 4 ventiladores ARGB de 120 mm incluidos. Tiene sentido si tu placa es micro-ATX pero la gráfica o la líquida piden el espacio de una torre mayor.'],
-      ['coolermaster-nr200-black', 'Mini-ITX compacta de verdad', 'Solo Mini-ITX, con fuente SFX o SFX-L de hasta 130 mm, gráfica de hasta 330 mm de largo y disipador de hasta 155 mm con la gráfica en horizontal, y radiadores laterales de hasta 280 mm. Su ficha no documenta ventiladores incluidos, así que suma los que necesites al comparar el precio del día; y recuerda que la fuente ATX habitual no cabe.'],
-      ['phanteks-eclipse-g360a-black', 'ATX con ventiladores y radiador de 360 mm', 'ATX y formatos menores con gráfica de hasta 400 mm, disipador de hasta 162 mm, fuente de hasta 280 mm, radiadores de hasta 360 mm en frontal y parte superior y 3 ventiladores D-RGB de 120 mm con controlador incluidos. Su límite es la altura de disipador: las torres de aire más altas no caben.'],
-      ['asus-a31-plus-tg-argb-black', 'ATX panorámica con cuatro ventiladores', 'ATX y formatos menores con gráfica de hasta 380 mm, disipador de hasta 165 mm, fuente de hasta 200 mm, radiador superior de hasta 360 mm y 4 ventiladores ARGB de 120 mm incluidos. Compensa si valoras el cristal panorámico y no necesitas el espacio de gráfica de las torres más grandes.'],
-      ['corsair-frame-4000d-rs-black', 'ATX equilibrada para ampliar', 'ATX y formatos menores con gráfica de hasta 430 mm, disipador de hasta 170 mm, fuente de hasta 220 mm, radiadores de hasta 360 mm en frontal, parte superior y lateral, y 3 ventiladores RS120 incluidos. Es el punto de partida recomendado para un equipo ATX que vaya a crecer en gráfica o refrigeración líquida.'],
-      ['endorfy-arx-700-argb-black', 'ATX amplia con ventiladores de 140 mm', 'ATX y formatos menores con gráfica de hasta 410 mm, disipador de hasta 179 mm, fuente de hasta 340 mm, radiadores frontales y superiores de hasta 360 mm y 4 ventiladores Stratus 140 PWM ARGB incluidos. Su margen de disipador y de fuente es el mayor de esta selección; si tu equipo es modesto, ese espacio extra puede no compensar.'],
+      ['endorfy-signum-m30-air', 'Micro-ATX compacta con ventiladores', 'Micro-ATX y Mini-ITX con fuente ATX de hasta 180 mm, gráfica de hasta 345 mm, refrigeración de hasta 159 mm, radiadores de 240 mm frontal y superior y 3 ventiladores Stratus 120 PWM incluidos. Es la opción equilibrada para una placa micro-ATX sin gráfica extrema; su límite es ese espacio de gráfica y de refrigeración frente a cajas ATX.'],
+      ['lianli-vector-v100r-mini-black', 'Micro-ATX amplia para gráfica larga', 'Micro-ATX y Mini-ITX con gráfica de hasta 415 mm, refrigeración de hasta 163,5 mm, radiador superior de hasta 360 mm, fuente de hasta 200 mm y 4 ventiladores ARGB de 120 mm incluidos. Tiene sentido si tu placa es micro-ATX pero la gráfica o la líquida piden el espacio de una torre mayor.'],
+      ['coolermaster-nr200-black', 'Mini-ITX compacta de verdad', 'Solo Mini-ITX, con fuente SFX o SFX-L de hasta 130 mm, gráfica de hasta 330 mm de largo y refrigeración de hasta 155 mm con la gráfica en horizontal, y radiadores laterales de hasta 280 mm. Su ficha no documenta ventiladores incluidos, así que suma los que necesites al comparar el precio del día; y recuerda que la fuente ATX habitual no cabe.'],
+      ['phanteks-eclipse-g360a-black', 'ATX con ventiladores y radiador de 360 mm', 'ATX y formatos menores con gráfica de hasta 400 mm, refrigeración de hasta 162 mm, fuente de hasta 280 mm, radiadores de hasta 360 mm en frontal y parte superior y 3 ventiladores D-RGB de 120 mm con controlador incluidos. Su límite es la altura de refrigeración: las torres de aire más altas no caben.'],
+      ['asus-a31-plus-tg-argb-black', 'ATX panorámica con cuatro ventiladores', 'ATX y formatos menores con gráfica de hasta 380 mm, refrigeración de hasta 165 mm, fuente de hasta 200 mm, radiador superior de hasta 360 mm y 4 ventiladores ARGB de 120 mm incluidos. Compensa si valoras el cristal panorámico y no necesitas el espacio de gráfica de las torres más grandes.'],
+      ['corsair-frame-4000d-rs-black', 'ATX equilibrada para ampliar', 'ATX y formatos menores con gráfica de hasta 430 mm, refrigeración de hasta 170 mm, fuente de hasta 220 mm, radiadores de hasta 360 mm en frontal, parte superior y lateral, y 3 ventiladores RS120 incluidos. Es el punto de partida recomendado para un equipo ATX que vaya a crecer en gráfica o refrigeración líquida.'],
+      ['endorfy-arx-700-argb-black', 'ATX amplia con ventiladores de 140 mm', 'ATX y formatos menores con gráfica de hasta 410 mm, refrigeración de hasta 179 mm, fuente de hasta 340 mm, radiadores frontales y superiores de hasta 360 mm y 4 ventiladores Stratus 140 PWM ARGB incluidos. Su margen de refrigeración y de fuente es el mayor de esta selección; si tu equipo es modesto, ese espacio extra puede no compensar.'],
     ],
     criteria: [
       'Formato de placa primero: ATX, micro-ATX o Mini-ITX según tu placa. Una caja mayor admite placas menores, pero pagas en tamaño de escritorio.',
       'Espacio para la gráfica con margen: compara la longitud máxima de la ficha con la de tu tarjeta, contando que un radiador frontal resta espacio.',
-      'Altura de disipador y radiadores: el límite de altura por aire y los tamaños de radiador por posición deben cubrir tu refrigeración actual y la que preveas.',
+      'Altura de refrigeración y radiadores: el límite de altura por aire y los tamaños de radiador por posición deben cubrir tu refrigeración actual y la que preveas.',
       'Ventiladores incluidos o por añadir: una caja sin ventiladores puede salir más cara al sumarlos. Compara el conjunto, no solo la caja.',
       'Fuente admitida: formato ATX o SFX y longitud máxima; en Mini-ITX la fuente suele ser SFX y hay que contarla en el presupuesto del conjunto.',
       'Bahías según tus discos: si solo montas SSD NVMe, las bahías de 3,5 pulgadas apenas importan; si reutilizas discos duros, comprueba cuántas trae.',
@@ -1279,26 +1279,26 @@ export const valueGuides = [
     ],
     faqs: [
       ['¿Cuál es la mejor caja PC calidad precio ahora mismo?', 'Depende de tu placa: en micro-ATX, una caja con ventiladores incluidos y espacio para tu gráfica como la ENDORFY Signum M30 Air; en ATX, un modelo amplio con tres o cuatro ventiladores como la Corsair FRAME 4000D RS o la ENDORFY Arx 700 ARGB. Como PiezaClave no publica precios, compara el precio del día sumando los ventiladores que cada caja no traiga.'],
-      ['¿Micro-ATX, ATX o Mini-ITX?', 'Micro-ATX equilibra tamaño y comodidad de montaje para la mayoría de equipos gaming. ATX da más espacio para gráficas largas, disipadores altos y radiadores. Mini-ITX es para quien quiere el equipo más compacto y acepta fuente SFX y una planificación más estricta.'],
+      ['¿Micro-ATX, ATX o Mini-ITX?', 'Micro-ATX equilibra tamaño y comodidad de montaje para la mayoría de equipos gaming. ATX da más espacio para gráficas largas, refrigeración alta y radiadores. Mini-ITX es para quien quiere el equipo más compacto y acepta fuente SFX y una planificación más estricta.'],
       ['¿Importan los ventiladores incluidos?', 'Sí, en la cuenta total: una caja que ya trae tres o cuatro ventiladores ahorra comprarlos aparte. Si la ficha no documenta ventiladores incluidos, compruébalo antes de comparar precios del día entre modelos.'],
-      ['¿Cómo sé si mi gráfica y mi disipador caben?', 'Compara la longitud de la gráfica y la altura del disipador con los límites de la ficha de la caja, dejando margen para cables y para un posible radiador frontal. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
+      ['¿Cómo sé si mi gráfica y mi refrigeración caben?', 'Compara la longitud de la gráfica y la altura de la refrigeración con los límites de la ficha de la caja, dejando margen para cables y para un posible radiador frontal. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
     ],
   },
   {
     slug: 'mejor-disipador-cpu-calidad-precio',
     type: 'cooler',
-    heading: 'Mejor disipador CPU calidad precio',
-    title: 'Mejor disipador CPU calidad precio | PiezaClave',
+    heading: 'Mejor refrigeración CPU calidad precio',
+    title: 'Mejor refrigeración CPU calidad precio | PiezaClave',
     summary: 'Torre simple compacta, doble torre de seis tubos y líquida de 240 o 360 mm según procesador, altura y socket',
-    meta: 'Qué disipador CPU comprar según procesador y caja: torre simple, doble torre y líquida de 240 o 360 mm por altura y socket, sin precios inventados.',
+    meta: 'Qué refrigeración CPU comprar según procesador y caja: torre simple, doble torre y líquida de 240 o 360 mm por altura y socket, sin precios inventados.',
     selectionHeading: 'Selección por clase y altura',
     intro: [
-      'El mejor disipador CPU calidad precio es el de la clase que tu procesador necesita y que cabe en tu caja sin chocar con la memoria: una torre simple de 120 mm basta para procesadores de gama media, una doble torre cubre gamas altas por aire sin bomba que pueda fallar, y la líquida de 240 o 360 mm tiene sentido con procesadores de mucho consumo o cuando la altura por aire no cabe.',
+      'La mejor refrigeración CPU calidad precio es la de la clase que tu procesador necesita y que cabe en tu caja sin chocar con la memoria: una torre simple de 120 mm basta para procesadores de gama media, una doble torre cubre gamas altas por aire sin bomba que pueda fallar, y la líquida de 240 o 360 mm tiene sentido con procesadores de mucho consumo o cuando la altura por aire no cabe.',
       'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por clase, altura o tamaño de radiador, tubos térmicos, ventiladores, sockets compatibles y capacidad térmica declarada cuando la ficha la documenta. Esos TDP de fabricante no se miden igual entre marcas, así que sirven para situar la clase, no para ordenar modelos al vatio; y las fichas no documentan ruido, así que no prometemos silencio concreto. Compara el precio del día entre modelos de la misma clase antes de comprar.',
     ],
     picks: [
       ['thermalright-assassin-x-120-refined-se', 'Torre simple compacta para gama media', 'Torre compacta de cuatro tubos térmicos y 148 mm de altura, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x documentados. Su altura contenida encaja en cajas donde las torres de 155-160 mm no caben; comprueba el kit de montaje de tu revisión antes de comprarla, como avisa su ficha.'],
-      ['idcooling-se-224-xts', 'Torre simple con TDP declarado', 'Torre con ventilador de 120 mm, 151 mm de altura, sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x, y TDP de 220 W según el fabricante. Es la opción de entrada para procesadores de gama media cuando el disipador de serie no existe o se queda corto.'],
+      ['idcooling-se-224-xts', 'Torre simple con TDP declarado', 'Torre con ventilador de 120 mm, 151 mm de altura, sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x, y TDP de 220 W según el fabricante. Es la opción de entrada para procesadores de gama media cuando el refrigeración de serie no existe o se queda corto.'],
       ['deepcool-ak500', 'Torre simple con margen para RAM alta', 'Torre con ventilador de 120 mm, 158 mm de altura, espacio para memoria de hasta 45 mm, TDP de hasta 240 W declarado y sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x, además de LGA2011 y LGA2066. Compensa frente a las torres de entrada si tu procesador es de gama media-alta o tus módulos son altos; exige una caja que admita sus 158 mm.'],
       ['thermalright-peerless-assassin-120-se', 'Doble torre equilibrada', 'Doble torre de seis tubos térmicos y 155 mm de altura, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x. Es el salto por aire para procesadores exigentes sin irte a líquida; comprueba la posición del ventilador frontal si tu memoria es alta, como avisa su ficha.'],
       ['idcooling-frozn-a620-pro-se', 'Doble torre con TDP y holgura documentados', 'Doble torre de 157 mm con 6 tubos de 6 mm, 2 ventiladores de 120 mm, TDP de 260 W declarado y espacio para memoria de hasta 40 mm, o 63 mm con el recorte de las aletas, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x. Frente a la doble torre anterior, su ficha documenta ventiladores, TDP y holgura de RAM; compara el precio del día entre ambas.'],
@@ -1308,17 +1308,17 @@ export const valueGuides = [
     criteria: [
       'Socket y kit de montaje: la ficha debe documentar tu socket (AM5 o AM4 en AMD; LGA1851 o LGA1700 en Intel). En modelos con revisiones, verifica el kit incluido.',
       'Clase según el procesador: torre simple para gama media, doble torre o líquida de 240 mm para gama alta, y 360 mm para consumo sostenido alto. Sobredimensionar no baja más la temperatura útil.',
-      'Altura frente a la caja: compara la altura del disipador con el límite de tu caja dejando un pequeño margen; en líquida, el tamaño y grosor del radiador por posición.',
+      'Altura frente a la caja: compara la altura de la refrigeración con el límite de tu caja dejando un pequeño margen; en líquida, el tamaño y grosor del radiador por posición.',
       'Holgura de memoria: las torres grandes pueden invadir las ranuras de RAM. Compara la altura de tus módulos con la holgura documentada cuando la ficha la da.',
-      'TDP declarado con cautela: cada fabricante lo mide a su manera, así que úsalo para situar la clase del disipador, no como una clasificación exacta entre marcas.',
+      'TDP declarado con cautela: cada fabricante lo mide a su manera, así que úsalo para situar la clase de la refrigeración, no como una clasificación exacta entre marcas.',
       'Aire frente a líquida: el aire es más simple y duradero; la líquida despeja el procesador y ayuda en cajas estrechas, a cambio de bomba y radiador que deben caber.',
       'Precio del día entre vecinos: entre modelos de la misma clase y altura parecida, una oferta puede cambiar la elección sensata.',
     ],
     faqs: [
-      ['¿Cuál es el mejor disipador CPU calidad precio ahora mismo?', 'Para un procesador de gama media, una torre simple de 120 mm como la ID-COOLING SE-224-XTS; para gama alta por aire, una doble torre como la Thermalright Peerless Assassin 120 SE o la ID-COOLING FROZN A620 PRO SE; y líquida de 360 mm solo con consumo sostenido alto. Como PiezaClave no publica precios, compara el precio del día entre modelos de la misma clase.'],
+      ['¿Cuál es la mejor refrigeración CPU calidad precio ahora mismo?', 'Para un procesador de gama media, una torre simple de 120 mm como la ID-COOLING SE-224-XTS; para gama alta por aire, una doble torre como la Thermalright Peerless Assassin 120 SE o la ID-COOLING FROZN A620 PRO SE; y líquida de 360 mm solo con consumo sostenido alto. Como PiezaClave no publica precios, compara el precio del día entre modelos de la misma clase.'],
       ['¿Aire o líquida?', 'Por aire es más simple, no tiene bomba y una buena doble torre cubre la mayoría de procesadores gaming. La líquida de 240 o 360 mm compensa cuando la altura por aire no cabe en la caja o el procesador mantiene consumos altos durante mucho tiempo, como en render.'],
-      ['¿Cómo sé si el disipador cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y la altura de tus módulos con la holgura de memoria documentada en la ficha cuando existe. El configurador de PiezaClave avisa de los conflictos conocidos al montar el equipo.'],
-      ['¿Puedo reutilizar mi disipador antiguo en un socket nuevo?', 'Solo si el fabricante ofrece kit de montaje para ese socket y lo consigues. La ficha de cada modelo documenta los sockets incluidos de serie; no des por hecho que un disipador de AM4 o LGA1200 encaja en AM5 o LGA1851 sin el kit adecuado.'],
+      ['¿Cómo sé si la refrigeración cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y la altura de tus módulos con la holgura de memoria documentada en la ficha cuando existe. El configurador de PiezaClave avisa de los conflictos conocidos al montar el equipo.'],
+      ['¿Puedo reutilizar mi refrigeración antigua en un socket nuevo?', 'Solo si el fabricante ofrece kit de montaje para ese socket y lo consigues. La ficha de cada modelo documenta los sockets incluidos de serie; no des por hecho que una refrigeración de AM4 o LGA1200 encaja en AM5 o LGA1851 sin el kit adecuado.'],
     ],
   },
   {
@@ -1611,7 +1611,7 @@ export const resolutionGuides = [
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB.'],
           ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para esta gráfica.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y espacio de sobra para la gráfica.'],
-          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
+          ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
         ],
       },
       {
@@ -1631,7 +1631,7 @@ export const resolutionGuides = [
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB; si tu biblioteca es amplia, 2 TB evitan desinstalar.'],
           ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, la potencia recomendada para esta gráfica.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
-          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
+          ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
         ],
       },
       {
@@ -1650,7 +1650,7 @@ export const resolutionGuides = [
           ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
           ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W, la potencia recomendada para esta gráfica con este procesador.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla con espacio para una gráfica larga sin radiador frontal.'],
-          ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+          ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
         ],
       },
     ],
@@ -1719,7 +1719,7 @@ export const usageGuides = [
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema, juegos y grabaciones de directos.'],
           ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para este conjunto.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
-          ['noctua-nh-u12s-redux', 'Disipador', 'Torre de aire de 158 mm con ventilador PWM de 120 mm para un procesador de 65 W.'],
+          ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire de 158 mm con ventilador PWM de 120 mm para un procesador de 65 W.'],
         ],
       },
       {
@@ -1740,7 +1740,7 @@ export const usageGuides = [
           ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para biblioteca amplia y grabaciones locales.'],
           ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, la potencia recomendada para esta gráfica.'],
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla con espacio para una gráfica larga.'],
-          ['noctua-nh-u12a', 'Disipador', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+          ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
         ],
       },
     ],
@@ -1761,18 +1761,18 @@ export const usageGuides = [
     extraNote: `        <p>Sobre el ruido: las fichas de PiezaClave no documentan el ruido en dBA de forma sistemática, ni el modo pasivo de la fuente, ni la parada de ventiladores de la gráfica. Esos datos solo valen si los documenta el fabricante del modelo concreto en su documentación oficial; esta guía razona con el TDP, los tamaños y los márgenes que sí constan en ficha y no promete un nivel de ruido para ninguno de los dos montajes.</p>\n`,
     closingSubject: 'tu prioridad',
     closingGuides: ['cooler', 'case', 'psu'],
-    summary: 'criterios para reducir el ruido —curvas de ventilador, disipador, caja y fuente— y dos montajes razonados por TDP, sin cifras de dBA inventadas',
+    summary: 'criterios para reducir el ruido —curvas de ventilador, refrigeración, caja y fuente— y dos montajes razonados por TDP, sin cifras de dBA inventadas',
     meta: 'PC gaming silencioso sin promesas de dBA: criterios de ruido, curvas de ventilador y dos montajes con TDP y tamaños verificados en ficha.',
     intro: [
       'Un PC gaming hace ruido porque evacúa calor con ventiladores: cuanto más calor generan procesador y gráfica y menos superficie tienen sus disipadores, más rápido giran esos ventiladores y más se oyen. Por eso el silencio no se compra con una etiqueta, se consigue repartiendo bien el trabajo: piezas de consumo contenido, disipadores grandes, una caja que ventile sin esfuerzo y curvas de ventilador ajustadas a tu tolerancia, no a la de fábrica.',
-      'Conviene declarar el límite de esta guía: el catálogo de PiezaClave no documenta el ruido en dBA de forma sistemática, así que aquí no encontrarás cifras de ruido de modelos concretos ni promesas de silencio. Lo que sí consta en las fichas —TDP de procesador y gráfica, altura y clase de radiador del disipador, tamaños y márgenes de la caja, potencia y eficiencia de la fuente— permite razonar qué montaje debería necesitar ventiladores más lentos que otro. El resultado real dependerá también de la calidad y el ajuste de cada ventilador, del ruido eléctrico de la gráfica (coil whine), de la temperatura de tu habitación y de dónde coloques la torre, datos que ninguna ficha recoge.',
+      'Conviene declarar el límite de esta guía: el catálogo de PiezaClave no documenta el ruido en dBA de forma sistemática, así que aquí no encontrarás cifras de ruido de modelos concretos ni promesas de silencio. Lo que sí consta en las fichas —TDP de procesador y gráfica, altura y clase de radiador de la refrigeración, tamaños y márgenes de la caja, potencia y eficiencia de la fuente— permite razonar qué montaje debería necesitar ventiladores más lentos que otro. El resultado real dependerá también de la calidad y el ajuste de cada ventilador, del ruido eléctrico de la gráfica (coil whine), de la temperatura de tu habitación y de dónde coloques la torre, datos que ninguna ficha recoge.',
       'Esta guía propone dos montajes completos pensados con esos criterios —uno contenido en consumo para 1440p y otro con más rendimiento y más margen térmico— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. PiezaClave no publica precios ni disponibilidad: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar.',
     ],
     criteria: [
-      'El calor manda: el TDP que consta en la ficha del procesador y de la gráfica es el calor que hay que evacuar jugando. A igual disipador, una gráfica de 180 W necesita menos aire que una de 300 W; si el silencio es prioridad, renunciar a un escalón de gráfica suele notarse más que cualquier caja «insonorizada».',
-      'Disipador grande, ventiladores lentos: como criterio general, más superficie de disipación (torre de aire alta y ancha, o radiador de 280/360 mm frente a uno de 120/240 mm) permite mover el mismo calor con ventiladores más grandes y lentos. Comprueba en la ficha la altura del disipador frente al límite de la caja y su holgura sobre la RAM, o la clase de radiador frente a los anclajes que la caja declara. La refrigeración líquida añade una bomba, otra posible fuente de ruido que una torre de aire no tiene.',
+      'El calor manda: el TDP que consta en la ficha del procesador y de la gráfica es el calor que hay que evacuar jugando. A igual refrigeración, una gráfica de 180 W necesita menos aire que una de 300 W; si el silencio es prioridad, renunciar a un escalón de gráfica suele notarse más que cualquier caja «insonorizada».',
+      'Refrigeración grande, ventiladores lentos: como criterio general, más superficie de disipación (torre de aire alta y ancha, o radiador de 280/360 mm frente a uno de 120/240 mm) permite mover el mismo calor con ventiladores más grandes y lentos. Comprueba en la ficha la altura de la refrigeración frente al límite de la caja y su holgura sobre la RAM, o la clase de radiador frente a los anclajes que la caja declara. La refrigeración líquida añade una bomba, otra posible fuente de ruido que una torre de aire no tiene.',
       'La gráfica es la pieza que más se oye jugando: mira su TDP y el tamaño de su disipador en la ficha (longitud y grosor son una pista limitada, no una medida de ruido). Que sus ventiladores se paren en reposo o que tenga un modo de curva suave solo vale si lo documenta el fabricante del modelo concreto: no consta en las fichas del catálogo y no se puede dar por hecho por marca o gama. El coil whine, el zumbido eléctrico bajo carga, tampoco se puede predecir desde la ficha.',
-      'Caja: flujo de aire antes que panel cerrado. Un frontal de malla baja las temperaturas internas y permite curvas más lentas; un panel sólido o material absorbente puede atenuar algo el ruido directo, pero si restringe la entrada de aire obliga a girar más rápido y el balance puede salir peor. Prioriza espacio para disipador alto y gráfica larga con margen, y ventiladores de caja grandes (140 mm frente a 120 mm, como criterio general) girando despacio.',
+      'Caja: flujo de aire antes que panel cerrado. Un frontal de malla baja las temperaturas internas y permite curvas más lentas; un panel sólido o material absorbente puede atenuar algo el ruido directo, pero si restringe la entrada de aire obliga a girar más rápido y el balance puede salir peor. Prioriza espacio para refrigeración alta y gráfica larga con margen, y ventiladores de caja grandes (140 mm frente a 120 mm, como criterio general) girando despacio.',
       'Fuente sobredimensionada y eficiente: una fuente que trabaja a una fracción baja de su potencia y pierde menos energía en calor (80 PLUS Gold o superior) tiene menos motivos para acelerar su ventilador que una justa y poco eficiente, como criterio general. El modo pasivo o semipasivo —ventilador parado a baja carga— solo existe si lo documenta el fabricante de ese modelo: no consta en las fichas y no debe asumirse por gama.',
       'Curvas de ventilador: es el ajuste gratuito que más se nota. En la BIOS o el software de la placa, define una curva PWM suave para procesador y caja, con un suelo bajo en reposo y una subida progresiva; si tu placa ofrece retardo o histéresis, actívalo para evitar subidas y bajadas constantes, que se perciben más que un giro estable. La curva de la gráfica se ajusta en el software de su fabricante.',
       'Menos trabajo, menos ruido: limitar los FPS a lo que muestra tu monitor, bajar un escalón los ajustes que disparan el consumo o aplicar undervolt o un límite de potencia a procesador y gráfica reduce el calor a evacuar. Son criterios generales, no recetas: cada chip responde distinto, hay que probar la estabilidad tras cada cambio y conviene no tocar voltajes si no sabes qué estás haciendo.',
@@ -1781,7 +1781,7 @@ export const usageGuides = [
     builds: [
       {
         name: 'Contenido en consumo: 1440p sin disparar el calor',
-        why: 'El nivel que menos calor genera de los dos: procesador y gráfica suman un TDP declarado de 65 + 182 W, así que el disipador y los ventiladores de la caja tienen poco trabajo incluso jugando a 1440p con FSR cuando el título aprieta. Es la opción si el silencio manda sobre el último escalón de FPS; su límite es el rendimiento, no el ruido.',
+        why: 'El nivel que menos calor genera de los dos: procesador y gráfica suman un TDP declarado de 65 + 182 W, así que la refrigeración y los ventiladores de la caja tienen poco trabajo incluso jugando a 1440p con FSR cuando el título aprieta. Es la opción si el silencio manda sobre el último escalón de FPS; su límite es el rendimiento, no el ruido.',
         benchmarkCampaign: 'cb-parcours-2026',
         benchmarkResolution: '1440p',
         benchmarkGpu: 'RX 9060 XT 16 GB',
@@ -1792,12 +1792,12 @@ export const usageGuides = [
         parts: [
           ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 con TDP de 65 W según su ficha: poco calor que evacuar para una torre de aire.'],
           ['msi-pro-b650m-a-wifi', 'Placa base', 'B650 micro-ATX con WiFi y memoria DDR5; sus conectores de ventilador permiten ajustar las curvas en la BIOS.'],
-          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 con módulos de 35 mm de altura, sin invadir el disipador.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 con módulos de 35 mm de altura, sin invadir la refrigeración.'],
           ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT de 16 GB con TDP de 182 W y 281 mm de longitud según su ficha: la pieza que más calor aporta, aun así contenida para su gama.'],
           ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB, sin partes móviles que se oigan.'],
           ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W 80 PLUS Gold modular frente a los 450 W que la ficha de la gráfica marca como mínimo: trabaja a una fracción baja de su potencia.'],
-          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla, hueco para gráfica de hasta 360 mm y disipador de hasta 170 mm según su ficha: margen para que el aire entre sin esfuerzo.'],
-          ['noctua-nh-u12a', 'Disipador', 'Torre de aire de 158 mm de altura con dos ventiladores de 120 mm, sobrada para un procesador de 65 W y sin interferir con la memoria RAM.'],
+          ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla, hueco para gráfica de hasta 360 mm y refrigeración de hasta 170 mm según su ficha: margen para que el aire entre sin esfuerzo.'],
+          ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de 158 mm de altura con dos ventiladores de 120 mm, sobrada para un procesador de 65 W y sin interferir con la memoria RAM.'],
         ],
       },
       {
@@ -1813,12 +1813,12 @@ export const usageGuides = [
         parts: [
           ['ryzen-9700x', 'Procesador', 'Ocho núcleos Zen 5 con TDP de 65 W según su ficha: más núcleos sin más calor declarado que el nivel contenido.'],
           ['asrock-b850-steel-legend-wifi', 'Placa base', 'B850 ATX con WiFi y ranuras M.2 de sobra para ampliar almacenamiento.'],
-          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 con módulos de 35 mm, muy por debajo de la holgura de 66 mm que declara el disipador.'],
+          ['corsair-vengeance-32-6000-cl30', 'Memoria RAM', '32 GB DDR5-6000 CL30 con módulos de 35 mm, muy por debajo de la holgura de 66 mm que declara la refrigeración.'],
           ['sapphire-pulse-rx9070', 'Tarjeta gráfica', 'RX 9070 de 16 GB con TDP de 220 W y 280 mm de longitud según su ficha: más rendimiento que el nivel contenido a cambio de más calor que evacuar.'],
           ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB, sin partes móviles que se oigan.'],
           ['corsair-rm850e-2025', 'Fuente de alimentación', '850 W 80 PLUS Gold modular frente a los 650 W que la ficha de la gráfica marca como mínimo: margen amplio para trabajar a baja fracción de carga.'],
-          ['bequiet-pure-base-501-black', 'Caja', 'Hueco para gráfica de hasta 368 mm y disipador de hasta 178 mm según su ficha, con anclajes de radiador de hasta 360 mm si un día cambias a líquida.'],
-          ['noctua-nh-d15s-chromax-black', 'Disipador', 'Torre de aire de 160 mm de altura y holgura de RAM de 66 mm según su ficha: más superficie que el nivel contenido para girar más despacio.'],
+          ['bequiet-pure-base-501-black', 'Caja', 'Hueco para gráfica de hasta 368 mm y refrigeración de hasta 178 mm según su ficha, con anclajes de radiador de hasta 360 mm si un día cambias a líquida.'],
+          ['noctua-nh-d15s-chromax-black', 'Refrigeración', 'Torre de aire de 160 mm de altura y holgura de RAM de 66 mm según su ficha: más superficie que el nivel contenido para girar más despacio.'],
         ],
       },
     ],
@@ -1978,8 +1978,8 @@ export const howToGuides = [
     compatibility: [
       'Procesador y placa base: el socket debe coincidir (por ejemplo AM5 o AM4 en AMD, LGA1851 o LGA1700 en Intel) y la BIOS de la placa debe admitir ese procesador concreto; si la placa es anterior al procesador, puede necesitar una actualización de BIOS antes de arrancar.',
       'Memoria RAM: DDR4 y DDR5 son incompatibles entre sí, así que el tipo lo decide la placa. Dos módulos activan el doble canal y la velocidad anunciada se alcanza activando el perfil XMP (Intel) o EXPO (AMD) en la BIOS.',
-      'Placa y caja: el formato de la placa (ATX, micro-ATX o Mini-ITX) debe caber en la caja, y la caja debe admitir la longitud de tu tarjeta gráfica y la altura de tu disipador o el tamaño de tu radiador.',
-      'Disipador y memoria: las torres de aire grandes pueden invadir las ranuras de RAM; compara la altura de los módulos con la holgura que declara el disipador cuando su ficha la documenta.',
+      'Placa y caja: el formato de la placa (ATX, micro-ATX o Mini-ITX) debe caber en la caja, y la caja debe admitir la longitud de tu tarjeta gráfica y la altura de tu refrigeración o el tamaño de tu radiador.',
+      'Refrigeración y memoria: las torres de aire grandes pueden invadir las ranuras de RAM; compara la altura de los módulos con la holgura que declara la refrigeración cuando su ficha la documenta.',
       'Fuente de alimentación: potencia según la gráfica, con los conectores que esta pide (PCIe 6+2 o el de 16 pines en las gráficas modernas que lo usan) y formato ATX o SFX según la caja.',
       'Almacenamiento: un SSD NVMe necesita ranura M.2 libre en la placa; comprueba también si la placa trae disipador para esa ranura o si el SSD lo incluye.',
     ],
@@ -1988,8 +1988,8 @@ export const howToGuides = [
       'Una superficie amplia, plana y bien iluminada, con sitio para tumbar la caja y dejar las piezas sin apilarlas.',
       'Recipientes o una bandeja para separar los tornillos por tipo: los de la placa, los de la fuente y los de las unidades no siempre son intercambiables.',
       'Bridas o velcros para ordenar los cables al final, sin apretarlos contra los ventiladores.',
-      'Pasta térmica solo si tu disipador no la trae preaplicada o no incluye un tubo; muchos modelos ya la traen.',
-      'Los manuales de placa base, caja y disipador a mano: ahí vienen el esquema de conectores frontales, las ranuras de RAM recomendadas y el anclaje exacto de tu socket.',
+      'Pasta térmica solo si tu refrigeración no la trae preaplicada o no incluye un tubo; muchos modelos ya la traen.',
+      'Los manuales de placa base, caja y refrigeración a mano: ahí vienen el esquema de conectores frontales, las ranuras de RAM recomendadas y el anclaje exacto de tu socket.',
       'Un pendrive con el instalador del sistema operativo preparado desde otro equipo, para no descubrir al final que no tienes cómo instalarlo.',
       'Precaución antiestática sencilla: toca una superficie metálica sin pintar antes de manipular placa, memoria y gráfica, y evita trabajar sobre alfombra. Una pulsera antiestática es opcional si tomas esa precaución.',
     ],
@@ -1998,7 +1998,7 @@ export const howToGuides = [
       ['Monta el procesador en la placa, fuera de la caja', 'Con la placa sobre su caja o una superficie no conductora, abre el socket según el manual, alinea la marca triangular del procesador con la del socket y déjalo caer sin forzar: si no encaja solo, está mal orientado. Cierra el mecanismo de retención sin tocar los contactos ni los pines.'],
       ['Instala la memoria RAM', 'Coloca los módulos en las ranuras que recomienda el manual de la placa para dos módulos (habitualmente la segunda y la cuarta contando desde el procesador). Abre las pestañas, alinea la muesca del módulo y presiona por ambos extremos hasta oír el clic y ver las pestañas cerradas.'],
       ['Instala el SSD NVMe', 'Inserta el SSD en la ranura M.2 en ángulo suave, bájalo hasta el separador y fíjalo con su tornillo sin apretar de más. Si la placa o el SSD traen disipador, retira la lámina protectora de la almohadilla térmica antes de colocarlo.'],
-      ['Monta el disipador del procesador', 'Retira la lámina protectora de la base, aplica la pasta térmica si no viene preaplicada (una cantidad pequeña en el centro basta; el propio apriete la reparte) y fija el disipador apretando los tornillos en cruz, poco a poco, sin forzar. Conecta su ventilador al conector CPU_FAN de la placa. Si es una refrigeración líquida, el bloque va ahora y el radiador se fija a la caja en el paso de la caja, según el manual.'],
+      ['Monta la refrigeración del procesador', 'Retira la lámina protectora de la base, aplica la pasta térmica si no viene preaplicada (una cantidad pequeña en el centro basta; el propio apriete la reparte) y fija la refrigeración apretando los tornillos en cruz, poco a poco, sin forzar. Conecta su ventilador al conector CPU_FAN de la placa. Si es una refrigeración líquida, el bloque va ahora y el radiador se fija a la caja en el paso de la caja, según el manual.'],
       ['Coloca la fuente de alimentación', 'Fija la fuente a la caja con su ventilador orientado hacia la rejilla de ventilación prevista. Si es modular, conecta solo los cables que vas a usar y solo los que venían con esa fuente: los cables modulares no son intercambiables entre fuentes, aunque el conector encaje.'],
       ['Mete la placa en la caja', 'Coloca primero el escudo de conexiones traseras si tu placa lo trae suelto, apoya la placa sobre los separadores alineando los puertos con el escudo y atornilla sin apretar en exceso: firme, no forzado.'],
       ['Conecta los cables de alimentación y del frontal', 'Conecta el cable principal de 24 pines y el de alimentación del procesador (EPS, 4+4 u 8 pines, junto al socket): son los dos imprescindibles y el segundo es el que más se olvida. Después, los conectores del panel frontal (botón de encendido, reinicio y luces) siguiendo el esquema del manual, los USB y audio frontales y los ventiladores de la caja.'],
@@ -2007,7 +2007,7 @@ export const howToGuides = [
     ],
     mistakes: [
       ['Olvidar el cable EPS del procesador', 'El equipo enciende ventiladores pero no da imagen. Es el olvido clásico: el cable de 24 pines no alimenta al procesador.'],
-      ['Dejar la lámina protectora del disipador', 'Muchos disipadores traen un plástico en la base; si se queda puesto, el procesador se sobrecalienta en minutos aunque todo lo demás esté bien.'],
+      ['Dejar la lámina protectora de la refrigeración', 'Muchas refrigeraciones traen un plástico en la base; si se queda puesto, el procesador se sobrecalienta en minutos aunque todo lo demás esté bien.'],
       ['RAM mal asentada o en ranuras no recomendadas', 'Un módulo sin el clic completo puede impedir el arranque o hacer que el sistema solo reconozca la mitad de la memoria. Reasienta y usa las ranuras del manual.'],
       ['Conectar el monitor a la placa en vez de a la gráfica', 'Si tu procesador no tiene gráficos integrados no habrá imagen, y si los tiene, jugarás con la integrada en vez de con la tarjeta dedicada. El cable del monitor va a la gráfica.'],
       ['Interruptor de la fuente apagado', 'Muchas fuentes llevan un interruptor trasero: si está en la posición de apagado, el botón de la caja no hace nada.'],
@@ -2021,12 +2021,12 @@ export const howToGuides = [
       ['Entra en la BIOS y comprueba que todo se detecta', 'La tecla de acceso la indica la propia pantalla y el manual (Supr o F2 son las habituales). Verifica que se reconocen el procesador, la cantidad total de memoria y el SSD donde vas a instalar el sistema.'],
       ['Activa XMP o EXPO', 'Busca el perfil de memoria (XMP en Intel, EXPO en AMD), actívalo y guarda los cambios. Es un criterio general: si el equipo se vuelve inestable con el perfil, vuelve a la BIOS, desactívalo o baja un escalón la velocidad y valora actualizar la BIOS según el manual de tu placa; no fuerces voltajes a mano si no sabes lo que haces.'],
       ['Instala el sistema operativo', 'Arranca desde el pendrive de instalación (la BIOS permite elegir el dispositivo de arranque) e instala el sistema en el SSD. Después, instala los controladores del chipset y de la tarjeta gráfica desde la web de cada fabricante y deja que el sistema se actualice.'],
-      ['Comprueba temperaturas y ventiladores', 'Con el sistema instalado, verifica que todos los ventiladores giran y que las temperaturas en reposo y jugando son razonables para tu equipo; si el procesador se dispara nada más encender, revisa el contacto del disipador y su lámina protectora.'],
+      ['Comprueba temperaturas y ventiladores', 'Con el sistema instalado, verifica que todos los ventiladores giran y que las temperaturas en reposo y jugando son razonables para tu equipo; si el procesador se dispara nada más encender, revisa el contacto de la refrigeración y su lámina protectora.'],
       ['Si no arranca, diagnostica por orden', 'Sin imagen: revisa cable del monitor en la gráfica, cable EPS, RAM reasentada y, si tu placa tiene luces o código de diagnóstico, consulta su significado en el manual. Probar con un solo módulo de RAM y sin periféricos innecesarios acota el fallo. El borrado de la configuración de la BIOS (clear CMOS) se hace solo como indica el manual y con el equipo desenchufado.'],
     ],
     faqs: [
       ['¿Es difícil montar un PC por primera vez?', 'Es más laborioso que difícil: las piezas solo encajan en su sitio y en su orientación, y los manuales muestran cada conector. Reserva una tarde sin prisa, sigue un orden como el de esta guía y no fuerces nada: si algo exige fuerza, probablemente está mal orientado o es el tornillo equivocado.'],
-      ['¿Qué necesito comprar además de los componentes?', 'En herramientas, solo un destornillador de estrella en la mayoría de casos. Revisa si tu disipador incluye pasta térmica o la trae preaplicada y prepara un pendrive con el instalador del sistema operativo. Monitor, teclado y ratón van aparte del montaje de la torre.'],
+      ['¿Qué necesito comprar además de los componentes?', 'En herramientas, solo un destornillador de estrella en la mayoría de casos. Revisa si tu refrigeración incluye pasta térmica o la trae preaplicada y prepara un pendrive con el instalador del sistema operativo. Monitor, teclado y ratón van aparte del montaje de la torre.'],
       ['¿Tengo que activar XMP o EXPO sí o sí?', 'Si quieres que la memoria funcione a la velocidad anunciada, sí: sin el perfil trabaja a su velocidad base. Es un ajuste de la BIOS pensado para eso; si tu equipo se vuelve inestable con él, desactívalo o baja un escalón la velocidad en vez de forzar voltajes.'],
       ['¿El PC enciende pero no da imagen, qué reviso primero?', 'El cable del monitor conectado a la gráfica y no a la placa, el cable EPS del procesador, la RAM bien asentada en las ranuras recomendadas y el interruptor trasero de la fuente. Si tu placa tiene luces de diagnóstico, su manual dice qué componente está fallando.'],
       ['¿Puedo montar el PC sin pulsera antiestática?', 'Sí, con precauciones sencillas: toca una superficie metálica sin pintar antes de manipular placa, memoria y gráfica, trabaja sobre una mesa y no sobre alfombra, y mantén el equipo desenchufado mientras montas.'],

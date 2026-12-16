@@ -6,9 +6,9 @@ import {server} from '../server.mjs';
 test('las dos configuraciones de ejemplo cumplen las reglas',()=>{
   for(const preset of Object.values(presets)) assert.deepEqual(compatibility(buildOf(preset)),[]);
 });
-test('detecta incompatibilidades de plataforma, caja, fuente y disipador',()=>{
+test('detecta incompatibilidades de plataforma, caja, fuente y refrigeración',()=>{
   const build=buildOf({...presets.base,cpu:presets.alto.cpu,gpu:presets.alto.gpu});
-  assert.match(compatibility(build).join(' '),/zócalos .* gráfica .* umbral térmico .* potencia .* conectores/i);
+  assert.match(compatibility(build).join(' '),/sockets .* gráfica .* umbral térmico .* potencia .* conectores/i);
   assert.throws(()=>buildOf({...presets.base,cpu:presets.base.gpu}),/Pieza no válida/);
 });
 test('sugiere sustituciones que resuelven sin abrir conflictos nuevos',()=>{

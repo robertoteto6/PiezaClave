@@ -198,10 +198,10 @@ test('catalogued B760-P II was only added once and flags AM5, DDR4 and a small c
   const board='msi-pro-b760-p-ii';
   assert.equal(realProducts.filter(p=>p.id===board).length,1);
   const bad=realChecks({...realPresets.am4,board});
-  assert.ok(bad.issues.some(x=>x.includes('zócalos distintos')));
+  assert.ok(bad.issues.some(x=>x.includes('sockets distintos')));
   assert.ok(bad.issues.some(x=>x.includes('memoria')));
   const good=realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board});
-  assert.ok(!good.issues.some(x=>/zócalo|memoria|interfaz de este SSD/.test(x)));
+  assert.ok(!good.issues.some(x=>/socket|memoria|interfaz de este SSD/.test(x)));
   assert.ok(realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board,ssd:'intenso-top-m2-sata-256gb'}).issues.some(x=>x.includes('no admite una unidad SATA M.2')));
 });
 function sealedBatch(store,asOf='2026-12-15T16:30:00.000Z'){
@@ -321,7 +321,7 @@ test('new graphics, motherboard and desktop RAM preserve exact compatibility dis
   assert.deepEqual([k.reference,k.spec.memory,k.spec.moduleCount,k.ean],['KVR32N22S8/8','DDR4',1,undefined]);
   const check=realChecks({...realPresets.am4,board:a.id,ram:k.id,ssd:'intenso-top-m2-sata-256gb'});
   assert.ok(!check.issues.some(x=>/memoria no coincide|no admite una unidad SATA M.2/.test(x)));
-  assert.ok(realChecks({...realPresets.am5,board:a.id}).issues.some(x=>/zócalo/.test(x)));
+  assert.ok(realChecks({...realPresets.am5,board:a.id}).issues.some(x=>/socket/.test(x)));
 });
 test('distribution reference for Arc A380 ELF resolves only with manufacturer EAN',()=>{
   const p=make(), row=p.products[0];
@@ -347,7 +347,7 @@ test('exact new ASUS board and Sparkle graphics retain distinct compatibility',(
   assert.equal(ok.issues.length,0);
   assert.ok(realChecks({...realPresets.am4,board,gpu,ssd:'intenso-top-m2-sata-256gb'}).issues
     .some(x=>x.includes('no admite una unidad SATA M.2')));
-  assert.ok(realChecks({...realPresets.am4,board,gpu}).issues.some(x=>x.includes('zócalos distintos')));
+  assert.ok(realChecks({...realPresets.am4,board,gpu}).issues.some(x=>x.includes('sockets distintos')));
 });
 
 test('private checkout plan emits only eligible exact offers with blank checkout evidence',()=>{
