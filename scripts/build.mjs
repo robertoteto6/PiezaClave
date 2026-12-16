@@ -41,7 +41,14 @@ const html=template
   .replace(/  <!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
   .replace(/  <link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')
-  .replace(/  <!-- Google AdSense -->\n  <script async src="https:\/\/pagead2\.googlesyndication\.com[^>]+><\/script>\n/,'')
+  // La versión sin servidor tampoco carga medición ni publicidad: fuera el
+  // Consent Mode, el snippet de GTM (y su noscript), el aviso y la reapertura.
+  .replace(/  <!-- Consent Mode v2[\s\S]*?<!-- \/Consent Mode v2 -->\n/,'')
+  .replace(/  <!-- Google Tag Manager -->\n  <script>[\s\S]*?<\/script>\n  <!-- End Google Tag Manager -->\n/,'')
+  .replace(/  <!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->\n/,'')
+  .replace(/  <section class="consent-banner"[\s\S]*?<\/section>\n/,'')
+  .replace(/  <!-- Google AdSense[^>]*-->\n  <script async src="https:\/\/pagead2\.googlesyndication\.com[^>]+><\/script>\n/,'')
+  .replace(/<button type="button" class="consent-reopen"[^>]*>Privacidad y cookies<\/button>/,'')
   .replace(cssTag,()=>'<style>'+portableCss+'</style>')
   .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');

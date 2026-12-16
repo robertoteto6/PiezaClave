@@ -79,7 +79,12 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
     assert.ok(!html.includes('/style.css'), name + ': sin la hoja completa del configurador');
     assert.ok(!html.includes('/app.js'), name + ': sin JS de la app');
     assert.ok(html.includes('googletagmanager.com/gtm.js'), name + ': GTM sigue presente');
-    assert.ok(html.includes('<script async src="https://pagead2.googlesyndication.com/'), name + ': AdSense async sigue presente');
+    assert.ok(html.includes('<script async src="https://pagead2.googlesyndication.com/'), name + ': AdSense directo async sigue presente');
+    assert.ok(html.indexOf("gtag('consent','default'") < html.indexOf('adsbygoogle.js'), name + ': Consent Mode por defecto antes de AdSense');
+    assert.ok(html.includes("gtag('consent','default'") && html.indexOf("gtag('consent','default'") < html.indexOf('googletagmanager.com/gtm.js'),
+      name + ': Consent Mode por defecto antes de GTM');
+    assert.ok(html.includes('<script type="module" src="/analytics.js'), name + ': módulo de consentimiento/analytics');
+    assert.ok(html.includes('id="consent-banner"') && html.includes('data-consent-reopen'), name + ': aviso y reapertura de consentimiento');
     const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1];
     assert.ok(!jsonLd.includes('\n'), name + ': JSON-LD compacto');
     assert.doesNotThrow(() => JSON.parse(jsonLd), name + ': JSON-LD parseable');
@@ -104,7 +109,7 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
 
 test('static.css es el subconjunto fiel de style.css que usan las estáticas', async () => {
   const [staticCss, fullCss] = await Promise.all([read('public/static.css'), read('public/style.css')]);
-  assert.ok(Buffer.byteLength(staticCss) < 15500, 'static.css acotado: ' + Buffer.byteLength(staticCss)); // 15,5 KB desde la galería de fotos
+  assert.ok(Buffer.byteLength(staticCss) < 16500, 'static.css acotado: ' + Buffer.byteLength(staticCss)); // 16,5 KB desde el aviso de consentimiento
   assert.ok(Buffer.byteLength(staticCss) < Buffer.byteLength(fullCss) / 8, 'mucho menor que style.css');
   const full = cssRules(fullCss);
   // Equivalencias al recortar listas de selectores compartidas con la app.
@@ -194,7 +199,7 @@ test('la home precarga los módulos del grafo estático inicial', async () => {
     'modulepreload = imports directos y de segundo nivel del grafo');
 });
 
-test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 324 KB', async () => {
+test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 348 KB', async () => {
   const html = await read('public/index.html');
   const heavyModules = [
     'price-data.js',
@@ -246,8 +251,8 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
     assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
   }
-  // 324 KB desde la galería de varias fotos (visor con miniaturas y CSS).
-  assert.ok(totalBytes < 324_000, 'grafo estático inicial < 324 KB (actual: ' + totalBytes + ' B)');
+  // 348 KB desde analytics.js (consentimiento y eventos, ~15 KB) sobre los 324 KB de la galería.
+  assert.ok(totalBytes < 348_000, 'grafo estático inicial < 348 KB (actual: ' + totalBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {
@@ -256,6 +261,8 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   assert.doesNotMatch(html, /rel="(?:preload|modulepreload|preconnect)"/);
   assert.ok(!html.includes('Módulos de datos de segundo nivel'), 'sin comentario huérfano de modulepreload');
   assert.ok(!html.includes('href="/favicon.svg'), 'sin favicon externo en la portátil');
+  assert.ok(!html.includes('googletagmanager.com'), 'sin GTM en la portátil');
+  assert.ok(!html.includes('<section class="consent-banner"'), 'sin aviso de consentimiento en la portátil');
   assert.ok(!html.includes('href="/favicon.ico'), 'sin favicon ICO externo en la portátil');
   assert.ok(!html.includes('href="/favicon.png'), 'sin favicon PNG externo en la portátil');
   assert.ok(!html.includes('href="/apple-touch-icon.png'), 'sin apple-touch externo en la portátil');

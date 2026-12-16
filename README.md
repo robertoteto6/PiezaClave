@@ -45,7 +45,7 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 4. Para una versión, actualiza el paquete y el archivo de bloqueo con `npm version X.Y.0 --no-git-tag-version --ignore-scripts`. Ejecuta `npm run release:assets` para sincronizar las URL de los recursos web, y actualiza el changelog y la prueba de versión.
 5. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.
 
-[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
+[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [GTM, Consent Mode y eventos](docs/GTM.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
 
 ## Páginas de fichas y categorías
 

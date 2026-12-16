@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Consent Mode v2: debe ejecutarse antes del snippet de GTM -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var pkPrefs=null;try{var pkRaw=localStorage.getItem('piezaclave-consent-v1');if(pkRaw==='granted')pkPrefs={analytics:true,ads:true};else if(pkRaw==='denied')pkPrefs={analytics:false,ads:false};else if(pkRaw)pkPrefs=JSON.parse(pkRaw);}catch(e){}var pkAnalytics=!!(pkPrefs&&pkPrefs.analytics===true);var pkAds=!!(pkPrefs&&pkPrefs.ads===true);gtag('consent','default',{ad_storage:pkAds?'granted':'denied',analytics_storage:pkAnalytics?'granted':'denied',ad_user_data:pkAds?'granted':'denied',ad_personalization:pkAds?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:pkPrefs?0:500});dataLayer.push({page_type:'home',page_path:'/'});</script>
+  <!-- /Consent Mode v2 -->
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -10,7 +13,7 @@
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-MR9J3LQ8');</script>
   <!-- End Google Tag Manager -->
-  <!-- Google AdSense -->
+  <!-- Google AdSense: directo deliberado (no en GTM), tras Consent Mode -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#06111d">
   <meta name="description" content="Monta tu PC gaming pieza a pieza: compara tarjeta gráfica, placa base, procesador y RAM con fichas oficiales y revisa la compatibilidad antes de comprar.">
@@ -69,18 +72,19 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.36">
+  <link rel="stylesheet" href="/style.css?v=3.37">
   <!-- Precarga del grafo estático inicial de app.js: sus imports directos y el
        módulo de datos de segundo nivel. El catálogo pesado y los benchmarks
        siguen cargándose de forma diferida; la lista la contrasta
        test/performance.test.js contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-catalog-core.js?v=3.36" fetchpriority="high">
-  <link rel="modulepreload" href="/builder-common.js?v=3.36">
-  <link rel="modulepreload" href="/change-trial.js?v=3.36">
-  <link rel="modulepreload" href="/personal-budget.js?v=3.36">
-  <link rel="modulepreload" href="/budget-view.js?v=3.36">
-  <link rel="modulepreload" href="/price-view.js?v=3.36">
-  <script type="module" src="/app.js?v=3.36"></script>
+  <link rel="modulepreload" href="/real-catalog-core.js?v=3.37" fetchpriority="high">
+  <link rel="modulepreload" href="/builder-common.js?v=3.37">
+  <link rel="modulepreload" href="/change-trial.js?v=3.37">
+  <link rel="modulepreload" href="/personal-budget.js?v=3.37">
+  <link rel="modulepreload" href="/budget-view.js?v=3.37">
+  <link rel="modulepreload" href="/price-view.js?v=3.37">
+  <link rel="modulepreload" href="/analytics.js?v=3.37">
+  <script type="module" src="/app.js?v=3.37"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -903,7 +907,20 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.36 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.37 · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
   </div>
+  <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
+    <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>
+    <div class="consent-actions">
+      <button type="button" class="button" data-consent-choice="granted">Aceptar todo</button>
+      <button type="button" class="button muted" data-consent-choice="denied">Rechazar</button>
+      <button type="button" class="button muted" data-consent-configure aria-expanded="false" aria-controls="consent-config">Configurar</button>
+    </div>
+    <div class="consent-config" id="consent-config" hidden>
+      <label class="consent-option"><input type="checkbox" data-consent-analytics><span><strong>Medición de uso.</strong> Nos ayuda a entender qué partes del configurador se usan.</span></label>
+      <label class="consent-option"><input type="checkbox" data-consent-ads><span><strong>Publicidad.</strong> Permite mostrar anuncios personalizados.</span></label>
+      <div class="consent-actions"><button type="button" class="button" data-consent-save>Guardar mi elección</button></div>
+    </div>
+  </section>
 </body>
 </html>
