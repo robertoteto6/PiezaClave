@@ -1,5 +1,13 @@
 # Cambios de PiezaClave
 
+## v3.37 - 16 de diciembre de 2026
+
+- GTM con Consent Mode v2 granular: defaults denegados antes del contenedor y aviso accesible «Aceptar todo / Rechazar / Configurar» (medición y publicidad por separado) en portada y páginas estáticas, con reapertura desde «Privacidad y cookies».
+- AdSense sigue cargándose con script directo tras los defaults de consentimiento, deliberadamente fuera de GTM: el contenedor solo lleva el tag GA4 y el script directo es la vía recomendada para verificación y Auto ads. Contrato y checklist en `docs/GTM.md`.
+- Eventos del embudo en `dataLayer` (pieza elegida/quitada, montaje, ejemplo, guardar/cargar, exportar, búsqueda sin texto, benchmarks, mejora, comparador, clics Amazon/oficial), contexto de página, Core Web Vitals de campo, scroll y errores JS solo por clase. La exportación sin servidor sale sin GTM, sin aviso y sin contactar con Google.
+- Presupuestos: grafo estático inicial < 348 KB y static.css < 16,5 KB por analytics.js y el aviso de consentimiento.
+- Actualización de versión de recursos (`?v=3.37`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.36 - 16 de diciembre de 2026
 
 - Integración Propelbon (Neobyte y Aussar) preparada y apagada por defecto: sin variables de entorno no se descarga ni se publica ningún precio nuevo. Activación y requisitos en `docs/PROPELBON.md`.

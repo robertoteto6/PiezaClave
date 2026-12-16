@@ -1,4 +1,4 @@
-import {benchmarkCsv,makeBuild,cpuSocket} from './gaming.js?v=3.36';
+import {benchmarkCsv,makeBuild,cpuSocket} from './gaming.js?v=3.37';
 
 export const cpuSource='https://www.techspot.com/review/3021-ryzen-5800x3d-cpu-gpu-scaling/';
 export const processors=['ryzen-9800x3d','ryzen-7600x','ryzen-5800x3d','ryzen-5600'];

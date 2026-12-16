@@ -12,8 +12,11 @@ test.beforeAll(async ()=>{
   url='http://127.0.0.1:'+server.address().port;
 });
 test.beforeEach(async ({page})=>{
-  // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas.
+  // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas:
+  // se aborta GTM/AdSense y se presupone el consentimiento rechazado para que
+  // el aviso no tape los controles durante las interacciones.
   await page.route(/^https:\/\/(www\.googletagmanager\.com|pagead2\.googlesyndication\.com)\//,route=>route.abort());
+  await page.addInitScript(()=>{try{localStorage.setItem('piezaclave-consent-v1','denied');}catch{}});
 });
 test('el catálogo y los benchmarks cargan de forma diferida con módulos versionados',async ({page})=>{
   const requested=[];
@@ -311,6 +314,32 @@ test('el buscador de cabecera abre la ficha completa del componente',async ({pag
   await expect(page).toHaveURL(/\/procesadores\/ryzen-9700x\/$/);
   await expect(page.locator('h1')).toHaveText('AMD Ryzen 7 9700X');
   await expect(page.locator('.part-specs')).toContainText('Especificaciones de AMD Ryzen 7 9700X');
+});
+
+test('el aviso de cookies permite elegir medición y publicidad por separado y reabrir la elección',async ({page})=>{
+  // Este recorrido necesita el aviso visible: se retira la elección que el
+  // beforeEach presupone (los init scripts corren en orden de registro).
+  await page.addInitScript(()=>{try{localStorage.removeItem('piezaclave-consent-v1');}catch{}});
+  await page.goto(url+'/#real-builder');
+  const banner=page.locator('#consent-banner');
+  await expect(banner).toBeVisible();
+  await page.waitForFunction(()=>{try{return (window.dataLayer||[]).some(x=>x&&x.event==='consent_banner_shown');}catch{return false;}});
+  await page.locator('[data-consent-configure]').click();
+  await expect(page.locator('#consent-config')).toBeVisible();
+  await expect(page.locator('[data-consent-configure]')).toHaveAttribute('aria-expanded','true');
+  await page.locator('[data-consent-analytics]').check();
+  await page.locator('[data-consent-save]').click();
+  await expect(banner).toBeHidden();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('piezaclave-consent-v1')))).toEqual({analytics:true,ads:false});
+  expect(await page.evaluate(()=>(window.dataLayer||[]).some(x=>x&&x.event==='consent_choice'&&x.choice==='custom'&&x.consent_analytics===true&&x.consent_ads===false))).toBe(true);
+  // Reabrir desde el pie recupera las casillas guardadas.
+  await page.locator('[data-consent-reopen]').click();
+  await expect(banner).toBeVisible();
+  await expect(page.locator('[data-consent-analytics]')).toBeChecked();
+  await expect(page.locator('[data-consent-ads]')).not.toBeChecked();
+  await page.locator('[data-consent-choice="denied"]').click();
+  await expect(banner).toBeHidden();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('piezaclave-consent-v1')))).toEqual({analytics:false,ads:false});
 });
 
 test('el contador une intervalo y total y se actualiza al navegar o buscar',async ({page})=>{

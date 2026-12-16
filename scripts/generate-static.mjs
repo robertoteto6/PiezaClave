@@ -124,7 +124,7 @@ const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 20
 // sirva) porque es el elemento principal (eager, fetchpriority=high), y se
 // hace dns-prefetch a los demás hosts de la galería; sin foto no se abre
 // ninguna de esas conexiones.
-function head({title, description, path, jsonLd, version, image, ogType = 'website', photoOrigins = []}) {
+function head({title, description, path, jsonLd, version, image, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}}) {
   const url = site + path;
   const photoLinks = photoOrigins.map((origin, i) => `
   <link rel="${i === 0 ? 'preconnect' : 'dns-prefetch'}" href="${esc(origin)}">`).join('');
@@ -133,6 +133,10 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">${photoLinks}
+  <!-- Consent Mode v2: debe ejecutarse antes del snippet de GTM -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var pkPrefs=null;try{var pkRaw=localStorage.getItem('piezaclave-consent-v1');if(pkRaw==='granted')pkPrefs={analytics:true,ads:true};else if(pkRaw==='denied')pkPrefs={analytics:false,ads:false};else if(pkRaw)pkPrefs=JSON.parse(pkRaw);}catch(e){}var pkAnalytics=!!(pkPrefs&&pkPrefs.analytics===true);var pkAds=!!(pkPrefs&&pkPrefs.ads===true);gtag('consent','default',{ad_storage:pkAds?'granted':'denied',analytics_storage:pkAnalytics?'granted':'denied',ad_user_data:pkAds?'granted':'denied',ad_personalization:pkAds?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:pkPrefs?0:500});</script>
+  <!-- /Consent Mode v2 -->
+  <script>window.dataLayer=window.dataLayer||[];window.dataLayer.push(${JSON.stringify({page_path: path, ...pageContext}).replaceAll('<', '\\u003c')});</script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -140,7 +144,7 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-MR9J3LQ8');</script>
   <!-- End Google Tag Manager -->
-  <!-- Google AdSense -->
+  <!-- Google AdSense: directo deliberado (no en GTM), tras Consent Mode -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="${esc(description)}">
@@ -164,6 +168,7 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static.css?v=${version}">
+  <script type="module" src="/analytics.js?v=${version}"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -190,8 +195,21 @@ function foot(version) {
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
     .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul>${nav}</ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
+  <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
+    <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>
+    <div class="consent-actions">
+      <button type="button" class="button" data-consent-choice="granted">Aceptar todo</button>
+      <button type="button" class="button muted" data-consent-choice="denied">Rechazar</button>
+      <button type="button" class="button muted" data-consent-configure aria-expanded="false" aria-controls="consent-config">Configurar</button>
+    </div>
+    <div class="consent-config" id="consent-config" hidden>
+      <label class="consent-option"><input type="checkbox" data-consent-analytics><span><strong>Medición de uso.</strong> Nos ayuda a entender qué partes del configurador se usan.</span></label>
+      <label class="consent-option"><input type="checkbox" data-consent-ads><span><strong>Publicidad.</strong> Permite mostrar anuncios personalizados.</span></label>
+      <div class="consent-actions"><button type="button" class="button" data-consent-save>Guardar mi elección</button></div>
+    </div>
+  </section>
 </body>
 </html>
 `;
@@ -568,7 +586,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
       : (amazon
         ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
         : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product', photoOrigins}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.src, ogType: 'product', photoOrigins, pageContext: {page_type: 'part', part_id: part.id, part_type: part.type}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <section class="part-hero">${mediaHtml}
         <div class="part-head">
@@ -583,9 +601,9 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
 ${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('\n')}
           </dl>` : ''}
           <div class="static-actions">
-            <a class="button part-cta" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
-            ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
-            <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
+            <a class="button part-cta" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
+            ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
+            <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" data-analytics-event="official_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
           </div>
           <p class="part-note">${actionNote}</p>
         </div>
@@ -916,7 +934,7 @@ export function categoryPage(type, parts, version) {
         </ul>
       </section>`;
   }).join('\n');
-  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]]), faqLd(type)].filter(Boolean), version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]]), faqLd(type)].filter(Boolean), version, pageContext: {page_type: 'category', part_type: type}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural]])}
       <h1>${plural}</h1>
       <p class="static-summary">${parts.length} modelos documentados con especificaciones verificadas contra la ficha oficial del fabricante. Elige uno para ver su ficha completa o <a href="/#catalogo-real">explora el catálogo</a> para compararlos.</p>
@@ -1394,7 +1412,7 @@ export function valueGuidePage(guide, parts, version) {
     guideFaqLd(guide),
   ];
   const others = valueGuides.filter((other) => other.slug !== guide.slug);
-  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía calidad precio</p>
       <h1>${esc(guide.heading)}</h1>
@@ -1503,7 +1521,7 @@ export function guidePage(guide, parts, version) {
     guideFaqLd(guide),
   ];
   const others = budgetGuides.filter((other) => other.slug !== guide.slug);
-  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], ['PC gaming por ' + guide.budget]])}
       <p class="static-kicker">Guía de montaje</p>
       <h1>PC gaming por ${esc(guide.budget)}: montaje recomendado</h1>
@@ -1887,7 +1905,7 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
     breadcrumbLd([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading, path]]),
     guideFaqLd(guide),
   ];
-  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">${esc(kicker)}</p>
       <h1>${esc(h1Text)}</h1>
@@ -2049,7 +2067,7 @@ export function howToGuidePage(guide, version) {
   const budgetLinks = budgetLinkList.length === 1
     ? budgetLinkList[0]
     : budgetLinkList.slice(0, -1).join(', ') + ' y ' + budgetLinkList.at(-1);
-  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía de montaje paso a paso</p>
       <h1>${esc(guide.heading)}</h1>
@@ -2165,7 +2183,7 @@ export function guidesIndexPage(version) {
     },
     breadcrumbLd([['Inicio', '/'], ['Guías', path]]),
   ];
-  return head({title, description, path, jsonLd, version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd, version, pageContext: {page_type: 'guides'}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías']])}
       <h1>Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio</h1>
       <section class="static-editorial">
@@ -2346,7 +2364,7 @@ export function comparisonPage(comparison, parts, version) {
     return details.length ? ', ' + details.join(' y ') + ' según su ficha verificada' : ' según su ficha verificada';
   };
   const others = gpuComparisons.filter((other) => other.slug !== comparison.slug);
-  return head({title: comparison.title, description, path, jsonLd, version, ogType: 'article'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title: comparison.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'comparison', comparison_slug: comparison.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Comparativas', '/comparativas/'], [comparison.a.label + ' vs ' + comparison.b.label]])}
       <p class="static-kicker">Comparativa de tarjetas gráficas</p>
       <h1>${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</h1>

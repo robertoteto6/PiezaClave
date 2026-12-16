@@ -52,10 +52,14 @@ test('la portada lleva el snippet de Google Tag Manager con el contenedor del si
   assert.ok(markup.indexOf('googletagmanager') < markup.indexOf('<meta name="theme-color"'), 'GTM antes de los metadatos SEO');
 });
 
-test('la portada lleva el script de Google AdSense con el ID de editor del sitio', async () => {
+test('la portada carga AdSense directo tras Consent Mode (no en GTM)', async () => {
   const markup = await read('public/index.html');
-  assert.ok(markup.includes('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864'), 'script adsbygoogle');
-  assert.ok(markup.includes('crossorigin="anonymous"'), 'crossorigin');
+  assert.ok(markup.includes('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4781312631766864'), 'script adsbygoogle directo');
+  assert.ok(markup.indexOf("gtag('consent','default'") < markup.indexOf('adsbygoogle.js'), 'el consent default precede a AdSense');
+  assert.ok(markup.includes("gtag('consent','default'"), 'defaults de Consent Mode antes de GTM');
+  assert.ok(markup.indexOf("gtag('consent','default'") < markup.indexOf('googletagmanager.com/gtm.js'),
+    'el consent default precede al snippet de GTM');
+  assert.ok(markup.includes('localStorage.getItem(\'piezaclave-consent-v1\')'), 'la elección guardada ajusta los defaults');
 });
 
 test('la portada enlaza el favicon como archivo real', async () => {
