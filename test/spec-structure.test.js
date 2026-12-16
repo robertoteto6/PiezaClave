@@ -9,11 +9,11 @@ import {realProducts,realSpecRows,realCardRows,realDetailRows,realComparison} fr
 const expectedLabels={
   cpu:['Zócalo','Núcleos','Hilos','TDP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
   gpu:['Memoria','Longitud','Altura','Grosor','Potencia de fuente publicada','Criterio de esa potencia','Fuente recomendada adicional','Conector de alimentación','TDP/TBP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
-  board:['Zócalo','Anclaje especial de disipador','Formato','Tipo de memoria','Ranuras de RAM','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas','Formatos NVMe documentados','Enlace PCIe por ranura NVMe','Formatos M.2 SATA documentados','Puertos SATA','Puerto que se desactiva con M.2 SATA','EAN','PVP oficial de lanzamiento'],
+  board:['Zócalo','Anclaje especial de disipador','Formato','Tipo de memoria','Ranuras de RAM','RAM máxima','Conector USB-C frontal','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas','Formatos NVMe documentados','Enlace PCIe por ranura NVMe','Formatos M.2 SATA documentados','Puertos SATA','Puerto que se desactiva con M.2 SATA','EAN','PVP oficial de lanzamiento'],
   ram:['Tipo de memoria','Capacidad del kit','Módulos','Velocidad del perfil','Latencia CAS del perfil','Perfiles publicados','Altura del módulo','EAN','PVP oficial de lanzamiento'],
   ssd:['Capacidad nominal','Interfaz y formato','EAN','PVP oficial de lanzamiento'],
   psu:['Potencia nominal','Formato','Longitud','Conectores de gráfica','Cables PCIe independientes documentados','Terminales PCIe 6+2 documentados','Eficiencia 80 PLUS','Versión ATX','Modularidad','EAN','PVP oficial de lanzamiento'],
-  case:['Formatos de placa','Formatos de fuente','Longitud máxima de fuente','Longitud máxima de fuente con ventilador inferior','Longitud máxima de gráfica','Altura máxima de gráfica','Grosor máximo de gráfica','Altura máxima de disipador','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas','Condiciones de espacio para gráfica','Radiadores frontales','Límites y condiciones · posición frontal','Radiadores superiores','Límites y condiciones · posición superior','Radiadores traseros','Límites y condiciones · posición trasera','Radiadores laterales','Límites y condiciones · posición lateral','Radiadores inferiores','Límites y condiciones · posición inferior','EAN','PVP oficial de lanzamiento'],
+  case:['Formatos de placa','Puerto USB-C frontal','Formatos de fuente','Longitud máxima de fuente','Longitud máxima de fuente con ventilador inferior','Longitud máxima de gráfica','Altura máxima de gráfica','Grosor máximo de gráfica','Altura máxima de disipador','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas','Condiciones de espacio para gráfica','Radiadores frontales','Límites y condiciones · posición frontal','Radiadores superiores','Límites y condiciones · posición superior','Radiadores traseros','Límites y condiciones · posición trasera','Radiadores laterales','Límites y condiciones · posición lateral','Radiadores inferiores','Límites y condiciones · posición inferior','EAN','PVP oficial de lanzamiento'],
   cooler:['Zócalos documentados','Altura de disipador de aire de serie','RAM máxima de serie','RAM máxima en montaje alternativo','Altura en montaje alternativo','Ajuste del ventilador','Clase nominal de radiador','Longitud real del radiador','Ancho real del radiador','Grosor del radiador sin ventiladores','Grosor total con ventiladores (plano)','Grosor nominal (radiador más ventilador)','EAN','PVP oficial de lanzamiento']
 };
 const exampleIds={
@@ -178,11 +178,23 @@ test('la tarjeta muestra solo las filas esenciales y los detalles el resto, con 
       if(dd.textContent==='No aplica')assert.equal(dd.classList.contains('real-spec-missing'),false,reference+' · '+row.querySelector('dt').textContent);
     }
   };
+  const waitFor=async (fn,timeout=2000)=>{
+    const start=Date.now();
+    while(Date.now()-start<timeout){
+      if(fn())return;
+      await new Promise(resolve=>setTimeout(resolve,10));
+    }
+    assert.fail('tiempo de espera agotado esperando al catálogo diferido');
+  };
   for(const [type,reference] of Object.entries(references)){
     search.value=reference;
     search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-    const cards=[...document.querySelectorAll('#real-parts .real-card')]
-      .filter(card=>card.dataset.reference===reference);
+    let cards=[];
+    await waitFor(()=>{
+      cards=[...document.querySelectorAll('#real-parts .real-card')]
+        .filter(card=>card.dataset.reference===reference);
+      return cards.length===1;
+    });
     assert.equal(cards.length,1,reference);
     const grid=cards[0].querySelector('.real-card-specs > .real-spec-grid');
     assert.ok(grid,reference);

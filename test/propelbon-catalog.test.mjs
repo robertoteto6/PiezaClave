@@ -1,0 +1,101 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCsv,propelbonEnabledStores,propelbonOffers} from '../lib/propelbon-catalog.mjs';
+import {mergePriceSnapshots} from '../lib/price-snapshot.mjs';
+import {feedPhotosFor} from '../public/price-view.js';
+
+const asOf='2026-12-16T12:00:00.000Z';
+const parts=[
+  {id:'seagate-barracuda-4tb',brand:'Seagate',reference:'ST4000DM004',type:'ssd',ean:'0763649081723',spec:{storage:'SATA 3.5'}},
+  {id:'gskill-ripjaws-v-16',brand:'G.Skill',reference:'F4-3200C16D-16GVKB',type:'ram',ean:'4719692009845'}
+];
+const neoRow=(over={})=>({
+  id:'HD01SE05',title:'Seagate Barracuda 4TB',product_type:'Discos Duros HDD',
+  price:'179.90 EUR',sale_price:'169.90 EUR',availability:'in_stock',condition:'new',
+  brand:'Seagate',gtin:'0763649081723',mpn:'ST4000DM004',shipping_country:'ES',shipping_price:'5.90 EUR',
+  link:'https://neobyte.boost.propelbon.com/ts/95060/tsc?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=HD01SE05&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2Fseagate-barracuda-4tb-174.html',
+  image_link:'https://neobyte.boost.propelbon.com/ts/95060/tsv?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=HD01SE05&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2F9158-thickbox_default%2Fseagate.jpg',
+  additional_image_link:'https://www.neobyte.es/9159-thickbox_default/seagate.jpg',
+  ...over
+});
+const aussarRow=(over={})=>({
+  PRODUCT_ID:'11832',PRODUCT_NAME:'G.Skill Ripjaws V 16GB',PRICE:'155.76',
+  MANUFACTURER:'G SKILL',MANUFACTURER_ID:'F4-3200C16D-16GVKB',EAN:'4719692009845',
+  DELIVERY_TIME:'1 - 3 work days',PRODUCT_GROUP:'Memoria',
+  PRODUCT_URL:'https://aussar.boost.propelbon.com/ts/95740/tsc?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=11832&rmd=3&trg=https%3A%2F%2Fwww.aussar.es%2Fmemoria%2Fgskill.html',
+  IMAGE_URL:'https://aussar.boost.propelbon.com/ts/95740/tsv?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=11832&rmd=3&trg=https%3A%2F%2Fwww.aussar.es%2F26640-large_default%2Fgskill.jpg',
+  ...over
+});
+
+test('Propelbon apagado por defecto: sin variables no se activa ninguna tienda',()=>{
+  assert.deepEqual(propelbonEnabledStores({}),[]);
+  assert.deepEqual(propelbonEnabledStores({PROPELBON_NEOBYTE:'1'}),[]);
+  assert.deepEqual(propelbonEnabledStores({PROPELBON_NEOBYTE:'0',PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed'}),[]);
+  assert.deepEqual(propelbonEnabledStores({PROPELBON_NEOBYTE:'1',PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed'}),['neobyte']);
+});
+
+test('Neobyte: GTIN exacto, sale_price, envío y segunda imagen de galería',()=>{
+  const {offers,rejected}=propelbonOffers([neoRow()],{store:'neobyte',parts,asOf,feedPhotos:true});
+  assert.equal(offers.length,1);
+  assert.deepEqual(rejected,{});
+  const [o]=offers;
+  assert.equal(o.merchantId,'neobyte');
+  assert.equal(o.priceCents,16990);
+  assert.equal(o.shippingCents,590);
+  assert.equal(o.imageUrls.length,2);
+  assert.match(o.url,/neobyte\.boost\.propelbon\.com\/ts\/95060\/tsc/);
+  // Sin puerta de fotos no se publica ninguna imagen.
+  const sinFotos=propelbonOffers([neoRow()],{store:'neobyte',parts,asOf});
+  assert.equal(sinFotos.offers[0].imageUrl,undefined);
+});
+
+test('Neobyte: rechaza GTIN inválido, marca distinta, sin stock y enlace ajeno',()=>{
+  const rows=[neoRow({id:'A1',gtin:'0763649081724'}),neoRow({id:'A2',brand:'Western Digital'}),
+    neoRow({id:'A3',availability:'out_of_stock'}),neoRow({id:'A4',link:'https://example.com/x'})];
+  const {offers,rejected}=propelbonOffers(rows,{store:'neobyte',parts,asOf});
+  assert.equal(offers.length,0);
+  assert.equal(rejected['invalid-gtin'],1);
+  assert.equal(rejected['brand-mismatch'],1);
+  assert.equal(rejected['out-of-stock'],1);
+  assert.equal(rejected['invalid-affiliate-link'],1);
+});
+
+test('Aussar: disponible sin envío (no ordena por total) y filtros de preventa/precio 0',()=>{
+  const rows=[aussarRow(),aussarRow({PRODUCT_ID:'200',DELIVERY_TIME:'Not available - preorder'}),
+    aussarRow({PRODUCT_ID:'201',PRICE:'0'})];
+  const {offers,rejected}=propelbonOffers(rows,{store:'aussar',parts,asOf,feedPhotos:true});
+  assert.equal(offers.length,1);
+  assert.equal(offers[0].shippingCents,null);
+  assert.equal(offers[0].priceCents,15576);
+  assert.equal(rejected['preorder-or-unavailable'],1);
+  assert.equal(rejected['invalid-or-zero-price'],1);
+});
+
+test('Aussar: dos filas para la misma ficha no se eligen a ciegas',()=>{
+  const {offers,rejected}=propelbonOffers([aussarRow(),aussarRow({PRODUCT_ID:'300',PRODUCT_URL:aussarRow().PRODUCT_URL.replace('pid=11832','pid=300'),IMAGE_URL:aussarRow().IMAGE_URL.replace('pid=11832','pid=300')})],
+    {store:'aussar',parts,asOf});
+  assert.equal(offers.length,0);
+  assert.equal(rejected['multiple-merchant-skus'],2);
+});
+
+test('CSV con comillas y comas dentro de campo',()=>{
+  const rows=parseCsv('id,title,price\n1,"Disco, duro ""pro""",10.00 EUR\n2,Simple,5.00 EUR\n');
+  assert.equal(rows.length,2);
+  assert.equal(rows[0].title,'Disco, duro "pro"');
+});
+
+test('la segunda imagen sobrevive a la fusión y entra en la galería',()=>{
+  // Ficha real del catálogo: la fusión valida contra él.
+  const real={id:'kingston-a400-240gb',brand:'Kingston',reference:'SA400S37/240G',type:'ssd',ean:'0740617261219'};
+  const row=neoRow({id:'SS01KG30',product_type:'SSD',brand:'Kingston',gtin:'0740617261219',mpn:'SA400S37/240G',
+    link:'https://neobyte.boost.propelbon.com/ts/95060/tsc?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=SS01KG30&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2Fkingston-a400-1708.html',
+    image_link:'https://neobyte.boost.propelbon.com/ts/95060/tsv?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=SS01KG30&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2F8932-thickbox_default%2Fkingston.jpg',
+    additional_image_link:'https://www.neobyte.es/8933-thickbox_default/kingston.jpg'});
+  const {offers}=propelbonOffers([row],{store:'neobyte',parts:[real],asOf,feedPhotos:true});
+  const merged=mergePriceSnapshots([offers],{asOf});
+  assert.equal(merged.rows.length,1);
+  assert.equal(merged.rows[0].imageUrls.length,2);
+  const photos=feedPhotosFor(real,merged.rows,Date.parse(asOf)+1000);
+  assert.equal(photos.length,2);
+  assert.ok(photos.every(p=>p.merchantId==='neobyte'));
+});
