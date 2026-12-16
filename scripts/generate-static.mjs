@@ -142,6 +142,7 @@ function head({title, description, path, jsonLd, version, image, ogType = 'websi
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
+  <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="${ogType}">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="PiezaClave">

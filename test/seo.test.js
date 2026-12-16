@@ -15,7 +15,8 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.ok(description, 'meta description');
   assert.ok(description.length >= 120 && description.length <= 155, 'descripción entre 120 y 155 caracteres, sin truncar');
   assert.ok(markup.includes(`<link rel="canonical" href="${site}/">`), 'canonical');
-  assert.ok(markup.includes('<meta name="google-site-verification" content="yJo9C4Z54ONx2hIqbfRqXlSLAZw2M8QcToMPJ1Wke_s">'), 'verificación de Search Console, no eliminar');
+  assert.ok(markup.includes('<meta name="robots" content="max-image-preview:large">'), 'permite vista previa grande de imágenes');
+  assert.doesNotMatch(markup, /name="google-site-verification"/i, 'la verificación de Search Console va por DNS TXT, no en el HTML');
   assert.ok(markup.includes('<meta property="og:title"'), 'Open Graph');
   assert.ok(markup.includes('<meta name="twitter:card" content="summary">'), 'Twitter Card');
   const title = markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
@@ -116,11 +117,23 @@ test('los recursos de marca y la página 404 se sirven con su tipo de contenido'
 
 test('el sitemap del repo es válido y el completo se genera en el build', async () => {
   // En producción, scripts/generate-static.mjs sobrescribe el sitemap con
-  // todas las categorías y fichas; el del repo es el mínimo de reserva.
+  // todas las categorías y fichas; el del repo es el mínimo de reserva sin
+  // URL heredadas que redirigen.
   const sitemap = await read('public/sitemap.xml');
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.ok(!sitemap.includes('/componentes/'), 'el sitemap de reserva no anuncia rutas heredadas 301');
+  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/', '/comparativas/']) {
+    assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`), 'ruta canónica en sitemap de reserva: ' + path);
+  }
+});
+
+test('Cloudflare Pages bloquea la indexación del espejo .pages.dev sin afectar al dominio', async () => {
+  const headers = (await read('public/_headers')).replace(/\r\n/g, '\n');
+  assert.match(headers, /^https:\/\/:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex$/m, 'noindex para .pages.dev');
+  const globalBlock = headers.match(/^\/\*\n((?:  [^\n]+\n)+)/m)?.[1] ?? '';
+  assert.doesNotMatch(globalBlock, /X-Robots-Tag:\s*noindex/i, 'el dominio principal sigue siendo indexable');
 });
 
 test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
@@ -162,6 +175,9 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  const sampleCategory = await readFile(join(dir, 'procesadores', 'index.html'), 'utf8');
+  assert.ok(sampleCategory.includes('<meta name="robots" content="max-image-preview:large">'), 'las estáticas declaran max-image-preview:large');
+  assert.doesNotMatch(sampleCategory, /name="google-site-verification"/i, 'las estáticas no llevan verificación HTML de Search Console');
   const serverSource = await read('server.mjs');
   assert.match(serverSource, /\|guias\|comparativas\)/, 'server.mjs reconoce las rutas estáticas /guias/ y /comparativas/');
 });

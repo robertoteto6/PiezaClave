@@ -4,6 +4,10 @@
 # El sello * final cubre también la query de versión.
 # Al añadir un JS, CSS o imagen a public/, añade también su regla aquí.
 
+# Evita que Google indexe el espejo .pages.dev como duplicado de piezaclavepc.es.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
 /*
   Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
