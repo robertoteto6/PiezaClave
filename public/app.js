@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.38';
-import {buildPower} from './personal-budget.js?v=3.38';
-import {setupBudget,money} from './budget-view.js?v=3.38';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.38';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.38';
-import {trackEvent} from './analytics.js?v=3.38';
+import {setupChangeTrial} from './change-trial.js?v=3.39';
+import {buildPower} from './personal-budget.js?v=3.39';
+import {setupBudget,money} from './budget-view.js?v=3.39';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.39';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.39';
+import {trackEvent} from './analytics.js?v=3.39';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -14,7 +14,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.38';
+} from './real-catalog-core.js?v=3.39';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -638,7 +638,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.38').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.39').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -648,7 +648,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.38')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.39')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -2072,7 +2072,7 @@ function setupRealCatalog(){
     if(coolerLimit!==null)coolerCaseLimit.textContent='Usar el límite de altura de mi caja: '+formatRealMm(coolerLimit);
     const ramLimit=category.value==='ram'?coolerRamLimit():null;
     ramFitAction.hidden=ramLimit===null;
-    if(ramLimit!==null)ramFit.textContent='Usar el límite de serie del disipador: '+formatRealMm(ramLimit);
+    if(ramLimit!==null)ramFit.textContent='Usar el límite de serie de la refrigeración: '+formatRealMm(ramLimit);
     const {board,gpu}=caseBuildRequirements();
     caseBuildAction.hidden=category.value!=='case'||(!board&&gpu===null);
     if(caseLimit!==null)gpuCaseLimit.textContent='Usar el límite nominal de mi caja: '+formatRealMm(caseLimit);
@@ -2233,7 +2233,7 @@ function setupRealCatalog(){
       [search,'Búsqueda',search.value.trim()],[category,'Tipo',!replacing&&opt(category)],[storage,'Interfaz',opt(storage)],
       [storageCapacity,'Capacidad',opt(storageCapacity)],[psuForm,'Formato de fuente',opt(psuForm)],[psuWatts,'Potencia nominal',opt(psuWatts)],
       [psuLength,'Longitud de fuente',mm(psuLength)],[psuCase,'Caja de mi PC',opt(psuCase)],[gpuLength,'Longitud máxima',mm(gpuLength)],
-      [boardSocket,'Zócalo de placa',opt(boardSocket)],[boardMemory,'Memoria de placa',opt(boardMemory)],[boardForm,'Formato de placa',opt(boardForm)],
+      [boardSocket,'Socket de placa',opt(boardSocket)],[boardMemory,'Memoria de placa',opt(boardMemory)],[boardForm,'Formato de placa',opt(boardForm)],
       [ramGeneration,'Generación de RAM',opt(ramGeneration)],[ramCapacity,'Capacidad de RAM',opt(ramCapacity)],[ramModules,'Módulos de RAM',opt(ramModules)],
       [ramHeight,'Altura de RAM',mm(ramHeight)],[coolingKind,'Refrigeración',opt(coolingKind)],[coolerHeight,'Altura de serie',mm(coolerHeight)],
       [radiatorSize,'Radiador',opt(radiatorSize)],[caseBoard,'Placa admitida',opt(caseBoard)],[caseGpu,'Hueco mínimo para gráfica',mm(caseGpu)],
@@ -2388,12 +2388,12 @@ function setupRealCatalog(){
         [psuLength,'longitud de fuente',{maxPsuLength:undefined}],[psuCase,'ajuste a mi caja',{casePsuMode:''}],
         [gpuLength,'longitud máxima',{gpuMaxLength:undefined}],[gpuConnector,'conector',{gpuConnector:''}],
         [caseBoard,'placa admitida',{caseBoardForm:''}],[caseGpu,'hueco para gráfica',{caseMinGpuRoom:undefined}],
-        [boardSocket,'zócalo de placa',{boardSocket:''}],[boardMemory,'memoria de placa',{boardMemory:''}],
+        [boardSocket,'socket de placa',{boardSocket:''}],[boardMemory,'memoria de placa',{boardMemory:''}],
         [boardForm,'formato de placa',{boardForms:[]}],
         [ramGeneration,'generación de RAM',{ramGeneration:''}],[ramCapacity,'capacidad de RAM',{minRamGb:undefined}],
         [ramModules,'módulos de RAM',{ramModuleCount:undefined,maxRamModules:undefined}],
         [ramHeight,'altura de RAM',{maxRamHeight:undefined}],
-        [coolerHeight,'altura del disipador',{maxAirHeight:undefined}],[radiatorSize,'tamaño del radiador',{radiatorSize:undefined}]
+        [coolerHeight,'altura de la refrigeración',{maxAirHeight:undefined}],[radiatorSize,'tamaño del radiador',{radiatorSize:undefined}]
       ];
       // Do not suggest clearing the cooling type if that would also reset a size constraint.
       if(!coolerHeight.value&&!radiatorSize.value)recoveryChoices.push([coolingKind,'tipo de refrigeración',{coolingKind:''}]);
@@ -3485,7 +3485,7 @@ function setupRealCatalog(){
     const parts=$('#game-parts');
     parts.replaceChildren();
     if(build)for(const [type,title] of Object.entries(categories)){
-      const label=({cpu:'CPU',gpu:'GPU',ssd:'Disco',board:'Placa',ram:'RAM',cooler:'Disipador'})[type]??title;
+      const label=({cpu:'CPU',gpu:'GPU',ssd:'Disco',board:'Placa',ram:'RAM',cooler:'Refrigeración'})[type]??title;
       parts.append(node('dt',label),node('dd',partName(realById.get(build[type]))));
     }
     $('#game-notes').textContent=build?notes:'Sin montaje compatible para esta combinación.';

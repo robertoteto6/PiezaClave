@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.39 - 16 de diciembre de 2026
+
+- Terminología de la interfaz: «zócalo» pasa a «socket» (etiquetas de filtro y ficha, mensajes de compatibilidad y páginas estáticas) y la categoría «Disipador» pasa a «Refrigeración» en configurador, mensajes, fichas, guías y páginas de categoría. Sin cambios de URL: la categoría sigue en `/disipadores/` y la guía en su slug actual; el disipador de los SSD y de los módulos de memoria conserva su nombre.
+- Actualización de versión de recursos (`?v=3.39`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.38 - 16 de diciembre de 2026
 
 - Restos de la auditoría de galería: al caducar una oferta, su foto y enlace salen también del resumen del montaje, del comparador y del visor abierto, conservando el foco; la foto única de tienda lleva insignia visual con la tienda y flecha de salida.

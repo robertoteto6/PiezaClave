@@ -3,18 +3,19 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 import {realProducts,realSpecRows,realCardRows,realDetailRows,realComparison} from '../public/real-catalog.js';
+import {categories,categorySlugs} from '../public/builder-common.js';
 
 // Lista fija de características por categoría. Es el contrato: si cambia la lista,
 // hay que cambiar este test a propósito, no por accidente.
 const expectedLabels={
-  cpu:['Zócalo','Núcleos','Hilos','TDP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
+  cpu:['Socket','Núcleos','Hilos','TDP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
   gpu:['Memoria','Longitud','Altura','Grosor','Potencia de fuente publicada','Criterio de esa potencia','Fuente recomendada adicional','Conector de alimentación','TDP/TBP','Frecuencia boost','EAN','PVP oficial de lanzamiento'],
-  board:['Zócalo','Anclaje especial de disipador','Formato','Tipo de memoria','Ranuras de RAM','RAM máxima','Conector USB-C frontal','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas','Formatos NVMe documentados','Enlace PCIe por ranura NVMe','Formatos M.2 SATA documentados','Puertos SATA','Puerto que se desactiva con M.2 SATA','EAN','PVP oficial de lanzamiento'],
+  board:['Socket','Anclaje especial de refrigeración','Formato','Tipo de memoria','Ranuras de RAM','RAM máxima','Conector USB-C frontal','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas','Formatos NVMe documentados','Enlace PCIe por ranura NVMe','Formatos M.2 SATA documentados','Puertos SATA','Puerto que se desactiva con M.2 SATA','EAN','PVP oficial de lanzamiento'],
   ram:['Tipo de memoria','Capacidad del kit','Módulos','Velocidad del perfil','Latencia CAS del perfil','Perfiles publicados','Altura del módulo','EAN','PVP oficial de lanzamiento'],
   ssd:['Capacidad nominal','Interfaz y formato','EAN','PVP oficial de lanzamiento'],
   psu:['Potencia nominal','Formato','Longitud','Conectores de gráfica','Cables PCIe independientes documentados','Terminales PCIe 6+2 documentados','Eficiencia 80 PLUS','Versión ATX','Modularidad','EAN','PVP oficial de lanzamiento'],
-  case:['Formatos de placa','Puerto USB-C frontal','Formatos de fuente','Longitud máxima de fuente','Longitud máxima de fuente con ventilador inferior','Longitud máxima de gráfica','Altura máxima de gráfica','Grosor máximo de gráfica','Altura máxima de disipador','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas','Condiciones de espacio para gráfica','Radiadores frontales','Límites y condiciones · posición frontal','Radiadores superiores','Límites y condiciones · posición superior','Radiadores traseros','Límites y condiciones · posición trasera','Radiadores laterales','Límites y condiciones · posición lateral','Radiadores inferiores','Límites y condiciones · posición inferior','EAN','PVP oficial de lanzamiento'],
-  cooler:['Zócalos documentados','Altura de disipador de aire de serie','RAM máxima de serie','RAM máxima en montaje alternativo','Altura en montaje alternativo','Ajuste del ventilador','Clase nominal de radiador','Longitud real del radiador','Ancho real del radiador','Grosor del radiador sin ventiladores','Grosor total con ventiladores (plano)','Grosor nominal (radiador más ventilador)','EAN','PVP oficial de lanzamiento']
+  case:['Formatos de placa','Puerto USB-C frontal','Formatos de fuente','Longitud máxima de fuente','Longitud máxima de fuente con ventilador inferior','Longitud máxima de gráfica','Altura máxima de gráfica','Grosor máximo de gráfica','Altura máxima de refrigeración','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas','Condiciones de espacio para gráfica','Radiadores frontales','Límites y condiciones · posición frontal','Radiadores superiores','Límites y condiciones · posición superior','Radiadores traseros','Límites y condiciones · posición trasera','Radiadores laterales','Límites y condiciones · posición lateral','Radiadores inferiores','Límites y condiciones · posición inferior','EAN','PVP oficial de lanzamiento'],
+  cooler:['Sockets documentados','Altura de refrigeración de aire de serie','RAM máxima de serie','RAM máxima en montaje alternativo','Altura en montaje alternativo','Ajuste del ventilador','Clase nominal de radiador','Longitud real del radiador','Ancho real del radiador','Grosor del radiador sin ventiladores','Grosor total con ventiladores (plano)','Grosor nominal (radiador más ventilador)','EAN','PVP oficial de lanzamiento']
 };
 const exampleIds={
   cpu:'intel-xeon-w-3275',gpu:'asus-5070-dual-oc',board:'gigabyte-b760i-aorus-pro-ddr4-r10',
@@ -26,17 +27,24 @@ const exampleIds={
 // secundarias) va en los detalles desplegables. Es el contrato: si cambia el
 // reparto, hay que cambiar este test a propósito, no por accidente.
 const expectedCardLabels={
-  cpu:['Zócalo','Núcleos','Hilos','TDP','Frecuencia boost'],
+  cpu:['Socket','Núcleos','Hilos','TDP','Frecuencia boost'],
   gpu:['Memoria','Potencia de fuente publicada','Conector de alimentación','TDP/TBP','Frecuencia boost'],
-  board:['Zócalo','Formato','Tipo de memoria','Ranuras de RAM','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas'],
+  board:['Socket','Formato','Tipo de memoria','Ranuras de RAM','Wi-Fi integrado documentado','Ranuras para SSD NVMe documentadas'],
   ram:['Tipo de memoria','Capacidad del kit','Módulos','Velocidad del perfil','Latencia CAS del perfil','Perfiles publicados'],
   ssd:['Capacidad nominal','Interfaz y formato'],
   psu:['Potencia nominal','Conectores de gráfica','Eficiencia 80 PLUS','Versión ATX','Modularidad'],
-  case:['Formatos de placa','Formatos de fuente','Longitud máxima de gráfica','Altura máxima de disipador','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas'],
-  cooler:['Zócalos documentados','Altura de disipador de aire de serie','RAM máxima de serie','Clase nominal de radiador']
+  case:['Formatos de placa','Formatos de fuente','Longitud máxima de gráfica','Altura máxima de refrigeración','Bahías de 2,5 pulgadas','Bahías de 3,5 pulgadas'],
+  cooler:['Sockets documentados','Altura de refrigeración de aire de serie','RAM máxima de serie','Clase nominal de radiador']
 };
 const expectedDetailLabels=Object.fromEntries(Object.entries(expectedLabels)
   .map(([type,labels])=>[type,labels.filter(label=>!expectedCardLabels[type].includes(label))]));
+
+test('la categoría se llama Refrigeración y el socket se nombra socket, sin cambiar el slug',()=>{
+  assert.equal(categories.cooler,'Refrigeración');
+  assert.equal(categorySlugs.cooler,'disipadores');
+  assert.equal(expectedLabels.cpu[0],'Socket');
+  assert.equal(expectedLabels.board[0],'Socket');
+});
 
 test('cada categoría tiene una lista fija y ordenada de características',()=>{
   for(const [type,labels] of Object.entries(expectedLabels)){
@@ -115,19 +123,19 @@ test('los kits de RAM antiguos muestran capacidad, módulos, velocidad y CL del 
   assert.equal(normal.get('Velocidad del perfil'),'3200 MT/s');
 });
 
-test('el disipador marca como no aplica las filas de la refrigeración que no usa',()=>{
+test('la refrigeración marca como no aplica las filas de la refrigeración que no usa',()=>{
   const rows=id=>new Map(realSpecRows(realProducts.find(p=>p.id===id)));
   const aio=rows('arctic-liquid-freezer-iii-240-black');
-  assert.equal(aio.get('Altura de disipador de aire de serie'),'No aplica');
+  assert.equal(aio.get('Altura de refrigeración de aire de serie'),'No aplica');
   assert.equal(aio.get('RAM máxima de serie'),'No aplica');
   assert.equal(aio.get('Clase nominal de radiador'),'240 mm');
   const air=rows('noctua-nh-u12s-redux');
   assert.equal(air.get('Clase nominal de radiador'),'No aplica');
   assert.equal(air.get('Longitud real del radiador'),'No aplica');
-  assert.ok(air.get('Altura de disipador de aire de serie')!==null);
+  assert.ok(air.get('Altura de refrigeración de aire de serie')!==null);
   // La comparación también marca el no aplica en vez de "No documentado".
   const compared=new Map(realComparison(['arctic-liquid-freezer-iii-240-black','arctic-liquid-freezer-iii-280-black']).rows);
-  assert.deepEqual(compared.get('Altura de disipador de aire de serie'),['No aplica','No aplica']);
+  assert.deepEqual(compared.get('Altura de refrigeración de aire de serie'),['No aplica','No aplica']);
   assert.deepEqual(compared.get('Clase nominal de radiador'),['240 mm','280 mm']);
 });
 

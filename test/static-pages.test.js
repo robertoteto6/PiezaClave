@@ -217,7 +217,7 @@ test('la meta descripción corta en límite de frase y no deja palabras colgando
   assert.ok(noSpaces.endsWith('…'));
 });
 
-test('los disipadores relacionados agrupan aire con aire y líquidas por radiador', async () => {
+test('las refrigeraciones relacionadas agrupan aire con aire y líquidas por radiador', async () => {
   const {relatedByPartId} = await import('../scripts/generate-static.mjs');
   const related = relatedByPartId(realProducts);
   const coolerClass = (p) => p.spec?.radiatorClass
@@ -240,7 +240,7 @@ test('los disipadores relacionados agrupan aire con aire y líquidas por radiado
       assert.ok(sameClass >= 6, `${c.id} (${cls}) solo enlaza ${sameClass}/8 de su clase`);
     }
   }
-  assert.ok(checked > 100, 'cubre grupos grandes de disipadores: ' + checked);
+  assert.ok(checked > 100, 'cubre grupos grandes de refrigeración: ' + checked);
 });
 
 test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async () => {
@@ -450,8 +450,8 @@ test('las guías por presupuesto usan piezas reales compatibles, sin precios y c
     assert.deepEqual(parsedBuild, selection, guide.slug + ': montaje precargado coincide');
     const checks = realChecks(selection);
     assert.deepEqual(checks.issues, [], guide.slug + ': sin incompatibilidades');
-    assert.ok(!checks.warnings.some((warning) => /RAM|disipador/i.test(warning)),
-      guide.slug + ': sin conflictos de RAM/disipador: ' + checks.warnings.join(' | '));
+    assert.ok(!checks.warnings.some((warning) => /RAM|refrigeración/i.test(warning)),
+      guide.slug + ': sin conflictos de RAM/refrigeración: ' + checks.warnings.join(' | '));
     for (const [id] of guide.parts) {
       const part = realProducts.find((item) => item.id === id);
       assert.ok(part, guide.slug + ': pieza existe ' + id);
@@ -895,7 +895,7 @@ test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventad
     'no documenta el ruido en dBA de forma sistemática',
     'no promete un nivel de ruido',
     'Curvas de ventilador',
-    'Disipador grande, ventiladores lentos',
+    'Refrigeración grande, ventiladores lentos',
     'modo pasivo o semipasivo',
     'undervolt',
     'coil whine',

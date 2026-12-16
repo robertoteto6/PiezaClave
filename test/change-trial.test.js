@@ -5,7 +5,7 @@ import {realStarter,realProducts,realPresets,previewPartChange,emptySlot} from '
 test('probar una pieza separa los conflictos resueltos, nuevos y ajenos a la pieza',()=>{
   const state={...realStarter,cpu:'ryzen-5600',ram:'kingston-fury-16-3200'};
   const cpu=previewPartChange(state,realStarter.cpu);
-  assert.match(cpu.resolved.join(' '),/zócalos/);
+  assert.match(cpu.resolved.join(' '),/sockets/);
   assert.equal(cpu.introduced.length,0);
   assert.equal(cpu.remaining.length,1);
   assert.equal(state.cpu,'ryzen-5600');

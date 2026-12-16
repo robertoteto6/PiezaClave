@@ -1,4 +1,4 @@
-export const categories={cpu:'Procesador',gpu:'Tarjeta gráfica',board:'Placa base',ram:'Memoria RAM',ssd:'Almacenamiento',psu:'Fuente',case:'Caja',cooler:'Disipador'};
+export const categories={cpu:'Procesador',gpu:'Tarjeta gráfica',board:'Placa base',ram:'Memoria RAM',ssd:'Almacenamiento',psu:'Fuente',case:'Caja',cooler:'Refrigeración'};
 // Hueco opcional para una segunda unidad. Usa piezas de la categoría ssd y no
 // cuenta para completar las ocho categorías obligatorias del montaje.
 export const secondaryStorageSlot='ssd2';
