@@ -23,8 +23,8 @@ test('interfaz pública versionada e integración de referencia conservadas', as
     read('public/builder3d/api.js'), read('public/builder3d/integration.js'),
     read('public/builder3d/builder3d.css'),
   ]);
-  assert.match(api, /BUILDER3D_API_VERSION = '1\.0\.0'/);
-  for (const name of ['createViewer', 'selectionToModel', 'setupBuilder3d', 'publicationGate']) {
+  assert.match(api, /BUILDER3D_API_VERSION = '1\.1\.0'/);
+  for (const name of ['createViewer', 'selectionToModel', 'setupBuilder3d', 'publicationGate', 'compileOfficialRegistry', 'compileCommercialRegistry']) {
     assert.ok(api.includes(name), name);
   }
   assert.doesNotMatch(integration, /vendor-three/, 'Three.js diferido');
@@ -71,7 +71,7 @@ test('servidor propio del visor sirve el laboratorio sin server.mjs', async t =>
   }
   for (const path of ['/builder3d/', '/builder3d/builder3d.css',
     '/builder3d/api.js', '/builder3d/adapter.js', '/builder3d/viewer.js',
-    '/builder3d/models.js', '/builder3d/rights.js']) {
+    '/builder3d/models.js', '/builder3d/rights.js', '/builder3d/official.js']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     await response.text();

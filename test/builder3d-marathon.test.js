@@ -63,7 +63,7 @@ test('cambio de LOD conserva anclajes reales y no reconstruye cables si no cambi
 });
 
 test('sustitución rápida no deja pendiente ni rechazo de la pieza anterior', () => {
-  assert.match(viewer, /if \(!params \|\| !requestedGlbAssets\(params\.id, currentLod\(\)\)\.length\) \{/);
+  assert.match(viewer, /if \(!params \|\| !requestedGlbAssets\(params\.id, currentLod\(\), activeRegistry\(currentLod\(\)\)\)\.length\) \{/);
   assert.match(viewer, /glbPending\.delete\(type\); delete glbRejections\[type\];/);
   assert.match(viewer, /onReject: reason => \{ if \(glbTokens\.get\(type\) === token\) glbRejections\[type\] = reason; \}/);
 });

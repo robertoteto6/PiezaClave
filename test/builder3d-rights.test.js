@@ -177,6 +177,8 @@ test('cargador conectado: puerta antes de caché/red y contexto en el visor', ()
   assert.match(modelsSrc, /code: 'rights-blocked'/);
   // Todos los tryLoad* propagan rightsContext al cargador.
   assert.equal((modelsSrc.match(/readEntry\((entry|assetEntry|fallback), fetchImpl, signal, rightsContext\)/g) ?? []).length, 5);
-  assert.match(viewerSrc, /const RIGHTS_CONTEXT = Object\.freeze\(\{ mode: 'experimental', territory: 'ES' \}\)/);
-  assert.equal((viewerSrc.match(/rightsContext: RIGHTS_CONTEXT/g) ?? []).length, 2);
+  // NS013: contexto por modo; experimental por defecto, comercial solo
+  // con registro oficial (hoy vacío), nunca mezclados.
+  assert.match(viewerSrc, /mode: commercial \? 'commercial' : 'experimental'/);
+  assert.ok((viewerSrc.match(/rightsContext\s*[,}]/g) ?? []).length >= 2);
 });

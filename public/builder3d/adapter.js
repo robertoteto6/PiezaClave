@@ -1081,9 +1081,9 @@ export function boardHeaders(model, L) {
     sysFanBottom: [L.boardFaceXMm - 6, L.boardBottomMm + 8, front - 62],
     frontPanel: [L.boardFaceXMm - 6, L.boardBottomMm + 9, front - (boardW < 190 ? 52 : 58)],
     usb3: [L.boardFaceXMm - 6, L.gpuSlotYMm + 86, front - 18],
-    audio: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm - 8, boardH < 190 ? front - 34 : L.boardRearZMmm + 34],
-    argb: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm - 8, front - 92],
-    usb2: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm - 8, front - 126],
+    audio: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, boardH < 190 ? front - 34 : L.boardRearZMmm + 34],
+    argb: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, front - 92],
+    usb2: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, front - 126],
   };
 }
 
@@ -1662,29 +1662,71 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
 
   if (mode === 'premium' && P.board && P.case) {
     const io = [W * .28, H - 21, L.frontZMmm - 30];
-    const channelRoute = (id, label, radiusMm, header, endLift = 0, material = 'cable') => add({
-      id, label, radiusMm, material, sagMm: 3,
-      waypoints: [
-        wp(io), wp([bx + (radiusMm > 3 ? 5 : 11), H - 26, io[2]]),
-        // Sin pasacables (Nano, SFX frontal) no hay grommet que leer.
-        wp([bx + (radiusMm > 3 ? 5 : 11), Math.min(H - 34, Math.max(header[1] + 54, grommets[1]?.yMm ?? header[1] + 54)), channelZ + 24]),
-        ...(header[1] < L.gpuSlotYMm - 40 ? [
-          wp([bx + 11, shroud + 18, channelZ + 24]),
-          wp([header[0], shroud + 7, channelZ + 24]),
-          wp([header[0], shroud + 7, header[2]]),
-          wp([header[0], header[1] + endLift, header[2]]),
-        ] : [
-          wp([bx + (radiusMm > 3 ? 5 : 11), header[1] + 22 + endLift, channelZ + 24]),
-          wp([bx + 5, header[1] + endLift, channelZ]),
-        ]),
-      ],
-      supports: [clip(bx + (radiusMm > 3 ? 5 : 11), Math.min(H - 40, header[1] + 54), channelZ + 24),
-        velcro(bx + (radiusMm > 3 ? 5 : 11), header[1] + 24 + endLift, channelZ + 24)],
-      connectors: [
-        { posMm: [io[0], io[1] + 4, io[2]], sizeMm: [34, 9, 18], dirMm: [0, -1, 0], latch: false },
-        { posMm: header[1] < L.gpuSlotYMm - 40 ? [header[0] - 4, header[1] + endLift, header[2]] : [bx + 1, header[1] + endLift, channelZ], sizeMm: [12, 14, 24], dirMm: [-1, 0, 0], latch: true },
-      ],
-    });
+    // NS013: omisiones premium Vista/Air. El I/O frontal de Vista nace
+    // tras la bandeja (doble cámara): bajar por la cámara trasera y
+    // cruzar solo por el pasacables, nunca atravesando la bandeja. La
+    // carrera baja va apoyada (rest, sin caída sobre el cubrefuente) y
+    // a una altura que también respeta el suelo sin cubrefuente
+    // (Vista shroud=0: antes corría a y=7 dentro del suelo). El
+    // extremo asienta en la cabecera real, no en el canal.
+    const channelRoute = (id, label, radiusMm, header, endLift = 0, material = 'cable') => {
+      const laneX = bx + (radiusMm > 3 ? 5 : 11);
+      const low = header[1] < L.gpuSlotYMm - 40;
+      const runY = Math.max(shroud + 7, 28, Math.min(header[1] + 16, L.gpuSlotYMm - 75));
+      const grommet = grommets.length ? grommets.reduce((best, g) =>
+        Math.abs(g.yMm - header[1]) < Math.abs(best.yMm - header[1]) ? g : best)
+        : null;
+      const behindTray = io[0] > trayX + 16 && grommet;
+      const descentY = Math.min(H - 34,
+        Math.max(header[1] + 54, grommets[1]?.yMm ?? header[1] + 54));
+      // Nano (SFX frontal superior): bajar por delante de la fuente,
+      // no por el canal que la atraviesa.
+      const descentZ = L.psuMount === 'front-top'
+        ? L.psuBoxMm.centerMm[2] - L.psuBoxMm.sizeMm[2] / 2 - 24
+        : channelZ + 24;
+      return add({
+        id, label, radiusMm, material, sagMm: 3,
+        waypoints: [
+          wp(io),
+          ...(behindTray ? [
+            wp([Math.min(io[0] - 4, trayX + 34), H - 76, io[2] - 34], true),
+            wp([Math.min(io[0] - 4, trayX + 34), grommet.yMm, channelZ], true),
+            wp([laneX, grommet.yMm, channelZ], true),
+          ] : [
+            wp([laneX, H - 26, io[2]]),
+            // Sin pasacables (Nano, SFX frontal) no hay grommet que leer.
+            wp([laneX, descentY, descentZ]),
+          ]),
+          ...(low ? [
+            wp([laneX, runY + 11, channelZ + 24], true),
+            wp([header[0], runY, channelZ + 24], true),
+            wp([header[0], runY, header[2]], true),
+            wp([header[0], header[1] + endLift, header[2]], true),
+          ] : [
+            // Cabecera de borde frontal: el enchufe entra desde el
+            // frente (+z), no atravesando el PCB desde la bandeja. En
+            // Nano el audio va tras la RAM: entra desde atrás (-z).
+            ...(behindTray ? [] : [wp([laneX, header[1] + 22 + endLift, descentZ], true)]),
+            ...(L.psuMount === 'front-top' && id === 'front-audio' ? [
+              wp([bx - 32, header[1] + 22 + endLift, header[2]], true),
+              wp([bx - 32, header[1] + endLift, header[2]], true),
+            ] : [
+              wp([bx - 16, header[1] + endLift, header[2] + 34], true),
+              wp([bx - 16, header[1] + endLift, header[2]], true),
+            ]),
+          ]),
+        ],
+        supports: [clip(laneX, Math.min(H - 40, header[1] + 54), channelZ + 24),
+          velcro(laneX, header[1] + 24 + endLift, channelZ + 24)],
+        connectors: [
+          { posMm: [io[0], io[1] + 4, io[2]], sizeMm: [34, 9, 18], dirMm: [0, -1, 0], latch: false },
+          { posMm: low ? [header[0] - 4, header[1] + endLift, header[2]]
+              : [bx - (L.psuMount === 'front-top' && id === 'front-audio' ? 32 : 16),
+                  header[1] + endLift, header[2] - 4],
+            sizeMm: [12, 14, 24], dirMm: low ? [-1, 0, 0] : [0, 0, -1], latch: true },
+        ],
+      });
+    };
     channelRoute('front-usb3', 'USB frontal', 4.2, headers.usb3, 6);
     channelRoute('front-audio', 'Audio frontal HD', 1.8, headers.audio, 0, 'accent');
     const argbFans = (P.case?.rgb || P.cooler?.rgb) ? fanPlacements(model, L).filter(f => f.id.startsWith('case-front') || f.id.startsWith('aio-')) : [];
@@ -1696,18 +1738,19 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([fan.centerMm[0] + fan.radiusMm, fan.centerMm[1] - fan.radiusMm * .7, fan.centerMm[2] - 18]),
           wp([channelX + 7, Math.min(H - 34, Math.max(headers.argb[1] + 70, fan.centerMm[1] - fan.radiusMm - 18)), channelZ + 28]),
           ...(headers.argb[1] < L.gpuSlotYMm - 40 ? [
-            wp([channelX + 9, shroud + 25, channelZ + 28]),
-            wp([headers.argb[0], shroud + 25, channelZ + 28]),
-            wp([headers.argb[0], shroud + 25, headers.argb[2]]),
-            wp([headers.argb[0], headers.argb[1], headers.argb[2]]),
+            wp([channelX + 9, Math.max(shroud + 25, 34, headers.argb[1] + 9), channelZ + 28], true),
+            wp([headers.argb[0], Math.max(shroud + 25, 34, headers.argb[1] + 9), channelZ + 28], true),
+            wp([headers.argb[0], Math.max(shroud + 25, 34, headers.argb[1] + 9), headers.argb[2]], true),
+            wp([headers.argb[0], headers.argb[1], headers.argb[2]], true),
           ] : [
-            wp([bx + 5, headers.argb[1], channelZ]),
+            wp([headers.argb[0] + 9, headers.argb[1], headers.argb[2]], true),
+            wp([headers.argb[0], headers.argb[1], headers.argb[2]], true),
           ]),
         ],
         supports: [velcro(channelX + 7, headers.argb[1] + 28, channelZ + 28)],
         connectors: [
           { posMm: [fan.centerMm[0] + fan.radiusMm + 4, fan.centerMm[1] - fan.radiusMm * .7, fan.centerMm[2] - 18], sizeMm: [10, 8, 12], dirMm: [1, -.4, -.4], latch: false },
-          { posMm: headers.argb[1] < L.gpuSlotYMm - 40 ? [headers.argb[0] - 4, headers.argb[1], headers.argb[2]] : [bx + 1, headers.argb[1], channelZ], sizeMm: [10, 10, 16], dirMm: [-1, 0, 0], latch: false },
+          { posMm: [headers.argb[0] - 4, headers.argb[1], headers.argb[2]], sizeMm: [10, 10, 16], dirMm: [-1, 0, 0], latch: false },
         ],
       });
     }
@@ -1720,18 +1763,19 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         wp([bx - 44, L.cpu.yMm + 105, L.cpu.zMm + 188], true),
         wp([channelX + 7, L.cpu.yMm + 105, channelZ + 18], true),
         ...(headers.usb2[1] < L.gpuSlotYMm - 40 ? [
-          wp([channelX + 9, shroud + 15, channelZ + 18]),
-          wp([headers.usb2[0], shroud + 15, channelZ + 18]),
-          wp([headers.usb2[0], shroud + 15, headers.usb2[2]]),
-          wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]]),
+          wp([channelX + 9, Math.max(shroud + 15, 30, headers.usb2[1] + 4), channelZ + 18], true),
+          wp([headers.usb2[0], Math.max(shroud + 15, 30, headers.usb2[1] + 4), channelZ + 18], true),
+          wp([headers.usb2[0], Math.max(shroud + 15, 30, headers.usb2[1] + 4), headers.usb2[2]], true),
+          wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]], true),
         ] : [
-          wp([bx + 5, headers.usb2[1], channelZ]),
+          wp([headers.usb2[0] + 9, headers.usb2[1], headers.usb2[2]], true),
+          wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]], true),
         ]),
       ],
       supports: [clip(channelX + 7, L.cpu.yMm + 60, channelZ + 18)],
       connectors: [
         { posMm: [bx - 42, L.cpu.yMm + 34, L.cpu.zMm + 12], sizeMm: [12, 10, 14], dirMm: [-.5, .5, .5], latch: false },
-        { posMm: headers.usb2[1] < L.gpuSlotYMm - 40 ? [headers.usb2[0] - 4, headers.usb2[1], headers.usb2[2]] : [bx + 1, headers.usb2[1], channelZ], sizeMm: [10, 10, 18], dirMm: [-1, 0, 0], latch: false },
+        { posMm: [headers.usb2[0] - 4, headers.usb2[1], headers.usb2[2]], sizeMm: [10, 10, 18], dirMm: [-1, 0, 0], latch: false },
       ],
     });
   }

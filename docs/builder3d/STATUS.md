@@ -616,3 +616,26 @@ sin ejecutar en esta auditoría:
   declarado verificado en preview), benchmark físico y revisión
   Gabriel/Roberto en hardware real. Sin main/merge/producción/force/
   gastos ni archivos compartidos con Roberto.
+
+### NS013 PCM-021 16/12 — adaptador oficial, cableado Vista/Air
+
+- Evidencia completa en `docs/builder3d/MUSE-STATUS.md`. Entrada
+  Codex PR #17 `9328b79` leída (handoff/informe/validación), sin
+  duplicar ni tocar Media Studio.
+- `official.js`: compilador comercial PCM-021 en navegador,
+  releases/catálogo/derechos separados y vacíos, 0 comerciales
+  habilitados; modo comercial del visor sin heredar GLB
+  experimentales ni terminal 16 pines GLB; API 1.1.0. Fixture
+  sintético M.2 monta en LOD0/LOD1 solo en test.
+- Cableado premium: omisiones Air/Vista/Nano/Line/Core corregidas;
+  6 chasis × estándar/premium con 0 omitidos y 0 issues en montajes
+  de referencia.
+- Tres montajes renderizados desktop/móvil con servidor
+  independiente y SwiftShader etiquetado (capturas y métricas en
+  MUSE-STATUS; FPS físico pendiente de Gabriel).
+- Cloudflare: preview sigue en build NS012 `2d252a9`, bot marca
+  Build failed en `0e9c23a`; límites/tamaño GLB descartados con
+  evidencia; causa exacta requiere log del panel. No declarado
+  verificado en preview hasta que sirva los hashes nuevos.
+- Tests 70/70. Solo rama experimental, sin main/portada/PR #353/
+  compartidos/force/gastos.

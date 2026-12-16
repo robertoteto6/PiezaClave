@@ -10,11 +10,14 @@ import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from '.
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
 import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
+import { compileCommercialRegistry, registryForLod } from './official.js';
 
-// NS011: esta preview es uso experimental autorizado de GLB propios.
-// Un despliegue comercial deberá usar mode:'commercial', y entonces el
-// cargador bloqueará todo activo sin autorización comercial completa.
-const RIGHTS_CONTEXT = Object.freeze({ mode: 'experimental', territory: 'ES' });
+// NS011/NS013: por defecto esta preview es uso experimental autorizado
+// de GLB propios. Con options.mode='commercial' el visor consume solo
+// el registro oficial compilado (PCM-021, hoy vacío) con contexto de
+// derechos comercial: los GLB experimentales, ventiladores y terminal
+// 16-pin restringidos no se descargan y quedan como recreación
+// ilustrativa procedural etiquetada. Nunca se mezclan registros.
 
 const EXPLODE = {
   case: [0, 0, 0], board: [.1, .02, 0], cpu: [-.1, .07, 0], gpu: [-.26, -.02, 0],
@@ -35,6 +38,15 @@ const el = (tag, className, text) => {
 
 export function createViewer(container, options = {}) {
   if (!window.WebGL2RenderingContext) throw new Error('WebGL2 no disponible');
+  const commercial = options.mode === 'commercial';
+  const rightsContext = Object.freeze({ mode: commercial ? 'commercial' : 'experimental',
+    territory: options.territory ?? 'ES' });
+  const official = commercial
+    ? (options.officialRegistry?.registry ?? options.officialRegistry ??
+       compileCommercialRegistry({ territory: rightsContext.territory,
+         viewerCommit: options.viewerCommit }).registry)
+    : null;
+  const activeRegistry = lod => commercial ? registryForLod(official, lod) : undefined;
   const reducedMotion = options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const abort = new AbortController();
   const { signal } = abort;
@@ -615,7 +627,7 @@ export function createViewer(container, options = {}) {
       return [type, componentDiagnostic({
         type, partId: params?.id ?? null, label: params?.label ?? null,
         rendered, assets: rendered === 'glb' ? (obj.userData.assets ?? []) : [],
-        requestedAssets: params ? requestedGlbAssets(params.id, currentLod()) : [],
+        requestedAssets: params ? requestedGlbAssets(params.id, currentLod(), activeRegistry(currentLod())) : [],
         requestedLod: currentLod(), pending: glbPending.has(type),
         fallbackReason: glbRejections[type] ?? null,
         fidelity: obj?.userData.fidelity ?? params?.fidelity ?? null,
@@ -652,6 +664,8 @@ export function createViewer(container, options = {}) {
       memory: { ...renderer.info.memory }, glbCache: glbCacheStats(),
       firstRenderMs, lastSubstitutionMs, renderCount,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted },
+      mode: rightsContext.mode, territory: rightsContext.territory,
+      officialAssets: commercial ? Object.keys(official).length : null,
       parts: model ? Object.fromEntries(Object.entries(model.parts).map(([k, v]) => [k, v?.id ?? null])) : {},
       components: componentDiagnostics(), fans: fanDiagnostics(),
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb ? obj.userData.assets : null])),
@@ -676,13 +690,14 @@ export function createViewer(container, options = {}) {
     // Terminal 16-pin GLB: sustituye al procedural solo si carga y la
     // ruta sigue vigente (sin carreras al cambiar piezas rápido).
     const gpu = model?.parts.gpu;
-    if (gpu?.powerConnectors?.some(c => c.kind === '16-pin')) {
+    // Comercial: terminal procedural ilustrativo hasta alta oficial.
+    if (!commercial && gpu?.powerConnectors?.some(c => c.kind === '16-pin')) {
       const target = cablesObj;
       for (const port of gpuPowerPorts(gpu, layout, renderedPorts.gpu)
           .filter(c => c.kind === '16-pin')) {
         const seat = gpuTerminalSeat(port);
         tryLoadGlbCable16(seat.posMm, seat.bottomMm, { lod: currentLod(),
-          rightsContext: RIGHTS_CONTEXT }).then(terminal => {
+          rightsContext }).then(terminal => {
           if (!terminal) return;
           if (destroyed || token !== cableToken || cablesObj !== target) { disposeObject(terminal); return; }
           target.traverse(o => { if (o.name === 'gpu-terminal-16pin-procedural') o.visible = false; });
@@ -1006,7 +1021,7 @@ export function createViewer(container, options = {}) {
     const token = (glbTokens.get(type) ?? 0) + 1;
     glbTokens.set(type, token);
     glbRequests.get(type)?.abort();
-    if (!params || !requestedGlbAssets(params.id, currentLod()).length) {
+    if (!params || !requestedGlbAssets(params.id, currentLod(), activeRegistry(currentLod())).length) {
       // Sin GLB que esperar: ni pendiente ni rechazo de la pieza
       // anterior pueden quedar atribuidos a esta.
       glbPending.delete(type); delete glbRejections[type];
@@ -1015,9 +1030,9 @@ export function createViewer(container, options = {}) {
     if (params) {
       const request = new AbortController();
       glbRequests.set(type, request);
-      if (requestedGlbAssets(params.id, currentLod()).length) glbPending.add(type);
+      if (requestedGlbAssets(params.id, currentLod(), activeRegistry(currentLod())).length) glbPending.add(type);
       tryLoadGlb(params, { layout, model, lod: currentLod(), signal: request.signal,
-        rightsContext: RIGHTS_CONTEXT,
+        registry: activeRegistry(currentLod()), rightsContext,
         onReject: reason => { if (glbTokens.get(type) === token) glbRejections[type] = reason; } })
         .then(glbGroup => {
         if (glbTokens.get(type) === token) glbPending.delete(type);
@@ -1485,6 +1500,8 @@ export function createViewer(container, options = {}) {
       entering: entering.size, leaving: leaving.size,
       camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius },
       softwareGL, destroyed, lost, visible, qualityFactor, effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
+      mode: rightsContext.mode, territory: rightsContext.territory,
+      officialAssets: commercial ? Object.keys(official).length : null,
     }),
     // Solo para tests/depuración local; no es API del configurador.
     _internals: { renderer, scene, camera, parts, stage },

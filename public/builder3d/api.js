@@ -12,8 +12,16 @@
 //   hasta la integración acordada).
 // - publicationGate/deploymentGate: controles de licencia NS011; la
 //   separación no los elude, el cargador los aplica antes de red/caché.
-export const BUILDER3D_API_VERSION = '1.0.0';
+// - compileOfficialRegistry/compileCommercialRegistry/registryForLod/
+//   inspectCandidate/packOfficialLevel (NS013/PCM-021): registro de
+//   modelos oficiales separado del experimental; hoy vacío. Para uso
+//   comercial: createViewer(el, {mode:'commercial', territory,
+//   officialRegistry, viewerCommit}).
+export const BUILDER3D_API_VERSION = '1.1.0';
 export { createViewer } from './viewer.js';
 export { selectionToModel, clearanceHud, BUILDER3D_LABELS } from './adapter.js';
 export { setupBuilder3d } from './integration.js';
 export { publicationGate, deploymentGate, assertAssetUsable } from './rights.js';
+export { compileOfficialRegistry, compileCommercialRegistry, registryForLod,
+  inspectCandidate, packOfficialLevel, OFFICIAL_RELEASES, OFFICIAL_CATALOG,
+  OFFICIAL_RIGHTS } from './official.js';

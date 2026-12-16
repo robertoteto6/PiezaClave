@@ -105,7 +105,7 @@ test('visor: fans, fase LOD, RGB off original y cable16 por LOD', () => {
   assert.match(viewer, /rotorState/);
   assert.match(viewer, /glbBaseColor/);
   // NS011 añadió rightsContext a la llamada; la regex anterior quedó obsoleta.
-  assert.match(viewer, /tryLoadGlbCable16\(seat\.posMm, seat\.bottomMm, \{ lod: currentLod\(\),\s*\n\s*rightsContext: RIGHTS_CONTEXT \}\)/);
+  assert.match(viewer, /tryLoadGlbCable16\(seat\.posMm, seat\.bottomMm, \{ lod: currentLod\(\),\s*\n\s*rightsContext \}\)/);
   assert.match(viewer, /chassisSupport\(layout\.chassisId/);
 });
 

@@ -1,0 +1,134 @@
+# MUSE-STATUS — NS013 PCM-021 (16/12/2026)
+
+Fuente de verdad del visor: `STATUS.md`. Este archivo recoge la
+evidencia NS013. Base: rama `preview/pc-builder-3d` en `0e9c23a`,
+PR #341 en borrador. Entrada Codex: Media Studio PR #17,
+`9328b79`, `docs/PCM-021/MUSE-HANDOFF.md`, `INFORME.md`,
+`VALIDACION.json` (leídos; no se duplica su trabajo ni se toca su
+repositorio).
+
+## 1. Adaptador de modelos oficiales y registros separados
+
+- `public/builder3d/official.js` adapta el compilador PCM-021 de
+  Codex (`official-registry.mjs` + `pack-official.mjs`) a módulo de
+  navegador: `compileOfficialRegistry`, `compileCommercialRegistry`,
+  `registryForLod`, `inspectCandidate`, `packOfficialLevel`
+  (SHA-256 con WebCrypto, sin Node). Procedencia citada en cabecera.
+- Tres fuentes separadas y vacías: `OFFICIAL_RELEASES`,
+  `OFFICIAL_CATALOG`, `OFFICIAL_RIGHTS`. El registro comercial no
+  hereda los 190 GLB experimentales ni el terminal GLB de 16 pines;
+  en modo comercial ese terminal es procedural ilustrativo.
+- `createViewer(el, {mode:'commercial', territory, officialRegistry,
+  viewerCommit})`; por defecto experimental ES, sin cambio de
+  comportamiento. API pública 1.1.0 (`api.js`).
+- Puerta NS011 antes de caché/red también en comercial; identidad
+  exacta fabricante/MPN/SKU/revisión/variante/GTIN, evidencia HTTPS,
+  `affiliateDisplay`, territorio, caducidad, duplicados y hash
+  verificados; cualquier diferencia rechaza.
+- **0 activos comerciales habilitados** (correcto: sin derechos
+  documentados no se activa ninguno).
+- Verificación renderizada del modo comercial vacío (Chromium/
+  SwiftShader, servidor independiente): `officialAssets: 0`, los 8
+  componentes `procedural-no-glb-registered`, API 1.1.0.
+- Fixture sintético M.2 solo en test: compila, inspecciona y monta
+  por `tryLoadGlb` comercial en LOD0 y LOD1, con selección de
+  secundarios LOD1; rechazos probados (SKU, revisión, caducidad,
+  afiliación, mount, commit obsoleto, duplicados, territorio, hash).
+
+## 2. Cableado Vista/Air (y resto de chasis)
+
+Omisiones premium antes: Air `front-audio` (shroud); Vista
+`front-usb3` (tray) y `front-audio` (floor); Nano usb3/audio (psu);
+Line/Core `front-audio` (shroud). Causas: cabeceras bajas bajo el
+shroud, recorrido bajo con caída dentro del panel/suelo, cruce de
+bandeja fuera de grommet en doble cámara, rutas altas que terminaban
+en el canal y no en la cabecera, descenso Nano a través de la PSU
+frontal.
+
+Corrección en `adapter.js`: cabeceras bajas en el borde inferior de
+placa; recorrido bajo apoyado sin caída respetando shroud/suelo/
+cabecera/GPU; cruce de bandeja solo por grommet; aproximación USB3
+desde el frente hasta la cabecera real con conector asentado;
+descenso Nano por delante de la PSU; ARGB/USB2 altos hasta su
+cabecera. Resultado numérico (montajes de referencia):
+
+| Chasis | Estándar | Premium | Omitidos | Issues |
+|---|---|---|---|---|
+| Air | 17 | 19 | 0 | 0 |
+| Vista | 14 | 16 | 0 | 0 |
+| Nano | 14 | 16 | 0 | 0 |
+| Line | 16 | 18 | 0 | 0 |
+| Max | 17 | 19 | 0 | 0 |
+| Core | 16 | 18 | 0 | 0 |
+
+## 3. Tres montajes desktop/móvil y métricas
+
+Servidor independiente NS012 + Chromium headless SwiftShader
+(**software, no RTX/Iris Xe/iPhone**; CPU compartida). Capturas en
+`~/workspace/piezaclave-3d/ns013-pcm021/capturas/`
+(`a-compacto-desktop.png`, `b-premium-desktop.png`, `c-movil.png`),
+inspeccionadas: montajes renderizan con GLB locales de la preview
+antigua (42 publicados), sin overflow horizontal en móvil.
+
+- A compacto desktop (alta, LOD0): 174 draw calls, 101.026
+  triángulos, heap JS 26,5 MB, caché GLB 3 entradas/2,63 MB,
+  primer render 480 ms, frame p50 1.864 ms / p95 2.399 ms,
+  rAF 0,4 FPS SwiftShader. Cableado 15 rutas; `cooler-fan` omitido
+  por dimensión honesta (torre 158 > límite 155 de la caja).
+- B premium desktop (ultra, LOD0): 191 draw calls, 129.832
+  triángulos, heap 36,7 MB, caché 6/3,22 MB, primer render 258 ms,
+  frame p50 1.798 ms SwiftShader; GLB de GPU/AIO/caja aún
+  `procedural-pending-glb` al capturar (parseo CPU lento), placa/
+  RAM/SSD/PSU en GLB. Cableado 22 rutas; `fan-rear` omitido
+  (`fan:case-rear`).
+- C móvil 390×844 (baja, LOD1): 165 draw calls, 50.490 triángulos,
+  heap 16,6 MB, caché 1/0,69 MB, primer render 295 ms, frame
+  p50 44 ms (5 muestras, SwiftShader), 16 rutas, 0 omitidos,
+  GPU LOD1 en GLB, sin overflow.
+
+Carga diferida/caché/LOD: Three solo al abrir; solo GLB
+seleccionados; caché LRU ≤6 MB verificada en las tres capturas;
+LOD0 alta/ultra y LOD1 baja/móvil; auto-calidad con histéresis e
+iluminación existentes sin regresión. FPS físico pendiente de
+Gabriel (RTX 5070, Huawei Iris Xe, iPhone 13 Pro).
+
+## 4. Cloudflare Pages: diagnóstico
+
+- Preview sirve el build NS012 `2d252a9`: `viewer.js` 79.798 B,
+  SHA-256 `90e64d0c06da…`, idéntico a ese commit. Los builds desde
+  `409fcd0` no aterrizan.
+- Bot de Cloudflare en PR #341 (16/12 12:43 UTC): último commit
+  `0e9c23a`, **Build failed**, despliegue
+  `e9a390aa-429f-4ca0-9a8b-c9f2bd53eb99` (sin alias servido).
+- Descartado por evidencia: límites del plan gratuito (190 GLB,
+  72.696.932 B, máximo 2.297.656 B < 25 MiB; `public/` 241 archivos
+  << 20.000), y tamaño GLB como causa (el fallo empieza en
+  `409fcd0`, antes de los lotes grandes, con cambios solo de
+  visor/tests/STATUS). Producción `piezaclavepc.es` responde 200.
+- Sin acceso al panel no se puede distinguir comando de build/
+  entorno Node, instalación de dependencias, cuota/concurrencia o
+  ajuste del proyecto; no se inventa causa. Este checkpoint NS013
+  dispara un build nuevo: si vuelve a fallar, Gabriel/Roberto deben
+  copiar de Cloudflare Pages → `piezaclave` → Deployments → rama
+  `preview/pc-builder-3d` → despliegue fallido las primeras líneas
+  de error, comando de build y versión de Node. Sin contratar
+  servicios ni tocar billing/main.
+
+## 5. Recepción de modelos oficiales
+
+Lista para cuando un fabricante responda (sin correos ni acuerdos
+sin autorización de Gabriel): identidad exacta y CAD de origen con
+hash → revisión de derechos independiente → evidencia y permiso de
+afiliación/territorio/caducidad → revisión mecánica por SKU
+(anclajes, envolvente, LOD) → `packOfficialLevel` LOD0/LOD1 →
+`inspectCandidate` → montaje nativo en ambos LOD → entradas
+separadas en releases/catálogo/derechos → bytes same-origin en
+`./models/`. Revocación: retirar release e invalidar manifiesto y
+caché CDN. Noctua sigue siendo el piloto CAD a autorizar por
+escrito; Icecat nunca es entrada para generar modelos con IA.
+
+## 6. Tests
+
+`node --test test/builder3d-*.test.js`: **70/70** (65 previos + 5
+NS013 en `test/builder3d-ns013.test.js`). Sin main, sin portada de
+Roberto, sin PR #353, sin archivos compartidos, sin force.
