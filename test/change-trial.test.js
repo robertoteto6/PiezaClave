@@ -21,5 +21,5 @@ test('la simulación conserva las advertencias y reconoce montajes incompletos',
   assert.equal(previewPartChange(realStarter,'inexistente'),null);
   assert.equal(previewPartChange(realStarter,realProducts.find(p=>p.browseOnly).id),null);
   assert.equal(previewPartChange({...realStarter,ssd:emptySlot},'ryzen-9700x').incomplete,true);
-  assert.ok(previewPartChange({...realPresets.sff,case:emptySlot},realPresets.sff.case).warnings.length);
+  assert.ok(previewPartChange({...realPresets.am5,case:emptySlot},'msi-mag-forge-320r-airflow-black').warnings.length);
 });

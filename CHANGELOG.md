@@ -1,5 +1,13 @@
 # Cambios de PiezaClave
 
+## v3.31 - 16 de diciembre de 2026
+
+- «Montajes de ejemplo» renueva sus tarjetas con icono, uso recomendado, plataforma, especificaciones y estado «En uso»; reordena y renombra los ejemplos a Gaming 1080p · AM4, Gaming 1440p · AM5, Gaming 4K · AM5 y Compacto · Mini-ITX.
+- Nuevo ejemplo Gaming 4K · AM5 con RTX 5080 y 32 GB DDR5: carga solo los bloques de catálogo que faltan, muestra «Cargando ejemplo…», cancela la carga si cambias de montaje y no aplica el ejemplo si falla; la vista previa espera la misma carga y bloquea aplicar hasta comprobar el montaje.
+- El grafo estático inicial sube a 316 154 B (límite de la prueba: 320 KB) por la lógica de los ejemplos diferidos; el catálogo pesado y los benchmarks siguen fuera de la carga inicial.
+- El montaje Compacto · Mini-ITX deja de mostrar el aviso genérico del conector de la gráfica: la ficha de la caja Cooler Master NR200 documenta que el conector está incluido en el largo y el alto; las cajas sin ese dato mantienen el aviso.
+- Actualización de versión de recursos (`?v=3.31`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.30 - 16 de diciembre de 2026
 
 - El botón «Ver ficha» del buscador de cabecera abre la URL pública del componente con sus especificaciones y precios; en el HTML exportado sin conexión mantiene el filtrado del catálogo. La navegación por teclado de la búsqueda rápida incluye los enlaces.

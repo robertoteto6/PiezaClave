@@ -70,18 +70,18 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.30">
+  <link rel="stylesheet" href="/style.css?v=3.31">
   <!-- Precarga del grafo estático inicial de app.js: sus imports directos y el
        módulo de datos de segundo nivel. El catálogo pesado y los benchmarks
        siguen cargándose de forma diferida; la lista la contrasta
        test/performance.test.js contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-catalog-core.js?v=3.30" fetchpriority="high">
-  <link rel="modulepreload" href="/builder-common.js?v=3.30">
-  <link rel="modulepreload" href="/change-trial.js?v=3.30">
-  <link rel="modulepreload" href="/personal-budget.js?v=3.30">
-  <link rel="modulepreload" href="/budget-view.js?v=3.30">
-  <link rel="modulepreload" href="/price-view.js?v=3.30">
-  <script type="module" src="/app.js?v=3.30"></script>
+  <link rel="modulepreload" href="/real-catalog-core.js?v=3.31" fetchpriority="high">
+  <link rel="modulepreload" href="/builder-common.js?v=3.31">
+  <link rel="modulepreload" href="/change-trial.js?v=3.31">
+  <link rel="modulepreload" href="/personal-budget.js?v=3.31">
+  <link rel="modulepreload" href="/budget-view.js?v=3.31">
+  <link rel="modulepreload" href="/price-view.js?v=3.31">
+  <script type="module" src="/app.js?v=3.31"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -380,23 +380,37 @@
             </details>
             <p class="subtle" id="real-presets-help">Cargar un ejemplo cambia el montaje completo.</p>
             <div class="real-preset-controls" role="group" aria-labelledby="real-presets-title" aria-describedby="real-presets-help">
-              <button type="button" class="button muted real-preset-card" data-real-preset="am5" aria-labelledby="real-preset-am5-name" aria-describedby="real-preset-am5-spec">
-                <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v18H7zM10 7h4m-4 4h4m-4 6h1"/></svg>
-                <strong id="real-preset-am5-name">Torre con 32 GB</strong>
-                <span id="real-preset-am5-spec">RTX 5070 · AM5 y DDR5</span>
-                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              <button type="button" class="button muted real-preset-card" data-real-preset="am4" aria-label="Gaming 1080p · AM4" aria-describedby="real-preset-am4-spec">
+                <span class="real-preset-top">
+                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10v16H7zM10 8h4m-4 3h4m-4 5h1"/></svg>
+                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+                </span>
+                <strong class="real-preset-title">Gaming 1080p</strong>
+                <span class="real-preset-meta"><span class="real-preset-platform">AM4</span><span class="real-preset-spec" id="real-preset-am4-spec">RTX 5060 · 16 GB DDR4</span></span>
               </button>
-              <button type="button" class="button muted real-preset-card" data-real-preset="am4" aria-labelledby="real-preset-am4-name" aria-describedby="real-preset-am4-spec">
-                <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10v16H7zM10 8h4m-4 3h4m-4 5h1"/></svg>
-                <strong id="real-preset-am4-name">Torre con 16 GB</strong>
-                <span id="real-preset-am4-spec">RTX 5060 · AM4 y DDR4</span>
-                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              <button type="button" class="button muted real-preset-card" data-real-preset="am5" aria-label="Gaming 1440p · AM5" aria-describedby="real-preset-am5-spec">
+                <span class="real-preset-top">
+                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v18H7zM10 7h4m-4 4h4m-4 6h1"/></svg>
+                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+                </span>
+                <strong class="real-preset-title">Gaming 1440p</strong>
+                <span class="real-preset-meta"><span class="real-preset-platform">AM5</span><span class="real-preset-spec" id="real-preset-am5-spec">RTX 5070 · 32 GB DDR5</span></span>
               </button>
-              <button type="button" class="button muted real-preset-card" data-real-preset="sff" aria-labelledby="real-preset-sff-name" aria-describedby="real-preset-sff-spec">
-                <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16v10H4zM7 10v4m3-4v4m3-4v4m3-1h1"/></svg>
-                <strong id="real-preset-sff-name">PC compacto</strong>
-                <span id="real-preset-sff-spec">RTX 5070 · 32 GB · Mini-ITX</span>
-                <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+              <button type="button" class="button muted real-preset-card" data-real-preset="4k" aria-label="Gaming 4K · AM5" aria-describedby="real-preset-4k-spec">
+                <span class="real-preset-top">
+                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v11H3zM9 20h6m-3-4v4"/></svg>
+                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+                </span>
+                <strong class="real-preset-title">Gaming 4K</strong>
+                <span class="real-preset-meta"><span class="real-preset-platform">AM5</span><span class="real-preset-spec" id="real-preset-4k-spec">RTX 5080 · 32 GB DDR5</span></span>
+              </button>
+              <button type="button" class="button muted real-preset-card" data-real-preset="sff" aria-label="Compacto · Mini-ITX" aria-describedby="real-preset-sff-spec">
+                <span class="real-preset-top">
+                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16v10H4zM7 10v4m3-4v4m3-4v4m3-1h1"/></svg>
+                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
+                </span>
+                <strong class="real-preset-title">Compacto</strong>
+                <span class="real-preset-meta"><span class="real-preset-platform">Mini-ITX</span><span class="real-preset-spec" id="real-preset-sff-spec">RTX 5070 · 32 GB DDR5</span></span>
               </button>
             </div>
             <div class="real-preset-feedback">
@@ -888,7 +902,7 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Disipadores</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.30 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es, y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.31 · Catálogo y comparación de precios</span><span class="affiliate-disclosure">PiezaClave es participante del Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados diseñado para proporcionar a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo enlaces a Amazon.es, y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
   </div>
 </body>
 </html>

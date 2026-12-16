@@ -20,8 +20,8 @@ test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendi
 
 test('los atajos de espacio tienen una medida específica y no se añaden a un conflicto ajeno',()=>{
   const base=realPresets.sff, review=selection=>realChecks(selection,{includeIssueDetails:true,includeWarningDetails:true});
-  const compact=review(base);
-  assert.equal(compact.warningDetails.find(({clearance})=>clearance==='gpu-length')?.clearanceAction,'Ver medidas de la gráfica');
+  const warned=review({...realPresets.am5,case:'msi-mag-forge-320r-airflow-black'});
+  assert.equal(warned.warningDetails.find(({clearance})=>clearance==='gpu-length')?.clearanceAction,'Ver medidas de la gráfica');
   const pending=review({...base,gpu:'sapphire-pulse-rx7800xt'});
   assert.equal(pending.warningDetails.find(({message})=>message.includes('medidas pendientes'))?.clearance,'gpu-height');
   const mismatch=review({...base,gpu:'sapphire-pulse-rx9070xt',cpu:realPresets.am4.cpu});
@@ -30,7 +30,7 @@ test('los atajos de espacio tienen una medida específica y no se añaden a un c
 });
 
 test('los avisos detallados mantienen mensaje y orden y apuntan a las piezas elegidas',()=>{
-  const build={...realPresets.sff};
+  const build={...realPresets.am5,case:'msi-mag-forge-320r-airflow-black'};
   const plain=realChecks(build);
   const review=realChecks(build,{includeIssueDetails:true,includeWarningDetails:true});
   assert.equal(plain.warningDetails,undefined);
@@ -499,6 +499,7 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
         const value=p.spec[field];
         if(value!==undefined)assert.ok(Number.isFinite(value)&&value>0,p.id+' '+field);
       }
+      if(p.type==='case'&&p.spec.gpuConnectorIncluded!==undefined)assert.equal(typeof p.spec.gpuConnectorIncluded,'boolean',p.id+' gpuConnectorIncluded');
       for(const [field,kind] of Object.entries(shape[p.type])){
         const value=p.spec[field];
         assert.ok(kind==='list'?Array.isArray(value)&&value.every(x=>typeof x==='string'&&x.length):
@@ -511,8 +512,8 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
   }
 });
 
-test('ambos montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
-  for(const preset of [realPresets.am4,realPresets.am5])assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
+test('los montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
+  for(const preset of [realPresets.am4,realPresets.am5,realPresets['4k'],realPresets.sff])assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
   assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/zócalos distintos/);
   assert.match(realChecks({...realStarter,ram:'kingston-fury-16-3200'}).issues.join(' '),/generación DDR/);
   assert.match(realChecks({...realStarter,psu:'corsair-rm650e-2025'}).issues.join(' '),/recomendación de ASUS/);
@@ -562,7 +563,8 @@ test('comparar montajes devuelve solo los cambios exactos y sus propios avisos',
   assert.equal(graphics.from.reference,'DUAL-RTX5060-O8G');
   assert.equal(graphics.to.reference,'DUAL-RTX5070-O12G');
   assert.deepEqual(diff.checksA.warnings,[]);
-  assert.match(diff.checksB.warnings.join(' '),/conector de alimentación juntos/);
+  assert.deepEqual(diff.checksB.warnings,[]);
+  assert.match(realBuildDiff(am4,{...realPresets.am5,case:'msi-mag-forge-320r-airflow-black'}).checksB.warnings.join(' '),/conector de alimentación juntos/);
   assert.deepEqual(realBuildDiff(mini,mini).differences,[]);
   assert.equal(realBuildDiff(mini,{...am4,gpu:'ryzen-7600'}),null);
   assert.deepEqual([mini,am4],[realPresets.sff,realPresets.am4]);
@@ -692,12 +694,12 @@ test('las variantes RDNA 2 conservan conectores y distintos umbrales de fuente',
   assert.notEqual(realProducts.find(p=>p.id===swft)?.reference,
     realProducts.find(p=>p.id==='xfx-swft309-rx6700-core')?.reference);
 });
-test('el ejemplo compacto distingue formato de fuente, grosor desconocido y conector pendiente',()=>{
+test('el ejemplo compacto no muestra avisos y distingue formato de fuente y grosor',()=>{
   const sff=realPresets.sff, base=realChecks(sff);
   assert.deepEqual(normalizeRealSelection(sff),sff);
   assert.equal(base.count,8);
   assert.deepEqual(base.issues,[]);
-  assert.deepEqual(base.warnings,['Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.']);
+  assert.deepEqual(base.warnings,[]);
   assert.equal(realClearances(sff).find(p=>p.type==='psu').marginMm,30);
   const atx={...sff,psu:'corsair-rm750e-2025'};
   assert.match(realChecks(atx).issues.join(' '),/fuente no encajan/);
@@ -710,7 +712,11 @@ test('el ejemplo compacto distingue formato de fuente, grosor desconocido y cone
   assert.deepEqual(realChecks(xt).issues,['La gráfica supera el límite de grosor de la caja.']);
   assert.deepEqual(realChecks({...sff,gpu:'sapphire-pulse-rx9070'}).issues,[]);
   assert.match(realChecks({...sff,gpu:'sapphire-pulse-rx7800xt'}).warnings.join(' '),/altura y grosor/);
-  assert.equal(realCandidateChecker(sff)('asus-5060-dual-oc').passes,false);
+  assert.doesNotMatch(realChecks({...sff,gpu:'sapphire-pulse-rx7800xt'}).warnings.join(' '),/conector de alimentación juntos/);
+  assert.deepEqual(realCandidateChecker(sff)('asus-5060-dual-oc'),{issues:[],warnings:[],passes:true});
+  assert.equal(realCandidateChecker(sff)('sapphire-pulse-rx9070xt').passes,false);
+  const forge={...sff,case:'msi-mag-forge-320r-airflow-black',psu:'corsair-rm750e-2025'};
+  assert.deepEqual(realChecks(forge),{issues:[],warnings:['Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.'],count:8});
   assert.deepEqual(new Map(realComparison(['coolermaster-nr200-black','coolermaster-q300l']).rows).get('Formatos de fuente'),['SFX · SFX-L','ATX']);
 });
 test('las Pascal compactas y de gama alta conservan la alimentación del modelo exacto',()=>{

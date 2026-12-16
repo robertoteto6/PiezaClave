@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import * as core from '../public/real-catalog-core.js?v=3.29';
+import * as core from '../public/real-catalog-core.js?v=3.31';
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 
@@ -143,6 +143,11 @@ test('dist/PiezaClave.html funciona sin conexión, sin modulepreload ni Icecat y
       return cards.length===1;
     });
     assert.match(d.querySelector('#real-parts').textContent,/Y60/);
+    const card4k=d.querySelector('[data-real-preset="4k"]');
+    card4k.click();
+    await waitFor(()=>card4k.getAttribute('aria-pressed')==='true'&&!card4k.hasAttribute('aria-busy'));
+    assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5080/);
+    assert.equal(d.querySelector('#real-preset-status').textContent,'Ejemplo cargado: Gaming 4K · AM5.');
   }finally{
     preview.window.close();
   }

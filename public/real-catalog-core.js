@@ -1,5 +1,5 @@
 // Núcleo del catálogo de modelos documentados con soporte de carga diferida.
-import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.30';
+import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.31';
 export {secondaryStorageSlot};
 export const realCheckedOn='2026-12-16';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
@@ -45,13 +45,14 @@ export const realProducts=[
   part('noctua-nh-u12s-redux','cooler','Noctua','NH-U12S redux','NH-U12S redux','https://www.noctua.at/en/products/nh-u12s-redux/specifications',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1156','LGA1200','LGA1700','LGA1851'],height:158},'158 mm · torre con ventilador NF-P12 redux-1700 PWM de 120 mm · AM4/AM5 y LGA1851/LGA1700/LGA1200/LGA115x',2021,{ean:'9010018000207'}),
   part('msi-mpg-b650i-edge-wifi','board','MSI','MPG B650I EDGE WIFI','MPG B650I EDGE WIFI','https://www.msi.com/Motherboard/MPG-B650I-EDGE-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'Mini-ITX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:2,wifi:'Wi-Fi 6E',nvmeSlots:2},'AM5 · DDR5 · Mini-ITX · M.2 NVMe 2260/2280 · 4 puertos SATA',2022,{ean:'4711377010146'}),
   part('noctua-nh-u9s-chromax-black','cooler','Noctua','NH-U9S chromax.black','NH-U9S chromax.black','https://www.noctua.at/en/products/nh-u9s-chromax-black/specifications',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1156','LGA1200','LGA1700','LGA1851','LGA1954'],height:125},'125 mm con ventilador · torre compacta con ventilador de 92 mm',2020,{ean:'9010018000252'}),
-  part('coolermaster-nr200-black','case','Cooler Master','MasterBox NR200 negra','MCB-NR200-KNNN-S00','https://www.coolermaster.com/es-global/products/masterbox-nr200.html',{forms:['Mini-ITX'],psuForms:['SFX','SFX-L'],maxPsu:130,maxGpu:330,maxGpuHeight:156,maxGpuThickness:60,maxCooler:155,driveBays35:1,driveBays25:2,radiatorMounts:{side:[120,140,240,280],bottom:[120,240]}},'Mini-ITX · SFX/SFX-L hasta 130 mm · GPU hasta 330 × 156 × 60 mm (conector incluido en largo y alto) · disipador hasta 155 mm con GPU horizontal; 76 mm en vertical.',2020,{ean:'4719512106747'}),
+  part('coolermaster-nr200-black','case','Cooler Master','MasterBox NR200 negra','MCB-NR200-KNNN-S00','https://www.coolermaster.com/es-global/products/masterbox-nr200.html',{forms:['Mini-ITX'],psuForms:['SFX','SFX-L'],maxPsu:130,maxGpu:330,maxGpuHeight:156,maxGpuThickness:60,gpuConnectorIncluded:true,maxCooler:155,driveBays35:1,driveBays25:2,radiatorMounts:{side:[120,140,240,280],bottom:[120,240]}},'Mini-ITX · SFX/SFX-L hasta 130 mm · GPU hasta 330 × 156 × 60 mm (conector incluido en largo y alto) · disipador hasta 155 mm con GPU horizontal; 76 mm en vertical.',2020,{ean:'4719512106747'}),
   part('corsair-sf750-atx31','psu','Corsair','SF750 Platinum SFX (ATX 3.1)','CP-9020284-EU','https://www.corsair.com/eu/en/p/psu/cp-9020284-eu/sf-series-sf750-fully-modular-80-plus-platinum-sfx-power-supply-eu-cp-9020284-eu',{watts:750,form:'SFX',length:100,connectors:['8-pin','16-pin'],pcie8Count:2,sataPower:true,has6Plus2:true,efficiency:'80 PLUS Platinum',atxVersion:'3.1',modular:'modular',pcie8Terminals:2},'750 W · profundidad de 100 mm · 12V-2x6 y 2 cables PCIe 6+2 independientes',2024,{ean:'0840006676300'})
 ];
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
 export const realPresets={
   am5:realStarter,
   am4:{...realStarter,cpu:'ryzen-5600',gpu:'asus-5060-dual-oc',board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-16-3200',psu:'corsair-rm650e-2025',case:'coolermaster-q300l'},
+  '4k':{...realStarter,cpu:'ryzen-9700x',gpu:'msi-5080-gaming-trio-oc',board:'msi-mag-x870-tomahawk-wifi',ssd:'samsung-990-pro-2tb',psu:'corsair-rm850e-2025',case:'fractal-north-xl-black-tg',cooler:'bequiet-dark-rock-pro-5'},
   sff:{...realStarter,board:'msi-mpg-b650i-edge-wifi',psu:'corsair-sf750-atx31',case:'coolermaster-nr200-black',cooler:'noctua-nh-u9s-chromax-black'}
 };
 // Valores de las fichas oficiales de cada bloque. Los bloques diferidos
@@ -147,22 +148,22 @@ export function registerCatalogImages(images,type){
   else for(const key of catalogChunks)loadedChunks.add(imageChunkKey(key));
 }
 const chunkLoaders={
-  cpu:()=>import('./real-cpu-data.js?v=3.30').then(m=>registerCatalogChunk('cpu',m.default)),
-  gpu:()=>import('./real-gpu-data.js?v=3.30').then(m=>registerCatalogChunk('gpu',m.default)),
-  board:()=>import('./real-board-data.js?v=3.30').then(m=>registerCatalogChunk('board',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
-  ram:()=>import('./real-ram-data.js?v=3.30').then(m=>registerCatalogChunk('ram',m.default)),
-  ssd:()=>import('./real-ssd-data.js?v=3.30').then(m=>registerCatalogChunk('ssd',m.default)),
-  psu:()=>import('./real-psu-data.js?v=3.30').then(m=>registerCatalogChunk('psu',m.default)),
-  case:()=>import('./real-case-data.js?v=3.30').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
-  cooler:()=>import('./real-cooler-data.js?v=3.30').then(m=>registerCatalogChunk('cooler',m.default)),
-  'images:cpu':()=>import('./real-image-cpu-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'cpu')),
-  'images:gpu':()=>import('./real-image-gpu-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'gpu')),
-  'images:board':()=>import('./real-image-board-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'board')),
-  'images:ram':()=>import('./real-image-ram-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'ram')),
-  'images:ssd':()=>import('./real-image-ssd-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'ssd')),
-  'images:psu':()=>import('./real-image-psu-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'psu')),
-  'images:case':()=>import('./real-image-case-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'case')),
-  'images:cooler':()=>import('./real-image-cooler-data.js?v=3.30').then(m=>registerCatalogImages(m.realImages,'cooler'))
+  cpu:()=>import('./real-cpu-data.js?v=3.31').then(m=>registerCatalogChunk('cpu',m.default)),
+  gpu:()=>import('./real-gpu-data.js?v=3.31').then(m=>registerCatalogChunk('gpu',m.default)),
+  board:()=>import('./real-board-data.js?v=3.31').then(m=>registerCatalogChunk('board',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
+  ram:()=>import('./real-ram-data.js?v=3.31').then(m=>registerCatalogChunk('ram',m.default)),
+  ssd:()=>import('./real-ssd-data.js?v=3.31').then(m=>registerCatalogChunk('ssd',m.default)),
+  psu:()=>import('./real-psu-data.js?v=3.31').then(m=>registerCatalogChunk('psu',m.default)),
+  case:()=>import('./real-case-data.js?v=3.31').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
+  cooler:()=>import('./real-cooler-data.js?v=3.31').then(m=>registerCatalogChunk('cooler',m.default)),
+  'images:cpu':()=>import('./real-image-cpu-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'cpu')),
+  'images:gpu':()=>import('./real-image-gpu-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'gpu')),
+  'images:board':()=>import('./real-image-board-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'board')),
+  'images:ram':()=>import('./real-image-ram-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'ram')),
+  'images:ssd':()=>import('./real-image-ssd-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'ssd')),
+  'images:psu':()=>import('./real-image-psu-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'psu')),
+  'images:case':()=>import('./real-image-case-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'case')),
+  'images:cooler':()=>import('./real-image-cooler-data.js?v=3.31').then(m=>registerCatalogImages(m.realImages,'cooler'))
 };
 export const isChunkLoaded=key=>loadedChunks.has(key);
 export const isFullCatalogLoaded=()=>catalogChunks.every(key=>loadedChunks.has(key));
@@ -434,7 +435,8 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
       else if(gpu[key]>limit)addIssue(["gpu","case"],'La gráfica supera el límite de '+label+' de la caja.','gpu-'+key);
     }
     if(pending.length)addWarning(["gpu","case"],'Confirma las medidas pendientes de la gráfica ('+pending.map(([,label])=>label).join(' y ')+'): no están documentadas para esta variante.',{clearance:'gpu-'+pending[0][0]});
-    if(gpu.connector!=='none')addWarning(["gpu","case"],'Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.',{clearance:'gpu-length',clearanceAction:'Ver medidas de la gráfica'});
+    // Si la ficha de la caja ya mide los límites con el conector incluido, no hay nada pendiente que confirmar.
+    if(gpu.connector!=='none'&&!box.gpuConnectorIncluded)addWarning(["gpu","case"],'Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.',{clearance:'gpu-length',clearanceAction:'Ver medidas de la gráfica'});
   }
   if(box&&psu){
     if(!casePsuForms(box).includes(psu.form)||(Number.isFinite(box.maxPsu)&&psu.length>box.maxPsu))

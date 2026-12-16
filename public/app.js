@@ -1,8 +1,8 @@
-import {setupChangeTrial} from './change-trial.js?v=3.30';
-import {buildPower} from './personal-budget.js?v=3.30';
-import {setupBudget,money} from './budget-view.js?v=3.30';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotoFor} from './price-view.js?v=3.30';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.30';
+import {setupChangeTrial} from './change-trial.js?v=3.31';
+import {buildPower} from './personal-budget.js?v=3.31';
+import {setupBudget,money} from './budget-view.js?v=3.31';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotoFor} from './price-view.js?v=3.31';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.31';
 
 import {
   groupRealFamilies,previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,filterRealParts,
@@ -11,7 +11,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.30';
+} from './real-catalog-core.js?v=3.31';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -490,7 +490,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.30').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.31').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -500,7 +500,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.30')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.31')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -521,12 +521,39 @@ function setupRealCatalog(){
   const realKey='piezaclave-real-v1';
   const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
   const builderIdentity=$('#real-builder-identity');
-  const presetName=button=>button.querySelector('strong').textContent;
+  const presetName=button=>button.getAttribute('aria-label')||button.querySelector('strong')?.textContent||'';
   const presetUndo=$('#real-preset-undo'), presetStatus=$('#real-preset-status');
   const presetPreview=$('#real-preset-preview'), presetPreviewToggle=$('#real-preset-preview-toggle');
   const presetChoice=$('#real-preset-preview-choice'), presetPreviewCount=$('#real-preset-preview-count');
   const presetPreviewParts=$('#real-preset-preview-parts'), presetPreviewChecks=$('#real-preset-preview-checks');
   const presetPreviewApply=$('#real-preset-preview-apply');
+  const presetMissingTypes=preset=>[...new Set(Object.entries(preset).filter(([slot,id])=>
+    typeof id==='string'&&id!==emptySlot&&!realById.has(id)&&!isTypeLoaded(slotPartType(slot))
+  ).map(([slot])=>slotPartType(slot)))];
+  const presetAvailable=preset=>Object.entries(preset).every(([slot,id])=>{
+    if(typeof id!=='string'||id===emptySlot)return true;
+    const part=realById.get(id);
+    return Boolean(part)&&part.type===slotPartType(slot)&&!part.browseOnly;
+  });
+  let presetRequestToken=0, pendingPresetButton=null, presetPreviewRequestToken=0, pendingPresetPreviewKey=null;
+  function cancelPendingPreset(){
+    presetRequestToken++;
+    if(pendingPresetButton){
+      pendingPresetButton.removeAttribute('aria-busy');
+      pendingPresetButton=null;
+    }
+    if(presetStatus.textContent==='Cargando ejemplo…')presetStatus.textContent='';
+  }
+  function finishPendingPreset(button){
+    if(pendingPresetButton===button)pendingPresetButton=null;
+    button.removeAttribute('aria-busy');
+  }
+  function cancelPendingPresetPreview(){
+    presetPreviewRequestToken++;
+    pendingPresetPreviewKey=null;
+    presetPreviewApply.removeAttribute('aria-busy');
+    presetPreviewApply.disabled=true;
+  }
   let previousPresetSelection=null, lastPresetButton=null, previousSavedLoad=null;
   let rawStoredSelection=null, pendingStoredSelection=null, userModifiedSelection=false;
   const modifiedSelectionSlots=new Set();
@@ -620,6 +647,7 @@ function setupRealCatalog(){
     }
   });
   function setSelection(next,fromCard=null,fromComparison=false,keepRemoved=false){
+    cancelPendingPreset();
     if(!upgrade.allows(next))return false;
     userModifiedSelection=true;
     for(const type of realSlotsFor(chosen,next))if(chosen[type]!==next[type])modifiedSelectionSlots.add(type);
@@ -1898,7 +1926,7 @@ function setupRealCatalog(){
     syncEmptyActions(filled);
     const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas'+extraStorage:activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado'+extraStorage+'.';
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
-    if(presetPreview.open)showPresetPreview();
+    if(presetPreview.open)showPresetPreview({load:false});
     markCurrentRealSaved();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
     showReplacement(current);
@@ -2379,6 +2407,7 @@ function setupRealCatalog(){
   let catalogLoadError=false;
   function hydratePendingState(){
     if(pendingStoredSelection&&selectionMissingChunks(pendingStoredSelection).length===0){
+      cancelPendingPreset();
       const restored=normalizeRealSelection(pendingStoredSelection);
       const next={...chosen};
       for(const type of Object.keys(categories))if(!modifiedSelectionSlots.has(type))next[type]=restored[type];
@@ -2988,8 +3017,48 @@ function setupRealCatalog(){
     if(!setSelection(previousFileLoad))return;
     fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
-  function showPresetPreview(){
-    const diff=realBuildDiff(chosen,realPresets[presetChoice.value]);
+  function clearPresetPreview(message){
+    presetPreviewCount.textContent=message;
+    presetPreviewParts.hidden=true;
+    presetPreviewParts.replaceChildren();
+    presetPreviewChecks.hidden=true;
+    presetPreviewChecks.replaceChildren();
+    presetPreviewApply.disabled=true;
+  }
+  async function showPresetPreview({load=true}={}){
+    const key=presetChoice.value, preset=realPresets[key];
+    if(!preset)return;
+    const missing=presetMissingTypes(preset);
+    if(!load&&(pendingPresetPreviewKey===key||missing.length))return;
+    const request=++presetPreviewRequestToken;
+    pendingPresetPreviewKey=null;
+    if(missing.length){
+      pendingPresetPreviewKey=key;
+      clearPresetPreview('Cargando ejemplo…');
+      presetPreviewApply.setAttribute('aria-busy','true');
+      try{
+        await Promise.all(missing.map(type=>ensureCatalogForType(type)));
+      }catch{
+        if(!isActiveView()||request!==presetPreviewRequestToken)return;
+        pendingPresetPreviewKey=null;
+        presetPreviewApply.removeAttribute('aria-busy');
+        if(!presetPreview.open)return;
+        presetPreviewApply.disabled=true;
+        presetPreviewCount.textContent='No se pudo cargar la vista previa. Comprueba tu conexión.';
+        return;
+      }
+      if(!isActiveView()||request!==presetPreviewRequestToken)return;
+      pendingPresetPreviewKey=null;
+      presetPreviewApply.removeAttribute('aria-busy');
+      if(!presetPreview.open)return;
+    }
+    if(request!==presetPreviewRequestToken||!presetPreview.open)return;
+    presetPreviewApply.removeAttribute('aria-busy');
+    if(!presetAvailable(preset)){
+      clearPresetPreview('No se pudo cargar la vista previa.');
+      return;
+    }
+    const diff=realBuildDiff(chosen,preset);
     if(!diff)return;
     const {differences,total,checksB}=diff, count=differences.length;
     presetPreviewCount.textContent=count===0?'Ya usas esta configuración.':
@@ -3023,8 +3092,11 @@ function setupRealCatalog(){
     presetChoice.append(option);
   }
   presetChoice.value='sff';
-  presetChoice.addEventListener('change',showPresetPreview);
-  presetPreview.addEventListener('toggle',()=>{if(presetPreview.open)showPresetPreview();});
+  presetChoice.addEventListener('change',()=>showPresetPreview());
+  presetPreview.addEventListener('toggle',()=>{
+    if(presetPreview.open)showPresetPreview();
+    else cancelPendingPresetPreview();
+  });
   $('#real-preset-preview-close').addEventListener('click',()=>{
     presetPreview.open=false;
     presetPreviewToggle.focus();
@@ -3032,19 +3104,57 @@ function setupRealCatalog(){
   presetPreviewApply.addEventListener('click',()=>{
     const button=presetButtons.find(item=>item.dataset.realPreset===presetChoice.value);
     if(!button||presetPreviewApply.disabled)return;
+    const preset=realPresets[presetChoice.value];
+    if(!preset||!presetAvailable(preset))return;
     presetPreview.open=false;
     button.click();
-    button.focus();
+    if(realSlotsFor(chosen,preset).every(type=>chosen[type]===preset[type]))button.focus();
   });
   presetPreview.hidden=false;
-  for(const button of presetButtons)button.addEventListener('click',()=>{
-    const preset=realPresets[button.dataset.realPreset];
-    if(realSlotsFor(chosen,preset).every(type=>chosen[type]===preset[type]))return;
-    const previous={...chosen};
-    if(!setSelection({...preset}))return;
+  function commitPreset(button,preset,previous){
+    if(!setSelection({...preset}))return false;
     previousPresetSelection=previous;lastPresetButton=button;
     presetStatus.textContent='Ejemplo cargado: '+presetName(button)+'.';
     presetUndo.hidden=false;
+    return true;
+  }
+  for(const button of presetButtons)button.addEventListener('click',async()=>{
+    const preset=realPresets[button.dataset.realPreset];
+    if(!preset)return;
+    if(realSlotsFor(chosen,preset).every(type=>chosen[type]===preset[type])){
+      cancelPendingPreset();
+      return;
+    }
+    const previous={...chosen};
+    const missing=presetMissingTypes(preset);
+    if(!missing.length){
+      if(presetAvailable(preset))commitPreset(button,preset,previous);
+      else{cancelPendingPreset();presetStatus.textContent='No se pudo cargar el ejemplo.';}
+      return;
+    }
+    if(pendingPresetButton===button)return;
+    cancelPendingPreset();
+    if(!upgrade.allows(preset))return;
+    const request=presetRequestToken;
+    pendingPresetButton=button;
+    button.setAttribute('aria-busy','true');
+    presetStatus.textContent='Cargando ejemplo…';
+    const selectionAtRequest=chosen;
+    try{
+      await Promise.all(missing.map(type=>ensureCatalogForType(type)));
+    }catch{
+      if(!isActiveView()||request!==presetRequestToken)return;
+      finishPendingPreset(button);
+      presetStatus.textContent='No se pudo cargar el ejemplo. Comprueba tu conexión.';
+      return;
+    }
+    if(!isActiveView()||request!==presetRequestToken)return;
+    finishPendingPreset(button);
+    if(chosen!==selectionAtRequest||!presetAvailable(preset)){
+      if(chosen===selectionAtRequest)presetStatus.textContent='No se pudo cargar el ejemplo.';
+      return;
+    }
+    commitPreset(button,preset,previous);
   });
   presetUndo.addEventListener('click',()=>{
     if(!previousPresetSelection)return;
