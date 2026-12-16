@@ -247,7 +247,7 @@ const gpuBoardRows=[
   ["aorus-rx9070xt-elite","Gigabyte","AORUS Radeon RX 9070 XT ELITE 16G","GV-R9070XTAORUS E-16GD",2025,339,850,"3x8-pin","16 GB GDDR6","https://www.aorus.com/graphics-cards/GV-R9070XTAORUS-E-16GD/specification","",{height:136,thickness:59},{tdpW:360,boostMhz:3100,ean:'4719331355517'}],
   ["zotac-5070ti-amp-extreme-infinity","Zotac","Gaming GeForce RTX 5070 Ti AMP Extreme INFINITY 16GB","ZT-B50710B-10P",2025,307.2,750,"16-pin","16 GB GDDR7","https://mktportal.zotac.com/uploadPath/ZT-B50710B-10P-brochure.pdf","",{height:140.9,thickness:62.1},{ean:'8886307700391',tdpW:300,boostMhz:2512}],
   ["sapphire-nitro-rx7800xt","Sapphire","NITRO+ Radeon RX 7800 XT 20G","11330-01-20G",2023,310,750,"2x8-pin","16 GB GDDR6","https://www.sapphiretech.com/en/consumer/nitro-radeon-rx-7800-xt-16g-gddr6","",{psuBasis:"Mínimo del fabricante",height:135.75,thickness:56.4},{tdpW:263,boostMhz:2565,ean:'4895106294332'}],
-  ["powercolor-red-devil-rx9070","PowerColor","Red Devil Radeon RX 9070 16GB GDDR6","RX9070 16G-E/OC",2025,312,750,"2x8-pin","16 GB GDDR6","https://www.powercolor.com/product?id=1754389997","",{psuBasis:"Mínimo del fabricante",height:136,thickness:62},{tdpW:220,boostMhz:2700}],
+  ["powercolor-red-devil-rx9070","PowerColor","Red Devil Radeon RX 9070 16GB GDDR6","RX9070 16G-E/OC",2025,340,800,"2x8-pin","16 GB GDDR6","https://www.powercolor.com/product-detail213.htm","",{psuBasis:"Mínimo del fabricante",height:132,thickness:69},{tdpW:220,boostMhz:2700}],
   ["xfx-swift-rx9070xt-triple-fan","XFX","Swift AMD Radeon RX 9070 XT Triple Fan 16GB","RX-97TSWF3B9",2025,325,800,"2x8-pin","16 GB GDDR6","https://www.overclockers.co.uk/xfx-swift-radeon-rx-9070-xt-triple-fan-gaming-edition-16gb-gddr6-pci-express-graphics-card/GRA-XFX-05454.html","",{height:150,thickness:65},{tdpW:304,boostMhz:2970,ean:'0840191502750'}],
   ["asus-5080-noctua-oc","ASUS","ROG Astral GeForce RTX 5080 16GB GDDR7 OC Edition Noctua","ROG-ASTRAL-RTX5080-O16G-NOCTUA",2025,382,850,"16-pin","16 GB GDDR7","https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5080-o16g-noctua/techspec/","",{height:146,thickness:90},{tdpW:360,boostMhz:2700,ean:'4711636205382'}],
   ["asus-tuf-4080s-o16g","ASUS","TUF Gaming GeForce RTX 4080 SUPER 16 GB OC","TUF-RTX4080S-O16G-GAMING",2024,348.2,850,"16-pin","16 GB GDDR6X","https://www.asus.com/us/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx4080s-o16g-gaming/techspec/","",{height:150,thickness:72.6},{tdpW:320,boostMhz:2610,ean:'4711387452257'}],
@@ -1082,7 +1082,7 @@ const gpuBoardRows=[
   ["gainward-5060-wind-white-oc","Gainward","GeForce RTX 5060 Wind White OC 8GB","GeForce RTX 5060 Wind White OC 8GB",2025,225,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{},{tdpW:145,boostMhz:2527}],
   ["gigabyte-5060-eagle-max-oc","Gigabyte","GeForce RTX 5060 EAGLE MAX OC 8G","GeForce RTX 5060 EAGLE MAX OC 8G",2025,281,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{height:115,thickness:40},{tdpW:145,boostMhz:2550,ean:'4719331356729'}],
   ["gigabyte-5060-eagle-oc-ice","Gigabyte","GeForce RTX 5060 EAGLE OC ICE 8G","GeForce RTX 5060 EAGLE OC ICE 8G",2025,208,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{height:122,thickness:40},{tdpW:145,boostMhz:2550,ean:'4719331356446'}],
-  ["inno3d-5060-low-profile","INNO3D","GeForce RTX 5060 Low Profile 8GB","GeForce RTX 5060 Low Profile 8GB",2025,178,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{},{tdpW:145,boostMhz:2497,ean:'8886307702470'}],
+  ["inno3d-5060-low-profile","INNO3D","GeForce RTX 5060 Low Profile 8GB","GeForce RTX 5060 Low Profile 8GB",2025,178,550,"8-pin","8 GB GDDR7","https://inno3d.com/product/inno3d-geforce-rtx-5060-low-profile","",{height:69,thickness:41},{tdpW:145,boostMhz:2497,ean:'8886307702470'}],
   ["leadtek-5060-hurricane","Leadtek","WinFast GeForce RTX 5060 HURRICANE 8GB","WinFast GeForce RTX 5060 HURRICANE 8GB",2025,209,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{},{tdpW:145,boostMhz:2497}],
   ["msi-5060-cyclone","MSI","GeForce RTX 5060 8G CYCLONE","GeForce RTX 5060 8G CYCLONE",2025,161,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{height:125,thickness:42},{tdpW:145,boostMhz:2497}],
   ["msi-5060-cyclone-oc","MSI","GeForce RTX 5060 8G CYCLONE OC","GeForce RTX 5060 8G CYCLONE OC",2025,161,550,"8-pin","8 GB GDDR7","https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219","",{height:125,thickness:42},{tdpW:145,boostMhz:2527}],
@@ -1295,21 +1295,21 @@ export default [
     ['RTX 4060',2023,'8 GB GDDR6',undefined,{tdpW:115,boostMhz:2460}]
   ]),
   ...family('NVIDIA','GeForce ','Ampere',nvidia,[
-    ['RTX 3090 Ti',2022,'24 GB GDDR6X',undefined,{tdpW:450}],['RTX 3090',2020,'24 GB GDDR6X',undefined,{tdpW:350}],['RTX 3080 Ti',2021,'12 GB GDDR6X',undefined,{tdpW:350}],
-    ['RTX 3080',2020,'10 o 12 GB GDDR6X'],['RTX 3070 Ti',2021,'8 GB GDDR6X',undefined,{tdpW:290}],
-    ['RTX 3070',2020,'8 GB GDDR6',undefined,{tdpW:220}],['RTX 3060 Ti',2020,'8 GB de VRAM',undefined,{tdpW:200}],
-    ['RTX 3060',2021,'8 o 12 GB GDDR6','https://www.nvidia.com/es-es/geforce/graphics-cards/30-series/rtx-3060-3060ti/'],
-    ['RTX 3050 8 GB',2022,'8 GB GDDR6',undefined,{tdpW:130}],['RTX 3050 6 GB',2024,'6 GB GDDR6',undefined,{tdpW:70}]
+    ['RTX 3090 Ti',2022,'24 GB GDDR6X',undefined,{tdpW:450,boostMhz:1860}],['RTX 3090',2020,'24 GB GDDR6X',undefined,{tdpW:350,boostMhz:1700}],['RTX 3080 Ti',2021,'12 GB GDDR6X',undefined,{tdpW:350,boostMhz:1670}],
+    ['RTX 3080',2020,'10 o 12 GB GDDR6X',undefined,{boostMhz:1710}],['RTX 3070 Ti',2021,'8 GB GDDR6X',undefined,{tdpW:290,boostMhz:1770}],
+    ['RTX 3070',2020,'8 GB GDDR6',undefined,{tdpW:220,boostMhz:1730}],['RTX 3060 Ti',2020,'8 GB de VRAM',undefined,{tdpW:200,boostMhz:1670}],
+    ['RTX 3060',2021,'8 o 12 GB GDDR6','https://www.nvidia.com/es-es/geforce/graphics-cards/30-series/rtx-3060-3060ti/',{boostMhz:1780}],
+    ['RTX 3050 8 GB',2022,'8 GB GDDR6',undefined,{tdpW:130,boostMhz:1780}],['RTX 3050 6 GB',2024,'6 GB GDDR6',undefined,{tdpW:70,boostMhz:1470}]
   ]),
   ...family('NVIDIA','GeForce ','Turing',nvidia,[
-    ['RTX 2080 Ti',2018,'11 GB GDDR6',undefined,{tdpW:260}],['RTX 2080 SUPER',2019,'8 GB GDDR6',undefined,{tdpW:250}],['RTX 2080',2018,'8 GB GDDR6',undefined,{tdpW:225}],
-    ['RTX 2070 SUPER',2019,'8 GB GDDR6',undefined,{tdpW:215}],['RTX 2070',2018,'8 GB GDDR6',undefined,{tdpW:185}],['RTX 2060 SUPER',2019,'8 GB GDDR6',undefined,{tdpW:175}],
+    ['RTX 2080 Ti',2018,'11 GB GDDR6',undefined,{tdpW:260,boostMhz:1640}],['RTX 2080 SUPER',2019,'8 GB GDDR6',undefined,{tdpW:250,boostMhz:1820}],['RTX 2080',2018,'8 GB GDDR6',undefined,{tdpW:225,boostMhz:1800}],
+    ['RTX 2070 SUPER',2019,'8 GB GDDR6',undefined,{tdpW:215,boostMhz:1770}],['RTX 2070',2018,'8 GB GDDR6',undefined,{tdpW:185,boostMhz:1710}],['RTX 2060 SUPER',2019,'8 GB GDDR6',undefined,{tdpW:175,boostMhz:1650}],
     ['RTX 2060',2019,'6 o 12 GB GDDR6'],
-    ['GTX 1660 Ti',2019,'6 GB GDDR6','https://www.nvidia.com/es-la/geforce/news/nvidia-geforce-gtx-1660-ti/',{tdpW:120}],
-    ['GTX 1660 SUPER',2019,'6 GB GDDR6','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1660-super-1650-super/',{tdpW:125}],
-    ['GTX 1660',2019,'6 GB GDDR5','https://www.nvidia.com/es-la/geforce/news/nvidia-geforce-gtx-1660/',{tdpW:120}],
-    ['GTX 1650 SUPER',2019,'4 GB GDDR6','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1660-super-1650-super/',{tdpW:100}],
-    ['GTX 1650',2019,'4 GB de VRAM',undefined,{tdpW:75}],['GTX 1630',2022,'4 GB GDDR6',undefined,{tdpW:75}]
+    ['GTX 1660 Ti',2019,'6 GB GDDR6','https://www.nvidia.com/es-la/geforce/news/nvidia-geforce-gtx-1660-ti/',{tdpW:120,boostMhz:1770}],
+    ['GTX 1660 SUPER',2019,'6 GB GDDR6','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1660-super-1650-super/',{tdpW:125,boostMhz:1785}],
+    ['GTX 1660',2019,'6 GB GDDR5','https://www.nvidia.com/es-la/geforce/news/nvidia-geforce-gtx-1660/',{tdpW:120,boostMhz:1785}],
+    ['GTX 1650 SUPER',2019,'4 GB GDDR6','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1660-super-1650-super/',{tdpW:100,boostMhz:1725}],
+    ['GTX 1650',2019,'4 GB de VRAM',undefined,{tdpW:75}],['GTX 1630',2022,'4 GB GDDR6',undefined,{tdpW:75,boostMhz:1785}]
   ]),
   ...family('NVIDIA','GeForce ','Pascal',nvidia,[
     ['GTX 1080 Ti',2017,'11 GB GDDR5X','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1080-ti/'],
@@ -1324,7 +1324,7 @@ export default [
     ['RX 9060 XT',2025,'8 o 16 GB GDDR6','https://newsroom.amd.com/news/amd-introduces-new-radeon-graphics-cards-and-ryzen/',{boostMhz:3130}],
     ['RX 9060 XT LP',null,'16 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt-lp.html'],
     ['RX 9060',null,'8 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060.html',{tdpW:132,boostMhz:2990}],
-    ['RX 9050',2026,'8 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-9000-series/amd-radeon-rx-9050.html',{tdpW:92}]
+    ['RX 9050',2026,'8 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-9000-series/amd-radeon-rx-9050.html',{tdpW:92,boostMhz:2600}]
   ]),
   ...family('AMD','Radeon ','RDNA 3',amd7000,[
     // Lote 127: TBP y boost de chip oficiales AMD (fichas amd.com).
@@ -1334,24 +1334,24 @@ export default [
     ['RX 7600 XT',2024,'16 GB GDDR6',undefined,{tdpW:190,boostMhz:2755}],['RX 7600',2023,'8 GB GDDR6',undefined,{tdpW:165,boostMhz:2655}]
   ]),
   ...family('AMD','Radeon ','RDNA 2',amd6000,[
-    ['RX 6950 XT',2022,'16 GB GDDR6',undefined,{tdpW:335}],['RX 6900 XT',2020,'16 GB GDDR6',undefined,{tdpW:300}],['RX 6800 XT',2020,'16 GB GDDR6',undefined,{tdpW:300}],
-    ['RX 6800',2020,'16 GB GDDR6',undefined,{tdpW:250}],['RX 6750 XT',2022,'12 GB GDDR6',undefined,{tdpW:250}],['RX 6700 XT',2021,'12 GB GDDR6',undefined,{tdpW:230}],
-    ['RX 6700',2022,'10 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700.html',{tdpW:175}],
-    ['RX 6650 XT',2022,'8 GB GDDR6',undefined,{tdpW:180}],['RX 6600 XT',2021,'8 GB GDDR6',undefined,{tdpW:160}],['RX 6600',2021,'8 GB GDDR6',undefined,{tdpW:132}],
-    ['RX 6500 XT',2022,'4 u 8 GB GDDR6'],['RX 6400',2022,'4 GB GDDR6',undefined,{tdpW:53}]
+    ['RX 6950 XT',2022,'16 GB GDDR6',undefined,{tdpW:335,boostMhz:2310}],['RX 6900 XT',2020,'16 GB GDDR6',undefined,{tdpW:300,boostMhz:2250}],['RX 6800 XT',2020,'16 GB GDDR6',undefined,{tdpW:300,boostMhz:2250}],
+    ['RX 6800',2020,'16 GB GDDR6',undefined,{tdpW:250,boostMhz:2105}],['RX 6750 XT',2022,'12 GB GDDR6',undefined,{tdpW:250,boostMhz:2600}],['RX 6700 XT',2021,'12 GB GDDR6',undefined,{tdpW:230,boostMhz:2581}],
+    ['RX 6700',2022,'10 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700.html',{tdpW:175,boostMhz:2450}],
+    ['RX 6650 XT',2022,'8 GB GDDR6',undefined,{tdpW:180,boostMhz:2635}],['RX 6600 XT',2021,'8 GB GDDR6',undefined,{tdpW:160,boostMhz:2589}],['RX 6600',2021,'8 GB GDDR6',undefined,{tdpW:132,boostMhz:2491}],
+    ['RX 6500 XT',2022,'4 u 8 GB GDDR6'],['RX 6400',2022,'4 GB GDDR6',undefined,{tdpW:53,boostMhz:2321}]
   ]),
   ...family('AMD','Radeon ','RDNA',amd5700,[
-    ['RX 5700 XT',2019,'8 GB GDDR6',undefined,{tdpW:225}],['RX 5700',2019,'8 GB GDDR6',undefined,{tdpW:180}],
-    ['RX 5600 XT',2020,'6 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5600-xt.html'],
-    ['RX 5500 XT',2019,'4 u 8 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5500-xt.html']
+    ['RX 5700 XT',2019,'8 GB GDDR6',undefined,{tdpW:225,boostMhz:1905}],['RX 5700',2019,'8 GB GDDR6',undefined,{tdpW:180,boostMhz:1725}],
+    ['RX 5600 XT',2020,'6 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5600-xt.html',{tdpW:150,boostMhz:1560}],
+    ['RX 5500 XT',2019,'4 u 8 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5500-xt.html',{tdpW:130,boostMhz:1845}]
   ]),
   ...family('AMD','Radeon ','Vega',amdVega,[
-    ['VII',2019,'16 GB HBM2','https://ir.amd.com/news-events/press-releases/detail/871/amd-unveils-worlds-first-7nm-gaming-gpu-delivering-exceptional-performanceand-incredible-experiences-for-gamers-creators-and-enthusiasts'],
-    ['RX Vega 64',2017,'8 GB HBM2'],['RX Vega 56',2017,'8 GB HBM2']
+    ['VII',2019,'16 GB HBM2','https://ir.amd.com/news-events/press-releases/detail/871/amd-unveils-worlds-first-7nm-gaming-gpu-delivering-exceptional-performanceand-incredible-experiences-for-gamers-creators-and-enthusiasts',{tdpW:300,boostMhz:1750}],
+    ['RX Vega 64',2017,'8 GB HBM2',undefined,{tdpW:295,boostMhz:1546}],['RX Vega 56',2017,'8 GB HBM2',undefined,{tdpW:210,boostMhz:1471}]
   ]),
   ...family('AMD','Radeon ','Polaris',amd500,[
-    ['RX 590',2018,'8 GB GDDR5','https://www.amd.com/es/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-590.html'],
-    ['RX 580',2017,'GDDR5'],['RX 570',2017,'GDDR5'],['RX 560',2017,'GDDR5'],['RX 550',2017,'GDDR5']
+    ['RX 590',2018,'8 GB GDDR5','https://www.amd.com/es/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-590.html',{boostMhz:1545}],
+    ['RX 580',2017,'GDDR5',undefined,{tdpW:185,boostMhz:1340}],['RX 570',2017,'GDDR5'],['RX 560',2017,'GDDR5',undefined,{boostMhz:1275}],['RX 550',2017,'GDDR5',undefined,{tdpW:50,boostMhz:1183}]
   ]),
   ...family('Intel','Arc ','Xe HPG (Alchemist)',intelA,[
     ['A770 16 GB',2022,'16 GB GDDR6','https://www.intel.com/content/www/us/en/products/sku/229151/intel-arc-a770-graphics-16gb/specifications.html',{tdpW:225}],

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import * as core from '../public/real-catalog-core.js?v=3.30';
+import * as core from '../public/real-catalog-core.js?v=3.29';
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 
@@ -93,9 +93,9 @@ test('app.js hidrata una selección guardada fuera de base, detecta incompatibil
   await waitFor(()=>core.isFullCatalogLoaded()&&/Mood gris clara/.test(q('#real-slot-case').textContent));
   assert.equal(core.isFullCatalogLoaded(),true);
   assert.equal(core.isImagesLoaded(),true);
-  assert.equal(core.realProducts.length,5496);
+  assert.equal(core.realProducts.length,5501);
   assert.equal(core.realProducts.at(-1).id,'seagate-st16000dm001','orden canónico: los HDD cierran el catálogo');
-  assert.equal(core.realBrands.length,74);
+  assert.equal(core.realBrands.length,75);
   for(const id of ['sparkle-arc-a380-elf','zotac-3050-eco-8gb','asus-tuf-b850m-plus-ii',
     'asus-prime-a520m-r','msi-pro-b760-p-ii','kingston-valueram-ddr4-3200-8gb-kvr32n22s8',
     'intenso-top-m2-sata-128gb','intenso-top-m2-sata-256gb','intenso-top-m2-sata-512gb','intenso-top-m2-sata-1tb']){
