@@ -1,0 +1,66 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {maxAgeHours,refreshDecision,runPagesBuild} from '../scripts/pages-build.mjs';
+import worker,{triggerDeployHook} from '../cloudflare/price-refresh-worker/src/index.js';
+
+const fullEnv={TRADEDOUBLER_TOKEN:'token-de-prueba',TRADEDOUBLER_PUBLISHER_ID:'3513511'};
+
+test('sin variables de TradeDoubler el build usa precios commiteados y no falla',()=>{
+  const calls=[],warnings=[];
+  const status=runPagesBuild({env:{},spawn:args=>{calls.push(args);return 0;},
+    log:()=>{},warn:m=>warnings.push(m)});
+  assert.equal(status,0);
+  assert.deepEqual(calls,[['scripts/generate-static.mjs']]);
+  assert.match(warnings.join(' '),/precios commiteados/);
+  assert.deepEqual(refreshDecision({}).missing,
+    ['TRADEDOUBLER_TOKEN','TRADEDOUBLER_PUBLISHER_ID']);
+});
+
+test('con variables el build refresca precios antes de generar estáticas',()=>{
+  const calls=[];
+  const status=runPagesBuild({env:fullEnv,spawn:args=>{calls.push(args);return 0;},
+    log:()=>{},warn:()=>{}});
+  assert.equal(status,0);
+  assert.deepEqual(calls,[
+    ['scripts/tradedoubler-sync.mjs','--write-public','--max-age-hours','36'],
+    ['scripts/generate-static.mjs']
+  ]);
+});
+
+test('si el sync falla o retiene por deriva, el build sigue con el lote commiteado',()=>{
+  const calls=[],warnings=[];
+  const status=runPagesBuild({env:fullEnv,
+    spawn:args=>{calls.push(args[0]);return args[0].includes('sync')?2:0;},
+    log:()=>{},warn:m=>warnings.push(m)});
+  assert.equal(status,0);
+  assert.deepEqual(calls,['scripts/tradedoubler-sync.mjs','scripts/generate-static.mjs']);
+  assert.match(warnings.join(' '),/conservan los precios commiteados/);
+});
+
+test('vigencia configurable solo entre 1 y 36 horas',()=>{
+  assert.equal(maxAgeHours({}),36);
+  assert.equal(maxAgeHours({TRADEDOUBLER_MAX_AGE_HOURS:'12'}),12);
+  assert.equal(maxAgeHours({TRADEDOUBLER_MAX_AGE_HOURS:'48'}),null);
+  assert.equal(maxAgeHours({TRADEDOUBLER_MAX_AGE_HOURS:'abc'}),null);
+});
+
+test('el Worker despertador hace POST al deploy hook y exige secreto https',async()=>{
+  const seen=[];
+  const status=await triggerDeployHook(
+    {PAGES_DEPLOY_HOOK_URL:'https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/ejemplo'},
+    async(url,opts)=>{seen.push([url,opts.method]);return {ok:true,status:200};});
+  assert.equal(status,200);
+  assert.equal(seen[0][1],'POST');
+  await assert.rejects(()=>triggerDeployHook({},async()=>({ok:true,status:200})),/PAGES_DEPLOY_HOOK_URL/);
+  await assert.rejects(()=>triggerDeployHook(
+    {PAGES_DEPLOY_HOOK_URL:'http://ejemplo.test/hook'},
+    async()=>({ok:true,status:200})),/https/);
+  await assert.rejects(()=>triggerDeployHook(
+    {PAGES_DEPLOY_HOOK_URL:'https://ejemplo.test/hook'},
+    async()=>({ok:false,status:500})),/HTTP 500/);
+});
+
+test('el Worker no expone endpoint público',async()=>{
+  const res=await worker.fetch(new Request('https://ejemplo.test/'));
+  assert.equal(res.status,405);
+});
