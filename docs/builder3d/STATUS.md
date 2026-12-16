@@ -639,3 +639,22 @@ sin ejecutar en esta auditoría:
   verificado en preview hasta que sirva los hashes nuevos.
 - Tests 70/70. Solo rama experimental, sin main/portada/PR #353/
   compartidos/force/gastos.
+
+### NS014 16/12 — PiezaClave 3D Studio
+
+- `/builder3d/` rediseñado como aplicación independiente: espacios
+  Montaje/Estética/Inspección/Presupuesto, panel de componentes con
+  selector visual (búsqueda/filtros), visor central, ficha
+  contextual plegable, barra de montaje/presupuesto; móvil con panel
+  inferior, ≥44 px y safe areas. Sin jerga interna en interfaz
+  normal; ilustrativo indicado; presupuesto sin precios inventados.
+- Módulos `studio/catalog.js` (proveedor sustituible, 9 categorías,
+  plantillas), `studio/state.js` (undo/redo, enlace, guardado
+  local), `studio/studio.js/css`; motor con `chrome:'minimal'`
+  aditivo; API 1.2.0 `mountStudio`. Arquitectura y evidencia en
+  `STUDIO-ARQUITECTURA.md` y `MUSE-STATUS.md` §7.
+- Capturas antes/después 375–1920 y flujo de interacción con
+  servidor local SwiftShader (emulador). Tests 75/75.
+- Rama temporal sin `preview/*` para no consumir Cloudflare; sin
+  main/portada/PR #353/comercial sin derechos. Push pendiente de
+  tarjeta de aprobación; benchmark físico pendiente.

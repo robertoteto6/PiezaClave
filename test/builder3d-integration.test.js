@@ -23,7 +23,7 @@ test('interfaz pública versionada e integración de referencia conservadas', as
     read('public/builder3d/api.js'), read('public/builder3d/integration.js'),
     read('public/builder3d/builder3d.css'),
   ]);
-  assert.match(api, /BUILDER3D_API_VERSION = '1\.1\.0'/);
+  assert.match(api, /BUILDER3D_API_VERSION = '1\.2\.0'/);
   for (const name of ['createViewer', 'selectionToModel', 'setupBuilder3d', 'publicationGate', 'compileOfficialRegistry', 'compileCommercialRegistry']) {
     assert.ok(api.includes(name), name);
   }
@@ -34,8 +34,11 @@ test('interfaz pública versionada e integración de referencia conservadas', as
 
 test('laboratorio autónomo /builder3d/ sin la web principal', async () => {
   const lab = await read('public/builder3d/index.html');
-  assert.match(lab, /from '\.\/adapter\.js'/);
-  assert.match(lab, /await import\('\.\/viewer\.js'\)/);
+  // NS014: la página monta Studio; el motor se carga solo ahí dentro.
+  assert.match(lab, /await import\('\.\/studio\/studio\.js'\)/);
+  const studio = await read('public/builder3d/studio/studio.js');
+  assert.match(studio, /from '\.\.\/adapter\.js'/);
+  assert.match(studio, /from '\.\.\/viewer\.js'/);
   assert.doesNotMatch(lab, /app\.js|style\.css/, 'sin dependencias de la home');
 });
 
@@ -71,7 +74,9 @@ test('servidor propio del visor sirve el laboratorio sin server.mjs', async t =>
   }
   for (const path of ['/builder3d/', '/builder3d/builder3d.css',
     '/builder3d/api.js', '/builder3d/adapter.js', '/builder3d/viewer.js',
-    '/builder3d/models.js', '/builder3d/rights.js', '/builder3d/official.js']) {
+    '/builder3d/models.js', '/builder3d/rights.js', '/builder3d/official.js',
+    '/builder3d/studio/studio.js', '/builder3d/studio/catalog.js',
+    '/builder3d/studio/state.js', '/builder3d/studio/studio.css']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     await response.text();

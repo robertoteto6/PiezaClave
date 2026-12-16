@@ -207,6 +207,14 @@ export function createViewer(container, options = {}) {
   const fitWarning = el('p', 'b3d-fit-warning');
   fitWarning.setAttribute('role', 'alert'); fitWarning.hidden = true;
   container.append(stage, toolbar, chips, info, fitHud, fitWarning, wiring, metrics);
+  // NS014 Studio: con chrome:'minimal' la aplicación anfitriona pone su
+  // propia interfaz (paneles/espacios) y el visor solo aporta el
+  // escenario 3D; los controles internos quedan ocultos pero vivos
+  // para no romper sincronización ni diagnóstico. Por defecto, completo.
+  if (options.chrome === 'minimal') {
+    container.dataset.chrome = 'minimal';
+    for (const node of [toolbar, chips, info, fitHud, fitWarning, wiring, metrics]) node.hidden = true;
+  }
 
   /* ---------- Escena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -706,7 +714,7 @@ export function createViewer(container, options = {}) {
       }
     }
     const count = cablesObj.userData.omitted.length;
-    wiring.hidden = !count;
+    wiring.hidden = options.chrome === 'minimal' || !count;
     wiring.textContent = count ? 'Algún cable no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido.' : '';
   }
   const currentLod = () => lodForQuality(effectiveQuality(), {
@@ -1101,7 +1109,7 @@ export function createViewer(container, options = {}) {
       for (const row of model.clearances ?? [])
         if (row.state === 'conflict') issues.push('holgura en conflicto: ' + row.type);
     }
-    fitWarning.hidden = !issues.length;
+    fitWarning.hidden = options.chrome === 'minimal' || !issues.length;
     fitWarning.textContent = issues.length
       ? '⚠ Compatibilidad: ' + [...new Set(issues)].join(' · ') +
         '. La vista es orientativa y no deforma piezas para encajarlas.' : '';

@@ -132,3 +132,45 @@ escrito; Icecat nunca es entrada para generar modelos con IA.
 `node --test test/builder3d-*.test.js`: **70/70** (65 previos + 5
 NS013 en `test/builder3d-ns013.test.js`). Sin main, sin portada de
 Roberto, sin PR #353, sin archivos compartidos, sin force.
+
+## 7. NS014 · PiezaClave 3D Studio (16/12/2026)
+
+Base NS013 `727165b`. Rama temporal derivada de la preview sin
+prefijo `preview/*` (no consume compilaciones Cloudflare); sin main,
+portada de Roberto, PR #353, compartidos, force ni gastos.
+Arquitectura completa en `STUDIO-ARQUITECTURA.md`.
+
+- `/builder3d/` es ahora Studio a pantalla completa: cabecera
+  PiezaClave, espacios Montaje/Estética/Inspección/Presupuesto,
+  panel de componentes, visor central, ficha contextual plegable,
+  barra inferior de montaje/presupuesto; paneles plegables y
+  redimensionables. Móvil: visor protagonista + panel inferior
+  desplegable, ≥44 px, safe areas, sin overflow ni conflicto
+  scroll/gestos. Sin jerga interna en interfaz normal (diagnóstico
+  solo `?debug=1`), representación ilustrativa indicada siempre.
+- Módulos nuevos `studio/catalog.js` (proveedor sustituible, 9
+  categorías incl. ventiladores como perfil visual, plantillas
+  Compacto/Gaming/Premium/Personalizado, enlaces legacy
+  `?preset=` conservados), `studio/state.js` (undo/redo, enlace
+  `?build=`, guardado local, holguras), `studio/studio.js` +
+  `studio.css`. Motor intacto salvo opción aditiva
+  `chrome:'minimal'`; API pública 1.2.0 con `mountStudio`.
+- Selector visual con búsqueda/filtro/sustituir/quitar, selección
+  bidireccional lista↔3D, cámara conservada al sustituir, guardado
+  local, compartir enlace, estética e inspección reutilizando
+  RGB/cristal/etiquetas/cableado/calidad/medidas/explosionada/
+  exportación/pantalla completa del motor. Presupuesto sin precios
+  inventados («sin datos comerciales»); 0 activos comerciales.
+- Auditoría previa con capturas antes (desplegables técnicos, jerga
+  visible, visor bajo el pliegue) y referencias BuildCores/
+  PCPartPicker sin copiar diseño ni recursos (ver arquitectura).
+- Validación local (servidor independiente, Chromium SwiftShader,
+  emulador no físico): antes/después a 375/390/768/1024/1440/1920,
+  sin overflow horizontal, 4 espacios y 9 ranuras en todos los
+  anchos, flujo espacios/selector/búsqueda/sustitución/undo/redo/
+  enlace/guardado/panel móvil. Capturas en
+  `~/workspace/piezaclave-3d/ns014-studio/capturas/`.
+- Tests `node --test test/builder3d-*.test.js`: **75/75** (70 NS013
+  + 5 NS014). Pendiente honesto: push a la rama temporal (tarjeta
+  de aprobación), benchmark físico RTX/Iris Xe/iPhone y revisión
+  Gabriel/Roberto; preview Cloudflare sigue sin aterrizar (NS013).
