@@ -1,6 +1,6 @@
-import {slotLabels} from './builder-common.js?v=3.34';
-import {parseAmount} from './personal-budget.js?v=3.34';
-import {money,editable,amountLabel} from './budget-view.js?v=3.34';
+import {slotLabels} from './builder-common.js?v=3.35';
+import {parseAmount} from './personal-budget.js?v=3.35';
+import {money,editable,amountLabel} from './budget-view.js?v=3.35';
 
 export function setupChangeTrial(budget,partName){
   const dialog=document.querySelector('#change-trial');

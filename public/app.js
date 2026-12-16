@@ -1,8 +1,8 @@
-import {setupChangeTrial} from './change-trial.js?v=3.34';
-import {buildPower} from './personal-budget.js?v=3.34';
-import {setupBudget,money} from './budget-view.js?v=3.34';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.34';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.34';
+import {setupChangeTrial} from './change-trial.js?v=3.35';
+import {buildPower} from './personal-budget.js?v=3.35';
+import {setupBudget,money} from './budget-view.js?v=3.35';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.35';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.35';
 
 import {
   groupRealFamilies,previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,filterRealParts,
@@ -11,7 +11,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.34';
+} from './real-catalog-core.js?v=3.35';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -155,36 +155,48 @@ function setupRealCatalog(){
   }
   // Todas las fotos distintas de la ficha: Icecat primero y después una
   // por tienda (deduplicadas en feedPhotosFor), cada una con su fuente.
-  function partPhotos(part){
+  const failedPhotos=new Set();
+  const photoKey=(part,photo)=>part.id+photo.src;
+  const markPhotoFailed=(part,photo)=>failedPhotos.add(photoKey(part,photo));
+  function partPhotos(part,includeFailed=false){
     if(!online||!part)return [];
     const photos=[];
     if(part.image?.src)photos.push({kind:'icecat',src:part.image.src,thumb:part.image.thumb||part.image.src,medium:part.image.medium,source:'Icecat'});
     for(const feed of feedPhotosFor(part))photos.push({kind:'feed',src:feed.src,thumb:feed.src,source:feed.merchant,merchant:feed.merchant,merchantId:feed.merchantId,url:feed.url});
-    return photos;
+    return includeFailed?photos:photos.filter(photo=>!failedPhotos.has(photoKey(part,photo)));
   }
-  function partPhoto(part,className,onError){
-    // Foto principal: Icecat o, sin ella, la primera de tienda. Solo web.
-    const main=partPhotos(part)[0];
-    if(!main)return null;
-    const feed=main.kind==='feed'?main:null;
-    const img=node('img','',className), fallback=feed?feed.src:(part.image.thumb||part.image.src);
-    if(feed){img.dataset.feedMerchant=feed.merchant;img.dataset.feedUrl=feed.url;}
+  function partPhoto(part,className,onError,onChange){
+    let queue=[...partPhotos(part),...partPhotos(part,true).filter(photo=>failedPhotos.has(photoKey(part,photo)))];
+    if(!queue.length)return null;
+    const img=node('img','',className);
     img.alt='Foto de '+partName(part);
     img.setAttribute('width','400');img.setAttribute('height','300');
     img.setAttribute('loading','lazy');img.setAttribute('decoding','async');img.setAttribute('referrerpolicy','no-referrer');
-    let retried=false, failed=false;
+    let retried;
+    const apply=photo=>{
+      const feed=photo.kind==='feed'?photo:null;
+      if(feed){img.dataset.feedMerchant=feed.merchant;img.dataset.feedUrl=feed.url;}
+      else{delete img.dataset.feedMerchant;delete img.dataset.feedUrl;}
+      img.removeAttribute('srcset');img.removeAttribute('sizes');
+      if(!feed&&part.image?.medium&&className==='real-card-photo'){
+        img.sizes='(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
+        img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
+      }
+      img.src=feed?feed.src:(part.image.thumb||part.image.src);
+    };
     img.addEventListener('error',()=>{
-      if(failed)return;
+      const current=queue[0];
+      if(!current)return;
+      const fallback=current.kind==='feed'?current.src:(part.image.thumb||part.image.src);
       if(!retried&&img.srcset&&img.currentSrc&&img.currentSrc!==fallback){
         retried=true;img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=fallback;return;
       }
-      failed=true;img.remove();onError?.();
+      markPhotoFailed(part,current);retried=false;
+      queue=partPhotos(part);
+      if(!queue.length){img.remove();onError?.();return;}
+      apply(queue[0]);onChange?.();
     });
-    if(part.image?.medium&&className==='real-card-photo'){
-      img.sizes='(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
-      img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
-    }
-    img.src=fallback;
+    apply(queue[0]);
     return img;
   }
   // Galería entre piezas (foto principal de cada una) y galería propia
@@ -202,21 +214,24 @@ function setupRealCatalog(){
   };
   function thumbZoomButton(part,className,btnClass,onError,getGallery){
     let btn;
-    const thumb=partPhoto(part,className,()=>{btn?.remove();onError?.();});
+    const thumb=partPhoto(part,className,()=>{btn?.remove();onError?.();},()=>{
+      const n=partPhotos(part).length;
+      if(btn?.tagName==='BUTTON')btn.setAttribute('aria-label',(n>1?'Ver '+n+' fotos de ':'Ampliar foto de ')+partName(part));
+    });
     if(!thumb)return null;
     const photos=partPhotos(part);
     if(thumb.dataset.feedUrl&&photos.length<2){thumb.alt='';return btn=feedLink(part,thumb,btnClass);}
     btn=node('button','',btnClass);btn.type='button';
     btn.setAttribute('aria-label',(photos.length>1?'Ver '+photos.length+' fotos de ':'Ampliar foto de ')+partName(part));
     thumb.alt='';btn.append(thumb);
-    btn.addEventListener('click',()=>enlargePhoto(part,thumb,photos.length>1?ownPhotoGallery(part,thumb):getGallery()));
+    btn.addEventListener('click',()=>enlargePhoto(part,thumb,partPhotos(part).length>1?ownPhotoGallery(part,thumb):getGallery()));
     return btn;
   }
   const summaryThumb=(part,row)=>thumbZoomButton(part,'real-summary-thumb','real-thumb-btn',()=>row.classList.remove('real-summary-row-photo'),
     ()=>photoGallery($('#real-summary'),'.real-summary-row[data-part-id]','partId','.real-summary-thumb'));
   function enlargePhoto(initialPart,initialPreview,gallery){
     const fallbackPhoto=partPhotos(initialPart)[0];
-    const items=gallery?.length?gallery:(fallbackPhoto?[{part:initialPart,photo:fallbackPhoto,previewSrc:initialPreview?.currentSrc||initialPreview?.src||fallbackPhoto.thumb}]:[]);
+    let items=gallery?.length?gallery:(fallbackPhoto?[{part:initialPart,photo:fallbackPhoto,previewSrc:initialPreview?.currentSrc||initialPreview?.src||fallbackPhoto.thumb}]:[]);
     if(!items.length)return;
     let index=Math.max(0,items.findIndex(item=>item.part.id===initialPart.id)), full=null;
     const dialog=node('dialog','','real-photo-dialog'), title=node('h2',partName(initialPart));
@@ -238,22 +253,31 @@ function setupRealCatalog(){
     };
     const toggleZoom=()=>setZoomed(frame.dataset.zoomed!=='true');
     zoomBtn.addEventListener('click',toggleZoom);
-    frame.addEventListener('click',toggleZoom);
-    frame.addEventListener('pointermove',e=>{
-      if(frame.dataset.zoomed!=='true')return;
+    let suppressClick;
+    frame.addEventListener('click',()=>{if(suppressClick)suppressClick=false;else toggleZoom();});
+    const panTo=e=>{
       const r=frame.getBoundingClientRect();
-      if(!r.width||!r.height)return;
+      if(!r.width)return;
       frame.style.setProperty('--zoom-x',Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)).toFixed(1)+'%');
       frame.style.setProperty('--zoom-y',Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100)).toFixed(1)+'%');
+    };
+    let gesture;
+    frame.addEventListener('pointerdown',e=>{gesture={id:e.pointerId,x:e.clientX,y:e.clientY,zoomed:frame.dataset.zoomed==='true',moved:false};});
+    frame.addEventListener('pointermove',e=>{
+      if(!gesture||gesture.id!==e.pointerId){if(frame.dataset.zoomed==='true')panTo(e);return;}
+      if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>8)gesture.moved=true;
+      if(frame.dataset.zoomed==='true')panTo(e);
     });
-    // Deslizar en táctil cambia de foto (sin zoom activo).
-    let touchX=null;
-    frame.addEventListener('touchstart',e=>{touchX=e.changedTouches[0]?.clientX??null;},{passive:true});
-    frame.addEventListener('touchend',e=>{
-      if(touchX===null||items.length<2||frame.dataset.zoomed==='true')return;
-      const dx=(e.changedTouches[0]?.clientX??touchX)-touchX;touchX=null;
-      if(Math.abs(dx)>48)showSlide(index+(dx<0?1:-1));
-    },{passive:true});
+    const endGesture=e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,{zoomed:wasZoomed,moved}=gesture;
+      gesture=null;
+      if(e.type==='pointercancel')return;
+      if(wasZoomed){if(moved)suppressClick=true;return;}
+      if(items.length>1&&Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5){suppressClick=true;showSlide(index+(dx<0?1:-1));}
+    };
+    frame.addEventListener('pointerup',endGesture);
+    frame.addEventListener('pointercancel',endGesture);
     const nav=items.length>1?node('div','','real-photo-nav'):null;
     const counter=nav?node('span','','real-photo-counter'):null;
     if(nav)nav.append(mkBtn('‹ Anterior','button muted','Foto anterior',()=>showSlide(index-1)),counter,mkBtn('Siguiente ›','button muted','Foto siguiente',()=>showSlide(index+1)));
@@ -267,7 +291,7 @@ function setupRealCatalog(){
         const btn=node('button','','real-photo-thumb');btn.type='button';
         btn.setAttribute('aria-label','Foto '+(i+1)+' de '+items.length+': '+partName(item.part)+' ('+item.photo.source+')');
         const img=node('img');img.src=item.photo.thumb;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-        img.addEventListener('error',()=>btn.remove(),{once:true});
+        img.addEventListener('error',()=>{if(item.photo.src&&img.src!==item.photo.src)img.src=item.photo.src;else dropItem(item);});
         btn.append(img);
         btn.addEventListener('click',()=>showSlide(i));
         thumbBtns.push(btn);thumbs.append(btn);
@@ -275,6 +299,24 @@ function setupRealCatalog(){
     }
     const foot=node('div','','real-photo-foot'), meta=node('small'), links=node('div','','real-photo-links');
     foot.append(meta,links);
+    function dropItem(item){
+      const at=items.indexOf(item);if(at<0)return;
+      markPhotoFailed(item.part,item.photo);
+      items=items.filter(x=>x!==item);
+      thumbBtns[at]?.remove();thumbBtns.splice(at,1);
+      if(nav)nav.hidden=items.length<2;
+      if(thumbs)thumbs.hidden=nav?.hidden;
+      if(!items.length){dialog.close();return;}
+      if(at===index)showSlide(Math.min(index,items.length-1));
+      else{
+        if(at<index)index--;
+        if(counter)counter.textContent=(index+1)+' / '+items.length;
+        thumbBtns.forEach((btn,i)=>{
+          if(i===index)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
+          btn.setAttribute('aria-label','Foto '+(i+1)+' de '+items.length+': '+items[i].photo.source);
+        });
+      }
+    }
     function showSlide(target,loadNow=true){
       if(full&&!full.complete)full.src='';
       full=null;index=(target+items.length)%items.length;
@@ -284,6 +326,7 @@ function setupRealCatalog(){
       small.className='';small.removeAttribute('srcset');small.removeAttribute('sizes');
       small.src=previewSrc||photo.thumb;
       small.alt='Foto de '+partName(part)+' ('+photo.source+')';small.loading='eager';small.referrerPolicy='no-referrer';
+      small.addEventListener('error',()=>{if(!(full?.complete&&full.naturalWidth>0)&&items[index]?.photo===photo)dropItem(items[index]);},{once:true});
       frame.replaceChildren(small);status.hidden=true;status.textContent='';
       if(photo.src&&photo.src!==small.src){
         full=node('img');full.alt='Foto de '+partName(part)+' ('+photo.source+')';
@@ -551,7 +594,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.34').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.35').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -561,7 +604,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.34')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.35')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});

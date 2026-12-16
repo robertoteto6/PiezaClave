@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v3.35 - 16 de diciembre de 2026
+
+- Swipe táctil del visor de fotos fiable: gestos con pointer events y `touch-action:pan-y`, dominancia horizontal para cambiar de foto y supresión del click sintético posterior, que ya no deja la foto nueva ampliada 2×. Con zoom activo, arrastrar explora la ampliada sin desactivarla al soltar.
+- Fallback de foto: si la foto principal (Icecat) falla al cargar, la tarjeta cae a la siguiente foto válida (tienda) en vez de perder la galería; las fotos que dan error salen del contador y de la navegación del visor, y si la visible falla se pasa a la siguiente válida.
+- Actualización de versión de recursos (`?v=3.35`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.34 - 16 de diciembre de 2026
 
 - Arreglos de la galería de fotos: tres comillas sueltas invalidaban reglas CSS (la pastilla «N fotos» de la tarjeta y el margen de `.part-figure` en la ficha); retiradas, con `white-space:nowrap` en la pastilla y un test que rechaza selectores con comilla inicial en `style.css` y `static.css`.

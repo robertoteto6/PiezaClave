@@ -305,6 +305,72 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
   assert.equal(quickThumb.getAttribute('aria-hidden'), 'true');
 });
 
+test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida fuera del contador', async (t) => {
+  const dom = init(t);
+  const DialogProto = dom.window.HTMLDialogElement.prototype;
+  DialogProto.showModal ??= function () { this.setAttribute('open', ''); };
+  DialogProto.close ??= function () {
+    this.removeAttribute('open');
+    this.dispatchEvent(new dom.window.Event('close'));
+  };
+  await import('../public/app.js?photo-swipe-fallback');
+  const category = document.querySelector('#real-category');
+  category.value = 'gpu';
+  category.dispatchEvent(new dom.window.Event('change', {bubbles: true}));
+  const cards = [...document.querySelectorAll('#real-parts .real-card')].filter((c) => c.querySelector('img.real-card-photo'));
+  assert.ok(cards.length >= 3, 'varias gráficas con foto');
+  for (const card of cards.slice(0, 3)) card.querySelector('img.real-card-photo').dispatchEvent(new dom.window.Event('load'));
+  cards[0].querySelector('button.real-photo-zoom').click();
+  const dialog = document.querySelector('.real-photo-dialog');
+  const frame = dialog.querySelector('.real-photo-frame');
+  const counter = () => dialog.querySelector('.real-photo-counter')?.textContent;
+  assert.equal(counter(), '1 / 3');
+  const pointer = (type, x, y) => {
+    const e = new dom.window.Event(type, {bubbles: true});
+    Object.assign(e, {pointerId: 1, clientX: x, clientY: y});
+    frame.dispatchEvent(e);
+  };
+
+  // Deslizar en horizontal cambia de foto y el click sintético posterior
+  // no deja la foto nueva ampliada.
+  pointer('pointerdown', 300, 200);
+  pointer('pointermove', 220, 205);
+  pointer('pointerup', 200, 206);
+  assert.equal(counter(), '2 / 3', 'swipe avanza');
+  frame.dispatchEvent(new dom.window.Event('click', {bubbles: true}));
+  assert.notEqual(frame.dataset.zoomed, 'true', 'click tras swipe no amplía');
+
+  // Gesto vertical dominante no cambia de foto.
+  pointer('pointerdown', 300, 100);
+  pointer('pointerup', 270, 260);
+  assert.equal(counter(), '2 / 3', 'gesto vertical no navega');
+
+  // pointercancel no navega ni deja gesto colgado.
+  pointer('pointerdown', 300, 200);
+  pointer('pointercancel', 180, 200);
+  assert.equal(counter(), '2 / 3', 'cancel no navega');
+
+  // Con zoom, arrastrar explora y al soltar el click no quita el zoom.
+  dialog.querySelector('.real-photo-zoom-toggle').click();
+  assert.equal(frame.dataset.zoomed, 'true');
+  frame.getBoundingClientRect = () => ({left: 0, top: 0, width: 400, height: 300});
+  pointer('pointerdown', 100, 100);
+  pointer('pointermove', 300, 200);
+  assert.equal(frame.style.getPropertyValue('--zoom-x'), '75.0%', 'arrastre desplaza el origen del zoom');
+  pointer('pointerup', 300, 200);
+  frame.dispatchEvent(new dom.window.Event('click', {bubbles: true}));
+  assert.equal(frame.dataset.zoomed, 'true', 'explorar no desactiva el zoom');
+  assert.equal(counter(), '2 / 3', 'con zoom no cambia de foto');
+
+  // La foto visible falla: sale del contador y se cae a la siguiente válida.
+  const broken = frame.querySelector('img');
+  broken.dispatchEvent(new dom.window.Event('error'));
+  assert.equal(counter(), '2 / 2', 'contador solo con fotos válidas');
+  assert.ok(frame.querySelector('img'), 'siguiente foto visible');
+  assert.notEqual(frame.querySelector('img').src, broken.src, 'no es la foto rota');
+  dialog.close();
+});
+
 test('la exportación sin conexión no enlaza imágenes remotas', async () => {
   const {execFileSync} = await import('node:child_process');
   execFileSync(process.execPath, ['scripts/build.mjs'], {cwd: new URL('../', import.meta.url)});
