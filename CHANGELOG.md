@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v3.40 - 17 de diciembre de 2026
+
+- Generador de PC por juego y FPS rediseñado en ambos modos (gráficas y procesadores): buscador de juegos, filtros rápidos (resolución, Ray Tracing y campañas recientes 2025–2026), gráfica comparativa visible de inicio con doble barra (FPS medios + percentil / 1% low), línea de objetivo de FPS, resaltado de tu GPU/CPU actual y selección directa al pulsar cada barra.
+- Propuesta de montaje con selector «Montaje nuevo» frente a «Adaptar mi PC», que conserva tus piezas compatibles y ajusta solo lo necesario (GPU/fuente o CPU/plataforma) con comprobación de compatibilidad y deshacer.
+- Vista del generador extraída a `public/gaming-view.js` bajo demanda (~24 KB menos en el grafo JS inicial) y actualización de versión de recursos (`?v=3.40`) para invalidar la caché inmutable.
+
 ## v3.39 - 16 de diciembre de 2026
 
 - Terminología de la interfaz: «zócalo» pasa a «socket» (etiquetas de filtro y ficha, mensajes de compatibilidad y páginas estáticas) y la categoría «Disipador» pasa a «Refrigeración» en configurador, mensajes, fichas, guías y páginas de categoría. Sin cambios de URL: la categoría sigue en `/disipadores/` y la guía en su slug actual; el disipador de los SSD y de los módulos de memoria conserva su nombre.

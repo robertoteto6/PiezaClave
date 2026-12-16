@@ -6625,6 +6625,41 @@ test('presupuesto personal filtra montajes y conserva los precios verificados po
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 
+test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y adaptar montaje',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  const panel=page.locator('#gaming');
+  await panel.locator(':scope > summary').click();
+  await expect(page.locator('#game-bars .game-bar-row').first()).toBeVisible();
+  await expect(page.locator('#game-bars .game-target-line').first()).toBeVisible();
+
+  await page.fill('#game-search','cyberpunk');
+  await expect(page.locator('#game-filter-count')).toContainText('2 de 59');
+  await page.locator('[data-game-rt="on"]').click();
+  await expect(page.locator('#game-filter-count')).toContainText('1 de 59');
+  await page.locator('#game-filters-clear').click();
+  await expect(page.locator('#game-filter-count')).toHaveText('');
+
+  await page.locator('#game-recent').click();
+  await expect(page.locator('#game-bars .game-current')).toContainText('Tu GPU');
+  await page.locator('#game-bars .game-bar-row[data-gpu="RTX 5070 Ti"]').click();
+  await expect(page.locator('#game-gpu')).toHaveValue('RTX 5070 Ti');
+
+  const cpuBefore=await page.locator('#real-slot-cpu .real-slot-model').textContent();
+  await page.locator('#game-build-adapt').click();
+  await expect(page.locator('#game-apply')).toContainText('Aplicar cambio (1 pieza)');
+  await page.locator('#game-apply').click();
+  await expect(page.locator('#real-slot-cpu .real-slot-model')).toHaveText(cpuBefore);
+  await expect(page.locator('#real-slot-gpu .real-slot-model')).toContainText('5070 Ti');
+  await page.locator('#game-undo').click();
+  await expect(page.locator('#real-slot-gpu .real-slot-model')).toContainText('5070');
+
+  await page.locator('#cpu-mode').click();
+  await expect(page.locator('#game-bars .game-bar-row[data-cpu]').first()).toBeVisible();
+  await page.locator('#game-bars .game-bar-row[data-cpu="ryzen-5800x3d"]').click();
+  await expect(page.locator('#game-apply')).toContainText('Aplicar cambios (3 piezas)');
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});
+
 test('familias de gráficas por marca y preferencia de vista',async ({page})=>{
   await page.goto(url);
   await page.locator('#real-search').fill('RTX 5070');

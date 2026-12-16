@@ -75,19 +75,19 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.39">
+  <link rel="stylesheet" href="/style.css?v=3.40">
   <!-- Precarga del grafo estático inicial de app.js: sus imports directos y el
        módulo de datos de segundo nivel. El catálogo pesado y los benchmarks
        siguen cargándose de forma diferida; la lista la contrasta
        test/performance.test.js contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-catalog-core.js?v=3.39" fetchpriority="high">
-  <link rel="modulepreload" href="/builder-common.js?v=3.39">
-  <link rel="modulepreload" href="/change-trial.js?v=3.39">
-  <link rel="modulepreload" href="/personal-budget.js?v=3.39">
-  <link rel="modulepreload" href="/budget-view.js?v=3.39">
-  <link rel="modulepreload" href="/price-view.js?v=3.39">
-  <link rel="modulepreload" href="/analytics.js?v=3.39">
-  <script type="module" src="/app.js?v=3.39"></script>
+  <link rel="modulepreload" href="/real-catalog-core.js?v=3.40" fetchpriority="high">
+  <link rel="modulepreload" href="/builder-common.js?v=3.40">
+  <link rel="modulepreload" href="/change-trial.js?v=3.40">
+  <link rel="modulepreload" href="/personal-budget.js?v=3.40">
+  <link rel="modulepreload" href="/budget-view.js?v=3.40">
+  <link rel="modulepreload" href="/price-view.js?v=3.40">
+  <link rel="modulepreload" href="/analytics.js?v=3.40">
+  <script type="module" src="/app.js?v=3.40"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -182,35 +182,57 @@
                 </div>
               </div>
               <div id="gpu-controls">
+                <div class="game-finder" role="search" aria-label="Filtrar pruebas de juego">
+                  <label class="game-search-field">Buscar juego<input id="game-search" type="search" placeholder="Cyberpunk, Fortnite, Valorant, Alan Wake…" autocomplete="off"></label>
+                  <div class="game-filter-chips">
+                    <div class="game-chip-group" role="group" aria-label="Filtrar por resolución">
+                      <button type="button" class="game-chip" data-game-res="" aria-pressed="true">Todas</button>
+                      <button type="button" class="game-chip" data-game-res="1080p" aria-pressed="false">1080p</button>
+                      <button type="button" class="game-chip" data-game-res="1440p" aria-pressed="false">1440p</button>
+                      <button type="button" class="game-chip" data-game-res="UWQHD" aria-pressed="false">UWQHD</button>
+                      <button type="button" class="game-chip" data-game-res="4K" aria-pressed="false">4K</button>
+                    </div>
+                    <div class="game-chip-group" role="group" aria-label="Filtrar por Ray Tracing">
+                      <button type="button" class="game-chip" data-game-rt="all" aria-pressed="true">Con o sin RT</button>
+                      <button type="button" class="game-chip" data-game-rt="off" aria-pressed="false">Sin RT</button>
+                      <button type="button" class="game-chip" data-game-rt="on" aria-pressed="false">Con RT</button>
+                    </div>
+                    <button type="button" class="game-chip" id="game-recent" aria-pressed="false">Recientes (2025–2026)</button>
+                    <button type="button" class="game-chip game-chip-clear" id="game-filters-clear" hidden>Limpiar filtros</button>
+                    <span id="game-filter-count" class="game-filter-count" role="status"></span>
+                  </div>
+                </div>
                 <div class="game-fields">
                   <label>Juego<select id="game-title"></select></label>
                   <label>Resolución y calidad<select id="game-profile"></select></label>
                   <label>Objetivo de FPS<select id="game-target"><option value="max">Máximo</option><option>60</option><option>90</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option><option>500</option></select></label>
                   <label>Priorizar<select id="game-metric"><option value="average">FPS medios</option><option value="low">Percentil 1</option></select></label>
                 </div>
-                <details id="game-more">
-                  <summary>Añadir hasta dos juegos</summary>
-                  <p>Solo se ofrecen pruebas de la misma campaña, CPU y resolución. Al cambiar de perfil se quitan las selecciones que ya no coincidan.</p>
-                  <div class="game-extras">
-                    <label>Segundo juego<select id="game-extra-1"></select></label>
-                    <label>Tercer juego<select id="game-extra-2"></select></label>
-                  </div>
-                </details>
-                <details id="game-budget">
-                  <summary>Filtrar por presupuesto</summary>
-                  <p>Introduce el coste total de cada PC que quieras comparar, con las ocho piezas y el envío. Son importes personales, sin verificar. Se borran al recargar la página.</p>
-                  <div class="game-extras">
-                    <label>Presupuesto máximo en euros<input id="game-limit" inputmode="decimal" placeholder="Sin límite" maxlength="10"></label>
-                    <button type="button" class="button muted" id="game-clear">Borrar importes y límite</button>
-                  </div>
-                  <p id="game-cost-guide"></p>
-                  <div id="game-costs" class="game-extras"></div>
-                </details>
-                <p id="game-budget-status" role="status"></p>
                 <div class="game-gpu-row">
                   <label>Gráfica para el montaje<select id="game-gpu" aria-describedby="game-gpu-hint"></select></label>
                   <p id="game-gpu-hint" role="status"></p>
                 </div>
+                <div class="game-tools-bar">
+                  <details id="game-more">
+                    <summary>Añadir hasta dos juegos</summary>
+                    <p>Solo se ofrecen pruebas de la misma campaña, CPU y resolución. Al cambiar de perfil se quitan las selecciones que ya no coincidan.</p>
+                    <div class="game-extras">
+                      <label>Segundo juego<select id="game-extra-1"></select></label>
+                      <label>Tercer juego<select id="game-extra-2"></select></label>
+                    </div>
+                  </details>
+                  <details id="game-budget">
+                    <summary>Filtrar por presupuesto</summary>
+                    <p>Introduce el coste total de cada PC que quieras comparar, con las ocho piezas y el envío. Son importes personales, sin verificar. Se borran al recargar la página.</p>
+                    <div class="game-extras">
+                      <label>Presupuesto máximo en euros<input id="game-limit" inputmode="decimal" placeholder="Sin límite" maxlength="10"></label>
+                      <button type="button" class="button muted" id="game-clear">Borrar importes y límite</button>
+                    </div>
+                    <p id="game-cost-guide"></p>
+                    <div id="game-costs" class="game-extras"></div>
+                  </details>
+                </div>
+                <p id="game-budget-status" role="status"></p>
               </div>
               <div class="game-results">
                 <div>
@@ -224,15 +246,28 @@
                   </details>
                 </div>
                 <div>
-                  <h3>Propuesta de montaje</h3>
+                  <div class="game-proposal-head">
+                    <h3>Propuesta de montaje</h3>
+                    <div class="game-proposal-mode" role="group" aria-label="Tipo de propuesta de montaje">
+                      <button type="button" class="game-chip" id="game-build-new" aria-pressed="true">Montaje nuevo</button>
+                      <button type="button" class="game-chip" id="game-build-adapt" aria-pressed="false">Adaptar mi PC</button>
+                    </div>
+                  </div>
+                  <p id="game-build-summary" class="game-build-summary"></p>
                   <dl id="game-parts"></dl>
                   <p id="game-notes"></p>
-                  <button type="button" class="button" id="game-apply">Aplicar las 8 piezas</button>
-                  <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
+                  <div class="game-apply-actions">
+                    <button type="button" class="button" id="game-apply">Aplicar las 8 piezas</button>
+                    <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
+                  </div>
                   <p id="game-status" role="status"></p>
                 </div>
               </div>
-              <details id="game-comparison"><summary>Comparar FPS de las gráficas</summary><div id="game-chart"></div></details>
+              <section id="game-bars-section" class="game-bars-section" aria-label="Comparativa visual de FPS">
+                <div id="game-bars-head" class="game-bars-head"></div>
+                <div id="game-bars" class="game-bars"></div>
+              </section>
+              <details id="game-comparison"><summary>Comparar dos gráficas y descargar CSV</summary><div id="game-chart"></div></details>
             </details>
             <div class="real-builder-parts-head">
               <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
@@ -910,7 +945,7 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Refrigeración</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.39 · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.40 · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
     <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>

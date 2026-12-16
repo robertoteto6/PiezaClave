@@ -60,6 +60,10 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+/gaming-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /gaming.js*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

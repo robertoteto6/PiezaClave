@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey} from '../public/gaming.js';
-import {realProducts,realChecks,realPresets} from '../public/real-catalog.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
+import {realProducts,realById,realChecks,realPresets} from '../public/real-catalog.js';
 
 test('cada prueba de juego enlaza su fuente y genera ocho referencias seleccionables',()=>{
   let total=0;
@@ -144,4 +144,76 @@ test('la descarga conserva las mediciones y la fuente de cada perfil',()=>{
   assert.equal(csv.trim().split('\r\n').length,options.length+1);
   assert.ok(csv.includes(games[0].url));
   assert.ok(csv.includes('"94.9","Percentil","71.6"'));
+});
+
+test('filterGames busca por texto y combina resolución, Ray Tracing y campañas recientes',()=>{
+  assert.equal(filterGames().length,games.length);
+  assert.equal(profileHasRayTracing('RT Ultra · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'),true);
+  assert.equal(profileHasRayTracing('Ultra · RT máximo sin RTXDI · DLSS/FSR Calidad'),true);
+  assert.equal(profileHasRayTracing('Muy alto · sin RT · Nativo'),false);
+  assert.equal(profileHasRayTracing('Ultra · Nativo'),false);
+
+  const ragnarok=filterGames({query:'ragnarok'});
+  assert.equal(ragnarok.length,1);
+  assert.equal(ragnarok[0].game.name,'God of War: Ragnarök');
+
+  const uhdRt=filterGames({resolution:'4K',rayTracing:'on'});
+  assert.ok(uhdRt.length>0);
+  for(const {game,profiles} of uhdRt){
+    for(const pos of profiles){
+      assert.equal(game.profiles[pos][0],'4K');
+      assert.equal(profileHasRayTracing(game.profiles[pos][1]),true);
+    }
+  }
+
+  const recent=filterGames({recentOnly:true});
+  assert.ok(recent.length<games.length);
+  const recentNames=recent.map(item=>item.game.name);
+  assert.equal(new Set(recentNames).size,recentNames.length,'sin duplicados de campañas antiguas en recientes');
+  const hogwarts=recent.find(item=>item.game.name==='Hogwarts Legacy');
+  assert.equal(hogwarts.game.date,'2026');
+  assert.deepEqual(filterGames({query:'juego-inexistente-xyz'}),[]);
+});
+
+test('gpuModelForPart identifica el modelo de prueba respetando VRAM y excluyendo browseOnly',()=>{
+  assert.equal(gpuModelForPart('asus-5070-dual-oc'),'RTX 5070');
+  assert.equal(gpuModelForPart('msi-5060ti-ventus-oc-plus'),'RTX 5060 Ti 16 GB');
+  assert.equal(gpuModelForPart('msi-5060ti-ventus-oc-plus-8g'),'RTX 5060 Ti 8 GB');
+  assert.equal(gpuModelForPart('asrock-a770-phantom-gaming-oc'),null,'A770 de 8 GB no se equipara con A770 de 16 GB');
+  assert.equal(gpuModelForPart('ryzen-7600'),null);
+  assert.equal(gpuModelForPart('inexistente'),null);
+});
+
+test('adaptGpuBuild conserva las piezas del usuario y ajusta la fuente solo si hace falta',()=>{
+  const sff=adaptGpuBuild(realPresets.sff,'RTX 5070 Ti',{testCpu:'ryzen-9800x3d'});
+  assert.equal(sff.compatible,true);
+  assert.deepEqual(sff.changed,['gpu']);
+  assert.equal(sff.build.psu,realPresets.sff.psu);
+  assert.equal(sff.build.case,realPresets.sff.case);
+  assert.equal(sff.sameCpuAsTest,false);
+
+  const highPower=adaptGpuBuild(realPresets.am5,'RTX 5090',{testCpu:'ryzen-9800x3d'});
+  assert.equal(highPower.compatible,true);
+  assert.deepEqual(highPower.changed,['gpu','psu']);
+  assert.equal(highPower.build.cpu,realPresets.am5.cpu);
+  assert.equal(highPower.build.board,realPresets.am5.board);
+  assert.ok(realById.get(highPower.build.psu).spec.watts>=1000);
+  assert.deepEqual(realChecks(highPower.build).issues,[]);
+});
+
+test('adaptCpuBuild conserva GPU y periféricos y solo cambia plataforma si cambia el socket',()=>{
+  const sameSocket=adaptCpuBuild(realPresets.am5,'ryzen-9800x3d',{testGpuModel:'RTX 5070'});
+  assert.equal(sameSocket.compatible,true);
+  assert.equal(sameSocket.platformChange,false);
+  assert.deepEqual(sameSocket.changed,['cpu']);
+  assert.equal(sameSocket.sameGpuAsTest,true);
+
+  const crossSocket=adaptCpuBuild(realPresets.am5,'ryzen-5800x3d',{testGpuModel:'RTX 5090'});
+  assert.equal(crossSocket.compatible,true);
+  assert.equal(crossSocket.platformChange,true);
+  assert.deepEqual(crossSocket.changed,['cpu','board','ram']);
+  assert.equal(crossSocket.build.gpu,realPresets.am5.gpu);
+  assert.equal(crossSocket.build.case,realPresets.am5.case);
+  assert.equal(crossSocket.sameGpuAsTest,false);
+  assert.deepEqual(realChecks(crossSocket.build).issues,[]);
 });

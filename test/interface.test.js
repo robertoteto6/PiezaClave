@@ -334,3 +334,64 @@ test('navegar a #gaming dentro de la página abre el panel y conserva el modo',a
   assert.equal(panel.open,true,'el enlace de la portada lo reabre');
   assert.equal(q('#cpu-controls').hidden,false,'conserva el modo elegido por el usuario');
 });
+
+test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y adaptar montaje en GPU y CPU',async t=>{
+  const dom=init(t,'https://configurador.test/#gaming');
+  await import('../public/app.js?benchmarks-mejoras');
+  const q=s=>document.querySelector(s);
+  const qa=s=>[...document.querySelectorAll(s)];
+  await waitFor(()=>qa('#game-bars .game-bar-row').length>10);
+
+  // Gráfica visible desde el inicio con línea de objetivo y doble métrica.
+  assert.equal(q('#game-bars-section').hidden,false,'gráfica visible de inicio');
+  assert.ok(q('#game-bars .game-target-line'),'marca vertical del objetivo de FPS');
+  assert.ok(q('#game-bars .game-bar-avg')&&q('#game-bars .game-bar-low'),'doble barra media y baja');
+
+  // Buscador y chips de filtro.
+  const search=q('#game-search');
+  search.value='cyberpunk';
+  search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+  assert.equal(q('#game-title').options.length,2,'filtra por nombre de juego');
+  assert.equal(q('#game-filters-clear').hidden,false);
+  q('[data-game-res="4K"]').click();
+  assert.ok([...q('#game-profile').options].every(opt=>opt.dataset.resolution==='4K'),'solo perfiles 4K');
+  q('#game-filters-clear').click();
+  assert.equal(q('#game-title').options.length,59,'restaura las 59 pruebas');
+
+  // Resalta la GPU actual del usuario (RTX 5070 en el preset AM5) en una campaña que la incluye.
+  q('#game-recent').click();
+  const currentBar=q('#game-bars .game-current');
+  assert.ok(currentBar,'destaca la GPU actual en la gráfica');
+  assert.match(currentBar.textContent,/Tu GPU/);
+
+  // Pulsar una barra la selecciona y «Adaptar mi PC» cambia solo las piezas necesarias.
+  const targetBar=qa('#game-bars .game-bar-row').find(btn=>btn.dataset.gpu==='RTX 5070 Ti');
+  assert.ok(targetBar,'existe barra para RTX 5070 Ti');
+  targetBar.click();
+  assert.equal(q('#game-gpu').value,'RTX 5070 Ti');
+  q('#game-build-adapt').click();
+  assert.equal(q('#game-build-adapt').getAttribute('aria-pressed'),'true');
+  assert.match(q('#game-build-summary').textContent,/Conserva 7 de tus piezas y cambia solo GPU/);
+  assert.equal(q('#game-apply').textContent,'Aplicar cambio (1 pieza)');
+  const cpuBefore=q('#real-slot-cpu').textContent;
+  q('#game-apply').click();
+  assert.equal(q('#real-slot-cpu').textContent,cpuBefore,'conserva la CPU del usuario al adaptar GPU');
+  assert.match(q('#real-slot-gpu').textContent,/5070 Ti/);
+  q('#game-undo').click();
+  assert.match(q('#real-slot-gpu').textContent,/5070/);
+
+  // Modo CPU: gráfica dual interactiva y adaptación de plataforma.
+  q('#cpu-mode').click();
+  await waitFor(()=>qa('#game-bars .game-bar-row[data-cpu]').length===4);
+  const cpuBar=q('#game-bars .game-bar-row[data-cpu="ryzen-5800x3d"]');
+  assert.ok(cpuBar,'barra interactiva de CPU');
+  cpuBar.click();
+  assert.match(q('#game-build-summary').textContent,/CPU, Placa, RAM/);
+  assert.equal(q('#game-apply').textContent,'Aplicar cambios (3 piezas)');
+  const gpuBefore=q('#real-slot-gpu').textContent;
+  q('#game-apply').click();
+  assert.equal(q('#real-slot-gpu').textContent,gpuBefore,'conserva la GPU del usuario al adaptar CPU');
+  assert.match(q('#real-slot-cpu').textContent,/5800X3D/);
+  q('#game-undo').click();
+  assert.equal(q('#real-slot-cpu').textContent,cpuBefore,'recupera el montaje anterior');
+});

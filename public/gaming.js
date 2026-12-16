@@ -1,10 +1,10 @@
 // La fachada completa a propósito: los montajes de prueba usan piezas de todos
 // los bloques diferidos. No cambiar a real-catalog-core sin cargar antes cada
 // bloque que usen platforms/makeBuild.
-import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.39';
+import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.40';
 
-import {games} from './gaming-data.js?v=3.39';
-import {campaigns} from './gaming-campaigns.js?v=3.39';
+import {games} from './gaming-data.js?v=3.40';
+import {campaigns} from './gaming-campaigns.js?v=3.40';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 
@@ -66,6 +66,203 @@ export function makeBuild(cpu,model){
 }
 
 export const labs={cb:{name:'ComputerBase'},kg:{name:'KitGuru'},ts:{name:'TechSpot'}};
+
+const normalizeText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const parseGpuChip=text=>{
+  const match=/\b(RTX|GTX|RX|Arc)\s*([AB]?\d{3,4})(?:\s*(XTX|XT|GRE|Ti\s*SUPER|Ti|SUPER))?\b/i.exec(String(text??''));
+  if(!match)return null;
+  const series=match[1].toUpperCase()==='ARC'?'Arc':match[1].toUpperCase();
+  const suffix=(match[3]??'').trim().replace(/\s+/g,' ').toUpperCase().replace(/^TI\b/,'Ti').replace(/\bSUPER\b/,'Super');
+  return [series,match[2].toUpperCase(),suffix].filter(Boolean).join(' ');
+};
+const parseGpuVram=text=>{
+  const match=/\b(\d{1,2})\s*(?:GB|G)\b/i.exec(String(text??''));
+  return match?Number(match[1]):null;
+};
+const cardsByChip=new Map();
+for(const [model,id] of Object.entries(cards)){
+  const chip=parseGpuChip(model);
+  if(!chip)continue;
+  const refPart=parts.get(id);
+  const vram=parseGpuVram(model);
+  const refVram=vram??parseGpuVram(refPart?.summary)??parseGpuVram(refPart?.model);
+  const list=cardsByChip.get(chip)??[];
+  list.push({model,id,vram,refVram});
+  cardsByChip.set(chip,list);
+}
+const cardModelById=new Map(Object.entries(cards).map(([model,id])=>[id,model]));
+
+// Devuelve la clave de GPU de benchmark correspondiente a una ficha del catálogo
+// solo si chip y VRAM coinciden sin ambigüedad con la referencia de la prueba.
+export function gpuModelForPart(partOrId){
+  const part=typeof partOrId==='string'?parts.get(partOrId):partOrId;
+  if(!part||part.type!=='gpu'||part.browseOnly)return null;
+  if(cardModelById.has(part.id))return cardModelById.get(part.id);
+  const chip=parseGpuChip(part.model);
+  if(!chip)return null;
+  const matches=cardsByChip.get(chip);
+  if(!matches?.length)return null;
+  const vram=parseGpuVram(part.summary)??parseGpuVram(part.model);
+  const vramSensitive=matches.some(item=>item.vram!==null);
+  if(vramSensitive){
+    if(vram===null)return null;
+    return matches.find(item=>item.vram===vram)?.model??null;
+  }
+  if(matches.length!==1)return null;
+  const [match]=matches;
+  if(vram!==null&&match.refVram!==null&&vram!==match.refVram)return null;
+  return match.model;
+}
+
+export function profileHasRayTracing(quality){
+  return Boolean(quality&&/\bRT\b/i.test(quality)&&!/\bsin\s+RT\b/i.test(quality));
+}
+
+export function gameYear(game){
+  const match=/(\d{4})/.exec(String(game?.date??''));
+  return match?Number(match[1]):0;
+}
+
+export function filterGames({query='',resolution='',rayTracing='all',recentOnly=false}={}){
+  const needle=normalizeText(query);
+  const latestByName=new Map();
+  if(recentOnly){
+    for(const game of games){
+      const key=normalizeText(game.name);
+      const year=gameYear(game);
+      if(year>(latestByName.get(key)??0))latestByName.set(key,year);
+    }
+  }
+  const results=[];
+  for(const [index,game] of games.entries()){
+    if(recentOnly){
+      const year=gameYear(game);
+      if(year<2025||year!==latestByName.get(normalizeText(game.name)))continue;
+    }
+    if(needle){
+      const labName=labs[game.lab]?.name??'';
+      if(!normalizeText(game.name+' '+labName+' '+game.date).includes(needle))continue;
+    }
+    const profiles=[];
+    for(const [position,[res,quality]] of game.profiles.entries()){
+      if(resolution&&res!==resolution)continue;
+      if(rayTracing==='on'&&!profileHasRayTracing(quality))continue;
+      if(rayTracing==='off'&&profileHasRayTracing(quality))continue;
+      profiles.push(position);
+    }
+    if(profiles.length)results.push({index,game,profiles});
+  }
+  return results;
+}
+
+const isPsuIssue=issue=>/fuente|vatios|\bW\b|conector|PCIe|16 pines|8 pines|ATX|SFX/i.test(issue);
+const isCoolerIssue=issue=>/disipador|refrigeraci[oó]n|socket|altura m[aá]xima/i.test(issue);
+
+// Adapta el montaje actual del usuario para la GPU del benchmark conservando el
+// máximo de piezas compatibles y ajustando la fuente solo si la actual no cubre
+// la potencia o conectores necesarios.
+export function adaptGpuBuild(currentBuild,model,{testCpu}={}){
+  const gpu=cards[model], spec=parts.get(gpu)?.spec;
+  if(!spec||!currentBuild||typeof currentBuild!=='object')return null;
+  const next={...currentBuild,gpu};
+  const reqWatts=spec.psuRecommended??spec.psuMin??0;
+  let check=realChecks(next);
+  const curPsu=parts.get(next.psu)?.spec;
+  const needsPsu=!curPsu||curPsu.watts<reqWatts||check.issues.some(isPsuIssue);
+  if(needsPsu){
+    const preferred=sources.map(id=>parts.get(id)).filter(Boolean);
+    const preferredIds=new Set(sources);
+    const others=realProducts
+      .filter(p=>p.type==='psu'&&!p.browseOnly&&!preferredIds.has(p.id)&&(p.spec.watts??0)>=reqWatts)
+      .sort((a,b)=>(a.spec.watts??0)-(b.spec.watts??0));
+    let best=null;
+    for(const candidatePsu of [...preferred,...others]){
+      if((candidatePsu.spec.watts??0)<reqWatts)continue;
+      const attempt={...next,psu:candidatePsu.id};
+      const attemptCheck=realChecks(attempt);
+      if(attemptCheck.issues.some(isPsuIssue))continue;
+      if(!best||attemptCheck.issues.length<best.check.issues.length||
+        (attemptCheck.issues.length===best.check.issues.length&&attemptCheck.warnings.length<best.check.warnings.length)){
+        best={psu:candidatePsu.id,check:attemptCheck};
+        if(!attemptCheck.issues.length&&!attemptCheck.warnings.length)break;
+      }
+    }
+    if(best){
+      next.psu=best.psu;
+      check=best.check;
+    }
+  }
+  const changed=Object.keys(next).filter(key=>next[key]!==currentBuild[key]);
+  return {
+    build:next,
+    changed,
+    issues:check.issues,
+    warnings:check.warnings,
+    compatible:check.issues.length===0,
+    sameCpuAsTest:testCpu?next.cpu===testCpu:null
+  };
+}
+
+// Adapta el montaje actual del usuario a la CPU elegida, conservando GPU, caja,
+// almacenamiento y fuente; cambia placa, RAM o disipador solo si el socket o la
+// memoria lo exigen.
+export function adaptCpuBuild(currentBuild,cpuId,{testGpuModel}={}){
+  const socket=cpuSocket(cpuId), platform=platforms[socket];
+  if(!socket||!platform||!currentBuild||typeof currentBuild!=='object')return null;
+  const next={...currentBuild,cpu:cpuId};
+  const caseSpec=parts.get(next.case)?.spec;
+  const curBoard=parts.get(next.board);
+  if(!curBoard||curBoard.spec.socket!==socket){
+    const defaultBoard=parts.get(platform.board);
+    const fitsCase=board=>!caseSpec?.forms?.length||caseSpec.forms.includes(board.spec.form);
+    if(defaultBoard&&fitsCase(defaultBoard)){
+      next.board=defaultBoard.id;
+    }else{
+      const curMem=parts.get(next.ram)?.spec?.memory;
+      const candidates=realProducts.filter(p=>p.type==='board'&&!p.browseOnly&&p.spec.socket===socket&&fitsCase(p));
+      const picked=candidates.find(b=>b.spec.memory===curMem)
+        ??candidates.find(b=>b.spec.memory===parts.get(platform.ram)?.spec?.memory)
+        ??candidates[0];
+      if(picked)next.board=picked.id;
+      else next.board=platform.board;
+    }
+  }
+  const nextBoardSpec=parts.get(next.board)?.spec;
+  const curRam=parts.get(next.ram);
+  if(nextBoardSpec&&(!curRam||curRam.spec.memory!==nextBoardSpec.memory)){
+    const defaultRam=parts.get(platform.ram);
+    if(defaultRam&&defaultRam.spec.memory===nextBoardSpec.memory){
+      next.ram=defaultRam.id;
+    }else{
+      next.ram=nextBoardSpec.memory==='DDR4'?'kingston-fury-32-3600':realPresets.am5.ram;
+    }
+  }
+  let check=realChecks(next);
+  if(check.issues.some(isCoolerIssue)){
+    for(const coolerId of ['noctua-nh-d15s','noctua-nh-u9s-chromax-black']){
+      if(!parts.has(coolerId))continue;
+      const attempt={...next,cooler:coolerId};
+      const attemptCheck=realChecks(attempt);
+      if(!attemptCheck.issues.some(isCoolerIssue)){
+        next.cooler=coolerId;
+        check=attemptCheck;
+        break;
+      }
+    }
+  }
+  const changed=Object.keys(next).filter(key=>next[key]!==currentBuild[key]);
+  const oldSocket=cpuSocket(currentBuild.cpu);
+  const currentGpuModel=gpuModelForPart(next.gpu);
+  return {
+    build:next,
+    changed,
+    issues:check.issues,
+    warnings:check.warnings,
+    compatible:check.issues.length===0,
+    platformChange:Boolean(oldSocket&&oldSocket!==socket),
+    sameGpuAsTest:testGpuModel?currentGpuModel===testGpuModel:null
+  };
+}
 
 // Etiqueta y descripción de la métrica de fluidez según la campaña, no el
 // medio: ComputerBase no define el percentil en sus artículos antiguos pero
