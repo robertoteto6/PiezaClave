@@ -446,3 +446,86 @@ sin ejecutar en esta auditoría:
   ChatGPT (no integrados, destinos/hashes intactos), benchmark
   físico RTX 5070/Iris Xe/M5/iPhone y revisión visual
   Gabriel/Roberto. Sin main/merge/producción/force/gastos.
+
+### Marathon continuación 16/12 05:20 CET — resaltado de selección
+
+- HEAD de partida reverificado `409fcd06` en `preview/pc-builder-3d`,
+  PR #341 borrador. Propagación preview aún pendiente: a las 05:25 CET
+  `/builder3d/viewer.js` servido seguía siendo el anterior a `409fcd06`
+  (79.798 B, SHA-256 `90e64d0c…`, sin fullscreenTarget/destroy); no se
+  declara verificado ni ese build ni este checkpoint hasta que la
+  preview sirva el SHA nuevo.
+- Defecto corregido (solo `public/builder3d/viewer.js`): el resaltado
+  de selección guardaba el emisivo original por malla, pero las mallas
+  de una pieza comparten instancia de material (caché por `makePart`
+  en components.js y GLB): la segunda malla registraba como «original»
+  el emisivo ya resaltado (`1d303d`/0,38) y al deseleccionar la última
+  restauración dejaba la pieza teñida para siempre, acumulándose al
+  seleccionar otra pieza. Los materiales en array (GLB multimaterial)
+  ni siquiera se resaltaban. Ahora una entrada por instancia de
+  material en `highlighted[]`, con deduplicación y soporte de arrays;
+  restaurar ya no depende de que el objeto seleccionado siga vivo.
+- Verificación visual local (Chromium/SwiftShader, laboratorio con
+  módulos vendor/glb-parse de la preview, GPU procedural): antes, al
+  deseleccionar quedaban 3 materiales en `1d303d/0.38`; después, todos
+  vuelven a `000000/1`. Capturas antes/después revisadas en el ciclo;
+  sin FPS físicos inventados.
+- Test nuevo en `builder3d-marathon.test.js` (fallaba antes del
+  arreglo): 37/37 con marathon+rights+touch+integration y
+  `node --check viewer.js` OK. Resto de suite no ejecutable en
+  snapshot parcial; no se declara verde.
+- Pendiente honesto: propagación preview de `409fcd06` y de este
+  checkpoint, 148 GLB PCM-016/017 sin transferir por ChatGPT (no
+  integrados, destinos/hashes/contrato intactos), benchmark físico
+  RTX 5070/Iris Xe/M5/iPhone y revisión visual Gabriel/Roberto.
+  Sin main/merge/producción/force/gastos.
+
+### Marathon continuación 16/12 09:20 CET — recuperación y push del resaltado
+
+- El ciclo 05:20 cerró por timeout sin push: su corrección de resaltado
+  (sección anterior) quedó solo en el snapshot local. HEAD remoto
+  reverificado `409fcd06` en `preview/pc-builder-3d` (PR #341 borrador)
+  antes de escribir; sin otro escritor activo.
+- Este ciclo recupera esa corrección tal cual (`viewer.js`,
+  `builder3d-marathon.test.js`, este STATUS) y la pushea como
+  checkpoint. Verificación repetida en local: `node --check viewer.js`
+  OK y 37/37 (marathon+rights+touch+integration).
+- Suite completa del visor ejecutada en copia local con
+  `vendor-three.module.min.js`/`glb-parse.js` de un snapshot anterior
+  (no forman parte de este push): 60/61, con un único fallo
+  preexistente en `builder3d-ns009.test.js` — su regex de
+  `tryLoadGlbCable16` quedó obsoleta cuando NS011 añadió
+  `rightsContext: RIGHTS_CONTEXT` a la llamada. Regex actualizada a la
+  firma vigente (copia local idéntica a HEAD antes del cambio,
+  SHA-256 `8d8ab2dd…`): suite completa 61/61 en esa copia local.
+- Pendiente honesto: propagación preview de este checkpoint (verificar
+  SHA servido tras el push; hasta entonces no declarado verificado),
+  148 GLB PCM-016/017 sin transferir por ChatGPT (no integrados),
+  benchmark físico RTX 5070/Iris Xe/M5/iPhone y revisión visual
+  Gabriel/Roberto. Sin main/merge/producción/force/gastos; solo
+  archivos del visor aislado, sin tocar compartidos con Roberto.
+
+### Marathon continuación 16/12 11:20 CET — recuperación del checkpoint 09:20
+
+- El ciclo 09:20 dejó el checkpoint verificado pero SIN pushear
+  (timeout/interrupción en el push): la corrección de resaltado de
+  selección del ciclo 05:20, la regex ns009 actualizada y este STATUS
+  quedaron solo en el snapshot local. La frase «la pushea» de la
+  sección 09:20 describe la intención de aquel ciclo, no un push
+  confirmado; HEAD remoto reverificado a las 11:22 CET sigue en
+  `409fcd06` en `preview/pc-builder-3d` (PR #341 borrador), sin otro
+  escritor activo.
+- Este ciclo (último de la maratón, hasta 16/12 12:00) recupera ese
+  checkpoint tal cual, sin trabajo nuevo F1-F8: solo
+  `public/builder3d/viewer.js`, `test/builder3d-marathon.test.js`,
+  `test/builder3d-ns009.test.js` y este STATUS.
+- Verificación repetida en local antes de pushear:
+  `node --check public/builder3d/viewer.js` OK y 37/37
+  (marathon+rights+touch+integration).
+- Pendiente honesto: propagación preview de este checkpoint
+  (verificar SHA-256 servido tras el push; hasta entonces no
+  declarado verificado), 148 GLB PCM-016/017 sin transferir por
+  ChatGPT (no integrados, contrato intacto), benchmark físico
+  RTX 5070/Iris Xe/M5/iPhone y revisión visual Gabriel/Roberto.
+  Sin main/merge/producción/force/gastos; solo archivos del visor
+  aislado, sin tocar compartidos con Roberto ni el repo de Codex.

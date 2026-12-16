@@ -91,3 +91,18 @@ test('destroy sale de pantalla completa/inmersivo y no deja el panel atrapado', 
   assert.match(viewer, /const fullscreenTarget = options\.fullscreenTarget \?\? container;/);
   assert.doesNotMatch(viewer, /const target = options\.fullscreenTarget/);
 });
+
+test('resaltado de selección restaura materiales compartidos y en array una sola vez', () => {
+  // components.js comparte instancias de material entre las mallas de una
+  // pieza (materialCache por makePart) y los GLB pueden traer material en
+  // array. Guardar el emisivo original por malla hacía que la segunda
+  // malla registrara como "original" el emisivo ya resaltado, y al
+  // deseleccionar la última restauración dejaba la pieza teñida para
+  // siempre; los materiales en array ni siquiera se resaltaban.
+  assert.match(viewer, /let highlighted = \[\];/);
+  assert.match(viewer, /for \(const \{ material, emissive, emissiveIntensity \} of highlighted\)/);
+  assert.match(viewer, /const seen = new Set\(\);\s*\n\s*selectedObj\.traverse/);
+  assert.match(viewer, /for \(const material of \[\]\.concat\(o\.material \?\? \[\]\)\)/);
+  assert.match(viewer, /if \(!material\?\.emissive \|\| seen\.has\(material\)\) continue;/);
+  assert.doesNotMatch(viewer, /oldEmissive/);
+});

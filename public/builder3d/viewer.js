@@ -751,14 +751,18 @@ export function createViewer(container, options = {}) {
 
   /* ---------- Selección ---------- */
   let helper = null;
+  // Materiales resaltados con su emisivo original, una entrada por
+  // instancia: las mallas de una pieza comparten material (caché por
+  // makePart y GLB), así que guardar el original por malla hacía que la
+  // segunda registrara el emisivo ya resaltado y al deseleccionar la
+  // pieza quedaba teñida para siempre.
+  let highlighted = [];
   function clearHighlight() {
-    if (selectedObj) selectedObj.traverse(o => {
-      if (o.material?.emissive && o.userData.oldEmissive !== undefined) {
-        o.material.emissive.setHex(o.userData.oldEmissive);
-        o.material.emissiveIntensity = o.userData.oldEmissiveIntensity ?? 1;
-        delete o.userData.oldEmissive;
-      }
-    });
+    for (const { material, emissive, emissiveIntensity } of highlighted) {
+      material.emissive.setHex(emissive);
+      material.emissiveIntensity = emissiveIntensity;
+    }
+    highlighted = [];
     if (helper) { scene.remove(helper); helper.geometry.dispose(); helper.material.dispose(); helper = null; }
   }
   function renderInfo() {
@@ -822,11 +826,15 @@ export function createViewer(container, options = {}) {
       button.setAttribute('aria-label', BUILDER3D_LABELS[key] + (model?.parts[key] ? '' : ' (sin elegir)'));
     }
     if (selectedObj) {
+      const seen = new Set();
       selectedObj.traverse(o => {
-        if (o.material?.emissive) {
-          o.userData.oldEmissive = o.material.emissive.getHex();
-          o.userData.oldEmissiveIntensity = o.material.emissiveIntensity;
-          o.material.emissive.setHex(0x1d303d); o.material.emissiveIntensity = .38;
+        // Material en array (GLB multimaterial) también se resalta.
+        for (const material of [].concat(o.material ?? [])) {
+          if (!material?.emissive || seen.has(material)) continue;
+          seen.add(material);
+          highlighted.push({ material, emissive: material.emissive.getHex(),
+            emissiveIntensity: material.emissiveIntensity ?? 1 });
+          material.emissive.setHex(0x1d303d); material.emissiveIntensity = .38;
         }
       });
       helper = new THREE.Box3Helper(partBounds(selectedObj), 0x9fc3d8);
