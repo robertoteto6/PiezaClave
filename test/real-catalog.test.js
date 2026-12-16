@@ -88,7 +88,7 @@ test('las fuentes compactas distinguen fondo, formato y el cable de 16 pines',()
   assert.equal(gpuPowerEvidence('16-pin',spec('lianli-sp750-black')),'mismatch');
   assert.equal(gpuPowerEvidence('16-pin',spec('lianli-sp850-black')),'ok');
   assert.equal(gpuPowerEvidence('3x8-pin',spec('lianli-sp850-black')),'mismatch');
-  assert.equal(gpuPowerEvidence('3x8-pin',spec('asus-rog-loki-850p')),'unknown');
+  assert.equal(gpuPowerEvidence('3x8-pin',spec('asus-rog-loki-850p')),'mismatch','Loki 850P: 2 cables PCIe documentados (adaptador 16→2×8 y 1-to-1), no 3 independientes');
   const box='coolermaster-nr200-black';
   assert.equal(realClearances({case:box,psu:'asus-rog-loki-850p'}).find(x=>x.type==='psu').marginMm,5);
   assert.equal(realClearances({case:box,psu:'lianli-sp850-black'}).find(x=>x.type==='psu').marginMm,30);
