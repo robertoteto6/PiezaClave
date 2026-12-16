@@ -97,3 +97,20 @@ test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes'
   assert.equal(pending.label,'46,00 € + envío en PCBox · Envío por confirmar');
   assert.equal(pending.slotLabel,'46,00 € + envío');
 });
+test('galería de tienda: deduplica la misma imagen entre tiendas y caduca con la oferta',async()=>{
+  const {feedPhotosFor,feedPhotoFor}=await import('../public/price-view.js');
+  const img='https://pcbox.vteximg.com.br/arquivos/ids/123/foto.jpg?v=1';
+  const rows=[
+    offer('pcbox',{merchant:'PCBox',priceCents:9000,imageUrl:img}),
+    offer('beep',{merchant:'Beep',priceCents:9100,imageUrl:'https://beepes.vteximg.com.br/arquivos/ids/123/foto.jpg?v=2'}),
+    offer('mediamarkt',{merchant:'MediaMarkt',priceCents:9200,imageUrl:'https://assets.mmsrg.com/isr/1/c1/-/ASSET_MMS_1/fee_786_587_png'}),
+    offer('otra',{merchant:'Otra',priceCents:8000,imageUrl:'https://example.com/foto.jpg'})
+  ];
+  const photos=feedPhotosFor(part,rows,now);
+  assert.deepEqual(photos.map(p=>p.merchantId),['pcbox','mediamarkt']);
+  assert.equal(feedPhotoFor(part,rows,now).merchantId,'pcbox');
+  // Al caducar las ofertas, sus fotos desaparecen de la galería.
+  assert.deepEqual(feedPhotosFor(part,rows,Date.parse('2026-12-05T09:00:00.000Z')),[]);
+  // Con foto Icecat en la ficha, las de tienda siguen disponibles.
+  assert.equal(feedPhotosFor({...part,image:{src:'https://images.icecat.biz/x.jpg'}},rows,now).length,2);
+});

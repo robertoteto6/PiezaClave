@@ -101,7 +101,7 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
 
 test('static.css es el subconjunto fiel de style.css que usan las estáticas', async () => {
   const [staticCss, fullCss] = await Promise.all([read('public/static.css'), read('public/style.css')]);
-  assert.ok(Buffer.byteLength(staticCss) < 14000, 'static.css acotado: ' + Buffer.byteLength(staticCss));
+  assert.ok(Buffer.byteLength(staticCss) < 15500, 'static.css acotado: ' + Buffer.byteLength(staticCss)); // 15,5 KB desde la galería de fotos
   assert.ok(Buffer.byteLength(staticCss) < Buffer.byteLength(fullCss) / 8, 'mucho menor que style.css');
   const full = cssRules(fullCss);
   // Equivalencias al recortar listas de selectores compartidas con la app.
@@ -173,7 +173,7 @@ test('la home precarga los módulos del grafo estático inicial', async () => {
     'modulepreload = imports directos y de segundo nivel del grafo');
 });
 
-test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 320 KB', async () => {
+test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 324 KB', async () => {
   const html = await read('public/index.html');
   const heavyModules = [
     'price-data.js',
@@ -225,8 +225,8 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
     assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
   }
-  // 320 KB desde MediaMarkt + fotos de feed y lógica de ejemplos diferidos.
-  assert.ok(totalBytes < 320_000, 'grafo estático inicial < 320 KB (actual: ' + totalBytes + ' B)');
+  // 324 KB desde la galería de varias fotos (visor con miniaturas y CSS).
+  assert.ok(totalBytes < 324_000, 'grafo estático inicial < 324 KB (actual: ' + totalBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {

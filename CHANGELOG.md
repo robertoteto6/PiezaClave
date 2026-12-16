@@ -1,5 +1,12 @@
 # Cambios de PiezaClave
 
+## v3.33 - 16 de diciembre de 2026
+
+- Galería de varias fotos por componente: foto Icecat primero y después una foto por tienda (PCBox, Beep y MediaMarkt cuando conecte), deduplicadas cuando dos tiendas comparten la misma imagen. La tarjeta muestra la principal con contador; el visor añade miniaturas, fuente por foto, enlace a la oferta en fotos de tienda, flechas y deslizar en táctil; la ficha estática intercambia la foto principal con miniaturas sin JS de la app. Las fotos de tienda siguen ligadas a su oferta (caducan con ella) y fuera de og:image y JSON-LD.
+- La foto de tienda ya se publica también en fichas con foto Icecat (antes se descartaba), siempre con GTIN exacto y tras la puerta de auditoría visual.
+- Presupuestos: grafo estático inicial < 324 KB y static.css < 15,5 KB por el visor y la galería estática.
+- Actualización de versión de recursos (`?v=3.33`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.32 - 16 de diciembre de 2026
 
 - Afiliados de Amazon (`piezaclave-21`): corrige el ASIN del Samsung 990 PRO 2 TB sin disipador (`B0B9C4DKKG`) y reasigna `B0BM459NHM` a la variante con disipador, retira el ASIN no verificado de la MSI RTX 5080 Gaming Trio OC y amplía los enlaces directos verificados de 52 a 63 componentes destacados.
