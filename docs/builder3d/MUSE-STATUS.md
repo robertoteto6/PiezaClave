@@ -1838,3 +1838,12 @@ compatibilidad sí; comercial monetizada con afiliación
 pendiente (Gabriel ya escribió); producción no. Ficha
 `NOCTUA-AUTORIZACION.md`, `noctuaRights()` con lista cerrada,
 tests anti-extrapolación. Sin datos personales en repo.
+
+## NS021 17/12/2026 laboratorio privado PCM-023/Noctua
+ZIPs SHA verificados, extracción privada fuera de public/, registro
+lab-assets.js solo-metadatos (84), loader con puerta de derechos y
+SHA, terminal GPU lab opt-in con fallback, dev-server BUILDER3D_LAB_DIR.
+Sin binarios en repo, sin despliegue/main/PR353. Tests 178/178.
+Pendiente: capturas NS019 vs NS021 en navegador (Chrome local bloqueado
+por política WebGL en esta sesión), benchmark Huawei físico, CAD
+NH-U12A/L12S, confirmación afiliación Noctua, autorización de Gabi.

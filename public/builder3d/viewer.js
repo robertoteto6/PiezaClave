@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport, fuseVertexColors } from './models.js';
+import { tryLoadGlb, tryLoadGlbCable16, tryLoadLabGpuTerminal, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport, fuseVertexColors } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat, fanPlacements, cableBuildSignature } from './adapter.js';
 import { compileCommercialRegistry, registryForLod } from './official.js';
 
@@ -67,6 +67,7 @@ export function createViewer(container, options = {}) {
     prefs.accessories[k] = prefs.accessories[k] !== false;
   if (!['standard', 'premium', 'inspection', 'hidden'].includes(prefs.cableMode))
     prefs.cableMode = 'standard';
+  prefs.labAssets = prefs.labAssets === true; // NS021 lab privado, opt-in
   // NS016: el motor también valida lo que recibe (defensa en profundidad;
   // Studio ya normaliza, el laboratorio clásico puede pasar cualquier cosa).
   if (!['rainbow', 'static', 'breathing'].includes(prefs.rgbMode)) prefs.rgbMode = 'rainbow';
@@ -982,8 +983,12 @@ export function createViewer(container, options = {}) {
       for (const port of gpuPowerPorts(gpu, layout, renderedPorts.gpu)
           .filter(c => c.kind === '16-pin')) {
         const seat = gpuTerminalSeat(port);
-        tryLoadGlbCable16(seat.posMm, seat.bottomMm, { lod: currentLod(),
-          rightsContext }).then(terminal => {
+        (prefs.labAssets
+          ? tryLoadLabGpuTerminal(seat.posMm, seat.bottomMm, { lod: currentLod() })
+              .then(t => t ?? tryLoadGlbCable16(seat.posMm, seat.bottomMm,
+                { lod: currentLod(), rightsContext }))
+          : tryLoadGlbCable16(seat.posMm, seat.bottomMm, { lod: currentLod(),
+              rightsContext })).then(terminal => {
           if (!terminal) return;
           if (destroyed || token !== cableToken || cablesObj !== target) { disposeObject(terminal); return; }
           target.traverse(o => { if (o.name === 'gpu-terminal-16pin-procedural') o.visible = false; });

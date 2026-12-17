@@ -139,3 +139,9 @@ socket real Nano, SATA limpio, elipse 12V circular,
 tests 172/172 con builder3d-ns020.test.js.
 NS020 Noctua: 3 productos autorizados (NH-U12A/NH-L12S/
 NF-A12x25 G2), comercial pendiente, ficha NOCTUA-AUTORIZACION.
+
+## NS021 17/12/2026
+Laboratorio privado PCM-023/Noctua integrado solo-metadatos
+(lab-assets.js, 84 entradas), GLB fuera de public/, dev-server con
+BUILDER3D_LAB_DIR, prefs.labAssets opt-in, derechos experimental sin
+web/comercial, tests 178/178. Sin despliegue/main/PR353/ZIP público.

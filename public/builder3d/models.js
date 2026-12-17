@@ -12,6 +12,8 @@ import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
 import { gpuPowerPorts, fanPlacements, shroudSlots, cableGrommets, CABLE_SPECS, CONNECTOR_ASSET_BY_SPEC, rearIoSlotLayout } from './adapter.js';
 import { disposeObject, wordmark, mergeStatic, meshPanel, markAccessory } from './components.js';
 import { ownGlbRights, assertAssetUsable, deploymentGate } from './rights.js';
+import { LAB_ASSETS, labAsset } from './lab-assets.js';
+import { noctuaRights, rightsEntry } from './rights.js';
 
 export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
 const asset = (id, version, category, file, sha256, sourceCommit, bytes, triangles, primitives) => Object.freeze({
@@ -3469,3 +3471,66 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
     return null;
   }
 }
+
+/* NS021 laboratorio privado PCM-023/Noctua: registro solo-metadatos,
+ * GLB fuera de public/ servidos por dev-server con BUILDER3D_LAB_DIR.
+ * Derechos: experimental sí, distribución web/comercial NO (Noctua:
+ * visualización autorizada ticket 362719, afiliación pendiente).
+ * Sin laboratorio local -> 404 -> fallback procedural/PCM-017. */
+export function labRights(entry) {
+  if (entry.product) return noctuaRights(entry.product,
+    { id: entry.id, version: entry.version, sha256: entry.sha256,
+      identityVerified: true, geometryVerified: true });
+  return rightsEntry({ assetId: entry.id, version: entry.version,
+    sha256: entry.sha256, rightsHolder: 'PiezaClave Media Studio',
+    license: entry.license, reviewState: 'restringido',
+    fidelity: 'generic', identityVerified: true, geometryVerified: true,
+    permissions: { experimentalUse: true, commercialDisplay: false,
+      webDistribution: false, modification: false, glbConversion: false,
+      aiUse: false } });
+}
+export async function tryLoadLabAsset(key, { lod = 0, fetchImpl = fetch,
+    signal, onReject } = {}) {
+  const entry = labAsset(key, lod);
+  try {
+    check(entry, 'Activo lab desconocido ' + key);
+    assertAssetUsable(labRights(entry),
+      { mode: 'experimental', territory: 'ES', asset: entry });
+    const url = new URL('./lab/' + entry.file, import.meta.url);
+    const bytes = await boundedBody(await fetchImpl(url,
+      { signal, redirect: 'error', credentials: 'omit', mode: 'same-origin' }));
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    check(Array.from(digest, b => b.toString(16).padStart(2, '0')).join('')
+      === entry.sha256, 'SHA-256 lab incorrecto');
+    const parsed = parseGlb(bytes);
+    const full = { ...entry, sourceCommit: entry.sourceCommit,
+      license: entry.license };
+    const loaded = localFromGlb(parsed, full, entry.category);
+    loaded.local.userData = { glb: true, lab: true, assetId: entry.id,
+      version: entry.version, lod, sha256: entry.sha256 };
+    return { ...loaded, entry };
+  } catch (error) {
+    if (!signal?.aborted) onReject?.(error.message);
+    return null;
+  }
+}
+// Terminal lab PCM-023 sobre asiento GPU 12+4 (misma geometría de
+// asiento que PCM-017: inserción +Z hacia el puerto, salida -Z al mazo).
+export async function tryLoadLabGpuTerminal(portMm, gpuTopYMm, opts = {}) {
+  const loaded = await tryLoadLabAsset('gpu16', opts);
+  if (!loaded) return null;
+  const { local, meta } = loaded;
+  const plug = meta.connectors.find(c => c.type !== 'exit');
+  const exit = connectorsOf(meta, 'exit')[0];
+  if (plug?.axis !== '+Z' || exit?.axis !== '-Z') return null;
+  place(local, [[1, 0, 0], [0, 0, 1], [0, -1, 0]],
+    [portMm[0], gpuTopYMm + 15, portMm[2]]);
+  const plugWorld = anchorWorld(local, plug.position_m);
+  const exitWorld = anchorWorld(local, exit.position_m);
+  local.name = 'gpu-terminal-16pin-glb';
+  Object.assign(local.userData, { plugMm: plugWorld, exitMm: exitWorld,
+    seatErrorMm: Math.hypot(plugWorld[0] - portMm[0],
+      plugWorld[1] - gpuTopYMm, plugWorld[2] - portMm[2]) });
+  return local;
+}
+export { LAB_ASSETS };

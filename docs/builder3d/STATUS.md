@@ -1044,3 +1044,20 @@ Comercial monetizada/afiliacion pendiente de confirmacion:
 commercialDisplay=false, sin produccion. Ficha
 docs/builder3d/NOCTUA-AUTORIZACION.md, noctuaRights() en
 rights.js, tests anti-extrapolacion en builder3d-ns020.
+
+## NS020/NS021 17/12/2026
+- NS020 consolidación pusheada solo a `ns019/studio-overnight`:
+  `c5412214` + `656ca88b` (Noctua ticket 362719). Preview NS017
+  `d3f0025`, sin despliegue. Tests visor 172/172, check 525/525,
+  build Cloudflare local exacto OK, evidencias ZIP entregado.
+- NS021 laboratorio privado PCM-023/Noctua: ZIPs verificados por
+  SHA-256 (150 GLB PCM-022/023 + 2 Noctua; manifiestos 150/150 y
+  4/4), extracción fuera de `public/`. Registro solo-metadatos
+  `public/builder3d/lab-assets.js` (84 entradas: 82 PCM-023 +
+  NF-A12x25 G2 LOD0 77.046 tri / LOD1 37.958), derechos
+  experimental sí / web+comercial no; dev-server sirve `./lab/`
+  solo con `BUILDER3D_LAB_DIR` local; `prefs.labAssets` opt-in
+  sustituye terminal GPU 12+4 por PCM-023 con fallback PCM-017.
+  NH-U12A/NH-L12S pendientes de CAD oficial, sin genéricos como
+  oficiales. Afiliación Noctua pendiente. Sin despliegue/main/
+  PR #353/publicar ZIP/restringidos. Tests visor 178/178.

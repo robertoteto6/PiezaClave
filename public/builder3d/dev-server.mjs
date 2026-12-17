@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.argv[2] ?? 4173);
+// NS021: laboratorio privado PCM-023/Noctua. Solo si BUILDER3D_LAB_DIR
+// apunta al directorio privado local; nunca en despliegue (este servidor
+// no se ejecuta en Cloudflare) y los GLB no entran en public/.
+const labDir = process.env.BUILDER3D_LAB_DIR || null;
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -23,6 +27,13 @@ const server = createServer(async (req, res) => {
     // NS019 ciclo25: marca exacta de la raíz pública (favicon y
     // wordmark del cubrefuente) por lista blanca: antes 2×404 por
     // carga en el laboratorio aislado ensuciaban la consola.
+    if (labDir && path.startsWith('/lab/')) {
+      const f = normalize(join(labDir, path.slice(5)));
+      if (!f.startsWith(normalize(labDir)) || !f.endsWith('.glb')) { res.writeHead(403).end(); return; }
+      const body = await readFile(f);
+      res.writeHead(200, { 'content-type': 'model/gltf-binary', 'cache-control': 'no-store' });
+      res.end(body); return;
+    }
     const brand = ['/favicon.svg', '/logo-wordmark.svg', '/logo.svg'].includes(path)
       ? normalize(join(root, '..', path)) : null;
     const file = brand ?? normalize(join(root, path));
