@@ -19,6 +19,7 @@ import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
   listAestheticPresets, saveAestheticPreset, loadAestheticPreset,
   deleteAestheticPreset } from './state.js';
 import { LIGHTING_PROFILES, modelDiagnosticSummary } from './inspection.js';
+import { createCatalogSelector } from './catalog-selector.js';
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -64,6 +65,15 @@ export function mountStudio(root, options = {}) {
   if (initial?.template && STUDIO_TEMPLATES[initial.template]) {
     store.applyTemplate(initial.template, { selection: null });
   }
+  // NS029 addendum A · Selector del catálogo central: carga
+  // diferida por categoría con loader inyectado
+  // (options.catalogLoader); sin loader o si falla, fallback
+  // honesto a las piezas de ejemplo. La selección sigue viviendo
+  // solo en el store; el selector no guarda copia.
+  const catalogSelector = createCatalogSelector({
+    loadCategory: options.catalogLoader ?? options.centralCatalogLoader ?? null,
+    store, fallbackCatalog: catalog });
+  let centralPicker = null; // { type, source, notice, total }
   let selectedType = 'gpu';
   // NS019 ciclo9: listeners globales con señal; destroy() los retira
   // y remontar Studio no duplica atajos ni arrastres.
@@ -611,6 +621,14 @@ export function mountStudio(root, options = {}) {
     setSheet('sheet', true); // antes del foco: no entrar en inert
     renderPicker();
     pickerSearch.focus();
+    // Carga diferida de la categoría central al abrir el picker;
+    // al llegar, se repinta solo si sigue abierto en esa categoría.
+    catalogSelector.openCategory(type).then(result => {
+      if (pickerType !== type) return;
+      centralPicker = { type, source: result.source,
+        notice: result.notice, total: result.products.length };
+      renderPicker();
+    }).catch(() => { /* openCategory no lanza; fallback ya pintado */ });
   }
   function closePicker() {
     picker.hidden = true;
@@ -640,6 +658,9 @@ export function mountStudio(root, options = {}) {
         'piezas para elegir; mientras tanto puedes usar Aire o Líquida AIO.';
     } else pickerCount.textContent = results.length + (results.length === 1
       ? ' pieza' : ' piezas') + ' · encaje valorado contra tu montaje actual';
+    if (centralPicker?.type === pickerType && centralPicker.source !== 'central')
+      pickerCount.textContent += ' · Catálogo central no disponible: ' +
+        'piezas de ejemplo, sin precios reales';
     pickerList.replaceChildren();
     if (pickerType === 'cooler' && coolingFilter === 'personalizada') {
       for (const slot of CUSTOM_LOOP_SLOTS) {
@@ -728,6 +749,50 @@ export function mountStudio(root, options = {}) {
       card.append(chips,
         el('span', 'studio-card-price', 'Sin precio: pieza de ejemplo'), actions);
       pickerList.append(card);
+    }
+    // Sección del catálogo central (si la categoría cargó): ventana
+    // de 30 resultados de la búsqueda actual; precio solo con
+    // oferta real no expirada; elegir solo si el catálogo de
+    // Studio ya conoce la pieza (modelo asignado), si no se dice.
+    if (centralPicker?.type === pickerType && centralPicker.source === 'central' &&
+        coolingFilter !== 'personalizada') {
+      const found = catalogSelector.searchCategory(pickerType,
+        { query: pickerSearch.value, limit: 30 });
+      pickerList.append(el('p', 'studio-note',
+        `Catálogo central: ${found.total} piezas` +
+        (found.total > found.results.length
+          ? ` (se muestran ${found.results.length}; refina la búsqueda)` : '')));
+      for (const product of found.results) {
+        const card = el('div', 'studio-card');
+        card.dataset.centralPick = product.id;
+        const title = [product.brand, product.name ?? product.model]
+          .filter(Boolean).join(' ') || product.id;
+        const head = el('div', 'studio-card-head');
+        const nameEl = el('span', 'studio-card-name', title);
+        nameEl.title = title;
+        head.append(nameEl);
+        const identity = [product.sku && 'SKU ' + product.sku,
+          product.ean && 'EAN ' + product.ean].filter(Boolean).join(' · ');
+        const price = catalogSelector.priceFor(product);
+        const priceEl = el('span', 'studio-card-price', price
+          ? (price.totalCents / 100).toLocaleString('es-ES',
+              { style: 'currency', currency: price.currency }) +
+            ' en ' + price.store +
+            (price.affiliate ? ' · Enlace de afiliación' : '')
+          : 'Sin precio vigente');
+        const known = catalog.getPart(product.id)?.type === pickerType;
+        const choose = button('studio-btn studio-btn-small',
+          known ? 'Usar esta pieza' : 'Sin modelo 3D asignado aún');
+        choose.dataset.action = 'pick-central';
+        choose.disabled = !known;
+        if (known) choose.addEventListener('click', () => pick(product.id));
+        const actions = el('div', 'studio-card-actions');
+        actions.append(choose);
+        card.append(head);
+        if (identity) card.append(el('span', 'studio-card-summary', identity));
+        card.append(priceEl, actions);
+        pickerList.append(card);
+      }
     }
   }
   function pick(id) {
