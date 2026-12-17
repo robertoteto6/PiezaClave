@@ -191,6 +191,50 @@ for(const entry of [
   if(game)game.tests.push(test);else cpuCatalog.push({name:entry.name,tests:[test]});
 }
 
+// TechSpot, enero de 2026: CPU económicas y AM4 (7500F, 5800XT, 5700X, 5600X,
+// Core Ultra 5 225F, 12400F con DDR5 y con DDR4, 5500) en 14 juegos a 1080p
+// con RTX 5090, dos presets por juego. El artículo no publica tabla de sistema:
+// placas, RAM exacta por plataforma, drivers y SO constan como no documentados;
+// el texto solo cita DDR4-3600 para la comparación con la misma memoria y
+// Windows 11 24H2 en la discusión. El 12400F aparece dos veces, una por tipo
+// de memoria, con etiqueta propia. La media geométrica de las filas reproduce
+// el gráfico resumen publicado en 31 de 32 valores (el 1% low Ultra del
+// 5800XT da 89 frente a 91 publicados).
+const budgetTest={
+  label:'CPU económicas · 12400F, 5600X y pares',credit:'TechSpot · enero de 2026',
+  source:'https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/',
+  setup:'1080p con RTX 5090 y dos presets por juego. El artículo no publica placas, RAM exacta, drivers ni SO; el texto cita DDR4-3600 en la comparación con la misma memoria. El 12400F se midió con DDR5 y con DDR4 por separado.',
+  doc:{campaign:'TechSpot · AMD Zen 3\'s Second Act: Revisiting the Ryzen 5600X, 5700X, and 5800XT · enero de 2026',
+    platforms:'No publicadas en el artículo. El texto cita DDR4-3600 para la comparación del 5600X frente al 12400F con la misma memoria; el 12400F se probó además con DDR5 (velocidad no publicada)',
+    gpuVariants:'RTX 5090; variante de ensamblador no publicada',
+    drivers:'No publicado en el artículo',
+    metric:'FPS medios y 1% low a 1080p, dos presets por juego; definición del 1% low y pasadas no publicadas'},
+  resolutions:['1080p'],graphics:['RTX 5090'],base:6,selected:3,
+  processors:['ryzen-7500f','ryzen-5800xt','ryzen-5700x','ryzen-5600x','intel-core-ultra-5-225f','intel-core-i5-12400f','intel-core-i5-12400f','ryzen-5500'],
+  processorLabels:[null,null,null,null,null,'Core i5-12400F · DDR5','Core i5-12400F · DDR4',null]
+};
+for(const entry of [
+  {name:"Rainbow Six Siege X",scene:"Benchmark integrado",quality:["Medio", "Ultra+"],rows:[[[405, 341], [371, 319], [366, 315], [354, 308], [319, 283], [301, 266], [281, 248], [259, 225]], [[398, 276], [341, 242], [335, 237], [328, 231], [302, 257], [280, 234], [266, 219], [240, 191]]]},
+  {name:"Battlefield 6",scene:"Gameplay, zona no nombrada",quality:["Medio", "Overkill"],rows:[[[145, 93], [134, 87], [131, 86], [126, 84], [144, 100], [135, 97], [115, 75], [107, 72]], [[139, 88], [124, 86], [121, 84], [115, 78], [137, 95], [127, 90], [113, 74], [105, 68]]]},
+  {name:"Arc Raiders",scene:"Gameplay, zona no nombrada",quality:["Medio", "Epic · TAAU · RT estático"],rows:[[[153, 94], [138, 90], [134, 83], [132, 79], [164, 114], [155, 93], [128, 77], [117, 71]], [[146, 90], [136, 80], [133, 76], [131, 71], [147, 94], [143, 91], [122, 71], [114, 68]]]},
+  {name:"Borderlands 4",scene:"Gameplay, zona no nombrada",quality:["Medio", "Badass"],rows:[[[137, 109], [122, 95], [120, 92], [118, 91], [130, 102], [130, 102], [103, 76], [98, 74]], [[100, 77], [95, 70], [92, 68], [90, 67], [96, 70], [99, 76], [95, 69], [83, 54]]]},
+  {name:"Marvel Rivals",scene:"Benchmark integrado",quality:["Medio", "Ultra"],rows:[[[169, 123], [140, 111], [136, 108], [131, 105], [157, 118], [142, 101], [107, 76], [114, 91]], [[125, 96], [104, 85], [100, 82], [98, 80], [122, 93], [109, 84], [88, 68], [86, 63]]]},
+  {name:"Horizon Zero Dawn Remastered",scene:"Benchmark integrado",quality:["Medio", "Muy alta"],rows:[[[173, 115], [154, 103], [149, 99], [143, 96], [162, 111], [148, 100], [119, 82], [124, 84]], [[145, 91], [129, 81], [124, 77], [115, 70], [141, 93], [126, 81], [103, 68], [100, 59]]]},
+  {name:"Cyberpunk 2077: Phantom Liberty",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ray Tracing Ultra"],rows:[[[162, 116], [137, 103], [134, 100], [133, 98], [141, 107], [131, 104], [107, 73], [116, 83]], [[108, 85], [93, 73], [90, 70], [86, 68], [94, 74], [88, 71], [66, 51], [78, 57]]]},
+  {name:"Counter-Strike 2",scene:"Repetición profesional (Pro Replay)",quality:["Medio", "Muy alta"],rows:[[[343, 203], [318, 191], [311, 185], [307, 180], [268, 173], [242, 149], [203, 127], [216, 137]], [[322, 187], [310, 180], [298, 172], [290, 165], [264, 170], [236, 144], [201, 124], [202, 125]]]},
+  {name:"Warhammer 40,000: Space Marine 2",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ultra"],rows:[[[97, 81], [82, 71], [81, 69], [80, 67], [92, 80], [84, 68], [68, 57], [71, 60]], [[95, 75], [82, 67], [80, 66], [78, 65], [91, 78], [84, 68], [68, 57], [66, 54]]]},
+  {name:"The Last of Us Part II Remastered",scene:"Gameplay, zona no nombrada",quality:["Medio", "Muy alta"],rows:[[[160, 113], [141, 119], [140, 112], [139, 108], [162, 114], [144, 102], [119, 90], [109, 81]], [[156, 108], [139, 117], [136, 112], [133, 103], [160, 113], [138, 100], [112, 88], [107, 80]]]},
+  {name:"Spider-Man 2",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ultimate Ray Tracing"],rows:[[[170, 132], [141, 111], [138, 109], [135, 108], [187, 145], [151, 118], [118, 91], [122, 92]], [[80, 66], [65, 54], [65, 54], [63, 53], [80, 59], [68, 56], [51, 42], [57, 47]]]},
+  {name:"Mafia: The Old Country",scene:"Gameplay, zona no nombrada",quality:["Medio", "Epic"],rows:[[[117, 84], [87, 57], [85, 55], [82, 53], [101, 67], [88, 52], [73, 41], [74, 49]], [[98, 64], [79, 55], [77, 53], [75, 51], [99, 65], [84, 50], [65, 37], [68, 46]]]},
+  {name:"Assetto Corsa Competizione",scene:"Gameplay, circuito no nombrado",quality:["Medio", "Epic"],rows:[[[185, 151], [162, 137], [162, 136], [161, 134], [143, 113], [140, 118], [124, 106], [119, 103]], [[143, 121], [126, 111], [125, 110], [124, 108], [112, 91], [115, 97], [105, 90], [101, 88]]]},
+  {name:"Baldur's Gate 3",scene:"Gameplay DX11, zona no nombrada",quality:["Medio", "Ultra"],rows:[[[125, 90], [113, 76], [110, 74], [107, 72], [112, 82], [116, 83], [89, 61], [90, 65]], [[111, 85], [104, 73], [102, 71], [100, 68], [105, 81], [106, 82], [84, 58], [86, 62]]]},
+]){
+  const test={...budgetTest,quality:entry.quality,rows:entry.rows,
+    doc:{...budgetTest.doc,scene:entry.scene}};
+  const game=cpuCatalog.find(g=>g.name===entry.name);
+  if(game)game.tests.push(test);else cpuCatalog.push({name:entry.name,tests:[test]});
+}
+
 export function cpuComparison(game,quality,resolution,gpu,base,selected,series=0){
   const valid=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length;
   if(!valid(game,cpuCatalog)||!valid(series,cpuCatalog[game].tests))return null;
@@ -206,7 +250,7 @@ export function cpuComparison(game,quality,resolution,gpu,base,selected,series=0
   }));
   const scores=test.processors.map((id,i)=>{
     const [average,low]=sample(gpu,resolution,i);
-    return {id,average,low,socket:cpuSocket(id)};
+    return {id,average,low,socket:cpuSocket(id),label:test.processorLabels?.[i]};
   });
   const from=scores[base],to=scores[selected];
   const proposal=makeBuild(to.id,test.graphics[gpu]);
