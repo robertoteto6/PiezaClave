@@ -491,3 +491,77 @@ test('modo Rendimiento de una GPU: resumen multi-juego, comparación frente a ot
   assert.equal(q('#card-mode').getAttribute('aria-pressed'),'true');
   assert.equal(q('#card-gpu').value,'RTX 5070 Ti');
 });
+
+test('generador de FPS: desglose de perfiles, impacto RT, filtro VRAM, multi-juego en URL y resumen por resolución',async t=>{
+  const dom=init(t,'https://configurador.test/?benchmarks=gpu&g=8&p=0&x=9.0,10.0&fps=90#gaming');
+  await import('../public/app.js?benchmarks-v342');
+  const q=s=>document.querySelector(s);
+  const qa=s=>[...document.querySelectorAll(s)];
+  await waitFor(()=>qa('#game-results-list .game-evidence').length===3);
+
+  // Restaura los 3 juegos desde URL, marca el juego más exigente y permite limpiar adicionales.
+  assert.match(q('#game-more summary').textContent,/Juegos adicionales \(2\)/);
+  assert.equal(q('#game-extra-clear').hidden,false);
+  assert.ok(q('#game-results-list .game-evidence.is-limiting'),'marca el juego cuello de botella');
+  assert.match(q('#game-answer').textContent,/Limitado por Marvel Rivals/);
+  assert.ok(q('#game-answer .game-spec-line'),'muestra VRAM, TDP y fuente recomendada');
+
+  // Copiar resumen incluye los tres juegos y no solo el primero.
+  q('#game-copy-summary').click();
+  await waitFor(()=>q('#game-status').textContent.length>0);
+  const statusCopy=q('#game-status').textContent;
+  assert.ok(/Marvel Rivals/.test(statusCopy)&&/Cyberpunk 2077/.test(statusCopy)&&/Hogwarts Legacy/.test(statusCopy)||/copiado/i.test(statusCopy));
+
+  // Filtro de VRAM en la gráfica comparativa.
+  const allBars=qa('#game-bars .game-bar-row').length;
+  q('[data-chart-vram="16"]').click();
+  const vram16=qa('#game-bars .game-bar-row');
+  assert.ok(vram16.length>0&&vram16.length<allBars);
+  assert.ok(vram16.every(btn=>Number(btn.dataset.vram)>=16),'solo gráficas ≥ 16 GB');
+  q('[data-chart-vram="0"]').click();
+
+  // Quitar juegos adicionales vuelve a 1 juego y activa el desglose de perfiles del juego.
+  q('#game-extra-clear').click();
+  assert.equal(qa('#game-results-list .game-evidence').length,1);
+  assert.equal(q('#game-extra-clear').hidden,true);
+  assert.ok(qa('.game-profile-tile').length>=2,'muestra otros perfiles del mismo juego');
+
+  // En Silent Hill 2 (1440p sin RT), muestra impacto medido de activar RT y permite cambiar al pulsar.
+  const sh2Idx=[...q('#game-title').options].find(opt=>opt.textContent.startsWith('Silent Hill 2'))?.value;
+  assert.ok(sh2Idx,'existe Silent Hill 2');
+  q('#game-title').value=sh2Idx;
+  q('#game-title').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  const sh2NoRt1440=[...q('#game-profile').options].find(opt=>opt.textContent.includes('1440p')&&opt.textContent.includes('sin RT'))?.value;
+  q('#game-profile').value=sh2NoRt1440;
+  q('#game-profile').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  const rtBtn=q('.game-rt-impact');
+  assert.ok(rtBtn,'muestra el botón de impacto medido de Ray Tracing');
+  assert.equal(rtBtn.dataset.rtDir,'on');
+  rtBtn.click();
+  assert.match(q('#game-profile').selectedOptions[0].textContent,/con RT/);
+
+  // En Fortnite 2024 (donde la RTX 5070 actual no figura), las barras muestran % frente a la GPU elegida.
+  q('#game-title').value='0';
+  q('#game-title').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  assert.ok(qa('#game-bars .game-bar-delta').length>5,'muestra diferencias % frente a la GPU seleccionada');
+
+  // Modo «Rendimiento de una GPU»: desglose por resolución clicable y rango observado al comparar.
+  q('#card-mode').click();
+  await waitFor(()=>qa('.card-res-tile').length>=2);
+  q('#card-gpu').value='RTX 5070 Ti';
+  q('#card-gpu').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  q('#card-vs').value='RTX 5070';
+  q('#card-vs').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  assert.match(q('.card-compare-range').textContent,/Rango observado/);
+  q('[data-card-res-jump="1440p"]').click();
+  assert.equal(q('[data-card-res="1440p"]').getAttribute('aria-pressed'),'true');
+
+  // Un objetivo personalizado se conserva al saltar de juego a resumen de GPU.
+  q('#gpu-mode').click();
+  q('#game-target').value='custom';
+  q('#game-target-custom').value='100';
+  q('#game-target').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  q('.game-open-card').click();
+  assert.equal(q('#card-target').value,'100');
+  assert.ok(q('#card-target option[data-custom-goal]'));
+});

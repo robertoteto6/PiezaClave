@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.42';
-import {buildPower} from './personal-budget.js?v=3.42';
-import {setupBudget,money} from './budget-view.js?v=3.42';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.42';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.42';
-import {trackEvent} from './analytics.js?v=3.42';
+import {setupChangeTrial} from './change-trial.js?v=3.43';
+import {buildPower} from './personal-budget.js?v=3.43';
+import {setupBudget,money} from './budget-view.js?v=3.43';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.43';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.43';
+import {trackEvent} from './analytics.js?v=3.43';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -14,7 +14,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.42';
+} from './real-catalog-core.js?v=3.43';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -638,7 +638,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.42').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.43').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -648,7 +648,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.42')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.43')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -3407,7 +3407,7 @@ function setupRealCatalog(){
   function loadGamingView(){
     if(gamingView)return Promise.resolve(gamingView);
     if(gamingViewLoadPromise)return gamingViewLoadPromise;
-    gamingViewLoadPromise=import('./gaming-view.js?v=3.42').then(({createGamingView})=>{
+    gamingViewLoadPromise=import('./gaming-view.js?v=3.43').then(({createGamingView})=>{
       gamingView=createGamingView({
         realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
         downloadLocalFile,

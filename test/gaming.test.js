@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,gpuVendor,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
 import {realProducts,realById,realChecks,realPresets} from '../public/real-catalog.js';
 
 test('cada prueba de juego enlaza su fuente y genera ocho referencias seleccionables',()=>{
@@ -305,4 +305,69 @@ test('frametimeStability y formatGamingSummaryText describen estabilidad y resum
   assert.match(text,/PiezaClave · RTX 5070 Ti en Cyberpunk 2077/);
   assert.match(text,/GPU: MSI RTX 5070 Ti \[Cambia\]/);
   assert.match(text,/Fuente: TechSpot/);
+});
+
+test('gpuCardSpecs devuelve VRAM, TDP y PSU reales de todas las referencias de benchmark',()=>{
+  const rtx5070Ti=gpuCardSpecs('RTX 5070 Ti');
+  assert.equal(rtx5070Ti.vramGb,16);
+  assert.ok(rtx5070Ti.tdpW>0);
+  assert.ok(rtx5070Ti.psuWatts>=750);
+  const ti8=gpuCardSpecs('RTX 5060 Ti 8 GB');
+  const ti16=gpuCardSpecs('RTX 5060 Ti 16 GB');
+  assert.equal(ti8.vramGb,8);
+  assert.equal(ti16.vramGb,16);
+  assert.equal(gpuCardSpecs('Modelo Inexistente'),null);
+  for(const model of gpuModels()){
+    const specs=gpuCardSpecs(model);
+    assert.ok(specs?.vramGb>0&&specs.tdpW>0&&specs.psuWatts>0,model+': ficha completa');
+  }
+});
+
+test('gameProfileBreakdown desglosa todos los perfiles del juego y detecta el impacto medido del RT',()=>{
+  const sh2Idx=games.findIndex(g=>g.name==='Silent Hill 2');
+  const breakdown=gameProfileBreakdown(sh2Idx,'RTX 5070 Ti',{goal:90,metric:'average',activeProfile:1});
+  assert.ok(breakdown);
+  assert.equal(breakdown.entries.length,2,'RTX 5070 Ti figura en los 2 perfiles 1440p de Silent Hill 2');
+  assert.ok(breakdown.entries[0].reaches===true&&breakdown.entries[1].reaches===false);
+  assert.ok(breakdown.rtCounterpart,'detecta pareja directa sin RT / con RT en 1440p');
+  assert.equal(breakdown.rtCounterpart.hasRayTracing,true);
+  assert.equal(breakdown.rtCounterpart.profileIndex,3);
+  assert.ok(breakdown.rtCounterpart.avgDelta<0&&breakdown.rtCounterpart.avgPct<0);
+  assert.equal(gameProfileBreakdown(9999,'RTX 5070 Ti'),null);
+  assert.equal(gameProfileBreakdown(sh2Idx,'Inventada'),null);
+});
+
+test('gpuResolutionSummary agrupa conteos reales por resolución y rango observado sin promediar',()=>{
+  const own=gpuPerformanceOverview('RTX 5070 Ti',{recentOnly:true,target:90,metric:'average'});
+  const summary=gpuResolutionSummary(own);
+  assert.ok(summary.byResolution.length>=3);
+  assert.equal(summary.compareRange,null);
+  const totalFromBuckets=summary.byResolution.reduce((acc,b)=>acc+b.total,0);
+  assert.equal(totalFromBuckets,own.total);
+  for(const bucket of summary.byResolution){
+    assert.ok(bucket.minValue<=bucket.maxValue&&bucket.reachedCount<=bucket.total);
+  }
+
+  const vs=gpuPerformanceOverview('RTX 5070 Ti',{recentOnly:true,target:90,compareModel:'RTX 5070'});
+  const vsSummary=gpuResolutionSummary(vs);
+  assert.ok(vsSummary.compareRange&&vsSummary.compareRange.minPct<=vsSummary.compareRange.maxPct);
+  assert.ok(vsSummary.compareRange.minPct>0);
+
+  const unknown=gpuResolutionSummary({metric:'average',rows:[{resolution:'8K',reaches:true,average:10,low:8}]});
+  assert.equal(unknown.byResolution[0].resolution,'8K');
+  const missingCompare=gpuResolutionSummary({metric:'average',compareModel:'RTX 5070',rows:[{resolution:'4K',reaches:false,average:10,low:8}]});
+  assert.equal(missingCompare.compareRange,null);
+});
+
+test('serializeGamingParams y parseGamingParams conservan juegos adicionales válidos de la misma campaña',()=>{
+  const params=serializeGamingParams({
+    mode:'gpu',game:8,profile:0,extra:[{index:9,position:0},{index:10,position:0}],
+    target:90,metric:'average',proposalMode:'adapt'
+  });
+  assert.equal(params.get('x'),'9.0,10.0');
+  const parsed=parseGamingParams(params);
+  assert.deepEqual(parsed.extra,[{index:9,position:0},{index:10,position:0}]);
+  // Rechaza juegos de otra campaña o perfiles de otra resolución.
+  const invalid=parseGamingParams('benchmarks=gpu&g=8&p=0&x=0.0,9.1,9.0,9.0');
+  assert.deepEqual(invalid.extra,[{index:9,position:0}]);
 });

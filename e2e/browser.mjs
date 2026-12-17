@@ -6683,11 +6683,24 @@ test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y ada
   await page.locator('.game-open-card').click();
   await expect(page.locator('#card-mode')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#game-bars .card-game-row').first()).toBeVisible();
-  await page.locator('[data-card-res="1440p"]').click();
+  await expect(page.locator('.card-res-tile').first()).toBeVisible();
+  await page.locator('[data-card-res-jump="1440p"]').click();
+  await expect(page.locator('[data-card-res="1440p"]')).toHaveAttribute('aria-pressed','true');
   await page.locator('[data-card-reach="pass"]').click();
   await expect(page.locator('#game-bars .card-game-row').first()).toHaveAttribute('data-meets','true');
   await page.locator('#game-bars .card-game-row').first().click();
   await expect(page.locator('#gpu-mode')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.game-profile-tile').first()).toBeVisible();
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+
+  // Enlace multi-juego (?x=), marca del cuello de botella, filtro VRAM y cambio de perfil RT.
+  await page.goto(url+'/?benchmarks=gpu&g=8&p=0&x=9.0,10.0&fps=90#gaming');
+  await expect(page.locator('#game-results-list .game-evidence.is-limiting')).toBeVisible();
+  await page.locator('[data-chart-vram="16"]').click();
+  await expect(page.locator('#game-bars .game-bar-row').first()).toHaveAttribute('data-vram',/^(16|24|32)$/);
+  await page.locator('#game-more > summary').click();
+  await page.locator('#game-extra-clear').click();
+  await expect(page.locator('.game-profile-tile').first()).toBeVisible();
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 

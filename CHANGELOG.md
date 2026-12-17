@@ -1,5 +1,13 @@
 # Cambios de PiezaClave
 
+## v3.43 - 17 de diciembre de 2026
+
+- Generador de FPS por juego: desglose interactivo de todos los perfiles medidos del mismo juego para la gráfica activa (resoluciones y ajustes con cambio directo en un clic) e indicador clicable del impacto medido del Ray Tracing (`sin RT` frente a `con RT`) en la misma resolución y campaña.
+- Ficha técnica real de la gráfica en la respuesta (VRAM, TDP oficial y fuente recomendada), insignias de VRAM y filtro mínimo de VRAM (`≥ 12 GB`, `≥ 16 GB`) en la comparativa de barras, y diferencias porcentuales también frente a la GPU elegida cuando tu gráfica actual no figura en la prueba.
+- Modo multi-juego (hasta 3 juegos): marca el juego más exigente que fija el objetivo, añade botón rápido para quitar juegos adicionales, conserva los juegos adicionales en el enlace compartible (`?x=`) y los incluye todos en «Copiar resumen».
+- Modo «Rendimiento de una GPU»: resumen clicable por resolución (`1080p`, `1440p`, `UWQHD`, `4K`) con conteos y rango real de FPS sin promediar campañas, rango observado de diferencias al comparar dos GPU, objetivo de `360 FPS` y sincronización de objetivo y métrica al saltar entre modos.
+- Actualización de versión de recursos (`?v=3.43`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.42 - 17 de diciembre de 2026
 
 - Coordinación con la CMP certificada de Google (Privacidad y mensajería) sin doble banner: defaults de Consent Mode denegados por región en EEE, Reino Unido y Suiza, banner propio suprimido donde la CMP aplica, reapertura desde el pie vía revocación de Google y evento `consent_choice` también para elecciones hechas en la CMP. Preparado para activarse al publicar el mensaje GDPR en AdSense (ver `docs/GTM.md`); sin mensaje publicado, el aviso propio sigue como hasta ahora.
