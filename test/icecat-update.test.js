@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  brandMatches, entryFromApi, imageUrls, formatImageModule, formatImageBundle, IMAGE_TYPES, diffRows, parseArgs
+  brandMatches, entryFromApi, imageUrls, formatImageModule, formatImageBundle, IMAGE_TYPES, diffRows, parseArgs, MAX_GALLERY_PHOTOS, galleryFromApi, addVerifiedRows
 } from '../scripts/update-icecat-images.mjs';
 
 const part = {id: 'asus-5060-dual-oc', brand: 'ASUS', ean: '4711636057899'};
@@ -86,9 +86,52 @@ test('diffRows detecta altas, bajas y cambios para el dry-run', () => {
 });
 
 test('parseArgs entiende --dry-run, --check y --limit', () => {
-  assert.deepEqual(parseArgs([]), {dryRun: false, check: false, limit: null});
-  assert.deepEqual(parseArgs(['--dry-run']), {dryRun: true, check: false, limit: null});
-  assert.deepEqual(parseArgs(['--check', '--limit', '5']), {dryRun: false, check: true, limit: 5});
+  assert.deepEqual(parseArgs([]), {dryRun: false, check: false, limit: null, cache: null});
+  assert.deepEqual(parseArgs(['--dry-run']), {dryRun: true, check: false, limit: null, cache: null});
+  assert.deepEqual(parseArgs(['--check', '--limit', '5']), {dryRun: false, check: true, limit: 5, cache: null});
   assert.throws(() => parseArgs(['--inventado']));
 });
 
+test('entryFromApi cosecha la galería Icecat con tope, sin principal ni privadas', async () => {
+  const pic = (n, folder = 'gallery') => 'https://images.icecat.biz/img/' + folder + '/'
+    + n.toString(16).padStart(40, '0') + '.jpg';
+  const item = (n, extra = {}) => ({
+    No: String(n), Type: 'ProductImage', IsPrivate: '0',
+    Pic: pic(n), LowPic: pic(n, 'gallery_lows'), Pic500x500: pic(n, 'gallery_mediums'), ...extra
+  });
+  const api = structuredClone(apiOk);
+  api.data.Gallery = [
+    item(2), item(1, {Pic: apiOk.data.Image.HighPic}),
+    item(3, {IsPrivate: '1'}), item(4, {Type: 'Logo'}),
+    ...Array.from({length: 12}, (_, i) => item(10 + i))
+  ];
+  const row = entryFromApi(part, api);
+  assert.equal(row.length, 5);
+  assert.equal(1 + row[4].length, MAX_GALLERY_PHOTOS, 'principal + extras con tope');
+  const urls = imageUrls(row);
+  assert.equal(urls.gallery.length, MAX_GALLERY_PHOTOS - 1);
+  assert.equal(urls.gallery[0].src, pic(2), 'orden por No, principal excluida');
+  assert.ok(!urls.gallery.some((photo) => photo.src === apiOk.data.Image.HighPic));
+  const source = formatImageModule({[part.id]: row}, '2026-12-17');
+  const module = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+  assert.equal(module.realImages[part.id].gallery.length, MAX_GALLERY_PHOTOS - 1);
+  assert.equal(module.realImages[part.id].gallery[0].medium, pic(2, 'gallery_mediums'));
+  // Refresco: misma principal entra la galería; principal cambiada se retiene.
+  const before = {[part.id]: {ean: part.ean, source: 'icecat', ...imageUrls(entryFromApi(part, apiOk))}};
+  assert.equal(addVerifiedRows(before, {[part.id]: row})[part.id][4].length, MAX_GALLERY_PHOTOS - 1);
+  const changedMain = [part.ean, row[4][0][0], row[4][0][1], row[4][0][2]];
+  assert.equal(addVerifiedRows(before, {[part.id]: changedMain})[part.id][4], undefined,
+    'principal cambiada: se conserva la fila publicada');
+  assert.deepEqual(galleryFromApi({Gallery: 'no'}, 'x'), []);
+});
+
+test('refresco con principal idéntica tolera MPN en otro formato; alta no', () => {
+  const api = structuredClone(apiOk);
+  api.data.GeneralInfo.BrandPartCode = '90YV0N12-M0NA00';
+  const partMpn = {...part, reference: 'DUAL-RTX5060-O8G'};
+  assert.equal(entryFromApi(partMpn, api), null, 'alta estricta por MPN');
+  const current = {ean: part.ean, src: apiOk.data.Image.HighPic};
+  assert.ok(entryFromApi(partMpn, api, current), 'refresco probado por principal');
+  assert.equal(entryFromApi(partMpn, api, {...current, src: 'https://images.icecat.biz/img/gallery/' + '0'.repeat(40) + '.jpg'}), null,
+    'principal distinta no refresca');
+});

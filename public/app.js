@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.44';
-import {buildPower} from './personal-budget.js?v=3.44';
-import {setupBudget,money} from './budget-view.js?v=3.44';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.44';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.44';
-import {trackEvent} from './analytics.js?v=3.44';
+import {setupChangeTrial} from './change-trial.js?v=3.45';
+import {buildPower} from './personal-budget.js?v=3.45';
+import {setupBudget,money} from './budget-view.js?v=3.45';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.45';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.45';
+import {trackEvent} from './analytics.js?v=3.45';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -14,7 +14,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.44';
+} from './real-catalog-core.js?v=3.45';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -182,7 +182,10 @@ function setupRealCatalog(){
   function partPhotos(part,includeFailed=false){
     if(!online||!part)return [];
     const photos=[];
-    if(part.image?.src)photos.push({kind:'icecat',src:part.image.src,thumb:part.image.thumb||part.image.src,medium:part.image.medium,source:'Icecat'});
+    if(part.image?.src){
+      photos.push({kind:'icecat',src:part.image.src,thumb:part.image.thumb||part.image.src,medium:part.image.medium,source:'Icecat'});
+      for(const extra of part.image.gallery??[])photos.push({kind:'icecat',src:extra.src,thumb:extra.thumb||extra.src,medium:extra.medium,source:'Icecat'});
+    }
     for(const feed of feedPhotosFor(part))photos.push({kind:'feed',src:feed.src,thumb:feed.thumb||feed.src,source:feed.merchant,merchant:feed.merchant,merchantId:feed.merchantId,url:feed.url});
     return includeFailed?photos:photos.filter(photo=>!failedPhotos.has(photoKey(part,photo)));
   }
@@ -199,16 +202,16 @@ function setupRealCatalog(){
       if(feed){img.dataset.feedMerchant=feed.merchant;img.dataset.feedUrl=feed.url;}
       else{delete img.dataset.feedMerchant;delete img.dataset.feedUrl;}
       img.removeAttribute('srcset');img.removeAttribute('sizes');
-      if(!feed&&part.image?.medium&&className==='real-card-photo'){
+      if(!feed&&photo.medium&&className==='real-card-photo'){
         img.sizes='(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
-        img.srcset=part.image.thumb+' 200w, '+part.image.medium+' 500w';
+        img.srcset=(photo.thumb||photo.src)+' 200w, '+photo.medium+' 500w';
       }
-      img.src=feed?feed.src:(part.image.thumb||part.image.src);
+      img.src=feed?feed.src:(photo.thumb||photo.src);
     };
     img.addEventListener('error',()=>{
       const current=queue[0];
       if(!current)return;
-      const fallback=current.kind==='feed'?current.src:(part.image.thumb||part.image.src);
+      const fallback=current.kind==='feed'?current.src:(current.thumb||current.src);
       if(!retried&&img.srcset&&img.currentSrc&&img.currentSrc!==fallback){
         retried=true;img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=fallback;return;
       }
@@ -228,7 +231,7 @@ function setupRealCatalog(){
     const photo=item?partPhotos(item)[0]:null;
     return img&&photo?[{part:item,photo,preview:img,previewSrc:img.currentSrc||img.src}]:[];
   });
-  const ownPhotoGallery=(part,preview)=>partPhotos(part).map(photo=>({part,photo,previewSrc:photo.thumb}));
+  const ownPhotoGallery=(part,preview)=>partPhotos(part).map((photo,i)=>({part,photo,...(i===0&&preview?{preview}:{}),previewSrc:i===0?(preview?.src||photo.thumb):photo.thumb}));
   const feedLink=(part,photo,cls)=>{
     const link=extLink('',photo.dataset.feedUrl,'Ver oferta de '+partName(part)+' en '+photo.dataset.feedMerchant+', enlace de afiliado',cls,'sponsored noopener noreferrer');
     // Señal visual: esta foto no amplía, sale a la tienda.
@@ -264,6 +267,7 @@ function setupRealCatalog(){
     let items=gallery?.length?gallery:(fallbackPhoto?[{part:initialPart,photo:fallbackPhoto,previewSrc:initialPreview?.currentSrc||initialPreview?.src||fallbackPhoto.thumb}]:[]);
     if(!items.length)return;
     let index=Math.max(0,items.findIndex(item=>item.part.id===initialPart.id)), full=null;
+    if(initialPreview?.src&&initialPreview.src===items[index].photo.src)items[index]={...items[index],previewSrc:initialPreview.src};
     const dialog=node('dialog','','real-photo-dialog'), title=node('h2',partName(initialPart));
     title.id='real-photo-title';dialog.setAttribute('aria-labelledby',title.id);
     const controls=node('div','','real-photo-controls');
@@ -640,7 +644,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.44').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.45').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -650,7 +654,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.44')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.45')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -3409,7 +3413,7 @@ function setupRealCatalog(){
   function loadGamingView(){
     if(gamingView)return Promise.resolve(gamingView);
     if(gamingViewLoadPromise)return gamingViewLoadPromise;
-    gamingViewLoadPromise=import('./gaming-view.js?v=3.44').then(({createGamingView})=>{
+    gamingViewLoadPromise=import('./gaming-view.js?v=3.45').then(({createGamingView})=>{
       gamingView=createGamingView({
         realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
         downloadLocalFile,

@@ -47,7 +47,7 @@ test('add-only merge preserves prior images when lookups fail or could overwrite
 });
 
 test('targeting an exact ID cannot write or be combined with other scan modes', () => {
-  assert.deepEqual(parseArgs(['--id', 'test-board']), {dryRun: true, check: false, limit: null, id: 'test-board'});
+  assert.deepEqual(parseArgs(['--id', 'test-board']), {dryRun: true, check: false, limit: null, cache: null, id: 'test-board'});
   for (const args of [['--id'], ['--id', '--check'], ['--id', 'test-board', '--check'],
     ['--limit', '5', '--id', 'test-board'], ['--limit', '0'], ['--limit', '1.5']]) {
     assert.throws(() => parseArgs(args));

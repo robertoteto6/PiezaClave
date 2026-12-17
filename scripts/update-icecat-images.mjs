@@ -11,8 +11,12 @@
 //   node scripts/update-icecat-images.mjs --check    HEAD a cada URL del
 //                                                    mapa e informa rotas
 //   --limit N   procesa solo las N primeras fichas candidatas (pruebas)
+//   --cache F   reutiliza/guarda respuestas OK en F (dry-run y aplicación
+//               con los mismos datos, sin repetir peticiones)
 //
-// Formato del mapa (compacto): id -> [ean, src, thumb, medium?] donde
+// Formato del mapa (compacto): id -> [ean, src, thumb, medium?, gallery?]
+// donde gallery es [[src, thumb, medium?], ...] con las fotos extra de la
+// galería Icecat (principal + extras, tope MAX_GALLERY_PHOTOS por ficha) y
 // src/thumb/medium son los sufijos (hash SHA-1 en base64url, 27 caracteres
 // en vez de 40 hex) de las URLs del CDN de Icecat:
 //   src    https://images.icecat.biz/img/gallery/<src>.jpg        (alta)
@@ -27,6 +31,9 @@ import {fileURLToPath} from 'node:url';
 
 export const ICECAT_USER = 'PiezaClavePc';
 export const IMAGE_BASE = 'https://images.icecat.biz/img/';
+// Tope de fotos por ficha (principal + galería): la media Icecat ronda 7;
+// 8 llena la galería sin disparar el peso de los bloques por tipo.
+export const MAX_GALLERY_PHOTOS = 8;
 
 // Marcas con cobertura confirmada en Open Icecat (piloto 2026-12-13).
 // Consultar solo estas evita miles de peticiones condenadas a 403; si una
@@ -63,40 +70,79 @@ function gtinKey(value) {
   return sum % 10 === 0 ? value.padStart(14, '0') : null;
 }
 
-function identityMatches(part, info) {
+function identityMatches(part, info, {refresh = false} = {}) {
   if (!brandMatches(part.brand, info?.Brand)) return false;
   const expected = gtinKey(part.ean);
   if (!expected) return false;
-  const listed = Array.isArray(info.GTIN) && info.GTIN.some((id) => gtinKey(id) === expected);
-  const approved = Array.isArray(info.GTINs) ? info.GTINs.filter((entry) => gtinKey(entry?.GTIN) === expected) : [];
-  if (approved.some((entry) => entry.IsApproved !== true)) return false;
-  if (!listed && !approved.length) return false;
-  if (info.BrandPartCode != null && info.BrandPartCode !== '') {
+  if (!refresh) {
+    const listed = Array.isArray(info.GTIN) && info.GTIN.some((id) => gtinKey(id) === expected);
+    const approved = Array.isArray(info.GTINs) ? info.GTINs.filter((entry) => gtinKey(entry?.GTIN) === expected) : [];
+    if (approved.some((entry) => entry.IsApproved !== true)) return false;
+    if (!listed && !approved.length) return false;
+  }
+  if (!refresh && info.BrandPartCode != null && info.BrandPartCode !== '') {
     if (typeof info.BrandPartCode !== 'string' || typeof part.reference !== 'string' || !part.reference.trim()) return false;
     if (part.reference.trim().toUpperCase() !== info.BrandPartCode.trim().toUpperCase()) return false;
   }
   return true;
 }
 
-// Construye la fila compacta [ean, src, thumb, medium?] desde la respuesta
-// de la API para una ficha, o null si no hay foto válida y verificada.
-export function entryFromApi(part, api) {
+// Fotos extra de data.Gallery: solo ProductImage públicas, deduplicadas por
+// Pic, sin la principal, ordenadas por No y con tope. Cada una exige Pic y
+// LowPic del CDN; medium es opcional como en la principal.
+export function galleryFromApi(data, mainPic) {
+  if (!Array.isArray(data?.Gallery)) return [];
+  const seen = new Set([mainPic]);
+  const extras = [];
+  const sorted = [...data.Gallery].sort((a, b) => (Number(a?.No) || 0) - (Number(b?.No) || 0));
+  for (const item of sorted) {
+    if (extras.length >= MAX_GALLERY_PHOTOS - 1) break;
+    if (!item || item.IsPrivate === '1' || item.IsPrivate === 1) continue;
+    if (item.Type && item.Type !== 'ProductImage') continue;
+    if (!item.Pic || seen.has(item.Pic)) continue;
+    const src = suffixOf(item.Pic, 'gallery');
+    const thumb = suffixOf(item.LowPic, 'gallery_lows');
+    if (!src || !thumb) continue;
+    seen.add(item.Pic);
+    const medium = suffixOf(item.Pic500x500, 'gallery_mediums');
+    extras.push(medium ? [src, thumb, medium] : [src, thumb]);
+  }
+  return extras;
+}
+
+// Construye la fila compacta [ean, src, thumb, medium?, gallery?] desde la
+// respuesta de la API para una ficha, o null si no hay foto válida verificada.
+export function entryFromApi(part, api, currentImage = null) {
   const data = api?.msg === 'OK' ? api.data : null;
   if (!data?.Image?.HighPic || !data.Image.LowPic) return null;
-  if (!identityMatches(part, data.GeneralInfo)) return null;
+  // Refresco de una foto ya publicada: si EAN y marca casan y la principal
+  // devuelta es exactamente la publicada, la identidad ya está probada y
+  // no se exige que el MPN de Icecat tenga el mismo formato que la
+  // referencia del catálogo (modelo comercial frente a SKU, p. ej. ASUS)
+  // ni que su lista GTIN confirme la variante regional consultada.
+  const refresh = currentImage?.src === data.Image.HighPic
+    && currentImage?.ean === part.ean;
+  if (!identityMatches(part, data.GeneralInfo, {refresh})) return null;
   const src = suffixOf(data.Image.HighPic, 'gallery');
   const thumb = suffixOf(data.Image.LowPic, 'gallery_lows');
   if (!src || !thumb) return null;
   const medium = suffixOf(data.Image.Pic500x500, 'gallery_mediums');
-  return medium ? [part.ean, src, thumb, medium] : [part.ean, src, thumb];
+  const gallery = galleryFromApi(data, data.Image.HighPic);
+  if (!gallery.length) return medium ? [part.ean, src, thumb, medium] : [part.ean, src, thumb];
+  return [part.ean, src, thumb, medium ?? null, gallery];
 }
 
+const photoUrls = ([src, thumb, medium]) => ({
+  src: IMAGE_BASE + 'gallery/' + hashOf(src) + '.jpg',
+  thumb: IMAGE_BASE + 'gallery_lows/' + hashOf(thumb) + '.jpg',
+  ...(medium ? {medium: IMAGE_BASE + 'gallery_mediums/' + hashOf(medium) + '.jpg'} : {})
+});
+
 export function imageUrls(row) {
-  const [, src, thumb, medium] = row;
+  const [, src, thumb, medium, gallery] = row;
   return {
-    src: IMAGE_BASE + 'gallery/' + hashOf(src) + '.jpg',
-    thumb: IMAGE_BASE + 'gallery_lows/' + hashOf(thumb) + '.jpg',
-    ...(medium ? {medium: IMAGE_BASE + 'gallery_mediums/' + hashOf(medium) + '.jpg'} : {})
+    ...photoUrls([src, thumb, medium]),
+    ...(gallery?.length ? {gallery: gallery.map(photoUrls)} : {})
   };
 }
 
@@ -114,8 +160,9 @@ const HEADER = `// Fotos reales de producto procedentes de Open Icecat (cuenta P
 // NO editar a mano: regenerar con scripts/update-icecat-images.mjs
 // (--dry-run para previsualizar, --check para comprobar disponibilidad).
 //
-// Formato compacto: id de ficha -> [ean, src, thumb, medium?], donde
-// src/thumb/medium son los sufijos (hash SHA-1 en base64url) de las URLs:
+// Formato compacto: id de ficha -> [ean, src, thumb, medium?, gallery?],
+// gallery = [[src, thumb, medium?], ...] fotos extra (tope 8 por ficha),
+// donde src/thumb/medium son los sufijos (hash SHA-1 en base64url):
 //   src    https://images.icecat.biz/img/gallery/<src>.jpg        (alta)
 //   thumb  https://images.icecat.biz/img/gallery_lows/<thumb>.jpg (200 px)
 //   medium https://images.icecat.biz/img/gallery_mediums/<medium>.jpg
@@ -136,12 +183,15 @@ export function formatImageModule(rows, date, type) {
     + 'const rows={\n' + entries + '\n};\n\n'
     + 'const hex=(suffix)=>[...atob(suffix.replaceAll(\'-\',\'+\').replaceAll(\'_\',\'/\'))]\n'
     + '  .map((char)=>char.charCodeAt(0).toString(16).padStart(2,\'0\')).join(\'\');\n'
+    + 'const photo=([src,thumb,medium])=>Object.freeze({\n'
+    + '  src:\'https://images.icecat.biz/img/gallery/\'+hex(src)+\'.jpg\',\n'
+    + '  thumb:\'https://images.icecat.biz/img/gallery_lows/\'+hex(thumb)+\'.jpg\',\n'
+    + '  ...(medium?{medium:\'https://images.icecat.biz/img/gallery_mediums/\'+hex(medium)+\'.jpg\'}:{})\n'
+    + '});\n'
     + 'export const realImages=Object.freeze(Object.fromEntries(\n'
-    + '  Object.entries(rows).map(([id,[ean,src,thumb,medium]])=>[id,Object.freeze({\n'
-    + '    ean,source:\'icecat\',\n'
-    + '    src:\'https://images.icecat.biz/img/gallery/\'+hex(src)+\'.jpg\',\n'
-    + '    thumb:\'https://images.icecat.biz/img/gallery_lows/\'+hex(thumb)+\'.jpg\',\n'
-    + '    ...(medium?{medium:\'https://images.icecat.biz/img/gallery_mediums/\'+hex(medium)+\'.jpg\'}:{})\n'
+    + '  Object.entries(rows).map(([id,[ean,src,thumb,medium,gallery]])=>[id,Object.freeze({\n'
+    + '    ean,source:\'icecat\',...photo([src,thumb,medium]),\n'
+    + '    ...(gallery?.length?{gallery:Object.freeze(gallery.map(photo))}:{})\n'
     + '  })])\n'
     + '));\n';
 }
@@ -165,7 +215,8 @@ export function diffRows(currentImages, nextRows) {
     if (!current) { added.push(id); continue; }
     const urls = imageUrls(row);
     if (current.ean !== row[0] || current.src !== urls.src
-      || current.thumb !== urls.thumb || (current.medium ?? null) !== (urls.medium ?? null)) {
+      || current.thumb !== urls.thumb || (current.medium ?? null) !== (urls.medium ?? null)
+      || JSON.stringify(current.gallery ?? null) !== JSON.stringify(urls.gallery ?? null)) {
       changed.push(id);
     }
   }
@@ -175,21 +226,38 @@ export function diffRows(currentImages, nextRows) {
   return {added, removed, changed};
 }
 
-// Solo se añaden filas nuevas. Los fallos de red, cambios de cobertura,
-// candidatos no revisados y fotos previas no modifican el mapa existente.
+const rowFromImage = (id, image) => {
+  const src = suffixOf(image.src, 'gallery');
+  const thumb = suffixOf(image.thumb, 'gallery_lows');
+  const medium = suffixOf(image.medium, 'gallery_mediums');
+  if (!src || !thumb || (image.medium && !medium)) {
+    throw new Error('Foto existente con formato no reconocido: ' + id + ' (mapa sin cambios)');
+  }
+  const gallery = (image.gallery ?? []).map((photo) => {
+    const gSrc = suffixOf(photo.src, 'gallery');
+    const gThumb = suffixOf(photo.thumb, 'gallery_lows');
+    const gMedium = suffixOf(photo.medium, 'gallery_mediums');
+    if (!gSrc || !gThumb || (photo.medium && !gMedium)) {
+      throw new Error('Foto de galería con formato no reconocido: ' + id + ' (mapa sin cambios)');
+    }
+    return gMedium ? [gSrc, gThumb, gMedium] : [gSrc, gThumb];
+  });
+  if (!gallery.length) return medium ? [image.ean, src, thumb, medium] : [image.ean, src, thumb];
+  return [image.ean, src, thumb, medium ?? null, gallery];
+};
+
+// Altas nuevas y refresco de galería de las existentes. Una ficha existente
+// solo se actualiza si la respuesta verificada conserva EAN y foto principal
+// (así entra su galería); si la principal cambió, se conserva la fila previa
+// y el cambio queda para revisión. Los fallos de red o de identidad nunca
+// dan de baja una foto publicada.
 export function addVerifiedRows(currentImages, newRows) {
   const merged = Object.create(null);
-  for (const [id, image] of Object.entries(currentImages)) {
-    const src = suffixOf(image.src, 'gallery');
-    const thumb = suffixOf(image.thumb, 'gallery_lows');
-    const medium = suffixOf(image.medium, 'gallery_mediums');
-    if (!src || !thumb || (image.medium && !medium)) {
-      throw new Error('Foto existente con formato no reconocido: ' + id + ' (mapa sin cambios)');
-    }
-    merged[id] = medium ? [image.ean, src, thumb, medium] : [image.ean, src, thumb];
-  }
+  for (const [id, image] of Object.entries(currentImages)) merged[id] = rowFromImage(id, image);
   for (const [id, row] of Object.entries(newRows)) {
-    if (!Object.hasOwn(merged, id)) merged[id] = row;
+    const current = merged[id];
+    if (!current) { merged[id] = row; continue; }
+    if (current[0] === row[0] && current[1] === row[1]) merged[id] = row;
   }
   return merged;
 }
@@ -206,13 +274,17 @@ export function rowsByTypeForCatalog(mergedRows, parts) {
 }
 
 export function parseArgs(argv) {
-  const options = {dryRun: false, check: false, limit: null};
+  const options = {dryRun: false, check: false, limit: null, cache: null};
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--dry-run') options.dryRun = true;
     else if (argv[i] === '--check') options.check = true;
     else if (argv[i] === '--limit') {
       options.limit = Number(argv[++i]);
       if (!Number.isSafeInteger(options.limit) || options.limit < 1) throw new Error('--limit requiere un entero positivo');
+    } else if (argv[i] === '--cache') {
+      const cache = argv[++i];
+      if (!cache || options.cache) throw new Error('--cache requiere una ruta');
+      options.cache = cache;
     } else if (argv[i] === '--id') {
       const id = argv[++i];
       if (!id || !/^[a-z0-9][a-z0-9-]*$/.test(id) || options.id) throw new Error('--id requiere un único ID de catálogo');
@@ -221,7 +293,7 @@ export function parseArgs(argv) {
     else throw new Error('Opción no reconocida: ' + argv[i]);
   }
   if (options.id) {
-    if (options.limit || options.check) throw new Error('--id no se combina con --limit ni --check');
+    if (options.limit || options.check || options.cache) throw new Error('--id no se combina con --limit, --check ni --cache');
     options.dryRun = true;
   }
   return options;
@@ -229,19 +301,35 @@ export function parseArgs(argv) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchEntry(part) {
-  const url = 'https://live.icecat.biz/api?UserName=' + ICECAT_USER
-    + '&Language=es&GTIN=' + encodeURIComponent(part.ean);
-  const response = await fetch(url, {headers: {'User-Agent': 'PiezaClave/1.0 (+https://piezaclavepc.es)'}});
-  if (!response.ok) return null;
-  return entryFromApi(part, await response.json());
+async function fetchEntry(part, currentImage, cache) {
+  let api = cache?.[part.ean];
+  if (!api) {
+    const url = 'https://live.icecat.biz/api?UserName=' + ICECAT_USER
+      + '&Language=es&GTIN=' + encodeURIComponent(part.ean);
+    const response = await fetch(url, {headers: {'User-Agent': 'PiezaClave/1.0 (+https://piezaclavepc.es)'}});
+    if (!response.ok) return null;
+    api = await response.json();
+    if (cache && api?.msg === 'OK') {
+      // Solo lo necesario para reproducir la cosecha sin repetir peticiones.
+      cache[part.ean] = {msg: 'OK', data: {
+        GeneralInfo: api.data.GeneralInfo, Image: api.data.Image, Gallery: api.data.Gallery
+      }};
+    }
+  }
+  return entryFromApi(part, api, currentImage);
 }
 
 async function checkAvailability(realImages, limit) {
   const urls = [];
   for (const [id, image] of Object.entries(realImages)) {
-    for (const [kind, url] of Object.entries(
-      {src: image.src, thumb: image.thumb, ...(image.medium ? {medium: image.medium} : {})})) {
+    const photos = [image, ...(image.gallery ?? [])];
+    for (const [index, photo] of photos.entries()) {
+      for (const [kind, url] of Object.entries(
+        {src: photo.src, thumb: photo.thumb, ...(photo.medium ? {medium: photo.medium} : {})})) {
+        urls.push({id, kind: (index ? 'gallery' + index + '-' : '') + kind, url});
+      }
+    }
+    for (const [kind, url] of Object.entries({})) {
       urls.push({id, kind, url});
     }
   }
@@ -273,36 +361,56 @@ async function main() {
   if (options.id) {
     candidates = candidates.filter((part) => part.id === options.id);
     if (!candidates.length) throw new Error('ID sin ficha elegible con GTIN verificado y marca patrocinadora: ' + options.id);
-  } else {
-    candidates = candidates.filter((part) => !Object.hasOwn(realImages, part.id));
   }
+  // Sin --id se revisan también las fichas con foto: así entra su galería.
+  // Las que fallen o cambien de principal conservan la fila publicada.
   if (options.limit) candidates = candidates.slice(0, options.limit);
   const rows = {};
-  const rowsByType = {};
   let rejected = 0;
-  for (const part of candidates) {
-    const row = await fetchEntry(part).catch(() => null);
-    if (row) {
-      rows[part.id] = row;
-      (rowsByType[part.type] ??= {})[part.id] = row;
-    } else rejected++;
-    await sleep(120);
+  let cache = null;
+  if (options.cache) {
+    cache = await readFile(options.cache, 'utf8').then(JSON.parse).catch(() => ({}));
   }
+  // Concurrencia modesta: secuencial tardaba ~19 min por latencia de la API.
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < candidates.length) {
+      const part = candidates[cursor++];
+      const row = await fetchEntry(part, realImages[part.id] ?? null, cache).catch(() => null);
+      if (row) rows[part.id] = row; else rejected++;
+      await sleep(80);
+    }
+  };
+  await Promise.all(Array.from({length: 4}, worker));
+  if (options.cache) await writeFile(options.cache, JSON.stringify(cache));
   const additions = Object.keys(rows).filter((id) => !Object.hasOwn(realImages, id));
-  console.log('Candidatas: ' + candidates.length + ' · con foto: ' + Object.keys(rows).length
-    + ' · rechazadas o sin foto verificada (no se copian): ' + rejected);
-  console.log('Altas: ' + additions.length + ' · fotos existentes conservadas: ' + Object.keys(realImages).length);
+  const mergedPreview = addVerifiedRows(realImages, rows);
+  const diff = diffRows(realImages, mergedPreview);
+  const mainChanged = Object.keys(rows).filter((id) => realImages[id]
+    && (realImages[id].ean !== rows[id][0] || imageUrls(rows[id]).src !== realImages[id].src));
+  const galleryPhotos = Object.values(mergedPreview)
+    .reduce((sum, row) => sum + 1 + (row[4]?.length ?? 0), 0);
+  const withGallery = Object.values(mergedPreview).filter((row) => row[4]?.length).length;
+  console.log('Candidatas: ' + candidates.length + ' · con foto verificada: ' + Object.keys(rows).length
+    + ' · rechazadas o sin foto verificada (se conserva lo publicado): ' + rejected);
+  console.log('Altas: ' + additions.length + ' · actualizadas (galería): '
+    + diff.changed.length + ' · bajas: 0 (nunca se borra) · principal cambiada retenida: '
+    + mainChanged.length);
+  console.log('Fichas con foto: ' + Object.keys(realImages).length + ' -> '
+    + Object.keys(mergedPreview).length + ' · con galería: ' + withGallery
+    + ' · fotos Icecat totales: ' + galleryPhotos);
   for (const id of additions.slice(0, 20)) console.log('  ALTA ' + id);
   if (additions.length > 20) console.log('  … y ' + (additions.length - 20) + ' más');
+  for (const id of mainChanged.slice(0, 20)) console.log('  PRINCIPAL CAMBIADA (retenida) ' + id);
   if (options.dryRun || options.limit) {
     console.log(options.dryRun ? 'Dry-run: no se ha escrito nada.' : 'Con --limit no se escribe el mapa (sería parcial).');
     return;
   }
-  if (!additions.length) {
+  if (!diff.added.length && !diff.changed.length) {
     console.log('Mapa sin cambios.');
     return;
   }
-  const merged = addVerifiedRows(realImages, rows);
+  const merged = mergedPreview;
   const date = new Date().toISOString().slice(0, 10);
   const mergedByType = rowsByTypeForCatalog(merged, realProducts);
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -318,7 +426,9 @@ async function main() {
     }
   };
   for (const type of IMAGE_TYPES) {
-    if (!Object.keys(rowsByType[type] ?? {}).length) continue;
+    const touched = [...diff.added, ...diff.changed]
+      .some((id) => realProducts.find((part) => part.id === id)?.type === type);
+    if (!touched) continue;
     await writeAtomic(
       new URL('../public/' + imageModuleFile(type), import.meta.url),
       formatImageModule(mergedByType[type] ?? {}, date, type)

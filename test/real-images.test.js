@@ -17,6 +17,13 @@ test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () 
     for (const url of [image.src, image.thumb, image.medium].filter(Boolean)) {
       assert.match(url, /^https:\/\/images\.icecat\.biz\//, id + ': ' + url);
     }
+    assert.ok((image.gallery?.length ?? 0) <= 7, id + ': galería con tope 8');
+    for (const photo of image.gallery ?? []) {
+      assert.notEqual(photo.src, image.src, id + ': galería sin repetir principal');
+      for (const url of [photo.src, photo.thumb, photo.medium].filter(Boolean)) {
+        assert.match(url, /^https:\/\/images\.icecat\.biz\//, id + ': ' + url);
+      }
+    }
     assert.deepEqual(part.image, image, id + ': foto adjunta a la ficha');
     assert.ok(part.ean, id + ': la foto se cruzó por EAN verificado');
     assert.equal(image.ean, part.ean,
@@ -91,9 +98,18 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   assert.equal(img.getAttribute('width'), '400', 'dimensiones reservadas');
   assert.match(img.getAttribute('alt'), /ASUS Dual GeForce RTX 5070/);
   assert.ok(withPhoto.querySelector('.real-card-photo-area'), 'área de foto 4/3');
-  // Si el CDN de Icecat falla, la foto se retira y aparece el marcador.
-  img.dispatchEvent(new dom.window.Event('error'));
-  assert.equal(withPhoto.querySelector('img'), null, 'foto rota retirada');
+  // Si la principal falla, la tarjeta cae a la siguiente foto de la galería;
+  // si fallan todas, aparece el marcador.
+  const mainSrc = img.getAttribute('src');
+  img.dispatchEvent(new dom.window.Event('error')); // reintento sin srcset
+  img.dispatchEvent(new dom.window.Event('error')); // principal descartada
+  const fallbackImg = withPhoto.querySelector('img.real-card-photo');
+  assert.ok(fallbackImg, 'cae a otra foto de la galería');
+  assert.notEqual(fallbackImg.getAttribute('src'), mainSrc, 'no es la foto rota');
+  for (let i = 0; i < 12 && withPhoto.querySelector('img.real-card-photo'); i++) {
+    withPhoto.querySelector('img.real-card-photo').dispatchEvent(new dom.window.Event('error'));
+  }
+  assert.equal(withPhoto.querySelector('img'), null, 'todas rotas: foto retirada');
   assert.ok(withPhoto.querySelector('.real-card-photo-placeholder'), 'marcador tras el error');
   // En jsdom <dialog> no implementa showModal/close nativamente: mínimo polyfill de prueba.
   const DialogProto = dom.window.HTMLDialogElement.prototype;
@@ -117,7 +133,7 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   loadedImg.dispatchEvent(new dom.window.Event('load'));
   const zoom = loadedCard.querySelector('button.real-photo-zoom');
   assert.ok(zoom, 'botón de ampliar foto tras load');
-  assert.match(zoom.getAttribute('aria-label'), /^Ampliar foto de /);
+  assert.match(zoom.getAttribute('aria-label'), /^(Ampliar foto de |Ver \d+ fotos de )/);
   assert.equal(zoom.querySelector('span')?.getAttribute('aria-hidden'), 'true', 'icono ⤢ oculto a lectores');
 
   // 1) Fallo de la imagen original: conserva la vista previa en el marco.
@@ -147,10 +163,11 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
 
   // 3) URL idéntica a la vista previa: no crea imagen full redundante.
   createdImgs.length = 0;
-  loadedImg.src = another.image.src;
+  zoom.querySelector("img").src = another.image.src;
   zoom.click();
   dialog = document.querySelector('.real-photo-dialog');
-  assert.equal(createdImgs.length, 0, 'sin petición duplicada si previewSrc === image.src');
+  assert.equal(createdImgs.filter((el) => el.src === another.image.src).length, 0,
+    'sin petición duplicada si previewSrc === image.src (las miniaturas de galería sí se crean)');
   assert.equal(dialog.querySelector('.real-photo-frame img')?.src, another.image.src);
   dialog.close();
 
@@ -242,8 +259,10 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
   const status = dialog.querySelector('.real-photo-status');
   assert.equal(status.hidden, false, 'muestra estado mientras carga alta resolución');
   assert.match(status.textContent, /Cargando alta resolución/);
-  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / 3');
-  assert.match(dialog.querySelector('[aria-live="polite"]').textContent, /Foto 1 de 3/, 'anuncio live');
+  const totalPhotos = Number(dialog.querySelector('.real-photo-counter')?.textContent.split('/ ')[1]);
+  assert.ok(totalPhotos >= 3, 'galería Icecat con varias fotos: ' + totalPhotos);
+  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / ' + totalPhotos);
+  assert.match(dialog.querySelector('[aria-live="polite"]').textContent, new RegExp('Foto 1 de ' + totalPhotos), 'anuncio live');
   assert.equal(document.activeElement, dialog.querySelector('.real-photo-zoom-toggle'), 'foco inicial en el visor');
   assert.ok(dialog.querySelector('.real-photo-links a[href^="/tarjetas-graficas/"]'), 'enlace a la ficha técnica');
   assert.ok(dialog.querySelector('.real-photo-links a[href^="https://images.icecat.biz/"]'), 'enlace a imagen original');
@@ -264,7 +283,7 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
 
   // Navegación con ArrowRight avanza a la foto 2 y reinicia zoom.
   dialog.dispatchEvent(new dom.window.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
-  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '2 / 3');
+  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '2 / ' + totalPhotos);
   assert.equal(frame.dataset.zoomed, 'false', 'reinicia zoom al cambiar de foto');
   assert.equal(zoomToggle.getAttribute('aria-pressed'), 'false');
   // Si falla el original en la segunda foto, conserva vista previa con etiqueta discreta.
@@ -274,7 +293,7 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
 
   // Navegación con botón anterior vuelve a la foto 1.
   dialog.querySelector('button[aria-label="Foto anterior"]').click();
-  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / 3');
+  assert.equal(dialog.querySelector('.real-photo-counter')?.textContent, '1 / ' + totalPhotos);
   dialog.close();
   assert.equal(document.querySelector('.real-photo-dialog'), null);
 
@@ -331,7 +350,9 @@ test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida
   const dialog = document.querySelector('.real-photo-dialog');
   const frame = dialog.querySelector('.real-photo-frame');
   const counter = () => dialog.querySelector('.real-photo-counter')?.textContent;
-  assert.equal(counter(), '1 / 3');
+  const total = Number(counter().split('/ ')[1]);
+  assert.ok(total >= 3, 'galería con varias fotos: ' + total);
+  assert.equal(counter(), '1 / ' + total);
   const pointer = (type, x, y) => {
     const e = new dom.window.Event(type, {bubbles: true});
     Object.assign(e, {pointerId: 1, clientX: x, clientY: y});
@@ -343,19 +364,19 @@ test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida
   pointer('pointerdown', 300, 200);
   pointer('pointermove', 220, 205);
   pointer('pointerup', 200, 206);
-  assert.equal(counter(), '2 / 3', 'swipe avanza');
+  assert.equal(counter(), '2 / ' + total, 'swipe avanza');
   frame.dispatchEvent(new dom.window.Event('click', {bubbles: true}));
   assert.notEqual(frame.dataset.zoomed, 'true', 'click tras swipe no amplía');
 
   // Gesto vertical dominante no cambia de foto.
   pointer('pointerdown', 300, 100);
   pointer('pointerup', 270, 260);
-  assert.equal(counter(), '2 / 3', 'gesto vertical no navega');
+  assert.equal(counter(), '2 / ' + total, 'gesto vertical no navega');
 
   // pointercancel no navega ni deja gesto colgado.
   pointer('pointerdown', 300, 200);
   pointer('pointercancel', 180, 200);
-  assert.equal(counter(), '2 / 3', 'cancel no navega');
+  assert.equal(counter(), '2 / ' + total, 'cancel no navega');
 
   // Con zoom, arrastrar explora y al soltar el click no quita el zoom.
   dialog.querySelector('.real-photo-zoom-toggle').click();
@@ -367,12 +388,12 @@ test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida
   pointer('pointerup', 300, 200);
   frame.dispatchEvent(new dom.window.Event('click', {bubbles: true}));
   assert.equal(frame.dataset.zoomed, 'true', 'explorar no desactiva el zoom');
-  assert.equal(counter(), '2 / 3', 'con zoom no cambia de foto');
+  assert.equal(counter(), '2 / ' + total, 'con zoom no cambia de foto');
 
   // La foto visible falla: sale del contador y se cae a la siguiente válida.
   const broken = frame.querySelector('img');
   broken.dispatchEvent(new dom.window.Event('error'));
-  assert.equal(counter(), '2 / 2', 'contador solo con fotos válidas');
+  assert.equal(counter(), '2 / ' + (total - 1), 'contador solo con fotos válidas');
   assert.ok(frame.querySelector('img'), 'siguiente foto visible');
   assert.notEqual(frame.querySelector('img').src, broken.src, 'no es la foto rota');
   dialog.close();

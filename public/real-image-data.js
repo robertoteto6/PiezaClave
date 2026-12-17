@@ -12,24 +12,25 @@
 // NO editar a mano: regenerar con scripts/update-icecat-images.mjs
 // (--dry-run para previsualizar, --check para comprobar disponibilidad).
 //
-// Formato compacto: id de ficha -> [ean, src, thumb, medium?], donde
-// src/thumb/medium son los sufijos (hash SHA-1 en base64url) de las URLs:
+// Formato compacto: id de ficha -> [ean, src, thumb, medium?, gallery?],
+// gallery = [[src, thumb, medium?], ...] fotos extra (tope 8 por ficha),
+// donde src/thumb/medium son los sufijos (hash SHA-1 en base64url):
 //   src    https://images.icecat.biz/img/gallery/<src>.jpg        (alta)
 //   thumb  https://images.icecat.biz/img/gallery_lows/<thumb>.jpg (200 px)
 //   medium https://images.icecat.biz/img/gallery_mediums/<medium>.jpg
 //          (500 px, tarjetas; puede faltar en datos anteriores a su uso)
 // El EAN es el usado para obtener la foto; un test lo contrasta con el EAN
 // actual de la ficha para detectar fotos desactualizadas si un lote lo cambia.
-// Generado el 2026-12-15.
+// Generado el 2026-12-17.
 // Bloque combinado para Node: el navegador carga las fotos por tipo.
 
-import {realImages as cpuImages} from './real-image-cpu-data.js?v=3.44';
-import {realImages as gpuImages} from './real-image-gpu-data.js?v=3.44';
-import {realImages as boardImages} from './real-image-board-data.js?v=3.44';
-import {realImages as ramImages} from './real-image-ram-data.js?v=3.44';
-import {realImages as ssdImages} from './real-image-ssd-data.js?v=3.44';
-import {realImages as psuImages} from './real-image-psu-data.js?v=3.44';
-import {realImages as caseImages} from './real-image-case-data.js?v=3.44';
-import {realImages as coolerImages} from './real-image-cooler-data.js?v=3.44';
+import {realImages as cpuImages} from './real-image-cpu-data.js?v=3.45';
+import {realImages as gpuImages} from './real-image-gpu-data.js?v=3.45';
+import {realImages as boardImages} from './real-image-board-data.js?v=3.45';
+import {realImages as ramImages} from './real-image-ram-data.js?v=3.45';
+import {realImages as ssdImages} from './real-image-ssd-data.js?v=3.45';
+import {realImages as psuImages} from './real-image-psu-data.js?v=3.45';
+import {realImages as caseImages} from './real-image-case-data.js?v=3.45';
+import {realImages as coolerImages} from './real-image-cooler-data.js?v=3.45';
 
 export const realImages=Object.freeze({...cpuImages,...gpuImages,...boardImages,...ramImages,...ssdImages,...psuImages,...caseImages,...coolerImages});
