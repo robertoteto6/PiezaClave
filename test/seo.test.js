@@ -153,15 +153,17 @@ test('Cloudflare Pages bloquea la indexación del espejo .pages.dev sin afectar 
   assert.doesNotMatch(globalBlock, /X-Robots-Tag:\s*noindex/i, 'el dominio principal sigue siendo indexable');
 });
 
-test('robots.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
+test('robots.txt, ads.txt y sitemap.xml existen y se sirven con su tipo de contenido', async () => {
   const robots = await read('public/robots.txt');
   assert.match(robots, /Sitemap: https:\/\/piezaclavepc\.es\/sitemap\.xml/);
+  const ads = await read('public/ads.txt');
+  assert.equal(ads, 'google.com, pub-4781312631766864, DIRECT, f08c47fec0942fa0\n');
   const sitemap = await read('public/sitemap.xml');
   assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
-    for (const [path, type] of [['/robots.txt', 'text/plain'], ['/sitemap.xml', 'application/xml']]) {
+    for (const [path, type] of [['/robots.txt', 'text/plain'], ['/ads.txt', 'text/plain'], ['/sitemap.xml', 'application/xml']]) {
       const res = await fetch(base + path);
       assert.equal(res.status, 200, path);
       assert.ok(res.headers.get('content-type').startsWith(type), path);

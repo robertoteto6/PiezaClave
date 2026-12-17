@@ -62,7 +62,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 15, '8 categorías, guías, comparativas, tres iconos del build, sitemap y redirecciones');
+  assert.equal(entries.length, 16, '8 categorías, guías, comparativas, tres iconos y og:image del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {

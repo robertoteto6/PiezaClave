@@ -282,7 +282,7 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
   const entries = await readdir(new URL('../public/', import.meta.url), {withFileTypes: true});
   // favicon.png, favicon.ico y apple-touch-icon.png los genera el build
   // (scripts/favicon.mjs) y no se versionan, pero sus reglas también cuentan.
-  const generated = ['/apple-touch-icon.png', '/favicon.ico', '/favicon.png'];
+  const generated = ['/apple-touch-icon.png', '/favicon.ico', '/favicon.png', '/og-piezaclave.png'];
   const assets = [...new Set([
     ...entries
       .filter((entry) => entry.isFile() && /\.(?:js|css|svg|webp|woff2|png|ico)$/.test(entry.name))
