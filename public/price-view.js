@@ -6,7 +6,7 @@ let loaded=false, loading=null;
 export async function loadPublishedPrices(){
   if(loaded)return publishedPrices;
   if(!loading){
-    loading=import('./price-data.js?v=3.43')
+    loading=import('./price-data.js?v=3.44')
       .then(mod=>{
         if(Array.isArray(mod?.publishedPrices))publishedPrices=Object.freeze(mod.publishedPrices);
         loaded=true;
@@ -57,6 +57,16 @@ export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
 
 // Fotos de tienda: deduplicadas por ruta; viven en su oferta y caducan con ella.
 const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com|www\.neobyte\.es|www\.aussar\.es)\//;
+// Miniatura VTEX (PCBox/Beep): el CDN sirve la misma imagen redimensionada
+// añadiendo -160-160 al id (/arquivos/ids/<id>-160-160/<archivo>), verificado
+// contra el CDN real el 2026-12-17 (160x160, ~10 KB frente a ~933 KB el
+// original de muestra). Tradedoubler autorizó usar las imágenes del feed.
+// Solo miniaturas: la foto principal sigue siendo la original del feed, y
+// quien pinta la miniatura cae a la original si la reducida falla.
+export function feedThumb(src){
+  if(!/^https:\/\/(?:pcbox|beepes)\.vteximg\.com\.br\//.test(src??''))return src;
+  return src.replace(/\/arquivos\/ids\/(\d+)(?:-\d+-\d+)?\//,'/arquivos/ids/$1-160-160/');
+}
 export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
   if(!part)return [];
   const {ranked,unranked}=pricesFor(part,rows,now);
@@ -68,7 +78,7 @@ export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
       try{key=new URL(src).pathname.toLowerCase();}catch{continue;}
       if(seen.has(key))continue;
       seen.add(key);
-      photos.push({src,merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
+      photos.push({src,thumb:feedThumb(src),merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
     }
   }
   return photos;

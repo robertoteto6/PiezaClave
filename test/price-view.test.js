@@ -108,6 +108,11 @@ test('galería de tienda: deduplica la misma imagen entre tiendas y caduca con l
   ];
   const photos=feedPhotosFor(part,rows,now);
   assert.deepEqual(photos.map(p=>p.merchantId),['pcbox','mediamarkt']);
+  // Miniatura VTEX redimensionada por URL; la principal queda original y
+  // otros CDN no se tocan.
+  assert.equal(photos[0].src,img);
+  assert.equal(photos[0].thumb,'https://pcbox.vteximg.com.br/arquivos/ids/123-160-160/foto.jpg?v=1');
+  assert.equal(photos[1].thumb,photos[1].src);
   assert.equal(feedPhotoFor(part,rows,now).merchantId,'pcbox');
   // Al caducar las ofertas, sus fotos desaparecen de la galería.
   assert.deepEqual(feedPhotosFor(part,rows,Date.parse('2026-12-05T09:00:00.000Z')),[]);

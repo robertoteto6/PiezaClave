@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.44 - 17 de diciembre de 2026
+
+- Miniaturas de fotos de tienda PCBox/Beep redimensionadas por el CDN VTEX (`-160-160` en la URL) en galería, visor y ficha estática, con caída a la imagen original si la reducida falla; la foto principal no cambia.
+- Actualización de versión de recursos (`?v=3.44`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.43 - 17 de diciembre de 2026
 
 - Generador de FPS por juego: desglose interactivo de todos los perfiles medidos del mismo juego para la gráfica activa (resoluciones y ajustes con cambio directo en un clic) e indicador clicable del impacto medido del Ray Tracing (`sin RT` frente a `con RT`) en la misma resolución y campaña.
