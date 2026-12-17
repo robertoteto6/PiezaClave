@@ -18,6 +18,7 @@ import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
   exportBuildJson, importBuildJson, completeness, STUDIO_LIBRARY_LIMIT,
   listAestheticPresets, saveAestheticPreset, loadAestheticPreset,
   deleteAestheticPreset } from './state.js';
+import { LIGHTING_PROFILES, modelDiagnosticSummary } from './inspection.js';
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -902,8 +903,12 @@ export function mountStudio(root, options = {}) {
     [['estudio', 'Estudio'], ['oscuro', 'Oscuro'], ['claro', 'Claro'],
      ['azul', 'Azul profundo']], v => viewer?.setBackdrop(v));
   selectRow(panels.estetica, 'Iluminación', 'lighting',
-    [['neutra', 'Neutra'], ['calida', 'Cálida'], ['fria', 'Fría'],
-     ['foto', 'Foto de producto']], v => viewer?.setLighting(v));
+    LIGHTING_PROFILES.map(p => [p.id, p.label]),
+    v => viewer?.setLighting(v));
+  panels.estetica.append(el('p', 'studio-note',
+    'Estudio equilibra el conjunto; Interior refuerza placa, gráfica ' +
+    'y cables tras el cristal; RGB atenúa la sala y enciende la luz ' +
+    'de las piezas; Inspección es blanco plano sin tinte.'));
   // NS018 · Modo fotografía: luz de foto, paneles ocultos y leyenda
   // de representación ilustrativa siempre visible; salir restaura.
   const photoBtn = button('studio-btn', 'Modo fotografía');
@@ -966,6 +971,60 @@ export function mountStudio(root, options = {}) {
     v => viewer?.setPanels(!v));
   toggleRow(panels.inspeccion, 'Vista cinematográfica', 'cinematic',
     v => viewer?.setCinematic(v));
+  toggleRow(panels.inspeccion, 'Cristal lateral', 'glass',
+    v => viewer?.setGlass(v));
+  // NS029 · Inspección profesional: saltos directos reutilizando
+  // selección/vistas del motor (sin segunda escena ni estado).
+  panels.inspeccion.append(el('h3', '', 'Mirar de cerca'));
+  const inspectRow = el('div', 'studio-zones');
+  inspectRow.setAttribute('role', 'group');
+  inspectRow.setAttribute('aria-label', 'Vistas de inspección');
+  const inspectBtn = (label, fn) => {
+    const b = button('studio-chip', label);
+    b.addEventListener('click', fn); inspectRow.append(b); return b;
+  };
+  inspectBtn('Gráfica', () => selectType('gpu', { fromList: true }));
+  inspectBtn('Placa', () => selectType('board', { fromList: true }));
+  inspectBtn('Trasera', () => viewer?.setView('rear'));
+  inspectBtn('Conectores', () => {
+    store.setPrefs({ connectionPoints: true, cableMode: 'inspection' });
+    viewer?.setConnectionPoints(true);
+    viewer?.setCableMode('inspection');
+    viewer?.setView('inside'); sync({ model: false });
+  });
+  inspectBtn('Restablecer cámara', () => viewer?.resetView());
+  let orthoOn = false;
+  const orthoBtn = inspectBtn('Ortográfica', () => {
+    orthoOn = !orthoOn;
+    viewer?.setProjection?.(orthoOn ? 'ortho' : 'perspective');
+    orthoBtn.classList.toggle('active', orthoOn);
+    orthoBtn.setAttribute('aria-pressed', String(orthoOn));
+  });
+  orthoBtn.setAttribute('aria-pressed', 'false');
+  const cablesBtn = inspectBtn('Ocultar cableado', () => {
+    const hidden = store.get().prefs.cableMode === 'hidden';
+    store.setPrefs({ cableMode: hidden ? 'standard' : 'hidden' });
+    viewer?.setCableMode(hidden ? 'standard' : 'hidden');
+    cablesBtn.textContent = hidden ? 'Ocultar cableado' : 'Mostrar cableado';
+    sync({ model: false });
+  });
+  panels.inspeccion.append(inspectRow, el('p', 'studio-note',
+    'La vista ortográfica quita la fuga de perspectiva para comparar ' +
+    'medidas; las cotas son nominales de ejemplo y no sustituyen los ' +
+    'planos del fabricante. Si algo no encaja se avisa, nunca se ' +
+    'deforma una pieza para que parezca que encaja.'));
+  // NS029 · Qué modelo se dibuja de verdad (GLB con versión o
+  // procedural), solo al pedirlo: diagnosticData no va en el sync.
+  const diagList = el('ul', 'studio-fit');
+  const diagBtn = button('studio-btn', 'Ver modelos y versiones');
+  diagBtn.addEventListener('click', () => {
+    diagList.replaceChildren();
+    if (!viewer?.diagnosticData) return;
+    const summary = modelDiagnosticSummary(viewer.diagnosticData().components);
+    diagList.append(el('li', '', summary.summary));
+    for (const row of summary.rows) diagList.append(el('li', '', row.text));
+  });
+  panels.inspeccion.append(diagBtn, diagList);
   const explodeRow = el('label', 'studio-select-row', 'Separar piezas');
   const explodeInput = el('input');
   explodeInput.type = 'range'; explodeInput.min = '0'; explodeInput.max = '100';

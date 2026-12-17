@@ -1578,7 +1578,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       // Brida premium solo donde el mazo va apoyado (canal/cubrefuente),
       // nunca una estrella flotante a mitad de un vano libre.
       const p = route.waypoints[Math.floor(route.waypoints.length / 2)].p;
-      if (p[0] > trayX - 34 || p[1] < shroud + 34)
+      // NS029: no duplicar una fijación ya existente en el mismo
+      // punto (EPS premium: velcro sobre el clip del canal, dos
+      // mangas concéntricas leídas como brida suelta).
+      const alreadyFixed = (route.supports ?? []).some(sup =>
+        Math.hypot(sup.posMm[0] - p[0], sup.posMm[1] - p[1], sup.posMm[2] - p[2]) < 12);
+      if (!alreadyFixed && (p[0] > trayX - 34 || p[1] < shroud + 34))
         route.supports = [...(route.supports ?? []), velcro(p[0], p[1], p[2])];
     }
     route.pointsMm ??= densify(
@@ -1598,6 +1603,15 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       }
       return { ...sup, posMm: [...best] };
     });
+    // NS029 auditoría bridas: dos fijaciones a <9 mm en la misma
+    // ruta se dibujan como mangas concéntricas (fan-front-0:
+    // clip+velcro a 2 mm cuando dropY cae junto a lowY). Se
+    // conserva la primera; el peine de mazo no se descarta por
+    // proximidad a una brida porque cumple otra función.
+    route.supports = route.supports.filter((sup, i) =>
+      sup.kind === 'comb' || !route.supports.slice(0, i).some(prev =>
+        prev.kind !== 'comb' &&
+        Math.hypot(...sup.posMm.map((v, k) => v - prev.posMm[k])) < 9));
     delete route.waypoints;
     routes.push(route);
     return route;
@@ -1765,7 +1779,19 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     // EPS (la trasera la ocupan E/S y ventilador). Sin waypoint
     // intermedio ni subida previa al conector: eso, con la caída por
     // tramos, hacía el bucle ondulado sobre placa/RAM que vio Gabi.
-    const epsZ = L.boardRearZMmm + 44, topRunY = Math.min(boardTop + 24, H - 30);
+    // NS029 defecto captura: a boardTop+24 el EPS y el cable del
+    // ventilador trasero corrían en paralelo a 4 mm en x (radios
+    // 3,6+2: se interpenetraban) y 24 mm sobre el borde de la placa,
+    // con vanos de >200 mm entre clips: se leía un único cable negro
+    // flotando sobre el disipador. Ahora el EPS abraza el borde
+    // superior a +18 (a +14 el codo de bajada al conector caía a
+    // radio 17 < minBend 18; pegarlo a la bandeja, trayX-12, hacía
+    // que la bajada diagonal rozara la esquina del PCB) y el PWM
+    // trasero corre a +24 por el lado del cristal (ver fan-rear):
+    // 6 mm en y y 4 en x, 7,2 entre ejes > 3,6+2, con clips
+    // intermedios en ambos recorridos
+    // (mismo clip a bandeja ya existente, sin anclajes nuevos).
+    const epsZ = L.boardRearZMmm + 44, topRunY = Math.min(boardTop + 18, H - 30);
     const epsTopX = trayX - 18;
     const epsEmerge = L.psuMount === 'rear-chamber'
       ? [channelX - 10, grommets.at(-1).yMm, channelZ]
@@ -1788,8 +1814,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       supports: [
         ...(grommets[1] && L.psuMount === 'shroud'
           ? [velcro(trayX - 6, grommets[1].yMm, frontCorridorZ)] : []),
-        ...(L.psuMount === 'shroud' ? [clip(trayX - 6, topRunY, frontCorridorZ)] : []),
-        clip(epsTopX, topRunY, Math.max(epsZ + 90, boardFront - 110)),
+        ...(L.psuMount === 'shroud' ? [clip(trayX - 6, topRunY, frontCorridorZ),
+          clip(epsTopX + 6, topRunY, (frontCorridorZ + boardFront - 40) / 2)] : []),
+        // NS029: clips del recorrido superior cada <=~80 mm; sin
+        // ellos el vano canal->primer clip superaba 200 mm en ATX.
+        clip(epsTopX, topRunY, boardFront - 40),
+        clip(epsTopX, topRunY, (boardFront - 40 + epsZ + 44) / 2),
         clip(epsTopX, topRunY, epsZ + 44),
       ],
       connectors: [
@@ -2064,17 +2094,31 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       // pegado a la bandeja (Vista x=36) atravesaba el PCB (x=32..40).
       const exitX = Math.min(bx - 8, Math.min(trayX - 8, Math.max(fx + fr + 8, bx - 6)));
       const head = headers.sysFanTop;
+      // NS029 defecto captura: el recorrido superior iba a
+      // boardTop+24 en paralelo e interpenetrando el EPS (misma y,
+      // 4 mm en x, radios 2+3,6) y con un único clip en cada extremo
+      // de un vano de >200 mm sobre el disipador: se leía un único
+      // cable negro flotando. Bajarlo a +5 no es viable sin cruzar
+      // el bloque E/S (case_mid, trasero bajo) o el marco trasero
+      // (Vista, trasero alto), así que se conserva la altura que
+      // libra ambos, el EPS baja a +18 (7,2 mm entre ejes) y este
+      // recorrido gana clips intermedios del mismo tipo ya usado
+      // (pata a la bandeja en supportMesh), sin anclajes nuevos.
+      const rearRunY = Math.min(boardTop + 24, H - 20); // tope tapa: a H-30 la diagonal cruzaba el bloque E/S en case_mid
       add({
         id: 'fan-rear', label: 'Ventilador trasero', radiusMm: 2, material: 'cable', sagMm: 0,
         waypoints: [
           wp([rearStartX, rearStartY, fz - 10]),
           ...(boardTop + 5 > fy + fr + 16 ? [wp([rearStartX, boardTop + 5, fz - 10])] : []),
-          wp([exitX, boardTop + 24, fz - 6], true),
-          wp([exitX, boardTop + 24, head[2] + 26], true),
+          wp([exitX, rearRunY, fz - 6], true),
+          wp([exitX, rearRunY, head[2] + 26], true),
           wp([head[0] - 6, head[1] + 22, head[2] + 14], true),
           wp([head[0] - 6, head[1] + 5, head[2] + 12], true),
         ],
-        supports: [clip(exitX, boardTop + 20, fz - 6), clip(exitX, boardTop + 24, head[2] + 26)],
+        supports: [clip(exitX, rearRunY - 4, fz - 6),
+          clip(exitX, rearRunY, fz - 6 + (head[2] + 26 - (fz - 6)) / 3),
+          clip(exitX, rearRunY, fz - 6 + (head[2] + 26 - (fz - 6)) * 2 / 3),
+          clip(exitX, rearRunY, head[2] + 26)],
         connectors: [
           { posMm: [rearStartX + 2, rearStartY - 2, fz - 8], sizeMm: [10, 8, 10], dirMm: [1, 0.4, -0.4], latch: false },
           { posMm: [head[0] - 3, head[1] + 5, head[2]], sizeMm: [10, 10, 14], dirMm: [-0.4, 0.6, 0], latch: false },

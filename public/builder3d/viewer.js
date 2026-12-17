@@ -82,7 +82,7 @@ export function createViewer(container, options = {}) {
   if (!['silencioso', 'equilibrado', 'rendimiento', 'parado'].includes(prefs.fanProfile))
     prefs.fanProfile = 'equilibrado';
   if (!['estudio', 'oscuro', 'claro', 'azul'].includes(prefs.backdrop)) prefs.backdrop = 'estudio';
-  if (!['neutra', 'calida', 'fria', 'foto'].includes(prefs.lighting)) prefs.lighting = 'neutra';
+  if (!['neutra', 'calida', 'fria', 'foto', 'estudio', 'interior', 'rgb', 'inspeccion'].includes(prefs.lighting)) prefs.lighting = 'neutra';
   prefs.rgbZones = Object.fromEntries(['case', 'gpu', 'ram', 'board', 'cooler']
     .map(z => [z, prefs.rgbZones?.[z] !== false]));
 
@@ -91,7 +91,7 @@ export function createViewer(container, options = {}) {
   const stage = el('div', 'b3d-stage');
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
-  stage.setAttribute('aria-label', 'Modelo 3D de tu montaje. Arrastra para girar, rueda o pellizca para zoom, botón derecho o Mayús para desplazar, clic en una pieza para seleccionarla. Teclas: flechas, +, -, R restablecer, G cristal, E explosionada, L etiquetas, M medidas.');
+  stage.setAttribute('aria-label', 'Modelo 3D de tu montaje. Arrastra para girar, rueda o pellizca para zoom, botón derecho o Mayús para desplazar, clic en una pieza para seleccionarla. Teclas: flechas, +, -, R restablecer, G cristal, E explosionada, L etiquetas, M medidas, O ortográfica.');
   const labelsEl = el('div', 'b3d-labels'); labelsEl.hidden = true;
   const tooltip = el('div', 'b3d-tooltip'); tooltip.hidden = true;
   const hint = el('p', 'b3d-hint', 'Arrastra para girar · rueda/pellizca para zoom · clic en una pieza');
@@ -185,6 +185,7 @@ export function createViewer(container, options = {}) {
   addToggle('connectionPoints', 'Puntos de conexión', () => setConnectionPoints(!prefs.connectionPoints), settingsGroup);
   addToggle('panels', 'Retirar frontal/trasero', () => setPanels(!prefs.panels), settingsGroup);
   addToggle('cinematic', 'Cinematográfico', () => setCinematic(!prefs.cinematic), settingsGroup);
+  addToggle('ortho', 'Ortográfica', () => setProjection(projection === 'ortho' ? 'perspective' : 'ortho'), settingsGroup);
   const exportButton = el('button', 'b3d-btn', 'Exportar imagen'); exportButton.type = 'button';
   exportButton.addEventListener('click', () => exportImage(), { signal }); settingsGroup.append(exportButton);
   const shareButton = el('button', 'b3d-btn', 'Copiar enlace'); shareButton.type = 'button';
@@ -284,7 +285,26 @@ export function createViewer(container, options = {}) {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0c1015, 4.6, 9);
-  const camera = new THREE.PerspectiveCamera(41, 1, .01, 12);
+  const perspCamera = new THREE.PerspectiveCamera(41, 1, .01, 12);
+  // NS029: ortográfica para inspección (medir sin fuga). Una sola
+  // escena/estado: solo cambia la cámara activa; raycast, etiquetas
+  // y render leen `camera`, así que no hay segundo bucle ni escena.
+  const orthoCamera = new THREE.OrthographicCamera(-.5, .5, .5, -.5, .01, 12);
+  let camera = perspCamera, projection = 'perspective';
+  function syncOrtho() {
+    const aspect = Math.max(.2, stage.clientWidth / Math.max(1, stage.clientHeight));
+    const halfH = Math.tan(perspCamera.fov * Math.PI / 360) * spherical.radius;
+    Object.assign(orthoCamera, { left: -halfH * aspect, right: halfH * aspect, top: halfH, bottom: -halfH });
+    orthoCamera.updateProjectionMatrix();
+  }
+  function setProjection(value) {
+    projection = value === 'ortho' ? 'ortho' : 'perspective';
+    camera = projection === 'ortho' ? orthoCamera : perspCamera;
+    resize(); applyCamera();
+    syncToggle('ortho', projection === 'ortho');
+    dirty = true;
+    return projection;
+  }
   const target = new THREE.Vector3(0, .26, 0);
   let spherical = new THREE.Spherical(1.02, 1.2, -1.04), pan = new THREE.Vector3();
   const home = { spherical: spherical.clone(), target: target.clone() };
@@ -330,7 +350,7 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .66 : .35)); // NS028 contraste en software (antes .78: interior plano lavado)
+  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .66 : .35); scene.add(hemi); // NS028 contraste en software
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .18); // NS023 // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
   const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.62 : 1.9); // NS023 key con contraste
@@ -559,16 +579,20 @@ export function createViewer(container, options = {}) {
     const floor = softwareGL ? 1 : (['alta', 'ultra'].includes(effectiveQuality()) ? 1.3 : 1);
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, floor), cap) * qualityFactor);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * 41 / 360) / Math.min(1, Math.max(.44, camera.aspect * .98))));
-    camera.updateProjectionMatrix(); dirty = true;
+    perspCamera.aspect = w / h;
+    perspCamera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * 41 / 360) / Math.min(1, Math.max(.44, perspCamera.aspect * .98))));
+    perspCamera.updateProjectionMatrix();
+    if (projection === 'ortho') syncOrtho();
+    dirty = true;
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(stage); resize();
 
   function applyCamera() {
     camera.position.copy(new THREE.Vector3().setFromSpherical(spherical).add(target).add(pan));
-    camera.lookAt(target.clone().add(pan)); dirty = true;
+    camera.lookAt(target.clone().add(pan));
+    if (projection === 'ortho') syncOrtho(); // zoom = frustum, no distancia
+    dirty = true;
   }
   applyCamera();
 
@@ -620,7 +644,7 @@ export function createViewer(container, options = {}) {
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const radius = THREE.MathUtils.clamp(size * 1.72 / Math.min(1, camera.aspect * 1.2), camera.aspect < 1 ? .54 : .46, home.spherical.radius);
+    const radius = THREE.MathUtils.clamp(size * 1.72 / Math.min(1, perspCamera.aspect * 1.2), perspCamera.aspect < 1 ? .54 : .46, home.spherical.radius);
     const angles = { gpu: [-1.3, 1.84], ram: [-1.02, 1.45], board: [-1.52, 1.4], psu: [-1.52, 1.5], cooler: [-1, 1.35] };
     const [theta, phi] = angles[type] ?? [spherical.theta, spherical.phi];
     tweenCamera(theta, phi, radius, center);
@@ -642,7 +666,7 @@ export function createViewer(container, options = {}) {
     camTween = null; lastInteract = performance.now(); applyCamera();
   }
   function panStep(dxPx = 0, dyPx = 0) {
-    const scale = spherical.radius * 2 * Math.tan(camera.fov * Math.PI / 360)
+    const scale = spherical.radius * 2 * Math.tan(perspCamera.fov * Math.PI / 360)
       / Math.max(1, stage.clientHeight);
     pan.add(new THREE.Vector3(-dxPx, dyPx, 0)
       .applyQuaternion(camera.quaternion).multiplyScalar(scale));
@@ -733,24 +757,45 @@ export function createViewer(container, options = {}) {
     stage.dataset.backdrop = prefs.backdrop;
     dirty = true; notifyPrefs();
   }
+  // NS029 perfiles de luz con nombre de uso. Los id internos se
+  // conservan (neutra/calida/fria/foto) porque el almacén de
+  // preferencias y los enlaces guardados ya los validan; la UI los
+  // presenta como Estudio/RGB/Interior/Inspección. Los alias nuevos
+  // se aceptan y se canonicalizan al id interno.
+  const LIGHTING_ALIASES = { estudio: 'neutra', rgb: 'calida',
+    interior: 'fria', inspeccion: 'foto' };
   function setLighting(value) {
-    prefs.lighting = ['neutra', 'calida', 'fria', 'foto'].includes(value)
-      ? value : 'neutra';
+    prefs.lighting = LIGHTING_ALIASES[value] ??
+      (['neutra', 'calida', 'fria', 'foto'].includes(value) ? value : 'neutra');
+    // hemi/int/glass/rim/rear: valores de GPU real; en software se
+    // escalan a los niveles NS028 ya verificados en SwiftShader.
     const presets = {
-      neutra: { key: 0xf8f5f0, keyI: softwareGL ? 1.62 : 1.9, fillI: softwareGL ? .38 : .18, exposure: .98 }, // NS023 // ciclo32: preset pisaba la key del ciclo30 (1,85)
-      calida: { key: 0xffd9a8, keyI: 1.9, fillI: .3, exposure: 1.0 },
-      fria: { key: 0xcfe4ff, keyI: 1.8, fillI: .45, exposure: .98 },
-      foto: { key: 0xffffff, keyI: 2.2, fillI: .55, exposure: 1.08 },
+      // Estudio: equilibrado, contraste y cristal legible.
+      neutra: { key: 0xf8f5f0, keyI: softwareGL ? 1.62 : 1.9, fillI: softwareGL ? .38 : .18, exposure: .98, hemiI: .35, intI: .85, glassI: .15, rimI: .7, rearI: .55 },
+      // RGB: sala tenue para que mande la luz de las piezas.
+      calida: { key: 0xdfe8f2, keyI: .55, fillI: .05, exposure: .92, hemiI: .1, intI: .3, glassI: .05, rimI: .35, rearI: .18 },
+      // Interior: refuerza placa/GPU/cables tras el cristal.
+      fria: { key: 0xeaf2fa, keyI: 1.15, fillI: .3, exposure: 1.0, hemiI: .42, intI: 1.55, glassI: .42, rimI: .55, rearI: .7 },
+      // Inspección: blanco plano y neutro, sin tinte, trasera legible.
+      foto: { key: 0xffffff, keyI: 1.7, fillI: .55, exposure: 1.02, hemiI: .55, intI: 1.3, glassI: .35, rimI: .6, rearI: 1.0 },
     }[prefs.lighting];
     key.color.setHex(presets.key); key.intensity = presets.keyI;
-    fill.intensity = softwareGL ? presets.fillI * 1.45 : presets.fillI; // ciclo32: 2,2x quemaba blanco en SwiftShader
-    // Foto = inspección neutra: todas las fuentes blancas, sin tinte.
+    fill.intensity = softwareGL ? presets.fillI * 1.45 : presets.fillI;
+    hemi.intensity = softwareGL ? presets.hemiI * 1.8 : presets.hemiI;
+    interior.intensity = softwareGL ? presets.intI * 1.53 : presets.intI;
+    glassFill.intensity = softwareGL ? presets.glassI * 2 : presets.glassI;
+    rim.intensity = softwareGL ? presets.rimI * .63 : presets.rimI;
+    rearFill.intensity = softwareGL ? presets.rearI * 1.45 : presets.rearI;
     const foto = prefs.lighting === 'foto';
     fill.color.setHex(foto ? 0xffffff : 0xdfe8f0);
     interior.color.setHex(foto ? 0xffffff : 0xf4f7fa);
     glassFill.color.setHex(foto ? 0xffffff : 0xe9f0f5);
     rim.color.setHex(foto ? 0xffffff : 0xd7e3ee);
+    rearFill.color.setHex(foto ? 0xffffff : 0xe6edf3);
     if (!prefs.cinematic) renderer.toneMappingExposure = presets.exposure;
+    // Perfil RGB sin luz encendida no se lee: se enciende (el usuario
+    // puede apagarla después con el control RGB, que prevalece).
+    if (prefs.lighting === 'calida' && !prefs.rgb) setRgb(true);
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
@@ -912,7 +957,7 @@ export function createViewer(container, options = {}) {
       viewport: [stage.clientWidth, stage.clientHeight],
       canvas: [renderer.domElement.width, renderer.domElement.height],
       quality: prefs.quality, effectiveQuality: effectiveQuality(), lod: currentLod(),
-      toneMapping: toneMappingName, support: { floorYMm: Math.round(support.floorY * 1000), contactMm: support.contactMm },
+      toneMapping: toneMappingName, lighting: prefs.lighting, projection, support: { floorYMm: Math.round(support.floorY * 1000), contactMm: support.contactMm },
       cableMode: prefs.cableMode, fps, frameTimeMs: { p50: pct(.5), p95: pct(.95), p99: pct(.99), samples: sorted.length }, renderMsEma: Math.round(renderMsEma),
       drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       pick: { ...pickStats }, // ciclo135: coste real del raycast hover/clic
@@ -1733,11 +1778,11 @@ export function createViewer(container, options = {}) {
       Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.5
       // NS028: +5 % solo en apaisado/cuadrado (la torre tocaba el
       // borde superior del stage); movil conserva su factor.
-      * (camera.aspect >= .9 ? 1.05 : 1)
+      * (perspCamera.aspect >= .9 ? 1.05 : 1)
       // NS019 ciclo95: móvil sin doble compensación (el FOV ya se
       // ensancha en vertical): factor de distancia capado a 1,18,
       // la caja ya no ocupa un tercio del alto del stage.
-      * (camera.aspect < 1 ? Math.min(layout.shell.heightMm < 340 ? 1.04 : 1.18, .84 / Math.max(.5, camera.aspect)) : 1), layout.shell.heightMm < 340 ? .38 : .52, 1.6); // ciclo144 Nano movil sin clamp de torre y mas grande, sin tercio vacio
+      * (perspCamera.aspect < 1 ? Math.min(layout.shell.heightMm < 340 ? 1.04 : 1.18, .84 / Math.max(.5, perspCamera.aspect)) : 1), layout.shell.heightMm < 340 ? .38 : .52, 1.6); // ciclo144 Nano movil sin clamp de torre y mas grande, sin tercio vacio
     home.spherical.radius = fitRadius;
     home.target.set(0, layout.shell.heightMm / 2000, 0);
     // ciclo71: caja pequeña oscura (Nano) ilegible con la luz
@@ -2074,7 +2119,7 @@ export function createViewer(container, options = {}) {
       const centroid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (lastPinch && distance > 1) spherical.radius = THREE.MathUtils.clamp(spherical.radius * lastPinch / distance, .3, 2.1);
       if (lastCentroid) {
-        const scale = spherical.radius * 2 * Math.tan(camera.fov * Math.PI / 360) / stage.clientHeight;
+        const scale = spherical.radius * 2 * Math.tan(perspCamera.fov * Math.PI / 360) / stage.clientHeight;
         pan.add(new THREE.Vector3(-(centroid.x - lastCentroid.x), centroid.y - lastCentroid.y, 0)
           .applyQuaternion(camera.quaternion).multiplyScalar(scale));
       }
@@ -2084,7 +2129,7 @@ export function createViewer(container, options = {}) {
     } else if (event.shiftKey || (event.buttons & 2)) {
       // Pan con botón derecho: en pointermove `button` vale -1; el estado
       // real está en el bitmask `buttons` (2 = derecho). Bug de Fase 1.
-      const scale = spherical.radius * 2 * Math.tan(camera.fov * Math.PI / 360) / stage.clientHeight;
+      const scale = spherical.radius * 2 * Math.tan(perspCamera.fov * Math.PI / 360) / stage.clientHeight;
       pan.add(new THREE.Vector3(-dx, dy, 0).applyQuaternion(camera.quaternion).multiplyScalar(scale));
     } else {
       spherical.theta -= dx * .008;
@@ -2133,6 +2178,7 @@ export function createViewer(container, options = {}) {
     else if (keyName === 'e') { setExploded(prefs.exploded > .5 ? 0 : 1); return; }
     else if (keyName === 'l') { setLabels(!prefs.labels); return; }
     else if (keyName === 'm') { setMeasures(!prefs.measures); return; }
+    else if (keyName === 'o') { setProjection(projection === 'ortho' ? 'perspective' : 'ortho'); return; }
     else return;
     event.preventDefault(); camTween = null; lastInteract = performance.now(); applyCamera();
   }, { signal });
@@ -2340,7 +2386,7 @@ export function createViewer(container, options = {}) {
     setModel, select, setView, resetView, zoomStep, panStep, setIsolated, setGlass, setLabels, setMeasures,
     setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
     setQuality, setCableMode, setCableStyle, setCableIsolation, setConnectionPoints,
-    setPanels, setCinematic, setAccessories, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
+    setPanels, setCinematic, setAccessories, setProjection, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
     // NS019 ciclo138 (auditoria rendimiento P1-3): getters ligeros
     // para el sync de Studio. Antes cada sync pagaba un
     // diagnosticData completo (traverses de componentes/ventiladores/
@@ -2378,12 +2424,12 @@ export function createViewer(container, options = {}) {
       missing: model ? [...model.missing] : [],
       prefs: { ...prefs }, exploded: explode,
       entering: entering.size, leaving: leaving.size,
-      camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius },
+      camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, projection },
       softwareGL, destroyed, lost, visible, qualityFactor, renderMsEma: Math.round(renderMsEma), effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
       mode: rightsContext.mode, territory: rightsContext.territory,
       officialAssets: commercial ? Object.keys(official).length : null,
     }; },
     // Solo para tests/depuración local; no es API del configurador.
-    _internals: { renderer, scene, camera, parts, stage },
+    _internals: { renderer, scene, get camera() { return camera; }, parts, stage },
   };
 }

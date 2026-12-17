@@ -450,3 +450,8 @@ body{background:#0a0c0e}
   .studio-cube.open{bottom:calc(104px + env(safe-area-inset-bottom));grid-template-columns:repeat(6,minmax(0,1fr))}
   .studio-left,.studio-right{max-height:92dvh}
 }
+
+/* NS029 · inspección: chips que envuelven sin desbordar a 320px */
+.studio-zones{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.studio-zones .studio-chip{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.studio-fit li{overflow-wrap:anywhere}

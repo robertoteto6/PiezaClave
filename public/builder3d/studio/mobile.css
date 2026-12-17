@@ -136,3 +136,7 @@
 .b3dm-query{padding-left:4px}
 .b3dm-grip,.b3dm-categories button{ -webkit-user-select:none }
 @media (max-width:355px){.b3dm-brand img{width:32px;height:32px}}
+
+/* NS029 · inspección móvil: botones sin desbordar a 320px */
+.b3dm-pair button{min-width:0;overflow-wrap:anywhere}
+button.b3dm-row{overflow-wrap:anywhere}

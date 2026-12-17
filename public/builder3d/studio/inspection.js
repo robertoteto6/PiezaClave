@@ -144,3 +144,35 @@ export function mechanicalProvisionalSummary(list = MECHANICAL_ENTRIES) {
       'compatibilidad ni fuerzan geometría.',
   };
 }
+
+// NS029 · Perfiles de luz por uso. Los id internos son los de
+// siempre (compatibilidad con preferencias guardadas); la etiqueta
+// es la que ve el usuario en escritorio y móvil.
+export const LIGHTING_PROFILES = [
+  { id: 'neutra', label: 'Estudio', hint: 'Equilibrada, para mirar el conjunto' },
+  { id: 'fria', label: 'Interior', hint: 'Refuerza placa, gráfica y cables tras el cristal' },
+  { id: 'calida', label: 'RGB', hint: 'Sala tenue; enciende la luz de las piezas' },
+  { id: 'foto', label: 'Inspección', hint: 'Blanco plano y neutro, sin tinte' },
+];
+
+// NS029 · Diagnóstico de modelos en texto honesto: qué se dibuja con
+// GLB (con su versión de archivo si el motor la trae) y qué es
+// procedural, pendiente o con sustitución. No afirma fidelidad.
+export function modelDiagnosticSummary(components) {
+  const rows = Object.values(components ?? {}).map(c => {
+    const assets = Array.isArray(c?.assets) ? c.assets : [];
+    const versions = [...new Set(assets.map(a =>
+      String(a).match(/__v([0-9.]+)\.glb$/)?.[1]).filter(Boolean))];
+    const state = c?.pending ? 'cargando GLB'
+      : c?.rendered === 'glb' ? 'GLB' + (versions.length ? ' v' + versions.join('/') : '')
+      : 'procedural';
+    return { type: c?.type ?? '', label: c?.label ?? c?.type ?? 'Pieza',
+      state, fallbackReason: c?.fallbackReason ?? null,
+      text: (c?.label ?? c?.type ?? 'Pieza') + ' · ' + state +
+        (c?.fallbackReason ? ' · sustitución: ' + c.fallbackReason : '') };
+  });
+  const glb = rows.filter(r => r.state.startsWith('GLB')).length;
+  return { rows, glb, total: rows.length,
+    summary: glb + ' de ' + rows.length + ' piezas con modelo GLB; ' +
+      'el resto es representación procedural ilustrativa.' };
+}

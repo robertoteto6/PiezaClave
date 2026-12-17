@@ -20,7 +20,7 @@ import {
   createStudioState, clearancesFor, decodeBuild, saveLocal, loadLocal,
   exportBuildJson, createABCompare,
 } from './state.js';
-import { cableGuide, airflowGuide } from './inspection.js';
+import { cableGuide, airflowGuide, LIGHTING_PROFILES, modelDiagnosticSummary } from './inspection.js';
 import { experimentalCatalog, assessCandidate, searchParts } from './catalog.js';
 import { createFramePolicy, dprForBudget } from './frame-policy.js';
 
@@ -137,6 +137,7 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
   const chosen = k => catalog.getPart(store.get().selection[k]);
   const label = k => ({ fans: 'Fans', cooler: 'Refrig.' })[k] || category(k).short;
   let current = 'gpu', mode = 'parts', level = 0, isolated = false, onlyFit = false, viewer = null, timer;
+  let orthoOn = false, panelsOff = false, isolatedCable = null; // NS029 inspección (sesión, sin segundo estado)
   const ab = createABCompare(catalog); // NS026: A/B móvil, mismo almacén
   const framePolicy = createFramePolicy({ manual: store.get().prefs.quality !== 'auto' });
 
@@ -302,6 +303,28 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
       toggle('Despiece', 'exploded', v => viewer?.setExploded(+v));
       toggle('Cristal', 'glass', v => viewer?.setGlass(v));
       toggle('Conectores', 'connectionPoints', v => viewer?.setConnectionPoints(v));
+      // NS029: paneles/cableado/ortográfica y saltos de inspección.
+      pressed(action('Sin frontal/trasero', () => {
+        panelsOff = !panelsOff; viewer?.setPanels(!panelsOff); render();
+      }, grid, ''), panelsOff);
+      pressed(action('Cableado', () => {
+        const hidden = store.get().prefs.cableMode === 'hidden';
+        store.setPrefs({ cableMode: hidden ? 'standard' : 'hidden' });
+        viewer?.setCableMode(hidden ? 'standard' : 'hidden'); render();
+      }, grid, ''), store.get().prefs.cableMode !== 'hidden');
+      pressed(action('Ortográfica', () => {
+        orthoOn = !orthoOn;
+        viewer?.setProjection?.(orthoOn ? 'ortho' : 'perspective'); render();
+      }, grid, ''), orthoOn);
+      action('Gráfica', () => { select('gpu'); viewer?.select('gpu', { notify: false, focus: true }); collapse(); }, grid, '');
+      action('Placa', () => { select('board'); viewer?.select('board', { notify: false, focus: true }); collapse(); }, grid, '');
+      action('Trasera', () => { viewer?.setView('rear'); collapse(); }, grid, '');
+      action('Restablecer cámara', () => { viewer?.resetView(); collapse(); }, grid, '');
+      action('Modelos y versiones', () => {
+        if (!viewer?.diagnosticData) return;
+        const summary = modelDiagnosticSummary(viewer.diagnosticData().components);
+        note(summary.summary);
+      }, grid, '');
       el('h2', 'Holguras nominales', list);
       for (const row of clearancesFor(store.get().selection, catalog))
         el('div', label(row.type) + ' · ' + (row.marginMm == null ? 'Sin medida lineal'
@@ -313,8 +336,15 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
       el('h2', 'Conexiones', list);
       if (!guide.rows.length && !guide.omitted.length)
         el('p', 'Sin cables que inspeccionar todavía.', list, 'b3dm-note');
-      for (const row of guide.rows)
-        el('div', row.label + ' · ' + row.routeText, list, 'b3dm-row');
+      for (const row of guide.rows) {
+        const b = action(row.label + ' · ' + row.routeText +
+          (isolatedCable === row.group ? ' · aislado (toca para ver todos)' : ''),
+          () => {
+            isolatedCable = isolatedCable === row.group ? null : row.group;
+            viewer?.setCableIsolation(isolatedCable); render();
+          }, list, 'b3dm-row');
+        pressed(b, isolatedCable === row.group);
+      }
       for (const row of guide.omitted)
         el('div', row.label + ' · no mostrado: ' + row.cause, list, 'b3dm-row');
       const flow = airflowGuide(viewer?.getFans?.() ?? []);
@@ -325,8 +355,11 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
     } else {
       toggle('Luz RGB', 'rgb', v => viewer?.setRgb(v));
       toggle('Órbita', 'autoRotate', v => viewer?.setAutoRotate(v));
-      for (const [k, name] of Object.entries({ neutra: 'Neutra', calida: 'Cálida', fria: 'Fría', foto: 'Foto' }))
-        pressed(action(name, () => { viewer?.setLighting(k); render(); gridFocus(name); }, grid, ''), prefs.lighting === k);
+      for (const profile of LIGHTING_PROFILES)
+        pressed(action(profile.label, () => {
+          viewer?.setLighting(profile.id); render(); gridFocus(profile.label);
+        }, grid, ''), prefs.lighting === profile.id);
+      el('p', 'Interior refuerza placa, gráfica y cables tras el cristal. RGB atenúa la sala y enciende la luz de las piezas. Inspección es blanco plano sin tinte.', list, 'b3dm-note');
       el('h2', 'Calidad gráfica', list);
       const buttons = el('div', '', list, 'b3dm-pair');
       for (const k of ['auto', 'media', 'alta', 'baja'])
