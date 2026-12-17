@@ -20,8 +20,13 @@ const server = createServer(async (req, res) => {
     let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (path === '/' || path === '/builder3d' || path === '/builder3d/') path = '/index.html';
     if (path.startsWith('/builder3d/')) path = path.slice('/builder3d'.length);
-    const file = normalize(join(root, path));
-    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    // NS019 ciclo25: marca exacta de la raíz pública (favicon y
+    // wordmark del cubrefuente) por lista blanca: antes 2×404 por
+    // carga en el laboratorio aislado ensuciaban la consola.
+    const brand = ['/favicon.svg', '/logo-wordmark.svg', '/logo.svg'].includes(path)
+      ? normalize(join(root, '..', path)) : null;
+    const file = brand ?? normalize(join(root, path));
+    if (!brand && !file.startsWith(root)) { res.writeHead(403).end(); return; }
     const body = await readFile(file);
     res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);

@@ -74,8 +74,10 @@ export function traitsFromName(model) {
 export function gpuFansFromName(model) {
   const text = String(model ?? '');
   if (/\b(triple|trio|3x)\b/i.test(text)) return 3;
-  if (/\b(dual|twin|2x)\b/i.test(text)) return 2;
-  if (/\b(?:single|1)[ -]+fan\b/i.test(text)) return 1;
+  // NS019 ciclo111: nombres de ejemplo en espanol (doble/triple):
+  // sin 'doble' la 249/228 caian a procedural por ventiladores.
+  if (/\b(dual|doble|twin|2x)\b/i.test(text)) return 2;
+  if (/\b(?:single|1)[ -]+fan\b/i.test(text) || /\bun ventilador\b/i.test(text)) return 1;
   return null;
 }
 
@@ -519,6 +521,7 @@ export function routeEndpoints(route, model = null) {
   if (id.startsWith('front-panel')) return { from: 'Caja · panel frontal', to: 'Placa base · panel frontal' };
   if (id === 'fan-rear') return { from: 'Ventilador trasero', to: 'Placa base · SYS_FAN' };
   if (id.startsWith('fan-front')) return { from: 'Ventilador frontal', to: 'Placa base · SYS_FAN' };
+  if (id.startsWith('fan-bottom')) return { from: 'Ventilador inferior', to: 'Placa base · SYS_FAN' };
   if (id === 'front-usb3') return { from: 'Caja · USB frontal', to: 'Placa base · USB interno' };
   if (id === 'front-audio') return { from: 'Caja · audio frontal', to: 'Placa base · audio frontal' };
   if (id === 'argb-chain') return { from: 'Ventiladores ARGB', to: 'Placa base · ARGB' };
@@ -558,24 +561,24 @@ export const TERMINAL_EXEMPT_MM = Object.freeze({ start: 18, end: 12 });
  * cubrefuente inventado), slot PCIe y caja de la fuente con su cara
  * modular. Render y validadores comparten esta tabla. */
 export const CHASSIS_LAYOUT = Object.freeze({
-  air:   { shroudTopMm: 112, slotYMm: 260, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
+  air:   { shroudTopMm: 112, slotYMm: 260, slotCount: 7, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
            maxGpuMm: 370, maxCoolerMm: 170, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -164], sizeMm: [150, 86, 150] } },
-  vista: { shroudTopMm: 0, slotYMm: 245, psuMount: 'rear-chamber', boardForm: 'ATX', psuForm: 'ATX',
+  vista: { shroudTopMm: 0, slotYMm: 245, slotCount: 7, psuMount: 'rear-chamber', boardForm: 'ATX', psuForm: 'ATX',
            maxGpuMm: 390, maxCoolerMm: 161, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [102, 154, -183], sizeMm: [86, 150, 150] } },
   // Nano: placa Mini-ITX, disipador hasta 128 y jaula SFX frontal de
   // 100 mm de fondo; una ATX de 150 no es una SFX y no se deforma.
-  nano:  { shroudTopMm: 0, slotYMm: 71, psuMount: 'front-top', boardForm: 'Mini-ITX', psuForm: 'SFX',
+  nano:  { shroudTopMm: 0, slotYMm: 71, slotCount: 3, psuMount: 'front-top', boardForm: 'Mini-ITX', psuForm: 'SFX',
            maxGpuMm: 259, maxCoolerMm: 128, maxPsuLengthMm: 100,
            psuBoxMm: { centerMm: [4, 167, 139], sizeMm: [125, 100, 63.5] } },
-  line:  { shroudTopMm: 112, slotYMm: 262, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
+  line:  { shroudTopMm: 112, slotYMm: 262, slotCount: 7, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
            maxGpuMm: 378, maxCoolerMm: 173, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -168], sizeMm: [150, 86, 150] } },
-  max:   { shroudTopMm: 120, slotYMm: 288, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
+  max:   { shroudTopMm: 120, slotYMm: 288, slotCount: 7, psuMount: 'shroud', boardForm: 'ATX', psuForm: 'ATX',
            maxGpuMm: 482, maxCoolerMm: 199, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -220], sizeMm: [150, 86, 150] } },
-  core:  { shroudTopMm: 112, slotYMm: 198, psuMount: 'shroud', boardForm: 'mATX', psuForm: 'ATX',
+  core:  { shroudTopMm: 112, slotYMm: 198, slotCount: 4, psuMount: 'shroud', boardForm: 'mATX', psuForm: 'ATX',
            maxGpuMm: 316, maxCoolerMm: 164, maxPsuLengthMm: null,
            psuBoxMm: { centerMm: [0, 65, -137], sizeMm: [150, 86, 150] } },
 });
@@ -665,6 +668,7 @@ export function layoutFor(model) {
     // Slot x16 a distancia fija bajo el socket (como en una placa real),
     // sea cual sea el formato: deja sitio a la torre y a su ventilador.
     gpuSlotYMm: chassis ? chassis.slotYMm : cpuYMm - 88,
+    slotCount: chassis?.slotCount ?? 7,
     aioMount: mount,
     // Todo lo que mueve ventiladores de otra pieza entra en la firma:
     // si cambia, el visor reconstruye el conjunto y no queda clipping.
@@ -721,8 +725,12 @@ export function validateBuildDimensions(model, L = layoutFor(model)) {
       P.cooler.dims.heightMm, maxCoolerMm);
   if (P.cooler?.kind === 'aio' && P.case?.radiatorMounts &&
       !Object.values(P.case.radiatorMounts).flat().includes(P.cooler.radiatorClass))
+    // Sin banco no se inventa radiador frontal: la bomba queda en
+    // monta (ciclo124, sin fantasma) y mangueras/cables
+    // de bomba se ocultan con esta causa en la UI existente.
     add('cooler', 'radiator-mount', 'radiador ' + P.cooler.radiatorClass +
-      ' sin banco compatible en esta caja', ['aio-pump', 'aio-fans', 'hose', 'cooler-fan', 'aio-control-usb'],
+      ' sin banco compatible en esta caja: no se monta la bomba, ' +
+      'sin radiador ni mangueras', ['aio-pump', 'aio-fans', 'hose', 'cooler-fan', 'aio-control-usb'],
       P.cooler.radiatorClass, null);
   if (P.ram?.dims.heightMm && P.cooler?.ramMaxMm && P.ram.dims.heightMm > P.cooler.ramMaxMm)
     add('ram', 'ram-height', 'RAM ' + P.ram.dims.heightMm + ' mm supera holgura del disipador ' +
@@ -840,6 +848,32 @@ export function aioRadiatorPlacement(model, L) {
       : [x, y + (i - mid) * pitch, z - thick / 2]) };
 }
 
+
+/* NS019 ciclo15: geometría trasera E/S vs pila PCIe, fuente única
+ * para overlay GLB (models.js) y procedural (components.js). Antes
+ * el escudo E/S (156 mm) y las 7 tapas PCIe se solapaban 26x32 mm
+ * en los 6 chasis y las tapas, más exteriores en z, tapaban los
+ * puertos inferiores; Nano/Core dibujaban 7 tapas con 3/4 ranuras
+ * reales del perfil. Ahora: nº de tapas del chasis y escudo que
+ * termina 10 mm por encima de la pila, puertos repartidos dentro. */
+export function rearIoSlotLayout(L, boardH = 305) {
+  const count = L.slotCount ?? 7;
+  const ys = Array.from({ length: count }, (_, i) => L.gpuSlotYMm + 28 - i * 21);
+  const slotTop = ys[0] + 6.5, slotBottom = ys[ys.length - 1] - 6.5;
+  const boardTop = L.boardBottomMm + boardH;
+  const ioTop = boardTop - 4;
+  const ioBottom = Math.max(boardTop - 160, slotTop + 10);
+  const ioH = ioTop - ioBottom;
+  return {
+    io: { x: L.boardFaceXMm - 2, y: (ioTop + ioBottom) / 2, w: 46, h: ioH,
+      top: ioTop, bottom: ioBottom,
+      rows: Array.from({ length: 5 }, (_, i) => ioTop - 22 - i * (ioH - 44) / 4) },
+    slots: { x: L.boardFaceXMm - 58, w: 118, count, ys,
+      top: slotTop, bottom: slotBottom,
+      backH: slotTop - slotBottom + 16, backY: (slotTop + slotBottom) / 2 },
+  };
+}
+
 /* Puertos de manguera: única fuente de verdad. Procedural = convención
  * medida del GLB (PCM-022): bomba [cpu.x-44, cpu.y±13, cpu.z+46] con
  * salida +Z; radiador horizontal [rad.x±28, rad.y-13,5, rad.z-len/2+10]
@@ -924,11 +958,27 @@ export function fanPlacements(model, L) {
     const radius = Math.min(53, (W / 2 - 18) / 1.08);
     const exactTop360 = P.case.enclosure?.exactShell && mount === 'top' &&
       (P.cooler?.dims.lengthMm ?? 0) >= 380;
-    const x = exactTop360 ? -25 : Math.max(-W / 2 + 12 + radius * 1.08,
+    const x0 = exactTop360 ? -25 : Math.max(-W / 2 + 12 + radius * 1.08,
       Math.min(10, L.boardFaceXMm - 33 - radius * 1.08));
+    // NS019 ciclo98: en Vista (doble cámara ancha, boardFace baja) el
+    // disco de rejilla trasera solapaba el escudo E/S (x7..28). El
+    // ventilador trasero queda a la izquierda del escudo con holgura.
+    const x = Math.max(-W / 2 + 12 + radius * 1.08,
+      Math.min(x0, L.boardFaceXMm - 25 - radius * 1.08 - 4));
     fans.push(fanBox('case-rear', 'case', radius,
       [x, exactTop360 ? H - 150 : H - 110, L.rearZMmm + 34], 'z', 25, true,
       { flow: 'exhaust', mount: 'rear-bracket', panelGapMm: 6 }));
+    // NS019 ciclo99: doble cámara (Vista) sin cubrefuente: banco
+    // inferior de admisión 3x120 sobre el suelo de la cámara
+    // principal, como la caja panorámica real; antes la cámara bajo
+    // la GPU era un vacío y el antisag bajaba hasta el suelo pelado.
+    if (L.psuMount === 'rear-chamber') {
+      const bx2 = Math.max(-W / 2 + 66, L.boardFaceXMm - 116);
+      for (let i = 0; i < 3; i++)
+        fans.push(fanBox('case-bottom-' + i, 'case', 54,
+          [bx2, 15, L.rearZMmm + 100 + i * 120], 'y', 25, true,
+          { flow: 'intake', mount: 'bottom-bracket', panelGapMm: 2 }));
+    }
   }
   // Gráfica: sin marco, encastrados bajo la carcasa (parte de la GPU).
   if (P.gpu) {
@@ -1193,7 +1243,13 @@ export function shroudSlots(model, L) {
     const ports = gpuPowerPorts(model.parts.gpu, L);
     const span = ports.length > 1
       ? ports.at(-1).centerMm[2] - ports[0].centerMm[2] + ports.at(-1).widthMm : 38;
-    slots.push({ id: 'gpu', centerXMm: x, centerZMmm: z + 24, sizeXMm: 34, sizeZMmm: Math.max(64, span + 28) });
+    // NS019m: ranura centrada en la emergencia real de los mazos
+    // (connZ+28 PCIe / +38 12V-2x6), no desplazada hacia el frontal:
+    // en la captura Air el hueco quedaba vacío a un lado y los cables
+    // atravesaban la tapa sólida del cubrefuente.
+    const emergeZ = ports.reduce((sum, c) =>
+      sum + c.centerMm[2] + (c.kind === '16-pin' ? 38 : 28), 0) / ports.length;
+    slots.push({ id: 'gpu', centerXMm: x, centerZMmm: emergeZ, sizeXMm: 34, sizeZMmm: Math.max(64, span + 48) });
   }
   if (model.parts.ssd?.kind?.startsWith('sata')) slots.push({ id: 'sata', centerXMm: -14,
     centerZMmm: L.frontZMmm - 160 - (model.parts.ssd.dims.lengthMm ?? 100) / 2, sizeXMm: 22, sizeZMmm: 24 });
@@ -1205,7 +1261,13 @@ export function boardHeaders(model, L) {
   const boardW = model.parts.board?.dims.widthMm ?? 244;
   const top = L.boardBottomMm + boardH, front = L.boardRearZMmm + boardW;
   return {
-    cpuFan: [L.boardFaceXMm - 6, top - 40, L.ramSlotsZMmm - 30],
+    // ciclo106: con perfil bajo la cabecera a top-40 quedaba bajo la
+    // huella del disipador (ruta cooler-fan omitida por 'sink' en
+    // Nano al declarar height 44,5); CPU_FAN al borde superior.
+    cpuFan: [L.boardFaceXMm - 6,
+      model.parts.cooler?.profile === 'bajo' ? top - 16 : top - 40,
+      // y tras el VRM superior (su caja llega a cpu.z+62)
+      model.parts.cooler?.profile === 'bajo' ? L.cpu.zMm - 32 : L.ramSlotsZMmm - 30],
     sysFanTop: [L.boardFaceXMm - 6, top - 44, front - 5],
     sysFanRear: [L.boardFaceXMm - 6, top - 34, L.boardRearZMmm + 54],
     sysFanBottom: [L.boardFaceXMm - 6, L.boardBottomMm + 8, front - 62],
@@ -1351,7 +1413,7 @@ export function hoseCurvePoints(ports, i) {
         3 * s * t * t * c2[k] + t * t * t * p3[k]));
     }
   };
-  const R = ports.horizontal ? (i ? 38 : 36) : (i ? 36 : 32), cx = a[0] - R - (ports.horizontal ? 6 : 0), cz = a[2] + 18; // NS019: frontal gira antes de RAM (puertos GLB)
+  const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + 18; // NS019c15: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
   out.push([a[0], a[1], a[2] + 12], [a[0], a[1], cz]);
   const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? 28 : 12;
   for (let d = 6; d <= endDeg; d += 6) {
@@ -1423,7 +1485,14 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     route.from ??= endpoints.from;
     route.to ??= endpoints.to;
     route.terminalProfile = terminalProfileForSpec(route.spec);
-    if (mode === 'premium' && route.waypoints.length > 5 && !route.id.startsWith('hose')) {
+    // ciclo150: sin brida premium por hebra secundaria de mazo:
+    // ATX salia con 6 mangas escalonadas cada 13 mm (la dedup de
+    // apoyos a 9 mm no las fusiona) y la hebra 0 ya lleva
+    // velcro+clip+peine de conjunto.
+    const secondaryStrand = /^atx24-/.test(route.id) ||
+      /^front-panel-[1-9]/.test(route.id) || /^gpu-power-\d+-1$/.test(route.id);
+    if (mode === 'premium' && route.waypoints.length > 5 &&
+        !route.id.startsWith('hose') && !secondaryStrand) {
       // Brida premium solo donde el mazo va apoyado (canal/cubrefuente),
       // nunca una estrella flotante a mitad de un vano libre.
       const p = route.waypoints[Math.floor(route.waypoints.length / 2)].p;
@@ -1434,8 +1503,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       filletWaypoints(route.waypoints, spec.minBendMm, spec.connectorClearanceMm),
       route.sagMm ?? 7);
     // Apoyos pegados al cable real (tras filete y caída), nunca
-    // flotantes donde el waypoint original ya no pasa.
+    // flotantes donde el waypoint original ya no pasa. Excepción
+    // bundleCenter: la posición ya viene calculada sobre el eje del
+    // mazo (centro entre hebras) con la misma curva de la ruta;
+    // pegarla a la hebra 0 descentraría el peine media separación.
     route.supports = (route.supports ?? []).map(sup => {
+      if (sup.bundleCenter) return sup;
       let best = route.pointsMm[0], bd = Infinity;
       for (const q of route.pointsMm) {
         const d = Math.hypot(...q.map((v, k) => v - sup.posMm[k]));
@@ -1489,8 +1562,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const crossY = slotPoint[1];
       return [
         wp(exit),
-        wp([s[0], crossY, channelZ - 90], true),
-        wp([s[0], crossY, channelZ], true),
+        // ciclo146: cruza la bandeja en la z real de emergencia de
+        // cada hebra ATX (abierta en z), no en una z comun que la
+        // obligaba a un jog lateral al salir de la camara trasera.
+        wp([s[0], crossY, slotPoint[2] - 90], true),
+        wp([s[0], crossY, slotPoint[2]], true),
         wp(slotPoint, true),
       ];
     }
@@ -1510,9 +1586,19 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       wp([slotPoint[0], shroud + 24, slotPoint[2]], true),
     ];
   };
-  const clip = (x, y, z) => ({ kind: 'clip', posMm: [x, y, z] });
-  const velcro = (x, y, z) => ({ kind: 'velcro', posMm: [x, y, z] });
-  const comb = (x, y, z, wMm, axis = 'z') => ({ kind: 'comb', posMm: [x, y, z], widthMm: wMm, axis });
+  const clip = (x, y, z, axis = null) =>
+    ({ kind: 'clip', posMm: [x, y, z], ...(axis ? { axis } : {}) });
+  // axis: eje mundial del ancho del mazo (separación entre hebras);
+  // el render orienta peine/brida con él, no con un giro arbitrario.
+  const velcro = (x, y, z, axis = null) =>
+    ({ kind: 'velcro', posMm: [x, y, z], ...(axis ? { axis } : {}) });
+  // depthMm: profundidad interior real del peine (grosor del mazo),
+  // no el semiancho de sección: con eso el peine era un marco
+  // flotante de ~24 mm alrededor de un mazo de ~7 mm.
+  const comb = (x, y, z, wMm, axis = 'z', depthMm = null, bundleCenter = false) =>
+    ({ kind: 'comb', posMm: [x, y, z], widthMm: wMm, axis,
+      ...(depthMm ? { depthMm } : {}),
+      ...(bundleCenter ? { bundleCenter: true } : {}) });
 
   if (psu && P.board) {
     // ATX 24 pines: seis hilos con peine, canal de pasacables con
@@ -1522,30 +1608,50 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const runY = Math.max(atxY + 20, P.gpu ? gpuTopY + 36 : 0);
     const slot = [channelX - 4, shroud, channelZ];
     for (let i = 0; i < 6; i++) {
-      const dx = (i % 2) * 7 - 3.5, dy = (Math.floor(i / 2) - 1) * 13;
+      const dx = (i % 2) * 7 - 3.5, dy = (Math.floor(i / 2) - 1) * 8.5; // ciclo150: envolvente 22,1, filas con los dientes del peine
+      // ciclo146: las 6 hebras comparten z en el canal y el mazo
+      // 24x12 leia como columna estrecha de frente. Se abren en z
+      // (+-7, envolvente ~19x12 con r2,55) en canal/emergencia y
+      // convergen en el arco al conector, sin moverlo.
+      const dz = (i % 3 - 1) * 7;
       const emerge = L.psuMount === 'rear-chamber'
-        ? [channelX + dx, grommets[0].yMm, channelZ]
+        ? [channelX + dx, grommets[0].yMm, channelZ + dz]
         : L.psuMount === 'front-top' ? [trayX - 8 + dx, runY + dy + 36, boardFront + 28]
-        : [slot[0] + dx, shroud, slot[2]];
+        : [slot[0] + dx, shroud, slot[2] + dz];
       add({
-        id: 'atx24-' + i, label: 'ATX 24 pines', radiusMm: 2.7,
+        id: 'atx24-' + i, label: 'ATX 24 pines', radiusMm: 2.55,
         material: i % 2 ? 'accent' : 'cable', sagMm: 9,
         waypoints: L.psuMount === 'front-top' ? [
           // Nano: baja de la jaula SFX, corre sobre la gráfica y entra
           // de frente en el conector con tramo recto final.
-          wp([pcx - 36 + (i < 3 ? 0 : 24) + dx, pcy - psy / 2 - 11,
-            pcz + 14]),
-          wp([pcx - 36 + (i < 3 ? 0 : 24) + dx, pcy - psy / 2 - 11, 92 + dx], true),
-          wp([bx - 12 + dx, atxY + dy, boardFront + 37], true),
-          wp([bx - 12 + dx, atxY + dy, boardFront - 3], true),
+          // NS020: base en el socket real, no en la rejilla cruda
+          // (con SFX no modular el ATX nacia lejos del conector).
+          wp([socket(0, i < 3 ? 0 : 1)[0] + dx, pcy - psy / 2 - 11,
+            socket(0, i < 3 ? 0 : 1)[2]]),
+          wp([socket(0, i < 3 ? 0 : 1)[0] + dx, pcy - psy / 2 - 11, 120 + dx], true),
+          // NS019m: curva en S pegada a la bandeja (x cierra hacia
+          // trayX-8 tras la cara de la placa y solo vuelve al conector
+          // pasado el borde frontal); antes la diagonal cruzaba sobre
+          // placa/RAM/GPU y dos codos fileteaban bajo el bend ATX.
+          ...Array.from({ length: 33 }, (_, k) => {
+            const t = k / 32, sx = socket(0, i < 3 ? 0 : 1)[0] + dx;
+            const sm = u => { const v = Math.max(0, Math.min(1, u)); return (1 - Math.cos(Math.PI * v)) / 2; };
+            const xTray = trayX - 18 + dx, xEnd = bx - 12 + dx;
+            const x = t < .55
+              ? sx + (xTray - sx) * sm(t / .55)
+              : xTray + (xEnd - xTray) * sm((t - .55) / .45);
+            return wp([x,
+              pcy - psy / 2 - 11 + (atxY + dy - (pcy - psy / 2 - 11)) * sm((t - .2) / .55),
+              120 + dx + (boardFront - 3 - 120 - dx) * t], true, true);
+          }),
         ] : [
           ...fromPsu(0, L.psuMount === 'rear-chamber' ? (i < 3 ? 2 : 3) : (i < 3 ? 0 : 1), channelX - 16 + dx, emerge),
           ...([
             ...(L.psuMount === 'rear-chamber'
               // Subida vertical por el canal tras emerger de la cámara
               // trasera: sin ella el mazo gira en diagonal al arco.
-              ? [wp([channelX + dx, atxY + dy - 48, channelZ], true)]
-              : [wp([channelX + dx, Math.max(grommets[0]?.yMm ?? shroud + 48, shroud + 48), channelZ])]),
+              ? [wp([channelX + dx, atxY + dy - 48, channelZ + dz], true)]
+              : [wp([channelX + dx, Math.max(grommets[0]?.yMm ?? shroud + 48, shroud + 48), channelZ + dz])]),
             // Arco amplio y/z (R30) del canal vertical a la entrada
             // frontal del conector, con x cerrando hacia la placa.
             ...Array.from({ length: 9 }, (_, k) => {
@@ -1553,16 +1659,16 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
               return wp([
                 channelX + dx + (bx - 12 - channelX) * Math.sin(a) ** 3,
                 atxY + dy - 48 + 48 * Math.sin(a),
-                channelZ - Math.min(48, channelZ - boardFront - 8) * (1 - Math.cos(a)),
+                channelZ + dz * Math.cos(a) - Math.min(48, channelZ - boardFront - 8) * (1 - Math.cos(a)),
               ], true, true);
             }),
           ]),
           wp([bx - 12 + dx, atxY + dy, boardFront - 3], true),
         ],
         supports: i === 0 ? [
-          ...(grommets[0] ? [velcro(channelX, grommets[0].yMm, channelZ)] : []),
-          clip(channelX, atxY - 72, channelZ),
-          comb(bx - 8, atxY, boardFront + 14, 44, 'y'),
+          ...(grommets[0] ? [velcro(channelX, grommets[0].yMm, channelZ, 'z')] : []),
+          clip(channelX, atxY - 72, channelZ, 'z'),
+          comb(bx - 8, atxY, boardFront + 14, 23, 'y', 12), // peine ATX 24x12 de la seccion
         ] : [],
         connectors: i === 0 ? [
           L.psuMount === 'rear-chamber' ? psuConnector(0, 2) : psuConnector(0, 0),
@@ -1582,11 +1688,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const epsEmerge = L.psuMount === 'rear-chamber'
       ? [channelX - 10, grommets.at(-1).yMm, channelZ]
       : L.psuMount === 'front-top' ? [trayX - 8, topRunY, boardFront + 28]
-      : [channelX - 14, shroud, frontCorridorZ];
+      : [channelX - 14, shroud, frontCorridorZ + 2];
     add({
       id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 0,
       waypoints: [
-        ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 3, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge, { floorZ: frontCorridorZ - 4 })),
+        ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 3, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge)),
         ...(L.psuMount === 'front-top' ? [] : L.psuMount === 'rear-chamber' ? [
           wp([epsTopX, topRunY, boardFront - 40], true),
         ] : [
@@ -1626,26 +1732,61 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const connX = conn.centerMm[0];
       const seat = gpuTerminalSeat(conn);
       const [riseX] = gpuExit(model, L);
+      const footZ = L.psuMount === 'shroud' && conns.length > 1 && i ? -28 : 0; // ciclo153: pies escalonados en z, rompe paralelismo
+      const riseZ0 = dz => Math.min(connZ + dz + footZ + (wide ? 38 : 28), L.frontZMmm - 106);
+      const riseZ1 = dz => Math.min(connZ + dz + footZ + (wide ? 52 : 38), L.frontZMmm - 92);
       const arc = dz => {
         // Media elipse 3D: tangente vertical en subida y en bajada al
-        // conector, radio mínimo >= spec en todo el arco.
-        const p0 = [riseX, gpuTopY + (wide ? 64 : 52), Math.min(connZ + dz + 52, L.frontZMmm - 92)];
-        const p3 = [connX, gpuTopY + (wide ? 64 : 52), connZ + dz * .4];
+        // conector, radio minimo >= spec en todo el arco.
+        // 12V sin asa, extremos a 25 sobre la grafica y apice 64
+        // (ciclo112: antes 104); PCIe apice 48.
+        const p0 = [riseX, gpuTopY + (wide ? 25 : 26), riseZ1(dz)]; // NS020 extremos 23: bend Core+316
+        const p3 = [connX, gpuTopY + (wide ? 25 : 26), connZ + dz * .4];
         const center = p0.map((v, j) => (v + p3[j]) / 2);
         const axisA = p0.map((v, j) => j === 1 ? 0 : (v - p3[j]) / 2);
-        const height = wide ? 40 : 34;
+        const height = wide ? Math.max(34, Math.min(42, Math.hypot(...axisA))) : 22; // NS020 elipse ~circular: bend 35 en Core 249 y 316
         return Array.from({ length: 25 }, (_, k) => {
           const a = k / 24 * Math.PI;
           return wp(center.map((v, j) => v + axisA[j] * Math.cos(a) +
             (j === 1 ? height * Math.sin(a) : 0)), true, true);
         });
       };
-      // Nano: aproximación frontal sobre la gráfica y codo de radio
+      // Subida con barriga suave hacia el cristal y comba en z:
+      // sin ella el mazo lee como pilar
+      // recto (Max) o piernas gemelas (dos 8-pin).
+      const riseY0 = L.psuMount === 'rear-chamber' ? grommets[0].yMm : shroud + 24;
+      const riseY1 = gpuTopY + (wide ? 25 : 26);
+      const belly = Math.min((wide ? 14 : 13) * (i ? .5 : 1),
+        Math.max(4, (riseY1 - riseY0) * .09)); // ciclo153: segundo mazo comba la mitad
+      const zBowCap = Math.max(10, L.frontZMmm - 64 - riseZ1(0));
+      const zBow = Math.min(46, zBowCap) * (wide ? .55 : i ? .8 : 1) *
+        Math.max(.35, Math.min(1, (riseY1 - riseY0) / 150)); // vano corto Core: comba proporcional, bend 35
+      const risePoint = (dz, t) => {
+        // fase de comba asimetrica por mazo: warp de fase contrario
+        // en cada 8-pin para que no se comben como piernas gemelas.
+        const phase = Math.max(0, Math.min(1,
+          t + (i ? .14 : -.14) * Math.sin(Math.PI * t)));
+        const bow = Math.sin(Math.PI * phase) ** 1.5; // tangente suave en pies
+        // dos 8-pin no emergen en el mismo plano x: el segundo
+        // nace 12 mm mas hacia el cristal y converge al subir.
+        const x0 = L.psuMount === 'rear-chamber' ? channelX
+          : riseX - (L.psuMount === 'shroud' && i ? 12 : 0);
+        const z0 = L.psuMount === 'rear-chamber' ? channelZ : riseZ0(dz);
+        return [
+          x0 + (riseX - x0) * t * t * (3 - 2 * t) - belly * Math.sin(Math.PI * t) ** 2,
+          riseY0 + (riseY1 - riseY0) * t * t * (2 - t), // sale horizontal de la ranura, llega vertical al arco
+          z0 + (riseZ1(dz) - z0) * t * t * (3 - 2 * t) + zBow * bow,
+        ];
+      };
+      const rise = dz => Array.from({ length: 13 }, (_, k) =>
+        wp(risePoint(dz, k / 12), true, k >= 3)); // pie fileteable: giro desde el pasacables
+      // Nano: U Nano menos profunda, aproximacion frontal y codo de radio
       // amplio en el plano y/z hasta el tramo recto del conector.
       const frontArc = dz => {
-        // Nano: el arco nace a la izquierda de la jaula SFX y cierra
-        // en x solo cuando ya ha salido de su envolvente en z.
-        const R = 48, cy = gpuTopY + 59, cz = connZ + R;
+        // NS020: reaplica el arco PCIe Nano del ciclo112-121 perdido en
+        // la reconstruccion 150-153 (frontArc R40/cy+52, U mas corta);
+        // el 12V conserva R48/cy+59 por su bend de 35.
+        const R = wide ? 48 : 40, cy = gpuTopY + (wide ? 59 : 52), cz = connZ + R;
         return Array.from({ length: 13 }, (_, k) => {
           const a = -1.35 + k / 12 * (Math.PI / 2 + 1.35);
           const t = Math.max(0, Math.min(1, (k / 12 - .35) / .65));
@@ -1654,57 +1795,60 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
             cz - R * Math.sin(a) + dz * .4], true, true);
         });
       };
-      const strands = wide ? [[0, 5.4]] : [[-5, 3.1], [5, 3.1]];
-      // Nano 12V-2x6: salir por la columna derecha de la jaula SFX
-      // da al giro en U bajo la jaula diámetro suficiente para el
-      // bend de 35 mm; desde la izquierda el diámetro útil (~52 mm)
-      // lo dejaba en 24 mm. PCIe 8 pines (bend 18) no lo necesita.
-      const psuCol = L.psuMount === 'rear-chamber' || (L.psuMount === 'front-top' && wide)
-        ? i + 2 : i;
+      // mazo PCIe 7,0x3,4 (2 hebras r1,7, dz +-1,8); 12V plano r4,2.
+      const strands = wide ? [[0, 4.2]] : [[-1.8, 1.7], [1.8, 1.7]];
+      // Nano: PCIe por la columna central de la jaula SFX (ciclo110,
+      // bend holgado); 12V por la derecha. Vista camara trasera i+2.
+      const psuCol = L.psuMount === 'rear-chamber' ? i + 2
+        : L.psuMount === 'front-top' ? (wide ? 2 : 1) : i;
       strands.forEach(([dz, r], s) => {
         const emerge = L.psuMount === 'rear-chamber'
           ? [channelX, grommets[0].yMm, channelZ]
           : L.psuMount === 'front-top' ? [-84, gpuTopY + 28, connZ + 83]
-          : [riseX, shroud, Math.min(connZ + dz + 38, L.frontZMmm - 106)];
+          : risePoint(dz, 0);
+        // fijaciones escalonadas entre los dos 8-pin: el segundo
+        // mazo lleva brida + peine alto, sin peine bajo (peldanos).
+        const combAt = t => {
+          const p = risePoint(0, t);
+          return comb(p[0], p[1], p[2], wide ? 24 : 20, 'z', 9.5, true);
+        };
         add({
           id: `gpu-power-${i}-${s}`, label: conn.label ?? 'PCIe', radiusMm: r, connectorKind: conn.kind,
-          material: s ? 'accent' : 'cable', sagMm: 4,
+          material: s ? 'accent' : 'cable', sagMm: 0,
           waypoints: L.psuMount === 'front-top' ? [
             ...Array.from({ length: 17 }, (_, k) => {
               const a = k / 16 * Math.PI;
-              const sx = pcx - 36 + psuCol * 24, sy = pcy - psy / 2 - 11;
-              const p0 = [sx, sy, pcz - 14], p3 = [-84, gpuTopY + 70, connZ + 94];
+              // NS020: nace en el socket real (modular o no), no en la
+              // rejilla cruda: con SFX no modular el mazo 12V nacia a
+              // 25 mm del conector dibujado.
+              const s = socket(1, psuCol);
+              const p0 = [s[0], s[1] - 11, s[2]];
+              const p3 = wide ? [-84, gpuTopY + 70, connZ + 94]
+                : [-84, gpuTopY + 61, connZ + 79];
               const center = p0.map((v, j) => (v + p3[j]) / 2);
               const axisA = p0.map((v, j) => (v - p3[j]) / 2);
               return wp(center.map((v, j) => v + axisA[j] * Math.cos(a) +
-                (j === 1 ? -38 * Math.sin(a) : 0)), true, true);
+                (j === 1 ? -(wide && !modular ? 24 : 38) * Math.sin(a) : 0)), true, true); // NS020 comba segun bend
             }),
             ...frontArc(dz),
             wp([connX, seat.topMm - 2, connZ + dz * .4], true),
           ] : [
             ...fromPsu(1, psuCol, riseX + 30, emerge),
-            // NS018: si emerge tras el extremo de la gráfica (Vista,
-            // cámara trasera) bajar primero por delante de su extremo
-            // y subir en vertical; la diagonal directa cruzaba el
-            // cuerpo de la GPU y omitía un PCIe.
-            ...(emerge[2] > gpuEndZ + 18 && emerge[0] > riseX + 30
-              ? [wp([riseX + 140, emerge[1], gpuEndZ + 34], true),
-                 ...Array.from({ length: 9 }, (_, k) => {
-                  const a = k / 8 * Math.PI / 2;
-                  return wp([riseX + 56 * (1 - Math.sin(a)), emerge[1] + 56 * (1 - Math.cos(a)),
-                    gpuEndZ + 34], true, true);
-                }),
-                 wp([riseX, gpuTopY + 14, Math.min(connZ + dz + 52, L.frontZMmm - 92)], true)] : []),
-            wp([riseX, gpuTopY + 14, Math.min(connZ + dz + 52, L.frontZMmm - 92)], true),
+            ...rise(dz),
             ...arc(dz),
             wp([connX, seat.topMm - 2, connZ + dz * .4], true),
           ],
-          supports: s === 0 ? [
-            velcro(L.psuMount === 'front-top' ? connX : riseX,
-              L.psuMount === 'front-top' ? gpuTopY + 60 : Math.max(shroud + 16, 44), connZ + 20),
-            comb(riseX, Math.round((Math.max(shroud, 44) + gpuTopY) / 2), connZ + 24, wide ? 24 : 20),
-            comb(riseX, Math.max(shroud + 42, gpuTopY - 24), connZ + 30, wide ? 24 : 20),
-          ] : [],
+          supports: s === 0 ? (L.psuMount === 'front-top' ? [
+            velcro(connX, gpuTopY + 60, connZ + 20),
+            comb(...frontArc(0)[6].p, wide ? 24 : 20, 'z', 9.5, true),
+            comb(...frontArc(0)[10].p, wide ? 24 : 20, 'z', 9.5, true),
+          ] : [
+            velcro(...risePoint(0, .07)),
+            // Vista: un solo peine arriba (barrida continua x/z
+            // desde el pasacables, sin peine en el tramo bajo).
+            ...(i || L.psuMount === 'rear-chamber' ? [] : [combAt(5 / 12)]),
+            combAt(i ? 7 / 12 : 8 / 12), // peines superiores escalonados
+          ]) : [],
           connectors: s === 0 ? [
             psuConnector(1, psuCol),
             { posMm: seat.posMm, sizeMm: seat.sizeMm, dirMm: [0, 1, 0], latch: true,
@@ -1726,7 +1870,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       id: 'sata-power', label: 'Alimentación SATA', radiusMm: 3.4, material: 'cable', sagMm: 3,
       waypoints: [
         ...fromPsu(1, 3, -6, [-14, shroud, rear - 64]),
-        wp([-8, shroud + 4, rear - 34], true),
+        wp([-8, shroud + 15, rear - 34], true),
         wp([10, cy, rear - 16], true),
         wp([14, cy, rear - 9]),
       ],
@@ -1740,8 +1884,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       id: 'sata-data', label: 'Datos SATA', radiusMm: 2.2, material: 'accent', sagMm: 4,
       waypoints: [
         wp([bx - 18, L.boardBottomMm + 34, boardFront - 30]),
-        wp([channelX - 18, shroud + 15, channelZ - 6]),
-        wp([channelX - 30, shroud + 4, rear - 40], true),
+        // NS020: diagonal larga sobre el cubrefuente; el rodeo por el
+        // canal obligaba a un codo de 7 mm (spec 12) en Air.
+        wp([channelX - 44, shroud + 18, rear - 72], true),
+        wp([channelX - 52, shroud + 8, rear - 40], true),
         wp([-24, cy + 3, rear - 18], true),
         wp([-16, cy + 3, rear - 9]),
       ],
@@ -1778,9 +1924,23 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           // corre sobre la gráfica y entra en la cabecera por el
           // canal carcasa-PCB.
           wp([-W * .16 + dx * 2, H - 21, L.frontZMmm - 21]),
-          wp([-W * .4 + dx, H - 60, L.frontZMmm - 24]),
-          wp([-W * .4 + dx, head[1] + i * 2, L.frontZMmm - 24]),
-          wp([-W * .4 + dx, head[1] + i * 2, gpuEndZ + 14]),
+          // ciclo151: comba sin^2 escalonada por hebra en bajada y
+          // tramo bajo; la L recta cerraba el marco Nano. Esquina
+          // original fileteada intacta, extremos sin mover.
+          ...Array.from({ length: 7 }, (_, k) => {
+            const t = k / 6, s2 = Math.sin(Math.PI * t) ** 2;
+            return wp([-W * .36 + dx - (2.5 + i * .75) * s2,
+              H - 60 + (head[1] + i * 2 + 28 - (H - 60)) * t,
+              L.frontZMmm - 24], true, true);
+          }),
+          wp([-W * .36 + dx, head[1] + i * 2, L.frontZMmm - 24]),
+          ...Array.from({ length: 7 }, (_, k) => {
+            const t = (k + 1) / 10, s2 = Math.sin(Math.PI * t) ** 2;
+            return wp([-W * .36 + dx,
+              head[1] + i * 2 + (2 + i * .5) * s2,
+              L.frontZMmm - 24 + (gpuEndZ + 14 - (L.frontZMmm - 24)) * t], true, true);
+          }),
+          wp([-W * .36 + dx, head[1] + i * 2, gpuEndZ + 14]),
           wp([bx - 8, head[1] + i * 2, gpuEndZ + 14], true),
           head[1] > gpuTopY - 10 ? wp([bx - 4, gpuTopY + 4, head[2] + 18], true)
             : wp([bx - 8, headerEndY(head[1], i * 3), head[2] - 6 + dx], true),
@@ -1816,7 +1976,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const rearFan = fanPlacements(model, L).find(f => f.id === 'case-rear');
     if (rearFan) {
       const [fx, fy, fz] = rearFan.centerMm, fr = rearFan.radiusMm * 1.08;
-      const rearStartX = Math.min(fx + fr - 2, bx - 30);
+      const rearStartX = Math.min(fx + fr + 6, bx - 30); // ciclo98: fuera del marco tras desplazar el ventilador
       const rearStartY = fy + fr - 8 + (rearStartX < fx + fr - 10 ? 10 : 0);
       // NS018: el cable corre por el lado del cristal de la placa;
       // pegado a la bandeja (Vista x=36) atravesaba el PCB (x=32..40).
@@ -1871,6 +2031,30 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         ] : [],
         connectors: [
           { posMm: [fx + fr, Math.max(fy - fr + 12, lowY + 10), fz - 14], sizeMm: [10, 8, 10], dirMm: [1, -0.4, -0.4], latch: false },
+          ...(i === 0 ? [{ posMm: [head[0] - 3, headerEndY(head[1], 4), head[2]], sizeMm: [10, 12, 15], dirMm: [-1, 0.3, 0], latch: false }] : []),
+        ],
+      });
+    });
+    // NS019 ciclo99: banco inferior Vista: cada ventilador sale por
+    // su esquina del lado de la bandeja, corre sobre el suelo junto
+    // a la bandeja y entra en SYS_FAN inferior bajo la gráfica.
+    const bottomFans = fanPlacements(model, L).filter(f => f.id.startsWith('case-bottom'));
+    bottomFans.forEach((fan, i) => {
+      const [fx, , fz] = fan.centerMm, fr = fan.radiusMm * 1.08;
+      const head = headers.sysFanBottom, laneY = 30 + i * 2; // ciclo100: carril pegado al marco del banco (antes flotaba a 36-42 y serpenteaba sobre los rotores)
+      add({
+        id: 'fan-bottom-' + i, label: 'Ventilador inferior', radiusMm: 2,
+        material: i % 2 ? 'accent' : 'cable', sagMm: 0,
+        waypoints: [
+          wp([fx + fr - 4, 29, fz + fr - 14]),
+          wp([bx - 14, laneY, fz + fr + 6], true),
+          wp([bx - 14, laneY, head[2] + 24], true),
+          wp([bx - 8, headerEndY(head[1], i * 3), head[2] + 16], true),
+          wp([bx - 8, headerEndY(head[1], i * 3), head[2]], true),
+        ],
+        supports: [velcro(bx - 14, laneY + 3, head[2] + 24)], // ciclo100: cada cable inferior sujeto, no solo el primero
+        connectors: [
+          { posMm: [fx + fr, 30, fz + fr - 12], sizeMm: [10, 8, 10], dirMm: [1, .3, .4], latch: false },
           ...(i === 0 ? [{ posMm: [head[0] - 3, headerEndY(head[1], 4), head[2]], sizeMm: [10, 12, 15], dirMm: [-1, 0.3, 0], latch: false }] : []),
         ],
       });
@@ -2088,7 +2272,16 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const boardSide = rearTowerFan && fx - fr - 14 < -W / 2 + 18;
       add({
         id: 'cooler-fan', label: 'Ventilador CPU a CPU_FAN', radiusMm: 2, material: 'cable', sagMm: 3,
-        waypoints: boardSide ? [
+        waypoints: fan.id === 'cooler-low' ? [
+          // ciclo106: sale por la cara exterior del ventilador
+          // down-draft, sube a la izquierda del bloque y entra en
+          // CPU_FAN del borde superior sin cruzar el disipador.
+          wp([fx - fr - 2, fy - 8, fz - 8]),
+          wp([fx - fr - 12, fy + fr + 22, fz - 14], true),
+          wp([bx - 30, headers.cpuFan[1] + 18, headers.cpuFan[2] - 2], true), // delante del ventilador trasero
+          wp([headers.cpuFan[0] - 12, headers.cpuFan[1] + 8, headers.cpuFan[2] - 4], true),
+          wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 3, headers.cpuFan[2]], true),
+        ] : boardSide ? [
           wp([fx + fr - 2, fy - fr + 14, fz + 10]),
           wp([bx - 12, gpuTopY + 10, fz + 10], true),
           wp([bx - 12, headers.cpuFan[1] + 8, fz + 10], true),
@@ -2111,13 +2304,17 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([headers.cpuFan[0] - 18, headers.cpuFan[1] - 8, headers.cpuFan[2] - 14]),
           wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 3, headers.cpuFan[2]]),
         ],
-        supports: boardSide
+        supports: fan.id === 'cooler-low'
+          ? [clip(fx - fr - 12, fy + fr + 22, fz - 14)]
+          : boardSide
           ? [clip(bx - 12, gpuTopY + 10, fz + 10), clip(bx - 12, headers.cpuFan[1] + 8, fz + 10)]
           : rearTowerFan
           ? [clip(fx - fr - 14, fy, fan.towerZMmm - 32), clip(bx - 40, fy + fr + 20, fan.towerZMmm - 34)]
           : [clip(bx - 34, fy - fr, Math.min(fz + 46, L.ramSlotsZMmm - 24))],
         connectors: [
-          boardSide
+          fan.id === 'cooler-low'
+            ? { posMm: [fx - fr - 2, fy - 8, fz - 8], sizeMm: [10, 8, 10], dirMm: [-0.7, -0.3, -0.3], latch: false }
+            : boardSide
             ? { posMm: [fx + fr, fy - fr + 12, fz + 10], sizeMm: [10, 8, 10], dirMm: [0.7, -0.5, 0.3], latch: false }
             : rearTowerFan
             ? { posMm: [fx - fr - 4, fy - fr + 12, fz + 14], sizeMm: [10, 8, 10], dirMm: [-0.7, -0.5, 0.3], latch: false }
@@ -2139,7 +2336,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const ports = hosePortsFor(model, L, options.renderedPorts?.cooler ?? null);
     if (ports) for (let i = 0; i < 2; i++) {
       const a = ports.pump[i], b = ports.radiator[i];
-      add({ id: 'hose-' + i, label: 'Circuito AIO', radiusMm: 5.4,
+      add({ id: 'hose-' + i, label: 'Circuito AIO', radiusMm: 5, // NS019c15: Ø10 goma, no tubo Ø10,8 mallado sobre RAM
         material: 'cable', style: 'rubber-hose', sagMm: 0,
         waypoints: [wp(a, true), wp(b, true)],
         pointsMm: hoseCurvePoints(ports, i),
@@ -2225,7 +2422,8 @@ export function cableObstacles(model, L, renderedPorts = null) {
     box('radiator', rad.centerMm, rad.horizontal ? [w, t, len] : [w, len, t]);
     box('pump', [x - 38, y, z], [60, 76, 76]);
   } else if (cooler?.kind === 'aio') {
-    box('pump', [x - 38, y, z], [60, 76, 76]);
+    // Sin banco: bomba fantasma translúcida (prueba visual), no un
+    // sólido que los cables deban esquivar.
   } else if (cooler) {
     const tower = fans.find(f => f.finDepthMm), h = cooler.dims.heightMm ?? 155;
     if (tower) box('tower', [x - h / 2 - 8, y + 8, tower.towerZMmm],
@@ -2364,7 +2562,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
   const solids = cableObstacles(model, L, renderedPorts);
   const routes = [], omitted = [], groups = new Map();
   for (const route of cableCandidates(model, L, mode, { renderedPorts })) {
-    const group = route.id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
+    const group = route.id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front|fan-bottom)-\d+$/, '$1');
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(route);
   }
@@ -2417,7 +2615,7 @@ export function validateCableRoutes(model, L, routesOrOptions = {}) {
   const obstacles = cableObstacles(model, L, routesOrOptions?.renderedPorts ?? null).filter(b => !b.id.startsWith('fan:'));
   const fans = fanPlacements(model, L);
   const slots = shroudSlots(model, L);
-  const bundleOf = id => id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front)-\d+$/, '$1');
+  const bundleOf = id => id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front|fan-bottom)-\d+$/, '$1');
   for (const route of routes) {
     const pts = sampleCableCurve(route.pointsMm);
     const arcPos = [0];
@@ -2562,4 +2760,75 @@ export function cablePlan(model, L = layoutFor(model), options = {}) {
     omitted.push({ id: 'sata-data', reason: 'placa sin puertos SATA documentados' });
   }
   return { routes, omitted, incompatibilities };
+}
+
+// NS019 ciclo139 (auditoria rendimiento P0-2.3): firma anti-rebuild
+// redundante. Solo entran los datos que cablePlan/makeCables consumen
+// de verdad (geometria del layout completa, campos de pieza que mueven
+// rutas/obstaculos/omisiones y opciones de dibujo); color, nombre,
+// capacidad, vatios o velocidad RAM no reconstruyen el cableado. Los
+// puertos renderizados se firman exactos y solo gpu/cooler, que son
+// los unicos que cablePlan consume: redondearlos podria dejar un
+// terminal desasentado por ahorrar un rebuild.
+function canonicalCableValue(value) {
+  if (Array.isArray(value)) return value.map(canonicalCableValue);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.keys(value).sort()
+      .filter(key => value[key] !== undefined)
+      .map(key => [key, canonicalCableValue(value[key])]));
+  if (typeof value === 'number')
+    return Object.is(value, -0) ? 0 : Number.isFinite(value) ? value : String(value);
+  return value ?? null;
+}
+function stripPortSource(value) {
+  if (Array.isArray(value)) return value.map(stripPortSource);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value)
+      .filter(([key]) => key !== 'source')
+      .map(([key, v]) => [key, stripPortSource(v)]));
+  return value ?? null;
+}
+export function cableBuildSignature(model, L = layoutFor(model), options = {}) {
+  const P = model?.parts ?? {};
+  const pick = (part, keys) => part
+    ? Object.fromEntries(keys.filter(key => part[key] !== undefined)
+      .map(key => [key, part[key]])) : null;
+  const { signature: _layoutSignature, ...layoutGeometry } = L ?? {};
+  return JSON.stringify(canonicalCableValue({
+    layout: layoutGeometry,
+    parts: {
+      case: pick(P.case, ['dims', 'forms', 'limits', 'radiatorMounts',
+        'psuForms', 'driveBays35', 'driveBays25', 'enclosure', 'rgb']),
+      board: pick(P.board, ['dims', 'form', 'dimmSlots', 'nvmeSlots',
+        'sataPorts', 'hasWifi']),
+      cpu: P.cpu ? { present: true } : null,
+      ram: pick(P.ram, ['dims', 'moduleCount']),
+      ssd: pick(P.ssd, ['dims', 'kind']),
+      gpu: pick(P.gpu, ['dims', 'connector', 'powerConnectors',
+        'fansIllustrative']),
+      psu: pick(P.psu, ['dims', 'form', 'modular', 'pcie8Count',
+        'connectors']),
+      // ramMaxMm omite cooler-fan si la RAM lo supera; traits no
+      // se consume en cablePlan y solo reducia skips.
+      cooler: pick(P.cooler, ['dims', 'kind', 'radiatorClass', 'fans',
+        'fanSizeMm', 'profile', 'ramMaxMm', 'rgb']),
+    },
+    detail: options.detail ?? 'alta',
+    mode: options.mode ?? 'standard',
+    connectionPoints: Boolean(options.connectionPoints),
+    cableStyle: {
+      color: options.cableStyle?.color ?? null,
+      combs: options.cableStyle?.combs ?? null,
+      ties: options.cableStyle?.ties ?? null,
+    },
+    isolateRouteId: options.isolateRouteId ?? null,
+    // source (glb:<id>) es metadata, no geometria: LOD0/LOD1 con
+    // anclas identicas no reconstruye.
+    renderedPorts: {
+      gpu: stripPortSource(options.renderedPorts?.gpu),
+      cooler: stripPortSource(options.renderedPorts?.cooler),
+    },
+    lod: options.lod ?? null,
+    commercial: Boolean(options.commercial),
+  }));
 }

@@ -84,7 +84,7 @@
   .b3d-btn{min-height:44px;padding:10px 12px;font-size:.86rem}
   .b3d-chip{min-height:44px;padding:10px 13px;font-size:.84rem}
   .b3d-chips{flex-wrap:wrap;overflow:visible}
-  .b3d-label-chip{min-height:36px;padding:8px 12px}
+  .b3d-label-chip{min-height:30px;padding:5px 9px;font-size:.68rem} /* ciclo144 chip movil junto a la pieza, no pancarta */
   .b3d-slider select{min-height:44px}
   .b3d-slider input[type=range]{min-height:44px}
   .b3d-more{display:inline-flex;align-items:center}

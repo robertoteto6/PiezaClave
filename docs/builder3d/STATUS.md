@@ -1,7 +1,10 @@
 # PiezaClave 3D — STATUS (fuente única de verdad)
 
-Actualizado 15/12/2026. Rama única `preview/pc-builder-3d`, PR #341 borrador.
-Sin main, producción, merge ni gastos. Ultra = LOD0 intacto.
+Actualizado 17/12/2026 (NS019 checkpoint 153 local, auditoria final
+09:19 CET tests 166/166, push pendiente
+de aprobación; preview sigue NS017). Rama preview
+`preview/pc-builder-3d`, PR #341 borrador. Sin main, producción,
+merge ni gastos. Ultra = LOD0 intacto.
 
 ## Completado y verificado
 
@@ -719,4 +722,317 @@ Preview = NS017 `d3f0025`; NS018 `ec3a1d8` temporal no desplegado
 resueltas en montajes auditoría (0/0), Core/Line sin radiador
 inventado, RAM RGB off desaturada, Nano malla, trasera legible +
 bandeja retirable, UI sin duplicados/truncados, oclusión raycast.
-Detalle y checkpoints en `MUSE-STATUS.md` §14.
+Detalle y checkpoints en `MUSE-STATUS.md` §14. Checkpoint 3:
+arco GPU PCIe 86→48 mm, cabecera móvil con menú de
+desbordamiento y cubo compacto; tests 108/108. Checkpoint 4/5
+local (push pendiente aprobación): panel lateral Nano retirable
+(interior visible), cristal frontal Vista, mazo GPU pegado,
+selección acento y cubo legible; tests 110/110, capturas
+`auditoria-ns019e/`.
+Checkpoint 6 local (17/12, push pendiente sin tarjeta): diagonal
+GPU Vista en curva S, trasera con rejilla sobre chapa GLB y blanco
+sin quemar, panel derecho con holgura/cableado, tubo decimado en
+render; tests 112/112, capturas `auditoria-ns019f/g/`.
+Checkpoint 10 local (17/12, push pendiente sin tarjeta): mazo GPU
+Vista sin gancho (barrida x/z, velcro en pasacables, un peine),
+blanco caja/GPU rebajado + rellenos software, overlay trasero GLB
+completo, chevron derecho visible, 9 ranuras sin scroll, suelo
+pixel-ratio por calidad, color/debounce sin sync completo; tests
+116/116, capturas `auditoria-ns019j/k/l/`.
+Checkpoint 12 local (17/12, push pendiente sin tarjeta): mazos GPU
+Air/Max con barriga natural hacia el cristal (tangentes verticales,
+sin tocar cristal/GPU), peines centrados en el eje del mazo con
+profundidad real y orientación por eje, velcro elíptico ceñido y
+hebras PCIe r3,4/±3,6; 0 omisiones/issues nuevos, capturas
+`auditoria-ns019p/antes|despues/` (SwiftShader emulador), tests
+120/120. Detalle en `MUSE-STATUS.md` §14 checkpoint 12.
+Checkpoint 14 local (17/12, push pendiente sin tarjeta): trasera
+fuente/E/S con marco claro, panal, toma IEC con patillas,
+interruptor con marca, cámara trasera Vista ventilada y vista
+trasera nivelada; fusión por padre+explodeDir en mergeStatic
+(Vista GLB 195->117 draw calls, Air 126, 23 rutas/0 omisiones);
+UI sin truncar ranuras, cubo activo, medidor con cifra; tests
+122/122, capturas `auditoria-ns019r/r2/`. Detalle en
+`MUSE-STATUS.md` §14 checkpoint 14.
+Checkpoint 15 local (17/12, push pendiente sin tarjeta): E/S sin
+solapar pila PCIe en los 6 chasis (helper rearIoSlotLayout, tapas
+Nano 3/Core 4), sombra sólida de malla/blend GLB corregida
+(orden castShadow), moiré malla GLB/procedural reducido
+(.30/alphaToCoverage), mangueras Ø10 goma lisa con arco pegado
+sobre RAM, plantillas 2x2 sin truncar; capturas
+`auditoria-ns019s/s2/` (SwiftShader emulador), tests 123/123.
+Detalle en `MUSE-STATUS.md` §14 checkpoint 15.
+Checkpoint 16-17 local (17/12, push pendiente sin tarjeta):
+auditoría 6 chasis+móvil (0 omisiones salvo AIO240 Line/Core
+honesto, calls 123-148); suelo Vista mate + velo filtro,
+trasera empotrada sin losas (E/S/PCIe/fuente/IEC), roble Line
+mate, cubo móvil sin truncar; capturas `auditoria-ns019t/u/v/`
+(SwiftShader emulador), tests 126/126. Pendiente: lamas Vista
+rayadas, pilares GPU Max, AIO sin banco Core/Line, benchmark
+físico. Detalle en `MUSE-STATUS.md` §14 checkpoint 16-17.
+Checkpoint 18-20 local (17/12, push pendiente sin tarjeta):
+arco GPU en plano visible (Max z 24,1 mm, ya no pilar recto),
+Core/Line AIO sin banco con causa UI explícita, detalle Nano
+anti-losa, lamas Vista mate+velos, draw calls 98-118 en 6
+chasis (Max 148->113), cabecera una fila + vistas píldora +
+banners slim; capturas `auditoria-ns019w/` (SwiftShader
+emulador), tests 127/127. Pendiente: mazos Max gruesos,
+bomba flotante, lamas rayadas, benchmark físico. Detalle en
+`MUSE-STATUS.md` §14 checkpoint 18-20.
+Checkpoint 22-26 NS019 (17/12 ~03:25 CET, local): backplate GPU
+GLB con detalle, bomba fantasma blueprint, velos Vista
+lateral/frontal, banner único sin banco, dev-server sin 404 de
+marca. Auditoría `auditoria-ns019y/` + Vista `z3/` (SwiftShader
+emulador): 6 chasis, omisiones solo 2+2 AIO sin banco, calls
+101-119, consola limpia en recaptura. Tests 131/131. Push a
+`ns019/studio-overnight` pendiente de aprobación; sin despliegue.
+Checkpoint 27-30 (17/12 ~03:45 CET, local, push pendiente sin
+tarjeta; Gabriel dormido): mazo plano 12V-2x6/EPS orientado al eje
+del conector (antes ancho en x con tangente vertical = pilar en
+Core/Line) con sección exacta 18x9 y conductores individuales
+(12V 3 hebras planas, EPS 2, misma ruta validada); peine GPU
+20->15 mm dientes ±6 y brida 17,5->13,4 mm ceñidos al mazo real
+Max/Air. Vista: lamas case_mount translúcidas .38 sobre velos
+suelo .88/lateral .82/frontal .74 (rayado atenuado, geometría GLB
+aún visible), blanco caja .47->.40/GPU .68->.62, luz hemisferio
+software .9->.78 y key 1,85->1,62. RGB off: mat_strip/screen bajo
+gobierno RGB y acento físico GLB/procedural desaturado (tira cian
+Nano ya no lee como RGB encendido). Verificado Chromium
+SwiftShader (emulador, no físico) `auditoria-ns019aa/` Max/Vista/
+Core/Nano, `ab/` Vista/Core/Nano y `ac/` Vista/Nano: rutas
+26/23/17/15, omisiones solo 2 AIO sin banco Core, calls 108-128,
+sin overflow ni errores de consola tras corregir un comentario
+que rompía la sintaxis de viewer.js (node --check en todo
+builder3d). Tests builder3d 134/134. Archivos locales pendientes
+de push a `ns019/studio-overnight`: components.js, models.js,
+viewer.js, test/builder3d-ns019.test.js y docs. Sin despliegue/
+main/producción/PR #353/gastos/force/restringidos/tarjeta.
+Pendiente honesto: lamas/suelo Vista aún rayadas (geometría GLB
+SwiftShader), mazos Max aún gruesos, blanco Vista aún claro en
+techo, benchmark físico y push con aprobación de Gabriel.
+Checkpoint 31-38 (17/12 ~04:00 CET, local, push pendiente sin
+tarjeta; Gabriel dormido): velos Vista sobre lamas y techo
+rebalanceado, mazo PCIe 10,2x5 con peine/brida ceñidos, difusor
+RGB apagado casi neutro y tira cian Nano localizada por
+bisección: acento nanoDetail 0x174a5c (diagonal GPU + vertical
+fuente), ahora pizarra; frontal Max filtro renderOrder 4 sobre
+lamas, raíles mate y logo cubrefuente legible. Capturas
+`auditoria-ns019ad/`-`ah/` (SwiftShader emulador): cian
+desaparecido Nano, rutas Nano/Max 15/26 sin omisiones. Tests
+builder3d 138/138. Push a `ns019/studio-overnight` pendiente de
+aprobación; sin despliegue/main/producción/PR #353/gastos/
+force/restringidos. Pendiente: lamas Vista rayadas (GLB),
+mazos Max gruesos, cubrefuente losa, bomba Core/Line flotante,
+benchmark físico y push.
+NS019 ciclos40-43 local: cubrefuente perforado/logo128, frontal
+mate .56, detalle Nano sobre GLB, bomba fantasma .2; auditoría
+aj Max/Nano/Core rutas 26/15/17 calls 129/109/123 tri
+261.520/84.760/128.488; tests builder3d 140/140. Push a
+`ns019/studio-overnight` pendiente de aprobación; sin
+despliegue/main/producción/PR #353/gastos/force/restringidos.
+NS019 checkpoint 44-51 local (17/12 ~04:20 CET, push pendiente sin
+tarjeta): velo suelo Vista sobre case_mount_floor (y26,8, .96) =
+panel mate liso en captura al; blanco .27/.47; filtro frontal
+Max .72; mazo PCIe 9,4x4,6; bomba fantasma .12 pizarra; cobre/oro
+mate. Tests builder3d 142/142. Capturas auditoria-ns019ak/al
+(SwiftShader emulador). Sin despliegue/main/producción/PR #353.
+NS019 checkpoint 52-63 local (17/12 ~04:45 CET, push pendiente sin
+tarjeta): mazo PCIe 7,6x3,7, cobre neutro, blanco rebalanceado,
+bomba tenue, mazos 2x8-pin separados en profundidad con peines
+escalonados, tapa cubrefuente blanca mate, logo completo, detalle
+superior Nano y ayuda auto-desvanecida. Capturas
+auditoria-ns019am/an/ao/ao2 (SwiftShader emulador): Max/Nano/Vista
+26/15/23 rutas sin omisiones, Core 17 con 2 AIO sin banco, calls
+109-127. Tests builder3d 145/145. Sin despliegue/main/producción/
+PR #353/gastos/force/restringidos. Pendiente: mazos Max gruesos,
+blanco Core claro, Nano losa con detalle, bomba flotante, draw
+calls >100/tri Max ~261k, benchmark físico y push con aprobación.
+NS019 checkpoint 64-67 local (17/12 ~04:55 CET, push pendiente sin
+tarjeta): soporte antisag en GPU GLB larga (Vista ya no flota),
+blanco Core marco/frontal/lateral/suelo rebalanceado, níquel y
+backplate negro mates, soporte fusionado en una cubeta. Capturas
+auditoria-ns019ap/aq/ar (SwiftShader emulador): Max/Nano/Vista/Core
+26/15/23/17 rutas, omisiones solo 2 AIO sin banco Core, calls
+128/111/116/122, sin overflow ni errores. Tests builder3d 147/147.
+Sin despliegue/main/producción/PR #353/gastos/force/restringidos.
+Pendiente: mazos Max gruesos, blanco Core claro, Nano losa, bomba
+flotante, draw calls >100/tri Max ~261k, benchmark físico y push.
+Checkpoint 68-71 local: antisag fino grafito, cubrefuente en
+grafito suave, backplate GLB mate, luz interior Nano.
+Capturas auditoria-ns019as (SwiftShader): Max/Vista/Nano/Core
+26/23/15/17 rutas, omisiones solo 2 AIO sin banco Core, calls
+128/116/111/122, sin overflow ni errores. Tests 148/148.
+Sin despliegue/main/producción/PR #353/gastos/force/restringidos.
+Pendiente: mazos Max gruesos, blanco Core claro, Nano losa,
+bomba flotante, draw calls >100/tri Max ~261k, benchmark
+físico y push con aprobación de Gabriel.
+Checkpoint 72-78 local: fusión sin nombre GLB en la clave,
+backplate procedural y metal procedural mates (roughnessMap),
+trim titanio Core mate, lamas superiores .06, peine/manga GPU
+ceñidos y centrados, detalle Nano mate. Capturas
+auditoria-ns019at/au (SwiftShader, GLB settled): Max/Vista/
+Nano/Core 26/23/15/17 rutas, omisiones solo 2 AIO sin banco
+Core, calls 128/117/112/122, sin overflow ni errores.
+Tests 149/149. Sin despliegue/main/producción/PR #353/gastos/
+force/restringidos. Pendiente: moiré Nano, mazos Max gruesos,
+blanco Core claro, Nano losa, bomba flotante, draw calls
+>100/tri Max ~261k, benchmark físico y push con aprobación.
+Checkpoint 79 local: draw calls Max 128->100, Vista 117->87,
+Nano 112->101, Core 122->104 (metal a 0,5 con media ponderada,
+mapas y lamas transparentes fusionables, overlay trasero sin
+sombra). Capturas auditoria-ns019av/av2 (SwiftShader, GLB
+settled), rutas 26/23/15/17, omisiones solo 2 AIO Core.
+Tests 149/149. Sin despliegue/main/producción/PR #353.
+Pendiente: tri Max ~261k (LOD1 en alta = decisión de
+calidad), moiré Nano, mazos Max, blanco Core, benchmark
+físico y push con aprobación.
+Checkpoint 80-82 local: filtro superior Nano sobre case_top,
+detalle lateral GPU GLB, frontal/derecha blancos Core .62.
+Capturas auditoria-ns019aw (SwiftShader, GLB settled):
+Max/Core/Nano/Vista 26/17/15/23 rutas, omisiones solo 2 AIO
+Core, calls 102/106/103/89. Tests 150/150. Sin despliegue/
+main/producción/PR #353. Pendiente: mazos Max, blanco Core,
+Nano losa, bomba flotante, tri Max ~261k, benchmark físico y
+push con aprobación.
+Checkpoint 83-86 local: panel Nano .14 mate, frontal/derecha
+Core .47 + trim titanio mate, antisag telescópico, blanco
+procedural mate. Capturas auditoria-ns019ax (SwiftShader,
+GLB settled): Max/Core/Nano/Vista 26/17/15/23 rutas,
+omisiones solo 2 AIO Core, calls 102/106/103/89. Tests
+151/151. Sin despliegue/main/producción/PR #353. Pendiente:
+rayado Nano y franja Core atenuados no eliminados, mazos
+Max, Nano losa, bomba flotante, tri Max ~261k, benchmark
+físico y push con aprobación.
+Checkpoint 87-92 local (push pendiente, Gabriel dormido):
+lamas .07, panel Nano .09, trim/frontal Core extendido,
+interior negro Max legible, cubrefuente blanco .6, velos
+Nano suelo+bandeja (bandeja lisa en az3). Capturas ay/az3
+SwiftShader: rutas 26/17/15/23, omisiones solo 2 AIO Core,
+calls 102/107/108/88. Tests 154/154 (checkpoint 93-97: 12V fino, placa Nano, móvil 1,18, malla 52, radiador aletas). Sin despliegue/main/
+producción/PR #353. Pendiente: mazos Max, franja Core,
+Nano losa, bomba flotante, tri Max ~261k, benchmark físico
+y push con aprobación.
+Checkpoint 98-99: rejilla trasera sin solapar E/S en Vista y
+dimensionada al radio real; banco inferior 3x120 Vista con
+cables fan-bottom y antisag apoyado en su marco. Capturas
+auditoria-ns019bb/ SwiftShader: rutas 26/17/15/26, omisiones
+solo 2 AIO Core, calls 102/107/108/92, tri Vista 262.222.
+Tests 155/155. Sin despliegue/main/producción/PR #353.
+Pendiente: mazos Max, franja Core, Nano losa, bomba flotante,
+tri ~262k, benchmark físico y push con aprobación.
+Checkpoint 100-106 local (push pendiente, Gabriel dormido):
+banco Vista cables pegados, 12V fino, perfil bajo Nano 44,5 con
+ruta cooler-fan propia, aletas GPU longitudinales, mangas
+elipticas/velcro corto, zapata antisag estrecha. Capturas
+auditoria-ns019bc/ SwiftShader: rutas 26/17/15/26, omisiones
+solo 2 AIO Core, calls 101/106/105/91, tri Nano 83.216.
+Tests 157/157. Sin despliegue/main/produccion/PR #353.
+Pendiente: cooler Nano procedural, pasacables, mazos Max,
+franja Core, bomba flotante, tri ~262k, benchmark fisico, push.
+Checkpoint 107-111 local (push pendiente, Gabriel dormido):
+pf_low GLB asienta en Nano (base de colocacion especular
+corregida), specs ejemplo GPU 228/304 y SFX declaradas, rama
+SFX frontal, "doble" en gpuFansFromName, PCIe Nano columna
+central (bend 13 resuelto), pasacables de bandeja en caja GLB
+y apoyos deduplicados entre rutas. Capturas auditoria-ns019bd/
+be SwiftShader: rutas Max/Core/Nano/Vista 26/17/17/26,
+omisiones solo 2 AIO Core, calls 102/95/76/92, Nano todo GLB
+salvo CPU. Tests 158/158. Sin despliegue/main/produccion/
+PR #353. Pendiente: mazos Max, franja Core, bomba flotante,
+tri ~262k, benchmark fisico y push con aprobacion.
+Checkpoint 112-121 local (push pendiente, Gabriel dormido):
+detalle Nano sobre GLB asentado, metal satinado/SFX mate con luz
+alejada, franja Core .34, interior negro 1,18x, 12V-2x6 sin asa
+(cima 64 sobre GPU, bend>=35), PCIe Nano cenido (12V conserva
+radio), seleccion visible, bracket GPU trasero con puertos,
+disco rejilla translucido, placa SFX translucida, UI escritorio
+bajo con 8 ranuras sin scroll y Nano movil .42. Capturas
+auditoria-ns019bg/bh/bi SwiftShader: 6 chasis + trasera + movil,
+rutas 17/17/26/26/23/17, omisiones solo 2+2 AIO Core/Line,
+calls 81/95/102/92/94/95, sin overflow ni errores. Tests
+builder3d 160/160. npm run check no verde por piezas.webp ausente
+en snapshot y lista estatica, ajeno al visor. Sin despliegue/
+main/produccion/PR #353. Pendiente: mazos Max, franja Core,
+bomba flotante, tri ~262k (LOD1 = decision Gabriel/Roberto),
+benchmark fisico y push con aprobacion.
+Checkpoint 122-128 local (push pendiente, Gabriel dormido):
+seleccion UI=3D aplicada al arrancar/cambiar chasis (antes
+ficha GPU sin contorno en el modelo) y bounds sin antisag;
+peine ATX segun seccion 24x12 (no vertebras); AIO sin banco
+sin bomba fantasma wireframe (banner "no se monta la bomba");
+diagonal Nano fuera; trasera disco-hueco opaco, bracket
+ventilado en filas ocupadas, rejilla fuente sin gofre; borde
+ranura cubrefuente a ras; rubber oscuro; Personalizado entero
+1280x800; acciones movil misma altura. Capturas
+auditoria-ns019bj SwiftShader 6 chasis + trasera + movil:
+rutas 26/17/17/26/23/17, omisiones solo 2+2 AIO Core/Line,
+calls 103/91/82/93/95/91, sin overflow ni errores. Tests
+builder3d 161/161. Sin despliegue/main/produccion/PR #353.
+Pendiente: mazos Max, 12V asa Core/Line, franja Core, Nano
+SFX bloque, tri ~262k (LOD1 = decision Gabriel/Roberto),
+benchmark fisico y push con aprobacion.
+Checkpoint 129-135 local (push pendiente, Gabriel dormido):
+P0/P1 rendimiento: marcadores conexion instanciados (Max
+inspeccion 31 en 1 objeto, calls 104), un snapshot
+diagnosticData por sync Studio, hojas moviles inert con
+setSheet unico/Escape/foco/resize, rebuild cables ventana
+quieta 140 ms (2-3 por carga GLB), raycast hover/click
+con proxies muestreados (Max 54k proxy + 49k exactos de
+262k tri, tooltips verificados). Visual: trim Core x.55,
+mangueras Air oscuras con bump, Nano SFX sin tira acento,
+mazos Max escalonados 18 mm sin peine-peldano, 12V panza
+14/Z32. Capturas auditoria-ns019bk SwiftShader 6 chasis +
+inspeccion + movil: rutas 26/17/17/26/23/17, omisiones
+solo 2+2 AIO Core/Line, calls 103/91/82/93/95/91, sin
+overflow ni errores. Tests builder3d 162/162. Sin
+despliegue/main/produccion/PR #353. Pendiente: mazos Max,
+12V asa Core/Line, franja Core, Nano SFX bloque, tri
+~262k (LOD1 = decision Gabriel/Roberto), benchmark
+fisico y push con aprobacion.
+Checkpoint 136-138 local: pick AABB dos fases (Max hover
+SwiftShader ~3x mas rapido, tooltips iguales), rebuild
+cables solo por GLB gpu/cooler, sync Studio ligero sin
+diagnosticData. Capturas auditoria-ns019bl Max/Nano
+movil. Tests builder3d 163/163. Push pendiente; sin
+despliegue/main/produccion/PR #353.
+Checkpoint 139-145 local: firma anti-rebuild de cables
+(color/nombre/capacidad no reconstruyen; puertos gpu/cooler
+exactos y rgb ARGB si), cotas con geometria/material
+compartidos, montaje honesto Core/Line (7/8 montadas,
+Encaja con aviso), marcadores de inspeccion visibles con
+leyenda, aletas laterales en radiador GLB/procedural,
+antisag Vista sobre banco inferior, etiqueta anclada,
+Nano movil mayor, roble Line mate y labio/cavidad en
+ranuras del cubrefuente. Capturas auditoria-ns019bm/bm2/bm3
+SwiftShader: rutas 26/17/17/26/23/17, omisiones solo
+2+2 AIO Core/Line, calls 105/91/82/95/97/91. Tests builder3d 164/164. Push pendiente;
+sin despliegue/main/produccion/PR #353.
+Checkpoint 146-149 local: ATX24 hebras abiertas en z
+(+-7, r2,55) con manga orientada por eje z y apoyos sobre
+la superficie real; mazos PCIe 7,0x3,4 con funda legible;
+mangueras con tesela trenzada propia 30x3 mapa+bump;
+marco Nano segmentado. Capturas auditoria-ns019bn/bn2
+SwiftShader 6 chasis + Nano movil: rutas 26/17/17/26/23/17,
+omisiones solo 2+2 AIO Core/Line, calls 105/91/82/95/97/91,
+sin overflow ni errores. Tests builder3d 165/165; npm run
+check no verde en snapshot por piezas.webp ausente, ajeno
+al visor. Borrador de informe final NS019 en
+MUSE-STATUS.md. Push pendiente; sin despliegue/main/
+produccion/PR #353.
+
+NS020 consolidacion 17/12/2026 (autorizacion Gabriel 10:56):
+preservacion integra snapshot NS019 + inventario SHA256 en
+goals/pc-builder-3d-de-piezaclave/hidden_files/ns020/preservacion.
+HEADs verificados: main 0959724, preview d3f0025 (NS017),
+ns019 badb94a, ns018 ec3a1d8. Push a ns019/* no dispara
+Cloudflare (regla preview/* de Roberto; dashboard no verificable
+desde repo); Actions check.yml si corre en push sin filtro, se
+usa [skip ci] para no consumir minutos. Auditoria adapter
+reconstruido vs marathon-010: reaplicado arco PCIe Nano
+R40/cy+52 perdido, anclaje GPU/ATX Nano desde socket real
+(SFX no modular), comba segun modularidad, SATA 2.5 sin bend
+en 6 chasis (diagonal datos + punto power), elipse 12V
+~circular (bend Core 249 y 316). Regresiones
+test/builder3d-ns020.test.js con snapshot dorado de rutas.
+Tests builder3d 172/172. Pendiente conocido: fan-front-0
+bend 5 en Core+GPU316 (preexistente NS017).

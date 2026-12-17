@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, cablePlan, cableGrommets, shroudPanels, boardHeaders, gpuPowerPorts, hosePortsFor } from './adapter.js';
+import { fanPlacements, cablePlan, cableGrommets, shroudPanels, shroudSlots, boardHeaders, gpuPowerPorts, hosePortsFor, rearIoSlotLayout } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -17,7 +17,8 @@ function canvasTexture(key, w, h, draw) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.userData.shared = true;
-  const repeats = { pcb: [2, 2], brushed: [3, 3], carbon: [9, 9], braid: [10, 2] };
+  const repeats = { pcb: [2, 2], brushed: [3, 3], carbon: [9, 9], braid: [10, 2],
+    hoseBraid: [30, 3] }; // ciclo148: tesela a escala de manguera, no de cable
   if (key.startsWith('label:') || key === 'wordmark') { tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; }
   if (repeats[key]) tex.repeat.set(...repeats[key]);
   if (sharedTextures.size < 48) sharedTextures.set(key, tex);
@@ -40,15 +41,21 @@ const pcbTexture = () => canvasTexture('pcb', 256, 256, (x, w, h) => {
   for (let i = 0; i < 26; i++) x.fillRect(18 + (i % 6) * 40, 226 + Math.floor(i / 6) * 7, 24, 3);
 });
 // Funda trenzada de cable: diagonales cruzadas repetidas a lo largo del tubo.
-const braidTexture = () => canvasTexture('braid', 64, 64, (x, w, h) => {
-  x.fillStyle = '#171a1e'; x.fillRect(0, 0, w, h);
+const drawBraid = (x, w, h) => {
+  x.fillStyle = '#39424b'; x.fillRect(0, 0, w, h); // NS019 ciclo7: la textura multiplica el color; fondo claro = funda legible
   x.lineWidth = 5;
   for (let i = -4; i < 9; i++) {
-    x.strokeStyle = i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.42)';
+    x.strokeStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.38)';
     x.beginPath(); x.moveTo(i * 12, h); x.lineTo(i * 12 + 32, 0); x.stroke();
     x.beginPath(); x.moveTo(i * 12, 0); x.lineTo(i * 12 + 32, h); x.stroke();
   }
-});
+};
+const braidTexture = () => canvasTexture('braid', 64, 64, drawBraid);
+// ciclo148: la manguera reutilizaba la tesela de cable (10x2): en
+// ~400 mm de tubo cada repeticion medía 40 mm y el bump .00012 no
+// fragmentaba la banda especular; leia como tubo liso gris en Air.
+// Tesela propia 30x3 (~13 mm por repeticion) solo para el bump.
+const hoseBraidTexture = () => canvasTexture('hoseBraid', 64, 64, drawBraid);
 // Malla perforada real: el alphaMap descarta (alphaTest) los agujeros y se
 // ven ventiladores y luz interior. Patrón 4x4 por tesela de 16 mm:
 // agujero de ~3,3 mm, alma de ~0,7 mm; sin transparencia ordenada.
@@ -59,7 +66,10 @@ const meshAlpha = () => canvasTexture('meshAlpha', 128, 128, (x, w, h) => {
   }
 });
 const brushedTexture = () => canvasTexture('brushed', 128, 128, (x, w, h) => {
-  x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, w, h);
+  // Ciclo74: base #d9d9d9, no #8a8a8a: como roughnessMap multiplica
+  // la rugosidad declarada y a .54 todo el metal procedural
+  // (silver/brushedDark/aletas) salía abrillantado con hotspots.
+  x.fillStyle = '#d9d9d9'; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 420; i++) {
     x.strokeStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},.07)`;
     const y = (i * 37) % h; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + ((i * 13) % 5) - 2); x.stroke();
@@ -127,7 +137,7 @@ const mat = (color, roughness = .55, metalness = .3, extra = {}) => {
       { color, roughness, metalness, envMapIntensity: .45, ...extra }));
   return materialCache.get(key);
 };
-const shellColor = params => params?.colorName === 'white' ? 0xd2d8de : params?.colorName === 'black' ? 0x262d35 : params?.colorName === 'grey' ? 0x6f7983 : 0x343e47; // NS019: negro legible, no losa
+const shellColor = params => params?.colorName === 'white' ? 0xb4bec7 /* ciclo29: blanco procedural sin quemar */ : params?.colorName === 'black' ? 0x262d35 : params?.colorName === 'grey' ? 0x6f7983 : 0x343e47; // NS019: negro legible, no losa
 const M = {
   // PBR coherente: acero pintado/plástico mate, metal cepillado, PCB mate.
   black: () => mat(0x171b20, .58, .28),
@@ -135,7 +145,7 @@ const M = {
   shell: params => mat(shellColor(params), .62, .1, { envMapIntensity: .34 }),
   silver: () => mat(0x8d99a4, .47, .66, { roughnessMap: brushedTexture(), envMapIntensity: .48 }),
   brushedDark: () => mat(0x2e363f, .52, .6, { roughnessMap: brushedTexture(), envMapIntensity: .52 }),
-  cyan: () => mat(0x155e75, .52, .18, { envMapIntensity: .34 }),
+  cyan: () => mat(0x33424c, .62, .1, { envMapIntensity: .22 }), // ciclo34: acento pizarra, no cian con RGB off
   orange: () => mat(0xa85218, .56, .14, { envMapIntensity: .34 }),
   // Difusores LED apagados/suaves por defecto; el modo RGB los recolorea.
   glowCyan: () => {
@@ -146,29 +156,34 @@ const M = {
     return materialCache.get('glowCyan');
   },
   glowOrange: () => {
-    const m = new THREE.MeshBasicMaterial({ color: 0x7a4a26 }); // LED de encendido tenue, no halo
-    m.userData.led = true; m.userData.ledOnColor = 0x7a4a26;
-    return m;
+    if (!materialCache.has('glowOrange')) {
+      const m = new THREE.MeshBasicMaterial({ color: 0x7a4a26 }); // LED tenue, no halo
+      m.userData.led = true; m.userData.ledOnColor = 0x7a4a26;
+      materialCache.set('glowOrange', m);
+    }
+    return materialCache.get('glowOrange');
   },
   pcb: () => mat(0xd8dde1, .78, .04, { map: pcbTexture(), envMapIntensity: .26 }),
   carbon: () => mat(0xa7b0ba, .62, .12, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00008, envMapIntensity: .34 }),
   copper: () => mat(0x8f5c33, .42, .8, { envMapIntensity: .52 }),
-  nickel: () => mat(0xaeb8c0, .38, .82, { envMapIntensity: .58 }),
+  nickel: () => mat(0x59636d, .58, .62, { envMapIntensity: .3 }), // ciclo66: níquel mate, heatpipes Nano sin pajitas claras
   gold: () => mat(0xb89448, .4, .82, { envMapIntensity: .52 }),
   plastic: () => mat(0x1c2127, .72, .05),
-  whitePlastic: () => mat(0xc7ced5, .68, .02, { envMapIntensity: .34 }),
+  whitePlastic: () => mat(0x8d979f, .84, .02, { envMapIntensity: .16 }), // ciclo86: blanco procedural sin losa lavada (fuente SFX Nano)
   // Acento de marca (azul del logo) en detalles de piezas.
-  accent: params => params?.colorName === 'white' ? mat(0x5b7d8f, .52, .32, { envMapIntensity: .38 })
-    : params?.colorName === 'grey' ? mat(0x33596b, .54, .36, { envMapIntensity: .38 }) : mat(0x1d5a73, .52, .34, { envMapIntensity: .38 }),
+  accent: params => params?.colorName === 'white' ? mat(0x546672, .6, .2, { envMapIntensity: .26 }) // ciclo34
+    : params?.colorName === 'grey' ? mat(0x36454f, .62, .22, { envMapIntensity: .26 }) : mat(0x2e3f49, .62, .22, { envMapIntensity: .26 }), // ciclo34: acento desaturado
   mesh: (params, wMm = 200, hMm = 200) => {
     const alpha = meshAlpha().clone();
     alpha.userData = { shared: false };
-    // Tesela de ~34 mm: agujero legible sin moiré y deja ver
-    // aspas y halo tras la rejilla frontal/trasera/superior.
-    alpha.repeat.set(Math.max(1, wMm / 34), Math.max(1, hMm / 34));
+    // NS019c15 moiré: tesela de ~40 mm (paso 10 mm) y
+    // alphaToCoverage con MSAA: borde alpha-test sin vibración
+    // a distancia y aspas/halo visibles tras la rejilla.
+    alpha.repeat.set(Math.max(1, wMm / 52), Math.max(1, hMm / 52)); // ciclo96: tesela 52 mm, aspas frontales legibles tras la malla
     alpha.anisotropy = 8; alpha.needsUpdate = true;
     return new THREE.MeshStandardMaterial({
-      color: shellColor(params), alphaMap: alpha, alphaTest: .32, side: THREE.DoubleSide,
+      color: shellColor(params), alphaMap: alpha, alphaTest: .4, // ciclo96: malla más abierta, sin velo lechoso
+      alphaToCoverage: true, side: THREE.DoubleSide,
       roughness: .66, metalness: .3, envMapIntensity: .28,
     });
   },
@@ -180,8 +195,14 @@ const M = {
     clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .3,
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x14181d, .94, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00012, envMapIntensity: .22 }),
-  cableAccent: () => mat(0x171c22, .86, .02, { map: braidTexture(), envMapIntensity: .22 }),
+  cable: () => mat(0x2c3640, .78, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .42 }), // ciclo147: hebras separables, no silueta negra maciza (map multiplica)
+  cableAccent: () => mat(0x35414c, .76, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .0003, envMapIntensity: .42 }),
+  // NS019c15: manguera de goma lisa mate, no funda mallada brillante.
+  // ciclo132: el gris de la manguera Air venia de la luz interior
+  // cercana sobre un tubo liso (banda especular continua), no del
+  // color. Bump mallado sin map de color fragmenta esa banda como
+  // una manguera trenzada real; env a 0.
+  rubber: () => mat(0x2a3138, .94, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0012, envMapIntensity: 0 }), // ciclo148: mapa+bump trenzado a escala; solo bump no se leia en captura Air
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .07, depthWrite: false }),
 };
 
@@ -473,10 +494,12 @@ function makeCase(params, L, model, detail) {
       y0: rearFan.centerMm[1] - 62, y1: rearFan.centerMm[1] + 62 }
     : { x0: -58, x1: 78, y0: H - 178, y1: H - 42 };
   const boardH = model?.parts?.board?.dims.heightMm ?? 305;
+  const rearLayout = rearIoSlotLayout(L, boardH); // NS019c15 E/S-PCIe
   const rearOpenings = [fanHole,
-    { x0: -64, x1: 48, y0: L.gpuSlotYMm - 150, y1: L.gpuSlotYMm + 48 },
-    { x0: L.boardFaceXMm - 30, x1: L.boardFaceXMm + 10,
-      y0: L.boardBottomMm + boardH - 166, y1: L.boardBottomMm + boardH - 2 }];
+    { x0: rearLayout.slots.x - 59, x1: rearLayout.slots.x + 59,
+      y0: rearLayout.slots.bottom - 8, y1: rearLayout.slots.top + 8 },
+    { x0: rearLayout.io.x - 23, x1: rearLayout.io.x + 23,
+      y0: rearLayout.io.bottom, y1: rearLayout.io.top }];
   const psuRear = L.psuMount === 'front-top' ? null : {
     x0: L.psuBoxMm.centerMm[0] - L.psuBoxMm.sizeMm[0] / 2 - 8,
     x1: L.psuBoxMm.centerMm[0] + L.psuBoxMm.sizeMm[0] / 2 + 8,
@@ -503,10 +526,10 @@ function makeCase(params, L, model, detail) {
   markAccessory(meshPanel(g, params, fanHole.x1 - fanHole.x0, fanHole.y1 - fanHole.y0,
     [(fanHole.x0 + fanHole.x1) / 2, (fanHole.y0 + fanHole.y1) / 2, -D / 2 + 6], [0, Math.PI, 0]),
     'rear-panel', { label: 'Rejilla trasera', panelRole: 'rear-mesh' });
-  for (let i = 0; i < 7; i++) {
-    const y = L.gpuSlotYMm + 34 - i * 21;
-    markAccessory(box(g, [104, 15, 4], [-8, y, -D / 2 + 6], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
-    markAccessory(box(g, [88, 5, 5], [-8, y, -D / 2 + 6], M.black()), 'rear-panel', { panelRole: 'rear-mesh' });
+  for (let i = 0; i < rearLayout.slots.count; i++) {
+    const y = rearLayout.slots.ys[i] + 6;
+    markAccessory(box(g, [104, 15, 4], [rearLayout.slots.x, y, -D / 2 + 6], M.brushedDark()), 'rear-panel', { panelRole: 'rear-mesh' });
+    markAccessory(box(g, [88, 5, 5], [rearLayout.slots.x, y, -D / 2 + 6], M.black()), 'rear-panel', { panelRole: 'rear-mesh' });
   }
   if (psuRear) {
     const pw = psuRear.x1 - psuRear.x0, ph = psuRear.y1 - psuRear.y0;
@@ -519,11 +542,11 @@ function makeCase(params, L, model, detail) {
   // Detalle trasero procedural legible: escudo E/S, rejilla y toma
   // de la fuente con interruptor (genéricos, sin marcas).
   {
-    const ioY = L.boardBottomMm + boardH - 84;
-    markAccessory(box(g, [42, 158, 3], [L.boardFaceXMm - 8, ioY, -D / 2 + 2], M.silver(), '', true),
+    markAccessory(box(g, [42, rearLayout.io.h, 3],
+      [rearLayout.io.x, rearLayout.io.y, -D / 2 + 2], M.silver(), '', true),
       'rear-panel', { label: 'Escudo de conexiones trasero', panelRole: 'rear-mesh' });
     for (let i = 0; i < 4; i++)
-      markAccessory(box(g, [26, 12, 4], [L.boardFaceXMm - 8, ioY + 54 - i * 30, -D / 2 + 1], M.black()),
+      markAccessory(box(g, [26, 12, 4], [rearLayout.io.x, rearLayout.io.rows[i], -D / 2 + 1], M.black()),
         'rear-panel', { label: 'Puerto trasero', panelRole: 'rear-mesh' });
     if (psuRear) {
       const px2 = (psuRear.x0 + psuRear.x1) / 2, py2 = (psuRear.y0 + psuRear.y1) / 2;
@@ -567,6 +590,47 @@ function makeCase(params, L, model, detail) {
     box(g, maxMm.map((v, k) => v - minMm[k]), maxMm.map((v, k) => (v + minMm[k]) / 2),
       M.carbon(), 'psu-shroud');
   }
+  // NS019m: marco de goma en cada ranura del cubrefuente: el hueco
+  // sin borde se leía como trozo ausente y los mazos parecían
+  // atravesar la tapa; con pasacables se lee dónde emergen.
+  if (L.hasShroud) for (const slot of shroudSlots(model, L)) {
+    const { centerXMm: cx, centerZMmm: cz, sizeXMm: w, sizeZMmm: d } = slot;
+    const y = L.shroudTopMm + 1;
+    // ciclo145: labio de goma legible + cavidad oscura; a ras 1,2
+    // los mazos parecian atravesar la tapa maciza del cubrefuente.
+    box(g, [w - 3, 1.2, d - 3], [cx, y - 2.4, cz], M.black(), 'psu-shroud');
+    for (const sx of [-1, 1])
+      box(g, [5, 2.8, d + 5], [cx + sx * (w / 2 + 1), y + .2, cz], M.black(), 'psu-shroud');
+    for (const sz of [-1, 1])
+      box(g, [w + 5, 2.8, 5], [cx, y + .2, cz + sz * (d / 2 + 1)], M.black(), 'psu-shroud');
+    // NS019 ciclo13: solapas de goma inclinadas hacia dentro y
+    // paredes del hueco: antes una placa oscura plana a -5 mm
+    // leía como pegatina, no como pasacables con profundidad.
+    box(g, [w - 4, 1.5, d - 4], [cx, L.shroudTopMm - 11, cz], M.black(), 'psu-shroud');
+    for (const sx of [-1, 1]) {
+      const flap = box(g, [9, 1.6, d - 6], [cx + sx * (w / 2 - 4), y - 3, cz], M.black(), 'psu-shroud');
+      flap.rotation.z = sx * .5;
+      box(g, [2, 11, d - 2], [cx + sx * (w / 2 - 1), y - 6, cz], M.dark(), 'psu-shroud');
+    }
+    for (const sz of [-1, 1]) {
+      const flap = box(g, [w - 6, 1.6, 9], [cx, y - 3, cz + sz * (d / 2 - 4)], M.black(), 'psu-shroud');
+      flap.rotation.x = -sz * .5;
+      box(g, [w - 2, 11, 2], [cx, y - 6, cz + sz * (d / 2 - 1)], M.dark(), 'psu-shroud');
+    }
+  }
+  // NS019 ciclo13: divisor de cámara inferior en doble cámara
+  // (Vista): la fuente tras la bandeja se veía como caja negra
+  // suelta bajo la GPU. Cubierta de cámara con ventilación,
+  // retirable al seleccionar la fuente (psu-shroud).
+  if (L.psuMount === 'rear-chamber') {
+    const [pcx, pcy, pcz] = L.psuBoxMm.centerMm;
+    const [, psy, psz] = L.psuBoxMm.sizeMm;
+    const coverX = L.trayXMm - 3;
+    box(g, [4, psy + 36, psz + 44], [coverX, pcy + 6, pcz + 8], M.carbon(), 'psu-shroud');
+    for (let i = 0; i < 6; i++)
+      box(g, [2, 4, psz * .62], [coverX - 3, pcy - psy / 2 + 18 + i * 13, pcz + 8], M.black(), 'psu-shroud');
+    box(g, [2, psy + 36, 5], [coverX - 3, pcy + 6, pcz + 8 + (psz + 44) / 2 - 3], M.brushedDark(), 'psu-shroud');
+  }
   // Ventana del cubrefuente: se lee la etiqueta de la fuente documentada.
   const psuParams = model?.parts?.psu;
   if (L.hasShroud) {
@@ -578,6 +642,15 @@ function makeCase(params, L, model, detail) {
     // Wordmark exacto reducido y contenido en el lateral del cubrefuente.
     box(g, [3, 44, Math.min(150, D * .36)], [-W * .46 - 1, 56, D * .18], M.brushedDark(), 'psu-shroud');
     wordmark(g, Math.min(118, D * .3), [-W * .46 - 4, 56, D * .18]).name = 'psu-shroud';
+    // NS019 ciclo21: tapa del cubrefuente con ventilación y
+    // bandeja SSD trasera; antes losa vacía enorme en Max.
+    if (detail !== 'baja') {
+      for (let i = 0; i < 7; i++)
+        box(g, [W * .34, 1.6, 5], [-W * .14, L.shroudTopMm + .8, -D * .30 + i * 15], M.black(), 'psu-shroud');
+      box(g, [W * .30, 2, 104], [W * .22, L.shroudTopMm + .8, -D * .22], M.brushedDark(), 'psu-shroud');
+      for (const sx of [-1, 1]) for (const sz of [-1, 1])
+        cyl(g, 3, 3, [W * .22 + sx * W * .12, L.shroudTopMm + 2, -D * .22 + sz * 44], M.nickel(), [0, 0, 0], 10).name = 'psu-shroud';
+    }
   }
   if ((params.driveBays35 ?? 0) > 0) {
     box(g, [108, 74, 146], [-W * .1, 56, D / 2 - 110], M.brushedDark(), '', true);
@@ -766,11 +839,11 @@ function makeGpu(params, L, model, detail) {
   // Backplate oscuro mate: la ventana de escape se lee como aletas
   // hundidas tras un marco, no como una placa plateada en blanco.
   box(g, [height - 18, 6, len * .98], [cx - 9, topY + 3, cz],
-    white ? M.whitePlastic() : mat(0x22282f, .58, .42, { roughnessMap: brushedTexture(), envMapIntensity: .38 }), '', true);
+    white ? M.whitePlastic() : mat(0x22282f, .92, .12, { envMapIntensity: .12 }), '', true); // ciclo73: backplate negro sin hotspot, sin roughnessMap (multiplicaba .62x~.54 y el backplate procedural brillaba con hotspot en Core)
   box(g, [height * .56, 3, len * .36], [cx - height * .12, topY + 6.5, rearZ + len * .78], M.black());
   if (detail !== 'baja') {
     finStack(g, [height * .48, 4, len * .3], [cx - height * .12, topY + 7, rearZ + len * .78],
-      11, 'z', mat(0x39434d, .48, .7, { roughnessMap: brushedTexture(), envMapIntensity: .4 }));
+      11, 'z', mat(0x39434d, .78, .3, { envMapIntensity: .18 })); // ciclo73: aletas mate, sin roughnessMap que las abrillantaba
     for (const dz of [-len * .34, -len * .12, len * .1])
       box(g, [height * .68, 1.4, 3], [cx - 10, topY + 6.6, cz + dz], M.black());
     for (const dz of [-len * .44, -len * .16, len * .16, len * .44])
@@ -846,10 +919,18 @@ function makeGpu(params, L, model, detail) {
   }
   // Soporte antisag en gráficas largas.
   if (len >= 290) {
-    const supportBaseY = L.hasShroud ? L.shroudTopMm : 18;
-    cyl(g, 6, Math.max(24, topY - thick - supportBaseY),
-      [cx - height / 3, (topY - thick + supportBaseY) / 2, rearZ + len - 26], M.brushedDark(), [0, 0, 0], 14);
-    box(g, [34, 7, 34], [cx - height / 3, supportBaseY + 4, rearZ + len - 26], M.black());
+    // ciclo143: sin cubrefuente, pie sobre el marco del banco
+    // inferior si existe (Vista), no hundido en el ventilador.
+    const bottomFan = placementsFor(model, L, 'fan-bottom')[0];
+    const supportBaseY = L.hasShroud ? L.shroudTopMm
+      : bottomFan ? bottomFan.maxMm[1] : 18;
+    const supportZ = L.psuMount === 'rear-chamber'
+      ? Math.min(rearZ + len - 30, L.rearZMmm + 280) : rearZ + len - 26;
+    // ciclo68: poste fino grafito, alineado con el GLB (antes
+    // columna negra r6 + base 34 que dominaba la escena).
+    cyl(g, 3.2, Math.max(24, topY - thick - supportBaseY),
+      [cx - height / 3, (topY - thick + supportBaseY) / 2, supportZ], M.brushedDark(), [0, 0, 0], 14);
+    box(g, [44, 6, 10], [cx - height / 3, supportBaseY + 3, supportZ], M.brushedDark()); // zapata estrecha sobre costura
   }
   return tag(g, params, [cx - height / 2, topY + 28, cz]);
 }
@@ -930,19 +1011,24 @@ function makeCooler(params, L, model, detail) {
       ring.raycast = () => {}; g.add(ring);
       cyl(g, 13, 4, [bx - 65, cy, cz], M.black(), [0, 0, Math.PI / 2], 24);
     }
-    // Racores de la bomba en los puertos de hosePortsFor (+Z).
-    for (const port of hosePortsFor(model, L)?.pump ?? [])
+    const placements0 = placementsFor(model, L, 'aio-');
+    // Racores solo si hay radiador: sin banco no cuelgan racores de
+    // una bomba fantasma (Core/Line AIO240, captura NS019m).
+    if (placements0.length) for (const port of hosePortsFor(model, L)?.pump ?? [])
       hoseFitting(g, port, [0, 0, 1], 'Racor de la bomba');
     let radCenter;
     const radiator = (center, horizontal) => {
       // Núcleo aleteado + tanques laterales + tornillos de ventilador.
-      const finMat = mat(0x39434d, .54, .6, { roughnessMap: brushedTexture(), envMapIntensity: .38 });
+      const finMat = mat(0x2c353f, .68, .42, { roughnessMap: brushedTexture(), envMapIntensity: .24 }); // ciclo143 aletas radiador oscuras mate
       if (horizontal) {
-        box(g, [width, thick, len], center, M.dark(), '', true);
-        finStack(g, [width * .9, thick * .72, len * .92], [center[0], center[1] - thick * .16, center[2]],
+        // NS019 ciclo97: núcleo fino arriba y aletas visibles bajo
+        // él; antes la caja maciza tapaba el finStack y el radiador
+        // superior leía como viga ciega sobre la RAM.
+        box(g, [width * .94, thick * .42, len], [center[0], center[1] + thick * .29, center[2]], M.dark(), '', true);
+        finStack(g, [width * .9, thick * .9, len * .92], [center[0], center[1] - thick * .2, center[2]], // ciclo143 cara inferior aleteada, no viga ciega
           detail === 'baja' ? 12 : 26, 'z', finMat);
         for (const s of [-1, 1]) {
-          box(g, [width, thick + 6, 20], [center[0], center[1], center[2] + s * (len / 2 - 10)], M.black(), '', true);
+          box(g, [width * .96, thick + 6, 20], [center[0], center[1], center[2] + s * (len / 2 - 10)], M.black(), '', true);
           box(g, [width * .92, 5, 10], [center[0], center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)], M.brushedDark());
           for (const sx of [-1, 1]) markAccessory(cyl(g, 3, 6,
             [center[0] + sx * width * .38, center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)],
@@ -952,7 +1038,7 @@ function makeCooler(params, L, model, detail) {
         for (const port of hosePortsFor(model, L)?.radiator ?? [])
           hoseFitting(g, port, [0, -1, 0], 'Racor del radiador');
       } else {
-        box(g, [width, len, thick], center, M.dark(), '', true);
+        box(g, [width, len, thick * .5], [center[0], center[1], center[2] + thick * .25], M.dark(), '', true); // ciclo97: aletas frontales visibles, no viga maciza
         finStack(g, [width * .9, len * .92, thick * .72], [center[0], center[1], center[2] - thick * .16],
           detail === 'baja' ? 12 : 26, 'y', finMat);
         for (const s of [-1, 1]) {
@@ -970,10 +1056,13 @@ function makeCooler(params, L, model, detail) {
     // Radiador y ventiladores en la posición con holgura calculada:
     // superior desplazado hacia el cristal (libra RAM y trasero),
     // frontal con fondo libre tras la gráfica y sobre el cubrefuente.
-    const placements = placementsFor(model, L, 'aio-');
+    const placements = placements0;
     if (!placements.length) {
-      // Sin banco documentado: solo bomba, sin radiador inventado.
-      // El aviso de incompatibilidad lo da la validación de caja.
+      // NS019 ciclo124: sin banco no se dibuja bomba fantasma; el
+      // wireframe al .05 leia como glitch y el banner ya explica
+      // el conflicto con causa. Queda el IHS de la CPU a la vista,
+      // sin radiador ni mangueras inventados.
+      g.clear();
       return tag(g, params, [bx - 70, cy + 48, cz]);
     }
     const rad = placements[0].radiator;
@@ -1147,11 +1236,15 @@ const MERGE_EXCLUDE = new Set(['glass', 'ghost', 'psu-shroud', 'front-panel', 'f
   'port', 'fixing', 'hose-fitting', 'connector',
   'gpu-terminal-16pin-procedural', 'gpu-terminal-procedural', 'connection-point']);
 function materialSignature(m) {
-  return [m.type, m.color?.getHexString?.() ?? '', m.roughness, m.metalness,
-    m.emissive?.getHexString?.() ?? '', m.emissiveIntensity, m.map?.uuid ?? '',
+  // NS019 ciclo13 (draw calls): rugosidad/metal/env cuantizados a
+  // 0,1 para fusionar mallas GLB casi idénticas; color/emisión/
+  // mapas exactos, sin cambio visual perceptible.
+  const q = v => Number.isFinite(v) ? Math.round(v * 10) / 10 : '';
+  return [m.type, m.color?.getHexString?.() ?? '', q(m.roughness), q(m.metalness),
+    m.emissive?.getHexString?.() ?? '', q(m.emissiveIntensity), m.map?.uuid ?? '',
     m.roughnessMap?.uuid ?? '', m.bumpMap?.uuid ?? '', m.bumpScale ?? '',
     m.alphaMap?.uuid ?? '', m.alphaTest, m.transparent, m.opacity, m.side,
-    m.envMapIntensity, m.depthWrite, m.flatShading, m.vertexColors, m.blending,
+    q(m.envMapIntensity), m.depthWrite, m.flatShading, m.vertexColors, m.blending,
     m.clearcoat ?? '', m.userData.rgb ? 'rgb' : ''].join('|');
 }
 // Referencias a cada material dentro del grupo: fusionar/instanciar no
@@ -1177,6 +1270,7 @@ export function mergeStatic(group) {
   group.traverse(o => {
     let node = o, blocked = false, anchor = group, mergeName = '';
     let accessory = null, accessoryLabel = null, panelRole = null;
+    let explodeDir = null;
     while (node && node !== group) {
       if (node.name === 'rotor') { blocked = true; break; }
       if (!mergeName && MERGE_EXCLUDE.has(node.name)) mergeName = node.name;
@@ -1185,7 +1279,15 @@ export function mergeStatic(group) {
         accessoryLabel = node.userData.accessoryLabel ?? null;
       }
       if (!panelRole && node.userData.panelRole) panelRole = node.userData.panelRole;
-      if (node.userData.explodeDir && anchor === group) anchor = node;
+      // NS019 ciclo14 (draw calls): el ancla era cada malla con
+      // explodeDir propio (addBox trasero: ~100 cubetas de 1) y la
+      // fusión no fusionaba nada. Ancla = padre del nodo que se
+      // mueve + vector: todas las piezas con mismo desplazamiento
+      // comparten cubeta y la fusionada hereda el explodeDir.
+      if (node.userData.explodeDir && !explodeDir) {
+        explodeDir = node.userData.explodeDir;
+        anchor = node.parent ?? group;
+      }
       node = node.parent;
     }
     if (blocked) return;
@@ -1194,6 +1296,7 @@ export function mergeStatic(group) {
     o.userData.mergeAccessory = accessory;
     o.userData.mergeAccessoryLabel = accessoryLabel;
     o.userData.mergePanelRole = panelRole;
+    o.userData.mergeExplodeDir = explodeDir;
     if (o.isLineSegments && o.name === 'edge') { lines.push(o); return; }
     if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return;
     const material = o.material;
@@ -1201,14 +1304,23 @@ export function mergeStatic(group) {
     eligible.push(o);
   });
   for (const mesh of eligible) {
-    const key = mesh.userData.mergeAnchor.uuid + '|' + mesh.userData.mergeName + '|' +
-      (mesh.userData.mergeAccessory ?? '') + '|' + (mesh.userData.mergeAccessoryLabel ?? '') + '|' +
+    // Etiqueta específica solo donde aporta (controles/puertos);
+    // en paneles/tornillos/fijaciones fragmentaba buckets sin
+    // ganancia: hover usa la etiqueta genérica del tipo.
+    const mergeLabel = ['control', 'port'].includes(mesh.userData.mergeAccessory)
+      ? mesh.userData.mergeAccessoryLabel : null;
+    mesh.userData.mergeAccessoryLabel = mergeLabel;
+    const key = mesh.userData.mergeAnchor.uuid + '|' +
+      (mesh.userData.mergeExplodeDir?.join(',') ?? '') + '|' +
+      mesh.userData.mergeName + '|' +
+      (mesh.userData.mergeAccessory ?? '') + '|' + (mergeLabel ?? '') + '|' +
       (mesh.userData.mergePanelRole ?? '') + '|' +
       materialSignature(mesh.material) + '|' + mesh.castShadow + '|' +
       mesh.receiveShadow + '|' + mesh.renderOrder;
     if (!buckets.has(key)) buckets.set(key, { material: mesh.material, meshes: [], anchor: mesh.userData.mergeAnchor, mergeName: mesh.userData.mergeName,
       accessory: mesh.userData.mergeAccessory, accessoryLabel: mesh.userData.mergeAccessoryLabel,
-      panelRole: mesh.userData.mergePanelRole });
+      panelRole: mesh.userData.mergePanelRole,
+      explodeDir: mesh.userData.mergeExplodeDir });
     buckets.get(key).meshes.push(mesh);
   }
   const mergeGeometries = (meshes, anchor = group) => {
@@ -1259,7 +1371,7 @@ export function mergeStatic(group) {
     geometry.computeBoundingSphere();
     return geometry;
   };
-  for (const { material, meshes, anchor, mergeName, accessory, accessoryLabel, panelRole } of buckets.values()) {
+  for (const { material, meshes, anchor, mergeName, accessory, accessoryLabel, panelRole, explodeDir } of buckets.values()) {
     if (meshes.length < 2) continue;
     // Material clonado por cubeta/pieza: el resaltado sigue siendo por
     // componente aunque dos piezas compartan firma PBR.
@@ -1277,6 +1389,7 @@ export function mergeStatic(group) {
       if (!merged.name) merged.name = accessory;
     }
     if (panelRole) merged.userData.panelRole = panelRole;
+    if (explodeDir) merged.userData.explodeDir = explodeDir;
     anchor.add(merged);
     for (const mesh of meshes) {
       mesh.removeFromParent();
@@ -1385,7 +1498,7 @@ export function makeGhost(type, layout) {
   return g;
 }
 
-/* Libera geometrías/materiales propios; respeta texturas/geometrías compartidas. */
+/* Libera geometrías/materiales propios; respeta recursos compartidos. */
 export function disposeObject(root) {
   // Deduplicar: muchas mallas comparten material/geometría/textura y
   // repetir dispose() por malla disparaba eventos y trabajo inútil en
@@ -1400,7 +1513,7 @@ export function disposeObject(root) {
     if (o.geometry && !o.geometry.userData.shared && once(o.geometry)) o.geometry.dispose();
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for (const material of materials) {
-      if (!material || !once(material)) continue;
+      if (!material || material.userData?.shared || !once(material)) continue; // ciclo140 cotas: material compartido no se dispone por rebuild
       for (const value of Object.values(material)) {
         if (value?.isTexture && !value.userData.shared && once(value)) value.dispose();
       }
@@ -1415,10 +1528,25 @@ export function disposeObject(root) {
  * alivio de tensión en ambos extremos, clips a la bandeja, bridas de
  * velcro en pasacables y peines en ATX/PCIe. Genérico (el catálogo no
  * documenta cables), pero bien colocado y sin atravesar componentes. */
-export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null) {
+export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null, widthAxis = null, radialSegments = null) {
   // Tensión baja: la ruta sigue los puntos de paso (pasacables/bordes) sin
   // combarse flotando entre ellos.
-  const points = pointsMm.map(p => new THREE.Vector3(...p.map(mm)));
+  // NS019 ciclo6 rendimiento: decimado de render de puntos casi
+  // colineales (la ruta validada en adapter.js no cambia; solo se
+  // quitan anillos de tubo en tramos rectos, donde no aportan forma).
+  // Se conserva todo punto con giro >2° o a >48 mm del último guardado.
+  const keptMm = [pointsMm[0]];
+  for (let i = 1; i < pointsMm.length - 1; i++) {
+    const p = pointsMm[i], a = keptMm.at(-1), b = pointsMm[i + 1];
+    const u = p.map((v, k) => v - a[k]), v = b.map((w, k) => w - p[k]);
+    const lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
+    const cos = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (lu * lv);
+    // Giro acumulado desde el último guardado: una curva suave de
+    // muchos puntos pequeños no se aplana a una recta.
+    if (cos < .9986 || lu > 48) keptMm.push(p);
+  }
+  if (pointsMm.length > 1) keptMm.push(pointsMm.at(-1));
+  const points = keptMm.map(p => new THREE.Vector3(...p.map(mm)));
   const segments = points.length - 1;
   // TubeGeometry consulta getPointAt(i / segments). La parametrización
   // por índice conserva los anillos certificados, incluso en los codos.
@@ -1431,21 +1559,30 @@ export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null
       return out.subVectors(points[Math.min(i + 1, segments)], points[Math.max(i - 1, 0)]).normalize();
     }
   }
-  const geometry = new THREE.TubeGeometry(new GuidedPath(), segments, mm(rMm), detail === 'baja' ? 5 : 8);
+  const radial = detail === 'baja' ? 5 : radialSegments ?? 8; // ciclo152: manguera 12, silueta no octogonal
+  const geometry = new THREE.TubeGeometry(new GuidedPath(), segments, mm(rMm), radial);
   if (sectionMm && shape === 'plano') {
     // Sección plana real: escala radial por anillo según ancho/alto de
     // CABLE_SPECS, conservando centro y tangente de la ruta validada.
     const pos = geometry.attributes.position;
-    const radial = detail === 'baja' ? 5 : 8;
-    const wide = Math.max(.55, Math.min(1.65, sectionMm[0] / (2 * rMm)));
-    const flat = Math.max(.28, Math.min(.82, sectionMm[1] / (2 * rMm)));
+    // NS019 ciclo27: sección exacta (18x9), no recortada a 16,8x8,4.
+    const wide = Math.max(.55, Math.min(1.85, sectionMm[0] / (2 * rMm)));
+    const flat = Math.max(.28, Math.min(.95, sectionMm[1] / (2 * rMm)));
     const up = new THREE.Vector3(0, 1, 0);
+    const preferred = widthAxis ? new THREE.Vector3(...widthAxis) : null;
     for (let ring = 0; ring <= segments; ring++) {
       const center = points[Math.min(ring, segments)];
       const tangent = new THREE.Vector3().subVectors(
         points[Math.min(ring + 1, segments)], points[Math.max(ring - 1, 0)]).normalize();
-      const side = new THREE.Vector3().crossVectors(up, tangent);
-      if (side.lengthSq() < .01) side.set(1, 0, 0); else side.normalize();
+      // NS019 ciclo27: el ancho del mazo plano sigue el eje del
+      // conector (z en GPU/EPS). Antes, con tangente vertical, el
+      // fallback ponía el ancho en x y el 12V-2x6 leía como pilar
+      // profundo en Core/Line en vez de mazo plano de frente.
+      let side = preferred
+        ? preferred.clone().addScaledVector(tangent, -preferred.dot(tangent))
+        : new THREE.Vector3().crossVectors(up, tangent);
+      if (side.lengthSq() < .01) side = new THREE.Vector3().crossVectors(up, tangent);
+      if (side.lengthSq() < .01) side.set(0, 0, 1); else side.normalize();
       const normal = new THREE.Vector3().crossVectors(tangent, side).normalize();
       for (let j = 0; j <= radial; j++) {
         const idx = ring * (radial + 1) + j;
@@ -1461,8 +1598,34 @@ export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null
   return geometry;
 }
 function tubePoints(group, pointsMm, rMm, material, detail, route = null) {
+  // NS019 ciclo13: 12V-2x6/EPS son mazos mallados de sección plana
+  // (18x9 / 16x9), no un tubo redondo r5,4: en Line/Core el 12V se
+  // leía como manguera. Se aplana solo el mazo único; las hebras
+  // PCIe/ATX ya forman la sección entre ellas y quedan redondas.
+  const shape = ['gpu16', 'eps'].includes(route?.spec) ? 'plano' : route?.shape;
+  // NS019 ciclo29: conductores individuales en 12V-2x6 (3 hebras
+  // planas) y EPS (2): antes una sola cinta de 18 mm leía como
+  // pilar en Core/Line. Misma ruta validada, offsets en el eje de
+  // ancho del conector; sección total conservada.
+  if (['gpu16', 'eps'].includes(route?.spec) && detail !== 'baja') {
+    const strands = route.spec === 'gpu16' ? [-5.4, 0, 5.4] : [-3.8, 3.8];
+    let first = null;
+    for (const dz of strands) {
+      // NS019 ciclo93: hebra 12V/EPS fina en profundidad (8->5,6 mm,
+      // r3,1->2,7): en Core el mazo leía como pilar ribeteado hacia
+      // el cristal; sección plana ancha de frente, fina de perfil.
+      const mesh = new THREE.Mesh(guidedTube(pointsMm, 2.7, detail,
+        [route.spec === 'gpu16' ? 5.2 : 7, 5.6], 'plano', [0, 0, 1]), material);
+      mesh.position.z = mm(dz);
+      mesh.castShadow = false; mesh.receiveShadow = true; group.add(mesh);
+      first ??= mesh;
+    }
+    return first;
+  }
   const mesh = new THREE.Mesh(guidedTube(pointsMm, rMm, detail,
-    route?.sectionMm ?? null, route?.shape ?? null), material);
+    route?.sectionMm ?? null, shape ?? null,
+    ['gpu16', 'eps'].includes(route?.spec) ? [0, 0, 1] : null,
+    route?.spec === 'hose' ? 12 : null), material); // ciclo152
   mesh.castShadow = false; mesh.receiveShadow = true; group.add(mesh); return mesh;
 }
 // Conector insertado: carcasa, pestillo y alivio de tensión escalonado
@@ -1492,9 +1655,10 @@ function connectorMesh(group, conn, routeRadiusMm, route = null) {
   }
   // Terminal separable e inspeccionable; perfil detallado si existe
   // (route.terminalProfile), genérico honesto si no.
-  const label = route?.terminalProfile
-    ? route.terminalProfile.title + ' · ' + route.to
-    : 'Conector · ' + (route?.to ?? route?.label ?? '');
+  // NS019 ciclo13: etiqueta genérica de fusión (draw calls): el
+  // destino ya se lee en Inspección; por destino cada carcasa
+  // era su propio bucket y no fusionaba con las demás.
+  const label = 'Conector';
   markAccessory(holder, 'connector', { name: conn.name ?? 'connector', label });
   holder.traverse(o => {
     if (o !== holder && o.isMesh) {
@@ -1521,37 +1685,101 @@ function supportMesh(group, support, route, trayXMm = 104) {
   const bundleR = isBundle
     ? Math.max(4, Math.min(13, (route.sectionMm?.[0] ?? route.radiusMm * 2) / 2 + 1.5))
     : route.radiusMm + 1.6;
+  // NS019 ciclo12: el apoyo del mazo GPU vive en la ruta de la
+  // hebra 0 (dz=-3,6); el centro del mazo está media separación
+  // en +z. Sin esto peine/brida iban descentrados sobre una hebra.
+  // Los bundleCenter ya vienen sobre el eje y no se desplazan.
+  const holderPos = route.id.startsWith('gpu-power') && route.radiusMm < 4 &&
+      !support.bundleCenter
+    ? [pos[0], pos[1], pos[2] + 1.8] : pos; // ciclo147: centro del mazo actual (dz +-1,8)
   const holder = new THREE.Group();
-  holder.position.set(...pos.map(mm));
-  holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+  holder.position.set(...holderPos.map(mm));
+  // Orientación con eje de ancho declarado (support.axis): local X
+  // = ancho del mazo (separación entre hebras), local Z = tangente.
+  // Antes setFromUnitVectors dejaba el giro alrededor de la tangente
+  // arbitrario y el peine GPU salía atravesado, como plataforma.
+  const axisVec = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }[support.axis];
+  if (axisVec) {
+    const xAxis = new THREE.Vector3(...axisVec)
+      .addScaledVector(dir, -dir.dot(new THREE.Vector3(...axisVec)));
+    if (xAxis.lengthSq() > .01) {
+      xAxis.normalize();
+      const yAxis = new THREE.Vector3().crossVectors(dir, xAxis);
+      holder.quaternion.setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(xAxis, yAxis, dir));
+    } else holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+  } else holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
   group.add(holder);
   markAccessory(holder, 'fixing', {
     label: support.kind === 'comb' ? 'Peine de cable'
       : support.kind === 'velcro' ? 'Brida de velcro' : 'Clip de cable' });
   if (support.kind === 'comb') {
-    // Peine bajo: banda cerrada alrededor del mazo + dientes cortos
-    // internos; nada de aspas/estrella sobresaliendo del cable.
-    const w = Math.min(support.widthMm ?? 20, bundleR * 2 + 4);
-    box(holder, [w, 3, 9], [0, bundleR + 1, 0], M.plastic());
-    box(holder, [w, 3, 9], [0, -bundleR - 1, 0], M.plastic());
-    for (const side of [-1, 1]) box(holder, [3, bundleR * 2 + 2, 9], [side * (w / 2 - 1.5), 0, 0], M.plastic());
-    for (let i = 0; i < 5; i++) {
-      const off = (i / 4 - .5) * (w - 10);
-      box(holder, [1.8, bundleR * 1.25, 7], [off, 0, 0], M.dark());
-    }
+    // NS019 ciclo13: peine con dientes legibles, no banda bloque.
+    // Antes una caja cerrada 20x12x9 tapaba las hebras y los
+    // «dientes» internos quedaban invisibles dentro del mazo.
+    // Ahora: dientes-separador entre hebras (placas en el plano
+    // ancho/profundidad), raíles finos delantero/trasero solo en
+    // los bordes a lo largo del cable y puentes cortos en los
+    // extremos: se ven las hebras pasar entre dientes.
+    // NS019 ciclo27/33: peine GPU ceñido al mazo real (11,3x5,5), no
+    // marco de 20 mm que engordaba la silueta en Max/Air.
+    const gpuComb = route.id.startsWith('gpu-power') && route.radiusMm < 4;
+    // NS019 ciclo123: peine ATX segun seccion real 24x12; antes
+    // dientes a +-19,5 con railes de 20 y placas de 25 de fondo:
+    // vertebras flotando fuera del mazo en el canal derecho.
+    const atxComb = route.id.startsWith('atx24');
+    const w = gpuComb ? 7.6 : atxComb ? 23 // ciclo147 peine cenido a la envolvente 7,0x3,4
+       : Math.min(support.widthMm ?? 20, bundleR * 2 + 4); // ciclo38
+    const depth = gpuComb ? 6.4
+      : support.depthMm ?? (route.sectionMm ? route.sectionMm[1] + 2
+        : bundleR * 2 - 1);
+    const len = 7;
+    // Dientes a paso de hebra: GPU 2 hebras -> separador central +
+    // laterales; ATX 6 en 3 filas -> 4 dientes; genérico por ancho.
+    const teeth = route.id.startsWith('gpu-power') && route.radiusMm < 4
+      ? [-3, 0, 3] // ciclo147: dientes dentro de la envolvente del mazo
+      : route.id.startsWith('atx24') ? [-8.6, -2.9, 2.9, 8.6] // ciclo123 dentro del mazo 24
+      : (() => { const n = Math.max(3, Math.round(w / 7) + 1);
+          return Array.from({ length: n }, (_, i) => (i / (n - 1) - .5) * (w - 2)); })();
+    for (const off of teeth)
+      box(holder, [1.7, depth + 1.6, len], [off, 0, 0], M.plastic());
+    for (const fy of [-1, 1]) for (const fz of [-1, 1])
+      box(holder, [w, 1.7, 2], [0, fy * (depth / 2 + .8), fz * (len / 2 - 1)], M.plastic());
     return;
   }
   // Manga corta pegada al mazo (velcro/clip), orientada con la ruta.
+  // NS019 ciclo12: en el mazo GPU la manga es elíptica y ceñida
+  // (ancho entre hebras × grosor real); el cilindro bundleR+1,2
+  // era un collar de ~21 mm alrededor de un mazo de 14×7.
+  const gpuBundle = route.id.startsWith('gpu-power');
+  const sleeveR = gpuBundle ? (route.radiusMm < 4 ? 3.35 : 6.2) : bundleR + 1.2; // ciclo147: manga eliptica 7,2x4,0 cenida al mazo, no collar
   const sleeve = new THREE.Mesh(
-    new THREE.CylinderGeometry(mm(bundleR + 1.2), mm(bundleR + 1.2),
-      mm(support.kind === 'velcro' ? 13 : 9), 18, 1, true),
-    support.kind === 'velcro' ? M.dark() : M.brushedDark());
+    new THREE.CylinderGeometry(mm(sleeveR), mm(sleeveR),
+      mm(support.kind === 'velcro' ? 9 : 8), 18, 1, true), // ciclo104: velcro corto, no rollo de cinta
+    support.kind === 'velcro' ? M.dark() : M.dark()); // ciclo104: clip mate oscuro, no manguito claro
   sleeve.rotation.x = Math.PI / 2;
+  // Escala local pre-rotación: X = ancho del holder, Z local = alto.
+  if (gpuBundle) sleeve.scale.set(1.08, 1, .6);
+  // ciclo104/146: ATX/frontal elipticos segun seccion real en
+  // ambos ejes (24x12 / 10x3) con eje de ancho declarado; antes
+  // ancho x1 sobre sleeveR y manga girada en el canal ATX.
+  else if (isBundle && route.sectionMm)
+    sleeve.scale.set((route.sectionMm[0] / 2 + 1.2) / sleeveR, 1,
+      Math.max(.3, (route.sectionMm[1] / 2 + 1.2) / sleeveR));
   sleeve.castShadow = true; holder.add(sleeve);
+  // ciclo146: costura/cola sobre la superficie real de la manga
+  // eliptica. Con bundleR (semiancho) la costura ATX flotaba 8 mm
+  // fuera de la manga en profundidad y la cola en una esquina sin
+  // contacto; en frontal igual a menor escala.
+  const halfW = gpuBundle ? sleeveR * 1.08
+    : isBundle && route.sectionMm ? route.sectionMm[0] / 2 + 1.2 : sleeveR;
+  const halfD = gpuBundle ? sleeveR * .6
+    : isBundle && route.sectionMm ? route.sectionMm[1] / 2 + 1.2 : sleeveR;
   if (support.kind === 'velcro') {
     // Costura solo en la brida; en el clip era una lengüeta suelta
     // sobre el cable, sin nada que la sujetara.
-    const seam = box(holder, [3, 2.5, 13], [0, bundleR + 1.6, 0], M.black());
+    const seam = box(holder, [3, 2.5, 9], // ciclo104
+      [0, halfD + .4, 0], M.black());
     seam.raycast = () => {};
   }
   if (support.kind === 'clip') {
@@ -1559,35 +1787,68 @@ function supportMesh(group, support, route, trayXMm = 104) {
     // sobre el mazo sin poste flotante.
     const postLen = trayXMm - pos[0];
     if (postLen > 4 && postLen < 72) {
+      // ciclo146: en el canal vertical ATX la pata va a la altura
+      // de la manga; restar bundleR la dejaba descolgada bajo ella.
+      const postY = route.id.startsWith('atx24') ? pos[1] : pos[1] - bundleR + 1;
       const post = box(group, [postLen, 4.5, 8],
-        [pos[0] + postLen / 2, pos[1] - bundleR + 1, pos[2]], M.brushedDark());
+        [pos[0] + postLen / 2, postY, pos[2]], M.brushedDark());
       post.raycast = () => {};
-      screw(group, [pos[0] + postLen - 3, pos[1] - bundleR + 1, pos[2]], [0, 0, Math.PI / 2], 3);
+      screw(group, [pos[0] + postLen - 3, postY, pos[2]], [0, 0, Math.PI / 2], 3);
     }
   } else {
     // Cola corta tangente a la manga, no aspa vertical.
-    const tail = box(holder, [9, 2.5, 12], [bundleR + 3, bundleR * .55, 0], M.dark());
+    const tail = box(holder, [7, 2.5, 9], // ciclo104: cola corta
+      [halfW + 1.4, halfD - 1.2, 0], M.dark());
     tail.rotation.z = -.28; tail.raycast = () => {};
   }
 }
 export const CABLE_COLORS = Object.freeze({ negro: 0x22272e, blanco: 0xe8e4da,
   rojo: 0x8e2323, azul: 0x1d4e89, naranja: 0xb85c1e, morado: 0x4b2a6b });
-function addConnectionMarker(group, posMm) {
-  const marker = new THREE.Mesh(new THREE.SphereGeometry(.007, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xd98a4a, depthTest: true, transparent: true, opacity: .95 }));
-  marker.position.set(...posMm.map(mm));
-  marker.name = 'connection-point'; marker.renderOrder = 7; marker.raycast = () => {};
-  group.add(marker);
-  return marker;
+// NS019 ciclo129: marcadores de conexion instanciados. Antes cada
+// punto era una esfera con geometria y material propios (excluida de
+// mergeStatic por nombre): en inspeccion, ~2 marcadores por ruta
+// sumaban decenas de draw calls. Ahora se acumulan las posiciones y
+// se dibuja un solo InstancedMesh con la misma esfera/material.
+function addConnectionMarkers(group, positionsMm) {
+  if (!positionsMm.length) return null;
+  // ciclo142: inspeccion visible de verdad; con depthTest casi
+  // todos los puntos quedaban tras GPU/RAM/cables (2-3 de 31).
+  const markers = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(.0068, 12, 12), // ciclo142 captura bm: 10,5 leia como bolas; depthTest false basta
+    new THREE.MeshBasicMaterial({ color: 0xff8a2a, depthTest: false, transparent: true, opacity: .88 }),
+    positionsMm.length);
+  const matrix = new THREE.Matrix4();
+  positionsMm.forEach((posMm, i) => {
+    matrix.makeTranslation(...posMm.map(mm));
+    markers.setMatrixAt(i, matrix);
+  });
+  markers.instanceMatrix.needsUpdate = true;
+  markers.name = 'connection-point'; markers.renderOrder = 11; // ciclo142 sobre piezas, bajo helper seleccion
+  markers.raycast = () => {};
+  // La esfera base vive en el origen: sin esto el frustum culling
+  // apagaria todos los marcadores al salir el origen de pantalla.
+  markers.frustumCulled = false;
+  markers.userData.markerCount = positionsMm.length;
+  group.add(markers);
+  return markers;
 }
 export function makeCables(layout, model, detail = 'alta', { mode = 'standard', connectionPoints = false, renderedPorts = null, cableStyle = {}, isolateRouteId = null } = {}) {
   materialCache = new Map();
   const g = new THREE.Group();
   const { routes, omitted } = cablePlan(model, layout, { mode, renderedPorts });
+  // NS019 ciclo110: deduplicar apoyos entre rutas. Varias rutas
+  // comparten canal/pasacables y cada una dibujaba su velcro/clip
+  // casi en el mismo punto: mangas solapadas que parpadean y
+  // leen como rollo grueso. Un apoyo por sitio (9 mm) y tipo;
+  // peines excluidos (van ceñidos a su mazo concreto).
+  const seenSupports = [];
+  let supportsDeduped = 0;
+  const markerPositions = [];
   for (const route of routes) {
     if (isolateRouteId && route.id !== isolateRouteId &&
         !route.id.startsWith(isolateRouteId + '-')) continue;
-    const styleMat = route.style === 'flat-ribbon' ? M.plastic()
+    const styleMat = route.style === 'rubber-hose' ? M.rubber()
+      : route.style === 'flat-ribbon' ? M.plastic()
       : route.style === 'thin-signal' ? M.cableAccent()
       : route.material === 'accent' ? M.cableAccent() : M.cable();
     // NS017 Cable Studio: color de mazo (solo mazos trenzados, no
@@ -1609,14 +1870,14 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
       // marca el anclaje renderizado real.
       if (route.hosePortsSource === 'glb')
         hoseFitting(g, fit, dir, fi === 0 ? 'Racor de la bomba' : 'Racor del radiador');
-      if (connectionPoints) addConnectionMarker(g, fit);
+      if (connectionPoints) markerPositions.push(fit);
     });
     for (const conn of route.connectors) {
       if (detail === 'baja') {
         const holder = new THREE.Group(); holder.name = conn.name ?? ''; g.add(holder);
         box(holder, conn.sizeMm, conn.posMm, M.plastic());
       } else connectorMesh(g, conn, route.radiusMm, route);
-      if (connectionPoints) addConnectionMarker(g, conn.posMm);
+      if (connectionPoints) markerPositions.push(conn.posMm);
     }
     if (detail !== 'baja') for (const support of route.supports) {
       if (support.kind === 'comb' && cableStyle.combs === false) continue;
@@ -1624,10 +1885,20 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
           cableStyle.ties === 'ninguna') continue;
       const distance = p => Math.hypot(...p.map((v, k) => v - support.posMm[k]));
       const posMm = route.pointsMm.reduce((a, b) => distance(a) < distance(b) ? a : b);
-      if (distance(posMm) < 18) supportMesh(g, { ...support, posMm }, route, layout.trayXMm);
+      // bundleCenter: posición ya sobre el eje del mazo; no re-pegar
+      // a la hebra 0 (descentraría el peine media separación).
+      if (distance(posMm) >= 18) continue;
+      const at = support.bundleCenter ? support.posMm : posMm;
+      if (support.kind !== 'comb' && seenSupports.some(seen =>
+        seen.kind === support.kind &&
+        Math.hypot(seen.posMm[0] - at[0], seen.posMm[1] - at[1],
+          seen.posMm[2] - at[2]) < 9)) { supportsDeduped++; continue; }
+      seenSupports.push({ kind: support.kind, posMm: at });
+      supportMesh(g, { ...support, posMm: at }, route, layout.trayXMm);
     }
   }
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, mode, routes: routes.map(r => ({ id: r.id, label: r.label, from: r.from, to: r.to,
+  addConnectionMarkers(g, markerPositions);
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, supportsDeduped, connectionMarkers: markerPositions.length, mode, routes: routes.map(r => ({ id: r.id, label: r.label, from: r.from, to: r.to,
       style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape,
       minBendMm: r.minBendMm, supports: r.supports?.length ?? 0,
       terminalProfile: r.terminalProfile ?? null,

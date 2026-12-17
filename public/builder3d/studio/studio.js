@@ -65,6 +65,10 @@ export function mountStudio(root, options = {}) {
     store.applyTemplate(initial.template, { selection: null });
   }
   let selectedType = 'gpu';
+  // NS019 ciclo9: listeners globales con señal; destroy() los retira
+  // y remontar Studio no duplica atajos ni arrastres.
+  const abort = new AbortController();
+  const { signal } = abort;
   let viewer = null;
   let pickerType = null;
 
@@ -85,13 +89,19 @@ export function mountStudio(root, options = {}) {
   const badge = el('span', 'studio-badge',
     'Experimental · representación ilustrativa');
   const topActions = el('div', 'studio-top-actions');
-  const undoBtn = button('studio-btn', '↩ Deshacer');
+  // NS019 top UI · Cabecera mínima: deshacer/rehacer como iconos,
+  // Guardar como única acción primaria y el resto agrupado en el
+  // menú de desbordamiento (antes 7 botones en línea). Ninguna
+  // función se pierde; cada icono lleva aria-label y title.
+  const undoBtn = button('studio-btn studio-btn-icon', '↩', 'Deshacer');
   undoBtn.dataset.action = 'undo';
-  const redoBtn = button('studio-btn', '↪ Rehacer');
+  undoBtn.title = 'Deshacer';
+  const redoBtn = button('studio-btn studio-btn-icon', '↪', 'Rehacer');
   redoBtn.dataset.action = 'redo';
+  redoBtn.title = 'Rehacer';
   const shareBtn = button('studio-btn', 'Compartir enlace');
   shareBtn.dataset.action = 'share';
-  const saveBtn = button('studio-btn', 'Guardar');
+  const saveBtn = button('studio-btn studio-btn-primary', 'Guardar');
   saveBtn.dataset.action = 'save';
   const restoreBtn = button('studio-btn', 'Restaurar');
   restoreBtn.dataset.action = 'restore';
@@ -99,8 +109,34 @@ export function mountStudio(root, options = {}) {
   resetUiBtn.dataset.action = 'reset-ui';
   const tutorialBtn = button('studio-btn studio-btn-ghost', 'Ayuda');
   tutorialBtn.dataset.action = 'tutorial';
-  topActions.append(undoBtn, redoBtn, shareBtn, saveBtn, restoreBtn,
-    resetUiBtn, tutorialBtn);
+  const topMenu = el('div', 'studio-top-menu');
+  topMenu.append(shareBtn, restoreBtn, resetUiBtn, tutorialBtn);
+  const topMenuBtn = button('studio-btn studio-top-menu-btn', '···',
+    'Más acciones');
+  topMenuBtn.dataset.action = 'top-menu';
+  topMenuBtn.title = 'Más acciones';
+  topMenuBtn.setAttribute('aria-haspopup', 'true');
+  topMenuBtn.setAttribute('aria-expanded', 'false');
+  const closeTopMenu = () => {
+    topMenu.classList.remove('open');
+    topMenuBtn.setAttribute('aria-expanded', 'false');
+  };
+  topMenuBtn.addEventListener('click', () => {
+    const open = topMenu.classList.toggle('open');
+    topMenuBtn.setAttribute('aria-expanded', String(open));
+  });
+  topMenu.addEventListener('click', closeTopMenu);
+  document.addEventListener('click', event => {
+    if (topMenu.classList.contains('open') &&
+        !topActions.contains(event.target)) closeTopMenu();
+  }, { signal });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && topMenu.classList.contains('open')) {
+      closeTopMenu();
+      topMenuBtn.focus();
+    }
+  }, { signal });
+  topActions.append(undoBtn, redoBtn, saveBtn, topMenuBtn, topMenu);
   header.append(brand, badge, topActions);
 
   /* ---------- Espacios de trabajo ---------- */
@@ -125,6 +161,10 @@ export function mountStudio(root, options = {}) {
     setWorkspace(next);
     tabButtons[next].focus();
   });
+  // NS019 top UI · Los espacios viven en la propia cabecera (una
+  // sola fila en escritorio; segunda fila compacta en móvil) en
+  // vez de ocupar una banda completa bajo ella.
+  header.insertBefore(tabs, topActions);
 
   /* ---------- Estructura principal ---------- */
   const main = el('main', 'studio-main');
@@ -146,8 +186,52 @@ export function mountStudio(root, options = {}) {
   const sheetToggle = button('studio-sheet-toggle', 'Componentes y opciones');
   sheetToggle.dataset.action = 'sheet-toggle';
   sheetToggle.setAttribute('aria-expanded', 'false');
+  // NS019 ciclo131: hojas moviles inertes con un unico mutador.
+  // Antes se ocultaban solo con translateY: cerradas seguian en el
+  // orden de tabulacion y en el arbol de accesibilidad, y los 7
+  // sitios que tocaban las clases desincronizaban aria/texto.
+  left.id = 'studio-sheet'; right.id = 'studio-context';
+  sheetToggle.setAttribute('aria-controls', 'studio-sheet studio-context');
+  const sheetMq = matchMedia('(max-width: 860px)');
+  const sheetOpen = () => document.body.classList.contains('studio-sheet-open');
+  const contextOpen = () => document.body.classList.contains('studio-context-open');
+  function syncSheets({ focusToggle = false } = {}) {
+    const mobile = sheetMq.matches;
+    // Foco fuera antes de inert: si no, cae a body y se pierde.
+    if (focusToggle && document.activeElement?.closest?.('.studio-left,.studio-right'))
+      sheetToggle.focus();
+    left.inert = mobile && !sheetOpen();
+    right.inert = mobile && !contextOpen();
+    const anyOpen = mobile && (sheetOpen() || contextOpen());
+    sheetToggle.setAttribute('aria-expanded', String(anyOpen));
+    sheetToggle.textContent = anyOpen ? 'Cerrar panel' : 'Componentes y opciones';
+  }
+  // which: 'sheet' | 'context' | null (cerrar todo). Exclusion mutua:
+  // ambas abiertas se apilaban y Cerrar cerraba la que no se veia.
+  function setSheet(which, open = true) {
+    document.body.classList.toggle('studio-sheet-open', which === 'sheet' && open);
+    document.body.classList.toggle('studio-context-open', which === 'context' && open);
+    syncSheets({ focusToggle: !open });
+  }
+  sheetMq.addEventListener('change', () => {
+    if (!sheetMq.matches) setSheet(null, false); // escritorio: nunca inert
+    else {
+      // Colapsar en escritorio dejaba display:none con mas
+      // especificidad que la hoja movil: boton muerto al bajar.
+      root.classList.remove('studio-left-collapsed', 'studio-right-collapsed');
+      collapseLeft.textContent = '‹'; collapseRight.textContent = '›';
+      collapseLeft.setAttribute('aria-expanded', 'true');
+      collapseRight.setAttribute('aria-expanded', 'true');
+      syncSheets();
+    }
+  }, { signal });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || pickerType || !sheetMq.matches) return;
+    if (sheetOpen() || contextOpen()) setSheet(null, false);
+  }, { signal });
+  syncSheets();
 
-  root.append(header, tabs, main, bottom, sheetToggle, status);
+  root.append(header, main, bottom, sheetToggle, status);
 
   /* ---------- Visor ---------- */
   const mount = el('div', 'studio-mount');
@@ -155,11 +239,41 @@ export function mountStudio(root, options = {}) {
   const viewBar = el('div', 'studio-viewbar');
   viewBar.setAttribute('role', 'group');
   viewBar.setAttribute('aria-label', 'Acciones del modelo');
-  // NS019: vistas solo en el cubo de orientación (antes duplicadas
-  // en la barra inferior); aquí quedan acciones, no vistas.
-  const assemblyBtn = button('studio-btn studio-btn-small', 'Ver ensamblaje');
+  // NS019 top UI · Sobre el visor solo queda la píldora de vistas;
+  // Centrar/Aislar viven en esta barra de acciones en todos los
+  // anchos (antes bloque 3×3 tapando el modelo). Etiquetas cortas
+  // con el nombre completo en aria-label/title.
+  let isolated = false;
+  const centerProxy = button('studio-btn studio-btn-small',
+    'Centrar', 'Centrar montaje');
+  centerProxy.dataset.action = 'center-build-mobile';
+  centerProxy.title = 'Centrar montaje';
+  centerProxy.addEventListener('click', () => {
+    for (const other of cube.querySelectorAll('[data-view]')) {
+      const on = other.dataset.view === 'perspective';
+      other.classList.toggle('active', on);
+      other.setAttribute('aria-pressed', String(on));
+    }
+    viewer?.setView('perspective');
+  });
+  const isolateProxy = button('studio-btn studio-btn-small',
+    'Aislar', 'Aislar pieza seleccionada');
+  isolateProxy.dataset.action = 'isolate-mobile';
+  isolateProxy.title = 'Aislar pieza seleccionada';
+  isolateProxy.setAttribute('aria-pressed', 'false');
+  isolateProxy.addEventListener('click', () => {
+    isolated = !isolated;
+    isolateProxy.setAttribute('aria-pressed', String(isolated));
+    isolateProxy.textContent = isolated ? 'Mostrar todo' : 'Aislar';
+    viewer?.setIsolated(isolated ? selectedType : null);
+  });
+  const assemblyBtn = button('studio-btn studio-btn-small', 'Ensamblaje',
+    'Ver ensamblaje');
+  assemblyBtn.title = 'Ver ensamblaje';
   assemblyBtn.addEventListener('click', () => viewer?.playAssembly());
-  const exportBtn = button('studio-btn studio-btn-small', 'Exportar imagen');
+  const exportBtn = button('studio-btn studio-btn-small', 'Exportar',
+    'Exportar imagen');
+  exportBtn.title = 'Exportar imagen';
   exportBtn.addEventListener('click', () => viewer?.exportImage());
   const fsBtn = button('studio-btn studio-btn-small', 'Pantalla completa');
   fsBtn.addEventListener('click', async () => {
@@ -169,7 +283,7 @@ export function mountStudio(root, options = {}) {
       else center.classList.toggle('b3d-immersive');
     } catch { center.classList.toggle('b3d-immersive'); }
   });
-  viewBar.append(assemblyBtn, exportBtn, fsBtn);
+  viewBar.append(centerProxy, isolateProxy, assemblyBtn, exportBtn, fsBtn);
   const fitWarning = el('p', 'studio-fit-warning');
   fitWarning.setAttribute('role', 'alert');
   fitWarning.hidden = true;
@@ -182,6 +296,13 @@ export function mountStudio(root, options = {}) {
   conflictBtn.dataset.action = 'view-cable-conflict';
   conflictBtn.addEventListener('click', () => goToCableConflict());
   conflictBar.append(conflictText, conflictBtn);
+  // NS019 top UI · Avisos discretos: encaje y cableado comparten
+  // una fila compacta con la barra de acciones bajo el visor, en
+  // vez de dos banners a ancho completo empujando el modelo.
+  const alerts = el('div', 'studio-alerts');
+  alerts.append(fitWarning, conflictBar);
+  const underBar = el('div', 'studio-underbar');
+  underBar.append(alerts, viewBar);
   // NS018 · Modo fotografía: la leyenda y la salida quedan visibles
   // aunque los paneles se oculten.
   const photoBar = el('div', 'studio-photo-bar');
@@ -196,29 +317,22 @@ export function mountStudio(root, options = {}) {
   const cube = el('div', 'studio-cube');
   cube.setAttribute('role', 'group');
   cube.setAttribute('aria-label', 'Orientación de la cámara');
-  let isolated = false;
   for (const [view, label] of [['top', 'Sup.'], ['rear', 'Tras.'], ['perspective', '3D'],
       ['front', 'Front.'], ['side', 'Lat.'], ['inside', 'Int.']]) {
     const b = button('', label, 'Vista ' + label);
     b.dataset.view = view;
-    b.addEventListener('click', () => viewer?.setView(view));
+    b.setAttribute('aria-pressed', String(view === 'perspective'));
+    if (view === 'perspective') b.classList.add('active');
+    b.addEventListener('click', () => {
+      for (const other of cube.querySelectorAll('[data-view]')) {
+        other.classList.toggle('active', other === b);
+        other.setAttribute('aria-pressed', String(other === b));
+      }
+      viewer?.setView(view);
+    });
     cube.append(b);
   }
-  const centerBtn = button('studio-cube-center', 'Centrar', 'Centrar montaje');
-  centerBtn.dataset.action = 'center-build';
-  centerBtn.addEventListener('click', () => viewer?.setView('perspective'));
-  const isolateBtn = button('studio-cube-center', 'Aislar', 'Aislar pieza seleccionada');
-  isolateBtn.dataset.action = 'isolate';
-  isolateBtn.setAttribute('aria-pressed', 'false');
-  isolateBtn.addEventListener('click', () => {
-    isolated = !isolated;
-    isolateBtn.setAttribute('aria-pressed', String(isolated));
-    isolateBtn.textContent = isolated ? 'Mostrar todo' : 'Aislar';
-    viewer?.setIsolated(isolated ? selectedType : null);
-  });
-  cube.append(centerBtn, isolateBtn);
-  center.append(collapseLeft, mount, cube, viewBar, fitWarning, conflictBar,
-    photoBar, collapseRight);
+  center.append(collapseLeft, mount, cube, underBar, photoBar, collapseRight);
   collapseLeft.addEventListener('click', () => {
     const collapsed = root.classList.toggle('studio-left-collapsed');
     collapseLeft.textContent = collapsed ? '›' : '‹';
@@ -254,8 +368,8 @@ export function mountStudio(root, options = {}) {
         removeEventListener('pointermove', move);
         removeEventListener('pointerup', up);
       };
-      addEventListener('pointermove', move);
-      addEventListener('pointerup', up);
+      addEventListener('pointermove', move, { signal });
+      addEventListener('pointerup', up, { signal });
     });
     handle.addEventListener('keydown', event => {
       if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
@@ -304,13 +418,25 @@ export function mountStudio(root, options = {}) {
   libraryFold.append(librarySummary);
   const completenessLine = el('p', 'studio-note');
   completenessLine.dataset.role = 'completeness';
-  function renderLibrary() {
+  function renderLibrary(wiring = viewer?.getWiring?.()) {
     const state = store.get();
     const done = completeness(state.selection);
-    completenessLine.textContent = 'Montaje ' + done.pct + '% completo (' +
-      done.chosen + '/' + done.total + ' piezas)' +
-      (done.missing.length ? ' · falta: ' + done.missing.map(id =>
-        catalog.listCategories().find(c => c.id === id)?.label).join(', ') : ' · completo');
+    // NS019 ciclo141: elegida no es montada. Con AIO sin banco la
+    // CPU queda desnuda; decir 100% completo rompia la confianza.
+    const omitted = Array.isArray(wiring?.omitted) ? wiring.omitted : [];
+    const coolerUnmounted = omitted.some(o =>
+      o.reason === 'dimension:radiator-mount');
+    const mounted = done.chosen - (coolerUnmounted ? 1 : 0);
+    completenessLine.dataset.state = coolerUnmounted ? 'tight' : 'ok';
+    completenessLine.textContent = coolerUnmounted
+      ? 'Montaje ' + mounted + '/' + done.total + ' montadas · ' +
+        'Refrigeración elegida pero no montada (sin banco compatible)' +
+        (done.missing.length ? ' · falta: ' + done.missing.map(id =>
+          catalog.listCategories().find(c => c.id === id)?.label).join(', ') : '')
+      : 'Montaje ' + done.pct + '% completo (' +
+        done.chosen + '/' + done.total + ' piezas)' +
+        (done.missing.length ? ' · falta: ' + done.missing.map(id =>
+          catalog.listCategories().find(c => c.id === id)?.label).join(', ') : ' · completo');
     libraryList.replaceChildren();
     const builds = listBuilds(localStorage);
     librarySummary.textContent = 'Mis montajes guardados' +
@@ -436,7 +562,10 @@ export function mountStudio(root, options = {}) {
   picker.append(pickerTitle, coolingRow, pickerSearch, pickerTag, pickerFacets, pickerSort,
     pickerOnlyFit, pickerCount, pickerList, pickerClose);
   left.append(picker);
-  pickerSearch.addEventListener('input', renderPicker);
+  let pickerTimer = 0;
+  pickerSearch.addEventListener('input', () => {
+    clearTimeout(pickerTimer); pickerTimer = setTimeout(renderPicker, 120);
+  });
   pickerTag.addEventListener('change', renderPicker);
   pickerSort.addEventListener('change', renderPicker);
   onlyFitInput.addEventListener('change', renderPicker);
@@ -468,8 +597,7 @@ export function mountStudio(root, options = {}) {
     }));
     for (const panel of Object.values(panels)) panel.hidden = true;
     picker.hidden = false;
-    document.body.classList.add('studio-sheet-open');
-    sheetToggle.setAttribute('aria-expanded', 'true');
+    setSheet('sheet', true); // antes del foco: no entrar en inert
     renderPicker();
     pickerSearch.focus();
   }
@@ -701,10 +829,14 @@ export function mountStudio(root, options = {}) {
   const colorInput = el('input'); colorInput.type = 'color';
   colorInput.dataset.pref = 'rgbColor';
   colorInput.setAttribute('aria-label', 'Color de luz estático');
+  // NS019 ciclo10: color sin sync completo por evento (reconstruía
+  // slots/contexto/presupuesto/biblioteca por cada input); el sync
+  // de estado de chips va al cerrar el selector (change).
   colorInput.addEventListener('input', () => {
     store.setPrefs({ rgbColor: colorInput.value, rgbMode: 'static' });
-    applyPrefs(); sync({ model: false });
+    applyPrefs();
   });
+  colorInput.addEventListener('change', () => sync({ model: false }));
   colorRow.append(colorInput);
   const brightRow = el('label', 'studio-select-row', 'Brillo de luz');
   const brightInput = el('input'); brightInput.type = 'range';
@@ -742,7 +874,7 @@ export function mountStudio(root, options = {}) {
   function renderFanFlow() {
     fanFlowList.replaceChildren();
     if (!store.get().prefs.fanFlow || !viewer) return;
-    const fans = viewer.getState().fans ?? [];
+    const fans = viewer.getFans?.() ?? viewer.getState().fans ?? []; // ciclo138 ligero
     const flowOf = id => /front|frontal/.test(id) ? 'entrada de aire'
       : /rear|traser|top|superior/.test(id) ? 'salida de aire'
       : /gpu/.test(id) ? 'hacia el disipador de la gráfica'
@@ -771,7 +903,7 @@ export function mountStudio(root, options = {}) {
     photoSnapshot ? exitPhotoMode() : enterPhotoMode());
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && photoSnapshot) exitPhotoMode();
-  });
+  }, { signal });
   panels.estetica.append(photoBtn, el('p', 'studio-note',
     'Oculta los paneles y usa luz de foto de producto para mirar el ' +
     'montaje sin distracciones.'));
@@ -894,9 +1026,8 @@ export function mountStudio(root, options = {}) {
       : 'Conflicto de cableado: revisa las rutas omitidas');
     cableList.scrollIntoView?.({ block: 'nearest' });
   }
-  function renderCables() {
+  function renderCables(wiring = viewer?.getWiring?.()) {
     cableList.replaceChildren();
-    const wiring = viewer?.getState?.().wiring;
     // El motor expone las rutas como lista (routeStyles) y el conteo
     // aparte; se acepta también una lista directa si llega así.
     const routes = Array.isArray(wiring?.routes) ? wiring.routes
@@ -913,6 +1044,14 @@ export function mountStudio(root, options = {}) {
     if (!routes.length && !omitted.length) {
       cableList.append(el('p', 'studio-note', 'Sin cables que inspeccionar todavía.'));
       return;
+    }
+    // ciclo142: leyenda de marcadores; en inspeccion deben leerse
+    // sobre el modelo, no contarse solo en el diagnostico.
+    if (wiring?.connectionMarkers > 0) {
+      const legend = el('p', 'studio-note',
+        '● ' + wiring.connectionMarkers + ' puntos de conexión visibles sobre el modelo');
+      legend.dataset.role = 'connection-points-legend';
+      cableList.append(legend);
     }
     const seen = new Set();
     for (const route of routes) {
@@ -1029,22 +1168,24 @@ export function mountStudio(root, options = {}) {
   bottom.append(bottomSummary, bottomChecks, bottomPrice);
 
   sheetToggle.addEventListener('click', () => {
-    const open = document.body.classList.toggle('studio-sheet-open');
-    sheetToggle.setAttribute('aria-expanded', String(open));
-    sheetToggle.textContent = open ? 'Cerrar panel' : 'Componentes y opciones';
+    // El toggle flota sobre ambas hojas: cierra la que este abierta.
+    if (sheetOpen() || contextOpen()) setSheet(null, false);
+    else setSheet('sheet', true);
   });
 
   undoBtn.addEventListener('click', () => { store.undo(); sync({ model: true }); });
   redoBtn.addEventListener('click', () => { store.redo(); sync({ model: true }); });
   document.addEventListener('keydown', event => {
     if (!(event.ctrlKey || event.metaKey)) return;
+    // ciclo128: no robar deshacer texto en buscador/nombre.
+    if (event.target?.closest?.('input, textarea, [contenteditable]')) return;
     if (event.key.toLowerCase() === 'z' && !event.shiftKey) {
       event.preventDefault(); store.undo(); sync({ model: true });
     } else if (event.key.toLowerCase() === 'y' ||
         (event.key.toLowerCase() === 'z' && event.shiftKey)) {
       event.preventDefault(); store.redo(); sync({ model: true });
     }
-  });
+  }, { signal });
   shareBtn.addEventListener('click', async () => {
     updateUrl();
     try {
@@ -1075,7 +1216,7 @@ export function mountStudio(root, options = {}) {
     root.style.removeProperty('--studio-left-w');
     root.style.removeProperty('--studio-right-w');
     collapseLeft.textContent = '‹'; collapseRight.textContent = '›';
-    document.body.classList.remove('studio-sheet-open', 'studio-context-open');
+    setSheet(null, false);
     closePicker();
     requestAnimationFrame(() => dispatchEvent(new Event('resize')));
     announce('Interfaz restablecida');
@@ -1124,10 +1265,7 @@ export function mountStudio(root, options = {}) {
     }
     picker.hidden = true;
     for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== id;
-    if (!keepSheet && matchMedia('(max-width: 860px)').matches) {
-      document.body.classList.add('studio-sheet-open');
-      sheetToggle.setAttribute('aria-expanded', 'true');
-    }
+    if (!keepSheet && sheetMq.matches) setSheet('sheet', true);
     renderBudget();
     renderFit();
   }
@@ -1140,37 +1278,47 @@ export function mountStudio(root, options = {}) {
       viewer?.select(type, { focus: fromList });
     renderSlots();
     renderContext();
-    if (fromList && matchMedia('(max-width: 860px)').matches)
-      document.body.classList.add('studio-context-open');
+    if (fromList && sheetMq.matches) setSheet('context', true);
   }
+  // NS019 ciclo9: sync por dominios; mover un slider RGB ya no
+  // reaplica calidad/cableado/vista (cada dominio solo si cambió).
+  let appliedPrefs = null;
   function applyPrefs() {
     if (!viewer) return;
     const { prefs } = store.get();
-    viewer.setGlass(prefs.glass);
-    viewer.setLabels(prefs.labels);
-    viewer.setMeasures(prefs.measures);
-    viewer.setCableMode(prefs.cableMode);
-    viewer.setCableStyle({ color: prefs.cableColor, combs: prefs.cableCombs,
-      ties: prefs.cableTies });
-    viewer.setQuality(prefs.quality);
+    const prev = appliedPrefs;
+    const changed = (...keys) => !prev || keys.some(k =>
+      JSON.stringify(prev[k]) !== JSON.stringify(prefs[k]));
+    appliedPrefs = { ...prefs };
+    if (changed('glass')) viewer.setGlass(prefs.glass);
+    if (changed('labels')) viewer.setLabels(prefs.labels);
+    if (changed('measures')) viewer.setMeasures(prefs.measures);
+    if (changed('cableMode')) viewer.setCableMode(prefs.cableMode);
+    if (changed('cableColor', 'cableCombs', 'cableTies'))
+      viewer.setCableStyle({ color: prefs.cableColor, combs: prefs.cableCombs,
+        ties: prefs.cableTies });
+    if (changed('quality')) viewer.setQuality(prefs.quality);
     // NS016 P1: RGB apagado prevalece. Elegir ventiladores con luz
     // ya no enciende la iluminación contra la preferencia del usuario.
-    viewer.setRgbStyle({ mode: prefs.rgbMode, color: prefs.rgbColor,
-      brightness: prefs.rgbBrightness, zones: prefs.rgbZones });
-    viewer.setRgb(prefs.rgb);
-    viewer.setAutoRotate(prefs.autoRotate);
-    viewer.setConnectionPoints(prefs.connectionPoints);
-    viewer.setPanels(!prefs.panelsOff);
-    viewer.setCinematic(prefs.cinematic);
-    if (prefs.cinematic) viewer.setAutoRotate(true);
-    viewer.setExploded(prefs.exploded, false);
-    viewer.setFanProfile(prefs.fanProfile);
-    viewer.setBackdrop(prefs.backdrop);
-    viewer.setLighting(prefs.lighting);
-    viewer.setAccessories?.({ powerOn: prefs.powerOn,
-      rearPanel: prefs.rearPanel, filters: prefs.filters,
-      screws: prefs.screws });
-    renderFanFlow();
+    if (changed('rgbMode', 'rgbColor', 'rgbBrightness', 'rgbZones'))
+      viewer.setRgbStyle({ mode: prefs.rgbMode, color: prefs.rgbColor,
+        brightness: prefs.rgbBrightness, zones: prefs.rgbZones });
+    if (changed('rgb')) viewer.setRgb(prefs.rgb);
+    if (changed('autoRotate', 'cinematic'))
+      viewer.setAutoRotate(prefs.cinematic || prefs.autoRotate);
+    if (changed('connectionPoints'))
+      viewer.setConnectionPoints(prefs.connectionPoints);
+    if (changed('panelsOff')) viewer.setPanels(!prefs.panelsOff);
+    if (changed('cinematic')) viewer.setCinematic(prefs.cinematic);
+    if (changed('exploded')) viewer.setExploded(prefs.exploded, false);
+    if (changed('fanProfile')) viewer.setFanProfile(prefs.fanProfile);
+    if (changed('backdrop')) viewer.setBackdrop(prefs.backdrop);
+    if (changed('lighting')) viewer.setLighting(prefs.lighting);
+    if (changed('powerOn', 'rearPanel', 'filters', 'screws'))
+      viewer.setAccessories?.({ powerOn: prefs.powerOn,
+        rearPanel: prefs.rearPanel, filters: prefs.filters,
+        screws: prefs.screws });
+    if (changed('fanProfile', 'powerOn')) renderFanFlow();
   }
   function enterPhotoMode() {
     if (photoSnapshot) return;
@@ -1179,7 +1327,7 @@ export function mountStudio(root, options = {}) {
     store.setPrefs({ lighting: 'foto', panelsOff: true });
     root.classList.add('studio-photo');
     photoBar.hidden = false;
-    document.body.classList.remove('studio-sheet-open', 'studio-context-open');
+    setSheet(null, false);
     applyPrefs();
     sync({ model: false });
     announce('Modo fotografía: representación ilustrativa');
@@ -1201,9 +1349,10 @@ export function mountStudio(root, options = {}) {
   }
   // NS018 · Verificaciones compactas desde diagnosticData(): solo se
   // enseña lo que el motor realmente trae; sin datos, no se inventa.
-  function renderChecks() {
-    let diag = null;
-    try { diag = viewer?.diagnosticData?.() ?? null; } catch { diag = null; }
+  function renderChecks(diag = null) {
+    // ciclo138: fuera de sync tambien ligero (parts + wiring).
+    if (!diag) diag = { parts: viewer?.getParts?.() ?? {},
+      wiring: viewer?.getWiring?.() ?? null };
     const items = [];
     if (diag && typeof diag === 'object') {
       const src = diag.checks ?? diag.verification ?? diag.verificaciones ?? {};
@@ -1237,7 +1386,7 @@ export function mountStudio(root, options = {}) {
         const values = Object.values(diag.parts);
         const chosen = values.filter(Boolean).length;
         if (values.length) items.push({
-          label: 'Selección ' + chosen + '/' + values.length,
+          label: 'Modelo ' + chosen + '/' + values.length,
           ok: chosen === values.length,
           title: chosen === values.length
             ? 'Todas las ranuras del modelo tienen pieza'
@@ -1298,7 +1447,14 @@ export function mountStudio(root, options = {}) {
   }
   function sync({ model = true } = {}) {
     const state = store.get();
-    if (model && viewer) viewer.setModel(modelFor(state));
+    if (model && viewer) {
+      viewer.setModel(modelFor(state));
+      // NS019 ciclo122: la seleccion de la UI y la del 3D deben
+      // coincidir tambien al arrancar/cambiar de chasis; antes la
+      // ficha decia GPU y el modelo no mostraba contorno alguno.
+      if (selectedType !== 'fans')
+        viewer.select(selectedType, { notify: false });
+    }
     applyPrefs();
     undoBtn.disabled = !store.canUndo();
     redoBtn.disabled = !store.canRedo();
@@ -1330,25 +1486,42 @@ export function mountStudio(root, options = {}) {
     photoBtn.setAttribute('aria-pressed', String(Boolean(photoSnapshot)));
     photoBtn.textContent = photoSnapshot
       ? 'Salir del modo fotografía' : 'Modo fotografía';
-    renderChecks();
+    // ciclo130: un solo snapshot por sync; ciclo138: ligero
+    // (getWiring/getParts), cero diagnosticData en el camino
+    // caliente de Studio.
+    const wiringNow = viewer?.getWiring?.() ?? null;
+    renderChecks({ parts: viewer?.getParts?.() ?? {}, wiring: wiringNow });
     renderPresets();
     const issues = fitIssues(state);
-    fitWarning.hidden = !issues.length;
+    // NS019 ciclo24: si el único aviso es el radiador sin banco y la
+    // barra de conflicto ya lo explica con su causa, no duplicar dos
+    // banners naranjas diciendo lo mismo (Core/Line AIO240).
+    const omittedNow = wiringNow?.omitted ?? [];
+    const dupRadiator = issues.length === 1 &&
+      /sin banco compatible/.test(issues[0]) && omittedNow.length &&
+      omittedNow.every(o => o.reason === 'dimension:radiator-mount');
+    fitWarning.hidden = !issues.length || dupRadiator;
     fitWarning.textContent = issues.length
       ? 'Ojo: ' + issues.join(' · ') + '. Se muestra como prueba visual; ninguna pieza se deforma para encajar.'
       : '';
-    const chosen = Object.values(state.selection).filter(id => id !== '-').length;
-    bottomSummary.textContent = chosen + ' piezas en el montaje' +
-      (issues.length ? ' · revisa el encaje' : ' · sin conflictos de encaje conocidos');
+    // NS019 ciclo7: mismo conteo que completitud/modelo (8 piezas;
+    // ventiladores es categoría de conjunto, no una pieza del modelo).
+    // Antes la barra decía 9 y el chip 8/8 en la misma pantalla.
+    const chosen = completeness(state.selection).chosen;
+    const fansChosen = state.selection.fans && state.selection.fans !== '-';
+    bottomSummary.textContent = chosen + ' piezas elegidas' +
+      (fansChosen ? ' + ventiladores' : '') +
+      (issues.length || omittedNow.length ? ' · revisa el encaje'
+        : ' · sin conflictos de encaje conocidos'); // ciclo141 elegidas != montadas
     saveLocal(localStorage, state);
     updateUrl();
     renderSlots();
-    renderContext();
-    renderFit();
-    renderCables();
+    renderContext(null, wiringNow);
+    renderFit(wiringNow);
+    renderCables(wiringNow);
     renderBudget();
     renderAB();
-    renderLibrary();
+    renderLibrary(wiringNow);
     if (!picker.hidden) renderPicker();
   }
   function renderSlots() {
@@ -1381,7 +1554,7 @@ export function mountStudio(root, options = {}) {
       slotsList.append(slot);
     }
   }
-  function renderContext(previewId = null) {
+  function renderContext(previewId = null, wiring = viewer?.getWiring?.()) {
     const state = store.get();
     const category = catalog.listCategories().find(c => c.id === selectedType);
     const chosen = catalog.getPart(previewId ?? state.selection[selectedType]);
@@ -1393,13 +1566,24 @@ export function mountStudio(root, options = {}) {
       contextName.title = chosen.model;
       const contextSummary = el('p', 'studio-note', chosen.summary);
       contextSummary.title = chosen.summary;
-      context.append(contextName, contextSummary,
-        el('p', 'studio-note',
-          'Representación ilustrativa de una pieza de ejemplo: sirve para ver proporciones y encaje, no es la ficha de un producto en venta.'));
+      // NS019 ciclo13: sin párrafo ilustrativo repetido (ya va en
+      // la cabecera) ni duplicados encaje/completo de la barra
+      // inferior: la ficha derecha era redundante y medio vacía.
+      context.append(contextName, contextSummary);
       const fit = assessCandidate(state.selection, catalog, selectedType, chosen.id);
+      const omittedFit = Array.isArray(wiring?.omitted) ? wiring.omitted : [];
+      const coolerUnmounted = omittedFit.some(o =>
+        o.reason === 'dimension:radiator-mount');
+      // ciclo141: Encaja dimensional no tapa un conflicto de montaje.
+      const fitWarningText = coolerUnmounted
+        ? ' · aviso: refrigeración no montada (sin banco compatible)'
+        : omittedFit.length
+          ? ' · aviso: ' + omittedFit.length + ' recorridos sin mostrar' : '';
       const fitLine = el('p', 'studio-context-fit',
-        FIT_LABEL[fit.status] + ': ' + fit.reasons.join(' · '));
-      fitLine.dataset.state = fit.status;
+        (fitWarningText && fit.status === 'ok' ? 'Encaja con aviso' : FIT_LABEL[fit.status]) +
+        ': ' + fit.reasons.join(' · ') + fitWarningText);
+      fitLine.dataset.state = fitWarningText && fit.status === 'ok'
+        ? 'tight' : fit.status;
       context.append(fitLine);
       // Solo datos con etiqueta en español: una clave interna sin
       // traducción se omite en vez de enseñarse cruda.
@@ -1415,6 +1599,43 @@ export function mountStudio(root, options = {}) {
         }
         context.append(list);
       }
+      // NS019 ciclo6: panel derecho útil, no medio vacío. Holgura
+      // visual contra el límite documentado de la caja y estado real
+      // del cableado del motor (sin inventar conexiones ni precios).
+      const extra = el('section', 'studio-context-extra');
+      extra.append(el('h3', '', 'Encaje y cableado'));
+      const row = clearancesFor(state.selection, catalog)
+        .find(r => r.type === selectedType && r.marginMm != null);
+      if (row) {
+        const pct = Math.max(4, Math.min(100, row.sizeMm / row.limitMm * 100));
+        const meter = el('div', 'studio-meter');
+        meter.setAttribute('role', 'img');
+        meter.setAttribute('aria-label',
+          `${row.sizeMm} de ${row.limitMm} milímetros, sobran ${row.marginMm}`);
+        const fill = el('span', 'studio-meter-fill');
+        fill.style.width = pct.toFixed(1) + '%';
+        fill.dataset.state = row.marginMm < 0 ? 'conflict'
+          : row.marginMm < 10 ? 'tight' : 'ok';
+        meter.append(fill);
+        extra.append(meter, el('p', 'studio-note studio-meter-label',
+          `${row.sizeMm} de ${row.limitMm} mm · sobran ${row.marginMm} mm`));
+      }
+      const routeCount = Array.isArray(wiring?.routes) ? wiring.routes.length
+        : Number.isFinite(wiring?.routes) ? wiring.routes : null;
+      const omittedCount = Array.isArray(wiring?.omitted) ? wiring.omitted.length : null;
+      if (routeCount != null)
+        extra.append(el('p', 'studio-note',
+          `Cableado: ${routeCount} recorridos` +
+          (omittedCount ? ` · ${omittedCount} sin mostrar (ver Inspección)`
+            : ' · sin omisiones')));
+      const complete = completeness(state.selection);
+      if (complete.missing.length)
+        extra.append(el('p', 'studio-note', 'Falta por elegir: ' +
+          complete.missing.map(id =>
+            catalog.listCategories().find(c => c.id === id)?.label ?? id)
+            .join(', ')));
+
+      context.append(extra);
     }
     if (previewId && previewId !== state.selection[selectedType]) {
       const use = button('studio-btn', 'Usar esta pieza');
@@ -1438,7 +1659,7 @@ export function mountStudio(root, options = {}) {
       context.append(remove);
     }
   }
-  function renderFit() {
+  function renderFit(wiring = viewer?.getWiring?.()) {
     const state = store.get();
     const labels = { gpu: 'Gráfica', psu: 'Fuente', cooler: 'Disipador' };
     fitList.replaceChildren();
@@ -1464,7 +1685,7 @@ export function mountStudio(root, options = {}) {
       item.dataset.state = 'conflict';
       fitList.append(item);
     }
-    const omittedList = viewer?.getState?.().wiring?.omitted ?? [];
+    const omittedList = wiring?.omitted ?? [];
     if (omittedList.length) {
       const item = el('li', '',
         'Algún cable o manguera no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido. ');
@@ -1507,6 +1728,7 @@ export function mountStudio(root, options = {}) {
       onSelect: type => { if (type) selectType(type, { fromViewer: true }); },
       onPrefs: prefs => store.setPrefs(prefs),
     });
+    viewer.select(selectedType, { notify: false }); // ciclo122: seleccion inicial visible
     window.__builder3d = viewer;
     window.__studio = { store, catalog, selectType, setWorkspace };
     loading.remove();
@@ -1519,7 +1741,7 @@ export function mountStudio(root, options = {}) {
     mount.append(retry);
   }
   setWorkspace(store.get().prefs.workspace ?? 'montaje', { keepSheet: true });
-  document.body.classList.remove('studio-sheet-open');
+  setSheet(null, false);
   sync({ model: false });
   try {
     if (!localStorage.getItem('piezaclave-studio-tutorial-v1') &&
@@ -1529,5 +1751,7 @@ export function mountStudio(root, options = {}) {
     announce('Modo diagnóstico activo: exporta el JSON desde el visor clásico o la consola.');
   }
   return { store, catalog, get viewer() { return viewer; }, selectType, setWorkspace,
-    destroy() { viewer?.destroy(); root.replaceChildren(); } };
+    destroy() { abort.abort(); viewer?.destroy(); // ciclo128 sin clases de hoja huerfanas
+      setSheet(null, false);
+      root.replaceChildren(); } };
 }

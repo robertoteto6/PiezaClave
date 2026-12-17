@@ -53,12 +53,16 @@ test('terminal GPU asentado en puerto GLB sin flotar ni sobresalir', () => {
     const end = route.pointsMm.at(-1);
     assert.ok(Math.abs(end[1] - (terminal.posMm[1] + terminal.sizeMm[1] / 2)) <= 2.5,
       'extremo del cable en la carcasa');
-    // Peines proporcionados y sobre la ruta (contacto, no estrella).
+    // Peines proporcionados y sobre el mazo (contacto, no estrella).
+    // NS019 ciclo12: el peine va centrado en el eje entre hebras
+    // (bundleCenter), así que su centro dista media separación
+    // (3,6 mm) de cada hebra: contacto = dentro del radio de hebra
+    // +1, no pegado al centro de la hebra 0 como antes.
     for (const sup of route.supports.filter(s => s.kind === 'comb')) {
       assert.ok(sup.widthMm <= 24, 'peine proporcionado');
       const d = Math.min(...route.pointsMm.map(p =>
         Math.hypot(p[0] - sup.posMm[0], p[1] - sup.posMm[1], p[2] - sup.posMm[2])));
-      assert.ok(d < 1, 'peine en contacto con el mazo');
+      assert.ok(d < route.radiusMm + 1, 'peine en contacto con el mazo');
     }
   }
 });

@@ -8,8 +8,8 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport } from './models.js';
-import { gpuPowerPorts, gpuTerminalSeat } from './adapter.js';
+import { tryLoadGlb, tryLoadGlbCable16, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport, fuseVertexColors } from './models.js';
+import { gpuPowerPorts, gpuTerminalSeat, fanPlacements, cableBuildSignature } from './adapter.js';
 import { compileCommercialRegistry, registryForLod } from './official.js';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
@@ -95,6 +95,9 @@ export function createViewer(container, options = {}) {
   const tooltip = el('div', 'b3d-tooltip'); tooltip.hidden = true;
   const hint = el('p', 'b3d-hint', 'Arrastra para girar · rueda/pellizca para zoom · clic en una pieza');
   hint.setAttribute('aria-hidden', 'true');
+  // Ciclo63: la ayuda se desvanece sola; permanente tapaba el logo
+  // del cubrefuente y la parte baja del modelo en Core/Max.
+  setTimeout(() => { if (hint.isConnected) hint.classList.add('b3d-hint-done'); }, 7000);
   const loading = el('div', 'b3d-loading', 'Cargando modelo 3D…');
   loading.setAttribute('role', 'status');
   stage.append(labelsEl, tooltip, hint, loading);
@@ -313,10 +316,10 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .9 : .62));
-  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .95 : .38);
+  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .78 : .62)); // ciclo30: techo blanco sin quemar
+  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .38); // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
-  const key = new THREE.DirectionalLight(0xf8f5f0, 1.85);
+  const key = new THREE.DirectionalLight(0xf8f5f0, 1.62); // ciclo30
   key.position.set(-1.1, .95, .55); key.castShadow = true;
   const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
   key.shadow.mapSize.set(shadowRes, shadowRes);
@@ -328,12 +331,14 @@ export function createViewer(container, options = {}) {
   const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.45 : 1.18, 1.8);
   interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
-  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .48 : .34);
+  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .3 : .34);
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
   // Auditoría visual NS018: la vista trasera era una losa negra sin
   // detalle (rejilla, I/O y fuente ilegibles). Relleno neutro desde
   // atrás, sin sombras, para leer el panel posterior.
-  const rearFill = new THREE.DirectionalLight(0xe6edf3, softwareGL ? 2.4 : 1.5);
+  // NS019 ciclo6: 2,4 quemaba la trasera blanca (Vista) a losa;
+  // 1,15/0,9 lee rejilla e I/O sin lavar el panel.
+  const rearFill = new THREE.DirectionalLight(0xe6edf3, softwareGL ? .8 : .9);
   rearFill.position.set(.35, .6, -1.4); scene.add(rearFill);
 
   // Apoyo: el suelo se coloca a la cota real de las patas (bounds del
@@ -452,10 +457,12 @@ export function createViewer(container, options = {}) {
       // RGB off: difusor apagado = color original desaturado y
       // oscurecido (plástico lechoso), no cian saturado a plena luz.
       const lum = .2126 * base[0] + .7152 * base[1] + .0722 * base[2];
+      // NS019 ciclo35: tira fina cian de placa Nano seguía leyéndose
+      // RGB encendido; difusor apagado casi neutro.
       material.color.setRGB(
-        (base[0] * .22 + lum * .78) * .42,
-        (base[1] * .22 + lum * .78) * .42,
-        (base[2] * .22 + lum * .78) * .42);
+        (base[0] * .08 + lum * .92) * .34,
+        (base[1] * .08 + lum * .92) * .34,
+        (base[2] * .08 + lum * .92) * .34);
     } else material.color.setHex(0x232a31);
     if (material.userData.glbBaseOpacity !== undefined)
       material.opacity = material.userData.glbBaseOpacity;
@@ -524,7 +531,10 @@ export function createViewer(container, options = {}) {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     const cap = { baja: 1.25, media: 1.5, alta: 1.75, ultra: 2 }[effectiveQuality()] ?? 1.6;
-    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, softwareGL ? 1 : 1.3), cap) * qualityFactor);
+    // NS019 ciclo10: suelo 1,3 solo en alta/ultra; en baja/media
+    // forzaba +69 % de píxeles en pantallas 1x (Iris Xe).
+    const floor = softwareGL ? 1 : (['alta', 'ultra'].includes(effectiveQuality()) ? 1.3 : 1);
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, floor), cap) * qualityFactor);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * 41 / 360) / Math.min(1, Math.max(.44, camera.aspect * .98))));
@@ -539,7 +549,7 @@ export function createViewer(container, options = {}) {
   }
   applyCamera();
 
-  const views = { inside: [-1.34, 1.48, .92], perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.32, 1.14], top: [-.7, .12, 1.1] };
+  const views = { inside: [-1.34, 1.48, .92], perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.44, 1.24], top: [-.7, .12, 1.1] };
   function tweenCamera(toTheta, toPhi, toRadius, toTarget = null) {
     let dTheta = (toTheta - spherical.theta) % (Math.PI * 2);
     if (dTheta > Math.PI) dTheta -= Math.PI * 2;
@@ -555,11 +565,12 @@ export function createViewer(container, options = {}) {
   // Encuadre al seleccionar desde chips/etiquetas: la pieza elegida puede
   // quedar pequeña tras el cristal; se lleva el objetivo a su centro y se
   // acerca según su tamaño, conservando la orientación actual.
-  function partBounds(obj) {
+  function partBounds(obj, type = null) {
     const box = new THREE.Box3();
     const excluded = new Set(['edge', 'glass', 'ghost', 'psu-shroud', 'front-panel',
       'filter', 'bracket', 'screw', 'rear-panel', 'top-panel',
-      'top-mesh', 'anchor', 'control', 'port', 'connection-point']);
+      'top-mesh', 'anchor', 'control', 'port', 'connection-point',
+      'gpu-support', 'nano-detail']); // ciclo127: caja de seleccion = pieza, no antisag hasta el suelo
     obj.updateMatrixWorld(true);
     obj.traverse(o => {
       if (!o.isMesh || !o.visible || excluded.has(o.name)) return;
@@ -567,12 +578,22 @@ export function createViewer(container, options = {}) {
       if (materials.some(m => m?.transparent)) return;
       box.union(new THREE.Box3().setFromObject(o, true));
     });
-    return box.isEmpty() ? new THREE.Box3().setFromObject(obj, true) : box;
+    if (box.isEmpty()) box.setFromObject(obj, true);
+    // ciclo127: el antisag va fusionado por color de vertice con el
+    // detalle lateral y pierde su nombre; sin recorte la caja de
+    // seleccion GPU bajaba hasta el cubrefuente/suelo. Envolvente
+    // real de la tarjeta: ranura menos grosor a ranura.
+    if (type === 'gpu' && layout && model?.parts.gpu) {
+      const thick = model.parts.gpu.dims.thicknessMm ?? 50;
+      box.min.y = Math.max(box.min.y, (layout.gpuSlotYMm - thick - 6) / 1000);
+      box.max.y = Math.min(box.max.y, (layout.gpuSlotYMm + 8) / 1000);
+    }
+    return box;
   }
   function focusPart(type) {
     const obj = parts.get(type);
     if (!obj) return;
-    const box = partBounds(obj);
+    const box = partBounds(obj, type);
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
@@ -681,13 +702,13 @@ export function createViewer(container, options = {}) {
     prefs.lighting = ['neutra', 'calida', 'fria', 'foto'].includes(value)
       ? value : 'neutra';
     const presets = {
-      neutra: { key: 0xf8f5f0, keyI: 1.85, fillI: .38, exposure: .98 },
+      neutra: { key: 0xf8f5f0, keyI: 1.62, fillI: .38, exposure: .98 }, // ciclo32: preset pisaba la key del ciclo30 (1,85)
       calida: { key: 0xffd9a8, keyI: 1.9, fillI: .3, exposure: 1.0 },
       fria: { key: 0xcfe4ff, keyI: 1.8, fillI: .45, exposure: .98 },
       foto: { key: 0xffffff, keyI: 2.2, fillI: .55, exposure: 1.08 },
     }[prefs.lighting];
     key.color.setHex(presets.key); key.intensity = presets.keyI;
-    fill.intensity = softwareGL ? presets.fillI * 2.2 : presets.fillI;
+    fill.intensity = softwareGL ? presets.fillI * 1.45 : presets.fillI; // ciclo32: 2,2x quemaba blanco en SwiftShader
     // Foto = inspección neutra: todas las fuentes blancas, sin tinte.
     const foto = prefs.lighting === 'foto';
     fill.color.setHex(foto ? 0xffffff : 0xdfe8f0);
@@ -698,29 +719,37 @@ export function createViewer(container, options = {}) {
     dirty = true; notifyPrefs();
   }
   function setCableMode(value) {
-    prefs.cableMode = ['standard', 'premium', 'inspection', 'hidden'].includes(value) ? value : 'standard';
+    const next = ['standard', 'premium', 'inspection', 'hidden'].includes(value) ? value : 'standard';
+    // NS019 ciclo8 rendimiento: sin cambio no se reconstruye el
+    // cableado (applyPrefs lo llamaba en cada sync/slider: 3x por tick).
+    const changed = next !== prefs.cableMode;
+    prefs.cableMode = next;
     cableSelect.value = prefs.cableMode;
-    if (model) rebuildCables();
+    if (model && changed) rebuildCables();
     dirty = true; notifyPrefs();
   }
   let isolateRouteId = null;
   function setCableStyle(style = {}) {
+    const before = [prefs.cableColor, prefs.cableCombs, prefs.cableTies].join('|');
     if (['negro','blanco','rojo','azul','naranja','morado'].includes(style.color))
       prefs.cableColor = style.color;
     if (typeof style.combs === 'boolean') prefs.cableCombs = style.combs;
     if (['velcro','brida','ninguna'].includes(style.ties)) prefs.cableTies = style.ties;
-    if (model) rebuildCables();
+    if (model && before !== [prefs.cableColor, prefs.cableCombs, prefs.cableTies].join('|'))
+      rebuildCables();
     dirty = true; notifyPrefs();
   }
   function setCableIsolation(routeId) {
+    const changed = (routeId || null) !== isolateRouteId;
     isolateRouteId = routeId || null;
-    if (model) rebuildCables();
+    if (model && changed) rebuildCables();
     dirty = true;
     return isolateRouteId;
   }
   function setConnectionPoints(value) {
+    const changed = Boolean(value) !== prefs.connectionPoints;
     prefs.connectionPoints = Boolean(value); syncToggle('connectionPoints', prefs.connectionPoints);
-    if (model) rebuildCables();
+    if (model && changed) rebuildCables();
     dirty = true; notifyPrefs();
   }
   const PANEL_ROLES = new Set(['front-panel', 'front-filter', 'front-bracket',
@@ -851,9 +880,12 @@ export function createViewer(container, options = {}) {
       toneMapping: toneMappingName, support: { floorYMm: Math.round(support.floorY * 1000), contactMm: support.contactMm },
       cableMode: prefs.cableMode, fps, frameTimeMs: { p50: pct(.5), p95: pct(.95), p99: pct(.99), samples: sorted.length },
       drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      pick: { ...pickStats }, // ciclo135: coste real del raycast hover/clic
       memory: { ...renderer.info.memory }, glbCache: glbCacheStats(),
       firstRenderMs, lastSubstitutionMs, renderCount,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted,
+        rebuilds: cableRebuildCount, skippedRebuilds: cableRebuildSkipped,
+        connectionMarkers: cablesObj?.userData.connectionMarkers ?? 0,
         routeDetails: cablesObj?.userData.routes ?? [] },
       accessories: accessoryDiagnostics(),
       mode: rightsContext.mode, territory: rightsContext.territory,
@@ -871,10 +903,36 @@ export function createViewer(container, options = {}) {
     link.href = URL.createObjectURL(blob); link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
+  let cableRebuildTimer = 0, cableRebuildFirstAt = 0, cableRebuildCount = 0;
+  let cableBuildSig = null, cableRebuildSkipped = 0; // ciclo139 firma anti-rebuild
+  // Visibilidad unica: el skip no debe resucitar cables con una
+  // pieza aislada, explosionada o en animacion de montaje.
+  function syncCableVisibility() {
+    if (cablesObj) cablesObj.visible = prefs.cableMode !== 'hidden' &&
+      !isolatedType && explode < .001 && !assemblyStart &&
+      !entering.size && !leaving.size;
+  }
+  // NS019 ciclo9: llegadas GLB en el mismo tick coalescen en una
+  // reconstruccion. Ciclo133: tambien las escalonadas (red/cache):
+  // ventana de silencio de 140 ms desde la ultima llegada, con
+  // tope de 900 ms desde la primera para no dejar cables con
+  // anclajes viejos si la carga se alarga. Antes cada pieza GLB
+  // que cambiaba puertos reconstruia todo el cableado (y recargaba
+  // el terminal 16-pin) aunque la siguiente llegara 50 ms despues.
+  function scheduleRebuildCables() {
+    if (destroyed) return;
+    const now = performance.now();
+    if (!cableRebuildTimer) cableRebuildFirstAt = now;
+    clearTimeout(cableRebuildTimer);
+    const wait = Math.max(0, Math.min(140, cableRebuildFirstAt + 900 - now));
+    cableRebuildTimer = setTimeout(() => {
+      cableRebuildTimer = 0;
+      if (!destroyed && model) rebuildCables();
+    }, wait);
+  }
   function rebuildCables() {
-    const token = ++cableToken;
-    if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
-    cablesObj = makeCables(layout, model, detailLevel(), {
+    clearTimeout(cableRebuildTimer); cableRebuildTimer = 0;
+    const buildOptions = {
       // Inspección = premium + puntos de conexión visibles; oculto
       // sigue construyendo el montaje estándar sin mostrarlo.
       mode: prefs.cableMode === 'hidden' ? 'standard'
@@ -882,9 +940,38 @@ export function createViewer(container, options = {}) {
       connectionPoints: prefs.connectionPoints || prefs.cableMode === 'inspection',
       renderedPorts,
       cableStyle: { color: prefs.cableColor, combs: prefs.cableCombs,
-        ties: prefs.cableTies }, isolateRouteId });
-    cablesObj.visible = prefs.cableMode !== 'hidden';
+        ties: prefs.cableTies }, isolateRouteId };
+    // NS019 ciclo139 (P0-2.3): firma de los inputs reales del
+    // cableado. Cambios de color/nombre/capacidad, llegada GLB con
+    // los mismos puertos o standard<->hidden ya no disponen y
+    // reconstruyen tubos/conectores/terminal; solo se reaplican
+    // visibilidad y accesorios sobre el objeto vigente.
+    const has16 = model?.parts.gpu?.powerConnectors
+      ?.some(c => c.kind === '16-pin');
+    const signature = cableBuildSignature(model, layout, {
+      ...buildOptions, detail: detailLevel(),
+      lod: has16 && !commercial ? currentLod() : null, commercial });
+    if (cablesObj && signature === cableBuildSig) {
+      cableRebuildSkipped++;
+      syncCableVisibility();
+      applyAccessories();
+      const count = cablesObj.userData.omitted.length;
+      wiring.hidden = options.chrome === 'minimal' || !count;
+      wiring.textContent = count ? 'Algún cable no se muestra porque no hay un recorrido seguro con estas piezas; el resto del montaje sí es válido.' : '';
+      dirty = true;
+      return false;
+    }
+    // Construir antes de disponer el vigente y firmar solo tras
+    // exito: si makeCables lanza, la firma no queda envenenada.
+    const nextCables = makeCables(layout, model, detailLevel(), buildOptions);
+    fuseVertexColors(nextCables, layout);
+    const token = ++cableToken;
+    if (cablesObj) { pc.remove(cablesObj); disposeObject(cablesObj); }
+    cablesObj = nextCables;
     pc.add(cablesObj);
+    cableBuildSig = signature;
+    cableRebuildCount++;
+    syncCableVisibility();
     applyAccessories();
     // Terminal 16-pin GLB: sustituye al procedural solo si carga y la
     // ruta sigue vigente (sin carreras al cambiar piezas rápido).
@@ -1048,12 +1135,12 @@ export function createViewer(container, options = {}) {
           seen.add(material);
           highlighted.push({ material, emissive: material.emissive.getHex(),
             emissiveIntensity: material.emissiveIntensity ?? 1 });
-          material.emissive.setHex(0x1d303d); material.emissiveIntensity = .38;
+          material.emissive.setHex(0x33200e); material.emissiveIntensity = .3; // ciclo143: caja naranja manda; .55 lavaba la GPU blanca
         }
       });
-      helper = new THREE.Box3Helper(partBounds(selectedObj), 0x9fc3d8);
-      helper.material.transparent = true; helper.material.opacity = .82;
-      helper.material.depthTest = true; helper.renderOrder = 6; helper.raycast = () => {};
+      helper = new THREE.Box3Helper(partBounds(selectedObj, selectedType), 0xff7a1a); // acento PiezaClave
+      helper.material.transparent = true; helper.material.opacity = .95;
+      helper.material.depthTest = false; helper.renderOrder = 12; helper.raycast = () => {}; // ciclo117: aristas de seleccion sobre cristal/caja
       scene.add(helper);
     }
     renderInfo();
@@ -1069,7 +1156,7 @@ export function createViewer(container, options = {}) {
     isolatedType = type && parts.has(type) ? type : null;
     for (const [key, obj] of parts)
       obj.visible = !isolatedType || key === isolatedType;
-    if (cablesObj) cablesObj.visible = !isolatedType && prefs.cableMode !== 'hidden';
+    syncCableVisibility();
     if (!isolatedType) syncPsuShroud();
     dirty = true;
     return isolatedType;
@@ -1123,6 +1210,21 @@ export function createViewer(container, options = {}) {
         ch: Number(chip.dataset.labelH) || 24,
       });
     }
+    // ciclo144: una sola etiqueta (seleccion) va anclada a su pieza,
+    // no desterrada a la columna lateral lejos del anchor.
+    if (entries.length === 1) {
+      const entry = entries[0];
+      const x = THREE.MathUtils.clamp(entry.x + 14, 8, Math.max(8, w - entry.cw - 8));
+      const y = THREE.MathUtils.clamp(entry.y - entry.ch - 12, 8,
+        Math.max(8, h - entry.ch - 8));
+      entry.chip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      entry.line.setAttribute('d', 'M' + Math.round(x + entry.cw / 2) + ' ' +
+        Math.round(y + entry.ch) + ' L' + Math.round(entry.x) + ' ' + Math.round(entry.y));
+      entry.chip.setAttribute('aria-pressed', String(entry.obj === selectedObj));
+      entry.chip.classList.toggle('active', selectedObj === entry.obj);
+      entry.chip.classList.toggle('missing', !model?.parts[entry.obj.userData.id]);
+      return;
+    }
     entries.sort((a, b) => a.x - b.x);
     const split = Math.ceil(entries.length / 2);
     for (const [side, column] of [entries.slice(0, split), entries.slice(split)].entries()) {
@@ -1138,7 +1240,7 @@ export function createViewer(container, options = {}) {
         const x = THREE.MathUtils.clamp(wantedX, 8, Math.max(8, w - cw - 8));
         chip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(top) + 'px)';
         const left = x < w / 2 - cw / 2, start = left ? x + cw : x;
-        if (w > 480 && (left ? entry.x > start : entry.x < start)) {
+        if (left ? entry.x > start : entry.x < start) { // ciclo144 guia tambien en movil
           const y = top + ch / 2;
           entry.line.setAttribute('d', 'M' + start + ' ' + y + ' h' + (left ? 16 : -16) + ' L' + entry.x + ' ' + entry.y);
         }
@@ -1151,6 +1253,34 @@ export function createViewer(container, options = {}) {
   }
 
   /* ---------- Medidas / holguras (Fase 4) ---------- */
+  // NS019 ciclo140 (auditoria rendimiento P1-4): cotas con esfera,
+  // cilindro unidad y materiales compartidos por color. Antes cada
+  // rebuildMeasures creaba 3 geometrias y 3 materiales por cota y
+  // los disponia al siguiente cambio de modelo; ahora solo cambian
+  // posicion/orientacion/escala Y. Recursos por viewer, liberados
+  // en destroy; disposeObject respeta userData.shared.
+  let measureResources = null;
+  function getMeasureResources() {
+    if (measureResources) return measureResources;
+    const lineGeometry = new THREE.CylinderGeometry(.0016, .0016, 1, 6);
+    const tickGeometry = new THREE.SphereGeometry(.006, 10, 10);
+    lineGeometry.userData.shared = true;
+    tickGeometry.userData.shared = true;
+    measureResources = { lineGeometry, tickGeometry, materials: new Map() };
+    return measureResources;
+  }
+  function measureMaterial(color, tick = false) {
+    const resources = getMeasureResources();
+    const key = color + '|' + (tick ? 'tick' : 'line');
+    if (!resources.materials.has(key)) {
+      const material = new THREE.MeshBasicMaterial(tick
+        ? { color, depthTest: false }
+        : { color, depthTest: false, transparent: true, opacity: .95 });
+      material.userData.shared = true;
+      resources.materials.set(key, material);
+    }
+    return resources.materials.get(key);
+  }
   function rebuildMeasures() {
     for (const child of [...measureGroup.children]) {
       measureGroup.remove(child); disposeObject(child);
@@ -1163,16 +1293,17 @@ export function createViewer(container, options = {}) {
       const a = new THREE.Vector3(...fromMm.map(v => v / 1000));
       const b = new THREE.Vector3(...toMm.map(v => v / 1000));
       const dir = b.clone().sub(a), len = dir.length();
-      const object = new THREE.Mesh(
-        new THREE.CylinderGeometry(.0016, .0016, len, 6),
-        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: .95 }));
+      const resources = getMeasureResources();
+      const object = new THREE.Mesh(resources.lineGeometry,
+        measureMaterial(color));
+      object.scale.y = len; // cilindro unidad compartido
       object.position.copy(a).add(b).multiplyScalar(.5);
       object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
       object.renderOrder = 15; object.raycast = () => {};
       measureGroup.add(object);
       for (const point of [fromMm, toMm]) {
-        const tick = new THREE.Mesh(new THREE.SphereGeometry(.006, 10, 10),
-          new THREE.MeshBasicMaterial({ color, depthTest: false }));
+        const tick = new THREE.Mesh(resources.tickGeometry,
+          measureMaterial(color, true)); // esfera de cota compartida
         tick.position.set(...point.map(v => v / 1000)); tick.renderOrder = 15; tick.raycast = () => {};
         measureGroup.add(tick);
       }
@@ -1209,9 +1340,159 @@ export function createViewer(container, options = {}) {
     const item = leaving.get(type); if (!item) return;
     pc.remove(item.obj); disposeObject(item.obj); leaving.delete(type);
   }
+  /* NS019 ciclo19 Nano: fuente/GPU/cooler procedurales (sin GLB que
+   * encaje) se leían como losas lisas en la captura ns019t. Detalle
+   * procedural separable sobre la cara del cristal (-X): marco,
+   * rejilla, placa de etiqueta con barras abstractas (sin inventar
+   * marca ni texto) y tornillos, en un grupo 'nano-detail' fusionado
+   * a 1 draw call por pieza. Si el GLB llega, sustituye a todo el
+   * procedural y el detalle desaparece con él; si no encaja, queda. */
+  function nanoDetail(type, params) {
+    const white = params.colorName === 'white';
+    const mat = color => new THREE.MeshStandardMaterial({
+      color, roughness: .82, metalness: .12, envMapIntensity: .18 }); // ciclo78: detalle Nano mate, sin brillo de pegatina bajo la luz reforzada
+    const light = mat(white ? 0x39434d : 0x59636d); // ciclo78: marco Nano legible sin contraste duro
+    const mid = mat(white ? 0x77828d : 0x3d4751);
+    const dark = mat(white ? 0x4a545e : 0x1c2127); // ciclo94: placa Nano grafito sobre pieza blanca, no placa clara invisible sobre la losa
+    const group = new THREE.Group();
+    group.name = 'nano-detail';
+    const box = (size, pos, material, rotX = 0) => {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(size[0] / 1000, size[1] / 1000, size[2] / 1000),
+        material);
+      mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
+      mesh.rotation.x = rotX;
+      mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.userData.componentId = type;
+      group.add(mesh); return mesh;
+    };
+    const screw = pos => {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(.0026, .0026, .002, 12), light);
+      mesh.rotation.z = Math.PI / 2;
+      mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
+      mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.userData.componentId = type;
+      group.add(mesh); return mesh;
+    };
+    if (type === 'gpu') {
+      const len = params.dims.lengthMm ?? 260;
+      const height = params.dims.heightMm ?? 125;
+      const thick = params.dims.thicknessMm ?? 50;
+      const rearZ = layout.rearZMmm + 18, cz = rearZ + len / 2;
+      const cy = layout.gpuSlotYMm - thick / 2;
+      const x = layout.boardFaceXMm - height - 1.2; // ciclo112: detalle Nano asentado en la cara GLB/procedural, no flotando 13 mm
+      if (x < -layout.shell.widthMm / 2 + 4) return null;
+      // ciclo149: marco segmentado en tono medio; el rectangulo
+      // continuo claro leia como marco de cuadro pegado sobre la
+      // losa. Segmentos con huecos + laterales cortos = carenado.
+      for (const sy of [-1, 1]) for (const seg of [-.3, 0, .3])
+        box([2, 2.4, len * .24], [x, cy + sy * thick * .34, cz + seg * len], mid);
+      for (const sz of [-1, 1])
+        box([2, thick * .5, 2.4], [x, cy, cz + sz * len * .44], mid);
+      for (let z = rearZ + len * .08; z < rearZ + len * .48; z += 9)
+        box([2, thick * .5, 2.2], [x, cy, z], mid);
+      box([2, thick * .44, len * .34], [x, cy, rearZ + len * .72], dark);
+      for (const dy of [-6, 0, 6])
+        box([1, 2.4, len * .26], [x - 1.2, cy + dy, rearZ + len * .72], light);
+      // ciclo124: diagonal accent Nano fuera; leia como aranazo/cinta sobre la GPU
+      for (const sy of [-1, 1]) for (const sz of [-1, 1])
+        screw([x - .5, cy + sy * thick * .34, cz + sz * len * .44]);
+      // Ciclo62: la cara superior/backplate Nano era una losa lisa
+      // desde la cámara interior. Ventana de escape + placa abstracta
+      // apoyadas sobre la tapa (sin marca inventada ni flotación).
+      const topY = cy + thick / 2 + 1, topX = layout.boardFaceXMm - height / 2;
+      for (let i = 0; i < 6; i++)
+        box([height * .62, 2, 4], [topX, topY, rearZ + len * (.14 + i * .075)], mid);
+      box([height * .58, 2, len * .30], [topX, topY, rearZ + len * .74], dark);
+      for (const dx of [-height * .16, 0, height * .16])
+        box([3, 1.2, len * .24], [topX + dx, topY + 1.4, rearZ + len * .74], light);
+    } else if (type === 'psu') {
+      const [cx, cy, cz] = layout.psuBoxMm.centerMm;
+      const [w, h, len] = layout.psuBoxMm.sizeMm;
+      const x = cx - w / 2 - 1.2; // ciclo112: detalle Nano asentado en la cara de la fuente, no flotando 6 mm
+      // ciclo149: mismo marco segmentado que la GPU, sin rectangulo
+      // continuo sobre la cara SFX.
+      for (const sy of [-1, 1]) for (const seg of [-.3, 0, .3])
+        box([2, 2.4, len * .24], [x, cy + sy * (h / 2 - 6), cz + seg * len], mid);
+      for (const sz of [-1, 1])
+        box([2, h * .56, 2.4], [x, cy, cz + sz * (len / 2 - 6)], mid);
+      // ciclo132: placa oscura mas alta y 3 ribs; fuera la tira
+      // accent vertical, que leia como cinta sobre el bloque SFX
+      // (misma clase que la diagonal GPU retirada en ciclo124).
+      for (let i = 0; i < 3; i++)
+        box([2, 2.6, len * .72], [x, cy + h * .14 + i * 7, cz], mid);
+      box([2, h * .46, len * .68], [x, cy - h * .2, cz], dark);
+      for (const dy of [-10, 0, 10])
+        box([1, 2.4, len * .5], [x - 1.2, cy - h * .2 + dy, cz], light);
+      for (const sy of [-1, 1]) for (const sz of [-1, 1])
+        screw([x - .5, cy + sy * (h / 2 - 6), cz + sz * (len / 2 - 6)]);
+      // Ciclo62: tapa superior SFX con rejilla de ventilador y placa
+      // abstracta; antes losa lisa junto al frontal en Nano.
+      const topY = cy + h / 2 + 1;
+      for (let i = 0; i < 5; i++)
+        box([w * .62, 2, 4], [cx, topY, cz - len * .30 + i * len * .11], mid);
+      box([w * .58, 2, len * .24], [cx, topY, cz + len * .34], dark);
+      for (const dx of [-w * .16, 0, w * .16])
+        box([3, 1.2, len * .18], [cx + dx, topY + 1.4, cz + len * .34], light);
+    } else if (type === 'cooler' && params.kind === 'air' &&
+        params.profile !== 'bajo' && (params.dims.heightMm ?? 155) > 75) {
+      const height = params.dims.heightMm ?? 155;
+      const { xMm: bx, yMm: cy } = layout.cpu;
+      const cx = bx - height / 2 - 8;
+      const x = cx - height * .4 - 3;
+      if (x < -layout.shell.widthMm / 2 + 4) return null;
+      const placement = fanPlacements(model, layout)
+        .find(p => p.id === 'cooler-tower');
+      const finH = placement?.finHeightMm ?? 116;
+      const finD = placement?.finDepthMm ?? 44;
+      const towerZ = placement?.towerZMmm ?? layout.cpu.zMm - 10;
+      let row = 0;
+      for (let y = cy - finH / 2 + 8; y < cy + finH / 2 - 6; y += 9, row++)
+        box([2, 2, finD - 6], [x, y, towerZ], row % 3 === 0 ? light : mid);
+      for (const sz of [-1, 1])
+        box([2, finH - 8, 3], [x, cy, towerZ + sz * (finD / 2 - 3)], light);
+      for (const sy of [-1, 1])
+        box([2, 3, finD - 4], [x, cy + sy * (finH / 2 - 4), towerZ], light);
+      for (const dz of [-14, 0, 14]) {
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(.0034, .0034, .0024, 14), light);
+        cap.rotation.z = Math.PI / 2;
+        cap.position.set(x / 1000, (cy + finH / 2 - 12) / 1000,
+          (towerZ + dz) / 1000);
+        cap.castShadow = false; cap.receiveShadow = true;
+        cap.userData.componentId = type;
+        group.add(cap);
+      }
+      box([3, 4, finD + 6], [cx - height * .425, cy + finH / 2 + 7, towerZ],
+        accent);
+      if (placement) {
+        const [fx, fy, fz] = placement.centerMm;
+        const [fw, fh, fd] = placement.sizeMm;
+        const sideX = fx - fw / 2 - 1.5;
+        for (const sz of [-1, 1])
+          box([2, fh - 12, 3], [sideX, fy, fz + sz * (fd / 2 - 4)], light);
+        for (const sy of [-1, 1])
+          box([2, 3, fd - 5], [sideX, fy + sy * (fh / 2 - 6), fz], light);
+        for (const dz of [-5, 0, 5])
+          box([2, fh - 28, 2.2], [sideX, fy, fz + dz], mid);
+      }
+    } else return null;
+    if (!group.children.length) return null;
+    fuseVertexColors(group, layout);
+    group.traverse(o => { o.userData.componentId = type; });
+    return group;
+  }
   function buildObject(type) {
     const params = model.parts[type];
-    return params ? makePart(params, layout, model, detailLevel()) : makeGhost(type, layout);
+    if (!params) return makeGhost(type, layout);
+    const obj = makePart(params, layout, model, detailLevel());
+    fuseVertexColors(obj, layout);
+    if (layout.chassisId === 'nano') {
+      const detail = nanoDetail(type, params);
+      if (detail) obj.add(detail);
+    }
+    return obj;
   }
   function replaceType(type, animate, { preservePorts = false } = {}) {
     const substitutionStart = performance.now();
@@ -1260,14 +1541,29 @@ export function createViewer(container, options = {}) {
           ? glbGroup.userData.hosePortsMm : glbGroup.userData.ports;
         if (rendered) renderedPorts[type] = rendered;
         else delete renderedPorts[type];
-        delete glbRejections[type]; parts.set(type, glbGroup); pc.add(glbGroup);
+        delete glbRejections[type];
+        // NS019 ciclo112: el detalle Nano vivia solo en el procedural
+        // y desaparecia justo cuando el GLB asentaba (fuente/GPU losa
+        // en be); se repone sobre el GLB, asentado en su cara.
+        if (layout.chassisId === 'nano') {
+          const detail = nanoDetail(type, params);
+          if (detail) glbGroup.add(detail);
+        }
+        parts.set(type, glbGroup); pc.add(glbGroup);
         // Procedural -> GLB: recalcular cableado con los anclajes del
         // modelo realmente renderizado. En un cambio de LOD los
         // anclajes son los mismos: reconstruir cables (y recargar el
         // terminal 16-pin) por cada pieza era churn sin cambio visual.
-        if (JSON.stringify(renderedPorts[type] ?? null) !== portsBefore) rebuildCables();
+        // NS019 ciclo137 (auditoria rendimiento P0-2.1): cablePlan
+        // solo consume renderedPorts.gpu y .cooler; las llegadas GLB
+        // de case/board/ram/ssd/psu/cpu reconstruian todo el
+        // cableado sin efecto posible (~6 de 8 rebuilds de carga).
+        if ((type === 'gpu' || type === 'cooler') &&
+            JSON.stringify(renderedPorts[type] ?? null) !== portsBefore)
+          scheduleRebuildCables();
         pc.remove(next); disposeObject(next);
         if (selectedType === type) select(type, { notify: false });
+        schedulePickWarm();
         refreshDynamics(); layoutParts(performance.now());
         applyPanels(); applyAccessories(); syncPanel(); dirty = true;
         if (type === 'case') updateSupport();
@@ -1333,9 +1629,19 @@ export function createViewer(container, options = {}) {
     // Encuadre según el tamaño de la envolvente, conservando el ángulo.
     const fitRadius = THREE.MathUtils.clamp(
       Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.5
-      * (camera.aspect < 1 ? Math.min(1.5, .84 / Math.max(.5, camera.aspect)) : 1), .52, 1.6);
+      // NS019 ciclo95: móvil sin doble compensación (el FOV ya se
+      // ensancha en vertical): factor de distancia capado a 1,18,
+      // la caja ya no ocupa un tercio del alto del stage.
+      * (camera.aspect < 1 ? Math.min(layout.shell.heightMm < 340 ? 1.04 : 1.18, .84 / Math.max(.5, camera.aspect)) : 1), layout.shell.heightMm < 340 ? .38 : .52, 1.6); // ciclo144 Nano movil sin clamp de torre y mas grande, sin tercio vacio
     home.spherical.radius = fitRadius;
     home.target.set(0, layout.shell.heightMm / 2000, 0);
+    // ciclo71: caja pequeña oscura (Nano) ilegible con la luz
+    // interior de torre; refuerzo neutro según altura de envolvente.
+    interior.intensity = (softwareGL ? 1.45 : 1.18) *
+      (layout.shell.heightMm < 340 ? 1.28 // ciclo121: Nano legible sin quemar la SFX
+        : ['max', 'air', 'line'].includes(layout.chassisId) ? 1.18 : 1); // ciclo114: interior negro Max/Air/Line legible sin lavar blancos Core/Vista
+    interior.position.set(-layout.shell.widthMm / 2000 - (layout.shell.heightMm < 340 ? .3 : .12), // ciclo121: luz Nano alejada, sin hotspot en SFX
+      layout.shell.heightMm / 1000 * .82, layout.shell.depthMm / 2000);
     if (!previous) {
       // Reabrir con la explosionada guardada: mismo alejamiento que aplica
       // setExploded, para no entrar con el conjunto recortado.
@@ -1367,7 +1673,7 @@ export function createViewer(container, options = {}) {
     if (!previous || layoutChanged || changed.length) {
       rebuildCables();
     }
-    rebuildMeasures(); updateFitWarning();
+    rebuildMeasures(); updateFitWarning(); schedulePickWarm();
     renderer.shadowMap.needsUpdate = true;
     refreshDynamics();
     layoutParts(performance.now()); updateSupport();
@@ -1408,7 +1714,7 @@ export function createViewer(container, options = {}) {
       item.obj.rotation.y = .14 * k;
       if (t >= 1) finishLeaving(type);
     }
-    if (cablesObj) cablesObj.visible = prefs.cableMode !== 'hidden' && explode < .001 && !assemblyStart && !entering.size && !leaving.size;
+    syncCableVisibility();
   }
 
   /* ---------- Interacción ---------- */
@@ -1421,6 +1727,143 @@ export function createViewer(container, options = {}) {
       item.object.name === 'ghost' || item.object.name === 'connection-point' ||
       (mats.length > 0 && mats.every(m => m?.transparent && (m.opacity ?? 1) < .6));
   };
+  // NS019 ciclo135: raycast sobre proxies decimados. intersectObjects
+  // recursivo probaba cada triangulo de cada cubeta fusionada
+  // (~262k en Max/Vista ultra) en cada hover (70 ms) y cada clic.
+  // Mallas grandes (>3000 tri) se representan por un proxy con
+  // muestreo uniforme de triangulos (tope 3000); accesorios y
+  // mallas pequenas van exactos, asi que tooltip de accesorio y
+  // oclusion se conservan. El proxy nunca se renderiza (sin subida
+  // a GPU) y vive en WeakMap por malla: al sustituir la pieza, GC.
+  const PICK_MAX_TRI = 3000;
+  const pickProxyCache = new WeakMap();
+  const pickStats = { proxyMeshes: 0, proxyTriangles: 0, exactTriangles: 0, lastPickMs: null, candidates: 0, testedMeshes: 0 };
+  const triCountOf = mesh => {
+    const g = mesh.geometry;
+    return Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
+  };
+  function pickProxyFor(mesh) {
+    let proxy = pickProxyCache.get(mesh);
+    if (proxy) return proxy;
+    const g = mesh.geometry, pos = g.attributes.position;
+    const total = triCountOf(mesh);
+    const stride = Math.ceil(total / PICK_MAX_TRI);
+    const sampled = Math.ceil(total / stride);
+    const position = new Float32Array(sampled * 9);
+    const index = g.index?.array;
+    let off = 0;
+    for (let t = 0; t < total; t += stride) {
+      for (let v = 0; v < 3; v++) {
+        const vi = index ? index[t * 3 + v] : t * 3 + v;
+        position[off++] = pos.getX(vi);
+        position[off++] = pos.getY(vi);
+        position[off++] = pos.getZ(vi);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position',
+      new THREE.BufferAttribute(position.subarray(0, off), 3));
+    geometry.computeBoundingSphere();
+    proxy = new THREE.Mesh(geometry,
+      Array.isArray(mesh.material) ? mesh.material[0] : mesh.material);
+    proxy.name = mesh.name;
+    proxy.userData = mesh.userData;
+    proxy.matrixAutoUpdate = false;
+    pickProxyCache.set(mesh, proxy);
+    return proxy;
+  }
+  function pickTargets(roots) {
+    const targets = [], sources = new Map();
+    let proxyMeshes = 0, proxyTriangles = 0, exactTriangles = 0;
+    for (const root of roots) {
+      root.updateWorldMatrix(true, true);
+      root.traverse(o => {
+        if (!o.isMesh || !o.geometry?.attributes?.position) return;
+        // raycast propio = desactivado a proposito (bordes, velos,
+        // marcadores, cables no accesorios): nunca impacta.
+        if (Object.hasOwn(o, 'raycast')) return;
+        let target = o;
+        if (!o.isInstancedMesh && triCountOf(o) > PICK_MAX_TRI) {
+          target = pickProxyFor(o);
+          target.matrixWorld.copy(o.matrixWorld);
+          proxyMeshes++; proxyTriangles += triCountOf(target);
+        } else exactTriangles += o.isInstancedMesh
+          ? triCountOf(o) * o.count : triCountOf(o);
+        targets.push(target); sources.set(target, o);
+      });
+    }
+    pickStats.proxyMeshes = proxyMeshes;
+    pickStats.proxyTriangles = proxyTriangles;
+    pickStats.exactTriangles = exactTriangles;
+    return { targets, sources };
+  }
+  // NS019 ciclo136 (auditoria rendimiento P0-1): indice AABB en
+  // dos fases sobre los proxies del ciclo135. intersectObjects
+  // probaba los triangulos de cada cubeta cuya esfera envolvente
+  // tocaba el rayo (media pieza); ahora solo se raycastean los
+  // candidatos cuya AABB mundial cruza el rayo, ordenados por
+  // entrada, y se para cuando la entrada del siguiente supera el
+  // primer impacto decisivo (visible y no transparente): ningun
+  // mesh capaz de impactar antes puede tener entrada posterior,
+  // asi que oclusion y tooltip son identicos por construccion.
+  const _pickBox = new THREE.Box3(), _pickPoint = new THREE.Vector3();
+  function worldBoxOf(mesh) {
+    if (mesh.isInstancedMesh && mesh.computeBoundingBox) {
+      mesh.computeBoundingBox();
+      if (mesh.boundingBox) return _pickBox.copy(mesh.boundingBox)
+        .applyMatrix4(mesh.matrixWorld);
+    }
+    const g = mesh.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    return _pickBox.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld);
+  }
+  function intersectPick(roots) {
+    const started = performance.now();
+    const { targets, sources } = pickTargets(roots);
+    const ray = raycaster.ray;
+    const candidates = [];
+    for (const target of targets) {
+      const box = worldBoxOf(sources.get(target) ?? target);
+      const point = ray.intersectBox(box, _pickPoint);
+      if (point) candidates.push({ target,
+        entry: ray.origin.distanceTo(point) });
+    }
+    candidates.sort((a, b) => a.entry - b.entry);
+    const hits = [];
+    let decisive = Infinity, tested = 0;
+    for (const { target, entry } of candidates) {
+      if (entry > decisive) break;
+      tested++;
+      const local = [];
+      target.raycast(raycaster, local);
+      for (const hit of local) {
+        hit.object = sources.get(hit.object) ?? hit.object;
+        hits.push(hit);
+        if (hit.distance < decisive && chainVisible(hit.object) &&
+            !hitTransparent(hit)) decisive = hit.distance;
+      }
+    }
+    hits.sort((a, b) => a.distance - b.distance);
+    pickStats.candidates = candidates.length;
+    pickStats.testedMeshes = tested;
+    pickStats.lastPickMs = Math.round((performance.now() - started) * 10) / 10;
+    return hits;
+  }
+  // Construir proxies en idle tras cambiar modelo/GLB: el primer
+  // hover no paga el muestreo de 262k triangulos.
+  let pickWarmScheduled = false;
+  function schedulePickWarm() {
+    if (pickWarmScheduled || destroyed) return;
+    pickWarmScheduled = true;
+    const build = () => {
+      pickWarmScheduled = false;
+      if (!destroyed) pickTargets([...parts.values(),
+        ...(cablesObj ? [cablesObj] : [])]);
+    };
+    if (typeof requestIdleCallback === 'function')
+      requestIdleCallback(build, { timeout: 2000 });
+    else setTimeout(build, 400);
+  }
   function raycastPart(event) {
     const rect = stage.getBoundingClientRect();
     const pointer = new THREE.Vector2(
@@ -1434,7 +1877,7 @@ export function createViewer(container, options = {}) {
     // interior y se quedaba con cualquier clic en un montaje vacío.
     // Oclusión: el primer impacto opaco manda; no se selecciona lo
     // que hay tras una pieza opaca (antes find saltaba el oclusor).
-    for (const item of raycaster.intersectObjects([...parts.values()], true)) {
+    for (const item of intersectPick([...parts.values()])) {
       if (!chainVisible(item.object) || hitTransparent(item)) continue;
       if (item.object.name === 'ghost' && item.object.userData.componentId === 'case') continue;
       return item.object.userData.componentId ?? null;
@@ -1444,30 +1887,31 @@ export function createViewer(container, options = {}) {
   // Accesorio bajo el cursor (botones/puertos/tornillos/anclajes/
   // soportes/filtros/fijaciones/racores/conectores): tooltip propio;
   // el clic sigue seleccionando la pieza madre.
-  function raycastAccessory(event) {
+  function raycastHover(event) {
     const rect = stage.getBoundingClientRect();
     const pointer = new THREE.Vector2(
       (event.clientX - rect.left) / rect.width * 2 - 1,
       -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     const roots = [...parts.values(), ...(cablesObj?.visible ? [cablesObj] : [])];
-    for (const item of raycaster.intersectObjects(roots, true)) {
+    for (const item of intersectPick(roots)) {
       if (!chainVisible(item.object) || hitTransparent(item)) continue;
       const o = item.object;
       if (o.userData.accessoryLabel && (prefs.cableMode === 'inspection' ||
           !['rear-panel', 'filter'].includes(o.userData.accessory)))
-        return o.userData.accessoryLabel;
-      return null; // primer opaco sin accesorio: oculta lo de detrás
+        return { label: o.userData.accessoryLabel, type: null };
+      // Primer opaco manda: pieza bajo el cursor u oclusor sin pieza.
+      return { label: null, type: o.userData.componentId ?? null };
     }
-    return null;
+    return { label: null, type: null };
   }
   let lastHover = 0;
   function hideTooltip() { tooltip.hidden = true; stage.style.cursor = ''; }
   function hover(event) {
     if (event.pointerType !== 'mouse') return;
     const now = performance.now(); if (now - lastHover < 70) return; lastHover = now;
-    const accessoryLabel = raycastAccessory(event);
-    const type = accessoryLabel ? null : raycastPart(event);
+    // Un solo raycast por hover (antes accesorio + pieza = doble coste).
+    const { label: accessoryLabel, type } = raycastHover(event);
     if (!accessoryLabel && !type) { hideTooltip(); return; }
     const rect = stage.getBoundingClientRect();
     tooltip.textContent = accessoryLabel ??
@@ -1638,15 +2082,19 @@ export function createViewer(container, options = {}) {
       }
     }
     if (helper && selectedObj && (dirty || animating)) {
-      helper.box.setFromObject(selectedObj);
-      helper.material.opacity = reducedMotion ? .3 : .26 + .08 * Math.sin(now / 420);
+      // ciclo127: setFromObject por frame pisaba el recorte GPU y
+      // recorria vertices; bounds solo al cambiar la escena.
+      if (dirty) helper.box.copy(partBounds(selectedObj, selectedType));
+      helper.material.opacity = reducedMotion ? .85 : .78 + .12 * Math.sin(now / 420); // ciclo117: pulso visible, no .26
     }
     // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
     const spinning = rotors.some(r => Math.abs(r.userData.currentRadS ?? 0) > .05);
-    const continuous = !reducedMotion &&
-      ((rotors.length && prefs.accessories.powerOn) || spinning ||
-       (prefs.rgb && prefs.accessories.powerOn));
+    // NS019 ciclo9: perfil parado + RGB estático no renderiza en
+    // continuo; solo giro real o RGB animado (arcoíris/respiración).
+    const rgbAnimated = prefs.rgb && prefs.accessories.powerOn &&
+      prefs.rgbMode !== 'static';
+    const continuous = !reducedMotion && (spinning || rgbAnimated);
     const idleMs = softwareGL ? 80 : ['ultra', 'alta'].includes(effectiveQuality()) ? 16 : 32;
     const idleSpin = !dirty && !animating && now - lastRender < idleMs;
     if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
@@ -1688,6 +2136,7 @@ export function createViewer(container, options = {}) {
   function destroy() {
     if (destroyed) return;
     destroyed = true;
+    clearTimeout(cableRebuildTimer); cableRebuildTimer = 0;
     cancelAnimationFrame(raf);
     // Salir de pantalla completa/inmersivo: si no, el panel destruido
     // quedaba fijo a pantalla completa (inmersivo iPhone: clase
@@ -1709,6 +2158,12 @@ export function createViewer(container, options = {}) {
     parts.clear();
     if (cablesObj) { disposeObject(cablesObj); cablesObj = null; }
     for (const child of [...measureGroup.children]) disposeObject(child);
+    if (measureResources) {
+      measureResources.lineGeometry.dispose();
+      measureResources.tickGeometry.dispose();
+      for (const material of measureResources.materials.values()) material.dispose();
+      measureResources = null;
+    }
     scene.remove(pc, measureGroup);
     disposeObject(scene);
     studio?.dispose(); key.shadow.dispose();
@@ -1739,18 +2194,38 @@ export function createViewer(container, options = {}) {
     setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
     setQuality, setCableMode, setCableStyle, setCableIsolation, setConnectionPoints,
     setPanels, setCinematic, setAccessories, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,
-    getState: () => ({
+    // NS019 ciclo138 (auditoria rendimiento P1-3): getters ligeros
+    // para el sync de Studio. Antes cada sync pagaba un
+    // diagnosticData completo (traverses de componentes/ventiladores/
+    // accesorios) para leer solo parts y wiring; getState completo
+    // queda intacto para tests/debug.
+    getWiring: () => ({ routes: cablesObj?.userData.routeCount,
+      omitted: cablesObj?.userData.omitted, visible: cablesObj?.visible,
+      mode: prefs.cableMode, routeStyles: cablesObj?.userData.routes,
+      rebuilds: cableRebuildCount, skippedRebuilds: cableRebuildSkipped,
+      connectionMarkers: cablesObj?.userData.connectionMarkers ?? 0 }),
+    getParts: () => model
+      ? Object.fromEntries(Object.entries(model.parts).map(([k, v]) => [k, v?.id ?? null]))
+      : {},
+    getFans: () => fanDiagnostics(),
+    // NS019 ciclo130: un solo snapshot de diagnostico por getState.
+    // Antes diagnosticData() ya calculaba components/fans/accessories/
+    // glbCache recorriendo la escena y getState los recalculaba otra
+    // vez; con los x5 getState de cada sync de Studio eran ~10
+    // recorridos completos por cambio de pieza.
+    getState: () => { const diagnostic = diagnosticData(); return {
       fps, calls: renderer.info.render.calls, drawCalls: renderer.info.render.calls,
       contextLost, triangles: renderer.info.render.triangles,
       wiring: { routes: cablesObj?.userData.routeCount, omitted: cablesObj?.userData.omitted,
         visible: cablesObj?.visible, mode: prefs.cableMode, routeStyles: cablesObj?.userData.routes },
-      diagnostic: diagnosticData(),
+      diagnostic,
       glb: Object.fromEntries([...parts].map(([type, obj]) => [type, obj.userData.glb
         ? { assets: obj.userData.assets, fidelity: obj.userData.fidelity } : null])),
-      components: componentDiagnostics(), fans: fanDiagnostics(),
-      glbCache: glbCacheStats(), glbRejections: { ...glbRejections }, glbPending: [...glbPending], lod: currentLod(),
-      memory: { ...renderer.info.memory },
-      accessories: accessoryDiagnostics(),
+      components: diagnostic.components, fans: diagnostic.fans,
+      glbCache: diagnostic.glbCache, glbRejections: diagnostic.glbRejections,
+      glbPending: diagnostic.glbPending, lod: diagnostic.lod,
+      memory: diagnostic.memory,
+      accessories: diagnostic.accessories,
       selected: selectedType,
       present: model ? [...model.present] : [],
       missing: model ? [...model.missing] : [],
@@ -1760,7 +2235,7 @@ export function createViewer(container, options = {}) {
       softwareGL, destroyed, lost, visible, qualityFactor, effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
       mode: rightsContext.mode, territory: rightsContext.territory,
       officialAssets: commercial ? Object.keys(official).length : null,
-    }),
+    }; },
     // Solo para tests/depuración local; no es API del configurador.
     _internals: { renderer, scene, camera, parts, stage },
   };

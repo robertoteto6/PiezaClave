@@ -59,7 +59,8 @@ test('cambio de LOD conserva anclajes reales y no reconstruye cables si no cambi
   assert.match(viewer, /replaceType\(type, false, \{ preservePorts: true \}\)/);
   assert.match(viewer, /if \(!preservePorts\) delete renderedPorts\[type\];/);
   assert.match(viewer, /const portsBefore = JSON\.stringify\(renderedPorts\[type\] \?\? null\);/);
-  assert.match(viewer, /if \(JSON\.stringify\(renderedPorts\[type\] \?\? null\) !== portsBefore\) rebuildCables\(\);/);
+  // NS019 ciclo137: solo gpu/cooler alimentan cablePlan.
+  assert.match(viewer, /\(type === 'gpu' \|\| type === 'cooler'\) &&\s+JSON\.stringify\(renderedPorts\[type\] \?\? null\) !== portsBefore\)\s+scheduleRebuildCables\(\);/);
 });
 
 test('sustitución rápida no deja pendiente ni rechazo de la pieza anterior', () => {
