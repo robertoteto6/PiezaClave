@@ -363,6 +363,7 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   const gpuHtml = partPage(gpu, '3.11');
   assert.ok(gpuHtml.includes('href="/#gaming"'), 'benchmarks GPU');
   assert.ok(gpuHtml.includes('href="/comparativas/rtx-5070-vs-rx-9070-xt/"'), 'RTX 5070 enlaza a su comparativa');
+  assert.ok(gpuHtml.includes('href="/comparativas/rtx-5070-vs-rx-9070/"'), 'RTX 5070 enlaza también a la comparativa contra la RX 9070');
   const gpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === gpu.id));
   assert.ok(gpuGuides.length > 0, 'GPU en al menos una guía');
   for (const guide of gpuGuides) assert.ok(gpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
@@ -371,6 +372,10 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   const alt1440 = realProducts.find((part) => part.id === 'gigabyte-rx9070-gaming-oc');
   assert.ok(partEditorialLinks(alt1440).some(([href]) => href === '/guias/pc-gaming-1440p/'),
     'alternativa en guía 1440p enlazada');
+  assert.ok(partEditorialLinks(alt1440).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070/'),
+    'RX 9070 enlaza a su comparativa contra la RTX 5070');
+  assert.ok(!partEditorialLinks(alt1440).some(([href]) => href === '/comparativas/rtx-5070-vs-rx-9070-xt/'),
+    'RX 9070 no se enlaza como RX 9070 XT');
   const quietCase = realProducts.find((part) => part.id === 'bequiet-pure-base-501-black');
   assert.ok(partEditorialLinks(quietCase).some(([href]) => href === '/guias/pc-gaming-silencioso/'),
     'caja de guía silenciosa enlazada');
@@ -1313,7 +1318,7 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.equal(gpuComparisons.length, 3);
+  assert.equal(gpuComparisons.length, 4);
   for (const comparison of gpuComparisons) {
     assert.ok(comparison.meta.length <= 155, comparison.slug + ': meta fuente sin truncar');
     assert.ok(comparison.title.length <= 60, comparison.slug + ': título cabe');

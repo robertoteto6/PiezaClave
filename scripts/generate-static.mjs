@@ -68,7 +68,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-18';
+export const guidesUpdatedOn = '2026-12-21';
 
 // Fecha de la política de privacidad: se muestra en la página y alimenta
 // el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
@@ -2747,6 +2747,23 @@ export const gpuComparisons = [
       ['¿Cuál rinde más, la RTX 5070 o la RX 9070 XT?', 'En los perfiles comunes documentados, la RX 9070 XT rinde más en rasterizado en las resoluciones resumidas. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
       ['¿Importan los 16 GB de VRAM de la RX 9070 XT?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
       ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo indica la fuente recomendada y el conector: la RTX 5070 usa 12V-2x6 y la RX 9070 XT, conectores PCIe clásicos. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
+    ],
+  },
+  {
+    slug: 'rtx-5070-vs-rx-9070',
+    a: {bench: 'RTX 5070', label: 'RTX 5070', partId: 'asus-5070-dual-oc'},
+    b: {bench: 'RX 9070', label: 'RX 9070', partId: 'sapphire-pulse-rx9070'},
+    title: 'RTX 5070 vs RX 9070: benchmarks | PiezaClave',
+    summary: 'RTX 5070 (12 GB, DLSS) frente a RX 9070 (16 GB, FSR) con benchmarks documentados',
+    meta: 'RTX 5070 vs RX 9070 con benchmarks de gaming documentados por resolución, VRAM, consumo y qué mirar al elegir en PiezaClave.',
+    intro: [
+      'La RTX 5070 y la RX 9070 son rivales directos para jugar a 1440p y dar el salto a 4K con reescalado. Difieren en memoria (12 GB GDDR7 frente a 16 GB GDDR6), en reescalado (DLSS frente a FSR) y en consumo, así que la elección no es solo cuestión de FPS.',
+      'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
+    ],
+    faqs: [
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), con una ventaja que crece al subir la resolución. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Importan los 16 GB de VRAM de la RX 9070?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
+      ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo de referencia indica la fuente recomendada y el conector: la RTX 5070 usa 16-pin y la RX 9070, conectores PCIe de 8 pines. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
   },
   {
