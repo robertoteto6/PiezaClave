@@ -150,6 +150,47 @@ cpuCatalog.push(
   }]}
 );
 
+// TechSpot, 13 de abril de 2026: los nueve Ryzen 5/7 X3D en 14 juegos a 1080p
+// con RTX 5090, dos presets por juego. El artículo no publica tabla de sistema:
+// placas, RAM, drivers y SO constan como no documentados en esta campaña; la
+// tabla de la review hermana 3109 (5500X3D, mismos juegos) se cita etiquetada
+// como referencia, no como equipo de la 3111. Orden: 9850X3D, 9800X3D,
+// 7800X3D, 7600X3D, 7500X3D, 5800X3D, 5700X3D, 5600X3D y 5500X3D. La media
+// geométrica calculada de estas filas reproduce el gráfico resumen publicado.
+const x3dTest={
+  label:'Ryzen X3D · AM4 y AM5',credit:'TechSpot · 13 de abril de 2026',
+  source:'https://www.techspot.com/review/3111-every-ryzen-x3d-cpu/',
+  setup:'1080p con RTX 5090 y dos presets por juego. El artículo no publica placas, RAM, drivers ni SO; la review hermana 3109 documenta X670E Aorus Master BIOS F41 con DDR5-6000 CL30 para AM5 y X570S Carbon MAX WiFi BIOS 7D52v1D1 con DDR4-3600 CL14 para AM4, con RTX 5090 Astral OC y driver 595.79 WHQL.',
+  doc:{campaign:'TechSpot · We Tested Every Ryzen 5 and 7 X3D CPU · 13 de abril de 2026',
+    platforms:'No publicadas en el artículo 3111. Referencia etiquetada de la review hermana 3109 (5500X3D, mismos 14 juegos): Ryzen 9000/7000 en Gigabyte X670E Aorus Master BIOS F41, 32 GB DDR5-6000 CL30-38-38-96; Ryzen 5000 en MSI MPG X570S Carbon MAX WiFi BIOS 7D52v1D1, 32 GB DDR4-3600 CL14-15-15-35',
+    gpuVariants:'RTX 5090; variante no publicada en 3111 (3109: Asus ROG Astral RTX 5090 OC Edition)',
+    drivers:'No publicado en 3111 (3109: GeForce Game Ready 595.79 WHQL)',
+    metric:'FPS medios y 1% low a 1080p, dos presets por juego; definición del 1% low y pasadas no publicadas'},
+  resolutions:['1080p'],graphics:['RTX 5090'],base:5,selected:1,
+  processors:['ryzen-9850x3d','ryzen-9800x3d','ryzen-7800x3d','amd-ryzen-5-7600x3d','amd-ryzen-5-7500x3d','ryzen-5800x3d','ryzen-5700x3d','amd-ryzen-5-5600x3d','amd-ryzen-5-5500x3d']
+};
+for(const entry of [
+  {name:"Arc Raiders",scene:"Gameplay, zona no nombrada",quality:["Medio", "Epic · TAAU · RT estático"],rows:[[[313, 210], [305, 196], [257, 159], [217, 128], [201, 130], [203, 131], [192, 125], [185, 121], [171, 120]], [[266, 165], [262, 161], [242, 151], [203, 118], [183, 110], [196, 119], [185, 111], [174, 107], [154, 98]]]},
+  {name:"Assetto Corsa Competizione",scene:"Gameplay, circuito no nombrado",quality:["Medio", "Epic"],rows:[[[353, 288], [331, 265], [292, 233], [270, 216], [260, 208], [226, 182], [214, 172], [223, 176], [205, 163]], [[289, 235], [269, 216], [228, 187], [212, 177], [204, 171], [179, 149], [170, 141], [174, 144], [159, 129]]]},
+  {name:"Baldur's Gate 3",scene:"Gameplay DX11, zona no nombrada",quality:["Medio", "Ultra"],rows:[[[270, 164], [262, 159], [218, 141], [178, 121], [172, 117], [175, 105], [165, 100], [152, 94], [137, 84]], [[228, 155], [226, 153], [184, 131], [162, 115], [156, 111], [146, 97], [140, 92], [142, 86], [134, 78]]]},
+  {name:"Battlefield 6",scene:"Gameplay, zona no nombrada",quality:["Medio", "Overkill"],rows:[[[219, 155], [214, 151], [200, 122], [184, 104], [165, 106], [163, 105], [154, 99], [147, 92], [145, 91]], [[221, 141], [212, 137], [198, 120], [181, 103], [161, 103], [158, 102], [151, 98], [147, 92], [144, 91]]]},
+  {name:"Borderlands 4",scene:"Gameplay, zona no nombrada",quality:["Medio", "Badass"],rows:[[[170, 139], [167, 137], [160, 125], [158, 122], [154, 114], [146, 111], [142, 105], [145, 107], [137, 101]], [[105, 85], [104, 82], [102, 82], [102, 82], [100, 77], [98, 73], [98, 73], [98, 73], [96, 71]]]},
+  {name:"Counter-Strike 2",scene:"Repetición profesional (Pro Replay)",quality:["Medio", "Muy alta"],rows:[[[583, 338], [551, 321], [501, 291], [470, 273], [450, 264], [388, 226], [371, 219], [368, 218], [362, 211]], [[467, 321], [455, 313], [432, 276], [436, 252], [420, 244], [387, 223], [368, 212], [352, 206], [348, 201]]]},
+  {name:"Cyberpunk 2077: Phantom Liberty",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ray Tracing Ultra"],rows:[[[253, 172], [242, 164], [219, 156], [199, 147], [192, 141], [179, 133], [170, 126], [148, 112], [144, 102]], [[134, 103], [133, 103], [129, 99], [128, 96], [123, 92], [118, 95], [112, 90], [97, 73], [96, 70]]]},
+  {name:"Horizon Zero Dawn Remastered",scene:"Benchmark integrado",quality:["Medio", "Muy alta"],rows:[[[279, 186], [273, 180], [241, 161], [215, 139], [209, 134], [195, 128], [185, 121], [177, 113], [166, 105]], [[245, 152], [233, 142], [210, 133], [182, 108], [175, 104], [167, 110], [161, 105], [145, 86], [134, 78]]]},
+  {name:"Mafia: The Old Country",scene:"Gameplay, zona no nombrada",quality:["Medio", "Epic"],rows:[[[146, 103], [144, 100], [140, 97], [131, 92], [127, 89], [108, 77], [102, 73], [99, 68], [93, 62]], [[104, 81], [104, 81], [101, 78], [102, 78], [101, 76], [92, 62], [88, 59], [85, 58], [79, 55]]]},
+  {name:"Marvel Rivals",scene:"Benchmark integrado",quality:["Medio", "Ultra"],rows:[[[265, 210], [249, 197], [239, 173], [204, 155], [197, 149], [178, 131], [168, 127], [159, 125], [147, 117]], [[160, 127], [160, 126], [155, 118], [148, 115], [143, 111], [130, 97], [123, 93], [120, 91], [106, 84]]]},
+  {name:"Rainbow Six Siege X",scene:"Benchmark integrado",quality:["Medio", "Ultra+"],rows:[[[646, 574], [617, 546], [548, 484], [521, 446], [501, 431], [401, 347], [393, 341], [390, 338], [361, 310]], [[545, 426], [540, 424], [500, 392], [495, 366], [476, 353], [383, 317], [370, 301], [367, 284], [331, 250]]]},
+  {name:"Spider-Man 2",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ultimate Ray Tracing"],rows:[[[249, 216], [245, 214], [229, 182], [222, 166], [215, 161], [183, 138], [175, 132], [174, 132], [156, 119]], [[119, 95], [104, 86], [94, 79], [87, 72], [84, 69], [72, 57], [70, 56], [70, 56], [66, 55]]]},
+  {name:"The Last of Us Part II Remastered",scene:"Gameplay, zona no nombrada",quality:["Medio", "Muy alta"],rows:[[[209, 186], [198, 174], [181, 161], [181, 152], [177, 146], [172, 147], [165, 135], [159, 127], [151, 117]], [[204, 180], [192, 165], [174, 151], [173, 147], [171, 141], [162, 139], [160, 131], [157, 127], [148, 115]]]},
+  {name:"Warhammer 40,000: Space Marine 2",scene:"Gameplay, batalla de horda según el texto",quality:["Medio", "Ultra"],rows:[[[152, 134], [145, 124], [133, 113], [116, 99], [112, 96], [106, 93], [101, 88], [95, 84], [89, 77]], [[148, 125], [137, 114], [128, 110], [114, 94], [110, 91], [101, 89], [96, 85], [94, 80], [87, 72]]]}
+]){
+  const test={...x3dTest,quality:entry.quality,rows:entry.rows,
+    doc:{...x3dTest.doc,scene:entry.scene}};
+  const game=cpuCatalog.find(g=>g.name===entry.name);
+  if(game)game.tests.push(test);else cpuCatalog.push({name:entry.name,tests:[test]});
+}
+
 export function cpuComparison(game,quality,resolution,gpu,base,selected,series=0){
   const valid=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length;
   if(!valid(game,cpuCatalog)||!valid(series,cpuCatalog[game].tests))return null;
