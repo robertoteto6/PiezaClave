@@ -619,7 +619,7 @@
                       <select id="real-board-memory"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
                     </label>
                     <label hidden id="real-board-form-filter">Formato de la placa
-                      <select id="real-board-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option><option value="case">Los que admite mi caja</option></select>
+                      <select id="real-board-form"><option value="">Cualquier formato</option><option value="E-ATX">E-ATX</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option><option value="case">Los que admite mi caja</option></select>
                     </label>
                     <div hidden id="real-board-build-action"><button type="button" class="button muted" id="real-board-build-fit" aria-describedby="real-board-filter-note">Usar procesador, RAM y caja de mi PC</button></div>
                     <p hidden id="real-board-filter-note" class="subtle">Tener el mismo socket no basta: comprueba también el chipset y la versión de BIOS para tu procesador.</p>
@@ -650,11 +650,11 @@
                     </div>
                     <p id="real-cooler-height-note" class="subtle" hidden>La altura es la del montaje de serie. Si tienes que subir un ventilador para dejar sitio a la RAM, la refrigeración ocupará más.</p>
                     <label id="real-radiator-size-filter" hidden>Tamaño nominal del radiador
-                      <select id="real-radiator-size" aria-describedby="real-radiator-size-note"><option value="">Cualquier tamaño</option><option value="240">240 mm</option><option value="280">280 mm</option><option value="360">360 mm</option></select>
+                      <select id="real-radiator-size" aria-describedby="real-radiator-size-note"><option value="">Cualquier tamaño</option><option value="120">120 mm</option><option value="240">240 mm</option><option value="280">280 mm</option><option value="360">360 mm</option><option value="420">420 mm</option></select>
                     </label>
                     <p id="real-radiator-size-note" class="subtle" hidden>El tamaño nominal no es la longitud real. Comprueba el espacio de montaje y el grosor con ventiladores.</p>
                     <label for="real-case-board" id="real-case-board-filter" hidden>Formato de placa que admite la caja
-                      <select id="real-case-board"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option></select>
+                      <select id="real-case-board"><option value="">Cualquier formato</option><option value="E-ATX">E-ATX</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option></select>
                     </label>
                     <label for="real-case-gpu" id="real-case-gpu-filter" hidden>Espacio mínimo para la gráfica (mm)
                       <input id="real-case-gpu" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 320" aria-describedby="real-case-filter-note">
