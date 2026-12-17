@@ -100,7 +100,10 @@ export function normalizeCatalogProduct(raw, offers = []) {
     .filter(Boolean).map(String);
   const product = {
     id: raw.id, category: raw.type,
-    brand: raw.brand ?? null, model: raw.model ?? null,
+    // `name` = nombre comercial; `model` (abajo) = estado del
+    // modelo 3D. Antes ambos compartían la clave `model` y el
+    // nombre se perdía al normalizar.
+    brand: raw.brand ?? null, name: raw.model ?? null,
     sku: raw.reference ?? null,
     ean: raw.ean != null && isValidGtin(raw.ean) ? raw.ean : null,
     format: spec.form ?? spec.storage ?? spec.memory ?? null,
@@ -242,7 +245,8 @@ export function exportDimensionalSpecs(products = [], { generatedAt = null,
   const byId = {}, bySku = {}, byEan = {};
   for (const p of products) {
     const entry = {
-      id: p.id, category: p.category, brand: p.brand, model: p.model,
+      id: p.id, category: p.category, brand: p.brand,
+      model: p.name ?? (typeof p.model === 'string' ? p.model : null),
       sku: p.sku, ean: p.ean, format: p.format,
       dimensionsMm: Object.fromEntries(AXES.map(a => [a, {
         value: p.dimensions?.[a]?.valueMm ?? null,
