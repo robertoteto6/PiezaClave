@@ -1217,7 +1217,7 @@ export function createGamingView({
       choices(select,labels,previous<0?Math.min(initial,labels.length-1):previous);
       select.disabled=labels.length===1;
     }
-    const names=test.processors.map(cpuName);
+    const names=test.processors.map((id,i)=>test.processorLabels?.[i]??cpuName(id));
     choices(cpuBase,names,test.base);
     choices(cpuSelected,names,test.selected);
     previousBase=test.base;
@@ -1290,7 +1290,7 @@ export function createGamingView({
       node('span',lowLabel,'game-legend-item game-legend-low')
     );
     if(currentScore){
-      legend.append(node('span','Tu CPU: '+cpuName(currentScore.id)+' · '+cpuNumber.format(currentScore.average)+' / '+cpuNumber.format(currentScore.low)+' FPS','game-legend-item game-legend-current'));
+      legend.append(node('span','Tu CPU: '+(currentScore.label??cpuName(currentScore.id))+' · '+cpuNumber.format(currentScore.average)+' / '+cpuNumber.format(currentScore.low)+' FPS','game-legend-item game-legend-current'));
     }else if(chosenCpu&&realById.has(chosenCpu)){
       legend.append(node('span','Tu CPU actual no figura en esta comparativa','game-legend-item game-legend-absent'));
     }
@@ -1336,10 +1336,10 @@ export function createGamingView({
       btn.type='button';
       btn.dataset.cpu=score.id;
       btn.setAttribute('aria-pressed',String(isSelected));
-      btn.setAttribute('aria-label','Elegir '+cpuName(score.id)+': '+cpuNumber.format(score.average)+' FPS medios, '+lowLabel+' '+cpuNumber.format(score.low)+' FPS'+(isCurrent?', tu CPU actual':'')+(isSelected?', montaje':'')+(isBase?', referencia':''));
+      btn.setAttribute('aria-label','Elegir '+(score.label??cpuName(score.id))+': '+cpuNumber.format(score.average)+' FPS medios, '+lowLabel+' '+cpuNumber.format(score.low)+' FPS'+(isCurrent?', tu CPU actual':'')+(isSelected?', montaje':'')+(isBase?', referencia':''));
 
       const nameCol=node('span','','game-bar-name');
-      nameCol.append(node('span',cpuName(score.id),'game-bar-model'));
+      nameCol.append(node('span',(score.label??cpuName(score.id)),'game-bar-model'));
       const badges=node('span','','game-bar-badges');
       if(score.socket)badges.append(node('span',score.socket,'game-badge game-badge-socket'));
       if(isSelected)badges.append(node('span','Montaje','game-badge game-badge-pick'));
@@ -1360,7 +1360,7 @@ export function createGamingView({
       if(!isBase&&from?.average>0){
         const relPct=100*(score.average-from.average)/from.average;
         const deltaEl=node('span',signedPct(relPct),'game-bar-delta '+(relPct>0.5?'is-up':relPct<-0.5?'is-down':'is-flat'));
-        deltaEl.title='Frente a '+cpuName(from.id);
+        deltaEl.title='Frente a '+(from.label??cpuName(from.id));
         values.append(deltaEl);
       }
 
@@ -1376,7 +1376,7 @@ export function createGamingView({
   function cpuScaling(game,test,matrix,from,to){
     const {cpuCsv,cpuScalingSummary}=getCpuGamingMod();
     const panel=node('div','','cpu-scaling');
-    const reference=cpuName(from.id), selected=cpuName(to.id), lowLabel=test.lowLabel??'1% low';
+    const reference=(from.label??cpuName(from.id)), selected=(to.label??cpuName(to.id)), lowLabel=test.lowLabel??'1% low';
     panel.append(node('h3','Efecto del cambio de CPU'),
       node('p',selected+' frente a '+reference+' · '+cpuQuality.value));
     const takeaway=cpuScalingSummary(matrix,cpuGpu.selectedIndex,cpuResolution.selectedIndex,reference,selected,lowLabel);
@@ -1450,10 +1450,10 @@ export function createGamingView({
     }
     const answer=$('#game-answer');
     answer.dataset.reached='true';
-    answer.replaceChildren(node('h3',cpuName(to.id)+' · '+cpuGpu.value),stats,
+    answer.replaceChildren(node('h3',(to.label??cpuName(to.id))+' · '+cpuGpu.value),stats,
       node('p',game.name+' · '+cpuResolution.value+' · '+cpuQuality.value),
       node('strong',from===to?'Elige otro procesador para comparar.':
-        'Frente a '+cpuName(from.id)+' · '+delta(current.averagePct)+' % en FPS medios'));
+        'Frente a '+(from.label??cpuName(from.id))+' · '+delta(current.averagePct)+' % en FPS medios'));
 
     const chosen=getChosen();
     const results=$('#game-results-list');
@@ -1463,7 +1463,7 @@ export function createGamingView({
     for(const title of ['Procesador','Media',lowLabel]){const cell=node('th',title);cell.scope='col';head.append(cell);}
     const body=table.createTBody();
     for(const score of scores){
-      const row=body.insertRow(), title=node('th',cpuName(score.id));
+      const row=body.insertRow(), title=node('th',(score.label??cpuName(score.id)));
       title.scope='row';
       const tags=[];
       if(score===to){row.className='cpu-chosen';tags.push('Montaje');}
@@ -1503,11 +1503,11 @@ export function createGamingView({
     const activeCpuBuild=gamingBuild;
     const activeCpuChanged=new Set(activeCpuBuild?Object.keys(categories).filter(type=>activeCpuBuild[type]!==chosen[type]):[]);
     lastSummaryPayload={
-      title:cpuName(to.id)+' frente a '+cpuName(from.id)+' en '+game.name,
+      title:(to.label??cpuName(to.id))+' frente a '+(from.label??cpuName(from.id))+' en '+game.name,
       headline:cpuGpu.value+' · '+cpuResolution.value+' · '+cpuQuality.value,
       metrics:[
-        cpuName(to.id)+': '+cpuNumber.format(to.average)+' FPS medios · '+lowLabel+': '+cpuNumber.format(to.low)+' FPS'+(cpuStab?' · '+cpuStab.label:''),
-        'Diferencia frente a '+cpuName(from.id)+': '+delta(averageDelta)+' FPS ('+delta(current.averagePct)+' %) en media · '+delta(lowDelta)+' FPS ('+delta(current.lowPct)+' %) en '+lowLabel
+        (to.label??cpuName(to.id))+': '+cpuNumber.format(to.average)+' FPS medios · '+lowLabel+': '+cpuNumber.format(to.low)+' FPS'+(cpuStab?' · '+cpuStab.label:''),
+        'Diferencia frente a '+(from.label??cpuName(from.id))+': '+delta(averageDelta)+' FPS ('+delta(current.averagePct)+' %) en media · '+delta(lowDelta)+' FPS ('+delta(current.lowPct)+' %) en '+lowLabel
       ],
       source:test.credit,
       url:test.source,

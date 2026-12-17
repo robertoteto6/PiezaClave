@@ -64,8 +64,8 @@ test('cada comparativa conserva sus ejes, fuente, plataforma y mediciones',()=>{
       assert.equal(cards.size,1);
     }
   }
-  assert.equal(total,1116);
-  assert.equal(ids.size,41);
+  assert.equal(total,1340);
+  assert.equal(ids.size,45);
 });
 
 test('la prueba de Intel conserva la resolución y las opciones de la fuente',()=>{
@@ -114,4 +114,17 @@ test('cpuScalingSummary resume la diferencia medida en la casilla activa y el te
   const drop=cpuComparison(0,0,0,0,0,3);
   assert.equal(cpuScalingSummary(drop.matrix,0,0,'Ryzen 7 9800X3D','Ryzen 5 5600').tier,'drop');
   assert.equal(cpuScalingSummary(null,0,0,'A','B'),null);
+});
+
+test('la campaña de CPU económicas distingue el 12400F con DDR4 y con DDR5',()=>{
+  const game=cpuCatalog.find(g=>g.name==='Rainbow Six Siege X');
+  const s=game.tests.findIndex(t=>t.source.includes('/3079-'));
+  assert.ok(s>=0);
+  const t=game.tests[s];
+  assert.equal(t.processors.filter(id=>id==='intel-core-i5-12400f').length,2);
+  assert.equal(new Set(t.processorLabels.filter(Boolean)).size,2);
+  const result=cpuComparison(cpuCatalog.indexOf(game),0,0,0,6,3,s);
+  assert.equal(result.from.label,'Core i5-12400F · DDR4');
+  assert.equal(result.averageDelta,73);
+  assert.equal(result.scores[5].label,'Core i5-12400F · DDR5');
 });
