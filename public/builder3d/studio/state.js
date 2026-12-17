@@ -320,3 +320,39 @@ export function deleteAestheticPreset(storage, id) {
     return true;
   } catch { return false; }
 }
+
+// NS026 fase 5 · Comparación A/B pura, compartida por escritorio y
+// móvil (antes la lógica vivía solo dentro de studio.js y el móvil
+// delegaba en escritorio). Guardar/restaurar ya existía (saveLocal/
+// loadLocal, biblioteca con nombre, export/import JSON); esto añade
+// el A/B mínimo sin segundo almacén: A es una foto de la selección.
+export function compareSelections(a, b, catalog) {
+  const rows = [];
+  for (const category of STUDIO_CATEGORIES) {
+    const aId = a?.[category.id] ?? '-';
+    const bId = b?.[category.id] ?? '-';
+    if (aId === bId) continue;
+    rows.push({ type: category.id, label: category.label,
+      aId, bId,
+      aModel: catalog?.getPart(aId)?.model ?? 'Sin elegir',
+      bModel: catalog?.getPart(bId)?.model ?? 'Sin elegir' });
+  }
+  return { rows, diffs: rows.length, identical: rows.length === 0 };
+}
+export function createABCompare(catalog) {
+  let buildA = null;
+  return {
+    saveA(selection) {
+      buildA = normalizeSelection(selection, catalog);
+      return { ...buildA };
+    },
+    clearA() { buildA = null; },
+    hasA: () => buildA !== null,
+    getA: () => buildA ? { ...buildA } : null,
+    compare(selection) {
+      if (!buildA) return null;
+      return compareSelections(buildA,
+        normalizeSelection(selection, catalog), catalog);
+    },
+  };
+}

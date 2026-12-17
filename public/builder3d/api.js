@@ -42,3 +42,15 @@ export { createStudioState, clearancesFor, decodeBuild, encodeBuild,
 export { assessCandidate, searchParts } from './studio/catalog.js';
 export { createFramePolicy, createAssetCache, dprForBudget,
   frameWindowStats } from './studio/frame-policy.js';
+
+// NS026: contrato comercial puro (sin precios inventados), inspección
+// (cableado/airflow ilustrativo/registro provisional), A/B compartido
+// y estadística de benchmark (presentados != renders != RAF).
+export { validateOffer, normalizeOffers, attachOffers, buildTotal,
+  replacementDelta, quickStartsByBudget, formatEUR,
+  COMMERCE_CONTRACT_VERSION } from './studio/commerce.js';
+export { cableGuide, airflowGuide, mechanicalProvisionalSummary,
+  AIRFLOW_DISCLAIMER } from './studio/inspection.js';
+export { compareSelections, createABCompare } from './studio/state.js';
+export { frameIntervalStats, summarizeRun, validateBenchmarkRun,
+  BENCHMARK_SCHEMA } from './studio/benchmark-stats.js';

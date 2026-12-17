@@ -18,8 +18,9 @@ import { createViewer } from '../viewer.js';
 import { selectionToModel } from '../adapter.js';
 import {
   createStudioState, clearancesFor, decodeBuild, saveLocal, loadLocal,
-  exportBuildJson,
+  exportBuildJson, createABCompare,
 } from './state.js';
+import { cableGuide, airflowGuide } from './inspection.js';
 import { experimentalCatalog, assessCandidate, searchParts } from './catalog.js';
 import { createFramePolicy, dprForBudget } from './frame-policy.js';
 
@@ -136,6 +137,7 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
   const chosen = k => catalog.getPart(store.get().selection[k]);
   const label = k => ({ fans: 'Fans', cooler: 'Refrig.' })[k] || category(k).short;
   let current = 'gpu', mode = 'parts', level = 0, isolated = false, onlyFit = false, viewer = null, timer;
+  const ab = createABCompare(catalog); // NS026: A/B móvil, mismo almacén
   const framePolicy = createFramePolicy({ manual: store.get().prefs.quality !== 'auto' });
 
   const note = msg => {
@@ -255,7 +257,17 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
       return;
     }
     if (mode === 'more') {
-      el('p', 'Biblioteca, plantillas, fotografía, comparación A/B y cableado avanzado viven hoy en el escritorio NS023. Tu selección se guarda al cambiar.', list, 'b3dm-note');
+      // NS026: comparación A/B en móvil (pura, state.js); biblioteca,
+      // plantillas, fotografía y cableado avanzado siguen en escritorio.
+      el('h2', 'Comparar A / B', list);
+      action(ab.hasA() ? 'Actualizar montaje A' : 'Guardar montaje actual como A',
+        () => { ab.saveA(store.get().selection); render(); note('Montaje A guardado'); });
+      const cmp = ab.compare(store.get().selection);
+      if (!cmp) el('p', 'Guarda el montaje actual como A, cambia piezas y compara aquí.', list, 'b3dm-note');
+      else if (cmp.identical) el('p', 'Sin diferencias: el montaje actual coincide con A.', list, 'b3dm-note');
+      else for (const row of cmp.rows)
+        el('div', row.label + ' · A: ' + row.aModel + ' · B: ' + row.bModel, list, 'b3dm-row');
+      el('p', 'Biblioteca, plantillas, fotografía y cableado avanzado viven hoy en el escritorio NS023. Tu selección se guarda al cambiar.', list, 'b3dm-note');
       action('Abrir escritorio completo', toDesktop);
       action('Exportar montaje JSON', () => {
         const blob = new Blob([exportBuildJson('Mi PC', store.get())], { type: 'application/json' });
@@ -295,6 +307,21 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
         el('div', label(row.type) + ' · ' + (row.marginMm == null ? 'Sin medida lineal'
           : row.marginMm + ' mm libres (' + row.sizeMm + ' de ' + row.limitMm + ' mm)'), list, 'b3dm-row');
       el('p', 'Medidas de ejemplo. Comprueba los planos del fabricante antes de comprar.', list, 'b3dm-note');
+      // NS026: guía de conexiones y airflow ilustrativo desde las
+      // rutas/ventiladores reales del motor (inspection.js puro).
+      const guide = cableGuide(viewer?.getWiring?.());
+      el('h2', 'Conexiones', list);
+      if (!guide.rows.length && !guide.omitted.length)
+        el('p', 'Sin cables que inspeccionar todavía.', list, 'b3dm-note');
+      for (const row of guide.rows)
+        el('div', row.label + ' · ' + row.routeText, list, 'b3dm-row');
+      for (const row of guide.omitted)
+        el('div', row.label + ' · no mostrado: ' + row.cause, list, 'b3dm-row');
+      const flow = airflowGuide(viewer?.getFans?.() ?? []);
+      el('h2', 'Flujo de aire (ilustrativo)', list);
+      el('p', flow.balanceText + '. ' + flow.disclaimer, list, 'b3dm-note');
+      for (const row of flow.rows.slice(0, 12))
+        el('div', row.label + ': ' + row.text, list, 'b3dm-row');
     } else {
       toggle('Luz RGB', 'rgb', v => viewer?.setRgb(v));
       toggle('Órbita', 'autoRotate', v => viewer?.setAutoRotate(v));
