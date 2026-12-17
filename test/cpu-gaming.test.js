@@ -64,8 +64,8 @@ test('cada comparativa conserva sus ejes, fuente, plataforma y mediciones',()=>{
       assert.equal(cards.size,1);
     }
   }
-  assert.equal(total,864);
-  assert.equal(ids.size,35);
+  assert.equal(total,1116);
+  assert.equal(ids.size,41);
 });
 
 test('la prueba de Intel conserva la resolución y las opciones de la fuente',()=>{
