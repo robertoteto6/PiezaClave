@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partEditorialLinks, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partEditorialLinks, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -40,7 +40,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -49,7 +49,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
   const outDir = pathToFileURL(dir + '/');
   const pages = await generateStatic({outDir, today: '2026-12-12', version: '3.11'});
-  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
   // Listado completo por marca más los destacados editoriales, que se repiten
@@ -60,9 +60,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 16, '8 categorías, guías, comparativas, tres iconos y og:image del build, sitemap y redirecciones');
+  assert.equal(entries.length, 17, '8 categorías, guías, comparativas, privacidad, tres iconos y og:image del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {
@@ -1238,4 +1238,28 @@ test('la ficha con foto solo de tienda preconecta con el host de la tienda', () 
   ], now});
   assert.ok(mediamarkt.includes('<link rel="preconnect" href="https://assets.mmsrg.com">'), 'preconnect al primer host de tienda');
   assert.ok(mediamarkt.includes('<link rel="dns-prefetch" href="https://pcbox.vteximg.com.br">'), 'dns-prefetch al segundo host');
+});
+
+
+test('la política de privacidad existe, enlaza desde el pie y está registrada en todas partes', async () => {
+  const html = privacyPage('3.41');
+  assert.ok(html.includes('<h1>Política de privacidad</h1>'), 'h1');
+  assert.ok(html.includes('<link rel="canonical" href="https://piezaclavepc.es/privacidad/">'), 'canonical');
+  const description = html.match(/name="description" content="(.*?)"/)[1];
+  assert.ok(description.length <= 155, 'descripción ≤155: ' + description.length);
+  for (const texto of ['Roberto Muñoz Plaza', 'robertomunozpl10@gmail.com', 'Google Analytics 4', 'Consent Mode', 'Google AdSense', 'TCF de IAB Europe', 'Amazon', 'TradeDoubler', 'Propelbon', 'Agencia Española de Protección de Datos', 'almacenamiento local']) {
+    assert.ok(html.includes(texto), 'contenido: ' + texto);
+  }
+  assert.ok(html.includes('href="/privacidad/">Política de privacidad</a>'), 'enlace en el pie estático');
+  const index = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.ok(index.includes('href="/privacidad/">Política de privacidad</a>'), 'enlace en el pie de portada');
+  const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
+  assert.match(server, /\|privacidad\)/, 'server.mjs reconoce /privacidad/');
+  const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
+  assert.ok(gitignore.includes('public/privacidad/'), '.gitignore cubre lo generado');
+  const xml = sitemapXml(realProducts, '2026-12-17');
+  assert.ok(xml.includes(`<loc>https://piezaclavepc.es/privacidad/</loc><lastmod>${privacyUpdatedOn}</lastmod>`), 'en el sitemap con su lastmod');
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  assert.ok(parsed.some((item) => item['@type'] === 'WebPage'), 'WebPage en JSON-LD');
+  assert.ok(parsed.some((item) => item['@type'] === 'BreadcrumbList'), 'BreadcrumbList en JSON-LD');
 });

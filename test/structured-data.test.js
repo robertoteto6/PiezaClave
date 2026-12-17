@@ -236,6 +236,6 @@ test('sitemap: lastmod de guías = revisión editorial y de fichas = revisión d
   }
   assert.equal(lastmodOf(partPath(realProducts[0])), realCheckedOn, 'ficha = catálogo');
   assert.equal(xml.match(/<loc>/g).length,
-    1 + categoryPages.length + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length,
-    'número de URLs: home, categorías, guías, comparativas y fichas');
+    1 + categoryPages.length + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length,
+    'número de URLs: home, categorías, guías, comparativas, privacidad y fichas');
 });
