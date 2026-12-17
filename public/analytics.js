@@ -1,10 +1,13 @@
 // Consentimiento (Consent Mode v2) y eventos mínimos para GTM.
 //
 // El script de <head> fija los defaults de consentimiento antes de que cargue
-// GTM (denegado salvo elección guardada); este módulo muestra el banner,
-// actualiza el consentimiento al elegir y publica los eventos del embudo en
-// dataLayer. GA4 vive en GTM y AdSense carga directo tras estos defaults;
-// ambos respetan el consentimiento granular: ver docs/GTM.md.
+// GTM: denegados en EEE/Reino Unido/Suiza (ahí manda la CMP certificada de
+// Google, Privacidad y mensajería) y según la elección guardada en el resto.
+// Este módulo muestra el banner propio solo cuando la CMP de Google no
+// aplica, para no enseñar dos avisos; si la CMP aplica, ella actualiza los
+// cuatro ámbitos (publicidad y medición) y el botón del pie abre su flujo de
+// revocación. GA4 vive en GTM y AdSense carga directo tras estos defaults:
+// ver docs/GTM.md.
 //
 // Privacidad por diseño: solo salen parámetros de una lista cerrada, con
 // valores acotados. Nunca se envían importes personales, texto de búsqueda,
@@ -81,6 +84,33 @@ export function consentUpdateForPreferences(prefs) {
   };
 }
 
+// Coordinación con la CMP certificada de Google (Privacidad y mensajería).
+// La CMP solo aplica a visitas del EEE, Reino Unido y Suiza; se detecta con
+// su API oficial: callbackQueue con CONSENT_API_READY y el gdprApplies de la
+// API TCF (__tcfapi). Sin mensaje publicado o fuera de esas regiones, el
+// banner propio sigue siendo el único aviso, como hasta ahora.
+export function googleCmpApplies(tcData, success) {
+  return success === true && tcData?.gdprApplies === true;
+}
+
+// Valores de Consent Mode que devuelve googlefc.getGoogleConsentModeValues()
+// (enum oficial: 0 desconocido, 1 concedido, 2 denegado, 3 no aplica,
+// 4 no configurado). Solo el 1 cuenta como concedido.
+export function consentChoiceFromCmpValues(values) {
+  const analytics = values?.analyticsStoragePurposeConsentStatus === 1;
+  const ads = values?.adStoragePurposeConsentStatus === 1
+    && values?.adUserDataPurposeConsentStatus === 1
+    && values?.adPersonalizationPurposeConsentStatus === 1;
+  return {
+    choice: analytics && ads ? 'accepted' : (!analytics && !ads ? 'rejected' : 'custom'),
+    consent_analytics: analytics,
+    consent_ads: ads,
+  };
+}
+
+let googleCmpActive = false;
+let googleCmpChoiceTracked = false;
+
 function readStoredConsent() {
   try {
     const raw = localStorage.getItem(consentStorageKey);
@@ -90,6 +120,10 @@ function readStoredConsent() {
 }
 
 export function applyConsentPreferences(prefs) {
+  // Con la CMP de Google activa, los ámbitos los manda ella: una elección del
+  // banner propio no debe pisar sus señales ni conceder publicidad sin la
+  // cadena TCF que exige AdSense en el EEE.
+  if (googleCmpActive) return false;
   const normalized = normalizeConsentPrefs(prefs) ?? {analytics: false, ads: false};
   try { localStorage.setItem(consentStorageKey, JSON.stringify(normalized)); } catch { /* solo esta sesión */ }
   try {
@@ -131,6 +165,14 @@ export function initConsentBanner() {
   });
   document.querySelectorAll('[data-consent-reopen]').forEach((button) => {
     button.addEventListener('click', () => {
+      // Con la CMP activa, cambiar la elección es su flujo de revocación
+      // oficial; el banner propio solo reabre fuera de su ámbito.
+      if (googleCmpActive && typeof window.googlefc?.showRevocationMessage === 'function') {
+        try {
+          window.googlefc.callbackQueue.push(window.googlefc.showRevocationMessage);
+          return;
+        } catch { /* cae al banner propio */ }
+      }
       lastConsentTrigger = button;
       prefillConsentConfig();
       banner.hidden = false;
@@ -162,11 +204,63 @@ export function initConsentBanner() {
     lastConsentTrigger = null;
   });
   prefillConsentConfig();
-  if (!readStoredConsent()) {
+  // Sin doble banner: el aviso propio espera a saber si la CMP de Google
+  // aplica a esta visita. Si aplica, no se muestra nunca; si no aplica o la
+  // CMP no responde en 1,5 s (mensaje sin publicar, bloqueador, fuera del
+  // EEE), se muestra como hasta ahora y se reaplica la elección guardada,
+  // porque los defaults regionales del <head> parten denegados en el EEE.
+  let cmpDetermined = false;
+  let ownBannerShown = false;
+  const showOwnBannerIfNeeded = () => {
+    if (googleCmpActive || ownBannerShown) return;
+    const stored = readStoredConsent();
+    if (stored) {
+      try {
+        window.gtag?.('consent', 'update', consentUpdateForPreferences(stored));
+      } catch { /* los defaults ya protegen */ }
+      return;
+    }
+    ownBannerShown = true;
     banner.hidden = false;
     // Denominador del consent rate: avisos mostrados, no solo elecciones.
     trackEvent('consent_banner_shown', {source: 'banner'});
-  }
+  };
+  const fallbackTimer = setTimeout(() => {
+    if (!cmpDetermined) showOwnBannerIfNeeded();
+  }, 1500);
+  try {
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push({
+      CONSENT_API_READY: () => {
+        if (typeof window.__tcfapi !== 'function') return;
+        window.__tcfapi('addEventListener', 0, (tcData, success) => {
+          if (googleCmpApplies(tcData, success)) {
+            googleCmpActive = true;
+            cmpDetermined = true;
+            clearTimeout(fallbackTimer);
+            banner.hidden = true;
+            // Elección hecha en la CMP: mismo evento que el banner propio
+            // para no romper el consent_rate. Solo en la acción del usuario,
+            // no al cargar con una elección anterior.
+            if (tcData.eventStatus === 'useractioncomplete' && !googleCmpChoiceTracked) {
+              googleCmpChoiceTracked = true;
+              try {
+                trackEvent('consent_choice', {
+                  ...consentChoiceFromCmpValues(window.googlefc.getGoogleConsentModeValues?.()),
+                  source: 'google_cmp',
+                });
+              } catch { /* la medición no debe romper el consentimiento */ }
+            }
+          } else if (success) {
+            cmpDetermined = true;
+            clearTimeout(fallbackTimer);
+            showOwnBannerIfNeeded();
+          }
+        });
+      },
+    });
+  } catch { /* sin API de Google manda el temporizador de reserva */ }
 }
 
 // Clics en enlaces marcados con data-analytics-event (p. ej. Amazon): los

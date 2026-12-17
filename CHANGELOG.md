@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.42 - 17 de diciembre de 2026
+
+- Coordinación con la CMP certificada de Google (Privacidad y mensajería) sin doble banner: defaults de Consent Mode denegados por región en EEE, Reino Unido y Suiza, banner propio suprimido donde la CMP aplica, reapertura desde el pie vía revocación de Google y evento `consent_choice` también para elecciones hechas en la CMP. Preparado para activarse al publicar el mensaje GDPR en AdSense (ver `docs/GTM.md`); sin mensaje publicado, el aviso propio sigue como hasta ahora.
+- Actualización de versión de recursos (`?v=3.42`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.41 - 17 de diciembre de 2026
 
 - Generador de FPS ampliado a tres modos conectados: «Gráficas por FPS», nuevo modo «Rendimiento de una GPU» (todas las mediciones reales de una gráfica sin promediar campañas, comparación frente a otra GPU en pruebas comunes, filtros por objetivo `≥ / <` y navegación cruzada) y «Comparar procesadores».

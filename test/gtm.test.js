@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {applyConsentPreferences, consentUpdateFor, consentUpdateForPreferences, nextScrollThreshold, normalizeConsentPrefs, sanitizeAnalyticsParams, trackEvent, vitalRating} from '../public/analytics.js';
+import {applyConsentPreferences, consentChoiceFromCmpValues, consentUpdateFor, consentUpdateForPreferences, googleCmpApplies, nextScrollThreshold, normalizeConsentPrefs, sanitizeAnalyticsParams, trackEvent, vitalRating} from '../public/analytics.js';
 import {budgetGuides, categoryPage, guidePage, partPage} from '../scripts/generate-static.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
@@ -40,6 +40,32 @@ test('preferencias granulares: medición y publicidad van por separado', () => {
   assert.equal(applyConsentPreferences({analytics: true, ads: false}), true);
   assert.deepEqual(sanitizeAnalyticsParams({consent_analytics: true, consent_ads: false, choice: 'custom'}),
     {consent_analytics: true, consent_ads: false, choice: 'custom'});
+});
+
+test('coordinación con la CMP de Google: sin doble banner y elección mapeada', async () => {
+  // Solo aplica si la API TCF responde y gdprApplies es true.
+  assert.equal(googleCmpApplies({gdprApplies: true}, true), true);
+  assert.equal(googleCmpApplies({gdprApplies: false}, true), false);
+  assert.equal(googleCmpApplies({gdprApplies: true}, false), false);
+  assert.equal(googleCmpApplies(null, true), false);
+  // Enum oficial de getGoogleConsentModeValues: solo 1 es concedido.
+  const granted = {adStoragePurposeConsentStatus: 1, adUserDataPurposeConsentStatus: 1,
+    adPersonalizationPurposeConsentStatus: 1, analyticsStoragePurposeConsentStatus: 1};
+  assert.deepEqual(consentChoiceFromCmpValues(granted),
+    {choice: 'accepted', consent_analytics: true, consent_ads: true});
+  assert.deepEqual(consentChoiceFromCmpValues({...granted, analyticsStoragePurposeConsentStatus: 2}),
+    {choice: 'custom', consent_analytics: false, consent_ads: true});
+  assert.deepEqual(consentChoiceFromCmpValues({adStoragePurposeConsentStatus: 2,
+    adUserDataPurposeConsentStatus: 2, adPersonalizationPurposeConsentStatus: 2,
+    analyticsStoragePurposeConsentStatus: 4}),
+    {choice: 'rejected', consent_analytics: false, consent_ads: false});
+  assert.equal(consentChoiceFromCmpValues(undefined).choice, 'rejected');
+  // El banner propio espera a la CMP y el pie abre su revocación oficial.
+  const analytics = await read('public/analytics.js');
+  assert.ok(analytics.includes('CONSENT_API_READY'), 'detección por la API oficial de Google');
+  assert.ok(analytics.includes('showRevocationMessage'), 'reapertura vía revocación de Google');
+  assert.ok(analytics.includes('if (googleCmpActive) return false;'),
+    'el banner propio no pisa las señales de la CMP');
 });
 
 test('el registro de errores no incluye mensajes ni trazas', async () => {
@@ -96,10 +122,18 @@ test('sin ventana (Node) trackEvent no rompe ni publica nada', () => {
 test('portada y estáticas comparten el mismo contrato de consentimiento', async () => {
   const [home, generator] = await Promise.all([read('public/index.html'), read('scripts/generate-static.mjs')]);
   const consentSnippet = `gtag('consent','default',{ad_storage:pkAds?'granted':'denied',analytics_storage:pkAnalytics?'granted':'denied',ad_user_data:pkAds?'granted':'denied',ad_personalization:pkAds?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:pkPrefs?0:500})`;
+  // En EEE/Reino Unido/Suiza manda la CMP certificada de Google: defaults
+  // regionales denegados antes que el global, aunque haya elección guardada.
+  const regionSnippet = `gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],wait_for_update:500})`;
   assert.ok(generator.includes("pkPrefs={analytics:true,ads:true}") && generator.includes('JSON.parse(pkRaw)'),
     'los defaults leen el formato granular y el heredado');
   assert.ok(home.includes(consentSnippet), 'portada: snippet de consentimiento');
   assert.ok(generator.includes(consentSnippet), 'estáticas: el mismo snippet (si cambia uno, cambia el otro)');
+  for (const [name, source] of [['portada', home], ['generador', generator]]) {
+    assert.ok(source.includes(regionSnippet), name + ': defaults regionales EEE/UK/CH denegados');
+    assert.ok(source.indexOf(regionSnippet) < source.indexOf(consentSnippet),
+      name + ': el default regional va antes que el global');
+  }
   for (const [name, source] of [['portada', home], ['generador', generator]]) {
     assert.ok(source.includes('adsbygoogle.js?client=ca-pub-4781312631766864'), name + ': AdSense directo deliberado');
     assert.ok(source.indexOf("gtag('consent','default'") < source.indexOf('adsbygoogle.js'), name + ': consent default antes de AdSense');
