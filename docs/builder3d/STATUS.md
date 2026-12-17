@@ -1061,3 +1061,6 @@ rights.js, tests anti-extrapolacion en builder3d-ns020.
   NH-U12A/NH-L12S pendientes de CAD oficial, sin genéricos como
   oficiales. Afiliación Noctua pendiente. Sin despliegue/main/
   PR #353/publicar ZIP/restringidos. Tests visor 178/178.
+- NS022 encolada: auditoría rendimiento PageSpeed móvil NS017
+  (perf 61, TBT 31.470 ms); causa probable render continuo
+  fans/RGB + init síncrono. Medir NS019/21 antes de modificar.
