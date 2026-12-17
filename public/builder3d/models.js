@@ -15,6 +15,11 @@ import { ownGlbRights, assertAssetUsable, deploymentGate } from './rights.js';
 import { LAB_ASSETS, labAsset } from './lab-assets.js';
 import { noctuaRights, rightsEntry } from './rights.js';
 
+// NS022: ceder el hilo principal entre parseos GLB para que la carga
+// progresiva no encadene long tasks (TBT PageSpeed NS017: 31,5 s).
+export const yieldToMain = () => globalThis.scheduler?.yield
+  ? globalThis.scheduler.yield()
+  : new Promise(resolve => setTimeout(resolve, 0));
 export const GLB_LICENSE = 'PiezaClave original geometry. Commercial use and web redistribution authorized for experimental PiezaClave integration only.';
 const asset = (id, version, category, file, sha256, sourceCommit, bytes, triangles, primitives) => Object.freeze({
   id, version, category, url: './models/' + file, sha256, sourceCommit, bytes, triangles, primitives,
@@ -314,7 +319,7 @@ export function nextAutoQuality(current, fps, { mobile = false, software = false
   return levels[index];
 }
 export function initialAutoQuality({ mobile = false, software = false, cores = 8 } = {}) {
-  if (software) return 'media';
+  if (software) return 'baja'; // NS022: WebGL software arranca en baja (LOD1, sin sombras) en vez de degradar a los 6 s reconstruyendo
   if (mobile || cores <= 4) return 'media';
   return 'alta';
 }
@@ -1773,6 +1778,7 @@ async function readEntry(entry, fetchImpl, signal, rightsContext = DEFAULT_RIGHT
       }));
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
       check(Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') === entry.sha256, 'SHA-256 incorrecto');
+      await yieldToMain();
       const parsed = parseGlb(bytes);
       parsedCache.set(entry.sha256, { parsed, bytes: bytes.byteLength });
       parsedCacheBytes += bytes.byteLength;
@@ -3447,6 +3453,7 @@ export async function tryLoadGlb(params, { layout, model = null, registry = GLB_
     const load = {
       clone: item => localFromGlb(item.parsed, item.entry, item.meta.category).local,
     };
+    await yieldToMain();
     const result = ADAPTERS[params.type](loaded, params, layout, model, load);
     const outer = new THREE.Group();
     outer.add(result.group ?? loaded[0].local);

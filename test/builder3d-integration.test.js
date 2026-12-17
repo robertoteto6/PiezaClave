@@ -38,7 +38,7 @@ test('laboratorio autónomo /builder3d/ sin la web principal', async () => {
   assert.match(lab, /await import\('\.\/studio\/studio\.js'\)/);
   const studio = await read('public/builder3d/studio/studio.js');
   assert.match(studio, /from '\.\.\/adapter\.js'/);
-  assert.match(studio, /from '\.\.\/viewer\.js'/);
+  assert.match(studio, /await import\('\.\.\/viewer\.js'\)/, 'NS022 motor diferido');
   assert.doesNotMatch(lab, /app\.js|style\.css/, 'sin dependencias de la home');
 });
 

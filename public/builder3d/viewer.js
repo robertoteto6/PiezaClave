@@ -251,7 +251,16 @@ export function createViewer(container, options = {}) {
   }
 
   /* ---------- Escena ---------- */
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // NS022: sondear WebGL antes de crear el renderer; en software
+  // (SwiftShader/llvmpipe) el MSAA multiplica el coste por frame y
+  // se desactiva. En GPU real se conserva antialias completo.
+  const probeGl = document.createElement('canvas').getContext('webgl2');
+  const probeInfo = probeGl?.getExtension('WEBGL_debug_renderer_info');
+  const probeRenderer = probeInfo
+    ? String(probeGl.getParameter(probeInfo.UNMASKED_RENDERER_WEBGL)) : '';
+  const softwareProbe = /swiftshader|llvmpipe|software/i.test(probeRenderer);
+  probeGl?.getExtension('WEBGL_lose_context')?.loseContext();
+  const renderer = new THREE.WebGLRenderer({ antialias: !softwareProbe, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Caché de sombras: la pasada de sombra solo se repite cuando cambia la
   // geometría/posición (modelo, explosionada, ensamblaje, calidad), no en
@@ -424,7 +433,7 @@ export function createViewer(container, options = {}) {
   // Puertos reales del modelo renderizado (GLB) por tipo; al cargar
   // un GLB o cambiar LOD se recalcula el cableado con sus anclas.
   const renderedPorts = {};
-  let qualityFactor = softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1;
+  let qualityFactor = softwareGL ? .4 : stage.clientWidth < 600 ? .9 : 1;
   let autoLevel = initialAutoQuality({ mobile: stage.clientWidth < 600, software: softwareGL,
     cores: navigator.hardwareConcurrency ?? 8 });
   let autoCooldownUntil = 0;
@@ -442,7 +451,7 @@ export function createViewer(container, options = {}) {
   }
   let camTween = null, lastInteract = 0;
   const entering = new Map(), leaving = new Map();
-  const ENTER_MS = reducedMotion ? 0 : 560, LEAVE_MS = reducedMotion ? 0 : 280;
+  const ENTER_MS = reducedMotion || softwareGL ? 0 : 560, LEAVE_MS = reducedMotion || softwareGL ? 0 : 280; // NS022: sin animación de entrada en software (cada frame es long task)
   const glbTokens = new Map(), glbRequests = new Map();
   const glbRejections = {}; // último motivo de fallback GLB por pieza (diagnóstico)
   const glbPending = new Set(); // piezas con GLB en carga (aún procedural)
@@ -879,7 +888,7 @@ export function createViewer(container, options = {}) {
       canvas: [renderer.domElement.width, renderer.domElement.height],
       quality: prefs.quality, effectiveQuality: effectiveQuality(), lod: currentLod(),
       toneMapping: toneMappingName, support: { floorYMm: Math.round(support.floorY * 1000), contactMm: support.contactMm },
-      cableMode: prefs.cableMode, fps, frameTimeMs: { p50: pct(.5), p95: pct(.95), p99: pct(.99), samples: sorted.length },
+      cableMode: prefs.cableMode, fps, frameTimeMs: { p50: pct(.5), p95: pct(.95), p99: pct(.99), samples: sorted.length }, renderMsEma: Math.round(renderMsEma),
       drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       pick: { ...pickStats }, // ciclo135: coste real del raycast hover/clic
       memory: { ...renderer.info.memory }, glbCache: glbCacheStats(),
@@ -1035,7 +1044,7 @@ export function createViewer(container, options = {}) {
     // resolución dinámica ya adaptado; resetearlo anulaba la adaptación
     // y provocaba un salto de resolución en cada cambio de nivel.
     if (!(value === 'auto' && wasAuto))
-      qualityFactor = value === 'auto' ? (softwareGL ? .5 : stage.clientWidth < 600 ? .9 : 1) : 1;
+      qualityFactor = value === 'auto' ? (softwareGL ? .4 : stage.clientWidth < 600 ? .9 : 1) : 1;
     prefs.quality = value; qualitySelect.value = value;
     if (value === 'auto' && !wasAuto) autoLevel = initialAutoQuality({
       mobile: stage.clientWidth < 600, software: softwareGL, cores: navigator.hardwareConcurrency ?? 8 });
@@ -1502,7 +1511,15 @@ export function createViewer(container, options = {}) {
   function replaceType(type, animate, { preservePorts = false } = {}) {
     const substitutionStart = performance.now();
     const old = parts.get(type);
-    const next = buildObject(type);
+    // NS022: en WebGL software, si la pieza tiene GLB registrado no
+    // se construye el procedural que será sustituido al llegar (era
+    // gran parte de la tarea inicial de ~2 s); placeholder vacío y,
+    // si el GLB falla, se construye el procedural entonces.
+    const params0 = model.parts[type];
+    const placeholder = softwareGL && !old && params0 &&
+      requestedGlbAssets(params0.id, currentLod(), activeRegistry(currentLod())).length;
+    const next = placeholder ? new THREE.Group() : buildObject(type);
+    if (placeholder) next.userData = { id: type, label: params0.label, placeholder: true };
     if (type === 'case' && !panelVisible()) next.traverse(o => { if (o.name === 'glass') o.visible = false; });
     finishLeaving(type); entering.delete(type);
     parts.set(type, next); pc.add(next);
@@ -1536,6 +1553,15 @@ export function createViewer(container, options = {}) {
         if (glbTokens.get(type) === token) glbPending.delete(type);
         if (!glbGroup || destroyed || glbTokens.get(type) !== token || parts.get(type) !== next) {
           if (glbGroup) disposeObject(glbGroup);
+          if (!glbGroup && placeholder && !destroyed &&
+              glbTokens.get(type) === token && parts.get(type) === next) {
+            const fallback = buildObject(type);
+            fallback.position.add(next.position);
+            parts.set(type, fallback); pc.add(fallback);
+            pc.remove(next); refreshDynamics(); layoutParts(performance.now());
+            applyPanels(); applyAccessories(); syncPanel(); dirty = true;
+            if (type === 'case') updateSupport();
+          }
           return;
         }
         glbGroup.position.add(next.position);
@@ -2025,6 +2051,7 @@ export function createViewer(container, options = {}) {
 
   /* ---------- Bucle de render bajo demanda ---------- */
   let raf = 0, lastFrame = performance.now(), lastRender = 0, firstFrame = true;
+  let renderMsEma = 0; // NS022: presupuesto de frame adaptativo
   function animate() {
     if (destroyed) return;
     raf = requestAnimationFrame(animate);
@@ -2099,13 +2126,34 @@ export function createViewer(container, options = {}) {
     // continuo; solo giro real o RGB animado (arcoíris/respiración).
     const rgbAnimated = prefs.rgb && prefs.accessories.powerOn &&
       prefs.rgbMode !== 'static';
-    const continuous = !reducedMotion && (spinning || rgbAnimated);
+    // NS022: en WebGL por software el giro/RGB no fuerza render
+    // continuo (cada frame es una long task de cientos de ms); la
+    // fase avanza y se ve al interactuar. En GPU real, sin cambio.
+    const continuous = !reducedMotion && !softwareGL && (spinning || rgbAnimated);
     const idleMs = softwareGL ? 80 : ['ultra', 'alta'].includes(effectiveQuality()) ? 16 : 32;
-    const idleSpin = !dirty && !animating && now - lastRender < idleMs;
+    // NS022: si un frame cuesta >34 ms (móvil emulado/WebGL software),
+    // el giro continuo baja su cadencia en vez de saturar el hilo
+    // principal (TBT); interacción/dirty renderiza al instante y en
+    // hardware capaz (frame <34 ms) no cambia nada. Tras 15 s sin
+    // interacción en equipo lento el giro se pausa (ahorro real) y
+    // se reanuda al tocar/teclear/volver a la pestaña.
+    const slowDevice = softwareGL || renderMsEma > 50;
+    const idlePaused = slowDevice && !dirty && !animating &&
+      now - Math.max(lastInteract, createdAt) > 15000;
+    const budgetMs = renderMsEma > 34
+      ? Math.min(500, Math.max(idleMs, renderMsEma * 2.5)) : idleMs;
+    // NS022: durante la carga GLB inicial, agrupar renders de
+    // sustitución (máx. ~1,4/s) en vez de renderizar por pieza.
+    const loadThrottle = !firstFrame && glbPending.size > 0 &&
+      !animating && now - lastInteract > 1000 && now - lastRender < 700;
+    const idleSpin = idlePaused || loadThrottle ||
+      (!dirty && !animating && now - lastRender < budgetMs);
     if (!contextLost && !lost && (dirty || animating || continuous) && !idleSpin) {
       const renderStart = performance.now();
       renderer.render(scene, camera); dirty = false; frames++; renderCount++; lastRender = now;
-      frameTimes.push(performance.now() - renderStart);
+      const renderMs = performance.now() - renderStart;
+      renderMsEma = renderMsEma ? renderMsEma * .7 + renderMs * .3 : renderMs;
+      frameTimes.push(renderMs);
       if (frameTimes.length > 240) frameTimes.shift();
       if (firstRenderMs === null) firstRenderMs = now - createdAt;
       updateLabels();
@@ -2237,7 +2285,7 @@ export function createViewer(container, options = {}) {
       prefs: { ...prefs }, exploded: explode,
       entering: entering.size, leaving: leaving.size,
       camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius },
-      softwareGL, destroyed, lost, visible, qualityFactor, effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
+      softwareGL, destroyed, lost, visible, qualityFactor, renderMsEma: Math.round(renderMsEma), effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
       mode: rightsContext.mode, territory: rightsContext.territory,
       officialAssets: commercial ? Object.keys(official).length : null,
     }; },

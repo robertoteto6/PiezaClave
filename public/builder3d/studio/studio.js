@@ -6,7 +6,6 @@
 // Sin jerga interna en la interfaz normal; el diagnóstico sigue en
 // ?debug=1. Sin precios inventados: el presupuesto dice «sin datos
 // comerciales» hasta que el proveedor real traiga ofertas.
-import { createViewer } from '../viewer.js';
 import { selectionToModel } from '../adapter.js';
 import { CHASSIS_PROFILES, checkChassisFit } from '../models.js';
 import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
@@ -1719,19 +1718,27 @@ export function mountStudio(root, options = {}) {
   const loading = el('p', 'studio-loading', 'Cargando tu montaje 3D…');
   loading.setAttribute('role', 'status');
   mount.append(loading);
-  try {
+  // NS022: el motor (three.js + viewer, ~870 KB) se importa tras el
+  // primer pintado de la interfaz; antes su parseo bloqueaba el hilo
+  // principal dentro de la cadena crítica de carga.
+  const startViewer = async () => { try {
+    const { createViewer } = await import('../viewer.js');
+    if (!mount.isConnected) return;
     viewer = createViewer(mount, {
-      model: modelFor(store.get()),
+      model: null, // NS022: modelo tras ceder el hilo (abajo)
       chrome: 'minimal',
       fullscreenTarget: center,
       prefs: store.get().prefs,
       onSelect: type => { if (type) selectType(type, { fromViewer: true }); },
       onPrefs: prefs => store.setPrefs(prefs),
     });
+    await new Promise(r => setTimeout(r, 0)); // NS022: separar parseo/compile de la construcción del modelo
+    viewer.setModel(modelFor(store.get()), { animate: false });
     viewer.select(selectedType, { notify: false }); // ciclo122: seleccion inicial visible
     window.__builder3d = viewer;
     window.__studio = { store, catalog, selectType, setWorkspace };
     loading.remove();
+    sync({ model: false });
   } catch (error) {
     console.error(error);
     loading.textContent = 'La vista 3D no está disponible en este navegador. ' +
@@ -1739,13 +1746,16 @@ export function mountStudio(root, options = {}) {
     const retry = button('studio-btn', 'Reintentar');
     retry.addEventListener('click', () => location.reload());
     mount.append(retry);
-  }
+  } };
+  if (globalThis.requestIdleCallback)
+    requestIdleCallback(() => startViewer(), { timeout: 1200 });
+  else setTimeout(startViewer, 0);
   setWorkspace(store.get().prefs.workspace ?? 'montaje', { keepSheet: true });
   setSheet(null, false);
   sync({ model: false });
   try {
     if (!localStorage.getItem('piezaclave-studio-tutorial-v1') &&
-        !params.has('build') && !params.has('preset')) showTutorial();
+        !params.has('build') && !params.has('preset')) setTimeout(showTutorial, 3000); // NS022: tutorial fuera de la cadena crítica
   } catch {}
   if (params.has('debug')) {
     announce('Modo diagnóstico activo: exporta el JSON desde el visor clásico o la consola.');

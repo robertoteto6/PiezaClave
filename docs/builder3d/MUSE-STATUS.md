@@ -1847,3 +1847,9 @@ Sin binarios en repo, sin despliegue/main/PR353. Tests 178/178.
 Pendiente: capturas NS019 vs NS021 en navegador (Chrome local bloqueado
 por política WebGL en esta sesión), benchmark Huawei físico, CAD
 NH-U12A/L12S, confirmación afiliación Noctua, autorización de Gabi.
+
+## NS022 (17/12/2026)
+Rendimiento: TBT aprox. local SwiftShader 11.118 -> 2.083 ms,
+tests 181/181, sin despliegue. Detalle en STATUS.md §NS022.
+Paquete Windows + benchmark Huawei fuera del repo. NS023 no
+iniciada.

@@ -1064,3 +1064,21 @@ rights.js, tests anti-extrapolacion en builder3d-ns020.
 - NS022 encolada: auditoría rendimiento PageSpeed móvil NS017
   (perf 61, TBT 31.470 ms); causa probable render continuo
   fans/RGB + init síncrono. Medir NS019/21 antes de modificar.
+
+## NS022 rendimiento 17/12/2026
+- Medido local SwiftShader móvil 412px, 12 s: antes TBT aprox.
+  11.118 ms (14 long tasks, máx. 2.972 ms); después 2.083 ms
+  (10 long tasks, máx. 757 ms, sin long tasks tras ~3,1 s).
+  Preview NS017 PageSpeed: perf 61, TBT 31.470 ms (no re-medida:
+  sin despliegue). Objetivo >90/TBT<200 NO demostrado en
+  SwiftShader; pendiente Huawei Iris Xe físico.
+- Cambios: motor diferido tras primer pintado (import dinámico),
+  modelo tras ceder hilo, tutorial a 3 s, yield entre parseos GLB,
+  software WebGL arranca en baja/LOD1 sin MSAA ni animación de
+  entrada ni render continuo fans/RGB, placeholder sin construir
+  el modelo sustituible por GLB, renders de carga agrupados,
+  presupuesto de frame adaptativo y pausa tras 15 s en equipo
+  lento. GPU real conserva calidad/antialias/giro.
+- Tests visor 181/181. Paquete Windows revisión+benchmark Huawei
+  entregado fuera del repo; lab/restringidos excluidos.
+- NS023 no iniciada: pendientes NS021 documentados.
