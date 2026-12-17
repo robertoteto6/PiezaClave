@@ -2549,12 +2549,18 @@ export function sitemapXml(products, today) {
     [site + '/comparativas/', guidesUpdatedOn, '0.9'],
     ...gpuComparisons.map((comparison) => [site + comparisonPath(comparison), guidesUpdatedOn, '0.9']),
     [site + '/privacidad/', privacyUpdatedOn, '0.3'],
-    ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6']),
+    ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6', part]),
   ];
-  const body = urls.map(([loc, lastmod, priority]) =>
-    `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority></url>`
-  ).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+  const body = urls.map(([loc, lastmod, priority, part]) => {
+    // Sitemap de imágenes: solo la foto Icecat de la ficha (la misma que
+    // og:image/JSON-LD). Las fotos de tienda del feed nunca entran aquí:
+    // van ligadas a la oferta y caducan con ella.
+    const image = part?.image?.source === 'icecat' && part.image.src?.startsWith('https://images.icecat.biz/')
+      ? `<image:image><image:loc>${esc(part.image.src)}</image:loc><image:title>${esc(partName(part) + ' — ' + categories[part.type])}</image:title></image:image>`
+      : '';
+    return `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority>${image}</url>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${body}\n</urlset>\n`;
 }
 
 export function duplicatedTitleIds(products) {

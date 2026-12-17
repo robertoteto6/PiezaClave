@@ -45,6 +45,26 @@ test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
 
+test('el sitemap anuncia solo las fotos Icecat, nunca las de tienda', () => {
+  const xml = sitemapXml(realProducts, '2026-12-17');
+  assert.ok(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+  const withIcecat = realProducts.filter((p) => p.image?.source === 'icecat' && p.image.src?.startsWith('https://images.icecat.biz/'));
+  assert.ok(withIcecat.length > 1000, 'fichas con foto Icecat: ' + withIcecat.length);
+  assert.equal(xml.match(/<image:image>/g).length, withIcecat.length);
+  assert.equal(xml.match(/<image:loc>https:\/\/images\.icecat\.biz\//g).length, withIcecat.length);
+  const sample = withIcecat[0];
+  assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(sample)}</loc>`));
+  assert.ok(xml.includes(`<image:loc>${sample.image.src}</image:loc>`));
+  assert.ok(xml.includes('<image:title>'));
+  // Ningún host de tienda/feed en el sitemap de imágenes.
+  for (const host of ['vtexassets', 'pcbox', 'beep', 'mediamarkt', 'neobyte', 'aussar']) {
+    assert.ok(!xml.toLowerCase().includes(host), host);
+  }
+  const without = realProducts.find((p) => !p.image?.src);
+  const line = xml.split('\n').find((l) => l.includes(`<loc>https://piezaclavepc.es${partPath(without)}</loc>`));
+  assert.ok(line && !line.includes('<image:image>'), 'ficha sin Icecat sin imagen');
+});
+
 test('la generación escribe una página por categoría y ficha', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'piezaclave-static-'));
   const outDir = pathToFileURL(dir + '/');
