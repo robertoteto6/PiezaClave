@@ -39,11 +39,51 @@ test('existing comparator never ranks an unverified VAT and shipping quote',()=>
   const review=run(make(),'pcbox',{vatConfirmed:true,peninsulaShippingConfirmed:true});
   assert.equal(comparePilot(review.observations,opts).products[part.id].ranked[0].deliveredCents,5190);
 });
-test('missing barcode uses exact manufacturer reference but cannot nominate a photo',()=>{
+test('missing barcode uses exact manufacturer reference and nominates a photo',()=>{
+  // Aprobado el 2026-12-17: sin GTIN válido declarado, marca+MPN exacto
+  // único también habilita la foto de tienda.
   const p=make();p.products[0].fields.shift();
   const r=run(p);
   assert.equal(r.observations[0].match,'brand+mpn');
-  assert.equal(r.photoReview.length,0);
+  assert.match(r.observations[0].imageUrl,/vteximg/);
+  assert.equal(r.photoReview.length,1);
+  assert.deepEqual([r.photoReview[0].gtin,r.photoReview[0].match,r.photoReview[0].reference],
+    [null,'brand+mpn','3832440']);
+});
+test('brand+mpn photo gate stays closed outside its exact scope',async()=>{
+  const {summarizeTradeDoubler}=await import('../lib/tradedoubler-coverage.mjs');
+  // GTIN declarado que no casa con el EAN de la ficha: sin foto por MPN.
+  const noEan=realProducts.map(x=>x.id===part.id?{...x,ean:null}:x);
+  const declared=run(make(),'pcbox',{parts:noEan});
+  assert.equal(declared.observations[0].match,'brand+mpn');
+  assert.equal(declared.observations[0].imageUrl,null);
+  assert.equal(declared.photoReview.length,0);
+  // Marca+MPN duplicado en el catálogo: identidad ambigua, ni oferta ni foto.
+  const duplicated=[...realProducts,{...part,id:'intenso-top-duplicado'}];
+  const p=make();p.products[0].fields.shift();
+  const ambiguous=run(p,'pcbox',{parts:duplicated});
+  assert.equal(ambiguous.rejected['ambiguous-variant'],1);
+  assert.equal(ambiguous.photoReview.length,0);
+  // MediaMarkt sin GTIN: la relajación no le aplica.
+  const feedId=777001;
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
+  const mm={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
+    identifiers:{mpn:'3832440'},fields:[f('stock','4')],
+    productImage:{url:'https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_12345678/fee_786_587_png'},
+    categories:[{tdCategoryName:'Informática > Componentes > Discos SSD'}],
+    offers:[{feedId,productUrl,modified,sourceProductId:'mm1',availability:'in stock',condition:'new',
+      priceHistory:[{date:modified,price:{value:'47.99',currency:'EUR'}}]}]}]};
+  const mmRun=run(mm,'mediamarkt',{feedId});
+  assert.equal(mmRun.observations[0].match,'brand+mpn');
+  assert.equal(mmRun.observations[0].imageUrl,null);
+  assert.equal(mmRun.photoReview.length,0);
+  // Cobertura: la candidata MPN válida pasa; una referencia forjada, no.
+  const batch=run(p);
+  assert.equal(summarizeTradeDoubler([batch],realProducts).distinctPhotoCandidates,1);
+  const forged=structuredClone(batch);
+  forged.photoReview[0].reference='otra-referencia';
+  assert.throws(()=>summarizeTradeDoubler([forged],realProducts),/Candidato de imagen no válido/);
 });
 test('unknown parts go to documentation backlog and GTIN mismatch never joins',()=>{
   const p=make();p.products[0].identifiers.mpn='another-real-reference';
