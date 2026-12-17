@@ -37,7 +37,11 @@ const cards={
   'RTX 4070':'msi-4070-ventus-2x-oc','RTX 4070 Super':'msi-4070super-ventus-oc',
   'RTX 4070 Ti Super':'asus-tuf-4070tis-o16g','RTX 4080 Super':'zotac-4080super-trinity-black',
   'RTX 4090':'asus-tuf-4090-o24g','RTX 5060':'asus-5060-dual-oc','RTX 5060 Ti 16 GB':'pny-5060ti-verto-dual-16',
-  'RTX 5070':'asus-5070-dual-oc','RTX 5070 Ti':'msi-5070ti-ventus-oc','RTX 5080':'msi-5080-gaming-trio-oc'
+  'RTX 5070':'asus-5070-dual-oc','RTX 5070 Ti':'msi-5070ti-ventus-oc','RTX 5080':'msi-5080-gaming-trio-oc',
+  'RTX 4060 Ti 16 GB':'gigabyte-4060ti-gaming-oc-16g','RX 6800':'amd-rx-6800-reference',
+  'RX 6750 XT':'sapphire-pulse-rx6750xt','Arc B570':'asrock-b570-challenger-oc',
+  'RX 9060 XT 8 GB':'gigabyte-rx9060xt-gaming-oc-8g','RTX 3090':'msi-3090-ventus-3x-oc',
+  'RTX 4080':'gigabyte-4080-gaming-oc','RTX 3070':'asus-dual-3070-o8g'
 };
 const parts=realById;
 const sources=['corsair-rm750e-2025','corsair-rm850x-2024','corsair-rm1000x-2024'];

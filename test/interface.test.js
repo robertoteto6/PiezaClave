@@ -356,7 +356,7 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   q('[data-game-res="4K"]').click();
   assert.ok([...q('#game-profile').options].every(opt=>opt.dataset.resolution==='4K'),'solo perfiles 4K');
   q('#game-filters-clear').click();
-  assert.equal(q('#game-title').options.length,59,'restaura las 59 pruebas');
+  assert.equal(q('#game-title').options.length,61,'restaura las 61 pruebas');
 
   // Resalta la GPU actual del usuario (RTX 5070 en el preset AM5) en una campaña que la incluye.
   q('#game-recent').click();
@@ -428,7 +428,7 @@ test('generador de FPS: filtro Con mi GPU, FPS personalizados, filtros de gráfi
   assert.match(q('#game-answer').textContent,/Objetivo de 110 FPS/);
   q('#game-my-gpu').click();
   assert.equal(q('#game-my-gpu').getAttribute('aria-pressed'),'true');
-  assert.ok(q('#game-title').options.length<59&&q('#game-title').options.length>20);
+  assert.ok(q('#game-title').options.length<61&&q('#game-title').options.length>20);
 
   // Copiar enlace genera una URL con los parámetros exactos.
   q('#game-share').click();

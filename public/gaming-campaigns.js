@@ -117,5 +117,27 @@ export const campaigns={
     os:'Windows 11 25H2 · ReBAR · VBS/HVCI · fuente Asus ROG Thor Platinum III 1200 W · SSD Team Group MP44 8 TB · caja Fractal Design Torrent',
     lowLabel:'Percentil 1',metricDescription:'ComputerBase publica FPS medios y percentil 1 (Perzentil-FPS) en esta campaña; no documenta las pasadas ni la herramienta de captura.',
     metric:'FPS medios y percentil 1 (Perzentil-FPS) en 1440p, UWQHD y 4K, raster y ray tracing; sin 1080p ni frame generation. DLSS Ray Reconstruction donde está disponible y beneficia, excepto Crimson Desert. Los ratings de media geométrica del artículo no se incorporan como juego'
+  },
+  'ts-battlefield6-2025-10-09':{
+    lab:'ts',title:'Battlefield 6 — benchmark de 43 GPU de TechSpot',date:'9 de octubre de 2025',
+    url:'https://www.techspot.com/review/3042-battlefield-6-benchmark/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A64 · ReBAR',
+    ram:'32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96',
+    gpuVariants:'43 modelos por nombre y VRAM; variante de ensamblador no publicada. RX 6950 XT y Arc A580 se excluyen de las filas: solo tienen ficha informativa en el catálogo',
+    drivers:'Nvidia GeForce Game Ready 581.42 · AMD Radeon Adrenalin 25.9.2 · Intel Arc 32.0.101.8136',
+    os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
+    lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Overkill y High con TAA nativo'
+  },
+  'ts-borderlands4-2025-09-14':{
+    lab:'ts',title:'Borderlands 4 — benchmark de GPU de TechSpot',date:'14 de septiembre de 2025',
+    url:'https://www.techspot.com/review/3033-borderlands-4-benchmark/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A64 · ReBAR',
+    ram:'32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96',
+    gpuVariants:'42 modelos por nombre y VRAM; variante de ensamblador no publicada. RX 6950 XT y Arc A580 se excluyen de las filas: solo tienen ficha informativa en el catálogo',
+    drivers:'Nvidia GeForce Game Ready 581.29 · AMD Radeon Adrenalin 25.9.1 · Intel Arc 101.7029 Beta',
+    os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
+    lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Badass y Medium a resolución nativa'
   }
 };
