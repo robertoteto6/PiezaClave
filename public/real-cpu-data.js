@@ -168,8 +168,8 @@ const supplemental = [
   ["AMD","Ryzen 7 8700GE","8700GE","AM5",8,2024,"https://www.techpowerup.com/cpu-specs/ryzen-7-8700ge.c3744",false,"","APU de 35 W",{threads:16,tdpW:35,boostGhz:5.1}],
   ["AMD","Ryzen 5 5500X3D","5500X3D","AM4",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5500x3d.html",false,"","",{threads:12,tdpW:105,boostGhz:4}],
   ["AMD","Ryzen 5 5600F","5600F","AM4",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5600f.html",false,"","",{threads:12,tdpW:65,boostGhz:4}],
-  ["AMD","Ryzen 5 5500F","5500F","AM4",6,2026,"https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5500f.html",false,"","",{threads:12,tdpW:65,boostGhz:4.4}],
-  ["AMD","Ryzen 7 7700X3D","7700X3D","AM5",8,2026,"https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7700x3d.html",false,"","",{threads:16,tdpW:120,boostGhz:4.5,launchPrice:{amountCents:32900,currency:'USD',source:'https://www.xda-developers.com/amd-ryzen-7-7700x3d-review/',year:2026}}],
+  ["AMD","Ryzen 5 5500F","5500F","AM4",6,2026,"https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5500f.html",false,"","",{ean:'0730143318501',threads:12,tdpW:65,boostGhz:4.4}],
+  ["AMD","Ryzen 7 7700X3D","7700X3D","AM5",8,2026,"https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7700x3d.html",false,"","",{ean:'0730143318488',threads:16,tdpW:120,boostGhz:4.5,launchPrice:{amountCents:32900,currency:'USD',source:'https://www.xda-developers.com/amd-ryzen-7-7700x3d-review/',year:2026}}],
   ["AMD","Ryzen 5 7500X3D","7500X3D","AM5",6,2025,"https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7500x3d.html",false,"","",{threads:12,tdpW:65,boostGhz:4.5,launchPrice:{amountCents:26900,currency:'USD',source:'https://www.notebookcheck.net/AMD-Ryzen-5-7500X3D-is-the-new-cheapest-X3D-CPU-beating-Core-Ultra-245KF-and-14600K.1161476.0.html',year:2025}}],
   ["AMD","Ryzen AI 5 435G","435G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU de 65 W",{threads:12,tdpW:65,boostGhz:4.5}],
   ["AMD","Ryzen AI 5 440G","440G","AM5",6,2026,"https://newsroom.amd.com/news/amd-gives-consumers-and-businesses-more-ai-pc-opti/",false,"","APU de 65 W",{threads:12,tdpW:65,boostGhz:4.8}],
@@ -702,7 +702,7 @@ const cpuExtras={
   'ryzen-9900x3d':{"ean":"0730143315579","cores":12,"threads":24,"tdpW":120,"boostGhz":5.5,"launchPrice":{"amountCents":59900,"currency":"USD","source":"https://www.guru3d.com/story/amd-ryzen-9-9950x3d-price-and-launch-date-confirmed-for-16core-model/","year":2025}},
   'ryzen-9950x':{"ean":"0730143315272","cores":16,"threads":32,"tdpW":170,"boostGhz":5.7,"launchPrice":{"amountCents":64900,"currency":"USD","source":"https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/","year":2024}},
   'ryzen-9950x3d':{"ean":"0730143315555","cores":16,"threads":32,"tdpW":170,"boostGhz":5.7,"launchPrice":{"amountCents":69900,"currency":"USD","source":"https://www.guru3d.com/story/amd-ryzen-9-9950x3d-price-and-launch-date-confirmed-for-16core-model/","year":2025}},
-  'ryzen-9950x3d2-dual-edition':{"cores":16,"threads":32,"tdpW":200,"boostGhz":5.6,"launchPrice":{"amountCents":89900,"currency":"USD","source":"https://newsroom.amd.com/news/amd-launches-ryzen-9-9950x3d2-dual-edition-processor/","year":2026}}
+  'ryzen-9950x3d2-dual-edition':{"ean":"0730143318327","cores":16,"threads":32,"tdpW":200,"boostGhz":5.6,"launchPrice":{"amountCents":89900,"currency":"USD","source":"https://newsroom.amd.com/news/amd-launches-ryzen-9-9950x3d2-dual-edition-processor/","year":2026}}
 };
 export default [
   ...supplemental.map(([brand,model,reference,socket,cores,year,source,browseOnly,platform,note,extra={}])=>({

@@ -318,7 +318,7 @@ test('new graphics, motherboard and desktop RAM preserve exact compatibility dis
   const z=find('zotac-3050-eco-8gb'), a=find('asus-prime-a520m-r'), k=find('kingston-valueram-ddr4-3200-8gb-kvr32n22s8');
   assert.deepEqual([z.reference,z.ean,z.spec.connector],['ZT-A30500K-10M','4895173626524','6-pin']);
   assert.deepEqual([a.reference,a.ean,a.spec.dimmSlots],['90MB1H60-M0EAY0','4711387466414',2]);
-  assert.deepEqual([k.reference,k.spec.memory,k.spec.moduleCount,k.ean],['KVR32N22S8/8','DDR4',1,undefined]);
+  assert.deepEqual([k.reference,k.spec.memory,k.spec.moduleCount,k.ean],['KVR32N22S8/8','DDR4',1,'0740617296068']);
   const check=realChecks({...realPresets.am4,board:a.id,ram:k.id,ssd:'intenso-top-m2-sata-256gb'});
   assert.ok(!check.issues.some(x=>/memoria no coincide|no admite una unidad SATA M.2/.test(x)));
   assert.ok(realChecks({...realPresets.am5,board:a.id}).issues.some(x=>/socket/.test(x)));
