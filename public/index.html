@@ -75,19 +75,19 @@
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css?v=3.40">
+  <link rel="stylesheet" href="/style.css?v=3.41">
   <!-- Precarga del grafo estático inicial de app.js: sus imports directos y el
        módulo de datos de segundo nivel. El catálogo pesado y los benchmarks
        siguen cargándose de forma diferida; la lista la contrasta
        test/performance.test.js contra el grafo de imports real. -->
-  <link rel="modulepreload" href="/real-catalog-core.js?v=3.40" fetchpriority="high">
-  <link rel="modulepreload" href="/builder-common.js?v=3.40">
-  <link rel="modulepreload" href="/change-trial.js?v=3.40">
-  <link rel="modulepreload" href="/personal-budget.js?v=3.40">
-  <link rel="modulepreload" href="/budget-view.js?v=3.40">
-  <link rel="modulepreload" href="/price-view.js?v=3.40">
-  <link rel="modulepreload" href="/analytics.js?v=3.40">
-  <script type="module" src="/app.js?v=3.40"></script>
+  <link rel="modulepreload" href="/real-catalog-core.js?v=3.41" fetchpriority="high">
+  <link rel="modulepreload" href="/builder-common.js?v=3.41">
+  <link rel="modulepreload" href="/change-trial.js?v=3.41">
+  <link rel="modulepreload" href="/personal-budget.js?v=3.41">
+  <link rel="modulepreload" href="/budget-view.js?v=3.41">
+  <link rel="modulepreload" href="/price-view.js?v=3.41">
+  <link rel="modulepreload" href="/analytics.js?v=3.41">
+  <script type="module" src="/app.js?v=3.41"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -164,7 +164,37 @@
               <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><strong>Generar PC por juego y FPS</strong><span id="game-count"></span></summary>
               <div class="game-modes" role="group" aria-label="Tipo de comparación">
                 <button type="button" class="button muted" id="gpu-mode" aria-pressed="true">Gráficas por FPS</button>
+                <button type="button" class="button muted" id="card-mode" aria-pressed="false">Rendimiento de una GPU</button>
                 <button type="button" class="button muted" id="cpu-mode" aria-pressed="false">Comparar procesadores</button>
+              </div>
+              <div id="card-controls" hidden>
+                <div class="game-finder" role="search" aria-label="Filtrar juegos para una gráfica">
+                  <label class="game-search-field">Buscar juego<input id="card-search" type="search" placeholder="Cyberpunk, Alan Wake, F1, Spider-Man…" autocomplete="off"></label>
+                  <div class="game-filter-chips">
+                    <div class="game-chip-group" role="group" aria-label="Resolución en resumen de GPU">
+                      <button type="button" class="game-chip" data-card-res="" aria-pressed="true">Todas</button>
+                      <button type="button" class="game-chip" data-card-res="1080p" aria-pressed="false">1080p</button>
+                      <button type="button" class="game-chip" data-card-res="1440p" aria-pressed="false">1440p</button>
+                      <button type="button" class="game-chip" data-card-res="UWQHD" aria-pressed="false">UWQHD</button>
+                      <button type="button" class="game-chip" data-card-res="4K" aria-pressed="false">4K</button>
+                    </div>
+                    <div class="game-chip-group" role="group" aria-label="Ray Tracing en resumen de GPU">
+                      <button type="button" class="game-chip" data-card-rt="all" aria-pressed="true">Con o sin RT</button>
+                      <button type="button" class="game-chip" data-card-rt="off" aria-pressed="false">Sin RT</button>
+                      <button type="button" class="game-chip" data-card-rt="on" aria-pressed="false">Con RT</button>
+                    </div>
+                    <button type="button" class="game-chip" id="card-recent" aria-pressed="false">Recientes (2025–2026)</button>
+                    <button type="button" class="game-chip game-chip-clear" id="card-filters-clear" hidden>Limpiar filtros</button>
+                  </div>
+                </div>
+                <div class="game-fields card-fields">
+                  <label>Tarjeta gráfica<select id="card-gpu"></select></label>
+                  <label>Comparar frente a<select id="card-vs"></select></label>
+                  <label>Objetivo de FPS<select id="card-target"><option value="60" selected>60</option><option value="90">90</option><option value="120">120</option><option value="144">144</option><option value="165">165</option><option value="240">240</option></select></label>
+                  <label>Métrica<select id="card-metric"><option value="average">FPS medios</option><option value="low">Métrica baja</option></select></label>
+                  <label>Ordenar juegos<select id="card-sort"><option value="desc">Más FPS primero</option><option value="asc">Más exigentes primero</option><option value="name">Alfabético</option></select></label>
+                </div>
+                <p id="card-quick-hint" class="cpu-my-hint" role="status"></p>
               </div>
               <div id="cpu-controls" hidden>
                 <div class="game-extras">
@@ -176,10 +206,12 @@
                   <label>Resolución<select id="cpu-resolution"></select></label>
                   <label>Gráfica fija<select id="cpu-gpu"></select></label>
                 </div>
-                <div class="game-extras">
+                <div class="game-extras cpu-pair-row">
                   <label>Procesador de referencia<select id="cpu-base"></select></label>
+                  <button type="button" class="button muted cpu-swap-btn" id="cpu-swap" title="Intercambiar referencia y montaje">⇄ Intercambiar</button>
                   <label>Procesador para el montaje<select id="cpu-selected"></select></label>
                 </div>
+                <p id="cpu-my-hint" class="cpu-my-hint" role="status"></p>
               </div>
               <div id="gpu-controls">
                 <div class="game-finder" role="search" aria-label="Filtrar pruebas de juego">
@@ -198,6 +230,7 @@
                       <button type="button" class="game-chip" data-game-rt="on" aria-pressed="false">Con RT</button>
                     </div>
                     <button type="button" class="game-chip" id="game-recent" aria-pressed="false">Recientes (2025–2026)</button>
+                    <button type="button" class="game-chip game-chip-mine" id="game-my-gpu" aria-pressed="false" hidden>Con mi GPU</button>
                     <button type="button" class="game-chip game-chip-clear" id="game-filters-clear" hidden>Limpiar filtros</button>
                     <span id="game-filter-count" class="game-filter-count" role="status"></span>
                   </div>
@@ -205,7 +238,8 @@
                 <div class="game-fields">
                   <label>Juego<select id="game-title"></select></label>
                   <label>Resolución y calidad<select id="game-profile"></select></label>
-                  <label>Objetivo de FPS<select id="game-target"><option value="max">Máximo</option><option>60</option><option>90</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option><option>500</option></select></label>
+                  <label>Objetivo de FPS<select id="game-target"><option value="max">Máximo</option><option>60</option><option>90</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option><option>500</option><option value="custom">Personalizado…</option></select></label>
+                  <label id="game-custom-wrap" hidden>FPS objetivo<input id="game-target-custom" type="number" min="15" max="1000" step="1" value="100" inputmode="numeric"></label>
                   <label>Priorizar<select id="game-metric"><option value="average">FPS medios</option><option value="low">Percentil 1</option></select></label>
                 </div>
                 <div class="game-gpu-row">
@@ -254,11 +288,14 @@
                     </div>
                   </div>
                   <p id="game-build-summary" class="game-build-summary"></p>
+                  <p id="game-verified-price" class="game-verified-price"></p>
                   <dl id="game-parts"></dl>
                   <p id="game-notes"></p>
                   <div class="game-apply-actions">
                     <button type="button" class="button" id="game-apply">Aplicar las 8 piezas</button>
                     <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
+                    <button type="button" class="button muted" id="game-share">Copiar enlace</button>
+                    <button type="button" class="button muted" id="game-copy-summary">Copiar resumen</button>
                   </div>
                   <p id="game-status" role="status"></p>
                 </div>
@@ -945,7 +982,7 @@
       </section>
     </main>
     <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Refrigeración</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.40 · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.41 · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
     <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>

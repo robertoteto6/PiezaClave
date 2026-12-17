@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,gpuVendor,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
 import {realProducts,realById,realChecks,realPresets} from '../public/real-catalog.js';
 
 test('cada prueba de juego enlaza su fuente y genera ocho referencias seleccionables',()=>{
@@ -216,4 +216,93 @@ test('adaptCpuBuild conserva GPU y periféricos y solo cambia plataforma si camb
   assert.equal(crossSocket.build.case,realPresets.am5.case);
   assert.equal(crossSocket.sameGpuAsTest,false);
   assert.deepEqual(realChecks(crossSocket.build).issues,[]);
+});
+
+test('gpuVendor, filterGames por gpuModel y compareWithCurrentGpu funcionan sin interpolar',()=>{
+  assert.equal(gpuVendor('RTX 5070'),'NVIDIA');
+  assert.equal(gpuVendor('GTX 1660 Super'),'NVIDIA');
+  assert.equal(gpuVendor('RX 9070 XT'),'AMD');
+  assert.equal(gpuVendor('Arc B580'),'Intel');
+  assert.equal(gpuVendor('Otra'),null);
+
+  const with5070=filterGames({gpuModel:'RTX 5070'});
+  assert.ok(with5070.length>0&&with5070.length<games.length);
+  for(const {game,profiles} of with5070){
+    for(const pos of profiles){
+      assert.ok(game.profiles[pos][2].some(([model])=>model==='RTX 5070'));
+    }
+  }
+
+  const pick={model:'RX 7800 XT',average:92,low:82};
+  const mine={model:'RTX 5070',average:98,low:79};
+  const cmp=compareWithCurrentGpu(pick,mine,90,'average');
+  assert.equal(cmp.same,false);
+  assert.equal(cmp.currentReachesTarget,true);
+  assert.equal(cmp.currentMargin,8);
+  assert.equal(cmp.slower,true);
+  assert.equal(cmp.avgDelta,-6);
+  assert.equal(cmp.lowDelta,3);
+  assert.equal(compareWithCurrentGpu(mine,mine,90,'average').same,true);
+  assert.equal(compareWithCurrentGpu(pick,null,90,'average'),null);
+});
+
+test('serializeGamingParams y parseGamingParams validan y restauran escenarios GPU y CPU',()=>{
+  const gpuParams=serializeGamingParams({mode:'gpu',game:4,profile:1,target:100,metric:'low',gpu:'RTX 5070 Ti',proposalMode:'adapt'});
+  assert.deepEqual(parseGamingParams(gpuParams),{
+    mode:'gpu',game:4,profile:1,target:100,metric:'low',gpu:'RTX 5070 Ti',proposalMode:'adapt'
+  });
+
+  const cpuParams=serializeGamingParams({mode:'cpu',game:0,series:1,quality:1,resolution:2,gpu:0,base:2,selected:0,proposalMode:'adapt'});
+  assert.deepEqual(parseGamingParams(cpuParams),{
+    mode:'cpu',game:0,series:1,quality:1,resolution:2,gpu:0,base:2,selected:0,proposalMode:'adapt'
+  });
+
+  assert.equal(parseGamingParams('benchmarks=otro'),null);
+  assert.deepEqual(parseGamingParams('benchmarks=gpu&g=9999&fps=-5&gpu=Inventada'),{
+    mode:'gpu',game:null,profile:null,target:null,metric:null,gpu:null,proposalMode:'new'
+  });
+
+  const cardParams=serializeGamingParams({mode:'card',gpu:'RTX 5070 Ti',compare:'RTX 5070',resolution:'1440p',rayTracing:'on',recentOnly:true,target:90,metric:'low',sort:'asc',proposalMode:'adapt'});
+  assert.deepEqual(parseGamingParams(cardParams),{
+    mode:'card',gpu:'RTX 5070 Ti',compare:'RTX 5070',resolution:'1440p',rayTracing:'on',recentOnly:true,target:90,metric:'low',sort:'asc',proposalMode:'adapt'
+  });
+});
+
+test('gpuPerformanceOverview agrega mediciones reales por GPU sin promediar campañas y exporta CSV',()=>{
+  const own=gpuPerformanceOverview('RTX 5070',{resolution:'1440p',recentOnly:true,target:90,metric:'average'});
+  assert.ok(own&&own.total>20);
+  assert.ok(own.reachedCount>0&&own.reachedCount<own.total);
+  assert.ok(own.minRow.average<=own.maxRow.average);
+  assert.ok(own.rows.every(r=>r.resolution==='1440p'&&r.average>=r.low));
+  assert.deepEqual(realChecks(own.build).issues,[]);
+
+  const vs=gpuPerformanceOverview('RTX 5070 Ti',{resolution:'1440p',recentOnly:true,target:90,compareModel:'RTX 5070',sort:'asc'});
+  assert.ok(vs.total>10);
+  assert.equal(vs.fasterCount,vs.total,'RTX 5070 Ti supera a RTX 5070 en sus pruebas comunes a 1440p');
+  assert.ok(vs.rows[0].average<=vs.rows.at(-1).average,'sort asc ordena de más exigente a mayor FPS');
+  const csv=gpuOverviewCsv(vs);
+  assert.equal(csv.trim().split('\r\n').length,vs.total+1);
+  assert.ok(csv.includes('RTX 5070 Ti')&&csv.includes('RTX 5070'));
+  assert.equal(gpuPerformanceOverview('Modelo Inexistente'),null);
+});
+
+test('frametimeStability y formatGamingSummaryText describen estabilidad y resumen citado',()=>{
+  assert.equal(frametimeStability(100,85).tier,'stable');
+  assert.equal(frametimeStability(100,70).tier,'moderate');
+  assert.equal(frametimeStability(40,22.5).tier,'irregular');
+  assert.equal(frametimeStability(40,22.5).pct,56);
+  assert.equal(frametimeStability(0,10),null);
+
+  const text=formatGamingSummaryText({
+    title:'RTX 5070 Ti en Cyberpunk 2077 (1440p)',
+    headline:'Objetivo de 90 FPS alcanzado.',
+    metrics:['FPS medios: 124,0 FPS · 1% low: 109,0 FPS'],
+    source:'TechSpot (03/2025)',
+    url:'https://www.techspot.com/review/2960-nvidia-geforce-rtx-5070/',
+    proposalLabel:'Adaptar mi PC:',
+    parts:[['GPU','MSI RTX 5070 Ti',true],['CPU','Ryzen 5 7600',false]]
+  });
+  assert.match(text,/PiezaClave · RTX 5070 Ti en Cyberpunk 2077/);
+  assert.match(text,/GPU: MSI RTX 5070 Ti \[Cambia\]/);
+  assert.match(text,/Fuente: TechSpot/);
 });

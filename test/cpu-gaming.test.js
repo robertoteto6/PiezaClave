@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cpuCsv,cpuCatalog,cpuComparison,processors,graphics,cpuGames,resolutions} from '../public/cpu-gaming.js';
+import {cpuCsv,cpuCatalog,cpuComparison,cpuScalingSummary,processors,graphics,cpuGames,resolutions} from '../public/cpu-gaming.js';
 import {realChecks} from '../public/real-catalog.js';
 
 test('las 384 mediciones de CPU conservan la GPU y producen montajes compatibles',()=>{
@@ -97,4 +97,21 @@ test('cada casilla compara las mismas CPU dentro de la serie y calidad activas',
       assert.ok(csv.includes(series.source));
     }
   }
+});
+
+test('cpuScalingSummary resume la diferencia medida en la casilla activa y el techo de la matriz',()=>{
+  const hd=cpuComparison(0,0,0,0,1,0);
+  const strong=cpuScalingSummary(hd.matrix,0,0,'Ryzen 5 7600X','Ryzen 7 9800X3D');
+  assert.equal(strong.tier,'strong');
+  assert.match(strong.text,/ganancia clara/);
+
+  const uhd=cpuComparison(0,0,2,0,1,0);
+  const minimal=cpuScalingSummary(uhd.matrix,0,2,'Ryzen 5 7600X','Ryzen 7 9800X3D');
+  assert.equal(minimal.tier,'minimal');
+  assert.match(minimal.text,/mínima/);
+  assert.match(minimal.text,/1440p.*\+33,0 %/);
+
+  const drop=cpuComparison(0,0,0,0,0,3);
+  assert.equal(cpuScalingSummary(drop.matrix,0,0,'Ryzen 7 9800X3D','Ryzen 5 5600').tier,'drop');
+  assert.equal(cpuScalingSummary(null,0,0,'A','B'),null);
 });

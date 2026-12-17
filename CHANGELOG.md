@@ -1,5 +1,12 @@
 # Cambios de PiezaClave
 
+## v3.41 - 17 de diciembre de 2026
+
+- Generador de FPS ampliado a tres modos conectados: «Gráficas por FPS», nuevo modo «Rendimiento de una GPU» (todas las mediciones reales de una gráfica sin promediar campañas, comparación frente a otra GPU en pruebas comunes, filtros por objetivo `≥ / <` y navegación cruzada) y «Comparar procesadores».
+- Comparativa directa frente a tu GPU actual (con aviso si ya alcanza el objetivo y chip rápido «Con mi GPU»), objetivo de FPS personalizado (`15–1000 FPS`) y filtros directos sobre la gráfica (fabricante NVIDIA/AMD/Intel y «Solo ≥ N FPS»).
+- Estabilidad objetiva de fluidez (`métrica baja / FPS medios`) con aviso de caídas acusadas (`< 65 %`), filtros de socket en modo CPU (incluyendo «Solo mi socket»), lectura directa del escalado CPU×GPU, botón «⇄ Intercambiar» en CPU, aviso de precios verificados vigentes en la propuesta (separado del presupuesto personal) y botones «Copiar enlace» y «Copiar resumen» con fuente.
+- Actualización de versión de recursos (`?v=3.41`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.40 - 17 de diciembre de 2026
 
 - Generador de PC por juego y FPS rediseñado en ambos modos (gráficas y procesadores): buscador de juegos, filtros rápidos (resolución, Ray Tracing y campañas recientes 2025–2026), gráfica comparativa visible de inicio con doble barra (FPS medios + percentil / 1% low), línea de objetivo de FPS, resaltado de tu GPU/CPU actual y selección directa al pulsar cada barra.

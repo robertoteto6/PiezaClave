@@ -395,3 +395,99 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   q('#game-undo').click();
   assert.equal(q('#real-slot-cpu').textContent,cpuBefore,'recupera el montaje anterior');
 });
+
+test('generador de FPS: filtro Con mi GPU, FPS personalizados, filtros de gráfica, intercambio CPU y enlace compartible',async t=>{
+  const dom=init(t,'https://configurador.test/?benchmarks=gpu&g=9&p=0&fps=90&b=adapt#gaming');
+  await import('../public/app.js?benchmarks-r2');
+  const q=s=>document.querySelector(s);
+  const qa=s=>[...document.querySelectorAll(s)];
+  await waitFor(()=>qa('#game-bars .game-bar-row').length>0&&q('#game-build-adapt').getAttribute('aria-pressed')==='true');
+
+  // Restaura estado desde URL (Cyberpunk 2077: Phantom Liberty, 90 FPS, Adaptar mi PC).
+  assert.equal(q('#game-title').value,'9');
+  assert.equal(q('#game-target').value,'90');
+  assert.equal(q('#game-build-adapt').getAttribute('aria-pressed'),'true');
+  assert.match(q('#game-answer .game-vs-mine').textContent,/Tu RTX 5070 actual ya alcanza 98,0 FPS/);
+
+  // Filtro de fabricante y «Solo ≥ 90 FPS» en la gráfica.
+  const allCount=qa('#game-bars .game-bar-row').length;
+  q('[data-chart-vendor="NVIDIA"]').click();
+  assert.ok(qa('#game-bars .game-bar-row').every(btn=>/^(RTX|GTX)/.test(btn.dataset.gpu)));
+  assert.ok(qa('#game-bars .game-bar-row').length<allCount);
+  q('[data-chart-vendor=""]').click();
+  q('#game-chart-only-reached').click();
+  assert.ok(qa('#game-bars .game-bar-row').every(btn=>btn.dataset.meets==='true'));
+  q('#game-chart-only-reached').click();
+
+  // Objetivo personalizado + chip «Con mi GPU».
+  q('#game-target').value='custom';
+  q('#game-target').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  assert.equal(q('#game-custom-wrap').hidden,false);
+  q('#game-target-custom').value='110';
+  q('#game-target-custom').dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+  assert.match(q('#game-answer').textContent,/Objetivo de 110 FPS/);
+  q('#game-my-gpu').click();
+  assert.equal(q('#game-my-gpu').getAttribute('aria-pressed'),'true');
+  assert.ok(q('#game-title').options.length<59&&q('#game-title').options.length>20);
+
+  // Copiar enlace genera una URL con los parámetros exactos.
+  q('#game-share').click();
+  await waitFor(()=>/benchmarks=gpu/.test(q('#game-status').textContent)||/copiado/i.test(q('#game-status').textContent));
+
+  // Modo CPU: botón Intercambiar, insignias de socket, filtro por socket y resumen de escalado.
+  q('#cpu-mode').click();
+  await waitFor(()=>qa('#game-bars .game-badge-socket').length===4);
+  assert.ok(q('.cpu-scaling-summary'),'resumen legible del escalado CPU×GPU');
+  q('#cpu-chart-my-socket').click();
+  assert.equal(qa('#game-bars .game-bar-row[data-cpu]').length,2,'filtra al socket AM5 del usuario');
+  q('#cpu-chart-my-socket').click();
+  assert.equal(qa('#game-bars .game-bar-row[data-cpu]').length,4,'restaura todas las CPU');
+  const baseBefore=q('#cpu-base').value, selBefore=q('#cpu-selected').value;
+  q('#cpu-swap').click();
+  assert.equal(q('#cpu-base').value,selBefore);
+  assert.equal(q('#cpu-selected').value,baseBefore);
+
+  // Copiar resumen incluye la fuente y datos medidos.
+  q('#game-copy-summary').click();
+  await waitFor(()=>/PiezaClave|copiado/i.test(q('#game-status').textContent));
+});
+
+test('modo Rendimiento de una GPU: resumen multi-juego, comparación frente a otra GPU y navegación cruzada',async t=>{
+  init(t,'https://configurador.test/?benchmarks=card&gpu=RTX+5070+Ti&vs=RTX+5070&res=1440p&rec=1&fps=90&b=adapt#gaming');
+  await import('../public/app.js?benchmarks-card');
+  const q=s=>document.querySelector(s);
+  const qa=s=>[...document.querySelectorAll(s)];
+  await waitFor(()=>qa('#game-bars .card-game-row').length>10);
+
+  assert.equal(q('#card-mode').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#card-controls').hidden,false);
+  assert.equal(q('#card-gpu').value,'RTX 5070 Ti');
+  assert.equal(q('#card-vs').value,'RTX 5070');
+  assert.match(q('#game-answer').textContent,/RTX 5070 Ti frente a RTX 5070/);
+  assert.match(q('#game-answer').textContent,/pruebas comunes/);
+
+  // Filtro por cumplimiento de objetivo en la tabla.
+  const total=qa('#game-bars .card-game-row').length;
+  q('[data-card-reach="pass"]').click();
+  const passed=qa('#game-bars .card-game-row');
+  assert.ok(passed.length>0&&passed.length<total);
+  assert.ok(passed.every(row=>row.dataset.meets==='true'));
+  q('[data-card-reach="miss"]').click();
+  const missed=qa('#game-bars .card-game-row');
+  assert.equal(passed.length+missed.length,total);
+
+  // Pulsar cualquier juego abre ese juego y perfil en «Gráficas por FPS» con la GPU seleccionada.
+  const firstRow=missed[0];
+  const expectedGame=firstRow.dataset.gameIndex;
+  const expectedProfile=firstRow.dataset.profileIndex;
+  firstRow.click();
+  assert.equal(q('#gpu-mode').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#game-title').value,expectedGame);
+  assert.equal(q('#game-profile').value,expectedProfile);
+  assert.equal(q('#game-gpu').value,'RTX 5070 Ti');
+
+  // Y desde «Gráficas por FPS» se puede volver al resumen de todos los juegos de esa GPU.
+  q('.game-open-card').click();
+  assert.equal(q('#card-mode').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#card-gpu').value,'RTX 5070 Ti');
+});

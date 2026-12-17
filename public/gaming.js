@@ -1,10 +1,10 @@
 // La fachada completa a propósito: los montajes de prueba usan piezas de todos
 // los bloques diferidos. No cambiar a real-catalog-core sin cargar antes cada
 // bloque que usen platforms/makeBuild.
-import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.40';
+import {realProducts,realById,realPresets,realChecks,nominalStorageGb} from './real-catalog.js?v=3.41';
 
-import {games} from './gaming-data.js?v=3.40';
-import {campaigns} from './gaming-campaigns.js?v=3.40';
+import {games} from './gaming-data.js?v=3.41';
+import {campaigns} from './gaming-campaigns.js?v=3.41';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 
@@ -114,6 +114,13 @@ export function gpuModelForPart(partOrId){
   return match.model;
 }
 
+export function gpuVendor(model){
+  if(/^(RTX|GTX)\b/.test(model??''))return 'NVIDIA';
+  if(/^RX\b/.test(model??''))return 'AMD';
+  if(/^Arc\b/.test(model??''))return 'Intel';
+  return null;
+}
+
 export function profileHasRayTracing(quality){
   return Boolean(quality&&/\bRT\b/i.test(quality)&&!/\bsin\s+RT\b/i.test(quality));
 }
@@ -123,7 +130,7 @@ export function gameYear(game){
   return match?Number(match[1]):0;
 }
 
-export function filterGames({query='',resolution='',rayTracing='all',recentOnly=false}={}){
+export function filterGames({query='',resolution='',rayTracing='all',recentOnly=false,gpuModel=''}={}){
   const needle=normalizeText(query);
   const latestByName=new Map();
   if(recentOnly){
@@ -144,15 +151,241 @@ export function filterGames({query='',resolution='',rayTracing='all',recentOnly=
       if(!normalizeText(game.name+' '+labName+' '+game.date).includes(needle))continue;
     }
     const profiles=[];
-    for(const [position,[res,quality]] of game.profiles.entries()){
+    for(const [position,[res,quality,rows]] of game.profiles.entries()){
       if(resolution&&res!==resolution)continue;
       if(rayTracing==='on'&&!profileHasRayTracing(quality))continue;
       if(rayTracing==='off'&&profileHasRayTracing(quality))continue;
+      if(gpuModel&&!rows.some(([model])=>model===gpuModel))continue;
       profiles.push(position);
     }
     if(profiles.length)results.push({index,game,profiles});
   }
   return results;
+}
+
+// Compara la GPU seleccionada/recomendada frente a la GPU actual del montaje
+// dentro de la misma prueba, sin extrapolar cifras entre campañas.
+export function compareWithCurrentGpu(pick,currentRow,goal='max',metric='average'){
+  if(!pick||!currentRow||!(currentRow.average>0)||!(currentRow.low>0))return null;
+  const same=pick.model===currentRow.model;
+  const avgDelta=+(pick.average-currentRow.average).toFixed(1);
+  const avgPct=+(100*(pick.average-currentRow.average)/currentRow.average).toFixed(1);
+  const lowDelta=+(pick.low-currentRow.low).toFixed(1);
+  const lowPct=+(100*(pick.low-currentRow.low)/currentRow.low).toFixed(1);
+  const numericGoal=goal!=='max'&&Number.isFinite(goal)&&goal>0?goal:null;
+  const currentReachesTarget=numericGoal!==null&&currentRow[metric]>=numericGoal;
+  const currentMargin=numericGoal!==null?+(currentRow[metric]-numericGoal).toFixed(1):null;
+  return {
+    same,avgDelta,avgPct,lowDelta,lowPct,currentReachesTarget,currentMargin,
+    upgrade:pick[metric]>currentRow[metric],
+    slower:pick[metric]<currentRow[metric]
+  };
+}
+
+const intParam=(params,key,min=0,max=10000)=>{
+  const raw=params.get(key);
+  if(raw===null||!/^\d+$/.test(raw))return null;
+  const value=Number(raw);
+  return Number.isSafeInteger(value)&&value>=min&&value<=max?value:null;
+};
+
+export function serializeGamingParams(state){
+  const params=new URLSearchParams();
+  if(!state||!['gpu','cpu','card'].includes(state.mode))return params;
+  params.set('benchmarks',state.mode);
+  if(state.mode==='gpu'){
+    if(Number.isInteger(state.game)&&state.game>=0&&state.game<games.length){
+      params.set('g',String(state.game));
+      if(Number.isInteger(state.profile)&&state.profile>=0&&state.profile<games[state.game].profiles.length)
+        params.set('p',String(state.profile));
+    }
+    if(state.target==='max')params.set('fps','max');
+    else if(Number.isInteger(state.target)&&state.target>=1&&state.target<=2000)params.set('fps',String(state.target));
+    if(state.metric==='low'||state.metric==='average')params.set('m',state.metric);
+    if(state.gpu&&Object.hasOwn(cards,state.gpu))params.set('gpu',state.gpu);
+  }else if(state.mode==='card'){
+    if(state.gpu&&Object.hasOwn(cards,state.gpu))params.set('gpu',state.gpu);
+    if(state.compare&&Object.hasOwn(cards,state.compare)&&state.compare!==state.gpu)params.set('vs',state.compare);
+    if(['1080p','1440p','UWQHD','4K'].includes(state.resolution))params.set('res',state.resolution);
+    if(state.rayTracing==='on'||state.rayTracing==='off')params.set('rt',state.rayTracing);
+    if(state.recentOnly)params.set('rec','1');
+    if(Number.isInteger(state.target)&&state.target>=1&&state.target<=2000)params.set('fps',String(state.target));
+    if(state.metric==='low'||state.metric==='average')params.set('m',state.metric);
+    if(['desc','asc','name'].includes(state.sort)&&state.sort!=='desc')params.set('sort',state.sort);
+  }else{
+    for(const [key,field] of [['g','game'],['s','series'],['q','quality'],['r','resolution'],['gpu','gpu'],['base','base'],['sel','selected']]){
+      if(Number.isInteger(state[field])&&state[field]>=0)params.set(key,String(state[field]));
+    }
+  }
+  if(state.proposalMode==='adapt')params.set('b','adapt');
+  return params;
+}
+
+export function parseGamingParams(input){
+  const params=input instanceof URLSearchParams?input:new URLSearchParams(String(input??''));
+  const mode=params.get('benchmarks');
+  if(mode!=='gpu'&&mode!=='cpu'&&mode!=='card')return null;
+  const proposalMode=params.get('b')==='adapt'?'adapt':'new';
+  if(mode==='gpu'){
+    const game=intParam(params,'g',0,games.length-1);
+    const profile=game!==null?intParam(params,'p',0,games[game].profiles.length-1):null;
+    const rawFps=params.get('fps');
+    const target=rawFps==='max'?'max':intParam(params,'fps',1,2000);
+    const rawMetric=params.get('m');
+    const metric=rawMetric==='average'||rawMetric==='low'?rawMetric:null;
+    const rawGpu=params.get('gpu');
+    const gpu=rawGpu&&Object.hasOwn(cards,rawGpu)?rawGpu:null;
+    return {mode,game,profile,target,metric,gpu,proposalMode};
+  }
+  if(mode==='card'){
+    const rawGpu=params.get('gpu');
+    const gpu=rawGpu&&Object.hasOwn(cards,rawGpu)?rawGpu:null;
+    const rawVs=params.get('vs');
+    const compare=rawVs&&Object.hasOwn(cards,rawVs)&&rawVs!==gpu?rawVs:null;
+    const rawRes=params.get('res');
+    const resolution=['1080p','1440p','UWQHD','4K'].includes(rawRes)?rawRes:'';
+    const rawRt=params.get('rt');
+    const rayTracing=rawRt==='on'||rawRt==='off'?rawRt:'all';
+    const recentOnly=params.get('rec')==='1';
+    const target=intParam(params,'fps',1,2000);
+    const rawMetric=params.get('m');
+    const metric=rawMetric==='average'||rawMetric==='low'?rawMetric:null;
+    const rawSort=params.get('sort');
+    const sort=['desc','asc','name'].includes(rawSort)?rawSort:'desc';
+    return {mode,gpu,compare,resolution,rayTracing,recentOnly,target,metric,sort,proposalMode};
+  }
+  return {
+    mode,
+    game:intParam(params,'g',0,200),
+    series:intParam(params,'s',0,50),
+    quality:intParam(params,'q',0,50),
+    resolution:intParam(params,'r',0,50),
+    gpu:intParam(params,'gpu',0,50),
+    base:intParam(params,'base',0,100),
+    selected:intParam(params,'sel',0,100),
+    proposalMode
+  };
+}
+
+// Reúne todas las mediciones reales de una GPU sin promediar juegos ni mezclar
+// campañas; con compareModel solo conserva perfiles medidos en la misma prueba.
+export function gpuPerformanceOverview(model,{query='',resolution='',rayTracing='all',recentOnly=false,target=60,metric='average',compareModel='',sort='desc'}={}){
+  if(!model||!Object.hasOwn(cards,model)||!['average','low'].includes(metric))return null;
+  const numericTarget=Number.isFinite(target)&&target>0?target:60;
+  const effectiveCompare=compareModel&&compareModel!==model&&Object.hasOwn(cards,compareModel)?compareModel:'';
+  const filtered=filterGames({query,resolution,rayTracing,recentOnly,gpuModel:model});
+  const rows=[];
+  for(const {index,game,profiles} of filtered){
+    const lowLabel=metricInfo(game).lowLabel;
+    for(const position of profiles){
+      const profile=game.profiles[position];
+      const own=profile[2].find(([m])=>m===model);
+      if(!own)continue;
+      const other=effectiveCompare?profile[2].find(([m])=>m===effectiveCompare):null;
+      if(effectiveCompare&&!other)continue;
+      const [,average,low]=own;
+      const score=metric==='low'?low:average;
+      rows.push({
+        gameIndex:index,
+        profileIndex:position,
+        game,
+        profile,
+        resolution:profile[0],
+        quality:qualityForModel(profile[1],model),
+        average,
+        low,
+        lowLabel,
+        reaches:score>=numericTarget,
+        compare:other?{
+          model:effectiveCompare,
+          average:other[1],
+          low:other[2],
+          avgDelta:+(average-other[1]).toFixed(1),
+          avgPct:+(100*(average-other[1])/other[1]).toFixed(1),
+          lowDelta:+(low-other[2]).toFixed(1),
+          lowPct:+(100*(low-other[2])/other[2]).toFixed(1)
+        }:null
+      });
+    }
+  }
+  const byMetric=(a,b)=>a[metric]-b[metric]||a.average-b.average;
+  const sorted=[...rows];
+  if(sort==='asc')sorted.sort(byMetric);
+  else if(sort==='name')sorted.sort((a,b)=>a.game.name.localeCompare(b.game.name,'es')||a.resolution.localeCompare(b.resolution));
+  else sorted.sort((a,b)=>byMetric(b,a));
+  const minRow=rows.length?rows.reduce((a,b)=>byMetric(a,b)<=0?a:b):null;
+  const maxRow=rows.length?rows.reduce((a,b)=>byMetric(a,b)>=0?a:b):null;
+  const reachedCount=rows.filter(r=>r.reaches).length;
+  const fasterCount=effectiveCompare?rows.filter(r=>r[metric]>r.compare[metric]).length:0;
+  const slowerCount=effectiveCompare?rows.filter(r=>r[metric]<r.compare[metric]).length:0;
+  const testCpu=rows[0]?.game.cpu??'ryzen-9800x3d';
+  const pc=makeBuild(testCpu,model);
+  return {
+    model,
+    compareModel:effectiveCompare,
+    target:numericTarget,
+    metric,
+    rows:sorted,
+    total:rows.length,
+    reachedCount,
+    minRow,
+    maxRow,
+    fasterCount,
+    slowerCount,
+    testCpu,
+    build:pc?.build??null,
+    warnings:pc?.warnings??[]
+  };
+}
+
+export function gpuOverviewCsv(overview){
+  if(!overview)return benchmarkCsv([]);
+  const hasCompare=Boolean(overview.compareModel);
+  const head=hasCompare
+    ?['GPU','Juego','Resolución','Ajustes','FPS medios','Métrica baja','FPS bajos','Referencia','Media ref.','Bajos ref.','Dif. media (%)','Dif. bajos (%)','Laboratorio','Fecha','Fuente']
+    :['GPU','Juego','Resolución','Ajustes','FPS medios','Métrica baja','FPS bajos','Cumple objetivo ('+overview.target+' FPS)','Laboratorio','Fecha','Fuente'];
+  const lines=[head];
+  for(const row of overview.rows){
+    const lab=labs[row.game.lab]?.name??row.game.lab;
+    if(hasCompare){
+      lines.push([overview.model,row.game.name,row.resolution,row.quality,row.average,row.lowLabel,row.low,
+        row.compare.model,row.compare.average,row.compare.low,row.compare.avgPct,row.compare.lowPct,lab,row.game.date,row.game.url]);
+    }else{
+      lines.push([overview.model,row.game.name,row.resolution,row.quality,row.average,row.lowLabel,row.low,
+        row.reaches?'Sí':'No',lab,row.game.date,row.game.url]);
+    }
+  }
+  return benchmarkCsv(lines);
+}
+
+// Estabilidad objetiva a partir del cociente entre la métrica baja y los FPS medios.
+// No atribuye causas no publicadas (p. ej. VRAM); describe solo la caída medida.
+export function frametimeStability(average,low){
+  if(!Number.isFinite(average)||!Number.isFinite(low)||average<=0||low<=0)return null;
+  const ratio=Math.min(1,low/average);
+  const pct=Math.round(ratio*100);
+  if(ratio>=0.8)return {ratio,pct,tier:'stable',label:'Fluidez estable ('+pct+' %)'};
+  if(ratio>=0.65)return {ratio,pct,tier:'moderate',label:'Caídas moderadas ('+pct+' %)'};
+  return {ratio,pct,tier:'irregular',label:'Caídas acusadas ('+pct+' %)'};
+}
+
+// Resumen legible con fuente para compartir una comparativa en foros o mensajería.
+export function formatGamingSummaryText({title,headline,metrics=[],source='',url='',parts=[],proposalLabel=''}={}){
+  const lines=[];
+  if(title)lines.push('PiezaClave · '+title);
+  if(headline)lines.push(headline);
+  for(const item of metrics)if(item)lines.push('- '+item);
+  if(parts.length){
+    lines.push('');
+    lines.push(proposalLabel||'Propuesta de montaje:');
+    for(const [label,value,changed] of parts)
+      lines.push('  · '+label+': '+value+(changed?' [Cambia]':''));
+  }
+  if(source||url){
+    lines.push('');
+    lines.push('Fuente: '+[source,url].filter(Boolean).join(' · '));
+  }
+  return lines.join('\n');
 }
 
 const isPsuIssue=issue=>/fuente|vatios|\bW\b|conector|PCIe|16 pines|8 pines|ATX|SFX/i.test(issue);

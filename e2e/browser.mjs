@@ -6655,9 +6655,40 @@ test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y ada
 
   await page.locator('#cpu-mode').click();
   await expect(page.locator('#game-bars .game-bar-row[data-cpu]').first()).toBeVisible();
+  await expect(page.locator('#game-bars .game-badge-socket').first()).toBeVisible();
+  await expect(page.locator('.cpu-scaling-summary')).toBeVisible();
+  await page.locator('#cpu-chart-my-socket').click();
+  await expect(page.locator('#game-bars .game-bar-row[data-cpu]')).toHaveCount(2);
+  await page.locator('#cpu-chart-my-socket').click();
+  const baseCpu=await page.locator('#cpu-base').inputValue();
+  const selCpu=await page.locator('#cpu-selected').inputValue();
+  await page.locator('#cpu-swap').click();
+  await expect(page.locator('#cpu-base')).toHaveValue(selCpu);
+  await expect(page.locator('#cpu-selected')).toHaveValue(baseCpu);
   await page.locator('#game-bars .game-bar-row[data-cpu="ryzen-5800x3d"]').click();
   await expect(page.locator('#game-apply')).toContainText('Aplicar cambios (3 piezas)');
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+
+  // Enlace directo con estado GPU, FPS personalizados y filtros en la gráfica.
+  await page.goto(url+'/?benchmarks=gpu&g=9&p=0&fps=100&b=adapt#gaming');
+  await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
+  await expect(page.locator('#game-target')).toHaveValue('custom');
+  await expect(page.locator('#game-target-custom')).toHaveValue('100');
+  await expect(page.locator('#game-answer .game-vs-mine')).toContainText('RTX 5070');
+  await page.locator('[data-chart-vendor="AMD"]').click();
+  await expect(page.locator('#game-bars .game-bar-row')).toHaveCount(2);
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+
+  // Modo «Rendimiento de una GPU» con comparación, filtro ≥ objetivo y salto a juego.
+  await page.locator('.game-open-card').click();
+  await expect(page.locator('#card-mode')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#game-bars .card-game-row').first()).toBeVisible();
+  await page.locator('[data-card-res="1440p"]').click();
+  await page.locator('[data-card-reach="pass"]').click();
+  await expect(page.locator('#game-bars .card-game-row').first()).toHaveAttribute('data-meets','true');
+  await page.locator('#game-bars .card-game-row').first().click();
+  await expect(page.locator('#gpu-mode')).toHaveAttribute('aria-pressed','true');
+  expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 
 test('familias de gráficas por marca y preferencia de vista',async ({page})=>{

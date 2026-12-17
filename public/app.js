@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.40';
-import {buildPower} from './personal-budget.js?v=3.40';
-import {setupBudget,money} from './budget-view.js?v=3.40';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.40';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.40';
-import {trackEvent} from './analytics.js?v=3.40';
+import {setupChangeTrial} from './change-trial.js?v=3.41';
+import {buildPower} from './personal-budget.js?v=3.41';
+import {setupBudget,money} from './budget-view.js?v=3.41';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.41';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.41';
+import {trackEvent} from './analytics.js?v=3.41';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -14,7 +14,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.40';
+} from './real-catalog-core.js?v=3.41';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -638,7 +638,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.40').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.41').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -648,7 +648,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.40')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.41')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -3400,19 +3400,22 @@ function setupRealCatalog(){
   }
   const gamingPanel=$('#gaming'), gameApply=$('#game-apply');
   let gamingView=null, gamingViewLoadPromise=null;
-  let gamingWantedCpu=false, gamingInitialGpuOpen=true, gamingReadySeq=0;
+  let gamingMode='gpu', gamingInitialGpuOpen=true, gamingReadySeq=0;
   function syncGameButton(){
     gamingView?.onSelectionChanged();
   }
   function loadGamingView(){
     if(gamingView)return Promise.resolve(gamingView);
     if(gamingViewLoadPromise)return gamingViewLoadPromise;
-    gamingViewLoadPromise=import('./gaming-view.js?v=3.40').then(({createGamingView})=>{
+    gamingViewLoadPromise=import('./gaming-view.js?v=3.41').then(({createGamingView})=>{
       gamingView=createGamingView({
         realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
         downloadLocalFile,
         onGamingApplied:data=>trackEvent('gaming_build_applied',data),
         onBenchmarkCsvExported:data=>trackEvent('benchmark_csv_exported',data),
+        summarizeBuildPrices:build=>summarizeBuildPrices(Object.values(build).map(id=>realById.get(id)).filter(Boolean)),
+        setMode:mode=>setGamingMode(mode),
+        initialParams:catalogParams,
         $,$$:selector=>[...document.querySelectorAll(selector)],
         getGamingMod:()=>gamingMod,getCpuGamingMod:()=>cpuGamingMod
       });
@@ -3420,7 +3423,8 @@ function setupRealCatalog(){
     }).finally(()=>{gamingViewLoadPromise=null;});
     return gamingViewLoadPromise;
   }
-  async function ensureGamingReady(wantCpu=gamingWantedCpu){
+  async function ensureGamingReady(mode=gamingMode){
+    const wantCpu=mode==='cpu';
     const seq=++gamingReadySeq;
     const needLoading=!gamingView||(wantCpu?(!cpuGamingMod||!gamingMod):!gamingMod);
     if(needLoading){
@@ -3428,51 +3432,65 @@ function setupRealCatalog(){
       gameApply.disabled=true;
     }
     try{
-      await Promise.all([loadGamingView(),wantCpu?loadCpuGamingModule():loadGamingModule()]);
+      await Promise.all([loadGamingView(),wantCpu?loadCpuGamingModule():loadGamingModule(),loadPublishedPrices()]);
     }catch{
-      if(isActiveView()&&seq===gamingReadySeq&&gamingWantedCpu===wantCpu){
+      if(isActiveView()&&seq===gamingReadySeq&&gamingMode===mode){
         $('#game-answer').textContent='No se pudieron cargar las comparativas. Comprueba tu conexión y vuelve a intentarlo.';
       }
       return;
     }
-    if(!isActiveView()||seq!==gamingReadySeq||gamingWantedCpu!==wantCpu)return;
-    const count=(wantCpu?cpuGamingMod.cpuCatalog:gamingMod.games).length;
-    $('#game-count').textContent=!wantCpu&&gamingInitialGpuOpen?count+' pruebas de juego':count+' juegos';
-    if(wantCpu){
+    if(!isActiveView()||seq!==gamingReadySeq||gamingMode!==mode)return;
+    const count=mode==='cpu'?cpuGamingMod.cpuCatalog.length:mode==='card'?gamingMod.gpuModels().length:gamingMod.games.length;
+    $('#game-count').textContent=mode==='gpu'&&gamingInitialGpuOpen?count+' pruebas de juego':mode==='card'?count+' gráficas':count+' juegos';
+    if(mode==='cpu'){
       const first=!gamingView.isCpuInit();
       gamingView.initCpu();
       if(!first)gamingView.showCpu();
+    }else if(mode==='card'){
+      const first=!gamingView.isCardInit();
+      gamingView.initCard();
+      if(!first)gamingView.showCard();
     }else{
       const first=!gamingView.isGpuInit();
       gamingView.initGpu();
       if(!first)gamingView.showGame();
     }
   }
-  function setGamingMode(cpu){
-    gamingWantedCpu=cpu;
+  function setGamingMode(next){
+    const mode=typeof next==='boolean'?(next?'cpu':'gpu'):next;
+    gamingMode=mode;
     gamingInitialGpuOpen=false;
-    $('#cpu-controls').hidden=!cpu;
-    $('#gpu-controls').hidden=cpu;
-    $('#game-comparison').hidden=cpu;
-    $('#gpu-mode').setAttribute('aria-pressed',String(!cpu));
-    $('#cpu-mode').setAttribute('aria-pressed',String(cpu));
-    if(gamingView&&(cpu?cpuGamingMod&&gamingMod:gamingMod)){
-      $('#game-count').textContent=(cpu?cpuGamingMod.cpuCatalog:gamingMod.games).length+' juegos';
-      if(cpu){
+    const isCpu=mode==='cpu', isCard=mode==='card', isGpu=mode==='gpu';
+    $('#cpu-controls').hidden=!isCpu;
+    $('#card-controls').hidden=!isCard;
+    $('#gpu-controls').hidden=!isGpu;
+    $('#game-comparison').hidden=!isGpu;
+    $('#gpu-mode').setAttribute('aria-pressed',String(isGpu));
+    $('#card-mode').setAttribute('aria-pressed',String(isCard));
+    $('#cpu-mode').setAttribute('aria-pressed',String(isCpu));
+    if(gamingView&&(isCpu?cpuGamingMod&&gamingMod:gamingMod)){
+      const count=isCpu?cpuGamingMod.cpuCatalog.length:isCard?gamingMod.gpuModels().length:gamingMod.games.length;
+      $('#game-count').textContent=isCard?count+' gráficas':count+' juegos';
+      if(isCpu){
         const first=!gamingView.isCpuInit();
         gamingView.initCpu();
         if(!first)gamingView.showCpu();
+      }else if(isCard){
+        const first=!gamingView.isCardInit();
+        gamingView.initCard();
+        if(!first)gamingView.showCard();
       }else{
         const first=!gamingView.isGpuInit();
         gamingView.initGpu();
         if(!first)gamingView.showGame();
       }
     }else if(gamingPanel?.open){
-      ensureGamingReady(cpu);
+      ensureGamingReady(mode);
     }
   }
-  $('#gpu-mode').addEventListener('click',()=>setGamingMode(false));
-  $('#cpu-mode').addEventListener('click',()=>setGamingMode(true));
+  $('#gpu-mode').addEventListener('click',()=>setGamingMode('gpu'));
+  $('#card-mode').addEventListener('click',()=>setGamingMode('card'));
+  $('#cpu-mode').addEventListener('click',()=>setGamingMode('cpu'));
   // Los enlaces a benchmarks de las fichas estáticas y de la portada llegan
   // con #gaming y, para procesadores, ?benchmarks=cpu. El panel es un
   // <details> cerrado: el hash desplaza hasta su resumen, pero no lo abre,
@@ -3485,24 +3503,24 @@ function setupRealCatalog(){
   function trackBenchmarksOpened(){
     if(benchmarksOpenTracked)return;
     benchmarksOpenTracked=true;
-    trackEvent('benchmarks_opened',{source:$('#cpu-controls').hidden?'gpu':'cpu'});
+    trackEvent('benchmarks_opened',{source:gamingMode});
   }
   function openBenchmarks(scroll){
     if(!gamingPanel)return;
     if(!gamingPanel.open)trackBenchmarksOpened();
     gamingPanel.open=true;
     if(scroll)gamingPanel.scrollIntoView?.({block:'start',behavior:'instant'});
-    ensureGamingReady(gamingWantedCpu);
+    ensureGamingReady(gamingMode);
   }
   gamingPanel?.addEventListener('toggle',()=>{
-    if(gamingPanel.open){trackBenchmarksOpened();ensureGamingReady(gamingWantedCpu);}
+    if(gamingPanel.open){trackBenchmarksOpened();ensureGamingReady(gamingMode);}
     else benchmarksOpenTracked=false;
   });
   const linkedBenchmarks=catalogParams.get('benchmarks');
-  const linkedMode=linkedBenchmarks==='cpu'||linkedBenchmarks==='gpu'?linkedBenchmarks:null;
+  const linkedMode=['cpu','gpu','card'].includes(linkedBenchmarks)?linkedBenchmarks:null;
   if(location.hash==='#gaming'||location.hash==='#gaming-cpu'||(linkedMode&&!location.hash)){
-    const wantCpu=location.hash==='#gaming-cpu'?true:linkedMode?linkedMode==='cpu':null;
-    if(wantCpu!==null&&$('#cpu-controls').hidden===wantCpu)setGamingMode(wantCpu);
+    const targetMode=location.hash==='#gaming-cpu'?'cpu':linkedMode;
+    if(targetMode&&gamingMode!==targetMode)setGamingMode(targetMode);
     openBenchmarks(true);
     // Reajusta tras el primer pintado por si la maqueta se mueve al cargar;
     // si el usuario ya navegó a otra ancla, no se le arrastra de vuelta.
@@ -3515,7 +3533,7 @@ function setupRealCatalog(){
     // panel solo despliega contenido bajo el resumen, que no se mueve.
     if(location.hash==='#gaming')openBenchmarks(false);
     else if(location.hash==='#gaming-cpu'){
-      if($('#cpu-controls').hidden)setGamingMode(true);
+      if(gamingMode!=='cpu')setGamingMode('cpu');
       openBenchmarks(false);
     }
   });

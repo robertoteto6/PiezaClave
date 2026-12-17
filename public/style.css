@@ -1553,7 +1553,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 #gaming #game-source,#game-answer>strong,.game-pick{color:var(--blue)}
 #game-answer[data-reached=false]>strong{color:var(--warn)}
 .game-stats{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
-.game-stats div{display:grid;gap:4px;flex:1;background:#1a303a;padding:10px;border-radius:8px;color:#bed3dd;font-size:.82rem}
+.game-stats div{display:grid;gap:4px;flex:1 1 8.5rem;min-width:0;background:#1a303a;padding:10px;border-radius:8px;color:#bed3dd;font-size:.82rem}
 .game-stats strong{color:var(--blue);font-size:clamp(1.35rem,3vw,2rem);font-variant-numeric:tabular-nums}
 #game-parts{display:grid;grid-template-columns:minmax(0,30%) 1fr;gap:6px 10px;font-size:.84rem;margin:12px 0}
 #game-parts dt{color:#a6bbc9}
@@ -1757,6 +1757,49 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 #gaming .game-chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#06111d}
 #gaming .game-chip-clear{border-color:rgba(255,155,74,.45);color:#ffbf86;background:rgba(255,122,26,.1)}
 #gaming .game-chip-clear:hover{border-color:#ff9b4a;color:#fff}
+#gaming .game-chip-mine{border-color:rgba(255,155,74,.5);color:#ffd1a6;background:rgba(255,122,26,.12)}
+#gaming .game-chip-mine[aria-pressed=true]{background:#ff9b4a;border-color:#ff9b4a;color:#08121c}
+#game-custom-wrap input{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #385166;border-radius:8px;background:#0c141d;color:#eef4fa;font:inherit;font-size:1rem;font-variant-numeric:tabular-nums}
+@media(min-width:950px){.game-fields:has(#game-custom-wrap:not([hidden])){grid-template-columns:1.3fr 1.8fr .8fr .65fr .95fr}}
+.game-vs-mine{margin-top:10px;padding:9px 11px;border-radius:8px;border:1px solid #344d63;background:#162432;font-size:.84rem;line-height:1.45;color:#d6e6f2}
+.game-vs-mine[data-tone=already]{border-color:rgba(255,155,74,.55);background:rgba(255,122,26,.12);color:#ffdcba}
+.game-vs-mine[data-tone=same]{border-color:rgba(255,155,74,.5);background:rgba(255,122,26,.1);color:#ffd5ae}
+.game-vs-mine[data-tone=up]{border-color:rgba(56,201,154,.45);background:rgba(56,201,154,.09);color:#cbf5e6}
+.game-bars-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.game-bars-empty{margin:8px 0;font-size:.86rem;color:#9eb5c7}
+.game-badge-socket{background:#1c2c3a;border:1px solid #354c60;color:#b8d0e0}
+.game-bar-delta{font-size:.72rem;font-weight:700;margin-top:1px}
+.game-bar-delta.is-up{color:#5de2b5}
+.game-bar-delta.is-down{color:#ffaf74}
+.game-bar-delta.is-flat{color:#9ab1c2}
+.cpu-pair-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
+#gaming .cpu-swap-btn{margin:0;white-space:nowrap;padding-inline:12px}
+.cpu-my-hint{margin:0 0 12px;font-size:.84rem;color:#c7dce4;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cpu-my-hint:empty{display:none}
+.card-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+@media(min-width:950px){.game-fields.card-fields{grid-template-columns:1.35fr 1.35fr .65fr .85fr 1fr}}
+.game-verified-price{margin:0 0 10px;padding:7px 10px;border-radius:8px;border:1px solid #294558;background:#122230;font-size:.8rem;color:#b8d7eb}
+.game-verified-price:empty{display:none}
+#gaming .game-open-card{margin:10px 0 4px}
+.card-game-meta{font-size:.76rem;color:#9eb7c9;line-height:1.3;overflow-wrap:anywhere}
+.game-badge-ok{background:rgba(56,201,154,.16);border:1px solid rgba(56,201,154,.48);color:#78efc4}
+.game-badge-miss{background:rgba(255,155,74,.14);border:1px solid rgba(255,155,74,.45);color:#ffc491}
+.game-badge-warn{background:rgba(255,107,107,.16);border:1px solid rgba(255,120,120,.5);color:#ffb3b3}
+.game-stability{display:inline-block;margin-top:2px;font-weight:650}
+.game-stability[data-tier=stable]{color:#78efc4}
+.game-stability[data-tier=moderate]{color:#ffd19a}
+.game-stability[data-tier=irregular]{color:#ffb3b3}
+.cpu-scaling-summary{padding:8px 10px;border-radius:8px;border:1px solid #30495d;background:#142230;color:#d6e7f4;font-size:.84rem;line-height:1.45}
+.cpu-scaling-summary[data-tier=strong]{border-color:rgba(56,201,154,.45);background:rgba(56,201,154,.09);color:#cbf5e6}
+.cpu-scaling-summary[data-tier=minimal]{border-color:rgba(160,196,220,.35);background:rgba(160,196,220,.08);color:#cfe0ec}
+.cpu-scaling-summary[data-tier=drop]{border-color:rgba(255,155,74,.5);background:rgba(255,122,26,.1);color:#ffd5ae}
+.game-bar-ref{height:4px;background:#8fa8c2;opacity:.75}
+.game-legend-ref::before{content:'';display:inline-block;flex:none;width:14px;height:4px;border-radius:3px;background:#8fa8c2}
+#gaming .card-game-row{grid-template-columns:minmax(0,17rem) minmax(0,1fr) 4.6rem}
+@media(max-width:720px){
+  .cpu-pair-row{grid-template-columns:minmax(0,1fr)}
+  #gaming .card-game-row{grid-template-columns:minmax(0,1fr) auto}
+}
 .game-filter-count{margin-left:auto;font-size:.8rem;color:#9fc0d6;font-weight:600}
 .game-filter-count:empty{display:none}
 .game-tools-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:flex-start}
