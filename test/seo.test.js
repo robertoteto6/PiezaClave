@@ -141,7 +141,7 @@ test('el sitemap del repo es válido y el completo se genera en el build', async
   assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   assert.ok(!sitemap.includes('/componentes/'), 'el sitemap de reserva no anuncia rutas heredadas 301');
-  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/', '/comparativas/']) {
+  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/', '/comparativas/', '/privacidad/']) {
     assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`), 'ruta canónica en sitemap de reserva: ' + path);
   }
 });
@@ -193,7 +193,7 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
   const sampleCategory = await readFile(join(dir, 'procesadores', 'index.html'), 'utf8');
   assert.ok(sampleCategory.includes('<meta name="robots" content="max-image-preview:large">'), 'las estáticas declaran max-image-preview:large');
   assert.doesNotMatch(sampleCategory, /name="google-site-verification"/i, 'las estáticas no llevan verificación HTML de Search Console');
@@ -202,7 +202,7 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   assert.ok(sampleCategory.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'), 'las estáticas enlazan apple-touch-icon.png 180x180');
   assert.ok(!sampleCategory.includes('favicon.svg'), 'las estáticas no enlazan favicon.svg');
   const serverSource = await read('server.mjs');
-  assert.match(serverSource, /\|guias\|comparativas\)/, 'server.mjs reconoce las rutas estáticas /guias/ y /comparativas/');
+  assert.match(serverSource, /\|guias\|comparativas\|privacidad\)/, 'server.mjs reconoce las rutas estáticas /guias/, /comparativas/ y /privacidad/');
 });
 
 test('la portada explica el configurador en texto visible y enlaza categorías, guías y benchmarks', async () => {

@@ -46,6 +46,10 @@ const organizationLd = () => ({
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
 export const guidesUpdatedOn = '2026-12-15';
+
+// Fecha de la política de privacidad: se muestra en la página y alimenta
+// el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
+export const privacyUpdatedOn = '2026-12-17';
 const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
@@ -206,7 +210,7 @@ function foot(version) {
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
     .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul>${nav}</ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
     <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>
@@ -2473,6 +2477,63 @@ ${gpuComparisons.map((comparison) => `          <li><a href="${comparisonPath(co
 }
 
 
+export function privacyPage(version) {
+  const path = '/privacidad/';
+  const title = 'Política de privacidad | PiezaClave';
+  const description = 'Cómo trata PiezaClave tus datos: medición, publicidad, cookies, enlaces de afiliado y tus derechos RGPD.';
+  const updatedVisible = privacyUpdatedOn.split('-').reverse().join('/');
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': site + path,
+      name: 'Política de privacidad',
+      description,
+      url: site + path,
+      inLanguage: 'es-ES',
+      dateModified: privacyUpdatedOn,
+      isPartOf: {'@id': websiteId},
+    },
+    breadcrumbLd([['Inicio', '/'], ['Política de privacidad', path]]),
+  ];
+  return head({title, description, path, jsonLd, version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Política de privacidad']])}
+      <h1>Política de privacidad</h1>
+      <section class="static-editorial">
+        <p>Última actualización: ${updatedVisible}. Esta política explica qué datos se tratan cuando visitas <strong>piezaclavepc.es</strong> (PiezaClave), para qué, con qué base legal y cómo ejercer tus derechos.</p>
+        <h2>Responsable del tratamiento</h2>
+        <p>El responsable es <strong>Roberto Muñoz Plaza</strong>, titular de PiezaClave. Para cualquier cuestión de privacidad o para ejercer tus derechos puedes escribir a <a href="mailto:robertomunozpl10@gmail.com">robertomunozpl10@gmail.com</a>.</p>
+        <h2>Qué datos no recogemos</h2>
+        <p>PiezaClave no tiene cuentas de usuario, formularios de registro, boletín ni tienda propia: no pedimos tu nombre, tu correo ni datos de pago para usar el configurador, y no vendemos datos personales. Tu montaje, tus montajes guardados, tu presupuesto personal y tus preferencias de vista se guardan solo en el almacenamiento local de tu navegador; no se envían a un servidor nuestro y desaparecen si borras los datos del sitio en tu navegador. Si nos escribes por correo, trataremos tu dirección y el contenido del mensaje solo para responderte.</p>
+        <h2>Datos técnicos y alojamiento</h2>
+        <p>Como en cualquier web, el proveedor de alojamiento y red de distribución (Cloudflare) procesa datos técnicos de la conexión, como la dirección IP, el navegador y las páginas solicitadas, para entregar el sitio, mantener su seguridad y prevenir abusos. La base legal es el interés legítimo en operar el sitio de forma segura.</p>
+        <h2>Medición de uso (Google Analytics y Tag Manager)</h2>
+        <p>Usamos Google Tag Manager para cargar Google Analytics 4 y medir de forma agregada cómo se usa el configurador: páginas vistas, eventos de uso (por ejemplo, elegir una pieza o abrir una comparativa), tipo de dispositivo y rendimiento. No enviamos a Google el texto de tus búsquedas ni el contenido de tus montajes guardados. La medición con cookies solo se activa si la aceptas en el aviso de consentimiento (Consent Mode: por defecto, denegado); si la rechazas, Google puede recibir señales limitadas sin cookies para modelización estadística. La base legal del tratamiento con cookies es tu consentimiento, que puedes retirar en cualquier momento desde «Privacidad y cookies» en el pie de página.</p>
+        <h2>Publicidad (Google AdSense)</h2>
+        <p>Mostramos anuncios de Google AdSense para financiar el sitio. Google y sus socios pueden usar cookies e identificadores para mostrar anuncios personalizados o no personalizados, limitar su frecuencia y medir su rendimiento. En el Espacio Económico Europeo, Reino Unido y Suiza, el consentimiento publicitario lo recoge el mensaje de normativa europea de Google (su plataforma de gestión del consentimiento certificada e integrada con el marco TCF de IAB Europe); fuera de esas regiones, o mientras ese mensaje no esté activo, manda el aviso propio de PiezaClave. En ambos casos, por defecto la publicidad personalizada está denegada hasta que consientes, y puedes cambiar o retirar tu elección desde «Privacidad y cookies». La base legal es tu consentimiento. Puedes consultar cómo usa Google los datos en <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</p>
+        <h2>Cookies y almacenamiento local</h2>
+        <ul>
+          <li><strong>Técnico y necesario:</strong> tu elección de consentimiento, tu montaje en curso, montajes guardados, presupuesto personal y preferencias de vista, en el almacenamiento local de tu navegador. No requiere consentimiento porque es imprescindible para las funciones que pides y no se usa para seguirte.</li>
+          <li><strong>Medición:</strong> cookies de Google Analytics, solo si aceptas la medición.</li>
+          <li><strong>Publicidad:</strong> cookies de Google AdSense y sus socios, solo con tu consentimiento publicitario; sin él pueden mostrarse anuncios no personalizados con identificadores limitados.</li>
+          <li><strong>Afiliación:</strong> al pulsar un enlace de afiliado, la red o la tienda de destino puede instalar sus propias cookies para atribuir la compra, según sus propias políticas.</li>
+        </ul>
+        <p>Puedes borrar o bloquear las cookies y el almacenamiento local desde los ajustes de tu navegador; el configurador seguirá funcionando, aunque perderás el montaje guardado en ese navegador.</p>
+        <h2>Enlaces de afiliado</h2>
+        <p>PiezaClave participa en programas de afiliación de Amazon (Amazon.es), TradeDoubler (tiendas como PCBox, Beep y MediaMarkt) y Propelbon (tiendas como Neobyte y Aussar, cuando sus ofertas estén activas). Los enlaces marcados como de afiliado llevan un identificador de seguimiento: si compras a través de ellos, la tienda o la red nos comunica la venta de forma agregada para pagarnos una comisión, sin coste adicional para ti y sin que recibamos tus datos de pago ni tu identidad como comprador. Al salir hacia la tienda, el tratamiento de tus datos pasa a regirse por la política de privacidad de esa tienda y de la red de afiliación.</p>
+        <h2>Destinatarios y transferencias internacionales</h2>
+        <p>Los proveedores citados (Google, Cloudflare y las redes y tiendas de afiliación) actúan como encargados o responsables independientes según el caso y pueden tratar datos fuera del Espacio Económico Europeo, en particular en Estados Unidos, con las garantías previstas en el RGPD (decisión de adecuación UE-EE. UU. o cláusulas contractuales tipo, según el proveedor). No cedemos datos a terceros con fines comerciales propios.</p>
+        <h2>Conservación</h2>
+        <p>Tu elección de consentimiento y los datos guardados en tu navegador se conservan hasta que los cambies o borres los datos del sitio. Los datos de medición y publicidad se conservan según los plazos configurados en las herramientas de Google y las políticas de cada proveedor. Los correos que nos envíes se conservan el tiempo necesario para atender tu consulta y, en su caso, cumplir obligaciones legales.</p>
+        <h2>Tus derechos</h2>
+        <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad, así como retirar tu consentimiento en cualquier momento sin que ello afecte a la licitud del tratamiento anterior, escribiendo a <a href="mailto:robertomunozpl10@gmail.com">robertomunozpl10@gmail.com</a>. Si consideras que el tratamiento no se ajusta a la normativa, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener noreferrer">www.aepd.es</a>), aunque te agradecemos que antes nos lo comentes para intentar resolverlo.</p>
+        <h2>Cambios en esta política</h2>
+        <p>Si cambian las herramientas que usamos o la normativa aplicable, actualizaremos esta página y su fecha. Te recomendamos revisarla de vez en cuando.</p>
+      </section>
+    </main>
+` + foot(version);
+}
+
 export function sitemapXml(products, today) {
   // La fecha de fichas y categorías es la de revisión del catálogo, no la
   // del despliegue: no afirmar que todo cambió en cada build.
@@ -2487,6 +2548,7 @@ export function sitemapXml(products, today) {
     ...usageGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
     [site + '/comparativas/', guidesUpdatedOn, '0.9'],
     ...gpuComparisons.map((comparison) => [site + comparisonPath(comparison), guidesUpdatedOn, '0.9']),
+    [site + '/privacidad/', privacyUpdatedOn, '0.3'],
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6']),
   ];
   const body = urls.map(([loc, lastmod, priority]) =>
@@ -2744,6 +2806,11 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version));
     pages++;
   }
+  const privacyDir = new URL('privacidad/', outDir);
+  await rm(privacyDir, {recursive: true, force: true});
+  await mkdir(privacyDir, {recursive: true});
+  await writeFile(new URL('index.html', privacyDir), privacyPage(version));
+  pages++;
   await writeFavicons(outDir, writeFile);
   await writeOgImage(outDir, writeFile);
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));
