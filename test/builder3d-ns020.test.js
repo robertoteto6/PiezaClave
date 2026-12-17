@@ -121,3 +121,33 @@ test('NS020 snapshot dorado de rutas reconstruidas por chasis', () => {
     assert.equal(hash, golden[ch], ch + ' rutas reconstruidas cambiaron: ' + hash);
   }
 });
+
+import { noctuaRights, NOCTUA_AUTHORIZED_PRODUCTS,
+  publicationGate } from '../public/builder3d/rights.js';
+
+test('NS020 Noctua: solo NH-U12A, NH-L12S, NF-A12x25 G2', () => {
+  assert.deepEqual([...NOCTUA_AUTHORIZED_PRODUCTS],
+    ['NH-U12A', 'NH-L12S', 'NF-A12x25 G2']);
+  for (const p of NOCTUA_AUTHORIZED_PRODUCTS) {
+    const e = noctuaRights(p, { id: 'noctua__' + p, version: '1.0',
+      sha256: 'b'.repeat(64) });
+    const gate = publicationGate(e);
+    assert.equal(gate.canConvert, true, p + ' conversión GLB');
+    assert.equal(gate.experimental, true, p + ' visualización');
+    assert.equal(gate.commercial, false, p + ' comercial pendiente');
+    assert.equal(gate.aiGeneration, false, p + ' sin IA');
+    assert.equal(e.permissions.commercialDisplay, false, p);
+    assert.equal(e.permissions.webDistribution, true, p + ' alojamiento');
+  }
+});
+
+test('NS020 Noctua anti-extrapolación: otros productos bloqueados', () => {
+  for (const p of ['NH-D15', 'NH-U12S', 'NF-A12x25', 'NF-A14', 'NH-L9i', '']) {
+    assert.equal(noctuaRights(p, { id: 'x', version: '1',
+      sha256: 'b'.repeat(64) }), null, p || '(vacío)');
+    assert.equal(publicationGate(noctuaRights(p)).commercial, false, p);
+  }
+  // Sin GLB verificado (sin SHA) tampoco se sirve el autorizado.
+  const sinActivo = noctuaRights('NH-U12A');
+  assert.equal(publicationGate(sinActivo).experimental, false);
+});

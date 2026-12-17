@@ -230,3 +230,48 @@ export function resolveCommercialMapping(identity, candidate) {
     gateReasons: gate.reasons,
   };
 }
+
+// NS020 adenda 17/12/2026: Noctua (ticket 362719, Sales B2B) autorizó
+// expresamente SOLO estos tres productos: usar sus archivos 3D
+// oficiales, convertirlos a GLB y alojarlos en el configurador para
+// visualización y compatibilidad dimensional. Dimensiones exteriores
+// exactas, modelos simplificados. NO es licencia general del catálogo
+// y NO habilita producción: la confirmación sobre plataforma
+// monetizada con afiliación sigue pendiente, así que
+// commercialDisplay=false hasta respuesta escrita. Evidencia y ficha:
+// docs/builder3d/NOCTUA-AUTORIZACION.md (sin datos personales ni
+// correspondencia completa en el repo).
+export const NOCTUA_AUTHORIZED_PRODUCTS = Object.freeze([
+  'NH-U12A', 'NH-L12S', 'NF-A12x25 G2',
+]);
+export function noctuaRights(product, asset = {}) {
+  if (!NOCTUA_AUTHORIZED_PRODUCTS.includes(product)) return null;
+  return rightsEntry({
+    assetId: asset?.id ?? null,
+    version: asset?.version ?? null,
+    sha256: asset?.sha256 ?? null,
+    manufacturer: 'Noctua',
+    mpn: product,
+    author: 'Noctua (archivo 3D oficial simplificado)',
+    rightsHolder: 'Noctua',
+    source: 'https://www.noctua.at/en/3d-cad-models',
+    license: 'Autorización expresa Noctua 17/12/2026 (ticket 362719): ' +
+      'conversión a GLB, alojamiento y visualización en configurador ' +
+      'para compatibilidad dimensional, solo ' + product,
+    licenseEvidence: 'docs/builder3d/NOCTUA-AUTORIZACION.md',
+    permissions: {
+      experimentalUse: true,      // visualización en configurador
+      commercialDisplay: false,   // monetizada/afiliación: pendiente
+      modification: true,         // solo la necesaria para convertir
+      glbConversion: true,
+      webDistribution: true,      // alojamiento en el configurador
+      aiUse: false,
+    },
+    grantedAt: '2026-12-17',
+    territory: null, // no consta: desconocido nunca autoriza territorio
+    reviewState: 'restringido',
+    fidelity: 'dimensional',
+    identityVerified: asset?.identityVerified === true,
+    geometryVerified: asset?.geometryVerified === true,
+  });
+}

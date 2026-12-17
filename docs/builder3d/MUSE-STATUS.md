@@ -1830,3 +1830,11 @@ adapter.js sha256 `a76fcc...`. Regresiones nuevas
 rutas atx/eps/gpu/sata/front-panel por chasis). Tests
 builder3d **172/172**. Pendiente honesto: `fan-front-0`
 bend 5 en Core+GPU316, preexistente NS017, fuera del tramo.
+
+## NS020 adenda Noctua 17/12/2026 11:08 CET
+Ticket 362719: autorización expresa solo NH-U12A, NH-L12S,
+NF-A12x25 G2. Conversión GLB + alojamiento + visualización/
+compatibilidad sí; comercial monetizada con afiliación
+pendiente (Gabriel ya escribió); producción no. Ficha
+`NOCTUA-AUTORIZACION.md`, `noctuaRights()` con lista cerrada,
+tests anti-extrapolación. Sin datos personales en repo.

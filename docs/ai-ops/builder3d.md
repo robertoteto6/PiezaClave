@@ -137,3 +137,5 @@ NS020 17/12: preservacion+SHA256, HEADs main 0959724 /
 preview d3f0025 / ns019 badb94a, arco Nano reaplicado,
 socket real Nano, SATA limpio, elipse 12V circular,
 tests 172/172 con builder3d-ns020.test.js.
+NS020 Noctua: 3 productos autorizados (NH-U12A/NH-L12S/
+NF-A12x25 G2), comercial pendiente, ficha NOCTUA-AUTORIZACION.

@@ -1036,3 +1036,11 @@ en 6 chasis (diagonal datos + punto power), elipse 12V
 test/builder3d-ns020.test.js con snapshot dorado de rutas.
 Tests builder3d 172/172. Pendiente conocido: fan-front-0
 bend 5 en Core+GPU316 (preexistente NS017).
+NS020 adenda Noctua 17/12 11:08 CET (ticket 362719): autorizados
+solo NH-U12A, NH-L12S y NF-A12x25 G2 (archivos oficiales,
+conversion GLB, alojamiento y visualizacion/compatibilidad;
+dimensiones exteriores exactas, modelos simplificados).
+Comercial monetizada/afiliacion pendiente de confirmacion:
+commercialDisplay=false, sin produccion. Ficha
+docs/builder3d/NOCTUA-AUTORIZACION.md, noctuaRights() en
+rights.js, tests anti-extrapolacion en builder3d-ns020.
