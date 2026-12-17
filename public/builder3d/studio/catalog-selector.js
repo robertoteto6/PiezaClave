@@ -40,12 +40,13 @@ export function normalizeSelectorProduct(raw, offers = []) {
   if (!isObj(raw) || !raw.id) return null;
   const isCentralRaw = raw.category == null && raw.type != null &&
     (raw.reference != null || raw.ean != null || raw.source != null) &&
-    raw.summary == null;
+    raw.experimental !== true;
   if (isCentralRaw) {
     const { ok, product } = normalizeCatalogProduct(raw, offers);
     if (!ok) return null;
     return { ...product, name: product.name ?? raw.model ?? null,
       model: product.name ?? raw.model ?? null,
+      summary: raw.summary ?? null,
       modelState: product.model?.state ?? 'pendiente',
       assetId: product.model?.assetId ?? null, sourceKind: 'central' };
   }
@@ -61,6 +62,9 @@ export function normalizeSelectorProduct(raw, offers = []) {
     sku: raw.sku ?? raw.reference ?? null,
     ean: raw.ean ?? null,
     format: raw.format ?? null,
+    dimensions: isObj(raw.dimensions) ? raw.dimensions : null,
+    weightG: raw.weightG ?? null,
+    connectors: Array.isArray(raw.connectors) ? raw.connectors : [],
     specs: isObj(raw.specs) ? raw.specs : (isObj(raw.spec) ? raw.spec : {}),
     summary: raw.summary ?? null,
     tags: Array.isArray(raw.tags) ? raw.tags : [],
