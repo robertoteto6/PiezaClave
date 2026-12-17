@@ -22,8 +22,7 @@
     "test:browser:install": "node scripts/browser.mjs install chromium",
     "prices:pilot:import:awin": "node scripts/awin-enhanced-import.mjs",
     "prices:tradedoubler": "node scripts/tradedoubler-catalog-preview.mjs",
-    "prices:tradedoubler:sync": "node scripts/tradedoubler-sync.mjs",
-    "prices:tradedoubler:autopublish": "node scripts/tradedoubler-autopublish.mjs"
+    "prices:tradedoubler:sync": "node scripts/tradedoubler-sync.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
