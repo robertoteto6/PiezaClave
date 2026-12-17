@@ -1,5 +1,10 @@
 # Cambios de PiezaClave
 
+## v3.45 - 17 de diciembre de 2026
+
+- Galería Icecat completa: el actualizador cosecha `Gallery` de Open Icecat (solo `ProductImage` públicas, tope 8 fotos por ficha) y la galería/visor y la ficha estática muestran principal + extras Icecat antes que las fotos de tienda. Fichas con foto Icecat 1.338 → 1.345, fotos Icecat 1.338 → 8.339, 1.294 fichas con galería; og:image, JSON-LD y sitemap de imágenes siguen solo con la principal. Refresco seguro: altas estrictas por EAN/marca/MPN, existentes solo se actualizan si la principal devuelta es la publicada y nunca se da de baja una foto por fallo de red o identidad.
+- Actualización de versión de recursos (`?v=3.45`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.44 - 17 de diciembre de 2026
 
 - Miniaturas de fotos de tienda PCBox/Beep redimensionadas por el CDN VTEX (`-160-160` en la URL) en galería, visor y ficha estática, con caída a la imagen original si la reducida falla; la foto principal no cambia.

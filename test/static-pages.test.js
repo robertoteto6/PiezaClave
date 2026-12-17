@@ -418,7 +418,7 @@ test('la ficha estructura hero con KPIs, especificaciones divididas y jerarquía
   const withPhoto = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
   const html = partPage(withPhoto, '3.25');
   assert.ok(html.includes('<section class="part-hero">'), 'hero presente');
-  assert.ok(html.includes('<div class="part-media">'), 'contenedor de foto');
+  assert.ok(html.includes('class="part-media'), 'contenedor de foto');
   assert.ok(html.includes('<dl class="part-kpis">'), 'resumen rápido de KPIs');
   assert.ok(html.includes('class="button part-cta"'), 'CTA principal destacada');
   assert.ok(html.includes('class="button part-amz"'), 'CTA secundaria de Amazon diferenciada');
@@ -1211,8 +1211,10 @@ test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto
   ];
   const html = partPage(part, '3.34', {prices, now});
   assert.ok(html.includes('part-gallery'), 'galería visible');
-  assert.equal((html.match(/part-gallery-radio/g) || []).length, 3, 'Icecat + PCBox + MediaMarkt; Beep deduplicada');
-  assert.ok(html.includes('Foto 1 de 3') && html.includes('(Icecat)'), 'primera foto Icecat');
+  const icecatPhotos = 1 + (part.image.gallery?.length ?? 0);
+  assert.equal((html.match(/part-gallery-radio/g) || []).length, icecatPhotos + 2,
+    'galería Icecat + PCBox + MediaMarkt; Beep deduplicada');
+  assert.ok(html.includes('Foto 1 de ' + (icecatPhotos + 2)) && html.includes('(Icecat)'), 'primera foto Icecat');
   assert.ok(html.includes('Foto: PCBox') && html.includes('Foto: MediaMarkt'), 'fuente por foto');
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'foto de tienda enlazada a la oferta');
   assert.ok(html.includes(`<meta property="og:image" content="${part.image.medium || part.image.src}">`), 'og:image solo Icecat');
@@ -1227,9 +1229,11 @@ test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto
   assert.ok(html.includes('<link rel="dns-prefetch" href="https://assets.mmsrg.com">'), 'dns-prefetch MediaMarkt');
   assert.ok(!html.includes('beepes.vteximg.com.br">'), 'sin dns-prefetch al host deduplicado de Beep');
   assert.ok(html.includes('sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes del hueco real');
-  // Sin ofertas vigentes, solo queda la foto Icecat y no hay galería.
+  // Sin ofertas vigentes caducan las fotos de tienda; queda la galería Icecat.
   const expired = partPage(part, '3.34', {prices, now: Date.parse('2026-12-18T12:00:00.000Z')});
-  assert.ok(!expired.includes('part-gallery'), 'fotos de tienda caducan con la oferta');
+  assert.equal((expired.match(/part-gallery-radio/g) || []).length,
+    icecatPhotos > 1 ? icecatPhotos : 0, 'solo fotos Icecat sin ofertas');
+  assert.ok(!expired.includes('Foto: PCBox'), 'fotos de tienda caducan con la oferta');
   assert.ok(expired.includes('Foto: Icecat'));
 });
 
