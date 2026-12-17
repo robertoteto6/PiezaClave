@@ -1312,7 +1312,7 @@ export default [
     ['GTX 1650',2019,'4 GB de VRAM',undefined,{tdpW:75}],['GTX 1630',2022,'4 GB GDDR6',undefined,{tdpW:75,boostMhz:1785}]
   ]),
   ...family('NVIDIA','GeForce ','Pascal',nvidia,[
-    ['GTX 1080 Ti',2017,'11 GB GDDR5X','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1080-ti/'],
+    ['GTX 1080 Ti',2017,'11 GB GDDR5X','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1080-ti/',{boostMhz:1582}],
     ['GTX 1070 Ti',2017,'8 GB GDDR5','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1070-ti/'],
     ['GTX 1080 11 Gbps',2017,'8 GB GDDR5X','https://www.nvidia.com/en-us/geforce/news/nvidia-geforce-gtx-1080-11gbps-gddr5x/'],
     ['GTX 1060 9 Gbps',2017,'6 GB GDDR5','https://www.nvidia.com/en-us/geforce/news/geforce-gtx-1080-11gbps-gtx-1060-9gbps-custom-graphics-card-roundup/']
@@ -1322,7 +1322,7 @@ export default [
     ['RX 9070 XT',2025,'16 GB GDDR6',undefined,{tdpW:304,boostMhz:2970}],['RX 9070',2025,'16 GB GDDR6',undefined,{tdpW:220,boostMhz:2520}],
     ['RX 9070 GRE',2026,'12 GB GDDR6 · Lanzamiento global','https://www.amd.com/en/blogs/2026/amd-computex-2026-10-years-of-am4-am5-support-through.html',{tdpW:220,boostMhz:2790}],
     ['RX 9060 XT',2025,'8 o 16 GB GDDR6','https://newsroom.amd.com/news/amd-introduces-new-radeon-graphics-cards-and-ryzen/',{boostMhz:3130}],
-    ['RX 9060 XT LP',null,'16 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt-lp.html'],
+    ['RX 9060 XT LP',null,'16 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt-lp.html',{tdpW:140}],
     ['RX 9060',null,'8 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060.html',{tdpW:132,boostMhz:2990}],
     ['RX 9050',2026,'8 GB GDDR6','https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-9000-series/amd-radeon-rx-9050.html',{tdpW:92,boostMhz:2600}]
   ]),
@@ -1338,7 +1338,7 @@ export default [
     ['RX 6800',2020,'16 GB GDDR6',undefined,{tdpW:250,boostMhz:2105}],['RX 6750 XT',2022,'12 GB GDDR6',undefined,{tdpW:250,boostMhz:2600}],['RX 6700 XT',2021,'12 GB GDDR6',undefined,{tdpW:230,boostMhz:2581}],
     ['RX 6700',2022,'10 GB GDDR6','https://www.amd.com/es/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700.html',{tdpW:175,boostMhz:2450}],
     ['RX 6650 XT',2022,'8 GB GDDR6',undefined,{tdpW:180,boostMhz:2635}],['RX 6600 XT',2021,'8 GB GDDR6',undefined,{tdpW:160,boostMhz:2589}],['RX 6600',2021,'8 GB GDDR6',undefined,{tdpW:132,boostMhz:2491}],
-    ['RX 6500 XT',2022,'4 u 8 GB GDDR6'],['RX 6400',2022,'4 GB GDDR6',undefined,{tdpW:53,boostMhz:2321}]
+    ['RX 6500 XT',2022,'4 u 8 GB GDDR6',undefined,{tdpW:113,boostMhz:2815}],['RX 6400',2022,'4 GB GDDR6',undefined,{tdpW:53,boostMhz:2321}]
   ]),
   ...family('AMD','Radeon ','RDNA',amd5700,[
     ['RX 5700 XT',2019,'8 GB GDDR6',undefined,{tdpW:225,boostMhz:1905}],['RX 5700',2019,'8 GB GDDR6',undefined,{tdpW:180,boostMhz:1725}],
