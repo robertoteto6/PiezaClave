@@ -22,7 +22,7 @@ test('cada prueba de juego enlaza su fuente y genera ocho referencias selecciona
       }
     }
   }
-  assert.equal(total,2878);
+  assert.equal(total,3364);
 });
 
 test('la media y el percentil 1 cambian la propuesta y se distingue un objetivo inalcanzable',()=>{
@@ -56,9 +56,9 @@ test('la peor prueba determina la recomendación de tres juegos, sin mezclar cam
 
 test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=>{
   const keys=new Set(), totals={};
-  assert.equal(games.length,59);
+  assert.equal(games.length,61);
   assert.equal(new Set(games.map(game=>game.name)).size,57); // 23 del parcours 2026, 2 ya estaban en campañas anteriores
-  assert.equal(games.flatMap(game=>game.profiles).length,201);
+  assert.equal(games.flatMap(game=>game.profiles).length,213);
   for(const game of games){
     for(const [resolution,quality,rows] of game.profiles){
       for(const [gpu,average,low] of rows){
@@ -70,7 +70,7 @@ test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=
       }
     }
   }
-  assert.deepEqual(totals,{cb:2718,ts:100,kg:60});
+  assert.deepEqual(totals,{cb:2718,ts:586,kg:60});
 });
 
 test('la gráfica de 8 GB y la de 16 GB mantienen referencias y resultados distintos',()=>{
