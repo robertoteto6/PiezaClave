@@ -4,9 +4,9 @@ El código del sitio carga el contenedor `GTM-MR9J3LQ8` y publica eventos en `da
 
 ## Orden de carga (ya implementado en el código)
 
-1. **Defaults de Consent Mode v2** (script inline en el `<head>` de la portada y de las páginas estáticas generadas): `analytics_storage`, `ad_storage`, `ad_user_data` y `ad_personalization` en `denied` salvo que exista la elección guardada `piezaclave-consent-v1` en `localStorage`; `wait_for_update: 500` solo cuando aún no hay elección (con elección guardada es `0`, para no retrasar los tags en visitas siguientes). Solo `functionality_storage` y `security_storage` van concedidos.
+1. **Defaults de Consent Mode v2** (script inline en el `<head>` de la portada y de las páginas estáticas generadas), en dos capas: primero un default regional para EEE, Reino Unido y Suiza con `analytics_storage`, `ad_storage`, `ad_user_data` y `ad_personalization` en `denied` y `wait_for_update: 500` (ahí manda la CMP certificada de Google, ver «CMP de Google» abajo; una elección propia guardada no debe conceder nada en esas regiones sin cadena TCF); después el default global según la elección guardada `piezaclave-consent-v1` en `localStorage`, con `wait_for_update: 500` solo cuando aún no hay elección. Solo `functionality_storage` y `security_storage` van concedidos en el global.
 2. **Snippet de GTM** (asíncrono).
-3. `public/analytics.js`: muestra el aviso **Aceptar todo / Rechazar / Configurar** si no hay elección. «Configurar» despliega dos casillas independientes (medición de uso y publicidad) y «Guardar mi elección» aplica solo las marcadas. La elección se guarda como JSON `{"analytics":bool,"ads":bool}` en la clave `piezaclave-consent-v1` (se siguen aceptando las cadenas heredadas `granted`/`denied`) y se envía con `gtag('consent', 'update', …)`. El botón «Privacidad y cookies» del pie reabre el aviso con las casillas ya marcadas.
+3. `public/analytics.js`: muestra el aviso propio **Aceptar todo / Rechazar / Configurar** solo si no hay elección y la CMP de Google no aplica a la visita (sin doble banner; espera hasta 1,5 s a su API y, si no responde, actúa como antes). «Configurar» despliega dos casillas independientes (medición de uso y publicidad) y «Guardar mi elección» aplica solo las marcadas. La elección se guarda como JSON `{"analytics":bool,"ads":bool}` en la clave `piezaclave-consent-v1` (se siguen aceptando las cadenas heredadas `granted`/`denied`) y se envía con `gtag('consent', 'update', …)`; con la CMP activa esa función no pisa sus señales. El botón «Privacidad y cookies» del pie abre el flujo de revocación de Google (`googlefc.showRevocationMessage`) si la CMP aplica, y si no reabre el aviso propio con las casillas ya marcadas.
 4. **AdSense directo deliberado** (`ca-pub-4781312631766864`, async, tras los defaults de Consent Mode y el snippet de GTM): no vive en GTM. Verificado en el contenedor el 2026-12-16: solo existe el tag GA4 `G-D7FJ104R9F` (con `analytics_storage` entre sus comprobaciones integradas), sin tag de AdSense, sin `page_view` duplicado y sin variables de embudo. El script directo es la vía recomendada por Google para verificación del sitio y Auto ads; respeta las señales `ad_storage` de Consent Mode al actualizarse el consentimiento.
 5. **Contexto de página**: antes del snippet, cada plantilla publica `{page_type, page_path, …}` en `dataLayer` (`home` con `page_path: '/'`; `part` con `part_id` y `part_type`; `category` con `part_type`; `guide` con `guide_slug`; `guides`; `comparison` con `comparison_slug`). `page_path` es solo la ruta, sin query ni hash, para que los enlaces compartidos de montajes no contaminen los informes. Crea variables de capa de datos para cada clave y úsalas como condiciones de activación o dimensiones en GA4.
 
@@ -58,8 +58,26 @@ Comprueba en **Vista previa** el orden completo: al cargar, ningún tag de medic
 ### AdSense
 
 - AdSense se carga **directo en el código** (portada y estáticas), deliberadamente fuera de GTM: no crear tag de AdSense en el contenedor, duplicaría la carga.
-- Los defaults de Consent Mode van antes del script y la elección del aviso actualiza `ad_storage`/`ad_user_data`/`ad_personalization` de forma granular, igual que `analytics_storage` para GA4.
+- Los defaults de Consent Mode van antes del script. Fuera del EEE/Reino Unido/Suiza la elección del aviso propio actualiza `ad_storage`/`ad_user_data`/`ad_personalization` de forma granular, igual que `analytics_storage` para GA4; dentro manda la CMP de Google.
 - Verifica en Vista previa que el consentimiento por defecto es `denied` y que al aceptar se emite la actualización concedida.
+
+### CMP de Google (Privacidad y mensajería) y activación
+
+Para servir anuncios personalizados en EEE, Reino Unido y Suiza, Google exige desde el 16-01-2024 (Suiza: 31-07-2024) una CMP certificada integrada con IAB TCF; el banner propio no lo es, así que sin la CMP solo caben anuncios no personalizados o limitados. La de Google es gratuita y se sirve con el código de AdSense ya presente, sin tag nuevo. Reparto exacto:
+
+| Ámbito | Quién manda en EEE/UK/CH | Quién manda fuera |
+| --- | --- | --- |
+| `ad_storage`, `ad_user_data`, `ad_personalization` | CMP de Google (cadena TCF + Consent Mode) | Banner propio granular |
+| `analytics_storage` | CMP de Google, si se activan los dos ajustes de abajo | Banner propio granular |
+| Revocación | Botón del pie → `googlefc.showRevocationMessage` (+ enlace automático de AdSense en sitios aprobados) | Botón del pie → aviso propio |
+
+Activación, en este orden y en la misma ventana (fusionar el código mucho antes de publicar el mensaje degrada la medición GA4 en el EEE: los defaults regionales parten denegados y la elección propia guardada solo se reaplica tras la espera de detección):
+
+1. Publica antes una **política de privacidad** accesible (hoy no existe página; el mensaje exige su URL al crearse).
+2. En AdSense → **Privacidad y mensajería** → Normativa europea: crea el mensaje para `piezaclavepc.es`, idioma por defecto español, botón **«No dar mi consentimiento» activado** (tres botones: no consentir / consentir / gestionar opciones), URL de la política de privacidad y **Publicar**.
+3. En los ajustes de Normativa europea activa **«Activar el modo de consentimiento para fines publicitarios»** y **«Activar el modo de consentimiento para fines analíticos»**: sin el segundo, la CMP no recogería `analytics_storage` y GA4 quedaría denegado en el EEE aunque el usuario consienta.
+4. Fusiona este código y despliega. El banner propio se suprime solo donde la CMP confirma que aplica (`gdprApplies`), así que antes de publicar el mensaje el comportamiento es el de siempre, con hasta 1,5 s de espera en la primera visita.
+5. Prueba con `?fc=alwaysshow&fctype=gdpr` en ventana privada: sale solo el mensaje de Google, sin banner propio; al consentir, la pestaña Consentimiento de Vista previa muestra los cuatro ámbitos concedidos y se emite `consent_choice` con `source: google_cmp`; al no consentir quedan denegados. Repite en una ficha estática y comprueba que «Privacidad y cookies» reabre el mensaje de Google con tres botones.
 
 ### Qué no debe entrar nunca en `dataLayer`
 

@@ -6,7 +6,7 @@ let loaded=false, loading=null;
 export async function loadPublishedPrices(){
   if(loaded)return publishedPrices;
   if(!loading){
-    loading=import('./price-data.js?v=3.41')
+    loading=import('./price-data.js?v=3.42')
       .then(mod=>{
         if(Array.isArray(mod?.publishedPrices))publishedPrices=Object.freeze(mod.publishedPrices);
         loaded=true;
