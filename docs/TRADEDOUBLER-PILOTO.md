@@ -187,7 +187,7 @@ npm run prices:tradedoubler -- --publish-preview ID_WEB local-data/LOTE_PCBOX.js
 - La exportación sin conexión (`dist/PiezaClave.html`) sigue vaciando `price-data.js` para no distribuir precios caducables.
 - El flujo estricto de revisión de checkout individual (`--checkout-plan` y `--publication-check`) se conserva disponible para auditorías manuales.
 
-### Refresco automático cada 12 horas (sin GitHub Actions)
+### Refresco automático cada 12 horas (Worker de Cloudflare)
 
 - `scripts/tradedoubler-sync.mjs` (`npm run prices:tradedoubler:sync`) descarga los dos feeds `productsUnlimited.json` de PCBox y Beep usando `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` (variables de entorno o archivos locales, nunca en Git ni en argumentos CLI), valida integridad, detecta caídas anómalas respecto al lote previo (>30 % de caída retiene el lote anterior sin sobrescribir) y regenera `public/price-data.js` de forma atómica.
 - Vía de refresco mantenida: el Worker de `cloudflare/price-refresh-worker/` llama cada 12 horas al deploy hook de Pages y el build (`node scripts/pages-build.mjs`, con `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` como variables solo de Production) descarga los feeds y regenera precios antes de generar las estáticas. Sin variables, el build conserva el `price-data.js` commiteado. Con el refresco configurado, si el sync no publica tras 3 intentos (red, tienda habilitada a 0 o bajo el mínimo de 50 ofertas, fotos de feed a 0 o deriva >30 %), el build falla con `[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior, en vez de desplegar precios caducados en silencio. Configuración en el [README del Worker](../cloudflare/price-refresh-worker/README.md) y retirada del programador antiguo en [Despliegues](DEPLOY.md).

@@ -12,13 +12,13 @@ La verificación de Google Search Console se mantiene de forma centralizada por 
 
 - **Sin instalar nada:** descarga el archivo generado `dist/PiezaClave.html` y ábrelo en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
 - **Con el código:** en la carpeta del proyecto ejecuta `npm start` y abre `http://localhost:8080`. Requiere Node.js, pero el servidor local no necesita dependencias externas.
-- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la rama 22; la CI prueba ambas. Para exigir el umbral de cobertura del modelo (`lib/` y `real-catalog-core.js`), ejecuta `npm run test:coverage`.
+- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la línea 22 y Node.js 26 (26.0 o posterior). Para exigir el umbral de cobertura del modelo (`lib/` y `real-catalog-core.js`), ejecuta `npm run test:coverage`.
 
 ## Pruebas en navegador real
 
 Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chromium dentro del proyecto y `npm run test:browser` para lanzar las pruebas. No es necesario arrancar el servidor a mano. Si ya hay un Chromium de Playwright instalado en otro lugar, se puede indicar con `PLAYWRIGHT_BROWSERS_PATH`.
 
-La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, ausencia de precios y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado.
+La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, ausencia de precios y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado actualmente (comprueba su estado en Actions).
 
 ## Qué puedes hacer
 
@@ -37,7 +37,7 @@ Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ej
 
 Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o compartir → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
 
-## Flujo de trabajo
+## Documentación
 
 [Contribuir y probar](CONTRIBUTING.md) · [Despliegues y recuperación](docs/DEPLOY.md) · [Índice de documentación](docs/README.md) · [Cambios por versión](CHANGELOG.md)
 

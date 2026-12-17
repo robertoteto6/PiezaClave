@@ -13,7 +13,7 @@
 - `server.mjs`: servidor local con lista cerrada de rutas, compresión, ETag y las mismas cabeceras de seguridad que `public/_headers`.
 - `cloudflare/price-refresh-worker/`: cron cada 12 h que dispara el deploy hook de Pages; `scripts/pages-build.mjs` refresca los feeds y detiene el build si falla, para no publicar precios caducados.
 - `test/` y `e2e/`: pruebas de motor, HTTP, DOM (jsdom), exportación sin servidor y recorrido en Chromium.
-- Calidad: `npm run check` ejecuta sintaxis, ESLint, Prettier (módulos nuevos), comprobaciones de catálogo y pruebas. `npm run test:coverage` exige 95 % de líneas, 90 % de funciones y 90 % de ramas en `lib/` y `real-catalog-core.js`. La CI prueba Node 22 y 24; navegador y cobertura solo en 24.
+- Calidad: `npm run check` ejecuta sintaxis, ESLint, Prettier (módulos nuevos), comprobaciones de catálogo y pruebas. `npm run test:coverage` exige 95 % de líneas, 90 % de funciones y 90 % de ramas en `lib/` y `real-catalog-core.js`. El workflow de GitHub Actions (Node 22 y 24) está desactivado: la evidencia de `npm run check` queda en cada PR.
 
 ## Modelo de datos
 - `Product`: identificador estable, categoría, fabricante, referencia MPN exacta, GTIN/EAN cuando exista, condición y especificaciones normalizadas. No fusionar variantes (p. ej. memoria, revisión, con caja/sin caja, reacondicionado).

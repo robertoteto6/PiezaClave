@@ -12,16 +12,22 @@ El build de Pages documentado es `node scripts/pages-build.mjs`, con salida en `
 
 ## Precios
 
-El único refresco automático que mantiene el repositorio es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. El build puede conservar el lote versionado si el sync no se aplica. Verifica los logs y que la fecha del dato en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
+La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. El build puede conservar el lote versionado si el sync no se aplica. Verifica los logs y que la fecha del dato en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
 
-El programador anterior de macOS se retiró del repo: un LaunchAgent instalado no desaparece por actualizar la rama. Antes de desactivarlo, comprueba que Cloudflare completa un ciclo de refresco. En el Mac que lo tenga instalado, comprueba el estado:
+El programador anterior de macOS se retiró del repo: un LaunchAgent instalado no desaparece por actualizar la rama. Tras actualizar a este cambio, el agente seguirá lanzándose cada 12 horas y fallará porque el script ya no existe. Antes de retirarlo, comprueba que Cloudflare completa un ciclo de refresco. En el Mac que lo tenga instalado, comprueba el estado:
 
 ```sh
 launchctl print "gui/$(id -u)/es.piezaclavepc.prices"
 ```
 
-Si sigue cargado, descárgalo con `launchctl bootout "gui/$(id -u)/es.piezaclavepc.prices"` y retira únicamente `~/Library/LaunchAgents/es.piezaclavepc.prices.plist` para que no vuelva a cargarse al iniciar sesión. Conserva los logs si los necesitas para diagnóstico. No elimines credenciales por este cambio.
+Si sigue cargado, desactívalo como tu usuario de sesión (sin `sudo`):
+
+```sh
+launchctl bootout "gui/$(id -u)/es.piezaclavepc.prices"
+```
+
+Después retira únicamente `~/Library/LaunchAgents/es.piezaclavepc.prices.plist` para que no vuelva a cargarse al iniciar sesión. Si `launchctl` responde que el servicio no está cargado, comprueba si el plist existe y retíralo igualmente. Conserva los logs (`~/Library/Logs/piezaclave-prices.log`) si los necesitas para diagnóstico. No elimines credenciales (`piezaclave-tradedoubler` en el Llavero) por este cambio.
 
 ## Volver atrás
 
-Identifica el último despliegue verificado y los precios que contenía. Para un incidente de producción, un responsable autorizado elige el rollback de Pages al despliegue anterior si está disponible, verifica la web y registra el resultado. Si se revierte código, usa una PR de reversión; no reescribas `main`. Si el problema es el feed, no reactives datos caducados y confirma cómo quedó el refresco antes de cerrar.
+Identifica el último despliegue verificado y los precios que contenía. Para un incidente de producción, un responsable autorizado elige el rollback de Pages al despliegue anterior si está disponible (Workers & Pages → proyecto → Deployments → menú del despliegue → Rollback), verifica la web y registra el resultado. El rollback restaura el despliegue completo, incluido su `public/price-data.js`: comprueba que las ofertas siguen frescas (≤36 h) y no mantengas la versión si reincorpora datos caducados. Si se revierte código, usa una PR de reversión; no reescribas `main`. Si el problema es el feed, no reactives datos caducados y confirma cómo quedó el refresco antes de cerrar.

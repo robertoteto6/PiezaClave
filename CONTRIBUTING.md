@@ -8,8 +8,8 @@
 
 ## Pruebas y revisión
 
-- Consulta [.nvmrc](.nvmrc) y `engines` en [package.json](package.json). La rama 22 requiere al menos 22.22.2 y la 24, 24.15.0. Anota las versiones exactas de Node y npm; para reproducir un despliegue usa las mismas que Pages.
-- En un checkout limpio: `npm ci` y `npm run check`. El workflow de GitHub Actions está desactivado; la evidencia de pruebas debe quedar en la PR.
+- Consulta [.nvmrc](.nvmrc) y `engines` en [package.json](package.json): Node 22 requiere al menos 22.22.2, Node 24 al menos 24.15.0 y Node 26 cualquier versión desde 26.0.0. Anota las versiones exactas de Node y npm; para reproducir un despliegue usa las mismas que Pages.
+- En un checkout limpio: `npm ci` y `npm run check`. El workflow de GitHub Actions está desactivado actualmente; comprueba su estado en la pestaña Actions del repositorio. La evidencia de pruebas debe quedar en la PR.
 - Si cambias la interfaz: `npm run test:browser:install` una vez y `npm run test:browser`. Comprueba móvil y escritorio; para cambios del visor valida Safari en un iPhone y monta al menos un equipo con sus GLB reales.
 - Si cambias el catálogo: confirma modelo, MPN/GTIN cuando exista, variantes y fuentes; actualiza la cobertura y deja constancia de los descartes importantes. Si cambias ofertas o fotos, revisa los requisitos de autorización, identidad, stock, portes, condición y fecha.
 - En la PR deja SHA probado, comandos, resultados y pruebas pendientes. Si el HEAD cambia, vuelve a comprobar lo afectado. Revisión humana antes de fusionar cambios de producción, precios, consentimiento o licencias.
