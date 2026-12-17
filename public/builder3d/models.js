@@ -1947,7 +1947,7 @@ function localFromGlb(parsed, entry, expectedCategory) {
         : expectedCategory === 'case' &&
         Math.max(...color.slice(0, 3)) > .62
         ? (['case_top', 'case_psu_shroud', 'case_frame', 'case_front',
-            'case_right', 'case_floor'].includes(mesh.name) ? .06 : .14) : .42;
+            'case_right', 'case_floor'].includes(mesh.name) ? .06 : .14) : .52; // NS028 reflejo de estudio en piezas, sin tocar chapa clara
       const object = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
         color: base, metalness, roughness, envMapIntensity,
         transparent: !!m?.blend, opacity: m?.blend ? color[3] : 1, side: m?.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
@@ -1967,10 +1967,12 @@ function localFromGlb(parsed, entry, expectedCategory) {
         // NS019c15 moiré Vista: malla GLB menos opaca y con menos
         // contraste (antes .52 brillante: suelo/lateral vibraban).
         object.material.transparent = true;
-        object.material.opacity = Math.min(object.material.opacity, .2); // NS023 rejilla que atrapa rim, no velo
-        object.material.color.lerp(new THREE.Color(0x232b33), .55);
-        object.material.roughness = .6; object.material.metalness = .35;
-        object.material.envMapIntensity = .35;
+        object.material.opacity = Math.min(object.material.opacity, .24); // NS028 rejilla presente, ventilador legible tras ella
+        object.material.color.lerp(new THREE.Color(0x232b33), .45);
+        // NS028: mate (antes metal .35/env .35: cada lama destellaba
+        // y la rejilla vibraba en moire a distancia).
+        object.material.roughness = .74; object.material.metalness = .18;
+        object.material.envMapIntensity = .2;
         object.material.depthWrite = false; object.renderOrder = 5;
         object.castShadow = false; object.receiveShadow = false;
       }
@@ -2022,9 +2024,15 @@ function localFromGlb(parsed, entry, expectedCategory) {
         // NS019 ciclo 4: también el frontal panorámico Vista (mat_glass
         // en case_front), antes opaco al 17 % sobre el interior.
         object.material.transparent = true;
-        object.material.opacity = Math.min(object.material.opacity, .05); // NS023 cristal unificado
-        object.material.roughness = .06; object.material.metalness = 0;
-        object.material.envMapIntensity = 1.4;
+        // NS028 cristal templado: opacidad .07 + filo de entorno
+        // fuerte y rugosidad .04 = panel presente con reflejo de
+        // estudio, interior aun legible (antes .05/1.4: invisible).
+        object.material.opacity = Math.min(object.material.opacity, .07);
+        object.material.color.lerp(new THREE.Color(0xc8d8e2), .5);
+        object.material.roughness = .04; object.material.metalness = 0;
+        object.material.envMapIntensity = 1.9;
+        // Una sola cara: sin doble velo ni doble coste de relleno.
+        object.material.side = THREE.FrontSide;
         object.material.depthWrite = false;
         object.castShadow = false; object.receiveShadow = false;
         object.renderOrder = 10;

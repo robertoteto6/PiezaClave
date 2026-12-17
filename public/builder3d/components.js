@@ -15,7 +15,7 @@ function canvasTexture(key, w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; // NS023 rasante nitido
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16; // NS028 rasante nitido (el renderer capa al maximo del equipo)
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.userData.shared = true;
   const repeats = { pcb: [2, 2], brushed: [3, 3], carbon: [9, 9], braid: [10, 2],
     hoseBraid: [30, 3] }; // ciclo148: tesela a escala de manguera, no de cable
@@ -180,23 +180,23 @@ const M = {
     // alphaToCoverage con MSAA: borde alpha-test sin vibración
     // a distancia y aspas/halo visibles tras la rejilla.
     alpha.repeat.set(Math.max(1, wMm / 52), Math.max(1, hMm / 52)); // ciclo96: tesela 52 mm, aspas frontales legibles tras la malla
-    alpha.anisotropy = 8; alpha.needsUpdate = true;
+    alpha.anisotropy = 16; alpha.needsUpdate = true; // NS028 malla rasante sin moire
     return new THREE.MeshStandardMaterial({
-      color: shellColor(params), alphaMap: alpha, alphaTest: .4, // ciclo96: malla más abierta, sin velo lechoso
+      color: shellColor(params), alphaMap: alpha, alphaTest: .45, // NS028 alma mas fina: ventilador legible, menos masa vibrante
       alphaToCoverage: true, side: THREE.DoubleSide,
-      roughness: .66, metalness: .3, envMapIntensity: .28,
+      roughness: .74, metalness: .18, envMapIntensity: .2, // NS028 malla mate, sin destello por alma
     });
   },
   // Cristal templado: reflejo sutil de estudio, sin tinte azul neón.
   glass: () => new THREE.MeshStandardMaterial({ // NS023 cristal unificado sin clearcoat
     // NS018 P6: cristal menos oscuro (opacidad .032 y tinte claro);
     // sin transmisión, que oscurece y cuesta un pase extra.
-    color: 0xd7e6ee, transparent: true, opacity: .05, roughness: .06, metalness: 0,
-    envMapIntensity: 1.4,
+    color: 0xc8d8e2, transparent: true, opacity: .07, roughness: .04, metalness: 0, // NS028 mismo cristal que GLB
+    envMapIntensity: 1.9,
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x2c3640, .82, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .15 }), // NS023 goma mate // ciclo147: hebras separables, no silueta negra maciza (map multiplica)
-  cableAccent: () => mat(0x35414c, .82, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .0003, envMapIntensity: .15 }), // NS023
+  cable: () => mat(0x2c3640, .74, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .24 }), // NS028 saten suave: el mazo se separa del interior negro sin brillar
+  cableAccent: () => mat(0x35414c, .74, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .0003, envMapIntensity: .24 }), // NS028
   // NS019c15: manguera de goma lisa mate, no funda mallada brillante.
   // ciclo132: el gris de la manguera Air venia de la luz interior
   // cercana sobre un tubo liso (banda especular continua), no del

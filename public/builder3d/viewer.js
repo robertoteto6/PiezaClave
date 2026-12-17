@@ -306,11 +306,14 @@ export function createViewer(container, options = {}) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     // Tiras de acento neutras (antes azul/ámbar: teñían cristal y metal).
     panel(0xdfe3e8, [-1.5, 1, -3], [.42, 4]);
+    // NS028: tira vertical alta a la izquierda-frontal: el cristal
+    // templado recoge un filo de estudio legible sin velo general.
+    panel(0xf2f5f8, [-3.2, .7, .9], [.5, 3.4]);
     panel(0xe8e4de, [1.2, 1, 3], [.4, 3]);
     studio = pmrem.fromScene(env, .03); // NS023 filo en metal/cristal
     scene.environment = studio.texture;
     disposeObject(env);
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .75; // NS023
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .82; // NS028 reflejo presente sin lavar
     pmrem.dispose();
   }
   lightStudio();
@@ -327,19 +330,26 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .78 : .35)); // NS023 contraste // ciclo30: techo blanco sin quemar
+  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .66 : .35)); // NS028 contraste en software (antes .78: interior plano lavado)
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .18); // NS023 // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
   const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.62 : 1.9); // NS023 key con contraste
   key.position.set(-1.1, .95, .55); key.castShadow = true;
   const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
   key.shadow.mapSize.set(shadowRes, shadowRes);
-  Object.assign(key.shadow.camera, { left: -.6, right: .6, top: .8, bottom: -.2, near: .2, far: 3 });
-  key.shadow.bias = -0.0002; key.shadow.normalBias = .002; // NS023 contacto pegado key.shadow.radius = 6;
+  // NS028: frustum ajustado a la envolvente (antes ±.6/.8: texel
+  // grueso y contacto difuso); radius real fuera del comentario
+  // (PCFSoft lo ignora en three: la suavidad la dan frustum+blob).
+  Object.assign(key.shadow.camera, { left: -.52, right: .52, top: .72, bottom: -.18, near: .2, far: 3 });
+  key.shadow.bias = -0.0002; key.shadow.normalBias = .002;
+  key.shadow.radius = 6;
   scene.add(key);
-  const rim = new THREE.PointLight(0xd7e3ee, softwareGL ? .44 : .7, 2.4); // NS023 rim.position.set(.4, .55, -.44); scene.add(rim);
+  // NS028: rim real (posicion y scene.add estaban dentro del
+  // comentario NS023: la luz de borde trasera nunca existio).
+  const rim = new THREE.PointLight(0xd7e3ee, softwareGL ? .44 : .7, 2.4);
+  rim.position.set(.4, .55, -.44); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
-  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.45 : .85, 1.8); // NS023
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.3 : .85, 1.8); // NS028
   interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .3 : .15); // NS023
@@ -393,7 +403,7 @@ export function createViewer(container, options = {}) {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const x = c.getContext('2d');
     const grad = x.createRadialGradient(128, 128, 10, 128, 128, 128);
-    grad.addColorStop(0, '#161c22'); grad.addColorStop(.55, '#0e1319'); grad.addColorStop(1, '#0c1015');
+    grad.addColorStop(0, '#19212a'); grad.addColorStop(.55, '#10161d'); grad.addColorStop(1, '#0c1015'); // NS028 centro legible, caja separada del fondo
     x.fillStyle = grad; x.fillRect(0, 0, 256, 256);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(1.18, 48),
@@ -404,8 +414,10 @@ export function createViewer(container, options = {}) {
     const sc = document.createElement('canvas'); sc.width = sc.height = 128;
     const sx = sc.getContext('2d');
     const sgrad = sx.createRadialGradient(64, 64, 6, 64, 64, 64);
-    sgrad.addColorStop(0, 'rgba(0,0,0,.58)'); sgrad.addColorStop(.55, 'rgba(0,0,0,.34)');
-    sgrad.addColorStop(.82, 'rgba(0,0,0,.12)'); sgrad.addColorStop(1, 'rgba(0,0,0,0)');
+    // NS028: nucleo de contacto mas denso y penumbra mas corta:
+    // la caja se apoya, no flota sobre una mancha ancha.
+    sgrad.addColorStop(0, 'rgba(0,0,0,.68)'); sgrad.addColorStop(.5, 'rgba(0,0,0,.42)');
+    sgrad.addColorStop(.78, 'rgba(0,0,0,.14)'); sgrad.addColorStop(1, 'rgba(0,0,0,0)');
     sx.fillStyle = sgrad; sx.fillRect(0, 0, 128, 128);
     const stex = new THREE.CanvasTexture(sc);
     const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
@@ -1719,6 +1731,9 @@ export function createViewer(container, options = {}) {
     // Encuadre según el tamaño de la envolvente, conservando el ángulo.
     const fitRadius = THREE.MathUtils.clamp(
       Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.5
+      // NS028: +5 % solo en apaisado/cuadrado (la torre tocaba el
+      // borde superior del stage); movil conserva su factor.
+      * (camera.aspect >= .9 ? 1.05 : 1)
       // NS019 ciclo95: móvil sin doble compensación (el FOV ya se
       // ensancha en vertical): factor de distancia capado a 1,18,
       // la caja ya no ocupa un tercio del alto del stage.
@@ -1727,7 +1742,7 @@ export function createViewer(container, options = {}) {
     home.target.set(0, layout.shell.heightMm / 2000, 0);
     // ciclo71: caja pequeña oscura (Nano) ilegible con la luz
     // interior de torre; refuerzo neutro según altura de envolvente.
-    interior.intensity = (softwareGL ? 1.45 : 1.18) *
+    interior.intensity = (softwareGL ? 1.3 : 1.18) * // NS028
       (layout.shell.heightMm < 340 ? 1.28 // ciclo121: Nano legible sin quemar la SFX
         : ['max', 'air', 'line'].includes(layout.chassisId) ? 1.18 : 1); // ciclo114: interior negro Max/Air/Line legible sin lavar blancos Core/Vista
     interior.position.set(-layout.shell.widthMm / 2000 - (layout.shell.heightMm < 340 ? .3 : .12), // ciclo121: luz Nano alejada, sin hotspot en SFX
