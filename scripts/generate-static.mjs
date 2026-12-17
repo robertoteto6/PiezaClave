@@ -517,7 +517,7 @@ function partPhotos(part, prices, now) {
   const photos = [];
   if (part.image?.src) photos.push({kind: 'icecat', src: part.image.src, thumb: part.image.thumb || part.image.src, medium: part.image.medium, source: 'Icecat'});
   for (const feed of feedPhotosFor(part, prices ?? pricesByProduct.get(part.id) ?? [], now)) {
-    photos.push({kind: 'feed', src: feed.src, thumb: feed.src, source: feed.merchant, merchant: feed.merchant, url: feed.url});
+    photos.push({kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, source: feed.merchant, merchant: feed.merchant, url: feed.url});
   }
   return photos;
 }
@@ -540,7 +540,7 @@ function partMediaHtml(part, displayName, photos) {
     `<input class="part-gallery-radio" type="radio" name="${esc(name)}" id="${esc(name)}-${i}"${i === 0 ? ' checked' : ''} aria-label="Foto ${i + 1} de ${photos.length}: ${esc(displayName)} (${esc(photo.source)})">${figure(photo, i === 0)}`
   ).join('');
   const thumbs = photos.map((photo, i) =>
-    `<label class="part-thumb" for="${esc(name)}-${i}"><img src="${esc(photo.thumb)}" alt="" width="96" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${esc(photo.source)}</span></label>`
+    `<label class="part-thumb" for="${esc(name)}-${i}"><img src="${esc(photo.thumb)}" alt="" width="96" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer"${photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.src='${esc(photo.src)}'"` : ''}><span>${esc(photo.source)}</span></label>`
   ).join('');
   return `\n        <div class="part-media part-gallery" role="group" aria-label="Fotos de ${esc(displayName)}">${slides}<div class="part-thumbs">${thumbs}</div></div>`;
 }
