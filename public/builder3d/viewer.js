@@ -8,7 +8,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
-import { tryLoadGlb, tryLoadGlbCable16, tryLoadLabGpuTerminal, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport, fuseVertexColors } from './models.js';
+import { tryLoadGlb, tryLoadGlbCable16, tryLoadLabGpuTerminal, tryLoadLabConnector, tryLoadLabAccessory, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport, fuseVertexColors } from './models.js';
 import { gpuPowerPorts, gpuTerminalSeat, fanPlacements, cableBuildSignature } from './adapter.js';
 import { compileCommercialRegistry, registryForLod } from './official.js';
 
@@ -291,7 +291,8 @@ export function createViewer(container, options = {}) {
 
   let studio = null, lost = false;
   function lightStudio() {
-    if (softwareGL) return;
+    // NS023: ?env=force solo para capturas de auditoría con entorno.
+    if (softwareGL && new URLSearchParams(location.search).get('env') !== 'force') return;
     studio?.dispose();
     const env = new THREE.Scene();
     const panel = (color, pos, size) => {
@@ -300,16 +301,16 @@ export function createViewer(container, options = {}) {
       mesh.position.set(...pos); mesh.lookAt(0, 0, 0); env.add(mesh);
     };
     // Softboxes de estudio neutros: sin tintes neón en los reflejos.
-    panel(0xffffff, [-3, 4, 2], [5, 3]); panel(0xe4e7ea, [4, 1, -3], [4, 2]);
-    panel(0xededed, [-4, .5, 3], [3, 1.6]); panel(0x2b2e33, [0, -4, 0], [6, 6]);
+    panel(0xffffff, [-3, 4, 2], [3.2, 2]); panel(0x9aa2ab, [4, 1, -3], [2.6, 1.4]);
+    panel(0xb9bfc6, [-4, .5, 3], [2, 1.1]); panel(0x14171b, [0, -4, 0], [6, 6]); // NS023 sala oscura, contraste
     const pmrem = new THREE.PMREMGenerator(renderer);
     // Tiras de acento neutras (antes azul/ámbar: teñían cristal y metal).
     panel(0xdfe3e8, [-1.5, 1, -3], [.42, 4]);
     panel(0xe8e4de, [1.2, 1, 3], [.4, 3]);
-    studio = pmrem.fromScene(env, .045);
+    studio = pmrem.fromScene(env, .03); // NS023 filo en metal/cristal
     scene.environment = studio.texture;
     disposeObject(env);
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .52;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .75; // NS023
     pmrem.dispose();
   }
   lightStudio();
@@ -326,29 +327,29 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .78 : .62)); // ciclo30: techo blanco sin quemar
-  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .38); // NS019c10: .95 quemaba blanco en software
+  scene.add(new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .78 : .35)); // NS023 contraste // ciclo30: techo blanco sin quemar
+  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .18); // NS023 // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
-  const key = new THREE.DirectionalLight(0xf8f5f0, 1.62); // ciclo30
+  const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.62 : 1.9); // NS023 key con contraste
   key.position.set(-1.1, .95, .55); key.castShadow = true;
   const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
   key.shadow.mapSize.set(shadowRes, shadowRes);
   Object.assign(key.shadow.camera, { left: -.6, right: .6, top: .8, bottom: -.2, near: .2, far: 3 });
-  key.shadow.bias = -0.0002; key.shadow.normalBias = .004; key.shadow.radius = 6;
+  key.shadow.bias = -0.0002; key.shadow.normalBias = .002; // NS023 contacto pegado key.shadow.radius = 6;
   scene.add(key);
-  const rim = new THREE.PointLight(0xd7e3ee, .44, 2.4); rim.position.set(.4, .55, -.44); scene.add(rim);
+  const rim = new THREE.PointLight(0xd7e3ee, softwareGL ? .44 : .7, 2.4); // NS023 rim.position.set(.4, .55, -.44); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
-  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.45 : 1.18, 1.8);
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.45 : .85, 1.8); // NS023
   interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
-  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .3 : .34);
+  const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .3 : .15); // NS023
   glassFill.position.set(-1.2, .35, .25); scene.add(glassFill);
   // Auditoría visual NS018: la vista trasera era una losa negra sin
   // detalle (rejilla, I/O y fuente ilegibles). Relleno neutro desde
   // atrás, sin sombras, para leer el panel posterior.
   // NS019 ciclo6: 2,4 quemaba la trasera blanca (Vista) a losa;
   // 1,15/0,9 lee rejilla e I/O sin lavar el panel.
-  const rearFill = new THREE.DirectionalLight(0xe6edf3, softwareGL ? .8 : .9);
+  const rearFill = new THREE.DirectionalLight(0xe6edf3, softwareGL ? .8 : .55); // NS023
   rearFill.position.set(.35, .6, -1.4); scene.add(rearFill);
 
   // Apoyo: el suelo se coloca a la cota real de las patas (bounds del
@@ -712,7 +713,7 @@ export function createViewer(container, options = {}) {
     prefs.lighting = ['neutra', 'calida', 'fria', 'foto'].includes(value)
       ? value : 'neutra';
     const presets = {
-      neutra: { key: 0xf8f5f0, keyI: 1.62, fillI: .38, exposure: .98 }, // ciclo32: preset pisaba la key del ciclo30 (1,85)
+      neutra: { key: 0xf8f5f0, keyI: softwareGL ? 1.62 : 1.9, fillI: softwareGL ? .38 : .18, exposure: .98 }, // NS023 // ciclo32: preset pisaba la key del ciclo30 (1,85)
       calida: { key: 0xffd9a8, keyI: 1.9, fillI: .3, exposure: 1.0 },
       fria: { key: 0xcfe4ff, keyI: 1.8, fillI: .45, exposure: .98 },
       foto: { key: 0xffffff, keyI: 2.2, fillI: .55, exposure: 1.08 },
@@ -1004,6 +1005,52 @@ export function createViewer(container, options = {}) {
           target.add(terminal); dirty = true;
         });
       }
+    }
+    // NS023 laboratorio: terminales precision en el resto de asientos
+    // (ATX/EPS/PCIe/SATA/cabeceras) solo opt-in y sin comercial; el
+    // procedural se oculta solo si el GLB carga y asienta exacto.
+    if (!commercial && prefs.labAssets) {
+      const target = cablesObj;
+      for (const seat of target.userData.labSeats ?? []) {
+        if (seat.key === 'gpu16') continue; // ya tratado arriba
+        tryLoadLabConnector(seat.key, seat, { lod: currentLod() })
+          .then(terminal => {
+            if (!terminal) return;
+            if (destroyed || token !== cableToken || cablesObj !== target) {
+              disposeObject(terminal); return;
+            }
+            target.traverse(o => {
+              if (o.name === seat.id || o.userData.labSeatId === seat.id)
+                o.visible = false;
+            });
+            target.add(terminal); dirty = true;
+            renderer.shadowMap.needsUpdate = true;
+          });
+      }
+    }
+    // NS023 Noctua NF-A12x25 G2 solo laboratorio, un emplazamiento
+    // 120 frontal/inferior, LOD1 (77k tri LOD0 inviable x3). Nunca
+    // trasero/AIO/140 ni comercial; afiliación pendiente.
+    if (!commercial && prefs.labAssets && model && layout) {
+      const target = cablesObj;
+      const placement = fanPlacements(model, layout).find(f =>
+        /case-(front|bottom)-/.test(f.id) &&
+        Math.abs((f.sizeMm?.[0] ?? 0) - 120) <= 2);
+      if (placement) tryLoadLabAccessory('noctua-fan',
+        { centerMm: placement.centerMm,
+          axis: placement.id.includes('bottom') ? 'y' : 'z' },
+        { lod: 1 }).then(fan => {
+          if (!fan) return;
+          if (destroyed || token !== cableToken || cablesObj !== target) {
+            disposeObject(fan); return;
+          }
+          pc.traverse(o => { if (o.name === 'fan:' + placement.id) o.visible = false; });
+          fan.name = 'fan:' + placement.id;
+          fan.userData.noctuaLab = { product: 'NF-A12x25 G2', ticket: 362719,
+            commercialDisplay: false };
+          target.add(fan); dirty = true;
+          renderer.shadowMap.needsUpdate = true;
+        });
     }
     const count = cablesObj.userData.omitted.length;
     wiring.hidden = options.chrome === 'minimal' || !count;

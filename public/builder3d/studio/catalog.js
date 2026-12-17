@@ -196,6 +196,11 @@ const SAMPLES = [
   part('ejemplo-aio240', 'cooler', 'Refrigeración líquida 240 mm',
     { sockets: ['AM5'], radiatorClass: 240, radiatorLength: 277, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
     'Líquida · radiador 240 mm', ['liquida', '240']),
+  // NS023: 280 procedural (2x140); solo compatible donde consta
+  // banco 280 (ejemplo-caja frontal). Sin GLB: no reutilizar el 240.
+  part('ejemplo-aio280', 'cooler', 'Refrigeración líquida 280 mm',
+    { sockets: ['AM5'], radiatorClass: 280, radiatorLength: 317, radiatorWidth: 140, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
+    'Líquida · radiador 280 mm · 2×140', ['liquida', '280']),
   part('ejemplo-aio360', 'cooler', 'Refrigeración líquida 360 mm blanca',
     { sockets: ['AM5'], radiatorClass: 360, radiatorLength: 397, radiatorWidth: 120, radiatorThickness: 27, radiatorFanThickness: 25, coolingType: 'aio' },
     'Líquida · radiador 360 mm · blanca', ['liquida', '360', 'blanca']),

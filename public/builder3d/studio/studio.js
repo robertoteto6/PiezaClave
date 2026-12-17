@@ -282,7 +282,17 @@ export function mountStudio(root, options = {}) {
       else center.classList.toggle('b3d-immersive');
     } catch { center.classList.toggle('b3d-immersive'); }
   });
-  viewBar.append(centerProxy, isolateProxy, assemblyBtn, exportBtn, fsBtn);
+  // NS023 móvil: las vistas salen de la derecha del visor; viven en
+  // un menú inferior abierto desde la barra de pulgar.
+  const viewsBtn = button('studio-btn studio-btn-small studio-views-btn',
+    'Vistas', 'Abrir menú de vistas');
+  viewsBtn.dataset.action = 'views-menu';
+  viewsBtn.setAttribute('aria-expanded', 'false');
+  viewsBtn.addEventListener('click', () => {
+    const open = cube.classList.toggle('open');
+    viewsBtn.setAttribute('aria-expanded', String(open));
+  });
+  viewBar.append(viewsBtn, centerProxy, isolateProxy, assemblyBtn, exportBtn, fsBtn);
   const fitWarning = el('p', 'studio-fit-warning');
   fitWarning.setAttribute('role', 'alert');
   fitWarning.hidden = true;
@@ -328,6 +338,7 @@ export function mountStudio(root, options = {}) {
         other.setAttribute('aria-pressed', String(other === b));
       }
       viewer?.setView(view);
+      cube.classList.remove('open'); viewsBtn.setAttribute('aria-expanded', 'false');
     });
     cube.append(b);
   }
@@ -1754,8 +1765,12 @@ export function mountStudio(root, options = {}) {
   setSheet(null, false);
   sync({ model: false });
   try {
+    // NS023 (Fernando): el overlay del tutorial interceptaba los
+    // toques en móvil y el panel de vistas parecía no responder.
+    // En móvil no se auto-muestra; queda en Ayuda.
     if (!localStorage.getItem('piezaclave-studio-tutorial-v1') &&
-        !params.has('build') && !params.has('preset')) setTimeout(showTutorial, 3000); // NS022: tutorial fuera de la cadena crítica
+        !params.has('build') && !params.has('preset') &&
+        !matchMedia('(max-width: 860px)').matches) setTimeout(showTutorial, 3000);
   } catch {}
   if (params.has('debug')) {
     announce('Modo diagnóstico activo: exporta el JSON desde el visor clásico o la consola.');

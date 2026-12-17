@@ -155,12 +155,12 @@ test('NS019 ciclo10: mazo GPU Vista sin gancho contra la rejilla', () => {
   assert.equal(r.supports.filter(x => x.kind === 'comb').length, 1);
   assert.match(read('public/builder3d/adapter.js'), /barrida continua x\/z/);
   assert.match(read('public/builder3d/models.js'),
-    /expectedCategory === 'case' \? \.23 : \.42/);
+    /expectedCategory === 'case' \? \.34 : \.5/); // NS023 blanco pintado
 });
 
 test('NS019 ciclo6: trasera blanca sin quemar, panel derecho útil, tubo decimado', async () => {
-  assert.match(read('public/builder3d/models.js'), /expectedCategory === 'case' \? \.23 : \.42/);
-  assert.match(read('public/builder3d/viewer.js'), /softwareGL \? \.8 : \.9/);
+  assert.match(read('public/builder3d/models.js'), /expectedCategory === 'case' \? \.34 : \.5/); // NS023 blanco pintado
+  assert.match(read('public/builder3d/viewer.js'), /softwareGL \? \.8 : \.55/); // NS023 rearFill);
   const studio = read('public/builder3d/studio/studio.js');
   assert.match(studio, /En tu montaje/);
   assert.match(studio, /studio-meter-fill/);
@@ -185,7 +185,7 @@ test('NS019 ciclo7: conteo UI coherente, rejilla trasera circular, funda legible
   assert.match(models, /rejilla circular centrada en el ventilador real/);
   assert.match(models, /CylinderGeometry\(ventR \/ 1000, ventR \/ 1000/);
   assert.doesNotMatch(models, /addBox\(\[112, 126/);
-  assert.match(models, /expectedCategory === 'case' \? \.23 : \.42/);
+  assert.match(models, /expectedCategory === 'case' \? \.34 : \.5/); // NS023 blanco pintado
   assert.match(read('public/builder3d/components.js'), /hebras separables, no silueta negra maciza/);
 });
 
@@ -545,7 +545,7 @@ test('NS019 ciclos27-28: mazo plano orientado, peine ceñido, lamas y strip', ()
   // mat_strip/screen bajo gobierno RGB; blanco sin quemar; lamas
   // translúcidas sobre velo sin borrar geometría.
   assert.match(models, /emissive\|strip\|screen/);
-  assert.match(models, /blanco Core\/Vista\/GPU sin quemar/);
+  assert.match(models, /blanco pintado, no losa gris/); // NS023 supersede blanco apagado
   assert.match(models, /lamas translúcidas sobre el velo mate/);
   for (const ch of ['air','vista','max','nano','line','core']) {
     const model = auditModel(ch), L = layoutFor(model);
@@ -584,7 +584,7 @@ test('NS019 ciclos31-32: velo sobre lamas y techo Vista rebalanceado', () => {
   // Techo: rebalance solo case_top + preset neutra coherente con
   // la key inicial (antes setLighting restauraba 1,85).
   assert.match(models, /mesh\.name === 'case_top'/);
-  assert.match(viewer, /keyI: 1\.62/);
+  assert.match(viewer, /keyI: softwareGL \? 1\.62 : 1\.9/);
   assert.match(viewer, /fillI \* 1\.45/);
 });
 
@@ -651,7 +651,7 @@ test('NS019 ciclos44-47: velo Vista decisivo, blanco, frontal Max y mazo fino', 
   const models = read('public/builder3d/models.js');
   const adapter = read('public/builder3d/adapter.js');
   assert.match(models, /velo sobre las lamas del suelo Vista/);
-  assert.match(models, /blanco Core\/Vista\/GPU sin quemar/);
+  assert.match(models, /blanco pintado, no losa gris/); // NS023 supersede blanco apagado
   assert.match(models, /filtro frontal Max presente/);
   assert.match(adapter, /mazo PCIe 7,0x3,4/); // ciclo147 supersede 7,6x3,7
   for (const ch of ['air','vista','max','nano','line','core']) {
@@ -673,7 +673,7 @@ test('NS019 ciclos52-55: mazo fino, cobre mate, Nano legible, bomba tenue', () =
   const models = read('public/builder3d/models.js');
   const components = read('public/builder3d/components.js');
   const viewer = read('public/builder3d/viewer.js');
-  assert.match(models, /franjas cobre GPU blanca/);
+  assert.match(models, /cobre\/oro conserva hue/);
   assert.match(components, /sin banco no se dibuja bomba fantasma/); // ciclo124
   assert.match(viewer, /marco Nano legible/);
   for (const ch of ['air','vista','max','nano','line','core']) {
@@ -688,8 +688,8 @@ test('NS019 ciclos56-59: mazo fino, cobre neutro, blanco, bomba y logo', () => {
   const components = read('public/builder3d/components.js');
   const adapter = read('public/builder3d/adapter.js');
   assert.match(adapter, /mazo PCIe 7,0x3,4/); // ciclo147 supersede 7,6x3,7
-  assert.match(models, /franjas cobre GPU blanca a metal cálido mate, sin naranja/);
-  assert.match(models, /blanco Core\/Vista\/GPU sin quemar/);
+  assert.match(models, /cobre\/oro conserva hue, metal cálido satinado/); // NS023 supersede cobre neutro
+  assert.match(models, /blanco pintado, no losa gris/); // NS023 supersede blanco apagado
   assert.match(models, /logo cubrefuente alto y contenido/);
   assert.match(components, /sin banco no se dibuja bomba fantasma/); // ciclo124
   assert.match(components, /manga eliptica 7,2x4,0 cenida al mazo, no collar/); // ciclo77 supersede brida 8 mm

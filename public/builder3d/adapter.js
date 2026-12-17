@@ -433,10 +433,18 @@ export function aioMountFor(model) {
   const cooler = model.parts.cooler;
   if (cooler?.kind !== 'aio') return null;
   const mounts = model.parts.case?.radiatorMounts;
-  if (!mounts) return 'top';
+  // NS023: sin datos de montajes no se inventa banco superior; el
+  // estado es desconocido y validateBuildDimensions lo declara.
+  if (!mounts) return null;
   if (mounts.top?.includes(cooler.radiatorClass)) return 'top';
   if (mounts.front?.includes(cooler.radiatorClass)) return 'front';
   return null; // sin banco compatible: no se inventa radiador en el frontal
+}
+export function aioMountState(model) {
+  const cooler = model?.parts?.cooler;
+  if (cooler?.kind !== 'aio') return null;
+  if (!model.parts.case?.radiatorMounts) return 'unknown';
+  return aioMountFor(model) ?? 'incompatible';
 }
 
 
@@ -492,6 +500,61 @@ export const CONNECTOR_ASSET_BY_SPEC = Object.freeze({
   atx24: 'pro_atx24', eps: 'pro_eps', pcie8: 'pro_pcie', gpu16: 'pro_gpu16',
   'sata-power': 'pro_satap', 'sata-data': 'pro_satad', pwm: 'pro_pwm',
   argb: 'pro_argb', rgb: 'pro_rgb', usb2: 'pro_usb', audio: 'pro_audio' });
+/* NS023 laboratorio privado PCM-023: terminal precision por spec.
+ * Solo metadatos de correspondencia; los GLB viven fuera de public/
+ * y el loader (models.js) aplica puerta de derechos + SHA-256.
+ * psu-modular/rgb/front-usbc/harness quedan fuera: sin ruta/spec
+ * honesta hoy (no inventar pinout ni intercambiabilidad modular).
+ * Roll GPU: el eje está fijado por la huella del socket (ancho del
+ * terminal paralelo al largo del socket); el signo del latch sigue
+ * desconocido (unknownMatingRoll, ORIENTACIONES.json) y no se
+ * declara resuelto. */
+export const LAB_TERMINAL_BY_SPEC = Object.freeze({
+  atx24: 'atx24', eps: 'eps', pcie8: 'pcie', pcie6: 'pcie6',
+  gpu16: 'gpu16', 'sata-power': 'satap', 'sata-data': 'satad',
+  usb3: 'usb3', usb2: 'usb', audio: 'audio',
+  'front-panel': 'front-panel', pwm: 'pwm', argb: 'argb',
+  'aio-pump': 'aio-pump' });
+export const GPU_ROLL_EVIDENCE = Object.freeze({
+  axisKnown: true, latchSignKnown: false, unknownMatingRoll: 36,
+  note: 'ancho terminal paralelo al largo del socket; signo latch sin referencia de llave' });
+/* Asientos lab por ruta: extremo dispositivo/cabecera (último
+ * conector), ambos en sata-data. Inserción = -dirMm (dirMm es la
+ * salida del cable); eje de ancho = dimensión mayor del conector
+ * procedural, salvo GPU (ancho a lo largo de z, huella del socket). */
+export function labTerminalSeats(routes) {
+  const seats = [];
+  for (const route of routes ?? []) {
+    const key = LAB_TERMINAL_BY_SPEC[route.spec ?? cableSpecFor(route)];
+    if (!key || !route.connectors?.length) continue;
+    const idxs = route.id === 'sata-data'
+      ? route.connectors.map((_, i) => i)
+      : [route.connectors.length - 1];
+    for (const idx of idxs) {
+      const conn = route.connectors[idx];
+      const dir = conn.dirMm ?? [0, 1, 0];
+      const len = Math.hypot(...dir) || 1;
+      const exit = dir.map(v => v / len);
+      const size = conn.sizeMm ?? [10, 10, 10];
+      let widthAxis;
+      if (route.id.startsWith('gpu-power')) widthAxis = [0, 0, -1];
+      else {
+        const axis = size.indexOf(Math.max(...size));
+        widthAxis = [0, 0, 0]; widthAxis[axis] = 1;
+        if (Math.abs(widthAxis[0] * exit[0] + widthAxis[1] * exit[1] +
+            widthAxis[2] * exit[2]) > .9) {
+          const alt = size.indexOf(Math.max(...size.filter((_, i) => i !== axis)));
+          widthAxis = [0, 0, 0]; widthAxis[alt] = 1;
+        }
+      }
+      seats.push({ id: 'lab-seat-' + route.id + '-' + idx, routeId: route.id,
+        key, posMm: [...conn.posMm],
+        insertionMm: exit.map(v => -v), widthAxisMm: widthAxis,
+        proceduralName: conn.name ?? null });
+    }
+  }
+  return seats;
+}
 const TERMINAL_TITLES = { atx24: 'ATX 24', eps: 'EPS 4+4', pcie8: 'PCIe 6+2',
   gpu16: 'GPU 12V-2x6', 'sata-power': 'SATA · alimentación',
   'sata-data': 'SATA · datos', pwm: 'PWM', argb: 'ARGB', rgb: 'RGB',
@@ -723,13 +786,16 @@ export function validateBuildDimensions(model, L = layoutFor(model)) {
     add('cooler', 'cooler-height', 'disipador ' + P.cooler.dims.heightMm +
       ' mm supera límite ' + maxCoolerMm + ' mm', ['cooler-fan'],
       P.cooler.dims.heightMm, maxCoolerMm);
-  if (P.cooler?.kind === 'aio' && P.case?.radiatorMounts &&
-      !Object.values(P.case.radiatorMounts).flat().includes(P.cooler.radiatorClass))
-    // Sin banco no se inventa radiador frontal: la bomba queda en
-    // monta (ciclo124, sin fantasma) y mangueras/cables
+  if (P.cooler?.kind === 'aio' &&
+      (!P.case?.radiatorMounts ||
+       !Object.values(P.case.radiatorMounts).flat().includes(P.cooler.radiatorClass)))
+    // Sin banco (o sin datos, NS023) no se inventa radiador: la bomba
+    // queda sin montar (ciclo124, sin fantasma) y mangueras/cables
     // de bomba se ocultan con esta causa en la UI existente.
     add('cooler', 'radiator-mount', 'radiador ' + P.cooler.radiatorClass +
-      ' sin banco compatible en esta caja: no se monta la bomba, ' +
+      (P.case?.radiatorMounts
+        ? ' sin banco compatible en esta caja: no se monta la bomba, '
+        : ' sin datos de banco en esta caja: no se monta la bomba, ') +
       'sin radiador ni mangueras', ['aio-pump', 'aio-fans', 'hose', 'cooler-fan', 'aio-control-usb'],
       P.cooler.radiatorClass, null);
   if (P.ram?.dims.heightMm && P.cooler?.ramMaxMm && P.ram.dims.heightMm > P.cooler.ramMaxMm)
@@ -811,8 +877,11 @@ export function aioRadiatorPlacement(model, L) {
   // inventa un radiador frontal enorme; la bomba queda y el aviso de
   // incompatibilidad explica la omisión de radiador/mangueras.
   if (mount !== 'top' && mount !== 'front') return null;
-  const len = cooler.dims.lengthMm ?? cooler.radiatorClass + 32;
-  const width = cooler.dims.widthMm ?? 120;
+  // NS023: un 280 es 2x140 (ancho 140, largo ~317 como 240->277 y
+  // 360->397); los defaults de 120 dibujaban un 312x120 falso.
+  const len = cooler.dims.lengthMm ??
+    cooler.radiatorClass + (cooler.fanSizeMm === 140 ? 37 : 32);
+  const width = cooler.dims.widthMm ?? cooler.fanSizeMm ?? 120;
   const thick = cooler.dims.thicknessMm ?? 27;
   const fanThick = cooler.dims.fanThicknessMm ?? 25;
   const pitch = cooler.fanSizeMm ?? 120;
@@ -834,8 +903,20 @@ export function aioRadiatorPlacement(model, L) {
         [x, y - thick / 2, z + (i - mid) * pitch]) };
   }
   const z = L.frontZMmm - 46 - (thick + fanThick) / 2;
-  const bank = P.case?.enclosure?.layout?.frontFans;
-  const onBank = Array.isArray(bank) && bank.length === cooler.fans;
+  const bankAll = P.case?.enclosure?.layout?.frontFans;
+  // NS023: banco solo si pitch y diámetro coinciden (un banco 2x120
+  // no admite un 280) y subconjunto contiguo centrado en bancos de 3.
+  let bank = null;
+  if (Array.isArray(bankAll) && bankAll.length >= cooler.fans) {
+    const start = Math.floor((bankAll.length - cooler.fans) / 2);
+    const sub = bankAll.slice(start, start + cooler.fans);
+    const pitchOk = sub.every((f, i) => i === 0 ||
+      Math.abs((f.yMm - sub[i - 1].yMm) - pitch) <= 2);
+    const diaOk = sub.every(f =>
+      Math.abs((f.radiusMm + 6) * 2 - (cooler.fanSizeMm ?? 120)) <= 4);
+    if (pitchOk && diaOk) bank = sub;
+  }
+  const onBank = Boolean(bank);
   const x = onBank ? bank.reduce((sum, f) => sum + f.xMm, 0) / bank.length : 0;
   const y = onBank ? bank.reduce((sum, f) => sum + f.yMm, 0) / bank.length
     : clampMm(L.cpu.yMm + 30, L.shroudTopMm + len / 2 + 10, H - len / 2 - 20);
@@ -900,9 +981,10 @@ export function hosePortsFor(model, L, renderedHosePorts = null) {
   const [rx, ry, rz] = rad.centerMm, len = rad.lengthMm;
   return {
     pump: [-1, 1].map(sign => [cx - 44, cy + sign * 13, cz + 46]),
+    // NS023: offsets proporcionales al ancho (140 -> tanque mayor).
     radiator: rad.horizontal
-      ? [-1, 1].map(sign => [rx + sign * 28, ry - 13.5, rz - len / 2 + 10])
-      : [-1, 1].map(sign => [rx + sign * 22, ry + len / 2 - 10, rz - 13.5]),
+      ? [-1, 1].map(sign => [rx + sign * rad.widthMm * .233, ry - 13.5, rz - len / 2 + 10])
+      : [-1, 1].map(sign => [rx + sign * rad.widthMm * .183, ry + len / 2 - 10, rz - 13.5]),
     ...dirs, source: 'procedural', horizontal: rad.horizontal,
     mount: rad.mount, radiatorCenterMm: [...rad.centerMm] };
 }

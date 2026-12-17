@@ -1867,28 +1867,28 @@ function localFromGlb(parsed, entry, expectedCategory) {
       if (matName.includes('copper') || matName.includes('gold')) {
         // NS019 ciclo51: cobre/oro GLB saturados leían como franjas
         // naranjas en el lateral de la GPU blanca; metal cálido mate.
-        base.lerp(new THREE.Color(0x3d342c), .96); // ciclo57: franjas cobre GPU blanca a metal cálido mate, sin naranja
-        metalness = Math.min(metalness, .45); roughness = Math.max(roughness, .58);
+        base.lerp(new THREE.Color(0x3d342c), .45).multiplyScalar(.8); // NS023: cobre/oro conserva hue, metal cálido satinado
+        metalness = .9; roughness = .35;
       } else if (matName.includes('oak')) {
         // NS019 ciclo17: roble Line saturado/naranja y alias en
         // lamas frontales; madera mate desaturada.
         base.lerp(new THREE.Color(0x5f4632), .68); // ciclo144 roble Line menos naranja/moire
         metalness = .02; roughness = .92;
-      } else if (matName.includes('pcb')) { base.setHex(0x0b0e11); metalness = .05; roughness = .74; }
+      } else if (matName.includes('pcb')) { base.setHex(0x0b0e11); metalness = .05; roughness = .62; } // NS023 solder mask semibrillo
       else if (/(silver|aluminium|aluminum|nickel|titanium|edge)/.test(matName)) {
         // NS019 ciclo112: niquel/titanio GLB (metal .8-.92, rough
         // .22-.31) quemaban como losa blanca bajo la luz interior
         // reforzada Nano; metal satinado mate, no espejo.
-        metalness = Math.min(metalness, .5); roughness = Math.max(roughness, .52);
+        metalness = .9; roughness = .35; base.multiplyScalar(.75); // NS023 metal desnudo satinado, no plástico gris
         if (expectedCategory === 'psu') base.multiplyScalar(.5); // ciclo121: cara SFX Nano sin losa blanca bajo luz cercana
       } else if (Math.max(...color.slice(0, 3)) > .62) {
         // NS019 ciclo10: chapa blanca de caja (Vista/Core) a 0,47 y
         // resto de blancos (GPU) a 0,68: a 0,58/0,74 la captura
         // Vista seguía lavada (trasera losa pálida, carcasa GPU
         // quemada) con la luz de estudio + entorno.
-        base.multiplyScalar(expectedCategory === 'case' ? .23 : .42); // ciclo57: blanco Core/Vista/GPU sin quemar en SwiftShader
-        roughness = Math.max(roughness, expectedCategory === 'case' ? .84 : .64);
-        metalness = Math.min(metalness, expectedCategory === 'case' ? .18 : .42);
+        base.multiplyScalar(expectedCategory === 'case' ? .34 : .5); // NS023 blanco pintado, no losa gris (gate captura GPU)
+        roughness = Math.max(roughness, .58);
+        metalness = Math.min(metalness, .1);
       }
       // NS009: difusor LED conserva color PBR/alpha originales con
       // emisión cero en reposo (Prism no se neutraliza a gris oscuro);
@@ -1942,7 +1942,8 @@ function localFromGlb(parsed, entry, expectedCategory) {
         if (Math.max(...color.slice(0, 3)) > .3) base.multiplyScalar(.55);
       }
       const envMapIntensity = titaniumTrim ? .06 // ciclo132: trim sin velo de entorno
-        : /(silver|aluminium|aluminum|nickel|titanium|edge)/.test(matName) ? .18 // ciclo112: metal satinado sin hotspot
+        : /(copper|gold)/.test(matName) ? .8 // NS023
+        : /(silver|aluminium|aluminum|nickel|titanium|edge)/.test(matName) ? .9 // NS023 metal con entorno que reflejar
         : expectedCategory === 'case' &&
         Math.max(...color.slice(0, 3)) > .62
         ? (['case_top', 'case_psu_shroud', 'case_frame', 'case_front',
@@ -1966,10 +1967,10 @@ function localFromGlb(parsed, entry, expectedCategory) {
         // NS019c15 moiré Vista: malla GLB menos opaca y con menos
         // contraste (antes .52 brillante: suelo/lateral vibraban).
         object.material.transparent = true;
-        object.material.opacity = Math.min(object.material.opacity, .3);
-        object.material.color.lerp(new THREE.Color(0x39434d), .55);
-        object.material.roughness = .9; object.material.metalness = .05;
-        object.material.envMapIntensity = .12;
+        object.material.opacity = Math.min(object.material.opacity, .2); // NS023 rejilla que atrapa rim, no velo
+        object.material.color.lerp(new THREE.Color(0x232b33), .55);
+        object.material.roughness = .6; object.material.metalness = .35;
+        object.material.envMapIntensity = .35;
         object.material.depthWrite = false; object.renderOrder = 5;
         object.castShadow = false; object.receiveShadow = false;
       }
@@ -2021,7 +2022,9 @@ function localFromGlb(parsed, entry, expectedCategory) {
         // NS019 ciclo 4: también el frontal panorámico Vista (mat_glass
         // en case_front), antes opaco al 17 % sobre el interior.
         object.material.transparent = true;
-        object.material.opacity = Math.min(object.material.opacity, .08);
+        object.material.opacity = Math.min(object.material.opacity, .05); // NS023 cristal unificado
+        object.material.roughness = .06; object.material.metalness = 0;
+        object.material.envMapIntensity = 1.4;
         object.material.depthWrite = false;
         object.castShadow = false; object.receiveShadow = false;
         object.renderOrder = 10;
@@ -3521,23 +3524,65 @@ export async function tryLoadLabAsset(key, { lod = 0, fetchImpl = fetch,
     return null;
   }
 }
-// Terminal lab PCM-023 sobre asiento GPU 12+4 (misma geometría de
-// asiento que PCM-017: inserción +Z hacia el puerto, salida -Z al mazo).
-export async function tryLoadLabGpuTerminal(portMm, gpuTopYMm, opts = {}) {
-  const loaded = await tryLoadLabAsset('gpu16', opts);
+/* NS023 terminal lab genérico: inserción +Z local, ancho X local
+ * sobre el eje de ancho declarado del asiento, plug asentado exacto
+ * sobre el puerto (desplazamiento por ancla real, no centro). Si el
+ * eje de ancho es paralelo a la inserción o el asiento no verifica,
+ * null y queda el procedural. */
+export async function tryLoadLabConnector(key, seat, opts = {}) {
+  const loaded = await tryLoadLabAsset(key, opts);
   if (!loaded) return null;
   const { local, meta } = loaded;
   const plug = meta.connectors.find(c => c.type !== 'exit');
   const exit = connectorsOf(meta, 'exit')[0];
   if (plug?.axis !== '+Z' || exit?.axis !== '-Z') return null;
-  place(local, [[1, 0, 0], [0, 0, 1], [0, -1, 0]],
-    [portMm[0], gpuTopYMm + 15, portMm[2]]);
+  const norm = v => { const l = Math.hypot(...v); return l > 1e-6 ? v.map(x => x / l) : null; };
+  const z = norm(seat.insertionMm ?? [0, -1, 0]);
+  let x = norm(seat.widthAxisMm ?? [0, 0, -1]);
+  if (!z || !x) return null;
+  const dot = x[0] * z[0] + x[1] * z[1] + x[2] * z[2];
+  x = norm(x.map((v, i) => v - dot * z[i]));
+  if (!x) return null;
+  const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2],
+    z[0] * x[1] - z[1] * x[0]];
+  place(local, [x, y, z], seat.posMm);
+  const plugWorld0 = anchorWorld(local, plug.position_m);
+  const shift = seat.posMm.map((v, i) => (v - plugWorld0[i]) / 1000);
+  local.position.add(new THREE.Vector3(...shift));
+  local.updateMatrixWorld(true);
   const plugWorld = anchorWorld(local, plug.position_m);
   const exitWorld = anchorWorld(local, exit.position_m);
-  local.name = 'gpu-terminal-16pin-glb';
+  const seatErrorMm = Math.hypot(...plugWorld.map((v, i) => v - seat.posMm[i]));
+  if (seatErrorMm > .5) return null;
+  local.name = 'lab-terminal-' + key;
   Object.assign(local.userData, { plugMm: plugWorld, exitMm: exitWorld,
-    seatErrorMm: Math.hypot(plugWorld[0] - portMm[0],
-      plugWorld[1] - gpuTopYMm, plugWorld[2] - portMm[2]) });
+    seatErrorMm, labKey: key });
+  return local;
+}
+// Terminal lab PCM-023 sobre asiento GPU 12+4. NS023: base corregida
+// (ancho X local -> -Z mundo, largo del socket; antes cruzado 90°
+// sobre la huella 15x27). Signo del latch sin resolver: no se declara.
+export async function tryLoadLabGpuTerminal(portMm, gpuTopYMm, opts = {}) {
+  const terminal = await tryLoadLabConnector('gpu16',
+    { posMm: [portMm[0], gpuTopYMm, portMm[2]],
+      insertionMm: [0, -1, 0], widthAxisMm: [0, 0, -1] }, opts);
+  if (terminal) terminal.name = 'gpu-terminal-16pin-glb';
+  return terminal;
+}
+/* NS023 accesorio/Noctua lab opt-in con ancla existente: coloca el
+ * activo centrado en placement.centerMm con eje declarado; sin
+ * ancla verificada no se monta (null -> procedural). */
+export async function tryLoadLabAccessory(key, placement, opts = {}) {
+  const loaded = await tryLoadLabAsset(key, opts);
+  if (!loaded || !placement?.centerMm) return null;
+  const { local } = loaded;
+  if (placement.axis === 'y')
+    place(local, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], placement.centerMm);
+  else if (placement.axis === 'x')
+    place(local, [[0, 0, -1], [0, 1, 0], [1, 0, 0]], placement.centerMm);
+  else place(local, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], placement.centerMm);
+  local.name = 'lab-accessory-' + key;
+  local.userData.labKey = key;
   return local;
 }
 export { LAB_ASSETS };

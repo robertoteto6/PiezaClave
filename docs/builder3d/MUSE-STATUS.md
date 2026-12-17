@@ -1853,3 +1853,8 @@ Rendimiento: TBT aprox. local SwiftShader 11.118 -> 2.083 ms,
 tests 181/181, sin despliegue. Detalle en STATUS.md §NS022.
 Paquete Windows + benchmark Huawei fuera del repo. NS023 no
 iniciada.
+
+## NS023 (17/12/2026)
+Móvil pulgar-primero + PBR/luz + terminales lab + 280 honesto +
+Noctua lab + ABS-006 PoC. Tests 189/189, sin despliegue, preview
+NS017. Detalle en STATUS.md §NS023. No iniciar NS024 sin Gabi.

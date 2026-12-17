@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, cablePlan, cableGrommets, shroudPanels, shroudSlots, boardHeaders, gpuPowerPorts, hosePortsFor, rearIoSlotLayout } from './adapter.js';
+import { fanPlacements, cablePlan, cableGrommets, shroudPanels, shroudSlots, boardHeaders, gpuPowerPorts, hosePortsFor, rearIoSlotLayout, labTerminalSeats } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -15,7 +15,7 @@ function canvasTexture(key, w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; // NS023 rasante nitido
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.userData.shared = true;
   const repeats = { pcb: [2, 2], brushed: [3, 3], carbon: [9, 9], braid: [10, 2],
     hoseBraid: [30, 3] }; // ciclo148: tesela a escala de manguera, no de cable
@@ -140,10 +140,10 @@ const mat = (color, roughness = .55, metalness = .3, extra = {}) => {
 const shellColor = params => params?.colorName === 'white' ? 0xb4bec7 /* ciclo29: blanco procedural sin quemar */ : params?.colorName === 'black' ? 0x262d35 : params?.colorName === 'grey' ? 0x6f7983 : 0x343e47; // NS019: negro legible, no losa
 const M = {
   // PBR coherente: acero pintado/plástico mate, metal cepillado, PCB mate.
-  black: () => mat(0x171b20, .58, .28),
-  dark: () => mat(0x232a31, .62, .22),
+  black: () => mat(0x171b20, .52, .05), // NS023 plastico satinado, no metalico
+  dark: () => mat(0x232a31, .58, .05), // NS023
   shell: params => mat(shellColor(params), .62, .1, { envMapIntensity: .34 }),
-  silver: () => mat(0x8d99a4, .47, .66, { roughnessMap: brushedTexture(), envMapIntensity: .48 }),
+  silver: () => mat(0x8d99a4, .35, .9, { roughnessMap: brushedTexture(), envMapIntensity: .9 }), // NS023 metal desnudo
   brushedDark: () => mat(0x2e363f, .52, .6, { roughnessMap: brushedTexture(), envMapIntensity: .52 }),
   cyan: () => mat(0x33424c, .62, .1, { envMapIntensity: .22 }), // ciclo34: acento pizarra, no cian con RGB off
   orange: () => mat(0xa85218, .56, .14, { envMapIntensity: .34 }),
@@ -165,11 +165,11 @@ const M = {
   },
   pcb: () => mat(0xd8dde1, .78, .04, { map: pcbTexture(), envMapIntensity: .26 }),
   carbon: () => mat(0xa7b0ba, .62, .12, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00008, envMapIntensity: .34 }),
-  copper: () => mat(0x8f5c33, .42, .8, { envMapIntensity: .52 }),
+  copper: () => mat(0x8f5c33, .35, .9, { envMapIntensity: .8 }), // NS023
   nickel: () => mat(0x59636d, .58, .62, { envMapIntensity: .3 }), // ciclo66: níquel mate, heatpipes Nano sin pajitas claras
-  gold: () => mat(0xb89448, .4, .82, { envMapIntensity: .52 }),
+  gold: () => mat(0xb89448, .35, .9, { envMapIntensity: .8 }), // NS023
   plastic: () => mat(0x1c2127, .72, .05),
-  whitePlastic: () => mat(0x8d979f, .84, .02, { envMapIntensity: .16 }), // ciclo86: blanco procedural sin losa lavada (fuente SFX Nano)
+  whitePlastic: () => mat(0x8d979f, .58, .05, { envMapIntensity: .35 }), // NS023 blanco pintado // ciclo86: blanco procedural sin losa lavada (fuente SFX Nano)
   // Acento de marca (azul del logo) en detalles de piezas.
   accent: params => params?.colorName === 'white' ? mat(0x546672, .6, .2, { envMapIntensity: .26 }) // ciclo34
     : params?.colorName === 'grey' ? mat(0x36454f, .62, .22, { envMapIntensity: .26 }) : mat(0x2e3f49, .62, .22, { envMapIntensity: .26 }), // ciclo34: acento desaturado
@@ -188,15 +188,15 @@ const M = {
     });
   },
   // Cristal templado: reflejo sutil de estudio, sin tinte azul neón.
-  glass: () => new THREE.MeshPhysicalMaterial({
+  glass: () => new THREE.MeshStandardMaterial({ // NS023 cristal unificado sin clearcoat
     // NS018 P6: cristal menos oscuro (opacidad .032 y tinte claro);
     // sin transmisión, que oscurece y cuesta un pase extra.
-    color: 0xd7e6ee, transparent: true, opacity: .032, roughness: .04, metalness: 0,
-    clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .3,
+    color: 0xd7e6ee, transparent: true, opacity: .05, roughness: .06, metalness: 0,
+    envMapIntensity: 1.4,
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x2c3640, .78, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .42 }), // ciclo147: hebras separables, no silueta negra maciza (map multiplica)
-  cableAccent: () => mat(0x35414c, .76, .02, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .0003, envMapIntensity: .42 }),
+  cable: () => mat(0x2c3640, .82, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .15 }), // NS023 goma mate // ciclo147: hebras separables, no silueta negra maciza (map multiplica)
+  cableAccent: () => mat(0x35414c, .82, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .0003, envMapIntensity: .15 }), // NS023
   // NS019c15: manguera de goma lisa mate, no funda mallada brillante.
   // ciclo132: el gris de la manguera Air venia de la luz interior
   // cercana sobre un tubo liso (banda especular continua), no del
@@ -469,7 +469,8 @@ function makeCase(params, L, model, detail) {
     bracket.push(markAccessory(box(g, [7, H - 64, 2.5], [sx * 52, H / 2, D / 2 - 26], M.brushedDark()),
       'bracket', { label: 'Soporte frontal', panelRole: 'front-bracket' }));
   for (const fan of frontFans) for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-    const sc = cyl(g, 3.2, 4, [sx * 52, fan.centerMm[1] + sy * 52, D / 2 - 24.5],
+    const hp = (fan.sizeMm?.[0] ?? 120) >= 140 ? 62.5 : 52.5; // NS023 pitch 125/105
+    const sc = cyl(g, 3.2, 4, [fan.centerMm[0] + sx * hp, fan.centerMm[1] + sy * hp, D / 2 - 24.5],
       M.nickel(), [Math.PI / 2, 0, 0], 12);
     markAccessory(sc, 'screw', { panelRole: 'front-bracket' }); bracket.push(sc);
   }
@@ -482,8 +483,9 @@ function makeCase(params, L, model, detail) {
         [rearFan.centerMm[0] + sx * 52, rearFan.centerMm[1], -D / 2 + 19], M.brushedDark()),
         'bracket', { label: 'Soporte trasero', panelRole: 'rear-bracket' }));
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-      const sc = cyl(g, 3.2, 4, [rearFan.centerMm[0] + sx * 52,
-        rearFan.centerMm[1] + sy * 52, -D / 2 + 21], M.nickel(), [Math.PI / 2, 0, 0], 12);
+      const hp = (rearFan.sizeMm?.[0] ?? 120) >= 140 ? 62.5 : 52.5; // NS023 pitch 125/105
+      const sc = cyl(g, 3.2, 4, [rearFan.centerMm[0] + sx * hp,
+        rearFan.centerMm[1] + sy * hp, -D / 2 + 21], M.nickel(), [Math.PI / 2, 0, 0], 12);
       markAccessory(sc, 'screw', { panelRole: 'rear-bracket' }); rearBracket.push(sc);
     }
     explodeWith([0, 0, -.06], ...rearBracket);
@@ -1843,6 +1845,9 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
   // peines excluidos (van ceñidos a su mazo concreto).
   const seenSupports = [];
   let supportsDeduped = 0;
+  const labSeats = labTerminalSeats(routes);
+  const labSeatsByRoute = new Map(labSeats.map(s =>
+    [s.id.replace('lab-seat-', ''), s.id]));
   const markerPositions = [];
   for (const route of routes) {
     if (isolateRouteId && route.id !== isolateRouteId &&
@@ -1872,13 +1877,21 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
         hoseFitting(g, fit, dir, fi === 0 ? 'Racor de la bomba' : 'Racor del radiador');
       if (connectionPoints) markerPositions.push(fit);
     });
-    for (const conn of route.connectors) {
+    route.connectors.forEach((conn, connIdx) => {
+      // NS023: holder nombrable por asiento lab para ocultarlo solo
+      // cuando el terminal precision carga y asienta (viewer).
+      const seatId = labSeatsByRoute.get(route.id + '-' + connIdx);
       if (detail === 'baja') {
-        const holder = new THREE.Group(); holder.name = conn.name ?? ''; g.add(holder);
+        const holder = new THREE.Group();
+        holder.name = seatId ?? conn.name ?? ''; g.add(holder);
         box(holder, conn.sizeMm, conn.posMm, M.plastic());
-      } else connectorMesh(g, conn, route.radiusMm, route);
+      } else {
+        const holder = connectorMesh(g, conn, route.radiusMm, route);
+        if (seatId && !conn.name) holder.name = seatId;
+        else if (seatId) holder.userData.labSeatId = seatId;
+      }
       if (connectionPoints) markerPositions.push(conn.posMm);
-    }
+    });
     if (detail !== 'baja') for (const support of route.supports) {
       if (support.kind === 'comb' && cableStyle.combs === false) continue;
       if ((support.kind === 'velcro' || support.kind === 'clip') &&
@@ -1898,7 +1911,7 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
     }
   }
   addConnectionMarkers(g, markerPositions);
-  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, supportsDeduped, connectionMarkers: markerPositions.length, mode, routes: routes.map(r => ({ id: r.id, label: r.label, from: r.from, to: r.to,
+  g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, supportsDeduped, connectionMarkers: markerPositions.length, mode, labSeats, routes: routes.map(r => ({ id: r.id, label: r.label, from: r.from, to: r.to,
       style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape,
       minBendMm: r.minBendMm, supports: r.supports?.length ?? 0,
       terminalProfile: r.terminalProfile ?? null,

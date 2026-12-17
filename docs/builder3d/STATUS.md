@@ -1082,3 +1082,42 @@ rights.js, tests anti-extrapolacion en builder3d-ns020.
 - Tests visor 181/181. Paquete Windows revisión+benchmark Huawei
   entregado fuera del repo; lab/restringidos excluidos.
 - NS023 no iniciada: pendientes NS021 documentados.
+
+## NS023 (17/12/2026) · Professional Studio/Mobile/Scalable
+Solo rama privada `ns019/studio-overnight`, sin despliegue; preview
+sigue NS017 `d3f0025`. NS022 `52fb28c` preservado como restauración.
+- ABS-008 Huawei (Codex): 12/12, 120,5 FPS medianos de render
+  efectivo, peor p1 84,7, 0 errores; LOD1 −62/64 % tri, −11/12 %
+  GPU. Render efectivo ≠ RAF ≠ frames presentados; 880×614 Ultra,
+  pantalla 60 Hz, sin temp. unión ni Lighthouse. Arnés integrado
+  en `scripts/builder3d-benchmark/` con resoluciones/fullscreen.
+- Móvil: vistas fuera de la derecha; menú inferior desplegable
+  desde barra de pulgar (Vistas/Centrar/Aislar/Ensamblaje/Exportar/
+  Pantalla completa), PC máximo, paneles inferiores, safe-area,
+  horizontal compacto. Causa Fernando: el overlay del tutorial
+  (auto a 3 s) interceptaba toques; ya no se auto-muestra en móvil.
+  Tap emulado Chromium/Android 390: 6/6 vistas cambian cámara,
+  activa indicada, menú cierra. Safari iOS real no disponible
+  (sin WebKit local): límite declarado.
+- Realismo: PBR canónico (metal/cobre/blanco pintado/cristal/
+  rejilla), entorno estudio con contraste, luz con profundidad en
+  GPU real, aniso 8, pitch tornillos 105/125.
+- PCM-022/023: manifiestos reconciliados (152 GLB lab, registro
+  84 sin duplicar PCM-022); terminales precisión lab en todas las
+  rutas con asiento verificado ≤0,5 mm; eje GPU corregido,
+  `unknownMatingRoll=36` signo latch sin inventar.
+- Líquida: AIO 280 procedural 317×140 solo donde hay banco
+  documentado; 6 chasis en conflicto honesto, sin forzar Vista/Air.
+  Módulos custom diferidos (sin bloques/rutas/ejes de codo).
+- Noctua NF-A12x25 G2 solo lab LOD1; NH-U12A/L12S sin CAD
+  confirmado en abierto, encargo Codex; comercial bloqueado.
+- ABS-006 PoC `asset-schema.js` A/B/C; pipeline/BuildCores en
+  `NS023-pipeline-buildcores-noctua.md` (sin copiar nada).
+- Tests visor 189/189. `npm run check` local 537/542: falla
+  snapshot sin `public/piezas.webp` (ajeno al visor, conocido).
+- Capturas NS022 vs NS023 cámaras idénticas (SwiftShader,
+  `?env=force`): triángulos idénticos, draw calls +10..17,
+  overflowX 0 en 320/360/390/430/768/1920, 0 errores.
+- Paquete Windows NS023 + benchmark fuera del repo, sin lab.
+- Pendiente: benchmark Huawei NS023 (≥55/≥40), Safari iOS real,
+  latch GPU, CAD NH, confirmación afiliación Noctua. No NS024.
