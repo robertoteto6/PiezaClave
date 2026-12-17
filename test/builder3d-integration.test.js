@@ -23,7 +23,7 @@ test('interfaz pública versionada e integración de referencia conservadas', as
     read('public/builder3d/api.js'), read('public/builder3d/integration.js'),
     read('public/builder3d/builder3d.css'),
   ]);
-  assert.match(api, /BUILDER3D_API_VERSION = '1\.2\.0'/);
+  assert.match(api, /BUILDER3D_API_VERSION = '1\.3\.0'/);
   for (const name of ['createViewer', 'selectionToModel', 'setupBuilder3d', 'publicationGate', 'compileOfficialRegistry', 'compileCommercialRegistry']) {
     assert.ok(api.includes(name), name);
   }

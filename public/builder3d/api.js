@@ -21,7 +21,7 @@
 //   modelos oficiales separado del experimental; hoy vacío. Para uso
 //   comercial: createViewer(el, {mode:'commercial', territory,
 //   officialRegistry, viewerCommit}).
-export const BUILDER3D_API_VERSION = '1.2.0';
+export const BUILDER3D_API_VERSION = '1.3.0';
 export { createViewer } from './viewer.js';
 export { selectionToModel, clearanceHud, BUILDER3D_LABELS } from './adapter.js';
 export { setupBuilder3d } from './integration.js';
@@ -31,3 +31,14 @@ export { compileOfficialRegistry, compileCommercialRegistry, registryForLod,
   OFFICIAL_RIGHTS } from './official.js';
 export { mountStudio } from './studio/studio.js';
 export { experimentalCatalog, createCatalogProvider, STUDIO_TEMPLATES } from './studio/catalog.js';
+
+// NS024 (ABS-013): shell móvil de una escena/un almacén tras bandera
+// reversible, helpers puros de Studio reexportados por la fachada
+// (antes importados directos en el prototipo) y FramePolicy.
+export { mountMobileShell, mobileShellEnabled, budgetSummary,
+  MOBILE_SHELL_FLAG_KEY } from './studio/mobile-shell.js';
+export { createStudioState, clearancesFor, decodeBuild, encodeBuild,
+  saveLocal, loadLocal } from './studio/state.js';
+export { assessCandidate, searchParts } from './studio/catalog.js';
+export { createFramePolicy, createAssetCache, dprForBudget,
+  frameWindowStats } from './studio/frame-policy.js';

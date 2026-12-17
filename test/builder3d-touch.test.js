@@ -28,6 +28,11 @@ test('pointer capture segura y liberada al terminar el gesto', () => {
     assert.match(viewer, new RegExp(`addEventListener\\('${type}', endPointer`));
 });
 
-test('pellizco: segundo dedo reinicia la línea base sin salto', () => {
-  assert.match(viewer, /if \(pointers\.size === 2\) \{ lastPinch = 0; lastCentroid = null; \}/);
+test('pellizco NS024 C3: línea base inicializada en el pointerdown', () => {
+  // NS023 la ponía a cero y el primer pointermove convertía un pan
+  // paralelo en zoom (ABS-013). Ahora se siembra con ambas
+  // posiciones en el mismo evento; tres contactos congelan.
+  assert.doesNotMatch(viewer, /if \(pointers\.size === 2\) \{ lastPinch = 0/);
+  assert.match(viewer, /lastPinch = Math\.hypot\(a\.x - b\.x, a\.y - b\.y\)/);
+  assert.match(viewer, /lastCentroid = \{ x: \(a\.x \+ b\.x\) \/ 2/);
 });

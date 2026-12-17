@@ -624,6 +624,18 @@ export function createViewer(container, options = {}) {
     if (name === 'inside') center.y += .038;
     tweenCamera(view[0], view[1], view[2] * home.spherical.radius * (explodeTarget ? 1.32 : 1), center);
   }
+  // NS024: zoom/pan por pasos para quien no pueda usar multitáctil.
+  function zoomStep(factor = 0.85) {
+    spherical.radius = THREE.MathUtils.clamp(spherical.radius * factor, .3, 2.1);
+    camTween = null; lastInteract = performance.now(); applyCamera();
+  }
+  function panStep(dxPx = 0, dyPx = 0) {
+    const scale = spherical.radius * 2 * Math.tan(camera.fov * Math.PI / 360)
+      / Math.max(1, stage.clientHeight);
+    pan.add(new THREE.Vector3(-dxPx, dyPx, 0)
+      .applyQuaternion(camera.quaternion).multiplyScalar(scale));
+    camTween = null; lastInteract = performance.now(); applyCamera();
+  }
   function resetView() {
     setExploded(0, false); select(null);
     tweenCamera(home.spherical.theta, home.spherical.phi, home.spherical.radius);
@@ -2011,7 +2023,18 @@ export function createViewer(container, options = {}) {
     try { stage.setPointerCapture(event.pointerId); } catch { /* sin captura */ }
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     moved = pointers.size > 1 ? 5 : 0;
-    if (pointers.size === 2) { lastPinch = 0; lastCentroid = null; }
+    // NS024 C3 (ABS-013): inicializar la línea base del pellizco EN
+    // este mismo pointerdown. Ponerla a cero (NS023) hacía que el
+    // primer pointermove comparase contra una posición ya alterada
+    // y un pan paralelo de dos dedos se convirtiera en zoom
+    // (radio 0,410188→0,424206 medido). Con tres contactos el gesto
+    // se congela (pointermove no actúa) y al volver a dos se
+    // recalibra en endPointer.
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      lastPinch = Math.hypot(a.x - b.x, a.y - b.y);
+      lastCentroid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    }
     camTween = null; lastInteract = performance.now(); hideTooltip(); hint.classList.add('b3d-hint-done');
   }, { signal });
   // Safari iOS: aunque el canvas declara touch-action:none, el navegador
@@ -2041,6 +2064,8 @@ export function createViewer(container, options = {}) {
           .applyQuaternion(camera.quaternion).multiplyScalar(scale));
       }
       lastPinch = distance; lastCentroid = centroid;
+    } else if (pointers.size > 2) {
+      // Tres contactos: congelar cámara hasta volver a dos.
     } else if (event.shiftKey || (event.buttons & 2)) {
       // Pan con botón derecho: en pointermove `button` vale -1; el estado
       // real está en el bitmask `buttons` (2 = derecho). Bug de Fase 1.
@@ -2055,7 +2080,14 @@ export function createViewer(container, options = {}) {
   const endPointer = event => {
     if (!pointers.has(event.pointerId)) return;
     const wasDrag = moved >= 5;
-    pointers.delete(event.pointerId); lastPinch = 0; lastCentroid = null;
+    pointers.delete(event.pointerId);
+    if (pointers.size === 2) {
+      // Vuelta de tres a dos contactos: recalibrar la línea base con
+      // las posiciones actuales para que el gesto reanude sin salto.
+      const [a, b] = [...pointers.values()];
+      lastPinch = Math.hypot(a.x - b.x, a.y - b.y);
+      lastCentroid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    } else { lastPinch = 0; lastCentroid = null; }
     try { stage.releasePointerCapture(event.pointerId); } catch { /* ya liberado */ }
     // Al levantar un dedo del pellizco, el restante continúa sin salto:
     // su referencia ya es la última posición registrada.
@@ -2290,7 +2322,7 @@ export function createViewer(container, options = {}) {
   animate();
 
   return {
-    setModel, select, setView, resetView, setIsolated, setGlass, setLabels, setMeasures,
+    setModel, select, setView, resetView, zoomStep, panStep, setIsolated, setGlass, setLabels, setMeasures,
     setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
     setQuality, setCableMode, setCableStyle, setCableIsolation, setConnectionPoints,
     setPanels, setCinematic, setAccessories, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,

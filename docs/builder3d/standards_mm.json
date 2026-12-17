@@ -1,0 +1,1716 @@
+{
+  "registry": "piezaclave-mechanical-registry",
+  "version": "1.0.0",
+  "unit": "mm",
+  "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+  "emptyKinds": [
+    "hole",
+    "slot",
+    "io",
+    "mount",
+    "socket",
+    "port_g14"
+  ],
+  "entries": [
+    {
+      "id": "usb-c.receptacle.shell",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 8.34,
+        "heightMm": 2.56,
+        "shellDepthMm": 6.2
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Receptáculo USB-C genérico, boca y fondo de shell.",
+      "exceptions": [
+        "El cuerpo trasero varía por fabricante; ver entrada HRO."
+      ],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "usb-c.receptacle.tongue",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 6.69,
+        "heightMm": 0.7,
+        "depthMm": 4.45,
+        "contactPitchMm": 0.5
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Lengüeta central del receptáculo USB-C y paso de contactos.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "usb-c.plug",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 8.25,
+        "heightMm": 2.4,
+        "depthMm": 6.65
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Plug USB-C, parte metálica que entra en el receptáculo.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "usb-c.plug.overmould",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 12.85,
+        "heightMm": 7
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Sobremolde del plug USB-C de referencia ABS-016.",
+      "exceptions": [
+        "El sobremolde real varía por cable; no es interfaz."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "panel-clearance",
+        "widthMm": 12.85,
+        "heightMm": 7
+      },
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "usb-c.panel-cutout",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "widthMm": 12.95,
+        "heightMm": 7.1
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Recorte de panel sugerido para el sobremolde de referencia.",
+      "exceptions": [
+        "Derivado del sobremolde de referencia; revisar por cable."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "panel-cutout",
+        "widthMm": 12.95,
+        "heightMm": 7.1
+      },
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "usb-c.centres.min",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "minCentreHorizontalMm": 13.35,
+        "minCentreVerticalMm": 7.5
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Distancia mínima entre centros de USB-C adyacentes.",
+      "exceptions": [
+        "Recomendación de holgura, no norma de interfaz."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "centre-spacing",
+        "horizontalMm": 13.35,
+        "verticalMm": 7.5
+      },
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "usb-c.receptacle.hro",
+      "class": "B",
+      "classification": "fabricante",
+      "unit": "mm",
+      "value": {
+        "widthMm": 8.94,
+        "heightMm": 7.35,
+        "depthMm": 3.26
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Receptáculo USB-C concreto de HRO (envolvente de pieza).",
+      "exceptions": [
+        "No extrapolar a otros receptáculos USB-C."
+      ],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "usb-a.opening",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "widthMm": 13.1,
+        "heightMm": 5.7,
+        "approximate": true
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Apertura visible USB-A, valor aproximado ABS-016.",
+      "exceptions": [],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "usb-a.shell",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "widthMm": 12,
+        "heightMm": 4.5,
+        "approximate": true
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Shell USB-A aproximado; varía por fabricante.",
+      "exceptions": [],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "usb-a.panel-cutout",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "widthMm": 13.5,
+        "heightMm": 5.9,
+        "approximate": true
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Recorte de panel USB-A sugerido, aproximado.",
+      "exceptions": [],
+      "constraint": false,
+      "keepout": {
+        "type": "panel-cutout",
+        "widthMm": 13.5,
+        "heightMm": 5.9
+      },
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "usb-a.centres.min",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "minCentreMm": 15,
+        "alternativeMinCentreMm": 16
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Distancia mínima entre centros USB-A según ABS-016.",
+      "exceptions": [
+        "ABS-016 da 15/16 sin asignar eje; no asumir orientación."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "centre-spacing",
+        "minMm": 15,
+        "alternativeMinMm": 16
+      },
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "usb.header.usb3",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "pitchMm": 2,
+        "pins": 19
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Cabecera interna USB 3.x de placa (19 pines).",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "usb.header.usb2",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "pitchMm": 2.54,
+        "pins": 9
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Cabecera interna USB 2.0 de placa (9 pines).",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "socket",
+      "notes": null
+    },
+    {
+      "id": "audio.jack-3.5",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": {
+        "plugDiameterMm": 3.5,
+        "referenceDiameterMm": 3.6,
+        "panelHoleDiameterMm": null
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Jack de audio 3,5 mm; taladro de panel pendiente.",
+      "exceptions": [
+        "No derivar el taladro de 3,50/3,60 sin verificar."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "motherboard.atx",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "lengthMm": 305,
+        "widthMm": 244,
+        "expansionSlots": 7,
+        "mountingHoles": [
+          "A",
+          "C",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L",
+          "M"
+        ]
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Placa ATX; letras de taladro según nomenclatura ATX.",
+      "exceptions": [
+        "Posiciones XY de cada letra pendientes de la tabla primaria; no inventar coordenadas."
+      ],
+      "constraint": true,
+      "keepout": {
+        "type": "board-outline",
+        "lengthMm": 305,
+        "widthMm": 244
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "motherboard.matx",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "lengthMm": 244,
+        "widthMm": 244,
+        "variantDepthMm": 205,
+        "expansionSlots": 4,
+        "mountingHoles": [
+          "B",
+          "C",
+          "F",
+          "H",
+          "J",
+          "L",
+          "M",
+          "R",
+          "S"
+        ]
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Placa micro-ATX y variante de fondo reducido.",
+      "exceptions": [
+        "La variante de 205 puede no poblar todos los taladros; verificar por placa."
+      ],
+      "constraint": true,
+      "keepout": {
+        "type": "board-outline",
+        "lengthMm": 244,
+        "widthMm": 244
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "motherboard.itx",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "lengthMm": 170,
+        "widthMm": 170,
+        "mountingHoles": [
+          "C",
+          "F",
+          "H",
+          "J"
+        ]
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Placa Mini-ITX.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": {
+        "type": "board-outline",
+        "lengthMm": 170,
+        "widthMm": 170
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "motherboard.io-shield",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 158.75,
+        "heightMm": 44.45,
+        "panelThicknessRangeMm": [
+          0.94,
+          1.32
+        ],
+        "cornerRadiusMaxMm": 0.99,
+        "keepoutMm": 2.54
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Ventana I/O trasera y escudo I/O de placa.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": {
+        "type": "io-window",
+        "widthMm": 158.75,
+        "heightMm": 44.45,
+        "marginMm": 2.54
+      },
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "motherboard.io-shield.unlabelled",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": {
+        "unlabelledMm": [
+          3.81,
+          11.3
+        ]
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Datos ABS-016 junto al escudo I/O (3,81 y cara 11,30) sin etiqueta confirmada.",
+      "exceptions": [
+        "No usar hasta identificar qué cota es cada valor."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "io",
+      "notes": null
+    },
+    {
+      "id": "motherboard.standoff",
+      "class": "B",
+      "classification": "fabricante",
+      "unit": "mm",
+      "value": {
+        "minHeightMm": 6.5,
+        "squareMm": [
+          10,
+          10
+        ],
+        "protrusionMm": 2.49,
+        "keepoutDiameterMm": 10.16,
+        "holeDiameterMm": 3.96,
+        "threads": [
+          "#6-32",
+          "M3"
+        ]
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Separador de placa: altura mínima, huella, protuberancia, keepout, taladro y roscas.",
+      "exceptions": [
+        "Fabricante concreto no nombrado en ABS-016; verificar datasheet antes de fijar geometría."
+      ],
+      "constraint": true,
+      "keepout": {
+        "type": "standoff-clearance",
+        "diameterMm": 10.16
+      },
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "psu.atx",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 150,
+        "heightMm": 86,
+        "depthMm": 140
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Fuente ATX, envolvente nominal.",
+      "exceptions": [
+        "El fondo real crece en unidades largas; 140 es nominal."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "psu-envelope",
+        "widthMm": 150,
+        "heightMm": 86,
+        "depthMm": 140
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "psu.sfx",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 125,
+        "heightMm": 63.5,
+        "depthMm": 100
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Fuente SFX, envolvente nominal.",
+      "exceptions": [],
+      "constraint": false,
+      "keepout": {
+        "type": "psu-envelope",
+        "widthMm": 125,
+        "heightMm": 63.5,
+        "depthMm": 100
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "psu.sfx-l",
+      "class": "B",
+      "classification": "fabricante",
+      "unit": "mm",
+      "value": {
+        "depthRangeMm": [
+          125,
+          130
+        ]
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "SFX-L según SilverStone; fondo alargado frente a SFX.",
+      "exceptions": [
+        "No oficial: no es norma; resto de cotas no dadas en ABS-016, no asumirlas."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "psu.mounting-holes",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": null,
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Patrón de taladros de fijación de fuente, pendiente.",
+      "exceptions": [
+        "Vacío honesto: no colocar tornillos PSU por estimación."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "pcie.slot-pitch",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "pitchMm": 20.32
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Paso entre slots de expansión PCIe.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "slot",
+      "notes": null
+    },
+    {
+      "id": "pcie.card.full",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "lengthMm": 312,
+        "heightMm": 111.15
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Tarjeta PCIe de longitud completa, envolvente de referencia.",
+      "exceptions": [
+        "Las GPU reales exceden esta envolvente; no usar como límite de compatibilidad."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "card-envelope",
+        "lengthMm": 312,
+        "heightMm": 111.15
+      },
+      "emptyKind": "slot",
+      "notes": null
+    },
+    {
+      "id": "pcie.contact-reference",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": {
+        "contactReferenceMm": 1
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Dato ABS-016 «contacto 1» junto a la tarjeta PCIe, sin etiqueta confirmada.",
+      "exceptions": [
+        "No usar hasta identificar la cota."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "slot",
+      "notes": null
+    },
+    {
+      "id": "pcie.bracket",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": {
+        "heightMm": 120.02
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Altura de bracket PCIe según ABS-016, pendiente de verificar.",
+      "exceptions": [
+        "No fijar bracket ni recortes traseros con este valor aún."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "slot",
+      "notes": null
+    },
+    {
+      "id": "ssd.2.5",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "widthMm": 69.85,
+        "maxWidthMm": 70.1,
+        "lengthVariantsMm": [
+          100.45,
+          100.5
+        ],
+        "heightVariantsMm": [
+          5,
+          7,
+          9.5,
+          12.7,
+          15,
+          19.05
+        ],
+        "thread": "M3",
+        "holeSpacingMm": 61.72,
+        "holeOffsetsMm": [
+          14,
+          90.6
+        ]
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "SSD/HDD 2,5\": ancho, largos, alturas, rosca M3 y taladros.",
+      "exceptions": [
+        "Elegir variante de largo/alto por unidad; no mezclar."
+      ],
+      "constraint": true,
+      "keepout": {
+        "type": "drive-envelope",
+        "widthMm": 70.1
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "hdd.3.5.thread",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "thread": "#6-32"
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Rosca de fijación de disco 3,5\".",
+      "exceptions": [
+        "ABS-016 no da envolvente ni patrón de taladros 3,5\"; pendientes."
+      ],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "m2.screw",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "thread": "M2x0.4"
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Tornillo de retención M.2.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": null,
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "fan.120",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "frameMm": 120,
+        "holePitchMm": 105
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Ventilador 120: paso cuadrado de taladros.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": {
+        "type": "fan-frame",
+        "frameMm": 120,
+        "holePitchMm": 105
+      },
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "fan.140",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "frameMm": 140,
+        "holePitchMm": 124.5
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Ventilador 140: paso cuadrado de taladros.",
+      "exceptions": [],
+      "constraint": true,
+      "keepout": {
+        "type": "fan-frame",
+        "frameMm": 140,
+        "holePitchMm": 124.5
+      },
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "fan.80",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": null,
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Paso de taladros de ventilador 80, pendiente.",
+      "exceptions": [],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "fan.92",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": null,
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Paso de taladros de ventilador 92, pendiente.",
+      "exceptions": [],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "hole",
+      "notes": null
+    },
+    {
+      "id": "radiator.fan-gap",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": null,
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Separación entre ventiladores en radiador, pendiente.",
+      "exceptions": [
+        "No deducir del paso de taladros sin verificar por radiador."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "pump.d5",
+      "class": "B",
+      "classification": "fabricante",
+      "unit": "mm",
+      "value": {
+        "widthMm": 65,
+        "depthMm": 65,
+        "heightMm": 57,
+        "topIncluded": false
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Bomba D5 sin top, envolvente nominal.",
+      "exceptions": [
+        "Con top la envolvente crece y varía por fabricante."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "pump-envelope",
+        "widthMm": 65,
+        "depthMm": 65,
+        "heightMm": 57
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "pump.ddc",
+      "class": "B",
+      "classification": "fabricante",
+      "unit": "mm",
+      "value": {
+        "widthMm": 62,
+        "depthMm": 62,
+        "heightMm": 38,
+        "withTopRangeMm": {
+          "min": [
+            90,
+            62,
+            38
+          ],
+          "max": [
+            91,
+            70,
+            40
+          ]
+        }
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Bomba DDC y envolvente con top según fabricante.",
+      "exceptions": [
+        "El top varía; usar el rango, no un valor único."
+      ],
+      "constraint": false,
+      "keepout": {
+        "type": "pump-envelope",
+        "widthMm": 62,
+        "depthMm": 62,
+        "heightMm": 38
+      },
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "reservoir.diameters",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "marketDiametersMm": [
+          50,
+          60,
+          65
+        ]
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Diámetros de depósito habituales de mercado, sin norma.",
+      "exceptions": [
+        "Sin norma: cada depósito manda con su ficha."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "mount",
+      "notes": null
+    },
+    {
+      "id": "fitting.g14.thread",
+      "class": "A",
+      "classification": "estandar-verificado",
+      "unit": "mm",
+      "value": {
+        "standard": "ISO 228 (G)",
+        "threadsPerInch": 19,
+        "majorDiameterMm": 13.157,
+        "minorDiameterMm": 11.445,
+        "drillMm": 11.8,
+        "seal": "o-ring",
+        "modelHelix": false
+      },
+      "toleranceMm": null,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-verificacion-primaria",
+      "applicability": "Rosca G1/4 de fitting: diámetros, broca y sellado por O-ring.",
+      "exceptions": [
+        "Sella el O-ring, no la rosca: no modelar hélice."
+      ],
+      "constraint": true,
+      "keepout": {
+        "type": "g14-port",
+        "majorDiameterMm": 13.157
+      },
+      "emptyKind": "port_g14",
+      "notes": null
+    },
+    {
+      "id": "fitting.g14.pitch-abs016",
+      "class": "C",
+      "classification": "pendiente",
+      "unit": "mm",
+      "value": {
+        "pitchMm": 12.301
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "pendiente-dato",
+      "applicability": "Paso G1/4 tal como lo da ABS-016, pendiente de verificar.",
+      "exceptions": [
+        "Probable error del dato ABS-016: no usar como constraint ni para modelar rosca."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": "port_g14",
+      "notes": "Valor transcrito tal cual de ABS-016 a propósito, marcado pendiente."
+    },
+    {
+      "id": "tube.flexible.sizes",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "innerOuterPairsMm": [
+          [
+            8,
+            10
+          ],
+          [
+            10,
+            13
+          ],
+          [
+            10,
+            16
+          ],
+          [
+            13,
+            19
+          ]
+        ]
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Tubo flexible: pares diámetro interior/exterior de mercado.",
+      "exceptions": [
+        "Tamaños de mercado sin norma citada en ABS-016."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": null,
+      "notes": null
+    },
+    {
+      "id": "tube.rigid.sizes",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "outerDiametersMm": [
+          12,
+          14,
+          16
+        ]
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Tubo rígido: diámetros exteriores de mercado.",
+      "exceptions": [
+        "Tamaños de mercado sin norma citada en ABS-016."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": null,
+      "notes": null
+    },
+    {
+      "id": "tube.bend-radius",
+      "class": "C",
+      "classification": "estimacion",
+      "unit": "mm",
+      "value": {
+        "generalEstimateFactorRange": [
+          2,
+          3
+        ],
+        "rigidMinFactor": 3,
+        "softMinFactor": null
+      },
+      "toleranceMm": null,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "source": "ABS-016 Gemini 17/12/2026 pendiente verificación primaria",
+      "sourceVersion": "ABS-016",
+      "validationState": "estimacion-no-validada",
+      "applicability": "Radio de curvatura como múltiplo del diámetro exterior.",
+      "exceptions": [
+        "Estimación sin norma; el tubo blando no tiene norma en ABS-016."
+      ],
+      "constraint": false,
+      "keepout": null,
+      "emptyKind": null,
+      "notes": null
+    }
+  ],
+  "empties": [
+    {
+      "name": "EMPTY_socket_usb-c_receptacle_shell",
+      "kind": "socket",
+      "entryId": "usb-c.receptacle.shell",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_socket_usb-c_receptacle_tongue",
+      "kind": "socket",
+      "entryId": "usb-c.receptacle.tongue",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_socket_usb-c_plug",
+      "kind": "socket",
+      "entryId": "usb-c.plug",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_io_usb-c_plug_overmould",
+      "kind": "io",
+      "entryId": "usb-c.plug.overmould",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "panel-clearance",
+        "widthMm": 12.85,
+        "heightMm": 7
+      }
+    },
+    {
+      "name": "EMPTY_io_usb-c_panel-cutout",
+      "kind": "io",
+      "entryId": "usb-c.panel-cutout",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "panel-cutout",
+        "widthMm": 12.95,
+        "heightMm": 7.1
+      }
+    },
+    {
+      "name": "EMPTY_io_usb-c_centres_min",
+      "kind": "io",
+      "entryId": "usb-c.centres.min",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "centre-spacing",
+        "horizontalMm": 13.35,
+        "verticalMm": 7.5
+      }
+    },
+    {
+      "name": "EMPTY_socket_usb-c_receptacle_hro",
+      "kind": "socket",
+      "entryId": "usb-c.receptacle.hro",
+      "unit": "mm",
+      "constraint": true,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_io_usb-a_opening",
+      "kind": "io",
+      "entryId": "usb-a.opening",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_socket_usb-a_shell",
+      "kind": "socket",
+      "entryId": "usb-a.shell",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_io_usb-a_panel-cutout",
+      "kind": "io",
+      "entryId": "usb-a.panel-cutout",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "panel-cutout",
+        "widthMm": 13.5,
+        "heightMm": 5.9
+      }
+    },
+    {
+      "name": "EMPTY_io_usb-a_centres_min",
+      "kind": "io",
+      "entryId": "usb-a.centres.min",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "centre-spacing",
+        "minMm": 15,
+        "alternativeMinMm": 16
+      }
+    },
+    {
+      "name": "EMPTY_socket_usb_header_usb3",
+      "kind": "socket",
+      "entryId": "usb.header.usb3",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_socket_usb_header_usb2",
+      "kind": "socket",
+      "entryId": "usb.header.usb2",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_hole_audio_jack-3_5",
+      "kind": "hole",
+      "entryId": "audio.jack-3.5",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_mount_motherboard_atx",
+      "kind": "mount",
+      "entryId": "motherboard.atx",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "board-outline",
+        "lengthMm": 305,
+        "widthMm": 244
+      }
+    },
+    {
+      "name": "EMPTY_mount_motherboard_matx",
+      "kind": "mount",
+      "entryId": "motherboard.matx",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "board-outline",
+        "lengthMm": 244,
+        "widthMm": 244
+      }
+    },
+    {
+      "name": "EMPTY_mount_motherboard_itx",
+      "kind": "mount",
+      "entryId": "motherboard.itx",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "board-outline",
+        "lengthMm": 170,
+        "widthMm": 170
+      }
+    },
+    {
+      "name": "EMPTY_io_motherboard_io-shield",
+      "kind": "io",
+      "entryId": "motherboard.io-shield",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "io-window",
+        "widthMm": 158.75,
+        "heightMm": 44.45,
+        "marginMm": 2.54
+      }
+    },
+    {
+      "name": "EMPTY_io_motherboard_io-shield_unlabelled",
+      "kind": "io",
+      "entryId": "motherboard.io-shield.unlabelled",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_hole_motherboard_standoff",
+      "kind": "hole",
+      "entryId": "motherboard.standoff",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "standoff-clearance",
+        "diameterMm": 10.16
+      }
+    },
+    {
+      "name": "EMPTY_mount_psu_atx",
+      "kind": "mount",
+      "entryId": "psu.atx",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "psu-envelope",
+        "widthMm": 150,
+        "heightMm": 86,
+        "depthMm": 140
+      }
+    },
+    {
+      "name": "EMPTY_mount_psu_sfx",
+      "kind": "mount",
+      "entryId": "psu.sfx",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "psu-envelope",
+        "widthMm": 125,
+        "heightMm": 63.5,
+        "depthMm": 100
+      }
+    },
+    {
+      "name": "EMPTY_mount_psu_sfx-l",
+      "kind": "mount",
+      "entryId": "psu.sfx-l",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_hole_psu_mounting-holes",
+      "kind": "hole",
+      "entryId": "psu.mounting-holes",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_slot_pcie_slot-pitch",
+      "kind": "slot",
+      "entryId": "pcie.slot-pitch",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_slot_pcie_card_full",
+      "kind": "slot",
+      "entryId": "pcie.card.full",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "card-envelope",
+        "lengthMm": 312,
+        "heightMm": 111.15
+      }
+    },
+    {
+      "name": "EMPTY_slot_pcie_contact-reference",
+      "kind": "slot",
+      "entryId": "pcie.contact-reference",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_slot_pcie_bracket",
+      "kind": "slot",
+      "entryId": "pcie.bracket",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_mount_ssd_2_5",
+      "kind": "mount",
+      "entryId": "ssd.2.5",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "drive-envelope",
+        "widthMm": 70.1
+      }
+    },
+    {
+      "name": "EMPTY_hole_hdd_3_5_thread",
+      "kind": "hole",
+      "entryId": "hdd.3.5.thread",
+      "unit": "mm",
+      "constraint": true,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_mount_m2_screw",
+      "kind": "mount",
+      "entryId": "m2.screw",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_hole_fan_120",
+      "kind": "hole",
+      "entryId": "fan.120",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "fan-frame",
+        "frameMm": 120,
+        "holePitchMm": 105
+      }
+    },
+    {
+      "name": "EMPTY_hole_fan_140",
+      "kind": "hole",
+      "entryId": "fan.140",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "fan-frame",
+        "frameMm": 140,
+        "holePitchMm": 124.5
+      }
+    },
+    {
+      "name": "EMPTY_hole_fan_80",
+      "kind": "hole",
+      "entryId": "fan.80",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_hole_fan_92",
+      "kind": "hole",
+      "entryId": "fan.92",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_mount_radiator_fan-gap",
+      "kind": "mount",
+      "entryId": "radiator.fan-gap",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_mount_pump_d5",
+      "kind": "mount",
+      "entryId": "pump.d5",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "pump-envelope",
+        "widthMm": 65,
+        "depthMm": 65,
+        "heightMm": 57
+      }
+    },
+    {
+      "name": "EMPTY_mount_pump_ddc",
+      "kind": "mount",
+      "entryId": "pump.ddc",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": {
+        "type": "pump-envelope",
+        "widthMm": 62,
+        "depthMm": 62,
+        "heightMm": 38
+      }
+    },
+    {
+      "name": "EMPTY_mount_reservoir_diameters",
+      "kind": "mount",
+      "entryId": "reservoir.diameters",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    },
+    {
+      "name": "EMPTY_port_g14_fitting_g14_thread",
+      "kind": "port_g14",
+      "entryId": "fitting.g14.thread",
+      "unit": "mm",
+      "constraint": true,
+      "critical": true,
+      "toleranceBudgetMm": 1,
+      "keepout": {
+        "type": "g14-port",
+        "majorDiameterMm": 13.157
+      }
+    },
+    {
+      "name": "EMPTY_port_g14_fitting_g14_pitch-abs016",
+      "kind": "port_g14",
+      "entryId": "fitting.g14.pitch-abs016",
+      "unit": "mm",
+      "constraint": false,
+      "critical": false,
+      "toleranceBudgetMm": null,
+      "keepout": null
+    }
+  ]
+}

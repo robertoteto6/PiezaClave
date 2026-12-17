@@ -112,6 +112,6 @@ test('interfaz Studio: espacios, sin jerga, móvil 44px y aislamiento', () => {
   // Nada de recursos 3D fuera del apartado: la página solo carga Studio.
   assert.doesNotMatch(index, /vendor-three|models\//);
   const api = read('public/builder3d/api.js');
-  assert.match(api, /BUILDER3D_API_VERSION = '1\.2\.0'/);
+  assert.match(api, /BUILDER3D_API_VERSION = '1\.3\.0'/);
   assert.match(api, /mountStudio/);
 });

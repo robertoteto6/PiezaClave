@@ -1121,3 +1121,36 @@ sigue NS017 `d3f0025`. NS022 `52fb28c` preservado como restauración.
 - Paquete Windows NS023 + benchmark fuera del repo, sin lab.
 - Pendiente: benchmark Huawei NS023 (≥55/≥40), Safari iOS real,
   latch GPU, CAD NH, confirmación afiliación Noctua. No NS024.
+
+## NS024 (17/12/2026) · Safe Recovery, Mobile Integration & Mechanical
+Rama privada `ns024/abs013-mobile` desde NS023 `0b0894d`, sin
+despliegue; preview sigue NS017 `d3f0025`. Copia NS024-V bloqueada
+conservada intacta sin procesar; cambios visuales locales no
+recuperados legítimamente (sin error literal ni diff revisado) y
+documentados en el informe NS024. Integración sobre clon limpio.
+- C0: escritorio NS023 por defecto; shell móvil solo tras bandera
+  reversible `?mobile=1`/localStorage.
+- C1/C2: MobileShell una escena/un almacén, SheetController,
+  PartRail, CandidateList, BuildController, CameraPort,
+  BudgetSelector; sin segundo motor/RAF ni `_internals`. Flujo
+  ABS-013 medido: edición 32→22 toques (-31,25 %) 390×844
+  automatizado; captura local 390/320 overflowX 0, controles
+  >=44, 0 errores (Chromium SwiftShader, no Safari físico).
+- C3: `lastPinch`/`lastCentroid` inicializados en el `pointerdown`
+  del motor; tres contactos congelan y recalibran al volver a dos;
+  siembra estacionaria del prototipo retirada. Zoom/pan por pasos.
+- C4: biblioteca/plantillas/foto/A-B/cableado avanzado alcanzables
+  desde «Más» en escritorio con selección guardada; export JSON.
+- C5: FramePolicy pura (presupuestos 1,2/1,8 Mpx, dos ventanas
+  malas bajan escala, caché LRU 64 MiB ensayo, renders efectivos
+  != presentados). Medición Huawei 30 min y C6 físico pendientes.
+- Mecánica ABS-016: registro versionado 44 entradas clasificadas
+  A/B/C en `mechanical-registry.js` + `standards_mm.json`;
+  estimaciones/vacíos nunca constraint; verificación primaria
+  pendiente. Contratos OpenCode y banco visual documentados;
+  banco preparado, medición pendiente de hardware.
+- Tests visor 206/206. `npm run check`: mismo fallo conocido del
+  snapshot sin `public/piezas.webp`, ajeno al visor.
+- Pendiente: C6 iPhone/Android físico, VoiceOver/TalkBack,
+  benchmark Huawei NS024, recuperación NS024-V tras revisión
+  Codex/Astra, verificación primaria ABS-016.

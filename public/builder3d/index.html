@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#06111d">
 <link rel="stylesheet" href="./builder3d.css">
 <link rel="stylesheet" href="./studio/studio.css">
+<link rel="stylesheet" href="./studio/mobile.css">
 </head>
 <body>
 <div id="studio" aria-label="PiezaClave 3D Studio"></div>
@@ -17,8 +18,16 @@
   // en ./studio/ y el motor 3D se carga únicamente dentro de este
   // apartado (nada de recursos 3D en el resto de la web).
   try {
-    const { mountStudio } = await import('./studio/studio.js');
-    mountStudio(document.querySelector('#studio'));
+    // NS024 C0: escritorio NS023 por defecto; shell móvil ABS-013
+    // solo tras bandera reversible (?mobile=1 o localStorage).
+    const { mobileShellEnabled } = await import('./studio/mobile-shell.js');
+    if (mobileShellEnabled(location.search, localStorage)) {
+      const { mountMobileShell } = await import('./studio/mobile-shell.js');
+      mountMobileShell(document.querySelector('#studio'));
+    } else {
+      const { mountStudio } = await import('./studio/studio.js');
+      mountStudio(document.querySelector('#studio'));
+    }
   } catch (error) {
     console.error(error);
     document.querySelector('#studio').innerHTML =
