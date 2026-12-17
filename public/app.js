@@ -855,15 +855,50 @@ function setupRealCatalog(){
     }
     return true;
   }
-  const budgetView=setupBudget(realById,chosen);
+  const kpiBudgetBtn=$('#kpi-budget-btn'), kpiEnergyBtn=$('#kpi-energy-btn'), moneyPersonal=$('#real-money-personal');
+  const setKpi=(btn,tone,val,sub)=>{if(!btn)return;btn.dataset.tone=tone;btn.querySelector('.real-kpi-value').textContent=val;btn.querySelector('.real-kpi-sub').textContent=sub;};
+  const openPanel=(panel,focusEl)=>{if(!panel)return;panel.open=true;panel.scrollIntoView?.({behavior:'smooth',block:'start'});(focusEl??panel.querySelector('summary'))?.focus?.({preventScroll:true});};
+  function syncBudgetEnergyKpis({budget,power}={}){
+    if(budget&&kpiBudgetBtn){
+      const {subtotal,covered,missing,remaining,limit}=budget;
+      if(covered>0){
+        const over=remaining!==null&&remaining<0;
+        setKpi(kpiBudgetBtn,over?'issue':remaining!==null||!missing?'ok':'pending',money(subtotal),
+          over?'Te pasas '+money(-remaining)+' →':remaining!==null?'Margen '+money(remaining)+' →':
+          missing?covered+' de '+(covered+missing)+' anotadas →':'Todas anotadas →');
+        if(moneyPersonal){
+          moneyPersonal.hidden=false;
+          moneyPersonal.textContent=(missing?'Subtotal':'Total')+' manual (sin portes): '+money(subtotal)+
+            (remaining===null?'':over?' · Supera tu límite en '+money(-remaining):' · Margen '+money(remaining));
+        }
+      }else{
+        setKpi(kpiBudgetBtn,'ok',limit?'Límite '+money(limit):'Sin importes','Anotar importes →');
+        if(moneyPersonal){moneyPersonal.hidden=!limit;moneyPersonal.textContent=limit?'Tu límite personal: '+money(limit)+' · Sin importes anotados.':'';}
+      }
+    }
+    if(kpiEnergyBtn){
+      if(power?.game){
+        const low=power.margin!==null&&power.margin<0;
+        setKpi(kpiEnergyBtn,low?'issue':'ok','~'+power.game+' W',
+          low?'Faltan '+(-power.margin)+' W de fuente →':power.recommended?'Fuente ref. '+power.recommended+' W →':'Reposo ~'+power.idle+' W →');
+      }else setKpi(kpiEnergyBtn,'pending','Sin dato','Calculadora →');
+    }
+  }
+  const budgetView=setupBudget(realById,chosen,syncBudgetEnergyKpis);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection,makeSlotIcon,()=>gamingMod,loadGamingModule,()=>prefetchCatalog());
   const showTrial=setupChangeTrial(budgetView,partName);
   const coverage=$('#real-coverage');
+  const catalogCountPill=$('#real-catalog-count-pill');
   function updateCoverage(){
-    if(!isFullCatalogLoaded()){coverage.hidden=true;return;}
+    if(!isFullCatalogLoaded()){
+      coverage.hidden=true;
+      if(catalogCountPill)catalogCountPill.textContent='Catálogo oficial';
+      return;
+    }
     coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
     coverage.hidden=false;
+    if(catalogCountPill)catalogCountPill.textContent=realById.size.toLocaleString('es-ES')+' fichas';
   }
   updateCoverage();
   const catalogParams=new URLSearchParams(location.search);
@@ -1799,6 +1834,7 @@ function setupRealCatalog(){
   document.defaultView?.addEventListener('resize',updateCompareNav,{passive:true});
   function setCompareOpen(open,returnToCard=false){
     const wasOpen=compareOpen;
+    if(open)setCatalogOpen(true);
     compareOpen=open;showComparison();
     if(open&&!wasOpen)trackEvent('compare_opened',{pieces_count:compareIds.length});
     const cardButton=returnToCard&&lastComparedCard?[...grid.querySelectorAll('button[data-compare-id]')].find(button=>
@@ -1830,7 +1866,8 @@ function setupRealCatalog(){
     gpuAxes.setAttribute('aria-label','Medidas de la tarjeta gráfica');
     gpuGroup.append(node('strong','Tarjeta gráfica','real-clearance-part-title'),gpuAxes);
     const others=[];
-    for(const row of clearanceEntries(chosen)){
+    const entries=clearanceEntries(chosen);
+    for(const row of entries){
       const isGpu=row.type==='gpu';
       const li=node('li','','real-clearance-row');
       const key=isGpu?'gpu-'+(row.dimension??'length'):row.label==='Fuente con ventilador inferior'?'psu-bottom':row.type;
@@ -1847,6 +1884,18 @@ function setupRealCatalog(){
       else others.push(li);
     }
     $('#real-clearance-list').replaceChildren(gpuGroup,...others);
+    const kpiClearanceBtn=$('#kpi-clearance-btn');
+    if(kpiClearanceBtn){
+      const conflicts=entries.filter(row=>row.status==='formato'||(row.marginMm!==null&&row.marginMm<0));
+      const margins=entries.map(row=>row.marginMm).filter(value=>typeof value==='number'&&Number.isFinite(value));
+      if(conflicts.length){
+        const neg=conflicts.map(row=>row.marginMm).filter(value=>typeof value==='number'&&value<0);
+        setKpi(kpiClearanceBtn,'issue',neg.length?Math.min(...neg)+' mm':'No cabe','Ver conflicto físico →');
+      }else if(margins.length){
+        const min=Math.min(...margins);
+        setKpi(kpiClearanceBtn,min<=15?'pending':'ok',min===0?'0 mm margen':'+'+min+' mm mín.',min<=15?'Margen ajustado →':'Holguras correctas →');
+      }else setKpi(kpiClearanceBtn,'pending','Sin medidas','Ver holguras →');
+    }
   }
   function clearanceShortcut(key,label='Ver medida y límite'){
     if(!key)return null;
@@ -2157,6 +2206,11 @@ function setupRealCatalog(){
     const dockState=$('#real-dock-state');
     dockState.dataset.level=health.dataset.level;
     if(dockState.textContent!==summary)dockState.textContent=summary;
+    setKpi($('#kpi-compat-btn'),health.dataset.level,
+      issues.length?(issues.length===1?'1 conflicto':issues.length+' conflictos'):
+      warnings.length?(warnings.length===1?'1 aviso':warnings.length+' avisos'):
+      incomplete?count+' de '+Object.keys(categories).length+' piezas':'Sin conflictos',
+      issues.length?'Ver conflictos →':warnings.length?'Ver qué comprobar →':incomplete?'Completar montaje →':'Ver revisión →');
     const label=issues.length?'Incompatibilidades detectadas ('+issues.length+')':
       warnings.length?'Quedan datos por comprobar.':incomplete?'Montaje incompleto.':'Sin conflictos en las comprobaciones básicas.';
     const status=node('p',label,'real-check-label');
@@ -2720,6 +2774,38 @@ function setupRealCatalog(){
   }
   const ensureFullCatalog=()=>ensureCatalogForType('');
   const prefetchCatalog=(type='')=>{ensureCatalogForType(type).catch(()=>{});};
+  const realLayout=$('#real-layout'), catalogToggle=$('#real-catalog-toggle'), catalogToggleLabel=$('#real-catalog-toggle-label'), catalogQuick=$('#real-catalog-quick');
+  const isCatalogOpen=()=>Boolean(realLayout&&!realLayout.classList.contains('is-catalog-collapsed'));
+  function setCatalogOpen(open,{scroll=false}={}){
+    if(!realLayout)return;
+    const next=Boolean(open);
+    realLayout.classList.toggle('is-catalog-collapsed',!next);
+    catalogToggle?.setAttribute('aria-expanded',String(next));
+    if(catalogToggleLabel)catalogToggleLabel.textContent=next?'Ocultar catálogo':'Mostrar catálogo';
+    if(catalogQuick)catalogQuick.hidden=next;
+    if(next)prefetchCatalog(category.value);
+    if(next&&scroll)$('#catalogo-real')?.scrollIntoView?.({behavior:'smooth',block:'start'});
+  }
+  catalogToggle?.addEventListener('click',()=>setCatalogOpen(!isCatalogOpen()));
+  for(const btn of document.querySelectorAll('.real-quick-cat[data-open-cat]')){
+    btn.addEventListener('click',()=>{
+      const cat=btn.dataset.openCat||'';
+      clearCatalogFilters();
+      userTouchedCatalogFilter=true;
+      pendingSharedPartId=null;
+      category.value=cat;
+      setCatalogOpen(true,{scroll:true});
+      resetPage();
+    });
+  }
+  $('#kpi-compat-btn')?.addEventListener('click',()=>{
+    updateRealAnchorOffset(buildTitle);
+    buildTitle?.scrollIntoView?.({behavior:'smooth',block:'start'});
+    buildTitle?.focus?.({preventScroll:true});
+  });
+  $('#kpi-clearance-btn')?.addEventListener('click',()=>openPanel($('#real-clearances')));
+  $('#kpi-budget-btn')?.addEventListener('click',()=>openPanel($('#personal-budget'),$('#personal-limit')));
+  $('#kpi-energy-btn')?.addEventListener('click',()=>openPanel($('#energy')));
   const resetPage=()=>{page=1;prefetchCatalog(category.value);showParts();};
   function clearFilterValues(){
     for(const field of catalogFilterFields)field.value='';
@@ -2750,6 +2836,7 @@ function setupRealCatalog(){
     return (parseFloat(view.getComputedStyle(dock).top)||0)+dock.getBoundingClientRect().height+8;
   }
   function focusCatalogSearch({openKeyboard=true}={}){
+    setCatalogOpen(true);
     const view=document.defaultView;
     const target=openKeyboard?search:$('#real-search-visible-label');
     if(!view){target.focus();return;}
@@ -2799,6 +2886,7 @@ function setupRealCatalog(){
     return {openKeyboard:!isTouchActivation(event)&&(!touchFirst||keyboard)};
   }
   function browseAlternatives(type,event,{fromSummary=false}={}){
+    setCatalogOpen(true);
     alternativesFromSummary=fromSummary;
     const partType=slotPartType(type);
     const focus=focusAfterAlternativeNavigation(event);
@@ -2930,6 +3018,7 @@ function setupRealCatalog(){
   });
   for(const input of [search,gpuLength,caseGpu,coolerHeight,ramHeight,psuLength])input.addEventListener('input',()=>{
     if(input!==search){resetPage();return;}
+    setCatalogOpen(true);
     userTouchedCatalogFilter=true;pendingSharedPartId=null;
     page=1;
     if(category.value||search.value.trim().length>=1)prefetchCatalog(category.value);
@@ -2937,6 +3026,7 @@ function setupRealCatalog(){
   });
   for(const control of [category,storage,storageCapacity,psuForm,psuWatts,psuCase,gpuConnector,caseBoard,coolingKind,radiatorSize,boardSocket,boardMemory,boardForm,ramGeneration,ramCapacity,ramModules,brand,era,selectable,compatible,order])control.addEventListener('change',()=>{
     if(control===category||control===brand){userTouchedCatalogFilter=true;pendingSharedPartId=null;}
+    if(control===category)setCatalogOpen(true);
     resetPage();
   });
   const prefetchChosenCategory=()=>{if(category.value)prefetchCatalog(category.value);};
@@ -3381,14 +3471,22 @@ function setupRealCatalog(){
   document.defaultView?.addEventListener('hashchange',alignLinkedReview);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
   const catalogHashes=new Set(['#catalogo-real','#real-comparison','#real-build-title','#real-saved-title','#real-output-title','#real-search','#real-summary-title']);
+  const openCatalogHashes=new Set(['#catalogo-real','#real-comparison','#real-search']);
+  if(sharedPart||pendingSharedPartId||sharedCompare||pendingSharedCompareCode||openCatalogHashes.has(location.hash)){
+    setCatalogOpen(true);
+  }
   if(pendingStoredSelection||pendingStoredSaved||budgetView.hasPendingStored||pendingSharedPartId||pendingSharedBuildCode||pendingSharedCompareCode||catalogHashes.has(location.hash)){
     prefetchCatalog();
   }
   document.defaultView?.addEventListener('hashchange',()=>{
+    if(openCatalogHashes.has(location.hash))setCatalogOpen(true);
     if(catalogHashes.has(location.hash))prefetchCatalog();
   });
   for(const link of document.querySelectorAll('a[href="#catalogo-real"],a[href="/#catalogo-real"],a[href="#real-saved-title"],a[href="#real-output-title"],a[href="#real-summary-title"]')){
-    link.addEventListener('click',()=>prefetchCatalog());
+    link.addEventListener('click',()=>{
+      if(link.getAttribute('href')?.endsWith('#catalogo-real'))setCatalogOpen(true);
+      prefetchCatalog();
+    });
   }
   if(typeof document.defaultView?.IntersectionObserver==='function'){
     const observeResults=()=>{
@@ -3548,6 +3646,9 @@ function setupRealCatalog(){
   for(const link of document.querySelectorAll('a[href="#gaming"],a[href="/#gaming"]')){
     link.addEventListener('click',()=>openBenchmarks(false));
   }
+  $('#cover-tool-fps')?.addEventListener('click',()=>openBenchmarks(true));
+  $('#cover-tool-saved')?.addEventListener('click',()=>{prefetchCatalog();updateRealAnchorOffset(realSavedPanel.querySelector('summary'));openPanel(realSavedPanel);});
+  $('#cover-tool-export')?.addEventListener('click',()=>{prefetchCatalog();savedFileReturn.hidden=true;updateRealAnchorOffset(realOutputPanel.querySelector('summary'));openPanel(realOutputPanel);});
 }
 setupRealCatalog();
 

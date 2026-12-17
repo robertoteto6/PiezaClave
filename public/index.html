@@ -130,6 +130,12 @@
                 <button type="button" class="button muted" id="upgrade-open" aria-controls="upgrade" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 19V5m-6 6 6-6 6 6"/></svg>Mejorar mi PC</button>
                 <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
               </div>
+              <div class="builder-cover-tools" role="group" aria-label="Herramientas del configurador">
+                <span class="builder-cover-tools-label">Herramientas</span>
+                <button type="button" class="cover-tool-pill" id="cover-tool-fps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><span>Por juego y FPS</span></button>
+                <button type="button" class="cover-tool-pill" id="cover-tool-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Mis montajes</span></button>
+                <button type="button" class="cover-tool-pill" id="cover-tool-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Exportar o compartir</span></button>
+              </div>
             </div>
             <section id="upgrade" hidden aria-labelledby="upgrade-title">
               <h2 id="upgrade-title" tabindex="-1">Mejora mi PC</h2>
@@ -348,8 +354,11 @@
               </div>
             </div>
           </div>
-          <div class="real-builder-footer">
-            <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
+          <div class="real-builder-footer real-money-highlight">
+            <div class="real-money-copy">
+              <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
+              <p class="real-money-personal" id="real-money-personal" hidden></p>
+            </div>
             <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
               <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title" aria-labelledby="real-saved-jump-label" aria-describedby="real-saved-jump-hint">
                 <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -366,6 +375,28 @@
                 </span>
               </a>
             </div>
+          </div>
+          <div class="real-kpi-strip" id="real-kpi-strip" role="group" aria-label="Resumen complementario del montaje">
+            <button type="button" class="real-kpi-card" id="kpi-compat-btn" data-tone="ok">
+              <span class="real-kpi-head"><span>Compatibilidad</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <strong class="real-kpi-value" id="kpi-compat-value">Comprobando…</strong>
+              <span class="real-kpi-sub" id="kpi-compat-sub">Revisar montaje →</span>
+            </button>
+            <button type="button" class="real-kpi-card" id="kpi-clearance-btn" data-tone="ok">
+              <span class="real-kpi-head"><span>Espacio en caja</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <strong class="real-kpi-value" id="kpi-clearance-value">—</strong>
+              <span class="real-kpi-sub" id="kpi-clearance-sub">Ver holguras →</span>
+            </button>
+            <button type="button" class="real-kpi-card" id="kpi-budget-btn" data-tone="ok">
+              <span class="real-kpi-head"><span>Mi presupuesto</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <strong class="real-kpi-value" id="kpi-budget-value">Sin importes</strong>
+              <span class="real-kpi-sub" id="kpi-budget-sub">Anotar importes →</span>
+            </button>
+            <button type="button" class="real-kpi-card" id="kpi-energy-btn" data-tone="ok">
+              <span class="real-kpi-head"><span>Consumo</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <strong class="real-kpi-value" id="kpi-energy-value">—</strong>
+              <span class="real-kpi-sub" id="kpi-energy-sub">Calculadora →</span>
+            </button>
           </div>
           <div class="real-utility-row">
             <details id="personal-budget">
@@ -503,9 +534,32 @@
         </div>
         <div id="catalogo-real" class="real-catalog-anchor" tabindex="-1">
           <div class="real-catalog-intro">
-            <h2 id="real-title">Componentes reales</h2>
-            <button type="button" class="button muted" id="upgrade-back" hidden>Volver a Mejora mi PC</button>
+            <div class="real-catalog-head-row">
+              <div class="real-catalog-title-group">
+                <h2 id="real-title">Componentes reales</h2>
+                <span class="real-catalog-count-pill" id="real-catalog-count-pill">Catálogo oficial</span>
+              </div>
+              <div class="real-catalog-head-actions">
+                <button type="button" class="button muted" id="upgrade-back" hidden>Volver a Mejora mi PC</button>
+                <button type="button" class="button real-catalog-toggle" id="real-catalog-toggle" aria-expanded="false" aria-controls="real-catalog-browser">
+                  <span id="real-catalog-toggle-label">Mostrar catálogo</span>
+                  <svg class="real-catalog-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
             <p class="real-coverage" id="real-coverage" hidden></p>
+            <div class="real-catalog-quick" id="real-catalog-quick" role="group" aria-label="Abrir catálogo por categoría">
+              <span class="real-catalog-quick-label">Abrir en:</span>
+              <button type="button" class="real-quick-cat" data-open-cat="">Todas</button>
+              <button type="button" class="real-quick-cat" data-open-cat="cpu">CPU</button>
+              <button type="button" class="real-quick-cat" data-open-cat="gpu">Gráficas</button>
+              <button type="button" class="real-quick-cat" data-open-cat="board">Placas</button>
+              <button type="button" class="real-quick-cat" data-open-cat="ram">RAM</button>
+              <button type="button" class="real-quick-cat" data-open-cat="ssd">SSD / HDD</button>
+              <button type="button" class="real-quick-cat" data-open-cat="psu">Fuentes</button>
+              <button type="button" class="real-quick-cat" data-open-cat="case">Cajas</button>
+              <button type="button" class="real-quick-cat" data-open-cat="cooler">Refrigeración</button>
+            </div>
           </div>
         </div>
         <nav class="real-entry-links" aria-label="Accesos del catálogo real">
@@ -521,8 +575,8 @@
             <a href="#real-build-title" class="real-dock-review" aria-label="Revisar el montaje"><span class="real-dock-label">Revisar el montaje</span><span class="real-dock-short">Revisar</span></a>
           </div>
         </nav>
-        <div class="real-layout">
-          <div class="real-browser">
+        <div class="real-layout is-catalog-collapsed" id="real-layout">
+          <div class="real-browser" id="real-catalog-browser">
             <section class="real-replace" id="real-replace" aria-labelledby="real-replace-title" hidden>
               <h3 class="real-replace-title" id="real-replace-title"></h3>
               <div class="real-replace-current">

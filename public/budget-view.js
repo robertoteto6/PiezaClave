@@ -8,8 +8,9 @@ export const editable=value=>value==null?'':(value/100).toFixed(2).replace('.','
 export const amountLabel=result=>!result.covered?'Sin importes':
   (result.missing?'Subtotal':'Total')+' manual · '+money(result.subtotal);
 
-export function setupBudget(products,initial){
-  const renderEnergy=setupEnergy(products);
+export function setupBudget(products,initial,onUpdate){
+  let lastPower=null;
+  const renderEnergy=setupEnergy(products,nextPower=>{lastPower=nextPower;});
   const view=document.querySelector('#personal-budget');
   if(location.hash==='#personal-budget')view.open=true;
   const limit=view.querySelector('#personal-limit');
@@ -50,6 +51,7 @@ export function setupBudget(products,initial){
     meter.value=Math.min(subtotal,meter.max);
     clear.disabled=!budget.limit&&!budget.amounts.size&&!pendingAmounts.length&&!view.querySelector('[aria-invalid=true]');
     if(compared)compare(...compared);
+    onUpdate?.({budget:{...result,limit:budget.limit},power:lastPower});
   }
   function save(){
     try{
@@ -160,7 +162,7 @@ export function setupBudget(products,initial){
   return {render,compare,preview,applyAmount,hydrate,get hasPendingStored(){return pendingAmounts.length>0;},amountFor:id=>budget.amounts.get(id)??null};
 }
 
-function setupEnergy(products){
+function setupEnergy(products,onPower){
   const panel=document.querySelector('#energy');
   const mode=panel.querySelector('#energy-mode');
   const output=panel.querySelector('output');
@@ -208,6 +210,7 @@ function setupEnergy(products){
     panel.querySelector('#energy-parts').textContent=gameParts?
       'Juego antes de pérdidas: '+Object.entries(gameParts).map(([key,w])=>
         (key==='cooler'?'Refrigeración':categories[key])+' '+w+' W').join(' · '):'';
+    onPower?.(power);
     update();
   };
 }
