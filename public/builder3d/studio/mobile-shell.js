@@ -23,6 +23,10 @@ import {
 import { cableGuide, airflowGuide, LIGHTING_PROFILES, modelDiagnosticSummary } from './inspection.js';
 import { experimentalCatalog, assessCandidate, searchParts } from './catalog.js';
 import { createFramePolicy, dprForBudget } from './frame-policy.js';
+import { createCatalogSelector } from './catalog-selector.js';
+import { createCentralCatalogLoader } from './catalog-loader.js';
+import { representationFor, centralProductToPart, createOverlayCatalog }
+  from './catalog-representation.js';
 
 export const MOBILE_SHELL_FLAG_KEY = 'piezaclave-builder3d-mobile-shell';
 
@@ -77,7 +81,10 @@ const ORDER = ['gpu', 'cpu', 'ram', 'board', 'case', 'cooler', 'ssd', 'psu', 'fa
 const TITLES = { inspect: 'Inspección', budget: 'Presupuesto', views: 'Cámara', style: 'Estética', more: 'Más funciones' };
 const FITS = { ok: 'Encaja', tight: 'Ajustado', unknown: 'Sin datos', conflict: 'Conflicto' };
 
-export function mountMobileShell(root, { catalog = experimentalCatalog, storage = null } = {}) {
+export function mountMobileShell(root, { catalog: baseCatalog = experimentalCatalog,
+  storage = null, catalogLoader = null } = {}) {
+  // NS029 · Catálogo central real con overlay (mismo store).
+  const catalog = createOverlayCatalog(baseCatalog);
   const store0 = storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
   const abort = new AbortController();
   const { signal } = abort;
@@ -139,6 +146,11 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
   let current = 'gpu', mode = 'parts', level = 0, isolated = false, onlyFit = false, viewer = null, timer;
   let orthoOn = false, panelsOff = false, isolatedCable = null; // NS029 inspección (sesión, sin segundo estado)
   const ab = createABCompare(catalog); // NS026: A/B móvil, mismo almacén
+  const catalogSelector = createCatalogSelector({
+    loadCategory: catalogLoader === false ? null
+      : (catalogLoader ?? createCentralCatalogLoader().loadCategory),
+    store, fallbackCatalog: catalog });
+  let centralView = null; // { type, source }
   const framePolicy = createFramePolicy({ manual: store.get().prefs.quality !== 'auto' });
 
   const note = msg => {
@@ -214,6 +226,40 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
   // CandidateList: searchParts + assessCandidate; no genera geometría.
   function renderParts() {
     const selection = store.get().selection; let count = 0;
+    const centralReady = centralView?.type === current &&
+      centralView.source === 'central';
+    if (centralReady) {
+      const found = catalogSelector.searchCategory(current,
+        { query: query.value, limit: 30 });
+      el('p', `Catálogo real: ${found.total} piezas` +
+        (found.total > found.results.length ? ` (se muestran ${found.results.length})` : ''),
+        list, 'b3dm-note');
+      for (const product of found.results) {
+        const part = centralProductToPart(product);
+        const active = product.id === selection[current]; count++;
+        const b = action('', () => {
+          if (!part) return;
+          catalog.register(part); pick(product.id);
+        }, list, 'b3dm-row');
+        b.dataset.centralPick = product.id;
+        b.setAttribute('aria-current', String(active));
+        b.insertAdjacentHTML('afterbegin', icon(current));
+        const box = el('span', [product.brand, product.name ?? product.model]
+          .filter(Boolean).join(' ') || product.id, b);
+        const price = catalogSelector.priceFor(product);
+        el('small', [product.sku && 'SKU ' + product.sku,
+          representationFor(product).label,
+          price ? money(price.totalCents / 100) + ' en ' + price.store
+            : 'Sin precio vigente'].filter(Boolean).join(' · '), box);
+        b.insertAdjacentHTML('beforeend', icon(active ? 'check' : 'plus'));
+        if (!part) b.disabled = true;
+      }
+      if (!count) el('p', 'Sin resultados en el catálogo real.', list, 'b3dm-note');
+      if (current !== 'fans' && chosen(current))
+        action('Quitar ' + category(current).label.toLowerCase(),
+          () => { store.setPart(current, null); commit(); collapse(); });
+      return;
+    }
     for (const p of searchParts(catalog, current, { query: query.value, selection })) {
       const fit = assessCandidate(selection, catalog, current, p.id);
       if (onlyFit && !['ok', 'tight'].includes(fit.status)) continue;
@@ -399,6 +445,11 @@ export function mountMobileShell(root, { catalog = experimentalCatalog, storage 
     app.classList.remove('b3dm-immersive');
     pressed(root.querySelector('[data-act="full"]'), false);
     show('parts', fromScene ? 0 : 1);
+    catalogSelector.openCategory(k).then(result => {
+      if (current !== k || mode !== 'parts') return;
+      centralView = { type: k, source: result.source };
+      if (level) render();
+    }).catch(() => {});
     if (fromScene) note(category(k).label + ' · ' + (chosen(k)?.summary || 'Sin elegir'));
   }
 

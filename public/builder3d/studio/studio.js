@@ -20,6 +20,10 @@ import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
   deleteAestheticPreset } from './state.js';
 import { LIGHTING_PROFILES, modelDiagnosticSummary } from './inspection.js';
 import { createCatalogSelector } from './catalog-selector.js';
+import { createCentralCatalogLoader, CENTRAL_CATEGORIES }
+  from './catalog-loader.js';
+import { representationFor, centralProductToPart, createOverlayCatalog,
+  registryDiagnostics } from './catalog-representation.js';
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -51,7 +55,10 @@ const iconSvg = type => '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   (ICON_PATHS[type] ?? ICON_PATHS.board) + '</svg>';
 
 export function mountStudio(root, options = {}) {
-  const catalog = options.catalog ?? experimentalCatalog;
+  // NS029 · Overlay: las piezas del catálogo central elegidas se
+  // registran sobre el proveedor de ejemplo para que el store las
+  // acepte; el base sigue intacto (plantillas/fallback).
+  const catalog = createOverlayCatalog(options.catalog ?? experimentalCatalog);
   const params = new URLSearchParams(location.search);
   const fromUrl = params.get('build') ? decodeBuild(params.get('build'), catalog) : null;
   const legacy = LEGACY_PRESETS[params.get('preset')];
@@ -70,8 +77,15 @@ export function mountStudio(root, options = {}) {
   // (options.catalogLoader); sin loader o si falla, fallback
   // honesto a las piezas de ejemplo. La selección sigue viviendo
   // solo en el store; el selector no guarda copia.
+  // Loader real por defecto: chunks `real-*-data.js` del mismo
+  // origen (catálogo de Roberto). Solo si falla se cae al ejemplo,
+  // y el picker lo avisa. options.catalogLoader lo sustituye
+  // (tests/laboratorio); `false` lo desactiva explícitamente.
+  const centralLoader = options.catalogLoader === false ? null
+    : (options.catalogLoader ?? options.centralCatalogLoader ??
+      createCentralCatalogLoader().loadCategory);
   const catalogSelector = createCatalogSelector({
-    loadCategory: options.catalogLoader ?? options.centralCatalogLoader ?? null,
+    loadCategory: centralLoader,
     store, fallbackCatalog: catalog });
   let centralPicker = null; // { type, source, notice, total }
   let selectedType = 'gpu';
@@ -676,7 +690,14 @@ export function mountStudio(root, options = {}) {
       remove.addEventListener('click', () => pick('-'));
       pickerList.append(remove);
     }
-    if (!results.length && coolingFilter !== 'personalizada') {
+    // Con catálogo central cargado, las piezas de ejemplo dejan
+    // de ofrecerse en el picker (siguen en plantillas/fallback).
+    const centralReady = centralPicker?.type === pickerType &&
+      centralPicker.source === 'central' && coolingFilter !== 'personalizada';
+    if (centralReady)
+      pickerCount.textContent = 'Catálogo real de PiezaClave · ' +
+        'busca por fabricante, modelo, SKU o EAN';
+    if (!results.length && coolingFilter !== 'personalizada' && !centralReady) {
       pickerList.append(el('p', 'studio-note',
         'Ninguna pieza coincide. Prueba a quitar filtros o la búsqueda.'));
       const clear = button('studio-btn', 'Limpiar búsqueda y filtros');
@@ -695,7 +716,7 @@ export function mountStudio(root, options = {}) {
       });
       pickerList.append(clear);
     }
-    for (const candidate of results) {
+    for (const candidate of centralReady ? [] : results) {
       const fit = assessed.get(candidate.id);
       const card = el('div', 'studio-card');
       card.dataset.pick = candidate.id;
@@ -774,23 +795,47 @@ export function mountStudio(root, options = {}) {
         const identity = [product.sku && 'SKU ' + product.sku,
           product.ean && 'EAN ' + product.ean].filter(Boolean).join(' · ');
         const price = catalogSelector.priceFor(product);
+        const availability = { 'en-stock': 'en stock',
+          'poco-stock': 'poco stock', 'preventa': 'preventa' }[price?.availability];
         const priceEl = el('span', 'studio-card-price', price
           ? (price.totalCents / 100).toLocaleString('es-ES',
               { style: 'currency', currency: price.currency }) +
             ' en ' + price.store +
+            (availability ? ' · ' + availability : '') +
             (price.affiliate ? ' · Enlace de afiliación' : '')
           : 'Sin precio vigente');
-        const known = catalog.getPart(product.id)?.type === pickerType;
+        if (price?.sourceUrl) {
+          const link = el('a', 'studio-card-offer', 'Ver oferta');
+          link.href = price.sourceUrl;
+          link.target = '_blank'; link.rel = 'noopener sponsored';
+          priceEl.append(' ', link);
+        }
+        // Representación identificada: específico, paramétrico con
+        // medidas del catálogo o genérico ilustrativo. Elegir
+        // registra la pieza central en el overlay y el store la
+        // acepta; nunca se presenta como réplica exacta.
+        const representation = representationFor(product);
+        const part = centralProductToPart(product);
+        const inBuild = state.selection[pickerType] === product.id;
+        if (inBuild) {
+          card.classList.add('active');
+          card.setAttribute('aria-current', 'true');
+        }
         const choose = button('studio-btn studio-btn-small',
-          known ? 'Usar esta pieza' : 'Sin modelo 3D asignado aún');
+          inBuild ? 'En tu montaje'
+            : part ? 'Usar esta pieza' : 'Sin representación 3D todavía');
         choose.dataset.action = 'pick-central';
-        choose.disabled = !known;
-        if (known) choose.addEventListener('click', () => pick(product.id));
+        choose.disabled = !part;
+        if (part) choose.addEventListener('click', () => {
+          catalog.register(part);
+          pick(product.id);
+        });
         const actions = el('div', 'studio-card-actions');
         actions.append(choose);
         card.append(head);
         if (identity) card.append(el('span', 'studio-card-summary', identity));
-        card.append(priceEl, actions);
+        card.append(el('span', 'studio-card-summary', representation.label),
+          priceEl, actions);
         pickerList.append(card);
       }
     }
@@ -1090,6 +1135,48 @@ export function mountStudio(root, options = {}) {
     for (const row of summary.rows) diagList.append(el('li', '', row.text));
   });
   panels.inspeccion.append(diagBtn, diagList);
+  // NS029 · Diagnóstico interno del registro central: carga los
+  // chunks reales bajo demanda y resume cobertura/representación.
+  // Interno: no promete precios ni encajes al usuario.
+  const registryList = el('ul', 'studio-fit');
+  registryList.dataset.role = 'registry-diagnostics';
+  const registryBtn = button('studio-btn', 'Diagnóstico del catálogo y registro 3D');
+  registryBtn.dataset.action = 'registry-diagnostics';
+  registryBtn.addEventListener('click', async () => {
+    registryBtn.disabled = true;
+    registryList.replaceChildren(el('li', '', 'Cargando catálogo central…'));
+    try {
+      const loaded = await Promise.all(CENTRAL_CATEGORIES.map(
+        c => catalogSelector.openCategory(c)));
+      const products = loaded.flatMap(r =>
+        r.source === 'central' ? r.products : []);
+      if (!products.length) {
+        registryList.replaceChildren(el('li', '',
+          'Catálogo central no disponible en esta sesión.'));
+        return;
+      }
+      const d = registryDiagnostics(products);
+      const t = d.totals;
+      const lines = [
+        `Productos centrales: ${t.products}`,
+        `Cobertura dimensional: completa ${t.completa} · parcial ${t.parcial}` +
+          ` · ausente ${t.ausente} · sin cotas en catálogo ${t.sinDimensiones}`,
+        `Representación: específicos ${t.especifico} · paramétricos ${t.parametrico}` +
+          ` · genéricos ${t.generico} · sin representación ${t.sinRepresentacion}`,
+        `Activos experimentales: ${d.experimentales} · autorizados comerciales: ${d.autorizadosComerciales}`,
+        `Discrepancias dimensionales registradas: ${t.discrepancias}`,
+        `Con SKU ${t.conSku} · con EAN ${t.conEan} · con oferta ${t.conOferta}`,
+        ...Object.entries(d.byCategory).map(([cat, c]) =>
+          `${cat}: ${c.total} (completa ${c.completa}, paramétricos ${c.parametrico},` +
+          ` genéricos ${c.generico}, sin representación ${c.sinRepresentacion})`),
+      ];
+      registryList.replaceChildren(...lines.map(line => el('li', '', line)));
+    } catch (error) {
+      registryList.replaceChildren(el('li', '',
+        'No se pudo cargar el diagnóstico: ' + (error?.message ?? error)));
+    } finally { registryBtn.disabled = false; }
+  });
+  panels.inspeccion.append(registryBtn, registryList);
   const explodeRow = el('label', 'studio-select-row', 'Separar piezas');
   const explodeInput = el('input');
   explodeInput.type = 'range'; explodeInput.min = '0'; explodeInput.max = '100';
