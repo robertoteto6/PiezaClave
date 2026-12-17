@@ -93,7 +93,7 @@ test('app.js hidrata una selección guardada fuera de base, detecta incompatibil
   await waitFor(()=>core.isFullCatalogLoaded()&&/Mood gris clara/.test(q('#real-slot-case').textContent));
   assert.equal(core.isFullCatalogLoaded(),true);
   assert.equal(core.isImagesLoaded(),true);
-  assert.equal(core.realProducts.length,5514);
+  assert.equal(core.realProducts.length,5522);
   assert.equal(core.realProducts.at(-1).id,'seagate-st16000dm001','orden canónico: los HDD cierran el catálogo');
   assert.equal(core.realBrands.length,76);
   for(const id of ['sparkle-arc-a380-elf','zotac-3050-eco-8gb','asus-tuf-b850m-plus-ii',
