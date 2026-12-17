@@ -8,7 +8,7 @@ const resources = new Map([
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
   ['/static.css',['static.css','text/css']],
-  ['/robots.txt',['robots.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']],
+  ['/robots.txt',['robots.txt','text/plain']], ['/ads.txt',['ads.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']],
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/logo.svg',['logo.svg','image/svg+xml']],
   ['/logo-wordmark.svg',['logo-wordmark.svg','image/svg+xml']], ['/og-piezaclave.svg',['og-piezaclave.svg','image/svg+xml']], ['/og-piezaclave.png',['og-piezaclave.png','image/png']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']], ['/favicon.png',['favicon.png','image/png']],
