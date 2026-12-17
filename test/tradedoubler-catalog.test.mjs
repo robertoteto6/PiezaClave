@@ -673,3 +673,33 @@ test('mediamarkt sin marca ni MPN casa por GTIN exacto verificado en el título'
   const none=mk();delete none.products[0].identifiers.ean;
   assert.equal(run(none,'mediamarkt',{feedId}).rejected['missing-brand-or-mpn'],1);
 });
+
+test('mediamarkt estructura real: identifiers.ean/groupingId, sin gtin, reacondicionados fuera',()=>{
+  const feedId=24915;
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const mk=(over={},offerOver={})=>({productHeader:{totalHits:1},products:[{name:'Disco SSD Intenso Top M.2 SATA 256 GB',
+    groupingId:'4034303025886+987654',identifiers:{ean:'4034303025886'},
+    fields:[f('brand','INTENSO'),f('stock','4'),f('price','47.99')],
+    productImage:{url:'https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_12345678/fee_786_587_png'},
+    categories:[{tdCategoryName:'Informática > Almacenamiento'}],
+    offers:[{feedId,productUrl:'https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm3)ttid(3)url('+encodeURIComponent(dest)+')',
+      modified,sourceProductId:'mm3',availability:'in stock',condition:'new',...offerOver}],...over}]});
+  // Sin mpn ni gtin: identifiers.ean manda y el título verifica (#388).
+  const r=run(mk(),'mediamarkt',{feedId});
+  assert.equal(r.observations.length,1);
+  assert.deepEqual([r.observations[0].productId,r.observations[0].match,r.observations[0].priceCents],
+    [part.id,'gtin+title',4799]);
+  // identifiers como array {name,value} y EAN solo en groupingId.
+  const arr=mk({identifiers:[{name:'ean',value:4034303025886}]});
+  assert.equal(run(arr,'mediamarkt',{feedId}).observations.length,1);
+  const grouped=mk({identifiers:{}});
+  assert.equal(run(grouped,'mediamarkt',{feedId}).observations.length,1);
+  // Reacondicionado con EAN interno 240000…: fuera aunque el título case.
+  const refurb=mk({groupingId:'2400001234567+1',identifiers:{ean:'2400001234567'}});
+  assert.equal(run(refurb,'mediamarkt',{feedId}).rejected['refurbished-or-internal-ean'],1);
+  const refurbTitle=mk({name:'Disco SSD Intenso Top M.2 SATA 256 GB reacondicionado'});
+  assert.equal(run(refurbTitle,'mediamarkt',{feedId}).rejected['refurbished-or-internal-ean'],1);
+  // EAN en identifiers y groupingId distintos y válidos: conflicto, fuera.
+  const conflict=mk({groupingId:'8801643443757+1'});
+  assert.equal(run(conflict,'mediamarkt',{feedId}).rejected['conflicting-ean'],1);
+});
