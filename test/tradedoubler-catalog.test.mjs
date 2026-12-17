@@ -645,3 +645,31 @@ test('mediamarkt discovery and optional failure do not block required stores',as
   assert.match(pinned.feedStats.mediamarkt.reason,/HTTP 400 para mediamarkt \(PF_392/);
   assert.equal(pinned.canPublish,true);
 });
+
+test('mediamarkt sin marca ni MPN casa por GTIN exacto verificado en el título',()=>{
+  const feedId=777001;
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const mk=(over={})=>({productHeader:{totalHits:1},products:[{name:'Disco SSD Intenso Top M.2 SATA 256 GB',
+    identifiers:{ean:4034303025886},fields:[f('stock','4')],
+    productImage:{url:'https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_12345678/fee_786_587_png'},
+    categories:[{tdCategoryName:'Informática > Almacenamiento'}],
+    offers:[{feedId,productUrl:'https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm2)ttid(3)url('+encodeURIComponent(dest)+')',
+      modified,sourceProductId:'mm2',availability:'in stock',condition:'new',
+      priceHistory:[{date:modified,price:{value:'47.99',currency:'EUR'}}]}],...over}]});
+  const r=run(mk(),'mediamarkt',{feedId});
+  assert.equal(r.observations.length,1);
+  assert.deepEqual([r.observations[0].productId,r.observations[0].match,r.observations[0].retailerMpn],[part.id,'gtin+title',null]);
+  // Título de otra marca/modelo con el mismo GTIN: fuera.
+  assert.equal(run(mk({name:'Disco SSD Samsung 990 Pro 2 TB'}),'mediamarkt',{feedId}).rejected['gtin-title-mismatch'],1);
+  // Accesorio con GTIN del producto: fuera.
+  assert.equal(run(mk({name:'Soporte Intenso Top M.2 SATA 256 GB'}),'mediamarkt',{feedId}).rejected['gtin-title-mismatch'],1);
+  // MPN propio de la tienda que no casa con ninguna ficha: GTIN manda.
+  const sku=mk();sku.products[0].brand='INTENSO';sku.products[0].identifiers.mpn='MM-SKU-98765';
+  assert.equal(run(sku,'mediamarkt',{feedId}).observations[0].match,'gtin+title');
+  // Categoría reconocida de otro tipo: fuera aunque el GTIN case.
+  const wrong=mk();wrong.products[0].categories=[{tdCategoryName:'Informática > Tarjetas gráficas'}];
+  assert.equal(run(wrong,'mediamarkt',{feedId}).rejected['not-selectable-or-category-mismatch'],1);
+  // Sin GTIN y sin MPN no hay identidad: fuera.
+  const none=mk();delete none.products[0].identifiers.ean;
+  assert.equal(run(none,'mediamarkt',{feedId}).rejected['missing-brand-or-mpn'],1);
+});
