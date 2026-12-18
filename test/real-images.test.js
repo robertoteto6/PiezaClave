@@ -405,3 +405,30 @@ test('la exportación sin conexión no enlaza imágenes remotas', async () => {
   const html = await readFile(new URL('../dist/PiezaClave.html', import.meta.url), 'utf8');
   assert.ok(!html.includes('images.icecat.biz'), 'sin URLs de Icecat en la exportación');
 });
+
+test('auto-encuadre de tarjeta: escala solo con fondo blanco y tope 1,6', async () => {
+  const {computeFraming} = await import('../public/photo-framing.js');
+  const pixels = (w, h, rect, bg = [255, 255, 255]) => {
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const inside = rect && x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
+        const [r, g, b] = inside ? [20, 20, 20] : bg;
+        data.set([r, g, b, 255], (y * w + x) * 4);
+      }
+    return data;
+  };
+  // Componente alargado en lienzo cuadrado: escala con tope y origen centrado.
+  const wide = computeFraming(pixels(96, 96, [4, 38, 92, 58]), 96, 96, 1);
+  assert.ok(wide && wide.scale > 1.08 && wide.scale <= 1.6, 'escala útil con tope: ' + wide?.scale);
+  assert.match(wide.origin, /^50\.0% 50\.0%$/, 'origen en el centro del componente: ' + wide.origin);
+  // Foto de ambiente (esquinas no blancas): sin encuadre.
+  assert.equal(computeFraming(pixels(96, 96, [4, 38, 92, 58], [40, 60, 90]), 96, 96, 1), null);
+  // Componente que ya llena el lienzo: sin encuadre.
+  assert.equal(computeFraming(pixels(96, 96, [2, 2, 94, 94]), 96, 96, 1), null);
+  // Casi todo blanco: sin encuadre.
+  assert.equal(computeFraming(pixels(96, 96, null), 96, 96, 1), null);
+  const css = await readFile(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.real-photo-zoom,.real-photo-feed-link{position:absolute;inset:0;width:100%;height:100%;padding:2.5%'), 'padding de tarjeta 2,5 %');
+  assert.ok(css.includes('transform:scale(var(--photo-scale,1))'), 'escala de encuadre en tarjeta');
+});

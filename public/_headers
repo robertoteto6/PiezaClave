@@ -47,6 +47,9 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+/photo-framing.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 /real-photo-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
