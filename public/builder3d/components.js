@@ -1243,7 +1243,8 @@ function makeStorage(params, L, model, detail) {
 const MERGE_EXCLUDE = new Set(['glass', 'ghost', 'psu-shroud', 'front-panel', 'filter',
   'bracket', 'screw', 'rear-panel', 'top-panel', 'top-mesh', 'anchor', 'control',
   'port', 'fixing', 'hose-fitting', 'connector',
-  'gpu-terminal-16pin-procedural', 'gpu-terminal-procedural', 'connection-point']);
+  'gpu-terminal-16pin-procedural', 'gpu-terminal-procedural', 'connection-point',
+  'route:hose-0', 'route:hose-1']); // NS030: tubos identificables en diagnóstico
 function materialSignature(m) {
   // NS019 ciclo13 (draw calls): rugosidad/metal/env cuantizados a
   // 0,1 para fusionar mallas GLB casi idénticas; color/emisión/
@@ -1871,7 +1872,8 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
     if (cableStyle.color && CABLE_COLORS[cableStyle.color] &&
         ['braided-sleeved', 'sleeved'].includes(route.style))
       styleMat.color.setHex(CABLE_COLORS[cableStyle.color]);
-    tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail, route);
+    const tubeMesh = tubePoints(g, route.pointsMm, route.radiusMm, styleMat, detail, route);
+    if (tubeMesh) tubeMesh.name = 'route:' + route.id;
     // Racores de manguera centrados en el puerto real y orientados
     // con la tangente de la ruta (antes desplazados +6 en X).
     (route.fittings ?? []).forEach((fit, fi) => {

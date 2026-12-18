@@ -1506,8 +1506,8 @@ export function hoseCurvePoints(ports, i) {
         3 * s * t * t * c2[k] + t * t * t * p3[k]));
     }
   };
-  const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + 18; // NS019c15: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
-  out.push([a[0], a[1], a[2] + 12], [a[0], a[1], cz]);
+  const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + (ports.horizontal ? 18 : 6); // NS030 ABS-023: arco temprano frontal, el puerto GLB (+6 x) cruzaba ram-0: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
+  out.push(...(ports.horizontal ? [[a[0], a[1], a[2] + 12]] : []), [a[0], a[1], cz]);
   const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? (b[2] < -190 ? (i ? 28 : 36) : 28) : 12;
   for (let d = 6; d <= endDeg; d += 6) {
     const t = d * Math.PI / 180;

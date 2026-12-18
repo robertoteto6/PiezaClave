@@ -14,6 +14,7 @@
 .b3d-tooltip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;padding:5px 9px;border:1px solid #1d6f8f;border-radius:8px;background:#06111df2;color:#eaf7ff;font-size:.78rem;max-width:260px}
 .b3d-hint{position:absolute;left:12px;bottom:10px;margin:0;padding:4px 10px;border-radius:999px;background:#0b101699;color:#9db4c2;font-size:.74rem;pointer-events:none;transition:opacity .6s ease}
 .b3d-hint-done{opacity:0}
+.b3d-build-badge{position:absolute;right:10px;bottom:10px;padding:3px 9px;border-radius:999px;background:#0b1016cc;color:#ffd28a;font:600 .72rem/1.4 ui-monospace,monospace;pointer-events:none;z-index:5}
 .b3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#d9f3ff;font-weight:650;background:#06111d80}
 /* Toolbar agrupada: vistas / acciones / ajustes */
 .b3d-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-top:10px}
