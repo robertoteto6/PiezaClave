@@ -2489,6 +2489,22 @@ const ADAPTERS = {
       markAccessory(vent, 'rear-panel',
         { label: 'Rejilla trasera', panelRole: 'rear-mesh' });
       group.add(vent);
+      // NS029 ciclo 04:40 (P1 Max): el recorte trasero GLB del banco
+      // es cuadrado y mayor que el disco de rejilla; bajo el disco
+      // quedaba un hueco abierto entre escudo E/S y tapas PCIe por
+      // el que se veian bomba y mangueras. Placa de cierre interior
+      // (chapa de montaje del ventilador) tras el recorte, mismo
+      // tono oscuro que el hueco, retirable con el panel trasero.
+      // En chasis con trasera solida queda oculta tras la chapa.
+      // El recorte GLB se extiende bajo el disco (Max: hasta la
+      // pila PCIe): la placa baja 24 mm mas que el centro del
+      // ventilador para cerrar tambien esa franja.
+      const rearPlate = addBox([ventR * 2 + 22, ventR * 2 + 70, 2],
+        [vx, vy - 24, -D / 2 + 4],
+        new THREE.MeshStandardMaterial({ color: 0x1a2129,
+          roughness: .88, metalness: .12, envMapIntensity: .18 }),
+        'rear-panel', -.06, 'Placa de montaje trasera', 'rear-mesh');
+      rearPlate.castShadow = false;
       for (const rMm of [.3, .53, .76, .97].map(f => ventR * f)) {
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(rMm / 1000, .0016, 6, 44), barMat);
@@ -2712,7 +2728,7 @@ const ADAPTERS = {
       const frontVeil = addBox([W * .96, H * .86, 1.6],
         [0, H * .5, D / 2 - 21],
         new THREE.MeshStandardMaterial({ color: 0x1f262e, roughness: .96,
-          metalness: .02, transparent: true, opacity: .86, // ciclo48: velo frontal Vista presente
+          metalness: .02, transparent: true, opacity: .1, // NS029 04:40: a .86 el cristal panoramico frontal se leia losa negra casi opaca frente al lateral transparente; velo solo anti-moire
           depthWrite: false, side: THREE.DoubleSide }),
         'filter', 0, 'Filtro frontal', 'front-veil'); // rol propio: no lo oculta el interruptor de paneles
       frontVeil.userData.explodeDir = [0, 0, .05];

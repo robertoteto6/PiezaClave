@@ -767,17 +767,24 @@ function makeBoard(params, L, model, detail) {
     screw(g, [x - 15, y, z0 + w - 28]);
   }
   // E/S trasera: bloque con USB, Ethernet, audio y antenas Wi-Fi si consta.
-  box(g, [30, Math.min(164, h - 56), 42], [x - 10, y0 + h - 84, z0 + 10], M.silver(), '', true);
+  // NS029 ciclo 04:40 (P0 Core): el bloque iba centrado en z0+10 con
+  // fondo 42, así que su cara trasera quedaba en z0-11, 5 mm FUERA
+  // del panel trasero (Core: z0=-208, panel -214) y tapaba el
+  // escudo E/S del overlay leyéndose como pila de aletas saliendo
+  // por la trasera. Ahora la cara trasera queda en z0-4 (a ras por
+  // dentro del panel) y puertos/antenas asientan en esa cara con
+  // eje z (salida trasera), no eje x.
+  box(g, [30, Math.min(164, h - 56), 42], [x - 10, y0 + h - 84, z0 + 17], M.silver(), '', true);
   for (let i = 0; i < 3; i++) {
-    box(g, [8, 30, 24], [x - 27, y0 + h - 140 + i * 46, z0 + 10], M.black(), '', true);
-    box(g, [4, 22, 16], [x - 31, y0 + h - 140 + i * 46, z0 + 10], M.cyan());
+    box(g, [8, 30, 24], [x - 27, y0 + h - 140 + i * 46, z0 + 13], M.black(), '', true);
+    box(g, [4, 22, 16], [x - 31, y0 + h - 140 + i * 46, z0 + 13], M.cyan());
   }
-  box(g, [8, 34, 30], [x - 27, y0 + h - 34, z0 + 10], M.black(), '', true); // Ethernet
+  box(g, [8, 34, 30], [x - 27, y0 + h - 34, z0 + 13], M.black(), '', true); // Ethernet
   for (let i = 0; i < 3; i++)
-    cyl(g, 5, 7, [x - 28, y0 + 34 + i * 17, z0 + 10], [M.black(), M.orange(), M.cyan()][i], [0, 0, Math.PI / 2], 14);
+    cyl(g, 5, 7, [x - 28, y0 + 34 + i * 17, z0 + 2], [M.black(), M.orange(), M.cyan()][i], [Math.PI / 2, 0, 0], 14);
   if (params.hasWifi) for (const dy of [-16, 16]) {
-    cyl(g, 6, 16, [x - 30, y0 + h - 84 + dy, z0 - 2], M.gold(), [0, 0, Math.PI / 2], 14);
-    cyl(g, 3.4, 10, [x - 40, y0 + h - 84 + dy, z0 - 2], M.black(), [0, 0, Math.PI / 2], 10);
+    cyl(g, 6, 10, [x - 30, y0 + h - 84 + dy, z0 + 1], M.gold(), [Math.PI / 2, 0, 0], 14);
+    cyl(g, 3.4, 6, [x - 30, y0 + h - 84 + dy, z0 - 3], M.black(), [Math.PI / 2, 0, 0], 10);
   }
   // Alimentación y cabeceras: ATX 24, EPS, SATA según puertos, fan, frontal.
   box(g, [17, 54, 15], [x - 9, Math.max(y0 + h * .52, L.gpuSlotYMm + 38), z0 + w - 14], M.plastic(), '', true);

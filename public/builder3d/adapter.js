@@ -312,7 +312,7 @@ const adapters = {
       out.fidelity = out.dims.lengthMm ? 'parametrizada' : 'parcial';
     } else {
       out.kind = 'air';
-      out.dims = { heightMm: num(spec.height) };
+      out.dims = { heightMm: num(spec.height), widthMm: num(spec.width), depthMm: num(spec.depth) };
       out.ramMaxMm = num(spec.ramMax);
       // Perfil: bajo (down-draft) si la altura documentada es de perfil bajo.
       out.profile = out.dims.heightMm && out.dims.heightMm <= 75 ? 'bajo' : 'torre';
@@ -832,6 +832,17 @@ export function validateBuildDimensions(model, L = layoutFor(model)) {
         L.boardFaceXMm - P.cooler.dims.heightMm < -shell.widthMm / 2 + 2)
       add('cooler', 'cooler-envelope', 'el disipador supera el ancho útil hasta el cristal',
         ['cooler-fan'], P.cooler.dims.heightMm, null);
+    // NS029 ciclo 04:40 (P0 Core): el alto no basta; una torre
+    // ancha/profunda puede cruzar el panel trasero aunque
+    // heightMm <= limite. Fondo declarado centrado en el socket:
+    // si su cara trasera sale del panel, incompatible honesto.
+    // Sin fondo declarado no se inventa: queda desconocido.
+    if (P.cooler?.kind === 'air' && P.cooler.dims.depthMm && !seen('cooler') &&
+        L.cpu.zMm - P.cooler.dims.depthMm / 2 < L.rearZMmm + 2)
+      add('cooler', 'cooler-rear-envelope',
+        'el fondo del disipador (' + P.cooler.dims.depthMm +
+        ' mm) cruza el panel trasero desde el socket',
+        ['cooler-fan'], P.cooler.dims.depthMm, null);
     if (P.psu && !seen('psu')) {
       const [pcx, pcy, pcz] = L.psuBoxMm.centerMm, [psx, psy, psz] = L.psuBoxMm.sizeMm;
       if (Math.abs(pcx) + psx / 2 > shell.widthMm / 2 + 1 || pcy + psy / 2 > shell.heightMm + 1 ||
@@ -1802,6 +1813,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       waypoints: [
         ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 3, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge)),
         ...(L.psuMount === 'front-top' ? [] : L.psuMount === 'rear-chamber' ? [
+          // NS029 04:40 (Vista): sin subida vertical el EPS cruzaba
+          // en diagonal flotante desde el pasacables de la camara
+          // trasera hasta el borde superior. Sube pegado al canal
+          // y luego recorre el borde como en el resto de chasis.
+          wp([epsTopX, topRunY, channelZ], true),
           wp([epsTopX, topRunY, boardFront - 40], true),
         ] : [
           wp([trayX - 6, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), frontCorridorZ], true),
@@ -2112,8 +2128,13 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           ...(boardTop + 5 > fy + fr + 16 ? [wp([rearStartX, boardTop + 5, fz - 10])] : []),
           wp([exitX, rearRunY, fz - 6], true),
           wp([exitX, rearRunY, head[2] + 26], true),
-          wp([head[0] - 6, head[1] + 22, head[2] + 14], true),
-          wp([head[0] - 6, head[1] + 5, head[2] + 12], true),
+          // NS029 04:40: el tramo final bajaba en vertical junto a
+          // la cabecera y terminaba 7 mm mas alla del borde frontal
+          // de la placa, con el conector en el aire. Ahora entra
+          // desde el lado del cristal (-x, lado de los pines) y
+          // asienta sobre la cabecera.
+          wp([head[0] - 16, head[1] + 20, head[2] + 12], true),
+          wp([head[0] - 7, head[1] + 4, head[2] + 2], true),
         ],
         supports: [clip(exitX, rearRunY - 4, fz - 6),
           clip(exitX, rearRunY, fz - 6 + (head[2] + 26 - (fz - 6)) / 3),
@@ -2139,6 +2160,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         waypoints: [
           wp([fx + fr - 2, Math.max(fy - fr + 14, lowY + 10), fz - 16]),
           wp([channelX + 7, Math.max(fy - fr - 4, lowY + 12), L.frontZMmm - 64], true),
+          // NS029 04:40 (Max): la bajada en un solo tramo recto
+          // dibujaba bucles rectangulares rigidos flotando junto a
+          // la bandeja. Descenso en dos tramos con clip intermedio
+          // en el canal (mismo clip ya usado en fan-front-0).
+          wp([channelX + 7, Math.max(dropY, fy - fr - 70),
+            Math.min(channelZ + 90, L.frontZMmm - 80)], true),
           wp([channelX + 7, dropY, Math.min(channelZ + 20, L.frontZMmm - 64)], true),
           ...(head[1] > gpuTopY - 20 ? [
             wp([channelX + 7, gpuTopY + 14 + i * 3, channelZ + 20], true),
@@ -2151,10 +2178,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           head[1] > gpuTopY - 20 ? wp([bx - 4, gpuTopY + 4, head[2] + 18], true)
             : wp([bx - 8, headerEndY(head[1], i * 4), head[2]], true),
         ],
-        supports: i === 0 ? [
-          clip(channelX + 7, dropY, channelZ + 20),
-          velcro(channelX + 7, lowY + 16, channelZ + 20),
-        ] : [],
+        supports: [
+          clip(channelX + 7, Math.max(dropY, fy - fr - 70),
+            Math.min(channelZ + 90, L.frontZMmm - 80)),
+          ...(i === 0 ? [clip(channelX + 7, dropY, channelZ + 20),
+            velcro(channelX + 7, lowY + 16, channelZ + 20)] : []),
+        ],
         connectors: [
           { posMm: [fx + fr, Math.max(fy - fr + 12, lowY + 10), fz - 14], sizeMm: [10, 8, 10], dirMm: [1, -0.4, -0.4], latch: false },
           ...(i === 0 ? [{ posMm: [head[0] - 3, headerEndY(head[1], 4), head[2]], sizeMm: [10, 12, 15], dirMm: [-1, 0.3, 0], latch: false }] : []),
@@ -2402,7 +2431,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           // ciclo106: sale por la cara exterior del ventilador
           // down-draft, sube a la izquierda del bloque y entra en
           // CPU_FAN del borde superior sin cruzar el disipador.
-          wp([fx - fr - 2, fy - 8, fz - 8]),
+          // NS029 04:40 (Nano): el conector nacia 20 mm hacia el
+          // cristal de la cara del marco, colgando bajo el
+          // ventilador. Nace en el borde inferior-trasero del marco.
+          wp([fx - 9, fy - fr - 4, fz - fr * .55]),
+          wp([fx - fr - 14, fy - fr - 2, fz - 20], true),
           wp([fx - fr - 12, fy + fr + 22, fz - 14], true),
           wp([bx - 30, headers.cpuFan[1] + 18, headers.cpuFan[2] - 2], true), // delante del ventilador trasero
           wp([headers.cpuFan[0] - 12, headers.cpuFan[1] + 8, headers.cpuFan[2] - 4], true),
@@ -2425,10 +2458,15 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 6, headers.cpuFan[2]], true),
           wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 3, headers.cpuFan[2]], true),
         ] : [
-          wp([fx + fr * .55, fy - fr + 16, fz + 20]),
-          wp([bx - 22, fy - fr + 8, fz + 22]),
-          wp([headers.cpuFan[0] - 18, headers.cpuFan[1] - 8, headers.cpuFan[2] - 14]),
-          wp([headers.cpuFan[0] - 6, headers.cpuFan[1] + 3, headers.cpuFan[2]]),
+          // NS029 04:40 (Core/Air): el cable nacia frente a la cara
+          // del marco y el conector colgaba en el aire frente a
+          // placa/RAM. Nace en el borde inferior de la cara del
+          // marco, corre pegado a la placa tras la RAM y sube a
+          // CPU_FAN entrando desde el cristal.
+          wp([fx + fr * .4, fy - fr - 11, fz + 15]),
+          wp([bx - 22, fy - fr - 9, fz + 16], true),
+          wp([bx - 22, headers.cpuFan[1] - 6, headers.cpuFan[2] - 10], true),
+          wp([headers.cpuFan[0] - 7, headers.cpuFan[1] + 3, headers.cpuFan[2]], true),
         ],
         supports: fan.id === 'cooler-low'
           ? [clip(fx - fr - 12, fy + fr + 22, fz - 14)]
@@ -2439,12 +2477,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           : [clip(bx - 34, fy - fr, Math.min(fz + 46, L.ramSlotsZMmm - 24))],
         connectors: [
           fan.id === 'cooler-low'
-            ? { posMm: [fx - fr - 2, fy - 8, fz - 8], sizeMm: [10, 8, 10], dirMm: [-0.7, -0.3, -0.3], latch: false }
+            ? { posMm: [fx - 9, fy - fr - 1, fz - fr * .55], sizeMm: [10, 8, 10], dirMm: [-0.4, -0.6, -0.3], latch: false }
             : boardSide
             ? { posMm: [fx + fr, fy - fr + 12, fz + 10], sizeMm: [10, 8, 10], dirMm: [0.7, -0.5, 0.3], latch: false }
             : rearTowerFan
             ? { posMm: [fx - fr - 4, fy - fr + 12, fz + 14], sizeMm: [10, 8, 10], dirMm: [-0.7, -0.5, 0.3], latch: false }
-            : { posMm: [fx + fr * .58, fy - fr + 14, fz + 16], sizeMm: [10, 8, 10], dirMm: [0.7, -0.5, 0.3], latch: false },
+            : { posMm: [fx + fr * .4, fy - fr - 1, fz + 14], sizeMm: [10, 8, 10], dirMm: [0.5, -0.6, 0.3], latch: false },
           { posMm: [headers.cpuFan[0] - 3, headers.cpuFan[1] + 2, headers.cpuFan[2]], sizeMm: [10, 11, 15], dirMm: [-0.5, 0.4, -0.4], latch: false },
         ],
       });

@@ -94,6 +94,14 @@ export function checkMechanical(build = {}) {
   out.push(checkStandoffs(b.holesMm, c.standoffsMm));
   push('gpu-largo', 'Largo de gráfica', compareLimit(gpu.lengthMm, c.maxGpuLengthMm, { label: 'gráfica' }));
   push('disipador-alto', 'Alto de disipador', compareLimit(cooler.heightMm, c.maxCoolerHeightMm, { label: 'disipador' }));
+  // NS029 ciclo 04:40 (P0 Core): el alto no basta. Fondo de torre
+  // frente a la distancia socket->panel trasero declarada: sin
+  // fondo o sin distancia, desconocido (nunca aprobado por omision).
+  push('disipador-fondo', 'Fondo de disipador al panel trasero',
+    compareLimit(
+      hardNum(cooler.depthMm) ? cooler.depthMm / 2 : null,
+      cooler.socketToRearMm,
+      { label: 'semifondo de torre al panel trasero' }));
 
   // Ocupación de ranuras de la GPU vs ranuras disponibles.
   const occ = hardNum(gpu.occupiedSlots)
@@ -193,7 +201,7 @@ export const SYNTHETIC_MECHANICAL_FIXTURE = Object.freeze({
     holesMm: [[0, 0], [200, 0], [0, 150], [200, 150]] },
   gpu: { lengthMm: 300, thicknessMm: 55, powerConnectorSide: 'superior',
     connectorClearanceNeededMm: 35, connectorClearanceMm: 45 },
-  cooler: { heightMm: 155, ramClearanceMm: 45 },
+  cooler: { heightMm: 155, ramClearanceMm: 45, depthMm: 88, socketToRearMm: 90 },
   psu: { form: 'atx', lengthMm: 160 },
   radiator: { classMm: 360, face: 'frontal', thicknessMm: 30, fanThicknessMm: 25 },
   fans: [{ sizeMm: 120, face: 'trasera' }],
