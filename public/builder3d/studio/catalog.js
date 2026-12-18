@@ -375,7 +375,7 @@ export const DEFAULT_SELECTION = { ...STUDIO_TEMPLATES.gaming.selection };
 export const normText = s => String(s ?? '').toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-const FACET_DEFS = {
+export const FACET_DEFS = {
   gpu: [['connector', 'Conector'], ['length', 'Largo máx.', 'max']],
   board: [['form', 'Formato'], ['socket', 'Socket'], ['wifi', 'Wi-Fi']],
   ram: [['capacityGb', 'Capacidad (GB)'], ['moduleCount', 'Módulos']],

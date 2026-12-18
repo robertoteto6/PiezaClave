@@ -388,6 +388,15 @@ export function createCatalogSelector({ loadCategory = null, store = null,
       return { ...searchCatalog(view.index, { ...opts, category }),
         source: view.source };
     },
+    // NS030: valores de faceta desde la categoría ya cargada (central
+    // o ejemplo), para que el picker no limite los filtros a los
+    // valores del catálogo de ejemplo.
+    facetsCategory(category, specKeys = []) {
+      const view = opened.get(category) ?? loader.cached(category);
+      if (!view?.index) return null;
+      return { ...catalogFacets(view.index, { category, specKeys }),
+        source: view.source };
+    },
     priceFor: product => displayPrice(product, { now: now() }),
     // Única fuente de estado: la selección es la del store.
     selection: () => store?.get?.().selection ?? null,
