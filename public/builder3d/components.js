@@ -202,7 +202,7 @@ const M = {
   // cercana sobre un tubo liso (banda especular continua), no del
   // color. Bump mallado sin map de color fragmenta esa banda como
   // una manguera trenzada real; env a 0.
-  rubber: () => mat(0x2a3138, .94, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0012, envMapIntensity: 0 }), // ciclo148: mapa+bump trenzado a escala; solo bump no se leia en captura Air
+  rubber: () => mat(0x232a31, .86, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0007, envMapIntensity: .14 }), // NS030 sprint: funda trenzada satinada (LF III: sleeved tubing oficial), banda especular suave sin brillo plastico
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .07, depthWrite: false }),
 };
 
@@ -881,6 +881,13 @@ function makeGpu(params, L, model, detail) {
       brace.rotation.x = -.29;
     }
     for (const dz of [-len * .42, len * .42]) screw(g, [cx - height / 2 - 4, topY - thick * .3, cz + dz]);
+    // NS030 sprint: aletas del disipador visibles en el lateral tras
+    // la ventana de la carcasa (no lateral plano macizo) y canto
+    // mecanizado superior; sin cambiar envolvente declarada.
+    finStack(g, [3, thick * .34, len * .4], [cx - height / 2 - 5, topY - thick * .52, rearZ + len * .72],
+      15, 'z', mat(0x454f59, .55, .55, { envMapIntensity: .35 }));
+    box(g, [3, 3, len * .94], [cx - height / 2 - 3, topY - thick * .08, cz],
+      white ? M.whitePlastic() : M.nickel()).raycast = () => {};
   }
   // Aletas y heatpipes visibles por abajo y en el extremo de escape.
   if (detail !== 'baja') {
@@ -991,11 +998,20 @@ function hoseFitting(group, posMm, dirMm, label) {
   holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
     new THREE.Vector3(...dirMm).normalize());
   group.add(holder);
-  const collar = cyl(holder, 7.5, 17, [0, -4, 0], M.brushedDark(), [0, 0, 0], 14);
-  const nut = cyl(holder, 8.4, 4, [0, 3, 0], M.nickel(), [0, 0, 0], 6);
+  // NS030 sprint: racor articulado esbelto en tres tramos (base
+  // roscada, anillo moleteado, abrazadera de la funda) en vez de
+  // collar+tuerca sobredimensionados; misma longitud total y puerto.
+  const base = cyl(holder, 6.9, 7, [0, -8.5, 0], M.brushedDark(), [0, 0, 0], 18);
+  const knurl = cyl(holder, 7.3, 5, [0, -2.5, 0], M.nickel(), [0, 0, 0], 24);
+  const neck = cyl(holder, 6.2, 6, [0, 3, 0], M.brushedDark(), [0, 0, 0], 18);
+  const clamp = new THREE.Mesh(sharedGeo('hoseClamp',
+    () => new THREE.TorusGeometry(mm(6.35), mm(1.15), 8, 24)), M.nickel());
+  clamp.rotation.x = Math.PI / 2; clamp.position.y = mm(6.2);
+  clamp.castShadow = true; holder.add(clamp);
   markAccessory(holder, 'hose-fitting', { label });
-  collar.userData.accessory = 'hose-fitting'; collar.userData.accessoryLabel = label;
-  nut.userData.accessory = 'hose-fitting'; nut.userData.accessoryLabel = label;
+  for (const part of [base, knurl, neck, clamp]) {
+    part.userData.accessory = 'hose-fitting'; part.userData.accessoryLabel = label;
+  }
   return holder;
 }
 function makeCooler(params, L, model, detail) {
@@ -1019,6 +1035,24 @@ function makeCooler(params, L, model, detail) {
       ring.rotation.y = Math.PI / 2; ring.position.set(mm(bx - 65), mm(cy), mm(cz));
       ring.raycast = () => {}; g.add(ring);
       cyl(g, 13, 4, [bx - 65, cy, cz], M.black(), [0, 0, Math.PI / 2], 24);
+    }
+    if (detail !== 'baja') {
+      // NS030 sprint: tapa bomba con ventilador VRM de 60 mm (rasgo
+      // oficial Liquid Freezer III, arctic.de) insinuado tras rejilla
+      // radial, nervios laterales y conector electrico superior
+      // (PWM+A-RGB salen de la bomba; cables de ventilador integrados
+      // en la funda de las mangueras segun fabricante).
+      for (let i = 0; i < 9; i++) {
+        const blade = box(g, [2, 9, 20], [bx - 66, cy, cz], M.dark());
+        blade.rotation.x = i * Math.PI * 2 / 9;
+        blade.position.y = mm(cy + Math.sin(i * Math.PI * 2 / 9) * 15);
+        blade.position.z = mm(cz + Math.cos(i * Math.PI * 2 / 9) * 15);
+        blade.raycast = () => {};
+      }
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++)
+        box(g, [26, 3, 3], [bx - 32, cy + s * 39, cz - 24 + i * 16], M.brushedDark());
+      box(g, [16, 8, 22], [bx - 34, cy + 42, cz - 18], M.plastic(), '', true);
+      box(g, [10, 5, 14], [bx - 34, cy + 47, cz - 18], M.dark());
     }
     const placements0 = placementsFor(model, L, 'aio-');
     // Racores solo si hay radiador: sin banco no cuelgan racores de
