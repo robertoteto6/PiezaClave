@@ -191,4 +191,5 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   const disclosure = document.querySelector('footer .affiliate-disclosure').textContent;
   assert.match(disclosure, /Programa de Afiliados de Amazon EU/);
   assert.match(disclosure, /TradeDoubler \(PCBox, Beep y MediaMarkt\)/);
+  assert.match(disclosure, /Propelbon \(Neobyte\)/);
 });
