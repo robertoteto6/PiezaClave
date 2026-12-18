@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseCsv,propelbonEnabledStores,propelbonOffers} from '../lib/propelbon-catalog.mjs';
+import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers} from '../lib/propelbon-catalog.mjs';
 import {mergePriceSnapshots} from '../lib/price-snapshot.mjs';
 import {feedPhotosFor} from '../public/price-view.js';
 
@@ -98,4 +98,14 @@ test('la segunda imagen sobrevive a la fusión y entra en la galería',()=>{
   const photos=feedPhotosFor(real,merged.rows,Date.parse(asOf)+1000);
   assert.equal(photos.length,2);
   assert.ok(photos.every(p=>p.merchantId==='neobyte'));
+});
+
+test('precio extremo frente a otras tiendas queda fuera; sin comparación se publica',()=>{
+  const offers=[{productId:'a',priceCents:1000},{productId:'b',priceCents:9000},
+    {productId:'c',priceCents:5000},{productId:'d',priceCents:100}];
+  const others=[{productId:'a',priceCents:10000},{productId:'b',priceCents:10000},
+    {productId:'c',priceCents:10000}];
+  const {offers:kept,dropped}=dropExtremePropelbonOffers(offers,others);
+  assert.deepEqual(kept.map(o=>o.productId),['b','c','d']);
+  assert.equal(dropped,1);
 });
