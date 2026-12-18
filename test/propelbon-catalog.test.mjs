@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers} from '../lib/propelbon-catalog.mjs';
 import {mergePriceSnapshots} from '../lib/price-snapshot.mjs';
+import {isExtremePrice,medianPriceCents} from '../lib/extreme-price.mjs';
 import {feedPhotosFor} from '../public/price-view.js';
 
 const asOf='2026-12-16T12:00:00.000Z';
@@ -105,7 +106,31 @@ test('precio extremo frente a otras tiendas queda fuera; sin comparación se pub
     {productId:'c',priceCents:5000},{productId:'d',priceCents:100}];
   const others=[{productId:'a',priceCents:10000},{productId:'b',priceCents:10000},
     {productId:'c',priceCents:10000}];
-  const {offers:kept,dropped}=dropExtremePropelbonOffers(offers,others);
+  const {offers:kept,dropped,droppedIds}=dropExtremePropelbonOffers(offers,others);
   assert.deepEqual(kept.map(o=>o.productId),['b','c','d']);
   assert.equal(dropped,1);
+  assert.deepEqual(droppedIds,['a']);
+});
+
+test('mediana con nº par es la media de los centrales; límites 0,4×/2,5× inclusivos',()=>{
+  // Revisión PR #404: PCBox 100 € y Beep 120 € → mediana 110 €, no 120 €.
+  assert.equal(medianPriceCents([12000,10000]),11000);
+  assert.equal(medianPriceCents([10000,12000,9000]),10000);
+  assert.equal(medianPriceCents([]),null);
+  assert.equal(isExtremePrice(4500,[10000,12000]),false,'45/110=0,41 se publica');
+  assert.equal(isExtremePrice(28000,[10000,12000]),true,'280/110=2,55 fuera');
+  assert.equal(isExtremePrice(4200,[10000,12000]),true,'42/110=0,38 fuera');
+  // Límites exactos contra una tienda y contra varias.
+  assert.equal(isExtremePrice(4000,[10000]),false);
+  assert.equal(isExtremePrice(3999,[10000]),true);
+  assert.equal(isExtremePrice(25000,[10000]),false);
+  assert.equal(isExtremePrice(25001,[10000]),true);
+  assert.equal(isExtremePrice(4400,[9000,10000,12000,13000]),false,'mediana 11000, 0,4× exacto');
+  assert.equal(isExtremePrice(27501,[9000,10000,12000,13000]),true,'>2,5× de 11000');
+  assert.equal(isExtremePrice(100,[]),false,'sin comparación se publica');
+  // La propia tienda no se usa como referencia de sí misma.
+  const self=dropExtremePropelbonOffers(
+    [{productId:'a',merchantId:'neobyte',priceCents:100}],
+    [{productId:'a',merchantId:'neobyte',priceCents:100}]);
+  assert.equal(self.offers.length,1);
 });

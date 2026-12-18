@@ -266,17 +266,28 @@ export async function syncTradeDoublerFeeds({
     feedPhotos,photoExclusions:feedPhotoExclusions
   });
   const propelbonLists=[],propelbonPhotoCandidates=[];
+  // Referencia del filtro de precio extremo: TradeDoubler, las listas
+  // extra ya validadas por la misma fusión que publica (identidad,
+  // vigencia y duplicados) y las tiendas Propelbon ya saneadas. Sin
+  // esto, un precio extremo pasaría si su única referencia viniera de
+  // una fuente adicional.
+  const extraReference=mergePriceSnapshots(extraLists,{asOf}).rows;
   for(const store of propelbonEnabledStores(env)){
     try{
       const result=await fetchPropelbonOffers(store,{env,parts,asOf,maxAgeHours,
         feedPhotos:env.PROPELBON_FEED_PHOTOS==='1',fetchImpl});
-      const sane=dropExtremePropelbonOffers(result.offers,td.rows);
+      const sane=dropExtremePropelbonOffers(result.offers,
+        [...td.rows,...extraReference,...propelbonLists.flat()]);
       propelbonLists.push(sane.offers);
       feedStats[store]={feedId:propelbonStores[store].feed,total:result.total,
         scanned:result.scanned,observations:sane.offers.length,
-        rejected:{...result.rejected,...(sane.dropped?{'extreme-price-vs-other-stores':sane.dropped}:{})}};
-      propelbonPhotoCandidates.push(...sane.offers.filter(o=>o.imageUrl)
-        .map(o=>({productId:o.productId,merchantId:store,imageUrl:o.imageUrl})));
+        rejected:{...result.rejected,...(sane.dropped?{'extreme-price-vs-other-stores':sane.dropped}:{})},
+        // IDs descartados por precio extremo, para revisión en el log.
+        ...(sane.droppedIds.length?{extremePriceDroppedIds:sane.droppedIds}:{})};
+      // Toda la galería a auditar, no solo la principal.
+      propelbonPhotoCandidates.push(...sane.offers.flatMap(o=>
+        (o.imageUrls?.length?o.imageUrls:(o.imageUrl?[o.imageUrl]:[]))
+          .map((imageUrl,i)=>({productId:o.productId,merchantId:store,imageUrl,principal:i===0}))));
     }catch(err){
       feedStats[store]={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
     }

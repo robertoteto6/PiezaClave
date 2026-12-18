@@ -743,3 +743,40 @@ test('mediamarkt estructura real: identifiers.ean/groupingId, sin gtin, reacondi
   const conflict=mk({groupingId:'8801643443757+1'});
   assert.equal(run(conflict,'mediamarkt',{feedId}).rejected['conflicting-ean'],1);
 });
+
+test('neobyte: el filtro extremo usa extraLists validadas y fotoCandidatas trae la galería',async()=>{
+  const {syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
+  const kingston=realProducts.find(p=>p.id==='kingston-a400-240gb');
+  const csv=price=>[
+    'id,title,product_type,price,sale_price,availability,condition,brand,gtin,mpn,shipping_country,shipping_price,link,image_link,additional_image_link',
+    ['SS01KG30','Kingston A400 240GB','SSD',price+' EUR','', 'in_stock','new','Kingston','0740617261219','SA400S37/240G','ES','5.90 EUR',
+      'https://neobyte.boost.propelbon.com/ts/95060/tsc?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=SS01KG30&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2Fkingston-a400-1708.html',
+      'https://neobyte.boost.propelbon.com/ts/95060/tsv?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=SS01KG30&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2F8932-thickbox_default%2Fkingston.jpg',
+      'https://www.neobyte.es/8933-thickbox_default/kingston.jpg'].join(',')
+  ].join('\n');
+  const extra=[[{productId:kingston.id,brand:kingston.brand,reference:kingston.reference,zone:'ES-PENINSULA',
+    merchantId:'otra-tienda',merchant:'Otra Tienda',seller:'Otra Tienda',currency:'EUR',priceCents:10000,
+    shippingCents:295,vatIncluded:true,stock:'in-stock',condition:'new',observedAt:asOf,
+    expiresAt:'2026-12-16T17:00:00.000Z',affiliate:false,priceSource:'feed',
+    url:'https://tienda-ejemplo.es/producto/a400'}]];
+  const env={PROPELBON_NEOBYTE:'1',PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed',PROPELBON_FEED_PHOTOS:'1'};
+  const fetchFor=price=>async url=>url.includes('api.example')
+    ?{ok:true,status:200,text:async()=>csv(price)}
+    :{ok:true,status:200,text:async()=>JSON.stringify(url.includes('fid=50247')
+      ?{productHeader:{totalHits:1},products:make('pcbox').products}
+      :{productHeader:{totalHits:1},products:make('beep').products})};
+  // 300 € frente a la única referencia extra de 100 €: >2,5×, fuera y con ID en el log.
+  const extreme=await syncTradeDoublerFeeds({token:'c'.repeat(40),publisherId,asOf,extraLists:extra,
+    mediamarktEnabled:false,env,fetchImpl:fetchFor('300.00')});
+  assert.equal(extreme.porTienda.neobyte,undefined);
+  assert.equal(extreme.feedStats.neobyte.rejected['extreme-price-vs-other-stores'],1);
+  assert.deepEqual(extreme.feedStats.neobyte.extremePriceDroppedIds,[kingston.id]);
+  // Precio sano: se publica y fotoCandidatas incluye principal y secundaria.
+  const sane=await syncTradeDoublerFeeds({token:'c'.repeat(40),publisherId,asOf,extraLists:extra,
+    mediamarktEnabled:false,env,fetchImpl:fetchFor('90.00')});
+  assert.equal(sane.porTienda.neobyte,1);
+  const neoPhotos=sane.fotoCandidatas.filter(x=>x.merchantId==='neobyte');
+  assert.equal(neoPhotos.length,2);
+  assert.deepEqual(neoPhotos.map(x=>x.principal),[true,false]);
+  assert.match(neoPhotos[1].imageUrl,/8933-thickbox_default/);
+});
