@@ -105,7 +105,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
 test('las rutas heredadas de fichas destacadas redirigen a su URL con categoría', () => {
   const redirects = redirectsFile(realProducts);
   assert.ok(redirects.startsWith('/componentes/ / 301\n'));
-  assert.equal(redirects.trim().split('\n').length, 1 + legacyFeaturedIds.length * 2);
+  assert.equal(redirects.trim().split('\n').length, 1 + legacyFeaturedIds.length * 2 + 2);
   for (const id of legacyFeaturedIds) {
     const part = realProducts.find((p) => p.id === id);
     assert.ok(part, id);
@@ -336,18 +336,22 @@ test('el sufijo de marca solo va en títulos de ficha que caben en 60 caracteres
 
 test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma parte del montaje', async () => {
   const {guidePath, comparisonPath} = await import('../scripts/generate-static.mjs');
-  const cpu = realProducts.find((part) => part.id === 'ryzen-7600');
+  const cpu = realProducts.find((part) => part.id === 'ryzen-5500');
   const cpuHtml = partPage(cpu, '3.11');
   assert.ok(cpuHtml.includes('<h2>Guías y benchmarks</h2>'));
   assert.ok(cpuHtml.includes('href="/?benchmarks=cpu#gaming"'), 'benchmarks CPU');
   const cpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === cpu.id));
   assert.ok(cpuGuides.length > 0, 'CPU en al menos una guía');
   for (const guide of cpuGuides) assert.ok(cpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
-  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-1440p/"'), 'ryzen-7600 enlaza a guía 1440p');
-  assert.ok(cpuHtml.includes('href="/guias/pc-streaming-gaming/"'), 'ryzen-7600 enlaza a guía streaming');
-  assert.ok(cpuHtml.includes('href="/guias/pc-gaming-silencioso/"'), 'ryzen-7600 enlaza a guía silencioso');
+  const cpu1440 = realProducts.find((part) => part.id === 'ryzen-5600');
+  const cpu1440Html = partPage(cpu1440, '3.11');
+  assert.ok(cpu1440Html.includes('href="/guias/pc-gaming-1440p/"'), 'ryzen-5600 enlaza a guía 1440p');
+  const cpuUsage = realProducts.find((part) => part.id === 'ryzen-7600');
+  const cpuUsageHtml = partPage(cpuUsage, '3.11');
+  assert.ok(cpuUsageHtml.includes('href="/guias/pc-streaming-gaming/"'), 'ryzen-7600 enlaza a guía streaming');
+  assert.ok(cpuUsageHtml.includes('href="/guias/pc-gaming-silencioso/"'), 'ryzen-7600 enlaza a guía silencioso');
 
-  const gpu = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
+  const gpu = realProducts.find((part) => part.id === 'inno3d-5070-twin-x2');
   const gpuHtml = partPage(gpu, '3.11');
   assert.ok(gpuHtml.includes('href="/#gaming"'), 'benchmarks GPU');
   assert.ok(gpuHtml.includes('href="/comparativas/rtx-5070-vs-rx-9070-xt/"'), 'RTX 5070 enlaza a su comparativa');
@@ -356,7 +360,7 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   for (const guide of gpuGuides) assert.ok(gpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
 
   // Alternativa de una guía de resolución y modelo de guía de uso.
-  const alt1440 = realProducts.find((part) => part.id === 'sapphire-pulse-rx9070');
+  const alt1440 = realProducts.find((part) => part.id === 'gigabyte-rx9070-gaming-oc');
   assert.ok(partEditorialLinks(alt1440).some(([href]) => href === '/guias/pc-gaming-1440p/'),
     'alternativa en guía 1440p enlazada');
   const quietCase = realProducts.find((part) => part.id === 'bequiet-pure-base-501-black');
@@ -383,9 +387,12 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
     'RX 9060 XT 8 GB no se enlaza a la comparativa de 16 GB');
 
   const inAnyGuide = (part) => [
-    ...budgetGuides.filter((guide) => guide.parts.some(([id]) => id === part.id)),
+    ...budgetGuides.filter((guide) => guide.parts.some(([id]) => id === part.id)
+      || Object.values(guide.alternatives ?? {}).some(([altId]) => altId === part.id)),
     ...[...resolutionGuides, ...usageGuides].filter((guide) =>
-      guide.builds.some((build) => build.parts.some(([id]) => id === part.id) || build.alternative?.[0] === part.id)),
+      guide.builds.some((build) => build.parts.some(([id]) => id === part.id)
+        || build.alternative?.[0] === part.id
+        || Object.values(build.alternatives ?? {}).some(([altId]) => altId === part.id))),
   ].map((guide) => guidePath(guide));
 
   const repeated = realProducts.find((part) => part.type !== 'cpu' && part.type !== 'gpu'
@@ -452,14 +459,21 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
   const {guidePage, guidesIndexPage, guidePath, guideSelection, resolutionBenchmark} = await import('../scripts/generate-static.mjs');
   const {games} = await import('../public/gaming-data.js');
   const {campaigns} = await import('../public/gaming-campaigns.js');
-  const guideNow = Date.parse('2026-12-17T19:00:00.000Z');
+  const guideNow = Date.parse('2026-12-18T16:00:00.000Z');
+  const {publishedPrices} = await import('../public/price-data.js');
+  const {pricesFor} = await import('../public/price-view.js');
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
   assert.equal(budgetGuides.length, 5);
+  assert.deepEqual(budgetGuides.map((guide) => guide.slug), [
+    'pc-gaming-800-euros', 'pc-gaming-1000-euros', 'pc-gaming-1500-euros',
+    'pc-gaming-2000-euros', 'pc-gaming-2500-euros',
+  ]);
   for (const guide of budgetGuides) {
     assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
     assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen completo para /guias/');
+    const budgetCents = Number(guide.budget.replace(/[^\d]/g, '')) * 100;
     const html = guidePage(guide, realProducts, '3.11', {now: guideNow});
     assert.ok(html.includes('orientativo'), guide.slug + ': presupuesto orientativo declarado');
     assert.ok(html.includes('<p class="static-summary">' + escHtml(guide.summary) + '</p>'), guide.slug + ': resumen visible');
@@ -481,6 +495,8 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
       const part = realProducts.find((item) => item.id === id);
       assert.ok(part, guide.slug + ': pieza existe ' + id);
       assert.ok(!part.browseOnly, guide.slug + ': pieza seleccionable ' + id);
+      const live = pricesFor(part, publishedPrices, guideNow);
+      assert.ok(live.ranked.length > 0, guide.slug + ': precio vivo completo ' + id);
       assert.ok(html.includes('href="' + partPath(part) + '"'), guide.slug + ': enlace a ' + id);
       assert.ok(html.includes('href="' + categoryPath(part.type) + '"'), guide.slug + ': enlace a categoría ' + part.type);
       assert.ok(html.includes('<strong>' + escHtml(role) + ':</strong>'), guide.slug + ': rol visible ' + id);
@@ -490,6 +506,8 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
       const altPart = realProducts.find((item) => item.id === alt[0]);
       assert.ok(altPart && !altPart.browseOnly, guide.slug + ': alternativa seleccionable ' + alt[0]);
       assert.equal(altPart.type, part.type, guide.slug + ': alternativa de la misma categoría ' + id);
+      const altLive = pricesFor(altPart, publishedPrices, guideNow);
+      assert.ok(altLive.ranked.length > 0 || altLive.unranked.length > 0, guide.slug + ': alternativa con precio vivo ' + alt[0]);
       assert.ok(html.includes('href="' + partPath(altPart) + '"'), guide.slug + ': enlace a alternativa ' + alt[0]);
       assert.ok(html.includes(escHtml(alt[1])), guide.slug + ': justificación de alternativa ' + id);
       assert.deepEqual(realChecks({...selection, [part.type]: altPart.id}),
@@ -513,15 +531,20 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
       assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
         guide.slug + ': cifra visible de ' + example[0]);
     }
-    // Precios observados por tienda con fecha de observación y sin inventar piezas sin precio.
-    assert.ok(html.includes('<h2>Precio total del montaje por tienda (con envío)</h2>'), guide.slug + ': sección de precios');
+    // Precio total mezclando tiendas, con un envío por tienda y fecha de observación.
+    assert.ok(html.includes('<h2>Precio total del montaje con envío (mezclando tiendas)</h2>'), guide.slug + ': sección de precios');
     for (const store of ['PCBox', 'Beep', 'Neobyte']) {
       assert.ok(html.includes('<strong>' + store + ':</strong>'), guide.slug + ': tienda ' + store);
     }
+    assert.ok(html.includes('8 de 8 piezas'), guide.slug + ': total completo 8/8');
+    assert.ok(!html.includes('Total no disponible'), guide.slug + ': sin piezas pendientes');
     assert.ok(html.includes('Fecha de observación:'), guide.slug + ': fecha de observación');
-    assert.match(html, /Piezas sin precio verificado en PCBox, Beep ni Neobyte:|Todas las piezas tienen al menos un precio verificado en PCBox, Beep o Neobyte\./,
-      guide.slug + ': aviso de piezas sin precio');
-    assert.ok(html.includes('Detalle por pieza, tienda y fecha de observación'), guide.slug + ': detalle por pieza');
+    assert.ok(html.includes('Detalle por pieza y tienda elegida'), guide.slug + ': detalle por pieza');
+    assert.ok(html.includes('un envío por tienda, no por pieza'), guide.slug + ': criterio de envío único por tienda');
+    const totalCents = Number(html.match(/data-total-cents="(\d+)"/)?.[1]);
+    assert.ok(totalCents > 0, guide.slug + ': total visible en céntimos');
+    assert.ok(totalCents <= budgetCents * 1.02 && totalCents >= budgetCents * 0.85,
+      guide.slug + ': total ' + totalCents / 100 + ' € coherente con ' + guide.budget);
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
     const article = parsed.find((item) => item['@type'] === 'Article');
     assert.ok(article?.author?.name === 'PiezaClave' && article?.publisher?.name === 'PiezaClave' &&
@@ -551,12 +574,12 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
   }
 });
 
-test('las guías suman precio y envío por tienda, fechan la observación y no inventan piezas sin precio', async () => {
+test('las guías suman el total mezclando tiendas con un envío por tienda, fechan la observación y explican piezas sin precio', async () => {
   const {guidePage} = await import('../scripts/generate-static.mjs');
   const guide = budgetGuides.find((item) => item.slug === 'pc-gaming-1000-euros');
-  const now = Date.parse('2026-12-17T18:00:00.000Z');
-  const observedAt = '2026-12-17T17:05:00.000Z';
-  const expiresAt = '2026-12-19T05:05:00.000Z';
+  const now = Date.parse('2026-12-18T16:00:00.000Z');
+  const observedAt = '2026-12-18T15:00:00.000Z';
+  const expiresAt = '2026-12-20T15:00:00.000Z';
   const byId = new Map(realProducts.map((part) => [part.id, part]));
   const offer = (productId, merchantId, merchant, priceCents, shippingCents) => {
     const part = byId.get(productId);
@@ -569,40 +592,58 @@ test('las guías suman precio y envío por tienda, fechan la observación y no i
   };
   const parts = guide.parts.map(([id]) => byId.get(id));
   const prices = [];
-  let pcboxSum = 0;
+  let pcboxProduct = 0;
   parts.forEach((part, index) => {
-    if (index === parts.length - 1) return;
-    const priceCents = 10000 + index * 500;
-    const shippingCents = index === 0 ? 0 : 390;
-    pcboxSum += priceCents + shippingCents;
-    prices.push(offer(part.id, 'pcbox', 'PCBox', priceCents, shippingCents));
+    const priceCents = 10000 + index * 1000;
+    pcboxProduct += priceCents;
+    prices.push(offer(part.id, 'pcbox', 'PCBox', priceCents, 390));
   });
-  let beepSum = 0;
-  parts.forEach((part, index) => {
-    const priceCents = 11000 + index * 500;
-    const shippingCents = index === 0 ? 0 : 390;
-    beepSum += priceCents + shippingCents;
-    prices.push(offer(part.id, 'beep', 'Beep', priceCents, shippingCents));
+  // Beep solo mejora la primera pieza; el resto de sus ofertas son más caras.
+  prices.push(offer(parts[0].id, 'beep', 'Beep', 5000, 590));
+  parts.slice(1).forEach((part, index) => {
+    prices.push(offer(part.id, 'beep', 'Beep', 15000 + index * 1000, 590));
   });
   // Una tienda sin programa aprobado no debe aparecer en la guía.
-  prices.push(offer(parts[0].id, 'awin', 'TiendaNoAprobada', 1, 0));
+  prices.push(offer(parts[1].id, 'awin', 'TiendaNoAprobada', 1, 0));
+  const expectedTotal = pcboxProduct - 10000 + 5000 + 390 + 590;
   const eur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
   const html = guidePage(guide, realProducts, '3.11', {prices, now});
-  assert.ok(html.includes(`<strong>Beep:</strong> ${eur.format(beepSum / 100)} con envío (8 de 8 piezas). Fecha de observación: 17/12/2026, 18:05.`),
-    'total completo con envío y fecha');
-  assert.ok(html.includes('<strong>PCBox:</strong> Total no disponible: faltan 1 de 8 piezas'),
-    'tienda incompleta sin total inventado');
-  assert.ok(html.includes(`Suma parcial con envío confirmado: ${eur.format(pcboxSum / 100)} (7 de 8 piezas).`),
-    'suma parcial de las piezas con envío confirmado');
-  const lastPart = parts.at(-1);
-  assert.ok(html.includes(`Sin oferta: <a href="${partPath(lastPart)}">${lastPart.brand} ${lastPart.model}</a>.`),
-    'pieza sin oferta listada en la tienda');
-  assert.ok(html.includes('Todas las piezas tienen al menos un precio verificado en PCBox, Beep o Neobyte.'),
-    'sin piezas huérfanas de precio cuando Beep las cubre');
+  assert.ok(html.includes('<h2>Precio total del montaje con envío (mezclando tiendas)</h2>'),
+    'sección de precio total mezclando tiendas');
+  assert.ok(html.includes('un envío por tienda, no por pieza'), 'un envío por tienda, no por pieza');
+  assert.ok(html.includes(`data-total-cents="${expectedTotal}"`), 'total mezclado en céntimos');
+  assert.ok(html.includes(`${eur.format(expectedTotal / 100)} con envío`), 'total con envío');
+  assert.ok(html.includes(
+    `<strong>PCBox:</strong> 7 piezas · ${eur.format(980)} de producto + un envío de ${eur.format(3.9)} = ${eur.format(983.9)}. Fecha de observación: 18/12/2026, 16:00.`),
+  'envío de PCBox una sola vez para las 7 piezas');
+  assert.ok(html.includes(
+    `<strong>Beep:</strong> 1 pieza · ${eur.format(50)} de producto + un envío de ${eur.format(5.9)} = ${eur.format(55.9)}. Fecha de observación: 18/12/2026, 16:00.`),
+  'envío de Beep una sola vez');
+  assert.ok(html.includes('<strong>Neobyte:</strong> Sin piezas asignadas'), 'tienda no usada explicada');
+  assert.ok(html.includes('Total del montaje (8 de 8 piezas):'), 'total completo 8/8');
+  assert.ok(html.includes('Detalle por pieza y tienda elegida'), 'detalle por pieza');
+  assert.ok(html.includes(`<strong>Beep</strong> · ${eur.format(50)} de producto`), 'pieza asignada a Beep');
   assert.ok(!html.includes('TiendaNoAprobada'), 'tienda sin programa aprobado excluida');
+
+  const lastPart = parts.at(-1);
+  const noOffer = prices.filter((row) => row.productId !== lastPart.id);
+  const missingHtml = guidePage(guide, realProducts, '3.11', {prices: noOffer, now});
+  assert.ok(missingHtml.includes('Total no disponible:</strong> faltan 1 de 8 piezas'));
+  assert.ok(missingHtml.includes(`Sin precio verificado en PCBox, Beep ni Neobyte:</strong> <a href="${partPath(lastPart)}">`),
+    'pieza sin oferta explicada y enlazada');
+  assert.ok(!missingHtml.includes('data-total-cents='), 'sin total inventado con una pieza ausente');
+
+  const pendingShipping = prices.map((row) => row.productId === lastPart.id
+    ? {...row, shippingCents: null} : row);
+  const pendingHtml = guidePage(guide, realProducts, '3.11', {prices: pendingShipping, now});
+  assert.ok(pendingHtml.includes('Con precio pero sin envío confirmado en PCBox, Beep ni Neobyte:'),
+    'pieza con envío pendiente explicada');
+  assert.ok(!pendingHtml.includes('data-total-cents='), 'sin total sin envío confirmado');
+  assert.ok(pendingHtml.includes('+ envío por confirmar'), 'envío pendiente visible');
+
   const emptyHtml = guidePage(guide, realProducts, '3.11', {prices: [], now});
-  assert.ok(emptyHtml.includes('Piezas sin precio verificado en PCBox, Beep ni Neobyte:'), 'aviso de piezas sin precio');
-  assert.ok(emptyHtml.includes('<strong>PCBox:</strong> Sin ofertas publicadas para este montaje'), 'ningún total sin ofertas');
+  assert.ok(emptyHtml.includes('Total no disponible:</strong> faltan 8 de 8 piezas'));
+  assert.ok(emptyHtml.includes('Sin precio verificado en PCBox, Beep ni Neobyte:'));
   for (const part of parts) {
     assert.ok(emptyHtml.includes(`<a href="${partPath(part)}">${part.brand} ${part.model}</a>`),
       'pieza enlazada como sin precio ' + part.id);
@@ -796,7 +837,7 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
     await import('../scripts/generate-static.mjs');
   const {games} = await import('../public/gaming-data.js');
   const {campaigns} = await import('../public/gaming-campaigns.js');
-  const guideNow = Date.parse('2026-12-17T19:00:00.000Z');
+  const guideNow = Date.parse('2026-12-18T16:00:00.000Z');
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -853,14 +894,17 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
       assert.deepEqual(realChecks({...selection, [part.type]: altPart.id}),
         {issues: [], warnings: [], count: 8}, build.name + ': alternativa compatible ' + alt[0]);
     }
-    assert.ok(html.includes('<h2>Precio total del montaje por tienda (con envío): ' + escHtml(build.name) + '</h2>'),
+    assert.ok(html.includes('<h2>Precio total del montaje con envío (mezclando tiendas): ' + escHtml(build.name) + '</h2>'),
       build.name + ': sección de precios del nivel');
     for (const store of ['PCBox', 'Beep', 'Neobyte']) {
       assert.ok(html.includes('<strong>' + store + ':</strong>'), build.name + ': tienda ' + store);
     }
+    assert.ok(html.includes('8 de 8 piezas'), build.name + ': total completo 8/8');
+    assert.ok(!html.includes('Total no disponible'), build.name + ': sin piezas pendientes');
     assert.ok(html.includes('Fecha de observación:'), build.name + ': fecha de observación');
-    assert.match(html, /Piezas sin precio verificado en PCBox, Beep ni Neobyte:|Todas las piezas tienen al menos un precio verificado en PCBox, Beep o Neobyte\./,
-      build.name + ': aviso de piezas sin precio');
+    assert.ok(html.includes('Detalle por pieza y tienda elegida'), build.name + ': detalle por pieza');
+    assert.ok(html.includes('un envío por tienda, no por pieza'), build.name + ': un envío por tienda');
+    assert.ok(html.includes('data-total-cents="'), build.name + ': total en céntimos');
     if (build.alternative) {
       const part = realProducts.find((item) => item.id === build.alternative[0]);
       assert.ok(part && !part.browseOnly, build.name + ': alternativa seleccionable');

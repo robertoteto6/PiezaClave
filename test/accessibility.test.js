@@ -16,7 +16,7 @@ function staticPages() {
   const conPrecio = realProducts.find((p) => p.id === 'ryzen-7800x3d');
   return {
     fichaConFoto: partPage(conFoto, '3.23'),
-    fichaSinFoto: partPage(sinFoto, '3.23'),
+    fichaSinFoto: partPage(sinFoto, '3.23', {prices: []}),
     fichaConPrecio: partPage(conPrecio, '3.26'),
     categoria: categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
     guia: guidePage(budgetGuides[0], realProducts, '3.23'),

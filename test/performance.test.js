@@ -64,7 +64,7 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
   const sinFoto = realProducts.find((p) => !p.image);
   const pages = {
     fichaConFoto: partPage(conFoto, '3.23'),
-    fichaSinFoto: partPage(sinFoto, '3.23'),
+    fichaSinFoto: partPage(sinFoto, '3.23', {prices: []}),
     categoria: categoryPage('gpu', realProducts.filter((p) => p.type === 'gpu'), '3.23'),
     guia: guidePage(budgetGuides[0], realProducts, '3.23'),
     guiaCalidadPrecio: valueGuidePage(valueGuides[0], realProducts, '3.23'),
