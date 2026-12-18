@@ -60,3 +60,18 @@ benchmark físico Huawei/iPhone sigue pendiente (protocolo NS029).
 - Checks globales 571/571 sin clon completo autorizado.
 - C6 físico Huawei Iris Xe / iPhone Safari sin ejecutar.
 - Confirmación Noctua plataforma monetizada; ABS-017 sin adjuntar.
+
+## ABS-024B (Gemini) — referencia AIO verificada 18/12/2026
+
+Solo referencia documental; no se aplica a componentes genéricos ni
+se extrapola entre SKUs. Sin radio mínimo de curvatura numérico
+confirmado: la heurística de curvatura es solo visual y nunca
+bloquea compatibilidad.
+
+| Producto | Tubos | Fuente verificada |
+|---|---|---|
+| ARCTIC Liquid Freezer III 360 | 450 mm, Ø ext 12,4 / int 6,0 mm; radiador 398×120×38 mm | arctic.de (oficial) |
+| NZXT Kraken Plus 360 | 420 mm; radiador 401×120×27 mm | nzxt.com (oficial) |
+| Corsair iCUE LINK TITAN 360 RX | 450 mm; radiador 396×120×27 mm | corsair.com (oficial) |
+| Corsair H150i Elite Capellix XT | 450 mm; radiador 397×120×27 mm | ficha Corsair reproducida en retail |
+| Lian Li Galahad II | 385 mm según ABS-024B | sin verificar en fuente oficial en esta sesión: no aplicar |
