@@ -159,12 +159,64 @@ export function normalizeView(view) {
   return camera || selected ? { camera, selected } : null;
 }
 
+// NS030 · Piezas del catálogo central elegidas: viven en el overlay
+// en memoria y al recargar/compartir normalizeSelection las
+// descartaba (montaje Antec/ARCTIC perdido). Se persisten saneadas
+// (identidad + spec documentada, sin precios ni ofertas) y se
+// registran en el overlay antes de normalizar la selección.
+const cleanSpecValue = v => {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+  if (typeof v === 'string') return v.slice(0, 80);
+  if (typeof v === 'boolean') return v;
+  if (Array.isArray(v)) {
+    const arr = v.map(cleanSpecValue).filter(x =>
+      typeof x === 'number' || typeof x === 'string').slice(0, 12);
+    return arr.length ? arr : undefined;
+  }
+  if (v && typeof v === 'object') {
+    const out = {};
+    for (const [k, val] of Object.entries(v).slice(0, 12)) {
+      const clean = cleanSpecValue(val);
+      if (clean !== undefined) out[String(k).slice(0, 40)] = clean;
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
+  return undefined;
+};
+export function sanitizeCentralParts(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const p of list.slice(0, 16)) {
+    if (!p || typeof p.id !== 'string' || !CATEGORY_IDS.includes(p.type)) continue;
+    const spec = {};
+    for (const [k, v] of Object.entries(p.spec ?? {}).slice(0, 32)) {
+      const clean = cleanSpecValue(v);
+      if (clean !== undefined) spec[String(k).slice(0, 40)] = clean;
+    }
+    out.push({ id: p.id.slice(0, 120), type: p.type,
+      brand: String(p.brand ?? '').slice(0, 60) || null,
+      model: String(p.model ?? p.id).slice(0, 120),
+      reference: p.reference ? String(p.reference).slice(0, 60) : null,
+      ean: p.ean ? String(p.ean).slice(0, 20) : null,
+      summary: p.summary ? String(p.summary).slice(0, 240) : null,
+      spec, tags: [], experimental: false, central: true });
+  }
+  return out;
+}
+export function registerCentralParts(catalog, list) {
+  const parts = sanitizeCentralParts(list);
+  for (const part of parts) catalog?.register?.(part);
+  return parts;
+}
+
 // Enlace compartible: ?build=<base64url(JSON)> (+ preset/debug se
 // conservan fuera). Sin precios ni datos personales.
 export function encodeBuild(state) {
   const view = normalizeView(state.view);
+  const centralParts = sanitizeCentralParts(state.centralParts);
   const json = JSON.stringify({ v: 1, selection: state.selection,
     prefs: normalizePrefs(state.prefs), template: normalizeTemplate(state.template),
+    ...(centralParts.length ? { centralParts } : {}),
     ...(view ? { view } : {}) });
   const bytes = new TextEncoder().encode(json);
   let binary = '';
@@ -178,9 +230,10 @@ export function decodeBuild(encoded, catalog) {
     const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data?.v !== 1 || !data.selection) return null;
+    const centralParts = registerCentralParts(catalog, data.centralParts);
     return { selection: normalizeSelection(data.selection, catalog),
       prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template),
-      view: normalizeView(data.view) };
+      centralParts, view: normalizeView(data.view) };
   } catch { return null; }
 }
 
@@ -231,7 +284,9 @@ export function saveLocal(storage, state) {
   try {
     storage?.setItem(STUDIO_STORAGE_KEY, JSON.stringify(
       { v: 1, selection: state.selection, prefs: normalizePrefs(state.prefs),
-        template: normalizeTemplate(state.template), savedAt: new Date().toISOString() }));
+        template: normalizeTemplate(state.template),
+        centralParts: sanitizeCentralParts(state.centralParts),
+        savedAt: new Date().toISOString() }));
     return true;
   } catch { return false; }
 }
@@ -239,8 +294,10 @@ export function loadLocal(storage, catalog) {
   try {
     const data = JSON.parse(storage?.getItem(STUDIO_STORAGE_KEY) ?? 'null');
     if (data?.v !== 1 || !data.selection) return null;
+    const centralParts = registerCentralParts(catalog, data.centralParts);
     return { selection: normalizeSelection(data.selection, catalog),
-      prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template) };
+      prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template),
+      centralParts };
   } catch { return null; }
 }
 
@@ -289,14 +346,17 @@ export function saveNamedBuild(storage, name, state, now = new Date()) {
   if (existing.length >= STUDIO_LIBRARY_LIMIT) return null;
   const entry = { id: 'b' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
     name: clean, savedAt: now.toISOString(), template: normalizeTemplate(state.template),
-    selection: state.selection, prefs: normalizePrefs(state.prefs) };
+    selection: state.selection, prefs: normalizePrefs(state.prefs),
+    centralParts: sanitizeCentralParts(state.centralParts) };
   return writeLibrary(storage, [entry, ...existing]) ? entry : null;
 }
 export function loadNamedBuild(storage, id, catalog) {
   const entry = readLibrary(storage).find(b => b.id === id);
   if (!entry) return null;
+  const centralParts = registerCentralParts(catalog, entry.centralParts);
   return { name: entry.name, selection: normalizeSelection(entry.selection, catalog),
-    prefs: normalizePrefs(entry.prefs), template: normalizeTemplate(entry.template) };
+    prefs: normalizePrefs(entry.prefs), template: normalizeTemplate(entry.template),
+    centralParts };
 }
 export function duplicateBuild(storage, id, now = new Date()) {
   const entry = readLibrary(storage).find(b => b.id === id);
@@ -320,15 +380,18 @@ export function exportBuildJson(name, state) {
   return JSON.stringify({ app: 'piezaclave-3d-studio', v: 1,
     name: String(name ?? 'Montaje').slice(0, 60),
     selection: state.selection, prefs: normalizePrefs(state.prefs),
-    template: normalizeTemplate(state.template) }, null, 2);
+    template: normalizeTemplate(state.template),
+    centralParts: sanitizeCentralParts(state.centralParts) }, null, 2);
 }
 export function importBuildJson(text, catalog) {
   try {
     const data = JSON.parse(text);
     if (data?.app !== 'piezaclave-3d-studio' || data?.v !== 1 || !data.selection) return null;
+    const centralParts = registerCentralParts(catalog, data.centralParts);
     return { name: String(data.name ?? 'Montaje importado').slice(0, 60),
       selection: normalizeSelection(data.selection, catalog),
-      prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template) };
+      prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template),
+      centralParts };
   } catch { return null; }
 }
 export function completeness(selection) {

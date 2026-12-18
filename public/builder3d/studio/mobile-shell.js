@@ -284,7 +284,7 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
   }
 
   function toDesktop() {
-    try { if (store0) saveLocal(store0, store.get()); } catch { /* sigue */ }
+    try { if (store0) saveLocal(store0, { ...store.get(), centralParts: catalog.registered() }); } catch { /* sigue */ }
     try { store0?.setItem(MOBILE_SHELL_FLAG_KEY, '0'); } catch { /* sigue */ }
     const url = new URL(location.href); url.searchParams.set('mobile', '0');
     location.assign(url);
@@ -319,7 +319,7 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
         el('div', row.label + ' · A: ' + row.aModel + ' · B: ' + row.bModel, list, 'b3dm-row');
       el('p', 'Biblioteca, plantillas, fotografía y cableado avanzado viven hoy en el escritorio NS023. Tu selección se guarda al cambiar.', list, 'b3dm-note');
       action('Compartir enlace', async () => {
-        const href = shareHref(location.href, { ...store.get(),
+        const href = shareHref(location.href, { ...store.get(), centralParts: catalog.registered(),
           view: { camera: viewer?.getState().camera.view ?? initial?.view?.camera,
             selected: current } });
         history.replaceState(null, '', href);
@@ -333,7 +333,7 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
       });
       action('Abrir escritorio completo', toDesktop);
       action('Exportar montaje JSON', () => {
-        const blob = new Blob([exportBuildJson('Mi PC', store.get())], { type: 'application/json' });
+        const blob = new Blob([exportBuildJson('Mi PC', { ...store.get(), centralParts: catalog.registered() })], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = 'piezaclave-montaje.json'; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -475,7 +475,7 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
   on('redo', () => { store.redo(); commit(); note('Cambio recuperado'); });
   on('save', () => {
     let ok = false;
-    try { ok = !!store0 && saveLocal(store0, store.get()); } catch { ok = false; }
+    try { ok = !!store0 && saveLocal(store0, { ...store.get(), centralParts: catalog.registered() }); } catch { ok = false; }
     note(ok ? 'Guardado en este navegador' : 'No se pudo guardar');
   });
   on('center', () => viewer?.setView('perspective'));
@@ -548,7 +548,7 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
     viewer = createViewer($('.b3dm-mount'), {
       chrome: 'minimal', prefs: store.get().prefs,
       view: initial?.view?.camera,
-      onShareUrl: () => shareHref(location.href, { ...store.get(),
+      onShareUrl: () => shareHref(location.href, { ...store.get(), centralParts: catalog.registered(),
         view: { camera: viewer?.getState().camera.view, selected: current } }),
       onSelect: k => { if (k) select(k, true); },
       onPrefs: p => store.setPrefs(viewerPrefsToStudio(p)),
