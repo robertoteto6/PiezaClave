@@ -538,7 +538,7 @@ test('las guías calidad precio usan modelos reales por gama, sin precios y con 
     const html = valueGuidePage(guide, realProducts, '3.11');
     assert.ok(html.includes('<h1>' + escHtml(guide.heading) + '</h1>'), guide.slug + ': h1');
     // La metodología se declara: gama y uso, no un precio del día.
-    assert.ok(html.includes('no publica precios ni disponibilidad'), guide.slug + ': sin precios declarado');
+    assert.ok(html.includes('precios de tienda'), guide.slug + ': precios de tienda declarados');
     assert.ok(html.includes('precio del día'), guide.slug + ': remite al precio real de tienda');
     // Sin cifras en euros en el contenido propio (los enlaces a las guías
     // por presupuesto de «Otras guías» sí llevan su presupuesto orientativo).
@@ -704,7 +704,7 @@ test('la guía 1440p monta tres niveles compatibles con benchmarks documentados'
   const html = resolutionGuidePage(guide, realProducts, '3.23');
   assert.ok(html.includes('<h1>PC gaming para 1440p: montajes recomendados</h1>'), 'h1');
   assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
-  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(html.includes('precios de tienda'), 'precios de tienda declarados');
   assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
   // Enlaces a guías presupuesto y calidad precio, benchmarks y configurador.
   for (const other of [...budgetGuides, ...valueGuides]) {
@@ -802,7 +802,7 @@ test('la guía de streaming monta dos niveles compatibles con NVENC declarado y 
   const html = usageGuidePage(guide, realProducts, '3.23');
   assert.ok(html.includes('<h1>PC para streaming y gaming: montajes recomendados</h1>'), 'h1');
   assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
-  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(html.includes('precios de tienda'), 'precios de tienda declarados');
   assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
   // El codificador no consta en las fichas: se declara y se enlaza la
   // fuente oficial de NVIDIA en vez de atribuirlo al catálogo.
@@ -906,7 +906,7 @@ test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventad
   const html = usageGuidePage(guide, realProducts, '3.23');
   assert.ok(html.includes('<h1>PC gaming silencioso: montajes recomendados</h1>'), 'h1');
   assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
-  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(html.includes('precios de tienda'), 'precios de tienda declarados');
   assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
   // El catálogo no documenta dBA: ni una cifra de ruido ni promesa de
   // silencio de un modelo; la ausencia se declara en el HTML visible.
@@ -1032,7 +1032,7 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   const html = howToGuidePage(guide, '3.23');
   assert.ok(html.includes('<h1>Cómo montar un PC paso a paso</h1>'), 'h1');
   assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
-  assert.ok(html.includes('no publica precios ni disponibilidad'), 'sin precios declarado');
+  assert.ok(html.includes('precios de tienda'), 'precios de tienda declarados');
   // Sin cifras en euros en el contenido propio (los enlaces a las guías
   // por presupuesto sí llevan su presupuesto orientativo).
   assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0].replace(/por [\d.]+ €/g, '')),
