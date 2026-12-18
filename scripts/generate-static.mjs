@@ -46,7 +46,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-15';
+export const guidesUpdatedOn = '2026-12-18';
 
 // Fecha de la política de privacidad: se muestra en la página y alimenta
 // el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
@@ -975,23 +975,42 @@ export const budgetGuides = [
     slug: 'pc-gaming-600-euros',
     budget: '600 €',
     title: 'PC gaming por 600 €: montaje recomendado | PiezaClave',
-    summary: 'Ryzen 5 5600, RX 7600, 16 GB DDR4 y SSD NVMe de 1 TB',
-    meta: 'Montaje orientativo de PC gaming por unos 600 €: Ryzen 5 5600, RX 7600, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas en PiezaClave.',
+    summary: 'Ryzen 5 5600, RX 7600, 16 GB DDR4, SSD NVMe de 1 TB y torre Thermalright de 148 mm',
+    meta: 'Montaje orientativo de PC gaming por unos 600 €: Ryzen 5 5600, RX 7600, 16 GB DDR4, SSD NVMe de 1 TB y torre de aire compacta.',
     intro: [
       'Con unos 600 € de presupuesto orientativo se monta un PC gaming capaz para jugar a 1080p con ajustes altos en la mayoría de títulos actuales. En este rango manda la tarjeta gráfica: placa, caja y memoria se eligen maduras y económicas para no restarle presupuesto.',
-      'La plataforma AM4 con DDR4 y el refrigeración de serie del procesador dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
+      'La plataforma AM4 con DDR4 y una torre de aire compacta de 148 mm dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto y el total observado por tienda se indica más abajo con su fecha de observación.',
     ],
     parts: [
-      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluido, suficiente para acompañar a la gráfica a 1080p.'],
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluida, suficiente para acompañar a la gráfica a 1080p.'],
       ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
       ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; ampliar a 32 GB es la mejora más barata a futuro.'],
       ['asus-dual-rx7600-o8g', 'Tarjeta gráfica', 'RX 7600 de 8 GB, pensada para 1080p con ajustes altos y FSR.'],
       ['crucial-p3-plus-1tb', 'Almacenamiento', 'SSD NVMe de 1 TB para sistema y biblioteca de juegos.'],
       ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para una gráfica superior más adelante.'],
       ['fractal-pop-air-solid', 'Caja', 'Torre media con buen flujo de aire y espacio para la gráfica.'],
+      ['thermalright-assassin-x-120-refined-se', 'Refrigeración', 'Torre compacta de 148 mm y cuatro tubos térmicos con sockets AM4 y AM5; verifica el kit de tu revisión. Mantiene el procesador fresco sin salirse del presupuesto.'],
+    ],
+    alternatives: {
+      'ryzen-5600': ['amd-ryzen-5-5600x3d', 'Seis núcleos AM4 con caché 3D apilada; comprueba precio, BIOS y disponibilidad antes de cambiar.'],
+      'msi-b550m-pro-vdh-wifi': ['msi-mag-b550m-mortar-wifi', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y refrigeración de VRM reforzada.'],
+      'kingston-fury-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos: más margen para navegador, Discord y juegos a la vez.'],
+      'asus-dual-rx7600-o8g': ['sapphire-pulse-rx7600xt-16g', 'RX 7600 XT con 16 GB de VRAM y 250 mm: más memoria para texturas altas al subir de gama.'],
+      'crucial-p3-plus-1tb': ['western-digital-sn770-1tb', 'SSD NVMe Gen4 de 1 TB con más velocidad que el P3 Plus para sistema y juegos.'],
+      'corsair-rm650e-2025': ['corsair-rm750e-2025', '750 W 80 PLUS Gold modular con conector 12V-2x6 y margen para actualizar la gráfica.'],
+      'fractal-pop-air-solid': ['corsair-4000d-airflow-black', 'Torre ATX con frontal de malla, gráfica hasta 360 mm y refrigeración hasta 170 mm.'],
+      'thermalright-assassin-x-120-refined-se': ['deepcool-ak400-black', 'Torre de 155 mm con ventilador de 120 mm; comprueba la altura disponible en tu caja.'],
+    },
+    benchmarkCampaign: 'cb-rtx5060-2025-06-02',
+    benchmarkResolution: '1080p',
+    benchmarkGpu: 'RX 7600',
+    benchmarks: [
+      ['Call of Duty: Black Ops 6', 'Extremo · teselación completa · DLSS/FSR Calidad'],
+      ['Kingdom Come: Deliverance II', 'Ultra · DLSS/FSR Calidad'],
     ],
     faqs: [
       ['¿Qué se puede jugar con un PC gaming de 600 €?', 'A 1080p, la mayoría de juegos actuales con ajustes altos; en títulos muy exigentes, ajustes medios y reescalado FSR. Es un equipo de entrada pensado para 1080p, no para 1440p.'],
+      ['¿Por qué no siempre hay un total por tienda?', 'Las guías solo muestran observaciones de los feeds autorizados de PCBox, Beep y Neobyte. Si una pieza no tiene oferta publicada en una tienda en la fecha de observación, se indica y no se inventa un importe; consulta su ficha para ver las ofertas vigentes.'],
       ['¿Merece la pena estirarse a la guía de 800 €?', 'Si puedes, sí: la RX 9060 XT de 16 GB de esa guía da un salto grande de rendimiento y de VRAM. Si el presupuesto es cerrado, este montaje deja la fuente y la caja listas para cambiar solo la gráfica.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
@@ -1000,23 +1019,42 @@ export const budgetGuides = [
     slug: 'pc-gaming-800-euros',
     budget: '800 €',
     title: 'PC gaming por 800 €: montaje recomendado | PiezaClave',
-    summary: 'Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 y SSD NVMe de 1 TB',
-    meta: 'Montaje orientativo de PC gaming por unos 800 €: Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas.',
+    summary: 'Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4, SSD NVMe de 1 TB y torre Thermalright de 148 mm',
+    meta: 'Montaje orientativo de PC gaming por unos 800 €: Ryzen 5 5600, RX 9060 XT 16 GB, 16 GB DDR4, SSD NVMe de 1 TB y torre compacta.',
     intro: [
       'Con unos 800 € de presupuesto orientativo se puede montar un PC gaming muy capaz para jugar a 1080p con ajustes altos y a 1440p en muchos títulos. La clave en este rango es dedicar la mayor parte a la tarjeta gráfica y no gastar de más en placa o caja.',
-      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, aprovecha el refrigeración de serie del procesador y monta una gráfica con 16 GB de VRAM, que da margen para texturas altas durante años. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
+      'La propuesta usa la plataforma AM4 con memoria DDR4, madura y económica, monta una gráfica con 16 GB de VRAM y añade una torre de aire compacta de 148 mm. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto y el total observado por tienda se indica más abajo con su fecha de observación.',
     ],
     parts: [
-      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluido, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
+      ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluida, de sobra para jugar a 1080p y 1440p sin limitar a la gráfica.'],
       ['msi-b550m-pro-vdh-wifi', 'Placa base', 'B550 micro-ATX con WiFi para la plataforma AM4.'],
       ['kingston-fury-16-3200', 'Memoria RAM', '16 GB DDR4-3200; si el presupuesto se estira, 32 GB es la primera mejora.'],
       ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT con 16 GB de VRAM, el corazón del montaje.'],
       ['crucial-p3-plus-1tb', 'Almacenamiento', 'SSD NVMe de 1 TB para sistema y biblioteca de juegos.'],
       ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W con margen para esta gráfica y futuras ampliaciones.'],
       ['fractal-pop-air-solid', 'Caja', 'Torre media con buen flujo de aire y espacio para la gráfica.'],
+      ['thermalright-assassin-x-120-refined-se', 'Refrigeración', 'Torre compacta de 148 mm y cuatro tubos térmicos con sockets AM4 y AM5; verifica el kit de tu revisión. Suficiente para el procesador sin encarecer el conjunto.'],
+    ],
+    alternatives: {
+      'ryzen-5600': ['ryzen-5700x3d', 'Ocho núcleos AM4 con caché 3D apilada: el salto gaming sin cambiar de plataforma.'],
+      'msi-b550m-pro-vdh-wifi': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6 y VRM reforzado para un procesador de más consumo.'],
+      'kingston-fury-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos: más margen para navegador, Discord y juegos a la vez.'],
+      'gigabyte-rx9060xt-gaming-oc': ['asus-dual-5060ti-o16g', 'RTX 5060 Ti de 16 GB con DLSS y 180 W: misma VRAM, otra tecnología de reescalado.'],
+      'crucial-p3-plus-1tb': ['western-digital-sn770-1tb', 'SSD NVMe Gen4 de 1 TB con más velocidad que el P3 Plus para sistema y juegos.'],
+      'corsair-rm650e-2025': ['corsair-rm750e-2025', '750 W 80 PLUS Gold modular con conector 12V-2x6 y margen para actualizar la gráfica.'],
+      'fractal-pop-air-solid': ['corsair-4000d-airflow-black', 'Torre ATX con frontal de malla, gráfica hasta 360 mm y refrigeración hasta 170 mm.'],
+      'thermalright-assassin-x-120-refined-se': ['deepcool-ak400-black', 'Torre de 155 mm con ventilador de 120 mm; comprueba la altura disponible en tu caja.'],
+    },
+    benchmarkCampaign: 'cb-parcours-2026',
+    benchmarkResolution: '1440p',
+    benchmarkGpu: 'RX 9060 XT 16 GB',
+    benchmarks: [
+      ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+      ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
     ],
     faqs: [
       ['¿Se puede jugar a 1440p con un PC de 800 €?', 'En muchos títulos sí, con ajustes medios-altos y reescalado FSR cuando haga falta. A 1080p este montaje va sobrado en la mayoría de juegos actuales.'],
+      ['¿Por qué no siempre hay un total por tienda?', 'Las guías solo muestran observaciones de los feeds autorizados de PCBox, Beep y Neobyte. Si una pieza no tiene oferta publicada en una tienda en la fecha de observación, se indica y no se inventa un importe; consulta su ficha para ver las ofertas vigentes.'],
       ['¿Por qué AM4 y DDR4 y no AM5?', 'Porque en este presupuesto cada euro cuenta: AM4 y DDR4 dejan más margen para la tarjeta gráfica, que es lo que más se nota jugando. Si prevés actualizar el procesador en pocos años, valora la guía de 1.000 € con AM5.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
@@ -1029,7 +1067,7 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 1.000 €: Ryzen 5 7600, RTX 5060, 32 GB DDR5-6000 CL30 y SSD NVMe de 1 TB, con fichas verificadas.',
     intro: [
       'En torno a 1.000 € de presupuesto orientativo está el punto dulce del PC gaming: plataforma AM5 actual con DDR5, 32 GB de memoria y una gráfica moderna para 1080p a altas tasas o 1440p con reescalado.',
-      'La plataforma AM5 deja la puerta abierta a procesadores futuros sin cambiar placa ni memoria, y los 32 GB DDR5-6000 CL30 son la referencia gaming actual. Como en el resto de guías, el presupuesto es orientativo: los precios de tienda de cada ficha pueden cambiar.',
+      'La plataforma AM5 deja la puerta abierta a procesadores futuros sin cambiar placa ni memoria, y los 32 GB DDR5-6000 CL30 son la referencia gaming actual. Como en el resto de guías, el presupuesto es orientativo: los precios de tienda de cada ficha pueden cambiar y el total observado por tienda se indica más abajo con su fecha de observación.',
     ],
     parts: [
       ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 en AM5, equilibrio entre juego y longevidad de plataforma.'],
@@ -1039,10 +1077,28 @@ export const budgetGuides = [
       ['western-digital-sn770-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB.'],
       ['corsair-rm650e-2025', 'Fuente de alimentación', '650 W, suficiente para este conjunto con margen.'],
       ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
-      ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire silenciosa para el procesador.'],
+      ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire de 158 mm con ventilador PWM de 120 mm; suficiente para este procesador de 65 W.'],
+    ],
+    alternatives: {
+      'ryzen-7600': ['ryzen-9700x', 'Ocho núcleos Zen 5 en AM5 con TDP de 65 W: más margen para jugar y trabajar.'],
+      'msi-pro-b650m-a-wifi': ['msi-b650-tomahawk-wifi', 'B650 ATX con WiFi 6E, tres ranuras M.2 y cuatro de RAM para ampliar más adelante.'],
+      'corsair-vengeance-32-6000-cl30': ['kingston-fury-32-6000', 'DDR5-6000 CL36 con EXPO y XMP 3.0; suele costar menos que el CL30.'],
+      'asus-5060-dual-oc': ['gigabyte-rx9060xt-gaming-oc', 'RX 9060 XT de 16 GB: más VRAM que la RTX 5060 a cambio de renunciar a DLSS.'],
+      'western-digital-sn770-1tb': ['samsung-990-pro-1tb', 'NVMe Gen4 de 1 TB más rápido para cargas y archivos grandes.'],
+      'corsair-rm650e-2025': ['corsair-rm750e-2025', '750 W 80 PLUS Gold modular con conector 12V-2x6 y margen para actualizar la gráfica.'],
+      'corsair-4000d-airflow-black': ['fractal-pop-air-solid', 'Torre con frontal de malla, espacio para la gráfica y buena ventilación.'],
+      'noctua-nh-u12s-redux': ['thermalright-peerless-assassin-120-se', 'Doble torre de seis tubos y 155 mm; comprueba la holgura con módulos de RAM altos.'],
+    },
+    benchmarkCampaign: 'cb-rtx5060-2025-06-02',
+    benchmarkResolution: '1080p',
+    benchmarkGpu: 'RTX 5060',
+    benchmarks: [
+      ['Call of Duty: Black Ops 6', 'Extremo · teselación completa · DLSS/FSR Calidad'],
+      ['Kingdom Come: Deliverance II', 'Ultra · DLSS/FSR Calidad'],
     ],
     faqs: [
       ['¿RTX 5060 o RX 9060 XT en este presupuesto?', 'La RTX 5060 aporta DLSS y mejor trazado de rayos; la RX 9060 XT de 16 GB ofrece más VRAM. Depende de los juegos y la resolución: compara ambas fichas y los benchmarks documentados antes de decidir.'],
+      ['¿Por qué no siempre hay un total por tienda?', 'Las guías solo muestran observaciones de los feeds autorizados de PCBox, Beep y Neobyte. Si una pieza no tiene oferta publicada en una tienda en la fecha de observación, se indica y no se inventa un importe; consulta su ficha para ver las ofertas vigentes.'],
       ['¿Merece la pena estirarse a 32 GB de RAM?', 'Sí: es el punto dulce actual y evita tirones por falta de memoria con navegador y Discord abiertos mientras juegas.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
@@ -1055,7 +1111,7 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 1.500 €: Ryzen 7 7800X3D, RTX 5070, 32 GB DDR5-6000 CL30 y SSD Gen4 de 2 TB, con fichas verificadas.',
     intro: [
       'Con unos 1.500 € de presupuesto orientativo se monta un PC gaming de gama alta para 1440p con ajustes altos y tasas elevadas, y con capacidad para 4K con reescalado en muchos títulos.',
-      'El procesador X3D con caché 3D apilada es la referencia en gaming y la RTX 5070 aporta DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario.',
+      'El procesador X3D con caché 3D apilada es la referencia en gaming y la RTX 5070 aporta DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario; el total observado por tienda se indica más abajo con su fecha de observación.',
     ],
     parts: [
       ['ryzen-7800x3d', 'Procesador', 'Ocho núcleos con caché 3D apilada, pensado específicamente para jugar.'],
@@ -1064,12 +1120,30 @@ export const budgetGuides = [
       ['asus-5070-dual-oc', 'Tarjeta gráfica', 'RTX 5070 de 12 GB para 1440p alto y 4K con DLSS.'],
       ['samsung-990-pro-2tb', 'Almacenamiento', 'SSD NVMe Gen4 de 2 TB para una biblioteca amplia.'],
       ['corsair-rm750e-2025', 'Fuente de alimentación', '750 W ATX 3.1 con conector 12V-2x6 nativo, potencia recomendada para esta gráfica y el procesador.'],
-      ['nzxt-h5-flow-2024-black', 'Caja', 'Buen flujo de aire y espacio para componentes de gama alta.'],
+      ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla con espacio para la gráfica de 249 mm y refrigeración de hasta 170 mm.'],
       ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
+    ],
+    alternatives: {
+      'ryzen-7800x3d': ['ryzen-9700x', 'Ocho núcleos Zen 5 sin caché 3D, más equilibrado si además trabajas o editas.'],
+      'asrock-b850-steel-legend-wifi': ['msi-b650-tomahawk-wifi', 'B650 ATX con WiFi 6E, tres ranuras M.2 y cuatro de RAM.'],
+      'corsair-vengeance-32-6000-cl30': ['kingston-fury-32-6000', 'DDR5-6000 CL36 con EXPO y XMP 3.0; alternativa si el CL30 sube de precio.'],
+      'asus-5070-dual-oc': ['sapphire-pulse-rx9070', 'RX 9070 de 16 GB: más VRAM y FSR frente a los 12 GB y DLSS de la RTX 5070.'],
+      'samsung-990-pro-2tb': ['western-digital-sn770-1tb', '1 TB NVMe Gen4 si no necesitas 2 TB en la biblioteca.'],
+      'corsair-rm750e-2025': ['corsair-rm850e-2025', '850 W Gold modular con conector 12V-2x6 y margen para una gráfica superior.'],
+      'corsair-4000d-airflow-black': ['fractal-pop-air-solid', 'Torre de malla con espacio para gráficas de hasta 405 mm.'],
+      'noctua-nh-u12a': ['noctua-nh-d15s-chromax-black', 'Doble torre asimétrica de 160 mm con holgura de RAM de 66 mm; comprueba que cabe en tu caja.'],
+    },
+    benchmarkCampaign: 'cb-parcours-2026',
+    benchmarkResolution: '1440p',
+    benchmarkGpu: 'RTX 5070',
+    benchmarks: [
+      ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+      ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y puede con 4K usando DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
       ['¿RTX 5070 o RX 9070 XT?', 'La RTX 5070 destaca en DLSS y trazado de rayos; la RX 9070 XT ofrece 16 GB de VRAM y un rendimiento rasterizado muy alto. Revisa los benchmarks documentados por juego antes de elegir.'],
+      ['¿Por qué no siempre hay un total por tienda?', 'Las guías solo muestran observaciones de los feeds autorizados de PCBox, Beep y Neobyte. Si una pieza no tiene oferta publicada en una tienda en la fecha de observación, se indica y no se inventa un importe; consulta su ficha para ver las ofertas vigentes.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia, que va aparte.'],
     ],
   },
@@ -1081,7 +1155,7 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 2.000 €: Ryzen 7 9800X3D, RTX 5070 Ti, 32 GB DDR5-6000 CL30 y SSD de 2 TB, con fichas verificadas.',
     intro: [
       'Con unos 2.000 € de presupuesto orientativo se monta un PC gaming de gama alta para 1440p con tasas muy elevadas y para 4K con ajustes altos y reescalado. Es el rango donde procesador y gráfica dejan de ser un compromiso.',
-      'El Ryzen 7 9800X3D es la referencia en gaming por su caché 3D apilada y la RTX 5070 Ti aporta 16 GB de VRAM y DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario.',
+      'El Ryzen 7 9800X3D es la referencia en gaming por su caché 3D apilada y la RTX 5070 Ti aporta 16 GB de VRAM y DLSS de última generación. El presupuesto sigue siendo orientativo: los precios reales los marca cada tienda y cambian a diario; el total observado por tienda se indica más abajo con su fecha de observación.',
     ],
     parts: [
       ['ryzen-9800x3d', 'Procesador', 'Ocho núcleos Zen 5 con caché 3D apilada, el procesador gaming de referencia.'],
@@ -1093,9 +1167,27 @@ export const budgetGuides = [
       ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla, buen flujo de aire y montaje cómodo.'],
       ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
     ],
+    alternatives: {
+      'ryzen-9800x3d': ['ryzen-7800x3d', 'Ocho núcleos Zen 4 X3D más económicos para jugar, sin cambiar de placa ni memoria.'],
+      'asrock-b850-steel-legend-wifi': ['msi-b650-tomahawk-wifi', 'B650 ATX con WiFi 6E, tres ranuras M.2 y cuatro de RAM.'],
+      'corsair-vengeance-32-6000-cl30': ['kingston-fury-32-6000', 'DDR5-6000 CL36 con EXPO y XMP 3.0; alternativa si el CL30 sube de precio.'],
+      'gigabyte-5070ti-gaming-oc': ['sapphire-pulse-rx9070xt', 'RX 9070 XT de 16 GB: rasterizado alto y FSR frente a DLSS y trazado de rayos.'],
+      'samsung-990-pro-2tb': ['samsung-990-pro-1tb', '1 TB NVMe Gen4 si 2 TB no son necesarios.'],
+      'corsair-rm850e-2025': ['seasonic-focus-gx-atx31-850', '850 W Gold modular con conector de 16 pines y tres cables PCIe independientes.'],
+      'corsair-4000d-airflow-black': ['fractal-pop-air-solid', 'Torre de malla con espacio para gráficas de hasta 405 mm.'],
+      'noctua-nh-u12a': ['thermalright-peerless-assassin-120-se', 'Doble torre de seis tubos y 155 mm; comprueba la holgura con módulos de RAM altos.'],
+    },
+    benchmarkCampaign: 'cb-parcours-2026',
+    benchmarkResolution: '1440p',
+    benchmarkGpu: 'RTX 5070 Ti',
+    benchmarks: [
+      ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
+      ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+    ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas muy elevadas, y para 4K con ajustes altos usando DLSS en muchos juegos. A 1080p va sobrado salvo en esports a tasas extremas.'],
       ['¿RTX 5070 Ti o RX 9070 XT?', 'La RTX 5070 Ti destaca en DLSS y trazado de rayos con 16 GB de VRAM; la RX 9070 XT ofrece un rendimiento rasterizado muy alto. Revisa los benchmarks documentados por juego antes de elegir.'],
+      ['¿Por qué no siempre hay un total por tienda?', 'Las guías solo muestran observaciones de los feeds autorizados de PCBox, Beep y Neobyte. Si una pieza no tiene oferta publicada en una tienda en la fecha de observación, se indica y no se inventa un importe; consulta su ficha para ver las ofertas vigentes.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia o 4K, que va aparte.'],
     ],
   },
@@ -1486,6 +1578,145 @@ export function guideSelection(guide, parts = realProducts) {
   return selection;
 }
 
+// Tiendas con programa de precios aprobado en docs/PERMISOS.md. Las guías
+// solo muestran observaciones de estos feeds; Amazon no publica precios.
+const authorisedPriceStores = [
+  ['pcbox', 'PCBox'],
+  ['beep', 'Beep'],
+  ['neobyte', 'Neobyte'],
+  ['mediamarkt', 'MediaMarkt'],
+];
+const primaryPriceStores = authorisedPriceStores.slice(0, 3);
+const priceObservedFormat = new Intl.DateTimeFormat('es-ES', {
+  day: '2-digit', month: '2-digit', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
+});
+const priceObservedText = (at) => priceObservedFormat.format(at);
+
+function activeOffersForPart(part, prices, now) {
+  const {ranked, unranked} = pricesFor(part, prices, now);
+  const byStore = new Map();
+  for (const offer of [...ranked, ...unranked]) {
+    if (!authorisedPriceStores.some(([id]) => id === offer.merchantId)) continue;
+    if (!byStore.has(offer.merchantId)) byStore.set(offer.merchantId, offer);
+  }
+  return byStore;
+}
+
+function guidePriceSection(parts, {
+  prices = publishedPrices,
+  now = Date.now(),
+  heading = 'Precio total del montaje por tienda (con envío)',
+} = {}) {
+  const offersByPart = new Map(parts.map((part) => [part.id, activeOffersForPart(part, prices, now)]));
+  const presentStores = new Set();
+  for (const offers of offersByPart.values()) for (const id of offers.keys()) presentStores.add(id);
+  const stores = authorisedPriceStores.filter(([id]) =>
+    primaryPriceStores.some(([primary]) => primary === id) || presentStores.has(id));
+  const partLink = (part) => `<a href="${partPath(part)}">${esc(partName(part))}</a>`;
+  const storeRows = stores.map(([id, name]) => {
+    const complete = [], pending = [], missing = [], dates = [];
+    for (const part of parts) {
+      const offer = offersByPart.get(part.id).get(id);
+      if (!offer) {
+        missing.push(part);
+        continue;
+      }
+      dates.push(offer.at);
+      if (offer.total === null || offer.shippingCents === null) pending.push({part, offer});
+      else complete.push({part, offer});
+    }
+    const total = complete.reduce((sum, {offer}) => sum + offer.total, 0);
+    const observed = dates.length ? Math.max(...dates) : null;
+    return {
+      id, name, complete, pending, missing, total, observed,
+      full: complete.length === parts.length,
+      hasAny: complete.length + pending.length > 0,
+    };
+  });
+  const storeItems = storeRows.map((row) => {
+    let line;
+    if (row.full) {
+      line = `<strong>${esc(row.name)}:</strong> ${esc(staticEur.format(row.total / 100))} con envío (${row.complete.length} de ${parts.length} piezas). Fecha de observación: ${priceObservedText(row.observed)}.`;
+    } else if (!row.hasAny) {
+      line = `<strong>${esc(row.name)}:</strong> Sin ofertas publicadas para este montaje en los precios consultados.`;
+    } else {
+      const missingText = row.missing.length ? ` Sin oferta: ${row.missing.map(partLink).join(', ')}.` : '';
+      const pendingText = row.pending.length ? ` Sin envío confirmado: ${row.pending.map(({part}) => partLink(part)).join(', ')}.` : '';
+      const partial = row.complete.length
+        ? ` Suma parcial con envío confirmado: ${esc(staticEur.format(row.total / 100))} (${row.complete.length} de ${parts.length} piezas).`
+        : '';
+      line = `<strong>${esc(row.name)}:</strong> Total no disponible: faltan ${row.missing.length + row.pending.length} de ${parts.length} piezas con precio y envío confirmados.${missingText}${pendingText}${partial} Fecha de observación: ${priceObservedText(row.observed)}.`;
+    }
+    return `          <li${row.observed !== null ? ` data-observed-at="${new Date(row.observed).toISOString()}"` : ''}>${line}</li>`;
+  }).join('\n');
+  const primaryIds = primaryPriceStores.map(([id]) => id);
+  const noPrice = parts.filter((part) => primaryIds.every((id) => !offersByPart.get(part.id).has(id)));
+  const pendingOnly = parts.filter((part) => {
+    const offers = primaryIds.map((id) => offersByPart.get(part.id).get(id)).filter(Boolean);
+    return offers.length > 0 && offers.every((offer) => offer.total === null || offer.shippingCents === null);
+  });
+  const missingHtml = noPrice.length
+    ? `        <p><strong>Piezas sin precio verificado en PCBox, Beep ni Neobyte:</strong> ${noPrice.map(partLink).join(', ')}. No se suma un importe para ellas: el total completo no está disponible.</p>`
+    : '        <p>Todas las piezas tienen al menos un precio verificado en PCBox, Beep o Neobyte.</p>';
+  const pendingHtml = pendingOnly.length
+    ? `\n        <p><strong>Con precio pero sin envío confirmado en PCBox, Beep ni Neobyte:</strong> ${pendingOnly.map(partLink).join(', ')}.</p>`
+    : '';
+  const detailItems = parts.map((part) => {
+    const offers = [...offersByPart.get(part.id).entries()].sort((a, b) =>
+      authorisedPriceStores.findIndex(([id]) => id === a[0]) - authorisedPriceStores.findIndex(([id]) => id === b[0]));
+    const detail = offers.length ? offers.map(([, offer]) => {
+      const base = `${esc(offer.merchant)}: ${esc(staticEur.format(offer.priceCents / 100))}`;
+      const shipping = offer.shippingCents === null
+        ? ' + envío por confirmar'
+        : ` + ${esc(staticEur.format(offer.shippingCents / 100))} de envío = ${esc(staticEur.format(offer.total / 100))}`;
+      return `${base}${shipping} (fecha de observación: ${priceObservedText(offer.at)})`;
+    }).join('; ') : 'sin precio verificado en las tiendas autorizadas';
+    return `            <li>${partLink(part)}: ${detail}.</li>`;
+  }).join('\n');
+  return `        <div class="part-prices">
+          <h2>${esc(heading)}</h2>
+          <p class="part-prices-note">Totales con envío calculados sumando precio y envío de cada pieza en la misma tienda, para España peninsular, producto nuevo e IVA incluido. Son observaciones puntuales de los feeds autorizados de PCBox, Beep y Neobyte; el precio y el envío válidos son los de la tienda al comprar. Consulta las ofertas vigentes y enlaces de afiliado en la ficha de cada pieza.</p>
+          <ul>
+${storeItems}
+          </ul>
+${missingHtml}${pendingHtml}
+          <details>
+            <summary>Detalle por pieza, tienda y fecha de observación</summary>
+            <ul>
+${detailItems}
+            </ul>
+          </details>
+        </div>\n`;
+}
+
+function guideCategoryLinks(parts) {
+  const types = new Set(parts.map((part) => part.type));
+  const links = categoryPages
+    .filter(([type]) => types.has(type))
+    .map(([type, plural]) => `<a href="${categoryPath(type)}">${esc(plural.toLowerCase())}</a>`);
+  if (!links.length) return '';
+  const cpuBenchmarks = types.has('cpu')
+    ? ' Para comparar procesadores, revisa los <a href="/?benchmarks=cpu#gaming">benchmarks de CPU</a>.'
+    : '';
+  return `        <p>Explora las fichas de cada categoría: ${links.join(', ')}. Abre el <a href="/#catalogo-real">catálogo real</a> para comparar más modelos, consulta los <a href="/#gaming">benchmarks de gaming</a>${cpuBenchmarks} y prueba el montaje en el <a href="/#real-builder">configurador</a>.</p>\n`;
+}
+
+function guideBenchmarkSection(build, examples) {
+  if (!examples?.length) return '';
+  const benchmarks = examples.map((example) => resolutionBenchmark(build, example));
+  const campaign = benchmarks[0].campaign;
+  const resolution = build.benchmarkResolution ?? '1440p';
+  const dateText = campaign.date ? ` (${esc(campaign.date)})` : '';
+  const figures = benchmarks.map((bench) =>
+    `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`
+  ).join('; ');
+  return `        <h2>Rendimiento documentado en benchmarks</h2>
+        <p>Las cifras salen de los <a href="/#gaming">benchmarks de gaming documentados</a> de PiezaClave, en concreto de la campaña <a href="${esc(campaign.url)}" rel="noopener noreferrer">«${esc(campaign.title)}»</a>${dateText}, a ${esc(resolution)} y sin generación de fotogramas, con reescalado en modo Calidad cuando el perfil lo indica. El equipo de esa campaña monta un ${esc(campaign.cpu)} y ${esc(campaign.ram)}, y publica FPS medios y ${esc(campaign.lowLabel.toLowerCase())}: son cifras de la gráfica en ese equipo, útiles para comparar, no una promesa de este montaje exacto, cuyo procesador y memoria son otros.</p>
+        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(resolution)} en la campaña «${esc(campaign.title)}»: ${figures}.</p>
+`;
+}
+
 function guideFaqLd(guide) {
   return {
     '@context': 'https://schema.org',
@@ -1498,15 +1729,23 @@ function guideFaqLd(guide) {
   };
 }
 
-export function guidePage(guide, parts, version) {
+export function guidePage(guide, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
   const byId = new Map(parts.map((part) => [part.id, part]));
+  const duplicated = duplicatedTitleIds(parts);
+  const alternatives = guide.alternatives ?? {};
   const items = guide.parts.map(([id, role, why]) => {
     const part = byId.get(id);
     if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
-    return {part, role, why};
+    let alternative = null;
+    if (alternatives[id]) {
+      const altPart = byId.get(alternatives[id][0]);
+      if (!altPart) throw Error('Guía ' + guide.slug + ' con alternativa fuera del catálogo: ' + alternatives[id][0]);
+      if (altPart.browseOnly) throw Error('Guía ' + guide.slug + ' con alternativa no seleccionable: ' + altPart.id);
+      alternative = {part: altPart, why: alternatives[id][1]};
+    }
+    return {part, role, why, alternative};
   });
   const path = guidePath(guide);
-  const duplicated = duplicatedTitleIds(parts);
   const description = metaDescription(guide.meta);
   const buildUrl = catalogBuildUrl(guideSelection(guide, parts), site + '/');
   const buildHref = buildUrl ? buildUrl.slice(site.length) : '/#real-builder';
@@ -1521,6 +1760,8 @@ export function guidePage(guide, parts, version) {
       inLanguage: 'es-ES',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      isPartOf: {'@id': websiteId},
+      articleSection: 'Guías de montaje por presupuesto',
       dateModified: guidesUpdatedOn,
       author: org,
       publisher: org,
@@ -1546,18 +1787,19 @@ export function guidePage(guide, parts, version) {
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], ['PC gaming por ' + guide.budget]])}
       <p class="static-kicker">Guía de montaje</p>
       <h1>PC gaming por ${esc(guide.budget)}: montaje recomendado</h1>
+      <p class="static-summary">${esc(guide.summary)}</p>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
-        <h2>Componentes recomendados</h2>
+        <h2>Componentes recomendados y alternativas</h2>
         <ul>
-${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}</li>`).join('\n')}
+${items.map(({part, role, why, alternative}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}${alternative ? ` <strong>Alternativa:</strong> <a href="${partPath(alternative.part)}">${esc(partDisplayName(alternative.part, duplicated.has(alternative.part.id)))}</a>. ${esc(alternative.why)}` : ''}</li>`).join('\n')}
         </ul>
-        <div class="static-actions">
+${guideCategoryLinks(items.map(({part}) => part))}${guideBenchmarkSection(guide, guide.benchmarks)}        <div class="static-actions">
           <a class="button muted" href="${esc(buildHref)}">Abrir este montaje en el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
         </div>
         <p>El presupuesto de ${esc(guide.budget)} es orientativo y se refiere solo a la torre: los precios de tienda de cada ficha pueden cambiar, y cada tienda marca los suyos. Antes de comprar, abre el equipo en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
-      </section>
+${guidePriceSection(items.map(({part}) => part), {prices, now})}      </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
 ${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
@@ -1623,6 +1865,16 @@ export const resolutionGuides = [
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y espacio de sobra para la gráfica.'],
           ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
         ],
+        alternatives: {
+          'ryzen-7600': ['ryzen-9700x', 'Ocho núcleos Zen 5 en AM5 para juegos y multitarea, con TDP de 65 W.'],
+          'msi-pro-b650m-a-wifi': ['asrock-b650m-pro-rs', 'B650 micro-ATX sin WiFi integrado y con tres ranuras M.2; compensa si el equipo va por cable.'],
+          'corsair-vengeance-32-6000-cl30': ['kingston-fury-32-6000', 'DDR5-6000 CL36 con EXPO y XMP 3.0; alternativa si el CL30 sube de precio.'],
+          'gigabyte-rx9060xt-gaming-oc': ['asus-dual-5060ti-o16g', 'RTX 5060 Ti de 16 GB con DLSS y 180 W: misma VRAM y otra tecnología de reescalado.'],
+          'western-digital-sn770-1tb': ['samsung-990-pro-1tb', 'NVMe Gen4 de 1 TB más rápido para cargas y archivos grandes.'],
+          'corsair-rm650e-2025': ['corsair-rm750e-2025', '750 W 80 PLUS Gold modular con conector 12V-2x6 y más margen.'],
+          'corsair-4000d-airflow-black': ['fractal-pop-air-solid', 'Torre de malla con espacio para gráficas de hasta 405 mm.'],
+          'noctua-nh-u12s-redux': ['noctua-nh-u9s-chromax-black', 'Torre compacta de 125 mm y ventilador de 92 mm; útil si tu caja tiene poco alto.'],
+        },
       },
       {
         name: 'Equilibrado para 1440p de alta frecuencia',
@@ -1643,6 +1895,16 @@ export const resolutionGuides = [
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla y montaje cómodo.'],
           ['noctua-nh-u12s-redux', 'Refrigeración', 'Torre de aire de 158 mm con ventilador PWM de 120 mm, de sobra para un procesador de 65 W.'],
         ],
+        alternatives: {
+          'ryzen-7600': ['ryzen-9700x', 'Ocho núcleos Zen 5 en AM5 para juegos y multitarea, con TDP de 65 W.'],
+          'msi-pro-b650m-a-wifi': ['asrock-b650m-pro-rs', 'B650 micro-ATX sin WiFi integrado y con tres ranuras M.2; compensa si el equipo va por cable.'],
+          'corsair-vengeance-32-6000-cl30': ['kingston-fury-32-6000', 'DDR5-6000 CL36 con EXPO y XMP 3.0; alternativa si el CL30 sube de precio.'],
+          'asus-5070-dual-oc': ['sapphire-pulse-rx9070', 'Alternativa con 16 GB: la Sapphire PULSE Radeon RX 9070 16G cambia DLSS por más VRAM y FSR; en la misma campaña citada abajo rinde parecido en rasterizado. Compara ambas fichas y los benchmarks de tus títulos antes de decidir.'],
+          'western-digital-sn770-1tb': ['samsung-990-pro-1tb', 'NVMe Gen4 de 1 TB más rápido para cargas y archivos grandes.'],
+          'corsair-rm750e-2025': ['corsair-rm850e-2025', '850 W Gold modular con conector 12V-2x6 y más margen para actualizar.'],
+          'corsair-4000d-airflow-black': ['fractal-pop-air-solid', 'Torre de malla con espacio para gráficas de hasta 405 mm.'],
+          'noctua-nh-u12s-redux': ['noctua-nh-u12a', 'Torre de alto rendimiento con dos ventiladores de 120 mm y 158 mm; más margen térmico.'],
+        },
       },
       {
         name: 'Alto: 1440p a tasas elevadas y margen para 4K',
@@ -1662,6 +1924,16 @@ export const resolutionGuides = [
           ['corsair-4000d-airflow-black', 'Caja', 'Frontal de malla con espacio para una gráfica larga sin radiador frontal.'],
           ['noctua-nh-u12a', 'Refrigeración', 'Torre de aire de alto rendimiento con dos ventiladores de 120 mm y sin interferir con la memoria RAM.'],
         ],
+        alternatives: {
+          'ryzen-7800x3d': ['ryzen-9700x', 'Ocho núcleos Zen 5 sin caché 3D, más equilibrado si además trabajas o editas.'],
+          'asrock-b850-steel-legend-wifi': ['msi-b650-tomahawk-wifi', 'B650 ATX con WiFi 6E, tres ranuras M.2 y cuatro de RAM.'],
+          'corsair-vengeance-32-6000-cl30': ['kingston-fury-32-6000', 'DDR5-6000 CL36 con EXPO y XMP 3.0; alternativa si el CL30 sube de precio.'],
+          'sapphire-pulse-rx9070xt': ['msi-5070ti-ventus-oc', 'RTX 5070 Ti de 16 GB con DLSS y 300 W; comprueba precio, fuente y conectores de 16 pines.'],
+          'samsung-990-pro-2tb': ['samsung-990-pro-1tb', '1 TB NVMe Gen4 si 2 TB no son necesarios.'],
+          'corsair-rm750e-2025': ['corsair-rm850e-2025', '850 W Gold modular con conector 12V-2x6 y más margen para actualizar.'],
+          'corsair-4000d-airflow-black': ['fractal-pop-air-solid', 'Torre de malla con espacio para gráficas de hasta 405 mm.'],
+          'noctua-nh-u12a': ['noctua-nh-u12s-redux', 'Torre de 158 mm con ventilador PWM de 120 mm; opción más contenida que la NH-U12A.'],
+        },
       },
     ],
     faqs: [
@@ -1861,14 +2133,23 @@ export function resolutionBenchmark(build, [gameName, settings]) {
 
 const fpsEs = (value) => value.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
-function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchmarkIntro, extraNote = '', closingSubject = 'tu monitor', closingGuides = ['gpu', 'cpu']}) {
+function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchmarkIntro, extraNote = '', closingSubject = 'tu monitor', closingGuides = ['gpu', 'cpu'], articleSection = 'Guías de montaje', includePrices = false, prices = publishedPrices, now = Date.now()}) {
   const byId = new Map(parts.map((part) => [part.id, part]));
   const duplicated = duplicatedTitleIds(parts);
   const builds = guide.builds.map((build) => {
+    const buildAlternatives = build.alternatives ?? {};
     const items = build.parts.map(([id, role, why]) => {
       const part = byId.get(id);
       if (!part) throw Error('Guía ' + guide.slug + ' con pieza fuera del catálogo: ' + id);
-      return {part, role, why};
+      const altSpec = buildAlternatives[id] ?? (build.alternative?.[0] === id ? build.alternative : null);
+      let alternative = null;
+      if (altSpec) {
+        const altPart = byId.get(altSpec[0]);
+        if (!altPart) throw Error('Guía ' + guide.slug + ' con alternativa fuera del catálogo: ' + altSpec[0]);
+        if (altPart.browseOnly) throw Error('Guía ' + guide.slug + ' con alternativa no seleccionable: ' + altPart.id);
+        alternative = {part: altPart, text: altSpec[1]};
+      }
+      return {part, role, why, alternative};
     });
     const alternative = build.alternative
       ? {part: byId.get(build.alternative[0]), text: build.alternative[1]}
@@ -1882,6 +2163,11 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
       ...build,
       items,
       alternative,
+      priceHtml: includePrices
+        ? guidePriceSection(items.map(({part}) => part), {
+          prices, now, heading: `Precio total del montaje por tienda (con envío): ${build.name}`,
+        })
+        : '',
       buildHref: buildUrl ? buildUrl.slice(site.length) : '/#real-builder',
       buildUrl: buildUrl ?? site + '/#real-builder',
       benchmarks: build.benchmarks.map((example) => resolutionBenchmark(build, example)),
@@ -1906,6 +2192,8 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
       inLanguage: 'es-ES',
       url: site + path,
       mainEntityOfPage: {'@type': 'WebPage', '@id': site + path},
+      isPartOf: {'@id': websiteId},
+      articleSection,
       dateModified: guidesUpdatedOn,
       author: org,
       publisher: org,
@@ -1930,6 +2218,7 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">${esc(kicker)}</p>
       <h1>${esc(h1Text)}</h1>
+      <p class="static-summary">${esc(guide.summary)}</p>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>${esc(criteriaHeading)}</h2>
@@ -1941,14 +2230,14 @@ ${benchmarkIntro(builds)}${extraNote}
 ${builds.map((build) => `        <h2>${esc(build.name)}</h2>
         <p>${esc(build.why)}</p>
         <ul>
-${build.items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}</li>`).join('\n')}
+${build.items.map(({part, role, why, alternative}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}${alternative ? ` <strong>Alternativa:</strong> <a href="${partPath(alternative.part)}">${esc(partDisplayName(alternative.part, duplicated.has(alternative.part.id)))}</a>. ${esc(alternative.text)}` : ''}</li>`).join('\n')}
         </ul>
-${build.alternative ? `        <p><a href="${partPath(build.alternative.part)}">${esc(partDisplayName(build.alternative.part, duplicated.has(build.alternative.part.id)))}</a>. ${esc(build.alternative.text)}</p>\n` : ''}        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(build.benchmarkResolution ?? '1440p')} en la campaña «${esc(build.benchmarks[0].campaign.title)}»: ${build.benchmarks.map((bench) => `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`).join('; ')}.</p>
-        <div class="static-actions">
+        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(build.benchmarkResolution ?? '1440p')} en la campaña «${esc(build.benchmarks[0].campaign.title)}»: ${build.benchmarks.map((bench) => `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`).join('; ')}.</p>
+${build.priceHtml}        <div class="static-actions">
           <a class="button muted" href="${esc(build.buildHref)}" aria-label="Abrir este montaje en el configurador: ${esc(build.name)}">Abrir este montaje en el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
         </div>`).join('\n')}
-        <p>Antes de comprar, abre el nivel que encaje con ${esc(closingSubject)} en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, y compara modelos vecinos en las guías ${closingLinks}. Recuerda: los precios de tienda de cada ficha pueden cambiar; cada tienda marca los suyos y cambian a diario.</p>
+${guideCategoryLinks(builds.flatMap((build) => build.items.map(({part}) => part)))}        <p>Antes de comprar, abre el nivel que encaje con ${esc(closingSubject)} en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, y compara modelos vecinos en las guías ${closingLinks}. Recuerda: los precios de tienda de cada ficha pueden cambiar; cada tienda marca los suyos y cambian a diario.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -2143,9 +2432,13 @@ ${valueGuides.map((other) => `          <li><a href="${guidePath(other)}">${esc(
 ` + foot(version);
 }
 
-export function resolutionGuidePage(guide, parts, version) {
+export function resolutionGuidePage(guide, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
   return buildGuidePage(guide, parts, version, {
     kicker: 'Guía por resolución',
+    articleSection: 'Guías por resolución',
+    includePrices: true,
+    prices,
+    now,
     criteriaHeading: 'Qué mirar antes de montar para 1440p',
     benchmarkIntro: (builds) => {
       const campaign = builds[0].benchmarks[0].campaign;
@@ -2154,9 +2447,12 @@ export function resolutionGuidePage(guide, parts, version) {
   });
 }
 
-export function usageGuidePage(guide, parts, version) {
+export function usageGuidePage(guide, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
   return buildGuidePage(guide, parts, version, {
     kicker: 'Guía por uso',
+    articleSection: 'Guías por uso',
+    prices,
+    now,
     criteriaHeading: guide.criteriaHeading,
     benchmarkIntro: (builds) => builds.map((build) => {
       const campaign = build.benchmarks[0].campaign;
@@ -2741,7 +3037,7 @@ export function relatedByPartId(products, count = 8) {
   return related;
 }
 
-export async function generateStatic({outDir, products = realProducts, today, version}) {
+export async function generateStatic({outDir, products = realProducts, today, version, prices = publishedPrices, now = Date.now()}) {
   // Sin esta guarda, un id duplicado sobrescribiría una ficha y una
   // categoría desconocida quedaría en el sitemap sin página generada.
   const seenIds = new Set();
@@ -2780,7 +3076,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   for (const guide of budgetGuides) {
     const guideDir = new URL(guide.slug + '/', guidesDir);
     await mkdir(guideDir, {recursive: true});
-    await writeFile(new URL('index.html', guideDir), guidePage(guide, products, version));
+    await writeFile(new URL('index.html', guideDir), guidePage(guide, products, version, {prices, now}));
     pages++;
   }
   for (const guide of valueGuides) {
@@ -2792,13 +3088,13 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   for (const guide of resolutionGuides) {
     const guideDir = new URL(guide.slug + '/', guidesDir);
     await mkdir(guideDir, {recursive: true});
-    await writeFile(new URL('index.html', guideDir), resolutionGuidePage(guide, products, version));
+    await writeFile(new URL('index.html', guideDir), resolutionGuidePage(guide, products, version, {prices, now}));
     pages++;
   }
   for (const guide of usageGuides) {
     const guideDir = new URL(guide.slug + '/', guidesDir);
     await mkdir(guideDir, {recursive: true});
-    await writeFile(new URL('index.html', guideDir), usageGuidePage(guide, products, version));
+    await writeFile(new URL('index.html', guideDir), usageGuidePage(guide, products, version, {prices, now}));
     pages++;
   }
   for (const guide of howToGuides) {
