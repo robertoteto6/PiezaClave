@@ -760,11 +760,21 @@ test('neobyte: el filtro extremo usa extraLists validadas y fotoCandidatas trae 
     expiresAt:'2026-12-16T17:00:00.000Z',affiliate:false,priceSource:'feed',
     url:'https://tienda-ejemplo.es/producto/a400'}]];
   const env={PROPELBON_NEOBYTE:'1',PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed',PROPELBON_FEED_PHOTOS:'1'};
-  const fetchFor=price=>async url=>url.includes('api.example')
-    ?{ok:true,status:200,text:async()=>csv(price)}
-    :{ok:true,status:200,text:async()=>JSON.stringify(url.includes('fid=50247')
+  // La exportación real sirve gzip y da HTTP 406 si Accept pide text/csv:
+  // el mock exige Accept */* y devuelve el CSV comprimido sin
+  // Content-Encoding, como el fichero .csv.gz del panel.
+  const {gzipSync}=await import('node:zlib');
+  const fetchFor=price=>async (url,opts)=>{
+    if(url.includes('api.example')){
+      assert.equal(opts.headers.Accept,'*/*');
+      const gz=gzipSync(csv(price));
+      return {ok:true,status:200,headers:new Headers({'content-type':'application/gzip'}),
+        arrayBuffer:async()=>gz.buffer.slice(gz.byteOffset,gz.byteOffset+gz.byteLength)};
+    }
+    return {ok:true,status:200,text:async()=>JSON.stringify(url.includes('fid=50247')
       ?{productHeader:{totalHits:1},products:make('pcbox').products}
       :{productHeader:{totalHits:1},products:make('beep').products})};
+  };
   // 300 € frente a la única referencia extra de 100 €: >2,5×, fuera y con ID en el log.
   const extreme=await syncTradeDoublerFeeds({token:'c'.repeat(40),publisherId,asOf,extraLists:extra,
     mediamarktEnabled:false,env,fetchImpl:fetchFor('300.00')});
@@ -779,4 +789,42 @@ test('neobyte: el filtro extremo usa extraLists validadas y fotoCandidatas trae 
   assert.equal(neoPhotos.length,2);
   assert.deepEqual(neoPhotos.map(x=>x.principal),[true,false]);
   assert.match(neoPhotos[1].imageUrl,/8933-thickbox_default/);
+});
+
+test('propelbon: Accept */* y cuerpo gzip o en claro según magic bytes',async()=>{
+  const {fetchPropelbonOffers}=await import('../scripts/tradedoubler-sync.mjs');
+  const {gzipSync}=await import('node:zlib');
+  const kingston=realProducts.find(p=>p.id==='kingston-a400-240gb');
+  const csv=[
+    'id,title,product_type,price,sale_price,availability,condition,brand,gtin,mpn,shipping_country,shipping_price,link,image_link,additional_image_link',
+    ['SS01KG30','Kingston A400 240GB','SSD','90.00 EUR','','in_stock','new','Kingston','0740617261219','SA400S37/240G','ES','5.90 EUR',
+      'https://neobyte.boost.propelbon.com/ts/95060/tsc?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=SS01KG30&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2Fkingston-a400-1708.html',
+      'https://neobyte.boost.propelbon.com/ts/95060/tsv?tst=!!TIME_STAMP!!&amc=con.propelbon.1.569156.2&pid=SS01KG30&rmd=3&trg=https%3A%2F%2Fwww.neobyte.es%2F8932-thickbox_default%2Fkingston.jpg',''].join(',')
+  ].join('\n');
+  const env={PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed'};
+  const bodyOf=buf=>async()=>buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);
+  const variants=[
+    // gzip crudo sin Content-Encoding (fichero .csv.gz de la exportación).
+    {headers:{'content-type':'application/gzip'},buf:gzipSync(csv)},
+    // gzip crudo declarado en Content-Encoding.
+    {headers:{'content-type':'text/csv','content-encoding':'gzip'},buf:gzipSync(csv)},
+    // fetch ya descomprimió por Content-Encoding: cuerpo en claro.
+    {headers:{'content-type':'text/csv','content-encoding':'gzip'},buf:Buffer.from(csv)},
+    // CSV en claro sin comprimir.
+    {headers:{'content-type':'text/csv'},buf:Buffer.from(csv)}
+  ];
+  for(const {headers,buf} of variants){
+    const fetchImpl=async(url,opts)=>{
+      assert.equal(opts.headers.Accept,'*/*');
+      return {ok:true,status:200,headers:new Headers(headers),arrayBuffer:bodyOf(buf)};
+    };
+    const {offers}=await fetchPropelbonOffers('neobyte',{env,asOf,fetchImpl});
+    assert.equal(offers.length,1);
+    assert.equal(offers[0].productId,kingston.id);
+    assert.equal(offers[0].priceCents,9000);
+  }
+  // 406 del servidor: error con el estado, sin filtrar la URL secreta.
+  await assert.rejects(
+    fetchPropelbonOffers('neobyte',{env,asOf,fetchImpl:async()=>({ok:false,status:406})}),
+    /Propelbon devolvió HTTP 406 para Neobyte\./);
 });
