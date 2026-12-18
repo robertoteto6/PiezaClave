@@ -15,7 +15,7 @@ import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns030-abs023-diag5';
+export const BUILDER3D_BUILD_ID = 'ns030-abs023-diag6';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -700,6 +700,25 @@ export function createViewer(container, options = {}) {
     }
     return box;
   }
+  function partBoundsList(obj, type = null) {
+    if (type === 'cooler' && layout && model?.parts.cooler) {
+      const rad = aioRadiatorPlacement(model, layout);
+      if (rad) {
+        const c = layout.cpu;
+        const pump = new THREE.Box3(
+          new THREE.Vector3((c.xMm - 72) / 1000, (c.yMm - 46) / 1000, (c.zMm - 46) / 1000),
+          new THREE.Vector3((c.xMm - 8) / 1000, (c.yMm + 52) / 1000, (c.zMm + 52) / 1000));
+        const half = rad.horizontal
+          ? [rad.widthMm / 2 + 4, (rad.thicknessMm + rad.fanThicknessMm) / 2 + 4, rad.lengthMm / 2 + 4]
+          : [rad.widthMm / 2 + 4, rad.lengthMm / 2 + 4, (rad.thicknessMm + rad.fanThicknessMm) / 2 + 4];
+        const radiator = new THREE.Box3(
+          new THREE.Vector3(...rad.centerMm.map((v, k) => (v - half[k]) / 1000)),
+          new THREE.Vector3(...rad.centerMm.map((v, k) => (v + half[k]) / 1000)));
+        return [pump, radiator];
+      }
+    }
+    return [partBounds(obj, type)];
+  }
   function focusPart(type) {
     const obj = parts.get(type);
     if (!obj) return;
@@ -1287,7 +1306,9 @@ export function createViewer(container, options = {}) {
       material.emissiveIntensity = emissiveIntensity;
     }
     highlighted = [];
-    if (helper) { scene.remove(helper); helper.geometry.dispose(); helper.material.dispose(); helper = null; }
+    if (helper) { scene.remove(helper);
+      helper.children?.forEach(h => { h.geometry.dispose(); h.material.dispose(); });
+      helper = null; }
   }
   function renderInfo() {
     info.replaceChildren();
@@ -1361,9 +1382,16 @@ export function createViewer(container, options = {}) {
           material.emissive.setHex(0x33200e); material.emissiveIntensity = .3; // ciclo143: caja naranja manda; .55 lavaba la GPU blanca
         }
       });
-      helper = new THREE.Box3Helper(partBounds(selectedObj, selectedType), 0xff7a1a); // acento PiezaClave
-      helper.material.transparent = true; helper.material.opacity = .95;
-      helper.material.depthTest = false; helper.renderOrder = 12; helper.raycast = () => {}; // ciclo117: aristas de seleccion sobre cristal/caja
+      // NS030 sprint: AIO = bomba + radiador, dos recuadros ceñidos
+      // en vez de una caja union que ocupa el vacio entre ambos.
+      helper = new THREE.Group();
+      for (const b of partBoundsList(selectedObj, selectedType)) {
+        const h = new THREE.Box3Helper(b, 0xff7a1a);
+        h.material.transparent = true; h.material.opacity = .95;
+        h.material.depthTest = false; h.renderOrder = 12; h.raycast = () => {};
+        helper.add(h);
+      }
+      helper.raycast = () => {};
       scene.add(helper);
     }
     renderInfo();
@@ -2347,10 +2375,12 @@ export function createViewer(container, options = {}) {
       }
     }
     if (helper && selectedObj && (dirty || animating)) {
-      // ciclo127: setFromObject por frame pisaba el recorte GPU y
-      // recorria vertices; bounds solo al cambiar la escena.
-      if (dirty) helper.box.copy(partBounds(selectedObj, selectedType));
-      helper.material.opacity = reducedMotion ? .85 : .78 + .12 * Math.sin(now / 420); // ciclo117: pulso visible, no .26
+      if (dirty) {
+        const boxes = partBoundsList(selectedObj, selectedType);
+        helper.children.forEach((h, i) => { if (boxes[i]) h.box.copy(boxes[i]); });
+      }
+      const op = reducedMotion ? .85 : .78 + .12 * Math.sin(now / 420);
+      helper.children.forEach(h => { h.material.opacity = op; });
     }
     // Bajo demanda: sin interacción ni animaciones, los ventiladores bastan
     // a ~30 fps; cualquier cambio (dirty/animating) renderiza al instante.
