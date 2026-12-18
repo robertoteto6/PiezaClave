@@ -2,8 +2,9 @@
 // ficha, más el sitemap completo. Se ejecuta en el build de Cloudflare
 // Pages (node scripts/generate-static.mjs); lo generado no se commitea.
 // Las fichas reutilizan las mismas filas de especificaciones que las
-// tarjetas del configurador para que ambas digan lo mismo. No se publica
-// ningún precio ni disponibilidad: solo datos verificados del catálogo y
+// tarjetas del configurador para que ambas digan lo mismo. Precios y
+// fotos de tienda salen de los feeds autorizados (price-data.js) y
+// caducan con la oferta; el resto son datos verificados del catálogo y
 // el enlace de afiliado de Amazon (directo al ASIN verificado si lo hay;
 // si no, búsqueda por EAN o marca y modelo, sin afirmar disponibilidad).
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
@@ -648,7 +649,7 @@ ${livePrices.html}      <section class="part-specs">
       </section>
 ${valuePick ? `      <section class="static-editorial part-callout">
         <h2>Este modelo en la guía calidad precio</h2>
-        <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. PiezaClave no publica precios ni disponibilidad: contrasta el precio del día entre vecinos antes de decidir.</p>
+        <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. Contrasta el precio del día entre vecinos en cada ficha antes de decidir: las ofertas de tienda cambian.</p>
       </section>
 ` : ''}${editorialLinks.length ? `      <section class="static-related">
         <h2>Guías y benchmarks</h2>
@@ -968,7 +969,7 @@ ${sections}
 // Guías de montaje por presupuesto: intención de búsqueda real («pc gaming
 // 1000 euros») que el catálogo por piezas no cubre. Solo componentes reales
 // del catálogo, enlazados a su ficha; el presupuesto es orientativo (los
-// precios de tienda cambian y PiezaClave no publica precios ni stock).
+// los precios de tienda cambian).
 export const budgetGuides = [
   {
     slug: 'pc-gaming-600-euros',
@@ -978,7 +979,7 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 600 €: Ryzen 5 5600, RX 7600, 16 GB DDR4 y SSD NVMe de 1 TB, con fichas verificadas en PiezaClave.',
     intro: [
       'Con unos 600 € de presupuesto orientativo se monta un PC gaming capaz para jugar a 1080p con ajustes altos en la mayoría de títulos actuales. En este rango manda la tarjeta gráfica: placa, caja y memoria se eligen maduras y económicas para no restarle presupuesto.',
-      'La plataforma AM4 con DDR4 y el refrigeración de serie del procesador dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta, y PiezaClave no publica precios ni disponibilidad.',
+      'La plataforma AM4 con DDR4 y el refrigeración de serie del procesador dejan el gasto donde se nota. Los precios de tienda cambian a diario: el presupuesto es una referencia para repartir el gasto, no una oferta.',
     ],
     parts: [
       ['ryzen-5600', 'Procesador', 'Seis núcleos Zen 3 con refrigeración de serie incluido, suficiente para acompañar a la gráfica a 1080p.'],
@@ -1028,7 +1029,7 @@ export const budgetGuides = [
     meta: 'Montaje orientativo de PC gaming por unos 1.000 €: Ryzen 5 7600, RTX 5060, 32 GB DDR5-6000 CL30 y SSD NVMe de 1 TB, con fichas verificadas.',
     intro: [
       'En torno a 1.000 € de presupuesto orientativo está el punto dulce del PC gaming: plataforma AM5 actual con DDR5, 32 GB de memoria y una gráfica moderna para 1080p a altas tasas o 1440p con reescalado.',
-      'La plataforma AM5 deja la puerta abierta a procesadores futuros sin cambiar placa ni memoria, y los 32 GB DDR5-6000 CL30 son la referencia gaming actual. Como en el resto de guías, el presupuesto es orientativo: PiezaClave no publica precios ni disponibilidad de tienda.',
+      'La plataforma AM5 deja la puerta abierta a procesadores futuros sin cambiar placa ni memoria, y los 32 GB DDR5-6000 CL30 son la referencia gaming actual. Como en el resto de guías, el presupuesto es orientativo: los precios de tienda de cada ficha pueden cambiar.',
     ],
     parts: [
       ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 en AM5, equilibrio entre juego y longevidad de plataforma.'],
@@ -1105,7 +1106,7 @@ export const guidePath = (guide) => '/guias/' + guide.slug + '/';
 // Guías «mejor X calidad precio»: intención de búsqueda que ni el catálogo
 // por piezas ni las guías por presupuesto cubren. «Calidad precio» se
 // justifica por gama, especificaciones verificadas y uso recomendado, no
-// por un precio del día: PiezaClave no publica precios ni disponibilidad,
+// por un precio del día: los precios de tienda de cada ficha pueden cambiar,
 // y cada guía lo declara para que el lector compare el precio real entre
 // chips o modelos vecinos antes de comprar. Solo modelos reales del
 // catálogo, enlazados a su ficha; si un id desaparece, la generación falla.
@@ -1120,7 +1121,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por resolución y uso',
     intro: [
       'La mejor tarjeta gráfica calidad precio no es una sola: depende de la resolución a la que juegas y de la frecuencia de tu monitor. A 1080p manda la gama media actual; a 1440p conviene subir un escalón y cuidar la VRAM; a 4K, la gama alta con reescalado. Esta guía ordena los chips por gama y uso para que pagues por el rendimiento que vas a aprovechar, no por el escalón siguiente.',
-      'Una precisión importante: PiezaClave no publica precios ni disponibilidad, así que «calidad precio» aquí se justifica por la gama del chip, sus especificaciones verificadas (VRAM, consumo y tamaño en cada ficha) y el rendimiento documentado en los benchmarks de gaming, no por una oferta concreta. Antes de comprar, compara el precio del día entre el chip recomendado y sus vecinos: si una oferta acerca el escalón superior, puede salir mejor que el modelo elegido.',
+      'Una precisión importante: los precios de tienda de cada ficha pueden cambiar, así que «calidad precio» aquí se justifica por la gama del chip, sus especificaciones verificadas (VRAM, consumo y tamaño en cada ficha) y el rendimiento documentado en los benchmarks de gaming, no por una oferta concreta. Antes de comprar, compara el precio del día entre el chip recomendado y sus vecinos: si una oferta acerca el escalón superior, puede salir mejor que el modelo elegido.',
     ],
     picks: [
       ['gigabyte-rx9060xt-gaming-oc', '1080p con margen, la equilibrada', 'RX 9060 XT con 16 GB de VRAM, un consumo de 182 W y 281 mm de longitud: rinde de sobra a 1080p, se defiende a 1440p con FSR y su memoria da margen para texturas altas durante años. Es la recomendación general si tu monitor es 1080p o 1440p de entrada.'],
@@ -1140,7 +1141,7 @@ export const valueGuides = [
       'Precio del día entre vecinos: la calidad precio real la decide la tienda ese día. Si el escalón superior se acerca al recomendado, o el inferior baja mucho, la elección sensata puede cambiar.',
     ],
     faqs: [
-      ['¿Cuál es la mejor tarjeta gráfica calidad precio ahora mismo?', 'Depende de tu resolución: a 1080p, la RX 9060 XT de 16 GB es la equilibrada y la RTX 5060 la alternativa compacta con DLSS; a 1440p, la RX 9070 y la RTX 5070. Como PiezaClave no publica precios, compara el precio del día entre esos chips vecinos antes de decidir: una oferta puede mover la recomendación un escalón.'],
+      ['¿Cuál es la mejor tarjeta gráfica calidad precio ahora mismo?', 'Depende de tu resolución: a 1080p, la RX 9060 XT de 16 GB es la equilibrada y la RTX 5060 la alternativa compacta con DLSS; a 1440p, la RX 9070 y la RTX 5070. Compara en cada ficha el precio del día entre esos chips vecinos antes de decidir: una oferta puede mover la recomendación un escalón.'],
       ['¿Merece la pena una gráfica de 8 GB?', 'Solo a 1080p y si su precio del día es claramente inferior al de las opciones de 12 o 16 GB. La falta de VRAM no se arregla bajando otros ajustes sin perder calidad de texturas, y es el límite que antes envejece a una tarjeta.'],
       ['¿NVIDIA, AMD o Intel?', 'NVIDIA lidera en DLSS y trazado de rayos; AMD ofrece más VRAM en gamas equivalentes y FSR abierto; Intel Arc aporta 12 GB en gama media con XeSS, con rendimiento más dependiente del juego. Revisa los benchmarks documentados por título y resolución.'],
       ['¿Qué fuente necesito para estas gráficas?', 'La ficha de cada modelo indica el consumo y la potencia que recomienda el fabricante: desde 450 W en la RX 9060 XT citada hasta 750 W en la gama alta de esta guía. El configurador comprueba tu fuente y tus conectores al montar el equipo.'],
@@ -1156,7 +1157,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por plataforma y uso',
     intro: [
       'El mejor procesador calidad precio se decide mirando la plataforma completa, no solo el chip: placa y memoria pueden comerse el ahorro de un procesador barato. Para jugar, un modelo moderno de 6 u 8 núcleos suele bastar porque el límite lo pone la gráfica; la caché 3D apilada marca la diferencia en tasas altas, y los núcleos extra solo se pagan si trabajas con edición, render o máquinas virtuales.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por gama, especificaciones verificadas (núcleos, socket y TDP en cada ficha) y uso recomendado. Compara el precio del día del conjunto procesador, placa y memoria entre plataformas vecinas antes de comprar.',
+      'Como en el resto de guías, los precios de tienda de cada ficha pueden cambiar: «calidad precio» se justifica por gama, especificaciones verificadas (núcleos, socket y TDP en cada ficha) y uso recomendado. Compara el precio del día del conjunto procesador, placa y memoria entre plataformas vecinas antes de comprar.',
     ],
     picks: [
       ['ryzen-5600', 'Presupuesto ajustado y equipos AM4', 'Seis núcleos Zen 3, TDP de 65 W y refrigeración de serie incluido en la plataforma AM4 con memoria DDR4, la combinación madura y económica para jugar a 1080p y 1440p. Tiene sentido en montajes baratos o si ya tienes placa AM4; en un equipo nuevo valora si AM5 te compensa a la larga.'],
@@ -1192,7 +1193,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por socket y formato',
     intro: [
       'La mejor placa base calidad precio es la que admite tu procesador y tu memoria, cabe en tu caja y trae la conectividad que vas a usar, sin pagar por el chipset superior si no aprovechas sus ranuras y puertos extra. Para jugar, el rendimiento apenas cambia entre chipsets con el mismo procesador y la misma memoria: lo que se paga en una placa es formato, ranuras M.2, WiFi y margen de ampliación.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por socket, chipset, formato, memoria, ranuras y WiFi verificados en cada ficha, no por una oferta concreta. Compara el precio del día entre modelos del mismo socket y formato antes de comprar, y suma placa, procesador y memoria: una placa barata que te obliga a cambiar de memoria puede salir cara en conjunto.',
+      'Como en el resto de guías, los precios de tienda de cada ficha pueden cambiar: «calidad precio» se justifica por socket, chipset, formato, memoria, ranuras y WiFi verificados en cada ficha, no por una oferta concreta. Compara el precio del día entre modelos del mismo socket y formato antes de comprar, y suma placa, procesador y memoria: una placa barata que te obliga a cambiar de memoria puede salir cara en conjunto.',
     ],
     picks: [
       ['msi-b550m-pro-vdh-wifi', 'AM4 con presupuesto ajustado', 'B550 micro-ATX para AM4 con memoria DDR4, Wi-Fi 5, dos ranuras M.2 y cuatro de RAM: la combinación madura para un equipo económico o para aprovechar un Ryzen AM4 que ya tengas. Su límite es la plataforma: AM4 y DDR4 no tienen recorrido de actualización como AM5, y su WiFi es de una generación anterior.'],
@@ -1213,7 +1214,7 @@ export const valueGuides = [
       'Precio del día entre vecinas: compara modelos del mismo socket y formato ese día; una oferta puede hacer que la placa con WiFi o con más ranuras salga mejor que la básica.',
     ],
     faqs: [
-      ['¿Cuál es la mejor placa base calidad precio ahora mismo?', 'Depende de tu procesador: en AM5, una B650 micro-ATX con WiFi como la MSI PRO B650M-A WIFI equilibra formato, memoria DDR5 y conectividad; en AM4 con presupuesto ajustado, una B550 micro-ATX; en Intel, B760 si aprovechas DDR4 en LGA1700 o B860 en LGA1851. Como PiezaClave no publica precios, compara el precio del día entre modelos del mismo socket antes de decidir.'],
+      ['¿Cuál es la mejor placa base calidad precio ahora mismo?', 'Depende de tu procesador: en AM5, una B650 micro-ATX con WiFi como la MSI PRO B650M-A WIFI equilibra formato, memoria DDR5 y conectividad; en AM4 con presupuesto ajustado, una B550 micro-ATX; en Intel, B760 si aprovechas DDR4 en LGA1700 o B860 en LGA1851. Compara en cada ficha el precio del día entre modelos del mismo socket antes de decidir.'],
       ['¿B650 o B850 en AM5?', 'Para jugar con un procesador y una memoria dados, el rendimiento es prácticamente el mismo. La B850 suele aportar más ranuras M.2 y WiFi más moderno según el modelo; compensa si vas a usar esa conectividad o si su precio del día se acerca al de la B650 que miras.'],
       ['¿Micro-ATX o ATX?', 'Micro-ATX basta para un equipo gaming con una gráfica y dos o tres SSD, y permite cajas más compactas. ATX aporta más ranuras de expansión y, según el modelo, más M.2 y puertos, útil si piensas ampliar mucho. Comprueba siempre que el formato cabe en tu caja.'],
       ['¿Merece la pena pagar por WiFi integrado?', 'Si el PC no puede ir por cable, sí: evita comprar una tarjeta aparte y ocupar una ranura. Si va junto al router con cable Ethernet, una placa sin WiFi con más ranuras M.2 puede ser mejor compra; suma el coste de la tarjeta inalámbrica al comparar precios del día.'],
@@ -1229,7 +1230,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por plataforma y capacidad',
     intro: [
       'La mejor memoria RAM calidad precio es la que admite tu placa, en dos módulos para trabajar en doble canal, con la capacidad que tu uso necesita y sin pagar por velocidad o iluminación que no vas a aprovechar. Para jugar, 32 GB son hoy el punto dulce; 16 GB solo tienen sentido con presupuesto muy ajustado o en equipos DDR4 que ya tienes, y 64 GB se pagan cuando el trabajo (edición, máquinas virtuales, proyectos grandes) los llena de verdad.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por capacidad, módulos, velocidad, latencia CL, perfiles EXPO o XMP y altura del módulo verificados en cada ficha. Compara el precio del día entre kits de la misma capacidad y velocidad antes de comprar, y activa el perfil en la BIOS: sin él, la memoria trabaja a su velocidad base y no a la anunciada.',
+      'Como en el resto de guías, los precios de tienda de cada ficha pueden cambiar: «calidad precio» se justifica por capacidad, módulos, velocidad, latencia CL, perfiles EXPO o XMP y altura del módulo verificados en cada ficha. Compara el precio del día entre kits de la misma capacidad y velocidad antes de comprar, y activa el perfil en la BIOS: sin él, la memoria trabaja a su velocidad base y no a la anunciada.',
     ],
     picks: [
       ['kingston-fury-16-3200', 'DDR4 con presupuesto muy ajustado', 'Kit de 2 × 8 GB DDR4-3200 CL16 con perfil XMP 2.0 y módulos de 34 mm de altura, para plataformas AM4 o LGA1700 DDR4. Es la opción de entrada: suficiente para jugar si el presupuesto manda, pero 16 GB se quedan cortos antes que el resto del equipo, así que valora el kit de 32 GB si su precio del día no se dispara.'],
@@ -1250,7 +1251,7 @@ export const valueGuides = [
       'Precio del día entre vecinos: entre kits de igual capacidad, una oferta puede hacer que el de mejor latencia o velocidad salga mejor que el básico.',
     ],
     faqs: [
-      ['¿Cuál es la mejor memoria RAM calidad precio ahora mismo?', 'Para un equipo gaming nuevo DDR5, un kit de 32 GB DDR5-6000 CL30 en dos módulos, como el Corsair VENGEANCE de esta guía. Si tu plataforma es DDR4, 32 GB DDR4-3200 CL16. Como PiezaClave no publica precios, compara el precio del día entre kits vecinos de velocidad y latencia antes de decidir.'],
+      ['¿Cuál es la mejor memoria RAM calidad precio ahora mismo?', 'Para un equipo gaming nuevo DDR5, un kit de 32 GB DDR5-6000 CL30 en dos módulos, como el Corsair VENGEANCE de esta guía. Si tu plataforma es DDR4, 32 GB DDR4-3200 CL16. Compara en cada ficha el precio del día entre kits vecinos de velocidad y latencia antes de decidir.'],
       ['¿16 o 32 GB para jugar?', '32 GB es la recomendación general hoy: con 16 GB muchos juegos funcionan, pero el sistema empieza a tirar de disco al sumar navegador, Discord y el juego. Los 16 GB solo compensan con presupuesto muy ajustado o aprovechando una plataforma DDR4 existente.'],
       ['¿Qué significa CL30 y cuánto importa?', 'Es la latencia CAS: los ciclos que tarda la memoria en responder. A igual velocidad, menor CL es mejor, pero jugando la diferencia entre CL30 y CL36 a 6000 MT/s es pequeña; no pagues un sobreprecio grande solo por la latencia si un kit vecino sale mucho mejor de precio ese día.'],
       ['¿La RAM funciona a su velocidad sin tocar nada?', 'No: hay que activar el perfil EXPO en AMD o XMP en Intel en la BIOS. Sin él, la memoria trabaja a la velocidad base, más lenta que la anunciada en la ficha.'],
@@ -1266,7 +1267,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por formato y espacio',
     intro: [
       'La mejor caja PC calidad precio es la que admite tu placa, tu gráfica y tu refrigeración con margen, trae los ventiladores que necesitas o espacio para añadirlos, y no te obliga a cambiar la fuente. El formato manda: micro-ATX equilibra tamaño y montaje cómodo, ATX da el máximo margen para gráficas largas y radiadores, y Mini-ITX ahorra espacio a cambio de planificar cada pieza.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por formatos admitidos, espacio para gráfica y refrigeración, fuente, bahías, radiadores y ventiladores incluidos verificados en cada ficha. Donde la ficha no documenta los ventiladores incluidos lo decimos, porque sumarlos después cambia la cuenta: compara el precio del día de la caja más los ventiladores que le falten frente a modelos que ya los traen.',
+      'Como en el resto de guías, los precios de tienda de cada ficha pueden cambiar: «calidad precio» se justifica por formatos admitidos, espacio para gráfica y refrigeración, fuente, bahías, radiadores y ventiladores incluidos verificados en cada ficha. Donde la ficha no documenta los ventiladores incluidos lo decimos, porque sumarlos después cambia la cuenta: compara el precio del día de la caja más los ventiladores que le falten frente a modelos que ya los traen.',
     ],
     picks: [
       ['endorfy-signum-m30-air', 'Micro-ATX compacta con ventiladores', 'Micro-ATX y Mini-ITX con fuente ATX de hasta 180 mm, gráfica de hasta 345 mm, refrigeración de hasta 159 mm, radiadores de 240 mm frontal y superior y 3 ventiladores Stratus 120 PWM incluidos. Es la opción equilibrada para una placa micro-ATX sin gráfica extrema; su límite es ese espacio de gráfica y de refrigeración frente a cajas ATX.'],
@@ -1287,7 +1288,7 @@ export const valueGuides = [
       'Precio del día entre vecinas: entre cajas del mismo formato y espacio parecido, una oferta puede mover la recomendación; suma siempre los ventiladores que falten.',
     ],
     faqs: [
-      ['¿Cuál es la mejor caja PC calidad precio ahora mismo?', 'Depende de tu placa: en micro-ATX, una caja con ventiladores incluidos y espacio para tu gráfica como la ENDORFY Signum M30 Air; en ATX, un modelo amplio con tres o cuatro ventiladores como la Corsair FRAME 4000D RS o la ENDORFY Arx 700 ARGB. Como PiezaClave no publica precios, compara el precio del día sumando los ventiladores que cada caja no traiga.'],
+      ['¿Cuál es la mejor caja PC calidad precio ahora mismo?', 'Depende de tu placa: en micro-ATX, una caja con ventiladores incluidos y espacio para tu gráfica como la ENDORFY Signum M30 Air; en ATX, un modelo amplio con tres o cuatro ventiladores como la Corsair FRAME 4000D RS o la ENDORFY Arx 700 ARGB. Compara en cada ficha el precio del día sumando los ventiladores que cada caja no traiga.'],
       ['¿Micro-ATX, ATX o Mini-ITX?', 'Micro-ATX equilibra tamaño y comodidad de montaje para la mayoría de equipos gaming. ATX da más espacio para gráficas largas, refrigeración alta y radiadores. Mini-ITX es para quien quiere el equipo más compacto y acepta fuente SFX y una planificación más estricta.'],
       ['¿Importan los ventiladores incluidos?', 'Sí, en la cuenta total: una caja que ya trae tres o cuatro ventiladores ahorra comprarlos aparte. Si la ficha no documenta ventiladores incluidos, compruébalo antes de comparar precios del día entre modelos.'],
       ['¿Cómo sé si mi gráfica y mi refrigeración caben?', 'Compara la longitud de la gráfica y la altura de la refrigeración con los límites de la ficha de la caja, dejando margen para cables y para un posible radiador frontal. El configurador de PiezaClave hace esa comprobación al elegir las piezas.'],
@@ -1303,7 +1304,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por clase y altura',
     intro: [
       'La mejor refrigeración CPU calidad precio es la de la clase que tu procesador necesita y que cabe en tu caja sin chocar con la memoria: una torre simple de 120 mm basta para procesadores de gama media, una doble torre cubre gamas altas por aire sin bomba que pueda fallar, y la líquida de 240 o 360 mm tiene sentido con procesadores de mucho consumo o cuando la altura por aire no cabe.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por clase, altura o tamaño de radiador, tubos térmicos, ventiladores, sockets compatibles y capacidad térmica declarada cuando la ficha la documenta. Esos TDP de fabricante no se miden igual entre marcas, así que sirven para situar la clase, no para ordenar modelos al vatio; y las fichas no documentan ruido, así que no prometemos silencio concreto. Compara el precio del día entre modelos de la misma clase antes de comprar.',
+      'Como en el resto de guías, los precios de tienda de cada ficha pueden cambiar: «calidad precio» se justifica por clase, altura o tamaño de radiador, tubos térmicos, ventiladores, sockets compatibles y capacidad térmica declarada cuando la ficha la documenta. Esos TDP de fabricante no se miden igual entre marcas, así que sirven para situar la clase, no para ordenar modelos al vatio; y las fichas no documentan ruido, así que no prometemos silencio concreto. Compara el precio del día entre modelos de la misma clase antes de comprar.',
     ],
     picks: [
       ['thermalright-assassin-x-120-refined-se', 'Torre simple compacta para gama media', 'Torre compacta de cuatro tubos térmicos y 148 mm de altura, con sockets AM4, AM5 y LGA1851, LGA1700, LGA1200 y LGA115x documentados. Su altura contenida encaja en cajas donde las torres de 155-160 mm no caben; comprueba el kit de montaje de tu revisión antes de comprarla, como avisa su ficha.'],
@@ -1324,7 +1325,7 @@ export const valueGuides = [
       'Precio del día entre vecinos: entre modelos de la misma clase y altura parecida, una oferta puede cambiar la elección sensata.',
     ],
     faqs: [
-      ['¿Cuál es la mejor refrigeración CPU calidad precio ahora mismo?', 'Para un procesador de gama media, una torre simple de 120 mm como la ID-COOLING SE-224-XTS; para gama alta por aire, una doble torre como la Thermalright Peerless Assassin 120 SE o la ID-COOLING FROZN A620 PRO SE; y líquida de 360 mm solo con consumo sostenido alto. Como PiezaClave no publica precios, compara el precio del día entre modelos de la misma clase.'],
+      ['¿Cuál es la mejor refrigeración CPU calidad precio ahora mismo?', 'Para un procesador de gama media, una torre simple de 120 mm como la ID-COOLING SE-224-XTS; para gama alta por aire, una doble torre como la Thermalright Peerless Assassin 120 SE o la ID-COOLING FROZN A620 PRO SE; y líquida de 360 mm solo con consumo sostenido alto. Compara en cada ficha el precio del día entre modelos de la misma clase.'],
       ['¿Aire o líquida?', 'Por aire es más simple, no tiene bomba y una buena doble torre cubre la mayoría de procesadores gaming. La líquida de 240 o 360 mm compensa cuando la altura por aire no cabe en la caja o el procesador mantiene consumos altos durante mucho tiempo, como en render.'],
       ['¿Cómo sé si la refrigeración cabe en mi caja y no choca con la RAM?', 'Compara su altura con el límite de la caja y la altura de tus módulos con la holgura de memoria documentada en la ficha cuando existe. El configurador de PiezaClave avisa de los conflictos conocidos al montar el equipo.'],
       ['¿Puedo reutilizar mi refrigeración antigua en un socket nuevo?', 'Solo si el fabricante ofrece kit de montaje para ese socket y lo consigues. La ficha de cada modelo documenta los sockets incluidos de serie; no des por hecho que una refrigeración de AM4 o LGA1200 encaja en AM5 o LGA1851 sin el kit adecuado.'],
@@ -1340,7 +1341,7 @@ export const valueGuides = [
     selectionHeading: 'Selección por potencia y uso',
     intro: [
       'La mejor fuente de alimentación calidad precio es la de la potencia que tu tarjeta gráfica necesita, con el conector que esa gráfica pide y sin pagar vatios que no vas a usar: una fuente sobredimensionada no da más rendimiento, y una justa te obliga a cambiarla en la siguiente actualización de gráfica. Para la mayoría de equipos gaming el punto dulce está en 750 W; 650 W bastan en gama media, 850 W cubren la gama alta y 1000 W solo se justifican con margen para el salto siguiente.',
-      'Como en el resto de guías, PiezaClave no publica precios ni disponibilidad: «calidad precio» se justifica por potencia, eficiencia 80 PLUS, versión ATX y conector de 16 pines o 12V-2x6 cuando la ficha lo documenta, modularidad, formato y longitud verificados. Las fichas no recogen ruido, protecciones ni garantía, así que no prometemos silencio concreto ni ordenamos modelos por esos apartados. Compara el precio del día entre modelos de la misma potencia y entre el escalón siguiente antes de comprar: si una 750 W se acerca a la 650 W que miras, el margen extra suele compensar.',
+      'Como en el resto de guías, los precios de tienda de cada ficha pueden cambiar: «calidad precio» se justifica por potencia, eficiencia 80 PLUS, versión ATX y conector de 16 pines o 12V-2x6 cuando la ficha lo documenta, modularidad, formato y longitud verificados. Las fichas no recogen ruido, protecciones ni garantía, así que no prometemos silencio concreto ni ordenamos modelos por esos apartados. Compara el precio del día entre modelos de la misma potencia y entre el escalón siguiente antes de comprar: si una 750 W se acerca a la 650 W que miras, el margen extra suele compensar.',
     ],
     picks: [
       ['msi-mag-a650bn', '650 W de entrada, solo si el precio manda', '650 W con eficiencia 80 PLUS Bronze, no modular y 140 mm de longitud, con dos conectores PCIe 6+2 en un solo cable y sin conector de 16 pines. Es la entrada para una gráfica de gama media con conectores 6+2 en un montaje donde cada euro cuenta. Sus límites son claros: menor eficiencia que una Gold, cables fijos que hay que esconder en la caja y sin conector para las gráficas modernas de 16 pines, así que solo compensa si su precio del día queda claramente por debajo de una 650 W Gold modular.'],
@@ -1361,7 +1362,7 @@ export const valueGuides = [
       'Precio del día entre vecinos: compara modelos de la misma potencia y el escalón siguiente. Una 750 W en oferta puede salir mejor que la 650 W elegida, y una 850 W no modular solo gana a la modular si el ahorro es real ese día.',
     ],
     faqs: [
-      ['¿Cuál es la mejor fuente de alimentación calidad precio ahora mismo?', 'Para la mayoría de equipos gaming, una 750 W 80 PLUS Gold modular con ATX 3.1 como la Corsair RM750e (2025): cubre la gama media-alta y deja margen para actualizar la gráfica. Con gráfica de gama media basta una 650 W Gold modular, y para gama alta el escalón es 850 W. Como PiezaClave no publica precios, compara el precio del día entre modelos de la misma potencia antes de decidir.'],
+      ['¿Cuál es la mejor fuente de alimentación calidad precio ahora mismo?', 'Para la mayoría de equipos gaming, una 750 W 80 PLUS Gold modular con ATX 3.1 como la Corsair RM750e (2025): cubre la gama media-alta y deja margen para actualizar la gráfica. Con gráfica de gama media basta una 650 W Gold modular, y para gama alta el escalón es 850 W. Compara en cada ficha el precio del día entre modelos de la misma potencia antes de decidir.'],
       ['¿Cuántos vatios necesito para mi PC gaming?', 'Depende sobre todo de la tarjeta gráfica: mira la potencia que recomienda su fabricante en la ficha y suma margen para el procesador y el resto. Como orientación, las gamas medias se mueven entre 650 y 750 W y las altas entre 850 y 1000 W. El configurador de PiezaClave estima el consumo de tu montaje y avisa si la fuente se queda corta.'],
       ['¿80 PLUS Bronze o Gold?', 'Gold convierte más energía en corriente útil y pierde menos en calor, y suele venir con ATX 3.1, conector de 16 pines y modularidad. Bronze solo tiene sentido en la entrada, con gráfica de conectores 6+2 y si su precio del día queda claramente por debajo de una Gold de la misma potencia; la eficiencia por sí sola no define la calidad de una fuente.'],
       ['¿Necesito una fuente ATX 3.1 con conector 12V-2x6?', 'Si tu gráfica usa conector de 16 pines, sí es lo recomendable: la fuente lo trae de serie y está preparada para los picos de consumo de las gráficas modernas. Si tu gráfica va con conectores PCIe 6+2 clásicos no es imprescindible, aunque una ATX 3.1 te deja la puerta abierta a la siguiente gráfica sin cambiar de fuente.'],
@@ -1450,7 +1451,7 @@ ${guide.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
           <a class="button muted" href="${categoryPath(guide.type)}">Ver todas las fichas de ${esc(plural.toLowerCase())}</a>
 ${benchmarksHref ? `          <a class="button muted" href="${benchmarksHref}">Ver benchmarks de gaming</a>\n` : ''}          <a class="button muted" href="/#real-builder">Abrir el configurador</a>
         </div>
-        <p>Compara los modelos en el <a href="/#catalogo-real">catálogo de PiezaClave</a> y monta el equipo completo en el <a href="/#real-builder">configurador</a> para comprobar compatibilidad, fuente y espacio antes de comprar. Recuerda: PiezaClave no publica precios ni disponibilidad; la calidad precio final la marca el precio del día de cada tienda entre modelos vecinos.</p>
+        <p>Compara los modelos en el <a href="/#catalogo-real">catálogo de PiezaClave</a> y monta el equipo completo en el <a href="/#real-builder">configurador</a> para comprobar compatibilidad, fuente y espacio antes de comprar. Recuerda: los precios de tienda de cada ficha pueden cambiar; la calidad precio final la marca el precio del día de cada tienda entre modelos vecinos.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -1555,7 +1556,7 @@ ${items.map(({part, role, why}) => `          <li><strong>${esc(role)}:</strong>
           <a class="button muted" href="${esc(buildHref)}">Abrir este montaje en el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
         </div>
-        <p>El presupuesto de ${esc(guide.budget)} es orientativo y se refiere solo a la torre: PiezaClave no publica precios ni disponibilidad, y cada tienda marca los suyos. Antes de comprar, abre el equipo en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
+        <p>El presupuesto de ${esc(guide.budget)} es orientativo y se refiere solo a la torre: los precios de tienda de cada ficha pueden cambiar, y cada tienda marca los suyos. Antes de comprar, abre el equipo en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -1593,7 +1594,7 @@ export const resolutionGuides = [
     meta: 'PC gaming para 1440p con tres montajes: RX 9060 XT 16 GB, RTX 5070 y RX 9070 XT, benchmarks documentados y fichas verificadas.',
     intro: [
       'Jugar a 1440p (2560 × 1440) es el salto de nitidez más agradecido frente a 1080p sin exigir lo que pide 4K: hay un 78 % más de píxeles que a 1080p, así que el límite lo pone sobre todo la tarjeta gráfica y su memoria de vídeo. El procesador sigue importando, sobre todo si tu monitor es de alta frecuencia y buscas tasas muy altas, pero a 1440p el gasto rinde más en la gráfica que en subir un escalón de CPU.',
-      'Esta guía propone tres montajes completos por nivel —entrada, equilibrado y alto— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador para que compruebes la compatibilidad y los ajustes. PiezaClave no publica precios ni disponibilidad: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar. Si tu monitor es 1080p, estos equipos van sobrados y te conviene mirar las guías por presupuesto; si es 4K, el nivel alto es el punto de partida y el reescalado (DLSS, FSR o XeSS según el fabricante) pasa a ser imprescindible en muchos títulos.',
+      'Esta guía propone tres montajes completos por nivel —entrada, equilibrado y alto— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador para que compruebes la compatibilidad y los ajustes. Los precios de tienda de cada ficha pueden cambiar: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar. Si tu monitor es 1080p, estos equipos van sobrados y te conviene mirar las guías por presupuesto; si es 4K, el nivel alto es el punto de partida y el reescalado (DLSS, FSR o XeSS según el fabricante) pasa a ser imprescindible en muchos títulos.',
     ],
     criteria: [
       'Gráfica y VRAM primero: a 1440p con texturas altas, 12 GB son el mínimo cómodo y 16 GB dan margen para años; 8 GB obligan a bajar texturas en juegos recientes aunque el chip rinda.',
@@ -1698,7 +1699,7 @@ export const usageGuides = [
     meta: 'PC para streaming y gaming con dos montajes: RTX 5060 y RTX 5070 con NVENC y AV1, 32 GB DDR5 y benchmarks documentados.',
     intro: [
       'Emitir en directo mientras juegas añade una segunda tarea permanente al equipo: codificar el vídeo que ven tus espectadores. La decisión que más se nota no es subir un escalón de procesador, sino codificar por hardware con el bloque dedicado de la tarjeta gráfica (NVENC en NVIDIA): ese bloque trabaja en paralelo al juego y deja el procesador libre, mientras que codificar por CPU (x264) compite con el propio juego por los mismos núcleos y puede costar fluidez justo en los momentos de más acción.',
-      'Esta guía propone dos montajes completos —entrada para jugar y emitir a 1080p y equilibrado con margen para 1440p, edición y multitarea— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. PiezaClave no publica precios ni disponibilidad, y el presupuesto de la torre no es todo el gasto: monitores, micrófono, cámara e iluminación van aparte, y tu conexión de subida manda tanto como el equipo, porque la calidad que puedes emitir la limita el ancho de banda disponible.',
+      'Esta guía propone dos montajes completos —entrada para jugar y emitir a 1080p y equilibrado con margen para 1440p, edición y multitarea— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. Los precios de tienda de cada ficha pueden cambiar, y el presupuesto de la torre no es todo el gasto: monitores, micrófono, cámara e iluminación van aparte, y tu conexión de subida manda tanto como el equipo, porque la calidad que puedes emitir la limita el ancho de banda disponible.',
     ],
     criteria: [
       'Codificador por hardware primero: NVENC en NVIDIA y sus equivalentes en AMD e Intel codifican en un bloque dedicado sin cargar el procesador. La codificación por CPU (x264) puede dar más calidad por bitrate en ajustes exigentes, pero resta núcleos al juego; déjala como alternativa si tu procesador va sobrado.',
@@ -1775,7 +1776,7 @@ export const usageGuides = [
     intro: [
       'Un PC gaming hace ruido porque evacúa calor con ventiladores: cuanto más calor generan procesador y gráfica y menos superficie tienen sus disipadores, más rápido giran esos ventiladores y más se oyen. Por eso el silencio no se compra con una etiqueta, se consigue repartiendo bien el trabajo: piezas de consumo contenido, disipadores grandes, una caja que ventile sin esfuerzo y curvas de ventilador ajustadas a tu tolerancia, no a la de fábrica.',
       'Conviene declarar el límite de esta guía: el catálogo de PiezaClave no documenta el ruido en dBA de forma sistemática, así que aquí no encontrarás cifras de ruido de modelos concretos ni promesas de silencio. Lo que sí consta en las fichas —TDP de procesador y gráfica, altura y clase de radiador de la refrigeración, tamaños y márgenes de la caja, potencia y eficiencia de la fuente— permite razonar qué montaje debería necesitar ventiladores más lentos que otro. El resultado real dependerá también de la calidad y el ajuste de cada ventilador, del ruido eléctrico de la gráfica (coil whine), de la temperatura de tu habitación y de dónde coloques la torre, datos que ninguna ficha recoge.',
-      'Esta guía propone dos montajes completos pensados con esos criterios —uno contenido en consumo para 1440p y otro con más rendimiento y más margen térmico— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. PiezaClave no publica precios ni disponibilidad: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar.',
+      'Esta guía propone dos montajes completos pensados con esos criterios —uno contenido en consumo para 1440p y otro con más rendimiento y más margen térmico— con modelos reales del catálogo enlazados a su ficha verificada y precargados en el configurador. Los precios de tienda de cada ficha pueden cambiar: usa los niveles para repartir el gasto y contrasta el precio del día de cada pieza antes de comprar.',
     ],
     criteria: [
       'El calor manda: el TDP que consta en la ficha del procesador y de la gráfica es el calor que hay que evacuar jugando. A igual refrigeración, una gráfica de 180 W necesita menos aire que una de 300 W; si el silencio es prioridad, renunciar a un escalón de gráfica suele notarse más que cualquier caja «insonorizada».',
@@ -1947,7 +1948,7 @@ ${build.alternative ? `        <p><a href="${partPath(build.alternative.part)}">
           <a class="button muted" href="${esc(build.buildHref)}" aria-label="Abrir este montaje en el configurador: ${esc(build.name)}">Abrir este montaje en el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
         </div>`).join('\n')}
-        <p>Antes de comprar, abre el nivel que encaje con ${esc(closingSubject)} en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, y compara modelos vecinos en las guías ${closingLinks}. Recuerda: PiezaClave no publica precios ni disponibilidad; cada tienda marca los suyos y cambian a diario.</p>
+        <p>Antes de comprar, abre el nivel que encaje con ${esc(closingSubject)} en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, y compara modelos vecinos en las guías ${closingLinks}. Recuerda: los precios de tienda de cada ficha pueden cambiar; cada tienda marca los suyos y cambian a diario.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -2122,7 +2123,7 @@ ${guide.firstBoot.map(([name, text]) => `          <li><strong>${esc(name)}.</st
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
           <a class="button muted" href="/guias/">Ver todas las guías</a>
         </div>
-        <p>Recuerda: PiezaClave no publica precios ni disponibilidad, y esta guía da criterios generales de montaje, no instrucciones de un modelo concreto. Ante cualquier duda entre esta guía y el manual de tu pieza, sigue el manual.</p>
+        <p>Recuerda: los precios de tienda de cada ficha pueden cambiar, y esta guía da criterios generales de montaje, no instrucciones de un modelo concreto. Ante cualquier duda entre esta guía y el manual de tu pieza, sigue el manual.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
@@ -2207,7 +2208,7 @@ export function guidesIndexPage(version) {
       ${breadcrumbHtml([['Inicio', '/'], ['Guías']])}
       <h1>Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio</h1>
       <section class="static-editorial">
-        <p>Cómo montar el equipo paso a paso, montajes recomendados según tu presupuesto orientativo, tu resolución o tu uso (como emitir en directo o jugar con poco ruido) y selección de componentes por gama, siempre con modelos reales del catálogo enlazados a su ficha verificada. PiezaClave no publica precios ni disponibilidad: los marca cada tienda y cambian a diario. Usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
+        <p>Cómo montar el equipo paso a paso, montajes recomendados según tu presupuesto orientativo, tu resolución o tu uso (como emitir en directo o jugar con poco ruido) y selección de componentes por gama, siempre con modelos reales del catálogo enlazados a su ficha verificada. Los precios de tienda de cada ficha pueden cambiar: los marca cada tienda y cambian a diario. Usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
         <h2>Montar tu PC paso a paso</h2>
         <ul>
 ${howToGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
@@ -2423,7 +2424,7 @@ ${sides.map((side) => `          <li><strong>${esc(side.label)}:</strong> <a hre
           <a class="button muted" href="/#real-builder">Abrir el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
         </div>
-        <p>PiezaClave no publica precios ni disponibilidad: compara las fichas, revisa los benchmarks y comprueba en el <a href="/#real-builder">configurador</a> que la gráfica cabe en tu caja y la aguanta tu fuente.</p>
+        <p>Los precios de tienda de cada ficha pueden cambiar: compara las fichas, revisa los benchmarks y comprueba en el <a href="/#real-builder">configurador</a> que la gráfica cabe en tu caja y la aguanta tu fuente.</p>
       </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>

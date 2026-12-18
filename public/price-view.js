@@ -72,10 +72,10 @@ export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
   const {ranked,unranked}=pricesFor(part,rows,now);
   const seen=new Set(), photos=[];
   for(const offer of [...ranked,...unranked]){
-    for(const src of offer.imageUrls??[offer.imageUrl]){
+    for(const src of offer.imageUrls?.length?offer.imageUrls:[offer.imageUrl]){
       if(!feedImageHost.test(src??''))continue;
       let key;
-      try{key=new URL(src).pathname.toLowerCase();}catch{continue;}
+      try{const u=new URL(src);key=(/\.vteximg\.com\.br$/.test(u.hostname)?'':u.hostname)+u.pathname.toLowerCase();}catch{continue;}
       if(seen.has(key))continue;
       seen.add(key);
       photos.push({src,thumb:feedThumb(src),merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});

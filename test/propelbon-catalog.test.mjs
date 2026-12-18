@@ -134,3 +134,24 @@ test('mediana con nº par es la media de los centrales; límites 0,4×/2,5× inc
     [{productId:'a',merchantId:'neobyte',priceCents:100}]);
   assert.equal(self.offers.length,1);
 });
+
+test('auditoría tiendas: MPN ambiguo, sale>list y envío absurdo quedan fuera; grupo Ticnova vota una vez',()=>{
+  const dup=[...parts,{id:'seagate-otra',brand:'Seagate',reference:'ST4000DM004',type:'ssd',ean:'0763649081730'}];
+  const amb=propelbonOffers([neoRow()],{store:'neobyte',parts:dup,asOf});
+  assert.equal(amb.offers.length,0);
+  assert.equal(amb.rejected['ambiguous-reference'],1);
+  const rows=[neoRow({id:'B1',sale_price:'199.90 EUR'}),neoRow({id:'B2',shipping_price:'5000.00 EUR'}),
+    neoRow({id:'B3',sale_price:'0.01 EUR'})];
+  const bad=propelbonOffers(rows,{store:'neobyte',parts,asOf});
+  assert.equal(bad.offers.length,0);
+  assert.equal(bad.rejected['sale-above-list-price'],1);
+  assert.equal(bad.rejected['invalid-shipping'],1);
+  assert.equal(bad.rejected['invalid-or-zero-price'],1);
+  // PCBox 100 € + Beep 1.000 € mismo grupo: referencia única 100 €,
+  // el Neobyte correcto a 100 € no se descarta por mediana envenenada.
+  const kept=dropExtremePropelbonOffers(
+    [{productId:'a',merchantId:'neobyte',priceCents:10000,shippingCents:0}],
+    [{productId:'a',merchantId:'pcbox',merchantGroup:'ticnova',priceCents:10000,shippingCents:0},
+     {productId:'a',merchantId:'beep',merchantGroup:'ticnova',priceCents:100000,shippingCents:0}]);
+  assert.equal(kept.offers.length,1);
+});

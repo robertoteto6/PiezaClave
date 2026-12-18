@@ -328,7 +328,6 @@ function setupRealCatalog(){
         btn.setAttribute('aria-label','Foto '+(i+1)+' de '+items.length+': '+partName(item.part)+' ('+item.photo.source+')');
         const img=node('img');img.src=item.photo.thumb;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
         // Miniatura reducida (VTEX) que falla: cae a la foto original.
-        img.addEventListener('error',()=>{if(img.src!==item.photo.src)img.src=item.photo.src;},{once:true});
         img.addEventListener('error',()=>{if(item.photo.src&&img.src!==item.photo.src)img.src=item.photo.src;else dropItem(item);});
         btn.append(img);
         btn.addEventListener('click',()=>showSlide(i));

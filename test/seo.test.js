@@ -213,7 +213,7 @@ test('la portada explica el configurador en texto visible y enlaza categorías, 
     'Configurador de PC gaming',
     'Compara procesador, tarjeta gráfica, placa base y memoria RAM con fichas de datos oficiales',
     'Configura tu PC gaming pieza a pieza',
-    'sin publicar precios ni disponibilidad de tienda',
+    'con los precios de tienda del día en cada ficha',
   ]) assert.ok(visible.includes(phrase), 'texto visible: ' + phrase);
   const section = markup.match(/<section class="home-seo"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.ok(section, 'sección editorial de portada');
