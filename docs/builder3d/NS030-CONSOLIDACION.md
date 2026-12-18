@@ -75,3 +75,15 @@ bloquea compatibilidad.
 | Corsair iCUE LINK TITAN 360 RX | 450 mm; radiador 396×120×27 mm | corsair.com (oficial) |
 | Corsair H150i Elite Capellix XT | 450 mm; radiador 397×120×27 mm | ficha Corsair reproducida en retail |
 | Lian Li Galahad II | 385 mm según ABS-024B | sin verificar en fuente oficial en esta sesión: no aplicar |
+
+## ABS-023 (OpenCode, base NS028 f2bfd8e) — estado en NS030
+
+| Hallazgo ABS-023 | Estado en NS030 |
+|---|---|
+| hose omitido por ram-0 (RAM 4×58) | No reproducido en Air+AIO360 con RAM 4×58 (2 tubos, 0 omisiones); su fixture puede diferir. Abierto a reproducir con fixture exacto de OpenCode |
+| hose omitido por fan:case-rear (caja GLB) | Corregido: nacimiento fan-rear fuera del marco; auditoría 198 combos sin esa omisión |
+| gpu-power-0/1 omitidos por glass | Corregido: barriga topada por holgura al cristal (premium, genérica, GLB) |
+| aio-top-0 ∩ aio-top-1 (aio280) | En Air el 280 no tiene banco y se declara incompatibilidad sin montar; intersección en cajas con banco 280 sigue abierta |
+| Deriva 45 mm gpu-power-0-0 | Sigue abierta (decisión de ruta) |
+| prefs.js/highlight.js sin runtime | Confirmado: no existen en el árbol NS030; enlace Studio sí lleva build completo (`?build=`), botón del visor solo calidad/cableado. Abierto |
+| Ofertas caducadas 517/517 | El selector solo muestra precio con oferta vigente; sin feed nuevo, «Sin precio vigente» |
