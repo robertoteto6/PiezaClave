@@ -995,8 +995,8 @@ export const budgetGuides = [
       'La propuesta usa AM4 con DDR4, un procesador de seis núcleos y una Arc A380 de 6 GB sin alimentación auxiliar. Suma ocho piezas con precio observado y el total se calcula mezclando tiendas, con un envío por tienda y su fecha de observación. Los precios cambian a diario: el presupuesto es una referencia para repartir el gasto.',
     ],
     parts: [
-      ['ryzen-5500', 'Procesador', 'Seis núcleos y doce hilos Zen 2 en AM4, suficiente para acompañar a una gráfica de entrada a 1080p.'],
-      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro puertos SATA; sin WiFi integrado.'],
+      ['ryzen-5500', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4, suficiente para acompañar a una gráfica de entrada a 1080p.'],
+      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro puertos SATA; sin WiFi integrado y con la ranura PCIe y M.2 limitadas a PCIe 3.0.'],
       ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con perfil XMP y 31,2 mm de altura.'],
       ['sparkle-arc-a380-elf', 'Tarjeta gráfica', 'Arc A380 de 6 GB, 152,6 mm y sin alimentación auxiliar; para 1080p con XeSS y ajustes contenidos.'],
       ['kingston-nv3-500gb', 'Almacenamiento', 'SSD NVMe Gen4 de 500 GB para sistema y juegos; la alternativa de 1 TB evita desinstalar.'],
@@ -1006,7 +1006,7 @@ export const budgetGuides = [
     ],
     alternatives: {
       'ryzen-5500': ['ryzen-5600', 'Zen 3 de seis núcleos y doce hilos en el mismo socket AM4; sube el rendimiento por núcleo y el precio.'],
-      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado para procesadores de más consumo.'],
+      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado para procesadores de más consumo; permite PCIe 4.0 con un procesador compatible.'],
       'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB y 34 mm de altura: más margen para multitarea.'],
       'sparkle-arc-a380-elf': ['gigabyte-rx7600-gaming-oc-8g', 'RX 7600 de 8 GB y 282 mm con un PCIe de 8 pines: más rendimiento a 1080p; comprueba que cabe en la caja.'],
       'kingston-nv3-500gb': ['kingston-nv3-1tb', 'La misma NVMe Gen4 en 1 TB para biblioteca de juegos y grabaciones.'],
@@ -1039,8 +1039,8 @@ export const budgetGuides = [
       'El montaje suma seis núcleos, 16 GB de memoria en doble canal, SSD NVMe y una RX 7600 de 8 GB; el total mezcla tiendas con un envío por tienda y se muestra con su fecha de observación. Como siempre, los precios cambian: el presupuesto es orientativo.',
     ],
     parts: [
-      ['ryzen-5500', 'Procesador', 'Seis núcleos y doce hilos Zen 2 en AM4; acompaña a la RX 7600 a 1080p sin encarecer el conjunto.'],
-      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro SATA; suficiente para este montaje, sin WiFi integrado.'],
+      ['ryzen-5500', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4; acompaña a la RX 7600 a 1080p sin encarecer el conjunto.'],
+      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
       ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 31,2 mm de altura.'],
       ['gigabyte-rx7600-gaming-oc-8g', 'Tarjeta gráfica', 'RX 7600 de 8 GB, 282 mm y un PCIe de 8 pines; pensada para 1080p con ajustes altos y 1440p con FSR.'],
       ['kingston-nv3-500gb', 'Almacenamiento', 'SSD NVMe Gen4 de 500 GB; la alternativa de 1 TB da más sitio para juegos.'],
@@ -1050,7 +1050,7 @@ export const budgetGuides = [
     ],
     alternatives: {
       'ryzen-5500': ['ryzen-5600', 'Seis núcleos Zen 3 en AM4 con más rendimiento por núcleo para acompañar a la gráfica.'],
-      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado.'],
+      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
       'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para navegador, Discord y juegos a la vez.'],
       'gigabyte-rx7600-gaming-oc-8g': ['zotac-5060-twin-edge-oc', 'RTX 5060 de 8 GB con DLSS, 220,5 mm y 550 W recomendados; más rendimiento y otra tecnología de reescalado.'],
       'kingston-nv3-500gb': ['kingston-nv3-1tb', 'La misma NVMe Gen4 en 1 TB para biblioteca de juegos y grabaciones.'],
@@ -1067,7 +1067,7 @@ export const budgetGuides = [
     ],
     faqs: [
       ['¿RX 7600 o RTX 5060 en este presupuesto?', 'La RTX 5060 aporta DLSS y suele rendir algo más, pero a los precios observados sube el total por encima de esta guía; la RX 7600 de 8 GB mantiene el montaje cerca de 1.000 €. Compara ambas fichas y el precio del día.'],
-      ['¿Por qué AM4 y DDR4 y no AM5?', 'A los precios observados hoy, AM4 con DDR4 deja más margen para la tarjeta gráfica que AM5 con DDR5. Si buscas recorrido de actualización, compara el conjunto completo en el configurador antes de decidir.'],
+      ['¿Por qué AM4 y DDR4 y no AM5?', 'A los precios observados hoy, AM4 con DDR4 deja más margen para la tarjeta gráfica que AM5 con DDR5. La placa A520 de esta guía limita la gráfica y la ranura M.2 a PCIe 3.0; si necesitas PCIe 4.0, valora un Ryzen 5 5600 junto a la alternativa B550M WiFi II. Compara el conjunto completo en el configurador antes de decidir.'],
       ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
@@ -1084,7 +1084,7 @@ export const budgetGuides = [
     ],
     parts: [
       ['ryzen-5600', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4, con 65 W de TDP y rendimiento suficiente para acompañar a una gráfica de 1440p.'],
-      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 NVMe y cuatro SATA; sin WiFi integrado.'],
+      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 NVMe y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
       ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 31,2 mm de altura.'],
       ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT de 16 GB, 281 mm y un PCIe de 8 pines; pensada para 1440p con ajustes altos y FSR.'],
       ['kingston-nv3-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema, juegos y grabaciones.'],
@@ -1094,7 +1094,7 @@ export const budgetGuides = [
     ],
     alternatives: {
       'ryzen-5600': ['ryzen-5700x', 'Ocho núcleos y dieciséis hilos Zen 3 en AM4; más margen para edición o multitarea.'],
-      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado.'],
+      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
       'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para multitarea.'],
       'gigabyte-rx9060xt-gaming-oc': ['asus-dual-5060ti-o16g', 'RTX 5060 Ti de 16 GB con DLSS; alternativa NVIDIA con la misma VRAM y 550 W recomendados.'],
       'kingston-nv3-1tb': ['msi-spatium-m450-1tb', 'Otro NVMe Gen4 de 1 TB; compara el precio del día entre ambos.'],
@@ -1112,6 +1112,7 @@ export const budgetGuides = [
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y FSR cuando haga falta; a 1080p va muy sobrado y para 4K conviene bajar ajustes o subir de gama.'],
       ['¿RX 9060 XT 16 GB o RTX 5060 Ti 16 GB?', 'Ambas llevan 16 GB: la AMD da FSR abierto y la NVIDIA aporta DLSS y trazado de rayos. A los precios observados la RX 9060 XT cuesta algo menos; revisa benchmarks de tus juegos y el precio del día.'],
+      ['¿La placa A520 limita a PCIe 3.0?', 'Sí: la A520 de este montaje limita la gráfica y la ranura M.2 a PCIe 3.0, aunque el Ryzen 5 5600 admite PCIe 4.0. En juegos la diferencia suele ser pequeña, pero si quieres PCIe 4.0 la alternativa B550M WiFi II lo cubre.'],
       ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
@@ -1617,11 +1618,10 @@ function activeOffersForPart(part, prices, now) {
   return byStore;
 }
 
-function guidePriceSection(parts, {
-  prices = publishedPrices,
-  now = Date.now(),
-  heading = 'Precio total del montaje con envío (mezclando tiendas)',
-} = {}) {
+// Rango orientativo admitido para el total de una guía respecto a su presupuesto.
+export const guideBudgetTolerance = 0.1;
+
+export function guidePriceStatus(parts, {prices = publishedPrices, now = Date.now()} = {}) {
   const offersByPart = new Map(parts.map((part) => [part.id, activeOffersForPart(part, prices, now)]));
   const completeByPart = new Map();
   const missingNoOffer = [];
@@ -1634,7 +1634,6 @@ function guidePriceSection(parts, {
     if (!offers.size) missingNoOffer.push(part);
     else if (!complete.size) missingShipping.push(part);
   }
-  const partLink = (part) => `<a href="${partPath(part)}">${esc(partName(part))}</a>`;
   let best = null;
   if (!missingNoOffer.length && !missingShipping.length) {
     const choices = parts.map((part) => [...completeByPart.get(part.id).values()]);
@@ -1655,7 +1654,7 @@ function guidePriceSection(parts, {
             product: list.reduce((sum, offer) => sum + offer.priceCents, 0),
             // Un envío por tienda, no uno por pieza: el porte mayor una sola vez.
             shipping: Math.max(...list.map((offer) => offer.shippingCents)),
-            observed: Math.max(...list.map((offer) => offer.at)),
+            observed: Math.min(...list.map((offer) => offer.at)),
           };
         });
         const shippingCents = stores.reduce((sum, store) => sum + store.shipping, 0);
@@ -1664,7 +1663,7 @@ function guidePriceSection(parts, {
         if (!best || total < best.total || (total === best.total && usedStores < best.usedStores)) {
           best = {
             total, productCents, shippingCents, stores, usedStores,
-            observed: Math.max(...chosen.map((offer) => offer.at)),
+            observed: Math.min(...chosen.map((offer) => offer.at)),
             chosen: [...chosen],
           };
         }
@@ -1678,6 +1677,16 @@ function guidePriceSection(parts, {
     };
     search(0, []);
   }
+  return {offersByPart, missingNoOffer, missingShipping, best};
+}
+
+export function guidePriceSection(parts, {
+  prices = publishedPrices,
+  now = Date.now(),
+  heading = 'Precio total del montaje con envío (mezclando tiendas)',
+} = {}) {
+  const {offersByPart, missingNoOffer, missingShipping, best} = guidePriceStatus(parts, {prices, now});
+  const partLink = (part) => `<a href="${partPath(part)}">${esc(partName(part))}</a>`;
   const chosenByPart = new Map((best?.chosen ?? []).map((offer) => [offer.productId, offer]));
   const detailItem = (part) => {
     if (chosenByPart.has(part.id)) {
@@ -1733,6 +1742,41 @@ ${parts.map(detailItem).join('\n')}
           <p class="part-prices-note">Total calculado mezclando tiendas: para cada pieza se elige la oferta más barata vigente entre PCBox, Beep y Neobyte (producto nuevo, IVA incluido, España peninsular) y se suma un envío por tienda, no por pieza. Son observaciones puntuales de los feeds autorizados; el precio y el envío válidos son los de la tienda al comprar. Consulta las ofertas vigentes y enlaces de afiliado en la ficha de cada pieza.</p>
 ${content}
         </div>\n`;
+}
+
+export function guidePriceAlerts({products = realProducts, prices = publishedPrices, now = Date.now()} = {}) {
+  const byId = new Map(products.map((part) => [part.id, part]));
+  const alerts = [];
+  const check = (label, ids, budget) => {
+    const parts = ids.map((id) => byId.get(id)).filter(Boolean);
+    if (parts.length !== 8) {
+      alerts.push(`[ALERTA guias] ${label}: no llega a 8/8 piezas (solo ${parts.length} en el catálogo)`);
+      return;
+    }
+    const {missingNoOffer, missingShipping, best} = guidePriceStatus(parts, {prices, now});
+    if (!best) {
+      const missing = [...missingNoOffer, ...missingShipping].map((part) => part.id);
+      alerts.push(`[ALERTA guias] ${label}: no llega a 8/8 piezas (faltan ${missing.join(', ')})`);
+      return;
+    }
+    if (!budget) return;
+    const limit = Number(String(budget).replace(/[^\d]/g, '')) * 100;
+    if (!limit) return;
+    const ratio = best.total / limit;
+    if (ratio < 1 - guideBudgetTolerance || ratio > 1 + guideBudgetTolerance) {
+      const pct = ((ratio - 1) * 100).toFixed(1).replace('.', ',');
+      alerts.push(`[ALERTA guias] ${label}: total ${(best.total / 100).toFixed(2).replace('.', ',')} € fuera del rango de presupuesto ${budget} (${pct} %)`);
+    }
+  };
+  for (const guide of budgetGuides) {
+    check(guide.slug, guide.parts.map(([id]) => id), guide.budget);
+  }
+  for (const guide of resolutionGuides) {
+    for (const build of guide.builds) {
+      check(`${guide.slug} · ${build.name}`, build.parts.map(([id]) => id));
+    }
+  }
+  return alerts;
 }
 
 function guideCategoryLinks(parts) {
@@ -1902,7 +1946,7 @@ export const resolutionGuides = [
         ],
         parts: [
           ['ryzen-5600', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4, suficiente para acompañar a la RX 7600 a 1440p con 65 W de TDP.'],
-          ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro SATA; sin WiFi integrado.'],
+          ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
           ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 31,2 mm de altura.'],
           ['gigabyte-rx7600-gaming-oc-8g', 'Tarjeta gráfica', 'RX 7600 de 8 GB, 282 mm y un PCIe de 8 pines; para 1440p con ajustes medios-altos y FSR.'],
           ['kingston-nv3-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema y biblioteca de juegos.'],
@@ -1912,7 +1956,7 @@ export const resolutionGuides = [
         ],
         alternatives: {
           'ryzen-5600': ['ryzen-5700x', 'Ocho núcleos y dieciséis hilos Zen 3 en AM4; más margen para juegos y multitarea.'],
-          'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado.'],
+          'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
           'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para multitarea.'],
           'gigabyte-rx7600-gaming-oc-8g': ['gigabyte-rx9060xt-gaming-oc-8g', 'RX 9060 XT de 8 GB con un PCIe de 8 pines y 281 mm; más rendimiento a 1440p, aunque también se queda en 8 GB de VRAM.'],
           'kingston-nv3-1tb': ['msi-spatium-m450-1tb', 'NVMe Gen4 de 1 TB alternativo; compara el precio del día.'],
@@ -3082,7 +3126,7 @@ export function relatedByPartId(products, count = 8) {
   return related;
 }
 
-export async function generateStatic({outDir, products = realProducts, today, version, prices = publishedPrices, now = Date.now()}) {
+export async function generateStatic({outDir, products = realProducts, today, version, prices = publishedPrices, now = Date.now(), warn = console.warn}) {
   // Sin esta guarda, un id duplicado sobrescribiría una ficha y una
   // categoría desconocida quedaría en el sitemap sin página generada.
   const seenIds = new Set();
@@ -3093,6 +3137,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
       throw Error('Categoría sin página estática para ' + part.id + ': ' + part.type);
     }
   }
+  for (const alert of guidePriceAlerts({products, prices, now})) warn(alert);
   const duplicatedTitles = duplicatedTitleIds(products);
   const relatedMap = relatedByPartId(products);
   const byType = new Map(categoryPages.map(([type]) => [type, []]));
