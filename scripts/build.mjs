@@ -30,7 +30,7 @@ for(const file of ['logo.svg','logo-wordmark.svg']){
   brandData[file]='data:image/svg+xml;base64,'+bytes.toString('base64');
 }
 const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
-const appTag=/  <script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
+const appTag=/ {2}<script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
   .replaceAll('"/favicon.ico"','"data:image/x-icon;base64,'+faviconIcoBase64.replace(/\s/g,'')+'"')
@@ -38,16 +38,16 @@ const html=template
   .replaceAll('"/apple-touch-icon.png"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
   .replaceAll('"/logo.svg?v=real3"','"'+brandData['logo.svg']+'"')
   .replaceAll('"/logo-wordmark.svg?v=real3"','"'+brandData['logo-wordmark.svg']+'"')
-  .replace(/  <!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
-  .replace(/  <link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
+  .replace(/ {2}<!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
+  .replace(/ {2}<link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')
   // La versión sin servidor tampoco carga medición ni publicidad: fuera el
   // Consent Mode, el snippet de GTM (y su noscript), el aviso y la reapertura.
-  .replace(/  <!-- Consent Mode v2[\s\S]*?<!-- \/Consent Mode v2 -->\n/,'')
-  .replace(/  <!-- Google Tag Manager -->\n  <script>[\s\S]*?<\/script>\n  <!-- End Google Tag Manager -->\n/,'')
-  .replace(/  <!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->\n/,'')
-  .replace(/  <section class="consent-banner"[\s\S]*?<\/section>\n/,'')
-  .replace(/  <!-- Google AdSense[^>]*-->\n  <script async src="https:\/\/pagead2\.googlesyndication\.com[^>]+><\/script>\n/,'')
+  .replace(/ {2}<!-- Consent Mode v2[\s\S]*?<!-- \/Consent Mode v2 -->\n/,'')
+  .replace(/ {2}<!-- Google Tag Manager -->\n {2}<script>[\s\S]*?<\/script>\n {2}<!-- End Google Tag Manager -->\n/,'')
+  .replace(/ {2}<!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->\n/,'')
+  .replace(/ {2}<section class="consent-banner"[\s\S]*?<\/section>\n/,'')
+  .replace(/ {2}<!-- Google AdSense[^>]*-->\n {2}<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]+><\/script>\n/,'')
   .replace(/<button type="button" class="consent-reopen"[^>]*>Privacidad y cookies<\/button>/,'')
   .replace(cssTag,()=>'<style>'+portableCss+'</style>')
   .replace(appTag,'')

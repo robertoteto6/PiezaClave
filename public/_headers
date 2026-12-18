@@ -11,6 +11,9 @@ https://:project.pages.dev/*
 /*
   Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
 
 /app.js*
   ! Cache-Control
@@ -33,6 +36,26 @@ https://:project.pages.dev/*
   Cache-Control: public, max-age=31536000, immutable
 
 /cpu-gaming.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/dom-utils.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/upgrade-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-photo-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/real-price-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/quick-search-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 

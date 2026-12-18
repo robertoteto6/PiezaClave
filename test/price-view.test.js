@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {pricesFor,priceSummary,publishedPrices,loadPublishedPrices,nextPriceChange,summarizeBuildPrices} from '../public/price-view.js';
+import {pricesFor,priceSummary,loadPublishedPrices,nextPriceChange,summarizeBuildPrices} from '../public/price-view.js';
 const part={id:'p',brand:'Example',reference:'ABC rev. 2.0'};
 const now=Date.parse('2026-12-05T08:30:00.000Z');
 const offer=(shop,patch={})=>({productId:'p',reference:part.reference,brand:part.brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,stock:'in-stock',condition:'new',

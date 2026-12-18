@@ -12,7 +12,7 @@ La verificación de Google Search Console se mantiene de forma centralizada por 
 
 - **Sin instalar nada:** descarga el archivo generado `dist/PiezaClave.html` y ábrelo en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
 - **Con el código:** en la carpeta del proyecto ejecuta `npm start` y abre `http://localhost:8080`. Requiere Node.js, pero el servidor local no necesita dependencias externas.
-- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la rama 22.
+- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la rama 22; la CI prueba ambas. Para exigir el umbral de cobertura del modelo (`lib/` y `real-catalog-core.js`), ejecuta `npm run test:coverage`.
 
 ## Pruebas en navegador real
 
@@ -40,7 +40,7 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o
 ## Flujo de trabajo
 
 1. Cambia la interfaz en `public/` o las reglas en `public/real-catalog-core.js` (con `public/real-catalog.js` como fachada que registra los bloques diferidos) y añade una prueba si cambia el comportamiento.
-2. Ejecuta `npm run check`. Valida sintaxis, reglas, arranque HTTP, interacción en DOM y el HTML sin servidor.
+2. Ejecuta `npm run check`. Valida sintaxis, lint (ESLint), formato de los módulos nuevos (Prettier), reglas, arranque HTTP, interacción en DOM y el HTML sin servidor. El código denso anterior a la división de `app.js` no se formatea todavía con Prettier; los módulos nuevos sí (`npm run format`).
 3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un ejemplo, fuerza una incompatibilidad y comprueba el estado sin precios.
 4. Para una versión, actualiza el paquete y el archivo de bloqueo con `npm version X.Y.0 --no-git-tag-version --ignore-scripts`. Ejecuta `npm run release:assets` para sincronizar las URL de los recursos web, y actualiza el changelog y la prueba de versión.
 5. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.

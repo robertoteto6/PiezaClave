@@ -148,8 +148,8 @@ test('el sitemap del repo es válido y el completo se genera en el build', async
 
 test('Cloudflare Pages bloquea la indexación del espejo .pages.dev sin afectar al dominio', async () => {
   const headers = (await read('public/_headers')).replace(/\r\n/g, '\n');
-  assert.match(headers, /^https:\/\/:project\.pages\.dev\/\*\n  X-Robots-Tag: noindex$/m, 'noindex para .pages.dev');
-  const globalBlock = headers.match(/^\/\*\n((?:  [^\n]+\n)+)/m)?.[1] ?? '';
+  assert.match(headers, /^https:\/\/:project\.pages\.dev\/\*\n {2}X-Robots-Tag: noindex$/m, 'noindex para .pages.dev');
+  const globalBlock = headers.match(/^\/\*\n((?: {2}[^\n]+\n)+)/m)?.[1] ?? '';
   assert.doesNotMatch(globalBlock, /X-Robots-Tag:\s*noindex/i, 'el dominio principal sigue siendo indexable');
 });
 

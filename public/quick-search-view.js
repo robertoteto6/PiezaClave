@@ -1,0 +1,304 @@
+import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.46';
+import {filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.46';
+import {$, mkBtn, node} from './dom-utils.js?v=3.46';
+
+// Buscador rápido de cabecera: resultados, filtro por componente y selección
+// directa. El estado del montaje entra por callbacks para no duplicarlo.
+export function createQuickSearch({
+  online,
+  partName,
+  partPhoto,
+  priceStateNode,
+  getChosen,
+  setSelection,
+  getReplacementType,
+  getCatalogLoadError,
+  targetSlotFor,
+  getBuildSlots,
+  prefetchCatalog,
+  browseAlternatives,
+  clearCatalogFilters,
+  resetPage,
+  focusCatalogSearch,
+  search,
+  category,
+  markFilterTouched
+}) {
+  let slotFilter = null;
+  const quickBox = $('#real-quick-search'),
+    quickInput = $('#real-quick-search-input'),
+    quickResults = $('#real-quick-search-results'),
+    quickStatus = $('#real-quick-search-status');
+  const quickChip = $('#real-quick-filter-chip'),
+    quickChipLabel = $('#real-quick-filter-label'),
+    quickChipClear = $('#real-quick-filter-clear');
+  const defaultQuickPlaceholder = quickInput.placeholder;
+  const quickLabel = type =>
+    ({gpu: 'Gráfica', ram: 'RAM', ssd: 'SSD / HDD', psu: 'Fuente'})[type] ?? categories[type] ?? slotLabels[type] ?? type;
+  const quickTarget = part => (slotFilter && slotPartType(slotFilter) === part.type ? slotFilter : targetSlotFor(part.type));
+  function syncQuickSlotHighlight() {
+    for (const slotBtn of getBuildSlots().querySelectorAll('.real-slot')) {
+      const active = slotBtn.dataset.type === getReplacementType() || slotBtn.dataset.type === slotFilter;
+      if (active) slotBtn.setAttribute('aria-current', 'true');
+      else slotBtn.removeAttribute('aria-current');
+    }
+  }
+  function closeQuickSearch() {
+    quickResults.hidden = true;
+    quickInput.setAttribute('aria-expanded', 'false');
+  }
+  function setQuickFilter(type, {focus = false, scroll = false, open = false} = {}) {
+    slotFilter = type || null;
+    const partType = slotFilter ? slotPartType(slotFilter) : '';
+    const label = partType ? quickLabel(partType) : '';
+    if (quickChipLabel) quickChipLabel.textContent = label;
+    if (quickChip) {
+      if (partType) quickChip.dataset.type = partType;
+      else delete quickChip.dataset.type;
+      quickChip.hidden = !partType;
+    }
+    quickChipClear?.setAttribute('aria-label', label ? 'Quitar filtro de ' + label : 'Quitar filtro de componente');
+    quickBox?.classList.toggle('has-filter', Boolean(partType));
+    quickInput.placeholder = label ? 'Buscar ' + label.toLowerCase() + ' (modelo o referencia)' : defaultQuickPlaceholder;
+    syncQuickSlotHighlight();
+    if (partType) prefetchCatalog(partType);
+    if (scroll) quickBox?.scrollIntoView?.({behavior: 'smooth', block: 'start'});
+    if (focus) {
+      try {
+        quickInput.focus({preventScroll: Boolean(scroll)});
+      } catch {
+        quickInput.focus();
+      }
+    }
+    if (open) renderQuickSearch({forceOpen: true});
+  }
+  function openQuickSearchForSlot(type) {
+    if (slotFilter !== type) quickInput.value = '';
+    quickStatus.textContent = '';
+    setQuickFilter(type, {focus: true, scroll: true, open: true});
+  }
+  function clearQuickFilter() {
+    setQuickFilter(null, {focus: true});
+    if (quickInput.value.trim().length >= 2) {
+      prefetchCatalog();
+      renderQuickSearch({forceOpen: true});
+      return;
+    }
+    quickResults.replaceChildren();
+    closeQuickSearch();
+    quickStatus.textContent = 'Filtro de componente quitado.';
+  }
+  function renderQuickSearch({forceOpen = false} = {}) {
+    const query = quickInput.value.trim(),
+      filterType = slotFilter ? slotPartType(slotFilter) : '';
+    if (!filterType && query.length < 2) {
+      quickResults.replaceChildren();
+      closeQuickSearch();
+      return;
+    }
+    if (filterType && !forceOpen && !query && quickResults.hidden) return;
+    const raw = filterRealParts(query, filterType);
+    const checker = realCandidateChecker(getChosen(), {slot: slotFilter || getReplacementType()});
+    const matches =
+      filterType && !query
+        ? [...raw].sort((a, b) => {
+            const rank = p => {
+              const s = quickTarget(p);
+              if (getChosen()[s] === p.id) return 0;
+              if (p.browseOnly) return 4;
+              const e = checker(p.id);
+              return e?.issues.length ? 3 : e?.warnings.length ? 2 : 1;
+            };
+            return rank(a) - rank(b);
+          })
+        : raw;
+    const loaded = filterType ? isTypeLoaded(filterType) : isFullCatalogLoaded();
+    quickResults.replaceChildren();
+    if (!matches.length && !loaded) {
+      if (getCatalogLoadError()) {
+        quickResults.append(
+          node('p', 'No se pudo cargar el catálogo completo. Comprueba tu conexión.', 'subtle compact real-quick-empty'),
+          mkBtn('Reintentar carga', 'button muted', '', () => {
+            prefetchCatalog(filterType);
+            renderQuickSearch({forceOpen: true});
+            quickInput.focus();
+          })
+        );
+      } else quickResults.append(node('p', 'Cargando catálogo...', 'subtle compact real-quick-empty'));
+    } else if (!matches.length) {
+      const label = filterType ? quickLabel(filterType) : '';
+      quickResults.append(
+        node(
+          'p',
+          query
+            ? label
+              ? 'Sin coincidencias en ' + label + ' para «' + query + '».'
+              : 'Sin coincidencias para «' + query + '».'
+            : 'No hay piezas disponibles en esta categoría.',
+          'subtle compact real-quick-empty'
+        )
+      );
+    } else {
+      const list = node('ul', '', 'real-quick-list');
+      list.setAttribute('role', 'list');
+      for (const part of matches.slice(0, 8)) {
+        const item = node('li', '', 'real-quick-item'),
+          info = node('div', '', 'real-quick-info'),
+          top = node('div', '', 'real-quick-meta');
+        const slot = quickTarget(part),
+          active = getChosen()[slot] === part.id;
+        top.append(node('span', slotLabels[slot], 'real-quick-cat'));
+        if (!part.browseOnly) {
+          const ev = checker(part.id),
+            level = active ? 'current' : ev?.issues.length ? 'issue' : ev?.warnings.length ? 'pending' : 'ok';
+          const tag = node(
+            'span',
+            active ? 'En tu montaje' : level === 'issue' ? 'Conflicto' : level === 'pending' ? 'Con avisos' : 'Compatible',
+            'real-quick-badge'
+          );
+          tag.dataset.level = level;
+          top.append(tag);
+        }
+        info.append(top, node('strong', partName(part), 'real-quick-name'), node('small', part.reference, 'subtle'), priceStateNode(part));
+        const actions = node('div', '', 'real-quick-actions');
+        if (!part.browseOnly) {
+          const pick = mkBtn(
+            active ? 'Elegida' : 'Elegir',
+            'button' + (active ? ' muted' : ''),
+            'Elegir ' + partName(part) + ' en ' + slotLabels[slot],
+            () => {
+              if (!setSelection({...getChosen(), [slot]: part.id}, slot)) return;
+              quickStatus.textContent = 'Elegido: ' + slotLabels[slot] + ' · ' + partName(part) + '.';
+              quickInput.value = '';
+              closeQuickSearch();
+              quickInput.focus();
+            }
+          );
+          pick.disabled = active;
+          actions.append(pick);
+        }
+        if (online) {
+          const details = node('a', 'Ver ficha', 'button muted');
+          details.href = partPagePath(part);
+          details.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
+          actions.append(details);
+        } else
+          actions.append(
+            mkBtn('Ver ficha', 'button muted', 'Ver ' + partName(part) + ' en el catálogo', () => {
+              clearCatalogFilters();
+              markFilterTouched();
+              search.value = part.reference;
+              category.value = part.type;
+              resetPage();
+              closeQuickSearch();
+              focusCatalogSearch({openKeyboard: false});
+            })
+          );
+        const thumb = partPhoto(part, 'real-quick-thumb', () => item.classList.remove('real-quick-item-photo'));
+        if (thumb) {
+          thumb.alt = '';
+          thumb.setAttribute('aria-hidden', 'true');
+          if (thumb.complete && thumb.naturalWidth > 0) thumb.dataset.loaded = '1';
+          else
+            thumb.addEventListener(
+              'load',
+              () => {
+                thumb.dataset.loaded = '1';
+              },
+              {once: true}
+            );
+          item.classList.add('real-quick-item-photo');
+          item.append(thumb);
+        }
+        item.append(info, actions);
+        list.append(item);
+      }
+      quickResults.append(list);
+      if (matches.length > 8 || (filterType && loaded && matches.length)) {
+        quickResults.append(
+          mkBtn(
+            filterType
+              ? 'Ver los ' + matches.length + ' modelos de ' + quickLabel(filterType).toLowerCase() + ' en el catálogo →'
+              : 'Ver los ' + matches.length + ' resultados en el catálogo →',
+            'button muted real-quick-all',
+            '',
+            event => {
+              closeQuickSearch();
+              if (slotFilter) {
+                const target = slotFilter;
+                setQuickFilter(null);
+                browseAlternatives(target, event);
+                if (query) {
+                  search.value = query;
+                  resetPage();
+                }
+              } else {
+                clearCatalogFilters();
+                markFilterTouched();
+                search.value = query;
+                resetPage();
+                focusCatalogSearch({openKeyboard: false});
+              }
+            }
+          )
+        );
+      }
+    }
+    quickResults.hidden = false;
+    quickInput.setAttribute('aria-expanded', 'true');
+    quickStatus.textContent =
+      !matches.length && !loaded
+        ? getCatalogLoadError()
+          ? 'No se pudo cargar el catálogo completo.'
+          : 'Cargando catálogo...'
+        : matches.length === 1
+          ? '1 coincidencia.'
+          : matches.length
+            ? matches.length + ' coincidencias.'
+            : 'Sin coincidencias.';
+  }
+  quickInput.addEventListener('input', () => {
+    quickStatus.textContent = '';
+    if (slotFilter) prefetchCatalog(slotPartType(slotFilter));
+    else if (quickInput.value.trim().length >= 2) prefetchCatalog();
+    renderQuickSearch({forceOpen: Boolean(slotFilter)});
+  });
+  for (const ev of ['focus', 'click'])
+    quickInput.addEventListener(ev, () => {
+      if (slotFilter && quickResults.hidden) renderQuickSearch({forceOpen: true});
+    });
+  quickChipClear?.addEventListener('click', clearQuickFilter);
+  quickInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !quickResults.hidden) {
+      event.preventDefault();
+      closeQuickSearch();
+    } else if (event.key === 'ArrowDown' && !quickResults.hidden) {
+      event.preventDefault();
+      quickResults.querySelector('button:not(:disabled),a[href]')?.focus();
+    } else if (event.key === 'Backspace' && slotFilter && !quickInput.value) {
+      event.preventDefault();
+      clearQuickFilter();
+    }
+  });
+  quickResults.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !quickResults.hidden) {
+      event.preventDefault();
+      closeQuickSearch();
+      quickInput.focus();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const btns = [...quickResults.querySelectorAll('button:not(:disabled),a[href]')];
+      const idx = btns.indexOf(document.activeElement);
+      if (idx < 0) return;
+      event.preventDefault();
+      if (event.key === 'ArrowUp' && idx === 0) quickInput.focus();
+      else btns[Math.min(btns.length - 1, Math.max(0, idx + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!quickResults.hidden && !event.target.closest?.('.real-quick-search') && !event.target.closest?.('.real-slot')) closeQuickSearch();
+  });
+  function refreshIfOpen() {
+    if (!quickResults.hidden) renderQuickSearch();
+  }
+  return {refreshIfOpen, closeQuickSearch, openForSlot: openQuickSearchForSlot, getSlotFilter: () => slotFilter};
+}

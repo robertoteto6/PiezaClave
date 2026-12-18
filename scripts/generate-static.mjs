@@ -2326,7 +2326,7 @@ export function comparisonStats(comparison, gamesData = games) {
     .map(([resolution, entry]) => ({resolution, profiles: entry.ratios.length, ratio: geoMean(entry.ratios)}));
   const shownProfiles = resolutions.reduce((sum, item) => sum + item.profiles, 0);
   const shownGames = new Set();
-  for (const [resolution, entry] of byResolution) {
+  for (const entry of byResolution.values()) {
     if (entry.ratios.length >= 5) for (const name of entry.games) shownGames.add(name);
   }
   return {profiles: shownProfiles, totalProfiles, games: shownGames.size, totalGames: allGames.size, resolutions};

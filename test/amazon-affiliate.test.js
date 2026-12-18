@@ -39,9 +39,10 @@ test('la portada y las estáticas incluyen la declaración obligatoria del Acuer
 });
 
 test('el botón Ver en Amazon se marca como enlace patrocinado y solo en la web publicada', async () => {
-  const app = await read('public/app.js');
-  assert.ok(app.includes("link.rel='sponsored noopener noreferrer'"), 'rel sponsored en el enlace de afiliado');
-  assert.ok(app.includes('/^https?:$/.test(document.location.protocol)'), 'sin enlaces de afiliado en la exportación sin conexión');
+  const [app, shell] = await Promise.all([read('public/real-price-view.js'), read('public/app.js')]);
+  const compact = (code) => code.replace(/\s+/g, '');
+  assert.ok(compact(app).includes(compact("link.rel='sponsored noopener noreferrer'")), 'rel sponsored en el enlace de afiliado');
+  assert.ok(compact(shell).includes(compact('/^https?:$/.test(document.location.protocol)')), 'sin enlaces de afiliado en la exportación sin conexión');
 });
 
 test('los enlaces directos requieren la misma pieza y EAN y cubren las ocho categorías', async () => {

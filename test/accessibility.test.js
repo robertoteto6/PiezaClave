@@ -136,8 +136,8 @@ test('la ficha nombra la foto y encabeza las especificaciones sin aria-label en 
 });
 
 test('la home y la 404 comparten lang, foco visible y landmarks correctos', async () => {
-  const [home, notFound, app] = await Promise.all([
-    read('public/index.html'), read('public/404.html'), read('public/app.js'),
+  const [home, notFound, app, photo, price] = await Promise.all([
+    read('public/index.html'), read('public/404.html'), read('public/app.js'), read('public/real-photo-view.js'), read('public/real-price-view.js'),
   ]);
   assert.ok(home.includes('<html lang="es-ES">'), 'home lang es-ES');
   assert.ok(home.includes('<a class="skip" href="#real-builder">'), 'home con salto');
@@ -158,11 +158,13 @@ test('la home y la 404 comparten lang, foco visible y landmarks correctos', asyn
   // Foto de tarjeta: alt descriptivo; dentro del botón de ampliar el alt se
   // vacía porque el botón ya se nombra «Ampliar foto de…»; el marcador sin
   // foto es decorativo (aria-hidden).
-  assert.ok(app.includes("img.alt='Foto de '+partName(part)"), 'alt de foto en tarjeta');
-  assert.ok(app.includes("full.alt='Foto de '+partName(part)"), 'alt de foto ampliada');
-  assert.ok(app.includes("photo.alt='';"), 'sin alt duplicado dentro del botón');
-  assert.ok(app.includes("mark.setAttribute('aria-hidden','true')"), 'placeholder decorativo');
-  assert.ok(app.includes("'Ver en Amazon: '"), 'Amazon en la app con label in name');
+  const compact = (code) => code.replace(/\s+/g, '');
+  const photoCode = compact(photo);
+  assert.ok(photoCode.includes(compact("img.alt='Foto de '+partName(part)")), 'alt de foto en tarjeta');
+  assert.ok(photoCode.includes(compact("full.alt='Foto de '+partName(part)")), 'alt de foto ampliada');
+  assert.ok(photoCode.includes(compact("photo.alt='';")), 'sin alt duplicado dentro del botón');
+  assert.ok(photoCode.includes(compact("mark.setAttribute('aria-hidden','true')")), 'placeholder decorativo');
+  assert.ok(compact(price).includes(compact("'Ver en Amazon: '")), 'Amazon en la app con label in name');
   // Tablas dinámicas (comparación y benchmarks): todo th con scope.
   const thCreations = app.match(/node\('th'/g).length;
   const scopes = app.match(/\.scope='(?:col|row)'/g).length;

@@ -7,6 +7,28 @@ import {realProducts} from '../public/real-catalog.js';
 
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
+// Los eventos se reparten entre los módulos estáticos de la app: se recorre el
+// grafo de imports para no atar la prueba a un único archivo.
+async function appGraph() {
+  const seen = new Set();
+  const queue = ['app.js'];
+  const sources = [];
+  while (queue.length) {
+    const name = queue.pop();
+    if (seen.has(name)) continue;
+    seen.add(name);
+    // analytics.js tiene sus propios eventos y pruebas; aquí se revisan los
+    // que publica la interfaz.
+    if (name === 'analytics.js') continue;
+    const code = await read('public/' + name);
+    sources.push(code);
+    for (const match of code.matchAll(/(?:from\s+|import\s+)['"]\.\/([^'"]+\.js)(?:\?[^'"]*)?['"]/g)) {
+      queue.push(match[1]);
+    }
+  }
+  return sources.join('\n');
+}
+
 test('el consentimiento mapea la elección a los cuatro ámbitos de Consent Mode v2', () => {
   assert.deepEqual(consentUpdateFor('granted'), {
     ad_storage: 'granted', analytics_storage: 'granted',
@@ -165,7 +187,7 @@ test('portada y estáticas comparten el mismo contrato de consentimiento', async
 });
 
 test('la app solo publica los eventos acordados y sin datos personales', async () => {
-  const app = await read('public/app.js');
+  const app = await appGraph();
   const names = [...app.matchAll(/trackEvent\('([a-z_]+)'/g)].map((m) => m[1]);
   const expected = new Set([
     'part_selected', 'part_removed', 'build_started_empty', 'build_preset_applied',
@@ -197,15 +219,17 @@ test('impresión del aviso y navegación por anclas conocidas van a dataLayer', 
 });
 
 test('los enlaces de Amazon llevan el marcado de evento en la app y en las fichas', async () => {
-  const app = await read('public/app.js');
-  assert.ok(app.includes("link.dataset.analyticsEvent='amazon_click'"), 'app: amazon_click');
-  assert.ok(app.includes("link.dataset.linkKind=url.includes('/dp/')?'direct':'search'"), 'app: tipo de enlace');
+  const app = await read('public/real-price-view.js');
+  const compact = (code) => code.replace(/\s+/g, '');
+  assert.ok(compact(app).includes(compact("link.dataset.analyticsEvent='amazon_click'")), 'app: amazon_click');
+  assert.ok(compact(app).includes(compact("link.dataset.linkKind=url.includes('/dp/')?'direct':'search'")), 'app: tipo de enlace');
   const withAmazon = realProducts.find((p) => p.type === 'cpu');
   const page = partPage(withAmazon, '3.24');
   assert.ok(page.includes('data-analytics-event="amazon_click"'), 'ficha: amazon_click');
   assert.ok(page.includes('data-part-id="' + withAmazon.id + '"'), 'ficha: identificador de la pieza');
   // Ficha oficial: mismo marcado delegado, en la app (4 puntos) y en la ficha.
-  assert.ok((app.match(/officialLink\(/g) || []).length >= 5, 'app: official_click en catálogo, resumen, comparador y guardados');
+  const appShell = await read('public/app.js');
+  assert.ok((appShell.match(/officialLink\(/g) || []).length >= 5, 'app: official_click en catálogo, resumen, comparador y guardados');
   assert.ok(page.includes('data-analytics-event="official_click"'), 'ficha: official_click');
   assert.ok(page.includes('data-analytics-event="part_to_builder"'), 'ficha: clic hacia el configurador');
 });
