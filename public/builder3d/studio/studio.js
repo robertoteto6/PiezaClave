@@ -9,7 +9,7 @@
 import { selectionToModel } from '../adapter.js';
 import { CHASSIS_PROFILES, checkChassisFit } from '../models.js';
 import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
-  searchParts, facetsFor, assessCandidate, COOLING_SUBCATEGORIES,
+  searchParts, facetsFor, FACET_DEFS, assessCandidate, COOLING_SUBCATEGORIES,
   CUSTOM_LOOP_SLOTS, coolingTypeOf, specLabel, specValue, tagLabel,
   isProPart } from './catalog.js';
 import { createStudioState, WORKSPACES,
@@ -301,6 +301,13 @@ export function mountStudio(root, options = {}) {
     'Exportar imagen');
   exportBtn.title = 'Exportar imagen';
   exportBtn.addEventListener('click', () => viewer?.exportImage());
+  // NS030: diagnóstico accesible también en Studio escritorio (antes
+  // solo en el visor clásico); mismo JSON sin información privada.
+  const diagExportBtn = button('studio-btn studio-btn-small', 'Diagnóstico',
+    'Exportar diagnóstico JSON del montaje y el cableado');
+  diagExportBtn.dataset.action = 'export-diagnostic';
+  diagExportBtn.title = 'Exportar diagnóstico JSON';
+  diagExportBtn.addEventListener('click', () => viewer?.exportDiagnostic?.());
   const fsBtn = button('studio-btn studio-btn-small', 'Pantalla completa');
   fsBtn.addEventListener('click', async () => {
     try {
@@ -319,7 +326,7 @@ export function mountStudio(root, options = {}) {
     const open = cube.classList.toggle('open');
     viewsBtn.setAttribute('aria-expanded', String(open));
   });
-  viewBar.append(viewsBtn, centerProxy, isolateProxy, assemblyBtn, exportBtn, fsBtn);
+  viewBar.append(viewsBtn, centerProxy, isolateProxy, assemblyBtn, exportBtn, diagExportBtn, fsBtn);
   const fitWarning = el('p', 'studio-fit-warning');
   fitWarning.setAttribute('role', 'alert');
   fitWarning.hidden = true;
@@ -643,6 +650,30 @@ export function mountStudio(root, options = {}) {
       if (pickerType !== type) return;
       centralPicker = { type, source: result.source,
         notice: result.notice, total: result.products.length };
+      // NS030: valores de faceta del catálogo central (módulos RAM,
+      // capacidades…) conservando lo ya elegido en cada select.
+      const defs = FACET_DEFS[type] ?? [];
+      const centralFacets = result.source === 'central'
+        ? catalogSelector.facetsCategory?.(type, defs.map(d => d[0])) : null;
+      if (centralFacets) {
+        const previous = Object.fromEntries(
+          [...pickerFacets.querySelectorAll('[data-facet]')]
+            .map(sel => [sel.dataset.facet, sel.value]));
+        pickerFacets.replaceChildren(...defs.map(([key, label, mode]) => {
+          const values = (centralFacets.specs?.[key] ?? [])
+            .map(v => v.value)
+            .sort((a, b) => Number(a) - Number(b) || String(a).localeCompare(String(b)));
+          const select = el('select', 'studio-filter');
+          select.dataset.facet = key;
+          select.setAttribute('aria-label', label);
+          select.append(new Option(label + ': todas', ''),
+            ...values.map(v => new Option(
+              mode === 'max' ? '≤ ' + v + ' mm' : String(v), String(v))));
+          if (values.includes(previous[key])) select.value = previous[key];
+          select.addEventListener('change', renderPicker);
+          return select;
+        }).filter(sel => sel.options.length > 2));
+      }
       renderPicker();
     }).catch(() => { /* openCategory no lanza; fallback ya pintado */ });
   }
@@ -779,8 +810,18 @@ export function mountStudio(root, options = {}) {
     // Studio ya conoce la pieza (modelo asignado), si no se dice.
     if (centralPicker?.type === pickerType && centralPicker.source === 'central' &&
         coolingFilter !== 'personalizada') {
+      // NS030: las facetas del picker (p. ej. módulos RAM) también
+      // filtran el catálogo central; antes solo filtraban las piezas
+      // de ejemplo y el filtro de módulos parecía no hacer nada.
+      const facetSpecs = {};
+      for (const [key, value] of Object.entries(facets)) {
+        if (value === '' || value == null) continue;
+        const def = (FACET_DEFS[pickerType] ?? []).find(d => d[0] === key);
+        facetSpecs[key] = def?.[2] === 'max' ? { max: Number(value) } : { eq: value };
+      }
       const found = catalogSelector.searchCategory(pickerType,
-        { query: pickerSearch.value, limit: 30 });
+        { query: pickerSearch.value, limit: 30,
+          filters: { specs: facetSpecs } });
       pickerList.append(el('p', 'studio-note',
         `Catálogo central: ${found.total} piezas` +
         (found.total > found.results.length

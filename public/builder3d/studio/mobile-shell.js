@@ -326,6 +326,11 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
         try { await navigator.clipboard.writeText(href); note('Enlace copiado: lleva tu montaje y tus preferencias'); }
         catch { note('Enlace listo en la barra de direcciones'); }
       });
+      // NS030: diagnóstico también en móvil, mismo JSON del visor.
+      action('Exportar diagnóstico', () => {
+        viewer?.exportDiagnostic?.();
+        note('Diagnóstico exportado: envía el JSON para reproducir el montaje exacto');
+      });
       action('Abrir escritorio completo', toDesktop);
       action('Exportar montaje JSON', () => {
         const blob = new Blob([exportBuildJson('Mi PC', store.get())], { type: 'application/json' });

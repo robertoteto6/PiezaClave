@@ -993,9 +993,14 @@ export function hosePortsFor(model, L, renderedHosePorts = null) {
   return {
     pump: [-1, 1].map(sign => [cx - 44, cy + sign * 13, cz + 46]),
     // NS023: offsets proporcionales al ancho (140 -> tanque mayor).
+    // NS030 P0: el offset fijo de 13,5 mm era la mitad de un radiador
+    // de 27 mm; con el LF III de 38 mm el racor quedaba 5 mm dentro
+    // del tanque y la entrada vertical cruzaba la caja del radiador
+    // más allá de la exención terminal. El asiento va en la cara del
+    // tanque según el grosor real documentado (+1 mm de racor).
     radiator: rad.horizontal
-      ? [-1, 1].map(sign => [rx + sign * rad.widthMm * .233, ry - 13.5, rz - len / 2 + 10])
-      : [-1, 1].map(sign => [rx + sign * rad.widthMm * .183, ry + len / 2 - 10, rz - 13.5]),
+      ? [-1, 1].map(sign => [rx + sign * rad.widthMm * .233, ry - Math.max(13.5, rad.thicknessMm / 2), rz - len / 2 + 10])
+      : [-1, 1].map(sign => [rx + sign * rad.widthMm * .183, ry + len / 2 - 10, rz - Math.max(13.5, rad.thicknessMm / 2)]),
     ...dirs, source: 'procedural', horizontal: rad.horizontal,
     mount: rad.mount, radiatorCenterMm: [...rad.centerMm] };
 }
@@ -1508,7 +1513,11 @@ export function hoseCurvePoints(ports, i) {
   };
   const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + (ports.horizontal ? 18 : 6); // NS030 ABS-023: arco temprano frontal, el puerto GLB (+6 x) cruzaba ram-0: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
   out.push(...(ports.horizontal ? [[a[0], a[1], a[2] + 12]] : []), [a[0], a[1], cz]);
-  const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? (b[2] < -190 ? (i ? 28 : 36) : 28) : 12;
+  // NS030 P0: en superior con racor no trasero la subida de 28 mm
+  // metía la manguera alta (puerto bomba cy+13) dentro de la caja
+  // expandida de los ventiladores del radiador; 14 mm la mantiene
+  // bajo el marco hasta pasar tras él.
+  const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? (b[2] < -190 ? (i ? 28 : 36) : 14) : 12;
   for (let d = 6; d <= endDeg; d += 6) {
     const t = d * Math.PI / 180;
     out.push([cx + R * Math.cos(t), a[1] + rise * d / endDeg, cz + R * Math.sin(t)]);
@@ -1528,8 +1537,17 @@ export function hoseCurvePoints(ports, i) {
     // (mid a b.y-16 y b.z+40, fuera de la caja expandida) antes de
     // bajar vertical al racor. Sin relajar validadores.
     // NS030: corredor 8 mm hacia el cristal, fuera de la caja de bomba
-    const midF = [b[0] - 8, b[1] - (b[2] < -190 ? 36 : 38), b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
-    const dirM = unitV(b[2] < -190 ? [-2, 3, -14] : [-8, 16, -9]); // racor trasero: subida temprana sobre ventilador trasero
+    // NS030 P0 (Antec CX300 + LF III 240 superior, reproducido por
+    // ChatGPT en diag2): el racor queda ~9 mm tras el borde trasero
+    // del ventilador aio-top-0 y el corredor anterior (mid a b.y-38,
+    // b.z+6, subida diagonal) cruzaba la esquina expandida de ese
+    // ventilador: planCables omitía hose entero (21 recorridos, 1
+    // omitido). El tubo real baja del tanque por detrás del marco y
+    // gira hacia la bomba por debajo del ventilador: mid retrasado
+    // a b.z-4 y bajo a b.y-52, llegada casi horizontal en -Z y
+    // subida vertical al racor en el hueco entre ambos ventiladores.
+    const midF = [b[0] - 8, b[1] - (b[2] < -190 ? 36 : 52), b[2] + (b[2] < -190 ? 6 : -4)], endF = [b[0], b[1] - 2, b[2]];
+    const dirM = unitV(b[2] < -190 ? [-2, 3, -14] : [-2, 4, -16]); // racor trasero: subida temprana sobre ventilador trasero
     cubic(arcEnd, addV(arcEnd, mulV(tangent, b[2] < -190 ? 36 : 84)), subV(midF, mulV(dirM, 72)), midF);
     cubic(midF, addV(midF, mulV(dirM, b[2] < -190 ? 5 : 14)), subV(endF, [0, 34, 0]), endF);
   } else {
