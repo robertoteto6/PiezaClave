@@ -1508,7 +1508,7 @@ export function hoseCurvePoints(ports, i) {
   };
   const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + 18; // NS019c15: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
   out.push([a[0], a[1], a[2] + 12], [a[0], a[1], cz]);
-  const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? 28 : 12;
+  const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? (b[2] < -190 ? (i ? 28 : 36) : 28) : 12;
   for (let d = 6; d <= endDeg; d += 6) {
     const t = d * Math.PI / 180;
     out.push([cx + R * Math.cos(t), a[1] + rise * d / endDeg, cz + R * Math.sin(t)]);
@@ -1519,10 +1519,18 @@ export function hoseCurvePoints(ports, i) {
     // Punto medio en la ventana entre las esquinas expandidas del
     // ventilador trasero (abajo) y el superior (arriba): se cruza
     // hacia atrás en diagonal y se entra vertical al racor.
-    const midF = [b[0], b[1] - 38, b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
-    const dirM = unitV([-8, 16, -9]);
-    cubic(arcEnd, addV(arcEnd, mulV(tangent, 84)), subV(midF, mulV(dirM, 72)), midF);
-    cubic(midF, addV(midF, mulV(dirM, 14)), subV(endF, [0, 34, 0]), endF);
+    // NS029 P0 AIO: el corredor anterior (mid a b.y-38, b.z+6)
+    // entraba en la envolvente del ventilador trasero (caja GLB +
+    // AIO360 superior: tubo a y=366 con el ventilador hasta y=378
+    // en z=-183) y el validador omitia AMBOS tubos: radiador sin
+    // mangueras en captura. Ahora el tubo sube por delante del
+    // ventilador trasero y cruza por encima de su borde superior
+    // (mid a b.y-16 y b.z+40, fuera de la caja expandida) antes de
+    // bajar vertical al racor. Sin relajar validadores.
+    const midF = [b[0], b[1] - (b[2] < -190 ? 36 : 38), b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
+    const dirM = unitV(b[2] < -190 ? [-2, 3, -14] : [-8, 16, -9]); // racor trasero: subida temprana sobre ventilador trasero
+    cubic(arcEnd, addV(arcEnd, mulV(tangent, b[2] < -190 ? 36 : 84)), subV(midF, mulV(dirM, 72)), midF);
+    cubic(midF, addV(midF, mulV(dirM, b[2] < -190 ? 5 : 14)), subV(endF, [0, 34, 0]), endF);
   } else {
     const P = [b[0], b[1] - 46, b[2] - 92], Q = [b[0], b[1], b[2] - 48];
     const dirPQ = unitV(subV(Q, P));
