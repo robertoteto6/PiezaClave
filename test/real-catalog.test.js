@@ -10,7 +10,7 @@ test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendi
     ['length',249,330,81],['height',126,156,30],['thickness',50.6,60,9.4]
   ]);
   assert.equal(gpuRows(realPresets.am5).length,1);
-  const pending=gpuRows({...base,gpu:'asrock-rx9060xt-challenger'}).find(row=>row.dimension==='height');
+  const pending=gpuRows({...base,gpu:'zotac-3060-twin-edge-12'}).find(row=>row.dimension==='height');
   assert.equal(pending.limitMm,156);
   assert.equal(pending.sizeMm,null);
   assert.equal(pending.marginMm,null);
@@ -22,7 +22,7 @@ test('los atajos de espacio tienen una medida específica y no se añaden a un c
   const base=realPresets.sff, review=selection=>realChecks(selection,{includeIssueDetails:true,includeWarningDetails:true});
   const warned=review({...realPresets.am5,case:'msi-mag-forge-320r-airflow-black'});
   assert.equal(warned.warningDetails.find(({clearance})=>clearance==='gpu-length')?.clearanceAction,'Ver medidas de la gráfica');
-  const pending=review({...base,gpu:'asrock-rx9060xt-challenger'});
+  const pending=review({...base,gpu:'zotac-3060-twin-edge-12'});
   assert.equal(pending.warningDetails.find(({message})=>message.includes('medidas pendientes'))?.clearance,'gpu-height');
   const mismatch=review({...base,gpu:'sapphire-pulse-rx9070xt',cpu:realPresets.am4.cpu});
   assert.equal(mismatch.issueDetails.find(({message})=>message.includes('grosor'))?.clearance,'gpu-thickness');
@@ -711,8 +711,8 @@ test('el ejemplo compacto no muestra avisos y distingue formato de fuente y gros
   assert.equal(realClearances(xt).find(row=>row.type==='gpu').marginMm,10);
   assert.deepEqual(realChecks(xt).issues,['La gráfica supera el límite de grosor de la caja.']);
   assert.deepEqual(realChecks({...sff,gpu:'sapphire-pulse-rx9070'}).issues,[]);
-  assert.match(realChecks({...sff,gpu:'asrock-rx9060xt-challenger'}).warnings.join(' '),/altura y grosor/);
-  assert.doesNotMatch(realChecks({...sff,gpu:'asrock-rx9060xt-challenger'}).warnings.join(' '),/conector de alimentación juntos/);
+  assert.match(realChecks({...sff,gpu:'zotac-3060-twin-edge-12'}).warnings.join(' '),/altura y grosor/);
+  assert.doesNotMatch(realChecks({...sff,gpu:'zotac-3060-twin-edge-12'}).warnings.join(' '),/conector de alimentación juntos/);
   assert.deepEqual(realCandidateChecker(sff)('asus-5060-dual-oc'),{issues:[],warnings:[],passes:true});
   assert.equal(realCandidateChecker(sff)('sapphire-pulse-rx9070xt').passes,false);
   const forge={...sff,case:'msi-mag-forge-320r-airflow-black',psu:'corsair-rm750e-2025'};
