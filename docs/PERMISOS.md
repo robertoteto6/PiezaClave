@@ -191,6 +191,15 @@ la tienda.
   licencia, ni kits de prensa como permiso general. Las fotos de
   tienda solo vienen de feeds de programas aprobados (arriba) y caen
   con la oferta.
+- **Auto-encuadre en tarjeta** (desde el 2026-12-18): las fotos con
+  fondo blanco se escalan por CSS en la tarjeta del catálogo (tope
+  1,6, detección de bordes en el navegador) para que el componente no
+  se vea pequeño en el lienzo cuadrado de origen. Es solo escala de
+  presentación sobre el hotlink autorizado, como el zoom del visor:
+  no se descarga, recorta ni republica ningún binario, y el visor y
+  la ficha muestran la foto intacta. Aplica igual a Icecat y a las
+  fotos de feed de programas aprobados; si el CDN no permite la
+  sonda de bordes, la foto se muestra sin escalar.
 
 ## Google AdSense y consentimiento (CMP)
 

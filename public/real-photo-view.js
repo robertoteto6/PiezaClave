@@ -63,6 +63,9 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       }
       img.removeAttribute('srcset');
       img.removeAttribute('sizes');
+      img.style.removeProperty('--photo-scale');
+      img.style.removeProperty('--photo-origin');
+      delete img.dataset.framed;
       if (!feed && photo.medium && className === 'real-card-photo') {
         img.sizes = '(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
         img.srcset = (photo.thumb || photo.src) + ' 200w, ' + photo.medium + ' 500w';
@@ -91,6 +94,12 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       apply(queue[0]);
       onChange?.();
     });
+    // Auto-encuadre solo en tarjeta y en diferido: el módulo no entra
+    // en el grafo inicial y sin CORS la foto queda como estaba.
+    if (className === 'real-card-photo')
+      img.addEventListener('load', () => {
+        import('./photo-framing.js?v=3.46').then(mod => mod.frameCardPhoto(img)).catch(() => {});
+      });
     apply(queue[0]);
     return img;
   }
