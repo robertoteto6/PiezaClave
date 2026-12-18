@@ -67,8 +67,8 @@ test('cableado premium sin omisiones en matriz representativa', () => {
   }
 });
 
-test('PCM-014: 11 LOD1 registrados, fan 140 incluido, ultra intacto', () => {
-  assert.equal(Object.keys(GLB_LOD1).filter(k=>!k.startsWith('pf_')&&(!k.startsWith('case_')||k.includes('case_mid'))).length, 11);
+test('PCM-014: 41 LOD1 registrados, fan 140 incluido, ultra intacto', () => {
+  assert.equal(Object.keys(GLB_LOD1).filter(k=>!k.startsWith('pf_')&&(!k.startsWith('case_')||k.includes('case_mid'))).length, 41); // NS030 ABS-023 verificado
   assert.equal(lodVariant(GLB_ASSETS['fan_140__grafito@1.0'], 1).id, 'fan_140__grafito__lod1');
   assert.equal(lodVariant(GLB_ASSETS['fan_140__grafito@1.0'], 0).id, 'fan_140__grafito');
   for (const lod1 of Object.values(GLB_LOD1).filter(a=>a.sourceCommit.startsWith('59c4b9f'))) {

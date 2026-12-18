@@ -164,9 +164,16 @@ export function deploymentGate(entries, { mode = 'commercial', ...ctx } = {}) {
     const entry = item?.rights ?? null;
     const asset = item;
     const gate = publicationGate(entry, { ...ctx, asset });
-    const allowed = mode === 'commercial' ? gate.commercial : gate.experimental;
+    // NS030/ABS-023: misma puerta fail-closed que assertEntryUsable
+    // ante flags explícitos de la entrada (ver models.js glb:150).
+    const flagBlocked = asset?.redistribution === false
+      || (mode === 'commercial' && asset?.commercialUse === false);
+    const allowed = !flagBlocked
+      && (mode === 'commercial' ? gate.commercial : gate.experimental);
     if (!allowed) blocked.push({ assetId: entry?.assetId ?? asset?.id ?? null,
-      reasons: gate.reasons });
+      reasons: flagBlocked
+        ? [...gate.reasons, 'la entrada declara redistribution/commercialUse=false']
+        : gate.reasons });
   }
   return { ok: blocked.length === 0, mode, checked: (entries ?? []).length, blocked };
 }

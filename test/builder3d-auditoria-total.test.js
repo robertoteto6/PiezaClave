@@ -29,9 +29,12 @@ test('auditoría total: RGB apagado nace apagado y se reaplica tras rebuild/GLB'
   assert.match(components, /MeshBasicMaterial\(\{ color: 0x232a31 \}\)/);
   assert.doesNotMatch(components, /0x7fdcff|0xffb37a/);
   assert.match(viewer, /Reaplicar estado tras construir\/sustituir piezas/);
-  assert.match(viewer, /if \(!prefs\.rgb\) for \(const material of rgbMaterials\)/);
+  // NS014/NS028: el estado RGB vive en el visor (restoreRgbOff) y la
+  // entrada GLB guarda glbBaseColor para reaplicarlo tras rebuild/GLB.
+  assert.match(viewer, /for \(const material of rgbMaterials\)\s+if \(!prefs\.rgb \|\| !prefs\.accessories\.powerOn \|\|/);
+  assert.match(viewer, /else material\.color\.setHex\(0x232a31\)/);
   assert.match(models, /userData\.rgb = true/);
-  assert.match(models, /rgbMaterial\) base\.setHex\(0x232a31\)/);
+  assert.match(models, /userData\.glbBaseColor = color\.slice\(0, 3\)/);
 });
 
 test('auditoría total: sin etiquetas inventadas; solo potencia PSU y wordmark contenido', () => {
@@ -41,19 +44,20 @@ test('auditoría total: sin etiquetas inventadas; solo potencia PSU y wordmark c
   for (const banned of ["'GPU'", "'AIR'", "'AIO'", "'ATX 24'", "'M.2'", "'MODULAR'", "'HDD'", "'PSU'"])
     assert.ok(!components.includes('labelPlane(g, ' + banned), banned);
   assert.match(components, /wordmark\(g, Math\.min\(118, D \* \.3\)/);
-  assert.match(models, /wordmark\(group, Math\.min\(118, D \* \.3\)/);
+  assert.match(models, /wordmark\(group, Math\.min\(104, D \* \.24\)/);
   assert.doesNotMatch(index, /profile\.shroud \|\| 24/);
 });
 
 test('auditoría total: materiales mate, PCB negro, mesh legible y blancos sin quemar', () => {
   assert.match(components, /pcb: \(\) => mat\(0xd8dde1, \.78, \.04/);
-  assert.match(components, /silver: \(\) => mat\(0x8d99a4, \.47, \.66/);
-  assert.match(components, /whitePlastic: \(\) => mat\(0xc7ced5, \.68, \.02/);
-  assert.match(components, /alphaTest: \.32/);
-  assert.match(components, /wMm \/ 34/);
+  // NS023/NS028: plata con roughnessMap, blanco pintado y malla a 52 mm.
+  assert.match(components, /silver: \(\) => mat\(0x8d99a4, \.35, \.9, \{ roughnessMap: brushedTexture\(\)/);
+  assert.match(components, /whitePlastic: \(\) => mat\(0x8d979f, \.58, \.05/);
+  assert.match(components, /alphaTest: \.45/);
+  assert.match(components, /wMm \/ 52/);
   assert.match(viewer, /toneMappingExposure = \.98/);
   assert.match(models, /matName\.includes\('pcb'\)/);
-  assert.match(models, /envMapIntensity: \.42/);
+  assert.match(models, /\) : \.52; \/\/ NS028 reflejo de estudio en piezas/);
 });
 
 test('auditoría total: CABLE_SPECS por tipo, sin bend genérico y tolerancias estrictas', () => {
@@ -101,11 +105,13 @@ test('auditoría total: seis chasis sin omisiones evitables en montaje de refere
 test('auditoría total: compatibilidad/AIO y foco/etiquetas dentro de viewport', () => {
   assert.equal(checkChassisFit(CHASSIS_PROFILES.nano,
     { boardForm: 'ATX', psuType: 'ATX', radiatorMm: 360 }).ok, false);
-  assert.match(index, /fit-warning/);
-  assert.match(index, /checkChassisFit/);
+  // NS014: el aviso de encaje vive en el visor y checkChassisFit en models.
+  assert.match(viewer, /function updateFitWarning\(\)/);
+  assert.match(models, /export function checkChassisFit\(/);
   assert.match(viewer, /b3d-fit-warning/);
-  assert.match(viewer, /function partBounds\(obj\)/);
-  assert.match(viewer, /helper\.material\.depthTest = true/);
+  assert.match(viewer, /function partBounds\(obj, type = null\)/);
+  // NS028: aristas de seleccion visibles sobre cristal/caja (depthTest false).
+  assert.match(viewer, /helper\.material\.depthTest = false/);
   assert.match(viewer, /Math\.max\(8, w - cw - 8\)/);
   assert.match(viewer, /Math\.max\(8, h - ch - 8\)/);
   assert.match(css, /max-width:calc\(100% - 16px\)/);

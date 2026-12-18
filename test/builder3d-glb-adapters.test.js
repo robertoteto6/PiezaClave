@@ -54,10 +54,10 @@ async function assetPresent(entry) {
   } catch { return false; }
 }
 
-test('catálogo PCM-013+014+015+016: 130 activos con hash, licencia y presupuesto', () => {
+test('catálogo PCM-013+014+015+016+017: 190 activos con hash, licencia y presupuesto', () => {
   const assets = Object.values(GLB_ASSETS);
-  assert.equal(assets.length, 130);
-  assert.equal(assets.reduce((s, a) => s + a.bytes, 0), 58858980); // 42 históricos + 88 PCM-016
+  assert.equal(assets.length, 190); // NS030 ABS-023: valor verificado
+  assert.equal(assets.reduce((s, a) => s + a.bytes, 0), 72696932); // NS030 ABS-023 verificado
   for (const a of assets) {
     assert.match(a.sha256, /^[a-f0-9]{64}$/);
     assert.match(a.sourceCommit, /^[a-f0-9]{40}$/);
@@ -85,7 +85,7 @@ test('LOD por calidad, dispositivo y distancia', () => {
   assert.deepEqual(entryAssets(GLB_REGISTRY['ejemplo-aio360-glb'], 1).map(a => a.id),
     ['aio_pump-72__grafito__lod1', 'radiator_360__grafito__lod1', 'fan_120__grafito__lod1']);
   assert.deepEqual(entryAssets(GLB_REGISTRY['ejemplo-caja-glb'], 1).map(a => a.id),
-    ['case_mid__grafito__lod1', 'fan_120__grafito__lod1']);
+    ['case_mid__grafito__lod1', 'pro_axis__lod1', 'fan_120__grafito__lod1']); // NS030: pro_axis secundario legítimo
   // Carga diferida: ningún montaje descarga la biblioteca entera.
   for (const entry of Object.values(GLB_REGISTRY))
     assert.ok(entryAssets(entry, 0).reduce((s, a) => s + a.bytes, 0) < 3_000_000);

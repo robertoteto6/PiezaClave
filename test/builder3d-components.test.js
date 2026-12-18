@@ -20,8 +20,9 @@ test('aletas instanciadas: una pila es un draw call, no uno por aleta', () => {
 });
 
 test('rejilla perforada legible y ventiladores visibles tras ella', () => {
-  assert.match(components, /alphaTest: \.32/);
-  assert.match(components, /wMm \/ 34/);
+  // NS028: alma mas fina de malla (.45) y tesela de 52 mm (ciclo96).
+  assert.match(components, /alphaTest: \.45/);
+  assert.match(components, /wMm \/ 52/);
   assert.match(components, /bladeTone/);
 });
 
@@ -33,5 +34,5 @@ test('cubrefuente con logo real y ventana de fuente documentada', () => {
 
 test('cambiar la calidad reconstruye geometría y cableado', () => {
   assert.match(viewer, /detailLevel\(\) !== previousDetail/);
-  assert.match(viewer, /cablesObj = makeCables\(layout, model, detailLevel\(\), \{/);
+  assert.match(viewer, /nextCables = makeCables\(layout, model, detailLevel\(\), buildOptions\)/);
 });

@@ -122,12 +122,12 @@ test('NS023 Noctua lab: un emplazamiento, comercial bloqueado, NH pendientes', (
 test('NS023 paleta PBR diferenciada y luces con contraste', () => {
   const models = read('public/builder3d/models.js');
   assert.match(models, /metalness = \.9; roughness = \.35; base\.multiplyScalar\(\.75\)/);
-  assert.match(models, /environmentIntensity = \.75|envMapIntensity = 1\.4/);
+  assert.match(models, /envMapIntensity = 1\.9/); // NS028: cristal con reflejo de estudio
   const viewer = read('public/builder3d/viewer.js');
-  assert.match(viewer, /environmentIntensity = \.75/);
+  assert.match(viewer, /environmentIntensity = \.82/); // NS028
   assert.match(viewer, /env.*force/);
   const components = read('public/builder3d/components.js');
-  assert.match(components, /anisotropy = 8/);
+  assert.match(components, /anisotropy = 16/); // NS028
   assert.match(components, /pitch 125\/105/);
 });
 

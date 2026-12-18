@@ -4,6 +4,7 @@
 // deshacer/rehacer, serialización para enlace compartible y para
 // guardado local. La interfaz (studio.js) solo pinta este estado.
 import { STUDIO_CATEGORIES, DEFAULT_SELECTION } from './catalog.js';
+import { prefsFromSearch, shareHrefWithBuild, SHARE_VIEWS } from '../share.js';
 
 export const STUDIO_STORAGE_KEY = 'piezaclave-studio-build-v1';
 export const WORKSPACES = [
@@ -147,11 +148,24 @@ export function createStudioState({ catalog, selection, prefs } = {}) {
   };
 }
 
+// Vista compartible (NS030/NS014): cámara nominal + pieza
+// seleccionada. Opcional y retrocompatible: enlaces v1 antiguos sin
+// `view` decodifican igual y los decodificadores antiguos ignoran el
+// campo extra. Solo valores conocidos (entrada no fiable).
+export function normalizeView(view) {
+  if (!view || typeof view !== 'object' || Array.isArray(view)) return null;
+  const camera = SHARE_VIEWS.includes(view.camera) ? view.camera : null;
+  const selected = CATEGORY_IDS.includes(view.selected) ? view.selected : null;
+  return camera || selected ? { camera, selected } : null;
+}
+
 // Enlace compartible: ?build=<base64url(JSON)> (+ preset/debug se
 // conservan fuera). Sin precios ni datos personales.
 export function encodeBuild(state) {
+  const view = normalizeView(state.view);
   const json = JSON.stringify({ v: 1, selection: state.selection,
-    prefs: normalizePrefs(state.prefs), template: normalizeTemplate(state.template) });
+    prefs: normalizePrefs(state.prefs), template: normalizeTemplate(state.template),
+    ...(view ? { view } : {}) });
   const bytes = new TextEncoder().encode(json);
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -165,8 +179,52 @@ export function decodeBuild(encoded, catalog) {
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data?.v !== 1 || !data.selection) return null;
     return { selection: normalizeSelection(data.selection, catalog),
-      prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template) };
+      prefs: normalizePrefs(data.prefs), template: normalizeTemplate(data.template),
+      view: normalizeView(data.view) };
   } catch { return null; }
+}
+
+// NS030/NS014 · Ida y vuelta completa del enlace compartido.
+// shareHref: estado (selección+preferencias+plantilla+vista) dentro
+// de ?build= sobre la URL vigente. stateFromShareHref: apertura
+// desde URL; sin ?build= válido devuelve null, y los parámetros
+// heredados ?calidad=&cableado= del visor clásico prevalecen sobre
+// las preferencias de build (eran lo último que copió ese botón).
+export function shareHref(href, state) {
+  return shareHrefWithBuild(href, encodeBuild(state));
+}
+export function stateFromShareHref(href, catalog, fallback = null) {
+  let url;
+  try { url = new URL(href); } catch { return fallback; }
+  const decoded = url.searchParams.get('build')
+    ? decodeBuild(url.searchParams.get('build'), catalog) : null;
+  const legacy = prefsFromSearch(url.search);
+  if (!decoded) {
+    if (!Object.keys(legacy).length) return fallback;
+    // Solo calidad/cableado heredados: se aplican sobre el estado
+    // de reserva (guardado local/plantilla), sin borrar la selección.
+    return { selection: fallback?.selection ?? null,
+      prefs: normalizePrefs({ ...(fallback?.prefs ?? {}), ...legacy }),
+      template: fallback?.template ?? 'personalizado',
+      view: normalizeView(fallback?.view) };
+  }
+  return { ...decoded,
+    prefs: normalizePrefs({ ...decoded.prefs, ...legacy }) };
+}
+
+// Preferencias del visor (viewer.js) -> preferencias Studio: el
+// visor usa panels/accessories anidados y Studio panelsOff y claves
+// planas; sin este mapeo, cambiar paneles/accesorios en el visor no
+// llegaba al store y el enlace compartido perdía ese estado.
+export function viewerPrefsToStudio(prefs = {}) {
+  const { panels, accessories, labAssets, ...rest } = prefs ?? {};
+  return { ...rest,
+    ...(typeof panels === 'boolean' ? { panelsOff: !panels } : {}),
+    ...(accessories && typeof accessories === 'object'
+      ? Object.fromEntries(['powerOn', 'rearPanel', 'filters', 'screws']
+          .filter(k => typeof accessories[k] === 'boolean')
+          .map(k => [k, accessories[k]]))
+      : {}) };
 }
 
 export function saveLocal(storage, state) {
