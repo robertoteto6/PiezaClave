@@ -104,11 +104,14 @@ test('fichas: Product y BreadcrumbList coinciden con el HTML visible en todo el 
       assert.equal(product.gtin13, undefined, part.id + ': sin gtin13 sin EAN');
       assert.equal(product.gtin12, undefined, part.id + ': sin gtin12 sin EAN');
     }
-    // Imagen: presente en JSON-LD si y solo si hay foto visible, y es una
-    // de las URLs que la página realmente carga (src o srcset).
+    // Imagen: JSON-LD solo puede llevar la foto Icecat; el HTML puede mostrar
+    // además fotos de tienda del feed enlazadas a su oferta, nunca en og:image
+    // ni en los datos estructurados.
     const img = html.match(/<img class="static-photo" src="([^"]+)"/)?.[1];
-    assert.equal(Boolean(product.image), Boolean(img), part.id + ': imagen coherente');
+    const icecat = part.image?.src ?? null;
+    assert.equal(product.image, icecat ?? undefined, part.id + ': imagen coherente (solo Icecat)');
     if (product.image) assert.ok(html.includes(product.image), part.id + ': imagen en el HTML');
+    if (!icecat) assert.ok(!html.includes('<meta property="og:image" content="https://images.icecat.biz'), part.id + ': og:image sin Icecat');
     // Descripción: el resumen visible, tal cual.
     assert.equal(product.description, part.summary, part.id + ': description = resumen');
     assert.equal(strip(html.match(/<p class="static-summary">([\s\S]+?)<\/p>/)[1]),

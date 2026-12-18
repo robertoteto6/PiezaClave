@@ -54,7 +54,7 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
 
 test('la ficha estática sin foto Icecat usa og:image de marca PNG 1200×630', () => {
   const part = realProducts.find((p) => !p.image);
-  const html = partPage(part, '3.14');
+  const html = partPage(part, '3.14', {prices: []});
   assert.ok(html.includes('<meta property="og:image" content="https://piezaclavepc.es/og-piezaclave.png">'), 'og de marca');
   assert.ok(html.includes('<meta property="og:image:width" content="1200">'), 'ancho marca');
   assert.ok(html.includes('<meta property="og:image:height" content="630">'), 'alto marca');
