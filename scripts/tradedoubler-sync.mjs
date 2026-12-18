@@ -18,7 +18,7 @@ import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
-import {parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
+import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
 const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds';
@@ -270,10 +270,12 @@ export async function syncTradeDoublerFeeds({
     try{
       const result=await fetchPropelbonOffers(store,{env,parts,asOf,maxAgeHours,
         feedPhotos:env.PROPELBON_FEED_PHOTOS==='1',fetchImpl});
-      propelbonLists.push(result.offers);
+      const sane=dropExtremePropelbonOffers(result.offers,td.rows);
+      propelbonLists.push(sane.offers);
       feedStats[store]={feedId:propelbonStores[store].feed,total:result.total,
-        scanned:result.scanned,observations:result.offers.length,rejected:result.rejected};
-      propelbonPhotoCandidates.push(...result.offers.filter(o=>o.imageUrl)
+        scanned:result.scanned,observations:sane.offers.length,
+        rejected:{...result.rejected,...(sane.dropped?{'extreme-price-vs-other-stores':sane.dropped}:{})}};
+      propelbonPhotoCandidates.push(...sane.offers.filter(o=>o.imageUrl)
         .map(o=>({productId:o.productId,merchantId:store,imageUrl:o.imageUrl})));
     }catch(err){
       feedStats[store]={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
