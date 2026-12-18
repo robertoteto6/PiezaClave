@@ -1057,8 +1057,12 @@ function makeCooler(params, L, model, detail) {
     const placements0 = placementsFor(model, L, 'aio-');
     // Racores solo si hay radiador: sin banco no cuelgan racores de
     // una bomba fantasma (Core/Line AIO240, captura NS019m).
-    if (placements0.length) for (const port of hosePortsFor(model, L)?.pump ?? [])
-      hoseFitting(g, port, [0, 0, 1], 'Racor de la bomba');
+    // NS030 diag7: en frontal la manguera sale en diagonal hacia el
+    // cristal (adapter hoseCurvePoints); el racor articulado apunta
+    // con esa tangente, no recto en +Z desalineado de la funda.
+    const pumpPorts = hosePortsFor(model, L);
+    if (placements0.length) for (const port of pumpPorts?.pump ?? [])
+      hoseFitting(g, port, pumpPorts.mount === 'front' ? [-24, 0, 12] : [0, 0, 1], 'Racor de la bomba');
     let radCenter;
     const radiator = (center, horizontal) => {
       // Núcleo aleteado + tanques laterales + tornillos de ventilador.
