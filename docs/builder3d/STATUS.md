@@ -1154,3 +1154,19 @@ documentados en el informe NS024. Integración sobre clon limpio.
 - Pendiente: C6 iPhone/Android físico, VoiceOver/TalkBack,
   benchmark Huawei NS024, recuperación NS024-V tras revisión
   Codex/Astra, verificación primaria ABS-016.
+
+## NS030 diag7 (18/12/2026 noche, sprint fases 3-5)
+Rama `ns030/consolidacion` sobre diag6 `2874ef2`; preview publica
+sigue en diag5 hasta aprobacion de Gabriel para pushear
+`preview/ns030-consolidacion` (diag6+diag7 juntos). Sin
+main/produccion/labOnly/gastos. Detalle en `NS030-ABS023.md`.
+- Compacta + AIO240 frontal monta ambos tubos (antes hose omitido
+  por ram-1, 6/198); entrada superior 240 con filete R36 sin bend
+  en racor; aio-fans sin horquilla; selector Nueva/Antigua sin
+  solapar Guardar/Presupuesto.
+- Auditoria 198: 304 omitidos / 94 issues bend residuales (diag6:
+  310/108). Racor trasero 360 bend 14-18 residual por ventana
+  geometrica documentada.
+- Tests P0/NS014/final 23/23 + diag7 2/2. Checks 571/571 y C6
+  fisico Huawei/iPhone pendientes. Nada cerrado sin validacion
+  visual de Gabriel/ChatGPT.

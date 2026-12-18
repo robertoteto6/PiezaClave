@@ -1512,18 +1512,30 @@ export function hoseCurvePoints(ports, i) {
     }
   };
   const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + (ports.horizontal ? 18 : 6); // NS030 ABS-023: arco temprano frontal, el puerto GLB (+6 x) cruzaba ram-0: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
-  out.push(...(ports.horizontal ? [[a[0], a[1], a[2] + 12]] : []), [a[0], a[1], cz]);
+  if (ports.horizontal) out.push([a[0], a[1], a[2] + 12], [a[0], a[1], cz]);
   // NS030 P0: en superior con racor no trasero la subida de 28 mm
   // metía la manguera alta (puerto bomba cy+13) dentro de la caja
   // expandida de los ventiladores del radiador; 14 mm la mantiene
   // bajo el marco hasta pasar tras él.
   const endDeg = ports.horizontal ? 155 : 70, rise = ports.horizontal ? (b[2] < -190 ? (i ? 28 : 36) : 14) : 12;
-  for (let d = 6; d <= endDeg; d += 6) {
+  if (ports.horizontal) for (let d = 6; d <= endDeg; d += 6) {
     const t = d * Math.PI / 180;
     out.push([cx + R * Math.cos(t), a[1] + rise * d / endDeg, cz + R * Math.sin(t)]);
   }
-  const arcEnd = out[out.length - 1], th = endDeg * Math.PI / 180;
+  let arcEnd = out[out.length - 1]; const th = endDeg * Math.PI / 180;
   const tangent = unitV([-Math.sin(th), rise / (R * th), Math.cos(th)]);
+  if (!ports.horizontal) {
+    // NS030 diag7: salida frontal en diagonal hacia el cristal. El
+    // puerto de bomba queda a ~1,5 mm de la cara de ram-1 en la
+    // compacta y salir recto en +Z metia la manguera en la caja
+    // expandida del modulo (hose omitido, 6/198). El racor es
+    // articulado: apunta cristal-frontal y la curva entra en el
+    // arco sin cruzar el plano de la RAM. El racor procedural se
+    // orienta con esta misma tangente (components.js).
+    const exitEnd = [cx + R * Math.cos(th), a[1] + rise, cz + R * Math.sin(th)];
+    cubic(a, addV(a, [-24, 0, 12]), subV(exitEnd, mulV(tangent, 36)), exitEnd);
+    arcEnd = exitEnd;
+  }
   if (ports.horizontal) {
     // Punto medio en la ventana entre las esquinas expandidas del
     // ventilador trasero (abajo) y el superior (arriba): se cruza
@@ -1546,10 +1558,33 @@ export function hoseCurvePoints(ports, i) {
     // gira hacia la bomba por debajo del ventilador: mid retrasado
     // a b.z-4 y bajo a b.y-52, llegada casi horizontal en -Z y
     // subida vertical al racor en el hueco entre ambos ventiladores.
-    const midF = [b[0] - 8, b[1] - (b[2] < -190 ? 36 : 52), b[2] + (b[2] < -190 ? 6 : -4)], endF = [b[0], b[1] - 2, b[2]];
-    const dirM = unitV(b[2] < -190 ? [-2, 3, -14] : [-2, 4, -16]); // racor trasero: subida temprana sobre ventilador trasero
-    cubic(arcEnd, addV(arcEnd, mulV(tangent, b[2] < -190 ? 36 : 84)), subV(midF, mulV(dirM, 72)), midF);
-    cubic(midF, addV(midF, mulV(dirM, b[2] < -190 ? 5 : 14)), subV(endF, [0, 34, 0]), endF);
+    // NS030 diag7 (fases 3-4): la entrada anterior concentraba el
+    // giro de 90 grados en ~15 mm de arco (bend medido 13-18 mm <
+    // minBend 30 en 84 issues de la auditoría 198): pliegue visible
+    // junto al racor. Sin relajar validadores:
+    // - Racor no trasero (240 superior, CX300): llegada horizontal
+    //   baja (b.y-64) por debajo del marco y filete circular R36
+    //   hasta la vertical del racor; el giro se reparte en 57 mm.
+    // - Racor trasero (360 superior): el ventilador trasero y el
+    //   cilindro expandido del aio-top dejan una ventana estrecha;
+    //   la llegada pasa a diagonal ascendente (dirM con +Y) y el
+    //   segundo cubic reparte el giro con controles largos en vez
+    //   de doblar en el punto medio.
+    if (b[2] < -190) {
+      const midF = [b[0] - 8, b[1] - 36, b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
+      const dirM = unitV([-2, 3, -14]); // diagonal ascendente sobre el ventilador trasero
+      cubic(arcEnd, addV(arcEnd, mulV(tangent, 36)), subV(midF, mulV(dirM, 72)), midF);
+      cubic(midF, addV(midF, mulV(dirM, 12)), subV(endF, [0, 40, 0]), endF);
+    } else {
+      const approach = [b[0] - 8, b[1] - 64, b[2] + 36];
+      const dirA = unitV([-2, 2, -16]);
+      cubic(arcEnd, addV(arcEnd, mulV(tangent, 44)), subV(approach, mulV(dirA, 48)), approach);
+      for (let d = 9; d <= 90; d += 9) {
+        const t = d * Math.PI / 180;
+        out.push([approach[0] + (b[0] - approach[0]) * d / 90,
+          b[1] - 28 - 36 * Math.cos(t), b[2] + 36 - 36 * Math.sin(t)]);
+      }
+    }
   } else {
     const P = [b[0], b[1] - 46, b[2] - 92], Q = [b[0], b[1], b[2] - 48];
     const dirPQ = unitV(subV(Q, P));
@@ -2432,11 +2467,15 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         : [last.radiusMm, last.centerMm[1] + last.radiusMm * .6, last.centerMm[2] - 16];
       add({
         id: 'aio-fans', label: 'Ventiladores AIO', radiusMm: 2.2, material: 'accent', sagMm: 2,
+        // NS030 diag7: la ruta superior anterior subia a sysFanTop+68
+        // y volvia sobre si misma (horquilla con bend 3-9 mm < 10 en
+        // 24 issues, bucle fino visible sobre el radiador). Ahora baja
+        // en diagonal continua pegada al borde del radiador hasta el
+        // canal, sin pico ni retorno.
         waypoints: top ? [
           wp(start),
-          wp([start[0] + 30, start[1] + 4, start[2] - 16]),
-          wp([channelX - 16, start[1] + 10, start[2] - 44]),
-          wp([channelX - 14, headers.sysFanTop[1] + 68, topZ - 24]),
+          wp([channelX - 16, start[1] + 6, start[2] - 34]),
+          wp([channelX - 14, headers.sysFanTop[1] + 44, Math.min(topZ - 24, start[2] - 44)]),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 40, headers.sysFanTop[2] + 52]),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 24], true),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 4], true),
