@@ -1339,3 +1339,145 @@ test('refrigeración de aire de perfil ultrabajo avisa con procesadores de TDP a
   assert.deepEqual(note.types,['cooler','cpu']);
   assert.deepEqual(realChecks({...realStarter,cooler:'noctua-nh-l9a-am5'}).warnings,[]);
 });
+
+test('lote local 290: altas con EAN y specs de su categoría',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[
+    ['mars-gaming-mc-blaze-black','case','Mars Gaming','MCBLAZE','8435693110590'],
+    ['unykach-atilius-3-1-750w-gold','psu','UNYKAch','UK213750','8436617921391'],
+    ['lexar-nm610-pro-1tb','ssd','Lexar','LNM610P01T-RNNNG','0843367128723'],
+    ['lexar-ares-rgb-32-6800-cl34','ram','Lexar','LD5U16G68C34LA-RGD','0843367133543'],
+    ['gigabyte-b650-gaming-x-ax-v2-r13','board','Gigabyte','B650 GAMING X AX V2','4719331860073'],
+    ['zotac-5050-low-profile-8gb','gpu','Zotac','ZT-B50500L-10L','8886307702029'],
+    ['mars-gaming-ml-proii120-white','cooler','Mars Gaming','MLPROII120W','8435693112273']
+  ];
+  for(const [id,type,brand,reference,ean] of entries){
+    const part=byId(id);
+    assert.ok(part,id);
+    assert.deepEqual([part.type,part.brand,part.reference,part.ean],[type,brand,reference,ean],id);
+    assert.equal(part.browseOnly,undefined,id);
+  }
+  // Revisión de avisos 290: URL oficial exacta (no de categoría) en las Thermalright
+  const exactSources={
+    'thermalright-assassin-x-120-refined-se-plus':'https://www.thermalright.com/product/assassin-x-120-refined-se-plus/',
+    'thermalright-assassin-x-120-r-digital-argb-white':'https://www.thermalright.com/product/assassin-x-120-r-digital-argb-white/',
+    'thermalright-frozen-warframe-240-argb-black':'https://www.thermalright.com/product/frozen-warframe-240-black-argb/'
+  };
+  for(const [id,source] of Object.entries(exactSources)){
+    assert.equal(byId(id)?.source,source,id);
+  }
+  // EAN que se mantienen tras verificar segundas fuentes / alternativo EU no probado para rev. 1.3
+  assert.equal(byId('thermalright-assassin-spirit-120-evo')?.ean,'0814256016377');
+  assert.equal(byId('nox-hummer-horus-black')?.ean,'8436587972706');
+  assert.equal(byId('gigabyte-b650m-d3hp-r13')?.ean,'0889523039083');
+});
+
+test('tanda local 291: altas con EAN y specs de su categoría',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[
+    ['mars-gaming-mc-3tlite-black','case','Mars Gaming','MC3TLITE','8435693111436'],
+    ['nox-hummer-m-240-argb-white','cooler','Nox','NXHUMMERM240ARGBW','8436587975448'],
+    ['tacens-sagitta20-white','case','Tacens','2SAGITTA20W','8435693113119'],
+    ['mars-gaming-mcvpro-black','case','Mars Gaming','MCVPRO','8435693115557'],
+    ['mars-gaming-mcvpro-white','case','Mars Gaming','MCVPROW','8435693115564'],
+    ['mars-gaming-mc-nebula-white','case','Mars Gaming','MCNEBULAW','8435693113171']
+  ];
+  for(const [id,type,brand,reference,ean] of entries){
+    const part=byId(id);
+    assert.ok(part,id);
+    assert.deepEqual([part.type,part.brand,part.reference,part.ean],[type,brand,reference,ean],id);
+    assert.equal(part.browseOnly,undefined,id);
+  }
+  // Specs oficiales exactas de la tanda 291
+  assert.deepEqual(byId('mars-gaming-mc-3tlite-black').spec.forms,['mATX','Mini-ITX']);
+  assert.equal(byId('mars-gaming-mc-3tlite-black').spec.maxGpu,275);
+  assert.equal(byId('mars-gaming-mc-3tlite-black').spec.maxCooler,158);
+  assert.equal(byId('mars-gaming-mcvpro-black').spec.maxGpu,430);
+  assert.equal(byId('mars-gaming-mcvpro-white').spec.maxCooler,160);
+  assert.equal(byId('mars-gaming-mcvpro-black').spec.frontUsbC,true);
+  assert.equal(byId('tacens-sagitta20-white').spec.frontUsbC,5);
+  assert.equal(byId('tacens-sagitta20-black').spec.frontUsbC,5);
+  assert.equal(byId('nox-hummer-m-240-argb-white').spec.radiatorClass,240);
+  assert.equal(byId('nox-hummer-m-240-argb-white').source,byId('nox-hummer-m-240-argb-black').source);
+});
+
+test('tanda local 292: 25 altas mainstream y detalle en 8 placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[
+    ['gigabyte-b650m-s2h','board','4719331856298'],['asus-prime-a520m-k','board','4718017826921'],
+    ['asus-prime-b760m-a-wifi-d4','board','4711081982661'],['asus-prime-b760m-a-wifi','board','4711387131435'],
+    ['asus-prime-b760m-k-d4','board','4711387006917'],['asus-prime-b760m-k','board','4711387198506'],
+    ['asus-prime-b760m-f','board','4711387598658'],['gigabyte-b760m-d3hp','board','4719331864347'],
+    ['gigabyte-b760m-d3hp-wifi6','board','4719331867638'],['gigabyte-b760m-gaming-plus-wifi-ddr4','board','4719331862855'],
+    ['unykach-revelat-mesh-black','case','8436617921124'],['nox-hummer-galaxy-black','case','8436587976285'],
+    ['mars-gaming-mc-x2-black','case','8435693101949'],['mars-gaming-mc-3tcorelcd-black','case','8435693113126'],
+    ['mars-gaming-mc-revpro-black','case','8435693115212'],['mars-gaming-mcpu-x3-black','cooler','8435693113355'],
+    ['mars-gaming-mcpu44-black','cooler','8437023094891'],['kingston-valueram-ddr4-3200-32gb-kvr32n22d8','ram','0740617305975'],
+    ['samsung-990-1tb','ssd','8806099020699'],['gigabyte-ssd-480gb-sata','ssd','4719331804787'],
+    ['asus-3050-lp-brk-oc-6g','gpu','4711387515259'],['gigabyte-3050-windforce-oc-v2-6g','gpu','4719331355081'],
+    ['msi-3050-ventus-2x-6g-oc','gpu','4711377176811'],['zotac-3050-twin-edge-oc-6g','gpu','4895173630590'],
+    ['asus-dual-3050-o8g-v2','gpu','4711081772453']
+  ];
+  for(const [id,type,ean] of entries){
+    const part=byId(id); assert.ok(part,id);
+    assert.deepEqual([part.type,part.ean],[type,ean],id);
+  }
+  assert.equal(byId('gigabyte-b760m-d3hp').spec.maxRamGb,256);
+  assert.equal(byId('asus-prime-b760m-a-wifi').spec.frontUsbC,5);
+  assert.equal(byId('mars-gaming-mc-revpro-black').spec.maxGpu,420);
+  assert.equal(byId('msi-b650-tomahawk-wifi').spec.frontUsbC,10);
+  assert.equal(byId('msi-b650-tomahawk-wifi').spec.maxRamGb,256);
+  assert.equal(byId('gigabyte-b850m-aorus-elite-wifi6e').spec.frontUsbC,20);
+  assert.equal(byId('asrock-a620m-pro-rs').spec.maxRamGb,192);
+});
+test('tanda local 293: 7 altas con precio Neobyte',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['mars-gaming-mc-onyx-white','case','8435693113942'],['mars-gaming-mc-mirage','case','8435693112570'],['mars-gaming-mc-lcdpro-white','case','8435693112716'],['nox-hummer-ether-white-black','case','8436587976094'],['nox-hummer-ether-white','case','8436587975943'],['abysm-arian-frame-a400-white','case','8436617921513'],['mars-gaming-mpiii550p-black','psu','8435693107422']];
+  for(const [id,type,ean] of entries){const part=byId(id);assert.ok(part,id);assert.deepEqual([part.type,part.ean],[type,ean],id);}
+});
+
+test('tanda local 294: 4 cajas y detalle oficial',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['mars-gaming-mc-prisma-black','8435693112983'],['mars-gaming-mc-curv-white','8435693111467'],['mars-gaming-mc-revpro-white','8435693115229'],['unykach-mir-100-black','6974560221158']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.deepEqual([part.type,part.ean],['case',ean],id);}
+  assert.equal(byId('asrock-b550m-pro4').spec.maxRamGb,128);
+  assert.equal(byId('asus-rog-strix-b760-i-gaming-wifi').spec.frontUsbC,10);
+  assert.equal(byId('aerocool-mirage-l240-black').spec.radiatorFanThickness,25);
+  assert.equal(byId('corsair-frame-5000d-wood-rs-black').spec.maxPsu,250);
+});
+test('tanda local 295: 9 altas mainstream y detalle placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['aerocool-p500c-white','4711530960509'],['asus-prime-h810m-e-csm','4711636188203'],['asus-tuf-gaming-lc-iii-240-argb','4711636159050'],['asus-dual-rx7600-o8g-evo','4711387779392'],['msi-3050-lp-e-6g-oc','4711377265584']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('asus-rog-strix-b650e-i-gaming-wifi').spec.frontUsbC,10);
+  assert.equal(byId('gigabyte-b650m-ds3h-r1x').spec.maxRamGb,256);
+});
+test('tanda local 296: 7 altas mainstream con precio Neobyte',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-h610m-k-ddr4','4719331851675'],['gigabyte-b550m-k','4719331852764'],['gigabyte-a520m-h-argb','4719331879822'],['gigabyte-3050-windforce-oc-v2-8g','4719331314798'],['lexar-nq790-1tb','0843367132218'],['corsair-vengeance-grey-16-5600-cl40','0840440423522'],['corsair-vengeance-rgb-grey-16-5600-cl40','0840440426554']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+test('tanda local 297: 17 altas mainstream con precio observado',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-h810m-k','4719331868697'],['asus-prime-h810m-k','4711636292290'],['asrock-b760-pro-rs','4710483942044'],['zotac-3050-eco-solo-8gb','4895173627774'],['inno3d-3050-twin-x2-v2-6g','4895223104408'],['mars-gaming-mc-cube-white','8435693114819'],['unykach-aquastorm-240-black','6974560220922'],['gigabyte-gp-p550ss','4719331554187'],['corsair-vengeance-white-32-6000-cl38','0840440438656'],['lexar-nm610-pro-2tb','0843367128716'],['teamgroup-cx2-1tb','0765441051942']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+test('tanda local 298: 15 altas mainstream con precio observado',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['msi-pro-b850-s-evo-wifi','4711377422765'],['gigabyte-b650e-eagle-wifi6e','4719331877798'],['asus-prime-z790-p','4711081937449'],['deepcool-cg590u-5f-black','6933412765639'],['coolermaster-elite-690-wood-white','4719512160886'],['asus-tuf-gaming-850w-platinum','4711636489911'],['gigabyte-5070ti-windforce-oc-v2-16g','4719331357023'],['asus-dual-5060-o8g-a','4711636627450']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('tanda local 299: 37 altas mainstream con precio observado',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['msi-b760m-gaming-plus-wifi','4711377154017'],['asrock-a520m-hdv','4710483932267'],['corsair-frame-4500x-rs-r-argb-black','0840440402770'],['deepcool-pf700','6933412711537'],['zotac-5070-twin-edge-oc-white','8886307702388'],['thermalright-frozen-notte-360-black-argb-v2','0814256005333'],['kingston-fury-beast-32-5600-cl40-single','0740617326567'],['corsair-vengeance-grey-16-6000-cl36','0840440426332']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('tanda local 300: 7 altas mainstream con precio observado y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['antec-ax20','0761345100601'],['antec-performance-p7-s','0761345102582'],['gigabyte-gaming-240','4719331555856'],['gigabyte-gaming-360','4719331555337'],['asus-proart-lc-420','4711387367629'],['asus-rog-strix-lc-iii-240-argb-white','4711387453117'],['corsair-nautilus-360-rs-lcd-white','0840440400363']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('msi-mpg-b550-gaming-plus').spec.frontUsbC,5);
+  assert.equal(byId('gigabyte-b850m-aorus-elite-wifi6e-ice').spec.maxRamGb,256);
+});
