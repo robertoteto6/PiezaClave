@@ -20,7 +20,9 @@ const ALLOWED_PARAMS = new Set([
   'link_kind', 'choice', 'consent_analytics', 'consent_ads', 'pieces_count', 'changes_count', 'games_count',
   'has_filters', 'page_type', 'page_path', 'guide_slug', 'comparison_slug', 'metric_name', 'metric_rating', 'metric_value',
   'scroll_percent', 'seconds_since_load', 'query_length', 'results_count',
+  'store', 'origin', 'price_total_cents',
 ]);
+const MAX_PARAM_INT = 100000000;
 const PARAM_TEXT = /^[a-z0-9][a-z0-9_\-:/ ]{0,63}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{2,63}$/;
 
@@ -34,7 +36,7 @@ export function sanitizeAnalyticsParams(params = {}) {
       if (PARAM_TEXT.test(text)) clean[key] = text;
     } else if (typeof value === 'boolean') {
       clean[key] = value;
-    } else if (Number.isInteger(value) && Math.abs(value) <= 100000) {
+    } else if (Number.isInteger(value) && Math.abs(value) <= MAX_PARAM_INT) {
       clean[key] = value;
     }
   }
@@ -263,19 +265,53 @@ export function initConsentBanner() {
   } catch { /* sin API de Google manda el temporizador de reserva */ }
 }
 
-// Clics en enlaces marcados con data-analytics-event (p. ej. Amazon): los
-// parámetros viajan en atributos data-* acotados a la lista cerrada.
+// Contexto de página publicado en dataLayer antes de GTM (page_type, path,
+// guide_slug...): permite completar el origen de un clic en páginas estáticas
+// sin duplicar atributos en cada enlace.
+function pageContextFromDataLayer() {
+  if (typeof window === 'undefined' || !Array.isArray(window.dataLayer)) return {};
+  let context = {};
+  for (const entry of window.dataLayer) {
+    if (entry && typeof entry === 'object' && typeof entry.page_type === 'string') {
+      context = {...context, ...sanitizeAnalyticsParams(entry)};
+    }
+  }
+  return context;
+}
+
+const ORIGIN_BY_PAGE_TYPE = {part: 'part', guide: 'guide', comparison: 'comparison'};
+
+// Clics en enlaces de tienda y Amazon: los parámetros viajan en atributos
+// data-* acotados a la lista cerrada. El precio total solo se envía cuando la
+// página muestra uno observado (nunca se estima); Amazon no publica precio.
+export function trackedClickFor(element, context = pageContextFromDataLayer()) {
+  const event = element?.dataset?.analyticsEvent;
+  if (!event) return null;
+  const dataset = element.dataset ?? {};
+  const origin = dataset.origin || ORIGIN_BY_PAGE_TYPE[context.page_type];
+  const guideSlug = dataset.guideSlug || (origin === 'guide' ? context.guide_slug : undefined);
+  const params = {
+    part_id: dataset.partId,
+    part_type: dataset.partType,
+    link_kind: dataset.linkKind,
+    store: dataset.store,
+    origin,
+    guide_slug: guideSlug,
+  };
+  if (/^\d+$/.test(dataset.priceTotalCents ?? '')) {
+    params.price_total_cents = Number(dataset.priceTotalCents);
+  }
+  return {event, params: sanitizeAnalyticsParams(params)};
+}
+
 export function initTrackedClicks() {
   if (trackedClicksReady || typeof document === 'undefined') return;
   trackedClicksReady = true;
   document.addEventListener('click', (event) => {
     const element = event.target?.closest?.('[data-analytics-event]');
     if (!element) return;
-    trackEvent(element.dataset.analyticsEvent, {
-      part_id: element.dataset.partId,
-      part_type: element.dataset.partType,
-      link_kind: element.dataset.linkKind,
-    });
+    const click = trackedClickFor(element);
+    if (click) trackEvent(click.event, click.params);
   });
 }
 

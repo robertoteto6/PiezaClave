@@ -500,6 +500,7 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
     ].filter(Boolean).join(' · ');
     const rel = offer.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
     const aria = 'Ver oferta en ' + offer.merchant + (offer.affiliate === true ? ', enlace de afiliado' : '') + ' (abre otra pestaña)';
+    const clickAttrs = `data-analytics-event="store_click" data-store="${esc(offer.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${offer.total !== null ? ` data-price-total-cents="${offer.total}"` : ''}`;
     return `          <li class="part-offer"${isBest ? ' data-best="true"' : ''}>
             <div class="part-offer-head"><strong>${esc(offer.merchant)}</strong>${badge}</div>
             <small>${esc(sellerLine)}</small>
@@ -509,7 +510,7 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
               <div><dt>Total</dt><dd>${offer.total === null ? 'No disponible' : esc(fmt(offer.total))}</dd></div>
             </dl>
             <small>${esc(meta)}</small>
-            <a class="button muted part-offer-link" href="${esc(offer.url)}" target="_blank" rel="${rel}" aria-label="${esc(aria)}">Ver oferta en ${esc(offer.merchant)}</a>
+            <a class="button muted part-offer-link" href="${esc(offer.url)}" target="_blank" rel="${rel}" ${clickAttrs} aria-label="${esc(aria)}">Ver oferta en ${esc(offer.merchant)}</a>
           </li>`;
   }).join('\n');
   const html = `      <section class="part-prices" id="precios" aria-labelledby="part-prices-title">
@@ -535,8 +536,17 @@ function partPhotos(part, prices, now) {
       photos.push({kind: 'icecat', src: extra.src, thumb: extra.thumb || extra.src, medium: extra.medium, source: 'Icecat'});
     }
   }
-  for (const feed of feedPhotosFor(part, prices ?? pricesByProduct.get(part.id) ?? [], now)) {
-    photos.push({kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, source: feed.merchant, merchant: feed.merchant, url: feed.url});
+  const rows = prices ?? pricesByProduct.get(part.id) ?? [];
+  const active = pricesFor(part, rows, now);
+  const offers = [...active.ranked, ...active.unranked];
+  for (const feed of feedPhotosFor(part, rows, now)) {
+    const offer = offers.find((item) => item.merchantId === feed.merchantId && item.url === feed.url)
+      ?? offers.find((item) => item.merchantId === feed.merchantId);
+    photos.push({
+      kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, source: feed.merchant,
+      merchant: feed.merchant, merchantId: feed.merchantId,
+      priceTotalCents: offer?.total ?? null, url: feed.url,
+    });
   }
   return photos;
 }
@@ -550,8 +560,9 @@ function partMediaHtml(part, displayName, photos) {
   // forzaba la descarga completa de Icecat en vez de la medium de 500px.
   // La miniatura Icecat (gallery_lows, 200px) entra como candidato 200w.
   const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  const storeAttrs = (photo) => `data-analytics-event="store_click" data-store="${esc(photo.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${photo.priceTotalCents !== null && photo.priceTotalCents !== undefined ? ` data-price-total-cents="${photo.priceTotalCents}"` : ''}`;
   const figure = (photo, eager) => photo.kind === 'feed'
-    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · <a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer">Ver oferta (enlace de afiliado)</a></figcaption></figure>`
+    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · <a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)}>Ver oferta (enlace de afiliado)</a></figcaption></figure>`
     : `<figure class="part-figure">${img(photo, eager)}<figcaption>Foto: Icecat</figcaption></figure>`;
   if (photos.length === 1) return `\n        <div class="part-media">${figure(photos[0], true)}</div>`;
   const name = 'fotos-' + part.id;
@@ -636,7 +647,7 @@ ${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd
           </dl>` : ''}
           <div class="static-actions">
             <a class="button part-cta" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
-            ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
+            ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-store="amazon" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
             <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" data-analytics-event="official_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
           </div>
           <p class="part-note">${actionNote}</p>

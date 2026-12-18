@@ -1740,8 +1740,8 @@ function setupRealCatalog(){
       const official=officialLink('Ficha oficial',part,'Ficha oficial de '+partName(part)+' en mi montaje');
       const remove=mkBtn('Quitar pieza','button muted real-summary-remove','Quitar '+label+' de mi montaje',()=>removeSummaryPart(type));
       remove.id='real-summary-remove-'+type;
-      actions.append(alternatives,priceAction(part));
-      const amazon=amazonAction(part);
+      actions.append(alternatives,priceAction(part,'builder'));
+      const amazon=amazonAction(part,'builder');
       if(amazon)actions.append(amazon);
       actions.append(remove,official);
       row.append(info,actions);
@@ -2144,8 +2144,8 @@ function setupRealCatalog(){
         actions.append(trial,select);
       }
       card.append(detail);
-      actions.append(compare,priceAction(part));
-      const amazon=amazonAction(part);
+      actions.append(compare,priceAction(part,'comparison'));
+      const amazon=amazonAction(part,'comparison');
       if(amazon)actions.append(amazon);
       const foot=node('div','','real-card-foot');
       foot.append(actions,priceStateNode(part),evidence);
