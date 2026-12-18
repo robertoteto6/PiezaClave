@@ -3122,7 +3122,7 @@ const FUSE_EXCLUDE = new Set(['glass', 'ghost', 'psu-shroud', 'front-panel',
   'filter', 'bracket', 'screw', 'rear-panel', 'top-panel', 'top-mesh',
   'anchor', 'control', 'port', 'fixing', 'hose-fitting', 'connector',
   'gpu-terminal-16pin-procedural', 'gpu-terminal-procedural',
-  'connection-point']);
+  'connection-point', 'route:hose-0', 'route:hose-1']); // NS030: tubos identificables en diagnóstico (planificado/generado/visible)
 export function fuseVertexColors(root, layout = null) {
   if (!root) return root;
   root.updateMatrixWorld(true);
