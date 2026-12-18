@@ -30,7 +30,7 @@
     "@playwright/test": "1.65.2",
     "esbuild": "0.28.2",
     "eslint": "^9.39.5",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "prettier": "^3.10.3"
   },
   "engines": {
