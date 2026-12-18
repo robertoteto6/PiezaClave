@@ -586,7 +586,7 @@ test('automated feed sync downloads, validates drift and never leaks token in er
   assert.equal(checkSyncDrift(res.rows,prevRows).ok,false);
   const retained=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,previousRows:prevRows,fetchImpl:mockFetch});
   assert.equal(retained.canPublish,false);
-  assert.equal(retained.status,'retain-previous-for-review');
+  assert.equal(retained.status,'degraded-retain-previous');
 
   // Error de red nunca filtra el token en el mensaje.
   await assert.rejects(
@@ -827,4 +827,43 @@ test('propelbon: Accept */* y cuerpo gzip o en claro según magic bytes',async()
   await assert.rejects(
     fetchPropelbonOffers('neobyte',{env,asOf,fetchImpl:async()=>({ok:false,status:406})}),
     /Propelbon devolvió HTTP 406 para Neobyte\./);
+});
+
+test('drift: tienda habilitada a cero, bajo mínimo, no disponible y fotos a cero',async()=>{
+  const {checkSyncDrift}=await import('../scripts/tradedoubler-sync.mjs');
+  const rows=n=>Array.from({length:n},()=>({merchantId:'pcbox',imageUrl:'https://pcbox.vteximg.com.br/x.jpg'}));
+  // Baseline commiteada sin Neobyte: caer a 0 ya no pasa en silencio.
+  const zero=checkSyncDrift(rows(60),rows(60),{enabledStores:['pcbox','neobyte'],minOffersPerStore:50,expectPhotos:true});
+  assert.equal(zero.ok,false);
+  assert.ok(zero.reasons.includes('neobyte-zero-offers'));
+  const low=checkSyncDrift([...rows(60),{merchantId:'neobyte'}],rows(60),
+    {enabledStores:['pcbox','neobyte'],minOffersPerStore:50});
+  assert.ok(low.reasons.some(r=>r.startsWith('neobyte-below-minimum')));
+  const down=checkSyncDrift(rows(60),rows(60),
+    {enabledStores:['pcbox','neobyte'],unavailableStores:['neobyte']});
+  assert.ok(down.reasons.includes('neobyte-unavailable'));
+  const noPhotos=checkSyncDrift(rows(60).map(({merchantId})=>({merchantId})),rows(60),
+    {enabledStores:['pcbox'],expectPhotos:true});
+  assert.ok(noPhotos.reasons.includes('feed-photos-zero'));
+  const ok=checkSyncDrift([...rows(60),...Array.from({length:60},()=>({merchantId:'neobyte',imageUrl:'https://www.neobyte.es/x.jpg'}))],
+    rows(60),{enabledStores:['pcbox','neobyte'],minOffersPerStore:50,expectPhotos:true});
+  assert.equal(ok.ok,true);
+});
+
+test('propelbon: Last-Modified manda en la vigencia y el hash queda en feedStats',async()=>{
+  const {fetchPropelbonOffers}=await import('../scripts/tradedoubler-sync.mjs');
+  const csv=[
+    'id,title,product_type,price,sale_price,availability,condition,brand,gtin,mpn,shipping_country,shipping_price,link,image_link,additional_image_link',
+    ['SS01KG30','Kingston A400 240GB','SSD','90.00 EUR','','in_stock','new','Kingston','0740617261219','SA400S37/240G','ES','5.90 EUR',
+      'https://neobyte.boost.propelbon.com/ts/95060/tsc?tst=!!TIME_STAMP!!&pid=SS01KG30&trg=https%3A%2F%2Fwww.neobyte.es%2Fkingston-a400-1708.html','',''].join(',')
+  ].join('\n');
+  const env={PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed'};
+  const fetchImpl=async()=>({ok:true,status:200,
+    headers:new Headers({'last-modified':'Wed, 10 Dec 2026 05:00:00 GMT'}),
+    arrayBuffer:async()=>new TextEncoder().encode(csv).buffer});
+  const r=await fetchPropelbonOffers('neobyte',{env,asOf,fetchImpl});
+  assert.equal(r.offers[0].observedAt,'2026-12-10T05:00:00.000Z');
+  assert.equal(r.offers[0].expiresAt,'2026-12-11T17:00:00.000Z');
+  assert.equal(r.feedLastModified,'2026-12-10T05:00:00.000Z');
+  assert.match(r.feedSha256,/^[0-9a-f]{64}$/);
 });

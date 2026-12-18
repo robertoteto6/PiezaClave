@@ -27,14 +27,24 @@ test('con variables el build refresca precios antes de generar estáticas',()=>{
   ]);
 });
 
-test('si el sync falla o retiene por deriva, el build sigue con el lote commiteado',()=>{
-  const calls=[],warnings=[];
-  const status=runPagesBuild({env:fullEnv,
+test('si el sync falla tras reintentos, el build falla y no despliega caducados',()=>{
+  const calls=[],errors=[];
+  const status=runPagesBuild({env:fullEnv,retryDelayMs:0,sleep:()=>{},
     spawn:args=>{calls.push(args[0]);return args[0].includes('sync')?2:0;},
-    log:()=>{},warn:m=>warnings.push(m)});
+    log:()=>{},warn:()=>{},error:m=>errors.push(m)});
+  assert.equal(status,2);
+  assert.deepEqual(calls,Array(3).fill('scripts/tradedoubler-sync.mjs'));
+  assert.match(errors.join(' '),/ALERTA pages-build/);
+});
+
+test('un fallo transitorio del sync se recupera en el reintento',()=>{
+  const calls=[];let syncCalls=0;
+  const status=runPagesBuild({env:fullEnv,retryDelayMs:0,sleep:()=>{},
+    spawn:args=>{calls.push(args[0]);return args[0].includes('sync')?(++syncCalls<3?1:0):0;},
+    log:()=>{},warn:()=>{},error:()=>{}});
   assert.equal(status,0);
-  assert.deepEqual(calls,['scripts/tradedoubler-sync.mjs','scripts/generate-static.mjs']);
-  assert.match(warnings.join(' '),/conservan los precios commiteados/);
+  assert.equal(calls.filter(c=>c.includes('sync')).length,3);
+  assert.equal(calls.at(-1),'scripts/generate-static.mjs');
 });
 
 test('vigencia configurable solo entre 1 y 36 horas',()=>{
