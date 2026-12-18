@@ -205,6 +205,67 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   assert.match(serverSource, /\|guias\|comparativas\|privacidad\)/, 'server.mjs reconoce las rutas estáticas /guias/, /comparativas/ y /privacidad/');
 });
 
+test('canonicals de páginas alternas y sitemap solo con URLs indexables', async () => {
+  const {generateStatic, isIndexableSitemapUrl} = await import('../scripts/generate-static.mjs');
+  const {mkdtemp, readdir, readFile} = await import('node:fs/promises');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {pathToFileURL} = await import('node:url');
+  const dir = await mkdtemp(join(tmpdir(), 'piezaclave-canonical-'));
+  await generateStatic({
+    outDir: pathToFileURL(dir + '/'), today: '2026-12-18', version: '3.46',
+    now: Date.parse('2026-12-18T20:00:00.000Z'),
+  });
+  const walk = async (folder) => {
+    const entries = await readdir(folder, {withFileTypes: true});
+    const files = [];
+    for (const entry of entries) {
+      const full = join(folder, entry.name);
+      if (entry.isDirectory()) files.push(...await walk(full));
+      else if (entry.name === 'index.html') files.push(full);
+    }
+    return files;
+  };
+  const files = await walk(dir);
+  const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.equal(locs.length, files.length + 1, 'sitemap = páginas indexables generadas + portada');
+  assert.equal(new Set(locs).size, locs.length, 'sitemap sin URLs duplicadas');
+  for (const loc of locs) {
+    assert.ok(isIndexableSitemapUrl(loc), 'URL de sitemap indexable y canónica: ' + loc);
+    assert.doesNotMatch(loc, /[?#]/, 'sin query ni hash: ' + loc);
+    assert.ok(!loc.includes('/componentes/') && !loc.includes('/guias/pc-gaming-600-euros/'), 'sin redirecciones: ' + loc);
+  }
+  const generated = new Set([site + '/']);
+  for (const file of files) {
+    const relative = file.slice(dir.length + 1).split('\\').join('/').replace(/index\.html$/, '');
+    const url = site + '/' + relative;
+    generated.add(url);
+    const html = await readFile(file, 'utf8');
+    const canonicals = html.match(/<link rel="canonical" href="[^"]+">/g) ?? [];
+    assert.equal(canonicals.length, 1, relative + ': un solo canonical');
+    assert.equal(canonicals[0], `<link rel="canonical" href="${url}">`, relative + ': canonical propio');
+    assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/i, relative + ': indexable');
+    assert.ok(locs.includes(url), relative + ': presente en el sitemap');
+  }
+  for (const loc of locs) assert.ok(generated.has(loc), 'sitemap sin URLs que no sean páginas generadas: ' + loc);
+
+  // Las URLs alternas con parámetros de la portada (/?pieza=..., ?benchmarks=...)
+  // apuntan con un único canonical a la portada, no a sí mismas.
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    for (const path of ['/?pieza=ryzen-7600', '/?benchmarks=cpu', '/?montaje-real=1.ryzen-5600', '/']) {
+      const res = await fetch(base + path);
+      const html = await res.text();
+      const canonicals = html.match(/<link rel="canonical" href="[^"]+">/g) ?? [];
+      assert.deepEqual(canonicals, [`<link rel="canonical" href="${site}/">`], path + ': canonical a la portada');
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('la portada explica el configurador en texto visible y enlaza categorías, guías y benchmarks', async () => {
   const markup = await read('public/index.html');
   assert.equal(markup.match(/<h1[\s>]/g).length, 1, 'un solo h1');

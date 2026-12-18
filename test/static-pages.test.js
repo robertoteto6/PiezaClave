@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partEditorialLinks, sitemapXml, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
+import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, pricedSearchLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -77,10 +77,13 @@ test('la generación escribe una página por categoría y ficha', async () => {
   assert.deepEqual(warnings, [], 'sin alertas de guías con el snapshot de producción');
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
-  // Listado completo por marca más los destacados editoriales, que se repiten
-  // a propósito, y el enlace a la propia categoría en la nav inferior.
+  // Listado completo por marca más los destacados editoriales y las fichas
+  // con precio (que se repiten a propósito), y el enlace a la propia
+  // categoría en la nav inferior.
+  const pricedGpu = pricedSearchLinks('gpu', gpu, {now: guideNow});
+  assert.ok(pricedGpu.length > 0, 'fichas RTX 5080 con precio en la categoría');
   assert.equal(category.match(/<li><a href="\/tarjetas-graficas\//g).length,
-    gpu.length + categoryEditorial.gpu.featured.length + 1);
+    gpu.length + categoryEditorial.gpu.featured.length + pricedGpu.length + 1);
   const sample = gpu[0];
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
@@ -1361,6 +1364,142 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
     assert.ok(index.includes('href="' + comparisonPath(comparison) + '"'), comparison.slug);
     assert.ok(index.includes(escHtml(comparison.summary)), comparison.slug + ': resumen en el índice');
   }
+});
+
+test('fichas con oferta vigente: título y meta con precio desde, tienda y fecha; sin precio si caduca', () => {
+  const part = realProducts.find((p) => p.id === 'ryzen-7800x3d');
+  const now = Date.parse('2026-12-18T18:00:00.000Z');
+  const prices = [
+    {
+      productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+      merchantId: 'beep', merchant: 'Beep', seller: 'Beep', merchantGroup: 'ticnova',
+      currency: 'EUR', priceCents: 28900, shippingCents: 390, vatIncluded: true,
+      stock: 'in-stock', condition: 'new', observedAt: '2026-12-18T15:00:00.000Z',
+      expiresAt: '2026-12-19T15:00:00.000Z', affiliate: true, priceSource: 'feed',
+      url: 'https://example.test/beep/' + part.id,
+    },
+    {
+      productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+      merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', merchantGroup: 'ticnova',
+      currency: 'EUR', priceCents: 30100, shippingCents: 0, vatIncluded: true,
+      stock: 'in-stock', condition: 'new', observedAt: '2026-12-18T16:00:00.000Z',
+      expiresAt: '2026-12-19T16:00:00.000Z', affiliate: true, priceSource: 'feed',
+      url: 'https://example.test/pcbox/' + part.id,
+    },
+  ];
+  const quote = partPriceQuote(part, {prices, now});
+  assert.deepEqual({priceCents: quote.priceCents, merchant: quote.merchant, date: quote.date},
+    {priceCents: 28900, merchant: 'Beep', date: '18/12/2026'});
+  const html = partPage(part, '3.46', {prices, now});
+  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(title.includes(`precio desde ${quote.amount} en Beep (18/12/2026)`), 'título con precio, tienda y fecha: ' + title);
+  assert.ok(description.includes(`Precio desde ${quote.amount} en Beep (18/12/2026).`), 'meta con precio, tienda y fecha');
+  assert.ok(description.length <= 155, 'meta ≤155: ' + description.length);
+  const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const product = parsed.find((item) => item['@type'] === 'Product');
+  assert.equal(product.offers, undefined, 'JSON-LD sin offers');
+  assert.ok(!JSON.stringify(product).includes('28900'), 'sin precio en JSON-LD');
+  assert.ok(!JSON.stringify(product).includes('289,00'), 'sin precio visible en JSON-LD');
+
+  // Al caducar la oferta el título y la meta vuelven al formato base y la
+  // sección de precios desaparece; nunca queda un precio viejo.
+  const expired = partPage(part, '3.46', {prices, now: Date.parse('2026-12-19T16:00:01.000Z')});
+  const expiredTitle = expired.match(/<title>([^<]+)<\/title>/)[1];
+  const expiredDescription = expired.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(!expiredTitle.includes('precio desde') && !expiredTitle.includes('289,00'), 'sin precio caducado en título');
+  assert.ok(!expiredDescription.includes('Precio desde') && !expiredDescription.includes('289,00'), 'sin precio caducado en meta');
+  assert.equal(expiredTitle, partTitle(part));
+  assert.equal(expiredDescription, partMetaDescription(part));
+  assert.ok(!expired.includes('class="part-prices"'), 'sección de precios caducada oculta');
+  const expiredParsed = JSON.parse(expired.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  assert.equal(expiredParsed.find((item) => item['@type'] === 'Product').offers, undefined, 'JSON-LD sin offers al caducar');
+});
+
+test('títulos y metas con precio son únicos, caben y solo aparecen con oferta vigente', async () => {
+  const {publishedPrices} = await import('../public/price-data.js');
+  const {duplicatedTitleIds} = await import('../scripts/generate-static.mjs');
+  const now = Date.parse('2026-12-18T20:00:00.000Z');
+  const duplicated = duplicatedTitleIds(realProducts);
+  const titles = new Set();
+  const metas = new Set();
+  let priced = 0;
+  for (const part of realProducts) {
+    const quote = partPriceQuote(part, {prices: publishedPrices, now});
+    const title = partTitle(part, {disambiguate: duplicated.has(part.id), price: quote});
+    const meta = partMetaDescription(part, {disambiguate: duplicated.has(part.id), price: quote});
+    assert.ok(!titles.has(title), 'título duplicado: ' + part.id);
+    assert.ok(!metas.has(meta), 'meta duplicada: ' + part.id);
+    titles.add(title);
+    metas.add(meta);
+    assert.ok(meta.length <= 155 && !meta.endsWith('…'), part.id + ': meta ≤155 (' + meta.length + ') ' + meta);
+    if (quote) {
+      priced++;
+      assert.ok(title.includes(`precio desde ${quote.amount} en ${quote.merchant} (${quote.date})`), part.id + ': título con precio');
+      assert.ok(meta.includes(`Precio desde ${quote.amount} en ${quote.merchant} (${quote.date}).`), part.id + ': meta con precio');
+      if (title.endsWith(' | PiezaClave')) assert.ok(title.length <= 60, part.id + ': sufijo cabe');
+    } else {
+      assert.ok(!title.includes('precio desde') && !meta.includes('Precio desde'), part.id + ': sin precio sin oferta');
+    }
+  }
+  assert.ok(priced > 100, 'hay fichas con oferta vigente en el snapshot: ' + priced);
+});
+
+test('categorías y portada enlazan a fichas con impresiones y precio vigente', async () => {
+  const {publishedPrices} = await import('../public/price-data.js');
+  const {categoryPage} = await import('../scripts/generate-static.mjs');
+  const now = Date.parse('2026-12-18T20:00:00.000Z');
+  for (const type of ['gpu', 'board', 'case']) {
+    const parts = realProducts.filter((part) => part.type === type);
+    const selected = pricedSearchLinks(type, parts, {prices: publishedPrices, now});
+    assert.ok(selected.length > 0, type + ': fichas con precio');
+    if (type === 'gpu') {
+      assert.ok(selected.every(({part}) => /\bRTX\s*5080\b/i.test(part.model)), 'gpu: solo RTX 5080 de la consulta');
+    }
+    const html = categoryPage(type, parts, '3.46', {prices: publishedPrices, now});
+    assert.ok(html.includes('<h2>Fichas con precio de tienda</h2>'), type + ': sección de fichas con precio');
+    for (const {part, quote} of selected) {
+      assert.ok(html.includes(`<a href="${partPath(part)}">`), type + ': enlace a ' + part.id);
+      assert.ok(html.includes(`desde ${quote.amount} en ${quote.merchant} (${quote.date})`), type + ': precio fechado de ' + part.id);
+    }
+    // Sin ofertas vigentes no hay sección con precios caducados.
+    const expired = categoryPage(type, parts, '3.46', {prices: [], now});
+    assert.ok(!expired.includes('Fichas con precio de tienda'), type + ': sin sección sin ofertas');
+    assert.deepEqual(pricedSearchLinks(type, parts, {prices: [], now}), []);
+  }
+  const home = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const homeTargets = [
+    '/tarjetas-graficas/gigabyte-5080-gaming-oc/', '/tarjetas-graficas/asus-tuf-5080-o16g/',
+    '/tarjetas-graficas/zotac-5080-solid-core-oc/', '/placas-base/asrock-b850-steel-legend-wifi/',
+    '/placas-base/asrock-b650-pro-rs/', '/placas-base/asus-tuf-b850-plus-wifi/',
+    '/cajas/nzxt-h5-flow-2024-white/', '/cajas/lianli-lancool-216-black/', '/cajas/fractal-north-xl-black-tg/',
+  ];
+  for (const path of homeTargets) {
+    assert.ok(home.includes(`href="${path}"`), 'portada enlaza ' + path);
+    const id = path.split('/').filter(Boolean).at(-1);
+    const part = realProducts.find((item) => item.id === id);
+    assert.ok(part, 'ficha objetivo existe: ' + id);
+    assert.ok(partPriceQuote(part, {prices: publishedPrices, now}), 'ficha objetivo con precio vigente: ' + id);
+  }
+});
+
+test('sitemap solo con URLs canónicas e indexables', () => {
+  const xml = sitemapXml(realProducts, '2026-12-18');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(new Set(locs).size, locs.length, 'sin URLs duplicadas');
+  for (const loc of locs) {
+    assert.ok(isIndexableSitemapUrl(loc), 'URL indexable: ' + loc);
+    assert.doesNotMatch(loc, /[?#]/, 'sin query ni hash: ' + loc);
+    assert.ok(!loc.includes('/componentes/'), 'sin rutas heredadas 301: ' + loc);
+    assert.ok(!loc.includes('/guias/pc-gaming-600-euros/'), 'sin redirección de guía: ' + loc);
+  }
+  for (const bad of [
+    'https://piezaclavepc.es/?pieza=ryzen-7600',
+    'https://piezaclavepc.es/tarjetas-graficas/#gaming',
+    'https://piezaclavepc.es/componentes/ryzen-7600',
+    'https://piezaclavepc.es/guias/pc-gaming-600-euros/',
+    'http://piezaclavepc.es/',
+  ]) assert.equal(isIndexableSitemapUrl(bad), false, 'fuera del sitemap: ' + bad);
 });
 
 test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene JSON-LD sin offers', () => {

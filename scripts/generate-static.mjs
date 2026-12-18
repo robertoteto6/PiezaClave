@@ -21,12 +21,34 @@ import {campaigns} from '../public/gaming-campaigns.js';
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
 const staticCheckedAt = new Intl.DateTimeFormat('es-ES', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid'});
+const staticPriceDay = new Intl.DateTimeFormat('es-ES', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Madrid'});
+const priceAmount = (cents) => staticEur.format(cents / 100);
+const priceDayText = (at) => staticPriceDay.format(at);
 const pricesByProduct = new Map();
 for (const row of publishedPrices) {
   if (!row?.productId) continue;
   const list = pricesByProduct.get(row.productId) ?? [];
   list.push(row);
   pricesByProduct.set(row.productId, list);
+}
+
+// Precio desde de una ficha: oferta vigente más barata (producto, IVA
+// incluido; portes aparte). Se usa en título/meta y en el enlazado interno
+// con precio. Sin oferta vigente devuelve null y no se publica precio.
+export function partPriceQuote(part, {prices = publishedPrices, now = Date.now()} = {}) {
+  const {ranked, unranked} = pricesFor(part, prices, now);
+  const offers = [...ranked, ...unranked];
+  if (!offers.length) return null;
+  const offer = [...offers].sort((a, b) => a.priceCents - b.priceCents
+    || (a.total ?? Number.POSITIVE_INFINITY) - (b.total ?? Number.POSITIVE_INFINITY)
+    || a.merchant.localeCompare(b.merchant, 'es'))[0];
+  return {
+    priceCents: offer.priceCents,
+    amount: priceAmount(offer.priceCents),
+    merchant: offer.merchant,
+    observedAt: offer.at,
+    date: priceDayText(offer.at),
+  };
 }
 
 // Identidad única del sitio en datos estructurados: el grafo completo
@@ -307,7 +329,12 @@ export function metaDescription(text, max = 155) {
 // Título de ficha: el sufijo de marca solo se mantiene si el título completo
 // cabe en ~60 caracteres; en fichas de nombre largo se recorta para que
 // Google no trunque el modelo, que es lo que busca el usuario.
-export function partTitle(part, {disambiguate = false} = {}) {
+export function partTitle(part, {disambiguate = false, price = null} = {}) {
+  if (price) {
+    const name = disambiguate ? `${partName(part)} (${part.reference})` : partName(part);
+    const priced = `${name} — precio desde ${price.amount} en ${price.merchant} (${price.date})`;
+    return (priced + ' | PiezaClave').length <= 60 ? priced + ' | PiezaClave' : priced;
+  }
   const base = disambiguate
     ? `${partName(part)} (${part.reference}) — ${categories[part.type]}`
     : `${partName(part)} — ${categories[part.type]}`;
@@ -437,8 +464,42 @@ export function partHighlights(part, cardRows = realCardRows(part)) {
 // truncar con «…»: nombre y referencia siempre; del resumen se añaden los
 // fragmentos completos (separados por «·») que quepan junto al cierre, y
 // el cierre no promete añadir al montaje las fichas solo informativas.
-export function partMetaDescription(part) {
+export function partMetaDescription(part, {price = null, disambiguate = false} = {}) {
   const max = 155;
+  if (price) {
+    const priceSentence = `Precio desde ${price.amount} en ${price.merchant} (${price.date}).`;
+    const closing = part.browseOnly
+      ? 'Compáralo en el catálogo de PiezaClave.'
+      : 'Compáralo y añádelo a tu montaje en PiezaClave.';
+    let text = `${partName(part)} (${part.reference}): ${priceSentence}`;
+    if (text.length > max) {
+      const withoutRef = `${partName(part)}: ${priceSentence}`;
+      if (!disambiguate && withoutRef.length <= max) text = withoutRef;
+      else {
+        // Nombres muy largos en fichas desambiguadas: se acorta el nombre
+        // pero se conservan referencia, precio y fecha completos.
+        const suffix = ` (${part.reference}): ${priceSentence}`;
+        const budget = Math.max(8, max - suffix.length - 1);
+        text = partName(part).slice(0, budget).trimEnd() + '…' + suffix;
+      }
+    }
+    const summary = String(part.summary ?? '').replace(/\s+/g, ' ').trim()
+      .replace(/[\s,;:·]+$/, '');
+    if (summary) {
+      let extra = '';
+      for (const segment of summary.split(' · ')) {
+        const clean = segment.replace(/[\s,;:]+$/, '');
+        if (!clean) continue;
+        const candidate = extra ? extra + ' · ' + clean : clean;
+        const withClosing = text.length + 1 + candidate.length + 1 + closing.length <= max;
+        if (text.length + 1 + candidate.length + 1 + (withClosing ? closing.length + 1 : 0) > max) break;
+        extra = candidate;
+      }
+      if (extra) text += ' ' + extra + '.';
+    }
+    if (text.length + 1 + closing.length <= max) text += ' ' + closing;
+    return text;
+  }
   const base = `${partName(part)} (${part.reference}): especificaciones verificadas.`;
   if (base.length > max) return metaDescription(base, max);
   const closing = part.browseOnly
@@ -580,8 +641,9 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
   const path = partPath(part);
-  const title = partTitle(part, {disambiguate});
-  const description = partMetaDescription(part);
+  const priceQuote = partPriceQuote(part, {prices: prices ?? pricesByProduct.get(part.id) ?? [], now});
+  const title = partTitle(part, {disambiguate, price: priceQuote});
+  const description = partMetaDescription(part, {price: priceQuote, disambiguate});
   // Product sin offers/review/aggregateRating a propósito: PiezaClave no
   // vende ni publica precio/disponibilidad y no tiene reseñas, así que la
   // ficha no opta a product snippet de Google; inventar cualquiera de los
@@ -944,7 +1006,30 @@ function faqLd(type) {
   };
 }
 
-export function categoryPage(type, parts, version) {
+// Consultas con impresiones en Search Console (18-12-2026): «rtx 5080 precio
+// españa» y placas/cajas. Sin export por URL, se enlazan fichas con oferta
+// vigente de esos segmentos; no se inventan impresiones por página.
+export const searchConsoleSnapshotDate = '2026-12-18';
+const searchConsoleGpuPattern = /\bRTX\s*5080\b/i;
+export function pricedSearchLinks(type, parts, {prices = publishedPrices, now = Date.now(), limit = 6} = {}) {
+  const active = parts
+    .map((part) => ({part, quote: partPriceQuote(part, {prices, now})}))
+    .filter((item) => item.quote);
+  if (type === 'gpu') {
+    return active.filter(({part}) => searchConsoleGpuPattern.test(part.model))
+      .sort((a, b) => a.quote.priceCents - b.quote.priceCents || a.part.id.localeCompare(b.part.id))
+      .slice(0, limit);
+  }
+  if (type !== 'board' && type !== 'case') return [];
+  const featuredOrder = new Map((categoryEditorial[type]?.featured ?? []).map((id, index) => [id, index]));
+  return active.sort((a, b) => {
+    const fa = featuredOrder.has(a.part.id) ? featuredOrder.get(a.part.id) : Number.POSITIVE_INFINITY;
+    const fb = featuredOrder.has(b.part.id) ? featuredOrder.get(b.part.id) : Number.POSITIVE_INFINITY;
+    return fa - fb || a.quote.priceCents - b.quote.priceCents || a.part.id.localeCompare(b.part.id);
+  }).slice(0, limit);
+}
+
+export function categoryPage(type, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
   const plural = pluralByType.get(type);
   const path = categoryPath(type);
   const title = categoryEditorial[type]?.title ?? `${plural} — catálogo verificado | PiezaClave`;
@@ -961,6 +1046,15 @@ export function categoryPage(type, parts, version) {
     isPartOf: {'@id': websiteId},
   };
   const duplicated = duplicatedTitleIds(parts);
+  const priced = pricedSearchLinks(type, parts, {prices, now});
+  const pricedHtml = priced.length ? `
+      <section class="static-editorial">
+        <h2>Fichas con precio de tienda</h2>
+        <p>Ofertas vigentes con precio observado; el importe es el del producto (IVA incluido) y los portes van aparte. Consulta en cada ficha el envío, el total y la fecha de observación.</p>
+        <ul class="static-list">
+          ${priced.map(({part, quote}) => `<li><a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>: desde ${esc(quote.amount)} en ${esc(quote.merchant)} (${esc(quote.date)}).</li>`).join('\n          ')}
+        </ul>
+      </section>` : '';
   const byBrand = new Map();
   for (const part of parts) {
     if (!byBrand.has(part.brand)) byBrand.set(part.brand, []);
@@ -983,7 +1077,7 @@ export function categoryPage(type, parts, version) {
       ${breadcrumbHtml([['Inicio', '/'], [plural]])}
       <h1>${plural}</h1>
       <p class="static-summary">${parts.length} modelos documentados con especificaciones verificadas contra la ficha oficial del fabricante. Elige uno para ver su ficha completa o <a href="/#catalogo-real">explora el catálogo</a> para compararlos.</p>
-${editorialHtml(type, parts)}
+${pricedHtml}${editorialHtml(type, parts)}
       <h2 class="static-all">Todos los modelos por marca</h2>
 ${sections}
     </main>
@@ -1617,7 +1711,7 @@ const priceObservedFormat = new Intl.DateTimeFormat('es-ES', {
   hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
 });
 const priceObservedText = (at) => priceObservedFormat.format(at);
-const priceEur = (cents) => esc(staticEur.format(cents / 100));
+const priceEur = (cents) => esc(priceAmount(cents));
 
 function activeOffersForPart(part, prices, now) {
   const {ranked, unranked} = pricesFor(part, prices, now);
@@ -2936,6 +3030,15 @@ export function privacyPage(version) {
 ` + foot(version);
 }
 
+// Solo entran en el sitemap URLs canónicas e indexables: sin query, hash,
+// rutas heredadas que redirigen ni duplicados.
+export function isIndexableSitemapUrl(loc) {
+  if (typeof loc !== 'string' || !loc.startsWith(site + '/')) return false;
+  if (/[?#]/.test(loc) || loc.includes('/componentes/')) return false;
+  const redirects = new Set(legacyGuideRedirects.map(([from]) => site + from));
+  return !redirects.has(loc);
+}
+
 export function sitemapXml(products, today) {
   // La fecha de fichas y categorías es la de revisión del catálogo, no la
   // del despliegue: no afirmar que todo cambió en cada build.
@@ -2953,7 +3056,12 @@ export function sitemapXml(products, today) {
     [site + '/privacidad/', privacyUpdatedOn, '0.3'],
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6', part]),
   ];
-  const body = urls.map(([loc, lastmod, priority, part]) => {
+  const seen = new Set();
+  const body = urls.filter(([loc]) => {
+    if (!isIndexableSitemapUrl(loc) || seen.has(loc)) return false;
+    seen.add(loc);
+    return true;
+  }).map(([loc, lastmod, priority, part]) => {
     // Sitemap de imágenes: solo la foto Icecat de la ficha (la misma que
     // og:image/JSON-LD). Las fotos de tienda del feed nunca entran aquí:
     // van ligadas a la oferta y caducan con ella.
@@ -3158,14 +3266,14 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     const dir = new URL(categorySlugs[type] + '/', outDir);
     await rm(dir, {recursive: true, force: true});
     await mkdir(dir, {recursive: true});
-    await writeFile(new URL('index.html', dir), categoryPage(type, byType.get(type), version));
+    await writeFile(new URL('index.html', dir), categoryPage(type, byType.get(type), version, {prices, now}));
     pages++;
     for (const part of byType.get(type)) {
       const partDir = new URL(part.id + '/', dir);
       await mkdir(partDir, {recursive: true});
       const related = relatedMap.get(part.id) ?? [];
       await writeFile(new URL('index.html', partDir),
-        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related, duplicatedIds: duplicatedTitles}));
+        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related, duplicatedIds: duplicatedTitles, prices, now}));
       pages++;
     }
   }
