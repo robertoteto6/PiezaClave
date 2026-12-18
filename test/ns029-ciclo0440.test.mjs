@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { experimentalCatalog } from '../public/builder3d/studio/catalog.js';
+import { experimentalCatalog } from '../work/studio/catalog.js';
 import { selectionToModel, layoutFor, planCables, validateBuildDimensions,
-  boardHeaders, fanPlacements } from '../public/builder3d/adapter.js';
-import { checkMechanical } from '../public/builder3d/studio/mechanical-checks.js';
+  boardHeaders, fanPlacements } from '../work/adapter.js';
+import { checkMechanical } from '../work/studio/mechanical-checks.js';
 
 const getPart = id => experimentalCatalog.getPart(id);
 const BUILDS = {
@@ -43,14 +43,14 @@ test('P0: fondo de torre que cruza el panel trasero = incompatible', () => {
 });
 
 test('P0: bloque E/S procedural no cruza el panel trasero', () => {
-  const src = readFileSync(new URL('../public/builder3d/components.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../work/components.js', import.meta.url), 'utf8');
   // Cara trasera del bloque en z0-4 (centro z0+17, fondo 42).
   assert.match(src, /Math\.min\(164, h - 56\), 42\], \[x - 10, y0 \+ h - 84, z0 \+ 17\]/);
   assert.doesNotMatch(src, /y0 \+ h - 84, z0 \+ 10\], M\.silver/);
 });
 
 test('P1 Max/Vista: placa de cierre trasera y velo frontal tenue', () => {
-  const src = readFileSync(new URL('../public/builder3d/models.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../work/models.js', import.meta.url), 'utf8');
   assert.match(src, /Placa de montaje trasera/);
   assert.match(src, /opacity: \.1, \/\/ NS029 04:40/);
   assert.doesNotMatch(src, /opacity: \.86, \/\/ ciclo48: velo frontal/);
@@ -108,4 +108,32 @@ test('P1 Vista: EPS sube vertical por el canal, sin diagonal flotante', () => {
   const rise = riseMm > 40 &&
     Math.max(...eps.pointsMm.map(p => p[1])) >= boardTop;
   assert.ok(rise, 'sin subida vertical del EPS en Vista');
+});
+
+test('P0 AIO superior: dos tubos continuos bomba-radiador, sin omision', () => {
+  // Captura Gabriel: radiador superior sin tubos. Causa: la curva
+  // cruzaba la envolvente del ventilador trasero (y la de los
+  // ventiladores del radiador) y planCables omitia el grupo hose.
+  const sel = { ...BUILDS.air, case: 'ejemplo-caja-glb', cooler: 'ejemplo-aio360-glb' };
+  const { model, layout } = build(sel);
+  for (const mode of ['standard', 'premium']) {
+    const plan = planCables(model, layout, { mode });
+    assert.ok(!plan.omitted.some(o => o.id === 'hose'), mode + ' hose omitido');
+    const hoses = plan.routes.filter(r => r.id.startsWith('hose-'));
+    assert.equal(hoses.length, 2, mode);
+    for (const h of hoses) {
+      assert.equal(h.fittings.length, 2);
+      assert.deepEqual(h.pointsMm[0], h.fittings[0]);
+      assert.deepEqual(h.pointsMm.at(-1), h.fittings[1]);
+      assert.ok(h.radiusMm >= 4.5 && h.radiusMm <= 6, 'diametro tubo ilustrativo');
+    }
+  }
+  // Todos los bancos AIO disponibles: si hay montaje, hay 2 tubos.
+  for (const c of ['ejemplo-caja-air-glb','ejemplo-caja-vista-glb','ejemplo-caja-max-glb','ejemplo-caja-glb'])
+    for (const co of ['ejemplo-aio240-glb','ejemplo-aio360-glb','ejemplo-aio280']) {
+      const b = build({ ...BUILDS.air, case: c, cooler: co });
+      const plan = planCables(b.model, b.layout, { mode: 'premium' });
+      const mounted = !plan.omitted.some(o => o.reason === 'dimension:radiator-mount');
+      if (mounted) assert.equal(plan.routes.filter(r => r.id.startsWith('hose-')).length, 2, c + '/' + co);
+    }
 });
