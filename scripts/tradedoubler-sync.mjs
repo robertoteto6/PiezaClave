@@ -13,6 +13,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {gunzipSync} from 'node:zlib';
 import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubler-catalog.mjs';
 import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
@@ -177,6 +178,27 @@ export async function discoverMediaMarktFeedId(token,fetchImpl=fetch){
 // Propelbon (Neobyte/Aussar) apagado por defecto: solo se descarga si su
 // variable PROPELBON_<TIENDA>=1 y la URL de exportación API secreta están
 // en el entorno. Un fallo suyo no bloquea PCBox/Beep, como MediaMarkt.
+//
+// La exportación API sirve el CSV comprimido en gzip y responde HTTP 406
+// si Accept pide solo text/csv: se acepta cualquier tipo y el cuerpo se
+// descomprime cuando trae la cabecera mágica gzip (1f 8b), venga o no con
+// Content-Encoding: gzip. Si fetch ya descomprimió por Content-Encoding,
+// el cuerpo llega en claro sin la cabecera mágica y se usa tal cual.
+async function readPropelbonFeedText(res,label){
+  if(typeof res.arrayBuffer!=='function')return res.text();
+  const buf=Buffer.from(await res.arrayBuffer());
+  if(buf.length>MAX_FEED_BYTES)throw Error('El feed de '+label+' supera el límite permitido.');
+  const isGzip=buf.length>=2&&buf[0]===0x1f&&buf[1]===0x8b;
+  if(!isGzip)return buf.toString('utf8');
+  let plain;
+  try{
+    plain=gunzipSync(buf,{maxOutputLength:MAX_FEED_BYTES+1});
+  }catch(err){
+    if(err?.code==='ERR_BUFFER_TOO_LARGE')throw Error('El feed de '+label+' supera el límite permitido.');
+    throw Error('El feed de '+label+' no es un gzip válido.');
+  }
+  return plain.toString('utf8');
+}
 export async function fetchPropelbonOffers(store,{env=process.env,parts=realProducts,asOf,maxAgeHours=36,feedPhotos=false,fetchImpl=fetch}={}){
   const cfg=propelbonStores[store];
   const url=(env[cfg.envUrl]??'').trim();
@@ -185,13 +207,14 @@ export async function fetchPropelbonOffers(store,{env=process.env,parts=realProd
   const timer=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
   let text;
   try{
-    const res=await fetchImpl(url,{headers:{'Accept':'text/csv','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
+    const res=await fetchImpl(url,{headers:{'Accept':'*/*','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
     if(!res.ok)throw Error('Propelbon devolvió HTTP '+res.status+' para '+cfg.label+'.');
-    text=await res.text();
+    text=await readPropelbonFeedText(res,cfg.label);
   }catch(err){
     if(err?.name==='AbortError')throw Error('Tiempo de espera agotado descargando '+cfg.label+'.');
     // Nunca exponer la URL secreta de exportación en los logs.
-    throw Error(err?.message?.startsWith('Propelbon devolvió')?err.message:'Error de red descargando '+cfg.label+'.');
+    const known=err?.message?.startsWith('Propelbon devolvió')||err?.message?.startsWith('El feed de ');
+    throw Error(known?err.message:'Error de red descargando '+cfg.label+'.');
   }finally{clearTimeout(timer);}
   if(Buffer.byteLength(text,'utf8')>MAX_FEED_BYTES)throw Error('El feed de '+cfg.label+' supera el límite permitido.');
   const rows=parseCsv(text);
