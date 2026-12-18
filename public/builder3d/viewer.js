@@ -12,6 +12,10 @@ import { tryLoadGlb, tryLoadGlbCable16, tryLoadLabGpuTerminal, tryLoadLabConnect
 import { gpuPowerPorts, gpuTerminalSeat, fanPlacements, cableBuildSignature } from './adapter.js';
 import { compileCommercialRegistry, registryForLod } from './official.js';
 
+// NS030 ABS-023: identificador de build desplegado, visible en la
+// preview y en el diagnóstico para descartar caché/versiones.
+export const BUILDER3D_BUILD_ID = 'ns030-abs023-diag1';
+
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
 // el registro oficial compilado (PCM-021, hoy vacío) con contexto de
@@ -191,10 +195,12 @@ export function createViewer(container, options = {}) {
   const shareButton = el('button', 'b3d-btn', 'Copiar enlace'); shareButton.type = 'button';
   shareButton.addEventListener('click', () => shareUrl(shareButton), { signal }); settingsGroup.append(shareButton);
   const diagnostic = new URLSearchParams(location.search).has('debug') || options.debug;
-  if (diagnostic) {
-    const diagButton = el('button', 'b3d-btn', 'Exportar diagnóstico JSON'); diagButton.type = 'button';
-    diagButton.addEventListener('click', () => exportDiagnostic(), { signal }); settingsGroup.append(diagButton);
-  }
+  const diagButton = el('button', 'b3d-btn', 'Exportar diagnóstico'); diagButton.type = 'button';
+  diagButton.setAttribute('aria-label', 'Exportar diagnóstico JSON del montaje y el cableado');
+  diagButton.addEventListener('click', () => exportDiagnostic(), { signal }); actionsGroup.append(diagButton);
+  const buildBadge = el('div', 'b3d-build-badge', BUILDER3D_BUILD_ID);
+  buildBadge.setAttribute('aria-label', 'Versión desplegada del visor');
+  stage.append(buildBadge);
   const resetButton = el('button', 'b3d-btn', 'Restablecer'); resetButton.type = 'button';
   resetButton.addEventListener('click', () => resetView(), { signal }); settingsGroup.append(resetButton);
   const fsButton = el('button', 'b3d-btn', 'Pantalla completa'); fsButton.type = 'button';
@@ -960,8 +966,31 @@ export function createViewer(container, options = {}) {
   function diagnosticData() {
     const sorted = [...frameTimes].sort((a, b) => a - b);
     const pct = q => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
+    const hoseRoutes = (cablesObj?.userData.routes ?? []).filter(r => r.id.startsWith('hose'));
+    let hoseMeshes = 0, hoseVisible = 0;
+    cablesObj?.traverse(o => {
+      if (o.isMesh && o.name?.startsWith('route:hose')) {
+        hoseMeshes++;
+        let vis = o.visible;
+        for (let n = o.parent; vis && n; n = n.parent) vis = n.visible;
+        if (vis) hoseVisible++;
+      }
+    });
     return {
+      buildId: BUILDER3D_BUILD_ID,
       generatedAt: new Date().toISOString(), softwareGL,
+      gpuRenderer: probeRenderer,
+      url: location.pathname + location.search,
+      selection: model ? Object.fromEntries(Object.entries(model.parts)
+        .map(([k, v]) => [k, v ? { id: v.id, label: v.label ?? null } : null])) : {},
+      hose: {
+        planned: hoseRoutes.length,
+        omitted: (cablesObj?.userData.omitted ?? []).filter(o => o.id.startsWith('hose')),
+        meshesInScene: hoseMeshes, meshesVisible: hoseVisible,
+        cablesObjectVisible: cablesObj?.visible ?? null,
+        portsSource: hoseRoutes.map(r => r.hosePortsSource ?? null),
+        renderedPortsCooler: renderedPorts.cooler ?? null,
+      },
       userAgent: navigator.userAgent, devicePixelRatio,
       viewport: [stage.clientWidth, stage.clientHeight],
       canvas: [renderer.domElement.width, renderer.domElement.height],
