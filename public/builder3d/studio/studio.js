@@ -522,7 +522,7 @@ export function mountStudio(root, options = {}) {
   const saveNamedBtn = button('studio-btn', 'Guardar con nombre');
   saveNamedBtn.dataset.action = 'save-named';
   saveNamedBtn.addEventListener('click', () => {
-    const entry = saveNamedBuild(localStorage, buildName.value, store.get());
+    const entry = saveNamedBuild(localStorage, buildName.value, { ...store.get(), centralParts: catalog.registered() });
     announce(entry ? 'Montaje «' + entry.name + '» guardado'
       : 'Biblioteca llena (' + STUDIO_LIBRARY_LIMIT + ' montajes): borra uno antes de guardar otro; no se ha borrado ninguno');
     buildName.value = ''; renderLibrary();
@@ -530,7 +530,7 @@ export function mountStudio(root, options = {}) {
   const exportBtn2 = button('studio-btn studio-btn-ghost', 'Exportar JSON');
   exportBtn2.dataset.action = 'export-json';
   exportBtn2.addEventListener('click', async () => {
-    const json = exportBuildJson(buildName.value || 'Mi montaje', store.get());
+    const json = exportBuildJson(buildName.value || 'Mi montaje', { ...store.get(), centralParts: catalog.registered() });
     try { await navigator.clipboard.writeText(json); announce('JSON del montaje copiado'); }
     catch { announce('No se pudo copiar el JSON'); }
   });
@@ -1460,7 +1460,7 @@ export function mountStudio(root, options = {}) {
     }
   });
   saveBtn.addEventListener('click', () => {
-    announce(saveLocal(localStorage, store.get())
+    announce(saveLocal(localStorage, { ...store.get(), centralParts: catalog.registered() })
       ? 'Montaje guardado en este navegador' : 'No se pudo guardar en este navegador');
   });
   restoreBtn.addEventListener('click', () => {
@@ -1516,7 +1516,7 @@ export function mountStudio(root, options = {}) {
     statusTimer = setTimeout(() => { status.textContent = ''; }, 4000);
   }
   function currentShareHref() {
-    return shareHref(location.href, { ...store.get(),
+    return shareHref(location.href, { ...store.get(), centralParts: catalog.registered(),
       view: { camera: viewer?.getState().camera.view ?? initial?.view?.camera,
         selected: selectedType } });
   }
@@ -1779,7 +1779,7 @@ export function mountStudio(root, options = {}) {
       (fansChosen ? ' + ventiladores' : '') +
       (issues.length || omittedNow.length ? ' · revisa el encaje'
         : ' · sin conflictos de encaje conocidos'); // ciclo141 elegidas != montadas
-    saveLocal(localStorage, state);
+    saveLocal(localStorage, { ...state, centralParts: catalog.registered() });
     updateUrl();
     renderSlots();
     renderContext(null, wiringNow);

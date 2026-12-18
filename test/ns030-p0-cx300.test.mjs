@@ -82,3 +82,31 @@ test('botón diagnóstico en Studio escritorio y móvil', () => {
   // facetas aplicadas a la búsqueda central
   assert.match(studio, /filters: \{ specs: facetSpecs \}/);
 });
+
+test('persistencia: piezas centrales sobreviven enlace y guardado', async () => {
+  const { createOverlayCatalog } = await import(
+    '../public/builder3d/studio/catalog-representation.js');
+  const { encodeBuild, decodeBuild, saveLocal, loadLocal } = await import(
+    '../public/builder3d/studio/state.js');
+  const centralParts = [caseReal, coolerReal].map(p => ({ ...p,
+    central: true }));
+  const state = { selection: sel, prefs: { quality: 'ultra',
+    cableMode: 'premium' }, template: 'personalizado', centralParts };
+  // Enlace compartido con overlay vacío (recarga en otro navegador)
+  const cat1 = createOverlayCatalog(experimentalCatalog);
+  const decoded = decodeBuild(encodeBuild(state), cat1);
+  assert.equal(decoded.selection.case, caseReal.id);
+  assert.equal(decoded.selection.cooler, coolerReal.id);
+  assert.equal(cat1.getPart(caseReal.id)?.model, caseReal.model);
+  // Guardado local con overlay vacío
+  const mem = new Map();
+  const storage = { getItem: k => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, v) };
+  assert.equal(saveLocal(storage, state), true);
+  const cat2 = createOverlayCatalog(experimentalCatalog);
+  const loaded = loadLocal(storage, cat2);
+  assert.equal(loaded.selection.case, caseReal.id);
+  assert.equal(loaded.selection.cooler, coolerReal.id);
+  // Sin precios/ofertas en lo persistido
+  assert.ok(!mem.values().next().value.includes('price'));
+});
