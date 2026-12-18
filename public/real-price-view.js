@@ -14,6 +14,7 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     priceMessage = $('#real-price-message'),
     priceAmazon = $('#real-price-amazon');
   let dialogPart = null,
+    dialogOrigin = 'builder',
     priceTimer = null;
   function formatEur(cents) {
     return eur.format(cents / 100);
@@ -114,7 +115,7 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     if (priceTimer !== null) win.clearTimeout(priceTimer);
     priceTimer = next === null ? null : win.setTimeout(refreshPrices, Math.max(1, next - now));
   }
-  function priceAction(part) {
+  function priceAction(part, origin = 'builder') {
     const button = node('button', '', 'button muted real-price-action');
     button.type = 'button';
     button.dataset.priceAction = part.id;
@@ -122,12 +123,13 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     applyPriceAction(button, part);
     button.addEventListener('click', () => {
       dialogPart = part;
+      dialogOrigin = origin;
       renderPriceDialog(part, Date.now());
       priceDialog.showModal();
     });
     return button;
   }
-  function amazonAction(part) {
+  function amazonAction(part, origin = 'builder') {
     // Enlace de afiliado. Solo en la web publicada: en la
     // exportación sin conexión (file:) no se muestra.
     if (!online) return null;
@@ -141,9 +143,27 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     );
     link.rel = 'sponsored noopener noreferrer';
     link.dataset.analyticsEvent = 'amazon_click';
+    link.dataset.store = 'amazon';
     link.dataset.partId = part.id;
     link.dataset.partType = part.type;
+    link.dataset.origin = origin;
     link.dataset.linkKind = url.includes('/dp/') ? 'direct' : 'search';
+    return link;
+  }
+  function offerLink(part, offer) {
+    const link = extLink(
+      'Ver oferta en ' + offer.merchant,
+      offer.url,
+      'Ver oferta en ' + offer.merchant + (offer.affiliate === true ? ', enlace de afiliado' : ''),
+      'button muted real-price-offer-link',
+      offer.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer'
+    );
+    link.dataset.analyticsEvent = 'store_click';
+    link.dataset.store = offer.merchantId || offer.merchant.toLowerCase().replace(/\s+/g, '-');
+    link.dataset.partId = part.id;
+    link.dataset.partType = part.type;
+    link.dataset.origin = dialogOrigin;
+    if (offer.total !== null) link.dataset.priceTotalCents = String(offer.total);
     return link;
   }
   function renderPriceDialog(part, now) {
@@ -198,22 +218,13 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
         meta.append(node('small', 'En stock' + sourceNote + ' · Consultado: ' + checkedAt.format(offer.at)));
         if (offer.affiliate === true) meta.append(node('small', 'Enlace de afiliado'));
         item.append(meta);
-        if (online)
-          item.append(
-            extLink(
-              'Ver oferta en ' + offer.merchant,
-              offer.url,
-              'Ver oferta en ' + offer.merchant + (offer.affiliate === true ? ', enlace de afiliado' : ''),
-              'button muted real-price-offer-link',
-              offer.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer'
-            )
-          );
+        if (online) item.append(offerLink(part, offer));
         return item;
       })
     );
     priceRows.hidden = priceRows.childElementCount === 0;
     if (priceAmazon) {
-      const amazon = priceRows.hidden ? amazonAction(part) : null;
+      const amazon = priceRows.hidden ? amazonAction(part, dialogOrigin) : null;
       if (amazon) {
         priceAmazon.replaceChildren(
           node('p', 'Amazon.es · Sin precio ni stock verificados · Enlace de afiliado', 'subtle compact'),

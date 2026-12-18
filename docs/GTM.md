@@ -52,8 +52,16 @@ Comprueba en **Vista previa** el orden completo: al cargar, ningún tag de medic
   - `part_to_builder` (`part_id`, `part_type`) — desde la ficha estática hacia el configurador.
   - `gaming_build_applied` (`metric`, `source`: `gpu` / `cpu`, `games_count`).
   - `upgrade_applied` (`changes_count`).
-  - `amazon_click` (`part_id`, `part_type`, `link_kind`: `direct` / `search`).
+  - `amazon_click` (`part_id`, `part_type`, `link_kind`: `direct` / `search`, `store: 'amazon'`, `origin`, `guide_slug` cuando aplica) — clic en un enlace de Amazon; un solo evento por clic (no emite `store_click`).
+  - `store_click` (`store`: `pcbox` / `beep` / `neobyte` / otras tiendas del comparador, `part_id`, `part_type`, `origin`: `part` / `guide` / `builder` / `comparison`, `guide_slug` cuando `origin` es `guide`, `price_total_cents` con el total mostrado en la ficha o el diálogo, envío incluido) — clic en «Ver oferta en <tienda>» desde la ficha estática, el configurador (`builder`) o el comparador/catálogo (`comparison`). `price_total_cents` solo se envía si la página muestra un total observado (no se estima y no se envía si falta el envío); Amazon no publica precio, así que su clic no lleva precio. El enlace conserva `rel="sponsored noopener noreferrer"` y el aviso de afiliación.
 - Registra esos parámetros como dimensiones en GA4 cuando quieras explotarlos (Admin → Definiciones personalizadas).
+
+### Clics en enlaces de tienda (verificado 2026-12-18)
+
+- Un solo contenedor GTM y un solo `analytics.js` por página; `initTrackedClicks` registra un único listener delegado y emite exactamente un evento por clic (Amazon → `amazon_click`; PCBox/Beep/Neobyte y demás tiendas del comparador → `store_click`).
+- El evento viaja por `dataLayer` como el resto: con `analytics_storage` denegado (o en EEE/UK/CH sin consentimiento en la CMP de Google) GA4 no lo envía; no hay `gtag` directo fuera de Consent Mode.
+- Solo salen parámetros de la lista cerrada (`store`, `part_id`, `part_type`, `origin`, `guide_slug`, `price_total_cents`, `link_kind`); nunca correo, nombre ni importes personales. Los enlaces estáticos llevan `data-origin="part"` y el contexto de página (`page_type`, `guide_slug`) completa el origen en guías cuando aplica.
+- Verifica en Vista previa: clic en oferta de ficha → un `store_click` con tienda/pieza/origen/total; clic en «Ver en Amazon» → un `amazon_click` con `store: 'amazon'`, sin `store_click`; clic en oferta del resumen → `origin: 'builder'`; en tarjeta del catálogo o diálogo de precios → `origin: 'comparison'`.
 
 ### AdSense
 

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {applyConsentPreferences, consentChoiceFromCmpValues, consentUpdateFor, consentUpdateForPreferences, googleCmpApplies, nextScrollThreshold, normalizeConsentPrefs, sanitizeAnalyticsParams, trackEvent, vitalRating} from '../public/analytics.js';
+import {applyConsentPreferences, consentChoiceFromCmpValues, consentUpdateFor, consentUpdateForPreferences, googleCmpApplies, nextScrollThreshold, normalizeConsentPrefs, sanitizeAnalyticsParams, trackEvent, trackedClickFor, vitalRating} from '../public/analytics.js';
 import {budgetGuides, categoryPage, guidePage, partPage} from '../scripts/generate-static.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
@@ -107,6 +107,40 @@ test('los parámetros de evento salen de una lista cerrada y acotada', () => {
   // Textos con caracteres fuera de lo permitido y números enormes se descartan.
   assert.deepEqual(sanitizeAnalyticsParams({part_id: 'con ñ y €€', pieces_count: 10 ** 9, source: ''}), {});
   assert.deepEqual(sanitizeAnalyticsParams(null), {});
+});
+
+test('clics de tienda: un único evento con tienda, pieza, origen y total mostrado', () => {
+  const storeLink = {dataset: {
+    analyticsEvent: 'store_click', store: 'pcbox', partId: 'msi-5080-gaming-trio-oc',
+    partType: 'gpu', origin: 'builder', priceTotalCents: '129999',
+  }};
+  assert.deepEqual(trackedClickFor(storeLink), {
+    event: 'store_click',
+    params: {part_id: 'msi-5080-gaming-trio-oc', part_type: 'gpu', store: 'pcbox', origin: 'builder', price_total_cents: 129999},
+  });
+  // Amazon conserva su evento propio (no se duplica con store_click) y suma tienda/origen.
+  const amazon = {dataset: {
+    analyticsEvent: 'amazon_click', store: 'amazon', partId: 'ryzen-7600',
+    partType: 'cpu', origin: 'part', linkKind: 'direct',
+  }};
+  assert.deepEqual(trackedClickFor(amazon), {
+    event: 'amazon_click',
+    params: {part_id: 'ryzen-7600', part_type: 'cpu', link_kind: 'direct', store: 'amazon', origin: 'part'},
+  });
+  // En páginas estáticas el origen y el slug de guía salen del contexto de página.
+  const guideClick = {dataset: {analyticsEvent: 'store_click', store: 'beep', partId: 'x', partType: 'gpu', priceTotalCents: '123456'}};
+  assert.deepEqual(trackedClickFor(guideClick, {page_type: 'guide', guide_slug: 'pc-gaming-1000-euros'}), {
+    event: 'store_click',
+    params: {part_id: 'x', part_type: 'gpu', store: 'beep', origin: 'guide', guide_slug: 'pc-gaming-1000-euros', price_total_cents: 123456},
+  });
+  assert.equal(trackedClickFor(guideClick, {page_type: 'part'}).params.origin, 'part');
+  // Nada fuera de la lista cerrada y ningún precio no entero pasan a dataLayer.
+  const dirty = {dataset: {
+    analyticsEvent: 'store_click', store: 'pcbox', partId: 'x', partType: 'gpu',
+    origin: 'builder', priceTotalCents: '12.5', email: 'a@b.c',
+  }};
+  assert.deepEqual(trackedClickFor(dirty).params, {part_id: 'x', part_type: 'gpu', store: 'pcbox', origin: 'builder'});
+  assert.equal(trackedClickFor({dataset: {}}), null);
 });
 
 test('las valoraciones de Web Vitals siguen los umbrales oficiales', () => {
@@ -216,6 +250,49 @@ test('impresión del aviso y navegación por anclas conocidas van a dataLayer', 
   assert.ok(analytics.includes("sessionStorage.getItem(sessionStorageKey)") && analytics.includes('piezaclave-analytics-session-v1'),
     'tab_session_start solo una vez por sesión de pestaña');
   assert.ok(analytics.includes('window.PiezaClaveAnalytics = Object.freeze('), 'handle de depuración para consola/Preview');
+});
+
+test('las fichas marcan los enlaces de tienda con tienda, pieza, origen y total mostrado', async () => {
+  const part = realProducts.find((p) => p.ean?.length === 13);
+  const now = Date.parse('2026-12-18T16:00:00.000Z');
+  const prices = [{
+    productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+    merchantId: 'pcbox', merchant: 'PCBox', seller: 'PCBox', currency: 'EUR',
+    priceCents: 129609, shippingCents: 390, vatIncluded: true, stock: 'in-stock', condition: 'new',
+    observedAt: '2026-12-18T15:00:00.000Z', expiresAt: '2026-12-19T15:00:00.000Z',
+    affiliate: true, priceSource: 'feed', url: 'https://example.test/offer/' + part.id,
+    imageUrl: 'https://pcbox.vteximg.com.br/arquivos/ids/123/foto.jpg',
+  }];
+  const page = partPage(part, '3.46', {prices, now});
+  assert.ok(page.includes(`data-analytics-event="store_click" data-store="pcbox" data-part-id="${part.id}" data-part-type="${part.type}" data-origin="part" data-price-total-cents="129999"`),
+    'enlace de oferta con tienda, pieza, origen y total con envío');
+  assert.ok(page.includes('rel="sponsored noopener noreferrer"'), 'rel sponsored intacto');
+  assert.ok(page.includes('data-analytics-event="amazon_click" data-store="amazon" data-part-id="' + part.id + '" data-part-type="' + part.type + '" data-origin="part"'),
+    'Amazon conserva amazon_click y añade tienda/origen');
+  assert.ok(!page.includes('data-analytics-event="store_click" data-store="amazon"'), 'Amazon no duplica evento');
+  // La foto de tienda enlazada a la oferta también lleva el marcado de clic.
+  assert.ok(page.includes(`data-analytics-event="store_click" data-store="pcbox" data-part-id="${part.id}" data-part-type="${part.type}" data-origin="part" data-price-total-cents="129999" aria-label="Ver oferta de`),
+    'foto de tienda con marcado de clic');
+});
+
+test('la app y las páginas cargan una sola vez GTM y analytics, sin eventos duplicados', async () => {
+  const home = await read('public/index.html');
+  const page = partPage(realProducts.find((p) => p.image?.medium) ?? realProducts[0], '3.46');
+  assert.equal((page.match(/googletagmanager\.com\/gtm\.js/g) || []).length, 1, 'un solo snippet de GTM');
+  assert.equal((page.match(/\/analytics\.js\?v=/g) || []).length, 1, 'un solo analytics.js');
+  assert.equal((home.match(/googletagmanager\.com\/gtm\.js/g) || []).length, 1, 'portada: un solo GTM');
+  assert.equal((home.match(/\/analytics\.js/g) || []).length, 1, 'portada: un solo analytics.js');
+  const analytics = await read('public/analytics.js');
+  assert.ok(analytics.includes("document.addEventListener('click', (event) => {"), 'delegación única de clics');
+  assert.ok(analytics.includes('const click = trackedClickFor(element);') && analytics.includes('if (click) trackEvent(click.event, click.params);'),
+    'un solo trackEvent por clic');
+  const view = await read('public/real-price-view.js');
+  assert.ok(view.includes("link.dataset.analyticsEvent = 'store_click'"), 'app: clic de tienda');
+  assert.ok(view.includes("link.dataset.origin = dialogOrigin"), 'app: origen del diálogo');
+  assert.ok(view.includes('link.dataset.priceTotalCents = String(offer.total)'), 'app: total mostrado');
+  const shell = await read('public/app.js');
+  assert.ok(shell.includes("priceAction(part,'builder')") && shell.includes("priceAction(part,'comparison')"), 'app: orígenes configurador y comparador');
+  assert.ok(shell.includes("amazonAction(part,'builder')") && shell.includes("amazonAction(part,'comparison')"), 'app: Amazon con origen');
 });
 
 test('los enlaces de Amazon llevan el marcado de evento en la app y en las fichas', async () => {

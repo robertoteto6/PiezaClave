@@ -1393,8 +1393,11 @@ test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene
   assert.ok(!html.includes('Ticnova'), 'sin mención al grupo en la ficha');
   assert.ok(html.includes('Vendido por PCBox'), 'vendedor PCBox');
   assert.ok(html.includes('Vendido por Beep'), 'vendedor Beep');
-  assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en PCBox, enlace de afiliado (abre otra pestaña)">Ver oferta en PCBox</a>'), 'enlace PCBox');
-  assert.ok(html.includes('rel="sponsored noopener noreferrer" aria-label="Ver oferta en Beep, enlace de afiliado (abre otra pestaña)">Ver oferta en Beep</a>'), 'enlace Beep');
+  assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'rel sponsored');
+  assert.ok(html.includes('data-analytics-event="store_click" data-store="pcbox" data-part-id="' + cpu.id + '" data-part-type="cpu" data-origin="part" data-price-total-cents="33120"'), 'enlace PCBox con medición');
+  assert.ok(html.includes('aria-label="Ver oferta en PCBox, enlace de afiliado (abre otra pestaña)">Ver oferta en PCBox</a>'), 'enlace PCBox');
+  assert.ok(html.includes('data-analytics-event="store_click" data-store="beep" data-part-id="' + cpu.id + '" data-part-type="cpu" data-origin="part" data-price-total-cents="34048"'), 'enlace Beep con medición');
+  assert.ok(html.includes('aria-label="Ver oferta en Beep, enlace de afiliado (abre otra pestaña)">Ver oferta en Beep</a>'), 'enlace Beep');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const product = parsed.find((item) => item['@type'] === 'Product');
   assert.equal(product.offers, undefined, 'JSON-LD sigue sin offers');

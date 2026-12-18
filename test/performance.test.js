@@ -199,7 +199,7 @@ test('la home precarga los módulos del grafo estático inicial', async () => {
     'modulepreload = imports directos y de segundo nivel del grafo');
 });
 
-test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 348 KB', async () => {
+test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 365 KB', async () => {
   const html = await read('public/index.html');
   const heavyModules = [
     'price-data.js',
@@ -251,10 +251,10 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
     assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
   }
-  // 360 KB: 348 KB de partida, más la división de app.js en módulos y el
-  // formato de los módulos nuevos. El catálogo pesado y los benchmarks siguen
-  // fuera del grafo inicial; la lista de arriba es la que lo garantiza.
-  assert.ok(totalBytes < 360_000, 'grafo estático inicial < 360 KB (actual: ' + totalBytes + ' B)');
+  // 365 KB: 359 KB de partida, más la medición de clics de tienda en
+  // analytics.js y las vistas de precio/foto. El catálogo pesado y los
+  // benchmarks siguen fuera del grafo inicial; la lista de arriba lo garantiza.
+  assert.ok(totalBytes < 365_000, 'grafo estático inicial < 365 KB (actual: ' + totalBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {

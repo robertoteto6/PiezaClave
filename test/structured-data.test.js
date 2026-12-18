@@ -107,7 +107,6 @@ test('fichas: Product y BreadcrumbList coinciden con el HTML visible en todo el 
     // Imagen: JSON-LD solo puede llevar la foto Icecat; el HTML puede mostrar
     // además fotos de tienda del feed enlazadas a su oferta, nunca en og:image
     // ni en los datos estructurados.
-    const img = html.match(/<img class="static-photo" src="([^"]+)"/)?.[1];
     const icecat = part.image?.src ?? null;
     assert.equal(product.image, icecat ?? undefined, part.id + ': imagen coherente (solo Icecat)');
     if (product.image) assert.ok(html.includes(product.image), part.id + ': imagen en el HTML');

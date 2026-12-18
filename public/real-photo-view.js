@@ -1,6 +1,6 @@
 import {categories, partPagePath} from './builder-common.js?v=3.46';
 import {realById} from './real-catalog-core.js?v=3.46';
-import {feedPhotosFor} from './price-view.js?v=3.46';
+import {feedPhotosFor, pricesFor} from './price-view.js?v=3.46';
 import {$, node, mkBtn, extLink} from './dom-utils.js?v=3.46';
 
 // Galería y visor de fotos: foto Icecat primero y después una por tienda.
@@ -54,9 +54,11 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       const feed = photo.kind === 'feed' ? photo : null;
       if (feed) {
         img.dataset.feedMerchant = feed.merchant;
+        img.dataset.feedMerchantId = feed.merchantId;
         img.dataset.feedUrl = feed.url;
       } else {
         delete img.dataset.feedMerchant;
+        delete img.dataset.feedMerchantId;
         delete img.dataset.feedUrl;
       }
       img.removeAttribute('srcset');
@@ -109,7 +111,22 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       ...(i === 0 && preview ? {preview} : {}),
       previewSrc: i === 0 ? preview?.src || photo.thumb : photo.thumb
     }));
-  const feedLink = (part, photo, cls) => {
+  const markStoreClick = (link, part, {url, merchant, merchantId}, origin) => {
+    link.dataset.analyticsEvent = 'store_click';
+    link.dataset.store =
+      merchantId ||
+      String(merchant ?? '')
+        .toLowerCase()
+        .replace(/\s+/g, '-');
+    link.dataset.partId = part.id;
+    link.dataset.partType = part.type;
+    link.dataset.origin = origin;
+    const {ranked, unranked} = pricesFor(part);
+    const offer = [...ranked, ...unranked].find(o => o.url === url);
+    if (offer && offer.total !== null) link.dataset.priceTotalCents = String(offer.total);
+    return link;
+  };
+  const feedLink = (part, photo, cls, origin = 'comparison') => {
     const link = extLink(
       '',
       photo.dataset.feedUrl,
@@ -117,13 +134,23 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       cls,
       'sponsored noopener noreferrer'
     );
+    markStoreClick(
+      link,
+      part,
+      {
+        url: photo.dataset.feedUrl,
+        merchant: photo.dataset.feedMerchant,
+        merchantId: photo.dataset.feedMerchantId
+      },
+      origin
+    );
     // Señal visual: esta foto no amplía, sale a la tienda.
     const badge = node('span', photo.dataset.feedMerchant + ' ↗', 'real-feed-badge');
     badge.setAttribute('aria-hidden', 'true');
     link.append(photo, badge);
     return link;
   };
-  function thumbZoomButton(part, className, btnClass, onError, getGallery) {
+  function thumbZoomButton(part, className, btnClass, onError, getGallery, origin = 'comparison') {
     let btn;
     const thumb = partPhoto(
       part,
@@ -146,12 +173,12 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
         .filter(f => f.kind === 'feed')
         .map(f => f.merchantId)
         .join(',');
-      photoRebuilders.set(el, () => thumbZoomButton(part, className, btnClass, onError, getGallery));
+      photoRebuilders.set(el, () => thumbZoomButton(part, className, btnClass, onError, getGallery, origin));
       return el;
     };
     if (thumb.dataset.feedUrl && photos.length < 2) {
       thumb.alt = '';
-      return (btn = register(feedLink(part, thumb, btnClass)));
+      return (btn = register(feedLink(part, thumb, btnClass, origin)));
     }
     btn = register(node('button', '', btnClass));
     btn.type = 'button';
@@ -159,7 +186,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     thumb.alt = '';
     btn.append(thumb);
     btn.addEventListener('click', () =>
-      enlargePhoto(part, thumb, partPhotos(part).length > 1 ? ownPhotoGallery(part, thumb) : getGallery())
+      enlargePhoto(part, thumb, partPhotos(part).length > 1 ? ownPhotoGallery(part, thumb) : getGallery(), origin)
     );
     return btn;
   }
@@ -169,9 +196,10 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       'real-summary-thumb',
       'real-thumb-btn',
       () => row.classList.remove('real-summary-row-photo'),
-      () => photoGallery($('#real-summary'), '.real-summary-row[data-part-id]', 'partId', '.real-summary-thumb')
+      () => photoGallery($('#real-summary'), '.real-summary-row[data-part-id]', 'partId', '.real-summary-thumb'),
+      'builder'
     );
-  function enlargePhoto(initialPart, initialPreview, gallery) {
+  function enlargePhoto(initialPart, initialPreview, gallery, origin = 'comparison') {
     const fallbackPhoto = partPhotos(initialPart)[0];
     let items = gallery?.length
       ? gallery
@@ -397,12 +425,17 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       }
       if (photo.kind === 'feed' && photo.url)
         links.append(
-          extLink(
-            'Ver oferta en ' + photo.merchant,
-            photo.url,
-            'Ver oferta de ' + partName(part) + ' en ' + photo.merchant + ', enlace de afiliado',
-            '',
-            'sponsored noopener noreferrer'
+          markStoreClick(
+            extLink(
+              'Ver oferta en ' + photo.merchant,
+              photo.url,
+              'Ver oferta de ' + partName(part) + ' en ' + photo.merchant + ', enlace de afiliado',
+              '',
+              'sponsored noopener noreferrer'
+            ),
+            part,
+            photo,
+            origin
           )
         );
       else if (photo.src) links.append(extLink('Imagen original', photo.src, 'Imagen original de ' + partName(part)));
@@ -451,7 +484,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     zoomBtn.focus({preventScroll: true});
     if (full) full.src = items[index].photo.src;
   }
-  function cardPhotoArea(part) {
+  function cardPhotoArea(part, origin = 'comparison') {
     const area = node('div', '', 'real-card-photo-area');
     area.dataset.photoState = 'empty';
     const placeholder = () => {
@@ -469,7 +502,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
         .join(',');
       if (photo.dataset.feedUrl && photos.length < 2) {
         photo.alt = 'Foto de ' + partName(part) + ' en ' + photo.dataset.feedMerchant;
-        area.replaceChildren(feedLink(part, photo, 'real-photo-feed-link'));
+        area.replaceChildren(feedLink(part, photo, 'real-photo-feed-link', origin));
         return;
       }
       const zoom = node('button', '', 'real-photo-zoom'),
@@ -486,7 +519,8 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
           photo,
           photos.length > 1
             ? ownPhotoGallery(part, photo)
-            : photoGallery(getGrid(), '.real-card[data-part-id]', 'partId', 'button.real-photo-zoom img')
+            : photoGallery(getGrid(), '.real-card[data-part-id]', 'partId', 'button.real-photo-zoom img'),
+          origin
         )
       );
       area.replaceChildren(zoom);
