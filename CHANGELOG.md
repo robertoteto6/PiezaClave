@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v3.46 - 18 de diciembre de 2026
+
+- Rediseño limpio de la portada (diseño C): mantiene la cabecera y la introducción principal con accesos rápidos a herramientas (`Por juego y FPS`, `Mis montajes`, `Exportar o compartir`), conserva el diseño interno de las 8 ranuras de «Piezas de mi PC» con su recuadro destacado de dinero (separando precios verificados de importes manuales) y añade 4 cuadros KPI complementarios (`Compatibilidad`, `Espacio en caja`, `Mi presupuesto` y `Consumo`).
+- Los paneles secundarios (`Montajes de ejemplo`, `Mejorar mi PC`, `Por juego y FPS`, `Compatibilidad`, `Espacio en caja`, `Mi presupuesto`, `Consumo eléctrico`, `Mis montajes` y `Exportar o compartir`) se abren ahora en ventanas modales bajo demanda, y el catálogo oficial de 5.585 fichas es retráctil a ancho completo con accesos rápidos por categoría.
+- Actualización de versión de recursos (`?v=3.46`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.45 - 17 de diciembre de 2026
 
 - Galería Icecat completa: el actualizador cosecha `Gallery` de Open Icecat (solo `ProductImage` públicas, tope 8 fotos por ficha) y la galería/visor y la ficha estática muestran principal + extras Icecat antes que las fotos de tienda. Fichas con foto Icecat 1.338 → 1.345, fotos Icecat 1.338 → 8.339, 1.294 fichas con galería; og:image, JSON-LD y sitemap de imágenes siguen solo con la principal. Refresco seguro: altas estrictas por EAN/marca/MPN, existentes solo se actualizan si la principal devuelta es la publicada y nunca se da de baja una foto por fallo de red o identidad.

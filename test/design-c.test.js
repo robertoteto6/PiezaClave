@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import * as core from '../public/real-catalog-core.js?v=3.45';
+import * as core from '../public/real-catalog-core.js?v=3.46';
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 
@@ -58,13 +58,30 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   assert.equal(layout.classList.contains('is-catalog-collapsed'),false);
   assert.equal(q('#real-category').value,'gpu');
 
-  // Accesos de portada
+  // Accesos de portada y ventanas modales
   q('#cover-tool-saved').click();
   assert.equal(q('#real-saved').open,true);
+  assert.equal(q('.cart.real-build').classList.contains('dc-modal-open'),true);
+  assert.equal(q('.cart.real-build').dataset.dcTab,'saved');
+  assert.equal(q('#dc-backdrop').hidden,false);
+  q('#dc-modal-close').click();
+  assert.equal(q('.cart.real-build').classList.contains('dc-modal-open'),false);
+  assert.equal(q('#dc-backdrop').hidden,true);
+
   q('#cover-tool-export').click();
   assert.equal(q('#real-output').open,true);
+  assert.equal(q('.cart.real-build').dataset.dcTab,'output');
   q('#cover-tool-fps').click();
   assert.equal(q('#gaming').open,true);
+  assert.equal(q('#gaming').classList.contains('dc-modal-open'),true);
+  q('#dc-modal-close').click();
+  assert.equal(q('#gaming').open,false);
+
+  // Abrir ventana de montajes de ejemplo desde portada
+  q('a[href="#real-presets-title"]').click();
+  assert.equal(q('.real-builder-presets').classList.contains('dc-modal-open'),true);
+  q('#dc-modal-close').click();
+  assert.equal(q('.real-builder-presets').classList.contains('dc-modal-open'),false);
 
   // KPIs sincronizados: ejemplo, pieza incompatible, restauración y presupuesto separado de precios verificados
   assert.match(q('#kpi-energy-value').textContent,/~\d+ W/);

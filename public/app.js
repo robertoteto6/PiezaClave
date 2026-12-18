@@ -1,9 +1,9 @@
-import {setupChangeTrial} from './change-trial.js?v=3.45';
-import {buildPower} from './personal-budget.js?v=3.45';
-import {setupBudget,money} from './budget-view.js?v=3.45';
-import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.45';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.45';
-import {trackEvent} from './analytics.js?v=3.45';
+import {setupChangeTrial} from './change-trial.js?v=3.46';
+import {buildPower} from './personal-budget.js?v=3.46';
+import {setupBudget,money} from './budget-view.js?v=3.46';
+import {pricesFor,priceSummary,nextPriceChange,summarizeBuildPrices,loadPublishedPrices,feedPhotosFor} from './price-view.js?v=3.46';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType,normalizeBuildName,buildNameKey,savedBuildLimit,amazonAffiliateUrl,partPagePath} from './builder-common.js?v=3.46';
+import {trackEvent} from './analytics.js?v=3.46';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -14,7 +14,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,normalizeRealSavedBuilds,realBuildDiff,realCompareParam,parseRealCompareCode,catalogComparisonUrl,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.45';
+} from './real-catalog-core.js?v=3.46';
 
 const $=selector=>document.querySelector(selector);
 const node=(tag,contents='',className='')=>{
@@ -644,7 +644,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.45').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.46').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -654,7 +654,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.45')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.46')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -856,32 +856,70 @@ function setupRealCatalog(){
     return true;
   }
   const kpiBudgetBtn=$('#kpi-budget-btn'), kpiEnergyBtn=$('#kpi-energy-btn'), moneyPersonal=$('#real-money-personal');
-  const setKpi=(btn,tone,val,sub)=>{if(!btn)return;btn.dataset.tone=tone;btn.querySelector('.real-kpi-value').textContent=val;btn.querySelector('.real-kpi-sub').textContent=sub;};
-  const openPanel=(panel,focusEl)=>{if(!panel)return;panel.open=true;panel.scrollIntoView?.({behavior:'smooth',block:'start'});(focusEl??panel.querySelector('summary'))?.focus?.({preventScroll:true});};
+  const setKpi=(b,t,v,s)=>{if(!b)return;b.dataset.tone=t;b.querySelector('.real-kpi-value').textContent=v;b.querySelector('.real-kpi-sub').textContent=s;};
+  const dcBackdrop=$('#dc-backdrop'), dcBar=$('#dc-modal-bar'), dcTitle=$('#dc-modal-title'), dcClose=$('#dc-modal-close');
+  const realBuildPanel=$('.cart.real-build'), realWorkspace=$('#real-workspace'), presetsPanel=$('.real-builder-presets'), upgradePanel=$('#upgrade');
+  let activeModal=null, modalReturn=null;
+  const homes=new WeakMap();
+  const mountIn=(p)=>{if(!dcBackdrop||p.parentNode===dcBackdrop)return;const c=document.createComment('');p.before(c);homes.set(p,c);dcBackdrop.append(p);};
+  const mountOut=(p)=>{const c=homes.get(p);if(c?.parentNode){c.replaceWith(p);homes.delete(p);}};
+  function closeDcModal(restore=true){
+    if(upgradePanel&&!upgradePanel.hidden){$('#upgrade-close')?.click();return;}
+    if(activeModal){
+      const p=activeModal;activeModal=null;
+      p.classList.remove('dc-modal-open');delete p.dataset.dcTab;
+      if(p.tagName==='DETAILS')p.open=false;
+      if(dcBar){dcBar.hidden=true;dcBackdrop?.after(dcBar);}
+      mountOut(p);
+    }
+    if(dcBackdrop)dcBackdrop.hidden=true;
+    document.body?.classList.remove('has-dc-modal');
+    if(restore&&modalReturn?.isConnected)modalReturn.focus?.({preventScroll:true});
+    modalReturn=null;
+  }
+  function openDcModal(p,title,tab='',focusEl=null,detail=null){
+    if(!p)return;
+    const tr=activeModal?modalReturn:document.activeElement;
+    if(activeModal&&activeModal!==p)closeDcModal(false);
+    modalReturn=tr;mountIn(p);activeModal=p;
+    if(p.tagName==='DETAILS')p.open=true;
+    if(detail)detail.open=true;
+    if(tab)p.dataset.dcTab=tab;else delete p.dataset.dcTab;
+    if(dcTitle)dcTitle.textContent=title;
+    if(dcBar){dcBar.hidden=false;p.tagName==='DETAILS'&&p.firstElementChild?p.firstElementChild.after(dcBar):p.prepend(dcBar);}
+    p.classList.add('dc-modal-open');
+    if(dcBackdrop)dcBackdrop.hidden=false;
+    document.body?.classList.add('has-dc-modal');
+    (focusEl??dcClose)?.focus?.({preventScroll:true});
+  }
+  const tabMeta={compat:['Compatibilidad y piezas'],clearances:['Espacio en caja','#real-clearances'],saved:['Mis montajes','#real-saved'],output:['Exportar o compartir','#real-output']};
+  const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);};
+  dcClose?.addEventListener('click',()=>closeDcModal());
+  dcBackdrop?.addEventListener('click',e=>{if(e.target===dcBackdrop)closeDcModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(activeModal||(upgradePanel&&!upgradePanel.hidden))){e.preventDefault();closeDcModal();}});
+  if(upgradePanel&&document.defaultView?.MutationObserver){
+    new document.defaultView.MutationObserver(()=>{
+      const open=!upgradePanel.hidden;
+      if(open){if(activeModal)closeDcModal(false);mountIn(upgradePanel);}else mountOut(upgradePanel);
+      if(dcBackdrop)dcBackdrop.hidden=!open&&!activeModal;
+      document.body?.classList.toggle('has-dc-modal',open||Boolean(activeModal));
+    }).observe(upgradePanel,{attributes:true,attributeFilter:['hidden']});
+  }
   function syncBudgetEnergyKpis({budget,power}={}){
     if(budget&&kpiBudgetBtn){
-      const {subtotal,covered,missing,remaining,limit}=budget;
-      if(covered>0){
-        const over=remaining!==null&&remaining<0;
-        setKpi(kpiBudgetBtn,over?'issue':remaining!==null||!missing?'ok':'pending',money(subtotal),
-          over?'Te pasas '+money(-remaining)+' →':remaining!==null?'Margen '+money(remaining)+' →':
-          missing?covered+' de '+(covered+missing)+' anotadas →':'Todas anotadas →');
-        if(moneyPersonal){
-          moneyPersonal.hidden=false;
-          moneyPersonal.textContent=(missing?'Subtotal':'Total')+' manual (sin portes): '+money(subtotal)+
-            (remaining===null?'':over?' · Supera tu límite en '+money(-remaining):' · Margen '+money(remaining));
-        }
-      }else{
-        setKpi(kpiBudgetBtn,'ok',limit?'Límite '+money(limit):'Sin importes','Anotar importes →');
-        if(moneyPersonal){moneyPersonal.hidden=!limit;moneyPersonal.textContent=limit?'Tu límite personal: '+money(limit)+' · Sin importes anotados.':'';}
+      const {subtotal,covered,missing,remaining,limit}=budget, over=remaining!==null&&remaining<0;
+      setKpi(kpiBudgetBtn,covered?(over?'issue':remaining!==null||!missing?'ok':'pending'):'ok',
+        covered?money(subtotal):limit?'Límite '+money(limit):'Sin importes',
+        !covered?'Anotar importes →':over?'Te pasas '+money(-remaining)+' →':remaining!==null?'Margen '+money(remaining)+' →':missing?covered+' de '+(covered+missing)+' anotadas →':'Todas anotadas →');
+      if(moneyPersonal){
+        moneyPersonal.hidden=!covered&&!limit;
+        moneyPersonal.textContent=covered?(missing?'Subtotal':'Total')+' manual (sin portes): '+money(subtotal)+(remaining===null?'':over?' · Supera tu límite en '+money(-remaining):' · Margen '+money(remaining)):limit?'Tu límite: '+money(limit)+' · Sin importes.':'';
       }
     }
     if(kpiEnergyBtn){
-      if(power?.game){
-        const low=power.margin!==null&&power.margin<0;
-        setKpi(kpiEnergyBtn,low?'issue':'ok','~'+power.game+' W',
-          low?'Faltan '+(-power.margin)+' W de fuente →':power.recommended?'Fuente ref. '+power.recommended+' W →':'Reposo ~'+power.idle+' W →');
-      }else setKpi(kpiEnergyBtn,'pending','Sin dato','Calculadora →');
+      const low=power?.margin!==null&&power?.margin<0;
+      setKpi(kpiEnergyBtn,!power?.game?'pending':low?'issue':'ok',power?.game?'~'+power.game+' W':'Sin dato',
+        !power?.game?'Calculadora →':low?'Faltan '+(-power.margin)+' W →':power.recommended?'Fuente ref. '+power.recommended+' W →':'Reposo ~'+power.idle+' W →');
     }
   }
   const budgetView=setupBudget(realById,chosen,syncBudgetEnergyKpis);
@@ -1006,12 +1044,10 @@ function setupRealCatalog(){
     });
   }
   for(const link of document.querySelectorAll('a[href="#real-build-title"]')){
-    link.addEventListener('click',event=>{
-      prefetchCatalog();
-      if(!isPlainLinkActivation(event))return;
-      setReviewReturn(link===builderReviewLink?link:null);
-      updateRealAnchorOffset(buildTitle);
-    });
+    link.addEventListener('click',e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();setReviewReturn(link===builderReviewLink?link:null);openBuildTab('compat',buildTitle);});
+  }
+  for(const link of document.querySelectorAll('a[href="#real-presets-title"]')){
+    link.addEventListener('click',e=>{if(!isPlainLinkActivation(e))return;e.preventDefault();openDcModal(presetsPanel,'Montajes de ejemplo');});
   }
   function finishSharedBuild(){
     sharedPanel.hidden=true;
@@ -1071,29 +1107,14 @@ function setupRealCatalog(){
   const realSavedPanel=$('#real-saved'), realSavedCopyLink=$('#real-saved-copy-link');
   const realOutputPanel=$('#real-output');
   const savedFileJump=$('#real-saved-file-jump'), savedFileReturn=$('#real-file-saved-return');
-  for(const [link,panel] of [[$('#real-saved-jump'),realSavedPanel],[$('#real-output-jump'),realOutputPanel]]){
-    link.addEventListener('click',event=>{
-      prefetchCatalog();
-      if(!isPlainLinkActivation(event))return;
-      if(panel===realOutputPanel)savedFileReturn.hidden=true;
-      panel.open=true;
-      updateRealAnchorOffset(panel.querySelector('summary'));
-    });
+  for(const [link,tab] of [[$('#real-saved-jump'),'saved'],[$('#real-output-jump'),'output']]){
+    link.addEventListener('click',e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();if(tab==='output')savedFileReturn.hidden=true;openBuildTab(tab);});
   }
-  savedFileJump.addEventListener('click',event=>{
-    prefetchCatalog();
-    if(!isPlainLinkActivation(event))return;
-    realOutputPanel.open=true;
-    savedFileReturn.hidden=false;
-    updateRealAnchorOffset($('#real-file-choose'));
-  });
-  savedFileReturn.addEventListener('click',event=>{
-    prefetchCatalog();
-    if(!isPlainLinkActivation(event))return;
-    realSavedPanel.open=true;
-    updateRealAnchorOffset(savedFileJump);
-    savedFileReturn.hidden=true;
-  });
+  savedFileJump.addEventListener('click',e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();savedFileReturn.hidden=false;openBuildTab('output',$('#real-file-choose'));});
+  savedFileReturn.addEventListener('click',e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();savedFileReturn.hidden=true;openBuildTab('saved',savedFileJump);});
+  for(const link of document.querySelectorAll('.real-saved-return:not(#real-file-saved-return),#real-review-return')){
+    link.addEventListener('click',e=>{if(!isPlainLinkActivation(e)||!activeModal)return;e.preventDefault();closeDcModal();});
+  }
   let rawStoredSaved=null, pendingStoredSaved=null, userModifiedSaved=false;
   try{rawStoredSaved=JSON.parse(localStorage.getItem(realSavedKey));}catch{/* solo sesión */}
   if(Array.isArray(rawStoredSaved)&&rawStoredSaved.some(entry=>codeNeedsCatalog(entry?.code))){
@@ -1884,17 +1905,13 @@ function setupRealCatalog(){
       else others.push(li);
     }
     $('#real-clearance-list').replaceChildren(gpuGroup,...others);
-    const kpiClearanceBtn=$('#kpi-clearance-btn');
-    if(kpiClearanceBtn){
-      const conflicts=entries.filter(row=>row.status==='formato'||(row.marginMm!==null&&row.marginMm<0));
-      const margins=entries.map(row=>row.marginMm).filter(value=>typeof value==='number'&&Number.isFinite(value));
-      if(conflicts.length){
-        const neg=conflicts.map(row=>row.marginMm).filter(value=>typeof value==='number'&&value<0);
-        setKpi(kpiClearanceBtn,'issue',neg.length?Math.min(...neg)+' mm':'No cabe','Ver conflicto físico →');
-      }else if(margins.length){
-        const min=Math.min(...margins);
-        setKpi(kpiClearanceBtn,min<=15?'pending':'ok',min===0?'0 mm margen':'+'+min+' mm mín.',min<=15?'Margen ajustado →':'Holguras correctas →');
-      }else setKpi(kpiClearanceBtn,'pending','Sin medidas','Ver holguras →');
+    const kpiC=$('#kpi-clearance-btn');
+    if(kpiC){
+      const bad=entries.filter(r=>r.status==='formato'||(r.marginMm!==null&&r.marginMm<0));
+      const ms=entries.map(r=>r.marginMm).filter(v=>typeof v==='number'&&Number.isFinite(v));
+      if(bad.length){const neg=bad.map(r=>r.marginMm).filter(v=>v<0);setKpi(kpiC,'issue',neg.length?Math.min(...neg)+' mm':'No cabe','Ver conflicto →');}
+      else if(ms.length){const m=Math.min(...ms);setKpi(kpiC,m<=15?'pending':'ok',m===0?'0 mm margen':'+'+m+' mm mín.',m<=15?'Margen ajustado →':'Holguras correctas →');}
+      else setKpi(kpiC,'pending','Sin medidas','Ver holguras →');
     }
   }
   function clearanceShortcut(key,label='Ver medida y límite'){
@@ -1905,11 +1922,7 @@ function setupRealCatalog(){
     button.type='button';
     button.setAttribute('aria-controls','real-clearances');
     if(label==='Ver medida y límite')button.setAttribute('aria-label',label+': '+target.dataset.clearanceLabel);
-    button.addEventListener('click',()=>{
-      $('#real-clearances').open=true;
-      target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
-      target.focus({preventScroll:true});
-    });
+    button.addEventListener('click',()=>{openBuildTab('clearances',target);target.scrollIntoView?.({behavior:'instant',block:'center',inline:'nearest'});});
     return button;
   }
   function boardBuildRequirements(){
@@ -1976,19 +1989,8 @@ function setupRealCatalog(){
       activate:()=>openSlotReview(review,advance)
     }:null;
     setReviewReturn(review,target,next);
-    updateRealAnchorOffset(target);
-    target.scrollIntoView({behavior:'instant',block:'start',inline:'nearest'});
-    target.focus({preventScroll:true});
-    // The dock can grow once it becomes sticky.
-    const view=document.defaultView;
-    view?.requestAnimationFrame?.(()=>{
-      if(document.activeElement!==target)return;
-      const top=Math.max(8,$('.real-entry-links').getBoundingClientRect().bottom+8);
-      const {top:current}=target.getBoundingClientRect();
-      if(top<view.innerHeight-20&&(current<top||current>=view.innerHeight-20)){
-        view.scrollBy({top:current-top,behavior:'instant'});
-      }
-    });
+    openBuildTab('compat',target);
+    target.scrollIntoView?.({behavior:'instant',block:'center',inline:'nearest'});
   }
   function showBuildSlots(issueDetails,warningDetails){
     slotReviewTargets.clear();
@@ -2780,6 +2782,7 @@ function setupRealCatalog(){
     if(!realLayout)return;
     const next=Boolean(open);
     realLayout.classList.toggle('is-catalog-collapsed',!next);
+    realWorkspace?.classList.toggle('is-catalog-collapsed',!next);
     catalogToggle?.setAttribute('aria-expanded',String(next));
     if(catalogToggleLabel)catalogToggleLabel.textContent=next?'Ocultar catálogo':'Mostrar catálogo';
     if(catalogQuick)catalogQuick.hidden=next;
@@ -2798,14 +2801,10 @@ function setupRealCatalog(){
       resetPage();
     });
   }
-  $('#kpi-compat-btn')?.addEventListener('click',()=>{
-    updateRealAnchorOffset(buildTitle);
-    buildTitle?.scrollIntoView?.({behavior:'smooth',block:'start'});
-    buildTitle?.focus?.({preventScroll:true});
-  });
-  $('#kpi-clearance-btn')?.addEventListener('click',()=>openPanel($('#real-clearances')));
-  $('#kpi-budget-btn')?.addEventListener('click',()=>openPanel($('#personal-budget'),$('#personal-limit')));
-  $('#kpi-energy-btn')?.addEventListener('click',()=>openPanel($('#energy')));
+  $('#kpi-compat-btn')?.addEventListener('click',()=>openBuildTab('compat',buildTitle));
+  $('#kpi-clearance-btn')?.addEventListener('click',()=>openBuildTab('clearances'));
+  $('#kpi-budget-btn')?.addEventListener('click',()=>openDcModal($('#personal-budget'),'Mi presupuesto','', $('#personal-limit')));
+  $('#kpi-energy-btn')?.addEventListener('click',()=>openDcModal($('#energy'),'Consumo eléctrico'));
   const resetPage=()=>{page=1;prefetchCatalog(category.value);showParts();};
   function clearFilterValues(){
     for(const field of catalogFilterFields)field.value='';
@@ -2886,6 +2885,7 @@ function setupRealCatalog(){
     return {openKeyboard:!isTouchActivation(event)&&(!touchFirst||keyboard)};
   }
   function browseAlternatives(type,event,{fromSummary=false}={}){
+    closeDcModal(false);
     setCatalogOpen(true);
     alternativesFromSummary=fromSummary;
     const partType=slotPartType(type);
@@ -3475,6 +3475,8 @@ function setupRealCatalog(){
   if(sharedPart||pendingSharedPartId||sharedCompare||pendingSharedCompareCode||openCatalogHashes.has(location.hash)){
     setCatalogOpen(true);
   }
+  if(sharedCodes.length)openBuildTab('compat');
+  else if(location.hash==='#personal-budget')openDcModal($('#personal-budget'),'Mi presupuesto');
   if(pendingStoredSelection||pendingStoredSaved||budgetView.hasPendingStored||pendingSharedPartId||pendingSharedBuildCode||pendingSharedCompareCode||catalogHashes.has(location.hash)){
     prefetchCatalog();
   }
@@ -3511,7 +3513,7 @@ function setupRealCatalog(){
   function loadGamingView(){
     if(gamingView)return Promise.resolve(gamingView);
     if(gamingViewLoadPromise)return gamingViewLoadPromise;
-    gamingViewLoadPromise=import('./gaming-view.js?v=3.45').then(({createGamingView})=>{
+    gamingViewLoadPromise=import('./gaming-view.js?v=3.46').then(({createGamingView})=>{
       gamingView=createGamingView({
         realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
         downloadLocalFile,
@@ -3613,6 +3615,7 @@ function setupRealCatalog(){
     if(!gamingPanel)return;
     if(!gamingPanel.open)trackBenchmarksOpened();
     gamingPanel.open=true;
+    openDcModal(gamingPanel,'Generar PC por juego y FPS');
     if(scroll)gamingPanel.scrollIntoView?.({block:'start',behavior:'instant'});
     ensureGamingReady(gamingMode);
   }
@@ -3647,8 +3650,8 @@ function setupRealCatalog(){
     link.addEventListener('click',()=>openBenchmarks(false));
   }
   $('#cover-tool-fps')?.addEventListener('click',()=>openBenchmarks(true));
-  $('#cover-tool-saved')?.addEventListener('click',()=>{prefetchCatalog();updateRealAnchorOffset(realSavedPanel.querySelector('summary'));openPanel(realSavedPanel);});
-  $('#cover-tool-export')?.addEventListener('click',()=>{prefetchCatalog();savedFileReturn.hidden=true;updateRealAnchorOffset(realOutputPanel.querySelector('summary'));openPanel(realOutputPanel);});
+  $('#cover-tool-saved')?.addEventListener('click',()=>{prefetchCatalog();openBuildTab('saved');});
+  $('#cover-tool-export')?.addEventListener('click',()=>{prefetchCatalog();savedFileReturn.hidden=true;openBuildTab('output');});
 }
 setupRealCatalog();
 
