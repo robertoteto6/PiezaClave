@@ -12,7 +12,8 @@ import { experimentalCatalog, STUDIO_TEMPLATES, LEGACY_PRESETS,
   searchParts, facetsFor, assessCandidate, COOLING_SUBCATEGORIES,
   CUSTOM_LOOP_SLOTS, coolingTypeOf, specLabel, specValue, tagLabel,
   isProPart } from './catalog.js';
-import { createStudioState, WORKSPACES, encodeBuild, decodeBuild,
+import { createStudioState, WORKSPACES,
+  shareHref, stateFromShareHref, viewerPrefsToStudio,
   saveLocal, loadLocal, clearancesFor, listBuilds, saveNamedBuild,
   loadNamedBuild, duplicateBuild, renameBuild, deleteBuild,
   exportBuildJson, importBuildJson, completeness, STUDIO_LIBRARY_LIMIT,
@@ -60,10 +61,11 @@ export function mountStudio(root, options = {}) {
   // acepte; el base sigue intacto (plantillas/fallback).
   const catalog = createOverlayCatalog(options.catalog ?? experimentalCatalog);
   const params = new URLSearchParams(location.search);
-  const fromUrl = params.get('build') ? decodeBuild(params.get('build'), catalog) : null;
   const legacy = LEGACY_PRESETS[params.get('preset')];
   const saved = loadLocal(localStorage, catalog);
-  const initial = fromUrl ?? (legacy
+  // NS030/NS014: apertura desde enlace compartido (?build= completo
+  // o calidad/cableado heredados sobre el guardado local).
+  const initial = stateFromShareHref(location.href, catalog, legacy
     ? { selection: STUDIO_TEMPLATES[legacy].selection,
         prefs: { quality: STUDIO_TEMPLATES[legacy].quality }, template: legacy }
     : saved);
@@ -88,7 +90,7 @@ export function mountStudio(root, options = {}) {
     loadCategory: centralLoader,
     store, fallbackCatalog: catalog });
   let centralPicker = null; // { type, source, notice, total }
-  let selectedType = 'gpu';
+  let selectedType = initial?.view?.selected ?? 'gpu';
   // NS019 ciclo9: listeners globales con señal; destroy() los retira
   // y remontar Studio no duplica atajos ni arrastres.
   const abort = new AbortController();
@@ -1472,11 +1474,13 @@ export function mountStudio(root, options = {}) {
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => { status.textContent = ''; }, 4000);
   }
+  function currentShareHref() {
+    return shareHref(location.href, { ...store.get(),
+      view: { camera: viewer?.getState().camera.view ?? initial?.view?.camera,
+        selected: selectedType } });
+  }
   function updateUrl() {
-    const url = new URL(location.href);
-    url.searchParams.set('build', encodeBuild(store.get()));
-    url.searchParams.delete('preset');
-    history.replaceState(null, '', url);
+    history.replaceState(null, '', currentShareHref());
   }
   function setWorkspace(id, { keepSheet = false } = {}) {
     store.setPrefs({ workspace: id });
@@ -1951,8 +1955,10 @@ export function mountStudio(root, options = {}) {
       chrome: 'minimal',
       fullscreenTarget: center,
       prefs: store.get().prefs,
+      view: initial?.view?.camera,
+      onShareUrl: () => currentShareHref(),
       onSelect: type => { if (type) selectType(type, { fromViewer: true }); },
-      onPrefs: prefs => store.setPrefs(prefs),
+      onPrefs: prefs => store.setPrefs(viewerPrefsToStudio(prefs)),
     });
     await new Promise(r => setTimeout(r, 0)); // NS022: separar parseo/compile de la construcción del modelo
     viewer.setModel(modelFor(store.get()), { animate: false });

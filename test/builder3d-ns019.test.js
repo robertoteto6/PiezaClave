@@ -186,7 +186,7 @@ test('NS019 ciclo7: conteo UI coherente, rejilla trasera circular, funda legible
   assert.match(models, /CylinderGeometry\(ventR \/ 1000, ventR \/ 1000/);
   assert.doesNotMatch(models, /addBox\(\[112, 126/);
   assert.match(models, /expectedCategory === 'case' \? \.34 : \.5/); // NS023 blanco pintado
-  assert.match(read('public/builder3d/components.js'), /hebras separables, no silueta negra maciza/);
+  assert.match(read('public/builder3d/components.js'), /conductores individuales en 12V-2x6 \(3 hebras/);
 });
 
 test('NS019 ciclo8 rendimiento: setters cable sin reconstruir si no cambia', () => {
@@ -567,7 +567,7 @@ test('NS019 ciclo29: conductores 12V/EPS, acento apagado, lamas suaves', () => {
 
 test('NS019 ciclo30: acento GLB desaturado y luz sin quemar blanco', () => {
   assert.match(read('public/builder3d/models.js'), /acento físico GLB desaturado/);
-  assert.match(read('public/builder3d/viewer.js'), /techo blanco sin quemar/);
+  assert.match(read('public/builder3d/viewer.js'), /\.95 quemaba blanco en software/);
 });
 
 test('NS019 ciclos31-32: velo sobre lamas y techo Vista rebalanceado', () => {
@@ -1200,7 +1200,7 @@ test('NS019 146-149: ATX abierto en z, mazos finos, manguera trenzada, marco Nan
     assert.ok(gpu.every(r => r.radiusMm === 1.7), ch + ' hebra PCIe fina');
   }
   // 147-149: material/manga/peine, tesela de manguera, marco Nano.
-  assert.match(components, /hebras separables, no silueta negra maciza/);
+  assert.match(components, /conductores individuales en 12V-2x6 \(3 hebras/);
   assert.match(components, /hoseBraid: \[30, 3\]/);
   assert.match(components, /map: hoseBraidTexture\(\), bumpMap: hoseBraidTexture\(\), bumpScale: \.0012/);
   assert.match(viewer, /marco segmentado en tono medio/);

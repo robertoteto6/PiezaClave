@@ -1746,6 +1746,22 @@ async function boundedBody(response) {
 export const DEFAULT_RIGHTS_CONTEXT = Object.freeze({ mode: 'experimental', territory: 'ES' });
 export function assertEntryUsable(entry, rightsContext = DEFAULT_RIGHTS_CONTEXT) {
   check(entry?.rights, 'Derechos: activo sin entrada en el registro (procedencia desconocida)');
+  // NS030/ABS-023 glb:150 · Fail-closed ante contradicción: un
+  // redistribution=false explícito en la entrada bloquea la carga
+  // web aunque rights autorice uso experimental (servir el GLB es
+  // redistribuirlo); commercialUse=false bloquea el modo comercial.
+  // Los 190 GLB propios declaran true/true acotado a integración
+  // experimental (GLB_LICENSE) y su rights sigue bloqueando el uso
+  // comercial: ninguna restricción se desactiva con esto.
+  const mode = rightsContext?.mode ?? DEFAULT_RIGHTS_CONTEXT.mode;
+  if (entry.redistribution === false
+      || (mode === 'commercial' && entry.commercialUse === false)) {
+    const error = new Error('Derechos: activo bloqueado en modo ' + mode
+      + ' (' + (entry.id ?? 'sin registrar')
+      + '): la entrada declara redistribution/commercialUse=false');
+    error.code = 'rights-blocked';
+    throw error;
+  }
   return assertAssetUsable(entry.rights, { ...DEFAULT_RIGHTS_CONTEXT, ...rightsContext,
     asset: entry });
 }

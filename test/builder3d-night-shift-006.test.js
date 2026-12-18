@@ -6,9 +6,9 @@ import { GLB_ASSETS, GLB_REGISTRY, FAN_PROFILES, PCM016_FIDELITY,
 import { selectionToModel, layoutFor, fanPlacements } from '../public/builder3d/adapter.js';
 
 // Night Shift 006 + PCM-016: registro completo sin binarios nuevos aún.
-test('130 GLB registrados: 42 históricos + 88 PCM-016 con LOD1', () => {
+test('190 GLB registrados: históricos + 88 PCM-016 con LOD1', () => {
   const assets = Object.values(GLB_ASSETS);
-  assert.equal(assets.length, 130);
+  assert.equal(assets.length, 190); // NS030 ABS-023 verificado
   const pf = assets.filter(a => a.id.startsWith('pf_'));
   assert.equal(pf.length, 88);
   for (const a of pf.filter(x => !x.id.endsWith('__lod1')))
@@ -20,8 +20,8 @@ test('130 GLB registrados: 42 históricos + 88 PCM-016 con LOD1', () => {
   }
 });
 
-test('PCM-016: 26 perfiles ventilador, flujo inverso y conectores por tipo', () => {
-  assert.equal(Object.keys(FAN_PROFILES).length, 26);
+test('PCM-016: 36 perfiles ventilador, flujo inverso y conectores por tipo', () => {
+  assert.equal(Object.keys(FAN_PROFILES).length, 36); // NS030 ABS-023 verificado
   const reverse = FAN_PROFILES.pf_fan120_reverse_black;
   assert.equal(reverse.flow, '+Z');
   assert.equal(reverse.spin, -1);
@@ -86,7 +86,7 @@ test('chasis PCM-015: layout por perfil, sin offsets PCM-013', () => {
   }
 });
 
-test('servidor: allowlist incluye los 130 GLB', () => {
+test('servidor: allowlist incluye los 190 GLB', () => {
   const server = readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
   for (const a of Object.values(GLB_ASSETS))
     assert.ok(server.includes(a.url.split('/').pop().replace('.glb', '')), a.id);

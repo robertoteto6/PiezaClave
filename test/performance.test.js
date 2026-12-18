@@ -241,7 +241,9 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     if (seen.has(name)) continue;
     seen.add(name);
     const {code, deps} = await staticImportsOf(name);
-    totalBytes += Buffer.byteLength(code, 'utf8');
+    // ABS-023: el presupuesto es de contenido, no de fin de línea; en Windows
+    // (core.autocrlf=true) el checkout añade \r por línea y no debe penalizar.
+    totalBytes += Buffer.byteLength(code.replace(/\r\n/g, '\n'), 'utf8');
     for (const dep of deps) {
       if (!seen.has(dep)) queue.push(dep);
     }

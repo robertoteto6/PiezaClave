@@ -96,7 +96,7 @@ test('NS016 restauración completa de preferencias en applyPrefs', () => {
   for (const call of ['setExploded(prefs.exploded, false)',
     'setConnectionPoints(prefs.connectionPoints)',
     'setPanels(!prefs.panelsOff)', 'setCinematic(prefs.cinematic)',
-    'setAutoRotate(prefs.autoRotate)', 'setFanProfile(prefs.fanProfile)',
+    'setAutoRotate(prefs.cinematic || prefs.autoRotate)', 'setFanProfile(prefs.fanProfile)',
     'setBackdrop(prefs.backdrop)', 'setLighting(prefs.lighting)',
     'setRgbStyle({ mode: prefs.rgbMode'])
     assert.ok(studioSrc.includes(call), call);

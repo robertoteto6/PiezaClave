@@ -9,12 +9,13 @@ import * as THREE from './vendor-three.module.min.js';
 import { makePart, makeGhost, makeCables, disposeObject, disposeShared } from './components.js';
 import { BUILDER3D_CATEGORIES, BUILDER3D_LABELS, FIDELITY_LABELS, clearanceHud, diffModels, layoutFor } from './adapter.js';
 import { tryLoadGlb, tryLoadGlbCable16, tryLoadLabGpuTerminal, tryLoadLabConnector, tryLoadLabAccessory, lodForQuality, glbCacheStats, clearGlbCache, nextAutoQuality, initialAutoQuality, componentDiagnostic, requestedGlbAssets, selectFanProfile, chassisSupport, fuseVertexColors } from './models.js';
-import { gpuPowerPorts, gpuTerminalSeat, fanPlacements, cableBuildSignature } from './adapter.js';
+import { gpuPowerPorts, gpuTerminalSeat, fanPlacements, cableBuildSignature, aioRadiatorPlacement } from './adapter.js';
 import { compileCommercialRegistry, registryForLod } from './official.js';
+import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns030-abs023-diag1';
+export const BUILDER3D_BUILD_ID = 'ns030-abs023-diag2';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -60,7 +61,11 @@ export function createViewer(container, options = {}) {
     connectionPoints: false, panels: true, cinematic: false,
     rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
     fanProfile: 'equilibrado', fanFlow: false, backdrop: 'estudio',
-    lighting: 'neutra', ...(options.prefs ?? {}),
+    lighting: 'neutra',
+    // NS030/NS014: enlaces heredados ?calidad=&cableado= se leen al
+    // abrir; las preferencias explícitas del anfitrión (Studio ya
+    // resolvió ?build= + heredados) prevalecen sobre la URL.
+    ...prefsFromSearch(location.search), ...(options.prefs ?? {}),
   };
   // NS018 accesorios P4: representación visual separable (no es
   // simulación electrónica). powerOn=false para ventiladores, RGB y
@@ -650,6 +655,49 @@ export function createViewer(container, options = {}) {
       box.min.z = Math.max(box.min.z, (layout.rearZMmm + 8) / 1000);
       box.max.z = Math.min(box.max.z, (layout.rearZMmm + 24 + gpuL) / 1000);
     }
+    // NS030 ABS-023: recorte general a la envolvente documentada; las
+    // mallas fusionadas por color de vértice arrastran accesorios y el
+    // recuadro ocupaba espacio ajeno (refrigeración en captura Antec).
+    if (layout && model && type) {
+      const clip = (minMm, maxMm) => {
+        for (let k = 0; k < 3; k++) {
+          const axis = 'xyz'[k];
+          box.min[axis] = Math.max(box.min[axis], minMm[k] / 1000);
+          box.max[axis] = Math.min(box.max[axis], maxMm[k] / 1000);
+        }
+      };
+      const sh = layout.shell;
+      if (type === 'case')
+        clip([-sh.widthMm / 2 - 4, -4, -sh.depthMm / 2 - 4],
+             [sh.widthMm / 2 + 4, sh.heightMm + 4, sh.depthMm / 2 + 4]);
+      if (type === 'cooler' && model.parts.cooler) {
+        const c = layout.cpu, rad = aioRadiatorPlacement(model, layout);
+        if (rad) {
+          const half = rad.horizontal
+            ? [rad.widthMm / 2 + 6, (rad.thicknessMm + rad.fanThicknessMm) / 2 + 6, rad.lengthMm / 2 + 6]
+            : [rad.widthMm / 2 + 6, rad.lengthMm / 2 + 6, (rad.thicknessMm + rad.fanThicknessMm) / 2 + 6];
+          const min = [0, 1, 2].map(k => Math.min(c[['xMm','yMm','zMm'][k]] - 70, rad.centerMm[k] - half[k]));
+          const max = [0, 1, 2].map(k => Math.max(c[['xMm','yMm','zMm'][k]] + 30, rad.centerMm[k] + half[k]));
+          clip(min, max);
+        } else {
+          const h = model.parts.cooler.dims.heightMm ?? 160;
+          clip([c.xMm - h - 10, c.yMm - 80, c.zMm - 80], [c.xMm + 10, c.yMm + 80, c.zMm + 80]);
+        }
+      }
+      if (type === 'board' && model.parts.board) {
+        const d = model.parts.board.dims;
+        clip([layout.boardFaceXMm - 30, layout.boardBottomMm - 6, layout.boardRearZMmm - 6],
+             [layout.boardFaceXMm + 16, layout.boardBottomMm + (d.heightMm ?? 305) + 6,
+              layout.boardRearZMmm + (d.widthMm ?? 244) + 6]);
+      }
+      if (type === 'psu' && layout.psuBoxMm) {
+        const b = layout.psuBoxMm;
+        clip(b.centerMm.map((v, k) => v - b.sizeMm[k] / 2 - 6),
+             b.centerMm.map((v, k) => v + b.sizeMm[k] / 2 + 6));
+      }
+      if (box.min.x > box.max.x || box.min.y > box.max.y || box.min.z > box.max.z)
+        box.setFromObject(obj, true);
+    }
     return box;
   }
   function focusPart(type) {
@@ -664,8 +712,10 @@ export function createViewer(container, options = {}) {
     const [theta, phi] = angles[type] ?? [spherical.theta, spherical.phi];
     tweenCamera(theta, phi, radius, center);
   }
+  let currentView = 'perspective';
   function setView(name) {
     const view = views[name]; if (!view) return;
+    currentView = name;
     for (const [key, button] of Object.entries(viewButtons)) button.classList.toggle('active', key === name);
     if (name === 'inside') {
       setGlass(false);
@@ -688,6 +738,7 @@ export function createViewer(container, options = {}) {
     camTween = null; lastInteract = performance.now(); applyCamera();
   }
   function resetView() {
+    currentView = 'perspective';
     setExploded(0, false); select(null);
     tweenCamera(home.spherical.theta, home.spherical.phi, home.spherical.radius);
   }
@@ -927,10 +978,14 @@ export function createViewer(container, options = {}) {
     link.click();
   }
   async function shareUrl(button) {
-    const url = new URL(location.href);
-    url.searchParams.set('calidad', prefs.quality);
-    url.searchParams.set('cableado', prefs.cableMode);
-    try { await navigator.clipboard.writeText(url.href); button.textContent = 'Enlace copiado'; }
+    // NS030/NS014: con anfitrión (Studio/móvil) el enlace lleva el
+    // estado completo ?build= vigente que aporta onShareUrl; sin él
+    // (visor autónomo) calidad/cableado, legibles al abrir vía
+    // prefsFromSearch. Nunca se copia la URL vigente sin refrescar.
+    const href = options.onShareUrl?.()
+      ?? legacyShareHref(location.href,
+        { quality: prefs.quality, cableMode: prefs.cableMode });
+    try { await navigator.clipboard.writeText(href); button.textContent = 'Enlace copiado'; }
     catch { button.textContent = 'No se pudo copiar'; }
     setTimeout(() => { button.textContent = 'Copiar enlace'; }, 1800);
   }
@@ -2418,6 +2473,7 @@ export function createViewer(container, options = {}) {
   if (prefs.quality !== 'auto') setQuality(prefs.quality);
   viewButtons.perspective.classList.add('active');
   if (options.model) setModel(options.model, { animate: false });
+  if (options.view && options.view !== 'perspective') setView(options.view);
   animate();
 
   return {
@@ -2462,7 +2518,7 @@ export function createViewer(container, options = {}) {
       missing: model ? [...model.missing] : [],
       prefs: { ...prefs }, exploded: explode,
       entering: entering.size, leaving: leaving.size,
-      camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, projection },
+      camera: { theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, projection, view: currentView },
       softwareGL, destroyed, lost, visible, qualityFactor, renderMsEma: Math.round(renderMsEma), effectiveQuality: effectiveQuality(), assembling: Boolean(assemblyStart),
       mode: rightsContext.mode, territory: rightsContext.territory,
       officialAssets: commercial ? Object.keys(official).length : null,

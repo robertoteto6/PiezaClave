@@ -17,8 +17,9 @@
 import { createViewer } from '../viewer.js';
 import { selectionToModel } from '../adapter.js';
 import {
-  createStudioState, clearancesFor, decodeBuild, saveLocal, loadLocal,
-  exportBuildJson, createABCompare,
+  createStudioState, clearancesFor, saveLocal, loadLocal,
+  exportBuildJson, createABCompare, shareHref, stateFromShareHref,
+  viewerPrefsToStudio,
 } from './state.js';
 import { cableGuide, airflowGuide, LIGHTING_PROFILES, modelDiagnosticSummary } from './inspection.js';
 import { experimentalCatalog, assessCandidate, searchParts } from './catalog.js';
@@ -136,14 +137,16 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
   const side = matchMedia('(min-width:950px),(orientation:landscape) and (min-width:560px)');
 
   // Un solo almacén (BuildController sobre createStudioState).
-  const fromUrl = decodeBuild(new URLSearchParams(location.search).get('build') || '', catalog);
   let saved = null;
   try { saved = store0 && loadLocal(store0, catalog); } catch { saved = null; }
-  const store = createStudioState({ catalog, ...(fromUrl ?? saved ?? {}) });
+  // NS030/NS014: mismo enlace compartido que escritorio (?build=
+  // completo o calidad/cableado heredados sobre el guardado local).
+  const initial = stateFromShareHref(location.href, catalog, saved);
+  const store = createStudioState({ catalog, ...(initial ?? {}) });
   const category = k => catalog.listCategories().find(c => c.id === k);
   const chosen = k => catalog.getPart(store.get().selection[k]);
   const label = k => ({ fans: 'Fans', cooler: 'Refrig.' })[k] || category(k).short;
-  let current = 'gpu', mode = 'parts', level = 0, isolated = false, onlyFit = false, viewer = null, timer;
+  let current = initial?.view?.selected ?? 'gpu', mode = 'parts', level = 0, isolated = false, onlyFit = false, viewer = null, timer;
   let orthoOn = false, panelsOff = false, isolatedCable = null; // NS029 inspección (sesión, sin segundo estado)
   const ab = createABCompare(catalog); // NS026: A/B móvil, mismo almacén
   const catalogSelector = createCatalogSelector({
@@ -315,6 +318,14 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
       else for (const row of cmp.rows)
         el('div', row.label + ' · A: ' + row.aModel + ' · B: ' + row.bModel, list, 'b3dm-row');
       el('p', 'Biblioteca, plantillas, fotografía y cableado avanzado viven hoy en el escritorio NS023. Tu selección se guarda al cambiar.', list, 'b3dm-note');
+      action('Compartir enlace', async () => {
+        const href = shareHref(location.href, { ...store.get(),
+          view: { camera: viewer?.getState().camera.view ?? initial?.view?.camera,
+            selected: current } });
+        history.replaceState(null, '', href);
+        try { await navigator.clipboard.writeText(href); note('Enlace copiado: lleva tu montaje y tus preferencias'); }
+        catch { note('Enlace listo en la barra de direcciones'); }
+      });
       action('Abrir escritorio completo', toDesktop);
       action('Exportar montaje JSON', () => {
         const blob = new Blob([exportBuildJson('Mi PC', store.get())], { type: 'application/json' });
@@ -531,8 +542,11 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
     // CameraPort: una escena, chrome minimal, sin _internals.
     viewer = createViewer($('.b3dm-mount'), {
       chrome: 'minimal', prefs: store.get().prefs,
+      view: initial?.view?.camera,
+      onShareUrl: () => shareHref(location.href, { ...store.get(),
+        view: { camera: viewer?.getState().camera.view, selected: current } }),
       onSelect: k => { if (k) select(k, true); },
-      onPrefs: p => store.setPrefs(p),
+      onPrefs: p => store.setPrefs(viewerPrefsToStudio(p)),
     });
     viewer.setModel(model(), { animate: false });
     viewer.select(current, { notify: false });
