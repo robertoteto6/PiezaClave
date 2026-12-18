@@ -1,4 +1,4 @@
-// Build de Cloudflare Pages con refresco de precios PCBox/Beep.
+// Build de Cloudflare Pages con refresco de precios PCBox/Beep/Neobyte.
 //
 // Comando de build en Pages: node scripts/pages-build.mjs
 // (salida: public, igual que antes).
@@ -6,10 +6,14 @@
 // Si TRADEDOUBLER_TOKEN y TRADEDOUBLER_PUBLISHER_ID están en el entorno
 // (variables de Pages, solo en Production), descarga los feeds con el
 // sync existente y regenera public/price-data.js antes de generar las
-// páginas estáticas. Si faltan variables o el sync falla (red, deriva
-// anómala, etc.), avisa y sigue con el price-data.js commiteado: el
-// build nunca se rompe por los precios, y los builds locales/preview
-// sin secretos funcionan igual que antes.
+// páginas estáticas. Sin variables (local/preview) se usan los precios
+// commiteados y el build sigue.
+//
+// Si el refresco está configurado y falla (red, tienda habilitada a 0,
+// deriva anómala, fotos a 0), se reintenta y, si sigue fallando, el
+// build FALLA con alerta en el log: Cloudflare mantiene el despliegue
+// anterior en vez de publicar precios caducados en silencio. Escape
+// manual consciente: corregir la causa o desplegar sin variables.
 //
 // El refresco periódico lo dispara el Worker despertador de
 // cloudflare/price-refresh-worker/ llamando al deploy hook de Pages
@@ -19,6 +23,7 @@ import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 export const REQUIRED_ENV=['TRADEDOUBLER_TOKEN','TRADEDOUBLER_PUBLISHER_ID'];
+export const SYNC_ATTEMPTS=3;
 
 export function refreshDecision(env=process.env){
   const missing=REQUIRED_ENV.filter(name=>!(env[name]??'').trim());
@@ -37,31 +42,44 @@ function defaultSpawn(args){
   if(result.error)throw result.error;
   return result.status??1;
 }
+function defaultSleep(ms){
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
+}
 
-export function runPagesBuild({env=process.env,spawn=defaultSpawn,log=console.log,warn=console.warn}={}){
+export function runPagesBuild({env=process.env,spawn=defaultSpawn,log=console.log,warn=console.warn,
+  error=console.error,sleep=defaultSleep,retryDelayMs=30000}={}){
   const decision=refreshDecision(env);
   const hours=maxAgeHours(env);
   if(!decision.refresh){
     warn('[pages-build] Sin '+decision.missing.join(' ni ')+
       ': se usan los precios commiteados en public/price-data.js.');
   }else if(hours===null){
-    warn('[pages-build] TRADEDOUBLER_MAX_AGE_HOURS no válido (1-36): '+
-      'se usan los precios commiteados en public/price-data.js.');
+    error('[ALERTA pages-build] TRADEDOUBLER_MAX_AGE_HOURS no válido (1-36) con el refresco configurado: build detenido.');
+    return 1;
   }else{
-    log('[pages-build] Refrescando precios PCBox/Beep desde TradeDoubler...');
-    let status;
-    try{
-      status=spawn(['scripts/tradedoubler-sync.mjs','--write-public','--max-age-hours',String(hours)]);
-    }catch(err){
-      status=1;
-      warn('[pages-build] Error lanzando el sync de precios: '+(err?.message??err));
+    let status=1;
+    for(let attempt=1;attempt<=SYNC_ATTEMPTS;attempt++){
+      log('[pages-build] Refrescando precios desde los feeds (intento '+attempt+'/'+SYNC_ATTEMPTS+')...');
+      try{
+        status=spawn(['scripts/tradedoubler-sync.mjs','--write-public','--max-age-hours',String(hours)]);
+      }catch(err){
+        status=1;
+        warn('[pages-build] Error lanzando el sync de precios: '+(err?.message??err));
+      }
+      if(status===0)break;
+      if(attempt<SYNC_ATTEMPTS){
+        warn('[pages-build] El sync no publicó (código '+status+'); reintento en '+
+          Math.round(retryDelayMs/1000)+' s.');
+        sleep(retryDelayMs);
+      }
     }
-    if(status===0){
-      log('[pages-build] Precios refrescados en public/price-data.js.');
-    }else{
-      warn('[pages-build] El sync de precios no publicó (código '+status+
-        '): se conservan los precios commiteados en public/price-data.js.');
+    if(status!==0){
+      error('[ALERTA pages-build] El sync de precios no publicó tras '+SYNC_ATTEMPTS+
+        ' intentos (código '+status+'): build detenido para no desplegar precios caducados; '+
+        'Cloudflare mantiene el despliegue anterior. Revisa el motivo [ALERTA sync-precios] en el log.');
+      return status;
     }
+    log('[pages-build] Precios refrescados en public/price-data.js.');
   }
   return spawn(['scripts/generate-static.mjs']);
 }

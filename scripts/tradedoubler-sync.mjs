@@ -52,7 +52,12 @@ export function parseUnlimitedPayload(rawText,store){
   return {pages:splitUnlimitedFeed(parsed,expected),total:expected};
 }
 
-export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7}={}){
+// Drift: caída relativa contra el lote previo Y mínimos absolutos por
+// tienda habilitada. El lote commiteado puede no traer una tienda nueva
+// (Neobyte nació fuera de él): sin mínimos, esa tienda cayendo a 0 o
+// las fotos a 0 pasarían en silencio. MediaMarkt no entra en
+// enabledStores: es opcional y 0 ofertas es su estado legítimo hoy.
+export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores=[],minOffersPerStore=0,expectPhotos=false,unavailableStores=[]}={}){
   const countByStore=rows=>{
     const counts=Object.create(null);
     for(const row of rows){
@@ -71,7 +76,19 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7}={}){
       reasons.push(store+'-offer-drop:'+prev+'->'+curr);
     }
   }
-  return {ok:reasons.length===0,reasons,nextCounts,prevCounts};
+  for(const store of enabledStores){
+    const curr=nextCounts[store]??0;
+    if(curr===0)reasons.push(store+'-zero-offers');
+    else if(curr<minOffersPerStore)reasons.push(store+'-below-minimum:'+curr+'<'+minOffersPerStore);
+  }
+  for(const store of unavailableStores)reasons.push(store+'-unavailable');
+  const countPhotos=rows=>rows.filter(r=>r&&r.imageUrl).length;
+  const nextPhotos=countPhotos(nextRows),prevPhotos=countPhotos(previousRows);
+  if(expectPhotos&&nextPhotos===0)reasons.push('feed-photos-zero');
+  else if(prevPhotos>=10&&nextPhotos<Math.floor(prevPhotos*minRatio)){
+    reasons.push('feed-photos-drop:'+prevPhotos+'->'+nextPhotos);
+  }
+  return {ok:reasons.length===0,reasons,nextCounts,prevCounts,nextPhotos,prevPhotos};
 }
 
 // El cuerpo de error de la Products API trae código (p. ej. PF_392: feed que
@@ -205,10 +222,13 @@ export async function fetchPropelbonOffers(store,{env=process.env,parts=realProd
   if(!url.startsWith('https://'))throw Error('Falta la URL de exportación de '+cfg.label+'.');
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
-  let text;
+  let text,lastModified=null;
   try{
     const res=await fetchImpl(url,{headers:{'Accept':'*/*','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
     if(!res.ok)throw Error('Propelbon devolvió HTTP '+res.status+' para '+cfg.label+'.');
+    const lm=res.headers?.get?.('last-modified');
+    const lmMs=lm?Date.parse(lm):NaN;
+    if(Number.isFinite(lmMs))lastModified=new Date(lmMs).toISOString();
     text=await readPropelbonFeedText(res,cfg.label);
   }catch(err){
     if(err?.name==='AbortError')throw Error('Tiempo de espera agotado descargando '+cfg.label+'.');
@@ -219,7 +239,12 @@ export async function fetchPropelbonOffers(store,{env=process.env,parts=realProd
   if(Buffer.byteLength(text,'utf8')>MAX_FEED_BYTES)throw Error('El feed de '+cfg.label+' supera el límite permitido.');
   const rows=parseCsv(text);
   if(!rows.length)throw Error('El feed de '+cfg.label+' no devolvió productos.');
-  return propelbonOffers(rows,{store,parts,asOf,maxAgeHours,feedPhotos,photoExclusions:feedPhotoExclusions});
+  const result=propelbonOffers(rows,{store,parts,asOf,maxAgeHours,feedPhotos,
+    photoExclusions:feedPhotoExclusions,feedObservedAt:lastModified});
+  // Hash del feed para detectar un CSV congelado entre builds en el log.
+  result.feedSha256=createHash('sha256').update(text).digest('hex');
+  result.feedLastModified=lastModified;
+  return result;
 }
 
 export async function syncTradeDoublerFeeds({
@@ -235,6 +260,7 @@ export async function syncTradeDoublerFeeds({
   mediamarktEnabled=true,
   mediamarktFeedId=null,
   feedPhotos=false,
+  minOffersPerStore=0,
   env=process.env,
   fetchImpl=fetch
 }={}){
@@ -288,7 +314,7 @@ export async function syncTradeDoublerFeeds({
     parts,publisherId,asOf,maxAgeHours,requireAllStores:!allowSingleStore,enabled:true,
     feedPhotos,photoExclusions:feedPhotoExclusions
   });
-  const propelbonLists=[],propelbonPhotoCandidates=[];
+  const propelbonLists=[],propelbonPhotoCandidates=[],unavailableStores=[];
   // Referencia del filtro de precio extremo: TradeDoubler, las listas
   // extra ya validadas por la misma fusión que publica (identidad,
   // vigencia y duplicados) y las tiendas Propelbon ya saneadas. Sin
@@ -304,6 +330,7 @@ export async function syncTradeDoublerFeeds({
       propelbonLists.push(sane.offers);
       feedStats[store]={feedId:propelbonStores[store].feed,total:result.total,
         scanned:result.scanned,observations:sane.offers.length,
+        feedSha256:result.feedSha256,feedLastModified:result.feedLastModified,
         rejected:{...result.rejected,...(sane.dropped?{'extreme-price-vs-other-stores':sane.dropped}:{})},
         // IDs descartados por precio extremo, para revisión en el log.
         ...(sane.droppedIds.length?{extremePriceDroppedIds:sane.droppedIds}:{})};
@@ -312,11 +339,19 @@ export async function syncTradeDoublerFeeds({
         (o.imageUrls?.length?o.imageUrls:(o.imageUrl?[o.imageUrl]:[]))
           .map((imageUrl,i)=>({productId:o.productId,merchantId:store,imageUrl,principal:i===0}))));
     }catch(err){
+      unavailableStores.push(store);
       feedStats[store]={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
     }
   }
   const merged=mergePriceSnapshots([td.rows,...propelbonLists,...extraLists],{asOf});
-  const drift=checkSyncDrift(merged.rows,previousRows);
+  const enabledStores=[
+    ...Object.entries(tdStores).filter(([,cfg])=>cfg.required).map(([s])=>s),
+    ...propelbonEnabledStores(env)
+  ];
+  const drift=checkSyncDrift(merged.rows,previousRows,{
+    enabledStores,minOffersPerStore,unavailableStores,
+    expectPhotos:feedPhotos||(propelbonEnabledStores(env).length>0&&env.PROPELBON_FEED_PHOTOS==='1')
+  });
   const byMerchant=Object.create(null), byProduct=new Map();
   for(const row of merged.rows){
     byMerchant[row.merchantId]=(byMerchant[row.merchantId]??0)+1;
@@ -329,7 +364,7 @@ export async function syncTradeDoublerFeeds({
   const canPublish=merged.rows.length>0&&(drift.ok||force);
   return {
     asOf,
-    status:canPublish?'ready-for-publication':(drift.ok?td.status:'retain-previous-for-review'),
+    status:canPublish?'ready-for-publication':(drift.ok?td.status:'degraded-retain-previous'),
     canPublish,
     rows:merged.rows,
     feedStats,
@@ -373,6 +408,7 @@ async function readSecretInput(envValue,filePath,label){
 async function main(){
   const argv=process.argv.slice(2);
   let maxAgeHours=36, writePublic=false, writePreview=false, force=false, allowSingleStore=false;
+  let minOffersPerStore=null;
   let tokenFile=null, publisherIdFile=null;
   const extraFiles=[];
   for(let i=0;i<argv.length;i++){
@@ -394,6 +430,10 @@ async function main(){
       writePreview=true;
     }else if(arg==='--force'){
       force=true;
+    }else if(arg==='--min-offers-per-store'){
+      const v=argv[++i];
+      minOffersPerStore=/^\d{1,5}$/.test(v??'')?Number(v):NaN;
+      if(!Number.isInteger(minOffersPerStore))throw Error('--min-offers-per-store debe ser un entero >= 0.');
     }else if(arg==='--allow-single-store'){
       allowSingleStore=true;
     }else{
@@ -419,7 +459,10 @@ async function main(){
     token,publisherId,maxAgeHours,extraLists,previousRows,allowSingleStore,force,
     mediamarktEnabled:process.env.TRADEDOUBLER_MEDIAMARKT!=='0',
     mediamarktFeedId:/^\d{1,12}$/.test(mmFeedRaw)?Number(mmFeedRaw):null,
-    feedPhotos:process.env.TRADEDOUBLER_FEED_PHOTOS==='1'
+    feedPhotos:process.env.TRADEDOUBLER_FEED_PHOTOS==='1',
+    // En producción cada tienda habilitada debe traer un mínimo real
+    // (PCBox/Beep ~278, Neobyte ~950): caer a 0 o casi retiene el lote.
+    minOffersPerStore:minOffersPerStore??(writePublic?50:0)
   });
   let output=null;
   if(result.canPublish&&(writePublic||writePreview)){
@@ -439,7 +482,10 @@ async function main(){
   }
   const {rows:_,...summary}=result;
   console.log(JSON.stringify({...summary,output},null,2));
-  if(!result.canPublish)process.exitCode=2;
+  if(!result.canPublish){
+    console.error('[ALERTA sync-precios] No se publica: '+result.drift.reasons.join(', '));
+    process.exitCode=2;
+  }
 }
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){

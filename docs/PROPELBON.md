@@ -92,3 +92,13 @@ bloquea las demás tiendas y queda en `feedStats` del log.
    par = media de los centrales, límites inclusivos). Los IDs
    descartados quedan en `feedStats.<tienda>.extremePriceDroppedIds`
    del log del build para revisión.
+
+## Vigencia y feed congelado
+
+La vigencia de las ofertas Propelbon cuenta desde el `Last-Modified` de
+la exportación si lo declara: un feed congelado caduca a las 36 h de esa
+fecha y la tienda cae a 0, lo que retiene el lote y hace fallar el build
+de producción con alerta. `feedStats.<tienda>` registra `feedSha256` y
+`feedLastModified` para detectar repetición entre builds. Sin
+`Last-Modified` no hay fecha del feed que acreditar: se usa la hora del
+sync y el hash es la señal de congelación a vigilar en el log.
