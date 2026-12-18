@@ -1,4 +1,4 @@
-# Propelbon: Neobyte y Aussar (preparado, apagado por defecto)
+# Propelbon: Neobyte activado, Aussar apagado
 
 Integración preparada el 2026-12-16. **Sin variables de entorno no se
 descarga ni se publica nada**: fusionar este código no cambia la web.
@@ -6,14 +6,19 @@ descarga ni se publica nada**: fusionar este código no cambia la web.
 ## Estado de los programas
 
 - **Neobyte-ES** (anunciante 95060, feed 4657, 17.697 productos, 2×/día):
-  1,75 % por venta, tope 21 €. El panel no confirma uso en comparadores
-  (solo «CSS Partners») ni duración de cookie; consulta enviada a
-  info@propelbon.com el 2026-12-16. No activar hasta la respuesta.
+  1,75 % por venta, tope 21 €. Propelbon confirmó por escrito el
+  2026-12-18 que se puede publicar en el comparador con precios, enlaces
+  e imágenes estando aceptados en el programa; cookie 30 días, umbral de
+  pago 50 € en España, validación a mes vencido y después 30 días de
+  facturación al cliente antes de pagar al afiliado. Activado solo
+  Neobyte por orden de Roberto ese día.
 - **Aussar-ES** (anunciante 95740, feed 4345, 6.386 productos):
   1,5 % por venta, tope 40 €, «Comparators / CSS Partners» permitido.
   Pero el feed llevaba 10 días sin importar (06-12-2026), no trae stock
-  ni coste de envío y ~40 % de filas son preventa. No activar hasta
-  verificar cadencia real de refresco y envío.
+  ni coste de envío y ~40 % de filas son preventa. Propelbon respondió el
+  2026-12-18 que están con los problemas del feed y que envío y
+  disponibilidad están solicitados pero sin añadir. Aussar sigue apagado
+  hasta que el feed refresque de verdad.
 
 ## Variables en Cloudflare Pages (Production)
 
@@ -23,7 +28,7 @@ descarga ni se publica nada**: fusionar este código no cambia la web.
 | `PROPELBON_NEOBYTE_FEED_URL` | **secreto** | URL de exportación API del feed 4657 (panel Propelbon → Product data feeds → API export) |
 | `PROPELBON_AUSSAR` | texto | `1` para activar Aussar |
 | `PROPELBON_AUSSAR_FEED_URL` | **secreto** | URL de exportación API del feed 4345 |
-| `PROPELBON_FEED_PHOTOS` | texto | `1` para publicar fotos de feed (tras auditoría visual y confirmación T&C de imágenes) |
+| `PROPELBON_FEED_PHOTOS` | texto | `1` para publicar fotos de feed (solo tras la auditoría visual previa del checklist; T&C de imágenes confirmado 2026-12-18) |
 
 La URL de exportación lleva la clave API: solo como secreto en Cloudflare,
 nunca en el repo ni en logs (el sync no la imprime).
@@ -57,14 +62,33 @@ bloquea las demás tiendas y queda en `feedStats` del log.
   en preventa).
 - Unión estimada con PCBox/Beep: de 259 a ~1.400 fichas con precio.
 
-## Checklist antes de activar
+## Checklist de activación (Neobyte, 2026-12-18)
 
-1. Respuesta de Propelbon: comparador, imágenes, cookie, validación, pago.
-2. Datos de facturación y banco en el panel de Propelbon (en blanco el
-   2026-12-16; sin eso no pagan).
-3. Aussar: confirmar refresco del feed y coste de envío.
-4. Auditoría visual de fotos candidatas (`fotoCandidatas` del log).
-5. Actualizar el aviso de afiliación del pie y de las fichas estáticas
-   para nombrar Propelbon (Neobyte, Aussar) junto a TradeDoubler.
-6. Revisar ratios de precio extremos (DeepCool Mystique 240 y Corsair
-   Titan 360 RX White salían a ~0,5× de PCBox/Beep).
+1. ✅ Respuesta de Propelbon: comparador, imágenes, cookie, validación, pago.
+2. ⏳ Datos de facturación y banco en el panel de Propelbon (en blanco el
+   2026-12-16; sin eso no pagan). Lo completa Roberto.
+3. Aussar: sigue apagado; confirmar refresco del feed y coste de envío.
+4. Auditoría de fotos **previa** a publicarlas, en este orden: (a) sync
+   de revisión sin escribir en producción (`--write-preview`) con
+   `PROPELBON_FEED_PHOTOS=1` solo en ese entorno, para obtener
+   `fotoCandidatas` con principal y secundarias; (b) revisión visual en
+   navegador real de esa lista —las imágenes directas de neobyte.es
+   devuelven 403 a peticiones de servidor (muro anti-bot), pero cargan
+   en navegador, verificado el 2026-12-18—; (c) cualquier fallo entra en
+   `lib/feed-photo-exclusions.mjs` y se repite el sync de revisión;
+   (d) solo con la lista limpia se pone `PROPELBON_FEED_PHOTOS=1` en
+   Cloudflare Production. Nunca se audita sobre fotos ya publicadas en
+   producción: la primera publicación ya va auditada.
+5. ✅ Aviso de afiliación del pie y de las fichas estáticas nombra
+   Propelbon (Neobyte) junto a TradeDoubler.
+6. ✅ Ratios extremos revisados con el feed del 2026-12-16 contra
+   PCBox/Beep: 950 ofertas, 681 fichas nuevas con precio, ninguna por
+   debajo de 0,4× ni por encima de 1,5×; solo DeepCool Mystique 240
+   (0,49×) y Corsair Titan 360 RX White (0,56×), ya conocidas. El sync
+   descarta además cualquier oferta Propelbon a <0,4× o >2,5× de la
+   mediana de las demás tiendas (TradeDoubler, listas extra validadas y
+   la otra tienda Propelbon si estuviera activa), con la misma función
+   compartida que MediaMarkt (`lib/extreme-price.mjs`, mediana con nº
+   par = media de los centrales, límites inclusivos). Los IDs
+   descartados quedan en `feedStats.<tienda>.extremePriceDroppedIds`
+   del log del build para revisión.

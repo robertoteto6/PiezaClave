@@ -18,7 +18,7 @@ import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
-import {parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
+import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
 const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds';
@@ -266,15 +266,28 @@ export async function syncTradeDoublerFeeds({
     feedPhotos,photoExclusions:feedPhotoExclusions
   });
   const propelbonLists=[],propelbonPhotoCandidates=[];
+  // Referencia del filtro de precio extremo: TradeDoubler, las listas
+  // extra ya validadas por la misma fusión que publica (identidad,
+  // vigencia y duplicados) y las tiendas Propelbon ya saneadas. Sin
+  // esto, un precio extremo pasaría si su única referencia viniera de
+  // una fuente adicional.
+  const extraReference=mergePriceSnapshots(extraLists,{asOf}).rows;
   for(const store of propelbonEnabledStores(env)){
     try{
       const result=await fetchPropelbonOffers(store,{env,parts,asOf,maxAgeHours,
         feedPhotos:env.PROPELBON_FEED_PHOTOS==='1',fetchImpl});
-      propelbonLists.push(result.offers);
+      const sane=dropExtremePropelbonOffers(result.offers,
+        [...td.rows,...extraReference,...propelbonLists.flat()]);
+      propelbonLists.push(sane.offers);
       feedStats[store]={feedId:propelbonStores[store].feed,total:result.total,
-        scanned:result.scanned,observations:result.offers.length,rejected:result.rejected};
-      propelbonPhotoCandidates.push(...result.offers.filter(o=>o.imageUrl)
-        .map(o=>({productId:o.productId,merchantId:store,imageUrl:o.imageUrl})));
+        scanned:result.scanned,observations:sane.offers.length,
+        rejected:{...result.rejected,...(sane.dropped?{'extreme-price-vs-other-stores':sane.dropped}:{})},
+        // IDs descartados por precio extremo, para revisión en el log.
+        ...(sane.droppedIds.length?{extremePriceDroppedIds:sane.droppedIds}:{})};
+      // Toda la galería a auditar, no solo la principal.
+      propelbonPhotoCandidates.push(...sane.offers.flatMap(o=>
+        (o.imageUrls?.length?o.imageUrls:(o.imageUrl?[o.imageUrl]:[]))
+          .map((imageUrl,i)=>({productId:o.productId,merchantId:store,imageUrl,principal:i===0}))));
     }catch(err){
       feedStats[store]={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
     }

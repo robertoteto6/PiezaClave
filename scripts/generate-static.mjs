@@ -118,7 +118,7 @@ const esc = (value) => String(value)
 
 const partName = (part) => part.brand + ' ' + part.model;
 
-const disclosure = 'En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.';
+const disclosure = 'En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt), Propelbon (Neobyte) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.';
 
 const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.';
 
