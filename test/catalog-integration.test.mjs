@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCentralCatalogLoader, chunkProducts, CENTRAL_CHUNKS }
-  from '../push/public/builder3d/studio/catalog-loader.js';
+  from '../public/builder3d/studio/catalog-loader.js';
 import { representationFor, centralProductToPart, createOverlayCatalog,
   registryDiagnostics, modelingQueue }
-  from '../push/public/builder3d/studio/catalog-representation.js';
+  from '../public/builder3d/studio/catalog-representation.js';
 import { importAssetManifests, assignmentsFromEntries }
-  from '../push/public/builder3d/studio/asset-import.js';
+  from '../public/builder3d/studio/asset-import.js';
 import { normalizeCatalogProduct }
-  from '../push/public/builder3d/studio/catalog-sync.js';
+  from '../public/builder3d/studio/catalog-sync.js';
 import { normalizeSelectorProduct, createCatalogSelector }
-  from '../push/public/builder3d/studio/catalog-selector.js';
+  from '../public/builder3d/studio/catalog-selector.js';
 
 const gpuRaw = { id: 'gpu-real-1', type: 'gpu', brand: 'Marca',
   model: 'Gráfica Real 300', reference: 'SKU-GPU-1',

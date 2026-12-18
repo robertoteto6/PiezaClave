@@ -4,7 +4,7 @@ import {
   createCatalogIndex, searchCatalog, catalogFacets, visibleRange,
   windowItems, displayPrice, priceVisibility, createCategoryLoader,
   createCatalogSelector, normalizeSelectorProduct,
-} from '../push/public/builder3d/studio/catalog-selector.js';
+} from '../public/builder3d/studio/catalog-selector.js';
 
 const NOW = Date.parse('2026-12-18T00:00:00.000Z');
 const offer = (over = {}) => ({

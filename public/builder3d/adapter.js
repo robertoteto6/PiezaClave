@@ -1527,7 +1527,8 @@ export function hoseCurvePoints(ports, i) {
     // ventilador trasero y cruza por encima de su borde superior
     // (mid a b.y-16 y b.z+40, fuera de la caja expandida) antes de
     // bajar vertical al racor. Sin relajar validadores.
-    const midF = [b[0], b[1] - (b[2] < -190 ? 36 : 38), b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
+    // NS030: corredor 8 mm hacia el cristal, fuera de la caja de bomba
+    const midF = [b[0] - 8, b[1] - (b[2] < -190 ? 36 : 38), b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
     const dirM = unitV(b[2] < -190 ? [-2, 3, -14] : [-8, 16, -9]); // racor trasero: subida temprana sobre ventilador trasero
     cubic(arcEnd, addV(arcEnd, mulV(tangent, b[2] < -190 ? 36 : 84)), subV(midF, mulV(dirM, 72)), midF);
     cubic(midF, addV(midF, mulV(dirM, b[2] < -190 ? 5 : 14)), subV(endF, [0, 34, 0]), endF);
@@ -1892,8 +1893,14 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       // recto (Max) o piernas gemelas (dos 8-pin).
       const riseY0 = L.psuMount === 'rear-chamber' ? grommets[0].yMm : shroud + 24;
       const riseY1 = gpuTopY + (wide ? 25 : 26);
+      // NS030: la barriga hacia el cristal se topa con la holgura
+      // real al cristal; en premium/genérica (riseX=-94, cristal a
+      // -109/-110) la comba de 13-14 mm cruzaba el cristal y
+      // planCables omitía ambos mazos GPU de la plantilla premium.
+      const glassInnerX = -L.shell.widthMm / 2 + 7;
       const belly = Math.min((wide ? 14 : 13) * (i ? .5 : 1),
-        Math.max(4, (riseY1 - riseY0) * .09)); // ciclo153: segundo mazo comba la mitad
+        Math.max(4, (riseY1 - riseY0) * .09),
+        Math.max(2, riseX - glassInnerX - 9)); // ciclo153: segundo mazo comba la mitad
       const zBowCap = Math.max(10, L.frontZMmm - 64 - riseZ1(0));
       const zBow = Math.min(46, zBowCap) * (wide ? .55 : i ? .8 : 1) *
         Math.max(.35, Math.min(1, (riseY1 - riseY0) / 150)); // vano corto Core: comba proporcional, bend 35
@@ -1906,7 +1913,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         // dos 8-pin no emergen en el mismo plano x: el segundo
         // nace 12 mm mas hacia el cristal y converge al subir.
         const x0 = L.psuMount === 'rear-chamber' ? channelX
-          : riseX - (L.psuMount === 'shroud' && i ? 12 : 0);
+          : Math.max(riseX - (L.psuMount === 'shroud' && i ? 12 : 0),
+            glassInnerX + 10); // NS030: pie del 2º mazo fuera del cristal
         const z0 = L.psuMount === 'rear-chamber' ? channelZ : riseZ0(dz);
         return [
           x0 + (riseX - x0) * t * t * (3 - 2 * t) - belly * Math.sin(Math.PI * t) ** 2,
@@ -1969,7 +1977,15 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
             ...frontArc(dz),
             wp([connX, seat.topMm - 2, connZ + dz * .4], true),
           ] : [
-            ...fromPsu(1, psuCol, riseX + 30, emerge),
+            // NS030: con bahía 3,5" el tramo bajo cruza por detrás
+            // de la jaula y sube por el corredor del cristal; el
+            // punto de suelo genérico (riseX+30) caía dentro de la
+            // jaula y el mazo se omitía en la caja genérica.
+            ...fromPsu(1, psuCol,
+              model.parts.case?.driveBays35 > 0 ? riseX + 6 : riseX + 30,
+              emerge,
+              model.parts.case?.driveBays35 > 0
+                ? { floorZ: L.frontZMmm - 207 } : {}),
             ...rise(dz),
             ...arc(dz),
             wp([connX, seat.topMm - 2, connZ + dz * .4], true),
@@ -2113,7 +2129,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     if (rearFan) {
       const [fx, fy, fz] = rearFan.centerMm, fr = rearFan.radiusMm * 1.08;
       const rearStartX = Math.min(fx + fr + 6, bx - 30); // ciclo98: fuera del marco tras desplazar el ventilador
-      const rearStartY = fy + fr - 8 + (rearStartX < fx + fr - 10 ? 10 : 0);
+      // NS030: si x queda topada por la placa (premium bx-30), el
+      // nacimiento debe salir por encima del marco; a fy+fr+2 el
+      // filete cortaba la esquina del sólido del ventilador y
+      // planCables omitía fan-rear en la plantilla premium.
+      const frameHalfX = (rearFan.sizeMm?.[0] ?? fr * 2) / 2;
+      const rearStartY = fy + fr - 8 + (rearStartX < fx + frameHalfX ? 22 : 0); // NS030: nacimiento dentro del marco = salir por arriba
       // NS018: el cable corre por el lado del cristal de la placa;
       // pegado a la bandeja (Vista x=36) atravesaba el PCB (x=32..40).
       const exitX = Math.min(bx - 8, Math.min(trayX - 8, Math.max(fx + fr + 8, bx - 6)));

@@ -634,6 +634,15 @@ export function createViewer(container, options = {}) {
       const thick = model.parts.gpu.dims.thicknessMm ?? 50;
       box.min.y = Math.max(box.min.y, (layout.gpuSlotYMm - thick - 6) / 1000);
       box.max.y = Math.min(box.max.y, (layout.gpuSlotYMm + 8) / 1000);
+      // NS030: la malla fusionada por color de vértice puede abarcar
+      // accesorios lejanos y el recuadro naranja ocupaba toda la caja
+      // (captura Gabriel Air/GPU316). Recorte x/z a la envolvente real.
+      const gpuH = model.parts.gpu.dims.heightMm ?? 125;
+      const gpuL = model.parts.gpu.dims.lengthMm ?? 260;
+      box.min.x = Math.max(box.min.x, (layout.boardFaceXMm - gpuH - 8) / 1000);
+      box.max.x = Math.min(box.max.x, (layout.boardFaceXMm + 4) / 1000);
+      box.min.z = Math.max(box.min.z, (layout.rearZMmm + 8) / 1000);
+      box.max.z = Math.min(box.max.z, (layout.rearZMmm + 24 + gpuL) / 1000);
     }
     return box;
   }

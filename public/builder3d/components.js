@@ -1623,8 +1623,11 @@ function tubePoints(group, pointsMm, rMm, material, detail, route = null) {
       // NS019 ciclo93: hebra 12V/EPS fina en profundidad (8->5,6 mm,
       // r3,1->2,7): en Core el mazo leía como pilar ribeteado hacia
       // el cristal; sección plana ancha de frente, fina de perfil.
-      const mesh = new THREE.Mesh(guidedTube(pointsMm, 2.7, detail,
-        [route.spec === 'gpu16' ? 5.2 : 7, 5.6], 'plano', [0, 0, 1]), material);
+      // NS030: hebra 12V más fina (captura Gabriel: mazo GPU leía
+      // como manguera gruesa); sección total sigue en CABLE_SPECS.
+      const mesh = new THREE.Mesh(guidedTube(pointsMm,
+        route.spec === 'gpu16' ? 2.2 : 2.7, detail,
+        [route.spec === 'gpu16' ? 4.6 : 7, 5.0], 'plano', [0, 0, 1]), material);
       mesh.position.z = mm(dz);
       mesh.castShadow = false; mesh.receiveShadow = true; group.add(mesh);
       first ??= mesh;

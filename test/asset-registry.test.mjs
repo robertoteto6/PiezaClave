@@ -6,7 +6,7 @@ import {
   validateSharedGeometry, validateAssetManifest, selectLod,
   PARAMETRIC_FAMILIES, validateFamilyDefinition,
   validateParametricInstance, createLifecycleRegistry,
-} from '../push/public/builder3d/studio/asset-registry.js';
+} from '../public/builder3d/studio/asset-registry.js';
 
 const NOW = Date.parse('2026-12-18T00:00:00.000Z');
 const product = { id: 'x-gpu', sku: 'SKU-1', ean: '4895173619021',
