@@ -12,12 +12,12 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 603 | 423 | 180 | 194 | 202 | 207 | 0 | AMD, Intel |
 | Tarjetas gráficas | 1288 | 1199 | 89 | 40 | 103 | 1097 | 48 | Acer, AMD, ASRock, ASUS, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
-| Placas base | 461 | 458 | 3 | 25 | 63 | 295 | 78 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
+| Placas base | 462 | 459 | 3 | 25 | 63 | 296 | 78 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
 | Memoria RAM | 588 | 588 | 0 | 4 | 1 | 19 | 564 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, KLEVV, Patriot, TeamGroup |
-| Almacenamiento | 533 | 533 | 0 | 52 | 140 | 265 | 76 | ADATA, Corsair, Crucial, Gigabyte, Intenso, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 572 | 564 | 8 | 2 | 27 | 328 | 215 | AeroCool, ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Lian Li, Mars Gaming, Montech, MSI, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
-| Cajas | 666 | 659 | 7 | 10 | 89 | 338 | 229 | AeroCool, Antec, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, InWin, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, NZXT, Phanteks, Thermaltake, TRYX |
-| Disipadores | 884 | 883 | 1 | 11 | 80 | 441 | 345 | AeroCool, ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, ID-COOLING, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, Noctua, NZXT, Scythe, Thermalright, Thermaltake, TRYX |
+| Almacenamiento | 534 | 534 | 0 | 52 | 140 | 265 | 77 | ADATA, Corsair, Crucial, Gigabyte, Intenso, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Fuentes | 574 | 566 | 8 | 2 | 27 | 328 | 217 | AeroCool, ASRock, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Hiditec, Lian Li, Mars Gaming, Montech, MSI, NOX, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Thermaltake, XPG |
+| Cajas | 667 | 660 | 7 | 10 | 89 | 338 | 230 | Abysm, AeroCool, Antec, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, InWin, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, NZXT, Phanteks, Thermaltake, TRYX |
+| Disipadores | 885 | 884 | 1 | 11 | 80 | 441 | 346 | Abysm, AeroCool, ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, DeepCool, ENDORFY, Fractal Design, Gigabyte, ID-COOLING, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, Noctua, NZXT, Scythe, Thermalright, Thermaltake, TRYX |
 
 <!-- coverage:end -->
 
@@ -421,6 +421,44 @@ Por orden de Roberto, este lote tampoco dedica tiempo a los 6 pendientes complic
 Quedan fuera de esta tanda, por no verificables, inexistentes o ya catalogados: la Sapphire PULSE RX 7600 y la MSI RTX 4060 VENTUS 2X BLACK OC se proponían como filas nuevas, pero ya existían como filas directas en `real-gpu-data.js` (con los mismos modelos y referencias); en lugar de duplicarlas, las filas existentes se enriquecen con sus datos verificados (TDP y boost en la PULSE; EAN, boost y dimensiones en la VENTUS). Los PVP oficiales de lanzamiento documentados pero no incluidos por falta de URL oficial del fabricante son los TeamGroup DARK Zα 32 GB DDR4-4000 (189 USD, 2019) y 32 GB DDR4-3200 (154 USD, 2019), la Fractal Define 7 Compact (99,99 USD, 2020), la NZXT H7 Elite (199,99 USD, 2022), las Kraken Elite 280 RGB (269,99 USD, 2023) y la Galahad II Trinity 240 (119,99 USD, 2023): todos reproducidos íntegramente en prensa a partir de la nota oficial, pero sin URL del fabricante localizada. El Patriot VP4300 4 TB está verificado con EAN oficial (`4711378421941`) pero retenido porque su año de lanzamiento no consta en la documentación oficial; es el candidato prioritario para el lote 28. También quedan fuera la Seagate FireCuda 540 4 TB (el datasheet oficial solo lista 1 y 2 TB), la ADATA LEGEND 970 4 TB (no existe; la vanilla llega solo a 2 TB), los MSI SPATIUM M570 PRO FROZR 1 y 4 TB y M580 FROZR 1 y 4 TB (referencias sin verificar), la Gigabyte H670 AORUS ELITE AX (sin ficha oficial, cuarto lote seguido), la Lian Li EDGE blanca (sin código distinto verificado para la blanca), el Kingston NV3 250 GB y el Crucial T705 8 TB (no existen), y el Intel Core Ultra 9 290K Plus (cancelado).
 
 Varias fuentes son parciales y quedan anotadas: la Sapphire NITRO+ RX 7900 GRE no tiene URL directa de ficha en sapphiretech.com; se cita la tabla oficial reproducida en cpu-compare, con la nota de prensa oficial de Sapphire reproducida por TechPowerUp y corroboración de Tom's Hardware. Las CPU Xeon W-3200 se citan desde la tabla de lanzamiento de Tom's Hardware, que reproduce los datos de ARK, corroborada por el Product Brief oficial de Intel; los valores RCP de ARK (p. ej. W-3275 4.449 USD) no son PVP de lanzamiento y no se registran como tales. Quedan anotadas sin tocar varias discrepancias en filas existentes: la Corsair 7000D AIRFLOW negra usa los límites conservadores del manual (GPU 330 mm, disipador 175 mm, sin radiadores ni año) frente a la ficha oficial vigente (450 mm, 190 mm, radiadores hasta 480 mm, 2021); la HYTE Y60 negra registra fuente 220 mm, bahías 2/2 y radiadores solo laterales frente a la ficha actual (235 mm, 2/4, lateral y superior); la NZXT Kraken Elite 360 RGB 2023 negra no incluye LGA1851 en sus zócalos y cita manual.nz en lugar de NZXT; y la Trident Z5 RGB CL30 del catálogo lleva EXPO aunque el configurador oficial de G.SKILL lista solo XMP para la serie. Quedan verificados fuera de cupo para el siguiente lote: el Patriot VP4300 4 TB (prioridad, ver arriba), los Xeon W-1250P, W-1250 y W-1290T (resto de la familia W-1200), la Cooler Master GX III Gold 750 White Edition, la Cooler Master GX III Gold 1250 negra, la DeepCool AK620 DIGITAL negra, la Lian Li O11 Dynamic Mini V2 blanca y la MSI MAG A650GN II.
+
+## Lote 288 de diciembre de 2026: 6 fichas nuevas con precio vivo en PCBox y Beep
+
+Se añaden 6 fichas seleccionables verificadas contra la ficha oficial del fabricante, con EAN contrastado en al menos dos fuentes y especificaciones completas de su categoría. Las seis casan por GTIN exacto y MPN exacto con ofertas nuevas y en stock en los feeds completos del 2026-12-18 de PCBox (25.946 registros) y Beep (25.856), y tienen foto candidata exacta del feed autorizado de esas tiendas ligada a la oferta. No se añadieron fotos de fabricante ni fotos Icecat nuevas.
+
+| Categoría | Fichas antes | Fichas después | Altas | Marcas nuevas |
+| --- | ---: | ---: | ---: | --- |
+| Procesadores | 603 | 603 | 0 | — |
+| Tarjetas gráficas | 1288 | 1288 | 0 | — |
+| Placas base | 461 | 462 | 1 | — |
+| Memoria RAM | 588 | 588 | 0 | — |
+| Almacenamiento | 533 | 534 | 1 | — |
+| Fuentes | 572 | 574 | 2 | Hiditec, NOX |
+| Cajas | 666 | 667 | 1 | Abysm |
+| Disipadores | 884 | 885 | 1 | Abysm |
+| **Total** | **5595** | **5601** | **6** | **79 → 82 marcas** |
+
+Altas de este lote:
+
+| Categoría | Marca | Modelo | Referencia | EAN | Fuente oficial |
+| --- | --- | --- | --- | --- | --- |
+| Placa base | ASUS | TUF GAMING B850M-PLUS | 90MB1IX0-M0EAY0 | 4711387775172 | [ASUS techspec](https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b850m-plus/techspec/); EAN en ASUS eShop y feed |
+| Fuente | Hiditec | GDX850 v3 80PLUS GOLD ATX 3.1 | PSU010050 | 8436545693926 | [Hiditec](https://hiditec.com/es/80-plus-gold/14-gdx850-v3-80plus-gold-atx-31-pcie-51.html); EAN en distribuidores y feed |
+| Fuente | NOX | Urano PRO White 850W Bronze | NXURPRO850BZWH | 8436587976025 | [NOX](https://www.nox-xtreme.com/fuentes/urano-pro-white-850w) y su hoja de producto; EAN también en distribuidores y feed |
+| Disipador | Abysm | OCEANIC LCD 240 Black ARGB | AB324011 | 8436617920431 | [Abysm](https://www.abysmgaming.com/es/producto/refrigeracion-liquida-oceanic-lcd-240-black-argb/) y ficha técnica; EAN en distribuidores y feed |
+| Caja | Abysm | Danube SAVA H400 White | AB123015 | 6974560225866 | [Abysm](https://www.abysmgaming.com/es/producto/caja-atx-danube-sava-h400-white/) y ficha técnica; EAN en distribuidores y feed |
+| Almacenamiento | Crucial | E100 1 TB | CT1000E100SSD8 | 0649528946157 | [Crucial](https://www.crucial.com/ssd/e100/CT1000E100SSD8); EAN en distribuidores y feed |
+
+Comprobación de precio vivo: las seis altas aparecen en ambos feeds con `match: "gtin+mpn"`, `stock: "in-stock"`, condición nueva y foto de feed. En la instantánea de producción del 2026-12-18 las ofertas PCBox/Beep pasan de 273/279 a 279/285 (552 → 564 ofertas) y las fichas distintas con precio en PCBox/Beep de 974 a 980; las 6 nuevas fichas quedan además en las dos tiendas (PCBox+Beep pasa de 267 a 273). Neobyte mantiene 950 ofertas vigentes en producción; su feed no es accesible localmente sin el secreto de Cloudflare, así que no se pudo comprobar antes de fusionar y entrará en el siguiente refresco si su feed lleva el mismo GTIN.
+
+Notas de verificación:
+
+- La ficha inglesa de Abysm indica 380 mm de GPU y 178 mm de disipador para la Danube SAVA H400, pero la ficha española y el PDF técnico oficial indican 410 mm y 180 mm; se registran 410/180 y el tipo de USB-C frontal (3.1 Gen 2 → 10 Gbit/s) según el PDF oficial.
+- La modularidad «no modular» de la NOX Urano PRO se apoya en «cables planos y extra largos» de la ficha oficial y en distribuidores que la listan como no modular; la versión ATX no está publicada y se omite. Los cables PCIe independientes de la NOX no están documentados (solo 4 conectores 6+2) y `pcie8Count` se deja vacío.
+- El EAN de la ASUS TUF GAMING B850M-PLUS se contrastó con la tienda oficial ASUS y el feed; el de la Crucial E100 con dos distribuidores (T1Distribution y Jservers) y el feed. En la placa ASUS el M.2_2 admite 2242/2260 y las otras dos ranuras son 2280; no se presume M.2 SATA.
+- La E100 1 TB no lleva año porque la página oficial no lo acredita; el resumen recoge lectura hasta 5000 MB/s y escritura hasta 4500 MB/s de Crucial.
+
+Pendientes: los feeds completos de PCBox y Beep dejan 1.622 identidades candidatas únicas fuera del catálogo (1.345 con GTIN válido, MPN exacto, stock y precio vivo; tras este lote quedan 1.339). Quedan para próximos lotes, por prioridad de marca española y hueco: más Mars Gaming (cajas, fuentes y refrigeración), cajas y fuentes NOX, Coolbox, Tacens, Tooq, Keep Out, Unyka, Aisens, fuentes Abysm y el resto de variantes Abysm; y en marcas mainstream, ADATA LEGEND 710, MSI SPATIUM S270, más placas ASUS/Gigabyte/MSI y kits RAM sin configuraciones equivalentes. Se mantienen fuera las referencias con discrepancia GTIN–MPN, MPN ambiguo, revisiones sin distinguir o accesorios mal clasificados.
 
 ## Principios de incorporación
 

@@ -512,6 +512,46 @@ test('catálogo: identidades únicas, ocho categorías y fichas HTTPS sin oferta
   }
 });
 
+test('lote 288: altas del feed con EAN, ficha oficial y specs de su categoría',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[
+    ['asus-tuf-b850m-plus','board','ASUS','90MB1IX0-M0EAY0','4711387775172'],
+    ['hiditec-gdx850-v3','psu','Hiditec','PSU010050','8436545693926'],
+    ['nox-urano-pro-white-850w','psu','NOX','NXURPRO850BZWH','8436587976025'],
+    ['abysm-oceanic-lcd-240-black','cooler','Abysm','AB324011','8436617920431'],
+    ['abysm-danube-sava-h400-white','case','Abysm','AB123015','6974560225866'],
+    ['crucial-e100-1tb','ssd','Crucial','CT1000E100SSD8','0649528946157']
+  ];
+  for(const [id,type,brand,reference,ean] of entries){
+    const part=byId(id);
+    assert.ok(part,id);
+    assert.deepEqual([part.type,part.brand,part.reference,part.ean],[type,brand,reference,ean],id);
+    assert.equal(part.browseOnly,undefined,id);
+    assert.match(part.source,/^https:\/\//,id);
+  }
+  const board=byId('asus-tuf-b850m-plus');
+  assert.deepEqual([board.spec.socket,board.spec.memory,board.spec.form,board.spec.wifi],[
+    'AM5','DDR5','mATX','Sin Wi-Fi integrado'
+  ]);
+  assert.deepEqual(board.spec.storage,['NVMe 2242','NVMe 2260','NVMe 2280']);
+  assert.deepEqual([board.spec.nvmeSlots,board.spec.sataPorts,board.spec.dimmSlots],[3,4,4]);
+  const casePart=byId('abysm-danube-sava-h400-white');
+  assert.deepEqual([casePart.spec.maxGpu,casePart.spec.maxCooler,casePart.spec.maxPsu,casePart.spec.frontUsbC],[410,180,null,10]);
+  assert.deepEqual(casePart.spec.radiatorMounts,{top:[120,240,280,360],rear:[120]});
+  const cooler=byId('abysm-oceanic-lcd-240-black');
+  assert.deepEqual([cooler.spec.radiatorClass,cooler.spec.radiatorLength,cooler.spec.radiatorWidth,cooler.spec.radiatorThickness,cooler.spec.radiatorFanThickness],[240,277,120,27,25]);
+  for(const socket of ['AM4','AM5','LGA1700','LGA1851'])assert.ok(cooler.spec.sockets.includes(socket),socket);
+  assert.deepEqual([byId('hiditec-gdx850-v3').spec.watts,byId('hiditec-gdx850-v3').spec.pcie8Count,byId('hiditec-gdx850-v3').spec.pcie8Terminals],[850,3,6]);
+  const nox=byId('nox-urano-pro-white-850w');
+  assert.equal(nox.spec.pcie8Count,undefined);
+  assert.deepEqual([nox.spec.watts,nox.spec.length,nox.spec.pcie8Terminals,nox.spec.modular],[850,140,4,'no modular']);
+  assert.deepEqual([byId('crucial-e100-1tb').spec.storage,byId('crucial-e100-1tb').spec.capacity],['NVMe 2280','1 TB']);
+  for(const id of ['asus-tuf-b850m-plus','hiditec-gdx850-v3','crucial-e100-1tb']){
+    assert.deepEqual(realChecks({...realPresets.am5,[byId(id).type]:id}),{issues:[],warnings:[],count:8},id);
+  }
+  assert.match(realChecks({...realPresets.am5,psu:'nox-urano-pro-white-850w'}).issues.join(' '),/cables directos/);
+});
+
 test('los montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
   for(const preset of [realPresets.am4,realPresets.am5,realPresets['4k'],realPresets.sff])assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
   assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/sockets distintos/);
