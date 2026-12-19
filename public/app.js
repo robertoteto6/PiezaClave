@@ -2684,7 +2684,7 @@ function setupRealCatalog(){
     let next=null, loadFailed=false;
     if(file.size<=realBuildFileLimit){
       let text='';
-      try{text=await file.text();}catch{text='';}
+      try{text=await file.text();}catch{}
       if(text){
         try{await ensureFullCatalog();}catch{loadFailed=true;}
         if(read!==fileRead)return;

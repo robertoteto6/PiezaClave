@@ -81,7 +81,7 @@ export function frameCardPhoto(img) {
       const {data} = ctx.getImageData(0, 0, canvas.width, canvas.height);
       framing = computeFraming(data, canvas.width, canvas.height, probe.naturalWidth / probe.naturalHeight);
     } catch {
-      framing = null;
+      // Sin CORS o sin canvas: se queda el encuadre por defecto.
     }
     framingCache.set(src, framing);
     apply(framing);

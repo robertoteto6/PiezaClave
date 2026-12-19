@@ -116,6 +116,13 @@ export default [
     languageOptions: {globals: nodeGlobals}
   },
   {
+    // Los errores de este script se sanean a propósito para no filtrar el
+    // token de TradeDoubler ni la URL secreta de Propelbon en los logs;
+    // adjuntar el error original como `cause` volvería a exponerlos.
+    files: ['scripts/tradedoubler-sync.mjs'],
+    rules: {'preserve-caught-error': 'off'}
+  },
+  {
     files: ['cloudflare/**/*.js'],
     languageOptions: {globals: {...nodeGlobals, WebSocket: 'readonly'}}
   },
