@@ -143,7 +143,7 @@ const M = {
   black: () => mat(0x171b20, .52, .05), // NS023 plastico satinado, no metalico
   dark: () => mat(0x232a31, .58, .05), // NS023
   shell: params => mat(shellColor(params), .62, .1, { envMapIntensity: .34 }),
-  silver: () => mat(0x8d99a4, .35, .9, { roughnessMap: brushedTexture(), envMapIntensity: .9 }), // NS023 metal desnudo
+  silver: () => mat(0x9fb0bc, .3, .92, { roughnessMap: brushedTexture(), envMapIntensity: 1.15 }), // NS030 diag10 metal legible
   brushedDark: () => mat(0x2e363f, .52, .6, { roughnessMap: brushedTexture(), envMapIntensity: .52 }),
   cyan: () => mat(0x33424c, .62, .1, { envMapIntensity: .22 }), // ciclo34: acento pizarra, no cian con RGB off
   orange: () => mat(0xa85218, .56, .14, { envMapIntensity: .34 }),
@@ -165,7 +165,7 @@ const M = {
   },
   pcb: () => mat(0xd8dde1, .78, .04, { map: pcbTexture(), envMapIntensity: .26 }),
   carbon: () => mat(0xa7b0ba, .62, .12, { map: carbonTexture(), bumpMap: carbonTexture(), bumpScale: .00008, envMapIntensity: .34 }),
-  copper: () => mat(0x8f5c33, .35, .9, { envMapIntensity: .8 }), // NS023
+  copper: () => mat(0xa96a3a, .32, .92, { envMapIntensity: 1 }), // NS030 diag10
   nickel: () => mat(0x59636d, .58, .62, { envMapIntensity: .3 }), // ciclo66: níquel mate, heatpipes Nano sin pajitas claras
   gold: () => mat(0xb89448, .35, .9, { envMapIntensity: .8 }), // NS023
   plastic: () => mat(0x1c2127, .72, .05),
@@ -852,7 +852,7 @@ function makeGpu(params, L, model, detail) {
   box(g, [height * .56, 3, len * .36], [cx - height * .12, topY + 6.5, rearZ + len * .78], M.black());
   if (detail !== 'baja') {
     finStack(g, [height * .48, 4, len * .3], [cx - height * .12, topY + 7, rearZ + len * .78],
-      11, 'z', mat(0x39434d, .78, .3, { envMapIntensity: .18 })); // ciclo73: aletas mate, sin roughnessMap que las abrillantaba
+      11, 'z', mat(0x4a5864, .72, .38, { envMapIntensity: .3 })); // NS030 diag10 aletas GPU
     for (const dz of [-len * .34, -len * .12, len * .1])
       box(g, [height * .68, 1.4, 3], [cx - 10, topY + 6.6, cz + dz], M.black());
     for (const dz of [-len * .44, -len * .16, len * .16, len * .44])
@@ -908,7 +908,7 @@ function makeGpu(params, L, model, detail) {
     shroudRing.position.set(mm(cx), mm(topY - thick - 6), mm(z));
     shroudRing.castShadow = true; g.add(shroudRing);
     placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-      { bladeColor: white ? 0xc7cfd6 : 0x46545f });
+      { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
   }
   // Bracket I/O trasero ventilado con puertos genéricos DP/HDMI.
   box(g, [height * .78, 104, 8], [cx - 5, topY - 44, rearZ - 5], M.brushedDark(), '', true);
@@ -1116,7 +1116,7 @@ function makeCooler(params, L, model, detail) {
     radiator(rad.centerMm, rad.horizontal);
     for (const placement of placements)
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-        { bladeColor: white ? 0xc7cfd6 : 0x46545f });
+        { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
     radCenter = rad.centerMm;
     return tag(g, params, [radCenter[0] - width / 2, radCenter[1] + 32, radCenter[2]]);
   }
@@ -1128,7 +1128,7 @@ function makeCooler(params, L, model, detail) {
     box(g, [10, 104, 104], [bx - 14, cy, cz], M.copper(), '', true);
     for (const placement of placementsFor(model, L, 'cooler-low'))
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-        { bladeColor: white ? 0xc7cfd6 : 0x46545f });
+        { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
     for (const dz of [-30, 30]) heatpipe(g, [[bx - 18, cy - 34, cz + dz], [cx, cy - 42, cz + dz], [cx - 8, cy, cz + dz]], 3);
     return tag(g, params, [cx - height / 2, cy + 66, cz]);
   }
@@ -1160,7 +1160,7 @@ function makeCooler(params, L, model, detail) {
   box(g, [height * .6, 4, 20], [cx, cy + finHeight / 2 + 15, towerZ],
     rgb ? M.glowCyan() : M.brushedDark()).raycast = () => {};
   placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-    { bladeColor: white ? 0xc7cfd6 : 0x46545f });
+    { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
   for (const dy of [-finHeight * .32, finHeight * .32])
     cyl(g, 2.2, finDepth + 30, [cx - height * .3, cy + dy, towerZ + 8], M.nickel(), [Math.PI / 2, 0, 0], 8);
   for (const dz of [-32, -11, 11, 32]) {

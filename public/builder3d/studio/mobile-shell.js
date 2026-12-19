@@ -213,7 +213,16 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
   function unsetIsolation() { viewer?.setIsolated(null); isolated = false; }
   // BuildController: un commit de historial, un setModel y una
   // actualización de presupuesto por cambio material.
+  // NS030: autosave móvil definitivo: cualquier cambio de estado
+  // (pieza, prefs, undo/redo) y al ocultar/cerrar la pestaña, no
+  // solo al cambiar una pieza.
+  const autosave = () => { try { if (store0) saveLocal(store0,
+    { ...store.get(), centralParts: catalog.registered() }); } catch { /* sigue */ } };
+  addEventListener('pagehide', autosave, { signal });
+  document.addEventListener('visibilitychange',
+    () => { if (document.visibilityState === 'hidden') autosave(); }, { signal });
   function commit() {
+    autosave();
     unsetIsolation();
     viewer?.setModel(model(), { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
     viewer?.select(current === 'fans' ? null : current, { notify: false });
@@ -551,7 +560,7 @@ export function mountMobileShell(root, { catalog: baseCatalog = experimentalCata
       onShareUrl: () => shareHref(location.href, { ...store.get(), centralParts: catalog.registered(),
         view: { camera: viewer?.getState().camera.view, selected: current } }),
       onSelect: k => { if (k) select(k, true); },
-      onPrefs: p => store.setPrefs(viewerPrefsToStudio(p)),
+      onPrefs: p => { store.setPrefs(viewerPrefsToStudio(p)); autosave(); },
     });
     viewer.setModel(model(), { animate: false });
     viewer.select(current, { notify: false });
