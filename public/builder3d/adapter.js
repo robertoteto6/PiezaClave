@@ -860,7 +860,7 @@ export function validateBuildDimensions(model, L = layoutFor(model)) {
  * Eje: dirección del flujo ('x' cristal, 'y' vertical, 'z' frontal). */
 const clampMm = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 function fanBox(id, owner, radiusMm, centerMm, axis, depthMm, framed = true, extra = {}) {
-  const half = radiusMm * 1.08 + 1;          // marco 2,16·r o anillo
+  const half = Math.min(radiusMm * 1.08 + 1, radiusMm + 6); // marco nominal: 140 a pitch 140 no se solapa
   const sizeMm = [2 * half, 2 * half, 2 * half];
   sizeMm['xyz'.indexOf(axis)] = depthMm + 6; // tornillos/almohadillas
   return {
@@ -1495,7 +1495,7 @@ function filletWaypoints(waypoints, radiusMm, clearanceMm) {
  * minBend 30) y la aproximación recta tocaba las esquinas expandidas
  * de los ventiladores trasero/superior; esta curva densa mantiene
  * radio >= 30 sin relajar ningún validador. */
-export function hoseCurvePoints(ports, i) {
+export function hoseCurvePoints(ports, i, opts = {}) {
   const a = ports.pump[i], b = ports.radiator[i];
   const addV = (u, v) => u.map((x, k) => x + v[k]);
   const subV = (u, v) => u.map((x, k) => x - v[k]);
@@ -1511,7 +1511,7 @@ export function hoseCurvePoints(ports, i) {
         3 * s * t * t * c2[k] + t * t * t * p3[k]));
     }
   };
-  const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + (ports.horizontal ? 18 : 6); // NS030 ABS-023: arco temprano frontal, el puerto GLB (+6 x) cruzaba ram-0: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
+  const R = ports.horizontal ? (i ? 35 : 33) : (i ? 36 : 32), cx = a[0] - R, cz = a[2] + (ports.horizontal ? ((opts.ramHeightMm ?? 0) >= 52 ? 10 : 18) : 6); // NS030 ABS-023: arco temprano frontal, el puerto GLB (+6 x) cruzaba ram-0: arco pegado, menos bucle hacia cristal sobre RAM (bend>=30 intacto)
   if (ports.horizontal) out.push([a[0], a[1], a[2] + 12], [a[0], a[1], cz]);
   // NS030 P0: en superior con racor no trasero la subida de 28 mm
   // metía la manguera alta (puerto bomba cy+13) dentro de la caja
@@ -1955,7 +1955,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         Math.max(4, (riseY1 - riseY0) * .09),
         Math.max(2, riseX - glassInnerX - 9)); // ciclo153: segundo mazo comba la mitad
       const zBowCap = Math.max(10, L.frontZMmm - 64 - riseZ1(0));
-      const zBow = Math.min(46, zBowCap) * (wide ? .55 : i ? .8 : 1) *
+      const zBow = Math.min(18, zBowCap) // NS030: deriva z acotada, sin barriga de 46 * (wide ? .55 : i ? .8 : 1) *
         Math.max(.35, Math.min(1, (riseY1 - riseY0) / 150)); // vano corto Core: comba proporcional, bend 35
       const risePoint = (dz, t) => {
         // fase de comba asimetrica por mazo: warp de fase contrario
@@ -2601,7 +2601,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       add({ id: 'hose-' + i, label: 'Circuito AIO', radiusMm: 5, // NS019c15: Ø10 goma, no tubo Ø10,8 mallado sobre RAM
         material: 'cable', style: 'rubber-hose', sagMm: 0,
         waypoints: [wp(a, true), wp(b, true)],
-        pointsMm: hoseCurvePoints(ports, i),
+        pointsMm: hoseCurvePoints(ports, i, { ramHeightMm: P.ram?.dims.heightMm ?? 0 }),
         fittings: [a, b], supports: [], connectors: [],
         hosePortsSource: ports.source });
     }
