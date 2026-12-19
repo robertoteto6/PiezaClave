@@ -2488,7 +2488,6 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         waypoints: top ? [
           wp(start),
           wp([channelX - 16, start[1] + 6, start[2] - 34]),
-          wp([channelX - 14, headers.sysFanTop[1] + 44, Math.min(topZ - 24, start[2] - 44)]),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 40, headers.sysFanTop[2] + 52]),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 24], true),
           wp([headers.sysFanTop[0] - 6, headers.sysFanTop[1] + 8, headers.sysFanTop[2] + 4], true),
