@@ -1373,7 +1373,7 @@ export function boardHeaders(model, L) {
     // USB3 de borde frontal bajo los DIMM (como en una placa real):
     // a la altura de la RAM la cabecera quedaba tras el último módulo.
     usb3: [L.boardFaceXMm - 6, boardH < 190 ? L.gpuSlotYMm + 86 : L.boardBottomMm + boardH * .42, front - 18],
-    audio: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, boardH < 190 ? front - 34 : L.boardRearZMmm + 34],
+    audio: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, boardH < 190 ? front - 14 : L.boardRearZMmm + 34], // NS030 maratón: front-34 caía dentro de la caja de ram-1 (ITX) y la ruta se omitía
     argb: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, front - 92],
     usb2: [L.boardFaceXMm - 18, boardH < 190 ? top - 18 : L.boardBottomMm + 2, front - 126],
   };
@@ -2299,7 +2299,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
   }
 
   if (mode === 'premium' && P.board && P.case) {
-    const io = [W * .28, H - 21, L.frontZMmm - 30];
+    // NS030 maratón: con radiador frontal alto (280 en genérica) el
+    // I/O a H-21 nacía dentro de la esquina del radiador; el módulo
+    // frontal real va en el borde superior, por encima de él.
+    const io = frontAioFans.length
+      ? [W * .28, H - 18, L.frontZMmm - 24]
+      : [W * .28, H - 21, L.frontZMmm - 30];
     // NS013: omisiones premium Vista/Air. El I/O frontal de Vista nace
     // tras la bandeja (doble cámara): bajar por la cámara trasera y
     // cruzar solo por el pasacables, nunca atravesando la bandeja. La
@@ -2321,7 +2326,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       // no por el canal que la atraviesa.
       const descentZ = L.psuMount === 'front-top'
         ? L.psuBoxMm.centerMm[2] - L.psuBoxMm.sizeMm[2] / 2 - 24
-        : channelZ + 24;
+        // NS030 maratón: con radiador frontal la bajada a channelZ+24
+        // cruzaba su esquina superior (genérica+AIO280: front-usb3 y
+        // front-audio omitidos por 'radiator'); bajar por el corredor
+        // tras los ventiladores del radiador.
+        : frontAioFans.length ? frontCorridorZ : channelZ + 24;
       return add({
         id, label, radiusMm, material, sagMm: 3,
         waypoints: [
@@ -2333,6 +2342,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
             // hasta la altura de la cabecera, sin codo corto en el canal.
             wp([laneX, header[1] + 30, channelZ], true),
           ] : [
+            // NS030 maratón: con radiador frontal, salir del I/O en
+            // horizontal sobre el radiador antes de bajar al canal;
+            // la diagonal directa rozaba su esquina superior.
+            ...(frontAioFans.length ? [wp([Math.min(laneX + 8, trayX - 14), io[1] - 7, io[2] - 18], true)] : []),
             wp([laneX, H - 26, descentZ], true),
             // Sin pasacables (Nano, SFX frontal) no hay grommet que leer.
             wp([laneX, descentY, descentZ], true),
@@ -2414,7 +2427,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([headers.usb2[0], Math.max(shroud + 15, 30, headers.usb2[1] + 4), headers.usb2[2]], true),
           wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]], true),
         ] : [
-          wp([headers.usb2[0] + 9, headers.usb2[1], headers.usb2[2]], true),
+          wp([headers.usb2[0], headers.usb2[1] + 26, headers.usb2[2]], true),
           wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]], true),
         ]),
       ],
