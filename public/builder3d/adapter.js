@@ -1878,10 +1878,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     // (mismo clip a bandeja ya existente, sin anclajes nuevos).
     const epsZ = L.boardRearZMmm + 44, topRunY = Math.min(boardTop + 18, H - 30);
     const epsTopX = trayX - 18;
+    // Cruza el cubrefuente por el centro de la ranura de bandeja;
+    // el corredor AIO puede desplazarse respecto a ese hueco.
     const epsEmerge = L.psuMount === 'rear-chamber'
       ? [channelX - 10, grommets.at(-1).yMm, channelZ]
       : L.psuMount === 'front-top' ? [trayX - 8, topRunY, boardFront + 28]
-      : [channelX - 14, shroud, frontCorridorZ + 2];
+      : [trayX - 22, shroud, channelZ + 4];
     add({
       id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 0,
       waypoints: [
