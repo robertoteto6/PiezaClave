@@ -1585,8 +1585,14 @@ export function hoseCurvePoints(ports, i, opts = {}) {
     if (b[2] < -190) {
       const midF = [b[0] - 8, b[1] - 36, b[2] + 6], endF = [b[0], b[1] - 2, b[2]];
       const dirM = unitV([-2, 3, -14]); // diagonal ascendente sobre el ventilador trasero
-      cubic(arcEnd, addV(arcEnd, mulV(tangent, 36)), subV(midF, mulV(dirM, 72)), midF);
-      cubic(midF, addV(midF, mulV(dirM, 12)), subV(endF, [0, 40, 0]), endF);
+      if (a[2] - b[2] <= 60) {
+        // Si bomba y racor están próximos en profundidad, una curva
+        // directa reparte el giro sin el codo estrecho del punto medio.
+        cubic(arcEnd, addV(arcEnd, mulV(tangent, 32)), subV(endF, [0, 80, 0]), endF);
+      } else {
+        cubic(arcEnd, addV(arcEnd, mulV(tangent, 36)), subV(midF, mulV(dirM, 72)), midF);
+        cubic(midF, addV(midF, mulV(dirM, 12)), subV(endF, [0, 40, 0]), endF);
+      }
     } else {
       // NS030 diag11 (test4 ABS-023): hose-1 approach a b.x-8 obligaba
       // a volver +X tras el arco (gancho, bend 27<30 en caja exacta
