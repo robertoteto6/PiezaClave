@@ -1942,7 +1942,9 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const [riseX] = gpuExit(model, L);
       const footZ = L.psuMount === 'shroud' && conns.length > 1 && i ? -28 : 0; // ciclo153: pies escalonados en z, rompe paralelismo
       const riseZ0 = dz => Math.min(connZ + dz + footZ + (wide ? 38 : 28), L.frontZMmm - 106);
-      const riseZ1 = dz => Math.min(connZ + dz + footZ + (wide ? 52 : 38), L.frontZMmm - 92);
+      // Radiador frontal: acercar el extremo alto del arco al puerto
+      // evita la esquina del ventilador sin excluirlo de colisiones.
+      const riseZ1 = dz => Math.min(connZ + dz + footZ + (wide ? (frontAioFans.length ? 42 : 52) : 38), L.frontZMmm - 92);
       const arc = dz => {
         // Media elipse 3D: tangente vertical en subida y en bajada al
         // conector, radio minimo >= spec en todo el arco.
