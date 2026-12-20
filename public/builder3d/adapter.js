@@ -1541,7 +1541,11 @@ export function hoseCurvePoints(ports, i, opts = {}) {
     // arco sin cruzar el plano de la RAM. El racor procedural se
     // orienta con esta misma tangente (components.js).
     const exitEnd = [cx + R * Math.cos(th), a[1] + rise, cz + R * Math.sin(th)];
-    cubic(a, addV(a, [-24, 0, 12]), subV(exitEnd, mulV(tangent, 36)), exitEnd);
+    // En el vano frontal 360, un control más corto evita comprimir
+    // el giro junto a la bomba; 240/280 conservan su corredor previo.
+    const longFront = opts.radiatorClass === 360;
+    cubic(a, addV(a, longFront ? [-12, 0, 16] : [-24, 0, 12]),
+      subV(exitEnd, mulV(tangent, longFront ? 28 : 36)), exitEnd);
     arcEnd = exitEnd;
   }
   if (ports.horizontal) {
@@ -2618,7 +2622,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       add({ id: 'hose-' + i, label: 'Circuito AIO', radiusMm: 5, // NS019c15: Ø10 goma, no tubo Ø10,8 mallado sobre RAM
         material: 'cable', style: 'rubber-hose', sagMm: 0,
         waypoints: [wp(a, true), wp(b, true)],
-        pointsMm: hoseCurvePoints(ports, i, { ramHeightMm: P.ram?.dims.heightMm ?? 0 }),
+        pointsMm: hoseCurvePoints(ports, i, { ramHeightMm: P.ram?.dims.heightMm ?? 0,
+          radiatorClass: P.cooler?.radiatorClass }),
         fittings: [a, b], supports: [], connectors: [],
         hosePortsSource: ports.source });
     }
