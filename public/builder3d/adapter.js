@@ -2343,10 +2343,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const channelRoute = (id, label, radiusMm, header, endLift = 0, material = 'cable') => {
       const laneX = bx + (radiusMm > 3 ? 5 : 11);
       const low = header[1] < L.gpuSlotYMm - 40;
-      // El borde inferior del sólido GPU incluye grosor y margen de 20 mm;
-      // reservar otros 7 mm para que la ruta baja no roce su carcasa.
-      const gpuFloor = P.gpu ? L.gpuSlotYMm - (P.gpu.dims.thicknessMm ?? 50) - 27 : Infinity;
-      const runY = Math.max(shroud + 7, 28, Math.min(header[1] + 16, L.gpuSlotYMm - 75, gpuFloor));
+      const runY = Math.max(shroud + 7, 28, Math.min(header[1] + 16, L.gpuSlotYMm - 75));
       const grommet = grommets.length ? grommets.reduce((best, g) =>
         Math.abs(g.yMm - header[1]) < Math.abs(best.yMm - header[1]) ? g : best)
         : null;
