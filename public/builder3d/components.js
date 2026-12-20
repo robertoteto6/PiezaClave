@@ -191,8 +191,8 @@ const M = {
   glass: () => new THREE.MeshStandardMaterial({ // NS023 cristal unificado sin clearcoat
     // NS018 P6: cristal menos oscuro (opacidad .032 y tinte claro);
     // sin transmisión, que oscurece y cuesta un pase extra.
-    color: 0xc8d8e2, transparent: true, opacity: .07, roughness: .04, metalness: 0, // NS028 mismo cristal que GLB
-    envMapIntensity: 1.9,
+    color: 0xc8d8e2, transparent: true, opacity: .055, roughness: .03, metalness: 0, // NS031 interior legible
+    envMapIntensity: 2.2, // NS031 filo de estudio
     side: THREE.FrontSide, depthWrite: false,
   }),
   cable: () => mat(0x2c3640, .74, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .24 }), // NS028 saten suave: el mazo se separa del interior negro sin brillar
@@ -847,7 +847,9 @@ function makeGpu(params, L, model, detail) {
   const topY = L.gpuSlotYMm;                        // backplate arriba
   const cx = L.boardFaceXMm - height / 2;
   const white = params.colorName === 'white';
-  const shroud = () => white ? M.whitePlastic() : params.colorName === 'grey' ? mat(0x626c76, .56, .28, { envMapIntensity: .38 }) : M.carbon();
+  const pal = params.visualIdentity?.palette;
+  const shroud = () => pal ? mat(pal.shroud, pal.shroudRough, pal.shroudMetal, { envMapIntensity: .55 })
+    : white ? M.whitePlastic() : params.colorName === 'grey' ? mat(0x626c76, .56, .28, { envMapIntensity: .38 }) : M.carbon();
   // Cuerpo principal + morro delantero en ángulo y faldón inferior.
   box(g, [height - 14, thick, len * .94], [cx - 7, topY - thick / 2, rearZ + len * .47], shroud(), '', true);
   const nose = box(g, [height - 18, thick * .9, len * .12], [cx - 8, topY - thick / 2, rearZ + len * .925], shroud(), '', true);
@@ -857,7 +859,7 @@ function makeGpu(params, L, model, detail) {
   // Backplate oscuro mate: la ventana de escape se lee como aletas
   // hundidas tras un marco, no como una placa plateada en blanco.
   box(g, [height - 18, 6, len * .98], [cx - 9, topY + 3, cz],
-    white ? M.whitePlastic() : mat(0x22282f, .92, .12, { envMapIntensity: .12 }), '', true); // ciclo73: backplate negro sin hotspot, sin roughnessMap (multiplicaba .62x~.54 y el backplate procedural brillaba con hotspot en Core)
+    pal ? mat(pal.backplate, pal.backplateRough, pal.backplateMetal, { envMapIntensity: .5 }) : white ? M.whitePlastic() : mat(0x22282f, .92, .12, { envMapIntensity: .12 }), '', true); // ciclo73: backplate negro sin hotspot, sin roughnessMap (multiplicaba .62x~.54 y el backplate procedural brillaba con hotspot en Core)
   box(g, [height * .56, 3, len * .36], [cx - height * .12, topY + 6.5, rearZ + len * .78], M.black());
   if (detail !== 'baja') {
     finStack(g, [height * .48, 4, len * .3], [cx - height * .12, topY + 7, rearZ + len * .78],
@@ -917,7 +919,7 @@ function makeGpu(params, L, model, detail) {
     shroudRing.position.set(mm(cx), mm(topY - thick - 6), mm(z));
     shroudRing.castShadow = true; g.add(shroudRing);
     placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-      { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
+      { bladeColor: pal?.blade ?? (white ? 0xc7cfd6 : 0x5d6f7d) });
   }
   // Bracket I/O trasero ventilado con puertos genéricos DP/HDMI.
   box(g, [height * .78, 104, 8], [cx - 5, topY - 44, rearZ - 5], M.brushedDark(), '', true);

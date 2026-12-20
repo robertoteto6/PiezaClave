@@ -15,7 +15,7 @@ import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns030-maraton-diag11';
+export const BUILDER3D_BUILD_ID = 'ns031-visual-fidelity';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -57,7 +57,7 @@ export function createViewer(container, options = {}) {
   const { signal } = abort;
   const prefs = {
     glass: true, labels: false, autoRotate: false, exploded: 0,
-    measures: false, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard', cableColor: 'negro', cableCombs: true, cableTies: 'velcro',
+    measures: false, highlight: true, rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1, quality: 'auto', cableMode: 'standard', cableColor: 'negro', cableCombs: true, cableTies: 'velcro',
     connectionPoints: false, panels: true, cinematic: false,
     rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
     fanProfile: 'equilibrado', fanFlow: false, backdrop: 'estudio',
@@ -85,6 +85,7 @@ export function createViewer(container, options = {}) {
     ? Math.min(1, Math.max(0, prefs.rgbBrightness)) : 1;
   prefs.exploded = Number.isFinite(prefs.exploded)
     ? Math.min(1, Math.max(0, prefs.exploded)) : 0;
+  prefs.highlight = prefs.highlight !== false; // NS031 desactivable
   for (const k of ['glass', 'labels', 'autoRotate', 'measures', 'rgb',
     'connectionPoints', 'panels', 'cinematic', 'fanFlow'])
     prefs[k] = Boolean(prefs[k]);
@@ -149,6 +150,7 @@ export function createViewer(container, options = {}) {
   explodeLabel.append(explodeRange); actionsGroup.append(explodeLabel);
   addToggle('assembly', 'Ensamblaje', () => playAssembly());
   addToggle('labels', 'Etiquetas', () => setLabels(!prefs.labels));
+  addToggle('highlight', 'Resaltado', () => setHighlight(!prefs.highlight));
   addToggle('measures', 'Medidas', () => setMeasures(!prefs.measures));
   addToggle('glass', 'Ocultar cristal', () => setGlass(!panelVisible()));
   addToggle('rgb', 'RGB', () => setRgb(!prefs.rgb), settingsGroup);
@@ -344,7 +346,7 @@ export function createViewer(container, options = {}) {
     studio = pmrem.fromScene(env, .03); // NS023 filo en metal/cristal
     scene.environment = studio.texture;
     disposeObject(env);
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .82; // NS028 reflejo presente sin lavar
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .9; // NS031 reflejo legible sin lavar
     pmrem.dispose();
   }
   lightStudio();
@@ -361,7 +363,7 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .66 : .35); scene.add(hemi); // NS028 contraste en software
+  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .7 : .42); scene.add(hemi); // NS031 ambiente legible
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .18); // NS023 // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
   const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.62 : 1.9); // NS023 key con contraste
@@ -798,6 +800,11 @@ export function createViewer(container, options = {}) {
     }
     syncToggle('explode', explodeTarget > .5);
     explodeRange.value = String(Math.round(explodeTarget * 100));
+    dirty = true; notifyPrefs();
+  }
+  function setHighlight(value) {
+    prefs.highlight = Boolean(value); syncToggle('highlight', prefs.highlight);
+    if (selectedType) select(selectedType, { notify: false });
     dirty = true; notifyPrefs();
   }
   function setLabels(value) {
@@ -1379,16 +1386,28 @@ export function createViewer(container, options = {}) {
           seen.add(material);
           highlighted.push({ material, emissive: material.emissive.getHex(),
             emissiveIntensity: material.emissiveIntensity ?? 1 });
-          material.emissive.setHex(0x33200e); material.emissiveIntensity = .3; // ciclo143: caja naranja manda; .55 lavaba la GPU blanca
+          material.emissive.setHex(0x0a2e3a); material.emissiveIntensity = .28; // NS031 tinte frío discreto
         }
       });
       // NS030 sprint: AIO = bomba + radiador, dos recuadros ceñidos
       // en vez de una caja union que ocupa el vacio entre ambos.
       helper = new THREE.Group();
-      for (const b of partBoundsList(selectedObj, selectedType)) {
-        const h = new THREE.Box3Helper(b, 0xff7a1a);
-        h.material.transparent = true; h.material.opacity = .95;
-        h.material.depthTest = false; h.renderOrder = 12; h.raycast = () => {};
+      if (prefs.highlight) for (const b of partBoundsList(selectedObj, selectedType)) {
+        // NS031: esquinas cortas cian en vez del recuadro naranja 3D.
+        const size = b.getSize(new THREE.Vector3());
+        const arm = Math.min(.07, Math.max(.025, Math.min(size.x, size.y, size.z) * .45)); // NS031 legible
+        const pts = [];
+        for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y])
+          for (const z of [b.min.z, b.max.z]) {
+            const sx = x === b.min.x ? 1 : -1, sy = y === b.min.y ? 1 : -1, sz = z === b.min.z ? 1 : -1;
+            pts.push(x, y, z, x + sx * arm, y, z, x, y, z, x, y + sy * arm, z,
+              x, y, z, x, y, z + sz * arm);
+          }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        const h = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+          color: 0x7dd7fc, transparent: true, opacity: .92, depthTest: false }));
+        h.renderOrder = 12; h.raycast = () => {};
         helper.add(h);
       }
       helper.raycast = () => {};
@@ -1896,7 +1915,7 @@ export function createViewer(container, options = {}) {
     layout = layoutFor(model);
     // Encuadre según el tamaño de la envolvente, conservando el ángulo.
     const fitRadius = THREE.MathUtils.clamp(
-      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.5
+      Math.max(layout.shell.widthMm, layout.shell.heightMm, layout.shell.depthMm) / 1000 * 1.62 // NS031 margen anti-recorte
       // NS028: +5 % solo en apaisado/cuadrado (la torre tocaba el
       // borde superior del stage); movil conserva su factor.
       * (perspCamera.aspect >= .9 ? 1.05 : 1)
@@ -2375,10 +2394,7 @@ export function createViewer(container, options = {}) {
       }
     }
     if (helper && selectedObj && (dirty || animating)) {
-      if (dirty) {
-        const boxes = partBoundsList(selectedObj, selectedType);
-        helper.children.forEach((h, i) => { if (boxes[i]) h.box.copy(boxes[i]); });
-      }
+      // NS031 esquinas estáticas: se reconstruyen al seleccionar.
       const op = reducedMotion ? .85 : .78 + .12 * Math.sin(now / 420);
       helper.children.forEach(h => { h.material.opacity = op; });
     }
@@ -2507,7 +2523,7 @@ export function createViewer(container, options = {}) {
   animate();
 
   return {
-    setModel, select, setView, resetView, zoomStep, panStep, setIsolated, setGlass, setLabels, setMeasures,
+    setModel, select, setView, resetView, zoomStep, panStep, setIsolated, setGlass, setLabels, setHighlight, setMeasures,
     setAutoRotate, setExploded, setRgb, setRgbStyle, setFanProfile, setBackdrop, setLighting,
     setQuality, setCableMode, setCableStyle, setCableIsolation, setConnectionPoints,
     setPanels, setCinematic, setAccessories, setProjection, exportImage, exportDiagnostic, diagnosticData, playAssembly, destroy,

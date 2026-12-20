@@ -90,9 +90,9 @@ body{background:#06111d;color:#eaf7ff;font-family:Manrope,system-ui,-apple-syste
 .studio-budget-total{border-color:#24506a;font-weight:700}
 .studio-context{display:grid;gap:10px;align-content:start}
 .studio-context-name{font-weight:750;font-size:1rem;margin:0}
-.studio-specs{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.83rem;margin:0}
-.studio-specs dt{color:#7fb8cc}
-.studio-specs dd{margin:0;color:#d9f3ff}
+.studio-specs{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:4px 14px;font-size:.83rem;margin:0}
+.studio-specs dt{color:#7fb8cc;white-space:nowrap}
+.studio-specs dd{margin:0;color:#d9f3ff;min-width:0;overflow-wrap:anywhere}
 .studio-bottom{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:9px calc(14px + env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));border-top:1px solid #1c2b36;background:#081826cc;font-size:.87rem}
 .studio-bottom-price{margin-left:auto;color:#ffb37a;font-weight:650}
 .studio-sheet-toggle{display:none}

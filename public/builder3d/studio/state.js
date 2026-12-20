@@ -21,7 +21,7 @@ const CATEGORY_IDS = STUDIO_CATEGORIES.map(c => c.id);
 // se propaga al motor (calidad/workspace/modo inventados, exploded
 // NaN o 1e9, rgb "false" como cadena, claves extra, etc.).
 export const DEFAULT_PREFS = Object.freeze({
-  quality: 'auto', glass: true, labels: false, measures: false,
+  quality: 'auto', glass: true, labels: false, highlight: true, measures: false,
   rgb: false, rgbMode: 'rainbow', rgbColor: '#7fdcff', rgbBrightness: 1,
   rgbZones: { case: true, gpu: true, ram: true, board: true, cooler: true },
   cableMode: 'standard', cableColor: 'negro', cableCombs: true,

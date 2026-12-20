@@ -931,6 +931,7 @@ export function mountStudio(root, options = {}) {
     [['rainbow', 'Arcoíris'], ['static', 'Estático'], ['breathing', 'Respiración']],
     () => applyPrefs());
   toggleRow(panels.estetica, 'Etiquetas de piezas', 'labels', v => viewer?.setLabels(v));
+  toggleRow(panels.estetica, 'Resaltado de selección', 'highlight', v => viewer?.setHighlight(v));
   toggleRow(panels.estetica, 'Giro automático', 'autoRotate', v => viewer?.setAutoRotate(v));
   // NS018 · Caja y accesorios: encendido, cristal (la preferencia de
   // siempre) y accesorios del motor, en una sección plegable.

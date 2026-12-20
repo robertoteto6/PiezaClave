@@ -14,6 +14,7 @@
 // - 'exacta-glb': modelo GLB con licencia verificada (ver models.js); el
 //   adaptador nunca asigna este nivel, solo lo hace el cargador GLB.
 
+import { visualIdentityFor } from './visual-identity.js';
 export const BUILDER3D_CATEGORIES = ['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'];
 export const BUILDER3D_LABELS = {
   cpu: 'Procesador', gpu: 'Tarjeta gráfica', board: 'Placa base', ram: 'Memoria RAM',
@@ -130,7 +131,23 @@ const adapters = {
     return out;
   },
   gpu(part, spec, out) {
+    out.visualIdentity = visualIdentityFor({ ...part, colorName: out.colorName });
+    if (out.visualIdentity.colorName) out.colorName = out.visualIdentity.colorName;
     out.dims = { lengthMm: num(spec.length), heightMm: num(spec.height), thicknessMm: num(spec.thickness) };
+    // NS031: medidas documentadas del perfil solo rellenan huecos.
+    // Conflicto catálogo vs fuente oficial: se registra explícitamente,
+    // nunca silencioso; la geometría usa las cotas del catálogo y no se
+    // modifica ni el catálogo comercial ni los validadores mecánicos.
+    out.dimensionConflicts = [];
+    for (const [k, v] of Object.entries(out.visualIdentity.documentedDims ?? {})) {
+      if (out.dims[k] == null) out.dims[k] = v;
+      else if (out.dims[k] !== v) out.dimensionConflicts.push(
+        { field: k, catalogMm: out.dims[k], officialMm: v,
+          note: 'conflicto dimensional catálogo/fuente oficial en ' + k +
+            ': catálogo ' + out.dims[k] + ' mm, oficial ' + v +
+            ' mm; geometría con cota de catálogo, pendiente de revisión' });
+    }
+    for (const c of out.dimensionConflicts) out.generic.push(c.note);
     out.connector = clean(spec.connector);
     for (const [key, label] of [['lengthMm', 'longitud'], ['heightMm', 'alto'], ['thicknessMm', 'grosor']]) {
       if (out.dims[key]) out.verified.push(label + ' ' + out.dims[key] + ' mm');
@@ -146,6 +163,10 @@ const adapters = {
       out.verified.push('2 ventiladores Axial-tech según ASUS');
       out.fansDocumented = 2;
     }
+    if (out.visualIdentity.fans) { out.fansDocumented = out.visualIdentity.fans;
+      out.verified.push(out.visualIdentity.fans + ' ventiladores según ficha del modelo'); }
+    if (out.visualIdentity.rgbAccent && !out.traits.includes('rgb')) out.traits.push('rgb');
+    out.generic.push(out.visualIdentity.note);
     const namedFans = gpuFansFromName(part.model);
     out.fansFromName = namedFans;
     if (!out.fansDocumented && namedFans) out.verified.push(namedFans + (namedFans === 1 ? ' ventilador' : ' ventiladores') + ' en el nombre comercial');
