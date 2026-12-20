@@ -281,6 +281,11 @@ const SAMPLES = [
     {}, 'Preparados para iluminación; se enciende o apaga en Estética', ['rgb', 'iluminacion']),
   part('ventiladores-discretos', 'fans', 'Ventiladores discretos, sin luz',
     {}, 'Aspecto sobrio, sin luz en los ventiladores', ['sin-luz', 'discreto']),
+  // NS030: alternativa propia ilustrativa 120x120x25 estilo NF-A12x25;
+  // el GLB oficial Noctua queda en laboratorio privado hasta confirmar
+  // distribución pública/monetizada (ticket 362719).
+  part('ventiladores-noctua', 'fans', 'Ventiladores marrón/crema (ilustrativo)',
+    {}, 'Geometría propia ilustrativa marrón/crema · tamaño y fondo según cada emplazamiento de la caja/radiador · no es el modelo oficial Noctua', ['noctua','marron','crema','silencioso']),
 ];
 
 // Cajas modulares: ficha derivada del perfil individual (medidas,

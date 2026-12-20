@@ -1170,3 +1170,13 @@ main/produccion/labOnly/gastos. Detalle en `NS030-ABS023.md`.
 - Tests P0/NS014/final 23/23 + diag7 2/2. Checks 571/571 y C6
   fisico Huawei/iPhone pendientes. Nada cerrado sin validacion
   visual de Gabriel/ChatGPT.
+
+## NS030 diag11 (19/12/2026)
+Build `ns030-maraton-diag11` en ramas `ns030/consolidacion` y
+`preview/ns030-consolidacion`. Tests ABS-023 37/37 (test4 hose-1
+bend corregido por geometría), auditoría 198: 288 omitidos todos
+dimensionales declarados, bend residual 82, 0 defectos de colisión.
+Ventiladores marrón/crema propios ilustrativos seleccionables en
+caja/AIO; GLB oficial Noctua y PCM en laboratorio privado.
+Pendiente validación visual Gabriel/ChatGPT, checks 571/571 y C6
+físico. Sin main ni producción.

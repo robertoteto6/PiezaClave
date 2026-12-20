@@ -403,6 +403,7 @@ export function selectionToModel(selection, getPart, clearances = []) {
   }));
   const present = BUILDER3D_CATEGORIES.filter(type => parts[type]);
   return {
+    fanStyle: selection?.fans ?? null, // NS030 perfil ventiladores seleccionable
     parts,
     clearances: rows,
     present,
@@ -417,8 +418,15 @@ export function selectionToModel(selection, getPart, clearances = []) {
 // Categorías cuyo objeto 3D hay que reconstruir entre dos modelos.
 export function diffModels(previous, next) {
   if (!previous) return [...BUILDER3D_CATEGORIES];
-  return BUILDER3D_CATEGORIES.filter(type =>
+  const changed = BUILDER3D_CATEGORIES.filter(type =>
     (previous.parts[type]?.signature ?? null) !== (next.parts[type]?.signature ?? null));
+  // NS030 diag11: el perfil de ventiladores no es una pieza del modelo
+  // (fanStyle), pero pinta caja y AIO; sin esto elegir marrón/crema no
+  // reconstruía nada y la selección no se veía.
+  if ((previous.fanStyle ?? null) !== (next.fanStyle ?? null))
+    for (const type of ['case', 'cooler'])
+      if (!changed.includes(type)) changed.push(type);
+  return changed;
 }
 
 // Envolvente ilustrativa de la caja y anclas de montaje, en mm.
@@ -1576,7 +1584,11 @@ export function hoseCurvePoints(ports, i, opts = {}) {
       cubic(arcEnd, addV(arcEnd, mulV(tangent, 36)), subV(midF, mulV(dirM, 72)), midF);
       cubic(midF, addV(midF, mulV(dirM, 12)), subV(endF, [0, 40, 0]), endF);
     } else {
-      const approach = [b[0] - 8, b[1] - 64, b[2] + 36];
+      // NS030 diag11 (test4 ABS-023): hose-1 approach a b.x-8 obligaba
+      // a volver +X tras el arco (gancho, bend 27<30 en caja exacta
+      // 249/240); b.x-16 mantiene el corredor hacia el cristal y el
+      // filete reparte el retorno al racor. Sin relajar validadores.
+      const approach = [b[0] - (i ? 16 : 8), b[1] - 64, b[2] + 36];
       const dirA = unitV([-2, 2, -16]);
       cubic(arcEnd, addV(arcEnd, mulV(tangent, 44)), subV(approach, mulV(dirA, 48)), approach);
       for (let d = 9; d <= 90; d += 9) {

@@ -331,39 +331,46 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   const framed = opts.framed !== false;
   const depth = opts.depthMm ?? 22;
   const bladeMat = mat(opts.bladeColor ?? 0x39434e, .5, .08, { envMapIntensity: .45 }); // NS030 sprint: aspas legibles tras rejilla, no masa negra
+  // NS030 diag11: paleta propia marrón/crema ilustrativa (sin GLB
+  // oficial Noctua, que sigue en laboratorio privado). Marco crema,
+  // aspas/buje marrón, sin halo luminoso.
+  const brownCream = opts.palette === 'brown-cream';
+  const frameMat = brownCream ? mat(0xd9c9a3, .62, .04) : M.dark();
+  const padMat = brownCream ? mat(0x6b4a2f, .7, .03) : M.plastic();
+  const hubMat = brownCream ? mat(0x7a5636, .58, .05) : M.dark();
   if (framed) {
     // Marco cuadrado con esquinas reforzadas y almohadillas antivibración.
     const frame = opts.frameMm ?? radiusMm * 2.16, bar = Math.max(9, radiusMm * .2);
     for (const s of [-1, 1]) {
-      box(g, [frame, bar, depth], [0, s * (frame / 2 - bar / 2), 0], M.dark());
-      box(g, [bar, frame - bar * 2, depth], [s * (frame / 2 - bar / 2), 0, 0], M.dark());
+      box(g, [frame, bar, depth], [0, s * (frame / 2 - bar / 2), 0], frameMat);
+      box(g, [bar, frame - bar * 2, depth], [s * (frame / 2 - bar / 2), 0, 0], frameMat);
     }
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       cyl(g, radiusMm * .085, depth + 3, [sx * (frame / 2 - bar / 2), sy * (frame / 2 - bar / 2), 0],
-        M.plastic(), [Math.PI / 2, 0, 0], 12);
+        padMat, [Math.PI / 2, 0, 0], 12);
       cyl(g, radiusMm * .04, depth + 5, [sx * (frame / 2 - bar / 2), sy * (frame / 2 - bar / 2), 0],
         M.brushedDark(), [Math.PI / 2, 0, 0], 10);
     }
     // Brazos del estator traseros.
     for (let i = 0; i < 4; i++) {
-      const arm = box(g, [radiusMm * .92, radiusMm * .13, 4], [radiusMm * .5, 0, -depth / 2 + 3], M.dark());
+      const arm = box(g, [radiusMm * .92, radiusMm * .13, 4], [radiusMm * .5, 0, -depth / 2 + 3], frameMat);
       const pivot = new THREE.Group(); pivot.rotation.z = i * Math.PI / 2 + .4;
       g.remove(arm); pivot.add(arm); g.add(pivot);
     }
   }
   // Anillo de carcasa (shroud circular) + difusor luminoso discreto.
-  const ring = new THREE.Mesh(sharedGeo(`ring${radiusMm}`, () => new THREE.TorusGeometry(r, r * .085, 10, 40)), M.black());
+  const ring = new THREE.Mesh(sharedGeo(`ring${radiusMm}`, () => new THREE.TorusGeometry(r, r * .085, 10, 40)), brownCream ? mat(0x8a6a4a, .6, .04) : M.black());
   ring.castShadow = true; g.add(ring);
   const inner = new THREE.Mesh(sharedGeo(`inner${radiusMm}x${depth}`,
     () => new THREE.CylinderGeometry(r * 1.02, r * 1.02, mm(depth) * .82, 40, 1, true)),
-    mat(0x141920, .7, .1, {side: THREE.DoubleSide}));
+    mat(brownCream ? 0x8a6a4a : 0x141920, .7, .1, {side: THREE.DoubleSide}));
   inner.rotation.x = Math.PI / 2; g.add(inner);
-  const halo = new THREE.Mesh(sharedGeo(`halo${radiusMm}`, () => new THREE.TorusGeometry(r * .99, r * .048, 6, 40)), glow);
+  const halo = new THREE.Mesh(sharedGeo(`halo${radiusMm}`, () => new THREE.TorusGeometry(r * .99, r * .048, 6, 40)), brownCream ? mat(0x6b4a2f, .65, .03) : glow);
   halo.position.z = mm(depth) / 2 - .001; halo.raycast = () => {}; g.add(halo);
   const rotor = new THREE.Group(); rotor.name = 'rotor';
-  cyl(rotor, radiusMm * .31, depth * .86, [0, 0, 0], M.dark(), [Math.PI / 2, 0, 0], 28).castShadow = false;
-  cyl(rotor, radiusMm * .2, depth * .92, [0, 0, 1], accent, [Math.PI / 2, 0, 0], 24).castShadow = false;
-  const cap = cyl(rotor, radiusMm * .13, depth * .96, [0, 0, 2], glow, [Math.PI / 2, 0, 0], 20);
+  cyl(rotor, radiusMm * .31, depth * .86, [0, 0, 0], hubMat, [Math.PI / 2, 0, 0], 28).castShadow = false;
+  cyl(rotor, radiusMm * .2, depth * .92, [0, 0, 1], brownCream ? mat(0xe6d7b8, .6, .04) : accent, [Math.PI / 2, 0, 0], 24).castShadow = false;
+  const cap = cyl(rotor, radiusMm * .13, depth * .96, [0, 0, 2], brownCream ? mat(0x6b4a2f, .6, .04) : glow, [Math.PI / 2, 0, 0], 20);
   cap.raycast = () => {};
   // Aro del buje y borde interior del marco: se lee como ventilador real
   // (buje, difusor y marco) también en ángulo cerrado tras el cristal.
@@ -387,7 +394,7 @@ function placeFan(group, radiusMm, posMm, rot = [0, 0, 0], accent, glow, detail,
 // Dibuja un ventilador en la posición calculada por fanPlacements
 // (adapter.js): la misma que comprueba el test de no-intersección, para
 // que lo dibujado y lo comprobado no puedan divergir.
-function placePlacement(group, placement, accent, glow, detail, opts = {}) {
+export function placePlacement(group, placement, accent, glow, detail, opts = {}) {
   const rot = opts.rot ?? (placement.axis === 'y' ? [Math.PI / 2, 0, 0]
     : placement.axis === 'x' ? [0, Math.PI / 2, 0] : [0, 0, 0]);
   const f = placeFan(group, placement.radiusMm, placement.centerMm, rot, accent, glow, detail,
@@ -692,10 +699,12 @@ function makeCase(params, L, model, detail) {
   // Ventiladores genéricos (no documentados): frontales + trasero, en las
   // posiciones con holgura de fanPlacements (sin tocar tapa, cubrefuente,
   // gráfica ni bloque E/S; el AIO frontal sustituye a los frontales).
-  const bladeTone = params.colorName === 'white' ? 0xc7cfd6 : 0x9fb0bd;
+  const bladeTone = model.fanStyle === 'ventiladores-noctua' ? 0x8a6a4a : params.colorName === 'white' ? 0xc7cfd6 : 0x9fb0bd; // NS030 marrón propio ilustrativo
   for (const placement of placementsFor(model, L, 'case-'))
     placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-      { bladeColor: bladeTone, rot: placement.id === 'case-rear' ? [0, 0, Math.PI] : undefined });
+      { bladeColor: bladeTone,
+        palette: model.fanStyle === 'ventiladores-noctua' ? 'brown-cream' : undefined,
+        rot: placement.id === 'case-rear' ? [0, 0, Math.PI] : undefined });
   return tag(g, params, [-W / 2, H + 10, D * .32]);
 }
 
@@ -1116,7 +1125,9 @@ function makeCooler(params, L, model, detail) {
     radiator(rad.centerMm, rad.horizontal);
     for (const placement of placements)
       placePlacement(g, placement, M.accent(params), M.glowCyan(), detail,
-        { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
+        model.fanStyle === 'ventiladores-noctua'
+          ? { bladeColor: 0x8a6a4a, palette: 'brown-cream' }
+          : { bladeColor: white ? 0xc7cfd6 : 0x5d6f7d });
     radCenter = rad.centerMm;
     return tag(g, params, [radCenter[0] - width / 2, radCenter[1] + 32, radCenter[2]]);
   }

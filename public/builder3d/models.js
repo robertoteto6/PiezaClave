@@ -10,7 +10,7 @@
 import * as THREE from './vendor-three.module.min.js';
 import { parseGlb, validateGlbContract, MAX_BYTES } from './glb-parse.js';
 import { gpuPowerPorts, fanPlacements, shroudSlots, cableGrommets, CABLE_SPECS, CONNECTOR_ASSET_BY_SPEC, rearIoSlotLayout } from './adapter.js';
-import { disposeObject, wordmark, mergeStatic, meshPanel, markAccessory } from './components.js';
+import { disposeObject, wordmark, mergeStatic, meshPanel, markAccessory, placePlacement } from './components.js';
 import { ownGlbRights, assertAssetUsable, deploymentGate } from './rights.js';
 import { LAB_ASSETS, labAsset } from './lab-assets.js';
 import { noctuaRights, rightsEntry } from './rights.js';
@@ -2188,6 +2188,17 @@ function pickFan(assets, placement, load, used) {
   return tagGlbFan(copy, placement, chosen,
     preferred?.entry.id.replace('__lod1', '') ?? null, reason);
 }
+/* NS030 diag11: perfil marrón/crema ilustrativo propio. El GLB oficial
+ * Noctua sigue en laboratorio privado (distribución pública/monetizada
+ * sin confirmar, ticket 362719), así que caja/AIO GLB dibujan el
+ * ventilador procedural propio en el mismo placement (centro, eje,
+ * marco y fondo de fanPlacements) en vez del GLB grafito. Rotor
+ * 'rotor' animado por viewer igual que el procedural. */
+const brownCreamFan = (group, placement, rot) => placePlacement(group, placement,
+  new THREE.MeshStandardMaterial({ color: 0xe6d7b8 }),
+  new THREE.MeshStandardMaterial({ color: 0x6b4a2f }), 'alta',
+  { bladeColor: 0x8a6a4a, palette: 'brown-cream', rot });
+const isBrownCream = model => model?.fanStyle === 'ventiladores-noctua';
 const ADAPTERS = {
   cpu([cpu], params, layout) {
     // PCM-016: asiento ilustrativo sobre el socket, sin deformar.
@@ -2433,6 +2444,7 @@ const ADAPTERS = {
     }
     const usedFans = new Set();
     fronts.forEach(placement => {
+      if (isBrownCream(model)) { brownCreamFan(group, placement); return; }
       const copy = pickFan([fan, fanFallback], placement, load, usedFans);
       place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], placement.centerMm);
       group.add(copy);
@@ -2469,13 +2481,17 @@ const ADAPTERS = {
     }
     const rear = fanPlacements(model, layout).find(p => p.id === 'case-rear');
     if (rear) {
-      const copy = pickFan([fan, fanFallback], rear, load, usedFans);
-      place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rear.centerMm);
-      group.add(copy);
+      if (isBrownCream(model)) brownCreamFan(group, rear, [0, 0, Math.PI]);
+      else {
+        const copy = pickFan([fan, fanFallback], rear, load, usedFans);
+        place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rear.centerMm);
+        group.add(copy);
+      }
     }
     // NS019 ciclo99: banco inferior Vista (fanPlacements case-bottom):
     // admisión sobre el suelo de la cámara principal, eje vertical.
     for (const placement of placements.filter(p => p.id.startsWith('case-bottom'))) {
+      if (isBrownCream(model)) { brownCreamFan(group, placement); continue; }
       const copy = pickFan([fan, fanFallback], placement, load, usedFans);
       place(copy, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], placement.centerMm);
       group.add(copy);
@@ -3086,6 +3102,7 @@ function adaptAio(assets, params, layout, model, load) {
   }
   const usedFans = new Set();
   placements.forEach(placement => {
+    if (isBrownCream(model)) { brownCreamFan(group, placement); return; }
     const copy = pickFan([fan, fanFallback], placement, load, usedFans);
     const c = placement.centerMm;
     if (placement.axis === 'y') place(copy, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], c);
