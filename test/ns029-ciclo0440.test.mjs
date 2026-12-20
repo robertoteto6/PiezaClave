@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { experimentalCatalog } from '../work/studio/catalog.js';
+import { experimentalCatalog } from '../public/builder3d/studio/catalog.js';
 import { selectionToModel, layoutFor, planCables, validateBuildDimensions,
-  boardHeaders, fanPlacements } from '../work/adapter.js';
-import { checkMechanical } from '../work/studio/mechanical-checks.js';
+  boardHeaders, fanPlacements } from '../public/builder3d/adapter.js';
+import { checkMechanical } from '../public/builder3d/studio/mechanical-checks.js';
 
 const getPart = id => experimentalCatalog.getPart(id);
 const BUILDS = {
@@ -43,14 +43,14 @@ test('P0: fondo de torre que cruza el panel trasero = incompatible', () => {
 });
 
 test('P0: bloque E/S procedural no cruza el panel trasero', () => {
-  const src = readFileSync(new URL('../work/components.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../public/builder3d/components.js', import.meta.url), 'utf8');
   // Cara trasera del bloque en z0-4 (centro z0+17, fondo 42).
   assert.match(src, /Math\.min\(164, h - 56\), 42\], \[x - 10, y0 \+ h - 84, z0 \+ 17\]/);
   assert.doesNotMatch(src, /y0 \+ h - 84, z0 \+ 10\], M\.silver/);
 });
 
 test('P1 Max/Vista: placa de cierre trasera y velo frontal tenue', () => {
-  const src = readFileSync(new URL('../work/models.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../public/builder3d/models.js', import.meta.url), 'utf8');
   assert.match(src, /Placa de montaje trasera/);
   assert.match(src, /opacity: \.1, \/\/ NS029 04:40/);
   assert.doesNotMatch(src, /opacity: \.86, \/\/ ciclo48: velo frontal/);
