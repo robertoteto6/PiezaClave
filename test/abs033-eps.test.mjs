@@ -31,3 +31,18 @@ test('EPS del montaje ABS-032 atraviesa la ranura sin colisiones ni curvaturas i
     assert.deepEqual(validateCableRoutes(model, layout, plan.routes).filter(i => i.route === 'eps'), []);
   }
 });
+
+test('EPS cruza la ranura en compacta con tres AIO240 y dos modos', () => {
+  const getPart = id => experimentalCatalog.getPart(id);
+  for (const cooler of ['ejemplo-aio240', 'ejemplo-aio240-glb', 'ejemplo-aio240-pro-glb']) {
+    const selection = {...DEFAULT_SELECTION, case:'ejemplo-caja-compacta',
+      board:'ejemplo-placa-matx-glb', gpu:'ejemplo-gpu-249-glb', cooler};
+    const model = selectionToModel(selection, getPart);
+    const layout = layoutFor(model);
+    for (const mode of ['standard','premium']) {
+      const plan = planCables(model, layout, {mode});
+      assert.ok(plan.routes.some(r => r.id === 'eps'), `${cooler}/${mode}: ${JSON.stringify(plan.omitted)}`);
+      assert.deepEqual(validateCableRoutes(model, layout, plan.routes).filter(i => i.route === 'eps'), []);
+    }
+  }
+});
