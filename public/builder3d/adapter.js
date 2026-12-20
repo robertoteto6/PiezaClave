@@ -1893,7 +1893,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const epsEmerge = L.psuMount === 'rear-chamber'
       ? [channelX - 10, grommets.at(-1).yMm, channelZ]
       : L.psuMount === 'front-top' ? [trayX - 8, topRunY, boardFront + 28]
-      : [trayX - 22, shroud, channelZ + 4];
+      : options.epsCentered ? [trayX - 22, shroud, channelZ + 4]
+      : [channelX - 14, shroud, frontCorridorZ + 2];
     add({
       id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 0,
       waypoints: [
@@ -2843,6 +2844,31 @@ export function cableRoutes(model, L, options = {}) {
   return planCables(model, L, options).routes;
 }
 
+// Distancia mínima entre dos segmentos finitos, para evitar que una
+// alternativa EPS aceptada contra sólidos atraviese otro cable visible.
+function segmentDistanceMm(p0, p1, q0, q1) {
+  const u = vSub(p1, p0), v = vSub(q1, q0), w = vSub(p0, q0);
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+  const a = dot(u, u), b = dot(u, v), c = dot(v, v), d = dot(u, w), e = dot(v, w);
+  if (a < 1e-12 && c < 1e-12) return vLen(w);
+  if (a < 1e-12) return vLen(vSub(w, v.map(x => x * clampMm(e / c, 0, 1))));
+  if (c < 1e-12) return vLen(w.map((x, i) => x + u[i] * clampMm(-d / a, 0, 1)));
+  const den = a * c - b * b;
+  let s = den > 1e-12 ? clampMm((b * e - c * d) / den, 0, 1) : 0;
+  let t = clampMm((b * s + e) / c, 0, 1);
+  s = clampMm((b * t - d) / a, 0, 1);
+  t = clampMm((b * s + e) / c, 0, 1);
+  return vLen(w.map((x, i) => x + s * u[i] - t * v[i]));
+}
+export function cablePathsTouch(a, b) {
+  const clearance = cableCollisionRadiusMm(a) + cableCollisionRadiusMm(b);
+  for (let i = 1; i < a.pointsMm.length; i++)
+    for (let j = 1; j < b.pointsMm.length; j++)
+      if (segmentDistanceMm(a.pointsMm[i - 1], a.pointsMm[i],
+          b.pointsMm[j - 1], b.pointsMm[j]) < clearance) return true;
+  return false;
+}
+
 export function planCables(model, L = layoutFor(model), { mode = 'standard', renderedPorts = null } = {}) {
   // Dimensiones antes que cableado: un montaje incompatible no se
   // cablea como si cupiera; las rutas dependientes se omiten con la
@@ -2860,9 +2886,30 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
   for (const [id, bundle] of groups) {
     const blocked = blockedBy(id);
     const bundleConnectors = bundle.flatMap(route => route.connectors ?? []);
-    const reason = blocked ? 'dimension:' + blocked.kind
+    let reason = blocked ? 'dimension:' + blocked.kind
       : !model.parts.case && !['aio-pump','cooler-fan','hose'].includes(id) ? 'case'
       : bundle.map(route => cableConflict(route, solids, bundleConnectors)).find(Boolean);
+    // Mantener el recorrido original si pasa el validador. Si cruza el
+    // cubrefuente, probar la salida centrada por la ranura existente.
+    if (id === 'eps' && reason === 'shroud') {
+      const alternative = cableCandidates(model, L, mode, { renderedPorts, epsCentered: true })
+        .find(route => route.id === 'eps');
+      if (alternative && !cableConflict(alternative, solids, alternative.connectors)) {
+        let crossed = null;
+        for (const [otherId, other] of groups) {
+          if (otherId === id || blockedBy(otherId)) continue;
+          const connectors = other.flatMap(r => r.connectors ?? []);
+          if (other.some(r => cableConflict(r, solids, connectors))) continue;
+          crossed = other.find(r => cablePathsTouch(alternative, r));
+          if (crossed) break;
+        }
+        if (crossed) reason = 'cable:' + crossed.id;
+        else {
+          bundle.splice(0, bundle.length, alternative);
+          reason = null;
+        }
+      }
+    }
     if (reason) omitted.push(blocked
       ? { id, reason, detail: blocked.detail } : { id, reason });
     else routes.push(...bundle);
