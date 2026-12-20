@@ -1982,9 +1982,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         Math.max(4, (riseY1 - riseY0) * .09),
         Math.max(2, riseX - glassInnerX - 9)); // ciclo153: segundo mazo comba la mitad
       const zBowCap = Math.max(10, L.frontZMmm - 64 - riseZ1(0));
-      // En cámara trasera el recorrido cruza la esquina del cuerpo de
-      // GPU330: desplazarlo hacia el frontal evita esa intersección.
-      const zBow = Math.min(L.psuMount === 'rear-chamber' ? 26 : 18, zBowCap)
+      const zBow = Math.min(18, zBowCap) // NS030: deriva z acotada, sin barriga de 46 * (wide ? .55 : i ? .8 : 1) *
         Math.max(.35, Math.min(1, (riseY1 - riseY0) / 150)); // vano corto Core: comba proporcional, bend 35
       const risePoint = (dz, t) => {
         // fase de comba asimetrica por mazo: warp de fase contrario
