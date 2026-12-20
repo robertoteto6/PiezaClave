@@ -54,4 +54,3 @@ export { cableGuide, airflowGuide, mechanicalProvisionalSummary,
 export { compareSelections, createABCompare } from './studio/state.js';
 export { frameIntervalStats, summarizeRun, validateBenchmarkRun,
   BENCHMARK_SCHEMA } from './studio/benchmark-stats.js';
-
