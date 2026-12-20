@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseGlb, validateGlbContract} from '../public/builder3d/glb-parse.js';
 import {glbEntryFor, GLB_REGISTRY} from '../public/builder3d/models.js';
+import {ownGlbRights} from '../public/builder3d/rights.js';
 
 // Construye un GLB mínimo (un triángulo) para probar el parser sin assets.
 function makeGlb(extras, configure) {
@@ -141,6 +142,7 @@ async function fixture(change = () => {}) {
   const entry = { id: 'control', version: '1.0', license: 'prueba', sourceCommit: 'a'.repeat(40),
     url: './models/control.glb', commercialUse: true, redistribution: true,
     sha256: createHash('sha256').update(new Uint8Array(bytes)).digest('hex') };
+  entry.rights = ownGlbRights({ id: entry.id, version: entry.version, sha256: entry.sha256 });
   let downloads = 0;
   return { entry, params, count: () => downloads, load: () => tryLoadGlb(params, {
     layout, registry: { test: entry }, fetchImpl: async () => { downloads++; return new Response(bytes); },
@@ -155,7 +157,7 @@ test('la instancia GLB conserva jerarquía, escala y ejes sin compartir transfor
   assert.equal(f.count(), 1);
   assert.equal(group.userData.fidelity, 'ilustrativa');
   assert.equal(group.getObjectByName('rotor').children.length, 1);
-  const local = group.children[0];
+  const local = group.children[0].children[0];
   const mm = (x,y,z) => local.localToWorld(local.position.clone().set(x,y,z)).toArray().map(n => Math.round(n * 1000));
   assert.deepEqual(mm(0,0,0), [30,230,-97]);
   assert.deepEqual(mm(-.1,-.05,.02), [80,210,-197]);

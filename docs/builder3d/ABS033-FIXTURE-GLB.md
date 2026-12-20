@@ -1,0 +1,7 @@
+# ABS-033: fixture GLB y contrato de derechos
+
+La prueba histórica `builder3d-glb.test.js`, caso de jerarquía, construye un GLB sintético y una entrada de registro sin campo `rights`. La arquitectura vigente exige derechos explícitos antes de caché o red (`assertEntryUsable`); el rechazo capturado es «activo sin entrada en el registro». No es correcto desactivar esa puerta para hacer pasar el fixture.
+
+El fixture sintético se dota de una entrada `ownGlbRights` ligada al mismo id, versión y hash calculado, como ya hace `ns030-abs023.test.mjs` para sus pruebas. Se conservan las aserciones originales, incluida la prueba de rechazo de `redistribution=false`, y los datos permanecen exclusivamente en tests. La autorización se aplica solo al triángulo sintético generado en memoria; no autoriza activos reales ni modifica sus derechos.
+
+Al añadir los derechos, la misma prueba alcanza una segunda aserción: esperaba el nodo con transformación en `group.children[0]`, pero `tryLoadGlb` envuelve el resultado del adaptador en un grupo exterior y `adaptGpu` contiene otro grupo; el nodo colocado está en `group.children[0].children[0]`. La jerarquía inspeccionada y sus matrices están en `D:\ABS-033\glb-hierarquia-probe.log`. Se actualiza la selección del nodo, conservando las mismas comprobaciones numéricas de posición, ejes, determinante, jerarquía y caché. No se cambia el motor ni la exigencia geométrica.
