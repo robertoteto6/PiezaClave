@@ -1481,3 +1481,13 @@ test('tanda local 300: 7 altas mainstream con precio observado y detalle de plac
   assert.equal(byId('msi-mpg-b550-gaming-plus').spec.frontUsbC,5);
   assert.equal(byId('gigabyte-b850m-aorus-elite-wifi6e-ice').spec.maxRamGb,256);
 });
+
+test('lote 301: 15 altas mainstream con EAN y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-proart-rtx4060-o8g','4711387299401'],['xfx-swft210-rx7600-core','0840191500725'],['lexar-thor-oc-32-6000-cl32','0843367132621'],['lexar-thor-oc-32-6000-cl38','0843367136094'],['corsair-vengeance-grey-32-6000-cl36','0840006679707'],['mars-gaming-mc-view3-black','8435693114437'],['corsair-frame-4000x-rs-white','0840440488835'],['antec-p30-argb-black','0761345102551'],['antec-cx705-argb-black','0761345102544'],['unykach-revelat-mesh-edge-black','8436617921322'],['coolbox-powerline-iii-750w','8436556143021'],['mars-gaming-mpb750sim-white','8435693110064'],['nox-urano-pro-white-550w','8436587976056'],['asus-tuf-gaming-lc-iii-240-argb-white','4711636158961'],['nox-hummer-m-240-lcd-white','8436587976353']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('msi-mag-b850-tomahawk-max-wifi').spec.frontUsbC,20);
+  assert.equal(byId('msi-pro-b850-p-wifi').spec.frontUsbC,5);
+  assert.equal(byId('msi-pro-h810m-b').spec.maxRamGb,128);
+  assert.equal(byId('asrock-b850-steel-legend-wifi').spec.maxRamGb,256);
+});
