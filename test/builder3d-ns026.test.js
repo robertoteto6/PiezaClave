@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import {
   validateOffer, normalizeOffers, attachOffers, buildTotal,
   replacementDelta, quickStartsByBudget,
-} from '../public/builder3d/studio/commerce.js';
+} from '../public/builder3d/studio/commerce-ns026.js';
 import {
   cableGuide, airflowGuide, mechanicalProvisionalSummary,
   AIRFLOW_DISCLAIMER,
@@ -255,4 +255,16 @@ test('fase3 doc contrato comercial y fachada api', () => {
   for (const name of ['quickStartsByBudget', 'cableGuide', 'airflowGuide',
     'createABCompare', 'validateBenchmarkRun'])
     assert.match(api, new RegExp(name));
+});
+
+
+test('contrato NS026 suma y compara importes con céntimos exactos', () => {
+  const catalog = createCatalogProvider([{id:'cpu-cent', type:'cpu', model:'CPU'},
+    {id:'gpu-cent', type:'gpu', model:'GPU'}]);
+  const offers = [offer('cpu-cent', 0.1, {shippingEUR: 0.2}),
+    offer('gpu-cent', 0.2, {shippingEUR: 0.1})];
+  const total = buildTotal({cpu:'cpu-cent', gpu:'gpu-cent'}, catalog, offers, {now:NOW});
+  assert.equal(total.totalEUR, 0.6);
+  assert.equal(quickStartsByBudget({catalog, offers, budgets:[0.59, 0.6],
+    requiredTypes:['cpu','gpu'], now:NOW})[0].budgetEUR, 0.6);
 });

@@ -48,9 +48,10 @@ export { createFramePolicy, createAssetCache, dprForBudget,
 // y estadística de benchmark (presentados != renders != RAF).
 export { validateOffer, normalizeOffers, attachOffers, buildTotal,
   replacementDelta, quickStartsByBudget, formatEUR,
-  COMMERCE_CONTRACT_VERSION } from './studio/commerce.js';
+  COMMERCE_CONTRACT_VERSION } from './studio/commerce-ns026.js';
 export { cableGuide, airflowGuide, mechanicalProvisionalSummary,
   AIRFLOW_DISCLAIMER } from './studio/inspection.js';
 export { compareSelections, createABCompare } from './studio/state.js';
 export { frameIntervalStats, summarizeRun, validateBenchmarkRun,
   BENCHMARK_SCHEMA } from './studio/benchmark-stats.js';
+
