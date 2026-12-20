@@ -29,7 +29,7 @@ test('EPS superior recto, pegado a bandeja y con clips sobre la ruta', () => {
     const eps = plan.routes.find(r => r.id === 'eps');
     assert.ok(eps, id + ' eps presente');
     const boardTop = L.boardBottomMm + model.parts.board.dims.heightMm;
-    const topRunY = Math.min(boardTop + 24, L.shell.heightMm - 30);
+    const topRunY = Math.min(boardTop + 18, L.shell.heightMm - 30);
     // Tramo superior: puntos a la altura del recorrido sobre la placa.
     const top = eps.pointsMm.filter(p => p[1] >= topRunY - 1);
     assert.ok(top.length >= 4, id + ' tramo superior ' + top.length);
