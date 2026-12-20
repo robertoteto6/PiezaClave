@@ -1590,22 +1590,21 @@ export function disposeObject(root) {
 export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null, widthAxis = null, radialSegments = null) {
   // Tensión baja: la ruta sigue los puntos de paso (pasacables/bordes) sin
   // combarse flotando entre ellos.
-  // NS019 ciclo6 rendimiento: decimado de render de puntos casi
-  // colineales (la ruta validada en adapter.js no cambia; solo se
-  // quitan anillos de tubo en tramos rectos, donde no aportan forma).
-  // Se conserva todo punto con giro >2° o a >48 mm del último guardado.
-  const keptMm = [pointsMm[0]];
+  // Conservar todos los anillos certificados: una simplificación de
+  // puntos casi colineales puede cortar una esquina de un obstáculo.
+  // Solo se omiten triángulos intermedios de tramos exactamente rectos.
+  const kept = [0];
   for (let i = 1; i < pointsMm.length - 1; i++) {
-    const p = pointsMm[i], a = keptMm.at(-1), b = pointsMm[i + 1];
+    const p = pointsMm[i], a = pointsMm[kept.at(-1)], b = pointsMm[i + 1];
     const u = p.map((v, k) => v - a[k]), v = b.map((w, k) => w - p[k]);
-    const lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
-    const cos = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (lu * lv);
-    // Giro acumulado desde el último guardado: una curva suave de
-    // muchos puntos pequeños no se aplana a una recta.
-    if (cos < .9986 || lu > 48) keptMm.push(p);
+    const lu = Math.hypot(...u), lv = Math.hypot(...v);
+    const cross = Math.hypot(u[1] * v[2] - u[2] * v[1],
+      u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+    const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    if (!lu || !lv || dot <= 0 || cross / (lu * lv) > 1e-10 || lu > 48) kept.push(i);
   }
-  if (pointsMm.length > 1) keptMm.push(pointsMm.at(-1));
-  const points = keptMm.map(p => new THREE.Vector3(...p.map(mm)));
+  if (pointsMm.length > 1) kept.push(pointsMm.length - 1);
+  const points = pointsMm.map(p => new THREE.Vector3(...p.map(mm)));
   const segments = points.length - 1;
   // TubeGeometry consulta getPointAt(i / segments). La parametrización
   // por índice conserva los anillos certificados, incluso en los codos.
@@ -1620,6 +1619,15 @@ export function guidedTube(pointsMm, rMm, detail, sectionMm = null, shape = null
   }
   const radial = detail === 'baja' ? 5 : radialSegments ?? 8; // ciclo152: manguera 12, silueta no octogonal
   const geometry = new THREE.TubeGeometry(new GuidedPath(), segments, mm(rMm), radial);
+  if (kept.length < points.length) {
+    const indices = [];
+    for (let i = 1; i < kept.length; i++) for (let j = 1; j <= radial; j++) {
+      const a = kept[i - 1] * (radial + 1) + j - 1;
+      const b = kept[i] * (radial + 1) + j - 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    geometry.setIndex(indices);
+  }
   if (sectionMm && shape === 'plano') {
     // Sección plana real: escala radial por anillo según ancho/alto de
     // CABLE_SPECS, conservando centro y tangente de la ruta validada.
