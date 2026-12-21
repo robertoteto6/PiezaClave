@@ -66,8 +66,7 @@ function setupRealCatalog(){
       !last.matches(':disabled')&&!last.closest('[inert]')?last:hash==='#real-builder'?builderReviewLink:search;
     try{history.replaceState(history.state,'',hash);}catch{return;}
     event.preventDefault();
-    // La revisión vive en una ventana modal: se cierra antes de devolver el foco
-    // para no dejarlo en una pieza tapada por la ventana.
+    // Cierra la ventana antes de devolver el foco.
     closeDcModal(false);
     setReviewReturn(false);
     target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
@@ -393,8 +392,7 @@ function setupRealCatalog(){
   const homes=new WeakMap();
   const mountIn=(p)=>{if(!dcBackdrop||p.parentNode===dcBackdrop)return;const c=document.createComment('');p.before(c);homes.set(p,c);dcBackdrop.append(p);};
   const mountOut=(p)=>{const c=homes.get(p);if(c?.parentNode){c.replaceWith(p);homes.delete(p);}};
-  // La barra de título de la ventana es fija: los saltos internos (avisos, piezas que
-  // cambian, títulos) deben quedar por debajo de ella y no tapados.
+  // Los saltos internos quedan bajo la barra fija de la ventana.
   function syncModalScrollPadding(){
     if(activeModal&&dcBar&&!dcBar.hidden)activeModal.style.scrollPaddingTop=(dcBar.offsetHeight+8)+'px';
   }
@@ -426,16 +424,12 @@ function setupRealCatalog(){
     p.classList.add('dc-modal-open');
     if(dcBackdrop)dcBackdrop.hidden=false;
     syncModalScrollPadding();
-    // Cada apertura (o cambio de pestaña) empieza arriba, no donde quedó la anterior.
     p.scrollTop=0;
     document.body?.classList.add('has-dc-modal');
-    // El destino puede quedar oculto por la pestaña activa (p. ej. el título de la
-    // revisión en «compat»): si no recibe el foco, se lleva al botón de cerrar para
-    // no dejar el teclado fuera de la ventana.
+    // Si el destino está oculto en esta pestaña, el foco va a «Cerrar».
     const target=focusEl??dcClose;
     target?.focus?.({preventScroll:true});
     if(target!==dcClose&&document.activeElement!==target)dcClose?.focus?.({preventScroll:true});
-    // El foco se mueve sin desplazar la página; dentro de la ventana sí hay que mostrar el destino.
     else if(target!==dcClose)target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   }
   const tabMeta={compat:['Compatibilidad y piezas'],clearances:['Espacio en caja','#real-clearances'],saved:['Mis montajes','#real-saved'],output:['Exportar o compartir','#real-output']};
@@ -577,8 +571,7 @@ function setupRealCatalog(){
     if(view)target.style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
   }
   const buildTitle=$('#real-build-title');
-  // En la pestaña de compatibilidad el título de la revisión está oculto: el foco
-  // pasa al botón de cerrar de la ventana para no perderse en el documento.
+  // El título está oculto en la pestaña «compat»: el foco va a «Cerrar».
   function focusBuildTitle(){
     buildTitle.focus();
     if(document.activeElement!==buildTitle&&activeModal)dcClose?.focus?.({preventScroll:true});
