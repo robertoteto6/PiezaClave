@@ -2885,6 +2885,10 @@ body:has(.home-masthead){
   border-radius:999px;
   font-size:.78rem;
 }
+/* En pantallas táctiles, el mismo objetivo de 44 px que el resto de controles. */
+@media (pointer:coarse){
+  .home-masthead+main .real-builder-check{min-height:44px;min-inline-size:44px}
+}
 
 /* Franja complementaria del montaje: 4 cuadros KPI */
 .real-kpi-section{
@@ -3151,6 +3155,8 @@ body.has-dc-modal{
 }
 .dc-backdrop>#gaming.dc-modal-open{
   width:min(1040px,100%);
+  /* El mismo relleno que el resto de ventanas, para que la barra no desborde. */
+  padding-inline:20px;
 }
 .dc-backdrop>#upgrade:not([hidden]){
   padding:20px;
@@ -3160,10 +3166,16 @@ body.has-dc-modal{
 }
 .dc-backdrop>.dc-modal-open select{
   white-space:nowrap;
-  min-width:11rem;
+  /* Sin pasar del ancho de su campo: en rejillas estrechas se solapaba con el siguiente. */
+  min-width:min(11rem,100%);
 }
 .dc-backdrop>.real-builder-presets.dc-modal-open>h2{
   display:none!important;
+}
+/* En la ventana los ejemplos salen del contenedor real-workspace y pierden su consulta
+   de contenedor: en pantallas estrechas vuelven a una tarjeta por fila. */
+@media (max-width:36rem){
+  .dc-backdrop>.real-builder-presets.dc-modal-open .real-preset-controls{grid-template-columns:minmax(0,1fr)}
 }
 .dc-backdrop>.real-builder-presets.dc-modal-open .real-preset-list{
   margin-top:12px;
@@ -3241,6 +3253,7 @@ body.has-dc-modal{
     border-radius:14px;
   }
   .dc-modal-bar{margin:0 -14px 12px;padding:12px 14px}
+  .dc-backdrop>#gaming.dc-modal-open{padding-inline:14px}
 }
 @media print{
   .builder-cover-tools,.real-kpi-section,.real-catalog-toggle,.real-catalog-quick,.dc-backdrop,.dc-modal-bar{display:none!important}

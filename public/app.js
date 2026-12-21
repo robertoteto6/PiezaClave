@@ -66,6 +66,8 @@ function setupRealCatalog(){
       !last.matches(':disabled')&&!last.closest('[inert]')?last:hash==='#real-builder'?builderReviewLink:search;
     try{history.replaceState(history.state,'',hash);}catch{return;}
     event.preventDefault();
+    // Cierra la ventana antes de devolver el foco.
+    closeDcModal(false);
     setReviewReturn(false);
     target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     target.focus({preventScroll:true});
@@ -390,11 +392,16 @@ function setupRealCatalog(){
   const homes=new WeakMap();
   const mountIn=(p)=>{if(!dcBackdrop||p.parentNode===dcBackdrop)return;const c=document.createComment('');p.before(c);homes.set(p,c);dcBackdrop.append(p);};
   const mountOut=(p)=>{const c=homes.get(p);if(c?.parentNode){c.replaceWith(p);homes.delete(p);}};
+  // Los saltos internos quedan bajo la barra fija de la ventana.
+  function syncModalScrollPadding(){
+    if(activeModal&&dcBar&&!dcBar.hidden)activeModal.style.scrollPaddingTop=(dcBar.offsetHeight+8)+'px';
+  }
+  if(dcBar&&document.defaultView?.ResizeObserver)new document.defaultView.ResizeObserver(syncModalScrollPadding).observe(dcBar);
   function closeDcModal(restore=true){
     if(upgradePanel&&!upgradePanel.hidden){$('#upgrade-close')?.click();return;}
     if(activeModal){
       const p=activeModal;activeModal=null;
-      p.classList.remove('dc-modal-open');delete p.dataset.dcTab;
+      p.classList.remove('dc-modal-open');delete p.dataset.dcTab;p.style.removeProperty('scroll-padding-top');
       if(p.tagName==='DETAILS')p.open=false;
       if(dcBar){dcBar.hidden=true;dcBackdrop?.after(dcBar);}
       mountOut(p);
@@ -416,14 +423,20 @@ function setupRealCatalog(){
     if(dcBar){dcBar.hidden=false;p.tagName==='DETAILS'&&p.firstElementChild?p.firstElementChild.after(dcBar):p.prepend(dcBar);}
     p.classList.add('dc-modal-open');
     if(dcBackdrop)dcBackdrop.hidden=false;
+    syncModalScrollPadding();
+    p.scrollTop=0;
     document.body?.classList.add('has-dc-modal');
-    (focusEl??dcClose)?.focus?.({preventScroll:true});
+    // Si el destino está oculto en esta pestaña, el foco va a «Cerrar».
+    const target=focusEl??dcClose;
+    target?.focus?.({preventScroll:true});
+    if(target!==dcClose&&document.activeElement!==target)dcClose?.focus?.({preventScroll:true});
+    else if(target!==dcClose)target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   }
   const tabMeta={compat:['Compatibilidad y piezas'],clearances:['Espacio en caja','#real-clearances'],saved:['Mis montajes','#real-saved'],output:['Exportar o compartir','#real-output']};
   const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);};
   dcClose?.addEventListener('click',()=>closeDcModal());
   dcBackdrop?.addEventListener('click',e=>{if(e.target===dcBackdrop)closeDcModal();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(activeModal||(upgradePanel&&!upgradePanel.hidden))){e.preventDefault();closeDcModal();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('dialog[open]')&&(activeModal||(upgradePanel&&!upgradePanel.hidden))){e.preventDefault();closeDcModal();}});
   if(upgradePanel&&document.defaultView?.MutationObserver){
     new document.defaultView.MutationObserver(()=>{
       const open=!upgradePanel.hidden;
@@ -558,6 +571,11 @@ function setupRealCatalog(){
     if(view)target.style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
   }
   const buildTitle=$('#real-build-title');
+  // El título está oculto en la pestaña «compat»: el foco va a «Cerrar».
+  function focusBuildTitle(){
+    buildTitle.focus();
+    if(document.activeElement!==buildTitle&&activeModal)dcClose?.focus?.({preventScroll:true});
+  }
   function alignLinkedReview(){
     const view=document.defaultView;
     if(!view||location.hash!=='#real-build-title')return;
@@ -587,7 +605,7 @@ function setupRealCatalog(){
       history.replaceState(null,'',url);
     }catch{/* se puede cerrar sin modificar la URL */}
     updateRealAnchorOffset(buildTitle);
-    buildTitle.focus();
+    focusBuildTitle();
   }
   sharedDismiss.addEventListener('click',finishSharedBuild);
   sharedLoad.addEventListener('click',()=>{
@@ -611,7 +629,7 @@ function setupRealCatalog(){
     if(!setSelection(previousSharedLoad))return;
     sharedStatus.textContent='Montaje anterior recuperado.';
     updateRealAnchorOffset(buildTitle);
-    buildTitle.focus();
+    focusBuildTitle();
   });
   async function copyRealBuild(selection,status=buildCopyStatus,field=buildCopyLink){
     const url=catalogBuildUrl(selection,location.href);
@@ -755,8 +773,7 @@ function setupRealCatalog(){
     try{history.replaceState(history.state,'','#real-summary-title');}catch{return;}
     event.preventDefault();
     $('#real-summary-panel').open=true;
-    target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
-    target.focus({preventScroll:true});
+    openBuildTab('compat',target);
   }
   for(const link of [replacementBack,dockBack])link.addEventListener('click',returnToSummaryPiece);
   function showReplacement(current){
@@ -2167,12 +2184,15 @@ function setupRealCatalog(){
   if(sharedPart||pendingSharedPartId||sharedCompare||pendingSharedCompareCode||openCatalogHashes.has(location.hash)){
     setCatalogOpen(true);
   }
+  // Los enlaces directos a cada ventana la abren al cargar y al cambiar de ancla.
+  const hashModals={'#real-build-title':()=>openBuildTab('compat',buildTitle),'#real-saved-title':()=>openBuildTab('saved'),'#real-output-title':()=>openBuildTab('output'),'#real-presets-title':()=>openDcModal(presetsPanel,'Montajes de ejemplo'),'#energy':()=>openDcModal($('#energy'),'Consumo eléctrico'),'#personal-budget':()=>openDcModal($('#personal-budget'),'Mi presupuesto')};
   if(sharedCodes.length)openBuildTab('compat');
-  else if(location.hash==='#personal-budget')openDcModal($('#personal-budget'),'Mi presupuesto');
+  else hashModals[location.hash]?.();
   if(pendingStoredSelection||savedBuilds.hasPending()||budgetView.hasPendingStored||pendingSharedPartId||pendingSharedBuildCode||pendingSharedCompareCode||catalogHashes.has(location.hash)){
     prefetchCatalog();
   }
   document.defaultView?.addEventListener('hashchange',()=>{
+    hashModals[location.hash]?.();
     if(openCatalogHashes.has(location.hash))setCatalogOpen(true);
     if(catalogHashes.has(location.hash))prefetchCatalog();
   });

@@ -255,7 +255,8 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
   // de CMP, UTM de sesión en sessionStorage, view_item/select_item/
   // price_compare_opened y auxclick (+3,5 KB sin comprimir). El catálogo
   // pesado y los benchmarks siguen fuera del grafo inicial; la lista de arriba lo garantiza.
-  assert.ok(totalBytes < 380_000, 'grafo estático inicial < 380 KB (actual: ' + totalBytes + ' B)');
+  // 381,5 KB: arreglos de foco y teclado de las ventanas del diseño C (+1 KB sin comprimir).
+  assert.ok(totalBytes < 381_500, 'grafo estático inicial < 381,5 KB (actual: ' + totalBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {
