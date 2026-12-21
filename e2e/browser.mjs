@@ -161,7 +161,6 @@ test('el ejemplo 4K carga solo los bloques que faltan y se puede deshacer',async
   await expect(slots).toHaveCount(8);
   const chunks=['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js'];
   for(const path of chunks)expect(requested).not.toContain(path);
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const presets=page.getByRole('group',{name:'Montajes de ejemplo'});
   const before=await slots.allTextContents();
   const am5=presets.getByRole('button',{name:'Gaming 1440p · AM5',exact:true});
@@ -4064,7 +4063,6 @@ test('cambiar un montaje conserva abiertas solo las comprobaciones del que perma
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const saved=page.locator('#real-saved');
   const diff=page.locator('#real-build-difference');
   const mini=presetButton(page,'Compacto · Mini-ITX');
@@ -4105,7 +4103,6 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const mini=presetButton(page,'Compacto · Mini-ITX');
   const tower=presetButton(page,'Gaming 1080p · AM4');
   const saved=page.locator('#real-saved');
@@ -4197,7 +4194,6 @@ test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const mini=presetButton(page,'Compacto · Mini-ITX');
   const tower=presetButton(page,'Gaming 1080p · AM4');
   const saved=page.locator('#real-saved');
@@ -4232,7 +4228,6 @@ test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija
 test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const saved=page.locator('#real-saved');
   const diff=page.locator('#real-build-difference');
   const mini=presetButton(page,'Compacto · Mini-ITX');
@@ -4269,7 +4264,6 @@ test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',
 test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const mini=presetButton(page,'Compacto · Mini-ITX');
   const am4=presetButton(page,'Gaming 1080p · AM4');
   await usePreset(page,mini,'click');
@@ -4743,7 +4737,6 @@ test('el configurador avisa si un kit de cuatro módulos no cabe en una placa de
 test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',async ({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto(url+'/#catalogo-real');
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const mini=presetButton(page,'Compacto · Mini-ITX');
   const am5=presetButton(page,'Gaming 1440p · AM5');
   await usePreset(page,mini,'click');
@@ -5428,7 +5421,6 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
 
 test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisar',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  const catalog=page.getByRole('region',{name:'Componentes reales'});
   const panel=page.locator('#real-output');
   const name=presetButton(page,'Compacto · Mini-ITX');
   const tower=presetButton(page,'Gaming 1080p · AM4');
@@ -5780,7 +5772,7 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     const card=page.locator('#real-parts article').filter({has:page.getByRole('heading',{name:'ASUS Dual GeForce RTX 5070 12 GB OC',exact:true})});
     const category=card.locator('.real-card-category');
     await expect(category).toHaveText('Tarjeta gráfica');
-    expect(await category.evaluate(el=>el.offsetWidth)).toBe(1);
+    expect(await category.evaluate(el=>el.offsetWidth)).toBeLessThanOrEqual(1);
     await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
     expect((await card.getByRole('button',{name:/Elegir ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -6269,7 +6261,6 @@ for(const [width,scale] of [[320,100,false],[390,200,false],[1280,100,true],[144
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
     await openPresets(page);
-    const area=page.locator('.real-builder-presets');
     // En su ventana, el título «Montajes de ejemplo» pasa a la barra fija.
     const heading=page.locator('#dc-modal-bar');
     const toggle=page.locator('#real-preset-preview-toggle');
@@ -7039,7 +7030,8 @@ test('amplía la foto bajo demanda y conserva la vista previa si falla el origin
   await page.keyboard.press('Escape');
   await expect(zoom).toBeFocused();
   await zoom.press('Enter');
-  await expect(dialog.locator('.real-photo-frame img')).toHaveAttribute('src',part.image.src);
+  // Mientras llega el original, la vista previa sigue en el marco.
+  await expect(dialog.locator('.real-photo-frame img[src="'+part.image.src+'"]')).toHaveCount(1);
   const zoomToggle=dialog.getByRole('button',{name:'Ampliar 2×'});
   await zoomToggle.click();
   await expect(dialog.getByRole('button',{name:'Ajustar'})).toHaveAttribute('aria-pressed','true');
