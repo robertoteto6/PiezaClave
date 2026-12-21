@@ -1560,7 +1560,9 @@ export function hoseCurvePoints(ports, i, opts = {}) {
   if (opts.lateralEntry && ports.horizontal) {
     // Rodear el banco por lados opuestos y llegar en vertical a cada
     // racor. El planificador valida la pareja antes de elegirla.
-    const side = i ? { offset: [44.09, -39.41, 20.03], direction: [-.087, 1.009, -1.732], handles: [76.61, 48.76, 43.22, 22.40] }
+    // El lado derecho vuelve hacia el racor un poco más tarde para
+    // mantener el radio mínimo con el desplazamiento del puerto GLB.
+    const side = i ? { offset: [44.09, -39.41, 22.03], direction: [-.087, 1.009, -1.732], handles: [76.61, 48.76, 43.22, 20.40] }
       : { offset: [-30.23, -49.74, 6.36], direction: [.475, .629, -.831], handles: [44.77, 41.93, 22.73, 15.06] };
     const mid = addV(b, side.offset), direction = unitV(side.direction);
     const [exit, approach, depart, entry] = side.handles;
