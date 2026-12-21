@@ -2,9 +2,11 @@
 
 ## Antes de cambiar algo
 
-1. Crea o elige una issue y anota responsable, alcance, criterio de aceptación y rama destino. Usa el tablero compartido si el equipo tiene uno. No asignes la misma tarea a dos agentes.
-2. Parte de `main` actualizado para web, catálogo y precios. Para el visor experimental parte de `preview/pc-builder-3d`; coordina la entrega de geometrías con Media Studio, sin mezclarla con cambios comerciales.
-3. Trabaja en una rama propia y, si compartís un equipo, en un worktree separado. Abre una PR borrador si aún faltan pruebas. Evita pushes directos a `main`.
+El proyecto tiene dos frentes con responsables distintos: la web, el catálogo y los precios (`main`), y el visor 3D experimental (`preview/pc-builder-3d`), que lleva otro compañero.
+
+1. Para la web, el catálogo y los precios, parte de `main` actualizado y anota en la PR el alcance y el criterio de aceptación. Una issue es opcional; úsala cuando la tarea vaya a durar varios días o la vaya a retomar otra persona o un agente. No encargues la misma tarea a dos agentes a la vez.
+2. Para el visor 3D, parte de `preview/pc-builder-3d` y coordina con el responsable del 3D cualquier cambio que toque sus geometrías o esa rama. No mezcles cambios del visor con cambios comerciales (precios, afiliación, catálogo) en la misma PR.
+3. Trabaja en una rama propia (y en un worktree separado si trabajáis a la vez en la misma máquina). Abre una PR borrador si aún faltan pruebas. Evita pushes directos a `main`.
 
 ## Pruebas y revisión
 

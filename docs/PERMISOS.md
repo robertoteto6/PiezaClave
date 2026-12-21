@@ -6,7 +6,7 @@ sin programa aprobado y permiso claro para ese uso concreto** (precio,
 foto, enlace e historial son permisos distintos). Si un estado cambia,
 se actualiza este documento en el mismo PR que aplica el cambio.
 
-Última revisión: 2026-12-18. Esto no es asesoramiento jurídico: es el
+Última revisión: 2026-12-21. Esto no es asesoramiento jurídico: es el
 registro interno de autorizaciones y términos revisados. Las condiciones
 específicas de cada programa (panel de la red) prevalecen sobre los
 términos generales.

@@ -1,5 +1,7 @@
 # Piloto de PCBox y Beep
 
+> **Estado a diciembre de 2026:** PCBox, Beep y MediaMarkt están en vivo; los precios se refrescan cada 12 horas con el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md). Las secciones fechadas de abajo son el registro de cómo se validó el piloto: lo que dicen sobre «aún no publicado» describe su fecha, no el estado actual. El estado vigente de cada fuente está en [PERMISOS.md](PERMISOS.md). Lo operativo para publicar está en [Publicación en la web app](#publicación-en-la-web-app-desde-feeds-validados-pcbox-beep-y-futuras-tiendas).
+
 PiezaClave tiene acceso a dos feeds JSON desde [TradeDoubler → Gestión de anuncios → Feed de Producto](https://publishers.tradedoubler.com/es/publisher/product-feeds). La API se describe en la [documentación para publishers](https://dev.tradedoubler.com/products/publisher/). Los programas [PCBox ES](https://directory.tradedoubler.com/sv/programs/341632-PCbox-ES) y [Beep ES](https://directory.tradedoubler.com/fr/programs/347347-Beep-ES) admiten comparadores y enlaces profundos.
 
 | Comercio | Programa | Feed | Productos informados el 15/12/2026 | GTIN en primera página |
