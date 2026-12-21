@@ -1,6 +1,6 @@
-import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.46';
-import {filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.46';
-import {$, mkBtn, node} from './dom-utils.js?v=3.46';
+import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.47';
+import {filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.47';
+import {$, mkBtn, node} from './dom-utils.js?v=3.47';
 
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
 // directa. El estado del montaje entra por callbacks para no duplicarlo.
@@ -180,6 +180,10 @@ export function createQuickSearch({
         if (online) {
           const details = node('a', 'Ver ficha', 'button muted');
           details.href = partPagePath(part);
+          details.dataset.analyticsEvent = 'select_item';
+          details.dataset.partId = part.id;
+          details.dataset.partType = part.type;
+          details.dataset.origin = 'quick_search';
           details.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
           actions.append(details);
         } else

@@ -2980,7 +2980,7 @@ export function comparisonsIndexPage(version) {
     },
     breadcrumbLd([['Inicio', '/'], ['Comparativas', path]]),
   ];
-  return head({title, description, path, jsonLd, version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd, version, pageContext: {page_type: 'comparisons'}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Comparativas']])}
       <h1>Comparativas de tarjetas gráficas</h1>
       <section class="static-editorial">
@@ -3013,7 +3013,7 @@ export function privacyPage(version) {
     },
     breadcrumbLd([['Inicio', '/'], ['Política de privacidad', path]]),
   ];
-  return head({title, description, path, jsonLd, version}) + `    <main class="static-page" id="contenido" tabindex="-1">
+  return head({title, description, path, jsonLd, version, pageContext: {page_type: 'privacy'}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Política de privacidad']])}
       <h1>Política de privacidad</h1>
       <section class="static-editorial">

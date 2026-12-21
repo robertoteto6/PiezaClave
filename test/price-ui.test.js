@@ -83,7 +83,8 @@ const markup = await readFile(new URL('../public/index.html', import.meta.url), 
 
 test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y marca afiliados', async (t) => {
   const dom = new JSDOM(markup, {url: 'https://piezaclavepc.es/'});
-  const names = ['document', 'location', 'history', 'navigator', 'localStorage', 'confirm'];
+  dom.window.dataLayer = [];
+  const names = ['window', 'document', 'location', 'history', 'navigator', 'localStorage', 'confirm'];
   const old = Object.fromEntries(names.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const key of names) Object.defineProperty(globalThis, key, {
     configurable: true, value: key === 'confirm' ? () => true : dom.window[key]
@@ -129,6 +130,12 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
 
   cpuPriceBtn.click();
   const dialog = document.querySelector('#real-price-dialog');
+  assert.equal(dialog.hasAttribute('open'), true);
+  const openEvents = (dom.window.dataLayer || []).filter((e) => e?.event === 'price_compare_opened');
+  assert.deepEqual(openEvents, [{event: 'price_compare_opened', part_id: cpu.id, part_type: cpu.type, origin: 'builder'}]);
+  document.querySelector('#real-price-close').click();
+  assert.equal(dialog.hasAttribute('open'), false, 'cerrar el diálogo sin form submit');
+  cpuPriceBtn.click();
   assert.equal(dialog.hasAttribute('open'), true);
   assert.match(document.querySelector('#real-price-message').textContent, /Menor coste total en PCBox/);
   assert.doesNotMatch(document.querySelector('#real-price-message').textContent, /Ticnova/);

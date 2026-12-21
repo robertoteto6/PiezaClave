@@ -1,7 +1,8 @@
-import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.46';
-import {emptySlot, realById, realSlotsFor} from './real-catalog-core.js?v=3.46';
-import {nextPriceChange, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.46';
-import {$, extLink, node, setText} from './dom-utils.js?v=3.46';
+import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.47';
+import {emptySlot, realById, realSlotsFor} from './real-catalog-core.js?v=3.47';
+import {nextPriceChange, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.47';
+import {$, extLink, node, setText} from './dom-utils.js?v=3.47';
+import {trackEvent} from './analytics.js?v=3.47';
 
 // Panel de precios: estados por pieza, diálogo de ofertas y refresco cuando
 // caduca una observación. El catálogo pesado queda fuera de este módulo.
@@ -13,6 +14,7 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     priceRows = $('#real-price-offers'),
     priceMessage = $('#real-price-message'),
     priceAmazon = $('#real-price-amazon');
+  $('#real-price-close')?.addEventListener('click', () => priceDialog.close());
   let dialogPart = null,
     dialogOrigin = 'builder',
     priceTimer = null;
@@ -126,6 +128,7 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
       dialogOrigin = origin;
       renderPriceDialog(part, Date.now());
       priceDialog.showModal();
+      trackEvent('price_compare_opened', {part_id: part.id, part_type: part.type, origin});
     });
     return button;
   }
