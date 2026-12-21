@@ -15,4 +15,6 @@ for(const dir of ['public','lib','test','scripts']){
 run(['--check','server.mjs']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);
-run(['--test']);
+// Limitar procesos de pruebas evita que las suites DOM compitan con todos
+// los núcleos del equipo por memoria y tiempo de ejecución.
+run(['--test','--test-concurrency=4']);
