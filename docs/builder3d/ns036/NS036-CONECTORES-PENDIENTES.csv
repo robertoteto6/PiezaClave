@@ -1,0 +1,218 @@
+asset_id,connector_id,kind,lod,status,proposed_axis,reason
+aio_pump-72__grafito__lod1__v1.0,node:aio_fitting_01,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+aio_pump-72__grafito__lod1__v1.0,node:aio_fitting_02,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+aio_pump-72__grafito__v1.0,node:aio_fitting_01,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+aio_pump-72__grafito__v1.0,node:aio_fitting_02,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+cable_16pin__grafito__v1.0,node:plug_16pin,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+gpu_2fan-249__grafito__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_2fan-249__grafito__lod1__v1.0,16-pin.0,16-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_2fan-249__grafito__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+gpu_2fan-249__grafito__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_2fan-249__grafito__v1.0,16-pin.0,16-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_2fan-249__grafito__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+gpu_2fan-249__grafito__v1.1,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_2fan-249__grafito__v1.1,16-pin.0,16-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_2fan-249__grafito__v1.1,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+gpu_3fan-316__grafito__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_3fan-316__grafito__lod1__v1.0,16-pin.0,16-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_3fan-316__grafito__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+gpu_3fan-316__grafito__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_3fan-316__grafito__v1.0,16-pin.0,16-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_3fan-316__grafito__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+gpu_3fan-330__blanco__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_3fan-330__blanco__lod1__v1.0,8-pin.0,8-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_3fan-330__blanco__lod1__v1.0,8-pin.1,8-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_3fan-330__blanco__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+gpu_3fan-330__blanco__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+gpu_3fan-330__blanco__v1.0,8-pin.0,8-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_3fan-330__blanco__v1.0,8-pin.1,8-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+gpu_3fan-330__blanco__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pf_dual228__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pf_dual228__lod1__v1.0,8-pin.0,8-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pf_dual228__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pf_dual228__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pf_dual228__v1.0,8-pin.0,8-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pf_dual228__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pf_triple304__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pf_triple304__lod1__v1.0,16-pin.0,16-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pf_triple304__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pf_triple304__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pf_triple304__v1.0,16-pin.0,16-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pf_triple304__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_argb__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_argb__lod1__v1.0,node:plug_key,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_argb__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_argb__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_argb__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_argb__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_argb__v1.0,node:plug_key,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_argb__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_argb__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_argb__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__lod1__v1.0,node:plug_latch,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__v1.0,node:plug_latch,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_atx24__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_audio__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_audio__lod1__v1.0,node:plug_key,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_audio__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_audio__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_audio__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_audio__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_audio__v1.0,node:plug_key,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_audio__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_audio__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_audio__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_dual249__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pro_dual249__lod1__v1.0,16-pin.0,16-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_dual249__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_dual249__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pro_dual249__v1.0,16-pin.0,16-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_dual249__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_eps__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_eps__lod1__v1.0,node:plug_latch,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_eps__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_eps__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_eps__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_eps__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_eps__v1.0,node:plug_latch,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_eps__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_eps__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_eps__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__lod1__v1.0,node:plug_latch,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__v1.0,node:plug_latch,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_gpu16__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_ice330__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pro_ice330__lod1__v1.0,8-pin.0,8-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_ice330__lod1__v1.0,8-pin.1,8-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_ice330__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_ice330__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pro_ice330__v1.0,8-pin.0,8-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_ice330__v1.0,8-pin.1,8-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_ice330__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__lod1__v1.0,node:plug_latch,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__v1.0,node:plug_latch,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pcie__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pump__lod1__v1.0,node:aio_fitting_01,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pump__lod1__v1.0,node:aio_fitting_02,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pump__v1.0,node:aio_fitting_01,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pump__v1.0,node:aio_fitting_02,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__lod1__v1.0,node:plug_latch,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__v1.0,node:plug_latch,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_pwm__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rad240__lod1__v1.0,node:radiator_port_01,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rad240__lod1__v1.0,node:radiator_port_02,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rad240__v1.0,node:radiator_port_01,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rad240__v1.0,node:radiator_port_02,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rad360__lod1__v1.0,node:radiator_port_01,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rad360__lod1__v1.0,node:radiator_port_02,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rad360__v1.0,node:radiator_port_01,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rad360__v1.0,node:radiator_port_02,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__lod1__v1.0,node:plug_key,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__v1.0,node:plug_key,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_rgb__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satad__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satad__lod1__v1.0,node:plug_latch,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satad__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satad__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satad__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satad__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satad__v1.0,node:plug_latch,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satad__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satad__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satad__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satap__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satap__lod1__v1.0,node:plug_key,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satap__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satap__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satap__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_satap__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satap__v1.0,node:plug_key,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satap__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satap__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_satap__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_triple316__lod1__v1.0,pcie-16x.0,pcie-16x,lod1,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pro_triple316__lod1__v1.0,16-pin.0,16-pin,lod1,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_triple316__lod1__v1.0,node:gpu_power_connector,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_triple316__v1.0,pcie-16x.0,pcie-16x,lod0,pending-axis,-Y,geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.
+pro_triple316__v1.0,16-pin.0,16-pin,lod0,pending-axis-proposed,-Z,geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.
+pro_triple316__v1.0,node:gpu_power_connector,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_usb__lod1__v1.0,node:plug_shell,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_usb__lod1__v1.0,node:plug_key,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_usb__lod1__v1.0,node:plug_terminals,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_usb__lod1__v1.0,node:plug_relief,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_usb__lod1__v1.0,node:plug_exit,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+pro_usb__v1.0,node:plug_shell,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_usb__v1.0,node:plug_key,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_usb__v1.0,node:plug_terminals,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_usb__v1.0,node:plug_relief,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_usb__v1.0,node:plug_exit,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+radiator_240__grafito__lod1__v1.0,node:radiator_port_01,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+radiator_240__grafito__lod1__v1.0,node:radiator_port_02,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+radiator_240__grafito__v1.0,node:radiator_port_01,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+radiator_240__grafito__v1.0,node:radiator_port_02,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+radiator_360__grafito__lod1__v1.0,node:radiator_port_01,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+radiator_360__grafito__lod1__v1.0,node:radiator_port_02,declared-node,lod1,node-geometry-only,,node geometry only; no axis declared
+radiator_360__grafito__v1.0,node:radiator_port_01,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+radiator_360__grafito__v1.0,node:radiator_port_02,declared-node,lod0,node-geometry-only,,node geometry only; no axis declared
+pro_atx__v1.0,eps,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,cpu-fan,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,sys-fan,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,front-panel,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,usb3-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,usb2-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,audio-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,argb,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__v1.0,sata,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,eps,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,cpu-fan,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,sys-fan,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,front-panel,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,usb3-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,usb2-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,audio-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,argb,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+pro_atx__lod1__v1.0,sata,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,eps,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,cpu-fan,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,sys-fan,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,front-panel,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,usb3-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,usb2-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,audio-header,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,argb,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented
+motherboard_atx__grafito__v1.0,sata,header,lod0,absent-not-modeled,,single mobo mesh; header not separately modeled/declared; position not invented

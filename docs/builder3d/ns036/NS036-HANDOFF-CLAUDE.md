@@ -1,0 +1,2 @@
+# Handoff Claude ABS-036
+Manifiesto NS036-CONECTORES-VERIFICADOS.json (schema ABS-035 §1.3: asset_id/connector_id/kind/node_path/local+asset_position_m/asset_axis/axis_source/source_reference/verification_status/lod/sha/pair). 900 verified-geometry, 36 GPU pending-axis con proposed_axis -Z (alimentación) / -Y (pcie). ATX24 vertical confirmado: consumir 24-pin GLB, retirar offset procedural. AIO pair por orden hose.1/hose.2. Sin articulation declarada = rígido. Cabeceras placa ausentes: no inventar en motor, quedan pendientes de activo.

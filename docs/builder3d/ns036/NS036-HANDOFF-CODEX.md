@@ -1,0 +1,2 @@
+# Handoff Codex
+Escribir en binarios GPU axis:'-Z' en 16-pin/8-pin (19 registros, lista en PENDIENTES.csv) + axis_source:'illustrative' si no hay referencia producto, regenerar SHA y models.js. Añadir insertion_m/mouth_radius_m AIO si se confirma (5.8/5.4mm ABS-035). Modelar/declarar cabeceras pro_atx o declararlas ilustrativas con posición medida. Latch/up GPU pendiente. No tocar NS036 manifiesto como contrato definitivo.
