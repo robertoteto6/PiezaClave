@@ -3031,6 +3031,20 @@ export const connectionSpecs={
   "asrock-z890-taichi-lite": {"frontUsbC": 20, "maxRamGb": 256},
   "asrock-z890-taichi": {"frontUsbC": 20, "maxRamGb": 256},
   "asus-proart-z890-creator-wifi": {"frontUsbC": 20, "maxRamGb": 256},
+  "nzxt-n7-b850-white": {"frontUsbC": 20},
+  "nzxt-n7-b850-black": {"frontUsbC": 20},
+  "asus-rog-strix-x670e-a-gaming-wifi": {"frontUsbC": 20, "maxRamGb": 192},
+  "gigabyte-x670-aorus-elite-ax-r10": {"frontUsbC": 20, "maxRamGb": 128},
+  "asus-rog-strix-z690-f-gaming-wifi": {"frontUsbC": 20, "maxRamGb": 192},
+  "asus-prime-z790-p-d4": {"frontUsbC": 10, "maxRamGb": 128},
+  "msi-pro-z690-a-wifi-ddr4": {"frontUsbC": 10, "maxRamGb": 128},
+  "gigabyte-z690-gaming-x-ddr4-r10": {"frontUsbC": 10, "maxRamGb": 128},
+  "msi-mag-h670-tomahawk-wifi-ddr4": {"frontUsbC": 10, "maxRamGb": 128},
+  "asus-tuf-h770-pro-wifi": {"frontUsbC": 5, "maxRamGb": 192},
+  "asus-tuf-b550-plus-wifi-ii": {"frontUsbC": 0, "maxRamGb": 128},
+  "gigabyte-b550-gaming-x-v2-r10-r12": {"frontUsbC": 5, "maxRamGb": 128},
+  "asus-rog-strix-b550-e-gaming": {"frontUsbC": 10, "maxRamGb": 128},
+  "asrock-b550-pg-velocita": {"frontUsbC": 10, "maxRamGb": 128},
 };
 
 // Ranuras compartidas documentadas entre M.2 y SATA.
