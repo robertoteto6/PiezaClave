@@ -62,8 +62,8 @@ y el secreto `PAGES_DEPLOY_HOOK_URL` en Settings → Variables.
 
 ## Verificación del primer refresco
 
-1. Disparar un build manual (Deployments → Retry deployment, o un push
-   a main) y mirar el log: debe decir
+1. Disparar un build manual (Deployments → Retry deployment; un push a
+   main ya no publica) y mirar el log: debe decir
    `[pages-build] Precios refrescados en public/price-data.js.` y el
    resumen JSON del sync con ofertas por tienda.
 2. Abrir una ficha con precio (p. ej. una RTX 5070) y comprobar que la
@@ -78,6 +78,10 @@ y el secreto `PAGES_DEPLOY_HOOK_URL` en Settings → Variables.
 - Workers Free: 5 cron triggers por cuenta y 10 ms de CPU por
   ejecución; este Worker usa uno y un solo `fetch`, sobra.
 - Pages Free: 500 builds/mes; 60 son del refresco.
+- TradeDoubler permite 3 descargas de cada versión de un feed en 24 h y
+  este refresco usa 2. Por eso los despliegues automáticos de `main`
+  están desactivados en Pages (ver
+  [Cuándo se publica](../../docs/DEPLOY.md#cuándo-se-publica)).
 - Con vigencia de 36 h por oferta y refresco cada 12 h, hay dos ciclos
   de margen antes de que un lote caduque.
 - Esta es la única vía automática mantenida. Si el LaunchAgent anterior sigue instalado, consulta [cómo retirarlo](../../docs/DEPLOY.md#precios).
