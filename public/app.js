@@ -436,7 +436,7 @@ function setupRealCatalog(){
   const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);};
   dcClose?.addEventListener('click',()=>closeDcModal());
   dcBackdrop?.addEventListener('click',e=>{if(e.target===dcBackdrop)closeDcModal();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(activeModal||(upgradePanel&&!upgradePanel.hidden))){e.preventDefault();closeDcModal();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('dialog[open]')&&(activeModal||(upgradePanel&&!upgradePanel.hidden))){e.preventDefault();closeDcModal();}});
   if(upgradePanel&&document.defaultView?.MutationObserver){
     new document.defaultView.MutationObserver(()=>{
       const open=!upgradePanel.hidden;
@@ -773,8 +773,7 @@ function setupRealCatalog(){
     try{history.replaceState(history.state,'','#real-summary-title');}catch{return;}
     event.preventDefault();
     $('#real-summary-panel').open=true;
-    target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
-    target.focus({preventScroll:true});
+    openBuildTab('compat',target);
   }
   for(const link of [replacementBack,dockBack])link.addEventListener('click',returnToSummaryPiece);
   function showReplacement(current){

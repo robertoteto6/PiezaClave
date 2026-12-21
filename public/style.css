@@ -3151,6 +3151,8 @@ body.has-dc-modal{
 }
 .dc-backdrop>#gaming.dc-modal-open{
   width:min(1040px,100%);
+  /* El mismo relleno que el resto de ventanas, para que la barra no desborde. */
+  padding-inline:20px;
 }
 .dc-backdrop>#upgrade:not([hidden]){
   padding:20px;
@@ -3160,7 +3162,8 @@ body.has-dc-modal{
 }
 .dc-backdrop>.dc-modal-open select{
   white-space:nowrap;
-  min-width:11rem;
+  /* Sin pasar del ancho de su campo: en rejillas estrechas se solapaba con el siguiente. */
+  min-width:min(11rem,100%);
 }
 .dc-backdrop>.real-builder-presets.dc-modal-open>h2{
   display:none!important;
@@ -3241,6 +3244,7 @@ body.has-dc-modal{
     border-radius:14px;
   }
   .dc-modal-bar{margin:0 -14px 12px;padding:12px 14px}
+  .dc-backdrop>#gaming.dc-modal-open{padding-inline:14px}
 }
 @media print{
   .builder-cover-tools,.real-kpi-section,.real-catalog-toggle,.real-catalog-quick,.dc-backdrop,.dc-modal-bar{display:none!important}
