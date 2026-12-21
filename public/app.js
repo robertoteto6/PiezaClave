@@ -12,6 +12,7 @@ import {createSavedBuilds} from './saved-builds-view.js?v=3.47';
 import {createComparisonView} from './comparison-view.js?v=3.47';
 import {createCatalogCards} from './catalog-cards-view.js?v=3.47';
 import {createBuildSummary,clearanceEntries,makeSlotIcon,reviewCountLabel} from './build-summary-view.js?v=3.47';
+import {createPresets} from './presets-view.js?v=3.47';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -20,7 +21,7 @@ import {
   realShoppingList,realMarkdownList,realById,realBrands,realPageSize,realCandidateChecker,
   realPsuCaseLimits,formatRealMm,
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
-  realBuildFileLimit,realBuildDiff,realCompareParam,parseRealCompareCode,
+  realBuildFileLimit,realCompareParam,parseRealCompareCode,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
 } from './real-catalog-core.js?v=3.47';
 
@@ -204,42 +205,7 @@ function setupRealCatalog(){
   }
   syncBrandOptions();
   const realKey='piezaclave-real-v1';
-  const presetButtons=[...document.querySelectorAll('[data-real-preset]')];
   const builderIdentity=$('#real-builder-identity');
-  const presetName=button=>button.getAttribute('aria-label')||button.querySelector('strong')?.textContent||'';
-  const presetUndo=$('#real-preset-undo'), presetStatus=$('#real-preset-status');
-  const presetPreview=$('#real-preset-preview'), presetPreviewToggle=$('#real-preset-preview-toggle');
-  const presetChoice=$('#real-preset-preview-choice'), presetPreviewCount=$('#real-preset-preview-count');
-  const presetPreviewParts=$('#real-preset-preview-parts'), presetPreviewChecks=$('#real-preset-preview-checks');
-  const presetPreviewApply=$('#real-preset-preview-apply');
-  const presetMissingTypes=preset=>[...new Set(Object.entries(preset).filter(([slot,id])=>
-    typeof id==='string'&&id!==emptySlot&&!realById.has(id)&&!isTypeLoaded(slotPartType(slot))
-  ).map(([slot])=>slotPartType(slot)))];
-  const presetAvailable=preset=>Object.entries(preset).every(([slot,id])=>{
-    if(typeof id!=='string'||id===emptySlot)return true;
-    const part=realById.get(id);
-    return Boolean(part)&&part.type===slotPartType(slot)&&!part.browseOnly;
-  });
-  let presetRequestToken=0, pendingPresetButton=null, presetPreviewRequestToken=0, pendingPresetPreviewKey=null;
-  function cancelPendingPreset(){
-    presetRequestToken++;
-    if(pendingPresetButton){
-      pendingPresetButton.removeAttribute('aria-busy');
-      pendingPresetButton=null;
-    }
-    if(presetStatus.textContent==='Cargando ejemplo…')presetStatus.textContent='';
-  }
-  function finishPendingPreset(button){
-    if(pendingPresetButton===button)pendingPresetButton=null;
-    button.removeAttribute('aria-busy');
-  }
-  function cancelPendingPresetPreview(){
-    presetPreviewRequestToken++;
-    pendingPresetPreviewKey=null;
-    presetPreviewApply.removeAttribute('aria-busy');
-    presetPreviewApply.disabled=true;
-  }
-  let previousPresetSelection=null, lastPresetButton=null;
   let rawStoredSelection=null, pendingStoredSelection=null;
   const modifiedSelectionSlots=new Set();
   try{rawStoredSelection=JSON.parse(localStorage.getItem(realKey));}catch{/* almacenamiento no disponible */}
@@ -334,7 +300,7 @@ function setupRealCatalog(){
     }
   });
   function setSelection(next,fromCard=null,fromComparison=false,keepRemoved=false){
-    cancelPendingPreset();
+    presets.cancelPending();
     if(!upgrade.allows(next))return false;
     for(const type of realSlotsFor(chosen,next))if(chosen[type]!==next[type])modifiedSelectionSlots.add(type);
     if(!hasSecondaryStorage(next)&&Object.values(realPresets).some(preset=>Object.keys(categories).every(type=>next[type]===preset[type])))
@@ -344,11 +310,10 @@ function setupRealCatalog(){
       gamingView?.clearUndo();
       beforeEmpty=null;undoEmpty.hidden=true;summaryUndo.hidden=true;
       if(!keepRemoved){removedStack=[];summaryUndoRemove.hidden=true;}
-      previousPresetSelection=null;lastPresetButton=null;
+      presets.clearUndo();
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       previousSharedLoad=null;
       sharedUndo.hidden=true;sharedStatus.textContent='';
-      presetUndo.hidden=true;presetStatus.textContent='';
       savedBuilds.clearLoadUndo();
     }
     const swap=fromCard && replacementType===fromCard && chosen[fromCard]!==next[fromCard];
@@ -875,20 +840,13 @@ function setupRealCatalog(){
     if(caseLimit!==null)gpuCaseLimit.textContent='Usar el límite nominal de mi caja: '+formatRealMm(caseLimit);
     comparisonView.show();
     buildSummary.showClearances();
-    let activePreset=null;
-    for(const button of presetButtons){
-      const preset=realPresets[button.dataset.realPreset];
-      const active=realSlotsFor(chosen,preset).every(type=>chosen[type]===preset[type]);
-      if(active)activePreset=button;
-      button.setAttribute('aria-pressed',String(active));
-      button.querySelector('.real-preset-current').hidden=!active;
-    }
+    const activePreset=presets.markActive();
     const filled=Object.keys(categories).filter(type=>chosen[type]!==emptySlot).length;
     const extraStorage=hasSecondaryStorage(chosen)?' (+ 2.ª unidad)':'';
     syncEmptyActions(filled);
-    const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas'+extraStorage:activePreset?'Ejemplo activo: '+presetName(activePreset)+'.':'Montaje personalizado'+extraStorage+'.';
+    const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas'+extraStorage:activePreset?'Ejemplo activo: '+activePreset+'.':'Montaje personalizado'+extraStorage+'.';
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
-    if(presetPreview.open)showPresetPreview({load:false});
+    presets.refreshPreview();
     savedBuilds.markCurrent();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
     showReplacement(current);
@@ -1180,7 +1138,7 @@ function setupRealCatalog(){
   let catalogLoadError=false;
   function hydratePendingState(){
     if(pendingStoredSelection&&selectionMissingChunks(pendingStoredSelection).length===0){
-      cancelPendingPreset();
+      presets.cancelPending();
       const restored=normalizeRealSelection(pendingStoredSelection);
       const next={...chosen};
       for(const type of Object.keys(categories))if(!modifiedSelectionSlots.has(type))next[type]=restored[type];
@@ -1684,153 +1642,7 @@ function setupRealCatalog(){
     if(!setSelection(previousFileLoad))return;
     fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
-  function clearPresetPreview(message){
-    presetPreviewCount.textContent=message;
-    presetPreviewParts.hidden=true;
-    presetPreviewParts.replaceChildren();
-    presetPreviewChecks.hidden=true;
-    presetPreviewChecks.replaceChildren();
-    presetPreviewApply.disabled=true;
-  }
-  async function showPresetPreview({load=true}={}){
-    const key=presetChoice.value, preset=realPresets[key];
-    if(!preset)return;
-    const missing=presetMissingTypes(preset);
-    if(!load&&(pendingPresetPreviewKey===key||missing.length))return;
-    const request=++presetPreviewRequestToken;
-    pendingPresetPreviewKey=null;
-    if(missing.length){
-      pendingPresetPreviewKey=key;
-      clearPresetPreview('Cargando ejemplo…');
-      presetPreviewApply.setAttribute('aria-busy','true');
-      try{
-        await Promise.all(missing.map(type=>ensureCatalogForType(type)));
-      }catch{
-        if(!isActiveView()||request!==presetPreviewRequestToken)return;
-        pendingPresetPreviewKey=null;
-        presetPreviewApply.removeAttribute('aria-busy');
-        if(!presetPreview.open)return;
-        presetPreviewApply.disabled=true;
-        presetPreviewCount.textContent='No se pudo cargar la vista previa. Comprueba tu conexión.';
-        return;
-      }
-      if(!isActiveView()||request!==presetPreviewRequestToken)return;
-      pendingPresetPreviewKey=null;
-      presetPreviewApply.removeAttribute('aria-busy');
-      if(!presetPreview.open)return;
-    }
-    if(request!==presetPreviewRequestToken||!presetPreview.open)return;
-    presetPreviewApply.removeAttribute('aria-busy');
-    if(!presetAvailable(preset)){
-      clearPresetPreview('No se pudo cargar la vista previa.');
-      return;
-    }
-    const diff=realBuildDiff(chosen,preset);
-    if(!diff)return;
-    const {differences,total,checksB}=diff, count=differences.length;
-    presetPreviewCount.textContent=count===0?'Ya usas esta configuración.':
-      count===1?'Cambiaría 1 de '+total+' piezas.':'Cambiarían '+count+' de '+total+' piezas.';
-    presetPreviewParts.hidden=!count;
-    presetPreviewParts.replaceChildren(...differences.map(({type,from,to})=>{
-      const item=node('li'), values=node('div','','real-preset-preview-models');
-      for(const [side,label,part] of [['current','Tu pieza',from],['example','Con el ejemplo',to]]){
-        const line=node('p','','real-preset-preview-value');
-        line.dataset.side=side;
-        line.append(node('span',label,'real-preset-preview-label'),node('span',partName(part),'real-preset-preview-model'));
-        values.append(line);
-      }
-      item.append(node('strong',slotLabels[type]),values);
-      return item;
-    }));
-    presetPreviewChecks.replaceChildren();
-    if(checksB.issues.length||checksB.warnings.length){
-      presetPreviewChecks.append(node('strong','Antes de montar este ejemplo'));
-      const list=node('ul');
-      list.append(...checksB.issues.map(note=>node('li','Incompatibilidad: '+note)),
-        ...checksB.warnings.map(note=>node('li','Por comprobar: '+note)));
-      presetPreviewChecks.append(list);
-    }
-    presetPreviewChecks.hidden=!presetPreviewChecks.childElementCount;
-    presetPreviewApply.disabled=!count||Boolean(checksB.issues.length);
-  }
-  for(const button of presetButtons){
-    const option=node('option',presetName(button));
-    option.value=button.dataset.realPreset;
-    presetChoice.append(option);
-  }
-  presetChoice.value='sff';
-  presetChoice.addEventListener('change',()=>showPresetPreview());
-  presetPreview.addEventListener('toggle',()=>{
-    if(presetPreview.open)showPresetPreview();
-    else cancelPendingPresetPreview();
-  });
-  $('#real-preset-preview-close').addEventListener('click',()=>{
-    presetPreview.open=false;
-    presetPreviewToggle.focus();
-  });
-  presetPreviewApply.addEventListener('click',()=>{
-    const button=presetButtons.find(item=>item.dataset.realPreset===presetChoice.value);
-    if(!button||presetPreviewApply.disabled)return;
-    const preset=realPresets[presetChoice.value];
-    if(!preset||!presetAvailable(preset))return;
-    presetPreview.open=false;
-    button.click();
-    if(realSlotsFor(chosen,preset).every(type=>chosen[type]===preset[type]))button.focus();
-  });
-  presetPreview.hidden=false;
-  function commitPreset(button,preset,previous){
-    if(!setSelection({...preset}))return false;
-    previousPresetSelection=previous;lastPresetButton=button;
-    trackEvent('build_preset_applied',{preset_id:button.dataset.realPreset});
-    presetStatus.textContent='Ejemplo cargado: '+presetName(button)+'.';
-    presetUndo.hidden=false;
-    return true;
-  }
-  for(const button of presetButtons)button.addEventListener('click',async()=>{
-    const preset=realPresets[button.dataset.realPreset];
-    if(!preset)return;
-    if(realSlotsFor(chosen,preset).every(type=>chosen[type]===preset[type])){
-      cancelPendingPreset();
-      return;
-    }
-    const previous={...chosen};
-    const missing=presetMissingTypes(preset);
-    if(!missing.length){
-      if(presetAvailable(preset))commitPreset(button,preset,previous);
-      else{cancelPendingPreset();presetStatus.textContent='No se pudo cargar el ejemplo.';}
-      return;
-    }
-    if(pendingPresetButton===button)return;
-    cancelPendingPreset();
-    if(!upgrade.allows(preset))return;
-    const request=presetRequestToken;
-    pendingPresetButton=button;
-    button.setAttribute('aria-busy','true');
-    presetStatus.textContent='Cargando ejemplo…';
-    const selectionAtRequest=chosen;
-    try{
-      await Promise.all(missing.map(type=>ensureCatalogForType(type)));
-    }catch{
-      if(!isActiveView()||request!==presetRequestToken)return;
-      finishPendingPreset(button);
-      presetStatus.textContent='No se pudo cargar el ejemplo. Comprueba tu conexión.';
-      return;
-    }
-    if(!isActiveView()||request!==presetRequestToken)return;
-    finishPendingPreset(button);
-    if(chosen!==selectionAtRequest||!presetAvailable(preset)){
-      if(chosen===selectionAtRequest)presetStatus.textContent='No se pudo cargar el ejemplo.';
-      return;
-    }
-    commitPreset(button,preset,previous);
-  });
-  presetUndo.addEventListener('click',()=>{
-    if(!previousPresetSelection)return;
-    const previous=previousPresetSelection, trigger=lastPresetButton;
-    if(!setSelection(previous))return;
-    presetStatus.textContent='Montaje anterior recuperado.';
-    trigger.focus({preventScroll:true});
-  });
+  const presets=createPresets({getChosen:()=>chosen,setSelection,allowsSelection:next=>upgrade.allows(next),ensureCatalogForType,isActiveView,partName});
   if(sharedCompare){
     comparisonView.openWith(sharedCompare);
     if(!sharedPart&&!pendingSharedPartId)category.value=realById.get(sharedCompare[0]).type;
