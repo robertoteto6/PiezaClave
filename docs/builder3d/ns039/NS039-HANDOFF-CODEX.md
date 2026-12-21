@@ -1,0 +1,3 @@
+# NS039 HANDOFF CODEX (auditoría)
+Audita: 17 GLB experimentales SHA vs NS039-MIGRACION.json; paridad LOD (v1.1 gpu_2fan-249 sin LOD1); pf_dual228 -Z sin reescritura; 11 cabeceras pro_atx ilustrativas (diagrama SVG); negativas NS038 9/9 y quality gate NS035 17/17 ya ejecutados, no repetir sin motivo.
+Pendiente tuyo: escribir axis GPU en binario definitivo si se aprueba, latch/up GPU, modelado cabeceras reales si se encarga. No tocar licencias/commercialDisplayAllowed.

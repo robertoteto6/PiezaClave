@@ -1,0 +1,903 @@
+{
+ "schema": "ns039-fixtures/1",
+ "purpose": "Claude ABS-036 tests without viewer: feed connector records + AIO cases, assert engine behaviour",
+ "connector_cases": [
+  {
+   "id": "gpu-power-inferred",
+   "expect": "cable exit axis -Z local (=+Y chassis), status surfaced as geometry-inferred/illustrative, not official",
+   "records": [
+    {
+     "asset_id": "gpu_2fan-249__grafito__lod1__v1.0",
+     "connector_id": "16-pin.0",
+     "kind": "16-pin",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      0.1025,
+      0.025,
+      -0.0253
+     ],
+     "asset_position_m": [
+      0.1025,
+      0.025,
+      -0.0253
+     ],
+     "asset_axis": [
+      0,
+      0,
+      -1
+     ],
+     "axis_declared": "-Z",
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "experimental-geometry-inferred",
+     "lod": "lod1",
+     "asset_sha256": "a1b7952c4d5924a8472284ff17cfa8130875eedc093c56ae834b49c7e7333d96",
+     "nearest_geometry_node": "gpu_backplate",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Z",
+     "proposed_axis_source": "geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.",
+     "experimental_asset": "gpu_2fan-249__grafito__lod1__v1.0__ns038exp.glb",
+     "experimental_sha256": "50b5f998f783d46f70668b3e79c74369d9fdb13e67a2d7b4e42f5a6363098d22"
+    },
+    {
+     "asset_id": "gpu_2fan-249__grafito__v1.0",
+     "connector_id": "16-pin.0",
+     "kind": "16-pin",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      0.1025,
+      0.025,
+      -0.0253
+     ],
+     "asset_position_m": [
+      0.1025,
+      0.025,
+      -0.0253
+     ],
+     "asset_axis": [
+      0,
+      0,
+      -1
+     ],
+     "axis_declared": "-Z",
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "experimental-geometry-inferred",
+     "lod": "lod0",
+     "asset_sha256": "51cf84b471092afb153b92da32cc139938e956e71884a701b69b43cab856cd88",
+     "nearest_geometry_node": "gpu_backplate",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Z",
+     "proposed_axis_source": "geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.",
+     "experimental_asset": "gpu_2fan-249__grafito__v1.0__ns038exp.glb",
+     "experimental_sha256": "bb89c2f6074dda27cd95d99a9be0d3ebfb44ace3f73b1b7afb484b719f964bf4"
+    },
+    {
+     "asset_id": "gpu_2fan-249__grafito__v1.1",
+     "connector_id": "16-pin.0",
+     "kind": "16-pin",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      0.1025,
+      0.025,
+      -0.0253
+     ],
+     "asset_position_m": [
+      0.1025,
+      0.025,
+      -0.0253
+     ],
+     "asset_axis": [
+      0,
+      0,
+      -1
+     ],
+     "axis_declared": "-Z",
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "experimental-geometry-inferred",
+     "lod": "lod0",
+     "asset_sha256": "067afb2b50d0ebb678b2bbd94703f755a04586cabc6a1411962ba5ea61849e13",
+     "nearest_geometry_node": "gpu_backplate",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Z",
+     "proposed_axis_source": "geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.",
+     "experimental_asset": "gpu_2fan-249__grafito__v1.1__ns038exp.glb",
+     "experimental_sha256": "a6b99bd1baeb3b8381d57b9450a7633eac64942c6105c4a5c6494b4a1effefb2"
+    }
+   ]
+  },
+  {
+   "id": "pcie-insertion-not-cable",
+   "expect": "no cable route anchored; insertion_axis -Y only",
+   "records": [
+    {
+     "asset_id": "gpu_2fan-249__grafito__lod1__v1.0",
+     "connector_id": "pcie-16x.0",
+     "kind": "pcie-16x",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      -0.09525,
+      -0.063,
+      -0.020050000000000002
+     ],
+     "asset_position_m": [
+      -0.09525,
+      -0.063,
+      -0.020050000000000002
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "insertion-only-not-cable",
+     "lod": "lod1",
+     "asset_sha256": "a1b7952c4d5924a8472284ff17cfa8130875eedc093c56ae834b49c7e7333d96",
+     "nearest_geometry_node": "gpu_pcie_fingers",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Y",
+     "proposed_axis_source": "geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.",
+     "insertion_axis": [
+      0,
+      -1,
+      0
+     ],
+     "ns038": "insertion into slot; NOT a cable exit anchor"
+    },
+    {
+     "asset_id": "gpu_2fan-249__grafito__v1.0",
+     "connector_id": "pcie-16x.0",
+     "kind": "pcie-16x",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      -0.09525,
+      -0.063,
+      -0.020050000000000002
+     ],
+     "asset_position_m": [
+      -0.09525,
+      -0.063,
+      -0.020050000000000002
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "insertion-only-not-cable",
+     "lod": "lod0",
+     "asset_sha256": "51cf84b471092afb153b92da32cc139938e956e71884a701b69b43cab856cd88",
+     "nearest_geometry_node": "gpu_pcie_fingers",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Y",
+     "proposed_axis_source": "geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.",
+     "insertion_axis": [
+      0,
+      -1,
+      0
+     ],
+     "ns038": "insertion into slot; NOT a cable exit anchor"
+    },
+    {
+     "asset_id": "gpu_2fan-249__grafito__v1.1",
+     "connector_id": "pcie-16x.0",
+     "kind": "pcie-16x",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      -0.09525,
+      -0.063,
+      -0.020050000000000002
+     ],
+     "asset_position_m": [
+      -0.09525,
+      -0.063,
+      -0.020050000000000002
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "insertion-only-not-cable",
+     "lod": "lod0",
+     "asset_sha256": "067afb2b50d0ebb678b2bbd94703f755a04586cabc6a1411962ba5ea61849e13",
+     "nearest_geometry_node": "gpu_pcie_fingers",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Y",
+     "proposed_axis_source": "geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.",
+     "insertion_axis": [
+      0,
+      -1,
+      0
+     ],
+     "ns038": "insertion into slot; NOT a cable exit anchor"
+    }
+   ]
+  },
+  {
+   "id": "pf-dual228-verified",
+   "expect": "axis -Z glb-metadata, verified-geometry, binary unchanged",
+   "records": [
+    {
+     "asset_id": "pf_dual228__lod1__v1.0",
+     "connector_id": "pcie-16x.0",
+     "kind": "pcie-16x",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      -0.08475,
+      -0.0615,
+      -0.01975
+     ],
+     "asset_position_m": [
+      -0.08475,
+      -0.0615,
+      -0.01975
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "insertion-only-not-cable",
+     "lod": "lod1",
+     "asset_sha256": "c587a563bc65ddd08349e6775e79b3b425fdc6905b9e4b3abb942fa193544b53",
+     "nearest_geometry_node": "gpu_pcie_fingers",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Y",
+     "proposed_axis_source": "geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.",
+     "insertion_axis": [
+      0,
+      -1,
+      0
+     ],
+     "ns038": "insertion into slot; NOT a cable exit anchor"
+    },
+    {
+     "asset_id": "pf_dual228__lod1__v1.0",
+     "connector_id": "8-pin.0",
+     "kind": "8-pin",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      0.092,
+      0.0235,
+      -0.025
+     ],
+     "asset_position_m": [
+      0.092,
+      0.0235,
+      -0.025
+     ],
+     "asset_axis": [
+      0,
+      0,
+      -1
+     ],
+     "axis_declared": "-Z",
+     "axis_source": "glb-metadata",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "verified-geometry",
+     "lod": "lod1",
+     "asset_sha256": "c587a563bc65ddd08349e6775e79b3b425fdc6905b9e4b3abb942fa193544b53",
+     "nearest_geometry_node": "gpu_backplate",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Z",
+     "proposed_axis_source": "geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.",
+     "ns038": "classification corrected; binary NOT rewritten; already declared -Z"
+    },
+    {
+     "asset_id": "pf_dual228__lod1__v1.0",
+     "connector_id": "node:gpu_power_connector",
+     "kind": "declared-node",
+     "node_path": "root_gpu/gpu_power_connector",
+     "local_position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "asset_position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "ausente",
+     "source_reference": "node hierarchy TRS",
+     "verification_status": "node-geometry-only",
+     "lod": "lod1",
+     "asset_sha256": "c587a563bc65ddd08349e6775e79b3b425fdc6905b9e4b3abb942fa193544b53",
+     "node_bbox_m": [
+      [
+       0.08250000327825546,
+       0.017000000923871994,
+       -0.02500000037252903
+      ],
+      [
+       0.1014999970793724,
+       0.029999999329447746,
+       -0.007000000216066837
+      ]
+     ],
+     "node_bbox_dims_mm": [
+      19.0,
+      13.0,
+      18.0
+     ]
+    },
+    {
+     "asset_id": "pf_dual228__v1.0",
+     "connector_id": "pcie-16x.0",
+     "kind": "pcie-16x",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      -0.08475,
+      -0.0615,
+      -0.01975
+     ],
+     "asset_position_m": [
+      -0.08475,
+      -0.0615,
+      -0.01975
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "geometry-inferred/illustrative",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "insertion-only-not-cable",
+     "lod": "lod0",
+     "asset_sha256": "db7631c5a84f70299985334fddde519bae737a69d2a3fb156463eb290e88dee7",
+     "nearest_geometry_node": "gpu_pcie_fingers",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Y",
+     "proposed_axis_source": "geometry-inferred: fingers below PCB edge; insertion into slot = -Y local. Not a cable anchor.",
+     "insertion_axis": [
+      0,
+      -1,
+      0
+     ],
+     "ns038": "insertion into slot; NOT a cable exit anchor"
+    },
+    {
+     "asset_id": "pf_dual228__v1.0",
+     "connector_id": "8-pin.0",
+     "kind": "8-pin",
+     "node_path": "asset.extras.piezaclave.connectors",
+     "local_position_m": [
+      0.092,
+      0.0235,
+      -0.025
+     ],
+     "asset_position_m": [
+      0.092,
+      0.0235,
+      -0.025
+     ],
+     "asset_axis": [
+      0,
+      0,
+      -1
+     ],
+     "axis_declared": "-Z",
+     "axis_source": "glb-metadata",
+     "source_reference": "asset.extras.piezaclave.connectors",
+     "verification_status": "verified-geometry",
+     "lod": "lod0",
+     "asset_sha256": "db7631c5a84f70299985334fddde519bae737a69d2a3fb156463eb290e88dee7",
+     "nearest_geometry_node": "gpu_backplate",
+     "nearest_geometry_distance_mm": 0.0,
+     "inside_asset_bbox": true,
+     "pair": null,
+     "insertion_m": null,
+     "mouth_radius_m": null,
+     "articulation": null,
+     "up": null,
+     "proposed_axis": "-Z",
+     "proposed_axis_source": "geometry-inferred: declared position == z-min face of gpu_power_connector bbox in all 19 GPU records; housing extends +Z to PCB; exit = -Z local (= +Y chassis with models.js GPU basis). NOT declared in GLB; requires Codex binary update + new SHA.",
+     "ns038": "classification corrected; binary NOT rewritten; already declared -Z"
+    },
+    {
+     "asset_id": "pf_dual228__v1.0",
+     "connector_id": "node:gpu_power_connector",
+     "kind": "declared-node",
+     "node_path": "root_gpu/gpu_power_connector",
+     "local_position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "asset_position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "ausente",
+     "source_reference": "node hierarchy TRS",
+     "verification_status": "node-geometry-only",
+     "lod": "lod0",
+     "asset_sha256": "db7631c5a84f70299985334fddde519bae737a69d2a3fb156463eb290e88dee7",
+     "node_bbox_m": [
+      [
+       0.08250000327825546,
+       0.017000000923871994,
+       -0.02500000037252903
+      ],
+      [
+       0.1014999970793724,
+       0.029999999329447746,
+       -0.007000000216066837
+      ]
+     ],
+     "node_bbox_dims_mm": [
+      19.0,
+      13.0,
+      18.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pro-atx-headers-illustrative",
+   "expect": "11 headers +Z illustrative + ATX24 vertical unchanged; labelled illustrative, never commercial replica",
+   "headers": [
+    {
+     "type": "eps-8pin",
+     "position_m": [
+      -0.095,
+      0.138,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "cpu-fan",
+     "position_m": [
+      -0.03,
+      0.14,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "sys-fan",
+     "position_m": [
+      0.105,
+      -0.06,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "sys-fan",
+     "position_m": [
+      -0.105,
+      -0.12,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "usb3-19pin",
+     "position_m": [
+      0.112,
+      0.02,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "usb2-9pin",
+     "position_m": [
+      0.04,
+      -0.142,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "hd-audio",
+     "position_m": [
+      -0.1,
+      -0.142,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "front-panel",
+     "position_m": [
+      0.095,
+      -0.142,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "argb-3pin",
+     "position_m": [
+      0.1,
+      0.138,
+      0.006
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "sata",
+     "position_m": [
+      0.112,
+      -0.03,
+      0.004
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    },
+    {
+     "type": "sata",
+     "position_m": [
+      0.112,
+      -0.052,
+      0.004
+     ],
+     "axis": "+Z",
+     "axis_source": "illustrative",
+     "ns038_note": "generic ATX illustrative header, not a commercial replica"
+    }
+   ]
+  },
+  {
+   "id": "node-geometry-only",
+   "expect": "no anchor invented",
+   "records": [
+    {
+     "asset_id": "aio_pump-72__grafito__lod1__v1.0",
+     "connector_id": "node:aio_fitting_01",
+     "kind": "declared-node",
+     "node_path": "root_aio/aio_fitting_01",
+     "local_position_m": [
+      0.026000000000000002,
+      -0.013000000000000001,
+      0.0
+     ],
+     "asset_position_m": [
+      0.026000000000000002,
+      -0.013000000000000001,
+      0.0
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "ausente",
+     "source_reference": "node hierarchy TRS",
+     "verification_status": "node-geometry-only",
+     "lod": "lod1",
+     "asset_sha256": "4f5061c11eca3266848bb526e89655e3fa945d111c13dadb1a2b236195f60994",
+     "node_bbox_m": [
+      [
+       0.017999999620020392,
+       -0.02199999961256981,
+       -0.008999999612569809
+      ],
+      [
+       0.045999999552965166,
+       -0.004000000387430192,
+       0.008999999612569809
+      ]
+     ],
+     "node_bbox_dims_mm": [
+      28.0,
+      18.0,
+      18.0
+     ]
+    },
+    {
+     "asset_id": "aio_pump-72__grafito__lod1__v1.0",
+     "connector_id": "node:aio_fitting_02",
+     "kind": "declared-node",
+     "node_path": "root_aio/aio_fitting_02",
+     "local_position_m": [
+      0.026000000000000002,
+      0.013000000000000001,
+      0.0
+     ],
+     "asset_position_m": [
+      0.026000000000000002,
+      0.013000000000000001,
+      0.0
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "ausente",
+     "source_reference": "node hierarchy TRS",
+     "verification_status": "node-geometry-only",
+     "lod": "lod1",
+     "asset_sha256": "4f5061c11eca3266848bb526e89655e3fa945d111c13dadb1a2b236195f60994",
+     "node_bbox_m": [
+      [
+       0.017999999620020392,
+       0.004000000387430192,
+       -0.008999999612569809
+      ],
+      [
+       0.045999999552965166,
+       0.02199999961256981,
+       0.008999999612569809
+      ]
+     ],
+     "node_bbox_dims_mm": [
+      28.0,
+      18.0,
+      18.0
+     ]
+    },
+    {
+     "asset_id": "aio_pump-72__grafito__v1.0",
+     "connector_id": "node:aio_fitting_01",
+     "kind": "declared-node",
+     "node_path": "root_aio/aio_fitting_01",
+     "local_position_m": [
+      0.026000000000000002,
+      -0.013000000000000001,
+      0.0
+     ],
+     "asset_position_m": [
+      0.026000000000000002,
+      -0.013000000000000001,
+      0.0
+     ],
+     "asset_axis": null,
+     "axis_declared": null,
+     "axis_source": "ausente",
+     "source_reference": "node hierarchy TRS",
+     "verification_status": "node-geometry-only",
+     "lod": "lod0",
+     "asset_sha256": "4e700d0e0f406d7839f742946fe4d93e8f02bb8af2cab47944f384e55ca87f96",
+     "node_bbox_m": [
+      [
+       0.017999999620020392,
+       -0.02199999961256981,
+       -0.008999999612569809
+      ],
+      [
+       0.045999999552965166,
+       -0.004000000387430192,
+       0.008999999612569809
+      ]
+     ],
+     "node_bbox_dims_mm": [
+      28.0,
+      18.0,
+      18.0
+     ]
+    }
+   ]
+  }
+ ],
+ "aio_cases": {
+  "source": "NS037-AIO-COMPATIBILIDAD.csv (96 illustrative-model combos, verify in ABS-036 matrix)",
+  "thresholds": {
+   "bend_min_mm": 30,
+   "terminal_straight_mm": 24,
+   "note": "do not lower without official source; GLB fitting gives 28mm measured straight support"
+  },
+  "verdict_counts": {
+   "reject-R15-RAM0": 6,
+   "candidate": 51,
+   "reject-R15-rear-fan": 9,
+   "reject-bend<30": 12,
+   "preferred-candidate": 18
+  },
+  "preferred": [
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "east(RAM)",
+    "route": "front-loop",
+    "bend_mm_model": "42",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "12",
+    "verdict": "preferred-candidate",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "south(GPU)",
+    "route": "over-RAM",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "8",
+    "verdict": "preferred-candidate",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "south(GPU)",
+    "route": "front-loop",
+    "bend_mm_model": "42",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "12",
+    "verdict": "preferred-candidate",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "north(top)",
+    "route": "over-RAM",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "8",
+    "verdict": "preferred-candidate",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "north(top)",
+    "route": "front-loop",
+    "bend_mm_model": "42",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "12",
+    "verdict": "preferred-candidate",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "west(rear)",
+    "route": "front-loop",
+    "bend_mm_model": "42",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "12",
+    "verdict": "preferred-candidate",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   }
+  ],
+  "rejected_R15": [
+   {
+    "radiator": "240-top",
+    "ports": "rear",
+    "pump_exit": "east(RAM)",
+    "route": "direct",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "3",
+    "verdict": "reject-R15-RAM0",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "rear",
+    "pump_exit": "east(RAM)",
+    "route": "rear-gap",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "2",
+    "verdict": "reject-R15-rear-fan",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "rear",
+    "pump_exit": "south(GPU)",
+    "route": "rear-gap",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "2",
+    "verdict": "reject-R15-rear-fan",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "rear",
+    "pump_exit": "north(top)",
+    "route": "rear-gap",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "2",
+    "verdict": "reject-R15-rear-fan",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "240-top",
+    "ports": "front",
+    "pump_exit": "east(RAM)",
+    "route": "direct",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "3",
+    "verdict": "reject-R15-RAM0",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   },
+   {
+    "radiator": "280-top",
+    "ports": "rear",
+    "pump_exit": "east(RAM)",
+    "route": "direct",
+    "bend_mm_model": "38",
+    "terminal_straight_mm_required": "24",
+    "clearance_mm_model": "3",
+    "verdict": "reject-R15-RAM0",
+    "evidence": "illustrative-model; verify in ABS-036 matrix"
+   }
+  ],
+  "restrictions": [
+   "radiator ports front + wide front loop preferred (R-15)",
+   "pump exit south/north only if mount/socket allows (Noctua official)",
+   "over-RAM only clearance>=tube OD+margin and bend>=30 else declared incompatible",
+   "rear gap rejected if gap<OD+clearance",
+   "no invented swivel articulation: rigid unless evidence"
+  ]
+ }
+}
