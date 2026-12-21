@@ -2274,24 +2274,27 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const [fx, fy, fz] = fan.centerMm, fr = fan.radiusMm * 1.08;
       const head = headers.sysFanBottom;
       const dropY = Math.max(lowY + 8 + i * 3, Math.min(fy - fr - 10, gromY(1, fy)));
+      const laneX = channelX + (options.roundFrontFanDrop ? 2 : 7);
+      const dropZ = Math.min(channelZ + 20, L.frontZMmm - 64) +
+        (options.roundFrontFanDrop ? (i === 0 ? 10 : -10) : 0);
+      const middleZ = options.roundFrontFanDrop ? dropZ : Math.min(channelZ + 90, L.frontZMmm - 80);
       add({
         id: 'fan-front-' + i, label: 'Ventilador frontal', radiusMm: 2,
         material: i % 2 ? 'accent' : 'cable', sagMm: 3,
         waypoints: [
           wp([fx + fr - 2, Math.max(fy - fr + 14, lowY + 10), fz - 16]),
-          wp([channelX + 7, Math.max(fy - fr - 4, lowY + 12), L.frontZMmm - 64], true),
+          wp([laneX, Math.max(fy - fr - 4, lowY + 12), L.frontZMmm - 64], true),
           // NS029 04:40 (Max): la bajada en un solo tramo recto
           // dibujaba bucles rectangulares rigidos flotando junto a
           // la bandeja. Descenso en dos tramos con clip intermedio
           // en el canal (mismo clip ya usado en fan-front-0).
-          wp([channelX + 7, Math.max(dropY, fy - fr - 70),
-            Math.min(channelZ + 90, L.frontZMmm - 80)], true),
-          wp([channelX + 7, dropY, Math.min(channelZ + 20, L.frontZMmm - 64)], true),
+          wp([laneX, Math.max(dropY, fy - fr - 70), middleZ], true),
+          wp([laneX, dropY, dropZ], true),
           ...(head[1] > gpuTopY - 20 ? [
             wp([channelX + 7, gpuTopY + 14 + i * 3, channelZ + 20], true),
             wp([bx - 4, gpuTopY + 6, boardFront + 24], true),
           ] : [
-            wp([channelX + 7, lowY + 2 + i * 3, channelZ + 20], true),
+            wp([laneX, lowY + 2 + i * 3, options.roundFrontFanDrop ? dropZ : channelZ + 20], true),
             wp([bx - 8, lowY + 2 + i * 3, boardFront - 20], true),
             wp([bx - 8, headerEndY(head[1], i * 4), head[2] + 28], true),
           ]),
@@ -2299,10 +2302,9 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
             : wp([bx - 8, headerEndY(head[1], i * 4), head[2]], true),
         ],
         supports: [
-          clip(channelX + 7, Math.max(dropY, fy - fr - 70),
-            Math.min(channelZ + 90, L.frontZMmm - 80)),
-          ...(i === 0 ? [clip(channelX + 7, dropY, channelZ + 20),
-            velcro(channelX + 7, lowY + 16, channelZ + 20)] : []),
+          clip(laneX, Math.max(dropY, fy - fr - 70), middleZ),
+          ...(i === 0 ? [clip(laneX, dropY, channelZ + 20),
+            velcro(laneX, lowY + 16, channelZ + 20)] : []),
         ],
         connectors: [
           { posMm: [fx + fr, Math.max(fy - fr + 12, lowY + 10), fz - 14], sizeMm: [10, 8, 10], dirMm: [1, -0.4, -0.4], latch: false },
@@ -2933,6 +2935,24 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
       ? { id, reason, detail: blocked.detail } : detail ? { id, reason, detail } : { id, reason });
     else routes.push(...bundle);
   }
+  const canReplace = (original, candidates, preserveExistingContacts = false) =>
+    original.length === candidates.length && candidates.every((route, i) =>
+    original[i].id === route.id && !cableConflict(route, solids) &&
+    candidates.slice(0, i).every((other, j) => !cablePathsTouch(route, other) ||
+      (preserveExistingContacts && cablePathsTouch(original[i], original[j]))) &&
+    routes.every(other => original.includes(other) || !cablePathsTouch(route, other) ||
+      (preserveExistingContacts && cablePathsTouch(original[i], other)))) &&
+    !validateCableRoutes(model, L, candidates, { renderedPorts }).length;
+  const frontFans = routes.filter(r => r.id.startsWith('fan-front-'));
+  if (frontFans.length > 1 &&
+      validateCableRoutes(model, L, frontFans, { renderedPorts }).some(issue => issue.kind === 'bend')) {
+    // Los pasos de descenso invertían Z en poco espacio. Alinear el
+    // descenso con su pie redondea el giro sin desplazar los terminales.
+    const alternatives = cableCandidates(model, L, mode, { renderedPorts, roundFrontFanDrop: true })
+      .filter(route => frontFans.some(fan => fan.id === route.id));
+    if (canReplace(frontFans, alternatives, true))
+      alternatives.forEach((route, i) => { routes[routes.indexOf(frontFans[i])] = route; });
+  }
   const hoses = routes.filter(r => r.id.startsWith('hose-'));
   if (hoses.length === 2 && L.aioMount === 'top') {
     const ports = hosePortsFor(model, L, renderedPorts?.cooler);
@@ -2941,10 +2961,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
       const alternatives = hoses.map((r, i) => ({ ...r, pointsMm: hoseCurvePoints(ports, i, {
         lateralEntry: true, ramHeightMm: model.parts.ram?.dims.heightMm ?? 0,
       }) }));
-      const clear = alternatives.every(r => !cableConflict(r, solids) &&
-        routes.every(other => hoses.includes(other) || !cablePathsTouch(r, other)));
-      if (clear && !cablePathsTouch(...alternatives) &&
-          !validateCableRoutes(model, L, alternatives, { renderedPorts }).length)
+      if (canReplace(hoses, alternatives))
         alternatives.forEach((route, i) => { routes[routes.indexOf(hoses[i])] = route; });
     }
   }

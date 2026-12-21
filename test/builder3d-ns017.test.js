@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cablePlan, layoutFor, partToParams, validateCableRoutes }
+import { cableCandidates, cablePathsTouch, cablePlan, layoutFor, partToParams, validateCableRoutes }
   from '../public/builder3d/adapter.js';
 import { CHASSIS_PROFILES, referenceBuildFor, GLB_REGISTRY }
   from '../public/builder3d/models.js';
@@ -94,6 +94,27 @@ test('cables GPU corta 228: arco ATX con radio válido en 6 chasis', () => {
     const plan = cablePlan(model, L);
     const issues = validateCableRoutes(model, L, plan.routes);
     assert.deepEqual(issues.filter(i => i.route.startsWith('atx24')), [], id);
+  }
+});
+
+test('Core con GPU316: los ventiladores frontales recuperan el radio sin añadir cruces', () => {
+  const model = modelFor('core', gpu(316));
+  const layout = layoutFor(model);
+  for (const mode of ['standard', 'premium']) {
+    const { routes, omitted } = cablePlan(model, layout, { mode });
+    const fans = routes.filter(r => r.id.startsWith('fan-front-'));
+    assert.equal(fans.length, 2, mode);
+    assert.ok(!omitted.some(r => r.id === 'fan-front'), mode);
+    assert.deepEqual(validateCableRoutes(model, layout, routes)
+      .filter(issue => issue.route.startsWith('fan-front-')), [], mode);
+    const before = new Map(cableCandidates(model, layout, mode).map(r => [r.id, r]));
+    for (const fan of fans) {
+      assert.deepEqual(fan.connectors, before.get(fan.id).connectors, mode);
+      for (const other of routes.filter(r => r !== fan))
+        if (cablePathsTouch(fan, other))
+          assert.ok(cablePathsTouch(before.get(fan.id), before.get(other.id)),
+            `${mode}: cruce nuevo entre ${fan.id} y ${other.id}`);
+    }
   }
 });
 
