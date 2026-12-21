@@ -4,7 +4,7 @@
 // o geometría genérica etiquetada. Sin modelos de fabricantes.
 // Ejes: x ancho (cristal en -x), y alto, z fondo (frontal +z, trasera -z).
 import * as THREE from './vendor-three.module.min.js';
-import { fanPlacements, cablePlan, cableGrommets, shroudPanels, shroudSlots, boardHeaders, gpuPowerPorts, hosePortsFor, rearIoSlotLayout, labTerminalSeats } from './adapter.js';
+import { fanPlacements, cablePlan, cableGrommets, shroudPanels, shroudSlots, boardHeaders, gpuPowerPorts, hosePortsFor, rearIoSlotLayout, labTerminalSeats, rearPsuSocket } from './adapter.js';
 
 const mm = value => value / 1000;
 
@@ -1225,7 +1225,7 @@ function makePsu(params, L, model, detail) {
     const socketPos = (row, i) => L.psuMount === 'front-top'
       ? [cx - 36 + i * 24, cy - height / 2 - 2, cz + (row === 0 ? 14 : -14)]
       : L.psuMount === 'rear-chamber'
-        ? [cx - 24 + i * 16, cy + (row === 0 ? 32 : -32), cz + len / 2 + 2]
+        ? rearPsuSocket(L, row, i).map((v, k) => v + (k === 2 ? 2 : 0))
         : [cx - width / 2 + 28 + i * 33, cy + height * (row === 0 ? .18 : -.14), cz + len / 2 + 2];
     const rows = L.psuMount === 'rear-chamber' ? [[0, 4], [1, 4]] : [[0, 3], [1, 4]];
     for (const [row, n] of rows) for (let i = 0; i < n; i++) {

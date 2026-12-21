@@ -1328,6 +1328,16 @@ export function cableGrommets(model, L) {
     .sort((a, b) => a - b);
   return ys.map(y => ({ xMm: L.trayXMm - 2, yMm: y, zMm: cableChannelZ(model, L) }));
 }
+
+// Rejilla ilustrativa de la fuente girada en la cámara trasera. La
+// carcasa modular mide 21 mm de ancho, por lo que un paso de 16 solapa.
+export function rearPsuSocket(L, row, column) {
+  const { centerMm: [x, y, z], sizeMm: [width, height, depth] } = L.psuBoxMm;
+  const pitch = Math.min(24, width / 4);
+  return [x + (column - 1.5) * pitch,
+    y + (row === 0 ? 1 : -1) * Math.max(0, Math.min(32, height / 2 - 11)),
+    z + depth / 2];
+}
 // Ranuras del cubrefuente por las que emergen los cables: junto a la
 // bandeja (canal de pasacables) y longitudinal bajo la gráfica.
 function gpuExit(model, L) {
@@ -1741,9 +1751,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     if (L.psuMount === 'front-top')
       return [clampFace(pcx - 36 + i * 24, pcx, psx), pcy - psy / 2,
         clampFace(pcz + (row === 0 ? 14 : -14), pcz, psz)];
-    if (L.psuMount === 'rear-chamber')
-      return [clampFace(pcx - 24 + i * 16, pcx, psx),
-        clampFace(pcy + (row === 0 ? 32 : -32), pcy, psy), pcz + psz / 2];
+    if (L.psuMount === 'rear-chamber') return rearPsuSocket(L, row, i);
     return [clampFace(pcx - psx / 2 + 28 + i * 33, pcx, psx),
       clampFace(pcy + psy * (row === 0 ? .18 : -.14), pcy, psy), pcz + psz / 2];
   };
@@ -1909,7 +1917,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     add({
       id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 0,
       waypoints: [
-        ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 3, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge)),
+        ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 1, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge)),
         ...(L.psuMount === 'front-top' ? [] : L.psuMount === 'rear-chamber' ? [
           // NS029 04:40 (Vista): sin subida vertical el EPS cruzaba
           // en diagonal flotante desde el pasacables de la camara
@@ -1937,7 +1945,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         clip(epsTopX, topRunY, epsZ + 44),
       ],
       connectors: [
-        L.psuMount === 'rear-chamber' ? psuConnector(1, 3) : psuConnector(0, 2),
+        L.psuMount === 'rear-chamber' ? psuConnector(1, 1) : psuConnector(0, 2),
         { posMm: [bx - 12, boardTop - 22, epsZ + 6], sizeMm: [16, 19, 23], dirMm: [0, 1, 0], latch: true },
       ],
     });
@@ -1982,7 +1990,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       // Subida con barriga suave hacia el cristal y comba en z:
       // sin ella el mazo lee como pilar
       // recto (Max) o piernas gemelas (dos 8-pin).
-      const riseY0 = L.psuMount === 'rear-chamber' ? grommets[0].yMm : shroud + 24;
+      const riseY0 = L.psuMount === 'rear-chamber'
+        ? grommets[0].yMm - (options.rearGpuLowerLane ? 28 : 0) : shroud + 24;
       const riseY1 = gpuTopY + (wide ? 25 : 26);
       // NS030: la barriga hacia el cristal se topa con la holgura
       // real al cristal; en premium/genérica (riseX=-94, cristal a
@@ -1993,8 +2002,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         Math.max(4, (riseY1 - riseY0) * .09),
         Math.max(2, riseX - glassInnerX - 9)); // ciclo153: segundo mazo comba la mitad
       const zBowCap = Math.max(10, L.frontZMmm - 64 - riseZ1(0));
-      const zBow = Math.min(18, zBowCap) // NS030: deriva z acotada, sin barriga de 46 * (wide ? .55 : i ? .8 : 1) *
-        Math.max(.35, Math.min(1, (riseY1 - riseY0) / 150)); // vano corto Core: comba proporcional, bend 35
+      const zBow = Math.min(options.rearGpuLowerLane ? 44 + i * 12 : 18, zBowCap);
       const risePoint = (dz, t) => {
         // fase de comba asimetrica por mazo: warp de fase contrario
         // en cada 8-pin para que no se comben como piernas gemelas.
@@ -2034,11 +2042,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       const strands = wide ? [[0, 4.2]] : [[-1.8, 1.7], [1.8, 1.7]];
       // Nano: PCIe por la columna central de la jaula SFX (ciclo110,
       // bend holgado); 12V por la derecha. Vista camara trasera i+2.
-      const psuCol = L.psuMount === 'rear-chamber' ? i + 2
+      const psuCol = L.psuMount === 'rear-chamber' ? (i + 2) % 4
         : L.psuMount === 'front-top' ? (wide ? 2 : 1) : i;
       strands.forEach(([dz, r], s) => {
         const emerge = L.psuMount === 'rear-chamber'
-          ? [channelX, grommets[0].yMm, channelZ]
+          ? [channelX, riseY0, channelZ]
           : L.psuMount === 'front-top' ? [-84, gpuTopY + 28, connZ + 83]
           : risePoint(dz, 0);
         // fijaciones escalonadas entre los dos 8-pin: el segundo
@@ -2109,17 +2117,19 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     // descansando sobre el cubrefuente hasta los conectores en L del disco.
     const driveLen = P.ssd.dims.lengthMm ?? 100, driveT = P.ssd.dims.thicknessMm ?? 7;
     const cz = L.frontZMmm - 96, cy = shroud + 16 + driveT / 2, rear = cz - driveLen / 2;
+    const sataCol = L.psuMount === 'rear-chamber' ? 0 : 3;
+    const sataRow = L.psuMount === 'rear-chamber' && P.gpu?.powerConnectors?.length >= 3 ? 0 : 1;
     add({
       id: 'sata-power', label: 'Alimentación SATA', radiusMm: 3.4, material: 'cable', sagMm: 3,
       waypoints: [
-        ...fromPsu(1, 3, -6, [-14, shroud, rear - 64]),
+        ...fromPsu(sataRow, sataCol, -6, [-14, shroud, rear - 64]),
         wp([-8, shroud + 15, rear - 34], true),
         wp([10, cy, rear - 16], true),
         wp([14, cy, rear - 9]),
       ],
       supports: [velcro(-12, shroud + 12, rear - 52)],
       connectors: [
-        psuConnector(1, 3),
+        psuConnector(sataRow, sataCol),
         { posMm: [14, cy, rear - 5], sizeMm: [30, 9, 11], dirMm: [0, 0, -1], latch: false },
       ],
     });
@@ -2934,6 +2944,32 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
     if (reason) omitted.push(blocked
       ? { id, reason, detail: blocked.detail } : detail ? { id, reason, detail } : { id, reason });
     else routes.push(...bundle);
+  }
+  // En doble cámara se pueden usar carriles distintos dentro del mismo
+  // pasacables. El mazo inferior solo sustituye al original completo si
+  // todos sus conductores tienen espacio, incluidas las otras rutas.
+  const gpuGroups = [...groups.keys()].filter(id => id.startsWith('gpu-power-'));
+  const obstructedGpu = omitted.filter(o => gpuGroups.includes(o.id));
+  if (L.psuMount === 'rear-chamber' && L.psuBoxMm.sizeMm[0] >= 84 &&
+      model.parts.psu?.modular && model.parts.psu.modular !== 'no modular' &&
+      gpuGroups.length === 2 && obstructedGpu.length &&
+      obstructedGpu.every(o => o.reason === 'gpu-body')) {
+    const alternatives = cableCandidates(model, L, mode, { renderedPorts, rearGpuLowerLane: true });
+    const bundles = gpuGroups.map(id => alternatives.filter(r => r.id.startsWith(id + '-')));
+    const gpuRoutes = bundles.flat();
+    const otherRoutes = routes.filter(r => !r.id.startsWith('gpu-power-'));
+    const clear = bundles.every((bundle, i) => bundle.length === groups.get(gpuGroups[i]).length &&
+      bundle.every(route => !cableConflict(route, solids, bundle.flatMap(r => r.connectors)) &&
+        otherRoutes.every(other => !cablePathsTouch(route, other)) &&
+        (i === 0 || bundles[0].every(other => !cablePathsTouch(route, other)))));
+    if (clear && !validateCableRoutes(model, L, gpuRoutes, { renderedPorts }).length) {
+      const byId = new Map([...otherRoutes, ...gpuRoutes].map(r => [r.id, r]));
+      routes.length = 0;
+      for (const bundle of groups.values())
+        for (const route of bundle)
+          if (byId.has(route.id)) routes.push(byId.get(route.id));
+      for (const omission of obstructedGpu) omitted.splice(omitted.indexOf(omission), 1);
+    }
   }
   const canReplace = (original, candidates, preserveExistingContacts = false) =>
     original.length === candidates.length && candidates.every((route, i) =>
