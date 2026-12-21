@@ -1,0 +1,121 @@
+[
+ {
+  "asset": "gpu_2fan-249__grafito__v1.0",
+  "experimental": "gpu_2fan-249__grafito__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "51cf84b471092afb153b92da32cc139938e956e71884a701b69b43cab856cd88",
+  "sha256_experimental": "bb89c2f6074dda27cd95d99a9be0d3ebfb44ace3f73b1b7afb484b719f964bf4"
+ },
+ {
+  "asset": "gpu_2fan-249__grafito__v1.1",
+  "experimental": "gpu_2fan-249__grafito__v1.1__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "067afb2b50d0ebb678b2bbd94703f755a04586cabc6a1411962ba5ea61849e13",
+  "sha256_experimental": "a6b99bd1baeb3b8381d57b9450a7633eac64942c6105c4a5c6494b4a1effefb2"
+ },
+ {
+  "asset": "gpu_2fan-249__grafito__lod1__v1.0",
+  "experimental": "gpu_2fan-249__grafito__lod1__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "a1b7952c4d5924a8472284ff17cfa8130875eedc093c56ae834b49c7e7333d96",
+  "sha256_experimental": "50b5f998f783d46f70668b3e79c74369d9fdb13e67a2d7b4e42f5a6363098d22"
+ },
+ {
+  "asset": "gpu_3fan-316__grafito__v1.0",
+  "experimental": "gpu_3fan-316__grafito__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "3c53359d068845889ef30ac5cc04953cd514cfcaebe9a38151e620cf9e6ccc2d",
+  "sha256_experimental": "af0fbfa8f9c5ee9922aaaade56ca331c17c0500f9d4e525d46307807565449d8"
+ },
+ {
+  "asset": "gpu_3fan-316__grafito__lod1__v1.0",
+  "experimental": "gpu_3fan-316__grafito__lod1__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "6f5e81f0b1314a17e4db8b96c755ccdcbd3bd4204787d2ebe0c6fe2d0ee3b16e",
+  "sha256_experimental": "e096bf6f077d10aefeb4e0a75dc7eef962d9c8b2dc6b39783968d5ca3715044c"
+ },
+ {
+  "asset": "gpu_3fan-330__blanco__v1.0",
+  "experimental": "gpu_3fan-330__blanco__v1.0__ns038exp.glb",
+  "records_changed": 2,
+  "sha256_original": "c6af7ef3e3b51c33ccc8fac3259de806473a9036d2dc35dbb9b557de65b34692",
+  "sha256_experimental": "6fa85ff5b1773c0c9bd44144921e2f04e4da9f45d07f2c1278e1543287c4959a"
+ },
+ {
+  "asset": "gpu_3fan-330__blanco__lod1__v1.0",
+  "experimental": "gpu_3fan-330__blanco__lod1__v1.0__ns038exp.glb",
+  "records_changed": 2,
+  "sha256_original": "57d68c8a47b2c09aa927646b7a44d9833eda2b7ffb5ab8bf8427da9871dd3e8f",
+  "sha256_experimental": "686d99c1af5328d2f7af7f39642b01754f619c0e91ff91027b5c9f357decd052"
+ },
+ {
+  "asset": "pf_triple304__v1.0",
+  "experimental": "pf_triple304__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "d0ab409eef22553456c117af594ba388a0838eb6f1444ba18de04ff6125147d8",
+  "sha256_experimental": "33878ff20dcd0e5ff3c09ba524d11523d5ae65089bbf13e0fdede549c28276b5"
+ },
+ {
+  "asset": "pf_triple304__lod1__v1.0",
+  "experimental": "pf_triple304__lod1__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "8d755947798847b2efbaae9b577148e6846f6b2e3afa2c5a026d4d37b4acc679",
+  "sha256_experimental": "5269ec8d1fcb8bdca14ccb429a2dac89fbacc58d2bf92eda529c4d5638e95bf3"
+ },
+ {
+  "asset": "pro_dual249__v1.0",
+  "experimental": "pro_dual249__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "4b25bb9a16b1293d64761ec0e422171a0ec9f0ef1862b22ac949df513bfc887d",
+  "sha256_experimental": "21a978e16f1a09f1c9389843bc4756725e65e112b0fcade00cc508fc6f5f7002"
+ },
+ {
+  "asset": "pro_dual249__lod1__v1.0",
+  "experimental": "pro_dual249__lod1__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "0cf278b372ddbbd9f36ab0af3479514c4be533c67e5c030440bb63caa6d97896",
+  "sha256_experimental": "27dbf464efff63c1cb8484a0a16194f0be19c28f171e8559cdd92111f06247b6"
+ },
+ {
+  "asset": "pro_ice330__v1.0",
+  "experimental": "pro_ice330__v1.0__ns038exp.glb",
+  "records_changed": 2,
+  "sha256_original": "52ec905f42810c3e8c2e0b5495bb95814ce6bd8df9ef0889d8f0670a000fa126",
+  "sha256_experimental": "471c92bcca32032c6a1aa950ad3e4f47c1c2d737cd79ca325e9f4b35b96ffee7"
+ },
+ {
+  "asset": "pro_ice330__lod1__v1.0",
+  "experimental": "pro_ice330__lod1__v1.0__ns038exp.glb",
+  "records_changed": 2,
+  "sha256_original": "fb60fd6ddd3b99a78d6fa298a67ae75278cecfd5198d8f1e883b3276c94d4760",
+  "sha256_experimental": "74f071280d3627cfe5fe8a288d9c37e1a156afc719e89687d654d4b7ef83e631"
+ },
+ {
+  "asset": "pro_triple316__v1.0",
+  "experimental": "pro_triple316__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "9dc68aaaf6fcf5708802a8ea9c263be6dd84c3864aef0a06b70c9cb39e557130",
+  "sha256_experimental": "cab155672588ae70e57d062e5f9730f4550118b6a604689c314cb741fecca838"
+ },
+ {
+  "asset": "pro_triple316__lod1__v1.0",
+  "experimental": "pro_triple316__lod1__v1.0__ns038exp.glb",
+  "records_changed": 1,
+  "sha256_original": "9166227fb19cfeaa326f7b78b8ea8d0c02387c70111385e2e0f3e855f2bae4b7",
+  "sha256_experimental": "1c0bb92ea9d86a9fa34645e18cf09fb6af123e497311694d94b0d57a5712919d"
+ },
+ {
+  "asset": "pro_atx__v1.0",
+  "experimental": "pro_atx__v1.0__ns038exp.glb",
+  "records_changed": 11,
+  "sha256_original": "f7497a10e900a0049948d17a0a73367fb1bb7debae6928f98b67a0c1e9e4168f",
+  "sha256_experimental": "4f817fd35cf094e300d6c70779c021b51a980e5da6ead2df2028045c5a67085f"
+ },
+ {
+  "asset": "pro_atx__lod1__v1.0",
+  "experimental": "pro_atx__lod1__v1.0__ns038exp.glb",
+  "records_changed": 11,
+  "sha256_original": "ce789bef25e0f40cda8d358732fb0e7c0c339819c19ec283681c0487c32e7022",
+  "sha256_experimental": "4ed9521a012dbb75d491124548c2fde8fd3e04a86729503c80531a08d6bcc2bb"
+ }
+]
