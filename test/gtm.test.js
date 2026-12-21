@@ -305,7 +305,7 @@ test('los enlaces de Amazon llevan el marcado de evento en la app y en las ficha
   assert.ok(page.includes('data-analytics-event="amazon_click"'), 'ficha: amazon_click');
   assert.ok(page.includes('data-part-id="' + withAmazon.id + '"'), 'ficha: identificador de la pieza');
   // Ficha oficial: mismo marcado delegado, en la app (4 puntos) y en la ficha.
-  const appShell = await read('public/app.js');
+  const appShell = (await read('public/app.js')) + (await read('public/saved-builds-view.js'));
   assert.ok((appShell.match(/officialLink\(/g) || []).length >= 5, 'app: official_click en catálogo, resumen, comparador y guardados');
   assert.ok(page.includes('data-analytics-event="official_click"'), 'ficha: official_click');
   assert.ok(page.includes('data-analytics-event="part_to_builder"'), 'ficha: clic hacia el configurador');
