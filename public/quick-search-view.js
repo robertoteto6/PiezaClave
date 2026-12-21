@@ -1,6 +1,6 @@
-import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.46';
-import {filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.46';
-import {$, mkBtn, node} from './dom-utils.js?v=3.46';
+import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.47';
+import {filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.47';
+import {$, mkBtn, node} from './dom-utils.js?v=3.47';
 
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
 // directa. El estado del montaje entra por callbacks para no duplicarlo.

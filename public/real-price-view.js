@@ -1,8 +1,8 @@
-import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.46';
-import {emptySlot, realById, realSlotsFor} from './real-catalog-core.js?v=3.46';
-import {nextPriceChange, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.46';
-import {$, extLink, node, setText} from './dom-utils.js?v=3.46';
-import {trackEvent} from './analytics.js?v=3.46';
+import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.47';
+import {emptySlot, realById, realSlotsFor} from './real-catalog-core.js?v=3.47';
+import {nextPriceChange, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.47';
+import {$, extLink, node, setText} from './dom-utils.js?v=3.47';
+import {trackEvent} from './analytics.js?v=3.47';
 
 // Panel de precios: estados por pieza, diálogo de ofertas y refresco cuando
 // caduca una observación. El catálogo pesado queda fuera de este módulo.

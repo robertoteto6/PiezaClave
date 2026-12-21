@@ -62,24 +62,44 @@ export function sanitizeUtms(search = '') {
   return sanitizeAnalyticsParams(raw);
 }
 
-export function initSessionUtms() {
-  if (typeof window === 'undefined') return {};
-  let utms = sanitizeUtms(window.location?.search ?? '');
+let pendingUtms = {};
+let utmsFlushed = false;
+let analyticsConsentGranted = false;
+
+export function syncSessionUtms(consented) {
+  analyticsConsentGranted = consented === true;
+  if (!analyticsConsentGranted) {
+    pendingUtms = {};
+    utmsFlushed = false;
+    try { window.sessionStorage?.removeItem(utmStorageKey); } catch { /* ignorar */ }
+    return {};
+  }
+  if (typeof window === 'undefined' || utmsFlushed) return {};
+  let utms = {};
   try {
-    if (Object.keys(utms).length) {
+    if (Object.keys(pendingUtms).length) {
+      utms = pendingUtms;
       window.sessionStorage.setItem(utmStorageKey, JSON.stringify(utms));
     } else {
       const raw = window.sessionStorage.getItem(utmStorageKey);
       utms = raw ? sanitizeAnalyticsParams(JSON.parse(raw)) : {};
     }
-  } catch { /* sin sessionStorage solo se usan los UTM de la URL actual */ }
+  } catch { utms = pendingUtms; }
   if (Object.keys(utms).length) {
+    utmsFlushed = true;
     try {
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push(utms);
+      window.dataLayer.push({...utms});
     } catch { /* sin dataLayer no se rompe la página */ }
   }
   return utms;
+}
+
+export function initSessionUtms({consented = analyticsConsentGranted} = {}) {
+  if (typeof window === 'undefined') return {};
+  const incoming = sanitizeUtms(window.location?.search ?? '');
+  if (Object.keys(incoming).length) pendingUtms = incoming;
+  return consented ? syncSessionUtms(true) : {};
 }
 
 export function trackEvent(name, params = {}) {
@@ -160,7 +180,8 @@ export function consentChoiceFromCmpValues(values) {
 }
 
 let googleCmpActive = false;
-let eeaRegion = false;
+// null = región sin confirmar (no concede publicidad), true = EEE/UK/CH, false = fuera de EEE.
+let eeaRegion = null;
 let googleCmpChoiceTracked = false;
 
 function readStoredConsent() {
@@ -177,12 +198,10 @@ export function applyConsentPreferences(prefs) {
   // cadena TCF que exige AdSense en el EEE.
   if (googleCmpActive) return false;
   const normalized = normalizeConsentPrefs(prefs) ?? {analytics: false, ads: false};
-  const allowAds = !eeaRegion;
+  const allowAds = eeaRegion === false;
   const effectiveAds = allowAds && normalized.ads;
-  try { localStorage.setItem(consentStorageKey, JSON.stringify(normalized)); } catch { /* solo esta sesión */ }
-  if (!normalized.analytics) {
-    try { window.sessionStorage?.removeItem(utmStorageKey); } catch { /* ignorar */ }
-  }
+  try { localStorage.setItem(consentStorageKey, JSON.stringify({analytics: normalized.analytics, ads: effectiveAds})); } catch { /* solo esta sesión */ }
+  syncSessionUtms(normalized.analytics);
   try {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('consent', 'update', consentUpdateForPreferences(normalized, {allowAds}));
@@ -236,15 +255,38 @@ export function initConsentBanner() {
       banner.querySelector('[data-consent-choice="granted"]')?.focus();
     });
   });
+  const acceptButton = banner.querySelector('[data-consent-choice="granted"]');
+  const introText = banner.querySelector('p');
   const configureButton = banner.querySelector('[data-consent-configure]');
   const configPanel = document.getElementById('consent-config');
   const analyticsBox = banner.querySelector('[data-consent-analytics]');
   const adsBox = banner.querySelector('[data-consent-ads]');
+  const adsText = adsBox?.closest('label')?.querySelector('span');
+  const defaultAccept = acceptButton?.textContent ?? '';
+  const defaultIntro = introText?.textContent ?? '';
+  const defaultAdsText = adsText?.textContent ?? '';
+  function syncBannerMode() {
+    const allowAds = eeaRegion === false;
+    if (acceptButton) acceptButton.textContent = allowAds ? defaultAccept : 'Aceptar medición';
+    if (introText) {
+      introText.textContent = allowAds ? defaultIntro
+        : 'Cookies de medición. En tu región la publicidad personalizada solo se activa mediante la CMP certificada de Google; aquí solo aceptas o rechazas la medición de uso. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».';
+    }
+    if (adsBox) {
+      adsBox.disabled = !allowAds;
+      if (!allowAds) adsBox.checked = false;
+    }
+    if (adsText) {
+      adsText.textContent = allowAds ? defaultAdsText
+        : 'Publicidad personalizada. Desactivada sin la CMP certificada de Google en EEE/UK/CH.';
+    }
+  }
   function prefillConsentConfig() {
+    syncBannerMode();
     const stored = readStoredConsent();
     if (stored && analyticsBox && adsBox) {
       analyticsBox.checked = stored.analytics;
-      adsBox.checked = stored.ads;
+      adsBox.checked = eeaRegion === false ? stored.ads : false;
     }
   }
   configureButton?.addEventListener('click', () => {
@@ -264,17 +306,18 @@ export function initConsentBanner() {
   // Sin doble banner: el aviso propio espera a saber si la CMP de Google
   // aplica a esta visita. Si aplica, no se muestra nunca; si no aplica o la
   // CMP no responde en 1,5 s (mensaje sin publicar, bloqueador, fuera del
-  // EEE), se muestra como hasta ahora y se reaplica la elección guardada,
-  // porque los defaults regionales del <head> parten denegados en el EEE.
+  // EEE), se muestra solo para medición mientras eeaRegion !== false.
   let cmpDetermined = false;
   let ownBannerShown = false;
   const showOwnBannerIfNeeded = () => {
     if (googleCmpActive || ownBannerShown) return;
+    syncBannerMode();
     const stored = readStoredConsent();
     if (stored) {
       try {
-        window.gtag?.('consent', 'update', consentUpdateForPreferences(stored, {allowAds: !eeaRegion}));
+        window.gtag?.('consent', 'update', consentUpdateForPreferences(stored, {allowAds: eeaRegion === false}));
       } catch { /* los defaults ya protegen */ }
+      syncSessionUtms(stored.analytics === true);
       return;
     }
     ownBannerShown = true;
@@ -294,26 +337,33 @@ export function initConsentBanner() {
         window.__tcfapi('addEventListener', 0, (tcData, success) => {
           if (googleCmpApplies(tcData, success)) {
             eeaRegion = true;
+            syncBannerMode();
             if (!googleCmpReadyForUi(tcData, success)) return;
             googleCmpActive = true;
             cmpDetermined = true;
             clearTimeout(fallbackTimer);
             banner.hidden = true;
+            let cmpChoice = null;
+            try {
+              cmpChoice = consentChoiceFromCmpValues(window.googlefc.getGoogleConsentModeValues?.());
+            } catch { /* la medición no debe romper el consentimiento */ }
+            if (cmpChoice && (tcData.eventStatus === 'useractioncomplete' || (typeof tcData.tcString === 'string' && tcData.tcString.length > 0))) {
+              syncSessionUtms(cmpChoice.consent_analytics);
+            }
             // Elección hecha en la CMP: mismo evento que el banner propio
             // para no romper el consent_rate. Solo en la acción del usuario,
             // no al cargar con una elección anterior.
-            if (tcData.eventStatus === 'useractioncomplete' && !googleCmpChoiceTracked) {
+            if (cmpChoice && tcData.eventStatus === 'useractioncomplete' && !googleCmpChoiceTracked) {
               googleCmpChoiceTracked = true;
               try {
-                trackEvent('consent_choice', {
-                  ...consentChoiceFromCmpValues(window.googlefc.getGoogleConsentModeValues?.()),
-                  source: 'google_cmp',
-                });
+                trackEvent('consent_choice', {...cmpChoice, source: 'google_cmp'});
               } catch { /* la medición no debe romper el consentimiento */ }
             }
           } else if (success) {
+            eeaRegion = false;
             cmpDetermined = true;
             clearTimeout(fallbackTimer);
+            syncBannerMode();
             showOwnBannerIfNeeded();
           }
         });
