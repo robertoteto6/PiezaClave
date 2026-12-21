@@ -68,7 +68,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-18';
+export const guidesUpdatedOn = '2026-12-21';
 
 // Fecha de la política de privacidad: se muestra en la página y alimenta
 // el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
@@ -604,7 +604,7 @@ function partPhotos(part, prices, now) {
     const offer = offers.find((item) => item.merchantId === feed.merchantId && item.url === feed.url)
       ?? offers.find((item) => item.merchantId === feed.merchantId);
     photos.push({
-      kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, source: feed.merchant,
+      kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, medium: feed.medium, source: feed.merchant,
       merchant: feed.merchant, merchantId: feed.merchantId,
       priceTotalCents: offer?.total ?? null, url: feed.url,
     });
@@ -612,7 +612,11 @@ function partPhotos(part, prices, now) {
   return photos;
 }
 
-function partMediaHtml(part, displayName, photos) {
+// static.css y style.css resaltan la miniatura activa hasta la foto 12:
+// 8 de Icecat como máximo más una por tienda podrían pasar de ahí.
+export const maxStaticPhotos = 12;
+function partMediaHtml(part, displayName, allPhotos) {
+  const photos = allPhotos.slice(0, maxStaticPhotos);
   if (!photos.length) return '';
   // Hueco real de la foto (.part-hero + .part-media en static.css): columna
   // de 380px menos 28px de padding en escritorio (352px); hasta 780px la
@@ -620,10 +624,10 @@ function partMediaHtml(part, displayName, photos) {
   // menos los paddings de .shell, .part-hero y .part-media. Declarar 520px
   // forzaba la descarga completa de Icecat en vez de la medium de 500px.
   // La miniatura Icecat (gallery_lows, 200px) entra como candidato 200w.
-  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.closest('figure')?.remove()}else{this.dataset.fb=1;this.removeAttribute('srcset');this.src='${esc(photo.src)}'}">`;
   const storeAttrs = (photo) => `data-analytics-event="store_click" data-store="${esc(photo.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${photo.priceTotalCents !== null && photo.priceTotalCents !== undefined ? ` data-price-total-cents="${photo.priceTotalCents}"` : ''}`;
   const figure = (photo, eager) => photo.kind === 'feed'
-    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · <a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)}>Ver oferta (enlace de afiliado)</a></figcaption></figure>`
+    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · Enlace de afiliado</figcaption></figure>`
     : `<figure class="part-figure">${img(photo, eager)}<figcaption>Foto: Icecat</figcaption></figure>`;
   if (photos.length === 1) return `\n        <div class="part-media">${figure(photos[0], true)}</div>`;
   const name = 'fotos-' + part.id;
@@ -2747,6 +2751,23 @@ export const gpuComparisons = [
       ['¿Cuál rinde más, la RTX 5070 o la RX 9070 XT?', 'En los perfiles comunes documentados, la RX 9070 XT rinde más en rasterizado en las resoluciones resumidas. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
       ['¿Importan los 16 GB de VRAM de la RX 9070 XT?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
       ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo indica la fuente recomendada y el conector: la RTX 5070 usa 12V-2x6 y la RX 9070 XT, conectores PCIe clásicos. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
+    ],
+  },
+  {
+    slug: 'rtx-5070-vs-rx-9070',
+    a: {bench: 'RTX 5070', label: 'RTX 5070', partId: 'asus-5070-dual-oc'},
+    b: {bench: 'RX 9070', label: 'RX 9070', partId: 'sapphire-pulse-rx9070'},
+    title: 'RTX 5070 vs RX 9070: benchmarks | PiezaClave',
+    summary: 'RTX 5070 (12 GB, DLSS) frente a RX 9070 (16 GB, FSR) con benchmarks documentados',
+    meta: 'RTX 5070 vs RX 9070 con benchmarks de gaming documentados por resolución, VRAM, consumo y qué mirar al elegir en PiezaClave.',
+    intro: [
+      'La RTX 5070 y la RX 9070 son rivales directos para jugar a 1440p y dar el salto a 4K con reescalado. Difieren en memoria (12 GB GDDR7 frente a 16 GB GDDR6), en reescalado (DLSS frente a FSR) y en consumo, así que la elección no es solo cuestión de FPS.',
+      'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
+    ],
+    faqs: [
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Importan los 16 GB de VRAM de la RX 9070?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
+      ['¿Qué fuente necesita cada una?', 'Según sus fichas verificadas, la ASUS Dual RTX 5070 OC usa un conector de 16 pines (12V-2x6) y ASUS recomienda una fuente de 750 W; la Sapphire PULSE RX 9070 usa dos conectores PCIe de 8 pines y Sapphire recomienda 650 W. Otros modelos pueden pedir otra fuente: el configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
   },
   {

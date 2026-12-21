@@ -19,7 +19,7 @@ test('la portada lleva metadatos de búsqueda y datos estructurados válidos', a
   assert.ok(markup.includes('<meta name="robots" content="max-image-preview:large">'), 'permite vista previa grande de imágenes');
   assert.doesNotMatch(markup, /name="google-site-verification"/i, 'la verificación de Search Console va por DNS TXT, no en el HTML');
   assert.ok(markup.includes('<meta property="og:title"'), 'Open Graph');
-  assert.ok(markup.includes('<meta name="twitter:card" content="summary">'), 'Twitter Card');
+  assert.ok(markup.includes('<meta name="twitter:card" content="summary_large_image">'), 'Twitter Card');
   const title = markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? '';
   assert.ok(title.length <= 65, 'título sin truncar en resultados: ' + title.length);
   assert.ok(title.startsWith('Configurador de PC gaming'), 'la búsqueda principal abre el título');

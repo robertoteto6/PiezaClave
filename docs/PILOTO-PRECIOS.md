@@ -1,5 +1,7 @@
 # Piloto de precios reales en España
 
+> **Estado a diciembre de 2026:** este documento recoge el diseño del piloto con Awin y las reglas de comparación, que siguen vigentes. Los precios que se publican hoy no salen de Awin (no hay comercios aprobados), sino de [TradeDoubler](TRADEDOUBLER-PILOTO.md) (PCBox, Beep y MediaMarkt) y de [Propelbon](PROPELBON.md) (Neobyte). El estado de cada fuente está en [PERMISOS.md](PERMISOS.md).
+
 ## Objetivo del primer piloto
 
 Comprobar que un usuario puede identificar la misma variante en dos comercios y comparar su coste entregado, sin confundir precio de catálogo, stock y coste de envío. Empezar con 6 referencias de GPU, memoria y SSD del catálogo real antes de cubrir los montajes completos o los premontados.
@@ -42,11 +44,11 @@ npm run prices:pilot:report -- local-data/lote.json local-data/fuentes.json 2026
 
 Usa la fecha UTC de la comprobación real. El comando no se conecta a ningún servicio y el informe solo incluye cobertura y motivos de descarte, no precios, URLs ni filas originales. El lote es una lista de observaciones normalizadas; `scripts/price-fixtures.mjs` muestra el formato con dominios de prueba. Los campos `priceCents` y `shippingCents` son enteros o `null`, `vatIncluded` puede ser `true`, `false` o `null`, y la disponibilidad usa `in-stock`, `out-of-stock` o `unknown`. La política es un objeto separado por ID de fuente, administrado por el operador. No habilites una fuente, expongas credenciales ni guardes payloads de comercios en la aplicación.
 
-Estado: núcleo de comparación probado con datos sintéticos; no hay conexión comercial activada ni precios reales en producción. Cloudflare no sirve estos archivos. La siguiente integración requiere confirmar el formato real, licencias y alcance con las fuentes.
+Estado: núcleo de comparación del piloto Awin probado con datos sintéticos; ningún comercio de Awin está conectado. Los precios en producción llegan por TradeDoubler y Propelbon. Cloudflare no sirve estos archivos. La siguiente integración requiere confirmar el formato real, licencias y alcance con las fuentes.
 
 ## Comparador en la web
 
-Desde v1.2 se puede abrir «Comparar precios» en el catálogo o en el montaje. No hay observaciones publicadas. El visor no consulta tiendas ni almacena credenciales. Para publicar un primer lote se necesita un origen autorizado y un exportador que compruebe la referencia y revisión, autorización, tienda y vendedor, IVA, stock, destino, fecha y caducidad. La vista solo admite España peninsular, y nunca ordena portes desconocidos como gratis. Idealo iPN investiga el acceso para editores; publicar datos necesitará confirmar que España y el uso de comparador están incluidos.
+Desde v1.2 se puede abrir «Comparar precios» en el catálogo o en el montaje. Las observaciones publicadas proceden de los feeds autorizados que regenera `public/price-data.js`. El visor no consulta tiendas ni almacena credenciales. Cada lote publicado necesita un origen autorizado y un exportador que comprueba la referencia y revisión, autorización, tienda y vendedor, IVA, stock, destino, fecha y caducidad. La vista solo admite España peninsular, y nunca ordena portes desconocidos como gratis. Idealo iPN investiga el acceso para editores; publicar datos necesitará confirmar que España y el uso de comparador están incluidos.
 
 ### Vista previa de salida (v1.3)
 

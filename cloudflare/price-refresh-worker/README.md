@@ -2,12 +2,19 @@
 
 Diseño: este Worker (plan gratuito) solo hace de despertador. Cada 12
 horas llama al deploy hook de Cloudflare Pages; el build de Pages
-(`node scripts/pages-build.mjs`) descarga los feeds de PCBox y Beep
-con el sync existente, regenera `public/price-data.js` y genera las
-páginas estáticas con precios frescos. Son 60 builds/mes de los 500
-del plan gratuito de Pages. Si el sync falla o detecta una caída
-anómala de ofertas, el build conserva los precios commiteados y no se
-rompe.
+(`node scripts/pages-build.mjs`) descarga los feeds de TradeDoubler
+(PCBox, Beep y MediaMarkt) y, si están activados, los de Propelbon
+(Neobyte; ver [PROPELBON.md](../../docs/PROPELBON.md)), regenera
+`public/price-data.js` y genera las páginas estáticas con precios
+frescos. Son 60 builds/mes de los 500 del plan gratuito de Pages.
+
+Si el sync falla o detecta una caída anómala de ofertas, se reintenta
+hasta 3 veces; si sigue sin publicar, el build se detiene con
+`[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior.
+Un build fallido es, por tanto, una alerta de precios, no un fallo de
+código (ver [DEPLOY.md](../../docs/DEPLOY.md#precios)). Sin las
+variables de TradeDoubler, el build conserva el `price-data.js`
+versionado.
 
 ## Configuración (una sola vez, en Cloudflare)
 
@@ -73,7 +80,4 @@ y el secreto `PAGES_DEPLOY_HOOK_URL` en Settings → Variables.
 - Pages Free: 500 builds/mes; 60 son del refresco.
 - Con vigencia de 36 h por oferta y refresco cada 12 h, hay dos ciclos
   de margen antes de que un lote caduque.
-- El LaunchAgent del Mac (`scripts/install-price-scheduler.mjs`) puede
-  desinstalarse cuando este refresco lleve un ciclo verificado; si
-  ambos corren a la vez, el del Mac hace commit a main y este solo
-  regenera en el build, sin conflicto de datos.
+- Esta es la única vía automática mantenida. Si el LaunchAgent anterior sigue instalado, consulta [cómo retirarlo](../../docs/DEPLOY.md#precios).

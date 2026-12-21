@@ -24,3 +24,9 @@ public/guias/
 public/comparativas/
 public/privacidad/
 public/og-piezaclave.png
+
+# Generados por scripts/generate-static.mjs y scripts/favicon.mjs en el build
+public/_redirects
+public/favicon.png
+public/favicon.ico
+public/apple-touch-icon.png

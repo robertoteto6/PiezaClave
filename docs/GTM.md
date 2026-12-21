@@ -81,7 +81,7 @@ Para servir anuncios personalizados en EEE, Reino Unido y Suiza, Google exige de
 
 Activación, en este orden y en la misma ventana (fusionar el código mucho antes de publicar el mensaje degrada la medición GA4 en el EEE: los defaults regionales parten denegados y la elección propia guardada solo se reaplica tras la espera de detección):
 
-1. Publica antes una **política de privacidad** accesible (hoy no existe página; el mensaje exige su URL al crearse).
+1. Comprueba que la **política de privacidad** está publicada en `https://piezaclavepc.es/privacidad/` (la genera `scripts/generate-static.mjs` desde el 17-12-2026, enlazada en el pie): el mensaje exige su URL al crearse.
 2. En AdSense → **Privacidad y mensajería** → Normativa europea: crea el mensaje para `piezaclavepc.es`, idioma por defecto español, botón **«No dar mi consentimiento» activado** (tres botones: no consentir / consentir / gestionar opciones), URL de la política de privacidad y **Publicar**.
 3. En los ajustes de Normativa europea activa **«Activar el modo de consentimiento para fines publicitarios»** y **«Activar el modo de consentimiento para fines analíticos»**: sin el segundo, la CMP no recogería `analytics_storage` y GA4 quedaría denegado en el EEE aunque el usuario consienta.
 4. Fusiona este código y despliega. El banner propio se suprime solo donde la CMP confirma que aplica (`gdprApplies`), así que antes de publicar el mensaje el comportamiento es el de siempre, con hasta 1,5 s de espera en la primera visita.

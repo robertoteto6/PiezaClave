@@ -1,5 +1,7 @@
 # Piloto de PCBox y Beep
 
+> **Estado a diciembre de 2026:** PCBox, Beep y MediaMarkt están en vivo; los precios se refrescan cada 12 horas con el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md). Las secciones fechadas de abajo son el registro de cómo se validó el piloto: lo que dicen sobre «aún no publicado» describe su fecha, no el estado actual. El estado vigente de cada fuente está en [PERMISOS.md](PERMISOS.md). Lo operativo para publicar está en [Publicación en la web app](#publicación-en-la-web-app-desde-feeds-validados-pcbox-beep-y-futuras-tiendas).
+
 PiezaClave tiene acceso a dos feeds JSON desde [TradeDoubler → Gestión de anuncios → Feed de Producto](https://publishers.tradedoubler.com/es/publisher/product-feeds). La API se describe en la [documentación para publishers](https://dev.tradedoubler.com/products/publisher/). Los programas [PCBox ES](https://directory.tradedoubler.com/sv/programs/341632-PCbox-ES) y [Beep ES](https://directory.tradedoubler.com/fr/programs/347347-Beep-ES) admiten comparadores y enlaces profundos.
 
 | Comercio | Programa | Feed | Productos informados el 15/12/2026 | GTIN en primera página |
@@ -187,12 +189,10 @@ npm run prices:tradedoubler -- --publish-preview ID_WEB local-data/LOTE_PCBOX.js
 - La exportación sin conexión (`dist/PiezaClave.html`) sigue vaciando `price-data.js` para no distribuir precios caducables.
 - El flujo estricto de revisión de checkout individual (`--checkout-plan` y `--publication-check`) se conserva disponible para auditorías manuales.
 
-### Refresco automático cada 12 horas (sin GitHub Actions)
+### Refresco automático cada 12 horas (Worker de Cloudflare)
 
 - `scripts/tradedoubler-sync.mjs` (`npm run prices:tradedoubler:sync`) descarga los dos feeds `productsUnlimited.json` de PCBox y Beep usando `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` (variables de entorno o archivos locales, nunca en Git ni en argumentos CLI), valida integridad, detecta caídas anómalas respecto al lote previo (>30 % de caída retiene el lote anterior sin sobrescribir) y regenera `public/price-data.js` de forma atómica.
-- `scripts/tradedoubler-autopublish.mjs` lee las credenciales desde macOS Keychain (servicio `piezaclave-tradedoubler`, cuentas `token` y `publisherId`) o entorno, crea un `git worktree` temporal limpio sobre `origin/main` para no interferir con trabajo local, ejecuta el sync y `npm run check`, y hace commit + push solo si `public/price-data.js` cambió.
-- `scripts/install-price-scheduler.mjs` instala un `LaunchAgent` de macOS (`es.piezaclavepc.prices`) cada 12 horas (log en `~/Library/Logs/piezaclave-prices.log`). Con 36 h de vigencia por oferta y refresco cada 12 h, hay dos ciclos de margen antes de que caduque un lote.
-- Alternativa sin depender del Mac: el Worker despertador de `cloudflare/price-refresh-worker/` llama cada 12 horas al deploy hook de Pages y el build (`node scripts/pages-build.mjs`, con `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` como variables solo de Production) descarga los feeds y regenera precios antes de generar las estáticas; sin variables el build conserva el `price-data.js` commiteado; con el refresco configurado, si el sync no publica tras 3 intentos (red, tienda habilitada a 0 o bajo el mínimo de 50 ofertas, fotos de feed a 0 o deriva >30 %) el build falla con `[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior, en vez de desplegar precios caducados en silencio. Configuración paso a paso en el README de esa carpeta.
+- Vía de refresco mantenida: el Worker de `cloudflare/price-refresh-worker/` llama cada 12 horas al deploy hook de Pages y el build (`node scripts/pages-build.mjs`, con `TRADEDOUBLER_TOKEN` y `TRADEDOUBLER_PUBLISHER_ID` como variables solo de Production) descarga los feeds y regenera precios antes de generar las estáticas. Sin variables, el build conserva el `price-data.js` commiteado. Con el refresco configurado, si el sync no publica tras 3 intentos (red, tienda habilitada a 0 o bajo el mínimo de 50 ofertas, fotos de feed a 0 o deriva >30 %), el build falla con `[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior, en vez de desplegar precios caducados en silencio. Configuración en el [README del Worker](../cloudflare/price-refresh-worker/README.md) y retirada del programador antiguo en [Despliegues](DEPLOY.md).
 
 
 ## MediaMarkt y fotos de feed (2026-12-16)
@@ -233,3 +233,7 @@ cumpliendo los T&C del programa):
   `TRADEDOUBLER_FEED_PHOTOS=1` en Cloudflare Pages. Cobertura antes:
   1.338 fotos Icecat; candidatas exactas PCBox/Beep conocidas: 119
   (recuento en el primer build con esta integración).
+
+## Cobertura de catálogo frente a ofertas publicables
+
+En TradeDoubler, la cobertura de catálogo no equivale a cobertura de ofertas publicables. La comprobación de publicación necesita lotes completos de PCBox y Beep, y evidencia de checkout vinculada al lote, al SKU de tienda y, cuando existe, a su GTIN. Se excluyen comparaciones con más de un SKU vigente de la misma tienda para una ficha hasta su revisión. Véase [piloto de TradeDoubler](./TRADEDOUBLER-PILOTO.md).

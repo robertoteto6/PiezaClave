@@ -3019,6 +3019,18 @@ export const connectionSpecs={
   "asrock-z890-lightning-wifi": {"frontUsbC": 20, "maxRamGb": 256},
   "gigabyte-b850m-aorus-elite": {"frontUsbC": 20, "maxRamGb": 256},
   "asrock-b850m-challenger-wifi": {"frontUsbC": 5, "maxRamGb": 256},
+  "asrock-b860i-lightning-wifi": {"frontUsbC": 10, "maxRamGb": 128},
+  "asrock-a620am-pro-rs": {"frontUsbC": 5, "maxRamGb": 256},
+  "asrock-a620am-pro-rs-wifi": {"frontUsbC": 5, "maxRamGb": 256},
+  "asrock-b860m-challenger-wifi-white": {"frontUsbC": 5, "maxRamGb": 256},
+  "asrock-b860m-h2": {"frontUsbC": 5, "maxRamGb": 128},
+  "asrock-b860m-x-gen5": {"frontUsbC": 5, "maxRamGb": 128},
+  "asrock-b860m-cw": {"frontUsbC": 10},
+  "gigabyte-x870-aorus-stealth-ice": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-x870e-challenger-wifi-white": {"frontUsbC": 20},
+  "asrock-z890-taichi-lite": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-z890-taichi": {"frontUsbC": 20, "maxRamGb": 256},
+  "asus-proart-z890-creator-wifi": {"frontUsbC": 20, "maxRamGb": 256},
 };
 
 // Ranuras compartidas documentadas entre M.2 y SATA.

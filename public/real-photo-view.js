@@ -32,6 +32,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
         kind: 'feed',
         src: feed.src,
         thumb: feed.thumb || feed.src,
+        medium: feed.medium,
         source: feed.merchant,
         merchant: feed.merchant,
         merchantId: feed.merchantId,
@@ -66,17 +67,19 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       img.style.removeProperty('--photo-scale');
       img.style.removeProperty('--photo-origin');
       delete img.dataset.framed;
-      if (!feed && photo.medium && className === 'real-card-photo') {
+      if (photo.medium && className === 'real-card-photo') {
         img.sizes = '(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
         img.srcset = (photo.thumb || photo.src) + ' 200w, ' + photo.medium + ' 500w';
       }
-      img.src = feed ? feed.src : photo.thumb || photo.src;
+      img.src = className === 'real-card-photo' ? photo.medium || photo.thumb || photo.src : photo.thumb || photo.src;
     };
     img.addEventListener('error', () => {
       const current = queue[0];
       if (!current) return;
-      const fallback = current.kind === 'feed' ? current.src : current.thumb || current.src;
-      if (!retried && img.srcset && img.currentSrc && img.currentSrc !== fallback) {
+      // Si falla la variante redimensionada, se reintenta una vez con la
+      // miniatura (tarjeta) o con la original (resto) antes de descartarla.
+      const fallback = className === 'real-card-photo' ? current.thumb || current.src : current.src;
+      if (!retried && img.src !== fallback && (img.srcset || className !== 'real-card-photo')) {
         retried = true;
         img.removeAttribute('srcset');
         img.removeAttribute('sizes');
@@ -118,7 +121,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       part,
       photo,
       ...(i === 0 && preview ? {preview} : {}),
-      previewSrc: i === 0 ? preview?.src || photo.thumb : photo.thumb
+      previewSrc: i === 0 ? preview?.currentSrc || preview?.src || photo.medium || photo.thumb : photo.thumb
     }));
   const markStoreClick = (link, part, {url, merchant, merchantId}, origin) => {
     link.dataset.analyticsEvent = 'store_click';
@@ -191,6 +194,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     }
     btn = register(node('button', '', btnClass));
     btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'dialog');
     btn.setAttribute('aria-label', (photos.length > 1 ? 'Ver ' + photos.length + ' fotos de ' : 'Ampliar foto de ') + partName(part));
     thumb.alt = '';
     btn.append(thumb);
@@ -298,6 +302,8 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     frame.addEventListener('pointercancel', endGesture);
     const nav = items.length > 1 ? node('div', '', 'real-photo-nav') : null;
     const counter = nav ? node('span', '', 'real-photo-counter') : null;
+    // La región viva ya anuncia la posición: el contador es solo visual.
+    if (counter) counter.setAttribute('aria-hidden', 'true');
     if (nav)
       nav.append(
         mkBtn('‹ Anterior', 'button muted', 'Foto anterior', () => showSlide(index - 1)),
@@ -380,6 +386,9 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       small.addEventListener(
         'error',
         () => {
+          small.dataset.broken = '1';
+          // Una vista previa rota no descarta la foto si aún puede cargar la completa.
+          if (photo.src && photo.src !== small.src) return;
           if (!(full?.complete && full.naturalWidth > 0) && items[index]?.photo === photo) dropItem(items[index]);
         },
         {once: true}
@@ -410,8 +419,11 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
           'error',
           () => {
             if (dialog.isConnected && full === req) {
-              status.textContent = 'Vista previa';
-              status.hidden = false;
+              if (small.dataset.broken && items[index]?.photo === photo) dropItem(items[index]);
+              else {
+                status.textContent = 'Vista previa';
+                status.hidden = false;
+              }
             }
           },
           {once: true}
@@ -419,10 +431,13 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
         if (loadNow) req.src = photo.src;
       }
       if (counter) counter.textContent = index + 1 + ' / ' + items.length;
-      live.textContent = 'Foto ' + (index + 1) + ' de ' + items.length + ', ' + photo.source;
+      live.textContent = 'Foto ' + (index + 1) + ' de ' + items.length + ': ' + partName(part) + ' (' + photo.source + ')';
       thumbBtns.forEach((btn, i) => {
-        if (i === index) btn.setAttribute('aria-current', 'true');
-        else btn.removeAttribute('aria-current');
+        if (i === index) {
+          btn.setAttribute('aria-current', 'true');
+          // Solo desplaza la tira de miniaturas, no la página ni el diálogo.
+          btn.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
+        } else btn.removeAttribute('aria-current');
       });
       meta.textContent = part.reference + ' · ' + categories[part.type] + ' · ' + photo.source;
       links.replaceChildren();
