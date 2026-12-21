@@ -1514,3 +1514,15 @@ test('lote 303: 15 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('asus-proart-z890-creator-wifi').spec.maxRamGb,256);
   assert.equal(byId('asrock-a620am-pro-rs').spec.maxRamGb,256);
 });
+
+test('lote 304: 13 altas mainstream con EAN y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['msi-4060-ventus-2x-white-oc','4711377129480'],['crucial-e100-480gb','0649528946133'],['crucial-e100-2tb','0649528946164'],['teamgroup-cx2-256gb','0765441051928'],['nox-hummer-anvil-black','8436587976308'],['nox-hummer-anvil-white','8436587976315'],['corsair-3000d-airflow-white','0840006610632'],['mars-gaming-mpb850si-black','8435693109549'],['arctic-freezer-36-s','4895265000966'],['arctic-freezer-36-s-black','4895265000980'],['arctic-freezer-36-s-a-rgb-white','4895265001017'],['corsair-nautilus-ii-360-rs-lcd-black','0840440426509'],['corsair-nautilus-ii-360-rs-lcd-white','0840440426516']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('nzxt-n7-b850-white').spec.frontUsbC,20);
+  assert.equal(byId('nzxt-n7-b850-white').spec.maxRamGb,undefined);
+  assert.equal(byId('asus-tuf-h770-pro-wifi').spec.frontUsbC,5);
+  assert.equal(byId('asus-tuf-b550-plus-wifi-ii').spec.frontUsbC,0);
+  assert.equal(byId('asus-rog-strix-x670e-a-gaming-wifi').spec.maxRamGb,192);
+  assert.equal(byId('gigabyte-x670-aorus-elite-ax-r10').spec.maxRamGb,128);
+});
