@@ -434,7 +434,12 @@ function setupRealCatalog(){
     p.classList.add('dc-modal-open');
     if(dcBackdrop)dcBackdrop.hidden=false;
     document.body?.classList.add('has-dc-modal');
-    (focusEl??dcClose)?.focus?.({preventScroll:true});
+    // El destino puede quedar oculto por la pestaña activa (p. ej. el título de la
+    // revisión en «compat»): si no recibe el foco, se lleva al botón de cerrar para
+    // no dejar el teclado fuera de la ventana.
+    const target=focusEl??dcClose;
+    target?.focus?.({preventScroll:true});
+    if(target!==dcClose&&document.activeElement!==target)dcClose?.focus?.({preventScroll:true});
   }
   const tabMeta={compat:['Compatibilidad y piezas'],clearances:['Espacio en caja','#real-clearances'],saved:['Mis montajes','#real-saved'],output:['Exportar o compartir','#real-output']};
   const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);};
