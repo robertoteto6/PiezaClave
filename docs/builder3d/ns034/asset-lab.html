@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><title>NS034 Asset Lab</title>
+<h1>NS034 Asset Lab (aislado)</h1><p>Inventario 190 GLB, conectores y licencias. Carga NS034-INVENTARIO-GLB.csv / NS034-CONECTORES.json junto a esta página. Rotación/LOD: abrir GLB en visor glTF; ejes + = salida cable/tubo.</p>
+<input type=file id=f accept=.csv,.json><pre id=o></pre>
+<script>f.onchange=async()=>{o.textContent=(await f.files[0].text()).slice(0,20000)}</script>
