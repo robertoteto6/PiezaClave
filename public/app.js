@@ -77,6 +77,9 @@ function setupRealCatalog(){
       !last.matches(':disabled')&&!last.closest('[inert]')?last:hash==='#real-builder'?builderReviewLink:search;
     try{history.replaceState(history.state,'',hash);}catch{return;}
     event.preventDefault();
+    // La revisión vive en una ventana modal: se cierra antes de devolver el foco
+    // para no dejarlo en una pieza tapada por la ventana.
+    closeDcModal(false);
     setReviewReturn(false);
     target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     target.focus({preventScroll:true});

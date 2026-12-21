@@ -22,4 +22,7 @@ jobs:
       - if: matrix.node == '24'
         run: npm run test:browser:install -- --with-deps
       - if: matrix.node == '24'
+        name: Generar fichas estáticas para las pruebas de navegador
+        run: node scripts/generate-static.mjs
+      - if: matrix.node == '24'
         run: npm run test:browser
