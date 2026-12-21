@@ -1098,7 +1098,7 @@ function makeCooler(params, L, model, detail) {
     // con esa tangente, no recto en +Z desalineado de la funda.
     const pumpPorts = hosePortsFor(model, L);
     if (placements0.length) for (const port of pumpPorts?.pump ?? [])
-      hoseFitting(g, port, pumpPorts.mount === 'front' ? [-24, 0, 12] : [0, 0, 1], 'Racor de la bomba');
+      hoseFitting(g, port, [0, 0, 1], 'Racor de la bomba'); // NS033: eje real del racor +Z, misma tangente que la salida del tubo
     let radCenter;
     const radiator = (center, horizontal) => {
       // Núcleo aleteado + tanques laterales + tornillos de ventilador.
@@ -1786,6 +1786,13 @@ function supportMesh(group, support, route, trayXMm = 104) {
   // en un cable único la manga abraza el tubo dibujado. Con el ancho de
   // sección (EPS 16 mm) la manga era un anillo enorme flotando alrededor
   // de un tubo de 7,2 mm: eso leía como clip suelto en la captura.
+  // NS033 P0: clip sin estructura alcanzable (bandeja a >72 mm o
+  // tras el cable) leia como sujecion flotante en la captura; sin
+  // anclaje real no se dibuja la manga (el cable no se oculta).
+  if (support.kind === 'clip') {
+    const postLen = trayXMm - pos[0];
+    if (!(postLen > 4 && postLen < 72)) return;
+  }
   const isBundle = /^(atx24|front-panel|gpu-power)/.test(route.id);
   const bundleR = isBundle
     ? Math.max(4, Math.min(13, (route.sectionMm?.[0] ?? route.radiusMm * 2) / 2 + 1.5))
@@ -1971,9 +1978,10 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
     (route.fittings ?? []).forEach((fit, fi) => {
       const pts = route.pointsMm;
       const near = fi === 0 ? pts[Math.min(3, pts.length - 1)] : pts[Math.max(0, pts.length - 4)];
-      const dir = fi === 0
-        ? [fit[0] - near[0], fit[1] - near[1], fit[2] - near[2]]
-        : [near[0] - fit[0], near[1] - fit[1], near[2] - fit[2]];
+      // NS033 P0: cuello/abrazadera (+Y local) hacia el tubo en ambos
+      // extremos; en bomba era fit-near (collar invertido, cuello
+      // dentro de la bomba y base hacia el tubo desconectado).
+      const dir = [near[0] - fit[0], near[1] - fit[1], near[2] - fit[2]];
       // Con cooler procedural el racor ya lo dibuja makeCooler en el
       // mismo puerto (duplicarlo exacto parpadea); con GLB el collar
       // marca el anclaje renderizado real.

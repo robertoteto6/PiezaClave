@@ -1554,15 +1554,24 @@ export function hoseCurvePoints(ports, i, opts = {}) {
   let arcEnd = out[out.length - 1]; const th = endDeg * Math.PI / 180;
   const tangent = unitV([-Math.sin(th), rise / (R * th), Math.cos(th)]);
   if (!ports.horizontal) {
-    // NS030 diag7: salida frontal en diagonal hacia el cristal. El
-    // puerto de bomba queda a ~1,5 mm de la cara de ram-1 en la
-    // compacta y salir recto en +Z metia la manguera en la caja
-    // expandida del modulo (hose omitido, 6/198). El racor es
-    // articulado: apunta cristal-frontal y la curva entra en el
-    // arco sin cruzar el plano de la RAM. El racor procedural se
-    // orienta con esta misma tangente (components.js).
+    // NS033 P0: el racor GLB/procedural apunta +Z y su boca esta en
+    // el puerto a; salir en diagonal (-24,0,12) separaba el eje del
+    // tubo 6 mm a 5 mm de la boca (captura Gabriel: racores
+    // desconectados). La salida conserva la tangente del racor
+    // (+Z, control a 36 mm) y el giro hacia el cristal se reparte
+    // despues, antes del plano RAM; sin desplazamiento arbitrario.
     const exitEnd = [cx + R * Math.cos(th), a[1] + rise, cz + R * Math.sin(th)];
-    cubic(a, addV(a, [-24, 0, 12]), subV(exitEnd, mulV(tangent, 36)), exitEnd);
+    // Compacta ITX: el modulo RAM queda a 9 mm del puerto y salir
+    // recto cruza su caja expandida (hose omitido con puerto GLB).
+    // Ahi el racor articulado gira hacia el cristal: salida diagonal
+    // y collar orientado con esa misma tangente (components.js usa
+    // near-fit), sin hueco entre boca, collar y tubo.
+    const ramFaceX = (opts.boardFaceXMm ?? Infinity) - (opts.ramHeightMm ?? 40) - 3;
+    const ramNearZ = (opts.ramSlotsZMmm ?? -Infinity) +
+      Math.min(3, (opts.ramModuleCount ?? 2) === 2 ? 2 : 3) * 17;
+    const tightRam = a[0] > ramFaceX - 5 && ramNearZ - a[2] < 25;
+    cubic(a, addV(a, tightRam ? [-16, 0, 8] : [0, 0, 9]),
+      subV(exitEnd, mulV(tangent, 9)), exitEnd);
     arcEnd = exitEnd;
   }
   if (ports.horizontal) {
@@ -2658,7 +2667,9 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       add({ id: 'hose-' + i, label: 'Circuito AIO', radiusMm: 5, // NS019c15: Ø10 goma, no tubo Ø10,8 mallado sobre RAM
         material: 'cable', style: 'rubber-hose', sagMm: 0,
         waypoints: [wp(a, true), wp(b, true)],
-        pointsMm: hoseCurvePoints(ports, i, { ramHeightMm: P.ram?.dims.heightMm ?? 0 }),
+        pointsMm: hoseCurvePoints(ports, i, { ramHeightMm: P.ram?.dims.heightMm ?? 0,
+          boardFaceXMm: L.boardFaceXMm, ramSlotsZMmm: L.ramSlotsZMmm,
+          ramModuleCount: P.ram?.moduleCount ?? 0 }),
         fittings: [a, b], supports: [], connectors: [],
         hosePortsSource: ports.source });
     }

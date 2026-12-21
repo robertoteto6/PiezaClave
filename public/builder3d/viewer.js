@@ -15,7 +15,7 @@ import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns032-premium-night5';
+export const BUILDER3D_BUILD_ID = 'ns033-aio-cabling-p0';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -2093,7 +2093,13 @@ export function createViewer(container, options = {}) {
         // marcadores, cables no accesorios): nunca impacta.
         if (Object.hasOwn(o, 'raycast')) return;
         let target = o;
-        if (!o.isInstancedMesh && triCountOf(o) > PICK_MAX_TRI) {
+        // NS033 P0: el proxy muestreado (1 de cada N triangulos) deja
+        // huecos en bomba/placa/GPU/RAM y el rayo atravesaba la bomba
+        // hasta la placa (tooltip Placa base sobre la bomba, captura
+        // Gabriel). Esas piezas van exactas; el resto sigue proxy.
+        const exactPick = ['cooler', 'board', 'gpu', 'ram']
+          .includes(o.userData.componentId);
+        if (!exactPick && !o.isInstancedMesh && triCountOf(o) > PICK_MAX_TRI) {
           target = pickProxyFor(o);
           target.matrixWorld.copy(o.matrixWorld);
           proxyMeshes++; proxyTriangles += triCountOf(target);
