@@ -136,9 +136,11 @@ test('la ficha nombra la foto y encabeza las especificaciones sin aria-label en 
 });
 
 test('la home y la 404 comparten lang, foco visible y landmarks correctos', async () => {
-  const [home, notFound, app, photo, price] = await Promise.all([
-    read('public/index.html'), read('public/404.html'), read('public/app.js'), read('public/real-photo-view.js'), read('public/real-price-view.js'),
+  const [home, notFound, appShell, comparisonView, photo, price] = await Promise.all([
+    read('public/index.html'), read('public/404.html'), read('public/app.js'), read('public/comparison-view.js'),
+    read('public/real-photo-view.js'), read('public/real-price-view.js'),
   ]);
+  const app = appShell + comparisonView;
   assert.ok(home.includes('<html lang="es-ES">'), 'home lang es-ES');
   assert.ok(home.includes('<a class="skip" href="#real-builder">'), 'home con salto');
   assert.match(home, /<iframe[^>]*title="Google Tag Manager" aria-hidden="true" tabindex="-1">/,
@@ -166,8 +168,8 @@ test('la home y la 404 comparten lang, foco visible y landmarks correctos', asyn
   assert.ok(photoCode.includes(compact("mark.setAttribute('aria-hidden','true')")), 'placeholder decorativo');
   assert.ok(compact(price).includes(compact("'Ver en Amazon: '")), 'Amazon en la app con label in name');
   // Tablas dinámicas (comparación y benchmarks): todo th con scope.
-  const thCreations = app.match(/node\('th'/g).length;
-  const scopes = app.match(/\.scope='(?:col|row)'/g).length;
+  const thCreations = app.match(/node\(\s*'th'/g).length;
+  const scopes = app.match(/\.scope\s*=\s*'(?:col|row)'/g).length;
   assert.equal(scopes, thCreations, 'cada th creado declara scope col/row');
   assert.ok(notFound.includes('<html lang="es-ES">'), '404 lang es-ES');
   assert.ok(notFound.includes(':focus-visible{outline:2px solid #7cc4ff'),
