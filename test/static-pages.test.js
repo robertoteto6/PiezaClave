@@ -1645,3 +1645,20 @@ test('la política de privacidad existe, enlaza desde el pie y está registrada 
   assert.ok(parsed.some((item) => item['@type'] === 'WebPage'), 'WebPage en JSON-LD');
   assert.ok(parsed.some((item) => item['@type'] === 'BreadcrumbList'), 'BreadcrumbList en JSON-LD');
 });
+
+test('las FAQ de RTX 5070 vs RX 9070 coinciden con los benchmarks y las fichas', async () => {
+  const {comparisonStats} = await import('../scripts/generate-static.mjs');
+  const comparison = gpuComparisons.find((item) => item.slug === 'rtx-5070-vs-rx-9070');
+  assert.ok(comparison, 'comparativa registrada');
+  const {resolutions} = comparisonStats(comparison);
+  const byRes = Object.fromEntries(resolutions.map(({resolution, ratio}) => [resolution, ratio]));
+  for (const resolution of ['1440p', 'UWQHD', '4K']) {
+    assert.ok(byRes[resolution] > 1, 'la RX 9070 va por delante en ' + resolution);
+  }
+  assert.ok(resolutions.every(({ratio}) => ratio <= byRes['4K']), 'la mayor ventaja de la RX 9070 es en 4K');
+  const psuFaq = comparison.faqs.find(([q]) => q.includes('fuente'))[1];
+  const nvidia = realProducts.find((part) => part.id === comparison.a.partId);
+  const amd = realProducts.find((part) => part.id === comparison.b.partId);
+  assert.ok(psuFaq.includes(nvidia.spec.psuMin + ' W'), 'fuente de la RTX 5070 según su ficha');
+  assert.ok(psuFaq.includes(amd.spec.psuMin + ' W'), 'fuente de la RX 9070 según su ficha');
+});
