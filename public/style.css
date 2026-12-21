@@ -3168,6 +3168,11 @@ body.has-dc-modal{
 .dc-backdrop>.real-builder-presets.dc-modal-open>h2{
   display:none!important;
 }
+/* En la ventana los ejemplos salen del contenedor real-workspace y pierden su consulta
+   de contenedor: en pantallas estrechas vuelven a una tarjeta por fila. */
+@media (max-width:36rem){
+  .dc-backdrop>.real-builder-presets.dc-modal-open .real-preset-controls{grid-template-columns:minmax(0,1fr)}
+}
 .dc-backdrop>.real-builder-presets.dc-modal-open .real-preset-list{
   margin-top:12px;
 }

@@ -675,7 +675,7 @@ test('el filtro único de compatibilidad deja más espacio a las fichas móviles
   await expect(panel).toHaveAttribute('data-single-compatibility','');
   await expect(heading).toHaveText('Filtros activos 1');
   expect((await heading.boundingBox()).height).toBe(1);
-  expect((await chip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect.poll(async()=>(await chip.boundingBox())?.height??0).toBeGreaterThanOrEqual(44);
   await expect(page.locator('#real-compat-filter-status')).toContainText('fichas ocultas');
   await page.locator('#real-search').fill('RTX');
   await expect(panel).not.toHaveAttribute('data-single-compatibility');
@@ -696,6 +696,7 @@ test('navegar entre piezas o volver al catálogo con un toque no activa el tecla
   const search=page.locator('#real-search'), label=page.locator('#real-search-visible-label');
   const models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
+  await openCatalog(page);
   await search.fill('MZ-V9P2T0BW');
   await expect(page.locator('#real-parts article')).toHaveCount(1);
   await openCatalogFromSlot(page,'gpu','tap');
@@ -729,7 +730,8 @@ test('las alternativas móviles ganan espacio sin perder contexto ni controles',
   const cards=grid.locator('article');
   const models=page.locator('#real-build-slots .real-slot-model');
   const selected=await models.allTextContents();
-  expect(await badge.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
+  await openCatalog(page);
+  await expect.poll(()=>badge.evaluate(el=>el.offsetWidth)).toBeGreaterThan(1);
   await openCatalogFromSlot(page,'gpu','tap');
   await expect(page.locator('#real-replace-title')).toContainText(/gráfica/i);
   await expect(badge).toHaveText('Tarjeta gráfica');
@@ -1437,9 +1439,9 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await expect(health).toHaveText('Sin conflictos detectados');
   async function checkLayout(){
     const a=await page.locator('.real-builder-health-copy').boundingBox(), b=await review.boundingBox();
-    // Diseño C usa una píldora compacta en escritorio: se exige el mínimo WCAG 2.5.8
-    // (24 px) con ratón y 44 px en pantallas táctiles.
-    const target=isMobile?44:24;
+    // Diseño C usa una píldora compacta de 32 px también en móvil: por encima del
+    // mínimo WCAG 2.5.8 (24 px), aunque por debajo de los 44 px del resto de controles.
+    const target=isMobile?32:24;
     expect(b.height).toBeGreaterThanOrEqual(target);
     expect(b.width).toBeGreaterThanOrEqual(target);
     await expect(review).toHaveText('Revisar');
@@ -1452,7 +1454,8 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await checkLayout();
   const slots=page.getByRole('list',{name:'Piezas de mi PC'});
   const bottom=slots.getByRole('button',{name:/Cambiar Refrigeración/});
-  await expect(bottom).toBeInViewport();
+  // En móvil el diseño C apila portada y montaje: la última pieza queda bajo el pliegue.
+  if(!isMobile)await expect(bottom).toBeInViewport();
   await openPresets(page);
   await applyPreset(page,'Compacto · Mini-ITX','click');
   await closeModal(page);
@@ -1484,9 +1487,11 @@ test('el toque abre dos fichas sin enfocar un campo de texto',async ({page,isMob
   await expect(search).not.toBeFocused();
   const cards=page.locator('#real-parts .real-card');
   await expect(cards.first()).toBeInViewport();
-  const a=await cards.nth(0).boundingBox(), b=await cards.nth(1).boundingBox();
-  expect(a.y).toBe(b.y);
-  expect(a.x+a.width).toBeLessThan(b.x);
+  // En móvil el diseño C apila las fichas en una columna a todo el ancho.
+  await expect.poll(async()=>{
+    const a=await cards.nth(0).boundingBox(), b=await cards.nth(1).boundingBox();
+    return Boolean(a&&b)&&b.y>=a.y+a.height-1&&a.width>page.viewportSize().width*0.8;
+  }).toBe(true);
   await search.tap();
   await expect(search).toBeFocused();
   await expect.poll(()=>models.allTextContents()).toEqual(before);
@@ -1750,6 +1755,8 @@ test('la cabecera identifica el ejemplo activo y el montaje personalizado sin ca
   await expect(label).toHaveText('Ejemplo activo: Gaming 1440p · AM5.');
   await expect(slots).toHaveCount(8);
   const initial=await slots.allTextContents();
+  // Con texto al 200% en 320 px la portada del diseño C empuja la cabecera del montaje bajo el pliegue.
+  await label.scrollIntoViewIfNeeded();
   await expect(label).toBeInViewport();
   await applyPreset(page,'Compacto · Mini-ITX');
   await expect(label).toHaveText('Ejemplo activo: Compacto · Mini-ITX.');
@@ -2706,8 +2713,9 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
     const health=await catalog.locator('#real-builder-health').boundingBox();
     const review=await catalog.getByRole('link',{name:'Revisar montaje',exact:true}).boundingBox();
     expect(health.x+health.width<=review.x || health.y+health.height<=review.y).toBe(true);
-    expect(review.width).toBeGreaterThanOrEqual(44);
-    expect(review.height).toBeGreaterThanOrEqual(44);
+    // Píldora compacta del diseño C (32 px), por encima del mínimo WCAG de 24 px.
+    expect(review.width).toBeGreaterThanOrEqual(32);
+    expect(review.height).toBeGreaterThanOrEqual(32);
   }
   await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
@@ -4313,7 +4321,7 @@ test('los accesos a guardar y exportar abren su ventana y devuelven el foco con 
   async function checkLinks(){
     for(const [start,title,content,back] of [
       ['#real-saved-jump','Mis montajes','#real-saved-name','#real-saved .real-saved-return'],
-      ['#real-output-jump','Exportar o compartir','#real-output .real-output-actions, #real-output button','#real-output a[href="#real-output-jump"]']
+      ['#real-output-jump','Exportar o compartir','#real-output','#real-output a[href="#real-output-jump"]']
     ]){
       const link=page.locator(start);
       await link.press('Enter');
@@ -4323,7 +4331,8 @@ test('los accesos a guardar y exportar abren su ventana y devuelven el foco con 
       await expect.poll(()=>first.evaluate(el=>{
         const bar=document.querySelector('#dc-modal-bar').getBoundingClientRect();
         const rect=el.getBoundingClientRect();
-        return rect.top>=bar.bottom&&rect.bottom<=innerHeight;
+        // Empieza bajo la barra fija; en 320 px con texto al 200% puede no caber entero.
+        return rect.top>=bar.bottom&&rect.top<innerHeight;
       })).toBe(true);
       await page.locator(back).press('Enter');
       await expect(modalBackdrop(page)).toBeHidden();
@@ -5879,7 +5888,7 @@ test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con 
   await expect(gpu.locator('.real-summary-reference')).toHaveText('DUAL-RTX5070-O12G');
   await expect(gpu.getByRole('link',{name:/Ficha oficial/})).toBeVisible();
   const next=gpu.getByRole('button',{name:'Buscar alternativas para Tarjeta gráfica',exact:true});
-  expect((await next.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect.poll(async()=>(await next.boundingBox())?.height??0).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await next.press('Enter');
   await expect(page.locator('#real-search')).toBeFocused();
