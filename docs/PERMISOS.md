@@ -109,6 +109,10 @@ de completar por Roberto: sin eso no hay pago aunque se venda.
   30 días; umbral mínimo de pago en España **50 €**; validación a mes
   vencido y después 30 días de facturación al cliente antes de pagar
   al afiliado (cobro a unos dos meses de la venta).
+- **Variantes redimensionadas de las imágenes del feed** (`home_default`
+  y `large_default` de PrestaShop, misma foto en menor tamaño): Roberto
+  confirma el 2026-12-21 que Propelbon las cubre con el mismo permiso de
+  imágenes. Quien pinta la foto cae a la original si la variante falla.
 - Comisión 1,75 % por venta, tope 21 €/conversión.
 - Activado solo Neobyte el 2026-12-18 por orden de Roberto, tras
   auditoría de fotos y ratios extremos. Segunda imagen del feed en la

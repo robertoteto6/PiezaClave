@@ -604,7 +604,7 @@ function partPhotos(part, prices, now) {
     const offer = offers.find((item) => item.merchantId === feed.merchantId && item.url === feed.url)
       ?? offers.find((item) => item.merchantId === feed.merchantId);
     photos.push({
-      kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, source: feed.merchant,
+      kind: 'feed', src: feed.src, thumb: feed.thumb || feed.src, medium: feed.medium, source: feed.merchant,
       merchant: feed.merchant, merchantId: feed.merchantId,
       priceTotalCents: offer?.total ?? null, url: feed.url,
     });
@@ -612,7 +612,11 @@ function partPhotos(part, prices, now) {
   return photos;
 }
 
-function partMediaHtml(part, displayName, photos) {
+// static.css y style.css resaltan la miniatura activa hasta la foto 12:
+// 8 de Icecat como máximo más una por tienda podrían pasar de ahí.
+export const maxStaticPhotos = 12;
+function partMediaHtml(part, displayName, allPhotos) {
+  const photos = allPhotos.slice(0, maxStaticPhotos);
   if (!photos.length) return '';
   // Hueco real de la foto (.part-hero + .part-media en static.css): columna
   // de 380px menos 28px de padding en escritorio (352px); hasta 780px la
@@ -620,10 +624,10 @@ function partMediaHtml(part, displayName, photos) {
   // menos los paddings de .shell, .part-hero y .part-media. Declarar 520px
   // forzaba la descarga completa de Icecat en vez de la medium de 500px.
   // La miniatura Icecat (gallery_lows, 200px) entra como candidato 200w.
-  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.closest('figure')?.remove()}else{this.dataset.fb=1;this.removeAttribute('srcset');this.src='${esc(photo.src)}'}">`;
   const storeAttrs = (photo) => `data-analytics-event="store_click" data-store="${esc(photo.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${photo.priceTotalCents !== null && photo.priceTotalCents !== undefined ? ` data-price-total-cents="${photo.priceTotalCents}"` : ''}`;
   const figure = (photo, eager) => photo.kind === 'feed'
-    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · <a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)}>Ver oferta (enlace de afiliado)</a></figcaption></figure>`
+    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · Enlace de afiliado</figcaption></figure>`
     : `<figure class="part-figure">${img(photo, eager)}<figcaption>Foto: Icecat</figcaption></figure>`;
   if (photos.length === 1) return `\n        <div class="part-media">${figure(photos[0], true)}</div>`;
   const name = 'fotos-' + part.id;

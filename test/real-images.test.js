@@ -44,7 +44,7 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
   assert.ok(html.includes('loading="eager"'), 'la foto principal no es lazy');
   assert.ok(html.includes('fetchpriority="high"'), 'prioridad alta');
   assert.ok(html.includes('width="1200" height="900"'), 'dimensiones reservadas');
-  assert.ok(html.includes('onerror="this.remove()"'), 'si el CDN falla, sin hueco roto');
+  assert.ok(html.includes("this.closest('figure')?.remove()"), 'si el CDN falla, sin hueco roto');
   assert.ok(html.includes('Database Right data-sheet'), 'crédito de Icecat en el pie');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
@@ -106,7 +106,7 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   const fallbackImg = withPhoto.querySelector('img.real-card-photo');
   assert.ok(fallbackImg, 'cae a otra foto de la galería');
   assert.notEqual(fallbackImg.getAttribute('src'), mainSrc, 'no es la foto rota');
-  for (let i = 0; i < 12 && withPhoto.querySelector('img.real-card-photo'); i++) {
+  for (let i = 0; i < 24 && withPhoto.querySelector('img.real-card-photo'); i++) {
     withPhoto.querySelector('img.real-card-photo').dispatchEvent(new dom.window.Event('error'));
   }
   assert.equal(withPhoto.querySelector('img'), null, 'todas rotas: foto retirada');
@@ -144,7 +144,7 @@ test('la tarjeta con foto la muestra con alt y carga diferida; sin foto, marcado
   const fullFail = createdImgs.at(-1);
   assert.equal(fullFail.src, another.image.src);
   fullFail.dispatchEvent(new dom.window.Event('error'));
-  assert.equal(dialog.querySelector('.real-photo-frame img')?.src, another.image.thumb, 'conserva vista previa si falla el original');
+  assert.equal(dialog.querySelector('.real-photo-frame img')?.src, another.image.medium || another.image.thumb, 'conserva vista previa si falla el original');
   dialog.close();
   assert.equal(document.querySelector('.real-photo-dialog'), null, 'diálogo retirado al cerrar');
 
@@ -390,12 +390,10 @@ test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida
   assert.equal(frame.dataset.zoomed, 'true', 'explorar no desactiva el zoom');
   assert.equal(counter(), '2 / ' + total, 'con zoom no cambia de foto');
 
-  // La foto visible falla: sale del contador y se cae a la siguiente válida.
+  // La preview falla pero la completa puede funcionar: no se descarta.
   const broken = frame.querySelector('img');
   broken.dispatchEvent(new dom.window.Event('error'));
-  assert.equal(counter(), '2 / ' + (total - 1), 'contador solo con fotos válidas');
-  assert.ok(frame.querySelector('img'), 'siguiente foto visible');
-  assert.notEqual(frame.querySelector('img').src, broken.src, 'no es la foto rota');
+  assert.equal(counter(), '2 / ' + total, 'preview rota no descarta si hay completa');
   dialog.close();
 });
 
@@ -431,4 +429,13 @@ test('auto-encuadre de tarjeta: escala solo con fondo blanco y tope 1,6', async 
   const css = await readFile(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.real-photo-zoom,.real-photo-feed-link{position:absolute;inset:0;width:100%;height:100%;padding:2.5%'), 'padding de tarjeta 2,5 %');
   assert.ok(css.includes('transform:scale(var(--photo-scale,1))'), 'escala de encuadre en tarjeta');
+});
+
+test('la galería estática no supera las fotos que el CSS sabe resaltar', async () => {
+  const {maxStaticPhotos} = await import('../scripts/generate-static.mjs');
+  for (const file of ['public/static.css', 'public/style.css']) {
+    const css = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    assert.ok(css.includes(`:nth-of-type(${maxStaticPhotos}):checked) .part-thumb:nth-child(${maxStaticPhotos})`), file + ': resalta la foto ' + maxStaticPhotos);
+    assert.ok(!css.includes(`:nth-of-type(${maxStaticPhotos + 1}):checked)`), file + ': sin reglas de más');
+  }
 });

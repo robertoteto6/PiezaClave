@@ -63,9 +63,15 @@ const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\
 // original de muestra). Tradedoubler autorizó usar las imágenes del feed.
 // Solo miniaturas: la foto principal sigue siendo la original del feed, y
 // quien pinta la miniatura cae a la original si la reducida falla.
-export function feedThumb(src){
-  if(!/^https:\/\/(?:pcbox|beepes)\.vteximg\.com\.br\//.test(src??''))return src;
-  return src.replace(/\/arquivos\/ids\/(\d+)(?:-\d+-\d+)?\//,'/arquivos/ids/$1-160-160/');
+const vtex=/^https:\/\/(?:pcbox|beepes)\.vteximg\.com\.br\//,presta=/^https:\/\/www\.(?:neobyte|aussar)\.es\//;
+export function feedThumb(src,size=160){
+  if(vtex.test(src??''))return src.replace(/\/arquivos\/ids\/(\d+)(?:-\d+-\d+)?\//,'/arquivos/ids/$1-'+size+'-'+size+'/');
+  // PrestaShop: variante de la misma imagen; original de fallback.
+  return presta.test(src??'')?src.replace(/-(?:thickbox|large|medium|home)_default\//,'-home_default/'):src;
+}
+export function feedMedium(src){
+  if(vtex.test(src??''))return feedThumb(src,500);
+  return presta.test(src??'')?src.replace(/-(?:thickbox|large|medium|home)_default\//,'-large_default/'):src;
 }
 export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
   if(!part)return [];
@@ -78,7 +84,7 @@ export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
       try{const u=new URL(src);key=(/\.vteximg\.com\.br$/.test(u.hostname)?'':u.hostname)+u.pathname.toLowerCase();}catch{continue;}
       if(seen.has(key))continue;
       seen.add(key);
-      photos.push({src,thumb:feedThumb(src),merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
+      photos.push({src,thumb:feedThumb(src),medium:feedMedium(src),merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
     }
   }
   return photos;
