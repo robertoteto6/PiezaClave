@@ -1510,8 +1510,7 @@ export function hoseCurvePoints(ports, i, opts = {}) {
   const mulV = (u, f) => u.map(x => x * f);
   const unitV = u => mulV(u, 1 / (Math.hypot(...u) || 1));
   const out = [[...a]];
-  const cubic = (p0, c1, c2, p3) => {
-    const n = Math.max(6, Math.ceil(Math.hypot(...subV(p3, p0)) / 6));
+  const cubic = (p0, c1, c2, p3, n = Math.max(6, Math.ceil(Math.hypot(...subV(p3, p0)) / 6))) => {
     for (let j = 1; j <= n; j++) {
       const t = j / n, s = 1 - t;
       out.push([0, 1, 2].map(k =>
@@ -1547,6 +1546,18 @@ export function hoseCurvePoints(ports, i, opts = {}) {
     cubic(a, addV(a, longFront ? [-12, 0, 16] : [-24, 0, 12]),
       subV(exitEnd, mulV(tangent, longFront ? 28 : 36)), exitEnd);
     arcEnd = exitEnd;
+  }
+  if (opts.lateralEntry && ports.horizontal) {
+    // Rodear el banco por lados opuestos y llegar en vertical a cada
+    // racor. El planificador valida la pareja antes de elegirla.
+    const side = i ? { offset: [44.09, -39.41, 20.03], direction: [-.087, 1.009, -1.732], handles: [76.61, 48.76, 43.22, 22.40] }
+      : { offset: [-30.23, -49.74, 6.36], direction: [.475, .629, -.831], handles: [44.77, 41.93, 22.73, 15.06] };
+    const mid = addV(b, side.offset), direction = unitV(side.direction);
+    const [exit, approach, depart, entry] = side.handles;
+    const exitDirection = unitV(subV(arcEnd, out.at(-2)));
+    cubic(arcEnd, addV(arcEnd, mulV(exitDirection, exit)), subV(mid, mulV(direction, approach)), mid, 20);
+    cubic(mid, addV(mid, mulV(direction, depart)), subV(b, [0, entry, 0]), b, 20);
+    return out;
   }
   if (ports.horizontal) {
     // Punto medio en la ventana entre las esquinas expandidas del
@@ -2860,10 +2871,16 @@ function segmentDistanceMm(p0, p1, q0, q1) {
 }
 export function cablePathsTouch(a, b) {
   const clearance = cableCollisionRadiusMm(a) + cableCollisionRadiusMm(b);
-  for (let i = 1; i < a.pointsMm.length; i++)
-    for (let j = 1; j < b.pointsMm.length; j++)
-      if (segmentDistanceMm(a.pointsMm[i - 1], a.pointsMm[i],
-          b.pointsMm[j - 1], b.pointsMm[j]) < clearance) return true;
+  for (let i = 1; i < a.pointsMm.length; i++) {
+    const start = a.pointsMm[i - 1], end = a.pointsMm[i];
+    const bounds = { minMm: start.map((v, k) => Math.min(v, end[k])),
+      maxMm: start.map((v, k) => Math.max(v, end[k])) };
+    for (let j = 1; j < b.pointsMm.length; j++) {
+      const from = b.pointsMm[j - 1], to = b.pointsMm[j];
+      if (segmentContact(from, to, clearance, bounds) &&
+          segmentDistanceMm(start, end, from, to) < clearance) return true;
+    }
+  }
   return false;
 }
 
@@ -2916,6 +2933,21 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
       ? { id, reason, detail: blocked.detail } : detail ? { id, reason, detail } : { id, reason });
     else routes.push(...bundle);
   }
+  const hoses = routes.filter(r => r.id.startsWith('hose-'));
+  if (hoses.length === 2 && L.aioMount === 'top') {
+    const ports = hosePortsFor(model, L, renderedPorts?.cooler);
+    const rearReach = ports && ports.pump.every((p, i) => p[2] - ports.radiator[i][2] > 60);
+    if (rearReach && validateCableRoutes(model, L, hoses, { renderedPorts }).some(issue => issue.kind === 'bend')) {
+      const alternatives = hoses.map((r, i) => ({ ...r, pointsMm: hoseCurvePoints(ports, i, {
+        lateralEntry: true, ramHeightMm: model.parts.ram?.dims.heightMm ?? 0,
+      }) }));
+      const clear = alternatives.every(r => !cableConflict(r, solids) &&
+        routes.every(other => hoses.includes(other) || !cablePathsTouch(r, other)));
+      if (clear && !cablePathsTouch(...alternatives) &&
+          !validateCableRoutes(model, L, alternatives, { renderedPorts }).length)
+        alternatives.forEach((route, i) => { routes[routes.indexOf(hoses[i])] = route; });
+    }
+  }
   return { routes, omitted, incompatibilities };
 }
 
@@ -2947,12 +2979,13 @@ function distToFanMm(p, fan) {
   return Math.hypot(Math.max(dAxis, 0), Math.max(dRadial, 0)) +
     Math.min(Math.max(dAxis, dRadial), 0);
 }
-export function validateCableRoutes(model, L, routesOrOptions = {}) {
+export function validateCableRoutes(model, L, routesOrOptions = {}, options = {}) {
   const routes = Array.isArray(routesOrOptions) ? routesOrOptions : cableRoutes(model, L, routesOrOptions);
   const issues = [];
   // Mismos sólidos que dibuja el visor y que usa cableConflict:
   // bandeja con pasacables, cubrefuente (si existe), fuente, torre.
-  const obstacles = cableObstacles(model, L, routesOrOptions?.renderedPorts ?? null).filter(b => !b.id.startsWith('fan:'));
+  const validationOptions = Array.isArray(routesOrOptions) ? options : routesOrOptions;
+  const obstacles = cableObstacles(model, L, validationOptions?.renderedPorts ?? null).filter(b => !b.id.startsWith('fan:'));
   const fans = fanPlacements(model, L);
   const slots = shroudSlots(model, L);
   const bundleOf = id => id.replace(/^(hose|atx24|gpu-power-\d+|front-panel|fan-front|fan-bottom)-\d+$/, '$1');
