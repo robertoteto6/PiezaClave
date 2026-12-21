@@ -251,12 +251,11 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
     assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
   }
-  // 375 KB: 359 KB de partida, más la medición de clics de tienda en
-  // analytics.js, las vistas de precio/foto y los módulos sacados de app.js
-  // (saved-builds-view.js, comparison-view.js y catalog-cards-view.js: unos
-  // +9,1 KB sin comprimir por el formato Prettier; +4 KB en gzip). El catálogo pesado y los
-  // benchmarks siguen fuera del grafo inicial; la lista de arriba lo garantiza.
-  assert.ok(totalBytes < 375_000, 'grafo estático inicial < 375 KB (actual: ' + totalBytes + ' B)');
+  // 380 KB: 375 KB previos, más la corrección de Consent Mode en EEE sin UI
+  // de CMP, UTM de sesión en sessionStorage, view_item/select_item/
+  // price_compare_opened y auxclick (+3,5 KB sin comprimir). El catálogo
+  // pesado y los benchmarks siguen fuera del grafo inicial; la lista de arriba lo garantiza.
+  assert.ok(totalBytes < 380_000, 'grafo estático inicial < 380 KB (actual: ' + totalBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {

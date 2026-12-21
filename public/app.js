@@ -1,16 +1,16 @@
-import {setupChangeTrial} from './change-trial.js?v=3.46';
-import {setupBudget,money} from './budget-view.js?v=3.46';
-import {summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.46';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.46';
-import {trackEvent} from './analytics.js?v=3.46';
-import {setupUpgrade} from './upgrade-view.js?v=3.46';
-import {$,node,mkBtn,extLink,setText} from './dom-utils.js?v=3.46';
-import {createPhotoView} from './real-photo-view.js?v=3.46';
-import {createPriceView} from './real-price-view.js?v=3.46';
-import {createQuickSearch} from './quick-search-view.js?v=3.46';
-import {createSavedBuilds} from './saved-builds-view.js?v=3.46';
-import {createComparisonView} from './comparison-view.js?v=3.46';
-import {createCatalogCards} from './catalog-cards-view.js?v=3.46';
+import {setupChangeTrial} from './change-trial.js?v=3.47';
+import {setupBudget,money} from './budget-view.js?v=3.47';
+import {summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.47';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.47';
+import {trackEvent} from './analytics.js?v=3.47';
+import {setupUpgrade} from './upgrade-view.js?v=3.47';
+import {$,node,mkBtn,extLink,setText} from './dom-utils.js?v=3.47';
+import {createPhotoView} from './real-photo-view.js?v=3.47';
+import {createPriceView} from './real-price-view.js?v=3.47';
+import {createQuickSearch} from './quick-search-view.js?v=3.47';
+import {createSavedBuilds} from './saved-builds-view.js?v=3.47';
+import {createComparisonView} from './comparison-view.js?v=3.47';
+import {createCatalogCards} from './catalog-cards-view.js?v=3.47';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -21,7 +21,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,realBuildDiff,realCompareParam,parseRealCompareCode,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.46';
+} from './real-catalog-core.js?v=3.47';
 
 function setupRealCatalog(){
   const doc=document;
@@ -174,7 +174,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.46').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.47').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -184,7 +184,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.46')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.47')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -2222,7 +2222,7 @@ function setupRealCatalog(){
   function loadGamingView(){
     if(gamingView)return Promise.resolve(gamingView);
     if(gamingViewLoadPromise)return gamingViewLoadPromise;
-    gamingViewLoadPromise=import('./gaming-view.js?v=3.46').then(({createGamingView})=>{
+    gamingViewLoadPromise=import('./gaming-view.js?v=3.47').then(({createGamingView})=>{
       gamingView=createGamingView({
         realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
         downloadLocalFile,

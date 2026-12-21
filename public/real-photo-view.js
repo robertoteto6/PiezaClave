@@ -1,7 +1,7 @@
-import {categories, partPagePath} from './builder-common.js?v=3.46';
-import {realById} from './real-catalog-core.js?v=3.46';
-import {feedPhotosFor, pricesFor} from './price-view.js?v=3.46';
-import {$, node, mkBtn, extLink} from './dom-utils.js?v=3.46';
+import {categories, partPagePath} from './builder-common.js?v=3.47';
+import {realById} from './real-catalog-core.js?v=3.47';
+import {feedPhotosFor, pricesFor} from './price-view.js?v=3.47';
+import {$, node, mkBtn, extLink} from './dom-utils.js?v=3.47';
 
 // Galería y visor de fotos: foto Icecat primero y después una por tienda.
 // Se crea una vez por vista y comparte el estado de fotos fallidas.
@@ -101,7 +101,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     // en el grafo inicial y sin CORS la foto queda como estaba.
     if (className === 'real-card-photo')
       img.addEventListener('load', () => {
-        import('./photo-framing.js?v=3.46').then(mod => mod.frameCardPhoto(img)).catch(() => {});
+        import('./photo-framing.js?v=3.47').then(mod => mod.frameCardPhoto(img)).catch(() => {});
       });
     apply(queue[0]);
     return img;
@@ -444,6 +444,10 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       if (online) {
         const a = node('a', 'Ver ficha');
         a.href = partPagePath(part);
+        a.dataset.analyticsEvent = 'select_item';
+        a.dataset.partId = part.id;
+        a.dataset.partType = part.type;
+        a.dataset.origin = origin;
         a.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
         links.append(a);
       }

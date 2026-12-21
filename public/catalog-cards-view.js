@@ -1,6 +1,6 @@
-import {categories, partPagePath} from './builder-common.js?v=3.46';
-import {previewPartChange, realById, realCardRows, realDetailRows, realCheckedOn} from './real-catalog-core.js?v=3.46';
-import {node, mkBtn} from './dom-utils.js?v=3.46';
+import {categories, partPagePath} from './builder-common.js?v=3.47';
+import {previewPartChange, realById, realCardRows, realDetailRows, realCheckedOn} from './real-catalog-core.js?v=3.47';
+import {node, mkBtn} from './dom-utils.js?v=3.47';
 
 // Tarjetas del catálogo: ficha con especificaciones, foto, precio y acciones
 // (elegir, probar cambio, comparar) y la vista agrupada por familias y marcas.
@@ -47,6 +47,10 @@ export function createCatalogCards({
     if (online) {
       const link = node('a', partName(part), 'part-link');
       link.href = partPagePath(part);
+      link.dataset.analyticsEvent = 'select_item';
+      link.dataset.partId = part.id;
+      link.dataset.partType = part.type;
+      link.dataset.origin = 'catalog';
       title.replaceChildren(link);
     }
     const detail = node('div', '', 'real-card-specs');
