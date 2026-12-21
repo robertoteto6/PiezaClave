@@ -6630,7 +6630,7 @@ test('la portada carga los recursos propios y muestra las ocho categorías sin s
   }
   await examples.click();
   await expect(page.locator('#dc-modal-title')).toHaveText('Montajes de ejemplo');
-  await expect(presetButton(page,'Compacto · Mini-ITX')).toBeInViewport();
+  await expect(presetButton(page,'Gaming 1080p · AM4')).toBeInViewport();
 });
 
 test('el presupuesto personal recuerda cada pieza y separa los importes de las ofertas',async ({page})=>{
