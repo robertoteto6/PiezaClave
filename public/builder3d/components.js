@@ -1033,14 +1033,14 @@ function hoseFitting(group, posMm, dirMm, label) {
   // roscada, anillo moleteado, abrazadera de la funda) en vez de
   // collar+tuerca sobredimensionados; misma longitud total y puerto.
   const base = cyl(holder, 6.9, 7, [0, -8.5, 0], M.brushedDark(), [0, 0, 0], 18);
-  const knurl = cyl(holder, 7.3, 5, [0, -2.5, 0], M.nickel(), [0, 0, 0], 24);
+  const knurl = cyl(holder, 7.6, 5.5, [0, -2.5, 0], M.silver(), [0, 0, 0], 6); // NS032 night4 tuerca hexagonal de niquel legible (antes cilindro oscuro invisible)
   const neck = cyl(holder, 6.2, 6, [0, 3, 0], M.brushedDark(), [0, 0, 0], 18);
   const clamp = new THREE.Mesh(sharedGeo('hoseClamp',
-    () => new THREE.TorusGeometry(mm(6.35), mm(1.15), 8, 24)), M.nickel());
+    () => new THREE.TorusGeometry(mm(6.35), mm(1.35), 8, 24)), M.silver()); // NS032 night4 abrazadera legible
   clamp.rotation.x = Math.PI / 2; clamp.position.y = mm(6.2);
   // NS032 night2: moleteado legible con dos anillos finos en la tuerca.
   for (const gy of [-4.2, -.8]) {
-    const groove = new THREE.Mesh(sharedGeo('hoseGroove', () => new THREE.TorusGeometry(mm(7.32), mm(.55), 6, 24)), M.black());
+    const groove = new THREE.Mesh(sharedGeo('hoseGroove', () => new THREE.TorusGeometry(mm(7.62), mm(.55), 6, 24)), M.black());
     groove.rotation.x = Math.PI / 2; groove.position.y = mm(gy); holder.add(groove);
   }
   clamp.castShadow = true; holder.add(clamp);
@@ -1726,6 +1726,22 @@ function connectorMesh(group, conn, routeRadiusMm, route = null) {
   group.add(holder);
   box(holder, size, conn.posMm, M.plastic(), '', true);
   const dir = new THREE.Vector3(...conn.dirMm).normalize();
+  // NS032 night4: carcasa de conector legible (antes bloque negro):
+  // collar en la cara de salida + nervios laterales a lo largo del
+  // eje de salida, dentro de la envolvente +1,6 mm por lado.
+  {
+    const face0 = Math.abs(dir.x) * size[0] / 2 + Math.abs(dir.y) * size[1] / 2 + Math.abs(dir.z) * size[2] / 2;
+    const collarSize = size.map((s, i) => s + (Math.abs([dir.x, dir.y, dir.z][i]) > .5 ? 3 : 3.2));
+    box(holder, collarSize,
+      [x + dir.x * (face0 - 1.5), y + dir.y * (face0 - 1.5), z + dir.z * (face0 - 1.5)],
+      M.brushedDark(), '', true);
+    const side = Math.abs(dir.x) > .5 ? 2 : 0; // eje lateral visible desde el cristal
+    for (const s of [-1, 1]) {
+      const ribSize = size.map((v, i) => i === side ? 2.2 : Math.max(3, v * .72));
+      const ribPos = [x, y, z]; ribPos[side] += s * (size[side] / 2 + .6);
+      box(holder, ribSize, ribPos, M.brushedDark());
+    }
+  }
   if (conn.latch) {
     const latch = conn.kind === '16-pin'
       ? box(holder, [Math.min(14, size[0] * .6), 3.5, Math.min(16, size[2] * .5)],

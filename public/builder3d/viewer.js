@@ -15,7 +15,7 @@ import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns032-premium-night2';
+export const BUILDER3D_BUILD_ID = 'ns032-premium-night5';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -1627,9 +1627,14 @@ export function createViewer(container, options = {}) {
     const white = params.colorName === 'white';
     const mat = color => new THREE.MeshStandardMaterial({
       color, roughness: .82, metalness: .12, envMapIntensity: .18 }); // ciclo78: detalle Nano mate, sin brillo de pegatina bajo la luz reforzada
-    const light = mat(white ? 0x39434d : 0x59636d); // ciclo78: marco Nano legible sin contraste duro
-    const mid = mat(white ? 0x77828d : 0x3d4751);
-    const dark = mat(white ? 0x4a545e : 0x1c2127); // ciclo94: placa Nano grafito sobre pieza blanca, no placa clara invisible sobre la losa
+    // NS032 night3: en GPU blanca fuera de Nano la placa grafito leia
+    // como pegatina gris sobre el carenado blanco (Premium); paleta
+    // plata. Nano conserva su paleta validada.
+    const silver = white && layout.chassisId !== 'nano';
+    const light = mat(silver ? 0x59636d : white ? 0x39434d : 0x59636d); // ciclo78: marco Nano legible sin contraste duro
+    const mid = mat(silver ? 0x8d979f : white ? 0x77828d : 0x3d4751);
+    const dark = mat(silver ? 0xaeb7bf : white ? 0x4a545e : 0x1c2127); // ciclo94: placa Nano grafito sobre pieza blanca, no placa clara invisible sobre la losa
+    const accent = mat(0x2e4a56); // NS032 night3: accent no estaba definido; la rama torre lanzaba ReferenceError al generalizar el detalle
     const group = new THREE.Group();
     group.name = 'nano-detail';
     const box = (size, pos, material, rotX = 0) => {
@@ -1740,9 +1745,14 @@ export function createViewer(container, options = {}) {
         cap.userData.componentId = type;
         group.add(cap);
       }
-      box([3, 4, finD + 6], [cx - height * .425, cy + finH / 2 + 7, towerZ],
-        accent);
-      if (placement) {
+      // NS032 night3: fuera de Nano la barra superior y el marco del
+      // ventilador flotaban sobre la torre GLB (captura Gaming); en
+      // Nano se conservan tal cual estaban validados.
+      if (layout.chassisId === 'nano') {
+        box([3, 4, finD + 6], [cx - height * .425, cy + finH / 2 + 7, towerZ],
+          accent);
+      }
+      if (placement && layout.chassisId === 'nano') {
         const [fx, fy, fz] = placement.centerMm;
         const [fw, fh, fd] = placement.sizeMm;
         const sideX = fx - fw / 2 - 1.5;
@@ -1764,7 +1774,10 @@ export function createViewer(container, options = {}) {
     if (!params) return makeGhost(type, layout);
     const obj = makePart(params, layout, model, detailLevel());
     fuseVertexColors(obj, layout);
-    if (layout.chassisId === 'nano') {
+    // NS032 night3: detalle de ensamblaje (backplate GPU, aletas de
+    // torre) en todas las cajas, no solo Nano: en Compacto/Gaming/
+    // Premium el backplate y el lateral de la torre leian como losa.
+    if (layout.chassisId === 'nano' || type === 'gpu' || type === 'cooler') {
       const detail = nanoDetail(type, params);
       if (detail) obj.add(detail);
     }
@@ -1839,7 +1852,7 @@ export function createViewer(container, options = {}) {
         // NS019 ciclo112: el detalle Nano vivia solo en el procedural
         // y desaparecia justo cuando el GLB asentaba (fuente/GPU losa
         // en be); se repone sobre el GLB, asentado en su cara.
-        if (layout.chassisId === 'nano') {
+        if (layout.chassisId === 'nano' || type === 'gpu' || type === 'cooler') {
           const detail = nanoDetail(type, params);
           if (detail) glbGroup.add(detail);
         }

@@ -1883,8 +1883,11 @@ function localFromGlb(parsed, entry, expectedCategory) {
       if (matName.includes('copper') || matName.includes('gold')) {
         // NS019 ciclo51: cobre/oro GLB saturados leían como franjas
         // naranjas en el lateral de la GPU blanca; metal cálido mate.
-        base.lerp(new THREE.Color(0x3d342c), .45).multiplyScalar(.8); // NS023: cobre/oro conserva hue, metal cálido satinado
-        metalness = .9; roughness = .35;
+        // NS032 night3: heatpipes niquelados (como en GPU/torre reales);
+        // el cobre desnudo leia como dos franjas naranjas en el lateral
+        // de Gaming/Premium. Hue calido residual, sin naranja.
+        base.lerp(new THREE.Color(0x4a423a), .68).multiplyScalar(.85);
+        metalness = .9; roughness = .42;
       } else if (matName.includes('oak')) {
         // NS019 ciclo17: roble Line saturado/naranja y alias en
         // lamas frontales; madera mate desaturada.
@@ -1957,6 +1960,23 @@ function localFromGlb(parsed, entry, expectedCategory) {
         // apagar trims oscuros de Max/Air.
         if (Math.max(...color.slice(0, 3)) > .3) base.multiplyScalar(.55);
       }
+      // NS032 night3: tapa del cubrefuente un punto mas profunda que
+      // la chapa (en las 3 plantillas leia como losa plana clara que
+      // domina el tercio inferior; el detalle GLB de ranuras necesita
+      // contraste para leerse). Solo esa malla, sin tocar envolvente.
+      if (mesh.name === 'case_psu_shroud' && expectedCategory === 'case') {
+        base.multiplyScalar(.8); roughness = Math.max(roughness, .9);
+        metalness = Math.min(metalness, .08);
+      }
+      // NS032 night3: aletas anodizadas de torre con canto metalico
+      // (antes mate uniforme: el lateral del disipador era una losa
+      // plana en Compacto/Gaming). Marco housing mas profundo para
+      // separar carcasa de aleta.
+      if (expectedCategory === 'cooler' && matName === 'mat_anodized') {
+        metalness = .78; roughness = .38;
+      }
+      if (expectedCategory === 'cooler' && matName === 'mat_housing')
+        base.multiplyScalar(.72);
       const envMapIntensity = titaniumTrim ? .06 // ciclo132: trim sin velo de entorno
         : /(copper|gold)/.test(matName) ? .8 // NS023
         : /(silver|aluminium|aluminum|nickel|titanium|edge)/.test(matName) ? .9 // NS023 metal con entorno que reflejar
@@ -2010,8 +2030,15 @@ function localFromGlb(parsed, entry, expectedCategory) {
         // NS019 ciclo28: lamas translúcidas sobre el velo mate: el
         // contraste lama/hueco baja sin borrar la geometría GLB.
         object.material.transparent = true;
-        object.material.opacity = Math.min(object.material.opacity,
-          mesh.name === 'case_mount_top' ? .06 : .07); // ciclo87: lamas mount/filter a .07 (Nano seguía rayado en ax: mount interior + suelo); lamas superiores a .06 ciclo76
+        // NS032 night3: el filtro antipolvo frontal/superior es tela
+        // oscura semiopaca tras la perforacion (antes velo .07: los
+        // huecos dejaban ver interior claro y el frontal vibraba en
+        // moire blanco/negro en las 3 plantillas). A .55 el patron se
+        // apaga y el ventilador se intuye, como en una caja real.
+        object.material.opacity = /^case_filter_(front|top)$/.test(mesh.name)
+          ? .55
+          : Math.min(object.material.opacity,
+            mesh.name === 'case_mount_top' ? .06 : .07); // ciclo87: lamas mount a .07 (Nano seguía rayado en ax: mount interior + suelo); lamas superiores a .06 ciclo76
         object.material.depthWrite = false; object.renderOrder = 3;
         object.castShadow = false;
         object.receiveShadow = false;
@@ -2365,6 +2392,17 @@ const ADAPTERS = {
       const contact = anchorWorld(copy, connectorsOf(dimm.meta, 'dimm')[0].position_m);
       check(near(contact[0], layout.boardFaceXMm), 'Contactos DIMM fuera de la ranura');
       group.add(copy);
+      // NS032 night5: barra difusora en el borde hacia el cristal de
+      // cada módulo (antes canto oscuro indistinguible entre sticks).
+      if (typeof document !== 'undefined') {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(.003, .118, .005),
+          new THREE.MeshStandardMaterial({ color: 0xbfe6f2, emissive: 0x3d8fb0,
+            emissiveIntensity: .5, roughness: .4, metalness: .05 }));
+        bar.position.set((layout.boardFaceXMm - height - 1) / 1000,
+          (layout.cpu.yMm - 6) / 1000, z / 1000);
+        bar.name = 'ram-lightbar'; bar.castShadow = false;
+        group.add(bar);
+      }
     }
     return { group, anchorMm: [layout.boardFaceXMm - height, layout.cpu.yMm + 86, layout.ramSlotsZMmm + 26] };
   },
@@ -2451,7 +2489,7 @@ const ADAPTERS = {
     });
     const stackMat = new THREE.MeshStandardMaterial({ color: 0x232a31, roughness: .78, metalness: .18, envMapIntensity: .26 }); // ciclo37: raíles frontales mate, no barras brillantes Max
     const filterMat = new THREE.MeshStandardMaterial({ color: 0x171c21, roughness: .9, metalness: .1,
-      transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }); // ciclo46: filtro frontal Max presente, lamas tras él sin ruido
+      transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false }); // NS032 night5: filtro .72 velaba los ventiladores frontales tras la rejilla; .3 = malla de filtro real, aspas/anillo legibles
     const addBox = (size, pos, mat, kind, explodeZ, label = null, panelRole = null) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0] / 1000, size[1] / 1000, size[2] / 1000), mat);
       mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
@@ -2478,6 +2516,35 @@ const ADAPTERS = {
       markAccessory(screw, 'screw', { panelRole: 'front-bracket' });
       screw.userData.explodeDir = [0, 0, .06];
       group.add(screw);
+    }
+    // NS032 night5: anillo difusor + buje en la cara frontal de cada
+    // ventilador de admisión (mismo placement validado, +1 mm sobre su
+    // cara): tras rejilla+filtro se leen los círculos de ventilador,
+    // antes frontal = franja de moiré sin ventiladores visibles.
+    if (typeof document !== 'undefined') {
+      const diffuserMat = new THREE.MeshStandardMaterial({ color: 0x9fd8e8,
+        emissive: 0x2e7d99, emissiveIntensity: .55, roughness: .42, metalness: .05 });
+      const hubMat5 = new THREE.MeshStandardMaterial({ color: 0x39434d,
+        roughness: .55, metalness: .3, envMapIntensity: .4 });
+      for (const placement of [...fronts, ...aioFronts]) {
+        const [fx, fy, fz] = placement.centerMm;
+        const faceZ = fz + (placement.depthMm ?? 25) / 2 + 1;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(
+          placement.radiusMm * .9 / 1000, .0022, 8, 44), diffuserMat);
+        ring.position.set(fx / 1000, fy / 1000, faceZ / 1000);
+        ring.name = 'front-fan-diffuser'; ring.castShadow = false;
+        ring.userData.explodeDir = [0, 0, .06];
+        markAccessory(ring, 'bracket', { label: 'Difusor ventilador frontal', panelRole: 'front-bracket' });
+        group.add(ring);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(
+          placement.radiusMm * .3 / 1000, placement.radiusMm * .3 / 1000, .003, 24), hubMat5);
+        hub.rotation.x = Math.PI / 2;
+        hub.position.set(fx / 1000, fy / 1000, faceZ / 1000);
+        hub.name = 'front-fan-diffuser'; hub.castShadow = false;
+        hub.userData.explodeDir = [0, 0, .06];
+        markAccessory(hub, 'bracket', { label: 'Buje ventilador frontal', panelRole: 'front-bracket' });
+        group.add(hub);
+      }
     }
     const rear = fanPlacements(model, layout).find(p => p.id === 'case-rear');
     if (rear) {
@@ -2967,6 +3034,20 @@ const ADAPTERS = {
         [-W / 2 + 8, layout.shroudTopMm - 8, 0],
         trayMat, 'anchor', 0, 'Costura del cubrefuente', null);
       seam.name = 'psu-shroud';
+      // NS032 night5: rejilla lateral del cubrefuente (antes lateral =
+      // losa lisa con solo logo): dos filas de ranuras a ambos lados
+      // del wordmark + filo superior claro que separa tapa y lateral.
+      for (const rowY of [layout.shroudTopMm - 36, layout.shroudTopMm - 48])
+        for (const fz of [-.37, -.31, -.25, .25, .31, .37]) {
+          const slit = addBox([2, 3.2, D * .045],
+            [-W / 2 + 7, rowY, D * fz], ventMat, 'anchor', 0,
+            'Rejilla lateral del cubrefuente', null);
+          slit.name = 'psu-shroud'; slit.castShadow = false;
+        }
+      const lip5 = addBox([2, 2.5, D * .56], // night5 auditoría: .86/.68 sobresalía flotante en Compacto
+        [-W / 2 + 7, layout.shroudTopMm - 3, -D * .04], trayMat, 'anchor', 0,
+        'Filo del cubrefuente', null);
+      lip5.name = 'psu-shroud'; lip5.castShadow = false;
     }
     return { group, anchorMm: [-W / 2, H + 10, D * .32], assetFallbacks };
   },
@@ -3091,6 +3172,24 @@ function adaptAio(assets, params, layout, model, load) {
       for (const sy of [-1, 1])
         addRadDetail([2.4, 2.4, len * .9],
           [sideX - .2, rad.centerMm[1] + sy * thick * .34, rad.centerMm[2]], fin);
+      // NS032 night4: tanques de extremo + tornillos de ventilador
+      // legibles desde el cristal (antes viga oscura uniforme).
+      const tank = new THREE.MeshStandardMaterial({ color: 0x39434e,
+        roughness: .55, metalness: .55, envMapIntensity: .5 });
+      const screw = new THREE.MeshStandardMaterial({ color: 0xaebbc6,
+        roughness: .32, metalness: .9, envMapIntensity: 1.0 });
+      for (const sz of [-1, 1]) {
+        addRadDetail([3, thick * .92, 16],
+          [sideX - .4, rad.centerMm[1], rad.centerMm[2] + sz * (len / 2 - 12)], tank);
+        for (const sy of [-1, 1])
+          addRadDetail([3.4, 4, 4],
+            [sideX - .6, rad.centerMm[1] + sy * thick * .32,
+             rad.centerMm[2] + sz * (len / 2 - 26)], screw);
+      }
+      for (let i = 0; i < 3; i++)
+        addRadDetail([3.2, 3.6, 3.6],
+          [sideX - .5, rad.centerMm[1] - thick * .32,
+           rad.centerMm[2] - len * .28 + i * len * .28], screw);
     } else {
       addRadDetail([2, len * .9, thick * .66],
         [sideX, rad.centerMm[1], rad.centerMm[2]], dark);
@@ -3108,6 +3207,28 @@ function adaptAio(assets, params, layout, model, load) {
     if (placement.axis === 'y') place(copy, [[1, 0, 0], [0, 0, -1], [0, 1, 0]], c);
     else place(copy, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], c);
     group.add(copy);
+    // NS032 night4: marco + buje del ventilador del radiador en su
+    // cara visible (antes disco fino bajo una viga); dentro de la
+    // envolvente 120x25 del propio ventilador, sin invadir RAM.
+    if (typeof document !== 'undefined' && placement.axis === 'y') {
+      const frame = new THREE.MeshStandardMaterial({ color: 0x2b333d,
+        roughness: .6, metalness: .35, envMapIntensity: .35 });
+      const hub = new THREE.MeshStandardMaterial({ color: 0x46525e,
+        roughness: .5, metalness: .5, envMapIntensity: .5 });
+      const addFan = (size, pos, mat) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(
+          size[0] / 1000, size[1] / 1000, size[2] / 1000), mat);
+        mesh.position.set(pos[0] / 1000, pos[1] / 1000, pos[2] / 1000);
+        mesh.name = 'radiator-fan-frame'; mesh.castShadow = false;
+        mesh.receiveShadow = true; group.add(mesh);
+      };
+      const y = c[1] - 12;
+      for (const sx of [-1, 1]) addFan([7, 4, 118], [c[0] + sx * 56, y, c[2]], frame);
+      for (const sz of [-1, 1]) addFan([118, 4, 7], [c[0], y, c[2] + sz * 56], frame);
+      addFan([38, 4, 38], [c[0], y, c[2]], hub);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1])
+        addFan([10, 5, 10], [c[0] + sx * 54, y, c[2] + sz * 54], hub);
+    }
   });
   // Tubos: rutas hose-* de adapter.js. Los racores reales se exponen
   // en hosePortsMm y viewer los guarda en renderedPorts.cooler para
