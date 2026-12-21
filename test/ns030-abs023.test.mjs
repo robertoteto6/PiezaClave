@@ -4,7 +4,9 @@
 // Ejecutar: node --test tests-ns014.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { experimentalCatalog as catalog } from '../public/builder3d/studio/catalog.js';
 import {
   createStudioState, encodeBuild, decodeBuild, shareHref,
@@ -105,7 +107,7 @@ test('NS014 prefs del visor llegan al store (panels/accessories)', () => {
   assert.equal(store.get().prefs.powerOn, false);
 });
 
-test('NS014 cableado real: visor y shells usan la lógica compartida', () => {
+test('NS014 cableado real: visor y shells usan la lógica compartida', async () => {
   const viewer = readFileSync(new URL('../public/builder3d/viewer.js', import.meta.url), 'utf8');
   assert.match(viewer, /prefsFromSearch\(location\.search\)/);
   assert.match(viewer, /options\.onShareUrl\?\.\(\)/);
@@ -116,9 +118,16 @@ test('NS014 cableado real: visor y shells usan la lógica compartida', () => {
     assert.match(src, /onShareUrl:/, shell);
     assert.match(src, /viewerPrefsToStudio\(p/, shell);
   }
-  // prefs.js/highlight.js no existen en NS030: sin duplicación que retirar.
-  assert.equal(existsSync(new URL('../public/builder3d/prefs.js', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../public/builder3d/highlight.js', import.meta.url)), false);
+  // La copia plana de NS030 no tenía estos módulos. El repositorio los
+  // conserva con sus pruebas, pero las entradas publicadas no los cargan.
+  const { metafile } = await build({
+    absWorkingDir: fileURLToPath(new URL('../public/builder3d/', import.meta.url)),
+    entryPoints: ['viewer.js', 'studio/studio.js', 'studio/mobile-shell.js'],
+    outdir: 'dist', bundle: true, format: 'esm', write: false, metafile: true,
+  });
+  assert.ok(Object.hasOwn(metafile.inputs, 'share.js'));
+  for (const legacy of ['prefs.js', 'highlight.js'])
+    assert.ok(!Object.hasOwn(metafile.inputs, legacy), legacy);
 });
 
 test('glb:150 redistribution=false bloquea aunque rights autorice experimental', () => {
