@@ -1,0 +1,169 @@
+{
+ "schema": "ns043-migration/1",
+ "extends": "ns039-migration/1",
+ "datum": {
+  "origin": "board centre XY",
+  "z0": "PCB component face",
+  "axis": "+Z toward glass",
+  "units": "m in GLB extras, mm in manifest",
+  "pcb_thickness_mm": 1.57,
+  "standoff_spacer_mm": 6.35,
+  "standoff_seat_z_mm": -7.92
+ },
+ "contract_proposal": {
+  "version": "ns043-geometry-contract/1",
+  "status": "proposal; ABS-036 contract not available in this environment, coincidence not claimed",
+  "connector_fields": [
+   "id",
+   "type",
+   "position_m",
+   "axis",
+   "axis_source"
+  ],
+  "contact_surfaces": {
+   "cpu.ihs": "plane z=ihs_top_mm, cooler/pump cold-plate base must equal it"
+  },
+  "pcie_grid_mm": 20.32,
+  "dimm_pitch_mm": 11,
+  "commercialDisplayAllowed": false
+ },
+ "replace_experimental_only": [
+  {
+   "asset": "motherboard_atx__grafito",
+   "lod": 0,
+   "base_file": "motherboard_atx__grafito__v1.0.glb",
+   "base_sha256": "561d0491cca9758aaf6e5d3345ff9c33861701a6a79a846d1ea8b339859a3c0f",
+   "experimental_file": "motherboard_atx__grafito__v1.0__ns043exp.glb",
+   "experimental_sha256": "523b90788cf83453ff46edc09e1fcbf07b8616e3b48d2a202999ca3cd684146b",
+   "bytes": 190388,
+   "profile": "AM5",
+   "ihs_top_mm": 7.98,
+   "pcie_slot_y_mm": [
+    -12.5,
+    -53.14,
+    -93.78
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "motherboard_atx__grafito",
+   "lod": 1,
+   "base_file": "motherboard_atx__grafito__lod1__v1.0.glb",
+   "base_sha256": "4283e182af8d9a5418df41f5cef6b4959a82eecae7689e2d87298d70d3794d29",
+   "experimental_file": "motherboard_atx__grafito__lod1__v1.0__ns043exp.glb",
+   "experimental_sha256": "88952cdb298f76da9d0ef8fffe0d79ae9b30a4fc6fa31f8d2346d96c837d0f56",
+   "bytes": 81328,
+   "profile": "AM5",
+   "ihs_top_mm": 7.98,
+   "pcie_slot_y_mm": [
+    -12.5,
+    -53.14,
+    -93.78
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "pro_atx",
+   "lod": 0,
+   "base_file": "pro_atx__v1.0.glb",
+   "base_sha256": "f7497a10e900a0049948d17a0a73367fb1bb7debae6928f98b67a0c1e9e4168f",
+   "experimental_file": "pro_atx__v1.0__ns043exp.glb",
+   "experimental_sha256": "d742038b821df1e73a6bfae4f90685f39f422c88291f8c564db70b19a1fc3da5",
+   "bytes": 190360,
+   "profile": "LGA1700",
+   "ihs_top_mm": 7.03,
+   "pcie_slot_y_mm": [
+    -12.5,
+    -53.14,
+    -93.78
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "pro_atx",
+   "lod": 1,
+   "base_file": "pro_atx__lod1__v1.0.glb",
+   "base_sha256": "ce789bef25e0f40cda8d358732fb0e7c0c339819c19ec283681c0487c32e7022",
+   "experimental_file": "pro_atx__lod1__v1.0__ns043exp.glb",
+   "experimental_sha256": "0fb9f7ea6150d8592d37ba9b026dfb129182d04243fb83a9a25160eee0772446",
+   "bytes": 81300,
+   "profile": "LGA1700",
+   "ihs_top_mm": 7.03,
+   "pcie_slot_y_mm": [
+    -12.5,
+    -53.14,
+    -93.78
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "pf_matx",
+   "lod": 0,
+   "base_file": "pf_matx__v1.0.glb",
+   "base_sha256": "8398b110e9ec43bf92f0a98cabc726d120fbcd847ff81d77d967182a16882bb9",
+   "experimental_file": "pf_matx__v1.0__ns043exp.glb",
+   "experimental_sha256": "fcb357c2c8d06e566e92f7e320d999cbdb8f0ea626ec18470bc0471cf7f30abf",
+   "bytes": 187364,
+   "profile": "AM5",
+   "ihs_top_mm": 7.98,
+   "pcie_slot_y_mm": [
+    -41.0,
+    -81.64
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "pf_matx",
+   "lod": 1,
+   "base_file": "pf_matx__lod1__v1.0.glb",
+   "base_sha256": "eea32b73aa2cdd45555ddc3b833839d7c1e3b6d72e4f929761792c3d10ca1223",
+   "experimental_file": "pf_matx__lod1__v1.0__ns043exp.glb",
+   "experimental_sha256": "602a35ab027543a292e44be6786d136ac716bf67110a4bdc75b57d16fd4e22d0",
+   "bytes": 78300,
+   "profile": "AM5",
+   "ihs_top_mm": 7.98,
+   "pcie_slot_y_mm": [
+    -41.0,
+    -81.64
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "pf_itx",
+   "lod": 0,
+   "base_file": "pf_itx__v1.0.glb",
+   "base_sha256": "41f992978b65037cd862db21e73b6c6c9c8bab93e85c3d81b3262a991d489024",
+   "experimental_file": "pf_itx__v1.0__ns043exp.glb",
+   "experimental_sha256": "416ab14f6edf3132168c5bed71cd6c02817bdd4b5f5b6244af7a280cf3384918",
+   "bytes": 166376,
+   "profile": "AM4-illustrative",
+   "ihs_top_mm": 7.5,
+   "pcie_slot_y_mm": [
+    -65.0
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  },
+  {
+   "asset": "pf_itx",
+   "lod": 1,
+   "base_file": "pf_itx__lod1__v1.0.glb",
+   "base_sha256": "9e815308dce640aaad7875af3287beaca168a15c6b2eca7811a70db493797036",
+   "experimental_file": "pf_itx__lod1__v1.0__ns043exp.glb",
+   "experimental_sha256": "7fefd7bdda137bda399fbd4ec87a2fada2312067e2577c61da7cfdb0f2c1e3b1",
+   "bytes": 62504,
+   "profile": "AM4-illustrative",
+   "ihs_top_mm": 7.5,
+   "pcie_slot_y_mm": [
+    -65.0
+   ],
+   "action": "replace-in-experimental-registry-only; keep original recoverable; commercialDisplayAllowed unchanged (false)"
+  }
+ ],
+ "keep": "all other 182 GLB unchanged; originals of these 8 kept recoverable",
+ "incompatibilities_abs036": [
+  "engine must anchor to z=0 PCB datum, not legacy -16/-18 PCB faces",
+  "cooler limit datum must be IHS top, not PCB (10.4mm ambiguity NS042 resolved per profile)",
+  "PCIe bracket alignment assumes primary slot aligned to chassis slot; chassis slot centres still undeclared",
+  "pf_itx profile changed AM4-illustrative IHS 7.5 without official claim"
+ ]
+}

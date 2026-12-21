@@ -1,0 +1,98 @@
+<!doctype html><html lang=es><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>NS043 Laboratorio dimensional de placas</title>
+<style>body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:20px}canvas{background:#161b22;border:1px solid #30363d;max-width:100%}
+select,button{background:#21262d;color:#e6edf3;border:1px solid #30363d;padding:6px 10px;margin:2px}
+label{margin-right:12px}.warn{color:#f0b429}table{border-collapse:collapse}td,th{border:1px solid #30363d;padding:4px 8px}</style></head><body>
+<h1>NS043 — Laboratorio dimensional de placas</h1>
+<p class=warn>Harness independiente de datos NS043 (no es validación del motor ABS-036 ni render físico).
+Datum: z=0 cara de componentes del PCB, +Z hacia cristal. Original: PCB 2,0 mm, socket 10,45–10,5 mm, PCIe paso 48 mm, housings rim flotante.
+Corregido: PCB 1,57, separador 6,35, IHS por perfil, PCIe múltiplos de 20,32, housings asentados.</p>
+<div>
+<button data-preset=compacto>Compacto (ITX+AIO frontal)</button>
+<button data-preset=gaming>Gaming (mATX+torre)</button>
+<button data-preset=premium>Premium (ATX+AIO superior)</button>
+</div>
+<div style="margin:10px 0">
+<label>Placa <select id=board>
+<option value=pro_atx>pro_atx LGA1700</option><option value=motherboard_atx__grafito>motherboard_atx grafito AM5</option>
+<option value=pf_matx>pf_matx AM5</option><option value=pf_itx>pf_itx AM4 ilustrativo</option></select></label>
+<label>Vista <select id=view><option value=frontal>Frontal XY</option><option value=lateral>Lateral ZY (sección pila)</option></select></label>
+<label><input type=checkbox id=anchors checked> Anclajes/ejes</label>
+<label><input type=checkbox id=envelope checked> Envolventes</label>
+<label><input type=checkbox id=gpu checked> GPU</label>
+<label><input type=checkbox id=ram checked> RAM A2+B2</label>
+<label><input type=checkbox id=cooler> Torre</label>
+<label><input type=checkbox id=aio> AIO</label>
+</div>
+<canvas id=cv width=980 height=640></canvas>
+<p id=info></p>
+<table><tr><th>Cota</th><th>Original</th><th>NS043</th><th>Clase</th></tr>
+<tr><td>PCB</td><td>2,0 mm</td><td>1,57 mm, frente z=0</td><td>oficial familia</td></tr>
+<tr><td>Separador</td><td>6,0 mm chasis</td><td>6,35 mm, asiento z=-7,92</td><td>oficial típico</td></tr>
+<tr><td>IHS sobre PCB</td><td>10,45–10,5 mm</td><td>AM5 7,98 / LGA1700 7,03 / AM4 7,5</td><td>oficial / ilustrativo AM4</td></tr>
+<tr><td>PCIe paso</td><td>48 mm</td><td>40,64 = 2×20,32</td><td>oficial</td></tr>
+<tr><td>ATX24 boca</td><td>18,0–18,25 rim flotante</td><td>18,0 paredes hasta PCB</td><td>geométrico corregido</td></tr>
+<tr><td>EPS8 boca</td><td>15,0 rim / ausente ATX</td><td>15,0 asentado en las 4</td><td>geométrico corregido</td></tr></table>
+<script>
+const B={pro_atx:{w:244,h:305,cpu:[-15,73.5],dimm:[59,70,81,92],dy:71.5,pcie:[-12.5,-53.14,-93.78],ihs:7.03,prof:'LGA1700'},
+motherboard_atx__grafito:{w:244,h:305,cpu:[-15,73.5],dimm:[59,70,81,92],dy:71.5,pcie:[-12.5,-53.14,-93.78],ihs:7.98,prof:'AM5'},
+pf_matx:{w:244,h:244,cpu:[-15,43],dimm:[59,70,81,92],dy:41,pcie:[-41,-81.64],ihs:7.98,prof:'AM5'},
+pf_itx:{w:170,h:170,cpu:[-3,16],dimm:[46,57],dy:10,pcie:[-65],ihs:7.5,prof:'AM4-illustrative'}};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function draw(){
+ const b=B[board.value],lat=view.value==='lateral';ctx.clearRect(0,0,980,640);
+ ctx.fillStyle='#e6edf3';ctx.font='16px system-ui';
+ ctx.fillText(board.value+' · '+b.prof+' · IHS '+b.ihs+' mm · '+(lat?'sección ZY':'frontal XY'),16,24);
+ if(!lat){
+  const s=Math.min(560/b.w,560/b.h),ox=60,oy=40;
+  const X=x=>ox+(x+b.w/2)*s,Y=y=>oy+(b.h/2-y)*s;
+  rect(X(-b.w/2),Y(b.h/2),b.w*s,b.h*s,'#1c2330');
+  rect(X(-b.w/2),Y(b.h/2-6),28*s,Math.min(b.h-30,160)*s,'#39424f'); // IO
+  rect(X(b.cpu[0]-28),Y(b.cpu[1]+28),56*s,56*s,'#2b3442');
+  rect(X(b.cpu[0]-16),Y(b.cpu[1]+16),32*s,32*s,'#8b949e'); // IHS
+  b.dimm.forEach((d,i)=>{rect(X(d-4.4),Y(b.dy+71.5),8.8*s,143*s,'#30363d');
+    if(ram.checked&&(b.dimm.length===2||i%2===1))rect(X(d-1.5),Y(b.dy+66),3*s,133*s,'#3fb950')});
+  b.pcie.forEach(p=>rect(X(-81),Y(p+4.2),89*s,8.4*s,'#484f58'));
+  if(gpu.checked){rect(X(-81),Y(b.pcie[0]+28),300*s,56*s,'rgba(88,166,255,.45)');
+    ctx.fillStyle='#58a6ff';ctx.fillText('GPU bracket en slot primario (grid 20,32)',X(-81),Y(b.pcie[0]+34))}
+  rect(X(103),Y(80),12*s,54*s,'#6e7681');ctx.fillStyle='#e6edf3';ctx.fillText('ATX24',X(100),Y(86));
+  if(cooler.checked){ctx.strokeStyle='#f0b429';ctx.strokeRect(X(b.cpu[0]-60),Y(b.cpu[1]+60),120*s,120*s);
+    ctx.fillStyle='#f0b429';ctx.fillText('torre 120 (envolvente)',X(b.cpu[0]-60),Y(b.cpu[1]+66))}
+  if(aio.checked){ctx.strokeStyle='#bc8cff';ctx.lineWidth=5;ctx.beginPath();
+    ctx.moveTo(X(b.cpu[0]+20),Y(b.cpu[1]));ctx.bezierCurveTo(X(120),Y(b.cpu[1]+30),X(120),Y(b.h/2-20),X(40),Y(b.h/2-20));ctx.stroke();ctx.lineWidth=1;
+    ctx.fillStyle='#bc8cff';ctx.fillText('AIO manguera (esquema, no ruta validada)',X(30),Y(b.h/2-26))}
+  if(anchors.checked){ctx.fillStyle='#f85149';
+    [[b.cpu[0],b.cpu[1],'IHS'],[b.dimm[1]||b.dimm[0],b.dy,'DIMM'],[-37,b.pcie[0],'PCIe']].forEach(([x,y,t])=>{
+      ctx.beginPath();ctx.arc(X(x),Y(y),4,0,7);ctx.fill();ctx.fillText(t+' +Z',X(x)+7,Y(y))})}
+  if(envelope.checked){ctx.strokeStyle='#3fb950';ctx.setLineDash([6,4]);
+    ctx.strokeRect(X(-b.w/2),Y(b.h/2),b.w*s,b.h*s);ctx.setLineDash([]);
+    ctx.fillStyle='#3fb950';ctx.fillText('contorno '+b.w+'×'+b.h+' mm',X(-b.w/2),Y(-b.h/2)+18)}
+ }else{
+  const ox=180,s=2.0,Z=z=>ox+z*8,Y=y=>320-y*s;
+  // stack bars: original vs corrected
+  const rows=[['PCB trasera',-1.57,'#58a6ff'],['PCB frente datum',0,'#3fb950'],['IHS contacto',b.ihs,'#f0b429'],
+    ['PCIe top',11,'#8b949e'],['EPS8 boca',15,'#bc8cff'],['ATX24 boca',18,'#f85149'],['IO top',32,'#6e7681']];
+  rows.forEach(([t,z,c],i)=>{rect(Z(Math.min(0,z)),70+i*62,Math.abs(z)*8||3,34,c);
+    ctx.fillStyle='#e6edf3';ctx.fillText(t+' z='+z+' mm',Z(36),92+i*62)});
+  ctx.strokeStyle='#3fb950';ctx.beginPath();ctx.moveTo(Z(0),50);ctx.lineTo(Z(0),560);ctx.stroke();
+  ctx.fillStyle='#3fb950';ctx.fillText('z=0',Z(0)-8,44);
+  ctx.fillStyle='#f85149';ctx.fillText('original: socket 10,45–10,5 (no usar como altura física)',180,600);
+  if(cooler.checked){rect(Z(b.ihs),70,158*2.2,34,'rgba(240,180,41,.5)');
+    ctx.fillStyle='#f0b429';ctx.fillText('torre: base en IHS, altura desde IHS (datum declarado)',Z(b.ihs),62)}
+  if(ram.checked){rect(Z(4.5),70+3*62,44*4,34,'rgba(63,185,80,.5)');
+    ctx.fillStyle='#3fb950';ctx.fillText('RAM 44 mm desde asiento DIMM z=4,5',Z(4.5),70+3*62-6)}
+ }
+ info.textContent='PCIe y: '+b.pcie.join(', ')+' mm (múltiplos de 20,32 desde primario). DIMM x: '+b.dimm.join(', ')+' pitch 11. '+
+  'Picking/materiales: ver informe NS043; este harness no mide FPS físico.';
+}
+document.querySelectorAll('select,input').forEach(e=>e.onchange=draw);
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.onclick=()=>{
+ const p=btn.dataset.preset;
+ if(p==='compacto'){board.value='pf_itx';aio.checked=true;cooler.checked=false}
+ if(p==='gaming'){board.value='pf_matx';cooler.checked=true;aio.checked=false}
+ if(p==='premium'){board.value='pro_atx';aio.checked=true;cooler.checked=false}
+ draw()});
+draw();
+</script></body></html>

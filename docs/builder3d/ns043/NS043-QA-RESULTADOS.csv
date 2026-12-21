@@ -1,0 +1,25 @@
+asset_or_test,kind,result,detail
+motherboard_atx__grafito__lod1__v1.0__ns043exp.glb,positive,OK,
+motherboard_atx__grafito__v1.0__ns043exp.glb,positive,OK,
+pf_itx__lod1__v1.0__ns043exp.glb,positive,OK,
+pf_itx__v1.0__ns043exp.glb,positive,OK,
+pf_matx__lod1__v1.0__ns043exp.glb,positive,OK,
+pf_matx__v1.0__ns043exp.glb,positive,OK,
+pro_atx__lod1__v1.0__ns043exp.glb,positive,OK,
+pro_atx__v1.0__ns043exp.glb,positive,OK,
+motherboard_atx__grafito,lod-parity,OK,connectors identical
+pro_atx,lod-parity,OK,connectors identical
+pf_matx,lod-parity,OK,connectors identical
+pf_itx,lod-parity,OK,connectors identical
+pcb-desplazado,negative,DETECTED,pcb-front-datum z=3.00!=0
+cpu-flotante,negative,DETECTED,ihs-top 10.03!=7.03;floating-part ihs zmin=6.40 support-top=3.40
+disipador-enterrado,negative,DETECTED,cooler-buried-in-ihs
+disipador-flotante,negative,DETECTED,cooler-floating-above-ihs
+ram-fuera-ranura,negative,DETECTED,ram-outside-slot
+pcie-desalineado,negative,DETECTED,pcie-off-grid y=-48.14 k=1.754
+bracket-incorrecto,negative,DETECTED,bracket-off-slot-grid
+conector-desplazado,negative,DETECTED,cpu-connector-not-on-ihs
+eje-invertido,negative,DETECTED,cpu-axis-inverted
+housing-flotante,negative,DETECTED,atx24-floating zmin=6.00;atx24-mouth 24.00!=18;floating-part atx24 zmin=6.00
+doble-transformacion,negative,DETECTED,pcb-front-datum z=-1.57!=0
+lod-mismatch,negative,DETECTED,connector parity check
