@@ -1,5 +1,13 @@
 # Cambios de PiezaClave
 
+## v3.48 - 21 de diciembre de 2026
+
+- Accesibilidad: al cerrar «Probar cambio», «Comparar precios» o una foto, el foco vuelve al botón que lo abrió aunque el catálogo haya terminado de cargar mientras tanto. Los enlaces directos abren su ventana y «Revisar» mide 44 px en pantallas táctiles.
+- Interfaz: termina la división de `app.js` en módulos (resumen del montaje, montajes de ejemplo, alternativas y filtros del catálogo), sin cambios de comportamiento.
+- Pruebas: la suite e2e cubre las ventanas del diseño C y el peso de la portada se limita en gzip (118 KB).
+- Catálogo: lote 304.
+- Actualización de versión de recursos (`?v=3.48`) para invalidar la caché inmutable de `style.css` y módulos JS.
+
 ## v3.47 - 21 de diciembre de 2026
 
 - Medición y consentimiento: desbloquea el aviso propio en EEE solo para medición cuando la CMP de Google no muestra interfaz ni cadena TCF, nunca concede publicidad con `ads:true` guardado antes de TCF o sin confirmar región fuera de EEE, etiqueta el botón como «Aceptar medición» y deshabilita la casilla de publicidad en ese estado, retiene UTM solo en memoria hasta que haya consentimiento de medición (`sessionStorage` sin cookies, borrado al rechazar), añade `view_item`, `select_item`, `price_compare_opened` y `auxclick`, elimina el `form_submit` espurio de `#real-price-dialog`, fija `page_type` en `/comparativas/` y `/privacidad/` y actualiza `docs/GTM.md`.

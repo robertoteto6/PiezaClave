@@ -1,21 +1,21 @@
-import {setupChangeTrial} from './change-trial.js?v=3.47';
-import {setupBudget,money} from './budget-view.js?v=3.47';
-import {summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.47';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.47';
-import {trackEvent} from './analytics.js?v=3.47';
-import {setupUpgrade} from './upgrade-view.js?v=3.47';
-import {$,node,extLink} from './dom-utils.js?v=3.47';
-import {createPhotoView} from './real-photo-view.js?v=3.47';
-import {createPriceView} from './real-price-view.js?v=3.47';
-import {createQuickSearch} from './quick-search-view.js?v=3.47';
-import {createSavedBuilds} from './saved-builds-view.js?v=3.47';
-import {createComparisonView} from './comparison-view.js?v=3.47';
-import {createCatalogCards} from './catalog-cards-view.js?v=3.47';
-import {createBuildSummary,clearanceEntries,makeSlotIcon,reviewCountLabel} from './build-summary-view.js?v=3.47';
-import {createPresets} from './presets-view.js?v=3.47';
-import {createReplacement} from './replacement-view.js?v=3.47';
-import {createCatalogFilters} from './catalog-filters-view.js?v=3.47';
-import {trackCardFocus} from './card-focus.js?v=3.47';
+import {setupChangeTrial} from './change-trial.js?v=3.48';
+import {setupBudget,money} from './budget-view.js?v=3.48';
+import {summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.48';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.48';
+import {trackEvent} from './analytics.js?v=3.48';
+import {setupUpgrade} from './upgrade-view.js?v=3.48';
+import {$,node,extLink} from './dom-utils.js?v=3.48';
+import {createPhotoView} from './real-photo-view.js?v=3.48';
+import {createPriceView} from './real-price-view.js?v=3.48';
+import {createQuickSearch} from './quick-search-view.js?v=3.48';
+import {createSavedBuilds} from './saved-builds-view.js?v=3.48';
+import {createComparisonView} from './comparison-view.js?v=3.48';
+import {createCatalogCards} from './catalog-cards-view.js?v=3.48';
+import {createBuildSummary,clearanceEntries,makeSlotIcon,reviewCountLabel} from './build-summary-view.js?v=3.48';
+import {createPresets} from './presets-view.js?v=3.48';
+import {createReplacement} from './replacement-view.js?v=3.48';
+import {createCatalogFilters} from './catalog-filters-view.js?v=3.48';
+import {trackCardFocus} from './card-focus.js?v=3.48';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -25,7 +25,7 @@ import {
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,realCompareParam,parseRealCompareCode,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
-} from './real-catalog-core.js?v=3.47';
+} from './real-catalog-core.js?v=3.48';
 
 function setupRealCatalog(){
   const doc=document;
@@ -93,7 +93,7 @@ function setupRealCatalog(){
     if(gamingMod)return Promise.resolve(gamingMod);
     if(gamingLoadPromise)return gamingLoadPromise;
     const hadSize=realById.size, hadImages=isImagesLoaded(), hadFull=isFullCatalogLoaded();
-    gamingLoadPromise=import('./gaming.js?v=3.47').then(mod=>{
+    gamingLoadPromise=import('./gaming.js?v=3.48').then(mod=>{
       gamingMod=mod;
       if(isActiveView()&&(realById.size!==hadSize||isImagesLoaded()!==hadImages||isFullCatalogLoaded()!==hadFull))onCatalogHydrated();
       return mod;
@@ -103,7 +103,7 @@ function setupRealCatalog(){
   function loadCpuGamingModule(){
     if(cpuGamingMod&&gamingMod)return Promise.resolve({gaming:gamingMod,cpu:cpuGamingMod});
     if(cpuGamingLoadPromise)return cpuGamingLoadPromise;
-    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.47')]).then(([gaming,cpu])=>{
+    cpuGamingLoadPromise=Promise.all([loadGamingModule(),import('./cpu-gaming.js?v=3.48')]).then(([gaming,cpu])=>{
       cpuGamingMod=cpu;
       return {gaming,cpu};
     }).finally(()=>{cpuGamingLoadPromise=null;});
@@ -935,7 +935,7 @@ function setupRealCatalog(){
   function loadGamingView(){
     if(gamingView)return Promise.resolve(gamingView);
     if(gamingViewLoadPromise)return gamingViewLoadPromise;
-    gamingViewLoadPromise=import('./gaming-view.js?v=3.47').then(({createGamingView})=>{
+    gamingViewLoadPromise=import('./gaming-view.js?v=3.48').then(({createGamingView})=>{
       gamingView=createGamingView({
         realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
         downloadLocalFile,

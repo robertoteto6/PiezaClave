@@ -1,9 +1,9 @@
-import {buildPower} from './personal-budget.js?v=3.47';
-import {money} from './budget-view.js?v=3.47';
-import {categories, secondaryStorageSlot, slotLabels, slotPartType} from './builder-common.js?v=3.47';
-import {realChecks, realSlotsFor} from './real-catalog-core.js?v=3.47';
-import {trackEvent} from './analytics.js?v=3.47';
-import {$, node} from './dom-utils.js?v=3.47';
+import {buildPower} from './personal-budget.js?v=3.48';
+import {money} from './budget-view.js?v=3.48';
+import {categories, secondaryStorageSlot, slotLabels, slotPartType} from './builder-common.js?v=3.48';
+import {realChecks, realSlotsFor} from './real-catalog-core.js?v=3.48';
+import {trackEvent} from './analytics.js?v=3.48';
+import {$, node} from './dom-utils.js?v=3.48';
 
 export function setupUpgrade(products, budget, partName, current, select, icon, getGaming, loadGaming, prefetchFullCatalog) {
   const rootDocument = document;

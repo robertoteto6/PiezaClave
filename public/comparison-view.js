@@ -1,4 +1,4 @@
-import {categories, slotPartType} from './builder-common.js?v=3.47';
+import {categories, slotPartType} from './builder-common.js?v=3.48';
 import {
   realById,
   realComparison,
@@ -6,9 +6,9 @@ import {
   realCompareParam,
   realClearanceLabel,
   catalogComparisonUrl
-} from './real-catalog-core.js?v=3.47';
-import {trackEvent} from './analytics.js?v=3.47';
-import {$, node, mkBtn} from './dom-utils.js?v=3.47';
+} from './real-catalog-core.js?v=3.48';
+import {trackEvent} from './analytics.js?v=3.48';
+import {$, node, mkBtn} from './dom-utils.js?v=3.48';
 
 // Comparación técnica: bandeja de hasta tres fichas del mismo tipo, tabla
 // con fotos y comprobaciones, enlace compartible y navegación por columnas.

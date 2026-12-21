@@ -109,7 +109,7 @@ Importes personales («Mi presupuesto»), texto libre de búsqueda, nombres de l
 
 En consola queda `window.PiezaClaveAnalytics` (congelado) con `trackEvent`, `applyConsentChoice`, `applyConsentPreferences` y `getConsentPreferences` para depurar en Vista previa sin tocar código.
 
-Nota de caché: `analytics.js` y el resto de módulos se sirven con `Cache-Control: public, max-age=31536000, immutable` y `?v=<versión>`. Esta PR actualiza los recursos a `?v=3.47` (`npm run release:assets`) para que los visitantes recurrentes reciban el script nuevo sin esperar a que expire la caché.
+Nota de caché: `analytics.js` y el resto de módulos se sirven con `Cache-Control: public, max-age=31536000, immutable` y `?v=<versión>`. Cada versión actualiza ese número (`npm run release:assets`) para que los visitantes recurrentes reciban el script nuevo sin esperar a que expire la caché.
 
 ## Comprobación tras publicar un cambio en el contenedor
 
