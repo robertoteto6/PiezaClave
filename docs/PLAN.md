@@ -7,7 +7,7 @@
 4. Un dato ausente o caducado se muestra como tal: nunca se estima un precio, una compatibilidad ni una medición.
 
 ## Estructura actual
-- `public/`: configurador modular. `app.js` orquesta la interacción y delega en `real-catalog-core.js` (motor y contratos), `real-photo-view.js` (galería y visor), `real-price-view.js` (estados y ofertas), `quick-search-view.js` (buscador de cabecera), `saved-builds-view.js` (mis montajes y diferencias), `comparison-view.js` (comparación técnica), `catalog-cards-view.js` (tarjetas y familias del catálogo), `upgrade-view.js` (mejorar mi PC), `price-view.js` (validación de ofertas), `gaming-view.js` y `cpu-gaming.js` (generador por FPS y comparador de CPU), `budget-view.js`/`personal-budget.js` (presupuestos) y datos por bloques.
+- `public/`: configurador modular. `app.js` orquesta la interacción y delega en `real-catalog-core.js` (motor y contratos), `real-photo-view.js` (galería y visor), `real-price-view.js` (estados y ofertas), `quick-search-view.js` (buscador de cabecera), `saved-builds-view.js` (mis montajes y diferencias), `comparison-view.js` (comparación técnica), `catalog-cards-view.js` (tarjetas y familias del catálogo), `catalog-filters-view.js` (filtros, paginación y resultados), `replacement-view.js` (alternativas y sustitución de piezas), `build-summary-view.js` (ranuras, espacio en caja y revisión), `presets-view.js` (montajes de ejemplo), `upgrade-view.js` (mejorar mi PC), `price-view.js` (validación de ofertas), `gaming-view.js` y `cpu-gaming.js` (generador por FPS y comparador de CPU), `budget-view.js`/`personal-budget.js` (presupuestos) y datos por bloques.
 - `public/` también sirve las fichas y guías estáticas que genera `scripts/generate-static.mjs` en el build, más `style.css`/`static.css` y `price-data.js` (revalidación obligatoria).
 - `lib/`: normalización y publicación de precios de PCBox, Beep, MediaMarkt y Neobyte/Propelbon, validación de lotes, frescura y exclusión de fotos. `lib/legacy-demo-*.js` y `scripts/price-fixtures.mjs` son casos sintéticos solo para pruebas.
 - `server.mjs`: servidor local con lista cerrada de rutas, compresión, ETag y las mismas cabeceras de seguridad que `public/_headers`.
@@ -29,7 +29,6 @@
 
 ## Próximos pasos
 - Actualizar la suite `e2e/` al rediseño modal de la portada (v3.46): hoy muchos recorridos siguen buscando paneles inline (`#gaming`, `#upgrade`, etc.) que ahora se abren como ventanas modales.
-- Terminar la división de `app.js`: quedan los filtros del catálogo (`showParts`) y el resumen del montaje (`showSelection`, `showBuildSlots`).
 - Vigilancia externa de la frescura de `price-data.js` (alertar si el worker o el deploy hook dejan de ejecutarse antes de que caduquen las 36 h).
 - Añadir premontados verificados y nuevas fuentes solo tras confirmar permiso y emparejamiento exacto.
 - Ampliar Prettier al código denso restante cuando se toque cada archivo, manteniendo las pruebas agnósticas al formato.

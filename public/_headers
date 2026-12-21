@@ -74,6 +74,22 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+/build-summary-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/presets-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/replacement-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/catalog-filters-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /favicon.svg*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile,readdir} from 'node:fs/promises';
 import {get as httpGet} from 'node:http';
-import {gunzipSync,brotliDecompressSync} from 'node:zlib';
+import {gunzipSync,gzipSync,brotliDecompressSync} from 'node:zlib';
 import {realProducts} from '../public/real-catalog.js';
 import {partPage, categoryPage, guidePage, valueGuidePage, resolutionGuidePage, usageGuidePage, howToGuidePage, guidesIndexPage, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides} from '../scripts/generate-static.mjs';
 import {server} from '../server.mjs';
@@ -199,7 +199,7 @@ test('la home precarga los módulos del grafo estático inicial', async () => {
     'modulepreload = imports directos y de segundo nivel del grafo');
 });
 
-test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 365 KB', async () => {
+test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pesa menos de 118 KB en gzip', async () => {
   const html = await read('public/index.html');
   const heavyModules = [
     'price-data.js',
@@ -235,13 +235,13 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
   };
   const seen = new Set();
   const queue = ['app.js'];
-  let totalBytes = 0;
+  let transferBytes = 0;
   while (queue.length) {
     const name = queue.pop();
     if (seen.has(name)) continue;
     seen.add(name);
     const {code, deps} = await staticImportsOf(name);
-    totalBytes += Buffer.byteLength(code, 'utf8');
+    transferBytes += gzipSync(code).length;
     for (const dep of deps) {
       if (!seen.has(dep)) queue.push(dep);
     }
@@ -251,12 +251,12 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
     assert.equal(seen.has(mod), false, mod + ' fuera del grafo estático inicial');
     assert.equal(preloaded.includes(mod), false, mod + ' fuera de modulepreload');
   }
-  // 380 KB: 375 KB previos, más la corrección de Consent Mode en EEE sin UI
-  // de CMP, UTM de sesión en sessionStorage, view_item/select_item/
-  // price_compare_opened y auxclick (+3,5 KB sin comprimir). El catálogo
-  // pesado y los benchmarks siguen fuera del grafo inicial; la lista de arriba lo garantiza.
-  // 381,5 KB: arreglos de foco y teclado de las ventanas del diseño C (+1 KB sin comprimir).
-  assert.ok(totalBytes < 381_500, 'grafo estático inicial < 381,5 KB (actual: ' + totalBytes + ' B)');
+  // Se mide en gzip, módulo a módulo, porque es lo que descarga el usuario:
+  // el tamaño sin comprimir subía 3-4 KB por cada módulo separado de app.js
+  // solo por el formato de Prettier. Partíamos de 110,7 KB antes de separar el
+  // resumen del montaje. El catálogo pesado y los benchmarks siguen fuera del
+  // grafo inicial; la lista de arriba lo garantiza.
+  assert.ok(transferBytes < 118_000, 'grafo estático inicial < 118 KB en gzip (actual: ' + transferBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {
