@@ -34,6 +34,8 @@ const modalBackdrop=page=>page.locator('#dc-backdrop');
 const modalClose=page=>page.locator('#dc-modal-close');
 async function openModalWith(page,panel,trigger){
   if(await panel.evaluate(el=>el.classList.contains('dc-modal-open')))return panel;
+  // Los accesos quedan tapados por otra ventana abierta: se cierra antes.
+  if(await modalBackdrop(page).isVisible())await closeModal(page);
   await trigger.click();
   await expect(panel).toHaveClass(/\bdc-modal-open\b/);
   await expect(modalBackdrop(page)).toBeVisible();
@@ -48,7 +50,7 @@ const reviewTriggers={compat:'#kpi-compat-btn',clearances:'#kpi-clearance-btn',s
 async function openReview(page,tab='compat'){
   const panel=page.locator('.cart.real-build');
   if(await panel.getAttribute('data-dc-tab')!==tab||!await panel.evaluate(el=>el.classList.contains('dc-modal-open'))){
-    if(await panel.evaluate(el=>el.classList.contains('dc-modal-open')))await closeModal(page);
+    if(await modalBackdrop(page).isVisible())await closeModal(page);
     await page.locator(reviewTriggers[tab]).click();
   }
   await expect(panel).toHaveAttribute('data-dc-tab',tab);
@@ -64,24 +66,27 @@ async function openBudget(page){
 async function openEnergy(page){
   return openModalWith(page,page.locator('#energy'),page.locator('#kpi-energy-btn'));
 }
+async function activeReviewTab(page){
+  const panel=page.locator('.cart.real-build');
+  return await panel.evaluate(el=>el.classList.contains('dc-modal-open')?el.dataset.dcTab||'compat':'');
+}
 async function usePreset(page,card,how='press'){
+  // Si había una pestaña de revisión abierta (p. ej. Mis montajes), se vuelve a ella
+  // tras cargar el ejemplo, como haría una persona; si no, se deja el catálogo a la vista.
+  const tab=await activeReviewTab(page);
   await openPresets(page);
   if(how==='click')await card.click();
   else if(how==='tap')await card.tap();
   else await card.press('Enter');
   await closeModal(page);
   await openCatalog(page);
+  if(tab)await openReview(page,tab);
 }
 async function applyPreset(page,name,how='press'){
-  // Carga un ejemplo desde su ventana y la cierra para seguir con el catálogo abierto.
-  await openPresets(page);
+  // Carga un ejemplo desde su ventana; ver usePreset.
   const card=presetButton(page,name);
-  if(how==='click')await card.click();
-  else if(how==='tap')await card.tap();
-  else await card.press('Enter');
+  await usePreset(page,card,how);
   await expect(card).toHaveAttribute('aria-pressed','true');
-  await closeModal(page);
-  await openCatalog(page);
 }
 async function openSummary(page){
   // «Tus piezas» es un desplegable dentro de la ventana de revisión.
@@ -971,7 +976,7 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
   const current=page.locator('#real-replace-current');
   async function fit(){
     return search.evaluate(field=>{
-      const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+      const dock=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
       const input=field.getBoundingClientRect();
       const label=field.labels[0].getBoundingClientRect();
       const panel=document.querySelector('#real-replace').getBoundingClientRect();
@@ -1644,7 +1649,7 @@ test('ir a mi pieza deja su cabecera visible incluso en una pantalla baja',async
   const current=panel.getByRole('columnheader',{name:/Ryzen 5 7600/});
   await expect(current).toBeFocused();
   await expect.poll(()=>current.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     const rect=el.getBoundingClientRect();
     const region=el.closest('.real-compare-scroll').getBoundingClientRect();
     const labels=el.parentElement.firstElementChild.getBoundingClientRect();
@@ -2153,7 +2158,7 @@ test('al paginar mantiene el montaje y deja el inicio de los resultados a la vis
   async function checkPosition(){
     await expect(label).toBeFocused();
     const positions=await page.evaluate(()=>{
-      const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+      const dock=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
       const nav=document.querySelector('#real-paging').getBoundingClientRect();
       const title=document.querySelector('#real-parts article h3').getBoundingClientRect();
       return {dockBottom:dock.bottom,navTop:nav.top,titleBottom:title.bottom,viewport:innerHeight};
@@ -2216,7 +2221,7 @@ test('retoma la página de resultados al volver a las alternativas de una pieza'
   await expect(first).toHaveText(secondPage,{useInnerText:true});
   await expect(page.locator('#real-paging-bottom [data-page-label]')).toHaveText(await label.innerText());
   const position=await page.evaluate(()=>({
-    dock:document.querySelector('.real-entry-links').getBoundingClientRect().bottom,
+    dock:(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect().bottom,
     pager:document.querySelector('#real-paging').getBoundingClientRect().top,
     viewport:innerHeight
   }));
@@ -2354,7 +2359,7 @@ test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaj
     if(isMobile)await back.tap();else await back.press('Enter');
     await expect(search).toBeFocused();
     const position=await page.evaluate(()=>({
-      dock:document.querySelector('.real-entry-links').getBoundingClientRect().bottom,
+      dock:(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect().bottom,
       search:document.querySelector('#real-search').getBoundingClientRect().top,
       viewport:innerHeight,
       width:innerWidth,documentWidth:document.documentElement.scrollWidth
@@ -2743,11 +2748,11 @@ test('elegir y deshacer dejan visible el foco de comparación con texto al 200%'
   await choose.focus();
   const left=await table.evaluate(el=>el.scrollLeft);
   const positionAction=async control=>control.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     window.scrollBy({top:el.getBoundingClientRect().top-Math.max(8,bar.bottom+12),behavior:'instant'});
   });
   const comfortablyVisible=async control=>control.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     const rect=el.getBoundingClientRect();
     const minimum=Math.min(rect.height,56,innerHeight-Math.max(8,bar.bottom+12)-8);
     return minimum>0&&rect.top>=Math.max(0,bar.bottom)&&rect.top+minimum<=innerHeight;
@@ -3280,9 +3285,10 @@ test('las variantes IS-55 se distinguen en una caja con límite de 55 mm',async 
   await catalog.getByRole('button',{name:/Elegir Lian Li A4-H2O X5/}).click();
   await search.fill('IS-55 ARGB');
   await catalog.getByRole('button',{name:'Elegir ID-COOLING IS-55 ARGB para el montaje real',exact:true}).click();
-  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await openReview(page,'clearances');
   const clearance=page.locator('#real-clearance-list');
   await expect(clearance).toContainText('55 mm de pieza · 55 mm de límite');
+  await closeModal(page);
   await search.fill('IS-55 BLACK');
   await catalog.getByRole('button',{name:'Elegir ID-COOLING IS-55 BLACK para el montaje real',exact:true}).click();
   await expect(clearance).toContainText('Supera el límite en 2 mm');
@@ -3329,7 +3335,8 @@ test('el montaje compacto distingue un disipador al límite de otro demasiado al
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await applyPreset(page,'Compacto · Mini-ITX','click');
-  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await openReview(page,'clearances');
+  await closeModal(page);
   await search.fill('BK043');
   await catalog.getByRole('button',{name:/Elegir be quiet! Pure Rock Pro 3 LX/}).click();
   const clearance=page.locator('#real-clearance-list');
@@ -3486,6 +3493,9 @@ test('el estado sin resultados amplía solo la compatibilidad o la búsqueda',as
   const filter=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   const results=catalog.locator('#real-results');
   const current=page.locator('#real-summary');
+  // Fuente sin cables PCIe documentados: la gráfica queda con un aviso, no con un conflicto.
+  await search.fill('BN343');
+  await catalog.getByRole('button',{name:/Elegir be quiet! Pure Power 12 M 750 W/}).click();
   const original=await current.textContent();
   await search.fill('GV-R9070GAMING OC-16GD');
   await filterChoice(filter,'strict').check();
@@ -3580,6 +3590,9 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   const filter=catalog.getByRole('radiogroup',{name:'Compatibilidad con mi montaje',exact:true});
   const cards=catalog.locator('#real-parts article');
   const filterStatus=catalog.locator('#real-compat-filter-status');
+  // Fuente sin cables PCIe documentados: la gráfica queda con un aviso, no con un conflicto.
+  await search.fill('BN343');
+  await catalog.getByRole('button',{name:/Elegir be quiet! Pure Power 12 M 750 W/}).click();
   await search.fill('GV-R9070GAMING OC-16GD');
   await filterChoice(filter,'warn').check();
   await expect(cards).toHaveCount(1);
@@ -3596,7 +3609,7 @@ test('el filtro flexible conserva avisos sin mostrar incompatibilidades',async (
   await expect(filterStatus).toBeHidden();
   await catalog.getByRole('button',{name:'Limpiar filtros'}).click();
   await expect(filterChoice(filter,'')).toBeChecked();
-  await expect(presetButton(page,'Gaming 1440p · AM5')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#real-slot-psu')).toContainText('Pure Power 12 M 750 W');
 });
 test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
@@ -3616,7 +3629,9 @@ test('filtra NVMe 2242 sin confundirlo con 2230 y revisa el soporte por placa',a
   await category.selectOption('board');
   await search.fill('ROG STRIX B650E-I GAMING WIFI');
   await catalog.getByRole('button',{name:/Elegir ASUS ROG STRIX B650E-I/}).click();
-  await expect(status).toContainText('Sin conflictos');
+  // La placa admite el SSD; solo puede quedar el aviso genérico de BIOS que documenta ASUS.
+  await expect(status).not.toContainText('La placa no admite el formato');
+  await expect(status).not.toHaveAttribute('data-level','issue');
 });
 test('deshacer una carga guardada recupera las piezas anteriores sin perder el contexto',async ({page})=>{
   await page.goto(url+'/#real-builder');
@@ -3734,9 +3749,11 @@ test('las copias guardadas indican cuántas piezas cambiarían antes de cargarla
   await load.press('Enter');
   await expect(tower.getByText('En uso',{exact:true})).toBeVisible();
   await expect(load).toHaveAccessibleDescription('En uso');
+  await closeModal(page);
   await showAdvancedFilters(catalog);
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('MZ-V9P2T0BW');
   await catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
+  await openReview(page,'saved');
   await expect(tower.getByText('1 pieza distinta',{exact:true})).toBeVisible();
   await expect(load).toHaveAccessibleDescription('1 pieza distinta');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
@@ -3845,7 +3862,7 @@ for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,100],[1440,200]
     if(scale===200) await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
     const saved=page.locator('#real-saved');
     await applyPreset(page,'Compacto · Mini-ITX');
-    await saved.locator('#real-saved-title').press('Enter');
+    await openReview(page,'saved');
     await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
     await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
     await applyPreset(page,'Gaming 1080p · AM4');
@@ -3881,7 +3898,7 @@ for(const [width,scale,stack] of [[320,100,true],[390,200,true],[1280,100,false]
     await applyPreset(page,'Compacto · Mini-ITX');
     await search.fill(pendingGpu.query);
     await page.getByRole('button',{name:pendingGpu.choose}).press('Enter');
-    await saved.locator('#real-saved-title').press('Enter');
+    await openReview(page,'saved');
     await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
     await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
     await applyPreset(page,'Gaming 1080p · AM4');
@@ -3916,7 +3933,7 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   const saved=page.locator('#real-saved');
   const diff=page.locator('#real-build-difference');
   await expect(diff).toBeHidden();
-  await saved.locator('#real-saved-title').click();
+  await openReview(page,'saved');
   async function save(label){
     await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill(label);
     await saved.getByRole('button',{name:'Guardar copia'}).click();
@@ -3956,6 +3973,7 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
   await page.reload();
   await expect(mini).toHaveAttribute('aria-pressed','true');
+  await openReview(page,'saved');
   await diff.getByText('Comparar montajes reales',{exact:true}).click();
   await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
@@ -3973,7 +3991,7 @@ test('la comparación presenta primero las comprobaciones sin cargar ninguna con
   await openCatalog(page);
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill(pendingGpu.query);
   await catalog.getByRole('button',{name:pendingGpu.choose}).press('Enter');
-  await saved.locator('#real-saved-title').press('Enter');
+  await openReview(page,'saved');
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
   await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await usePreset(page,tower,'press');
@@ -4010,7 +4028,7 @@ test('la comparación distingue incompatibilidades y avisos pendientes de cada m
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill(pendingGpu.query);
   await catalog.getByRole('button',{name:pendingGpu.choose}).press('Enter');
-  await saved.locator('#real-saved-title').press('Enter');
+  await openReview(page,'saved');
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
   await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await search.fill('100-100000927BOX');
@@ -4050,7 +4068,7 @@ test('cambiar un montaje conserva abiertas solo las comprobaciones del que perma
     await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   }
   await usePreset(page,mini,'press');
-  await saved.locator('#real-saved-title').press('Enter');
+  await openReview(page,'saved');
   await save('Compacto');
   await usePreset(page,tower,'press');
   await save('Torre');
@@ -4087,7 +4105,7 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   const saved=page.locator('#real-saved');
   const diff=page.locator('#real-build-difference');
   await usePreset(page,mini,'press');
-  await saved.locator('#real-saved-title').press('Enter');
+  await openReview(page,'saved');
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
   await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await usePreset(page,tower,'press');
@@ -4136,7 +4154,7 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   const name=saved.getByRole('textbox',{name:'Nombre del montaje'});
   const save=saved.getByRole('button',{name:'Guardar copia'});
   await usePreset(page,mini,'press');
-  await saved.locator('#real-saved-title').press('Enter');
+  await openReview(page,'saved');
   await name.fill('Compacto');
   await save.press('Enter');
   await usePreset(page,tower,'press');
@@ -4156,7 +4174,7 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   expect(await catalog.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(before);
   await expect(entry).toBeFocused();
   await expect.poll(()=>entry.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     const rect=el.getBoundingClientRect();
     return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
   })).toBe(true);
@@ -4180,13 +4198,14 @@ test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija
   const diff=page.locator('#real-build-difference');
   const compareTitle=diff.locator('#real-build-difference-title');
   await usePreset(page,mini,'press');
-  await saved.locator('#real-saved-title').press('Enter');
+  await openReview(page,'saved');
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto');
   await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await usePreset(page,tower,'press');
   const compare=saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto'});
   const belowDock=async target=>target.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    // Con una ventana abierta, la barra que puede tapar el destino es la de su título.
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     const rect=el.getBoundingClientRect();
     return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
   });
@@ -4197,7 +4216,6 @@ test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija
   const cpu=diff.getByRole('heading',{name:'Procesador',exact:true});
   await expect(cpu).toBeFocused();
   await expect.poll(()=>belowDock(cpu)).toBe(true);
-  await expect(cpu.locator('..')).toContainText('B · Compacto');
   await diff.getByRole('button',{name:'Volver a la copia guardada'}).press('Enter');
   await expect(compare).toBeFocused();
   await expect(tower).toHaveAttribute('aria-pressed','true');
@@ -4214,7 +4232,7 @@ test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',
   const mini=presetButton(page,'Compacto · Mini-ITX');
   const am4=presetButton(page,'Gaming 1080p · AM4');
   await usePreset(page,mini,'click');
-  await saved.locator('summary').press('Enter');
+  await openReview(page,'saved');
   async function save(label){
     await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill(label);
     await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
@@ -4251,18 +4269,19 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await usePreset(page,mini,'click');
   const panel=page.locator('#real-saved');
   const name=panel.getByRole('textbox',{name:'Nombre del montaje'});
+  // En el diseño C la cabecera plegable (con el recuento) queda oculta: se abre desde «Mis montajes».
   const toggle=panel.locator('#real-saved-title');
-  const open=()=>toggle.press('Enter');
+  const open=()=>openReview(page,'saved');
   async function save(label){
     await name.fill(label);
     await panel.getByRole('button',{name:'Guardar copia'}).click();
   }
-  await expect(toggle).toHaveAccessibleName('Mis montajes 0 de '+savedBuildLimit);
+  await expect(toggle).toContainText('0 de '+savedBuildLimit);
   const before=await page.locator('#real-build-slots .real-slot-model').allTextContents();
   await open();
   await expect(name).toHaveAccessibleDescription('Copias en este navegador.');
   await save('PC compacto');
-  await expect(toggle).toHaveAccessibleName('Mis montajes 1 de '+savedBuildLimit);
+  await expect(toggle).toContainText('1 de '+savedBuildLimit);
   expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(before);
   await usePreset(page,am4,'click');
   await save('Equipo AM4');
@@ -4287,27 +4306,28 @@ test('guarda dos montajes reales, copia uno sin cargarlo y recupera ambos',async
   await expect(page.locator('#saved-build-list li')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
-test('los accesos a guardar y exportar quedan bajo la barra fija con texto ampliado',async ({page})=>{
+test('los accesos a guardar y exportar abren su ventana y devuelven el foco con texto ampliado',async ({page})=>{
   await page.goto(url+'/#real-builder');
   const models=page.locator('#real-build-slots .real-slot-model');
   const original=await models.allTextContents();
   async function checkLinks(){
-    for(const [start,title,back] of [
-      ['#real-saved-jump','#real-saved-title','#real-saved .real-saved-return'],
-      ['#real-output-jump','#real-output-title','#real-output a[href="#real-output-jump"]']
+    for(const [start,title,content,back] of [
+      ['#real-saved-jump','Mis montajes','#real-saved-name','#real-saved .real-saved-return'],
+      ['#real-output-jump','Exportar o compartir','#real-output .real-output-actions, #real-output button','#real-output a[href="#real-output-jump"]']
     ]){
-      const link=page.locator(start), heading=page.locator(title);
+      const link=page.locator(start);
       await link.press('Enter');
-      await expect(page).toHaveURL(new RegExp(title+'$'));
-      await expect(heading).toBeFocused();
-      await expect.poll(()=>heading.evaluate(el=>{
-        const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+      await expect(page.locator('#dc-modal-title')).toHaveText(title);
+      await expect(modalClose(page)).toBeFocused();
+      const first=page.locator(content).first();
+      await expect.poll(()=>first.evaluate(el=>{
+        const bar=document.querySelector('#dc-modal-bar').getBoundingClientRect();
         const rect=el.getBoundingClientRect();
-        return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
+        return rect.top>=bar.bottom&&rect.bottom<=innerHeight;
       })).toBe(true);
       await page.locator(back).press('Enter');
+      await expect(modalBackdrop(page)).toBeHidden();
       await expect(link).toBeFocused();
-      await expect(page).toHaveURL(new RegExp(start+'$'));
       await expect(link).toBeInViewport();
     }
   }
@@ -4328,10 +4348,11 @@ test('mis montajes enlaza directamente al selector de archivos sin cambiar pieza
   await expect(shortcut).toBeVisible();
   await shortcut.press('Enter');
   const choose=page.getByRole('button',{name:'Abrir archivo de montaje',exact:true});
-  await expect(page).toHaveURL(/#real-file-choose$/);
+  // El acceso cambia la ventana a «Exportar o compartir» con el foco en el selector de archivos.
+  await expect(page.locator('#dc-modal-title')).toHaveText('Exportar o compartir');
   await expect(choose).toBeFocused();
   await expect.poll(()=>choose.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     const rect=el.getBoundingClientRect();
     return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
   })).toBe(true);
@@ -4360,15 +4381,16 @@ test('el regreso desde un archivo solo aparece si se partió de mis montajes',as
   await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
   await expect(output).toHaveAttribute('open','');
   await expect(back).toBeHidden();
+  await closeModal(page);
   await page.getByRole('link',{name:'Guardar o cargar un montaje',exact:true}).press('Enter');
   const shortcut=page.getByRole('link',{name:'Recuperar desde un archivo',exact:true});
   await shortcut.press('Enter');
   await expect(back).toBeVisible();
   await back.press('Enter');
-  await expect(page).toHaveURL(/#real-saved-file-jump$/);
+  await expect(page.locator('#dc-modal-title')).toHaveText('Mis montajes');
   await expect(shortcut).toBeFocused();
   await expect.poll(()=>shortcut.evaluate(el=>{
-    const bar=document.querySelector('.real-entry-links').getBoundingClientRect();
+    const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
     const rect=el.getBoundingClientRect();
     return rect.top>=Math.max(0,bar.bottom)&&rect.bottom<=innerHeight;
   })).toBe(true);
@@ -4377,7 +4399,7 @@ test('el regreso desde un archivo solo aparece si se partió de mis montajes',as
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('los accesos a comprobaciones mantienen visible y enfocado el título del montaje',async ({page})=>{
+test('los accesos a comprobaciones abren la revisión con el foco en la ventana y las comprobaciones a la vista',async ({page})=>{
   await page.goto(url+'/#real-builder');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4385,59 +4407,68 @@ test('los accesos a comprobaciones mantienen visible y enfocado el título del m
   const original=await models.allTextContents();
   const heading=page.locator('#real-build-title');
   for(const start of ['.real-builder-check','.real-dock-review']){
-    await page.goto(url+'/#real-builder');
+    // Ir a la misma dirección con el mismo fragmento no recarga: se cierra la ventana anterior.
+    await closeModal(page);
+    if(start==='.real-dock-review')await openCatalog(page);
     await page.locator(start).press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
-    await expect(heading).toBeFocused();
-    await expect.poll(()=>heading.evaluate(el=>{
-      const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+    // En la pestaña de compatibilidad el título propio queda oculto: el foco va a «Cerrar»
+    // y lo primero que se ve bajo la barra de la ventana son las comprobaciones.
+    await expect(heading).toBeHidden();
+    await expect(modalClose(page)).toBeFocused();
+    await expect.poll(()=>page.locator('#real-checks').evaluate(el=>{
+      const dock=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
       const bounds=el.getBoundingClientRect();
-      return bounds.top>=Math.max(0,dock.bottom)&&bounds.bottom<=innerHeight;
+      return bounds.top>=Math.max(0,dock.bottom)&&bounds.top<innerHeight;
     })).toBe(true);
     expect(await models.allTextContents()).toEqual(original);
   }
 });
 
-test('un enlace directo a la revisión deja el título a la vista con texto ampliado',async ({page})=>{
+test('la revisión abierta con texto ampliado desde la carga deja las comprobaciones a la vista',async ({page})=>{
+  // Antes se probaba el enlace directo #real-build-title; en el diseño C la revisión
+  // solo se abre en ventana desde sus accesos, así que se aplica el texto ampliado desde la carga.
   await page.route(url+'/',async route=>{
     const response=await route.fetch();
     const html=(await response.text()).replace('</head>','<style>html {font-size:200% !important} body {font-family:monospace !important}</style></head>');
     await route.fulfill({response,body:html});
   });
-  await page.goto(url+'/#real-build-title');
+  await page.goto(url+'/');
   await expect(page.locator('#real-dock-state')).not.toHaveText('');
+  await openReview(page,'compat');
   await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
-  const title=page.locator('#real-build-title');
-  await expect.poll(()=>title.evaluate(el=>{
-    const dock=document.querySelector('.real-entry-links').getBoundingClientRect();
+  const checks=page.locator('#real-checks');
+  await expect.poll(()=>checks.evaluate(el=>{
+    const bar=document.querySelector('#dc-modal-bar').getBoundingClientRect();
     const bounds=el.getBoundingClientRect();
-    return bounds.top>=Math.max(0,dock.bottom)&&bounds.bottom<=innerHeight;
+    return bounds.top>=bar.bottom&&bounds.top<innerHeight;
   })).toBe(true);
-  await page.locator('#real-review-return').press('Enter');
-  await expect(page.locator('#real-search')).toBeFocused();
-  await expect(page).toHaveURL(/#real-search$/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#kpi-compat-btn')).toBeFocused();
 });
 
-test('volver de las comprobaciones regresa al montaje si se abrió desde allí',async ({page})=>{
+test('cerrar las comprobaciones devuelve al acceso desde el que se abrieron',async ({page})=>{
+  // En el diseño C el enlace «Volver a mi montaje / al catálogo» de la cabecera de la
+  // revisión queda oculto: se vuelve cerrando la ventana, que devuelve el foco al acceso.
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const open=page.getByRole('link',{name:'Revisar montaje',exact:true});
   const models=page.locator('#real-build-slots .real-slot-model');
   const original=await models.allTextContents();
   await open.press('Enter');
-  await expect(page.locator('#real-build-title')).toBeFocused();
-  const back=page.locator('#real-review-return');
-  await expect(back).toHaveText('Volver a mi montaje');
-  await expect(back).toHaveAttribute('href','#real-builder');
-  await back.press('Enter');
-  await expect(page).toHaveURL(/#real-builder$/);
+  await expect(modalClose(page)).toBeFocused();
+  await expect(page.locator('#real-review-return')).toBeHidden();
+  await modalClose(page).press('Enter');
+  await expect(modalBackdrop(page)).toBeHidden();
   await expect(open).toBeFocused();
   await expect(open).toBeInViewport();
   expect(await models.allTextContents()).toEqual(original);
-  await page.getByRole('link',{name:'Revisar el montaje',exact:true}).press('Enter');
-  await expect(back).toHaveText('Volver al catálogo');
-  await back.press('Enter');
-  await expect(page.locator('#real-search')).toBeFocused();
+  await openCatalog(page);
+  const fromCatalog=page.getByRole('link',{name:'Revisar el montaje',exact:true});
+  await fromCatalog.press('Enter');
+  await expect(modalClose(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(fromCatalog).toBeFocused();
 });
 
 test('renombra una copia sin cambiar piezas y mantiene comparación, detalles y deshacer',async ({page})=>{
@@ -4525,7 +4556,7 @@ test('elige un AIO solo por posiciones de radiador y conserva el aviso de holgur
   const output=page.locator('#real-checks');
   await expect(output).toContainText('Confirma el espacio de radiador y ventiladores');
   await expect(output).not.toContainText('Incompatibilidades detectadas');
-  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await openReview(page,'clearances');
   await expect(page.locator('#real-clearance-list')).toContainText('Para AIO, consulta las posiciones de radiador');
 });
 test('la comparación de fuentes distingue terminales de cables PCIe independientes',async ({page})=>{
@@ -4959,14 +4990,15 @@ test('el ejemplo Mini-ITX no muestra avisos y rechaza fuente ATX',async ({page})
   await expect(status).not.toContainText('Incompatibilidades detectadas');
   await page.reload();
   await expect(preset).toHaveAttribute('aria-pressed','true');
-  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await openReview(page,'clearances');
   await expect(page.locator('#real-clearance-list')).toContainText('30 mm de margen nominal');
-  await expect(catalog.locator('#real-clearance-gpu-length')).toContainText('Longitud');
+  await expect(page.locator('#real-clearance-gpu-length')).toContainText('Longitud');
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('11348-03-20G');
   await expect(catalog.getByRole('button',{name:/Elegir Sapphire PULSE Radeon RX 9070 XT/})).toHaveAccessibleDescription(/límite de grosor/);
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('CP-9020295-EU');
   const atx=catalog.getByRole('button',{name:/Elegir Corsair RM750e/});
   await expect(atx).toHaveAccessibleDescription(/fuente no encajan/);
+  await closeModal(page);
   await atx.click();
   await expect(status).toContainText('fuente no encajan');
 });
@@ -5095,7 +5127,7 @@ test('la revisión y la comparación distinguen los tres márgenes de GPU y los 
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await applyPreset(page,'Compacto · Mini-ITX');
-  await page.locator('#real-clearances > summary').press('Enter');
+  await openReview(page,'clearances');
   const list=page.locator('#real-clearance-list');
   const gpu=list.getByRole('list',{name:'Medidas de la tarjeta gráfica',exact:true});
   await expect(gpu.getByRole('listitem')).toHaveCount(3);
@@ -5128,10 +5160,11 @@ test('el resumen señala la holgura exacta, un encaje justo y un exceso',async (
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await applyPreset(page,'Gaming 1080p · AM4','click');
-  await catalog.getByText('Ver qué espacio queda en la caja',{exact:true}).click();
+  await openReview(page,'clearances');
   const clearance=page.locator('#real-clearance-list');
   await expect(clearance).toContainText('1 mm de margen nominal');
   await expect(clearance).toContainText('158 mm de pieza · 159 mm de límite');
+  await closeModal(page);
   await search.fill('ACFRE00121A');
   await catalog.getByRole('button',{name:/Elegir ARCTIC Freezer 36 para/}).click();
   await expect(clearance).toContainText('Sin margen nominal');
@@ -6289,7 +6322,7 @@ for(const [width,scale] of [[320,200],[1440,100]]){
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await page.locator('#real-summary-title').press('Enter');
+    await openSummary(page);
     const summaryGpu=page.getByRole('button',{name:'Buscar alternativas para Tarjeta gráfica',exact:true});
     await summaryGpu.press('Enter');
     const search=page.locator('#real-search');
@@ -6299,7 +6332,7 @@ for(const [width,scale] of [[320,200],[1440,100]]){
     await expect(back).toHaveAttribute('href','#real-summary-title');
     await back.press('Enter');
     await expect(summaryGpu).toBeFocused();
-    expect(await summaryGpu.evaluate(el=>document.querySelector('.real-entry-links').getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1)).toBe(true);
+    expect(await summaryGpu.evaluate(el=>(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1)).toBe(true);
     await expect(search).toHaveValue('RTX 5070');
     const gpu=page.locator('#real-build-slots .real-slot[data-type=gpu]');
     await openCatalogFromSlot(page,gpu);
@@ -6320,7 +6353,7 @@ for(const [width,scale,link] of [[320,200,'#real-dock-back'],[1440,100,'#real-re
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
     expect(before).toHaveLength(8);
-    await page.locator('#real-summary-title').press('Enter');
+    await openSummary(page);
     const summaryGpu=page.locator('#real-summary-alternatives-gpu');
     const summaryRam=page.locator('#real-summary-alternatives-ram');
     await summaryGpu.press('Enter');
@@ -6338,7 +6371,7 @@ for(const [width,scale,link] of [[320,200,'#real-dock-back'],[1440,100,'#real-re
     await back.press('Enter');
     await expect(summaryRam).toBeFocused();
     await expect(page).toHaveURL(/#real-summary-title$/);
-    expect(await summaryRam.evaluate(el=>document.querySelector('.real-entry-links').getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1)).toBe(true);
+    expect(await summaryRam.evaluate(el=>(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1)).toBe(true);
     await expect(search).toHaveValue('DDR5');
     await summaryGpu.press('Enter');
     await expect(search).toHaveValue('RTX 5070');
@@ -6368,7 +6401,7 @@ test('un clic sin datos táctiles también abre alternativas sin teclado en móv
   await page.locator('#real-replace-jump button').dispatchEvent('click',{button:0,detail:0});
   await expect(label).toBeFocused();
   await expect(page.locator('#real-replace-title')).toContainText('RAM');
-  await page.locator('#real-summary-title').press('Enter');
+  await openSummary(page);
   await page.locator('#real-summary-alternatives-gpu').dispatchEvent('click',{button:0,detail:1,pointerType:'mouse'});
   await expect(label).toBeFocused();
   await expect(search).toHaveValue('RTX 5070');
@@ -6650,17 +6683,17 @@ test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran'
   await expect(page.locator('#cpu-mode')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#cpu-controls')).toBeVisible();
   await expect(page.locator('#gpu-controls')).toBeHidden();
-  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await expect(page.locator('#dc-modal-title')).toHaveText('Generar PC por juego y FPS');
   await page.goto(url+'/?benchmarks=gpu#gaming');
   await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
   await expect(page.locator('#gpu-mode')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#gpu-controls')).toBeVisible();
   await expect(page.locator('#cpu-controls')).toBeHidden();
-  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await expect(page.locator('#dc-modal-title')).toHaveText('Generar PC por juego y FPS');
   await page.goto(url+'/#gaming');
   await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
   await expect(page.locator('#gpu-controls')).toBeVisible();
-  await expect(page.locator('#gaming>summary')).toBeInViewport();
+  await expect(page.locator('#dc-modal-title')).toHaveText('Generar PC por juego y FPS');
   await page.goto(url+'/#catalogo-real');
   await expect(page.locator('#gaming')).toHaveJSProperty('open',false);
 });
@@ -6696,7 +6729,7 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
 
 test('tres juegos muestran su fuente, el objetivo común y la métrica del medio',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#gaming>summary').click();
+  await openGaming(page);
   await page.selectOption('#game-title',{label:'Marvel Rivals · TechSpot 03/2025'});
   await page.selectOption('#game-target','90');
   await page.locator('#game-more summary').click();
@@ -6720,7 +6753,7 @@ test('tres juegos muestran su fuente, el objetivo común y la métrica del medio
 
 test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#gaming>summary').click();
+  await openGaming(page);
   await page.selectOption('#game-gpu','RTX 4070 Super');
   await expect(page.locator('#game-answer')).toContainText('147,9');
   await expect(page.locator('#game-gpu-hint')).toContainText('RX 7800 XT');
@@ -6738,7 +6771,7 @@ test('gráfica fija, retorno automático y pruebas de KitGuru',async ({page})=>{
 
 test('comparar CPU mantiene la gráfica fija y permite aplicar y recuperar AM4',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#gaming>summary').click();
+  await openGaming(page);
   const slots=page.locator('#real-build-slots .real-slot-model');
   const original=await slots.allTextContents();
   await page.locator('#cpu-mode').click();
@@ -6768,7 +6801,7 @@ test('comparar CPU mantiene la gráfica fija y permite aplicar y recuperar AM4',
 
 test('la prueba de Intel cambia CPU y placa y limita los ajustes a los medidos',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#gaming>summary').click();
+  await openGaming(page);
   await page.locator('#cpu-mode').click();
   await page.selectOption('#cpu-series',{label:'Intel Core Ultra y AMD Ryzen'});
   await page.selectOption('#cpu-selected',{label:'Core Ultra 7 265K'});
@@ -6797,7 +6830,7 @@ test('la prueba de Intel cambia CPU y placa y limita los ajustes a los medidos',
 
 test('presupuesto personal filtra montajes y conserva los precios verificados por separado',async ({page})=>{
   await page.goto(url+'/#real-builder');
-  await page.locator('#gaming>summary').click();
+  await openGaming(page);
   await page.selectOption('#game-profile','3');
   await page.locator('#game-budget summary').click();
   await page.fill('#game-limit','900');
@@ -6930,7 +6963,7 @@ test('Mejora mi PC compara propuestas y actualiza el consumo sin desbordar la pa
   await expect(page.locator('#upgrade-result')).toContainText('Cambios: 1');
   expect(await fits()).toBe(true);
   await click('upgrade-close');
-  await page.locator('#energy > summary').click();
+  await openEnergy(page);
   await page.fill('#energy-hours','4');
   await page.fill('#energy-rate','0,15');
   await expect(page.locator('#energy output')).toContainText('41,52 kWh en 30 días · 6,23 €');

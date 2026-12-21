@@ -410,11 +410,17 @@ function setupRealCatalog(){
   const homes=new WeakMap();
   const mountIn=(p)=>{if(!dcBackdrop||p.parentNode===dcBackdrop)return;const c=document.createComment('');p.before(c);homes.set(p,c);dcBackdrop.append(p);};
   const mountOut=(p)=>{const c=homes.get(p);if(c?.parentNode){c.replaceWith(p);homes.delete(p);}};
+  // La barra de título de la ventana es fija: los saltos internos (avisos, piezas que
+  // cambian, títulos) deben quedar por debajo de ella y no tapados.
+  function syncModalScrollPadding(){
+    if(activeModal&&dcBar&&!dcBar.hidden)activeModal.style.scrollPaddingTop=(dcBar.offsetHeight+8)+'px';
+  }
+  if(dcBar&&document.defaultView?.ResizeObserver)new document.defaultView.ResizeObserver(syncModalScrollPadding).observe(dcBar);
   function closeDcModal(restore=true){
     if(upgradePanel&&!upgradePanel.hidden){$('#upgrade-close')?.click();return;}
     if(activeModal){
       const p=activeModal;activeModal=null;
-      p.classList.remove('dc-modal-open');delete p.dataset.dcTab;
+      p.classList.remove('dc-modal-open');delete p.dataset.dcTab;p.style.removeProperty('scroll-padding-top');
       if(p.tagName==='DETAILS')p.open=false;
       if(dcBar){dcBar.hidden=true;dcBackdrop?.after(dcBar);}
       mountOut(p);
@@ -436,6 +442,9 @@ function setupRealCatalog(){
     if(dcBar){dcBar.hidden=false;p.tagName==='DETAILS'&&p.firstElementChild?p.firstElementChild.after(dcBar):p.prepend(dcBar);}
     p.classList.add('dc-modal-open');
     if(dcBackdrop)dcBackdrop.hidden=false;
+    syncModalScrollPadding();
+    // Cada apertura (o cambio de pestaña) empieza arriba, no donde quedó la anterior.
+    p.scrollTop=0;
     document.body?.classList.add('has-dc-modal');
     // El destino puede quedar oculto por la pestaña activa (p. ej. el título de la
     // revisión en «compat»): si no recibe el foco, se lleva al botón de cerrar para
@@ -443,6 +452,8 @@ function setupRealCatalog(){
     const target=focusEl??dcClose;
     target?.focus?.({preventScroll:true});
     if(target!==dcClose&&document.activeElement!==target)dcClose?.focus?.({preventScroll:true});
+    // El foco se mueve sin desplazar la página; dentro de la ventana sí hay que mostrar el destino.
+    else if(target!==dcClose)target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   }
   const tabMeta={compat:['Compatibilidad y piezas'],clearances:['Espacio en caja','#real-clearances'],saved:['Mis montajes','#real-saved'],output:['Exportar o compartir','#real-output']};
   const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);};
