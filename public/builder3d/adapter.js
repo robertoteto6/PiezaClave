@@ -1557,13 +1557,19 @@ export function hoseCurvePoints(ports, i, opts = {}) {
       subV(exitEnd, mulV(tangent, longFront ? 28 : 36)), exitEnd);
     arcEnd = exitEnd;
   }
-  if (opts.lateralEntry && ports.horizontal) {
-    // Rodear el banco por lados opuestos y llegar en vertical a cada
-    // racor. El planificador valida la pareja antes de elegirla.
+  if (ports.horizontal && opts.rearApproach) {
+    // Rodear el banco y llegar en vertical a cada racor. Cuando el
+    // corredor lateral es estrecho, bajar bajo el banco antes de subir.
     // El lado derecho vuelve hacia el racor un poco más tarde para
     // mantener el radio mínimo con el desplazamiento del puerto GLB.
-    const side = i ? { offset: [44.09, -39.41, 22.03], direction: [-.087, 1.009, -1.732], handles: [76.61, 48.76, 43.22, 20.40] }
-      : { offset: [-30.23, -49.74, 6.36], direction: [.475, .629, -.831], handles: [44.77, 41.93, 22.73, 15.06] };
+    const profiles = opts.rearApproach === 'below' ? [
+      { offset: [-23.80, -60.03, 18.04], direction: [.030, .466, -.568], handles: [55.29, 50.34, 25.08, 15.51] },
+      { offset: [-46.84, -38.39, 25.52], direction: [-.006, .388, -1.352], handles: [29.06, 16.63, 30.85, 47.10] },
+    ] : [
+      { offset: [-30.23, -49.74, 6.36], direction: [.475, .629, -.831], handles: [44.77, 41.93, 22.73, 15.06] },
+      { offset: [44.09, -39.41, 22.03], direction: [-.087, 1.009, -1.732], handles: [76.61, 48.76, 43.22, 20.40] },
+    ];
+    const side = profiles[i];
     const mid = addV(b, side.offset), direction = unitV(side.direction);
     const [exit, approach, depart, entry] = side.handles;
     const exitDirection = unitV(subV(arcEnd, out.at(-2)));
@@ -3013,11 +3019,15 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
     const ports = hosePortsFor(model, L, renderedPorts?.cooler);
     const rearReach = ports && ports.pump.every((p, i) => p[2] - ports.radiator[i][2] > 60);
     if (rearReach && validateCableRoutes(model, L, hoses, { renderedPorts }).some(issue => issue.kind === 'bend')) {
-      const alternatives = hoses.map((r, i) => ({ ...r, pointsMm: hoseCurvePoints(ports, i, {
-        lateralEntry: true, ramHeightMm: model.parts.ram?.dims.heightMm ?? 0,
-      }) }));
-      if (canReplace(hoses, alternatives))
-        alternatives.forEach((route, i) => { routes[routes.indexOf(hoses[i])] = route; });
+      for (const rearApproach of ['lateral', 'below']) {
+        const alternatives = hoses.map((r, i) => ({ ...r, pointsMm: hoseCurvePoints(ports, i, {
+          rearApproach, ramHeightMm: model.parts.ram?.dims.heightMm ?? 0,
+        }) }));
+        if (canReplace(hoses, alternatives)) {
+          alternatives.forEach((route, i) => { routes[routes.indexOf(hoses[i])] = route; });
+          break;
+        }
+      }
     }
   }
   return { routes, omitted, incompatibilities };

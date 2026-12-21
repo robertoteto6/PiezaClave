@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   selectionToModel, layoutFor, fanPlacements, fanObstacleBoxes,
   cableRoutes, shroudSlots, planCables, cableConflict, cableObstacles, cablePlan, validateCableRoutes,
+  cablePathsTouch,
 } from '../public/builder3d/adapter.js';
 
 const part = (id, type, model, spec) => ({ id, type, model, spec });
@@ -232,6 +233,23 @@ test('front-panel, fan-front y cooler-fan se rutean en todos los formatos', () =
           .filter(i => !i.kind.startsWith('bend'));
         assert.deepEqual(issues, [], form + ' ' + JSON.stringify(issues.slice(0, 3)));
       }
+});
+
+test('AIO360 con poco margen lateral entra bajo el banco superior sin cruces', () => {
+  const model = modelFor({ gpu: GPUS[0], cooler: COOLERS[2], ramModules: 4, ramH: 40, exact: true });
+  const layout = layoutFor(model);
+  for (const mode of ['standard', 'premium']) {
+    const plan = planCables(model, layout, { mode });
+    const hoses = plan.routes.filter(route => route.id.startsWith('hose-'));
+    assert.equal(hoses.length, 2, mode);
+    assert.deepEqual(validateCableRoutes(model, layout, hoses), [], mode);
+    for (const [i, hose] of hoses.entries()) {
+      assert.deepEqual(hose.pointsMm[0], hose.fittings[0], mode);
+      assert.deepEqual(hose.pointsMm.at(-1), hose.fittings[1], mode);
+      for (const other of plan.routes.filter(route => route !== hose))
+        assert.ok(!cablePathsTouch(hose, other), `${mode}: hose-${i} cruza ${other.id}`);
+    }
+  }
 });
 
 test('codo gpu-power triple 316 en caja exacta: sin bend ni omisiones', () => {
