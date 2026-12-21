@@ -444,6 +444,10 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       if (online) {
         const a = node('a', 'Ver ficha');
         a.href = partPagePath(part);
+        a.dataset.analyticsEvent = 'select_item';
+        a.dataset.partId = part.id;
+        a.dataset.partType = part.type;
+        a.dataset.origin = origin;
         a.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
         links.append(a);
       }

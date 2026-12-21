@@ -21,9 +21,14 @@ const ALLOWED_PARAMS = new Set([
   'has_filters', 'page_type', 'page_path', 'guide_slug', 'comparison_slug', 'metric_name', 'metric_rating', 'metric_value',
   'scroll_percent', 'seconds_since_load', 'query_length', 'results_count',
   'store', 'origin', 'price_total_cents',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
 ]);
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+const UTM_SET = new Set(UTM_KEYS);
+export const utmStorageKey = 'piezaclave-utm-v1';
 const MAX_PARAM_INT = 100000000;
 const PARAM_TEXT = /^[a-z0-9][a-z0-9_\-:/ ]{0,63}$/i;
+const UTM_VALUE = /^[a-z0-9][a-z0-9_.\- ]{0,63}$/i;
 const EVENT_NAME = /^[a-z][a-z0-9_]{2,63}$/;
 
 export function sanitizeAnalyticsParams(params = {}) {
@@ -33,7 +38,9 @@ export function sanitizeAnalyticsParams(params = {}) {
     if (!ALLOWED_PARAMS.has(key)) continue;
     if (typeof value === 'string') {
       const text = value.trim();
-      if (PARAM_TEXT.test(text)) clean[key] = text;
+      if ((UTM_SET.has(key) ? UTM_VALUE : PARAM_TEXT).test(text)) clean[key] = text;
+    } else if (UTM_SET.has(key)) {
+      continue;
     } else if (typeof value === 'boolean') {
       clean[key] = value;
     } else if (Number.isInteger(value) && Math.abs(value) <= MAX_PARAM_INT) {
@@ -41,6 +48,38 @@ export function sanitizeAnalyticsParams(params = {}) {
     }
   }
   return clean;
+}
+
+export function sanitizeUtms(search = '') {
+  const raw = {};
+  try {
+    const params = new URLSearchParams(search);
+    for (const key of UTM_KEYS) {
+      const val = params.get(key);
+      if (val !== null) raw[key] = val;
+    }
+  } catch { return {}; }
+  return sanitizeAnalyticsParams(raw);
+}
+
+export function initSessionUtms() {
+  if (typeof window === 'undefined') return {};
+  let utms = sanitizeUtms(window.location?.search ?? '');
+  try {
+    if (Object.keys(utms).length) {
+      window.sessionStorage.setItem(utmStorageKey, JSON.stringify(utms));
+    } else {
+      const raw = window.sessionStorage.getItem(utmStorageKey);
+      utms = raw ? sanitizeAnalyticsParams(JSON.parse(raw)) : {};
+    }
+  } catch { /* sin sessionStorage solo se usan los UTM de la URL actual */ }
+  if (Object.keys(utms).length) {
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(utms);
+    } catch { /* sin dataLayer no se rompe la página */ }
+  }
+  return utms;
 }
 
 export function trackEvent(name, params = {}) {
@@ -74,10 +113,10 @@ export function normalizeConsentPrefs(value) {
   return null;
 }
 
-export function consentUpdateForPreferences(prefs) {
+export function consentUpdateForPreferences(prefs, {allowAds = true} = {}) {
   const normalized = normalizeConsentPrefs(prefs) ?? {analytics: false, ads: false};
   const analytics = normalized.analytics ? 'granted' : 'denied';
-  const ads = normalized.ads ? 'granted' : 'denied';
+  const ads = allowAds && normalized.ads ? 'granted' : 'denied';
   return {
     analytics_storage: analytics,
     ad_storage: ads,
@@ -93,6 +132,16 @@ export function consentUpdateForPreferences(prefs) {
 // banner propio sigue siendo el único aviso, como hasta ahora.
 export function googleCmpApplies(tcData, success) {
   return success === true && tcData?.gdprApplies === true;
+}
+
+// Solo ocultamos el banner propio si la CMP de Google realmente mostró su UI
+// o ya guarda una cadena TCF: si gdprApplies es true sin mensaje publicado,
+// el usuario quedaría bloqueado sin poder aceptar ni rechazar medición.
+export function googleCmpReadyForUi(tcData, success) {
+  return googleCmpApplies(tcData, success)
+    && (tcData?.eventStatus === 'cmpuishown'
+      || tcData?.eventStatus === 'useractioncomplete'
+      || (typeof tcData?.tcString === 'string' && tcData.tcString.length > 0));
 }
 
 // Valores de Consent Mode que devuelve googlefc.getGoogleConsentModeValues()
@@ -111,6 +160,7 @@ export function consentChoiceFromCmpValues(values) {
 }
 
 let googleCmpActive = false;
+let eeaRegion = false;
 let googleCmpChoiceTracked = false;
 
 function readStoredConsent() {
@@ -127,17 +177,22 @@ export function applyConsentPreferences(prefs) {
   // cadena TCF que exige AdSense en el EEE.
   if (googleCmpActive) return false;
   const normalized = normalizeConsentPrefs(prefs) ?? {analytics: false, ads: false};
+  const allowAds = !eeaRegion;
+  const effectiveAds = allowAds && normalized.ads;
   try { localStorage.setItem(consentStorageKey, JSON.stringify(normalized)); } catch { /* solo esta sesión */ }
+  if (!normalized.analytics) {
+    try { window.sessionStorage?.removeItem(utmStorageKey); } catch { /* ignorar */ }
+  }
   try {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-      window.gtag('consent', 'update', consentUpdateForPreferences(normalized));
+      window.gtag('consent', 'update', consentUpdateForPreferences(normalized, {allowAds}));
     }
   } catch { /* el evento de elección sigue registrándose abajo */ }
   trackEvent('consent_choice', {
-    choice: normalized.analytics && normalized.ads ? 'accepted'
-      : (!normalized.analytics && !normalized.ads ? 'rejected' : 'custom'),
+    choice: normalized.analytics && effectiveAds ? 'accepted'
+      : (!normalized.analytics && !effectiveAds ? 'rejected' : 'custom'),
     consent_analytics: normalized.analytics,
-    consent_ads: normalized.ads,
+    consent_ads: effectiveAds,
   });
   return true;
 }
@@ -218,7 +273,7 @@ export function initConsentBanner() {
     const stored = readStoredConsent();
     if (stored) {
       try {
-        window.gtag?.('consent', 'update', consentUpdateForPreferences(stored));
+        window.gtag?.('consent', 'update', consentUpdateForPreferences(stored, {allowAds: !eeaRegion}));
       } catch { /* los defaults ya protegen */ }
       return;
     }
@@ -238,6 +293,8 @@ export function initConsentBanner() {
         if (typeof window.__tcfapi !== 'function') return;
         window.__tcfapi('addEventListener', 0, (tcData, success) => {
           if (googleCmpApplies(tcData, success)) {
+            eeaRegion = true;
+            if (!googleCmpReadyForUi(tcData, success)) return;
             googleCmpActive = true;
             cmpDetermined = true;
             clearTimeout(fallbackTimer);
@@ -307,12 +364,25 @@ export function trackedClickFor(element, context = pageContextFromDataLayer()) {
 export function initTrackedClicks() {
   if (trackedClicksReady || typeof document === 'undefined') return;
   trackedClicksReady = true;
-  document.addEventListener('click', (event) => {
+  const handle = (event) => {
     const element = event.target?.closest?.('[data-analytics-event]');
     if (!element) return;
     const click = trackedClickFor(element);
     if (click) trackEvent(click.event, click.params);
+  };
+  document.addEventListener('click', handle);
+  document.addEventListener('auxclick', (event) => {
+    if (event.button === 1 && event.target?.closest?.('a[data-analytics-event]')) handle(event);
   });
+}
+
+let viewItemSent = false;
+export function initViewItem() {
+  if (viewItemSent) return false;
+  const ctx = pageContextFromDataLayer();
+  if (ctx.page_type !== 'part' || !ctx.part_id || !ctx.part_type) return false;
+  viewItemSent = true;
+  return trackEvent('view_item', {part_id: ctx.part_id, part_type: ctx.part_type});
 }
 
 // Umbrales oficiales de Core Web Vitals (bueno / necesita mejora / pobre).
@@ -507,10 +577,11 @@ if (typeof window !== 'undefined') {
 }
 
 if (typeof document !== 'undefined') {
-  // Errores y sesión no necesitan el DOM: se registran ya, para no perder
-  // los fallos de los primeros scripts ni desplazar el inicio de sesión.
+  // Errores, UTM de sesión y arranque no necesitan el DOM.
   initErrorTracking();
+  initSessionUtms();
   initSessionStart();
+  initViewItem();
   const start = () => { initConsentBanner(); initTrackedClicks(); initWebVitals(); initScrollDepth(); initHashNavigation(); };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, {once: true});

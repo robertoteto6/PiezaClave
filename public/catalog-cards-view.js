@@ -47,6 +47,10 @@ export function createCatalogCards({
     if (online) {
       const link = node('a', partName(part), 'part-link');
       link.href = partPagePath(part);
+      link.dataset.analyticsEvent = 'select_item';
+      link.dataset.partId = part.id;
+      link.dataset.partType = part.type;
+      link.dataset.origin = 'catalog';
       title.replaceChildren(link);
     }
     const detail = node('div', '', 'real-card-specs');

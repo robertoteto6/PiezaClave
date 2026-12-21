@@ -180,6 +180,10 @@ export function createQuickSearch({
         if (online) {
           const details = node('a', 'Ver ficha', 'button muted');
           details.href = partPagePath(part);
+          details.dataset.analyticsEvent = 'select_item';
+          details.dataset.partId = part.id;
+          details.dataset.partType = part.type;
+          details.dataset.origin = 'quick_search';
           details.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
           actions.append(details);
         } else
