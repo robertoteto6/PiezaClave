@@ -1,7 +1,7 @@
 import {setupChangeTrial} from './change-trial.js?v=3.46';
 import {setupBudget,money} from './budget-view.js?v=3.46';
 import {summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.46';
-import {categories,secondaryStorageSlot,slotLabels,slotPartType,partPagePath} from './builder-common.js?v=3.46';
+import {categories,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.46';
 import {trackEvent} from './analytics.js?v=3.46';
 import {setupUpgrade} from './upgrade-view.js?v=3.46';
 import {$,node,mkBtn,extLink,setText} from './dom-utils.js?v=3.46';
@@ -10,32 +10,19 @@ import {createPriceView} from './real-price-view.js?v=3.46';
 import {createQuickSearch} from './quick-search-view.js?v=3.46';
 import {createSavedBuilds} from './saved-builds-view.js?v=3.46';
 import {createComparisonView} from './comparison-view.js?v=3.46';
+import {createCatalogCards} from './catalog-cards-view.js?v=3.46';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
 import {
   groupRealFamilies,previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,filterRealParts,
-  realCheckedOn,realShoppingList,realMarkdownList,realById,realBrands,realPageSize,realCandidateChecker,
-  realCardRows,realDetailRows,realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,
+  realShoppingList,realMarkdownList,realById,realBrands,realPageSize,realCandidateChecker,
+  realPsuCaseLimits,realClearances,formatRealMm,realClearanceLabel,
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,realBuildDiff,realCompareParam,parseRealCompareCode,
   typeToCatalogChunk,isTypeLoaded,isFullCatalogLoaded,isImagesLoaded,loadCatalogForType
 } from './real-catalog-core.js?v=3.46';
 
-function specGridFrom(rows,label){
-  const grid=node('dl','','real-spec-grid');
-  grid.setAttribute('aria-label',label);
-  for(const [rowLabel,value] of rows){
-    const row=node('div','','real-spec-row');
-    if(value!==null&&String(value).length>90)row.classList.add('real-spec-row-wide');
-    row.append(node('dt',rowLabel));
-    const cell=node('dd',value??'No especificado');
-    if(value===null)cell.classList.add('real-spec-missing');
-    row.append(cell);
-    grid.append(row);
-  }
-  return grid;
-}
 function setupRealCatalog(){
   const doc=document;
   const online=/^https?:$/.test(document.location.protocol);
@@ -1291,7 +1278,10 @@ function setupRealCatalog(){
     }));
   }
   const grouping=$('#real-group');
-  const expandedFamilies=new Set();
+  const catalogCards=createCatalogCards({
+    online,partName,officialLink,cardPhotoArea,priceAction,amazonAction,priceStateNode,comparisonView,
+    getChosen:()=>chosen,setSelection,targetSlotFor,upgrade,showTrial,showSelection
+  });
   const viewKey='piezaclave-catalog-view';
   try{grouping.checked=localStorage.getItem(viewKey)==='families';}catch{/* almacenamiento bloqueado */}
   grouping.addEventListener('change',()=>{
@@ -1494,113 +1484,8 @@ function setupRealCatalog(){
     }
     backToSearch.hidden=!visible.length;
     grid.toggleAttribute('data-alternatives',Boolean(replacementType&&category.value===slotPartType(replacementType)));
-    function makeCard(part){
-      const card=node('article','','match real-card');
-      card.dataset.reference=part.reference;
-      card.dataset.partId=part.id;
-      card.dataset.type=part.type;
-      const meta=node('div','','real-card-meta');
-      meta.append(node('small',categories[part.type],'real-card-category'));
-      const title=node('h3',partName(part));
-      if(online){
-        const link=node('a',partName(part),'part-link');
-        link.href=partPagePath(part);
-        title.replaceChildren(link);
-      }
-      const detail=node('div','','real-card-specs');
-      detail.setAttribute('role','group');
-      detail.setAttribute('aria-label','Especificaciones');
-      detail.append(specGridFrom(realCardRows(part),'Características principales'));
-      const extraRows=realDetailRows(part);
-      if(extraRows.length){
-        const details=node('details','','real-spec-details');
-        details.append(node('summary','Ver todos los detalles'),specGridFrom(extraRows,'Todos los detalles'));
-        if(part.launchPrice)details.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
-        detail.append(details);
-      }else if(part.launchPrice){
-        detail.append(node('small','Precio de salida del fabricante, no una oferta actual.','real-launch-price-note'));
-      }
-      const source=officialLink('Ficha oficial',part,'Ficha oficial de '+partName(part));
-      const verifyDate=realCheckedOn.split('-').reverse().join('/');
-      const evidence=node('div','','real-card-evidence');
-      evidence.append(source,node('small','Revisada: '+verifyDate));
-      const actions=node('div','','real-card-actions');
-      const compare=mkBtn('Comparar','button muted real-compare-toggle','Comparar ficha: '+partName(part),()=>{
-        if(!comparisonView.restriction(part))comparisonView.rememberCard(part.id);
-        comparisonView.change(part.id,compare);
-      });
-      compare.dataset.compareId=part.id;
-      card.append(cardPhotoArea(part),meta,title);
-      if(part.browseOnly){
-        card.append(node('small','Solo ficha informativa. No se puede verificar el montaje de esta variante.','real-information'));
-      }else{
-        const badge=node('span','','real-candidate-badge'), hint=node('small','','real-hint'), note=node('small','','trial-note');
-        badge.hidden=note.hidden=true;hint.id='real-hint-'+part.id;
-        card.append(badge,hint,note);
-        const select=mkBtn('Elegir','button muted real-select','Elegir '+partName(part)+' para el montaje real',()=>{
-          const slot=targetSlotFor(part.type);setSelection({...chosen,[slot]:part.id},slot);
-        });
-        select.dataset.realId=part.id;select.setAttribute('aria-describedby',hint.id);
-        const trial=mkBtn('Probar cambio','button muted trial-open','Probar cambio con '+partName(part),()=>{
-          const slot=targetSlotFor(part.type), change=previewPartChange(chosen,part.id,undefined,{slot});
-          if(!change||!upgrade.allows(change.next))return;
-          showTrial(realById.get(chosen[slot]),part,change,()=>{select.focus({preventScroll:true});setSelection(change.next,slot);},slot);
-        });
-        trial.setAttribute('aria-haspopup','dialog');
-        actions.append(trial,select);
-      }
-      card.append(detail);
-      actions.append(compare,priceAction(part,'comparison'));
-      const amazon=amazonAction(part,'comparison');
-      if(amazon)actions.append(amazon);
-      const foot=node('div','','real-card-foot');
-      foot.append(actions,priceStateNode(part),evidence);
-      card.append(foot);
-      return card;
-    }
-    function disclosure(key,heading,content,className){
-      const panel=node('details','',className);
-      panel.append(heading);
-      if(expandedFamilies.has(key)){
-        panel.open=true;
-        panel.append(...content());
-      }
-      panel.addEventListener('toggle',()=>{
-        if(!panel.isConnected)return;
-        if(!panel.open){expandedFamilies.delete(key);return;}
-        expandedFamilies.add(key);
-        if(panel.childElementCount===1){
-          panel.append(...content());
-          showSelection();
-        }
-      });
-      return panel;
-    }
-    function variantCards(parts){
-      const cards=node('div','','real-grid');
-      cards.append(...parts.map(makeCard));
-      return [cards];
-    }
-    function makeFamily({key,name,type,variants}){
-      const heading=node('summary');
-      const brands=new Map();
-      for(const part of variants){
-        if(!brands.has(part.brand))brands.set(part.brand,[]);
-        brands.get(part.brand).push(part);
-      }
-      const count=variants.length===1?'1 variante':variants.length+' variantes';
-      heading.append(node('small',categories[type]),node('strong',name),
-        node('span',count+(brands.size>1?' · '+brands.size+' marcas':'')));
-      return disclosure(key,heading,()=>{
-        if(brands.size===1)return variantCards(variants);
-        return [...brands].sort(([a],[b])=>a.localeCompare(b,'es')).map(([brand,parts])=>{
-          const label=node('summary',brand+' · '+parts.length);
-          return disclosure(key+'::'+brand,label,()=>variantCards(parts),'part-brand');
-        });
-      },'part-family');
-    }
     grid.toggleAttribute('data-grouped',grouping.checked);
-    grid.replaceChildren(...visible.map(grouping.checked?makeFamily:makeCard));
+    grid.replaceChildren(...visible.map(grouping.checked?catalogCards.makeFamily:catalogCards.makeCard));
     showSelection();
   }
   let catalogLoadError=false;
