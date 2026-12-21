@@ -6,7 +6,7 @@ sin programa aprobado y permiso claro para ese uso concreto** (precio,
 foto, enlace e historial son permisos distintos). Si un estado cambia,
 se actualiza este documento en el mismo PR que aplica el cambio.
 
-Última revisión: 2026-12-18. Esto no es asesoramiento jurídico: es el
+Última revisión: 2026-12-21. Esto no es asesoramiento jurídico: es el
 registro interno de autorizaciones y términos revisados. Las condiciones
 específicas de cada programa (panel de la red) prevalecen sobre los
 términos generales.
@@ -98,8 +98,8 @@ día para MediaMarkt, Beep y PCBox.
 ## Propelbon — Neobyte y Aussar
 
 Cuenta PiezaClavePC (ad space 569156) creada el 2026-12-16. Detalle
-operativo en `docs/PROPELBON.md`. Datos de facturación y banco pendientes
-de completar por Roberto: sin eso no hay pago aunque se venda.
+operativo en `docs/PROPELBON.md`. Pendiente del titular de la cuenta:
+completar los datos de cobro en el panel; sin ellos no hay pago aunque se venda.
 
 ### Neobyte-ES (feed 4657)
 

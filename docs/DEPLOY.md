@@ -14,19 +14,7 @@ El build de Pages documentado es `node scripts/pages-build.mjs`, con salida en `
 
 La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. Sin variables de TradeDoubler, el build conserva el `price-data.js` versionado. Con ellas, si el sync no publica tras 3 intentos, el build falla con `[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior: un build fallido en Pages es una alerta de precios, no un fallo de código. Verifica los logs y que la fecha del dato en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
 
-El programador anterior de macOS se retiró del repo: un LaunchAgent instalado no desaparece por actualizar la rama. Tras actualizar a este cambio, el agente seguirá lanzándose cada 12 horas y fallará porque el script ya no existe. Antes de retirarlo, comprueba que Cloudflare completa un ciclo de refresco. En el Mac que lo tenga instalado, comprueba el estado:
-
-```sh
-launchctl print "gui/$(id -u)/es.piezaclavepc.prices"
-```
-
-Si sigue cargado, desactívalo como tu usuario de sesión (sin `sudo`):
-
-```sh
-launchctl bootout "gui/$(id -u)/es.piezaclavepc.prices"
-```
-
-Después retira únicamente `~/Library/LaunchAgents/es.piezaclavepc.prices.plist` para que no vuelva a cargarse al iniciar sesión. Si `launchctl` responde que el servicio no está cargado, comprueba si el plist existe y retíralo igualmente. Conserva los logs (`~/Library/Logs/piezaclave-prices.log`) si los necesitas para diagnóstico. No elimines credenciales (`piezaclave-tradedoubler` en el Llavero) por este cambio.
+El antiguo programador de macOS (LaunchAgent `es.piezaclavepc.prices`) ya no forma parte del repo y se retiró del Mac de trabajo el 21-12-2026; Cloudflare es la única vía de refresco. Si apareciera en otro Mac, compruébalo con `launchctl print "gui/$(id -u)/es.piezaclavepc.prices"`, desactívalo como tu usuario (sin `sudo`) con `launchctl bootout "gui/$(id -u)/es.piezaclavepc.prices"` y retira `~/Library/LaunchAgents/es.piezaclavepc.prices.plist`. No elimines por esto la credencial `piezaclave-tradedoubler` del Llavero.
 
 ## Volver atrás
 

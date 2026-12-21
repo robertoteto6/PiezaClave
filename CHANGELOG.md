@@ -1,5 +1,18 @@
 # Cambios de PiezaClave
 
+## Sin publicar (en `main` desde la v3.46)
+
+Cambios fusionados después de subir la versión a 3.46.0 que aún no tienen número propio. Al publicar la próxima versión, sustituye este encabezado por `## vX.Y - fecha`.
+
+- Precios: Neobyte activado por Propelbon (aviso de afiliación en la app y en las fichas), con control de deriva, vigencia por `Last-Modified`, descarte de precios extremos y auditoría de la integración con PCBox y Beep.
+- Guías con precios reales, benchmarks y alternativas; total mixto y presupuestos reales en las guías.
+- SEO: fichas con precio, enlazado interno y sitemap indexable; comparativa RTX 5070 frente a RX 9070 con FAQ vigilada por pruebas.
+- Medición de clics en enlaces de tienda (`store_click` y `amazon_click`) con tienda, pieza, origen y total.
+- Imágenes: encuadre de foto en tarjeta, miniaturas de feed, galería con más de seis fotos y visor en horizontal.
+- Catálogo: lotes 286 a 302, hasta 5.840 fichas.
+- Interfaz modularizada y comprobaciones de calidad en `npm run check`; dependencias de desarrollo actualizadas.
+- Documentación: registro único de permisos (PERMISOS.md), retirada del programador de precios de macOS, historial de lotes del catálogo separado y manual de funciones en `docs/FUNCIONES.md`.
+
 ## v3.46 - 18 de diciembre de 2026
 
 - Rediseño limpio de la portada (diseño C): mantiene la cabecera y la introducción principal con accesos rápidos a herramientas (`Por juego y FPS`, `Mis montajes`, `Exportar o compartir`), conserva el diseño interno de las 8 ranuras de «Piezas de mi PC» con su recuadro destacado de dinero (separando precios verificados de importes manuales) y añade 4 cuadros KPI complementarios (`Compatibilidad`, `Espacio en caja`, `Mi presupuesto` y `Consumo`).

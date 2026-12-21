@@ -23,7 +23,7 @@
 
 ## Estado de las fases
 1. **Base (v1.1):** completada. El simulador antiguo solo vive en pruebas.
-2. **Precios reales:** operativo con feeds autorizados de PCBox y Beep (TradeDoubler), MediaMarkt y preparación de Neobyte/Aussar (Propelbon, apagado por defecto). Amazon España funciona como enlace de afiliado sin precio ni stock propios. Ver `docs/PERMISOS.md`, `docs/TRADEDOUBLER-PILOTO.md` y `docs/PROPELBON.md`.
+2. **Precios reales:** operativo con feeds autorizados de PCBox y Beep (TradeDoubler), MediaMarkt (TradeDoubler) y Neobyte (Propelbon, en vivo desde el 18-12-2026); Aussar sigue apagado hasta que su feed se arregle. Amazon España funciona como enlace de afiliado sin precio ni stock propios. Ver `docs/PERMISOS.md`, `docs/TRADEDOUBLER-PILOTO.md` y `docs/PROPELBON.md`.
 3. **Premontados:** pendiente. No publicar comparaciones hasta tener fichas verificadas.
 4. **Compra utilizable:** parcial. Montaje guardable sin cuenta, comparación de montajes, revisión de compatibilidad, generador por juego/FPS, guías y presupuesto manual están disponibles.
 
