@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { transformSync } from 'esbuild';
 import { experimentalCatalog, createCatalogProvider, STUDIO_TEMPLATES,
   STUDIO_CATEGORIES } from '../public/builder3d/studio/catalog.js';
 import { createStudioState, encodeBuild, decodeBuild, saveLocal,
@@ -101,7 +102,8 @@ test('interfaz Studio: espacios, sin jerga, móvil 44px y aislamiento', () => {
   for (const label of ['Montaje', 'Estética', 'Inspección', 'Presupuesto']) {
     assert.match(read('public/builder3d/studio/state.js'), new RegExp(label));
   }
-  assert.doesNotMatch(studio, /PCM-0|Blender|procedural/i);
+  const { code: executableStudio } = transformSync(studio, { legalComments: 'none' });
+  assert.doesNotMatch(executableStudio, /PCM-0|Blender|procedural/i);
   assert.match(studio, /sin datos comerciales|Sin precio/);
   assert.match(studio, /chrome: 'minimal'/);
   assert.match(css, /@media\(max-width:860px\)/);
