@@ -137,7 +137,7 @@ const mat = (color, roughness = .55, metalness = .3, extra = {}) => {
       { color, roughness, metalness, envMapIntensity: .45, ...extra }));
   return materialCache.get(key);
 };
-const shellColor = params => params?.colorName === 'white' ? 0xb4bec7 /* ciclo29: blanco procedural sin quemar */ : params?.colorName === 'black' ? 0x262d35 : params?.colorName === 'grey' ? 0x6f7983 : 0x343e47; // NS019: negro legible, no losa
+const shellColor = params => params?.colorName === 'white' ? 0xc7d0d8 /* ciclo29: blanco procedural sin quemar */ : params?.colorName === 'black' ? 0x1d232a : params?.colorName === 'grey' ? 0x6f7983 : 0x343e47; // NS019: negro legible, no losa
 const M = {
   // PBR coherente: acero pintado/plástico mate, metal cepillado, PCB mate.
   black: () => mat(0x171b20, .52, .05), // NS023 plastico satinado, no metalico
@@ -150,7 +150,7 @@ const M = {
   // Difusores LED apagados/suaves por defecto; el modo RGB los recolorea.
   glowCyan: () => {
     if (!materialCache.has('glowCyan')) {
-      const m = new THREE.MeshBasicMaterial({ color: 0x232a31 }); // difusor apagado por defecto
+      const m = new THREE.MeshBasicMaterial({ color: 0x2a5a6b }); // NS032 night difusor LED suave premium por defecto
       m.userData.rgb = true; materialCache.set('glowCyan', m);
     }
     return materialCache.get('glowCyan');
@@ -179,12 +179,12 @@ const M = {
     // NS019c15 moiré: tesela de ~40 mm (paso 10 mm) y
     // alphaToCoverage con MSAA: borde alpha-test sin vibración
     // a distancia y aspas/halo visibles tras la rejilla.
-    alpha.repeat.set(Math.max(1, wMm / 52), Math.max(1, hMm / 52)); // ciclo96: tesela 52 mm, aspas frontales legibles tras la malla
-    alpha.anisotropy = 16; alpha.needsUpdate = true; // NS028 malla rasante sin moire
+    alpha.repeat.set(Math.max(1, wMm / 68), Math.max(1, hMm / 68)); // NS032 night2 moire: tesela 68mm baja frecuencia espacial a rasante
+    alpha.anisotropy = 16; alpha.generateMipmaps = true; alpha.minFilter = THREE.LinearMipmapLinearFilter; alpha.needsUpdate = true;
     return new THREE.MeshStandardMaterial({
-      color: shellColor(params), alphaMap: alpha, alphaTest: .45, // NS028 alma mas fina: ventilador legible, menos masa vibrante
+      color: new THREE.Color(shellColor(params)).offsetHSL(0, -.02, -.09), alphaMap: alpha, alphaTest: .38, // NS032 night2 malla oscurecida: sin franjas blancas vibrantes
       alphaToCoverage: true, side: THREE.DoubleSide,
-      roughness: .74, metalness: .18, envMapIntensity: .2, // NS028 malla mate, sin destello por alma
+      roughness: .88, metalness: .08, envMapIntensity: .12, // NS032 night2 malla mate profunda
     });
   },
   // Cristal templado: reflejo sutil de estudio, sin tinte azul neón.
@@ -195,14 +195,14 @@ const M = {
     envMapIntensity: 2.2, // NS031 filo de estudio
     side: THREE.FrontSide, depthWrite: false,
   }),
-  cable: () => mat(0x2c3640, .74, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .24 }), // NS028 saten suave: el mazo se separa del interior negro sin brillar
+  cable: () => mat(0x222a33, .74, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .00035, envMapIntensity: .24 }), // NS028 saten suave: el mazo se separa del interior negro sin brillar
   cableAccent: () => mat(0x35414c, .74, 0, { map: braidTexture(), bumpMap: braidTexture(), bumpScale: .0003, envMapIntensity: .24 }), // NS028
   // NS019c15: manguera de goma lisa mate, no funda mallada brillante.
   // ciclo132: el gris de la manguera Air venia de la luz interior
   // cercana sobre un tubo liso (banda especular continua), no del
   // color. Bump mallado sin map de color fragmenta esa banda como
   // una manguera trenzada real; env a 0.
-  rubber: () => mat(0x303b45, .78, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0007, envMapIntensity: .26 }), // NS032 tubos legibles sin brillo plástico
+  rubber: () => mat(0x242e37, .78, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0007, envMapIntensity: .26 }), // NS032 tubos legibles sin brillo plástico
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .07, depthWrite: false }),
 };
 
@@ -330,7 +330,7 @@ export function fan(radiusMm = 55, accent = M.cyan(), glow = M.glowCyan(), detai
   const g = new THREE.Group(); const r = mm(radiusMm);
   const framed = opts.framed !== false;
   const depth = opts.depthMm ?? 22;
-  const bladeMat = mat(opts.bladeColor ?? 0x39434e, .5, .08, { envMapIntensity: .45 }); // NS030 sprint: aspas legibles tras rejilla, no masa negra
+  const bladeMat = mat(opts.bladeColor ?? 0x46525e, .42, .1, { envMapIntensity: .6 }); // NS032 night2 aspas legibles // NS030 sprint: aspas legibles tras rejilla, no masa negra
   // NS030 diag11: paleta propia marrón/crema ilustrativa (sin GLB
   // oficial Noctua, que sigue en laboratorio privado). Marco crema,
   // aspas/buje marrón, sin halo luminoso.
@@ -426,6 +426,12 @@ function makeCase(params, L, model, detail) {
     'rear-panel', { label: 'Recorte de la bandeja', panelRole: 'rear-panel' });
   markAccessory(box(g, [4, 90, 200], [L.trayXMm - 2, 190, 30], M.dark()),
     'rear-panel', { label: 'Recorte de la bandeja', panelRole: 'rear-panel' });
+  // NS032 night2: canal vertical de gestion con tapa y bridas junto al
+  // borde frontal de la bandeja; interior legible, no pared plana.
+  if (detail !== 'baja') {
+    box(g, [3, H * .62, 34], [L.trayXMm - 3, H * .52, D * .3], M.brushedDark(), '', true);
+    for (let i = 0; i < 5; i++) box(g, [2, 5, 26], [L.trayXMm - 5, H * .28 + i * H * .12, D * .3], M.black());
+  }
   // Conjuntos que se desplazan juntos en la vista explosionada: cada
   // subconjunto (tapa, frontal, cristal con su marco) comparte dirección
   // para no partirse en paneles flotantes desalineados.
@@ -461,7 +467,7 @@ function makeCase(params, L, model, detail) {
   // tornillos → ventilador. Cada capa se separa en la explosionada.
   const frontFans = placementsFor(model, L, 'case-front');
   const filter = box(g, [W - 34, H - 48, 1.5], [0, H / 2, D / 2 - 21],
-    new THREE.MeshStandardMaterial({ color: shellColor(params), transparent: true, opacity: .15,
+    new THREE.MeshStandardMaterial({ color: 0x141a20, transparent: true, opacity: .42, // NS032 night2 filtro oscuro tras malla: sin velo blanco moire
       roughness: .92, metalness: 0, depthWrite: false, side: THREE.DoubleSide }), 'filter');
   filter.castShadow = false; filter.raycast = () => {};
   markAccessory(filter, 'filter', { panelRole: 'front-filter' });
@@ -659,6 +665,13 @@ function makeCase(params, L, model, detail) {
       box(g, [W * .30, 2, 104], [W * .22, L.shroudTopMm + .8, -D * .22], M.brushedDark(), 'psu-shroud');
       for (const sx of [-1, 1]) for (const sz of [-1, 1])
         cyl(g, 3, 3, [W * .22 + sx * W * .12, L.shroudTopMm + 2, -D * .22 + sz * 44], M.nickel(), [0, 0, 0], 10).name = 'psu-shroud';
+      // NS032 night2: campo ventilado perforado en la tapa frontal del
+      // cubrefuente (antes losa vacia dominante) + dos canales longitudinales.
+      const vent = meshPanel(g, params, W * .52, D * .3, [-W * .08, L.shroudTopMm + 1.1, D * .24], [-Math.PI / 2, 0, 0], 'psu-shroud');
+      vent.raycast = () => {};
+      for (const sz of [-1, 1]) box(g, [W * .54, 2, 4], [-W * .08, L.shroudTopMm + 1.2, D * .24 + sz * D * .155], M.brushedDark(), 'psu-shroud');
+      for (const sx of [-1, 1]) box(g, [3, 1.6, D * .72], [sx * W * .3, L.shroudTopMm + .9, D * .02], M.black(), 'psu-shroud');
+      box(g, [W * .56, 1.6, 3], [-W * .08, L.shroudTopMm + .9, D * .4], M.black(), 'psu-shroud');
     }
   }
   if ((params.driveBays35 ?? 0) > 0) {
@@ -897,6 +910,13 @@ function makeGpu(params, L, model, detail) {
     // mecanizado superior; sin cambiar envolvente declarada.
     finStack(g, [3, thick * .34, len * .4], [cx - height / 2 - 5, topY - thick * .52, rearZ + len * .72],
       15, 'z', mat(0x454f59, .55, .55, { envMapIntensity: .35 }));
+    // NS032 night2 AERO: franjas diagonales plata en lateral blanco y
+    // borde inferior mecanizado; identidad sin tocar envolvente.
+    if (pal) for (let i = 0; i < 4; i++) {
+      const stripe = box(g, [2, thick * .5, 7], [cx - height / 2 - 6, topY - thick * .5, rearZ + len * (.58 + i * .09)],
+        mat(pal.backplate, .34, .8, { envMapIntensity: .8 }));
+      stripe.rotation.x = -.5; stripe.raycast = () => {};
+    }
     box(g, [3, 3, len * .94], [cx - height / 2 - 3, topY - thick * .08, cz],
       white ? M.whitePlastic() : M.nickel()).raycast = () => {};
   }
@@ -1018,6 +1038,11 @@ function hoseFitting(group, posMm, dirMm, label) {
   const clamp = new THREE.Mesh(sharedGeo('hoseClamp',
     () => new THREE.TorusGeometry(mm(6.35), mm(1.15), 8, 24)), M.nickel());
   clamp.rotation.x = Math.PI / 2; clamp.position.y = mm(6.2);
+  // NS032 night2: moleteado legible con dos anillos finos en la tuerca.
+  for (const gy of [-4.2, -.8]) {
+    const groove = new THREE.Mesh(sharedGeo('hoseGroove', () => new THREE.TorusGeometry(mm(7.32), mm(.55), 6, 24)), M.black());
+    groove.rotation.x = Math.PI / 2; groove.position.y = mm(gy); holder.add(groove);
+  }
   clamp.castShadow = true; holder.add(clamp);
   markAccessory(holder, 'hose-fitting', { label });
   for (const part of [base, knurl, neck, clamp]) {
@@ -1087,7 +1112,7 @@ function makeCooler(params, L, model, detail) {
           detail === 'baja' ? 12 : 26, 'z', finMat);
         for (const s of [-1, 1]) {
           box(g, [width * .96, thick + 6, 20], [center[0], center[1], center[2] + s * (len / 2 - 10)], M.black(), '', true);
-          box(g, [width * .92, 5, 10], [center[0], center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)], M.brushedDark());
+          box(g, [width * .92, 5, 10], [center[0], center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)], M.silver()); // NS032 night2 rail radiador legible
           for (const sx of [-1, 1]) markAccessory(cyl(g, 3, 6,
             [center[0] + sx * width * .38, center[1] + thick / 2 + 3, center[2] + s * (len / 2 - 26)],
             M.nickel(), [0, 0, 0], 10), 'screw', { label: 'Tornillo de ventilador del radiador' });

@@ -2,8 +2,8 @@ import test from 'node:test'; import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 test('NS032 build id y contraste', () => {
   const v = readFileSync(new URL('../public/builder3d/viewer.js', import.meta.url), 'utf8');
-  assert.match(v, /ns032-assembly-realism/);
-  assert.match(v, /environmentIntensity = \.62/);
+  assert.match(v, /ns032-premium-night/);
+  assert.match(v, /environmentIntensity = \.5/);
 });
 test('NS032 AERO seleccionable en ejemplos, ilustrativa', () => {
   const c = readFileSync(new URL('../public/builder3d/studio/catalog.js', import.meta.url), 'utf8');

@@ -15,7 +15,7 @@ import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns032-assembly-realism';
+export const BUILDER3D_BUILD_ID = 'ns032-premium-night2';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -286,11 +286,11 @@ export function createViewer(container, options = {}) {
   // ?tonemapping=neutral u options.toneMapping='neutral', misma exposición
   // para que la comparación sea justa. Sin parámetro no cambia nada.
   const toneMappingName = (options.toneMapping
-    ?? new URLSearchParams(location.search).get('tonemapping')) === 'neutral'
+    ?? new URLSearchParams(location.search).get('tonemapping')) !== 'aces'
     && THREE.NeutralToneMapping !== undefined ? 'neutral' : 'aces';
   renderer.toneMapping = toneMappingName === 'neutral'
     ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .98;
+  renderer.toneMappingExposure = 1.04; // NS032 night Neutral premium
   stage.prepend(renderer.domElement);
   const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
   const glRenderer = glInfo ? String(renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL)) : '';
@@ -319,7 +319,7 @@ export function createViewer(container, options = {}) {
     return projection;
   }
   const target = new THREE.Vector3(0, .26, 0);
-  let spherical = new THREE.Spherical(1.06, 1.3, -0.94), pan = new THREE.Vector3();
+  let spherical = new THREE.Spherical(1.04, 1.38, -0.98), pan = new THREE.Vector3(); // NS032 night camara mas baja
   const home = { spherical: spherical.clone(), target: target.clone() };
 
   let studio = null, lost = false;
@@ -346,7 +346,7 @@ export function createViewer(container, options = {}) {
     studio = pmrem.fromScene(env, .03); // NS023 filo en metal/cristal
     scene.environment = studio.texture;
     disposeObject(env);
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .62; // NS032 contraste: entorno sin lavar
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .5; // NS032 contraste: entorno sin lavar
     pmrem.dispose();
   }
   lightStudio();
@@ -363,7 +363,7 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .44 : .34); scene.add(hemi); // NS031 ambiente legible
+  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .36 : .26); scene.add(hemi); // NS031 ambiente legible
   const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .34 : .14); // NS023 // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
   const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.85 : 2.05); // NS023 key con contraste
