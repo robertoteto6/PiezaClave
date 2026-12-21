@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { GLB_ASSETS, GLB_REGISTRY, FAN_PROFILES, PCM016_FIDELITY,
   CHASSIS_PROFILES, lodVariant, entryAssets } from '../public/builder3d/models.js';
 import { selectionToModel, layoutFor, fanPlacements } from '../public/builder3d/adapter.js';
@@ -86,8 +88,29 @@ test('chasis PCM-015: layout por perfil, sin offsets PCM-013', () => {
   }
 });
 
-test('servidor: allowlist incluye los 190 GLB', () => {
-  const server = readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
-  for (const a of Object.values(GLB_ASSETS))
-    assert.ok(server.includes(a.url.split('/').pop().replace('.glb', '')), a.id);
+test('servidor local Builder3D: sirve los 190 GLB registrados', async t => {
+  const script = fileURLToPath(new URL('../public/builder3d/dev-server.mjs', import.meta.url));
+  const server = spawn(process.execPath, [script, '0'], {
+    env: { ...process.env, BUILDER3D_LAB_DIR: '' }, stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  t.after(() => server.kill());
+  const [message] = await Promise.race([
+    once(server.stdout, 'data'),
+    once(server, 'exit').then(([code]) => { throw new Error(`Servidor Builder3D: salida ${code}`); }),
+  ]);
+  const url = message.toString().match(/http:\/\/localhost:\d+\/builder3d\//)?.[0];
+  assert.ok(url, message.toString());
+  const assets = Object.values(GLB_ASSETS);
+  assert.equal(assets.length, 190);
+  for (let i = 0; i < assets.length; i += 12)
+    await Promise.all(assets.slice(i, i + 12).map(async asset => {
+      const response = await fetch(new URL(asset.url, url));
+      assert.equal(response.status, 200, asset.id);
+      assert.equal(response.headers.get('content-type'), 'model/gltf-binary', asset.id);
+      const body = await response.arrayBuffer();
+      assert.ok(body.byteLength >= 12, asset.id);
+      assert.equal(new DataView(body).getUint32(0, true), 0x46546c67, asset.id);
+    }));
+  const missing = await fetch(new URL('./models/abs034-missing.glb', url));
+  assert.equal(missing.status, 404);
 });
