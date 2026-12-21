@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {
   selectionToModel, layoutFor, fanPlacements, fanObstacleBoxes,
   cableRoutes, shroudSlots, planCables, cableConflict, cableObstacles, cablePlan, validateCableRoutes,
-  cablePathsTouch,
+  cableCandidates, cablePathsTouch,
 } from '../public/builder3d/adapter.js';
 
 const part = (id, type, model, spec) => ({ id, type, model, spec });
@@ -248,6 +248,25 @@ test('AIO360 con poco margen lateral entra bajo el banco superior sin cruces', (
       assert.deepEqual(hose.pointsMm.at(-1), hose.fittings[1], mode);
       for (const other of plan.routes.filter(route => route !== hose))
         assert.ok(!cablePathsTouch(hose, other), `${mode}: hose-${i} cruza ${other.id}`);
+    }
+  }
+});
+
+test('el último giro EPS conserva sus terminales y no añade cruces', () => {
+  const gpu = { spec: { length: 316, height: 110, thickness: 55, connector: '16-pin' } };
+  const model = modelFor({ gpu, cooler: COOLERS[2], ramModules: 4, ramH: 40, exact: true });
+  const layout = layoutFor(model);
+  for (const mode of ['standard', 'premium']) {
+    const original = new Map(cableCandidates(model, layout, mode).map(r => [r.id, r]));
+    const plan = planCables(model, layout, { mode });
+    const eps = plan.routes.find(r => r.id === 'eps');
+    assert.ok(eps, mode);
+    assert.deepEqual(eps.connectors, original.get('eps').connectors, mode);
+    assert.deepEqual(validateCableRoutes(model, layout, [eps]), [], mode);
+    for (const other of plan.routes.filter(r => r !== eps)) {
+      if (cablePathsTouch(eps, other))
+        assert.ok(cablePathsTouch(original.get('eps'), original.get(other.id)),
+          `${mode}: EPS cruza ${other.id}`);
     }
   }
 });

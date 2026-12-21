@@ -1950,7 +1950,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([epsLaneX, topRunY, epsLaneZ], true),
           wp([epsTopX, topRunY, boardFront - 40], true),
         ]),
-        wp([epsTopX, topRunY, epsZ + 6], true),
+        wp([epsTopX, topRunY, epsZ + (options.epsRoundTop ? 10 : 6)], true),
         wp([bx - 10, boardTop - 12, epsZ + 6], true),
       ],
       supports: [
@@ -3004,6 +3004,13 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
     routes.every(other => original.includes(other) || !cablePathsTouch(route, other) ||
       (preserveExistingContacts && cablePathsTouch(original[i], other)))) &&
     !validateCableRoutes(model, L, candidates, { renderedPorts }).length;
+  const eps = routes.find(r => r.id === 'eps');
+  if (eps && validateCableRoutes(model, L, [eps], { renderedPorts }).some(issue => issue.kind === 'bend')) {
+    const alternative = cableCandidates(model, L, mode, { renderedPorts, epsRoundTop: true })
+      .find(route => route.id === 'eps');
+    if (alternative && canReplace([eps], [alternative], true))
+      routes[routes.indexOf(eps)] = alternative;
+  }
   const frontFans = routes.filter(r => r.id.startsWith('fan-front-'));
   if (frontFans.length > 1 &&
       validateCableRoutes(model, L, frontFans, { renderedPorts }).some(issue => issue.kind === 'bend')) {
