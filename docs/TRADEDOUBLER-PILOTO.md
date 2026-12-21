@@ -231,3 +231,7 @@ cumpliendo los T&C del programa):
   `TRADEDOUBLER_FEED_PHOTOS=1` en Cloudflare Pages. Cobertura antes:
   1.338 fotos Icecat; candidatas exactas PCBox/Beep conocidas: 119
   (recuento en el primer build con esta integración).
+
+## Cobertura de catálogo frente a ofertas publicables
+
+En TradeDoubler, la cobertura de catálogo no equivale a cobertura de ofertas publicables. La comprobación de publicación necesita lotes completos de PCBox y Beep, y evidencia de checkout vinculada al lote, al SKU de tienda y, cuando existe, a su GTIN. Se excluyen comparaciones con más de un SKU vigente de la misma tienda para una ficha hasta su revisión. Véase [piloto de TradeDoubler](./TRADEDOUBLER-PILOTO.md).

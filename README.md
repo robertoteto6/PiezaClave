@@ -1,6 +1,6 @@
 # PiezaClave
 
-[PiezaClave](https://piezaclavepc.es/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. Desde la v1.1 no se publica el simulador ni sus tiendas, precios, existencias o premontados ficticios.
+[PiezaClave](https://piezaclavepc.es/#real-builder) permite montar un PC de gaming con fichas oficiales, comparar componentes y revisar incompatibilidades antes de guardar o exportar la selección. Los precios proceden solo de feeds de tiendas autorizadas (PCBox, Beep y MediaMarkt por TradeDoubler; Neobyte por Propelbon) y se refrescan cada 12 horas; una pieza sin oferta vigente se muestra como **Sin precio verificado**. No se publican precios, existencias ni premontados inventados. Consulta [qué permite cada fuente](docs/PERMISOS.md).
 
 ## Web alojada
 
@@ -10,7 +10,7 @@ La verificación de Google Search Console se mantiene de forma centralizada por 
 
 ## Probar
 
-- **Sin instalar nada:** descarga el archivo generado `dist/PiezaClave.html` y ábrelo en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
+- **Versión portátil sin servidor:** `npm run build` genera `dist/PiezaClave.html` (no se versiona en Git). Ábrelo en un navegador de escritorio; no incluye precios comerciales ni analítica. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
 - **Con el código:** en la carpeta del proyecto ejecuta `npm start` y abre `http://localhost:8080`. Requiere Node.js, pero el servidor local no necesita dependencias externas.
 - **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la línea 22 y Node.js 26 (26.0 o posterior). Para exigir el umbral de cobertura del modelo (`lib/` y `real-catalog-core.js`), ejecuta `npm run test:coverage`.
 
@@ -18,7 +18,9 @@ La verificación de Google Search Console se mantiene de forma centralizada por 
 
 Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chromium dentro del proyecto y `npm run test:browser` para lanzar las pruebas. No es necesario arrancar el servidor a mano. Si ya hay un Chromium de Playwright instalado en otro lugar, se puede indicar con `PLAYWRIGHT_BROWSERS_PATH`.
 
-La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, ausencia de precios y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado actualmente (comprueba su estado en Actions).
+La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, estados de precio y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado actualmente (comprueba su estado en Actions).
+
+> **Aviso:** desde el rediseño modal de la portada (v3.46) parte de los recorridos de `e2e/` aún buscan paneles que ya se abren como ventanas modales. Hasta actualizar la suite, un fallo en esos recorridos no indica por sí solo una regresión; consulta los [próximos pasos](docs/PLAN.md#próximos-pasos).
 
 ## Qué puedes hacer
 
@@ -61,12 +63,12 @@ El selector **Gráfica para el montaje** permite probar una GPU concreta y consu
 
 En **Comparar FPS de las gráficas**, elige una referencia. La diferencia se calcula como FPS del montaje menos FPS de referencia y el porcentaje usa la referencia como denominador. Con varios juegos, cada índice es 100 veces la media geométrica de los cocientes por juego. Un índice de 110 indica una ventaja relativa del 10 %. El objetivo sigue usando el peor resultado. **Descargar CSV** exporta las gráficas que pasan los filtros, con una fila por juego y gráfica, ajustes, CPU y fuente. El archivo usa UTF-8, comas entre campos y punto decimal.
 
-Las 2.878 filas de `public/gaming-data.js` cubren 57 juegos distintos (59 entradas por campaña) y 201 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
+Las 3.364 filas de `public/gaming-data.js` cubren 57 juegos distintos (61 entradas por campaña) y 213 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
 
 | Medio | Resultados | Métrica de fluidez |
 | --- | ---: | --- |
 | ComputerBase | 2.718 | Percentil (percentil 1 en el parcours 2026; sin definir en campañas anteriores) |
-| TechSpot | 100 | 1% low |
+| TechSpot | 586 | 1% low |
 | KitGuru | 60 | 1% low |
 
 En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a julio de 2026. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
@@ -85,12 +87,14 @@ En **Generar PC por juego y FPS**, elige **Comparar procesadores**. Selecciona e
 
 Cuando hay varias combinaciones, **Efecto del cambio de CPU** muestra los porcentajes de la media y la métrica de fluidez de cada prueba por gráfica y resolución. Pulsa una casilla para consultar sus FPS y el montaje. El CSV incluye ambas CPU, los resultados y el equipo de prueba para todas las combinaciones de la serie y calidad elegidas.
 
-El catálogo de `public/cpu-gaming.js` reúne 846 registros de 30 modelos de CPU en ocho juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
+El catálogo de `public/cpu-gaming.js` reúne 1.340 resultados de 45 modelos de CPU en 19 juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
 
 - Rainbow Six Siege X, Kingdom Come: Deliverance II, Marvel Rivals y Warhammer 40,000: Space Marine 2 tienen dos series separadas de TechSpot de agosto de 2025, una de [Ryzen](https://www.techspot.com/review/3021-ryzen-5800x3d-cpu-gpu-scaling/) y otra de [Core Ultra y Ryzen](https://www.techspot.com/review/3026-core-ultra-7-vs-ryzen-5-cpu-gpu-scaling/).
 - [Fortnite](https://www.techspot.com/review/2931-amd-ryzen-9800x3d-vs-intel-core-14900k/) y [Counter-Strike 2](https://www.techspot.com/review/2915-amd-ryzen-7-9800x3d/) usan pruebas de TechSpot de 2024 a 1080p con RTX 4090.
 - [Valorant](https://chimolog.co/bto-valorant-specs/) usa la prueba de Chimolog de diciembre de 2025 en el campo de entrenamiento con bots. Una partida real puede dar resultados distintos.
 - [Warzone](https://www.techspot.com/review/2287-ryzen-5800x-vs-core-11700k-vs-ryzen-2700x/) corresponde a la versión original de julio de 2021. Sus cifras solo sirven como referencia histórica.
+- [Anno 117: Pax Romana](https://www.computerbase.de/artikel/gaming/anno-117-cpu-benchmarks.95017/) usa la prueba de ComputerBase a 720p para medir el techo de la CPU.
+- Arc Raiders, Assetto Corsa Competizione, Baldur's Gate 3, Battlefield 6, Borderlands 4, Cyberpunk 2077: Phantom Liberty, Horizon Zero Dawn Remastered, Mafia: The Old Country, Spider-Man 2 y The Last of Us Part II Remastered tienen dos series de TechSpot: [todos los Ryzen X3D](https://www.techspot.com/review/3111-every-ryzen-x3d-cpu/) y [CPU económicas de AM4 e Intel](https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/).
 
 Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferencia de FPS con una gráfica concreta no demuestra por sí sola un cuello de botella. El montaje propuesto utiliza variantes del catálogo y sus FPS reales pueden variar. La revisión de los derechos de reutilización comercial sigue pendiente.
 

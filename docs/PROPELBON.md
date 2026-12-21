@@ -50,8 +50,12 @@ bloquea las demás tiendas y queda en `feedStats` del log.
   (`DELIVERY_TIME` no disponible), precio 0 y fichas con varias filas.
 - Fotos ligadas a la oferta (caen si sale del feed), con la misma lista
   de exclusiones que TradeDoubler. La foto principal se sirve desde la
-  URL directa de la tienda decodificada del tracking; confirmar con
-  Propelbon que el T&C lo permite antes de `PROPELBON_FEED_PHOTOS=1`.
+  URL directa de la tienda decodificada del tracking. Propelbon
+  confirmó el permiso de imágenes el 2026-12-18 y cubre también las
+  variantes redimensionadas del feed (confirmado el 2026-12-21; ver
+  [PERMISOS.md](PERMISOS.md#neobyte-es-feed-4657)). Antes de
+  `PROPELBON_FEED_PHOTOS=1` sigue siendo obligatoria la auditoría visual
+  del punto 4 del checklist.
 
 ## Cifras medidas con los feeds del 2026-12-16
 
@@ -65,8 +69,8 @@ bloquea las demás tiendas y queda en `feedStats` del log.
 ## Checklist de activación (Neobyte, 2026-12-18)
 
 1. ✅ Respuesta de Propelbon: comparador, imágenes, cookie, validación, pago.
-2. ⏳ Datos de facturación y banco en el panel de Propelbon (en blanco el
-   2026-12-16; sin eso no pagan). Lo completa Roberto.
+2. ⏳ Datos de cobro en el panel de Propelbon: sin ellos no se paga la
+   comisión. Es una tarea del titular de la cuenta, fuera del repo.
 3. Aussar: sigue apagado; confirmar refresco del feed y coste de envío.
 4. Auditoría de fotos **previa** a publicarlas, en este orden: (a) sync
    de revisión sin escribir en producción (`--write-preview`) con

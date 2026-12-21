@@ -98,8 +98,8 @@ día para MediaMarkt, Beep y PCBox.
 ## Propelbon — Neobyte y Aussar
 
 Cuenta PiezaClavePC (ad space 569156) creada el 2026-12-16. Detalle
-operativo en `docs/PROPELBON.md`. Datos de facturación y banco pendientes
-de completar por Roberto: sin eso no hay pago aunque se venda.
+operativo en `docs/PROPELBON.md`. Pendiente del titular de la cuenta:
+completar los datos de cobro en el panel; sin ellos no hay pago aunque se venda.
 
 ### Neobyte-ES (feed 4657)
 

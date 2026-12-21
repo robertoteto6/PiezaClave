@@ -2,7 +2,7 @@
 
 Consulta [la cobertura por marcas y años](COBERTURA-CATALOGO.md) para el inventario ampliado. Algunas fichas se publican solo para consulta porque no tienen datos suficientes para las comprobaciones del montaje.
 
-Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. El montaje real y su selección local no comparten precios, persistencia, enlaces de montaje ni IDs con el simulador.
+Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. Las ofertas de tienda se guardan aparte, en `public/price-data.js`, y se vinculan a la ficha por referencia exacta (ver [el piloto de precios](PILOTO-PRECIOS.md) y [PERMISOS.md](PERMISOS.md)).
 
 ## Copiar o descargar la lista de piezas
 
@@ -26,7 +26,7 @@ Abre «Tus piezas» para consultar los modelos y referencias de tu montaje. Pued
 
 ## Guardar varios montajes reales
 
-En «Mis montajes reales guardados» puedes guardar hasta seis configuraciones por nombre en el navegador. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. Los montajes del simulador son independientes y no incluyen las piezas reales. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido. «Comparar montajes reales» permite enfrentar dos guardados, o uno guardado y el actual, sin cargar ninguno. Muestra únicamente variantes de pieza que cambian y los avisos de cada configuración.
+En «Mis montajes» puedes guardar hasta seis configuraciones por nombre en el navegador. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido. «Comparar montajes reales» permite enfrentar dos guardados, o uno guardado y el actual, sin cargar ninguno. Muestra únicamente variantes de pieza que cambian y los avisos de cada configuración.
 
 ## Qué se comprueba
 
@@ -96,13 +96,15 @@ Al comparar dos o tres fichas del mismo tipo puedes copiar un enlace con sus ref
 2. Usa un ID estable en `public/real-catalog-core.js` (la fachada `public/real-catalog.js` solo registra los bloques diferidos y reexporta); no reutilices un ID si cambian la versión o características físicas del modelo. Conserva mm, vatios y formatos normalizados.
 3. No rellenes con supuestos parámetros que no aparecen en la ficha. Si un dato no está verificado, no lo utilices para decidir compatibilidad. Verifica los límites bajo condiciones reales (ventilador frontal, orientación, radiador, etc.).
 4. Comprueba los dos montajes de referencia, añade una prueba para cualquier regla nueva y ejecuta `npm run check` y `npm run test:browser`.
-5. No añadas precios, disponibilidad ni comercios con estos datos. Una futura integración debe usar fuentes de comercio autorizadas y registrar precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».
+5. No añadas precios, disponibilidad ni comercios a la ficha técnica. Las ofertas llegan solo por los feeds autorizados y registran precio, portes, stock, vendedor, URL y fecha por oferta. La ausencia de una oferta no equivale a «sin stock».
 
 Para pasar de especificaciones a ofertas reales, consulta el [piloto de precios en España](PILOTO-PRECIOS.md).
 
 Para las fechas de lanzamiento de las referencias originales se usaron las fichas de AMD, el [anuncio de Samsung 990 PRO](https://news.samsung.com/es/samsung-electronics-presenta-la-ssd-990-pro-de-alto-rendimiento-optimizada-para-gaming-y-aplicaciones-creativas), el [manual Corsair RMe 2025](https://www.corsair.com/es/es/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/) y el [anuncio del Noctua NH-U12S redux](https://www.noctua.at/en/news/noctua-presents-redux-line-cpu-cooler-and-second-fan-kit).
 
-## Referencias iniciales
+## Referencias iniciales (3 de diciembre de 2026)
+
+Primer conjunto con el que arrancó el catálogo; se conserva como referencia histórica de las fuentes usadas. El inventario actual está en [la cobertura](COBERTURA-CATALOGO.md).
 
 | Modelo | Referencia | Especificación para el usuario | Fuente |
 | --- | --- | --- | --- |
