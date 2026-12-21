@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { normalizeSelectorProduct } from '../public/builder3d/studio/catalog-selector.js';
 import { centralProductToPart, createOverlayCatalog } from '../public/builder3d/studio/catalog-representation.js';
 import { experimentalCatalog, DEFAULT_SELECTION } from '../public/builder3d/studio/catalog.js';
-import { selectionToModel, layoutFor, planCables, cableCandidates, cableConflict, cableObstacles, cablePathsTouch } from '../public/builder3d/adapter.js';
+import { selectionToModel, layoutFor, planCables, cableCandidates, cableConflict, cableObstacles,
+  cablePathsTouch, validateCableRoutes } from '../public/builder3d/adapter.js';
 
 test('detección entre cables cubre cruces entre muestras y separación real', () => {
   const a={id:'a',radiusMm:1,pointsMm:[[-10,0,0],[10,0,0]]};
@@ -24,7 +25,7 @@ function assertUnsafeFallbackWarned(model, layout, mode) {
 }
 
 // ABS-032: las fichas centrales se transforman como en el selector.
-test('EPS ABS-032 conserva aviso si la alternativa centrada cruza otros cables', async () => {
+test('EPS ABS-032 pasa por la ranura sin cruzar el ATX ni otros cables', async () => {
   const ids = {cpu:'ryzen-9800x3d', gpu:'gigabyte-5070-aero-oc',
     board:'gigabyte-b850-aorus-elite-wifi7-r1x', ram:'corsair-vengeance-rgb-32-6000-cl30',
     ssd:'samsung-990-pro-2tb-heatsink', psu:'corsair-rm850e-2025',
@@ -40,7 +41,17 @@ test('EPS ABS-032 conserva aviso si la alternativa centrada cruza otros cables',
   const model = selectionToModel({...DEFAULT_SELECTION,...ids}, id => catalog.getPart(id));
   const layout = layoutFor(model);
   for (const mode of ['standard','premium']) {
-    assertUnsafeFallbackWarned(model,layout,mode);
+    const centered = cableCandidates(model, layout, mode, { epsCentered: true }).find(r => r.id === 'eps');
+    const plan = planCables(model, layout, { mode });
+    const eps = plan.routes.find(r => r.id === 'eps');
+    const atx = plan.routes.find(r => r.id === 'atx24-0');
+    assert.ok(cablePathsTouch(centered, atx), mode);
+    assert.ok(eps && !plan.omitted.some(r => r.id === 'eps'), mode);
+    assert.deepEqual(eps.connectors, centered.connectors, mode);
+    assert.equal(cableConflict(eps, cableObstacles(model, layout), eps.connectors), null, mode);
+    assert.deepEqual(validateCableRoutes(model, layout, [eps]), [], mode);
+    for (const other of plan.routes.filter(r => r !== eps))
+      assert.ok(!cablePathsTouch(eps, other), `${mode}: EPS cruza ${other.id}`);
   }
 });
 

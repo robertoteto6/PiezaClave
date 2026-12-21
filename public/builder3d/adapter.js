@@ -1767,7 +1767,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
   // principal: bajo el cubrefuente y por su ranura, por la cámara
   // trasera cruzando la bandeja en un pasacables (Vista) o bajando
   // desde la jaula SFX frontal (Nano).
-  const fromPsu = (row, i, floorX, slotPoint, { direct = false, floorZ = null } = {}) => {
+  const fromPsu = (row, i, floorX, slotPoint, { direct = false, floorZ = null, verticalSlot = false } = {}) => {
     const s = socket(row, i);
     const exit = s.map((v, k) => v + socketDir[k] * 11);
     if (L.psuMount === 'rear-chamber') {
@@ -1789,6 +1789,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         wp(slotPoint, true),
       ];
     }
+    if (verticalSlot) return [
+      wp(exit),
+      wp([floorX, 36, floorZ], true),
+      wp([slotPoint[0], shroud - 30, slotPoint[2]], true),
+      wp([slotPoint[0], shroud + 30, slotPoint[2]], true),
+    ];
     return direct ? [
       wp(exit),
       wp([slotPoint[0], shroud + 24, slotPoint[2]], true),
@@ -1907,19 +1913,25 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     // 6 mm en y y 4 en x, 7,2 entre ejes > 3,6+2, con clips
     // intermedios en ambos recorridos
     // (mismo clip a bandeja ya existente, sin anclajes nuevos).
-    const epsZ = L.boardRearZMmm + 44, topRunY = Math.min(boardTop + 18, H - 30);
-    const epsTopX = trayX - 18;
+    const sideLane = options.epsShroudLane && L.psuMount === 'shroud';
+    const epsZ = L.boardRearZMmm + 44, topRunY = Math.min(boardTop + (sideLane ? 19 : 18), H - 30);
+    const epsTopX = trayX - (sideLane ? 27 : 18);
+    const epsLaneX = trayX - (sideLane ? 41 : 6), epsLaneZ = frontCorridorZ - (sideLane ? 1 : 0);
     // Cruza el cubrefuente por el centro de la ranura de bandeja;
     // el corredor AIO puede desplazarse respecto a ese hueco.
     const epsEmerge = L.psuMount === 'rear-chamber'
       ? [channelX - 10, grommets.at(-1).yMm, channelZ]
       : L.psuMount === 'front-top' ? [trayX - 8, topRunY, boardFront + 28]
+      : sideLane ? [trayX - 34, shroud, channelZ - 7]
       : options.epsCentered ? [trayX - 22, shroud, channelZ + 4]
       : [channelX - 14, shroud, frontCorridorZ + 2];
+    const epsSource = L.psuMount === 'rear-chamber' ? fromPsu(1, 1, channelX + 1, epsEmerge)
+      : sideLane ? fromPsu(0, 2, epsEmerge[0] - 18, epsEmerge, { floorZ: epsEmerge[2] - 2, verticalSlot: true })
+      : fromPsu(0, 2, channelX + 1, epsEmerge);
     add({
       id: 'eps', label: 'EPS CPU 8 pines', radiusMm: 3.6, material: 'cable', sagMm: 0,
       waypoints: [
-        ...(L.psuMount === 'rear-chamber' ? fromPsu(1, 1, channelX + 1, epsEmerge) : fromPsu(0, 2, channelX + 1, epsEmerge)),
+        ...epsSource,
         ...(L.psuMount === 'front-top' ? [] : L.psuMount === 'rear-chamber' ? [
           // NS029 04:40 (Vista): sin subida vertical el EPS cruzaba
           // en diagonal flotante desde el pasacables de la camara
@@ -1928,8 +1940,8 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([epsTopX, topRunY, channelZ], true),
           wp([epsTopX, topRunY, boardFront - 40], true),
         ] : [
-          wp([trayX - 6, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), frontCorridorZ], true),
-          wp([trayX - 6, topRunY, frontCorridorZ], true),
+          wp([epsLaneX, Math.max(grommets[1]?.yMm ?? shroud + 60, shroud + 60), epsLaneZ], true),
+          wp([epsLaneX, topRunY, epsLaneZ], true),
           wp([epsTopX, topRunY, boardFront - 40], true),
         ]),
         wp([epsTopX, topRunY, epsZ + 6], true),
@@ -1937,9 +1949,9 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
       ],
       supports: [
         ...(grommets[1] && L.psuMount === 'shroud'
-          ? [velcro(trayX - 6, grommets[1].yMm, frontCorridorZ)] : []),
-        ...(L.psuMount === 'shroud' ? [clip(trayX - 6, topRunY, frontCorridorZ),
-          clip(epsTopX + 6, topRunY, (frontCorridorZ + boardFront - 40) / 2)] : []),
+          ? [velcro(epsLaneX, grommets[1].yMm, epsLaneZ)] : []),
+        ...(L.psuMount === 'shroud' ? [clip(epsLaneX, topRunY, epsLaneZ),
+          clip((epsLaneX + epsTopX) / 2, topRunY, (epsLaneZ + boardFront - 40) / 2)] : []),
         // NS029: clips del recorrido superior cada <=~80 mm; sin
         // ellos el vano canal->primer clip superaba 200 mm en ATX.
         clip(epsTopX, topRunY, boardFront - 40),
@@ -2919,12 +2931,16 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
     let reason = blocked ? 'dimension:' + blocked.kind
       : !model.parts.case && !['aio-pump','cooler-fan','hose'].includes(id) ? 'case'
       : bundle.map(route => cableConflict(route, solids, bundleConnectors)).find(Boolean);
-    // Mantener el recorrido original si pasa el validador. Si cruza el
-    // cubrefuente, probar la salida centrada por la ranura existente.
+    // Probar primero la salida centrada. Si su diagonal comparte espacio
+    // con otro mazo, usar el borde interior del mismo pasacables y cruzar
+    // perpendicularmente por el cubrefuente.
     if (id === 'eps' && reason === 'shroud') {
-      const alternative = cableCandidates(model, L, mode, { renderedPorts, epsCentered: true })
-        .find(route => route.id === 'eps');
-      if (alternative && !cableConflict(alternative, solids, alternative.connectors)) {
+      for (const candidate of [{ epsCentered: true }, { epsShroudLane: true }]) {
+        const alternative = cableCandidates(model, L, mode, { renderedPorts, ...candidate })
+          .find(route => route.id === 'eps');
+        if (!alternative || cableConflict(alternative, solids, alternative.connectors) ||
+            (candidate.epsShroudLane && validateCableRoutes(model, L, [alternative], { renderedPorts }).length))
+          continue;
         let crossed = null;
         for (const [otherId, other] of groups) {
           if (otherId === id || blockedBy(otherId)) continue;
@@ -2940,6 +2956,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
         else {
           bundle.splice(0, bundle.length, alternative);
           reason = null;
+          break;
         }
       }
     }
