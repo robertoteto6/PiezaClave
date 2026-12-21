@@ -73,7 +73,4 @@ y el secreto `PAGES_DEPLOY_HOOK_URL` en Settings → Variables.
 - Pages Free: 500 builds/mes; 60 son del refresco.
 - Con vigencia de 36 h por oferta y refresco cada 12 h, hay dos ciclos
   de margen antes de que un lote caduque.
-- El LaunchAgent del Mac (`scripts/install-price-scheduler.mjs`) puede
-  desinstalarse cuando este refresco lleve un ciclo verificado; si
-  ambos corren a la vez, el del Mac hace commit a main y este solo
-  regenera en el build, sin conflicto de datos.
+- Esta es la única vía automática mantenida. Si el LaunchAgent anterior sigue instalado, consulta [cómo retirarlo](../../docs/DEPLOY.md#precios).

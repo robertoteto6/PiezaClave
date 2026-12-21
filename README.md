@@ -12,13 +12,13 @@ La verificación de Google Search Console se mantiene de forma centralizada por 
 
 - **Sin instalar nada:** descarga el archivo generado `dist/PiezaClave.html` y ábrelo en un navegador de escritorio. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
 - **Con el código:** en la carpeta del proyecto ejecuta `npm start` y abre `http://localhost:8080`. Requiere Node.js, pero el servidor local no necesita dependencias externas.
-- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la rama 22; la CI prueba ambas. Para exigir el umbral de cobertura del modelo (`lib/` y `real-catalog-core.js`), ejecuta `npm run test:coverage`.
+- **Para desarrollar o verificar:** usa Node.js 24 (24.15 o posterior) y ejecuta `npm ci` y `npm run check`. El entorno también admite Node.js 22.22.2 o posterior de la línea 22 y Node.js 26 (26.0 o posterior). Para exigir el umbral de cobertura del modelo (`lib/` y `real-catalog-core.js`), ejecuta `npm run test:coverage`.
 
 ## Pruebas en navegador real
 
 Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chromium dentro del proyecto y `npm run test:browser` para lanzar las pruebas. No es necesario arrancar el servidor a mano. Si ya hay un Chromium de Playwright instalado en otro lugar, se puede indicar con `PLAYWRIGHT_BROWSERS_PATH`.
 
-La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, ausencia de precios y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. GitHub Actions ejecuta estas pruebas además de `npm run check`.
+La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, ausencia de precios y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado actualmente (comprueba su estado en Actions).
 
 ## Qué puedes hacer
 
@@ -37,15 +37,9 @@ Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ej
 
 Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o compartir → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
 
-## Flujo de trabajo
+## Documentación
 
-1. Cambia la interfaz en `public/` o las reglas en `public/real-catalog-core.js` (con `public/real-catalog.js` como fachada que registra los bloques diferidos) y añade una prueba si cambia el comportamiento.
-2. Ejecuta `npm run check`. Valida sintaxis, lint (ESLint), formato de los módulos nuevos (Prettier), reglas, arranque HTTP, interacción en DOM y el HTML sin servidor. El código denso anterior a la división de `app.js` no se formatea todavía con Prettier; los módulos nuevos sí (`npm run format`).
-3. Revisa el diseño en un navegador a 375 y 1440 px antes de publicar. Recorre los controles con teclado, cambia un ejemplo, fuerza una incompatibilidad y comprueba el estado sin precios.
-4. Para una versión, actualiza el paquete y el archivo de bloqueo con `npm version X.Y.0 --no-git-tag-version --ignore-scripts`. Ejecuta `npm run release:assets` para sincronizar las URL de los recursos web, y actualiza el changelog y la prueba de versión.
-5. `npm run build` genera `dist/PiezaClave.html`. GitHub Actions valida los cambios de forma automática, pero no publica la web. También se incluye una configuración de CI para GitLab.
-
-[Arquitectura, límites y próximos pasos](docs/PLAN.md) · [GTM, Consent Mode y eventos](docs/GTM.md) · [Cambios de la versión en desarrollo](CHANGELOG.md) · [Guía de mantenimiento](AGENTS.md)
+[Contribuir y probar](CONTRIBUTING.md) · [Despliegues y recuperación](docs/DEPLOY.md) · [Índice de documentación](docs/README.md) · [Cambios por versión](CHANGELOG.md)
 
 ## Páginas de fichas y categorías
 
