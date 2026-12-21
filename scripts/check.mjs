@@ -14,7 +14,7 @@ for(const dir of ['public','lib','test','scripts']){
 }
 run(['--check','server.mjs']);
 run(['node_modules/eslint/bin/eslint.js','.']);
-run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','eslint.config.mjs','public/dom-utils.js','public/upgrade-view.js','public/real-photo-view.js','public/real-price-view.js','public/quick-search-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js']);
+run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','eslint.config.mjs','public/dom-utils.js','public/upgrade-view.js','public/real-photo-view.js','public/real-price-view.js','public/quick-search-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);
 run(['--test']);
