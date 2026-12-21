@@ -3059,5 +3059,18 @@ export const sharedSlots={
       "NVMe 2280"
     ],
     "nvmeDisabledPorts": "PCI_E6"
-  }
+  },
+  "msi-h810m-gaming-wifi6e": {"frontUsbC": 10, "maxRamGb": 128},
+  "asus-tuf-gaming-z890-pro-wifi": {"frontUsbC": 20, "maxRamGb": 256},
+  "gigabyte-z890-aorus-pro-ice": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-b850m-challenger-wifi-white": {"frontUsbC": 5, "maxRamGb": 256},
+  "asus-prime-z890m-plus-wifi": {"frontUsbC": 5, "maxRamGb": 256},
+  "asus-rog-strix-b850-i-gaming-wifi7-w": {"frontUsbC": 10, "maxRamGb": 128},
+  "asus-rog-maximus-z890-hero": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-z890m-riptide-wifi": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-b860i-wifi": {"frontUsbC": 10, "maxRamGb": 128},
+  "asrock-x870e-challenger-wifi": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-z890-pro-rs-wifi-white": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-z890-livemixer-wifi": {"frontUsbC": 20, "maxRamGb": 256},
+  "asrock-b860m-x-gen5-wifi": {"frontUsbC": 5, "maxRamGb": 128}
 };

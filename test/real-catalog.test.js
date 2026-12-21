@@ -1491,3 +1491,14 @@ test('lote 301: 15 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('msi-pro-h810m-b').spec.maxRamGb,128);
   assert.equal(byId('asrock-b850-steel-legend-wifi').spec.maxRamGb,256);
 });
+
+test('lote 302: 13 altas mainstream con EAN y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-4060-gaming-oc-8g','4719331313692'],['corsair-vengeance-rgb-white-32-6000-cl36','0840006674900'],['lexar-nq790-2tb','0843367132225'],['mars-gaming-mc-view3-white','8435693114444'],['mars-gaming-mc-cube-black','8435693114802'],['mars-gaming-mcv-one-black','8435693110873'],['mars-gaming-mpb750si-white','8435693108351'],['mars-gaming-mpb650si-black','8435693108306'],['nox-hummer-m-240-lcd-black','8436587976346'],['nox-hummer-m-360-lcd-white','8436587976278'],['nox-hummer-h-200-argb','8436587976223'],['mars-gaming-ml-vision240-black','8435693108610'],['mars-gaming-ml-vision240-white','8435693108634']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('msi-h810m-gaming-wifi6e').spec.frontUsbC,10);
+  assert.equal(byId('asrock-b860m-x-gen5-wifi').spec.frontUsbC,5);
+  assert.equal(byId('asus-prime-z890m-plus-wifi').spec.frontUsbC,5);
+  assert.equal(byId('asus-rog-strix-b850-i-gaming-wifi7-w').spec.maxRamGb,128);
+  assert.equal(byId('gigabyte-z890-aorus-pro-ice').spec.maxRamGb,256);
+});
