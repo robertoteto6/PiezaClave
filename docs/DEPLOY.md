@@ -12,7 +12,7 @@ El build de Pages documentado es `node scripts/pages-build.mjs`, con salida en `
 
 ## Precios
 
-La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. El build puede conservar el lote versionado si el sync no se aplica. Verifica los logs y que la fecha del dato en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
+La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. Sin variables de TradeDoubler, el build conserva el `price-data.js` versionado. Con ellas, si el sync no publica tras 3 intentos, el build falla con `[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior: un build fallido en Pages es una alerta de precios, no un fallo de código. Verifica los logs y que la fecha del dato en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
 
 El programador anterior de macOS se retiró del repo: un LaunchAgent instalado no desaparece por actualizar la rama. Tras actualizar a este cambio, el agente seguirá lanzándose cada 12 horas y fallará porque el script ya no existe. Antes de retirarlo, comprueba que Cloudflare completa un ciclo de refresco. En el Mac que lo tenga instalado, comprueba el estado:
 
