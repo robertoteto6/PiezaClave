@@ -20,6 +20,7 @@ function assertUnsafeFallbackWarned(model, layout, mode) {
   const plan=planCables(model,layout,{mode});
   assert.ok(!plan.routes.some(r=>r.id==='eps'));
   assert.ok(plan.omitted.some(r=>r.id==='eps' && r.reason.startsWith('cable:')),JSON.stringify(plan.omitted));
+  assert.match(plan.omitted.find(r=>r.id==='eps').detail,/cruza otro cable/i);
 }
 
 // ABS-032: las fichas centrales se transforman como en el selector.

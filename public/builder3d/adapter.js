@@ -2884,6 +2884,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
   for (const [id, bundle] of groups) {
     const blocked = blockedBy(id);
     const bundleConnectors = bundle.flatMap(route => route.connectors ?? []);
+    let detail = null;
     let reason = blocked ? 'dimension:' + blocked.kind
       : !model.parts.case && !['aio-pump','cooler-fan','hose'].includes(id) ? 'case'
       : bundle.map(route => cableConflict(route, solids, bundleConnectors)).find(Boolean);
@@ -2901,7 +2902,10 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
           crossed = other.find(r => cablePathsTouch(alternative, r));
           if (crossed) break;
         }
-        if (crossed) reason = 'cable:' + crossed.id;
+        if (crossed) {
+          reason = 'cable:' + crossed.id;
+          detail = 'La ruta cruza otro cable del montaje';
+        }
         else {
           bundle.splice(0, bundle.length, alternative);
           reason = null;
@@ -2909,7 +2913,7 @@ export function planCables(model, L = layoutFor(model), { mode = 'standard', ren
       }
     }
     if (reason) omitted.push(blocked
-      ? { id, reason, detail: blocked.detail } : { id, reason });
+      ? { id, reason, detail: blocked.detail } : detail ? { id, reason, detail } : { id, reason });
     else routes.push(...bundle);
   }
   return { routes, omitted, incompatibilities };
