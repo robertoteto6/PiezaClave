@@ -2184,12 +2184,15 @@ function setupRealCatalog(){
   if(sharedPart||pendingSharedPartId||sharedCompare||pendingSharedCompareCode||openCatalogHashes.has(location.hash)){
     setCatalogOpen(true);
   }
+  // Los enlaces directos a cada ventana la abren al cargar y al cambiar de ancla.
+  const hashModals={'#real-build-title':()=>openBuildTab('compat',buildTitle),'#real-saved-title':()=>openBuildTab('saved'),'#real-output-title':()=>openBuildTab('output'),'#real-presets-title':()=>openDcModal(presetsPanel,'Montajes de ejemplo'),'#energy':()=>openDcModal($('#energy'),'Consumo eléctrico'),'#personal-budget':()=>openDcModal($('#personal-budget'),'Mi presupuesto')};
   if(sharedCodes.length)openBuildTab('compat');
-  else if(location.hash==='#personal-budget')openDcModal($('#personal-budget'),'Mi presupuesto');
+  else hashModals[location.hash]?.();
   if(pendingStoredSelection||savedBuilds.hasPending()||budgetView.hasPendingStored||pendingSharedPartId||pendingSharedBuildCode||pendingSharedCompareCode||catalogHashes.has(location.hash)){
     prefetchCatalog();
   }
   document.defaultView?.addEventListener('hashchange',()=>{
+    hashModals[location.hash]?.();
     if(openCatalogHashes.has(location.hash))setCatalogOpen(true);
     if(catalogHashes.has(location.hash))prefetchCatalog();
   });

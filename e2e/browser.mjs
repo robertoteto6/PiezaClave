@@ -107,6 +107,8 @@ async function closeModal(page){
   await expect(modalBackdrop(page)).toBeHidden();
 }
 async function openCatalog(page){
+  // El catálogo queda detrás de cualquier ventana (p. ej. la abierta por un enlace directo).
+  if(await modalBackdrop(page).isVisible())await closeModal(page);
   const toggle=page.locator('#real-catalog-toggle');
   if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded','true');
@@ -1439,9 +1441,9 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await expect(health).toHaveText('Sin conflictos detectados');
   async function checkLayout(){
     const a=await page.locator('.real-builder-health-copy').boundingBox(), b=await review.boundingBox();
-    // Diseño C usa una píldora compacta de 32 px también en móvil: por encima del
-    // mínimo WCAG 2.5.8 (24 px), aunque por debajo de los 44 px del resto de controles.
-    const target=isMobile?32:24;
+    // Diseño C usa una píldora compacta en escritorio: se exige el mínimo WCAG 2.5.8
+    // (24 px) con ratón y 44 px en pantallas táctiles.
+    const target=isMobile?44:24;
     expect(b.height).toBeGreaterThanOrEqual(target);
     expect(b.width).toBeGreaterThanOrEqual(target);
     await expect(review).toHaveText('Revisar');
@@ -2713,9 +2715,8 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
     const health=await catalog.locator('#real-builder-health').boundingBox();
     const review=await catalog.getByRole('link',{name:'Revisar montaje',exact:true}).boundingBox();
     expect(health.x+health.width<=review.x || health.y+health.height<=review.y).toBe(true);
-    // Píldora compacta del diseño C (32 px), por encima del mínimo WCAG de 24 px.
-    expect(review.width).toBeGreaterThanOrEqual(32);
-    expect(review.height).toBeGreaterThanOrEqual(32);
+    expect(review.width).toBeGreaterThanOrEqual(44);
+    expect(review.height).toBeGreaterThanOrEqual(44);
   }
   await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
@@ -6719,6 +6720,21 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
 });
 
+test('los enlaces directos abren su ventana al cargar y al cambiar de ancla',async ({page})=>{
+  const windows=[['#real-build-title','Compatibilidad y piezas'],['#real-saved-title','Mis montajes'],['#real-output-title','Exportar o compartir'],['#real-presets-title','Montajes de ejemplo'],['#energy','Consumo eléctrico'],['#personal-budget','Mi presupuesto']];
+  for(const [hash,title] of windows){
+    await page.goto(url+'/?enlace='+hash.slice(1)+hash);
+    await expect(page.locator('#dc-modal-title')).toHaveText(title);
+    await closeModal(page);
+  }
+  for(const [hash,title] of windows){
+    await page.evaluate(h=>{location.hash=h;},hash);
+    await expect(page.locator('#dc-modal-title')).toHaveText(title);
+    await closeModal(page);
+    await page.evaluate(()=>{location.hash='#real-builder';});
+  }
+});
+
 test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran',async ({page})=>{
   await page.goto(url+'/?benchmarks=cpu#gaming');
   await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
@@ -6736,7 +6752,7 @@ test('los enlaces a benchmarks abren el panel en el modo enlazado y lo muestran'
   await expect(page.locator('#gaming')).toHaveJSProperty('open',true);
   await expect(page.locator('#gpu-controls')).toBeVisible();
   await expect(page.locator('#dc-modal-title')).toHaveText('Generar PC por juego y FPS');
-  await page.keyboard.press('Escape');
+  await closeModal(page);
   await expect(page.locator('#gaming')).toHaveJSProperty('open',false);
 });
 
