@@ -1,0 +1,27 @@
+asset_or_test,kind,result,detail
+motherboard_atx__grafito__lod1__v1.0__ns044exp.glb,positive,OK,tris=5642 
+motherboard_atx__grafito__v1.0__ns044exp.glb,positive,OK,tris=22704 
+pf_itx__lod1__v1.0__ns044exp.glb,positive,OK,tris=2484 
+pf_itx__v1.0__ns044exp.glb,positive,OK,tris=10404 
+pf_matx__lod1__v1.0__ns044exp.glb,positive,OK,tris=4620 
+pf_matx__v1.0__ns044exp.glb,positive,OK,tris=16256 
+pro_atx__lod1__v1.0__ns044exp.glb,positive,OK,tris=12528 
+pro_atx__v1.0__ns044exp.glb,positive,OK,tris=15920 
+motherboard_atx__grafito,lod-parity,OK,connectors identical
+pro_atx,lod-parity,OK,connectors identical
+pf_matx,lod-parity,OK,connectors identical
+pf_itx,lod-parity,OK,connectors identical
+pcb-desplazado,negative,DETECTED,pcb-back z=1.43!=-1.57;ihs-plane-missing;pcie-geometry-missing y=-12.5 verts=0;power.atx24-mouth-plane-missing;power.atx24-floating zmin=3.00;power.eps8-mouth-plane-missing;power.eps8-floating zmin=3.00
+cpu-flotante,negative,DETECTED,cpu-connector-not-on-ihs
+eje-invertido,negative,DETECTED,cpu-axis-inverted
+pcie-desalineado,negative,DETECTED,pcie-off-grid y=-48.14
+dimm-pitch-roto,negative,DETECTED,dimm-pitch 15.00!=11;dimm-pitch 7.00!=11
+atx24-desplazado,negative,DETECTED,power.atx24-mouth-plane-missing
+licencia-cambiada,negative,DETECTED,commercial-flag-changed
+case_air__black__v1.0.glb,chassis-slot-centres,MEASURED,"form=ATX slots=7 centres_y_mm=[136, 156, 176, 196, 216, 236, 256] pitch=20.0 (not 20.32) board_primary_case_y=260.00 nearest_centre=256 offset=+4.00mm"
+case_core__white__v1.0.glb,chassis-slot-centres,MEASURED,"form=mATX slots=4 centres_y_mm=[133, 153, 173, 193] pitch=20.0 (not 20.32) board_primary_case_y=198.00 nearest_centre=193 offset=+5.00mm"
+case_line__black__v1.0.glb,chassis-slot-centres,MEASURED,"form=ATX slots=7 centres_y_mm=[138, 158, 178, 198, 218, 238, 258] pitch=20.0 (not 20.32) board_primary_case_y=262.00 nearest_centre=258 offset=+4.00mm"
+case_max__black__v1.0.glb,chassis-slot-centres,MEASURED,"form=ATX slots=7 centres_y_mm=[164, 184, 204, 224, 244, 264, 284] pitch=20.0 (not 20.32) board_primary_case_y=288.00 nearest_centre=284 offset=+4.00mm"
+case_mid__grafito__v1.0.glb,chassis,NO-LAYOUT,no boardOriginMm declared; slot centres not derivable
+case_nano__black__v1.0.glb,chassis-slot-centres,MEASURED,"form=Mini-ITX slots=3 centres_y_mm=[67, 87, 107] pitch=20.0 (not 20.32) board_primary_case_y=71.00 nearest_centre=67 offset=+4.00mm"
+case_vista__white__v1.0.glb,chassis-slot-centres,MEASURED,"form=ATX slots=7 centres_y_mm=[121, 141, 161, 181, 201, 221, 241] pitch=20.0 (not 20.32) board_primary_case_y=245.00 nearest_centre=241 offset=+4.00mm"

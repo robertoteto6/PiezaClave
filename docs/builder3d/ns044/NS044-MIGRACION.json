@@ -1,0 +1,181 @@
+{
+ "schema": "ns044-migration/1",
+ "extends": "ns043-migration/1",
+ "contract": "ns043-geometry-contract/1 (unchanged)",
+ "method": "original mesh per-triangle spatial adaptation; XY untouched",
+ "replace_experimental_only": [
+  {
+   "asset": "motherboard_atx__grafito",
+   "lod": 0,
+   "base_file": "motherboard_atx__grafito__v1.0.glb",
+   "base_sha256": "561d0491cca9758aaf6e5d3345ff9c33861701a6a79a846d1ea8b339859a3c0f",
+   "ns043_file": "motherboard_atx__grafito__v1.0__ns043exp.glb",
+   "experimental_file": "motherboard_atx__grafito__v1.0__ns044exp.glb",
+   "experimental_sha256": "e69476de977d700b5f76dfe04ab9cd63a8799e0223772f87705f80276ee3e901",
+   "bytes": 1352808,
+   "tris": 22704,
+   "stats": {
+    "tris_in": 22596,
+    "socket": 3835,
+    "pcie": 693,
+    "atx24": 394,
+    "eps8": 0,
+    "pcb": 106,
+    "shift_only": 0,
+    "added_wall_tris": 108
+   }
+  },
+  {
+   "asset": "motherboard_atx__grafito",
+   "lod": 1,
+   "base_file": "motherboard_atx__grafito__lod1__v1.0.glb",
+   "base_sha256": "4283e182af8d9a5418df41f5cef6b4959a82eecae7689e2d87298d70d3794d29",
+   "ns043_file": "motherboard_atx__grafito__lod1__v1.0__ns043exp.glb",
+   "experimental_file": "motherboard_atx__grafito__lod1__v1.0__ns044exp.glb",
+   "experimental_sha256": "e7ddc9d32b868f8c5ef1cf5f1f5985a9055f226626f600e3d9b2c86fb2fadad0",
+   "bytes": 349356,
+   "tris": 5642,
+   "stats": {
+    "tris_in": 5534,
+    "socket": 659,
+    "pcie": 265,
+    "atx24": 90,
+    "eps8": 0,
+    "pcb": 42,
+    "shift_only": 0,
+    "added_wall_tris": 108
+   }
+  },
+  {
+   "asset": "pro_atx",
+   "lod": 0,
+   "base_file": "pro_atx__v1.0.glb",
+   "base_sha256": "f7497a10e900a0049948d17a0a73367fb1bb7debae6928f98b67a0c1e9e4168f",
+   "ns043_file": "pro_atx__v1.0__ns043exp.glb",
+   "experimental_file": "pro_atx__v1.0__ns044exp.glb",
+   "experimental_sha256": "7846a0f6b7261605e7cfe1417d7a7d2dd24bc5e5beb0b0d4ca04b096109c3250",
+   "bytes": 938736,
+   "tris": 15920,
+   "stats": {
+    "tris_in": 15812,
+    "socket": 3547,
+    "pcie": 295,
+    "atx24": 330,
+    "eps8": 0,
+    "pcb": 42,
+    "shift_only": 0,
+    "added_wall_tris": 108
+   }
+  },
+  {
+   "asset": "pro_atx",
+   "lod": 1,
+   "base_file": "pro_atx__lod1__v1.0.glb",
+   "base_sha256": "ce789bef25e0f40cda8d358732fb0e7c0c339819c19ec283681c0487c32e7022",
+   "ns043_file": "pro_atx__lod1__v1.0__ns043exp.glb",
+   "experimental_file": "pro_atx__lod1__v1.0__ns044exp.glb",
+   "experimental_sha256": "47a5cfaba5da1234fdf83f706ef20e5262db306fbfc2097106a8dc5a29b224a9",
+   "bytes": 714516,
+   "tris": 12528,
+   "stats": {
+    "tris_in": 12420,
+    "socket": 3403,
+    "pcie": 97,
+    "atx24": 298,
+    "eps8": 0,
+    "pcb": 10,
+    "shift_only": 0,
+    "added_wall_tris": 108
+   }
+  },
+  {
+   "asset": "pf_matx",
+   "lod": 0,
+   "base_file": "pf_matx__v1.0.glb",
+   "base_sha256": "8398b110e9ec43bf92f0a98cabc726d120fbcd847ff81d77d967182a16882bb9",
+   "ns043_file": "pf_matx__v1.0__ns043exp.glb",
+   "experimental_file": "pf_matx__v1.0__ns044exp.glb",
+   "experimental_sha256": "1002cdb7373186845673dcc2150d738e9967f013dc0f09c7c37c21e5ec02f9de",
+   "bytes": 952036,
+   "tris": 16256,
+   "stats": {
+    "tris_in": 16160,
+    "socket": 562,
+    "pcie": 500,
+    "atx24": 394,
+    "eps8": 236,
+    "pcb": 52,
+    "shift_only": 0,
+    "added_wall_tris": 96
+   }
+  },
+  {
+   "asset": "pf_matx",
+   "lod": 1,
+   "base_file": "pf_matx__lod1__v1.0.glb",
+   "base_sha256": "eea32b73aa2cdd45555ddc3b833839d7c1e3b6d72e4f929761792c3d10ca1223",
+   "ns043_file": "pf_matx__lod1__v1.0__ns043exp.glb",
+   "experimental_file": "pf_matx__lod1__v1.0__ns044exp.glb",
+   "experimental_sha256": "268573408f2249cff73555446282ff2b45d736088bbd7ef34821a520df518979",
+   "bytes": 270820,
+   "tris": 4620,
+   "stats": {
+    "tris_in": 4524,
+    "socket": 194,
+    "pcie": 97,
+    "atx24": 298,
+    "eps8": 108,
+    "pcb": 12,
+    "shift_only": 0,
+    "added_wall_tris": 96
+   }
+  },
+  {
+   "asset": "pf_itx",
+   "lod": 0,
+   "base_file": "pf_itx__v1.0.glb",
+   "base_sha256": "41f992978b65037cd862db21e73b6c6c9c8bab93e85c3d81b3262a991d489024",
+   "ns043_file": "pf_itx__v1.0__ns043exp.glb",
+   "experimental_file": "pf_itx__v1.0__ns044exp.glb",
+   "experimental_sha256": "bdbebe916e3b011db686cddf5101a6833a911da114f911d829c4f9b8f3e81547",
+   "bytes": 619232,
+   "tris": 10404,
+   "stats": {
+    "tris_in": 10308,
+    "socket": 562,
+    "pcie": 421,
+    "atx24": 394,
+    "eps8": 296,
+    "pcb": 148,
+    "shift_only": 0,
+    "added_wall_tris": 96
+   }
+  },
+  {
+   "asset": "pf_itx",
+   "lod": 1,
+   "base_file": "pf_itx__lod1__v1.0.glb",
+   "base_sha256": "9e815308dce640aaad7875af3287beaca168a15c6b2eca7811a70db493797036",
+   "ns043_file": "pf_itx__lod1__v1.0__ns043exp.glb",
+   "experimental_file": "pf_itx__lod1__v1.0__ns044exp.glb",
+   "experimental_sha256": "4df8fa363dee147848c2d2a9190ae21677a3039137226fadf898a6c09838bd9b",
+   "bytes": 154992,
+   "tris": 2484,
+   "stats": {
+    "tris_in": 2388,
+    "socket": 194,
+    "pcie": 74,
+    "atx24": 298,
+    "eps8": 116,
+    "pcb": 12,
+    "shift_only": 0,
+    "added_wall_tris": 96
+   }
+  }
+ ],
+ "chassis_pcie_slot_centres": {
+  "finding": "case rear slot bands pitch 20.0mm, primary offset +4mm ATX/ITX +5mm mATX vs board 20.32 grid primary; bracket alignment requires chassis correction, board grid kept",
+  "proposal": "regenerate case rear slots on 20.32 pitch centred on board primary (originY+H/2+primary_board_y), declare slotCentresMm in layout; do not move board slots to 20.0"
+ },
+ "commercialDisplayAllowed": false
+}
