@@ -1502,3 +1502,15 @@ test('lote 302: 13 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('asus-rog-strix-b850-i-gaming-wifi7-w').spec.maxRamGb,128);
   assert.equal(byId('gigabyte-z890-aorus-pro-ice').spec.maxRamGb,256);
 });
+
+test('lote 303: 15 altas mainstream con EAN y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-4060-eagle-oc-ice-8g','4719331354336'],['corsair-vengeance-rgb-white-32-6000-cl30','0840006677109'],['lexar-nm620-1tb','0843367123162'],['teamgroup-cx2-512gb','0765441051935'],['lexar-nq790-4tb','0843367132232'],['mars-gaming-mc-lcdpro-black','8435693112709'],['mars-gaming-mc-pulsar-black','8435693113188'],['aerocool-aero-one-duo-white','4710562753868'],['mars-gaming-mpb750si-black','8435693108344'],['gigabyte-gaming-360-ice','4719331555344'],['gigabyte-eagle-360-ice','4719331557126'],['nox-hummer-m-360-argb-white','8436587974199'],['aerocool-mirage-l360-black','4710562757958'],['deepcool-ak500-wh','6933412727965'],['arctic-freezer-36-s-a-rgb-black','4895265001000']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('asrock-b860m-h2').spec.frontUsbC,5);
+  assert.equal(byId('asrock-b860m-cw').spec.frontUsbC,10);
+  assert.equal(byId('asrock-b860m-cw').spec.maxRamGb,undefined);
+  assert.equal(byId('gigabyte-x870-aorus-stealth-ice').spec.frontUsbC,20);
+  assert.equal(byId('asus-proart-z890-creator-wifi').spec.maxRamGb,256);
+  assert.equal(byId('asrock-a620am-pro-rs').spec.maxRamGb,256);
+});
