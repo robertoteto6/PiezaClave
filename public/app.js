@@ -595,6 +595,12 @@ function setupRealCatalog(){
     if(view)target.style.setProperty('--real-anchor-dock-offset',Math.ceil(resultsDockOffset(view))+'px');
   }
   const buildTitle=$('#real-build-title');
+  // En la pestaña de compatibilidad el título de la revisión está oculto: el foco
+  // pasa al botón de cerrar de la ventana para no perderse en el documento.
+  function focusBuildTitle(){
+    buildTitle.focus();
+    if(document.activeElement!==buildTitle&&activeModal)dcClose?.focus?.({preventScroll:true});
+  }
   function alignLinkedReview(){
     const view=document.defaultView;
     if(!view||location.hash!=='#real-build-title')return;
@@ -624,7 +630,7 @@ function setupRealCatalog(){
       history.replaceState(null,'',url);
     }catch{/* se puede cerrar sin modificar la URL */}
     updateRealAnchorOffset(buildTitle);
-    buildTitle.focus();
+    focusBuildTitle();
   }
   sharedDismiss.addEventListener('click',finishSharedBuild);
   sharedLoad.addEventListener('click',()=>{
@@ -648,7 +654,7 @@ function setupRealCatalog(){
     if(!setSelection(previousSharedLoad))return;
     sharedStatus.textContent='Montaje anterior recuperado.';
     updateRealAnchorOffset(buildTitle);
-    buildTitle.focus();
+    focusBuildTitle();
   });
   async function copyRealBuild(selection,status=buildCopyStatus,field=buildCopyLink){
     const url=catalogBuildUrl(selection,location.href);
