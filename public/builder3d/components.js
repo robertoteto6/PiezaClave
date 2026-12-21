@@ -202,7 +202,7 @@ const M = {
   // cercana sobre un tubo liso (banda especular continua), no del
   // color. Bump mallado sin map de color fragmenta esa banda como
   // una manguera trenzada real; env a 0.
-  rubber: () => mat(0x232a31, .86, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0007, envMapIntensity: .14 }), // NS030 sprint: funda trenzada satinada (LF III: sleeved tubing oficial), banda especular suave sin brillo plastico
+  rubber: () => mat(0x303b45, .78, .02, { map: hoseBraidTexture(), bumpMap: hoseBraidTexture(), bumpScale: .0007, envMapIntensity: .26 }), // NS032 tubos legibles sin brillo plástico
   ghost: () => new THREE.MeshBasicMaterial({ color: 0x9fb4c2, transparent: true, opacity: .07, depthWrite: false }),
 };
 
@@ -1687,7 +1687,7 @@ function tubePoints(group, pointsMm, rMm, material, detail, route = null) {
     return first;
   }
   const mesh = new THREE.Mesh(guidedTube(pointsMm, rMm, detail,
-    route?.sectionMm ?? null, shape ?? null,
+    route?.renderSectionMm ?? route?.sectionMm ?? null, shape ?? null,
     ['gpu16', 'eps'].includes(route?.spec) ? [0, 0, 1] : null,
     route?.spec === 'hose' ? 12 : null), material); // ciclo152
   mesh.castShadow = false; mesh.receiveShadow = true; group.add(mesh); return mesh;
@@ -1975,7 +1975,7 @@ export function makeCables(layout, model, detail = 'alta', { mode = 'standard', 
   }
   addConnectionMarkers(g, markerPositions);
   g.userData = {id: 'psu', label: 'Cableado', fidelity: 'ilustrativa', anchor: [0, .2, 0], cables: true, omitted, routeCount: routes.length, supportsDeduped, connectionMarkers: markerPositions.length, mode, labSeats, routes: routes.map(r => ({ id: r.id, label: r.label, from: r.from, to: r.to,
-      style: r.style, spec: r.spec, sectionMm: r.sectionMm, shape: r.shape,
+      style: r.style, spec: r.spec, sectionMm: r.sectionMm, renderSectionMm: r.renderSectionMm ?? null, lane: r.lane ?? null, visibility: r.visibility ?? null, shape: r.shape,
       minBendMm: r.minBendMm, supports: r.supports?.length ?? 0,
       terminalProfile: r.terminalProfile ?? null,
       hosePortsSource: r.hosePortsSource ?? null }))};

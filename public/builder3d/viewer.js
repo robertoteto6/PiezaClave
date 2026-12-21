@@ -15,7 +15,7 @@ import { prefsFromSearch, legacyShareHref } from './share.js';
 
 // NS030 ABS-023: identificador de build desplegado, visible en la
 // preview y en el diagnóstico para descartar caché/versiones.
-export const BUILDER3D_BUILD_ID = 'ns031-visual-fidelity';
+export const BUILDER3D_BUILD_ID = 'ns032-assembly-realism';
 
 // NS011/NS013: por defecto esta preview es uso experimental autorizado
 // de GLB propios. Con options.mode='commercial' el visor consume solo
@@ -319,7 +319,7 @@ export function createViewer(container, options = {}) {
     return projection;
   }
   const target = new THREE.Vector3(0, .26, 0);
-  let spherical = new THREE.Spherical(1.02, 1.2, -1.04), pan = new THREE.Vector3();
+  let spherical = new THREE.Spherical(1.06, 1.3, -0.94), pan = new THREE.Vector3();
   const home = { spherical: spherical.clone(), target: target.clone() };
 
   let studio = null, lost = false;
@@ -346,7 +346,7 @@ export function createViewer(container, options = {}) {
     studio = pmrem.fromScene(env, .03); // NS023 filo en metal/cristal
     scene.environment = studio.texture;
     disposeObject(env);
-    if ('environmentIntensity' in scene) scene.environmentIntensity = .9; // NS031 reflejo legible sin lavar
+    if ('environmentIntensity' in scene) scene.environmentIntensity = .62; // NS032 contraste: entorno sin lavar
     pmrem.dispose();
   }
   lightStudio();
@@ -363,10 +363,10 @@ export function createViewer(container, options = {}) {
     });
     firstFrame = true; lastFps = performance.now(); frames = 0; dirty = true;
   }, { signal });
-  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .7 : .42); scene.add(hemi); // NS031 ambiente legible
-  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .55 : .18); // NS023 // NS019c10: .95 quemaba blanco en software
+  const hemi = new THREE.HemisphereLight(0xe8edf2, 0x1a1f25, softwareGL ? .44 : .34); scene.add(hemi); // NS031 ambiente legible
+  const fill = new THREE.DirectionalLight(0xdfe8f0, softwareGL ? .34 : .14); // NS023 // NS019c10: .95 quemaba blanco en software
   fill.position.set(1, .4, -.8); scene.add(fill);
-  const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.62 : 1.9); // NS023 key con contraste
+  const key = new THREE.DirectionalLight(0xf8f5f0, softwareGL ? 1.85 : 2.05); // NS023 key con contraste
   key.position.set(-1.1, .95, .55); key.castShadow = true;
   const shadowRes = softwareGL || stage.clientWidth < 600 ? 512 : 1024;
   key.shadow.mapSize.set(shadowRes, shadowRes);
@@ -382,7 +382,7 @@ export function createViewer(container, options = {}) {
   const rim = new THREE.PointLight(0xd7e3ee, softwareGL ? .44 : .7, 2.4);
   rim.position.set(.4, .55, -.44); scene.add(rim);
   // Luz interior suave y neutra para leer placa/GPU/cables tras el cristal.
-  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? 1.3 : .85, 1.8); // NS028
+  const interior = new THREE.PointLight(0xf4f7fa, softwareGL ? .95 : .7, 1.8); // NS028
   interior.position.set(-.33, .45, .21); scene.add(interior);
   // Relleno suave desde el cristal para leer GPU/placa sin neón.
   const glassFill = new THREE.DirectionalLight(0xe9f0f5, softwareGL ? .3 : .15); // NS023
@@ -609,7 +609,7 @@ export function createViewer(container, options = {}) {
   }
   applyCamera();
 
-  const views = { inside: [-1.34, 1.48, .92], perspective: [-1.04, 1.2, 1], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.44, 1.24], top: [-.7, .12, 1.1] };
+  const views = { inside: [-1.34, 1.48, .92], perspective: [-0.94, 1.3, 1.06], front: [0, 1.35, 1], side: [-Math.PI / 2, 1.35, .96], rear: [Math.PI, 1.44, 1.24], top: [-.7, .12, 1.1] };
   function tweenCamera(toTheta, toPhi, toRadius, toTarget = null) {
     let dTheta = (toTheta - spherical.theta) % (Math.PI * 2);
     if (dTheta > Math.PI) dTheta -= Math.PI * 2;
@@ -719,7 +719,13 @@ export function createViewer(container, options = {}) {
         return [pump, radiator];
       }
     }
-    return [partBounds(obj, type)];
+    // NS032 ck4: sin geometría todavía (placeholder GLB en WebGL
+    // software, pieza seleccionada desde ?build=) partBounds es la
+    // caja vacía (+Inf/-Inf) y las esquinas de selección nacían con
+    // posiciones ±Inf -> boundingSphere NaN en el primer render.
+    // Caja vacía no se dibuja; al llegar el GLB/fallback, select()
+    // se repite y las esquinas aparecen sobre la geometría real.
+    return [partBounds(obj, type)].filter(b => !b.isEmpty());
   }
   function focusPart(type) {
     const obj = parts.get(type);
@@ -863,7 +869,7 @@ export function createViewer(container, options = {}) {
     // escalan a los niveles NS028 ya verificados en SwiftShader.
     const presets = {
       // Estudio: equilibrado, contraste y cristal legible.
-      neutra: { key: 0xf8f5f0, keyI: softwareGL ? 1.62 : 1.9, fillI: softwareGL ? .38 : .18, exposure: .98, hemiI: .35, intI: .85, glassI: .15, rimI: .7, rearI: .55 },
+      neutra: { key: 0xf8f5f0, keyI: softwareGL ? 1.85 : 2.05, fillI: softwareGL ? .38 : .18, exposure: .98, hemiI: .35, intI: .85, glassI: .15, rimI: .7, rearI: .55 },
       // RGB: sala tenue para que mande la luz de las piezas.
       calida: { key: 0xdfe8f2, keyI: .55, fillI: .05, exposure: .92, hemiI: .1, intI: .3, glassI: .05, rimI: .35, rearI: .18 },
       // Interior: refuerza placa/GPU/cables tras el cristal.
@@ -1815,6 +1821,7 @@ export function createViewer(container, options = {}) {
             fallback.position.add(next.position);
             parts.set(type, fallback); pc.add(fallback);
             pc.remove(next); refreshDynamics(); layoutParts(performance.now());
+            if (selectedType === type) select(type, { notify: false });
             applyPanels(); applyAccessories(); syncPanel(); dirty = true;
             if (type === 'case') updateSupport();
           }

@@ -1654,6 +1654,12 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     ? Math.min(...frontAioFans.map(f => f.minMm[2])) : null;
   const frontCorridorZ = frontFanRearZ != null
     ? Math.min(channelZ, frontFanRearZ - 12) : channelZ;
+  // NS032: carril de señal separado del canal ATX (+38 mm hacia el
+  // frontal, pegado a bandeja) para que USB/audio/control no se
+  // entrelacen con el mazo de alimentación; con AIO frontal manda
+  // el corredor tras los ventiladores del radiador.
+  const signalZ = frontAioFans.length ? frontCorridorZ
+    : Math.min(channelZ + 38, L.frontZMmm - 64);
   const routes = [];
   const add = route => {
     route.style ??= route.id.startsWith('hose') ? 'rubber-hose'
@@ -1663,6 +1669,24 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     route.spec = cableSpecFor(route);
     const spec = CABLE_SPECS[route.spec];
     route.sectionMm = [...spec.sectionMm];
+    // NS032 checkpoint 2: carril/visibilidad declarados por ruta.
+    // Alimentación visible y agrupada; señal frontal pegada a la
+    // bandeja (tras el borde de placa, solo emerge en cabecera);
+    // locales cortos junto a su pieza. No se oculta ningún cable:
+    // la clasificación ordena carriles y diagnóstico.
+    route.lane = /^(atx24|eps|gpu-power|sata-power)/.test(route.id) ? 'alimentacion-visible'
+      : /^(front-panel|front-usb3|front-audio|fan-front|fan-bottom|argb-chain|aio-control-usb)/.test(route.id) ? 'senal-bandeja'
+      : route.id.startsWith('hose') ? 'circuito-aio' : 'local';
+    route.visibility = route.lane === 'senal-bandeja' ? 'pegado-a-bandeja' : 'visible';
+    // Sección de RENDER por hebra: la sección de spec es la del mazo
+    // completo; dibujarla en cada hebra frontal (10x3 x4) engordaba
+    // la señal a cintas de ~6 mm y leía spaghetti. Validadores y
+    // colisión siguen con sectionMm/minBend intactos.
+    const RENDER_SECTION = { pwm: [6, 2.2], argb: [6, 2.2], audio: [6.5, 2.4],
+      usb2: [6.5, 2.4], 'aio-pump': [6, 2.2] };
+    route.renderSectionMm = (spec.strands ?? 1) > 1 && spec.shape === 'plano'
+      ? [spec.sectionMm[0] / spec.strands, spec.sectionMm[1]]
+      : [...(RENDER_SECTION[route.spec] ?? spec.sectionMm)];
     route.shape = spec.shape;
     route.collisionRadiusMm = cableCollisionRadiusMm(route);
     route.minBendMm = spec.minBendMm;
@@ -2152,10 +2176,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
     const ioZ = Math.min(L.frontZMmm - 72, Math.max(L.frontZMmm - 88, P.gpu ? gpuEndZ + 36 : 0));
     const gromY = (idx, fallback) => grommets[idx]?.yMm ?? fallback;
     for (let i = 0; i < 4; i++) {
-      const dx = i * 3;
+      const dx = i * 2.4; // NS032: mazo frontal compacto, no 4 cintas separadas
       const head = headers.frontPanel;
       add({
-        id: 'front-panel-' + i, label: 'Frontal de la caja', radiusMm: 1.7,
+        id: 'front-panel-' + i, label: 'Frontal de la caja', radiusMm: 1.35,
         material: i === 3 ? 'accent' : 'cable', sagMm: 2,
         waypoints: L.psuMount === 'front-top' ? [
           // Nano: baja por la cara frontal (delante de la jaula SFX),
@@ -2363,7 +2387,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         // cruzaba su esquina superior (genérica+AIO280: front-usb3 y
         // front-audio omitidos por 'radiator'); bajar por el corredor
         // tras los ventiladores del radiador.
-        : frontAioFans.length ? frontCorridorZ : channelZ + 24;
+        : frontAioFans.length ? frontCorridorZ : signalZ;
       return add({
         id, label, radiusMm, material, sagMm: 3,
         waypoints: [
@@ -2428,10 +2452,10 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         id: 'argb-chain', label: 'ARGB ventiladores', radiusMm: 1.6, material: 'accent', sagMm: 4,
         waypoints: [
           wp([fan.centerMm[0] + fan.radiusMm, fan.centerMm[1] - fan.radiusMm * .7, fan.centerMm[2] - 18]),
-          wp([channelX + 7, Math.min(H - 34, Math.max(headers.argb[1] + 70, fan.centerMm[1] - fan.radiusMm - 18)), frontCorridorZ]),
+          wp([channelX + 7, Math.min(H - 34, Math.max(headers.argb[1] + 70, fan.centerMm[1] - fan.radiusMm - 18)), signalZ]),
           ...(headers.argb[1] < L.gpuSlotYMm - 40 ? [
-            wp([channelX + 9, Math.max(shroud + 25, 34, headers.argb[1] + 9), frontCorridorZ], true),
-            wp([headers.argb[0], Math.max(shroud + 25, 34, headers.argb[1] + 9), frontCorridorZ], true),
+            wp([channelX + 9, Math.max(shroud + 25, 34, headers.argb[1] + 9), signalZ], true),
+            wp([headers.argb[0], Math.max(shroud + 25, 34, headers.argb[1] + 9), signalZ], true),
             wp([headers.argb[0], Math.max(shroud + 25, 34, headers.argb[1] + 9), headers.argb[2]], true),
             wp([headers.argb[0], headers.argb[1], headers.argb[2]], true),
           ] : [
@@ -2439,7 +2463,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
             wp([headers.argb[0], headers.argb[1], headers.argb[2]], true),
           ]),
         ],
-        supports: [velcro(channelX + 7, headers.argb[1] + 28, frontCorridorZ)],
+        supports: [velcro(channelX + 7, headers.argb[1] + 28, signalZ)],
         connectors: [
           { posMm: [fan.centerMm[0] + fan.radiusMm + 4, fan.centerMm[1] - fan.radiusMm * .7, fan.centerMm[2] - 18], sizeMm: [10, 8, 12], dirMm: [1, -.4, -.4], latch: false },
           { posMm: [headers.argb[0] - 4, headers.argb[1], headers.argb[2]], sizeMm: [10, 10, 16], dirMm: [-1, 0, 0], latch: false },
@@ -2452,11 +2476,11 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
         wp([bx - 42, L.cpu.yMm + 34, L.cpu.zMm + 12]),
         wp([bx - 44, L.cpu.yMm + 105, L.cpu.zMm + 12], true),
         wp([bx - 44, L.cpu.yMm + 105, L.cpu.zMm + 72], true),
-        wp([bx - 44, L.cpu.yMm + 105, Math.min(L.cpu.zMm + 188, frontCorridorZ)], true),
-        wp([channelX + 7, L.cpu.yMm + 105, frontCorridorZ], true),
+        wp([bx - 44, L.cpu.yMm + 105, Math.min(L.cpu.zMm + 188, signalZ)], true),
+        wp([channelX + 7, L.cpu.yMm + 105, signalZ], true),
         ...(headers.usb2[1] < L.gpuSlotYMm - 40 ? [
-          wp([channelX + 9, Math.max(shroud + 15, 30, headers.usb2[1] + 4), frontCorridorZ], true),
-          wp([headers.usb2[0], Math.max(shroud + 15, 30, headers.usb2[1] + 4), frontCorridorZ], true),
+          wp([channelX + 9, Math.max(shroud + 15, 30, headers.usb2[1] + 4), signalZ], true),
+          wp([headers.usb2[0], Math.max(shroud + 15, 30, headers.usb2[1] + 4), signalZ], true),
           wp([headers.usb2[0], Math.max(shroud + 15, 30, headers.usb2[1] + 4), headers.usb2[2]], true),
           wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]], true),
         ] : [
@@ -2464,7 +2488,7 @@ export function cableCandidates(model, L, mode = 'standard', options = {}) {
           wp([headers.usb2[0], headers.usb2[1], headers.usb2[2]], true),
         ]),
       ],
-      supports: [clip(channelX + 7, L.cpu.yMm + 60, frontCorridorZ)],
+      supports: [clip(channelX + 7, L.cpu.yMm + 60, signalZ)],
       connectors: [
         { posMm: [bx - 42, L.cpu.yMm + 34, L.cpu.zMm + 12], sizeMm: [12, 10, 14], dirMm: [-.5, .5, .5], latch: false },
         { posMm: [headers.usb2[0] - 4, headers.usb2[1], headers.usb2[2]], sizeMm: [10, 10, 18], dirMm: [-1, 0, 0], latch: false },

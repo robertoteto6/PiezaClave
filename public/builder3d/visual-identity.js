@@ -12,6 +12,8 @@ const PROFILES = [
       (/gigabyte/i.test(p.brand ?? '') && /\baero\b/i.test(p.model ?? '') &&
        /5070/.test(p.model ?? '')),
     documentedDims: { lengthMm: 324, heightMm: 130, thicknessMm: 56 },
+    documentedSource: 'https://www.gigabyte.com/Graphics-Card/GV-N5070AERO-OC-12GD/sp',
+    dimensionCorrection: 'propuesta trazable a Roberto: catálogo 295x120x50 -> oficial 324x130x56; no aplicada sin su ok (cambia compatibilidad en cajas compactas)',
     fans: 3, colorName: 'white', rgbAccent: true,
     palette: { shroud: 0xdfe5ea, shroudRough: .34, shroudMetal: .38,
       backplate: 0xc9d2da, backplateRough: .3, backplateMetal: .62,
