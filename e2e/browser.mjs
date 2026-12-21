@@ -6679,6 +6679,26 @@ test('el presupuesto personal recuerda cada pieza y separa los importes de las o
   await expect(field('count')).toContainText('0 de 8');
 });
 
+test('al cerrar un diálogo el foco vuelve a su botón aunque el catálogo termine de cargar mientras tanto',async ({page})=>{
+  // Las cajas llegan con el diálogo ya abierto: las tarjetas se repintan debajo.
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/real-case-data.js*',async route=>{await held;await route.continue();});
+  await page.goto(url);
+  await openCatalog(page);
+  const opener=page.locator('#real-parts [data-part-id="ryzen-5600"] .trial-open');
+  await opener.focus();
+  await opener.evaluate(el=>{el.dataset.before='1';});
+  await opener.press('Enter');
+  const dialog=page.locator('#change-trial');
+  await expect(dialog).toBeVisible();
+  release();
+  await expect(page.locator('#real-parts [data-before]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test('probar cambio permite cancelar, resolver un conflicto y conservar el presupuesto por modelo',async ({page})=>{
   await page.route('https://**',route=>route.abort());
   await page.goto(url+'/#personal-budget');
