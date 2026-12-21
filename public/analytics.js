@@ -75,7 +75,7 @@ export function syncSessionUtms(consented) {
     return {};
   }
   if (typeof window === 'undefined' || utmsFlushed) return {};
-  let utms = {};
+  let utms;
   try {
     if (Object.keys(pendingUtms).length) {
       utms = pendingUtms;
