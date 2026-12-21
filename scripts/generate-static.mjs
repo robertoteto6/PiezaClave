@@ -14,6 +14,7 @@ import {categories, categorySlugs, partPagePath, amazonAffiliateUrl} from '../pu
 import {publishedPrices} from '../public/price-data.js';
 import {pricesFor, priceSummary, feedPhotosFor} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
+import {cpuCatalog} from '../public/cpu-gaming.js';
 import {writeFavicons} from './favicon.mjs';
 import {writeOgImage} from './og-image.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
@@ -326,6 +327,23 @@ export function metaDescription(text, max = 155) {
   return cut + '…';
 }
 
+// Benchmarks documentados de la pieza concreta, no de la categoría: una
+// CPU consta por su id en las campañas de cpu-gaming y una GPU por su chip
+// (y VRAM cuando la campaña la distingue) en los perfiles de gaming-data.
+// Sin medición propia no se promete «benchmarks» en título ni meta.
+const cpuBenchmarkIds = new Set(cpuCatalog.flatMap((game) =>
+  (game.tests ?? []).flatMap((test) => test.processors ?? [])));
+const gpuBenchmarkNames = new Set(games.flatMap((game) =>
+  (game.profiles ?? []).flatMap((profile) => (profile[2] ?? []).map((row) => row[0]))));
+function hasDocumentedBenchmarks(part) {
+  if (part.type === 'cpu') return cpuBenchmarkIds.has(part.id);
+  if (part.type !== 'gpu') return false;
+  const chip = gpuChipKey(part);
+  if (!chip) return false;
+  const vram = gpuVramLabel(part);
+  return gpuBenchmarkNames.has(chip) || (vram !== '' && gpuBenchmarkNames.has(chip + ' ' + vram));
+}
+
 // Título de ficha: el sufijo de marca solo se mantiene si el título completo
 // cabe en ~60 caracteres; en fichas de nombre largo se recorta para que
 // Google no trunque el modelo, que es lo que busca el usuario.
@@ -335,9 +353,13 @@ export function partTitle(part, {disambiguate = false, price = null} = {}) {
     const priced = `${name} — precio desde ${price.amount} en ${price.merchant} (${price.date})`;
     return (priced + ' | PiezaClave').length <= 60 ? priced + ' | PiezaClave' : priced;
   }
-  const base = disambiguate
-    ? `${partName(part)} (${part.reference}) — ${categories[part.type]}`
-    : `${partName(part)} — ${categories[part.type]}`;
+  const name = disambiguate ? `${partName(part)} (${part.reference})` : partName(part);
+  const benchTitle = `${name} — benchmarks y ficha verificada`;
+  // El sufijo de benchmarks solo si la pieza está medida y el título no se
+  // pasa de ~60: si no, la categoría corta protege el modelo del truncado.
+  const base = hasDocumentedBenchmarks(part) && benchTitle.length <= 60
+    ? benchTitle
+    : `${name} — ${categories[part.type]}`;
   const withBrand = base + ' | PiezaClave';
   return withBrand.length <= 60 ? withBrand : base;
 }
@@ -500,7 +522,10 @@ export function partMetaDescription(part, {price = null, disambiguate = false} =
     if (text.length + 1 + closing.length <= max) text += ' ' + closing;
     return text;
   }
-  const base = `${partName(part)} (${part.reference}): especificaciones verificadas.`;
+  const benchBase = `${partName(part)} (${part.reference}): benchmarks documentados y especificaciones verificadas.`;
+  const base = hasDocumentedBenchmarks(part) && benchBase.length <= max
+    ? benchBase
+    : `${partName(part)} (${part.reference}): especificaciones verificadas.`;
   if (base.length > max) return metaDescription(base, max);
   const closing = part.browseOnly
     ? 'Compáralo en el catálogo de PiezaClave.'

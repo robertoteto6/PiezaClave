@@ -845,6 +845,18 @@ test('la meta de cada ficha cabe en 155 sin truncar y es única', async () => {
     'la ficha solo informativa no promete añadir al montaje en la meta');
   const selectable = realProducts.find((part) => !part.browseOnly);
   assert.ok(partMetaDescription(selectable).includes('añádelo a tu montaje'));
+  // Solo promete benchmarks la pieza medida en una campaña documentada:
+  // 5500X3D y 9800X3D constan; la RTX 2060 no, y no debe afirmarlos.
+  for (const id of ['amd-ryzen-5-5500x3d', 'ryzen-9800x3d']) {
+    const part = realProducts.find((candidate) => candidate.id === id);
+    assert.ok(part, id + ': ficha SEO presente');
+    assert.ok(partTitle(part).includes('benchmarks y ficha verificada'), id + ': título');
+    assert.ok(partMetaDescription(part).includes('benchmarks documentados'), id + ': meta');
+  }
+  const sinBenchmarks = realProducts.find((candidate) => candidate.id === 'nvidia-geforce-rtx-2060');
+  assert.ok(sinBenchmarks, 'nvidia-geforce-rtx-2060: ficha SEO presente');
+  assert.ok(!partTitle(sinBenchmarks).includes('benchmarks'), 'RTX 2060: título sin benchmarks');
+  assert.ok(!partMetaDescription(sinBenchmarks).includes('benchmarks'), 'RTX 2060: meta sin benchmarks');
 });
 
 test('los nombres visibles duplicados se desambiguan con la referencia', async () => {
