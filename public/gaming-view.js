@@ -211,6 +211,43 @@ export function createGamingView({
     setMode?.('card');
   }
 
+  // ---- Tres preguntas: juego, resolución y FPS ----
+  // Mueven los mismos controles que «Más opciones», que siguen siendo la fuente.
+  const quickTitle=$('#game-quick-title'), quickRes=[...$$('[data-quick-res]')], quickFps=[...$$('[data-quick-fps]')];
+  const quickTest=(title,resolution)=>getGamingMod().bestTest(getGamingMod().gameTitles.get(title)??[],resolution);
+  function syncQuick(){
+    const {games,gameTitles}=getGamingMod(), game=games[currentGameIndex()];
+    if(!game)return;
+    if(!quickTitle.options.length)
+      quickTitle.append(...[...gameTitles.keys()].sort((a,b)=>a.localeCompare(b,'es')).map(title=>node('option',title)));
+    quickTitle.value=[...gameTitles].find(([,names])=>names.includes(game.name))[0];
+    const resolution=game.profiles[currentProfileIndex()]?.[0];
+    for(const button of quickRes){
+      button.setAttribute('aria-pressed',String(button.dataset.quickRes===resolution));
+      button.disabled=!quickTest(quickTitle.value,button.dataset.quickRes);
+      button.title=button.disabled?'Sin pruebas de este juego en '+button.dataset.quickRes:'';
+    }
+    for(const button of quickFps)button.setAttribute('aria-pressed',String(button.dataset.quickFps===gameTarget.value));
+  }
+  function applyQuick(resolution=quickRes.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.quickRes){
+    const title=quickTitle.value;
+    const test=[resolution,'1440p','1080p','4K'].map(value=>quickTest(title,value)).find(Boolean);
+    if(!test)return;
+    filters={query:'',resolution:'',rayTracing:'all',recentOnly:false,onlyMyGpu:false};
+    gameSearch.value='';
+    for(const select of extraSelects)select.value='';
+    gameGpu.value='';
+    applyGameFilters(true);
+    gameTitle.value=String(test.index);
+    updateGameProfiles();
+    gameProfile.value=String(test.profile);
+    updateCompanions();
+  }
+  quickTitle.addEventListener('change',()=>applyQuick());
+  for(const button of quickRes)button.addEventListener('click',()=>applyQuick(button.dataset.quickRes));
+  for(const button of quickFps)button.addEventListener('click',()=>{gameTarget.value=button.dataset.quickFps;showGame();});
+  $('#game-quick-back').addEventListener('click',()=>{setMode?.('gpu');quickTitle.focus();});
+
   function openGameFromCard(gameIndex,profileIndex,model){
     if(!getGamingMod())return;
     filters={query:'',resolution:'',rayTracing:'all',recentOnly:false,onlyMyGpu:false};
@@ -756,6 +793,7 @@ export function createGamingView({
       gameGpuHint.textContent='';
       return;
     }
+    syncQuick();
     const game=games[gameIdx], goal=resolvedGoal(), metric=gameMetric.value;
     const all=gamingPlan(gameIdx,profileIdx,goal,metric,selectedCompanions());
     const limited=limitInput.value.trim()!=='', limit=gamingCents(limitInput.value);
@@ -1571,6 +1609,8 @@ export function createGamingView({
       buildAdaptBtn.setAttribute('aria-pressed','true');
     }
     if(mode==='gpu'){
+      // Lo que las tres preguntas no enseñan se abre para que se vea.
+      if(parsed.extra?.length||parsed.gpu||parsed.metric==='low')$('#game-advanced').open=true;
       if(parsed.game!==null){
         gameTitle.value=String(parsed.game);
         updateGameProfiles();
@@ -1802,19 +1842,28 @@ export function createGamingView({
     applyInitialUrlState('gpu');
   }
 
+  function initCpu(){
+    if(cpuInit||!getCpuGamingMod())return;
+    cpuInit=true;
+    choices(cpuGame,getCpuGamingMod().cpuCatalog.map(game=>game.name));
+    updateCpuSeries();
+    applyInitialUrlState('cpu');
+  }
+  const views={gpu:[()=>gpuInit,initGpu,showGame],card:[()=>cardInit,initCard,showCard],cpu:[()=>cpuInit,initCpu,showCpu]};
+
   return {
-    initGpu,
-    initCard,
-    initCpu(){
-      if(cpuInit||!getCpuGamingMod())return;
-      cpuInit=true;
-      choices(cpuGame,getCpuGamingMod().cpuCatalog.map(game=>game.name));
-      updateCpuSeries();
-      applyInitialUrlState('cpu');
+    // La primera vez prepara el modo; después lo repinta.
+    show(mode){
+      const [ready,init,repaint]=views[mode];
+      if(ready())repaint();else init();
     },
-    showGame,
-    showCard,
-    showCpu,
+    // Desde «Qué puedes jugar»: misma resolución y 60 FPS como referencia.
+    openCard(model,resolution){
+      openCardOverviewFor(model);
+      cardTarget.value='60';
+      cardFilters.resolution=resolution;
+      showCard();
+    },
     syncGameButton,
     clearUndo(){
       beforeGaming=null;
@@ -1829,9 +1878,6 @@ export function createGamingView({
         if(filters.onlyMyGpu)applyGameFilters(true);
         else showGame();
       }else syncGameButton();
-    },
-    isGpuInit:()=>gpuInit,
-    isCardInit:()=>cardInit,
-    isCpuInit:()=>cpuInit
+    }
   };
 }

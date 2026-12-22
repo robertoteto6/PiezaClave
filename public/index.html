@@ -212,6 +212,30 @@
             </section>
             <details id="gaming">
               <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><strong>Generar PC por juego y FPS</strong><span id="game-count"></span></summary>
+              <div class="game-quick" id="game-quick">
+                <label>Juego<select id="game-quick-title"></select></label>
+                <div class="game-quick-group" role="group" aria-labelledby="game-quick-res-label">
+                  <span id="game-quick-res-label">Resolución</span>
+                  <div>
+                    <button type="button" class="game-chip" data-quick-res="1080p" aria-pressed="true">1080p</button>
+                    <button type="button" class="game-chip" data-quick-res="1440p" aria-pressed="false">1440p</button>
+                    <button type="button" class="game-chip" data-quick-res="4K" aria-pressed="false">4K</button>
+                  </div>
+                </div>
+                <div class="game-quick-group" role="group" aria-labelledby="game-quick-fps-label">
+                  <span id="game-quick-fps-label">FPS</span>
+                  <div>
+                    <button type="button" class="game-chip" data-quick-fps="60" aria-pressed="false">60</button>
+                    <button type="button" class="game-chip" data-quick-fps="120" aria-pressed="false">120</button>
+                    <button type="button" class="game-chip" data-quick-fps="144" aria-pressed="true">144</button>
+                    <button type="button" class="game-chip" data-quick-fps="240" aria-pressed="false">240</button>
+                    <button type="button" class="game-chip" data-quick-fps="max" aria-pressed="false">Máximo</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="button muted game-quick-back" id="game-quick-back" hidden>← Elegir juego y FPS</button>
+              <details class="game-advanced" id="game-advanced">
+              <summary>Más opciones</summary>
               <div class="game-modes" role="group" aria-label="Tipo de comparación">
                 <button type="button" class="button muted" id="gpu-mode" aria-pressed="true">Gráficas por FPS</button>
                 <button type="button" class="button muted" id="card-mode" aria-pressed="false">Rendimiento de una GPU</button>
@@ -319,6 +343,7 @@
                 </div>
                 <p id="game-budget-status" role="status"></p>
               </div>
+              </details>
               <div class="game-results">
                 <div>
                   <div id="game-answer" role="status"></div>
@@ -430,6 +455,7 @@
               </a>
             </div>
           </div>
+          <section class="real-play" id="real-play" aria-label="Qué puedes jugar" hidden></section>
           <div class="real-kpi-strip" id="real-kpi-strip" role="group" aria-label="Detalles del montaje">
             <button type="button" class="real-kpi-card" id="kpi-clearance-btn" data-tone="ok">
               <span class="real-kpi-head">En la caja</span>
@@ -455,10 +481,9 @@
               <span id="personal-caption"></span>
             </summary>
             <div class="budget-body">
-              <p class="subtle compact">Importes personales en euros, sin portes. Escribe 0 si ya tienes la pieza y deja el campo vacío si desconoces el precio.</p>
               <div class="budget-dashboard">
-                <label for="personal-limit">Límite de gasto
-                  <input id="personal-limit" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional">
+                <label for="personal-limit">Quiero gastar como máximo (€)
+                  <input id="personal-limit" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 1500">
                   <span class="budget-error" id="personal-limit-error" hidden>Usa un límite positivo de hasta seis cifras y dos decimales, sin separadores de miles.</span>
                 </label>
                 <div role="status" aria-atomic="true">
@@ -468,19 +493,22 @@
                   <small id="personal-count"></small>
                 </div>
               </div>
-              <p id="personal-empty">Añade una pieza al montaje para anotar su importe.</p>
-              <div id="personal-rows"></div>
+              <details class="personal-own" id="personal-own">
+                <summary>Poner mis precios <span id="personal-own-count"></span></summary>
+                <p class="subtle compact">Si no escribes nada, cuenta la oferta de hoy. Pon 0 en lo que ya tengas.</p>
+                <p id="personal-empty">Aún no hay piezas en tu montaje.</p>
+                <div id="personal-rows"></div>
+              </details>
               <template id="personal-row">
                 <div class="budget-row">
                   <label><span><strong></strong><small></small></span>
-                    <input type="text" inputmode="decimal" autocomplete="off" placeholder="Sin dato">
+                    <input type="text" inputmode="decimal" autocomplete="off" placeholder="Sin precio">
                   </label>
                   <span class="budget-error" hidden>Importe excluido. Usa hasta seis cifras y dos decimales, sin separadores de miles.</span>
                 </div>
               </template>
               <div class="budget-foot">
-                <p class="subtle compact">El límite se aplica a todos tus montajes. Cada importe se recuerda por modelo en este navegador. Los enlaces y archivos exportados solo incluyen las piezas.</p>
-                <button class="button muted" type="button" id="personal-clear">Borrar mis importes y límite</button>
+                <button class="button muted" type="button" id="personal-clear">Borrar presupuesto y mis precios</button>
               </div>
               <p id="personal-storage" role="alert" hidden>No se pudo guardar en el navegador. Los cambios podrían perderse al recargar.</p>
             </div>
@@ -650,9 +678,6 @@
                     <svg class="real-advanced-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
                   </summary>
                   <div class="real-advanced-fields">
-                    <label for="real-storage" id="real-storage-filter" hidden>Interfaz de almacenamiento
-                      <select id="real-storage"><option value="">Todas las interfaces</option><option value="nvme">M.2 NVMe (todos)</option><option value="nvme-2230">M.2 NVMe 2230</option><option value="nvme-2242">M.2 NVMe 2242</option><option value="sata-m2">M.2 SATA</option><option value="sata-25">SATA de 2,5 pulgadas</option><option value="sata-35">SATA de 3,5 pulgadas</option></select>
-                    </label>
                     <label for="real-storage-capacity" id="real-storage-capacity-filter" hidden>Capacidad mínima de almacenamiento
                       <select id="real-storage-capacity">
                         <option value="">Cualquier capacidad</option>
@@ -663,9 +688,6 @@
                         <option value="8000">8 TB o más</option>
                       </select>
                     </label>
-                    <label for="real-psu-form" id="real-psu-form-filter" hidden>Formato de la fuente
-                      <select id="real-psu-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="SFX">SFX</option><option value="SFX-L">SFX-L</option></select>
-                    </label>
                     <label for="real-psu-watts" id="real-psu-watts-filter" hidden>Potencia nominal mínima de la fuente
                       <select id="real-psu-watts">
                         <option value="">Cualquier potencia</option><option value="550">550 W o más</option>
@@ -673,101 +695,107 @@
                         <option value="850">850 W o más</option><option value="1000">1000 W o más</option>
                       </select>
                     </label>
-                    <label id="real-psu-length-filter" hidden>Longitud máxima de la fuente (mm)
-                      <input id="real-psu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 125" aria-describedby="real-psu-fit-note">
-                    </label>
-                    <label id="real-psu-case-filter" hidden>Hueco de la fuente en mi caja
-                      <select id="real-psu-case" aria-describedby="real-psu-fit-note"><option value="">No usar medidas de la caja</option><option value="case" disabled>Usar formatos y límite nominal</option><option value="bottom" disabled>Con ventilador inferior</option></select>
-                    </label>
-                    <p id="real-psu-fit-note" class="subtle" hidden>El filtro usa las medidas publicadas del cuerpo de la fuente. Comprueba también el espacio que necesitan los cables.</p>
                     <label hidden id="real-board-socket-filter">Socket de la placa
                       <select id="real-board-socket"><option value="">Cualquier socket</option><option>AM4</option><option>AM5</option><option>LGA1151</option><option>LGA1200</option><option>LGA1700</option><option>LGA1851</option></select>
-                    </label>
-                    <label hidden id="real-board-memory-filter">Memoria de la placa
-                      <select id="real-board-memory"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
-                    </label>
-                    <label hidden id="real-board-form-filter">Formato de la placa
-                      <select id="real-board-form"><option value="">Cualquier formato</option><option value="E-ATX">E-ATX</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option><option value="case">Los que admite mi caja</option></select>
-                    </label>
-                    <div hidden id="real-board-build-action"><button type="button" class="button muted" id="real-board-build-fit" aria-describedby="real-board-filter-note">Usar procesador, RAM y caja de mi PC</button></div>
-                    <p hidden id="real-board-filter-note" class="subtle">Tener el mismo socket no basta: comprueba también el chipset y la versión de BIOS para tu procesador.</p>
-                    <label id="real-ram-generation-filter" hidden>Generación de RAM
-                      <select id="real-ram-generation"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
                     </label>
                     <label id="real-ram-capacity-filter" hidden>Capacidad mínima de RAM
                       <select id="real-ram-capacity" aria-describedby="real-ram-filter-note"><option value="">Cualquier capacidad</option><option value="16">16 GB o más</option><option value="32">32 GB o más</option><option value="64">64 GB o más</option><option value="96">96 GB o más</option></select>
                     </label>
-                    <label id="real-ram-modules-filter" hidden>Módulos de RAM
-                      <select id="real-ram-modules" aria-describedby="real-ram-filter-note"><option value="">Cualquier cantidad</option><option value="1">1 módulo</option><option value="2">2 módulos</option><option value="4">4 módulos</option><option value="board" disabled>Hasta las ranuras de mi placa</option></select>
-                    </label>
-                    <label id="real-ram-height-filter" hidden>Altura máxima de la RAM (mm)
-                      <input id="real-ram-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 35" aria-describedby="real-ram-filter-note">
-                    </label>
-                    <div id="real-ram-fit-action" hidden>
-                      <button id="real-ram-fit" class="button muted" type="button" aria-describedby="real-ram-filter-note">Usar el límite de serie de la refrigeración</button>
-                    </div>
-                    <p id="real-ram-filter-note" class="subtle" hidden>Los filtros de capacidad, módulos y altura solo muestran kits con ese dato documentado. El número de ranuras no garantiza la velocidad del kit. El límite de la refrigeración corresponde al ventilador de serie.</p>
                     <label id="real-cooling-kind-filter" hidden>Tipo de refrigeración
                       <select id="real-cooling-kind"><option value="">Cualquier tipo</option><option value="air">Aire</option><option value="liquid">Líquida (AIO)</option></select>
                     </label>
-                    <label id="real-cooler-height-filter" hidden>Altura máxima de serie (mm)
-                      <input id="real-cooler-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 155" aria-describedby="real-cooler-height-note">
-                    </label>
-                    <div id="real-cooler-case-action" hidden>
-                      <button id="real-cooler-case-limit" class="button muted" type="button" aria-describedby="real-cooler-height-note">Usar el límite de altura de mi caja</button>
-                    </div>
-                    <p id="real-cooler-height-note" class="subtle" hidden>La altura es la del montaje de serie. Si tienes que subir un ventilador para dejar sitio a la RAM, la refrigeración ocupará más.</p>
-                    <label id="real-radiator-size-filter" hidden>Tamaño nominal del radiador
-                      <select id="real-radiator-size" aria-describedby="real-radiator-size-note"><option value="">Cualquier tamaño</option><option value="120">120 mm</option><option value="240">240 mm</option><option value="280">280 mm</option><option value="360">360 mm</option><option value="420">420 mm</option></select>
-                    </label>
-                    <p id="real-radiator-size-note" class="subtle" hidden>El tamaño nominal no es la longitud real. Comprueba el espacio de montaje y el grosor con ventiladores.</p>
                     <label for="real-case-board" id="real-case-board-filter" hidden>Formato de placa que admite la caja
                       <select id="real-case-board"><option value="">Cualquier formato</option><option value="E-ATX">E-ATX</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option></select>
                     </label>
-                    <label for="real-case-gpu" id="real-case-gpu-filter" hidden>Espacio mínimo para la gráfica (mm)
-                      <input id="real-case-gpu" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 320" aria-describedby="real-case-filter-note">
-                    </label>
-                    <div id="real-case-build-action" hidden>
-                      <button id="real-case-build-fit" type="button" class="button muted" aria-describedby="real-case-filter-note">Usar medidas de mi PC</button>
-                    </div>
-                    <p id="real-case-filter-note" class="subtle" hidden>El hueco indicado es el máximo documentado. Un radiador frontal u otros accesorios pueden reducirlo. Comprueba también el alto y el grosor de la gráfica.</p>
-                    <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
-                      <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
-                    </label>
-                    <label for="real-gpu-connector" id="real-gpu-connector-filter" hidden>Conector de alimentación de la gráfica
-                      <select id="real-gpu-connector">
-                        <option value="">Cualquier conector</option>
-                        <option value="none">Sin cable auxiliar</option>
-                        <option value="6-pin">1 × 6 pines</option>
-                        <option value="8-pin">1 × 8 pines</option>
-                        <option value="8+6-pin">1 × 8 y 1 × 6 pines</option>
-                        <option value="2x8-pin">2 × 8 pines</option>
-                        <option value="3x8-pin">3 × 8 pines</option>
-                        <option value="16-pin">1 × 16 pines</option>
-                        <option value="unknown">Conector no documentado</option>
+                    <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
+                    <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
+                    <label for="real-compatible" id="real-compatibility-filter">Compatibilidad con mi montaje
+                      <select id="real-compatible" aria-describedby="real-compatible-note">
+                        <option value="">Todas las fichas</option>
+                        <option value="warn">Sin conflictos (con avisos)</option>
+                        <option value="strict">Sin conflictos ni avisos</option>
                       </select>
                     </label>
-                    <div id="real-gpu-case-action" hidden>
-                      <button type="button" class="button muted" id="real-gpu-case-limit" aria-describedby="real-gpu-filter-note">Usar el límite de mi caja</button>
-                    </div>
-                    <small id="real-gpu-filter-note" class="subtle" hidden>La longitud filtra por la medida publicada de la tarjeta. Comprueba también el grosor, la altura y el espacio del cable.</small>
-                    <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
-                    <label for="real-era">Año de lanzamiento<select id="real-era"><option value="">Todos los años</option><option value="2023-2026">2023–2026</option><option value="2020-2022">2020–2022</option><option value="2016-2019">2016–2019</option><option value="unknown">Año no documentado</option></select></label>
-                    <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
-                    <fieldset class="real-fit-filters">
-                      <legend>Filtros de montaje</legend>
-                      <div class="real-fit-filter-fields">
-                        <label class="real-check-filter" for="real-selectable"><input id="real-selectable" type="checkbox"> Solo piezas que puedes añadir al montaje</label>
-                        <label for="real-compatible" id="real-compatibility-filter">Compatibilidad con mi montaje
-                          <select id="real-compatible" aria-describedby="real-compatible-note">
-                            <option value="">Todas las fichas</option>
-                            <option value="warn">Sin conflictos (con avisos)</option>
-                            <option value="strict">Sin conflictos ni avisos</option>
+                    <small id="real-compatible-note" class="visually-hidden">No cambia tu montaje. Ambos modos ocultan fichas informativas y piezas con conflictos. «Sin conflictos ni avisos» también oculta las que tienen comprobaciones pendientes.</small>
+                    <details class="real-technical" id="real-technical">
+                      <summary>Más filtros</summary>
+                      <div class="real-technical-fields">
+                        <label for="real-storage" id="real-storage-filter" hidden>Interfaz de almacenamiento
+                          <select id="real-storage"><option value="">Todas las interfaces</option><option value="nvme">M.2 NVMe (todos)</option><option value="nvme-2230">M.2 NVMe 2230</option><option value="nvme-2242">M.2 NVMe 2242</option><option value="sata-m2">M.2 SATA</option><option value="sata-25">SATA de 2,5 pulgadas</option><option value="sata-35">SATA de 3,5 pulgadas</option></select>
+                        </label>
+                        <label for="real-psu-form" id="real-psu-form-filter" hidden>Formato de la fuente
+                          <select id="real-psu-form"><option value="">Cualquier formato</option><option value="ATX">ATX</option><option value="SFX">SFX</option><option value="SFX-L">SFX-L</option></select>
+                        </label>
+                        <label id="real-psu-length-filter" hidden>Longitud máxima de la fuente (mm)
+                          <input id="real-psu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 125" aria-describedby="real-psu-fit-note">
+                        </label>
+                        <label id="real-psu-case-filter" hidden>Hueco de la fuente en mi caja
+                          <select id="real-psu-case" aria-describedby="real-psu-fit-note"><option value="">No usar medidas de la caja</option><option value="case" disabled>Usar formatos y límite nominal</option><option value="bottom" disabled>Con ventilador inferior</option></select>
+                        </label>
+                        <p id="real-psu-fit-note" class="subtle" hidden>El filtro usa las medidas publicadas del cuerpo de la fuente. Comprueba también el espacio que necesitan los cables.</p>
+                        <label hidden id="real-board-memory-filter">Memoria de la placa
+                          <select id="real-board-memory"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
+                        </label>
+                        <label hidden id="real-board-form-filter">Formato de la placa
+                          <select id="real-board-form"><option value="">Cualquier formato</option><option value="E-ATX">E-ATX</option><option value="ATX">ATX</option><option value="mATX">Micro-ATX</option><option value="Mini-ITX">Mini-ITX</option><option value="case">Los que admite mi caja</option></select>
+                        </label>
+                        <div hidden id="real-board-build-action"><button type="button" class="button muted" id="real-board-build-fit" aria-describedby="real-board-filter-note">Usar procesador, RAM y caja de mi PC</button></div>
+                        <p hidden id="real-board-filter-note" class="subtle">Tener el mismo socket no basta: comprueba también el chipset y la versión de BIOS para tu procesador.</p>
+                        <label id="real-ram-generation-filter" hidden>Generación de RAM
+                          <select id="real-ram-generation"><option value="">Cualquier DDR</option><option>DDR4</option><option>DDR5</option></select>
+                        </label>
+                        <label id="real-ram-modules-filter" hidden>Módulos de RAM
+                          <select id="real-ram-modules" aria-describedby="real-ram-filter-note"><option value="">Cualquier cantidad</option><option value="1">1 módulo</option><option value="2">2 módulos</option><option value="4">4 módulos</option><option value="board" disabled>Hasta las ranuras de mi placa</option></select>
+                        </label>
+                        <label id="real-ram-height-filter" hidden>Altura máxima de la RAM (mm)
+                          <input id="real-ram-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 35" aria-describedby="real-ram-filter-note">
+                        </label>
+                        <div id="real-ram-fit-action" hidden>
+                          <button id="real-ram-fit" class="button muted" type="button" aria-describedby="real-ram-filter-note">Usar el límite de serie de la refrigeración</button>
+                        </div>
+                        <p id="real-ram-filter-note" class="subtle" hidden>Los filtros de capacidad, módulos y altura solo muestran kits con ese dato documentado. El número de ranuras no garantiza la velocidad del kit. El límite de la refrigeración corresponde al ventilador de serie.</p>
+                        <label id="real-cooler-height-filter" hidden>Altura máxima de serie (mm)
+                          <input id="real-cooler-height" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 155" aria-describedby="real-cooler-height-note">
+                        </label>
+                        <div id="real-cooler-case-action" hidden>
+                          <button id="real-cooler-case-limit" class="button muted" type="button" aria-describedby="real-cooler-height-note">Usar el límite de altura de mi caja</button>
+                        </div>
+                        <p id="real-cooler-height-note" class="subtle" hidden>La altura es la del montaje de serie. Si tienes que subir un ventilador para dejar sitio a la RAM, la refrigeración ocupará más.</p>
+                        <label id="real-radiator-size-filter" hidden>Tamaño nominal del radiador
+                          <select id="real-radiator-size" aria-describedby="real-radiator-size-note"><option value="">Cualquier tamaño</option><option value="120">120 mm</option><option value="240">240 mm</option><option value="280">280 mm</option><option value="360">360 mm</option><option value="420">420 mm</option></select>
+                        </label>
+                        <p id="real-radiator-size-note" class="subtle" hidden>El tamaño nominal no es la longitud real. Comprueba el espacio de montaje y el grosor con ventiladores.</p>
+                        <label for="real-case-gpu" id="real-case-gpu-filter" hidden>Espacio mínimo para la gráfica (mm)
+                          <input id="real-case-gpu" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 320" aria-describedby="real-case-filter-note">
+                        </label>
+                        <div id="real-case-build-action" hidden>
+                          <button id="real-case-build-fit" type="button" class="button muted" aria-describedby="real-case-filter-note">Usar medidas de mi PC</button>
+                        </div>
+                        <p id="real-case-filter-note" class="subtle" hidden>El hueco indicado es el máximo documentado. Un radiador frontal u otros accesorios pueden reducirlo. Comprueba también el alto y el grosor de la gráfica.</p>
+                        <label for="real-gpu-length" id="real-gpu-length-filter" hidden>Longitud máxima de la gráfica (mm)
+                          <input id="real-gpu-length" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 250" aria-describedby="real-gpu-filter-note">
+                        </label>
+                        <label for="real-gpu-connector" id="real-gpu-connector-filter" hidden>Conector de alimentación de la gráfica
+                          <select id="real-gpu-connector">
+                            <option value="">Cualquier conector</option>
+                            <option value="none">Sin cable auxiliar</option>
+                            <option value="6-pin">1 × 6 pines</option>
+                            <option value="8-pin">1 × 8 pines</option>
+                            <option value="8+6-pin">1 × 8 y 1 × 6 pines</option>
+                            <option value="2x8-pin">2 × 8 pines</option>
+                            <option value="3x8-pin">3 × 8 pines</option>
+                            <option value="16-pin">1 × 16 pines</option>
+                            <option value="unknown">Conector no documentado</option>
                           </select>
                         </label>
-                        <small id="real-compatible-note" class="subtle">No cambia tu montaje. Ambos modos ocultan fichas informativas y piezas con conflictos. «Sin conflictos ni avisos» también oculta las que tienen comprobaciones pendientes.</small>
+                        <div id="real-gpu-case-action" hidden>
+                          <button type="button" class="button muted" id="real-gpu-case-limit" aria-describedby="real-gpu-filter-note">Usar el límite de mi caja</button>
+                        </div>
+                        <small id="real-gpu-filter-note" class="subtle" hidden>La longitud filtra por la medida publicada de la tarjeta. Comprueba también el grosor, la altura y el espacio del cable.</small>
+                        <label for="real-era">Año de lanzamiento<select id="real-era"><option value="">Todos los años</option><option value="2023-2026">2023–2026</option><option value="2020-2022">2020–2022</option><option value="2016-2019">2016–2019</option><option value="unknown">Año no documentado</option></select></label>
+                        <label class="real-check-filter" for="real-selectable"><input id="real-selectable" type="checkbox"> Solo piezas que puedes añadir al montaje</label>
                       </div>
-                    </fieldset>
+                    </details>
                     <div class="real-filter-footer">
                       <button type="button" class="button muted" id="real-filter-clear-technical" hidden>Quitar filtros técnicos</button>
                       <button type="button" class="button" id="real-filter-done" aria-controls="real-results real-parts">Ver resultados <span id="real-filter-done-count" class="real-filter-done-count" aria-hidden="true"></span></button>

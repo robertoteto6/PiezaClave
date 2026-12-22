@@ -1,4 +1,5 @@
 import {categories,slotLabels} from './builder-common.js?v=3.49';
+import {pricesFor,summarizeBuildPrices} from './price-view.js?v=3.49';
 import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.49';
 
 const key='piezaclave-presupuesto-v1';
@@ -33,25 +34,32 @@ export function setupBudget(products,initial,onUpdate){
       difference===0?'Ambos suman lo mismo.':'B cuesta '+money(Math.abs(difference))+(difference>0?' más':' menos')+' que A.';
     comparison.textContent='Tus importes sin portes · A: '+amountLabel(a)+' · B: '+amountLabel(b)+'. '+message;
   }
+  // Tus importes mandan; el resto usa la oferta del día, como el total de la portada.
   function update(){
-    const result=estimate(selection,budget);
-    const {remaining,covered,missing,subtotal}=result;
-    const label=amountLabel(result);
-    const status=remaining===null?'':remaining<0?'Superas el límite en '+money(-remaining):
-      remaining===0?'Has alcanzado el límite.':'Margen disponible · '+money(remaining);
+    const own=estimate(selection,budget), rest=Object.values(selection).filter(id=>!budget.amounts.has(id));
+    const offers=summarizeBuildPrices(rest.map(id=>products.get(id)).filter(Boolean));
+    const subtotal=own.subtotal+(offers.subtotal??0), covered=own.covered+offers.covered, missing=own.missing-offers.covered;
+    const remaining=budget.limit===null?null:budget.limit-subtotal;
+    const status=remaining===null?'':remaining<0?'Te pasas '+money(-remaining):'Te quedan '+money(remaining);
+    const label=!covered?'Sin precios ahora':(missing?'Llevas ':'Total: ')+money(subtotal);
     view.dataset.over=String(remaining!==null&&remaining<0);
     view.querySelector('#personal-caption').textContent=covered?label+(status?' · '+status:''):
-      budget.limit?'Límite · '+money(budget.limit):'Anotar mis importes';
-    view.querySelector('#personal-total').textContent=label;
-    view.querySelector('#personal-margin').textContent=status;
-    view.querySelector('#personal-count').textContent=covered+' de '+(covered+missing)+' categorías con importe';
+      budget.limit?'Límite · '+money(budget.limit):'';
+    view.querySelector('#personal-total').textContent=status||label;
+    view.querySelector('#personal-margin').textContent=status?label:'';
+    view.querySelector('#personal-count').textContent=missing?(missing===1?'Falta 1 pieza':'Faltan '+missing+' piezas')+' por elegir o sin precio':'';
+    view.querySelector('#personal-own-count').textContent=own.covered||'';
+    for(const input of rows.querySelectorAll('input')){
+      const offer=pricesFor(products.get(input.dataset.part)).ranked[0];
+      input.placeholder=offer?editable(offer.total):'Sin precio';
+    }
     const meter=view.querySelector('progress');
     meter.hidden=!budget.limit;
     meter.max=budget.limit??1;
     meter.value=Math.min(subtotal,meter.max);
     clear.disabled=!budget.limit&&!budget.amounts.size&&!pendingAmounts.length&&!view.querySelector('[aria-invalid=true]');
     if(compared)compare(...compared);
-    onUpdate?.({budget:{...result,limit:budget.limit},power:lastPower});
+    onUpdate?.({budget:{subtotal,covered,missing,remaining,limit:budget.limit},power:lastPower});
   }
   function save(){
     try{
@@ -105,6 +113,7 @@ export function setupBudget(products,initial,onUpdate){
       row.querySelector('small').textContent=part.brand+' '+part.model;
       const input=row.querySelector('input'),error=row.querySelector('.budget-error');
       input.id='personal-'+type;
+      input.dataset.part=part.id;
       input.value=editable(budget.amounts.get(part.id));
       error.id=input.id+'-error';
       bind(input,part.id,error);
@@ -159,7 +168,7 @@ export function setupBudget(products,initial,onUpdate){
     save();
     syncAmountInputs(id,null);
   }
-  return {render,compare,preview,applyAmount,hydrate,get hasPendingStored(){return pendingAmounts.length>0;},amountFor:id=>budget.amounts.get(id)??null};
+  return {render,refresh:update,compare,preview,applyAmount,hydrate,get hasPendingStored(){return pendingAmounts.length>0;},amountFor:id=>budget.amounts.get(id)??null};
 }
 
 function setupEnergy(products,onPower){
