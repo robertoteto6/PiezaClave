@@ -1,22 +1,6 @@
-// Consentimiento (Consent Mode v2) y eventos mínimos para GTM.
-//
-// El script de <head> fija los defaults de consentimiento antes de que cargue
-// GTM: denegados en EEE/Reino Unido/Suiza (ahí manda la CMP certificada de
-// Google, Privacidad y mensajería) y según la elección guardada en el resto.
-// Como el default regional denegado manda sobre el global, el <head> reaplica
-// enseguida la medición si la elección guardada la concede (solo ese ámbito:
-// la publicidad conserva sus defaults); sin ese update el view_item de la
-// ficha se descartaba y el page_view salía sin consentimiento hasta que este
-// módulo reaplicaba la elección guardada 1,5 s después.
-// Este módulo muestra el banner propio solo cuando la CMP de Google no
-// aplica, para no enseñar dos avisos; si la CMP aplica, ella actualiza los
-// cuatro ámbitos (publicidad y medición) y el botón del pie abre su flujo de
-// revocación. GA4 vive en GTM y AdSense carga directo tras estos defaults:
-// ver docs/GTM.md.
-//
-// Privacidad por diseño: solo salen parámetros de una lista cerrada, con
-// valores acotados. Nunca se envían importes personales, texto de búsqueda,
-// nombres de montajes guardados ni el contenido del montaje.
+// Consentimiento (Consent Mode v2) y eventos mínimos para GTM (ver docs/GTM.md).
+// El <head> fija defaults regionales denegados y reaplica analytics guardado.
+// Solo se emiten parámetros de lista cerrada, sin datos personales ni importes.
 
 export const consentStorageKey = 'piezaclave-consent-v1';
 
@@ -150,11 +134,7 @@ export function consentUpdateForPreferences(prefs, {allowAds = true} = {}) {
   };
 }
 
-// Coordinación con la CMP certificada de Google (Privacidad y mensajería).
-// La CMP solo aplica a visitas del EEE, Reino Unido y Suiza; se detecta con
-// su API oficial: callbackQueue con CONSENT_API_READY y el gdprApplies de la
-// API TCF (__tcfapi). Sin mensaje publicado o fuera de esas regiones, el
-// banner propio sigue siendo el único aviso, como hasta ahora.
+// CMP de Google (Privacidad y mensajería) en EEE/UK/CH vía CONSENT_API_READY y __tcfapi.
 export function googleCmpApplies(tcData, success) {
   return success === true && tcData?.gdprApplies === true;
 }
@@ -185,6 +165,7 @@ export function consentChoiceFromCmpValues(values) {
 }
 
 let googleCmpActive = false;
+let googleCmpAnalyticsGranted = null;
 // null = región sin confirmar (no concede publicidad), true = EEE/UK/CH, false = fuera de EEE.
 let eeaRegion = null;
 let googleCmpChoiceTracked = false;
@@ -197,14 +178,7 @@ function readStoredConsent() {
   } catch { return null; }
 }
 
-// Eventos de carga cuyos tags de GTM exigen analytics_storage: emitidos antes
-// de consentir se pierden, así que tab_session_start, consent_banner_shown y
-// view_item se encolan y salen una sola vez cuando se concede la medición en
-// esta misma página. Si ya estaba concedida al cargar (elección guardada,
-// reaplicada en el <head> antes de GTM) salen al momento.
-// page_view no se encola: la etiqueta de Google lo envía siempre, también sin
-// consentimiento, y GA4 lo reprocesa si se acepta en la misma página. Un
-// page_view propio al aceptar contaría la visita dos veces.
+// Eventos de carga encolados hasta conceder medición (no page_view: ya lo envía Google Tag).
 const analyticsGrantedAtLoad = readStoredConsent()?.analytics === true;
 const queuedConsentEvents = [];
 const sentConsentEvents = new Set();
@@ -281,10 +255,7 @@ export function initConsentBanner() {
   consentReady = true;
   banner.querySelectorAll('[data-consent-choice]').forEach((button) => {
     button.addEventListener('click', () => {
-      applyConsentChoice(button.dataset.consentChoice);
-      banner.hidden = true;
-      lastConsentTrigger?.focus?.();
-      lastConsentTrigger = null;
+      finishConsentAction(applyConsentChoice(button.dataset.consentChoice));
     });
   });
   document.querySelectorAll('[data-consent-reopen]').forEach((button) => {
@@ -293,11 +264,13 @@ export function initConsentBanner() {
       // oficial; el banner propio solo reabre fuera de su ámbito.
       if (googleCmpActive && typeof window.googlefc?.showRevocationMessage === 'function') {
         try {
-          window.googlefc.callbackQueue.push(window.googlefc.showRevocationMessage);
+          window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+          window.googlefc.callbackQueue.push(() => window.googlefc.showRevocationMessage());
           return;
         } catch { /* cae al banner propio */ }
       }
       lastConsentTrigger = button;
+      setConsentStatus('');
       prefillConsentConfig();
       banner.hidden = false;
       banner.querySelector('[data-consent-choice="granted"]')?.focus();
@@ -329,13 +302,56 @@ export function initConsentBanner() {
         : 'Publicidad personalizada. Desactivada sin la CMP certificada de Google en EEE/UK/CH.';
     }
   }
+  const closeBanner = () => {
+    setConsentStatus('');
+    banner.hidden = true;
+    lastConsentTrigger?.focus?.();
+    lastConsentTrigger = null;
+  };
+  let statusText = banner.querySelector('[data-consent-status]');
+  let dismissButton = banner.querySelector('[data-consent-dismiss]');
+  function setConsentStatus(message, showDismiss = false) {
+    if (message && !statusText) {
+      statusText = document.createElement('p');
+      statusText.dataset.consentStatus = '';
+      statusText.setAttribute('role', 'status');
+      statusText.setAttribute('aria-live', 'polite');
+      statusText.style.flexBasis = '100%';
+      banner.append(statusText);
+    }
+    if (statusText) { statusText.textContent = message; statusText.hidden = !message; }
+    if (showDismiss && !dismissButton) {
+      dismissButton = document.createElement('button');
+      dismissButton.type = 'button';
+      dismissButton.className = 'button muted';
+      dismissButton.dataset.consentDismiss = '';
+      dismissButton.textContent = 'Cerrar aviso';
+      dismissButton.addEventListener('click', closeBanner);
+      (banner.querySelector('.consent-actions') ?? banner).append(dismissButton);
+    }
+    if (dismissButton) dismissButton.hidden = !showDismiss;
+  }
+  function finishConsentAction(applied) {
+    if (applied) { closeBanner(); return; }
+    prefillConsentConfig();
+    setConsentStatus(
+      googleCmpActive
+        ? 'Tu elección no se ha aplicado ni guardado porque en esta visita la gestión de privacidad la controla la plataforma de Google. Usa el aviso de Google para cambiarla.'
+        : 'No se pudo aplicar ni guardar tu elección en este navegador.',
+      true,
+    );
+  }
   function prefillConsentConfig() {
     syncBannerMode();
-    const stored = readStoredConsent();
-    if (stored && analyticsBox && adsBox) {
-      analyticsBox.checked = stored.analytics;
-      adsBox.checked = eeaRegion === false ? stored.ads : false;
+    if (!analyticsBox || !adsBox) return;
+    if (googleCmpActive) {
+      analyticsBox.checked = googleCmpAnalyticsGranted === true;
+      adsBox.checked = false;
+      return;
     }
+    const stored = readStoredConsent();
+    analyticsBox.checked = stored?.analytics === true;
+    adsBox.checked = stored && eeaRegion === false ? stored.ads === true : false;
   }
   configureButton?.addEventListener('click', () => {
     if (!configPanel) return;
@@ -345,10 +361,7 @@ export function initConsentBanner() {
     if (opening) analyticsBox?.focus();
   });
   banner.querySelector('[data-consent-save]')?.addEventListener('click', () => {
-    applyConsentPreferences({analytics: analyticsBox?.checked === true, ads: adsBox?.checked === true});
-    banner.hidden = true;
-    lastConsentTrigger?.focus?.();
-    lastConsentTrigger = null;
+    finishConsentAction(applyConsentPreferences({analytics: analyticsBox?.checked === true, ads: adsBox?.checked === true}));
   });
   prefillConsentConfig();
   // Sin doble banner: el aviso propio espera a saber si la CMP de Google
@@ -399,6 +412,8 @@ export function initConsentBanner() {
             try {
               cmpChoice = consentChoiceFromCmpValues(window.googlefc.getGoogleConsentModeValues?.());
             } catch { /* la medición no debe romper el consentimiento */ }
+            googleCmpAnalyticsGranted = cmpChoice?.consent_analytics === true;
+            prefillConsentConfig();
             if (cmpChoice && (tcData.eventStatus === 'useractioncomplete' || (typeof tcData.tcString === 'string' && tcData.tcString.length > 0))) {
               syncSessionUtms(cmpChoice.consent_analytics);
               // Misma recuperación que con el aviso propio: si la CMP concede

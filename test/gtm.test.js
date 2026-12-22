@@ -400,6 +400,77 @@ test('con la CMP de Google activa: cola emitida una vez, sin page_view propio y 
   }
 });
 
+test('CMP activa con tcString que deniega + clic en Aceptar medición: no finge aceptación ni deja la casilla marcada', async (t) => {
+  const home = await read('public/index.html');
+  const keys = ['window', 'document', 'location', 'localStorage', 'sessionStorage', 'setTimeout', 'clearTimeout'];
+  const old = Object.fromEntries(keys.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  t.after(() => {
+    for (const k of keys) if (old[k]) Object.defineProperty(globalThis, k, old[k]); else delete globalThis[k];
+  });
+  const dom = new JSDOM(home, {url: 'https://piezaclavepc.es/'});
+  // Simula una elección previa de la sesión anterior que prellena el DOM antes de CONSENT_API_READY.
+  dom.window.localStorage.setItem('piezaclave-consent-v1', JSON.stringify({analytics: true, ads: false}));
+  dom.window.dataLayer = [];
+  dom.window.gtag = (...args) => dom.window.dataLayer.push(args);
+  dom.window.googlefc = {
+    callbackQueue: [],
+    getGoogleConsentModeValues: () => ({
+      analyticsStoragePurposeConsentStatus: 2,
+      adStoragePurposeConsentStatus: 2,
+      adUserDataPurposeConsentStatus: 2,
+      adPersonalizationPurposeConsentStatus: 2,
+    }),
+  };
+  dom.window.__tcfapi = (cmd, _v, cb) => {
+    if (cmd === 'addEventListener') cb({gdprApplies: true, eventStatus: 'tcloaded', tcString: 'CQ123DENY'}, true);
+  };
+  const globals = {
+    window: dom.window, document: dom.window.document, location: dom.window.location,
+    localStorage: dom.window.localStorage, sessionStorage: dom.window.sessionStorage,
+    setTimeout: () => 1, clearTimeout: () => {},
+  };
+  for (const [k, v] of Object.entries(globals)) Object.defineProperty(globalThis, k, {configurable: true, value: v});
+  const mod = await import('../public/analytics.js?cmp-deny-click-' + Math.random());
+  mod.initConsentBanner();
+  const analyticsBox = dom.window.document.querySelector('[data-consent-analytics]');
+  assert.equal(analyticsBox.checked, true, 'antes de TCF el DOM reflejaba la elección previa');
+  for (const item of dom.window.googlefc.callbackQueue) item?.CONSENT_API_READY?.();
+  const banner = dom.window.document.getElementById('consent-banner');
+  assert.equal(banner.hidden, true, 'la CMP activa oculta el aviso espontáneo');
+  assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), null, 'borra la elección propia previa');
+  assert.equal(analyticsBox.checked, false, 'la casilla deja de mostrar un true obsoleto');
+  // Sin showRevocationMessage, «Privacidad y cookies» cae al aviso propio.
+  dom.window.document.querySelector('[data-consent-reopen]').click();
+  assert.equal(banner.hidden, false);
+  assert.equal(analyticsBox.checked, false);
+  // Clic en «Aceptar medición»: no aplica, no guarda, no emite consent_choice y no oculta el banner.
+  dom.window.document.querySelector('[data-consent-choice="granted"]').click();
+  assert.equal(banner.hidden, false, 'no finge una aceptación cerrando el aviso');
+  assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), null);
+  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'consent_choice'), false);
+  assert.equal(dom.window.dataLayer.some((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update'), false);
+  const status = dom.window.document.querySelector('[data-consent-status]');
+  assert.ok(status && !status.hidden && /no se ha aplicado ni guardado/i.test(status.textContent),
+    'muestra un estado real explicando que la elección no se aplicó');
+  // Guardar desde Configurar también mantiene el aviso abierto y restaura la casilla real.
+  analyticsBox.checked = true;
+  dom.window.document.querySelector('[data-consent-save]').click();
+  assert.equal(banner.hidden, false, 'guardar tampoco finge éxito');
+  assert.equal(analyticsBox.checked, false, 'restaura la casilla al estado real de la CMP');
+  // Cerrar aviso sí permite salir sin quedar atrapado.
+  dom.window.document.querySelector('[data-consent-dismiss]').click();
+  assert.equal(banner.hidden, true);
+  // Si showRevocationMessage sí existe, se invoca ligada a window.googlefc y no abre el aviso propio.
+  let invokedWith = null;
+  dom.window.googlefc.showRevocationMessage = function () { invokedWith = this; };
+  dom.window.googlefc.callbackQueue = [];
+  dom.window.document.querySelector('[data-consent-reopen]').click();
+  assert.equal(banner.hidden, true, 'con revocación disponible no abre el aviso propio');
+  for (const fn of dom.window.googlefc.callbackQueue) fn?.();
+  assert.equal(invokedWith, dom.window.googlefc, 'showRevocationMessage conserva this = window.googlefc');
+  dom.window.close();
+});
+
 test('con medición ya concedida al cargar no se reemiten page_view ni view_item', async (t) => {
   const part = realProducts.find((p) => p.image?.medium) ?? realProducts[0];
   const dom = new JSDOM(partPage(part, '3.49'), {url: 'https://piezaclavepc.es/procesadores/' + part.id + '/'});
