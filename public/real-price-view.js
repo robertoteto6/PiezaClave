@@ -240,5 +240,5 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
       }
     }
   }
-  return {showBuildPrices, refreshPrices, schedulePriceRefresh, priceStateNode, priceAction, amazonAction, applySlotPrice};
+  return {offerLink, showBuildPrices, refreshPrices, schedulePriceRefresh, priceStateNode, priceAction, amazonAction, applySlotPrice};
 }

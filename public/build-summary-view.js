@@ -206,7 +206,7 @@ export function createBuildSummary({
         slotPrice.hidden = true;
         foot.append(arrow);
         change.append(head, node('strong', '', 'real-slot-model'), slotPrice, foot);
-        change.addEventListener('click', () => openQuickSearch(type));
+        change.addEventListener('click', event => openQuickSearch(type, event));
         item.append(change, review);
         buildSlots.append(item);
       }

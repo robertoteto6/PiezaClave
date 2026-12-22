@@ -119,6 +119,10 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/shopping-list-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /gaming-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

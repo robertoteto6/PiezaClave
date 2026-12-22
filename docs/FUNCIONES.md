@@ -2,6 +2,10 @@
 
 Manual de uso de las herramientas de [PiezaClave](https://piezaclavepc.es/#real-builder). El resumen está en el [README](../README.md#qué-puedes-hacer). Las cifras de los datos de FPS de este documento las vigila `test/docs-figures.test.js`: si cambian los datos, actualiza el texto.
 
+## Lista de compra
+
+Pulsa **Lista de compra** junto al total del montaje. Cada pieza muestra su oferta vigente con menor total, con envío a la península, y el botón a esa tienda. **Comparar precios** aparece si hay más de una. El total suma solo las piezas con total conocido e indica cuántas quedan fuera. La suma cuenta el envío de cada pieza por separado, así que puede cambiar si compras varias en la misma tienda. La compra se hace en cada tienda.
+
 ## Mi presupuesto
 
 Introduce el límite y los importes en euros sin separadores de miles. El valor cero indica que reutilizas la pieza. Un campo vacío queda pendiente. Los importes se conservan por ID de modelo y el límite es común a los montajes de ese navegador. No se incluyen en enlaces ni archivos de montaje. El cálculo excluye los portes y se mantiene separado de las ofertas verificadas. La diferencia entre dos montajes requiere las ocho piezas y sus importes en ambos.

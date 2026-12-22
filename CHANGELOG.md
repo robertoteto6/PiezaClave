@@ -3,6 +3,10 @@
 ## Sin publicar
 
 - Elegir piezas: al pulsar una categoría se ven primero las piezas compatibles con oferta vigente y se puede ordenar por «Más baratas» (total con envío). Tras elegir, el buscador propone la siguiente pieza que falta; con el montaje completo vuelve a la tarjeta de la pieza elegida.
+- Lista de compra: reúne la mejor oferta vigente de cada pieza con el enlace a su tienda, el total y lo que no está incluido (sin oferta, envío por confirmar o sin elegir). Se abre desde el recuadro del total y al completar el montaje. Avisa si hay conflictos de compatibilidad.
+- Móvil: al tocar una categoría ya no se abre el teclado sobre las piezas y «Mejora mi PC» no corta su título.
+- Buscador: Escape cierra los resultados también cuando el foco está dentro de la lista.
+- Rendimiento: «Probar cambio» y la lista de compra se cargan al usarlos.
 - Precios: una oferta de MediaMarkt con el EAN y el MPN exactos de una ficha ya no se descarta porque la tienda use una categoría propia («Componentes y accesorios gaming»); se comprueba el título, como cuando falta el MPN. El log del build indica qué fichas del catálogo llegan en ese feed y no se publican, y por qué. Los artículos de vendedores terceros se descartan también cuando el feed no declara el vendedor.
 
 ## v3.49 - 22 de diciembre de 2026

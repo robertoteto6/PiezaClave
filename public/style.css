@@ -3214,6 +3214,44 @@ body.has-dc-modal{
   flex:none;
 }
 
+/* Lista de compra */
+.shopping-list:not(.dc-modal-open){display:none}
+.home-masthead+main .real-money-highlight .real-shopping-open{
+  border-color:rgba(120,232,255,.45);
+  background:linear-gradient(135deg,var(--brand-cyan),var(--brand-blue));
+  color:var(--ink);
+  font:inherit;
+  font-size:.82rem;
+  text-align:start;
+  cursor:pointer;
+}
+.home-masthead+main .real-money-highlight .real-shopping-open:is(:hover,:focus-visible){
+  border-color:#a5f0ff;
+  background:linear-gradient(135deg,#5ce8ff,#26bfff);
+  color:var(--ink);
+}
+.home-masthead+main .real-shopping-open :is(.real-builder-tool-icon,strong){background:none;border-color:transparent;color:inherit}
+.real-shopping-open{grid-column:1/-1}
+.real-shopping-open[hidden]{display:none!important}
+.shopping-list p{margin:0}
+.shopping-summary{display:grid;gap:4px;padding:14px 16px;border:1px solid #6b4b3e;border-radius:12px;background:linear-gradient(115deg,#382621,#221a1c 66%)}
+.shopping-summary[data-state="complete"]{border-color:#3a7a62;background:linear-gradient(115deg,#14322a,#10201d 66%)}
+.shopping-total{font-size:1.5rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.shopping-pending{color:var(--warn);font-size:.86rem}
+.shopping-conflict{display:grid;gap:8px;justify-items:start;margin-top:10px;padding:12px 14px;border:1px solid #883c42;border-radius:12px;background:#33181a;color:#ffd4d7}
+.shopping-items{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+.shopping-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;border:1px solid #263340;border-radius:12px;background:#0d141c}
+.shopping-item:is([data-state="missing"],[data-state="empty"]){border-style:dashed}
+.shopping-info{display:grid;gap:3px;flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.shopping-category{display:flex;align-items:center;gap:7px;color:var(--sub);font-size:.8rem;font-weight:700}
+.shopping-price{color:#ffad72;font-size:.9rem;font-variant-numeric:tabular-nums}
+.shopping-price b{font-size:1.05rem}
+.shopping-info small{margin:0;font-size:.76rem}
+.shopping-actions{display:flex;flex-wrap:wrap;gap:8px}
+.shopping-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;font-size:.84rem;text-align:center}
+.shopping-note{font-size:.8rem}
+@media (max-width:560px){.shopping-actions,.shopping-actions .button{flex:1 1 auto}}
+
 /* Filtrado limpio por pestaña dentro del modal de .cart.real-build */
 .cart.real-build.dc-modal-open[data-dc-tab="compat"] :is(#real-clearances,#real-saved,#real-build-difference,#real-output,.real-review-heading){
   display:none;
@@ -3257,6 +3295,7 @@ body.has-dc-modal{
     padding:0 14px 16px;
     border-radius:14px;
   }
+  .dc-backdrop>#upgrade:not([hidden]){padding-top:16px}
   .dc-modal-bar{margin:0 -14px 12px;padding:12px 14px}
   .dc-backdrop>#gaming.dc-modal-open{padding-inline:14px}
 }

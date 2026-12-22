@@ -23,11 +23,13 @@ export function createQuickSearch({
   focusCatalogSearch,
   search,
   category,
-  markFilterTouched
+  markFilterTouched,
+  openShopping
 }) {
   let slotFilter = null;
   let cheapest = false;
   let showingNext = false;
+  const sortedBy = '.real-quick-sort [aria-pressed="true"]';
   const quickBox = $('#real-quick-search'),
     quickInput = $('#real-quick-search-input'),
     quickResults = $('#real-quick-search-results'),
@@ -68,10 +70,14 @@ export function createQuickSearch({
     if (focus) quickInput.focus({preventScroll: scroll});
     if (open) renderQuickSearch({forceOpen: true});
   }
-  function openQuickSearchForSlot(type) {
+  // Al tocar en pantalla, el foco va a la lista: en el buscador abriría el
+  // teclado y taparía las piezas.
+  function openQuickSearchForSlot(type, event) {
     if (slotFilter !== type) quickInput.value = '';
     quickStatus.textContent = '';
-    setQuickFilter(type, {focus: true, scroll: true, open: true});
+    const touch = event?.pointerType === 'touch';
+    setQuickFilter(type, {focus: !touch, scroll: true, open: true});
+    if (touch) (quickResults.querySelector(sortedBy) ?? document.activeElement).focus({preventScroll: true});
   }
   function clearQuickFilter() {
     setQuickFilter(null, {focus: true});
@@ -114,15 +120,16 @@ export function createQuickSearch({
         cheapest = mode;
         renderQuickSearch({forceOpen: true});
         quickResults.scrollTop = 0;
-        quickResults.querySelector('.real-quick-sort [aria-pressed="true"]').focus();
+        quickResults.querySelector(sortedBy).focus();
       });
       button.setAttribute('aria-pressed', String(cheapest === mode));
       group.append(button);
     }
     return group;
   }
-  // Con huecos libres se ofrece el siguiente; si no, se vuelve a la tarjeta elegida.
-  function finishPick(part, slot) {
+  // Con huecos libres se ofrece el siguiente; al completar el montaje, la lista de
+  // compra; al cambiar una pieza de un montaje completo se vuelve a su tarjeta.
+  function finishPick(part, slot, completed) {
     const slots = Object.keys(categories),
       empty = slots.filter(type => getChosen()[type] === emptySlot),
       next = empty.find(type => slots.indexOf(type) > slots.indexOf(slotPartType(slot))) ?? empty[0];
@@ -133,17 +140,22 @@ export function createQuickSearch({
     quickInput.value = '';
     setQuickFilter(null);
     quickStatus.textContent = 'Elegido: ' + slotLabels[slot] + ' · ' + partName(part) + '.';
-    if (!next) {
+    if (!next && !(completed && online)) {
       showBuild();
       return;
     }
     const panel = node('div', '', 'real-quick-next'),
       actions = node('div', '', 'real-quick-actions'),
-      go = mkBtn('Siguiente: ' + quickLabel(next), 'button', '', () => openQuickSearchForSlot(next));
+      go = next
+        ? mkBtn('Siguiente: ' + quickLabel(next), 'button', '', event => openQuickSearchForSlot(next, event))
+        : mkBtn('Ver lista de compra', 'button', '', () => {
+            showBuild();
+            openShopping();
+          });
     actions.append(go, mkBtn('Ver mi montaje', 'button muted', '', showBuild));
     panel.append(
       node('strong', slotLabels[slot] + ': ' + partName(part), 'real-quick-name'),
-      node('p', 'Piezas por elegir: ' + empty.length + '.', 'subtle compact'),
+      node('p', next ? 'Piezas por elegir: ' + empty.length + '.' : 'Montaje completo.', 'subtle compact'),
       actions
     );
     quickResults.replaceChildren(panel);
@@ -215,8 +227,9 @@ export function createQuickSearch({
             'button' + (active ? ' muted' : ''),
             'Elegir ' + partName(part) + ' en ' + slotLabels[slot],
             () => {
+              const completed = getChosen()[slot] === emptySlot;
               if (!setSelection({...getChosen(), [slot]: part.id}, slot)) return;
-              finishPick(part, slot);
+              finishPick(part, slot, completed);
             }
           );
           pick.disabled = active;
@@ -327,8 +340,9 @@ export function createQuickSearch({
   quickResults.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !quickResults.hidden) {
       event.preventDefault();
-      closeQuickSearch();
+      // Foco antes de cerrar: con filtro activo, enfocar el buscador cerrado lo reabre.
       quickInput.focus();
+      closeQuickSearch();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const btns = [...quickResults.querySelectorAll('button:not(:disabled),a[href]')];
       const idx = btns.indexOf(document.activeElement);
@@ -345,9 +359,11 @@ export function createQuickSearch({
   });
   function refreshIfOpen() {
     if (quickResults.hidden || showingNext) return;
-    const hadFocus = quickResults.contains(document.activeElement);
+    const focused = document.activeElement,
+      inside = quickResults.contains(focused),
+      same = [sortedBy, '.real-quick-all'].find(selector => focused?.matches(selector));
     renderQuickSearch();
-    if (hadFocus) quickInput.focus({preventScroll: true});
+    if (inside) ((same && quickResults.querySelector(same)) ?? quickInput).focus({preventScroll: true});
   }
   return {refreshIfOpen, closeQuickSearch, openForSlot: openQuickSearchForSlot, getSlotFilter: () => slotFilter};
 }

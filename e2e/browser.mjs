@@ -1787,7 +1787,7 @@ test('los ejemplos forman su propio bloque y no se confunden con guardar o expor
   const builder=page.locator('#real-builder');
   const tools=builder.getByRole('group',{name:'Acciones de mi montaje'});
   await expect(tools.getByRole('link')).toHaveCount(2);
-  await expect(tools.getByRole('button')).toHaveCount(0);
+  await expect(tools.getByRole('button')).toHaveText(['Lista de compra']);
   // Diseño C: los ejemplos ya no comparten la portada con guardar/exportar; se abren en su propia ventana.
   await expect(page.locator('.real-builder-presets')).toBeHidden();
   await openPresets(page);
@@ -7134,4 +7134,41 @@ test('pulsar una pieza del grid abre el buscador de cabecera con chip eliminable
   await input.press('Backspace');
   await expect(chip).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el foco',async ({page})=>{
+  await page.goto(url);
+  const open=page.getByRole('button',{name:'Lista de compra',exact:true});
+  await open.click();
+  const list=page.locator('#shopping-list');
+  await expect(page.locator('#dc-modal-title')).toHaveText('Lista de compra');
+  await expect(list.locator('.shopping-item')).toHaveCount(8);
+  await expect(list.locator('.shopping-total')).toBeVisible();
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(open).toBeFocused();
+  await page.locator('#start-empty').click();
+  await page.locator('#start-confirm button[value="empty"]').click();
+  await open.click();
+  await expect(list.locator('.shopping-summary .shopping-pending')).toHaveText('No incluye: 8 piezas por elegir.');
+  await list.getByRole('button',{name:'Elegir Placa base',exact:true}).click();
+  await expect(list).toBeHidden();
+  await expect(page.locator('#real-quick-filter-label')).toHaveText('Placa base');
+  await expect(page.locator('#real-quick-search-results .real-quick-item').first()).toBeVisible();
+});
+
+test('al tocar una pieza en pantalla táctil el buscador no toma el foco ni abre el teclado',async ({page,hasTouch})=>{
+  test.skip(!hasTouch,'Solo en pantallas táctiles.');
+  await page.goto(url);
+  await page.locator('#real-slot-gpu').tap();
+  const results=page.locator('#real-quick-search-results');
+  await expect(results.locator('.real-quick-item').first()).toBeVisible();
+  await expect(page.locator('#real-quick-search-input')).not.toBeFocused();
+  await expect(results.getByRole('button',{name:'Con precio primero'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(results).toBeHidden();
+  await page.locator('#real-quick-search-input').tap();
+  await expect(results).toBeVisible();
+  await expect(page.locator('#real-quick-search-input')).toBeFocused();
 });
