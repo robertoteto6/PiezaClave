@@ -18,12 +18,22 @@ El motivo es la cuota de TradeDoubler: [cada versión de un feed se puede descar
 
 - El refresco usa 2 de las 3 descargas. Queda una para un build manual urgente si el feed no ha cambiado.
 - Tras fusionar, no des el cambio por publicado hasta comprobar en Pages un despliegue correcto posterior con ese SHA o uno que lo incluya.
-- Ante un 429, no relances builds: espera al siguiente refresco.
+- Ante un 429, no relances builds: el sync conserva las ofertas vigentes de la tienda afectada y despliega el resto (ver [Precios](#precios)); la tienda se recupera sola en el siguiente refresco si hay cuota o versión nueva del feed.
 - No reactives el despliegue automático sin resolver antes la cuota.
 
 ## Precios
 
-La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. Sin variables de TradeDoubler, el build conserva el `price-data.js` versionado. Con ellas, si el sync no publica tras 3 intentos, el build falla con `[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior: un build fallido en Pages es una alerta de precios, no un fallo de código. Verifica los logs y que la fecha del dato en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
+La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. Sin variables de TradeDoubler, el build conserva el `price-data.js` versionado. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
+
+### Feed caído o 429: conservar con fecha, desplegar el resto
+
+Decisión de Roberto, 22-12-2026, tras el 429 de Beep que paró el refresco de la 1:00 y dejó producción en la PR #410: **una tienda no bloquea la web**.
+
+- Si un feed falla (429 de cuota u otro error), **no se reintenta**: cada reintento vuelve a descargar los feeds y gasta la cuota de las demás descargas del día. Tampoco se descubre el feed de MediaMarkt tras un 429.
+- Se conservan las ofertas anteriores de esa tienda **mientras no caduquen** (vigencia máxima 36 h), con su `observedAt`/`expiresAt` intactos: la fecha «Consultado» visible no se rejuvenece y al caducar la oferta deja de mostrarse. El lote anterior vigente se lee del `price-data.js` publicado en producción (el versionado puede estar caducado, porque el refresco no se commitea); `PRICE_DATA_PREVIOUS_URL=0` lo desactiva.
+- El resto de tiendas y el catálogo se despliegan con normalidad. La tienda degradada queda en el log (`[AVISO sync-precios]`, `tiendasDegradadas`/`ofertasConservadas` en el resumen del sync).
+- El build solo falla si **no queda ninguna oferta vigente de ninguna tienda** (caducado total; código 3 si fue cuota 429, sin reintento) o si una tienda descargada bien trae deriva anómala (código 2, tampoco se reintenta). Solo se reintenta un error de lanzamiento/red (código 1). Si el build falla, Cloudflare mantiene el despliegue anterior: es una alerta de precios, no un fallo de código.
+- Verifica en los logs qué tiendas quedaron degradadas y que fecha en origen, caducidad y stock sean los esperados; no confundas un build correcto con precios recién verificados en todas las tiendas.
 
 El antiguo programador de macOS (LaunchAgent `es.piezaclavepc.prices`) ya no forma parte del repo y se retiró del Mac de trabajo el 21-12-2026; Cloudflare es la única vía de refresco. Si apareciera en otro Mac, compruébalo con `launchctl print "gui/$(id -u)/es.piezaclavepc.prices"`, desactívalo como tu usuario (sin `sudo`) con `launchctl bootout "gui/$(id -u)/es.piezaclavepc.prices"` y retira `~/Library/LaunchAgents/es.piezaclavepc.prices.plist`. No elimines por esto la credencial `piezaclave-tradedoubler` del Llavero.
 
