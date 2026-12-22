@@ -1,5 +1,9 @@
 # Cambios de PiezaClave
 
+## Sin publicar
+
+- Precios: una oferta de MediaMarkt con el EAN y el MPN exactos de una ficha ya no se descarta porque la tienda use una categoría propia («Componentes y accesorios gaming»); se comprueba el título, como cuando falta el MPN. El log del build indica qué fichas del catálogo llegan en ese feed y no se publican, y por qué. Los artículos de vendedores terceros se descartan también cuando el feed no declara el vendedor.
+
 ## v3.49 - 22 de diciembre de 2026
 
 - Medición: quien vuelve con la medición ya aceptada la tiene concedida antes de cargar GTM, así que su `page_view` sale con consentimiento y `view_item` deja de perderse. En la primera visita, `view_item`, `tab_session_start` y `consent_banner_shown` esperan a que se acepte y salen una sola vez.

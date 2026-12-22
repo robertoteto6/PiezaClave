@@ -66,7 +66,7 @@ test('brand+mpn photo gate stays closed outside its exact scope',async()=>{
   assert.equal(ambiguous.photoReview.length,0);
   // MediaMarkt sin GTIN: la relajación no le aplica.
   const feedId=777001;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
   const mm={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
     identifiers:{mpn:'3832440'},fields:[f('stock','4')],
@@ -599,7 +599,7 @@ test('automated feed sync downloads, validates drift and never leaks token in er
 
 test('mediamarkt feed shape: ean identifier, mmsrg image, shipping pending, marketplace rejected',()=>{
   const feedId=777001;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
   const page={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
     identifiers:{mpn:'3832440',ean:4034303025886},fields:[f('stock','4')],
@@ -690,7 +690,7 @@ test('mediamarkt discovery and optional failure do not block required stores',as
 
 test('mediamarkt sin marca ni MPN casa por GTIN exacto verificado en el título',()=>{
   const feedId=777001;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const mk=(over={})=>({productHeader:{totalHits:1},products:[{name:'Disco SSD Intenso Top M.2 SATA 256 GB',
     identifiers:{ean:4034303025886},fields:[f('stock','4')],
     productImage:{url:'https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_12345678/fee_786_587_png'},
@@ -716,9 +716,38 @@ test('mediamarkt sin marca ni MPN casa por GTIN exacto verificado en el título'
   assert.equal(run(none,'mediamarkt',{feedId}).rejected['missing-brand-or-mpn'],1);
 });
 
+test('mediamarkt con EAN y MPN del fabricante en una categoría propia se acepta por título',()=>{
+  const feedId=24915;
+  const samsung=realProducts.find(p=>p.id==='samsung-990-pro-1tb');
+  const dest='https://www.mediamarkt.es/es/product/_disco-duro-samsung-990-pro-1547342.html';
+  const mk=(over={})=>({productHeader:{totalHits:1},products:[{brand:'SAMSUNG',
+    name:'Disco duro SSD Interno 1 TB - Samsung 990 PRO MZ-V9P1T0BW, Interno, PCI Express 4.0',
+    identifiers:{ean:samsung.ean,mpn:samsung.reference},fields:[],
+    categories:[{name:'Gaming > Accesorios gaming > Componentes y accesorios gaming'}],
+    offers:[{feedId,productUrl:'https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-1547342)ttid(3)url('+encodeURIComponent(dest)+')',
+      modified,sourceProductId:'1547342',availability:'in stock',condition:'new',
+      priceHistory:[{date:modified,price:{value:'332.00',currency:'EUR'}}]}],...over}]});
+  const ok=run(mk(),'mediamarkt',{feedId});
+  assert.deepEqual([ok.observations[0]?.productId,ok.observations[0]?.match],[samsung.id,'gtin+mpn']);
+  assert.deepEqual(ok.catalogueRejected,[]);
+  // El título sigue mandando: otro modelo o un accesorio quedan fuera, y el
+  // diagnóstico dice qué ficha se pierde.
+  const other=run(mk({name:'Soporte para Samsung 990 PRO'}),'mediamarkt',{feedId});
+  assert.equal(other.observations.length,0);
+  assert.deepEqual(run(mk({name:'Disco duro Seagate Barracuda 4 TB'}),'mediamarkt',{feedId}).catalogueRejected,
+    [{productId:samsung.id,reason:'gtin-title-mismatch'}]);
+  // Artículo de un tercero (8 cifras o más) sin vendedor declarado: fuera.
+  const third=mk();
+  third.products[0].offers[0].productUrl=third.products[0].offers[0].productUrl.replace('1547342.html','100234464.html');
+  assert.deepEqual(run(third,'mediamarkt',{feedId}).rejected,{'marketplace-article':1});
+  // Categoría reconocida de otro tipo: fuera.
+  assert.equal(run(mk({categories:[{name:'Tarjetas gráficas'}]}),'mediamarkt',{feedId})
+    .rejected['not-selectable-or-category-mismatch'],1);
+});
+
 test('mediamarkt estructura real: identifiers.ean/groupingId, sin gtin, reacondicionados fuera',()=>{
   const feedId=24915;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const mk=(over={},offerOver={})=>({productHeader:{totalHits:1},products:[{name:'Disco SSD Intenso Top M.2 SATA 256 GB',
     groupingId:'4034303025886+987654',identifiers:{ean:'4034303025886'},
     fields:[f('brand','INTENSO'),f('stock','4'),f('price','47.99')],
