@@ -293,8 +293,9 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
       .map((entry) => '/' + entry.name),
     ...generated
   ])].sort();
-  assert.deepEqual(revalidated, ['/price-data.js'], 'price-data.js se revalida para reflejar ofertas vigentes');
-  assert.deepEqual(immutable, assets.filter((name) => name !== '/price-data.js'), 'cada recurso estático inmutable tiene su regla y no sobra ninguna');
+  const isCode = (name) => /\.(?:js|css)$/.test(name);
+  assert.deepEqual(revalidated, assets.filter(isCode), 'JS y CSS se revalidan: cambian entre publicaciones con la misma ?v=');
+  assert.deepEqual(immutable, assets.filter((name) => !isCode(name)), 'cada imagen o fuente inmutable tiene su regla y no sobra ninguna');
   assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');
   assert.ok(!immutable.includes('/index.html') && !immutable.includes('/404.html'), 'el HTML no es inmutable');
 });
@@ -318,7 +319,7 @@ test('el servidor local cachea, comprime y responde 304 con ETag', async (t) => 
   assert.equal(gz.status, 200);
   assert.equal(gz.headers['content-encoding'], 'gzip');
   assert.equal(gz.headers['vary'], 'Accept-Encoding');
-  assert.equal(gz.headers['cache-control'], 'public, max-age=31536000, immutable');
+  assert.equal(gz.headers['cache-control'], 'public, max-age=0, must-revalidate');
   assert.ok(gz.headers.etag);
   assert.match(gunzipSync(gz.body).toString('utf8'), /^import /);
   const br = await httpRequest(base + '/style.css?v=3.26', {'Accept-Encoding': 'br'});
