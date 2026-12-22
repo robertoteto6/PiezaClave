@@ -1094,10 +1094,10 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
   min-height:46px; padding:10px 18px; font-size:.9rem; border-radius:10px; overflow-wrap:anywhere;
   border:1px solid #394652; background:#18232e; color:#f5f8fb; font-weight:750;
 }
-#start-empty,#start-confirm [value=empty] {
+#start-confirm [value=empty] {
   background:var(--blue); color:var(--ink); border-color:var(--blue); box-shadow:0 4px 24px #48a3ed19;
 }
-#start-empty:hover,#start-confirm [value=empty]:hover { background:#99d4ff; }
+#start-confirm [value=empty]:hover { background:#99d4ff; }
 .real-builder-parts-head { padding:0; margin:0; background:none; border:none; }
 .real-builder-parts-head h2,.real-builder-presets h2,#real-title {
   color:#f4f8fc; font-size:clamp(1.3rem,2vw,1.65rem); letter-spacing:-.04em; font-weight:790;
@@ -1902,13 +1902,11 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .card-res-tile small{color:#9eb8ca;font-variant-numeric:tabular-nums}
 
 /* Portada: intro del configurador y sección editorial de enlazado interno */
-.builder-intro{margin:14px 0 0;color:#c7d3de;font-size:.98rem;line-height:1.55}
 .home-seo{max-width:820px;padding-block:8px 18px}
 .home-seo h2{font-size:clamp(1.3rem,2vw,1.65rem);letter-spacing:-.04em;font-weight:790;margin:0 0 10px}
 .home-seo p{color:#d7e1e9;line-height:1.6;margin:0 0 12px}
 .home-seo p a{color:var(--blue)}
 @container real-workspace (max-width:43rem){
-  .builder-cover>.builder-intro{max-width:none;font-size:.9rem}
 }
 
 /* Logos reales PiezaClave (arte original de Gabi): monograma PC + wordmark */
@@ -2252,20 +2250,13 @@ body:has(.home-masthead){
   background-clip:text;
   -webkit-text-fill-color:transparent;
 }
-.home-masthead+main .builder-intro{
-  margin:10px 0 0;
-  color:#b9c9d8;
-  font-size:.95rem;
-  line-height:1.52;
-  max-width:54ch;
-}
 .home-masthead+main .real-builder-current{
   display:inline-flex;
   align-items:center;
   gap:8px;
   width:fit-content;
-  max-width:57%;
-  margin:13px 0 0;
+  max-width:100%;
+  margin:0 0 8px;
   padding:5px 12px 5px 10px;
   border-radius:999px;
   border:1px solid rgba(0,176,255,.26);
@@ -2307,14 +2298,14 @@ body:has(.home-masthead){
   border-color:rgba(0,184,255,.52);
   color:#ffffff;
 }
-.home-masthead+main #start-empty,.home-masthead+main #start-confirm [value=empty]{
+.home-masthead+main #start-confirm [value=empty]{
   background:linear-gradient(135deg,var(--brand-cyan),var(--brand-blue));
   border-color:rgba(130,235,255,.45);
   color:var(--ink);
   font-weight:800;
   box-shadow:0 6px 20px rgba(0,176,255,.22),inset 0 1px 0 rgba(255,255,255,.35);
 }
-.home-masthead+main #start-empty:hover,.home-masthead+main #start-confirm [value=empty]:hover{
+.home-masthead+main #start-confirm [value=empty]:hover{
   background:linear-gradient(135deg,#5ce8ff,#26bfff);
   color:var(--ink);
   box-shadow:0 8px 24px rgba(0,192,255,.32),inset 0 1px 0 rgba(255,255,255,.45);
@@ -2545,16 +2536,37 @@ body:has(.home-masthead){
 }
 
 /* Segunda unidad, barra de resumen y utilidades en par compacto */
-.home-masthead+main .real-secondary-storage{margin:0 0 12px}
+.home-masthead+main .real-secondary-storage{margin:0;min-width:0}
+/* La 2.ª unidad prolonga la tarjeta del disco: misma casilla, mismo borde. */
+.home-masthead+main .real-build-slots>li:has(.real-secondary-storage) .real-slot{min-height:0}
+.home-masthead+main .real-build-slots>li:has(.real-secondary-storage):not(:has(>.real-slot-review:not([hidden]))) .real-slot{border-end-start-radius:0;border-end-end-radius:0;border-block-end:0}
 .home-masthead+main .real-ssd2-add{
   min-height:44px;
-  border-radius:11px;
-  border:1px dashed #2b3d4f;
-  background:#0c131b;
-  color:#9fb5c9;
-  font-size:.84rem;
-  font-weight:680;
+  padding:6px 10px;
+  border:1px solid #26384a;
+  border-block-start:1px dashed #35506a;
+  border-radius:0 0 14px 14px;
+  background:#0d1620;
+  color:#8fc4ea;
+  font-size:.8rem;
+  font-weight:700;
 }
+.home-masthead+main .real-ssd2-active{
+  display:grid;
+  gap:0;
+  padding:10px 16px 2px;
+  border:1px solid #26384a;
+  border-block-start:1px dashed #35506a;
+  border-radius:0 0 14px 14px;
+  background:#0d1620;
+}
+.home-masthead+main .real-ssd2-active[hidden]{display:none}
+.home-masthead+main .real-ssd2-active :is(.real-ssd2-name,.real-slot-price){max-width:100%;overflow-wrap:anywhere}
+.real-ssd2-name{color:#f4f8fc;font-size:.92rem;font-weight:750;line-height:1.28;letter-spacing:-.02em}
+.home-masthead+main .real-ssd2-active .real-slot-top{min-height:0;padding-right:0}
+.home-masthead+main .real-ssd2-actions{gap:2px 14px}
+.home-masthead+main .real-ssd2-actions .button{min-height:44px;padding:4px 0;border:0;background:none;box-shadow:none;color:#8fc4ea;font-size:.8rem;font-weight:700}
+.home-masthead+main .real-ssd2-actions .button:hover{color:#fff;text-decoration:underline}
 .home-masthead+main .real-ssd2-add:hover{
   border-color:rgba(0,184,255,.55);
   background:#121e2b;
@@ -2679,7 +2691,6 @@ body:has(.home-masthead){
   .home-masthead+main .real-slot{min-height:132px;padding:13px}
   .home-masthead+main .builder-cover{padding:22px}
   .home-masthead+main .builder-cover>*{max-width:62%}
-  .home-masthead+main .real-builder-current{max-width:62%}
   .home-masthead+main .builder-cover .build-start{max-width:100%}
   .home-masthead+main .real-builder-health{padding:5px 10px}
 }
@@ -2698,20 +2709,17 @@ body:has(.home-masthead){
     mix-blend-mode:screen; opacity:.5;
     mask-image:radial-gradient(ellipse 80% 62% at 94% 6%,black 0%,transparent 72%);
   }
-  .home-masthead+main .builder-cover>*,.home-masthead+main .real-builder-current{max-width:100%}
+  .home-masthead+main .builder-cover>*{max-width:100%}
   .home-masthead+main .builder-kicker{font-size:.66rem;letter-spacing:.12em;gap:8px;margin-bottom:8px}
   .home-masthead+main .builder-kicker::before{width:16px}
   .home-masthead+main #real-builder-title{font-size:clamp(1.75rem,8.5cqw,2.45rem)}
-  .home-masthead+main .builder-intro{font-size:.88rem;line-height:1.48;margin-top:8px}
-  .home-masthead+main .real-builder-current{font-size:.79rem;margin-top:11px;min-height:0;padding:5px 11px 5px 9px}
+  .home-masthead+main .real-builder-current{font-size:.79rem;margin-top:0;min-height:0;padding:5px 11px 5px 9px}
   .home-masthead+main .builder-cover .build-start{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
     margin-top:14px;
   }
-  .home-masthead+main .builder-cover .build-start #start-empty,
-  .home-masthead+main .builder-cover .build-start #undo-empty{grid-column:1/-1}
   .home-masthead+main .builder-cover .build-start .button{
     font-size:.82rem;
     padding:9px 10px;
@@ -2756,7 +2764,7 @@ body:has(.home-masthead){
 /* Hoja de impresión limpia para guardar el montaje en PDF */
 @media print{
   :root,body{background:#fff!important;color:#111!important;color-scheme:light}
-  .skip,.top-nav,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
+  .skip,.top-nav,.start-ways,.start-ways-title,.cover-more,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
   .shell{max-width:none;padding:0}
   .masthead{border-bottom:2px solid #111;padding-block:4px;min-height:0}
   .brand-name,.brand-name span,#real-builder-title,h2,h3,h4,strong{color:#111!important}
@@ -2783,22 +2791,149 @@ body:has(.home-masthead){
 .consent-option input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
 .consent-option span{color:#d7e1e9}
 
-/* Diseño C: herramientas en portada, recuadro destacado de dinero, cuadros complementarios y catálogo retráctil */
-.home-masthead+main .builder-cover-tools{
+/* Portada: tres formas de empezar */
+.home-masthead+main .builder-cover>:is(.start-ways,.cover-more){max-width:100%}
+.start-ways-title{margin:6px 0 0;font-size:1.12rem;font-weight:600;line-height:1.3;color:#b9c9d8}
+.start-ways{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin:24px 0 0;
+  padding:0;
+  list-style:none;
+}
+.start-way{
+  --tone:var(--brand-cyan);
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto 1fr auto;
+  gap:2px 14px;
+  min-width:0;
+  padding:18px;
+  border:1px solid color-mix(in srgb,var(--tone) 24%,#223140);
+  border-radius:18px;
+  background:radial-gradient(ellipse 70% 90% at 0% 0%,color-mix(in srgb,var(--tone) 15%,transparent),transparent 72%),#0c141d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 26px rgba(0,0,0,.28);
+  overflow-wrap:anywhere;
+  transition:border-color .16s;
+}
+.start-way:has(.start-budgets){--tone:var(--brand-orange)}
+#start-way-own{--tone:#c3d5e6}
+.start-way:is(:hover,:focus-within){border-color:color-mix(in srgb,var(--tone) 58%,#223140)}
+.start-icon{
+  grid-row:1/3;
+  width:46px;
+  height:46px;
+  padding:10px;
+  border:1px solid color-mix(in srgb,var(--tone) 38%,transparent);
+  border-radius:13px;
+  background:color-mix(in srgb,var(--tone) 14%,#0c141d);
+  color:var(--tone);
+}
+.start-way h3{margin:0;align-self:end;font-size:1.06rem;line-height:1.25;letter-spacing:-.015em;color:#f5f9fd}
+.start-way p{margin:0;font-size:.86rem;line-height:1.4;color:#a9bccd}
+.start-way>:is(.button,.start-budgets){grid-column:1/-1;margin:16px 0 0}
+.start-way .button{
   display:flex;
-  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-height:48px;
+  padding:10px 16px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 82%,#fff),var(--tone));
+  color:var(--ink);
+  font-size:.94rem;
+  font-weight:800;
+  text-align:start;
+  transition:filter .16s;
+}
+.start-way .button[hidden]{display:none}
+.start-way .button:hover{filter:brightness(1.1)}
+.start-way .button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .16s}
+.start-way .button:hover svg{transform:translateX(3px)}
+#start-way-own:not(:has(.button:not([hidden]))){display:none}
+.start-budgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3.3rem,100%),1fr));gap:6px;padding:0;list-style:none}
+.start-budgets a{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:6px 2px;
+  border:1px solid color-mix(in srgb,var(--tone) 42%,#0c141d);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--tone) 13%,#0c141d);
+  color:#ffd9bd;
+  font-size:.88rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .16s,color .16s;
+}
+.start-budgets a:is(:hover,:focus-visible){background:var(--tone);color:var(--ink)}
+/* Lo secundario queda en una sola fila discreta, sin cajas. */
+.cover-more{display:flex;flex-wrap:wrap;gap:4px 6px;margin:14px 0 -8px -10px}
+.home-masthead+main .builder-cover .cover-more>div{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0}
+.home-masthead+main .builder-cover .cover-more :is(.button,.cover-tool-pill){
+  display:inline-flex;
   align-items:center;
   gap:8px;
-  margin-top:16px;
-  padding-top:14px;
-  border-top:1px solid rgba(56,82,107,.55);
+  min-height:44px;
+  padding:8px 12px;
+  border:0;
+  border-radius:11px;
+  background:none;
+  box-shadow:none;
+  color:#c3d3e1;
+  font-size:.86rem;
+  font-weight:680;
 }
-.builder-cover-tools-label{
-  color:#97aec4;
-  font-size:.76rem;
-  font-weight:700;
-  margin-right:2px;
+.home-masthead+main .builder-cover .cover-more :is(.button,.cover-tool-pill):hover{background:rgba(120,186,245,.12);color:#fff}
+.home-masthead+main .builder-cover .cover-more svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;color:#7f9bb3}
+.compact>.start-ways-title,.compact :is(h3,.start-way p,.start-icon){display:none}
+.compact .start-ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.compact .start-way{display:block;padding:0;border:0;background:none;box-shadow:none}
+.compact .start-way:has(.start-budgets){display:none}
+.compact .start-way .button{margin:0}
+/* El nombre del montaje acompaña al título de las piezas; baja de línea solo si no cabe. */
+.builder-parts-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:4px;padding-top:12px;border-block-start:1px solid #243240}
+.home-masthead+main .builder-parts-row :is(.real-builder-parts-head,.real-builder-current){margin:0;padding:0;border:0}
+.home-masthead+main .builder-parts-row .real-builder-current{padding:5px 12px 5px 10px}
+@container real-workspace (max-width:43rem){
+  .start-ways-title{margin-top:4px;font-size:1rem}
+  .start-ways{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+  .start-way{padding:14px;column-gap:12px;border-radius:16px}
+  .start-icon{width:42px;height:42px;padding:9px}
+  .start-way>:is(.button,.start-budgets){margin-top:12px}
+  .start-budgets{gap:4px}
+  .start-budgets a{font-size:.8rem}
+  .builder-parts-row{column-gap:8px}
+  .home-masthead+main .builder-parts-row .real-builder-current{gap:6px;padding:5px 9px 5px 8px;font-size:.76rem}
+  .cover-more{display:block;margin:8px 0 -6px}
+  .home-masthead+main .builder-cover .cover-more>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 4px}
+  .home-masthead+main .builder-cover .cover-more :is(.button,.cover-tool-pill){justify-content:flex-start;padding:8px 6px;font-size:.82rem;text-align:start}
+  .compact .start-way,.compact .start-way .button{flex:1 1 9rem;width:100%}
 }
+@container real-workspace (max-width:18rem){
+  .start-budgets{grid-template-columns:repeat(auto-fit,minmax(min(3.6rem,100%),1fr))}
+}
+@container real-workspace (min-width:43rem){
+  /* La torre asoma por detrás de las tarjetas. */
+  .home-masthead+main .builder-cover:not(.compact)::after{inset:8px 4% auto auto;width:32%;height:auto;aspect-ratio:1.9}
+}
+@container real-workspace (min-width:43rem) and (max-width:58rem){
+  .start-way{padding:14px;grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .start-icon{grid-row:auto}
+  .start-way .button{padding-inline:12px;font-size:.86rem}
+  .start-way{grid-template-rows:auto auto 1fr auto}
+  .start-way>:is(.button,.start-budgets){margin-top:8px}
+  .start-budgets{grid-template-columns:repeat(auto-fit,minmax(min(3.6rem,100%),1fr))}
+}
+
+/* Diseño C: herramientas en portada, recuadro destacado de dinero, cuadros complementarios y catálogo retráctil */
 .cover-tool-pill{
   display:inline-flex;
   align-items:center;
@@ -2820,7 +2955,6 @@ body:has(.home-masthead){
   background:#182d40;
   color:#fff;
 }
-#cover-tool-export svg{color:#ffa084}
 
 /* Recuadro destacado con el dinero */
 .home-masthead+main .real-builder-footer.real-money-highlight{

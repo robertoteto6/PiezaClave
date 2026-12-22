@@ -208,6 +208,12 @@ export function createBuildSummary({
         change.append(head, node('strong', '', 'real-slot-model'), slotPrice, foot);
         change.addEventListener('click', event => openQuickSearch(type, event));
         item.append(change, review);
+        if (type === 'ssd') {
+          // La 2.ª unidad opcional vive en la misma casilla que el disco.
+          const secondary = $('#real-secondary-storage');
+          secondary.hidden = false;
+          item.append(secondary);
+        }
         buildSlots.append(item);
       }
     }
