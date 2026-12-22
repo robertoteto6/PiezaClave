@@ -133,20 +133,42 @@
       <section class="premade real-workspace is-catalog-collapsed" id="real-workspace" aria-labelledby="real-title">
         <div class="real-builder" id="real-builder" aria-labelledby="real-builder-title" tabindex="-1">
           <div class="real-builder-head">
-            <div class="builder-cover">
+            <div class="builder-cover" id="builder-cover">
+              <script>try{if(localStorage.getItem('piezaclave-cover'))document.getElementById('builder-cover').classList.add('compact')}catch(e){}</script>
               <p class="builder-kicker">Configurador de PC gaming</p>
               <h1 id="real-builder-title">Monta tu <span>PC</span></h1>
               <p class="builder-intro">Compara procesador, tarjeta gráfica, placa base y memoria RAM con fichas de datos oficiales y comprueba la compatibilidad de cada pieza antes de comprar.</p>
-              <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
+              <h2 class="start-ways-title" id="start-ways-title">¿Cómo quieres empezar?</h2>
+              <ul class="start-ways" aria-labelledby="start-ways-title">
+                <li class="start-way">
+                  <h3>Tengo un presupuesto</h3>
+                  <p>Un PC completo recomendado, con el porqué de cada pieza.</p>
+                  <ul class="start-budgets" aria-label="Presupuesto aproximado">
+                      <li><a href="/guias/pc-gaming-800-euros/">800 €</a></li>
+                      <li><a href="/guias/pc-gaming-1000-euros/">1.000 €</a></li>
+                      <li><a href="/guias/pc-gaming-1500-euros/">1.500 €</a></li>
+                      <li><a href="/guias/pc-gaming-2000-euros/">2.000 €</a></li>
+                      <li><a href="/guias/pc-gaming-2500-euros/">2.500 €</a></li>
+                  </ul>
+                </li>
+                <li class="start-way">
+                  <h3>Quiero jugar a algo concreto</h3>
+                  <p>Dinos el juego y los FPS que buscas y te decimos qué gráfica los alcanza.</p>
+                  <button type="button" class="button muted" id="cover-tool-fps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg>Elegir juego y FPS</button>
+                </li>
+                <li class="start-way" id="start-way-own">
+                  <h3>Prefiero elegir las piezas</h3>
+                  <p>Empieza en blanco. Te avisamos si algo no encaja.</p>
+                  <button type="button" class="button" id="start-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Montar desde cero</button>
+                  <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
+                </li>
+              </ul>
               <div class="build-start">
-                <button type="button" class="button" id="start-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Montar desde cero</button>
                 <a class="button muted" href="#real-presets-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Ver ejemplos</a>
                 <button type="button" class="button muted" id="upgrade-open" aria-controls="upgrade" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 19V5m-6 6 6-6 6 6"/></svg>Mejorar mi PC</button>
-                <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
               </div>
               <div class="builder-cover-tools" role="group" aria-label="Herramientas del configurador">
                 <span class="builder-cover-tools-label">Herramientas</span>
-                <button type="button" class="cover-tool-pill" id="cover-tool-fps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg><span>Por juego y FPS</span></button>
                 <button type="button" class="cover-tool-pill" id="cover-tool-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Mis montajes</span></button>
                 <button type="button" class="cover-tool-pill" id="cover-tool-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Exportar o compartir</span></button>
               </div>
@@ -329,6 +351,10 @@
             </details>
             <div class="real-builder-parts-head">
               <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
+            </div>
+            <div class="builder-example">
+              <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
+              <p class="example-note" id="example-note" hidden>Lo hemos puesto para que veas cómo funciona. Cambia las piezas que quieras o empieza de otra forma.</p>
             </div>
             <div class="real-builder-health-row">
               <div class="real-builder-health-copy">

@@ -6613,6 +6613,37 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   await expect(page.locator('#real-saved-list')).toContainText('Borrador');
 });
 
+test('la portada ofrece tres formas de empezar y se recoge con un montaje propio',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url);
+  const cover=page.locator('#builder-cover'),ways=cover.locator('.start-way'),note=page.locator('#example-note');
+  await expect(ways.getByRole('heading')).toHaveText(['Tengo un presupuesto','Quiero jugar a algo concreto','Prefiero elegir las piezas']);
+  await expect(note).toBeVisible();
+  const budgets=cover.locator('.start-budgets a');
+  await expect(budgets).toHaveCount(5);
+  for(const link of await budgets.all()){
+    expect((await page.request.get(url+await link.getAttribute('href'))).status()).toBe(200);
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+  // Vaciar no recoge la portada: quien está en blanco aún puede cambiar de idea.
+  await page.locator('#start-empty').click();
+  await page.locator('#start-confirm [value="empty"]').click();
+  await expect(note).toBeHidden();
+  await expect(cover).not.toHaveClass(/compact/);
+  await openCatalogFromSlot(page,'cpu','click');
+  await page.locator('button[data-real-id]').first().click();
+  await expect(cover).toHaveClass(/compact/);
+  await page.reload();
+  await expect(cover).toHaveClass(/compact/);
+  await expect(budgets.first()).toBeHidden();
+  await expect(page.locator('#start-empty')).toBeVisible();
+  await expect(page.locator('#cover-tool-fps')).toBeVisible();
+  await usePreset(page,page.locator('[data-real-preset="am4"]'),'click');
+  await expect(note).toBeVisible();
+  await expect(budgets.first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+});
+
 test('la portada carga los recursos propios y muestra las ocho categorías sin solapar los controles',async ({page})=>{
   const assets=new Map();
   page.on('response',response=>{
@@ -6626,7 +6657,7 @@ test('la portada carga los recursos propios y muestra las ocho categorías sin s
   await expect(slots).toHaveCount(8);
   const positions=await slots.evaluateAll(cards=>cards.map(card=>getComputedStyle(card,'::after').backgroundPosition));
   expect(new Set(positions).size).toBe(8);
-  const start=page.locator('#start-empty'),examples=page.locator('.builder-cover a');
+  const start=page.locator('#start-empty'),examples=page.locator('.builder-cover a[href="#real-presets-title"]');
   for(const control of [start,examples]){
     const box=await control.boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(44);

@@ -1094,10 +1094,10 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
   min-height:46px; padding:10px 18px; font-size:.9rem; border-radius:10px; overflow-wrap:anywhere;
   border:1px solid #394652; background:#18232e; color:#f5f8fb; font-weight:750;
 }
-#start-empty,#start-confirm [value=empty] {
+#start-confirm [value=empty] {
   background:var(--blue); color:var(--ink); border-color:var(--blue); box-shadow:0 4px 24px #48a3ed19;
 }
-#start-empty:hover,#start-confirm [value=empty]:hover { background:#99d4ff; }
+#start-confirm [value=empty]:hover { background:#99d4ff; }
 .real-builder-parts-head { padding:0; margin:0; background:none; border:none; }
 .real-builder-parts-head h2,.real-builder-presets h2,#real-title {
   color:#f4f8fc; font-size:clamp(1.3rem,2vw,1.65rem); letter-spacing:-.04em; font-weight:790;
@@ -2264,8 +2264,8 @@ body:has(.home-masthead){
   align-items:center;
   gap:8px;
   width:fit-content;
-  max-width:57%;
-  margin:13px 0 0;
+  max-width:100%;
+  margin:0 0 8px;
   padding:5px 12px 5px 10px;
   border-radius:999px;
   border:1px solid rgba(0,176,255,.26);
@@ -2307,14 +2307,14 @@ body:has(.home-masthead){
   border-color:rgba(0,184,255,.52);
   color:#ffffff;
 }
-.home-masthead+main #start-empty,.home-masthead+main #start-confirm [value=empty]{
+.home-masthead+main #start-confirm [value=empty]{
   background:linear-gradient(135deg,var(--brand-cyan),var(--brand-blue));
   border-color:rgba(130,235,255,.45);
   color:var(--ink);
   font-weight:800;
   box-shadow:0 6px 20px rgba(0,176,255,.22),inset 0 1px 0 rgba(255,255,255,.35);
 }
-.home-masthead+main #start-empty:hover,.home-masthead+main #start-confirm [value=empty]:hover{
+.home-masthead+main #start-confirm [value=empty]:hover{
   background:linear-gradient(135deg,#5ce8ff,#26bfff);
   color:var(--ink);
   box-shadow:0 8px 24px rgba(0,192,255,.32),inset 0 1px 0 rgba(255,255,255,.45);
@@ -2679,7 +2679,6 @@ body:has(.home-masthead){
   .home-masthead+main .real-slot{min-height:132px;padding:13px}
   .home-masthead+main .builder-cover{padding:22px}
   .home-masthead+main .builder-cover>*{max-width:62%}
-  .home-masthead+main .real-builder-current{max-width:62%}
   .home-masthead+main .builder-cover .build-start{max-width:100%}
   .home-masthead+main .real-builder-health{padding:5px 10px}
 }
@@ -2698,20 +2697,18 @@ body:has(.home-masthead){
     mix-blend-mode:screen; opacity:.5;
     mask-image:radial-gradient(ellipse 80% 62% at 94% 6%,black 0%,transparent 72%);
   }
-  .home-masthead+main .builder-cover>*,.home-masthead+main .real-builder-current{max-width:100%}
+  .home-masthead+main .builder-cover>*{max-width:100%}
   .home-masthead+main .builder-kicker{font-size:.66rem;letter-spacing:.12em;gap:8px;margin-bottom:8px}
   .home-masthead+main .builder-kicker::before{width:16px}
   .home-masthead+main #real-builder-title{font-size:clamp(1.75rem,8.5cqw,2.45rem)}
   .home-masthead+main .builder-intro{font-size:.88rem;line-height:1.48;margin-top:8px}
-  .home-masthead+main .real-builder-current{font-size:.79rem;margin-top:11px;min-height:0;padding:5px 11px 5px 9px}
+  .home-masthead+main .real-builder-current{font-size:.79rem;margin-top:0;min-height:0;padding:5px 11px 5px 9px}
   .home-masthead+main .builder-cover .build-start{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
     margin-top:14px;
   }
-  .home-masthead+main .builder-cover .build-start #start-empty,
-  .home-masthead+main .builder-cover .build-start #undo-empty{grid-column:1/-1}
   .home-masthead+main .builder-cover .build-start .button{
     font-size:.82rem;
     padding:9px 10px;
@@ -2756,7 +2753,7 @@ body:has(.home-masthead){
 /* Hoja de impresión limpia para guardar el montaje en PDF */
 @media print{
   :root,body{background:#fff!important;color:#111!important;color-scheme:light}
-  .skip,.top-nav,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
+  .skip,.top-nav,.start-ways,.start-ways-title,.example-note,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
   .shell{max-width:none;padding:0}
   .masthead{border-bottom:2px solid #111;padding-block:4px;min-height:0}
   .brand-name,.brand-name span,#real-builder-title,h2,h3,h4,strong{color:#111!important}
@@ -2782,6 +2779,81 @@ body:has(.home-masthead){
 .consent-option{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.85rem;line-height:1.45;cursor:pointer}
 .consent-option input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
 .consent-option span{color:#d7e1e9}
+
+/* Portada: tres formas de empezar */
+.home-masthead+main .builder-cover>:is(.start-ways-title,.start-ways){max-width:100%}
+.start-ways-title{margin:20px 0 10px;font-size:1.06rem;line-height:1.3;color:#edf4fb}
+.start-ways{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.start-way{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  min-width:0;
+  padding:14px;
+  border:1px solid #2b3c4d;
+  border-radius:14px;
+  background:rgba(12,19,28,.9);
+  overflow-wrap:anywhere;
+}
+.start-way h3{margin:0;font-size:.98rem;line-height:1.3;color:#f5f9fd}
+.start-way p{margin:0 0 4px;font-size:.84rem;line-height:1.45;color:#b9c9d8}
+.start-way>:is(.button,.start-budgets){margin-top:auto}
+.start-way .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;padding:9px 15px;border-radius:11px;font-size:.88rem;font-weight:740}
+.start-way .button[hidden]{display:none}
+.start-way .button,.start-budgets a{border:1px solid #2f6d93;background:#12293a;color:#edf4fb}
+.start-way .button:hover,.start-budgets a:is(:hover,:focus-visible){border-color:var(--brand-cyan);background:#17374d;color:#fff}
+.start-way .button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+#start-way-own:not(:has(.button:not([hidden]))){display:none}
+.start-budgets{display:flex;flex-wrap:wrap;gap:5px;padding:0;list-style:none}
+.start-budgets a{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:6px 8px;
+  border-radius:11px;
+  font-size:.84rem;
+  font-weight:740;
+  font-variant-numeric:tabular-nums;
+  text-decoration:none;
+  white-space:nowrap;
+}
+/* Lo secundario comparte una sola fila bajo las tres tarjetas. */
+.home-masthead+main .builder-cover>:is(.build-start,.builder-cover-tools){display:inline-flex;max-width:100%;margin:14px 8px 0 0;padding:0;border:0;vertical-align:top}
+.home-masthead+main .builder-cover>.build-start{gap:8px}
+.home-masthead+main .builder-cover>.build-start .button{min-height:44px;padding:8px 14px;font-size:.82rem}
+.home-masthead+main .builder-cover-tools .cover-tool-pill{min-height:44px;border-radius:11px}
+.builder-cover-tools-label{display:none}
+.compact>.start-ways-title,.compact :is(h3,.start-way p,.start-budgets){display:none}
+.compact .start-ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.compact .start-way{padding:0;border:0;background:none}
+.compact .start-way:has(.start-budgets){display:none}
+.builder-example{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.home-masthead+main .builder-example .real-builder-current{margin:0}
+.example-note{margin:0;color:#b9c9d8;font-size:.84rem;line-height:1.45}
+@container real-workspace (max-width:43rem){
+  .start-ways-title{margin-block:14px 8px}
+  .start-ways{grid-template-columns:minmax(0,1fr);gap:8px}
+  .start-way{padding:12px}
+  .start-way .button{width:100%}
+  .start-budgets{gap:3px}
+  .start-budgets a{padding:6px 5px;font-size:.8rem}
+  .home-masthead+main .builder-cover>:is(.build-start,.builder-cover-tools){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
+  .cover-tool-pill{justify-content:center}
+  .compact .start-way{flex:1 1 9rem}
+}
+@container real-workspace (min-width:43rem){
+  .builder-example{grid-column:1/-1;order:1}
+  /* La torre queda entera por encima de las tarjetas. */
+  .home-masthead+main .builder-cover:not(.compact)::after{inset:2% 5% auto auto;width:34%;height:auto;aspect-ratio:1.9}
+}
 
 /* Diseño C: herramientas en portada, recuadro destacado de dinero, cuadros complementarios y catálogo retráctil */
 .home-masthead+main .builder-cover-tools{

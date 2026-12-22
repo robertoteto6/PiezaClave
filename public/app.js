@@ -592,6 +592,13 @@ function setupRealCatalog(){
     syncEmptyActions(filled);
     const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas'+extraStorage:activePreset?'Ejemplo activo: '+activePreset+'.':'Montaje personalizado'+extraStorage+'.';
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
+    const example=identity.startsWith('Ejemplo');
+    $('#example-note').hidden=!example;
+    // Con un montaje propio en marcha, la portada se recoge a sus botones.
+    // index.html lee la marca antes de pintar para que no salte al volver.
+    const own=Boolean(filled&&!example);
+    $('#builder-cover').classList.toggle('compact',own);
+    try{localStorage.setItem('piezaclave-cover',own?'compact':'');}catch{/* solo evita un salto visual */}
     presets.refreshPreview();
     savedBuilds.markCurrent();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
