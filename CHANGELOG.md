@@ -2,6 +2,8 @@
 
 ## v3.48 - 21 de diciembre de 2026
 
+- Precios: si un feed falla (429 de cuota de TradeDoubler u otro error) ya no se reintenta ni se bloquea la web: se conservan las ofertas anteriores vigentes de esa tienda con su fecha y caducidad, leídas del despliegue anterior, y se publica el resto. El build solo falla si no queda ninguna oferta vigente o hay deriva anómala en una tienda descargada bien. Decisión documentada en `docs/DEPLOY.md`.
+
 - Accesibilidad: al cerrar «Probar cambio», «Comparar precios» o una foto, el foco vuelve al botón que lo abrió aunque el catálogo haya terminado de cargar mientras tanto. Los enlaces directos abren su ventana y «Revisar» mide 44 px en pantallas táctiles.
 - Interfaz: termina la división de `app.js` en módulos (resumen del montaje, montajes de ejemplo, alternativas y filtros del catálogo), sin cambios de comportamiento.
 - Pruebas: la suite e2e cubre las ventanas del diseño C y el peso de la portada se limita en gzip (118 KB).

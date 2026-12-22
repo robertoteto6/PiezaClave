@@ -588,11 +588,13 @@ test('automated feed sync downloads, validates drift and never leaks token in er
   assert.equal(retained.canPublish,false);
   assert.equal(retained.status,'degraded-retain-previous');
 
-  // Error de red nunca filtra el token en el mensaje.
-  await assert.rejects(
-    ()=>syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,fetchImpl:async()=>{throw Error('boom token='+fakeToken);}}),
-    err=>!err.message.includes(fakeToken)
-  );
+  // Error de red en todas las tiendas y sin lote anterior vigente:
+  // no publica nada y el motivo nunca filtra el token.
+  const dead=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,
+    fetchImpl:async()=>{throw Error('boom');}});
+  assert.equal(dead.canPublish,false);
+  assert.equal(dead.rows.length,0);
+  assert.ok(!JSON.stringify(dead.feedStats).includes(fakeToken));
 });
 
 test('mediamarkt feed shape: ean identifier, mmsrg image, shipping pending, marketplace rejected',()=>{
@@ -866,4 +868,63 @@ test('propelbon: Last-Modified manda en la vigencia y el hash queda en feedStats
   assert.equal(r.offers[0].expiresAt,'2026-12-11T17:00:00.000Z');
   assert.equal(r.feedLastModified,'2026-12-10T05:00:00.000Z');
   assert.match(r.feedSha256,/^[0-9a-f]{64}$/);
+});
+
+test('429 en una tienda: conserva sus ofertas vigentes con fecha y publica el resto',async()=>{
+  const {isQuotaError,parsePublishedPricesModule,syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
+  assert.equal(isQuotaError(Error('TradeDoubler devolvió HTTP 429 para beep (Quota exceeded).')),true);
+  assert.equal(isQuotaError(Error('HTTP 500')),false);
+  const fakeToken='d'.repeat(40);
+  const pcboxFeed={productHeader:{totalHits:1},products:make('pcbox').products};
+  // Oferta Beep del despliegue anterior, vigente hasta 36 h después de
+  // observada: se conserva con observedAt/expiresAt intactos.
+  const prevBeep={productId:part.id,brand:part.brand,reference:part.reference,zone:'ES-PENINSULA',
+    merchantId:'beep',merchant:'Beep',seller:'Beep',merchantGroup:'ticnova',currency:'EUR',
+    priceCents:4900,shippingCents:390,vatIncluded:true,stock:'in-stock',condition:'new',
+    observedAt:'2026-12-15T10:00:00.000Z',expiresAt:'2026-12-17T10:00:00.000Z',affiliate:true,
+    priceSource:'feed',url:'https://pdt.tradedoubler.com/click?a(1000000)p(347347)product(51903-sample1)ttid(19)url(https%3A%2F%2Fwww.beep.es%2Fproduct%2Ftest)'};
+  const calls=[];
+  const mockFetch=async url=>{
+    calls.push(url);
+    if(url.includes('fid=51903')||url.includes('fid=24915')){
+      return {ok:false,status:429,text:async()=>'429 Request Quota exceeded. Feed has not been updated recently.'};
+    }
+    return {ok:true,status:200,text:async()=>JSON.stringify(pcboxFeed)};
+  };
+  const res=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,
+    previousRows:[prevBeep],fetchImpl:mockFetch});
+  assert.equal(res.canPublish,true);
+  assert.equal(res.status,'degraded-retained-previous');
+  assert.equal(res.quotaExceeded,true);
+  assert.deepEqual(res.porTienda,{pcbox:1,beep:1});
+  const beep=res.rows.find(r=>r.merchantId==='beep');
+  assert.equal(beep.priceCents,4900);
+  assert.equal(beep.observedAt,prevBeep.observedAt,'la fecha visible no se rejuvenece');
+  assert.equal(beep.expiresAt,prevBeep.expiresAt);
+  assert.equal(res.feedStats.beep.status,'unavailable-retained-previous');
+  // Sin reintentos ni descubrimiento tras el 429: una llamada por feed.
+  assert.equal(calls.filter(u=>u.includes('fid=51903')).length,1);
+  assert.equal(calls.some(u=>u.includes('productFeeds')),false);
+
+  // Si la oferta conservada ya caducó, la tienda sale y el resto publica.
+  const expiredPrev={...prevBeep,observedAt:'2026-12-13T10:00:00.000Z',expiresAt:'2026-12-15T10:00:00.000Z'};
+  const res2=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,
+    previousRows:[expiredPrev],fetchImpl:mockFetch});
+  assert.equal(res2.canPublish,true);
+  assert.deepEqual(res2.porTienda,{pcbox:1});
+  assert.equal(res2.ofertasConservadas.beep,0);
+
+  // Caducado total: 429 en todo y nada vigente que conservar -> no publica.
+  const res3=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,
+    previousRows:[expiredPrev],
+    fetchImpl:async()=>({ok:false,status:429,text:async()=>'Quota exceeded'})});
+  assert.equal(res3.canPublish,false);
+  assert.equal(res3.rows.length,0);
+  assert.equal(res3.quotaExceeded,true);
+
+  // El lote anterior se lee del módulo publicado en producción.
+  const mod='// Ofertas vigentes generadas el X.\nexport const publishedPrices=Object.freeze([\n'+
+    JSON.stringify(prevBeep)+'\n]);\n';
+  assert.deepEqual(parsePublishedPricesModule(mod),[prevBeep]);
+  assert.equal(parsePublishedPricesModule('<html>error</html>'),null);
 });

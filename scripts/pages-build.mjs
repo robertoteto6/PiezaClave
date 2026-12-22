@@ -9,11 +9,16 @@
 // páginas estáticas. Sin variables (local/preview) se usan los precios
 // commiteados y el build sigue.
 //
-// Si el refresco está configurado y falla (red, tienda habilitada a 0,
-// deriva anómala, fotos a 0), se reintenta y, si sigue fallando, el
-// build FALLA con alerta en el log: Cloudflare mantiene el despliegue
-// anterior en vez de publicar precios caducados en silencio. Escape
-// manual consciente: corregir la causa o desplegar sin variables.
+// Si un feed falla (p. ej. 429 de cuota de TradeDoubler), el sync
+// conserva las ofertas anteriores vigentes de esa tienda, con su fecha
+// y caducidad, y publica el resto: una tienda no bloquea la web. Solo
+// falla si no queda ninguna oferta vigente (código 3 si fue cuota) o
+// hay deriva anómala en una tienda descargada bien (código 2); en esos
+// casos NO se reintenta, porque cada reintento vuelve a descargar los
+// feeds y gasta cuota. Solo se reintenta un error de lanzamiento/red
+// (código 1). Si el build falla, Cloudflare mantiene el despliegue
+// anterior. Escape manual consciente: corregir la causa o desplegar
+// sin variables.
 //
 // El refresco periódico lo dispara el Worker despertador de
 // cloudflare/price-refresh-worker/ llamando al deploy hook de Pages
@@ -67,6 +72,9 @@ export function runPagesBuild({env=process.env,spawn=defaultSpawn,log=console.lo
         warn('[pages-build] Error lanzando el sync de precios: '+(err?.message??err));
       }
       if(status===0)break;
+      // 2 = deriva/sin publicar y 3 = cuota 429 sin ofertas vigentes:
+      // reintentar descargaría los feeds otra vez y gastaría cuota.
+      if(status!==1)break;
       if(attempt<SYNC_ATTEMPTS){
         warn('[pages-build] El sync no publicó (código '+status+'); reintento en '+
           Math.round(retryDelayMs/1000)+' s.');
@@ -74,8 +82,9 @@ export function runPagesBuild({env=process.env,spawn=defaultSpawn,log=console.lo
       }
     }
     if(status!==0){
-      error('[ALERTA pages-build] El sync de precios no publicó tras '+SYNC_ATTEMPTS+
-        ' intentos (código '+status+'): build detenido para no desplegar precios caducados; '+
+      error('[ALERTA pages-build] El sync de precios no publicó (código '+status+
+        (status===3?', cuota 429 sin ofertas vigentes que conservar':'')+
+        '): build detenido para no desplegar precios caducados; '+
         'Cloudflare mantiene el despliegue anterior. Revisa el motivo [ALERTA sync-precios] en el log.');
       return status;
     }

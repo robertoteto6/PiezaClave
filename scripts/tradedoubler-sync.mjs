@@ -57,7 +57,12 @@ export function parseUnlimitedPayload(rawText,store){
 // (Neobyte nació fuera de él): sin mínimos, esa tienda cayendo a 0 o
 // las fotos a 0 pasarían en silencio. MediaMarkt no entra en
 // enabledStores: es opcional y 0 ofertas es su estado legítimo hoy.
-export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores=[],minOffersPerStore=0,expectPhotos=false,unavailableStores=[]}={}){
+export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores=[],minOffersPerStore=0,expectPhotos=false,unavailableStores=[],degradedStores=[]}={}){
+  // Tiendas degradadas (feed no descargado, p. ej. 429 de cuota): sus
+  // ofertas anteriores vigentes se conservan tal cual o, si ya caducaron,
+  // la tienda sale del lote. No bloquean el despliegue del resto; el
+  // control de deriva sigue aplicando a las tiendas descargadas bien.
+  const degraded=new Set(degradedStores);
   const countByStore=rows=>{
     const counts=Object.create(null);
     for(const row of rows){
@@ -70,6 +75,7 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
   const reasons=[];
   if(!nextRows.length)reasons.push('no-publishable-offers');
   for(const store of new Set([...Object.keys(tdStores),...Object.keys(propelbonStores),...Object.keys(prevCounts)])){
+    if(degraded.has(store))continue;
     const prev=prevCounts[store]??0;
     const curr=nextCounts[store]??0;
     if(prev>=10&&curr<Math.floor(prev*minRatio)){
@@ -77,6 +83,7 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
     }
   }
   for(const store of enabledStores){
+    if(degraded.has(store))continue;
     const curr=nextCounts[store]??0;
     if(curr===0)reasons.push(store+'-zero-offers');
     else if(curr<minOffersPerStore)reasons.push(store+'-below-minimum:'+curr+'<'+minOffersPerStore);
@@ -84,8 +91,8 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
   for(const store of unavailableStores)reasons.push(store+'-unavailable');
   const countPhotos=rows=>rows.filter(r=>r&&r.imageUrl).length;
   const nextPhotos=countPhotos(nextRows),prevPhotos=countPhotos(previousRows);
-  if(expectPhotos&&nextPhotos===0)reasons.push('feed-photos-zero');
-  else if(prevPhotos>=10&&nextPhotos<Math.floor(prevPhotos*minRatio)){
+  if(expectPhotos&&nextPhotos===0&&degraded.size===0)reasons.push('feed-photos-zero');
+  else if(degraded.size===0&&prevPhotos>=10&&nextPhotos<Math.floor(prevPhotos*minRatio)){
     reasons.push('feed-photos-drop:'+prevPhotos+'->'+nextPhotos);
   }
   return {ok:reasons.length===0,reasons,nextCounts,prevCounts,nextPhotos,prevPhotos};
@@ -113,6 +120,38 @@ async function apiErrorDetail(res){
       .replace(/\s+/g,' ').trim().slice(0,180);
     return detail?' ('+detail+')':'';
   }catch{return '';}
+}
+
+// 429 de cuota: reintentar no lo arregla y gasta la cuota de las demás
+// descargas del día. Se detecta para no reintentar ni descubrir feeds.
+export function isQuotaError(err){
+  return /HTTP 429|Quota exceeded/i.test(String(err?.message??err??''));
+}
+
+// Ofertas publicadas en el despliegue anterior. En un build nuevo el
+// price-data.js versionado puede estar caducado (el refresco no se
+// commitea), así que el lote anterior vigente se lee de la propia web
+// pública: son los precios ya publicados, con su fecha y caducidad.
+export function parsePublishedPricesModule(text){
+  if(typeof text!=='string'||text.length>20*1024*1024)return null;
+  const start=text.indexOf('export const publishedPrices');
+  const open=text.indexOf('[',start),close=text.lastIndexOf(']');
+  if(start<0||open<0||close<=open)return null;
+  try{
+    const rows=JSON.parse(text.slice(open,close+1));
+    return Array.isArray(rows)?rows:null;
+  }catch{return null;}
+}
+export async function fetchPreviousPublishedRows(url,fetchImpl=fetch){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),30000);
+  try{
+    const res=await fetchImpl(url,{headers:{'Accept':'text/javascript','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const rows=parsePublishedPricesModule(await res.text());
+    if(!rows)throw Error('formato no reconocido');
+    return rows;
+  }finally{clearTimeout(timer);}
 }
 
 async function fetchStoreFeed(store,feedId,token,fetchImpl=fetch){
@@ -272,6 +311,24 @@ export async function syncTradeDoublerFeeds({
   }
   const batches=[];
   const feedStats=Object.create(null);
+  const retainedLists=[],degradedStores=[],retainedByStore=Object.create(null);
+  let quotaExceeded=false;
+  // Decisión 22-12-2026: si un feed falla (429 de cuota u otro error), se
+  // conservan las ofertas anteriores de esa tienda mientras no caduquen
+  // (observedAt/expiresAt intactos: la fecha visible no se rejuvenece) y
+  // el resto se despliega. Solo se falla si no queda ninguna oferta
+  // vigente de ninguna tienda.
+  const retainPrevious=(store,err)=>{
+    if(isQuotaError(err))quotaExceeded=true;
+    degradedStores.push(store);
+    const rows=mergePriceSnapshots(
+      [previousRows.filter(r=>r&&r.merchantId===store)],{asOf}).rows;
+    if(rows.length)retainedLists.push(rows);
+    retainedByStore[store]=rows.length;
+    feedStats[store]={status:rows.length?'unavailable-retained-previous':'unavailable',
+      retainedOffers:rows.length,
+      reason:String(err?.message??'error').slice(0,200)};
+  };
   const loadStore=async(store,feedId)=>{
     const raw=await fetchStoreFeed(store,feedId,token,fetchImpl);
     const {pages,total}=parseUnlimitedPayload(raw,store);
@@ -289,7 +346,8 @@ export async function syncTradeDoublerFeeds({
     return batch;
   };
   for(const [store,cfg] of Object.entries(tdStores)){
-    if(cfg.required)await loadStore(store,cfg.feed);
+    if(!cfg.required)continue;
+    try{await loadStore(store,cfg.feed);}catch(err){retainPrevious(store,err);}
   }
   // MediaMarkt es opcional: descubrir/descargar/parsear puede fallar sin
   // bloquear el refresco de PCBox/Beep. El motivo queda en feedStats.
@@ -299,22 +357,24 @@ export async function syncTradeDoublerFeeds({
       try{
         await loadStore('mediamarkt',feedId);
       }catch(err){
+        // Con 429 no se descubre ni se reintenta: gastaría más cuota.
+        if(mediamarktFeedId||isQuotaError(err))throw err;
         // Si el fid conocido es rechazado (p. ej. PF_392), el feed conectado
         // al token puede tener otro id: descubrirlo y reintentar una vez.
-        if(mediamarktFeedId)throw err;
         const discovered=await discoverMediaMarktFeedId(token,fetchImpl);
         if(discovered===feedId)throw err;
         await loadStore('mediamarkt',discovered);
       }
     }catch(err){
-      feedStats.mediamarkt={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
+      retainPrevious('mediamarkt',err);
     }
   }
-  const td=prepareTradeDoublerFeedSnapshot(batches,{
-    parts,publisherId,asOf,maxAgeHours,requireAllStores:!allowSingleStore,enabled:true,
+  const td=batches.length?prepareTradeDoublerFeedSnapshot(batches,{
+    parts,publisherId,asOf,maxAgeHours,
+    requireAllStores:!allowSingleStore&&degradedStores.length===0,enabled:true,
     feedPhotos,photoExclusions:feedPhotoExclusions
-  });
-  const propelbonLists=[],propelbonPhotoCandidates=[],unavailableStores=[];
+  }):{status:'no-feed-batches',rows:[],rejections:{}};
+  const propelbonLists=[],propelbonPhotoCandidates=[];
   // Referencia del filtro de precio extremo: TradeDoubler, las listas
   // extra ya validadas por la misma fusión que publica (identidad,
   // vigencia y duplicados) y las tiendas Propelbon ya saneadas. Sin
@@ -339,17 +399,16 @@ export async function syncTradeDoublerFeeds({
         (o.imageUrls?.length?o.imageUrls:(o.imageUrl?[o.imageUrl]:[]))
           .map((imageUrl,i)=>({productId:o.productId,merchantId:store,imageUrl,principal:i===0}))));
     }catch(err){
-      unavailableStores.push(store);
-      feedStats[store]={status:'unavailable',reason:String(err?.message??'error').slice(0,200)};
+      retainPrevious(store,err);
     }
   }
-  const merged=mergePriceSnapshots([td.rows,...propelbonLists,...extraLists],{asOf});
+  const merged=mergePriceSnapshots([td.rows,...retainedLists,...propelbonLists,...extraLists],{asOf});
   const enabledStores=[
     ...Object.entries(tdStores).filter(([,cfg])=>cfg.required).map(([s])=>s),
     ...propelbonEnabledStores(env)
   ];
   const drift=checkSyncDrift(merged.rows,previousRows,{
-    enabledStores,minOffersPerStore,unavailableStores,
+    enabledStores,minOffersPerStore,degradedStores,
     expectPhotos:feedPhotos||(propelbonEnabledStores(env).length>0&&env.PROPELBON_FEED_PHOTOS==='1')
   });
   const byMerchant=Object.create(null), byProduct=new Map();
@@ -364,8 +423,12 @@ export async function syncTradeDoublerFeeds({
   const canPublish=merged.rows.length>0&&(drift.ok||force);
   return {
     asOf,
-    status:canPublish?'ready-for-publication':(drift.ok?td.status:'degraded-retain-previous'),
+    status:canPublish?(degradedStores.length?'degraded-retained-previous':'ready-for-publication')
+      :(drift.ok?td.status:'degraded-retain-previous'),
     canPublish,
+    quotaExceeded,
+    tiendasDegradadas:[...degradedStores],
+    ofertasConservadas:{...retainedByStore},
     rows:merged.rows,
     feedStats,
     ofertas:merged.rows.length,
@@ -453,6 +516,23 @@ async function main(){
     const current=await import(publicPriceUrl.href+'?sync='+Date.now());
     if(Array.isArray(current.publishedPrices))previousRows=current.publishedPrices;
   }catch{/* sin lote previo */}
+  // El lote vigente de verdad es el del despliegue anterior, no el
+  // versionado: se lee de la web pública para poder conservar las
+  // ofertas de una tienda cuyo feed falle hoy (429). Solo en
+  // --write-public; PRICE_DATA_PREVIOUS_URL=0 lo desactiva.
+  const previousUrl=(process.env.PRICE_DATA_PREVIOUS_URL??'https://piezaclavepc.es/price-data.js').trim();
+  if(writePublic&&previousUrl&&previousUrl!=='0'){
+    try{
+      const live=await fetchPreviousPublishedRows(previousUrl);
+      if(live.length){
+        previousRows=live;
+        console.log('[sync-precios] Lote anterior leído de producción: '+live.length+' ofertas.');
+      }
+    }catch(err){
+      console.warn('[sync-precios] No se pudo leer el lote anterior de producción ('+
+        String(err?.message??'error').slice(0,120)+'); se usa el versionado.');
+    }
+  }
 
   const mmFeedRaw=(process.env.TRADEDOUBLER_MEDIAMARKT_FEED_ID??'').trim();
   const result=await syncTradeDoublerFeeds({
@@ -484,7 +564,12 @@ async function main(){
   console.log(JSON.stringify({...summary,output},null,2));
   if(!result.canPublish){
     console.error('[ALERTA sync-precios] No se publica: '+result.drift.reasons.join(', '));
-    process.exitCode=2;
+    // Código 3 = cuota 429 y sin ofertas vigentes que conservar:
+    // pages-build no reintenta, porque reintentar gasta más cuota.
+    process.exitCode=result.quotaExceeded?3:2;
+  }else if(result.tiendasDegradadas.length){
+    console.warn('[AVISO sync-precios] Tiendas degradadas conservando ofertas anteriores vigentes: '+
+      result.tiendasDegradadas.map(s=>s+' ('+(result.ofertasConservadas[s]??0)+')').join(', ')+'.');
   }
 }
 
