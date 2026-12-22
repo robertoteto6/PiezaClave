@@ -6626,7 +6626,7 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   await expect(page.locator('#real-saved-list')).toContainText('Borrador');
 });
 
-test('la portada ofrece tres formas de empezar y se recoge con un montaje propio',async ({page})=>{
+test('la portada ofrece tres formas de empezar y se recoge con un montaje propio',async ({page,isMobile})=>{
   await page.route('https://**',route=>route.abort());
   await page.goto(url);
   const cover=page.locator('#builder-cover'),ways=cover.locator('.start-way'),example=page.locator('#real-builder-identity');
@@ -6641,7 +6641,8 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   await expect(budgets).toHaveCount(5);
   for(const link of await budgets.all()){
     expect((await page.request.get(url+await link.getAttribute('href'))).status()).toBe(200);
-    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // Con ratón son enlaces de texto; al tacto conservan 44 px.
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(isMobile?44:24);
   }
   // Vaciar no recoge la portada: quien está en blanco aún puede cambiar de idea.
   await page.locator('#start-empty').click();
@@ -7384,4 +7385,38 @@ test('la lista de compra junta las piezas por tienda, cuenta un envío y ofrece 
   expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   if(isMobile)for(const row of await list.locator('.shopping-item').all())
     expect((await row.boundingBox()).height).toBeLessThan(110);
+});
+
+test('las tres tarjetas de la portada miden lo mismo y no dejan huecos',async ({page,isMobile})=>{
+  await page.goto(url);
+  const cards=page.locator('#builder-cover .start-way');
+  await expect(cards).toHaveCount(3);
+  for(const width of isMobile?[null]:[1440,1100,900,768]){
+    if(width)await page.setViewportSize({width,height:900});
+    // Hueco entre el último bloque de cada tarjeta y el que tiene encima.
+    const gaps=await cards.evaluateAll(els=>els.map(el=>{
+      const [above,last]=[...el.children].filter(child=>child.offsetHeight).slice(-2).map(child=>child.getBoundingClientRect());
+      return last.top-above.bottom;
+    }));
+    for(const gap of gaps)expect(gap,`hueco a ${width??'móvil'} px: ${gaps}`).toBeLessThan(24);
+    await expect(page.locator('.start-amount input')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
+
+test('en una tableta táctil los importes de la portada se pulsan bien y no agrandan la tarjeta',async ({browser,isMobile})=>{
+  test.skip(isMobile,'Basta con probarlo una vez.');
+  for(const width of [820,1024]){
+    const context=await browser.newContext({viewport:{width,height:1100},hasTouch:true,isMobile:true}), page=await context.newPage();
+    await page.route('https://**',route=>route.abort());
+    await page.goto(url);
+    const cards=page.locator('#builder-cover .start-way');
+    for(const link of await cards.locator('.start-budgets a').all())expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const gaps=await cards.evaluateAll(els=>els.map(el=>{
+      const [above,last]=[...el.children].filter(child=>child.offsetHeight).slice(-2).map(child=>child.getBoundingClientRect());
+      return last.top-above.bottom;
+    }));
+    for(const gap of gaps)expect(gap,`hueco a ${width} px: ${gaps}`).toBeLessThan(24);
+    await context.close();
+  }
 });

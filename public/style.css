@@ -2928,14 +2928,24 @@ body:has(.home-masthead){
 @container real-workspace (min-width:43rem){
   /* La torre asoma por detrás de las tarjetas. */
   .home-masthead+main .builder-cover:not(.compact)::after{inset:8px 4% auto auto;width:32%;height:auto;aspect-ratio:1.9}
+  /* Los importes ocupan la línea del subtítulo: las tres tarjetas miden lo mismo, sin huecos. */
+  .start-way:has(.start-budgets)>p{display:none}
+  .start-way>.start-budgets{display:flex;flex-wrap:wrap;grid-column:auto;gap:0 9px;margin:0 0 0 -2px}
+  .start-budgets a{min-height:24px;padding:0 2px;border:0;border-radius:4px;background:none;font-size:.82rem;font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--tone) 55%,transparent);text-underline-offset:3px}
+  /* En pantallas táctiles la zona pulsable llega a 44 px sin que crezca la tarjeta. */
+  @media(pointer:coarse){.start-budgets a{min-height:44px;margin-block:-10px}}
+  .start-way .start-amount{margin-top:16px}
+  .start-amount :is(input,.button){min-height:48px}
 }
 @container real-workspace (min-width:43rem) and (max-width:58rem){
   .start-way{padding:14px;grid-template-columns:minmax(0,1fr);row-gap:6px}
   .start-icon{grid-row:auto}
   .start-way .button{padding-inline:12px;font-size:.86rem}
   .start-way{grid-template-rows:auto auto 1fr auto}
-  .start-way>:is(.button,.start-budgets){margin-top:8px}
-  .start-budgets{grid-template-columns:repeat(auto-fit,minmax(min(3.6rem,100%),1fr))}
+  .start-way>:is(.button,.start-amount){margin-top:8px}
+  .start-way>.start-budgets{gap:0 6px}
+  .start-amount input{padding-inline:9px;font-size:.9rem}
+  .start-way .start-amount .button{padding-inline:9px}
 }
 
 /* Diseño C: herramientas en portada, recuadro destacado de dinero, cuadros complementarios y catálogo retráctil */
