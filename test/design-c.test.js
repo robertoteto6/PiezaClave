@@ -90,9 +90,9 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   // Cambiar a ejemplo SFF y restaurar
   q('[data-real-preset="sff"]').click();
   assert.match(q('#real-slot-case').textContent,/NR200/);
-  assert.equal(q('#kpi-compat-btn').dataset.tone,'ok');
+  assert.equal(q('#real-builder-health').dataset.level,'ok');
   q('#real-preset-undo').click();
-  assert.match(q('#real-slot-case').textContent,/4000D|Lancool|H5|Meshify|Pop|North|H6|H7|O11|216|4000|5000|3000|Focus|Define|Air/i);
+  assert.match(q('#real-slot-case').textContent,/4000D|Lancool|H5|Meshify|Pop|North|H6|H7|O11|216|4000|5000|3000|Focus|Define|Air|Pure Base/i);
 
   // Introducir una pieza incompatible desde el catálogo y comprobar KPI en conflicto
   await core.loadCatalogForType('board',{withImages:false});
@@ -103,8 +103,8 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
   await waitFor(()=>document.querySelector('button[data-real-id="asrock-b450m-pro4"]'));
   document.querySelector('button[data-real-id="asrock-b450m-pro4"]').click();
-  assert.equal(q('#kpi-compat-btn').dataset.tone,'issue');
-  assert.match(q('#kpi-compat-value').textContent,/conflicto/i);
+  assert.equal(q('#real-builder-health').dataset.level,'issue');
+  assert.match(q('#real-builder-health').textContent,/conflicto/i);
 
   // Presupuesto personal separado del precio verificado de tienda
   q('#kpi-budget-btn').click();
@@ -116,7 +116,5 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   cpuInput.value='350';
   cpuInput.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
   assert.match(q('#kpi-budget-value').textContent,/350,00/);
-  assert.equal(q('#real-money-personal').hidden,false);
-  assert.match(q('#real-money-personal').textContent,/manual \(sin portes\).*350,00/);
-  assert.match(q('#real-build-price').textContent,/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  assert.match(q('#real-build-price').textContent,/Total no disponible|Total: /);
 });

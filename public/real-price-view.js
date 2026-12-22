@@ -62,22 +62,33 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
       undefined,
       now
     );
-    const unavailable = shippingPending === 0 && covered === 0;
-    const complete = covered === count && Object.keys(categories).every(type => chosen[type] !== emptySlot);
-    const heading =
-      covered === 0
-        ? 'Total no disponible.'
-        : (complete ? 'Estimación del montaje: ' : 'Subtotal verificado: ') + eur.format(subtotal / 100) + '.';
-    const details = !count
-      ? ['Elige tu primera pieza para empezar.']
-      : unavailable
-        ? ['No hay precios verificados para las piezas de este montaje.']
-        : ['Con coste completo: ' + covered + ' de ' + count + ' piezas.'];
-    if (shippingPending) details.push('Con envío por confirmar: ' + shippingPending + '.');
-    if (missing && !unavailable) details.push('Sin oferta: ' + missing + '.');
-    if (covered) details.push('España peninsular. Suma de ofertas por pieza con IVA y envío individual; no es un precio de carrito.');
-    setText(priceHeading, heading);
-    setText(priceDetail, details.join(' '));
+    const empty = Object.keys(categories).filter(type => chosen[type] === emptySlot).length;
+    const pending = missing + shippingPending + empty;
+    const counts = [
+      [covered, 'Con precio'],
+      [missing, 'Sin oferta'],
+      [shippingPending, 'Con envío por confirmar'],
+      [empty, 'Por elegir']
+    ].flatMap(([amount, label]) => (amount ? [label + ': ' + amount + '.'] : []));
+    setText(priceHeading, covered ? 'Total: ' + eur.format(subtotal / 100) : 'Total no disponible.');
+    setText(
+      priceDetail,
+      !count
+        ? 'Elige tu primera pieza para empezar.'
+        : !covered
+          ? 'No hay ofertas ahora para estas piezas.'
+          : !pending
+            ? 'Montaje completo'
+            : pending === 1
+              ? 'Falta 1 pieza'
+              : 'Faltan ' + pending + ' piezas'
+    );
+    priceDetail.dataset.state = covered && pending ? 'pending' : '';
+    $('#real-price-more').hidden = !covered;
+    setText(
+      $('#real-price-detail'),
+      counts.join(' ') + ' Suma de ofertas por pieza con IVA y envío a la península; no es un precio de carrito.'
+    );
   }
   function refreshPrices() {
     const chosen = getChosen();

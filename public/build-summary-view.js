@@ -118,16 +118,16 @@ export function createBuildSummary({
       const ms = entries.map(r => r.marginMm).filter(v => typeof v === 'number' && Number.isFinite(v));
       if (bad.length) {
         const neg = bad.map(r => r.marginMm).filter(v => v < 0);
-        setKpi(kpiC, 'issue', neg.length ? Math.min(...neg) + ' mm' : 'No cabe', 'Ver conflicto →');
+        setKpi(kpiC, 'issue', neg.length ? Math.min(...neg) + ' mm' : 'No cabe', 'Ver conflicto');
       } else if (ms.length) {
         const m = Math.min(...ms);
         setKpi(
           kpiC,
           m <= 15 ? 'pending' : 'ok',
           m === 0 ? '0 mm margen' : '+' + m + ' mm mín.',
-          m <= 15 ? 'Margen ajustado →' : 'Holguras correctas →'
+          m <= 15 ? 'Margen ajustado' : 'Holguras correctas'
         );
-      } else setKpi(kpiC, 'pending', 'Sin medidas', 'Ver holguras →');
+      } else setKpi(kpiC, 'pending', 'Sin medidas', 'Ver holguras');
     }
   }
   function clearanceShortcut(key, label = 'Ver medida y límite') {
@@ -383,22 +383,6 @@ export function createBuildSummary({
     const dockState = $('#real-dock-state');
     dockState.dataset.level = health.dataset.level;
     if (dockState.textContent !== summary) dockState.textContent = summary;
-    setKpi(
-      $('#kpi-compat-btn'),
-      health.dataset.level,
-      issues.length
-        ? issues.length === 1
-          ? '1 conflicto'
-          : issues.length + ' conflictos'
-        : warnings.length
-          ? warnings.length === 1
-            ? '1 aviso'
-            : warnings.length + ' avisos'
-          : incomplete
-            ? count + ' de ' + Object.keys(categories).length + ' piezas'
-            : 'Sin conflictos',
-      issues.length ? 'Ver conflictos →' : warnings.length ? 'Ver qué comprobar →' : incomplete ? 'Completar montaje →' : 'Ver revisión →'
-    );
     const label = issues.length
       ? 'Incompatibilidades detectadas (' + issues.length + ')'
       : warnings.length

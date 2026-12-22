@@ -107,7 +107,7 @@ test('app.js hidrata una selección guardada fuera de base, detecta incompatibil
   assert.match(q('#real-slot-board').textContent,/B450M Pro4/);
   assert.match(q('#real-slot-psu').textContent,/EDGE 1000/);
   assert.match(q('#real-checks').textContent,/Incompatibilidad|no admite|Supera/i);
-  assert.match(q('#real-build-price').textContent,/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  assert.match(q('#real-build-price').textContent,/Total no disponible|Total: /);
   const states=[...document.querySelectorAll('#real-summary .real-price-state')];
   assert.equal(states.length,8);
   for(const node of states)assert.ok(node.textContent.trim().length>0);
