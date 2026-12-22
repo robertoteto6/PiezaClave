@@ -65,7 +65,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       img.removeAttribute('srcset');
       img.removeAttribute('sizes');
       img.style.removeProperty('--photo-scale');
-      img.style.removeProperty('--photo-origin');
+      img.style.removeProperty('--photo-shift');
       delete img.dataset.framed;
       if (photo.medium && className === 'real-card-photo') {
         img.sizes = '(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
@@ -97,9 +97,9 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       apply(queue[0]);
       onChange?.();
     });
-    // Auto-encuadre solo en tarjeta y en diferido: el módulo no entra
+    // Auto-encuadre en tarjeta y resumen, en diferido: el módulo no entra
     // en el grafo inicial y sin CORS la foto queda como estaba.
-    if (className === 'real-card-photo')
+    if (className === 'real-card-photo' || className === 'real-summary-thumb')
       img.addEventListener('load', () => {
         import('./photo-framing.js?v=3.49').then(mod => mod.frameCardPhoto(img)).catch(() => {});
       });
@@ -208,7 +208,9 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       part,
       'real-summary-thumb',
       'real-thumb-btn',
-      () => row.classList.remove('real-summary-row-photo'),
+      () => {
+        if (!row.querySelector('.real-thumb-btn')) row.classList.remove('real-summary-row-photo');
+      },
       () => photoGallery($('#real-summary'), '.real-summary-row[data-part-id]', 'partId', '.real-summary-thumb'),
       'builder'
     );

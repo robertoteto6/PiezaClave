@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Fotos: 450 productos (sobre todo gráficas y placas) enseñan primero la pieza sola en lugar de la pieza junto a su caja, en la tarjeta, el resumen, el buscador y la ficha. Las demás fotos siguen en la galería. El zoom automático de la tarjeta también centra la pieza, deja de cortar bordes claros y llega a las miniaturas del resumen.
 - Lista de compra: agrupa las piezas por tienda y cuenta un solo envío en cada una, como ya hacían las guías. El total de la portada usa el mismo cálculo. Si comprar en menos tiendas cuesta casi lo mismo, deja elegirlo. Cada pieza ocupa una fila, también en el móvil.
 - Montajes de ejemplo: seis nuevos según lo que quieres hacer (empezar a jugar, un PC pequeño, directos, 1440p, vídeo y 3D, 4K), con todas las piezas con oferta y el precio del día en la tarjeta. Sustituyen a los de AM4, 4K y Mini-ITX.
 - Portada: en «Tengo un presupuesto» se puede escribir cualquier importe y ver un PC completo que cabe en él antes de usarlo.

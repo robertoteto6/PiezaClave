@@ -197,10 +197,15 @@ la tienda.
   licencia, ni kits de prensa como permiso general. Las fotos de
   tienda solo vienen de feeds de programas aprobados (arriba) y caen
   con la oferta.
-- **Auto-encuadre en tarjeta** (desde el 2026-12-18): las fotos con
-  fondo blanco se escalan por CSS en la tarjeta del catálogo (tope
-  1,6, detección de bordes en el navegador) para que el componente no
-  se vea pequeño en el lienzo cuadrado de origen. Es solo escala de
+- **Portada elegida dentro de la galería** (desde el 2026-12-22): cuando
+  la principal de Icecat enseña el producto junto a su caja,
+  `public/photo-covers.js` pone delante otra foto de la misma galería
+  Icecat. Es solo el orden: misma fuente, licencia y crédito. og:image,
+  JSON-LD y sitemap usan esa misma portada.
+- **Auto-encuadre en tarjeta y resumen** (desde el 2026-12-18): las fotos
+  con fondo blanco se escalan y centran por CSS (tope 2,4, detección de
+  bordes en el navegador) para que el componente no se vea pequeño en el
+  lienzo de origen. Es solo escala de
   presentación sobre el hotlink autorizado, como el zoom del visor:
   no se descarga, recorta ni republica ningún binario, y el visor y
   la ficha muestran la foto intacta. Aplica igual a Icecat y a las
