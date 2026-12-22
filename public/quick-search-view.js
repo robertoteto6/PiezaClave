@@ -1,5 +1,5 @@
 import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.49';
-import {emptySlot, filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.49';
+import {emptySlot, filterRealParts, isFullCatalogLoaded, isTypeLoaded, realById, realCandidateChecker} from './real-catalog-core.js?v=3.49';
 import {priceOrderKeys} from './price-view.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
@@ -40,6 +40,20 @@ export function createQuickSearch({
   const defaultQuickPlaceholder = quickInput.placeholder;
   const quickLabel = type =>
     ({gpu: 'Gráfica', ram: 'RAM', ssd: 'SSD / HDD', psu: 'Fuente'})[type] ?? categories[type] ?? slotLabels[type] ?? type;
+  // Los datos cortos de cada pieza llegan aparte y rellenan las filas ya pintadas.
+  let partFacts = null,
+    factsLoad = null;
+  const fillFacts = () => {
+    if (partFacts)
+      for (const el of quickResults.querySelectorAll('[data-facts]')) el.textContent = partFacts(realById.get(el.dataset.facts));
+    else
+      factsLoad ??= import('./part-facts.js?v=3.49')
+        .then(m => {
+          partFacts = m.partFacts;
+          fillFacts();
+        })
+        .catch(() => (factsLoad = null));
+  };
   const quickTarget = part => (slotFilter && slotPartType(slotFilter) === part.type ? slotFilter : targetSlotFor(part.type));
   function syncQuickSlotHighlight() {
     for (const slotBtn of getBuildSlots().querySelectorAll('.real-slot')) {
@@ -208,7 +222,8 @@ export function createQuickSearch({
           top = node('div', '', 'real-quick-meta');
         const slot = quickTarget(part),
           active = getChosen()[slot] === part.id;
-        top.append(node('span', slotLabels[slot], 'real-quick-cat'));
+        // Con el filtro de una pieza, todas las filas dirían lo mismo.
+        if (!filterType) top.append(node('span', slotLabels[slot], 'real-quick-cat'));
         if (!part.browseOnly) {
           const level = fitLevel(part, checker);
           const tag = node(
@@ -219,7 +234,9 @@ export function createQuickSearch({
           tag.dataset.level = level;
           top.append(tag);
         }
-        info.append(top, node('strong', partName(part), 'real-quick-name'), node('small', part.reference, 'subtle'), priceStateNode(part));
+        const facts = node('small', '', 'real-quick-facts');
+        facts.dataset.facts = part.id;
+        info.append(node('strong', partName(part), 'real-quick-name'), facts, top, priceStateNode(part));
         const actions = node('div', '', 'real-quick-actions');
         if (!part.browseOnly) {
           const pick = mkBtn(
@@ -276,6 +293,7 @@ export function createQuickSearch({
         list.append(item);
       }
       quickResults.append(list);
+      fillFacts();
       if (matches.length > 8 || (filterType && loaded && matches.length)) {
         quickResults.append(
           mkBtn(

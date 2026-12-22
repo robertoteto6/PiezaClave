@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Por juego y FPS: tres preguntas (juego, resolución y FPS) y el resto de controles en «Más opciones». Cada juego sale una sola vez en la lista.
+- Buscador: cada resultado enseña dos datos útiles (memoria y para qué resolución sirve, núcleos, capacidad…) en lugar de la referencia y del tipo de pieza repetido, con la foto más grande.
+- Qué puedes jugar: bajo el total, juegos conocidos con los FPS medidos con la gráfica elegida.
+- Mi presupuesto: cuenta las ofertas del día sin escribir precios. Los importes propios quedan en «Poner mis precios». Se arregla la ventana en el móvil, donde los textos salían en vertical.
+- Catálogo: tres o cuatro filtros a la vista por tipo de pieza y los demás en «Más filtros».
 - Lista de compra: agrupa las piezas por tienda y cuenta un solo envío en cada una, como ya hacían las guías. El total de la portada usa el mismo cálculo. Si comprar en menos tiendas cuesta casi lo mismo, deja elegirlo. Cada pieza ocupa una fila, también en el móvil.
 - Montajes de ejemplo: seis nuevos según lo que quieres hacer (empezar a jugar, un PC pequeño, directos, 1440p, vídeo y 3D, 4K), con todas las piezas con oferta y el precio del día en la tarjeta. Sustituyen a los de AM4, 4K y Mini-ITX.
 - Portada: en «Tengo un presupuesto» se puede escribir cualquier importe y ver un PC completo que cabe en él antes de usarlo.

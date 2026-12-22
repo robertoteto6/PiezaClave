@@ -34,7 +34,8 @@ export function createCatalogFilters({
 }) {
   const advanced = $('#real-advanced'),
     advancedToggle = $('#real-advanced-toggle'),
-    advancedCount = $('#real-advanced-count');
+    advancedCount = $('#real-advanced-count'),
+    technical = $('#real-technical');
   advanced.open = document.defaultView?.matchMedia?.('(min-width: 701px)').matches ?? true;
   // The original controls remain the source of values for filtering and saved searches.
   const partFilterChoices = new Map();
@@ -336,6 +337,8 @@ export function createCatalogFilters({
     ].filter(([, , value]) => value);
     cleanTechnical.hidden = !descriptors.some(([control]) => technicalFilterFields.includes(control));
     const extraCount = descriptors.filter(([control]) => advanced.contains(control)).length;
+    // Un filtro activo nunca queda escondido.
+    if (descriptors.some(([control]) => technical.contains(control))) technical.open = true;
     advancedCount.hidden = extraCount === 0;
     advancedCount.textContent = extraCount === 0 ? '' : extraCount === 1 ? '1 activo' : extraCount + ' activos';
     filterPanel.hidden = descriptors.length === 0;
