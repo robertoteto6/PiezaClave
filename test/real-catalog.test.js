@@ -1550,3 +1550,13 @@ test('lote 306: 16 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('biostar-b860mt-e-pro').spec.frontUsbC,10);
   assert.equal(byId('gigabyte-h410m-s2h-r1x').spec.maxRamGb,64);
 });
+
+test('lote 307: 26 altas de tiendas asociadas con EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['mars-gaming-mc-visionm-black','8435693109839'],['mars-gaming-mc-infiniolite-black','8435693113409'],['mars-gaming-mc-infiniolite-white','8435693113416'],['mars-gaming-mc-s2-white','8435693102014'],['mars-gaming-mc-ipro-white','8435693105299'],['mars-gaming-mc-lcd-black','8435693105510'],['msi-b840-gaming-plus-wifi','4711377286589'],['msi-pro-b550-s-wifi6e','4711377466530'],['msi-pro-a520m-wifi6e','4711377476874'],['msi-pro-h610m-g','4719072942663'],['msi-pro-h610m-e-ddr4','4711377002660'],['kingston-fury-16-6000-cl30','0740617343427'],['kingston-fury-beast-rgb-16-6400-cl32-single','0740617343120'],['kingston-fury-beast-rgb-16-5600-cl40-kit','0740617328486'],['kingston-fury-beast-rgb-16-5200-cl40-single','0740617328639'],['kingston-fury-renegade-16-3200','0740617338522'],['kingston-fury-32-3200-bb1','0740617319873'],['kingston-fury-16-3200-single-bb1','0740617319880'],['fractal-radius-360-rgb-black','7340172714682'],['mars-gaming-ml-lcdpro360-black','8435693112433'],['mars-gaming-ml-visionii360-black','8435693112518'],['mars-gaming-mcpu-xu9-black','8435693106654'],['mars-gaming-mcpu-xu9-white','8435693109341'],['mars-gaming-mcpu-xpro-black','8435693115175'],['mars-gaming-mcpu-xu6-white','8435693109327'],['mars-gaming-mcpu-x5-black','8435693109396']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('msi-b840-gaming-plus-wifi').spec.maxRamGb,256);
+  assert.equal(byId('mars-gaming-mc-infiniolite-black').spec.maxGpu,325);
+  assert.equal(byId('kingston-fury-16-6000-cl30').spec.testedMt,6000);
+  assert.equal(byId('fractal-radius-360-rgb-black').spec.radiatorClass,360);
+});
