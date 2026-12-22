@@ -716,6 +716,31 @@ test('mediamarkt sin marca ni MPN casa por GTIN exacto verificado en el título'
   assert.equal(run(none,'mediamarkt',{feedId}).rejected['missing-brand-or-mpn'],1);
 });
 
+test('mediamarkt con EAN y MPN del fabricante en una categoría propia se acepta por título',()=>{
+  const feedId=24915;
+  const samsung=realProducts.find(p=>p.id==='samsung-990-pro-1tb');
+  const dest='https://www.mediamarkt.es/es/product/_disco-duro-samsung-990-pro-1547342.html';
+  const mk=(over={})=>({productHeader:{totalHits:1},products:[{brand:'SAMSUNG',
+    name:'Disco duro SSD Interno 1 TB - Samsung 990 PRO MZ-V9P1T0BW, Interno, PCI Express 4.0',
+    identifiers:{ean:samsung.ean,mpn:samsung.reference},fields:[],
+    categories:[{name:'Gaming > Accesorios gaming > Componentes y accesorios gaming'}],
+    offers:[{feedId,productUrl:'https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-1547342)ttid(3)url('+encodeURIComponent(dest)+')',
+      modified,sourceProductId:'1547342',availability:'in stock',condition:'new',
+      priceHistory:[{date:modified,price:{value:'332.00',currency:'EUR'}}]}],...over}]});
+  const ok=run(mk(),'mediamarkt',{feedId});
+  assert.deepEqual([ok.observations[0]?.productId,ok.observations[0]?.match],[samsung.id,'gtin+mpn']);
+  assert.deepEqual(ok.catalogueRejected,[]);
+  // El título sigue mandando: otro modelo o un accesorio quedan fuera, y el
+  // diagnóstico dice qué ficha se pierde.
+  const other=run(mk({name:'Soporte para Samsung 990 PRO'}),'mediamarkt',{feedId});
+  assert.equal(other.observations.length,0);
+  assert.deepEqual(run(mk({name:'Disco duro Seagate Barracuda 4 TB'}),'mediamarkt',{feedId}).catalogueRejected,
+    [{productId:samsung.id,reason:'gtin-title-mismatch'}]);
+  // Categoría reconocida de otro tipo: fuera.
+  assert.equal(run(mk({categories:[{name:'Tarjetas gráficas'}]}),'mediamarkt',{feedId})
+    .rejected['not-selectable-or-category-mismatch'],1);
+});
+
 test('mediamarkt estructura real: identifiers.ean/groupingId, sin gtin, reacondicionados fuera',()=>{
   const feedId=24915;
   const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';

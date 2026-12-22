@@ -341,7 +341,15 @@ export async function syncTradeDoublerFeeds({
       feedId,total,scanned:batch.scanned,complete:batch.complete,
       observations:batch.observations.length,
       photoCandidates:batch.photoReview.length,
-      rejected:batch.rejected
+      rejected:batch.rejected,
+      // MediaMarkt es opcional y sus 0 ofertas no bloquean: sin este
+      // detalle, perder fichas que sí vende pasaría en silencio.
+      ...(store==='mediamarkt'?{
+        fichasDescartadas:batch.catalogueRejected.slice(0,50),
+        fichasNoComparables:batch.observations
+          .filter(o=>o.stock!=='in-stock'||o.condition!=='new')
+          .map(o=>({productId:o.productId,stock:o.stock,condition:o.condition})).slice(0,50)
+      }:{})
     };
     return batch;
   };
