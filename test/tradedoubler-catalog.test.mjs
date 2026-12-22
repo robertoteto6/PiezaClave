@@ -66,7 +66,7 @@ test('brand+mpn photo gate stays closed outside its exact scope',async()=>{
   assert.equal(ambiguous.photoReview.length,0);
   // MediaMarkt sin GTIN: la relajación no le aplica.
   const feedId=777001;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
   const mm={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
     identifiers:{mpn:'3832440'},fields:[f('stock','4')],
@@ -599,7 +599,7 @@ test('automated feed sync downloads, validates drift and never leaks token in er
 
 test('mediamarkt feed shape: ean identifier, mmsrg image, shipping pending, marketplace rejected',()=>{
   const feedId=777001;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
   const page={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
     identifiers:{mpn:'3832440',ean:4034303025886},fields:[f('stock','4')],
@@ -690,7 +690,7 @@ test('mediamarkt discovery and optional failure do not block required stores',as
 
 test('mediamarkt sin marca ni MPN casa por GTIN exacto verificado en el título',()=>{
   const feedId=777001;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const mk=(over={})=>({productHeader:{totalHits:1},products:[{name:'Disco SSD Intenso Top M.2 SATA 256 GB',
     identifiers:{ean:4034303025886},fields:[f('stock','4')],
     productImage:{url:'https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_12345678/fee_786_587_png'},
@@ -736,6 +736,10 @@ test('mediamarkt con EAN y MPN del fabricante en una categoría propia se acepta
   assert.equal(other.observations.length,0);
   assert.deepEqual(run(mk({name:'Disco duro Seagate Barracuda 4 TB'}),'mediamarkt',{feedId}).catalogueRejected,
     [{productId:samsung.id,reason:'gtin-title-mismatch'}]);
+  // Artículo de un tercero (8 cifras o más) sin vendedor declarado: fuera.
+  const third=mk();
+  third.products[0].offers[0].productUrl=third.products[0].offers[0].productUrl.replace('1547342.html','100234464.html');
+  assert.deepEqual(run(third,'mediamarkt',{feedId}).rejected,{'marketplace-article':1});
   // Categoría reconocida de otro tipo: fuera.
   assert.equal(run(mk({categories:[{name:'Tarjetas gráficas'}]}),'mediamarkt',{feedId})
     .rejected['not-selectable-or-category-mismatch'],1);
@@ -743,7 +747,7 @@ test('mediamarkt con EAN y MPN del fabricante en una categoría propia se acepta
 
 test('mediamarkt estructura real: identifiers.ean/groupingId, sin gtin, reacondicionados fuera',()=>{
   const feedId=24915;
-  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-123456789.html';
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
   const mk=(over={},offerOver={})=>({productHeader:{totalHits:1},products:[{name:'Disco SSD Intenso Top M.2 SATA 256 GB',
     groupingId:'4034303025886+987654',identifiers:{ean:'4034303025886'},
     fields:[f('brand','INTENSO'),f('stock','4'),f('price','47.99')],
