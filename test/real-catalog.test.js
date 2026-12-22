@@ -1538,3 +1538,14 @@ test('lote 305: 14 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('asus-strix-b560-f-wifi').spec.frontUsbC,5);
   assert.equal(byId('msi-h510m-a-pro').spec.maxRamGb,64);
 });
+
+test('WD_BLACK SN850X de caja retail: ficha propia, sin mezclar EAN ni referencia con las WDS',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  for(const [id,reference,ean,sibling] of [
+    ['western-digital-sn850x-1tb-retail','WDBB9G0010BNC-WRSN','0619659193430','western-digital-sn850x-1tb'],
+    ['western-digital-sn850x-2tb-retail','WDBB9G0020BNC-WRSN','0619659193447','western-digital-sn850x-2tb']]){
+    assert.deepEqual([byId(id)?.reference,byId(id)?.ean],[reference,ean],id);
+    assert.notEqual(byId(sibling).reference,reference);
+    assert.notEqual(byId(sibling).ean,ean);
+  }
+});

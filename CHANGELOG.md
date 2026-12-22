@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - Precios: una oferta de MediaMarkt con el EAN y el MPN exactos de una ficha ya no se descarta porque la tienda use una categoría propia («Componentes y accesorios gaming»); se comprueba el título, como cuando falta el MPN. El log del build indica qué fichas del catálogo llegan en ese feed y no se publican, y por qué. Los artículos de vendedores terceros se descartan también cuando el feed no declara el vendedor.
+- Catálogo: fichas propias para los WD_BLACK SN850X de 1 y 2 TB con referencia WDBB9G, los que vende MediaMarkt.
 
 ## v3.49 - 22 de diciembre de 2026
 
