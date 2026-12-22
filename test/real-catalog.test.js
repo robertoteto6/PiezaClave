@@ -1538,3 +1538,15 @@ test('lote 305: 14 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('asus-strix-b560-f-wifi').spec.frontUsbC,5);
   assert.equal(byId('msi-h510m-a-pro').spec.maxRamGb,64);
 });
+
+test('lote 306: 16 altas mainstream con EAN y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['corsair-vengeance-rgb-white-32-6000-cl30-expo','0840440496069'],['kingston-fury-beast-rgb-white-64-6000-cl36','0740617333480'],['lexar-nq790-512gb','0843367144433'],['lexar-nm620-2tb','0843367123179'],['lexar-eq790-1tb-heatsink','4895217918707'],['nox-hummer-bios-black','8436587975318'],['nox-hummer-bios-white','8436587975509'],['nox-hummer-element-white','8436587975271'],['mars-gaming-mpb850sim-white','8435693110101'],['mars-gaming-mpb850psi-white','8435693111498'],['nox-hummer-m-360-lcd-black','8436587976247'],['mars-gaming-ml-lcd240-white','8435693105091'],['mars-gaming-ml-lcd240-black','8435693105077'],['mars-gaming-ml-pro360-black','8435693105398'],['mars-gaming-ml-proii360-black','8435693112334'],['mars-gaming-ml-proii240-white','8435693112310']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('asus-prime-h770-plus-d4').spec.frontUsbC,0);
+  assert.equal(byId('msi-mag-z490-tomahawk').spec.frontUsbC,5);
+  assert.equal(byId('asus-tuf-z490-plus-wifi').spec.frontUsbC,10);
+  assert.equal(byId('sapphire-pure-b850a-wifi-7').spec.maxRamGb,256);
+  assert.equal(byId('biostar-b860mt-e-pro').spec.frontUsbC,10);
+  assert.equal(byId('gigabyte-h410m-s2h-r1x').spec.maxRamGb,64);
+});
