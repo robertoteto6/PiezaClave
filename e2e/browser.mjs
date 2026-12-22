@@ -427,7 +427,9 @@ test('el aviso de cookies permite elegir medición y publicidad por separado y r
   await page.goto(url+'/#real-builder');
   const banner=page.locator('#consent-banner');
   await expect(banner).toBeVisible();
-  await page.waitForFunction(()=>{try{return (window.dataLayer||[]).some(x=>x&&x.event==='consent_banner_shown');}catch{return false;}});
+  // Sin elección, el evento del aviso queda en cola: GTM lo descartaría.
+  const bannerEvents=()=>page.evaluate(()=>(window.dataLayer||[]).filter(x=>x&&x.event==='consent_banner_shown').length);
+  expect(await bannerEvents()).toBe(0);
   await page.locator('[data-consent-configure]').click();
   await expect(page.locator('#consent-config')).toBeVisible();
   await expect(page.locator('[data-consent-configure]')).toHaveAttribute('aria-expanded','true');
@@ -435,6 +437,7 @@ test('el aviso de cookies permite elegir medición y publicidad por separado y r
   await page.locator('[data-consent-save]').click();
   await expect(banner).toBeHidden();
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('piezaclave-consent-v1')))).toEqual({analytics:true,ads:false});
+  expect(await bannerEvents()).toBe(1);
   expect(await page.evaluate(()=>(window.dataLayer||[]).some(x=>x&&x.event==='consent_choice'&&x.choice==='custom'&&x.consent_analytics===true&&x.consent_ads===false))).toBe(true);
   // Reabrir desde el pie recupera las casillas guardadas.
   await page.locator('[data-consent-reopen]').click();

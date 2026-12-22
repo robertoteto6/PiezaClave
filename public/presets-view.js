@@ -1,7 +1,7 @@
-import {slotLabels, slotPartType} from './builder-common.js?v=3.48';
-import {emptySlot, realById, realPresets, realSlotsFor, realBuildDiff, isTypeLoaded} from './real-catalog-core.js?v=3.48';
-import {trackEvent} from './analytics.js?v=3.48';
-import {$, node} from './dom-utils.js?v=3.48';
+import {slotLabels, slotPartType} from './builder-common.js?v=3.49';
+import {emptySlot, realById, realPresets, realSlotsFor, realBuildDiff, isTypeLoaded} from './real-catalog-core.js?v=3.49';
+import {trackEvent} from './analytics.js?v=3.49';
+import {$, node} from './dom-utils.js?v=3.49';
 
 // Montajes de ejemplo: vista previa de los cambios, aplicar (con carga
 // diferida del catálogo que falte) y deshacer. app.js guarda la selección.

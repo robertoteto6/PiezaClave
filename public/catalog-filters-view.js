@@ -1,4 +1,4 @@
-import {slotPartType} from './builder-common.js?v=3.48';
+import {slotPartType} from './builder-common.js?v=3.49';
 import {
   groupRealFamilies,
   realById,
@@ -8,9 +8,9 @@ import {
   realPsuCaseLimits,
   formatRealMm,
   isTypeLoaded
-} from './real-catalog-core.js?v=3.48';
-import {trackEvent} from './analytics.js?v=3.48';
-import {$, node} from './dom-utils.js?v=3.48';
+} from './real-catalog-core.js?v=3.49';
+import {trackEvent} from './analytics.js?v=3.49';
+import {$, node} from './dom-utils.js?v=3.49';
 
 // Filtros del catálogo: controles por categoría, filtros activos, ajuste a mi
 // montaje, paginación y resultados. app.js guarda la selección, carga el
