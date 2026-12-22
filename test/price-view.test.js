@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {pricesFor,priceSummary,loadPublishedPrices,nextPriceChange,summarizeBuildPrices} from '../public/price-view.js';
+import {priceOrderKeys,pricesFor,priceSummary,loadPublishedPrices,nextPriceChange,summarizeBuildPrices} from '../public/price-view.js';
 const part={id:'p',brand:'Example',reference:'ABC rev. 2.0'};
 const now=Date.parse('2026-12-05T08:30:00.000Z');
 const offer=(shop,patch={})=>({productId:'p',reference:part.reference,brand:part.brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,stock:'in-stock',condition:'new',
@@ -119,4 +119,13 @@ test('galería de tienda: deduplica la misma imagen entre tiendas y caduca con l
   assert.deepEqual(feedPhotosFor(part,rows,Date.parse('2026-12-05T09:00:00.000Z')),[]);
   // Con foto Icecat en la ficha, las de tienda siguen disponibles.
   assert.equal(feedPhotosFor({...part,image:{src:'https://images.icecat.biz/x.jpg'}},rows,now).length,2);
+});
+test('el orden por precio usa el total con envío, separa el envío por confirmar y omite piezas sin oferta',()=>{
+  const other={...part,id:'q'}, none={...part,id:'r'}, stale={...part,id:'s'};
+  const rows=[
+    offer('caro',{priceCents:5000,shippingCents:900}),offer('barato',{priceCents:5500,shippingCents:0}),
+    offer('sin-envio',{productId:'q',priceCents:100,shippingCents:null}),
+    offer('caducada',{productId:'s',expiresAt:'2026-12-05T08:10:00.000Z'})
+  ];
+  assert.deepEqual([...priceOrderKeys([part,other,none,stale],rows,now)],[['p',[0,5500]],['q',[1,100]]]);
 });

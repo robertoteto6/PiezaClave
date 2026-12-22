@@ -1940,9 +1940,14 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .real-quick-badge[data-level="current"]{background:#12273a;border-color:#2f6c9a;color:#a5daff}
 .real-quick-name{font-size:.95rem;color:#f4f7fb;overflow-wrap:anywhere}
 .real-quick-actions{display:flex;flex-wrap:wrap;gap:6px}
-.real-quick-actions .button{min-height:44px;padding:7px 11px;font-size:.82rem}
+.real-quick-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 11px;font-size:.82rem}
 .real-quick-all{width:100%;margin-top:10px;min-height:42px;text-align:center}
 .real-quick-empty{margin:4px 2px}
+.real-quick-sort{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.real-quick-sort-option{min-height:44px;padding:7px 13px;border:1px solid #293e52;border-radius:999px;background:#131e2b;color:#c2def2;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.real-quick-sort-option[aria-pressed="true"]{border-color:#4ce2ff;background:#12324a;color:#fff}
+.real-quick-next{display:grid;gap:8px;padding:6px 4px}
+.real-quick-next p{margin:0}
 
 /* Segunda unidad de almacenamiento opcional */
 .real-secondary-storage{margin:10px 0 4px}

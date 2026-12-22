@@ -883,7 +883,7 @@ function setupRealCatalog(){
   schedulePriceRefresh();
   if(online){
     loadPublishedPrices().then(rows=>{
-      if(rows.length&&typeof document!=='undefined'&&document===doc&&doc.defaultView&&$('#real-price-offers')?.isConnected)refreshPrices();
+      if(rows.length&&typeof document!=='undefined'&&document===doc&&doc.defaultView&&$('#real-price-offers')?.isConnected){refreshPrices();quickSearch.refreshIfOpen();}
     });
   }
   alignLinkedReview();
