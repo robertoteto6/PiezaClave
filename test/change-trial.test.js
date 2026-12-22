@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {realStarter,realProducts,realPresets,previewPartChange,emptySlot} from '../public/real-catalog.js';
+import {realStarter,realProducts,previewPartChange,emptySlot} from '../public/real-catalog.js';
+import {fixedBuilds} from './fixtures/fixed-builds.js';
 
 test('probar una pieza separa los conflictos resueltos, nuevos y ajenos a la pieza',()=>{
   const state={...realStarter,cpu:'ryzen-5600',ram:'kingston-fury-16-3200'};
@@ -10,7 +11,7 @@ test('probar una pieza separa los conflictos resueltos, nuevos y ajenos a la pie
   assert.equal(cpu.remaining.length,1);
   assert.equal(state.cpu,'ryzen-5600');
   assert.equal(cpu.next.cpu,realStarter.cpu);
-  const board=previewPartChange(state,realPresets.am4.board);
+  const board=previewPartChange(state,fixedBuilds.am4.board);
   assert.equal(board.resolved.length,2);
   assert.equal(board.remaining.length,0);
   assert.equal(previewPartChange(realStarter,'ryzen-5600').introduced.length,1);
@@ -21,5 +22,5 @@ test('la simulación conserva las advertencias y reconoce montajes incompletos',
   assert.equal(previewPartChange(realStarter,'inexistente'),null);
   assert.equal(previewPartChange(realStarter,realProducts.find(p=>p.browseOnly).id),null);
   assert.equal(previewPartChange({...realStarter,ssd:emptySlot},'ryzen-9700x').incomplete,true);
-  assert.ok(previewPartChange({...realPresets.am5,case:emptySlot},'msi-mag-forge-320r-airflow-black').warnings.length);
+  assert.ok(previewPartChange({...fixedBuilds.am5,case:emptySlot},'msi-mag-forge-320r-airflow-black').warnings.length);
 });

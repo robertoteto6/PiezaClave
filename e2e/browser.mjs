@@ -4,7 +4,9 @@ import {existsSync} from 'node:fs';
 import {test, expect} from '@playwright/test';
 import {savedBuildLimit} from '../public/builder-common.js';
 import {server} from '../server.mjs';
-import {realProducts,realPageSize,realBrands,realPresets,serializeRealBuildFile,catalogBuildUrl} from '../public/real-catalog.js';
+import {realProducts,realPageSize,realBrands,serializeRealBuildFile,catalogBuildUrl} from '../public/real-catalog.js';
+import {exampleBuilds} from '../public/example-builds.js';
+import {fixedBuilds,fixedExamplesModule} from '../test/fixtures/fixed-builds.js';
 
 let url;
 test.beforeAll(async ()=>{
@@ -18,7 +20,10 @@ test.beforeEach(async ({page})=>{
   // el aviso no tape los controles durante las interacciones.
   await page.route(/^https:\/\/(www\.googletagmanager\.com|pagead2\.googlesyndication\.com)\//,route=>route.abort());
   await page.addInitScript(()=>{try{localStorage.setItem('piezaclave-consent-v1','denied');}catch{}});
+  // Ejemplos fijos: los publicados cambian con las ofertas y tienen sus propias pruebas.
+  await page.route(examplesFile,route=>route.fulfill({contentType:'text/javascript',body:fixedExamplesModule()}));
 });
+const examplesFile='**/example-builds.js*';
 
 // Gráfica que, en el ejemplo «Compacto · Mini-ITX», no tiene conflictos pero deja
 // medidas por confirmar (altura y grosor sin documentar). Si un lote del catálogo
@@ -120,7 +125,7 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
     if(resource.origin!==url)return route.fallback();
     const revision=resource.searchParams.get('v');
     requested.push({path:resource.pathname,revision});
-    return revision?route.continue():route.abort();
+    return revision?route.fallback():route.abort();
   });
   await page.goto(url+'/');
   await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
@@ -155,19 +160,20 @@ test('el ejemplo 4K carga solo los bloques que faltan y se puede deshacer',async
     const resource=new URL(route.request().url());
     if(resource.origin!==url)return route.fallback();
     requested.push(resource.pathname);
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
-  await openPresets(page);
   const slots=page.locator('#real-build-slots .real-slot-model');
   await expect(slots).toHaveCount(8);
   const chunks=['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js'];
   for(const path of chunks)expect(requested).not.toContain(path);
+  // Al abrir la ventana se piden las piezas que faltan, para enseñar los precios.
+  await openPresets(page);
   const presets=page.getByRole('group',{name:'Montajes de ejemplo'});
   const before=await slots.allTextContents();
   const am5=presets.getByRole('button',{name:'Gaming 1440p · AM5',exact:true});
   const card=presets.getByRole('button',{name:'Gaming 4K · AM5',exact:true});
-  await expect(card).toHaveAccessibleDescription('RTX 5080 · 32 GB DDR5');
+  await expect(card).toHaveAccessibleDescription('Para 4K RTX 5080 · 32 GB DDR5');
   await expect(card.getByText('En uso',{exact:true})).toBeHidden();
   await card.click();
   await expect(card).toHaveAttribute('aria-pressed','true');
@@ -199,7 +205,7 @@ test('la vista previa 4K espera a los bloques que faltan sin cambiar el montaje 
       requested.push(resource.pathname);
       await gate;
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
   await openPresets(page);
@@ -246,7 +252,7 @@ test('si falla la carga del ejemplo 4K no se aplica el montaje ni queda ocupado'
       failed++;
       return route.abort();
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
   await openPresets(page);
@@ -276,7 +282,7 @@ test('cambiar de ejemplo mientras 4K carga cancela la aplicación pendiente',asy
       await gate;
       completed.push(resource.pathname);
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
   await openPresets(page);
@@ -313,7 +319,7 @@ test('si falla la vista previa 4K muestra el error sin reintentar en bucle y per
       attempts++;
       if(fail)return route.abort();
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
   await openPresets(page);
@@ -329,7 +335,8 @@ test('si falla la vista previa 4K muestra el error sin reintentar en bucle y per
   const attemptsAfterFailure=attempts;
   await page.waitForTimeout(150);
   expect(attempts).toBe(attemptsAfterFailure);
-  expect(attemptsAfterFailure).toBeLessThanOrEqual(5);
+  // Cinco al abrir la ventana y cinco al pedir la vista previa.
+  expect(attemptsAfterFailure).toBeLessThanOrEqual(10);
   fail=false;
   await choose.selectOption('sff');
   await expect(count).toHaveText('Cambiarían 5 de 8 piezas.');
@@ -350,7 +357,7 @@ test('cambiar de ejemplo en la vista previa mientras 4K carga no sobrescribe la 
       await gate;
       completed.push(resource.pathname);
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
   await openPresets(page);
@@ -383,7 +390,7 @@ test('pulsar el ejemplo ya activo mientras 4K carga cancela la aplicación pendi
       await gate;
       completed.push(resource.pathname);
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.goto(url+'/#real-builder');
   await openPresets(page);
@@ -1798,7 +1805,7 @@ test('los ejemplos forman su propio bloque y no se confunden con guardar o expor
   await expect(examples.getByRole('link')).toHaveCount(0);
   await expect(examples.locator('svg[aria-hidden="true"]')).toHaveCount(4);
   // En la ventana de ejemplos caben dos tarjetas por fila en escritorio y una en móvil.
-  expect(await examples.getByRole('button').evaluateAll(cards=>cards.filter(c=>c.offsetTop===cards[0].offsetTop).length)).toBe(isMobile?1:2);
+  expect(await examples.getByRole('button').evaluateAll(cards=>cards.filter(c=>c.offsetTop===cards[0].offsetTop).length)).toBe(isMobile?1:3);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await examples.evaluate(el=>document.documentElement.scrollWidth<=innerWidth&&
     [...el.querySelectorAll('.real-preset-card')].every(c=>
@@ -1825,9 +1832,9 @@ test('probar un ejemplo permite recuperar las ocho piezas sin alterar los filtro
   const presets=page.getByRole('group',{name:'Montajes de ejemplo'});
   await openPresets(page);
   await expect(presets).toHaveAccessibleDescription(/cambia el montaje completo/);
-  await expect(am5).toHaveAccessibleDescription('RTX 5070 · 32 GB DDR5');
-  await expect(am4).toHaveAccessibleDescription('RTX 5060 · 16 GB DDR4');
-  await expect(mini).toHaveAccessibleDescription('RTX 5070 · 32 GB DDR5');
+  await expect(am5).toHaveAccessibleDescription(/RTX 5070 · 32 GB DDR5/);
+  await expect(am4).toHaveAccessibleDescription(/RTX 5060 · 16 GB DDR4/);
+  await expect(mini).toHaveAccessibleDescription(/RTX 5070 · 32 GB DDR5/);
   await expect(am5.getByText('En uso',{exact:true})).toBeVisible();
   await expect(am4.getByText('En uso',{exact:true})).toBeHidden();
   await expect(undo).toBeHidden();
@@ -4374,7 +4381,7 @@ test('mis montajes enlaza directamente al selector de archivos sin cambiar pieza
   const dialog=page.waitForEvent('filechooser');
   await choose.press('Enter');
   await (await dialog).setFiles({
-    name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))
+    name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(fixedBuilds.sff))
   });
   const preview=page.getByRole('region',{name:'Revisa las piezas del archivo'});
   await expect(preview).toContainText('Cambiarían 5 de 8 piezas');
@@ -4791,7 +4798,7 @@ test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',a
 });
 test('el enlace muestra qué piezas cambiarían sin tocar el montaje a 320 px',async ({page})=>{
   await page.setViewportSize({width:320,height:560});
-  await page.goto(catalogBuildUrl(realPresets.sff,url));
+  await page.goto(catalogBuildUrl(fixedBuilds.sff,url));
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const compact=presetButton(page,'Compacto · Mini-ITX');
   const tower=presetButton(page,'Gaming 1440p · AM5');
@@ -4819,7 +4826,7 @@ test('el enlace muestra qué piezas cambiarían sin tocar el montaje a 320 px',a
 
 test('deshace la carga de un enlace desde la revisión y no pisa cambios posteriores',async ({page})=>{
   await page.setViewportSize({width:320,height:590});
-  const link=catalogBuildUrl(realPresets.sff,url);
+  const link=catalogBuildUrl(fixedBuilds.sff,url);
   await page.goto(link);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const slots=page.locator('#real-build-slots .real-slot-model');
@@ -4846,7 +4853,7 @@ test('deshace la carga de un enlace desde la revisión y no pisa cambios posteri
   await applyPreset(page,'Gaming 1440p · AM5');
   await expect(undo).toBeHidden();
   await expect(notice).toBeEmpty();
-  await page.goto(catalogBuildUrl(realPresets.am5,url));
+  await page.goto(catalogBuildUrl(fixedBuilds.am5,url));
   await load.press('Enter');
   await expect(notice).toHaveText('Ya estás usando el montaje de este enlace.');
   await expect(undo).toBeHidden();
@@ -4856,7 +4863,7 @@ test('deshace la carga de un enlace desde la revisión y no pisa cambios posteri
 
 test('las vistas previas permiten ver solo las piezas que cambiarían',async ({page})=>{
   await page.setViewportSize({width:320,height:590});
-  await page.goto(catalogBuildUrl(realPresets.sff,url));
+  await page.goto(catalogBuildUrl(fixedBuilds.sff,url));
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const compact=presetButton(page,'Compacto · Mini-ITX');
   const tower=presetButton(page,'Gaming 1440p · AM5');
@@ -4881,7 +4888,7 @@ test('las vistas previas permiten ver solo las piezas que cambiarían',async ({p
   await link.getByRole('button',{name:'Cerrar enlace'}).press('Enter');
   await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
   const file=page.getByRole('region',{name:'Revisa las piezas del archivo'});
-  const fixture={name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))};
+  const fixture={name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(fixedBuilds.sff))};
   await page.locator('#real-file-input').setInputFiles(fixture);
   const fileFilter=file.getByRole('checkbox',{name:'Solo piezas que cambiarían'});
   await expect(file.getByRole('listitem')).toHaveCount(8);
@@ -5390,8 +5397,8 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   const now=new Date('2026-12-05T08:30:00Z');
   await page.clock.install({time:now});
   const iso=offset=>new Date(+now+offset).toISOString();
-  const ids=Object.values(realPresets.am5);
-  const target=realPresets.am5.ssd;
+  const ids=Object.values(fixedBuilds.am5);
+  const target=fixedBuilds.am5.ssd;
   const rows=ids.map(id=>{
     const {reference,brand}=realProducts.find(part=>part.id===id);
     return {productId:id,reference,brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,stock:'in-stock',condition:'new',
@@ -5403,12 +5410,12 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await page.route(/\/price-data\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
   await page.goto(url);
   const price=page.locator('#real-build-price');
-  await expect(price).toContainText('Total: 831,92');
+  await expect(price).toContainText('Total: 803,99');
   await expect(price).toContainText('Montaje completo');
   await page.locator('#real-price-more summary').click();
   const detail=page.locator('#real-price-detail');
   await expect(detail).toContainText('Con precio: 8.');
-  await expect(detail).toContainText('no es un precio de carrito');
+  await expect(detail).toContainText('un envío por tienda');
   await applyPreset(page,'Gaming 1080p · AM4','click');
   await expect(price).toContainText(/Total: \d/);
   await expect(detail).toContainText(/Sin oferta: \d\./);
@@ -5429,7 +5436,7 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await expect(dialog.getByRole('link')).toHaveCount(1);
   await expect(dialog.getByRole('button',{name:'Cerrar comparación de precios'})).toBeFocused();
   await expect(dialog).toContainText('falta el envío');
-  await expect(price).toContainText('Total: 727,93');
+  await expect(price).toContainText('Total: 703,99');
   await expect(price).toContainText('Falta 1 pieza');
   await expect(detail).toContainText('Con envío por confirmar: 1.');
   await page.keyboard.press('Escape');
@@ -5486,7 +5493,7 @@ test('la vista previa de archivo distingue cambios y se actualiza sin cargarlo',
   const before=await slots.allTextContents();
   await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
   await page.locator('#real-file-input').setInputFiles({
-    name:'montaje.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))
+    name:'montaje.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(fixedBuilds.sff))
   });
   const preview=page.getByRole('region',{name:'Revisa las piezas del archivo'});
   await expect(preview).toContainText('Cambiarían 5 de 8 piezas');
@@ -6619,7 +6626,7 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   await expect(page.locator('#real-saved-list')).toContainText('Borrador');
 });
 
-test('la portada ofrece tres formas de empezar y se recoge con un montaje propio',async ({page})=>{
+test('la portada ofrece tres formas de empezar y se recoge con un montaje propio',async ({page,isMobile})=>{
   await page.route('https://**',route=>route.abort());
   await page.goto(url);
   const cover=page.locator('#builder-cover'),ways=cover.locator('.start-way'),example=page.locator('#real-builder-identity');
@@ -6634,7 +6641,8 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   await expect(budgets).toHaveCount(5);
   for(const link of await budgets.all()){
     expect((await page.request.get(url+await link.getAttribute('href'))).status()).toBe(200);
-    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // Con ratón son enlaces de texto; al tacto conservan 44 px.
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(isMobile?44:24);
   }
   // Vaciar no recoge la portada: quien está en blanco aún puede cambiar de idea.
   await page.locator('#start-empty').click();
@@ -6750,7 +6758,7 @@ test('al cerrar un diálogo el foco vuelve a su botón aunque el catálogo termi
   // Las cajas llegan con el diálogo ya abierto: las tarjetas se repintan debajo.
   let release;
   const held=new Promise(resolve=>{release=resolve;});
-  await page.route('**/real-case-data.js*',async route=>{await held;await route.continue();});
+  await page.route('**/real-case-data.js*',async route=>{await held;await route.fallback();});
   await page.goto(url);
   await openCatalog(page);
   const opener=page.locator('#real-parts [data-part-id="ryzen-5600"] .trial-open');
@@ -7153,7 +7161,7 @@ test('amplía la foto bajo demanda y conserva la vista previa si falla el origin
 });
 
 test('compatibilidad avanzada en montajes compartidos y al recargar',async ({page})=>{
-  const build={...realPresets.am4,board:'msi-b450-tomahawk-max',case:'nzxt-h5-flow-2024-black'};
+  const build={...fixedBuilds.am4,board:'msi-b450-tomahawk-max',case:'nzxt-h5-flow-2024-black'};
   await page.goto(catalogBuildUrl(build,url));
   await page.locator('#real-shared-load').click();
   const checks=page.locator('#real-checks');
@@ -7233,7 +7241,7 @@ const servePrices=(page,rows)=>page.route(/\/price-data\.js(?:\?[^#]*)?$/,route=
   body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
 
 test('la lista de compra propone alternativas con oferta, las aplica a la vez y permite deshacer',async ({page})=>{
-  const am5=realPresets.am5;
+  const am5=fixedBuilds.am5;
   // Sin oferta quedan la placa y la RAM; las dos tienen una alternativa parecida.
   await servePrices(page,testOffers([am5.cpu,am5.gpu,am5.ssd,am5.psu,am5.case,am5.cooler,'asus-tuf-b850m-plus-wifi','corsair-vengeance-32-6000-cl36']));
   await page.goto(url);
@@ -7263,7 +7271,7 @@ test('la lista de compra propone alternativas con oferta, las aplica a la vez y 
 });
 
 test('en el móvil una barra repite el total y se retira cuando ya se ve o se escribe',async ({page,isMobile})=>{
-  await servePrices(page,testOffers(Object.values(realPresets.am5)));
+  await servePrices(page,testOffers(Object.values(fixedBuilds.am5)));
   await page.goto(url);
   const bar=page.locator('.total-bar');
   if(!isMobile){
@@ -7303,4 +7311,112 @@ test('al tocar una pieza en pantalla táctil el buscador no toma el foco ni abre
   await page.locator('#real-quick-search-input').tap();
   await expect(results).toBeVisible();
   await expect(page.locator('#real-quick-search-input')).toBeFocused();
+});
+
+test('los ejemplos publicados se cuentan por uso, enseñan su precio y se aplican enteros',async ({page})=>{
+  await page.unroute(examplesFile);
+  await servePrices(page,testOffers([...new Set(exampleBuilds.flatMap(({build})=>Object.values(build)))]));
+  await page.goto(url);
+  await openPresets(page);
+  const cards=page.locator('.real-preset-card');
+  await expect(cards).toHaveCount(exampleBuilds.length);
+  for(const {name} of exampleBuilds){
+    const card=page.getByRole('button',{name,exact:true});
+    await expect(card.locator('.real-preset-price')).toHaveText(/€$/);
+    expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  }
+  await page.getByRole('button',{name:'Un PC pequeño',exact:true}).click();
+  await expect(page.locator('#real-preset-status')).toHaveText('Ejemplo cargado: Un PC pequeño.');
+  await closeModal(page);
+  await expect(page.locator('#real-builder-identity')).toHaveText('Ejemplo: Un PC pequeño');
+  await expect(page.locator('#real-build-price')).toContainText('Montaje completo');
+  await expect(page.locator('#kpi-clearance-value')).toHaveText('Todo cabe');
+});
+
+test('un presupuesto libre propone un PC que cabe en él y solo se aplica al pedirlo',async ({page})=>{
+  const {empezar,pequeno}=Object.fromEntries(exampleBuilds.map(({key,build})=>[key,build]));
+  // Las piezas de dos ejemplos y una caja y un disco que cumplen las reglas de la propuesta.
+  await servePrices(page,testOffers([...new Set([...Object.values(empezar),...Object.values(pequeno)])]));
+  await page.goto(url);
+  const slots=page.locator('#real-build-slots .real-slot-model'), original=await slots.allTextContents();
+  const amount=page.getByLabel('Otro presupuesto, en euros');
+  await amount.fill('1.200 €');
+  await amount.press('Enter');
+  const panel=page.locator('#budget-start');
+  await expect(panel.locator('.budget-start-parts li')).toHaveCount(8);
+  await expect(panel.locator('.budget-start-head')).toContainText('Te sobran');
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(await slots.allTextContents()).toEqual(original);
+  await panel.getByLabel('¿Cuánto quieres gastar?').fill('100');
+  await panel.getByRole('button',{name:'Buscar PC'}).click();
+  await expect(panel.locator('.budget-start-head')).toContainText('no llega');
+  await panel.getByLabel('¿Cuánto quieres gastar?').fill('mucho');
+  await panel.getByRole('button',{name:'Buscar PC'}).click();
+  await expect(panel.locator('#budget-start-result')).toHaveText('Escribe un importe en euros, por ejemplo 1.200.');
+  await panel.getByLabel('¿Cuánto quieres gastar?').fill('1200');
+  await panel.getByRole('button',{name:'Buscar PC'}).click();
+  await panel.getByRole('button',{name:'Usar este PC'}).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#real-build-price')).toContainText('Montaje completo');
+  expect(await slots.allTextContents()).not.toEqual(original);
+  await page.getByRole('button',{name:'Recuperar montaje anterior'}).first().click();
+  expect(await slots.allTextContents()).toEqual(original);
+});
+
+test('la lista de compra junta las piezas por tienda, cuenta un envío y ofrece menos tiendas',async ({page,isMobile})=>{
+  const ids=Object.values(fixedBuilds.am5), a=testOffers(ids).map(row=>({...row,shippingCents:500}));
+  // Tienda B solo mejora la primera pieza, y por poco.
+  const b={...a[0],merchantId:'test-two',merchant:'Tienda B',seller:'Tienda B',priceCents:9000,shippingCents:0};
+  await servePrices(page,[...a,b]);
+  await page.goto(url);
+  await expect(page.locator('#real-build-price')).toContainText('823,00');
+  await page.locator('#shopping-open').click();
+  const list=page.locator('#shopping-list'), groups=list.locator('.shopping-group');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first()).toContainText('Tienda A');
+  await expect(groups.first()).toContainText(/7 piezas · 733,00\s€ · envío 5,00\s€/);
+  await expect(list.locator('.shopping-total')).toContainText('823,00');
+  const fewer=list.getByRole('button',{name:/En menos tiendas/});
+  await fewer.click();
+  await expect(fewer).toBeFocused();
+  await expect(fewer).toHaveAttribute('aria-pressed','true');
+  await expect(groups).toHaveCount(1);
+  await expect(list.locator('.shopping-total')).toContainText('833,00');
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  if(isMobile)for(const row of await list.locator('.shopping-item').all())
+    expect((await row.boundingBox()).height).toBeLessThan(110);
+});
+
+test('las tres tarjetas de la portada miden lo mismo y no dejan huecos',async ({page,isMobile})=>{
+  await page.goto(url);
+  const cards=page.locator('#builder-cover .start-way');
+  await expect(cards).toHaveCount(3);
+  for(const width of isMobile?[null]:[1440,1100,900,768]){
+    if(width)await page.setViewportSize({width,height:900});
+    // Hueco entre el último bloque de cada tarjeta y el que tiene encima.
+    const gaps=await cards.evaluateAll(els=>els.map(el=>{
+      const [above,last]=[...el.children].filter(child=>child.offsetHeight).slice(-2).map(child=>child.getBoundingClientRect());
+      return last.top-above.bottom;
+    }));
+    for(const gap of gaps)expect(gap,`hueco a ${width??'móvil'} px: ${gaps}`).toBeLessThan(24);
+    await expect(page.locator('.start-amount input')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
+
+test('en una tableta táctil los importes de la portada se pulsan bien y no agrandan la tarjeta',async ({browser,isMobile})=>{
+  test.skip(isMobile,'Basta con probarlo una vez.');
+  for(const width of [820,1024]){
+    const context=await browser.newContext({viewport:{width,height:1100},hasTouch:true,isMobile:true}), page=await context.newPage();
+    await page.route('https://**',route=>route.abort());
+    await page.goto(url);
+    const cards=page.locator('#builder-cover .start-way');
+    for(const link of await cards.locator('.start-budgets a').all())expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const gaps=await cards.evaluateAll(els=>els.map(el=>{
+      const [above,last]=[...el.children].filter(child=>child.offsetHeight).slice(-2).map(child=>child.getBoundingClientRect());
+      return last.top-above.bottom;
+    }));
+    for(const gap of gaps)expect(gap,`hueco a ${width} px: ${gaps}`).toBeLessThan(24);
+    await context.close();
+  }
 });

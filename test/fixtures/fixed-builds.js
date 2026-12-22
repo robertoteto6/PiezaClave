@@ -1,0 +1,27 @@
+// Montajes fijos para las pruebas. Los ejemplos de la web (public/example-builds.js)
+// cambian según lo que haya en tienda; estos no, así que las pruebas pueden contar
+// con sus medidas, sus conectores y sus fichas diferidas.
+import {readFileSync} from 'node:fs';
+import {coverExample} from '../../public/example-builds.js';
+import {realStarter} from '../../public/real-catalog-core.js';
+
+export const fixedBuilds={
+  am5:coverExample,
+  am4:{...realStarter,cpu:'ryzen-5600',gpu:'asus-5060-dual-oc',board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-16-3200',psu:'corsair-rm650e-2025',case:'coolermaster-q300l'},
+  '4k':{...realStarter,cpu:'ryzen-9700x',gpu:'msi-5080-gaming-trio-oc',board:'msi-mag-x870-tomahawk-wifi',ssd:'samsung-990-pro-2tb',psu:'corsair-rm850e-2025',case:'fractal-north-xl-black-tg',cooler:'bequiet-dark-rock-pro-5'},
+  sff:{...realStarter,board:'msi-mpg-b650i-edge-wifi',psu:'corsair-sf750-atx31',case:'coolermaster-nr200-black',cooler:'noctua-nh-u9s-chromax-black'}
+};
+const examples=[
+  ['am4','Gaming 1080p · AM4','Para 1080p','RTX 5060 · 16 GB DDR4'],
+  ['am5','Gaming 1440p · AM5','Para 1440p','RTX 5070 · 32 GB DDR5'],
+  ['4k','Gaming 4K · AM5','Para 4K','RTX 5080 · 32 GB DDR5'],
+  ['sff','Compacto · Mini-ITX','Para poco sitio','RTX 5070 · 32 GB DDR5']
+].map(([key,name,use,spec])=>({key,name,use,spec,icon:'M7 4h10v16H7z',build:fixedBuilds[key]}));
+
+// El módulo de ejemplos con estos montajes en lugar de los publicados, para el navegador.
+export function fixedExamplesModule(){
+  const source=readFileSync(new URL('../../public/example-builds.js',import.meta.url),'utf8');
+  const tail=source.indexOf('// El que se ve al entrar');
+  if(tail<0)throw Error('example-builds.js ha cambiado de forma');
+  return source.slice(0,source.indexOf('\n')+1)+'export const exampleBuilds='+JSON.stringify(examples)+';\n'+source.slice(tail);
+}

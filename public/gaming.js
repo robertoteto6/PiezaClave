@@ -1,7 +1,7 @@
 // La fachada completa a propósito: los montajes de prueba usan piezas de todos
 // los bloques diferidos. No cambiar a real-catalog-core sin cargar antes cada
 // bloque que usen platforms/makeBuild.
-import {realProducts,realById,realPresets,realStarter,realChecks,nominalStorageGb} from './real-catalog.js?v=3.49';
+import {realProducts,realById,realStarter,realChecks,nominalStorageGb} from './real-catalog.js?v=3.49';
 
 import {games} from './gaming-data.js?v=3.49';
 import {campaigns} from './gaming-campaigns.js?v=3.49';
@@ -49,7 +49,7 @@ const sources=['corsair-rm750e-2025','corsair-rm850x-2024','corsair-rm1000x-2024
 export const cpuSocket=id=>parts.get(id)?.spec.socket;
 const platforms={
   AM5:{board:realStarter.board,ram:realStarter.ram},
-  AM4:{board:realPresets.am4.board,ram:'kingston-fury-32-3600'},
+  AM4:{board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-32-3600'},
   LGA1200:{board:'asus-strix-b560-f-wifi',ram:'kingston-fury-32-3200'},
   LGA1700:{board:'msi-z790-a-wifi-ddr5',ram:realStarter.ram},
   LGA1851:{board:'gigabyte-z890-aorus-elite-wifi7',ram:realStarter.ram}

@@ -1,13 +1,44 @@
 import {slotLabels, slotPartType} from './builder-common.js?v=3.49';
-import {emptySlot, realById, realPresets, realSlotsFor, realBuildDiff, isTypeLoaded} from './real-catalog-core.js?v=3.49';
+import {emptySlot, realById, realBuildDiff, isTypeLoaded} from './real-catalog-core.js?v=3.49';
+import {exampleBuilds, exampleFor} from './example-builds.js?v=3.49';
+import {cheapestBasket} from './price-view.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 import {$, node} from './dom-utils.js?v=3.49';
 
-// Montajes de ejemplo: vista previa de los cambios, aplicar (con carga
-// diferida del catálogo que falte) y deshacer. app.js guarda la selección.
-export function createPresets({getChosen, setSelection, allowsSelection, ensureCatalogForType, isActiveView, partName}) {
-  const presetButtons = [...document.querySelectorAll('[data-real-preset]')];
-  const presetName = button => button.getAttribute('aria-label') || button.querySelector('strong')?.textContent || '';
+// Montajes de ejemplo: tarjetas con su precio de hoy, vista previa de los
+// cambios, aplicar (con carga diferida del catálogo que falte) y deshacer.
+// app.js guarda la selección y carga este módulo cuando la portada ya está lista.
+const realPresets = Object.fromEntries(exampleBuilds.map(({key, build}) => [key, build]));
+function presetCard({key, name, use, spec, icon}) {
+  const button = node('button', '', 'button muted real-preset-card'),
+    top = node('span', '', 'real-preset-top'),
+    current = node('small', 'En uso', 'real-preset-current'),
+    meta = node('span', '', 'real-preset-meta'),
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+    path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  button.type = 'button';
+  button.dataset.realPreset = key;
+  button.setAttribute('aria-label', name);
+  meta.id = 'real-preset-' + key + '-spec';
+  button.setAttribute('aria-describedby', meta.id);
+  svg.setAttribute('class', 'real-preset-icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', icon);
+  svg.append(path);
+  current.setAttribute('aria-hidden', 'true');
+  current.hidden = true;
+  top.append(svg, current);
+  const price = node('strong', '', 'real-preset-price');
+  price.hidden = true;
+  meta.append(node('span', use, 'real-preset-use'), node('span', spec, 'real-preset-spec'), price);
+  button.append(top, node('strong', name, 'real-preset-title'), meta);
+  return button;
+}
+export function createPresets({getChosen, setSelection, allowsSelection, ensureCatalogForType, isActiveView, partName, eur}) {
+  const presetButtons = exampleBuilds.map(presetCard);
+  const presetName = button => button.getAttribute('aria-label');
+  $('.real-preset-controls').replaceChildren(...presetButtons);
   const presetUndo = $('#real-preset-undo'),
     presetStatus = $('#real-preset-status');
   const presetPreview = $('#real-preset-preview'),
@@ -54,20 +85,30 @@ export function createPresets({getChosen, setSelection, allowsSelection, ensureC
   }
   let previousPresetSelection = null,
     lastPresetButton = null;
-  function isActive(preset) {
-    const chosen = getChosen();
-    return realSlotsFor(chosen, preset).every(type => chosen[type] === preset[type]);
-  }
-  // Marca el ejemplo que coincide con el montaje y devuelve su nombre.
+  const isActive = preset => exampleFor(getChosen())?.build === preset;
   function markActive() {
-    let activeButton = null;
+    const active = exampleFor(getChosen())?.key;
     for (const button of presetButtons) {
-      const active = isActive(realPresets[button.dataset.realPreset]);
-      if (active) activeButton = button;
-      button.setAttribute('aria-pressed', String(active));
-      button.querySelector('.real-preset-current').hidden = !active;
+      const inUse = button.dataset.realPreset === active;
+      button.setAttribute('aria-pressed', String(inUse));
+      button.querySelector('.real-preset-current').hidden = !inUse;
     }
-    return activeButton ? presetName(activeButton) : '';
+  }
+  // El precio sale de las ofertas vigentes; si falta la de alguna pieza, no se enseña.
+  function showPrices(now = Date.now()) {
+    for (const button of presetButtons) {
+      const parts = Object.values(realPresets[button.dataset.realPreset]).map(id => realById.get(id)),
+        known = parts.every(Boolean) && cheapestBasket(parts, undefined, now),
+        price = button.querySelector('.real-preset-price');
+      price.hidden = !known || known.picks.includes(undefined);
+      price.textContent = price.hidden ? '' : eur.format(known.total / 100);
+    }
+  }
+  async function opened() {
+    showPrices();
+    const types = new Set(exampleBuilds.flatMap(({build}) => presetMissingTypes(build)));
+    await Promise.allSettled([...types].map(type => ensureCatalogForType(type)));
+    showPrices();
   }
   function refreshPreview() {
     if (presetPreview.open) showPresetPreview({load: false});
@@ -166,7 +207,7 @@ export function createPresets({getChosen, setSelection, allowsSelection, ensureC
     option.value = button.dataset.realPreset;
     presetChoice.append(option);
   }
-  presetChoice.value = 'sff';
+  presetChoice.value = presetButtons.findLast(button => !isActive(realPresets[button.dataset.realPreset])).dataset.realPreset;
   presetChoice.addEventListener('change', () => showPresetPreview());
   presetPreview.addEventListener('toggle', () => {
     if (presetPreview.open) showPresetPreview();
@@ -245,5 +286,6 @@ export function createPresets({getChosen, setSelection, allowsSelection, ensureC
     presetStatus.textContent = 'Montaje anterior recuperado.';
     trigger.focus({preventScroll: true});
   });
-  return {cancelPending: cancelPendingPreset, clearUndo, markActive, refreshPreview};
+  markActive();
+  return {cancelPending: cancelPendingPreset, clearUndo, markActive, refreshPreview, opened, showPrices};
 }

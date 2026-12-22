@@ -24,7 +24,7 @@ La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px
 
 ## Qué puedes hacer
 
-Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ejemplos** para probar un equipo gaming 1080p (AM4), 1440p (AM5), 4K (AM5) o compacto Mini-ITX. El ejemplo 4K carga sus piezas al pedirlo y puedes deshacer el cambio. Tras vaciar el montaje puedes recuperarlo hasta que cambies la selección o recargues la página. Guarda una copia si quieres conservarlo. Los borradores incompletos se pueden guardar, exportar y compartir.
+Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ejemplos** para partir de un PC según lo que quieres hacer: empezar a jugar, un PC pequeño, directos, 1440p, vídeo y 3D o 4K. Cada ejemplo carga sus piezas al pedirlo y puedes deshacer el cambio. Tras vaciar el montaje puedes recuperarlo hasta que cambies la selección o recargues la página. Guarda una copia si quieres conservarlo. Los borradores incompletos se pueden guardar, exportar y compartir.
 
 - Cambia cualquiera de las ocho categorías sin perder la selección. Busca por modelo o referencia exacta; filtra por especificaciones documentadas y compara hasta tres piezas del mismo tipo.
 - Revisa qué conflictos introduce una pieza antes de elegirla. Los avisos enlazan a las piezas y fichas oficiales implicadas y separan los conflictos de los datos todavía por comprobar.

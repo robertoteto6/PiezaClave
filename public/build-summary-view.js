@@ -114,20 +114,16 @@ export function createBuildSummary({
     $('#real-clearance-list').replaceChildren(gpuGroup, ...others);
     const kpiC = $('#kpi-clearance-btn');
     if (kpiC) {
-      const bad = entries.filter(r => r.status === 'formato' || (r.marginMm !== null && r.marginMm < 0));
-      const ms = entries.map(r => r.marginMm).filter(v => typeof v === 'number' && Number.isFinite(v));
-      if (bad.length) {
-        const neg = bad.map(r => r.marginMm).filter(v => v < 0);
-        setKpi(kpiC, 'issue', neg.length ? Math.min(...neg) + ' mm' : 'No cabe', 'Ver conflicto');
-      } else if (ms.length) {
-        const m = Math.min(...ms);
-        setKpi(
-          kpiC,
-          m <= 15 ? 'pending' : 'ok',
-          m === 0 ? '0 mm margen' : '+' + m + ' mm mín.',
-          m <= 15 ? 'Margen ajustado' : 'Holguras correctas'
-        );
-      } else setKpi(kpiC, 'pending', 'Sin medidas', 'Ver holguras');
+      const bad = entries.some(r => r.status === 'formato' || (r.marginMm !== null && r.marginMm < 0));
+      const margins = entries.map(r => r.marginMm).filter(Number.isFinite);
+      const unknown = entries.some(r => r.status === 'no-documentado');
+      const tight = Math.min(...margins) <= 5;
+      setKpi(
+        kpiC,
+        bad ? 'issue' : unknown || tight ? 'pending' : 'ok',
+        bad ? 'No cabe' : unknown ? 'Falta una medida' : tight ? 'Cabe justo' : entries.length ? 'Todo cabe' : 'Sin piezas',
+        bad ? 'Ver conflicto' : ''
+      );
     }
   }
   function clearanceShortcut(key, label = 'Ver medida y límite') {

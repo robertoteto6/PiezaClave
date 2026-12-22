@@ -91,7 +91,7 @@
   <link rel="modulepreload" href="/comparison-view.js?v=3.49">
   <link rel="modulepreload" href="/catalog-cards-view.js?v=3.49">
   <link rel="modulepreload" href="/build-summary-view.js?v=3.49">
-  <link rel="modulepreload" href="/presets-view.js?v=3.49">
+  <link rel="modulepreload" href="/example-builds.js?v=3.49">
   <link rel="modulepreload" href="/replacement-view.js?v=3.49">
   <link rel="modulepreload" href="/catalog-filters-view.js?v=3.49">
   <link rel="modulepreload" href="/card-focus.js?v=3.49">
@@ -150,6 +150,11 @@
                       <li><a href="/guias/pc-gaming-2000-euros/">2.000 €</a></li>
                       <li><a href="/guias/pc-gaming-2500-euros/">2.500 €</a></li>
                   </ul>
+                  <form class="start-amount" id="start-amount" action="/guias/">
+                    <label class="visually-hidden" for="start-amount-value">Otro presupuesto, en euros</label>
+                    <input id="start-amount-value" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="Otro importe" required>
+                    <button type="submit" class="button">Ver PC</button>
+                  </form>
                 </li>
                 <li class="start-way">
                   <svg class="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.3a2.4 2.4 0 0 1-4.2 1L15 15H9l-2 2.3a2.4 2.4 0 0 1-4.2-1L2.1 13A5 5 0 0 1 7 7zM8 9.5v3M6.5 11h3M15.5 10h.01M17.5 12h.01"/></svg>
@@ -427,19 +432,19 @@
           </div>
           <div class="real-kpi-strip" id="real-kpi-strip" role="group" aria-label="Detalles del montaje">
             <button type="button" class="real-kpi-card" id="kpi-clearance-btn" data-tone="ok">
-              <span class="real-kpi-head">Espacio en caja</span>
+              <span class="real-kpi-head">En la caja</span>
               <strong class="real-kpi-value" id="kpi-clearance-value">—</strong>
-              <span class="real-kpi-sub" id="kpi-clearance-sub">Ver holguras</span>
+              <span class="real-kpi-sub" id="kpi-clearance-sub"></span>
             </button>
             <button type="button" class="real-kpi-card" id="kpi-budget-btn" data-tone="ok">
               <span class="real-kpi-head">Mi presupuesto</span>
-              <strong class="real-kpi-value" id="kpi-budget-value">Sin importes</strong>
-              <span class="real-kpi-sub" id="kpi-budget-sub">Anotar importes</span>
+              <strong class="real-kpi-value" id="kpi-budget-value">Pon tu presupuesto</strong>
+              <span class="real-kpi-sub" id="kpi-budget-sub"></span>
             </button>
             <button type="button" class="real-kpi-card" id="kpi-energy-btn" data-tone="ok">
-              <span class="real-kpi-head">Consumo</span>
+              <span class="real-kpi-head">Consumo jugando</span>
               <strong class="real-kpi-value" id="kpi-energy-value">—</strong>
-              <span class="real-kpi-sub" id="kpi-energy-sub">Calculadora</span>
+              <span class="real-kpi-sub" id="kpi-energy-sub"></span>
             </button>
           </div>
           <div class="real-utility-row">
@@ -533,40 +538,7 @@
               </div>
             </details>
             <p class="subtle" id="real-presets-help">Cargar un ejemplo cambia el montaje completo.</p>
-            <div class="real-preset-controls" role="group" aria-labelledby="real-presets-title" aria-describedby="real-presets-help">
-              <button type="button" class="button muted real-preset-card" data-real-preset="am4" aria-label="Gaming 1080p · AM4" aria-describedby="real-preset-am4-spec">
-                <span class="real-preset-top">
-                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10v16H7zM10 8h4m-4 3h4m-4 5h1"/></svg>
-                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
-                </span>
-                <strong class="real-preset-title">Gaming 1080p</strong>
-                <span class="real-preset-meta"><span class="real-preset-platform">AM4</span><span class="real-preset-spec" id="real-preset-am4-spec">RTX 5060 · 16 GB DDR4</span></span>
-              </button>
-              <button type="button" class="button muted real-preset-card" data-real-preset="am5" aria-label="Gaming 1440p · AM5" aria-describedby="real-preset-am5-spec">
-                <span class="real-preset-top">
-                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v18H7zM10 7h4m-4 4h4m-4 6h1"/></svg>
-                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
-                </span>
-                <strong class="real-preset-title">Gaming 1440p</strong>
-                <span class="real-preset-meta"><span class="real-preset-platform">AM5</span><span class="real-preset-spec" id="real-preset-am5-spec">RTX 5070 · 32 GB DDR5</span></span>
-              </button>
-              <button type="button" class="button muted real-preset-card" data-real-preset="4k" aria-label="Gaming 4K · AM5" aria-describedby="real-preset-4k-spec">
-                <span class="real-preset-top">
-                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v11H3zM9 20h6m-3-4v4"/></svg>
-                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
-                </span>
-                <strong class="real-preset-title">Gaming 4K</strong>
-                <span class="real-preset-meta"><span class="real-preset-platform">AM5</span><span class="real-preset-spec" id="real-preset-4k-spec">RTX 5080 · 32 GB DDR5</span></span>
-              </button>
-              <button type="button" class="button muted real-preset-card" data-real-preset="sff" aria-label="Compacto · Mini-ITX" aria-describedby="real-preset-sff-spec">
-                <span class="real-preset-top">
-                  <svg class="real-preset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16v10H4zM7 10v4m3-4v4m3-4v4m3-1h1"/></svg>
-                  <small class="real-preset-current" aria-hidden="true" hidden>En uso</small>
-                </span>
-                <strong class="real-preset-title">Compacto</strong>
-                <span class="real-preset-meta"><span class="real-preset-platform">Mini-ITX</span><span class="real-preset-spec" id="real-preset-sff-spec">RTX 5070 · 32 GB DDR5</span></span>
-              </button>
-            </div>
+            <div class="real-preset-controls" role="group" aria-labelledby="real-presets-title" aria-describedby="real-presets-help"></div>
             <div class="real-preset-feedback">
               <p id="real-preset-status" role="status"></p>
               <button type="button" class="button muted" id="real-preset-undo" hidden>
@@ -1081,6 +1053,14 @@
       <section id="shopping-list" class="shopping-list" aria-labelledby="dc-modal-title">
         <div id="shopping-content"><p>Cargando lista...</p></div>
         <p class="subtle compact shopping-note">Compras en cada tienda, no en PiezaClave. El precio, el stock y el envío pueden cambiar en la tienda. Los enlaces marcados como «Enlace de afiliado» y los de Amazon pueden darnos una comisión sin coste adicional para ti.</p>
+      </section>
+      <section id="budget-start" class="budget-start" aria-labelledby="dc-modal-title">
+        <form id="budget-start-form" class="budget-start-form">
+          <label for="budget-start-amount">¿Cuánto quieres gastar?</label>
+          <div><input id="budget-start-amount" inputmode="decimal" autocomplete="off" maxlength="12" required><span aria-hidden="true">€</span></div>
+          <button type="submit" class="button">Buscar PC</button>
+        </form>
+        <div id="budget-start-result" role="status"></div>
       </section>
       <div class="dc-backdrop" id="dc-backdrop" hidden></div>
       <div class="dc-modal-bar" id="dc-modal-bar" hidden>

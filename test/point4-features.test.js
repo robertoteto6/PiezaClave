@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 import {
-  realProducts, realStarter, realPresets, emptySlot, secondaryStorageSlot,
+  realProducts, realStarter, emptySlot, secondaryStorageSlot,
   normalizeRealSelection, realChecks, realCandidateChecker, previewPartChange,
   serializeRealBuildCode, parseRealBuildCode, serializeRealBuildFile, parseRealBuildFile,
   realBuildDiff, realShoppingList, realMarkdownList, realSlotsFor, hasSecondaryStorage
 } from '../public/real-catalog.js';
 import {buildPower} from '../public/personal-budget.js';
+import {fixedBuilds} from './fixtures/fixed-builds.js';
 
 const byId = new Map(realProducts.map(p => [p.id, p]));
 
@@ -70,7 +71,7 @@ test('segunda unidad opcional: comprueba ranuras M.2 NVMe, bahías 3,5" y consum
 
   // Caja con 1 bahía de 3,5" + 2 HDD de 3,5" -> conflicto
   const twoHdd = {
-    ...realPresets.am4,
+    ...fixedBuilds.am4,
     case: 'coolermaster-q300l',
     ssd: 'toshiba-hdwr62auzsva',
     [secondaryStorageSlot]: 'seagate-st4000dm004'

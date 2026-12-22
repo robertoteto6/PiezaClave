@@ -131,6 +131,18 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/example-builds.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/budget-proposal.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/budget-start-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /gaming-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

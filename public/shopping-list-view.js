@@ -1,10 +1,43 @@
 import {categories, slotLabels, slotPartType} from './builder-common.js?v=3.49';
 import {emptySlot, realById, realChecks, realSlotsFor} from './real-catalog-core.js?v=3.49';
-import {loadPublishedPrices, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
+import {cheapestBasket, loadPublishedPrices, pricesFor, publishedPrices, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {pricedAlternatives, typesToLoad} from './priced-alternatives.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
-// Lista de compra: la mejor oferta vigente de cada pieza con su enlace, el
+// Diferencia que compensa comprar en menos tiendas: hasta 15 € o el 1,5 %.
+const similarPrice = total => Math.max(1500, total * 0.015);
+
+// La misma compra repartida entre menos tiendas, si sale por un precio parecido.
+export function fewerStores(parts, best, rows = publishedPrices, now = Date.now()) {
+  const used = best.shipping.size;
+  if (used < 2) return null;
+  const ids = new Set(parts.map(part => part.id)),
+    offers = rows.filter(row => ids.has(row?.productId)),
+    stores = [...new Set(offers.map(row => row.merchantId))];
+  let combos = [[]],
+    found = null;
+  for (const store of stores) combos = combos.flatMap(combo => (combo.length < used - 1 ? [combo, [...combo, store]] : [combo]));
+  for (const combo of combos) {
+    if (!combo.length) continue;
+    const basket = cheapestBasket(
+      parts,
+      offers.filter(row => combo.includes(row.merchantId)),
+      now
+    );
+    // Tiene que cubrir las mismas piezas que la compra más barata.
+    if (basket.picks.some((pick, i) => Boolean(pick) !== Boolean(best.picks[i]))) continue;
+    if (basket.total - best.total > similarPrice(best.total)) continue;
+    if (
+      !found ||
+      basket.shipping.size < found.shipping.size ||
+      (basket.shipping.size === found.shipping.size && basket.total < found.total)
+    )
+      found = basket;
+  }
+  return found;
+}
+
+// Lista de compra: las piezas juntas por tienda, con un envío en cada una, el
 // total de lo que tiene precio y, aparte, lo que falta por sumar.
 // Se carga al abrirla; la compra se hace siempre en la tienda.
 export function createShoppingList({
@@ -30,7 +63,8 @@ export function createShoppingList({
   let proposal = null,
     undo = null,
     searching = false,
-    failed = false;
+    failed = false,
+    fewer = false;
   const partsOf = build =>
     realSlotsFor(build)
       .map(slot => realById.get(build[slot]))
@@ -186,28 +220,43 @@ export function createShoppingList({
     }
     return box;
   }
-  function summary(chosen, parts, missingSlots, now) {
-    const {count, covered, shippingPending, missing, subtotal} = summarizeBuildPrices(parts, undefined, now);
+  const storeCount = count => count + (count === 1 ? ' tienda' : ' tiendas');
+  function storeChoice(best, few) {
+    const group = node('div', '', 'shopping-choice');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Cómo repartir la compra');
+    for (const [basket, title, value] of [
+      [best, 'Más barato', false],
+      [few, 'En menos tiendas', true]
+    ]) {
+      const button = keyed(
+        mkBtn('', 'button muted', '', () => {
+          fewer = value;
+          render();
+        }),
+        'stores-' + value
+      );
+      button.setAttribute('aria-pressed', String(fewer === value));
+      button.append(node('strong', title), node('span', storeCount(basket.shipping.size) + ' · ' + formatEur(basket.total)));
+      group.append(button);
+    }
+    return group;
+  }
+  function summary(parts, missingSlots, basket, now) {
+    const {count, covered, shippingPending, missing} = summarizeBuildPrices(parts, undefined, now);
     const box = node('div', '', 'shopping-summary');
     const complete = covered > 0 && covered === count && !missingSlots.length;
     box.dataset.state = complete ? 'complete' : 'partial';
     box.append(
       node('span', complete ? 'Total del montaje' : 'Total parcial'),
-      node('strong', covered ? formatEur(subtotal) : 'Sin precios disponibles', 'shopping-total')
+      node('strong', covered ? formatEur(basket.total) : 'Sin precios disponibles', 'shopping-total')
     );
     const pending = [];
     if (missing) pending.push(pieces(missing) + ' sin oferta');
     if (shippingPending) pending.push(pieces(shippingPending) + ' con el envío por confirmar');
     if (missingSlots.length) pending.push(pieces(missingSlots.length) + ' por elegir');
     if (pending.length) box.append(node('p', 'No incluye: ' + pending.join(', ') + '.', 'shopping-pending'));
-    if (covered)
-      box.append(
-        node(
-          'p',
-          'IVA y envío a la península incluidos, contando el envío de cada pieza por separado. Si compras varias en la misma tienda, el envío puede cambiar.',
-          'subtle compact'
-        )
-      );
+    if (covered) box.append(node('p', 'Con IVA y un envío por tienda. El carrito de cada tienda confirma el importe.', 'subtle compact'));
     return box;
   }
   function conflictNotice(chosen) {
@@ -229,47 +278,33 @@ export function createShoppingList({
     const item = node('li', '', 'shopping-item');
     item.dataset.slot = slot;
     const info = node('div', '', 'shopping-info'),
-      head = node('span', '', 'shopping-category');
-    head.append(makeSlotIcon(slotPartType(slot)), node('span', slotLabels[slot]));
-    info.append(head, node('strong', title));
-    const actions = node('div', '', 'shopping-actions');
-    item.append(info, actions);
+      actions = node('div', '', 'shopping-actions');
+    info.append(node('span', slotLabels[slot], 'shopping-category'), node('strong', title));
+    item.append(makeSlotIcon(slotPartType(slot)), info, actions);
     return {item, info, actions};
   }
-  function partRow(slot, part, now) {
-    const {item, info, actions} = row(slot, partName(part));
-    const {ranked, unranked} = pricesFor(part, undefined, now);
-    const offer = ranked[0] ?? [...unranked].sort((a, b) => a.priceCents - b.priceCents)[0];
-    if (!offer) {
-      item.dataset.state = 'missing';
-      info.append(node('span', 'Sin oferta verificada. No está sumada en el total.', 'shopping-pending'));
-      const amazon = amazonAction(part, origin);
-      if (amazon) actions.append(amazon);
-      const alternatives = mkBtn('Ver alternativas', 'button muted', 'Ver alternativas para ' + partName(part), event =>
-        chooseSlot(slot, event)
-      );
-      actions.append(alternatives);
-      return item;
-    }
-    const price = node('span', '', 'shopping-price');
-    price.append(
-      node('b', formatEur(offer.total ?? offer.priceCents)),
-      node('span', offer.total === null ? ' + envío por confirmar en ' + offer.merchant : ' con envío en ' + offer.merchant)
-    );
-    info.append(price);
-    if (offer.total === null) info.append(node('span', 'No está sumada en el total.', 'shopping-pending'));
-    info.append(
-      node('small', 'Consultado: ' + checkedAt.format(offer.at) + (offer.affiliate === true ? ' · Enlace de afiliado' : ''), 'subtle')
-    );
-    const link = offerLink(part, offer);
+  function offerRow(slot, part, offer, now) {
+    const {item, info, actions} = row(slot, partName(part)),
+      link = offerLink(part, offer),
+      {ranked, unranked} = pricesFor(part, undefined, now);
     link.dataset.origin = origin;
     link.classList.remove('muted');
     link.setAttribute('aria-label', partName(part) + ': ' + link.getAttribute('aria-label'));
-    actions.append(link);
-    const stores = ranked.length + unranked.length;
-    if (stores > 1) {
-      actions.append(priceAction(part, origin));
+    link.textContent = 'Comprar';
+    if (ranked.length + unranked.length > 1) {
+      const compare = priceAction(part, origin);
+      compare.textContent = 'Comparar';
+      info.querySelector('.shopping-category').append(compare);
     }
+    actions.append(node('b', formatEur(offer.priceCents), 'shopping-price'), link);
+    return item;
+  }
+  function missingRow(slot, part) {
+    const {item, actions} = row(slot, partName(part)),
+      amazon = amazonAction(part, origin);
+    item.dataset.state = 'missing';
+    if (amazon) actions.append(amazon);
+    actions.append(mkBtn('Ver alternativas', 'button muted', 'Ver alternativas para ' + partName(part), event => chooseSlot(slot, event)));
     return item;
   }
   function emptyRow(slot) {
@@ -278,26 +313,74 @@ export function createShoppingList({
     actions.append(mkBtn('Elegir', 'button muted', 'Elegir ' + slotLabels[slot], event => chooseSlot(slot, event)));
     return item;
   }
+  function group(title, detail, rows, note = '') {
+    const section = node('section', '', 'shopping-group'),
+      head = node('div', '', 'shopping-group-head'),
+      heading = node('h3', title),
+      list = node('ul', '', 'shopping-items');
+    heading.id = 'shopping-group-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
+    section.setAttribute('aria-labelledby', heading.id);
+    list.setAttribute('role', 'list');
+    list.append(...rows);
+    head.append(heading, node('span', detail));
+    section.append(head, list);
+    if (note) section.append(node('small', note, 'subtle'));
+    return section;
+  }
+  // Una sección por tienda: sus piezas, su envío y lo que suma.
+  function storeGroups(items, basket, now) {
+    const stores = new Map();
+    items.forEach(({slot, part}, i) => {
+      const pick = basket.picks[i],
+        offer = pick ?? pricesFor(part, undefined, now).unranked.sort((a, b) => a.priceCents - b.priceCents)[0];
+      if (!offer) return;
+      const key = offer.merchantId + (pick ? '' : ' pendiente');
+      if (!stores.has(key)) stores.set(key, {name: offer.merchant, pending: !pick, offers: [], rows: []});
+      stores.get(key).offers.push(offer);
+      stores.get(key).rows.push(offerRow(slot, part, offer, now));
+    });
+    return [...stores.values()]
+      .sort((a, b) => a.pending - b.pending || b.rows.length - a.rows.length)
+      .map(({name, pending, offers, rows}) => {
+        const shipping = pending ? null : basket.shipping.get(offers[0].merchantId),
+          products = offers.reduce((sum, offer) => sum + offer.priceCents, 0),
+          delivery = pending ? 'envío por confirmar, sin sumar' : shipping ? 'envío ' + formatEur(shipping) : 'envío gratis',
+          seen = checkedAt.format(Math.min(...offers.map(offer => offer.at)));
+        return group(
+          name,
+          pieces(rows.length) + ' · ' + formatEur(products + (shipping ?? 0)) + ' · ' + delivery,
+          rows,
+          'Precios consultados: ' + seen + (offers.some(offer => offer.affiliate === true) ? ' · Enlaces de afiliado' : '')
+        );
+      });
+  }
   function render(now = Date.now()) {
     const chosen = getChosen();
     const focused = panel.contains(document.activeElement) ? document.activeElement : null;
     const fixKey = focused?.dataset.fixKey;
     const slot = focused?.closest('.shopping-item')?.dataset.slot;
-    const slots = realSlotsFor(chosen);
     const missingSlots = Object.keys(categories).filter(type => chosen[type] === emptySlot);
-    const parts = slots.map(type => realById.get(chosen[type])).filter(Boolean);
-    const list = node('ul', '', 'shopping-items');
-    list.setAttribute('role', 'list');
-    for (const type of slots) {
-      const part = realById.get(chosen[type]);
-      if (part) list.append(partRow(type, part, now));
-      else if (missingSlots.includes(type)) list.append(emptyRow(type));
-    }
+    const items = realSlotsFor(chosen).flatMap(type =>
+      realById.has(chosen[type]) ? [{slot: type, part: realById.get(chosen[type])}] : []
+    );
+    const parts = items.map(({part}) => part);
+    const best = cheapestBasket(parts, undefined, now),
+      few = fewerStores(parts, best, undefined, now),
+      basket = (fewer && few) || best;
+    const missing = items.filter(({part}) => !hasOffer(part, now)).map(({slot: type, part}) => missingRow(type, part));
     $('#shopping-content').replaceChildren(
-      ...[summary(chosen, parts, missingSlots, now), fixBox(chosen, now), conflictNotice(chosen), list].filter(Boolean)
+      ...[
+        summary(parts, missingSlots, basket, now),
+        few && storeChoice(best, few),
+        fixBox(chosen, now),
+        conflictNotice(chosen),
+        ...storeGroups(items, basket, now),
+        missing.length && group('Sin oferta ahora', 'No están en el total', missing),
+        missingSlots.length && group('Por elegir', pieces(missingSlots.length), missingSlots.map(emptyRow))
+      ].filter(Boolean)
     );
     if (fixKey) panel.querySelector('[data-fix-key="' + fixKey + '"]')?.focus({preventScroll: true});
-    if (slot) list.querySelector('[data-slot="' + slot + '"] :is(a,button)')?.focus({preventScroll: true});
+    if (slot) panel.querySelector('.shopping-item[data-slot="' + slot + '"] :is(a,button)')?.focus({preventScroll: true});
   }
   return {render};
 }

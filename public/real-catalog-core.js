@@ -53,13 +53,6 @@ export const realProducts=[
   part('bequiet-pure-rock-3-black','cooler','be quiet!','Pure Rock 3 Black','BK039','https://www.bequiet.com/en-eur/products/pure-rock-3-black',{sockets:['AM4','AM5','LGA1150','LGA1151','LGA1155','LGA1200','LGA1700','LGA1851'],height:154},'154 mm de altura · torre con un ventilador de 120 mm',2025,{launchPrice:{amountCents:3490,currency:'EUR',source:'https://www.bequiet.com/en-eur/products/pure-rock-3-black',year:2025},ean:'4260052192481'})
 ];
 export const realStarter={cpu:'ryzen-7600',gpu:'asus-5070-dual-oc',board:'msi-pro-b650m-a-wifi',ram:'kingston-fury-32-6000',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'fractal-pop-air-solid',cooler:'noctua-nh-u12s-redux'};
-export const realPresets={
-  // El ejemplo de la portada: piezas parecidas a realStarter, elegidas por tener oferta en tienda.
-  am5:{...realStarter,board:'msi-pro-b850m-p-wifi',ram:'corsair-vengeance-grey-32-6000-cl38',case:'bequiet-pure-base-501-dx-black',cooler:'bequiet-pure-rock-3-black'},
-  am4:{...realStarter,cpu:'ryzen-5600',gpu:'asus-5060-dual-oc',board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-16-3200',psu:'corsair-rm650e-2025',case:'coolermaster-q300l'},
-  '4k':{...realStarter,cpu:'ryzen-9700x',gpu:'msi-5080-gaming-trio-oc',board:'msi-mag-x870-tomahawk-wifi',ssd:'samsung-990-pro-2tb',psu:'corsair-rm850e-2025',case:'fractal-north-xl-black-tg',cooler:'bequiet-dark-rock-pro-5'},
-  sff:{...realStarter,board:'msi-mpg-b650i-edge-wifi',psu:'corsair-sf750-atx31',case:'coolermaster-nr200-black',cooler:'noctua-nh-u9s-chromax-black'}
-};
 // Valores de las fichas oficiales de cada bloque. Los bloques diferidos
 // registran sus propios metadatos al cargarse; aquí quedan los de las piezas base.
 const connectionSpecs={

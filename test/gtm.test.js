@@ -12,7 +12,8 @@ const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 // grafo de imports para no atar la prueba a un único archivo.
 async function appGraph() {
   const seen = new Set();
-  const queue = ['app.js'];
+  // Los ejemplos y el presupuesto libre se cargan aparte.
+  const queue = ['app.js', 'presets-view.js', 'budget-start-view.js'];
   const sources = [];
   while (queue.length) {
     const name = queue.pop();
