@@ -19,7 +19,7 @@ const resources = new Map([
 // desde public/ cuando existen (en producción las genera el build).
 const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias|comparativas|privacidad)(?:\/[a-z0-9-]+)?\/$/;
 
-const cacheControlFor=(type,file)=>type==='text/html'||type==='application/xml'||type==='text/plain'||file==='price-data.js'
+const cacheControlFor=type=>!/^(?:image|font)\//.test(type)
   ?'public, max-age=0, must-revalidate'
   :'public, max-age=31536000, immutable';
 const compressible=type=>/^(?:text\/|application\/(?:xml|json)|image\/svg\+xml)/.test(type);
@@ -86,7 +86,7 @@ async function sendFile(req,res,{file,type,status=200}){
     'Referrer-Policy':'strict-origin-when-cross-origin',
     'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
     'X-Frame-Options':'DENY',
-    'Cache-Control':cacheControlFor(type,file),
+    'Cache-Control':cacheControlFor(type),
     'ETag':entry.etag
   };
   const canCompress=compressible(type)&&entry.body.length>=1024;
