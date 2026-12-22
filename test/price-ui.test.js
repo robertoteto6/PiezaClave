@@ -199,4 +199,27 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   assert.match(disclosure, /Programa de Afiliados de Amazon EU/);
   assert.match(disclosure, /TradeDoubler \(PCBox, Beep y MediaMarkt\)/);
   assert.match(disclosure, /Propelbon \(Neobyte\)/);
+
+  // 7. Lista de compra: mejor oferta por pieza, total parcial y piezas sin oferta aparte.
+  document.querySelector('#shopping-open').click();
+  const list = document.querySelector('#shopping-list');
+  assert.ok(list.classList.contains('dc-modal-open'));
+  const deadline = Date.now() + 3000;
+  while (!list.querySelector('.shopping-item') && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 10));
+  const item = (slot) => list.querySelector('.shopping-item[data-slot="' + slot + '"]');
+  assert.equal(list.querySelectorAll('.shopping-item').length, 8);
+  assert.match(list.querySelector('.shopping-summary').textContent, /Total parcial557,90\s*€No incluye: 5 piezas sin oferta\./);
+  const cpuLink = item('cpu').querySelector('a.real-price-offer-link');
+  assert.equal(cpuLink.textContent, 'Ver oferta en PCBox');
+  assert.equal(cpuLink.rel, 'sponsored noopener noreferrer');
+  assert.equal(cpuLink.dataset.origin, 'shopping_list');
+  assert.match(item('cpu').textContent, /189,00\s*€ con envío en PCBox.*Enlace de afiliado/);
+  assert.ok(item('cpu').querySelector('.real-price-action'), 'compara cuando hay varias tiendas');
+  assert.equal(item('ssd').querySelector('.real-price-action'), null, 'con una sola tienda no ofrece comparar');
+  assert.match(item('ram').textContent, /Sin oferta verificada\. No está sumada en el total\./);
+  assert.ok(item('ram').querySelector('a.real-amazon-action'));
+  [...item('ram').querySelectorAll('button')].find((b) => b.textContent === 'Ver alternativas').click();
+  assert.equal(list.classList.contains('dc-modal-open'), false);
+  assert.equal(document.querySelector('#real-quick-filter-label').textContent, 'RAM');
+  assert.equal(document.querySelector('#real-quick-search-results').hidden, false, 'el buscador queda abierto');
 });

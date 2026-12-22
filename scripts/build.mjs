@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {faviconIcoBase64,faviconPng180Base64,faviconPng192Base64} from './favicon.mjs';
@@ -53,5 +53,9 @@ const html=template
   .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
 await mkdir(new URL('dist/',root),{recursive:true});
-await writeFile(new URL('dist/PiezaClave.html',root),html);
+// Se escribe aparte y se renombra: varias pruebas construyen a la vez y ninguna
+// debe leer un archivo a medias.
+const partial=new URL('dist/PiezaClave.'+process.pid+'.tmp',root);
+await writeFile(partial,html);
+await rename(partial,new URL('dist/PiezaClave.html',root));
 console.log('Vista sin servidor: dist/PiezaClave.html');

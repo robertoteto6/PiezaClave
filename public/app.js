@@ -1,4 +1,3 @@
-import {setupChangeTrial} from './change-trial.js?v=3.49';
 import {setupBudget,money} from './budget-view.js?v=3.49';
 import {summarizeBuildPrices,loadPublishedPrices} from './price-view.js?v=3.49';
 import {categories,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.49';
@@ -337,10 +336,25 @@ function setupRealCatalog(){
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const photoView=createPhotoView({online,partName,makeSlotIcon,getGrid:()=>grid});
   const {partPhotos,partPhoto,photoGallery,thumbZoomButton,summaryThumb,cardPhotoArea}=photoView;
-  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,getBuildSlots:()=>buildSlots,onPricesRefreshed:now=>photoView.refreshDecayed(now)});
+  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,getBuildSlots:()=>buildSlots,onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);}});
   const {showBuildPrices,refreshPrices,schedulePriceRefresh,priceStateNode,priceAction,amazonAction,applySlotPrice}=priceView;
   const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection,makeSlotIcon,()=>gamingMod,loadGamingModule,()=>prefetchCatalog());
-  const showTrial=setupChangeTrial(budgetView,partName);
+  let trialLoad=null, shopping=null;
+  const showTrial=(...args)=>(trialLoad??=import('./change-trial.js?v=3.49').then(m=>m.setupChangeTrial(budgetView,partName))
+    .catch(error=>{trialLoad=null;throw error;})).then(show=>show(...args));
+  const openShopping=()=>{
+    openDcModal($('#shopping-list'),'Lista de compra');
+    import('./shopping-list-view.js?v=3.49').then(m=>{
+      shopping??=m.createShoppingList({
+        partName,eur,getChosen:()=>chosen,makeSlotIcon,offerLink:priceView.offerLink,amazonAction,priceAction,
+        // Sin propagar: el clic fuera del buscador lo volvería a cerrar.
+        chooseSlot:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);},reviewBuild:()=>openBuildTab('compat',buildTitle)
+      });
+      shopping.render();
+    }).catch(()=>{$('#shopping-content').textContent='No se pudo cargar la lista. Comprueba tu conexión y vuelve a abrirla.';});
+  };
+  $('#shopping-open').hidden=!online;
+  $('#shopping-open').addEventListener('click',openShopping);
   const coverage=$('#real-coverage');
   const catalogCountPill=$('#real-catalog-count-pill');
   function updateCoverage(){
@@ -564,7 +578,7 @@ function setupRealCatalog(){
   const buildSlots=$('#real-build-slots');
   const buildSummary=createBuildSummary({
     buildSlots,getChosen:()=>chosen,getReplacementType:replacement.getType,getPage:filters.getPage,setSelection,slotId,partName,
-    browseAlternatives:replacement.browse,removeSummaryPart,openQuickSearch:type=>quickSearch.openForSlot(type),getSlotFilter:()=>quickSearch.getSlotFilter(),
+    browseAlternatives:replacement.browse,removeSummaryPart,openQuickSearch:(type,event)=>quickSearch.openForSlot(type,event),getSlotFilter:()=>quickSearch.getSlotFilter(),
     setReviewReturn,openBuildTab,setKpi,officialLink,summaryThumb,priceStateNode,priceAction,amazonAction,applySlotPrice
   });
   function showSelection(){
@@ -789,7 +803,7 @@ function setupRealCatalog(){
     getReplacementType:replacement.getType,getCatalogLoadError:()=>catalogLoadError,
     targetSlotFor,getBuildSlots:()=>buildSlots,prefetchCatalog,browseAlternatives:replacement.browse,
     clearCatalogFilters:replacement.clearFilters,resetPage:filters.reset,focusCatalogSearch:filters.focusSearch,search,category,
-    markFilterTouched
+    markFilterTouched,openShopping
   });
   function downloadLocalFile(content,mime,name){
     const url=URL.createObjectURL(new Blob([content],{type:mime}));
