@@ -44,6 +44,18 @@ export function pricesFor(part,rows=publishedPrices,now=Date.now()){
   return {ranked,unranked,status:ranked.length===0?'empty':ranked.length===1?'one':ranked[0].total===ranked[1].total?'tie':'compared'};
 }
 
+// Orden por precio: total con envío (0) o envío por confirmar (1); sin oferta, fuera.
+export function priceOrderKeys(parts,rows=publishedPrices,now=Date.now()){
+  const ids=new Set(rows.map(row=>row?.productId)), keys=new Map();
+  for(const part of parts){
+    if(!ids.has(part.id))continue;
+    const {ranked,unranked}=pricesFor(part,rows,now);
+    if(ranked.length)keys.set(part.id,[0,ranked[0].total]);
+    else if(unranked.length)keys.set(part.id,[1,Math.min(...unranked.map(o=>o.priceCents))]);
+  }
+  return keys;
+}
+
 // An estimate from individual deliveries, never an optimized checkout basket.
 export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
   let covered=0,shippingPending=0,subtotal=0;

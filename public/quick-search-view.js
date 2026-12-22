@@ -1,5 +1,6 @@
 import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.49';
-import {filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.49';
+import {emptySlot, filterRealParts, isFullCatalogLoaded, isTypeLoaded, realCandidateChecker} from './real-catalog-core.js?v=3.49';
+import {priceOrderKeys} from './price-view.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
@@ -25,6 +26,8 @@ export function createQuickSearch({
   markFilterTouched
 }) {
   let slotFilter = null;
+  let cheapest = false;
+  let showingNext = false;
   const quickBox = $('#real-quick-search'),
     quickInput = $('#real-quick-search-input'),
     quickResults = $('#real-quick-search-results'),
@@ -43,33 +46,26 @@ export function createQuickSearch({
       else slotBtn.removeAttribute('aria-current');
     }
   }
-  function closeQuickSearch() {
-    quickResults.hidden = true;
-    quickInput.setAttribute('aria-expanded', 'false');
+  function setOpen(open, next = false) {
+    showingNext = next;
+    quickResults.hidden = !open;
+    quickInput.setAttribute('aria-expanded', String(open));
   }
+  const closeQuickSearch = () => setOpen(false);
   function setQuickFilter(type, {focus = false, scroll = false, open = false} = {}) {
     slotFilter = type || null;
     const partType = slotFilter ? slotPartType(slotFilter) : '';
     const label = partType ? quickLabel(partType) : '';
-    if (quickChipLabel) quickChipLabel.textContent = label;
-    if (quickChip) {
-      if (partType) quickChip.dataset.type = partType;
-      else delete quickChip.dataset.type;
-      quickChip.hidden = !partType;
-    }
-    quickChipClear?.setAttribute('aria-label', label ? 'Quitar filtro de ' + label : 'Quitar filtro de componente');
-    quickBox?.classList.toggle('has-filter', Boolean(partType));
+    quickChipLabel.textContent = label;
+    quickChip.dataset.type = partType;
+    quickChip.hidden = !partType;
+    quickChipClear.setAttribute('aria-label', label ? 'Quitar filtro de ' + label : 'Quitar filtro de componente');
+    quickBox.classList.toggle('has-filter', Boolean(partType));
     quickInput.placeholder = label ? 'Buscar ' + label.toLowerCase() + ' (modelo o referencia)' : defaultQuickPlaceholder;
     syncQuickSlotHighlight();
     if (partType) prefetchCatalog(partType);
-    if (scroll) quickBox?.scrollIntoView?.({behavior: 'smooth', block: 'start'});
-    if (focus) {
-      try {
-        quickInput.focus({preventScroll: Boolean(scroll)});
-      } catch {
-        quickInput.focus();
-      }
-    }
+    if (scroll) quickBox.scrollIntoView?.({behavior: 'smooth', block: 'start'});
+    if (focus) quickInput.focus({preventScroll: scroll});
     if (open) renderQuickSearch({forceOpen: true});
   }
   function openQuickSearchForSlot(type) {
@@ -88,6 +84,72 @@ export function createQuickSearch({
     closeQuickSearch();
     quickStatus.textContent = 'Filtro de componente quitado.';
   }
+  function fitLevel(part, checker) {
+    if (getChosen()[quickTarget(part)] === part.id) return 'current';
+    const review = checker(part.id);
+    return review?.issues.length ? 'issue' : review?.warnings.length ? 'pending' : 'ok';
+  }
+  // La pieza actual primero; después, compatibilidad, oferta vigente y precio.
+  function sortForSlot(parts, checker) {
+    const prices = priceOrderKeys(parts);
+    const keys = new Map(
+      parts.map(part => {
+        const fit = part.browseOnly ? 4 : ['current', 'ok', 'pending', 'issue'].indexOf(fitLevel(part, checker));
+        return [part, [fit, ...(prices.get(part.id) ?? [2, 0])]];
+      })
+    );
+    return [...parts].sort((a, b) => {
+      const x = keys.get(a),
+        y = keys.get(b);
+      return x[0] - y[0] || x[1] - y[1] || (cheapest ? x[2] - y[2] : 0);
+    });
+  }
+  function sortControls() {
+    const group = node('div', '', 'real-quick-sort');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Ordenar piezas');
+    for (const label of ['Con precio primero', 'Más baratas']) {
+      const mode = label === 'Más baratas';
+      const button = mkBtn(label, 'real-quick-sort-option', '', () => {
+        cheapest = mode;
+        renderQuickSearch({forceOpen: true});
+        quickResults.scrollTop = 0;
+        quickResults.querySelector('.real-quick-sort [aria-pressed="true"]').focus();
+      });
+      button.setAttribute('aria-pressed', String(cheapest === mode));
+      group.append(button);
+    }
+    return group;
+  }
+  // Con huecos libres se ofrece el siguiente; si no, se vuelve a la tarjeta elegida.
+  function finishPick(part, slot) {
+    const slots = Object.keys(categories),
+      empty = slots.filter(type => getChosen()[type] === emptySlot),
+      next = empty.find(type => slots.indexOf(type) > slots.indexOf(slotPartType(slot))) ?? empty[0];
+    const showBuild = () => {
+      closeQuickSearch();
+      (document.getElementById('real-slot-' + slot) ?? quickInput).focus();
+    };
+    quickInput.value = '';
+    setQuickFilter(null);
+    quickStatus.textContent = 'Elegido: ' + slotLabels[slot] + ' · ' + partName(part) + '.';
+    if (!next) {
+      showBuild();
+      return;
+    }
+    const panel = node('div', '', 'real-quick-next'),
+      actions = node('div', '', 'real-quick-actions'),
+      go = mkBtn('Siguiente: ' + quickLabel(next), 'button', '', () => openQuickSearchForSlot(next));
+    actions.append(go, mkBtn('Ver mi montaje', 'button muted', '', showBuild));
+    panel.append(
+      node('strong', slotLabels[slot] + ': ' + partName(part), 'real-quick-name'),
+      node('p', 'Piezas por elegir: ' + empty.length + '.', 'subtle compact'),
+      actions
+    );
+    quickResults.replaceChildren(panel);
+    setOpen(true, true);
+    go.focus();
+  }
   function renderQuickSearch({forceOpen = false} = {}) {
     const query = quickInput.value.trim(),
       filterType = slotFilter ? slotPartType(slotFilter) : '';
@@ -99,19 +161,7 @@ export function createQuickSearch({
     if (filterType && !forceOpen && !query && quickResults.hidden) return;
     const raw = filterRealParts(query, filterType);
     const checker = realCandidateChecker(getChosen(), {slot: slotFilter || getReplacementType()});
-    const matches =
-      filterType && !query
-        ? [...raw].sort((a, b) => {
-            const rank = p => {
-              const s = quickTarget(p);
-              if (getChosen()[s] === p.id) return 0;
-              if (p.browseOnly) return 4;
-              const e = checker(p.id);
-              return e?.issues.length ? 3 : e?.warnings.length ? 2 : 1;
-            };
-            return rank(a) - rank(b);
-          })
-        : raw;
+    const matches = filterType && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
     const loaded = filterType ? isTypeLoaded(filterType) : isFullCatalogLoaded();
     quickResults.replaceChildren();
     if (!matches.length && !loaded) {
@@ -131,14 +181,13 @@ export function createQuickSearch({
         node(
           'p',
           query
-            ? label
-              ? 'Sin coincidencias en ' + label + ' para «' + query + '».'
-              : 'Sin coincidencias para «' + query + '».'
+            ? 'Sin coincidencias' + (label && ' en ' + label) + ' para «' + query + '».'
             : 'No hay piezas disponibles en esta categoría.',
           'subtle compact real-quick-empty'
         )
       );
     } else {
+      if (filterType) quickResults.append(sortControls());
       const list = node('ul', '', 'real-quick-list');
       list.setAttribute('role', 'list');
       for (const part of matches.slice(0, 8)) {
@@ -149,8 +198,7 @@ export function createQuickSearch({
           active = getChosen()[slot] === part.id;
         top.append(node('span', slotLabels[slot], 'real-quick-cat'));
         if (!part.browseOnly) {
-          const ev = checker(part.id),
-            level = active ? 'current' : ev?.issues.length ? 'issue' : ev?.warnings.length ? 'pending' : 'ok';
+          const level = fitLevel(part, checker);
           const tag = node(
             'span',
             active ? 'En tu montaje' : level === 'issue' ? 'Conflicto' : level === 'pending' ? 'Con avisos' : 'Compatible',
@@ -168,10 +216,7 @@ export function createQuickSearch({
             'Elegir ' + partName(part) + ' en ' + slotLabels[slot],
             () => {
               if (!setSelection({...getChosen(), [slot]: part.id}, slot)) return;
-              quickStatus.textContent = 'Elegido: ' + slotLabels[slot] + ' · ' + partName(part) + '.';
-              quickInput.value = '';
-              closeQuickSearch();
-              quickInput.focus();
+              finishPick(part, slot);
             }
           );
           pick.disabled = active;
@@ -221,9 +266,10 @@ export function createQuickSearch({
       if (matches.length > 8 || (filterType && loaded && matches.length)) {
         quickResults.append(
           mkBtn(
-            filterType
-              ? 'Ver los ' + matches.length + ' modelos de ' + quickLabel(filterType).toLowerCase() + ' en el catálogo →'
-              : 'Ver los ' + matches.length + ' resultados en el catálogo →',
+            'Ver los ' +
+              matches.length +
+              (filterType ? ' modelos de ' + quickLabel(filterType).toLowerCase() : ' resultados') +
+              ' en el catálogo →',
             'button muted real-quick-all',
             '',
             event => {
@@ -248,18 +294,12 @@ export function createQuickSearch({
         );
       }
     }
-    quickResults.hidden = false;
-    quickInput.setAttribute('aria-expanded', 'true');
-    quickStatus.textContent =
-      !matches.length && !loaded
-        ? getCatalogLoadError()
-          ? 'No se pudo cargar el catálogo completo.'
-          : 'Cargando catálogo...'
-        : matches.length === 1
-          ? '1 coincidencia.'
-          : matches.length
-            ? matches.length + ' coincidencias.'
-            : 'Sin coincidencias.';
+    setOpen(true);
+    quickStatus.textContent = !matches.length
+      ? quickResults.firstElementChild.textContent
+      : matches.length === 1
+        ? '1 coincidencia.'
+        : matches.length + ' coincidencias.';
   }
   quickInput.addEventListener('input', () => {
     quickStatus.textContent = '';
@@ -271,7 +311,7 @@ export function createQuickSearch({
     quickInput.addEventListener(ev, () => {
       if (slotFilter && quickResults.hidden) renderQuickSearch({forceOpen: true});
     });
-  quickChipClear?.addEventListener('click', clearQuickFilter);
+  quickChipClear.addEventListener('click', clearQuickFilter);
   quickInput.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !quickResults.hidden) {
       event.preventDefault();
@@ -299,10 +339,15 @@ export function createQuickSearch({
     }
   });
   document.addEventListener('click', event => {
-    if (!quickResults.hidden && !event.target.closest?.('.real-quick-search') && !event.target.closest?.('.real-slot')) closeQuickSearch();
+    // composedPath incluye botones ya retirados de la página.
+    const inside = event.composedPath().some(el => el === quickBox || el.classList?.contains('real-slot'));
+    if (!quickResults.hidden && !inside) closeQuickSearch();
   });
   function refreshIfOpen() {
-    if (!quickResults.hidden) renderQuickSearch();
+    if (quickResults.hidden || showingNext) return;
+    const hadFocus = quickResults.contains(document.activeElement);
+    renderQuickSearch();
+    if (hadFocus) quickInput.focus({preventScroll: true});
   }
   return {refreshIfOpen, closeQuickSearch, openForSlot: openQuickSearchForSlot, getSlotFilter: () => slotFilter};
 }

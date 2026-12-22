@@ -220,4 +220,32 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   q('#real-ssd2-remove').click();
   assert.equal(q('#real-ssd2-active').hidden, true);
   assert.equal(document.querySelectorAll('#real-summary .real-summary-row').length, 8);
+
+  // 4. Montar desde cero: cada elección propone el siguiente hueco libre
+  const emptySlots = () => [...document.querySelectorAll('#real-build-slots .real-slot.is-empty')].map(el => el.dataset.type);
+  const button = pattern => [...quickResults.querySelectorAll('button')].find(b => pattern.test(b.textContent));
+  // jsdom no implementa showModal ni el cierre con method="dialog".
+  const confirmEmpty = q('#start-confirm');
+  confirmEmpty.showModal = () => { confirmEmpty.open = true; };
+  q('#real-summary-clear').click();
+  confirmEmpty.returnValue = 'empty';
+  confirmEmpty.open = false;
+  confirmEmpty.dispatchEvent(new dom.window.Event('close'));
+  assert.equal(emptySlots().length, 8, 'montaje vacío');
+  q('#real-slot-cooler').click();
+  assert.equal(button(/^Con precio primero$/).getAttribute('aria-pressed'), 'true');
+  button(/^Más baratas$/).click();
+  assert.equal(quickResults.hidden, false, 'ordenar no cierra los resultados');
+  assert.equal(document.activeElement, button(/^Más baratas$/), 'el foco sigue en el orden elegido');
+  assert.equal(document.activeElement.getAttribute('aria-pressed'), 'true');
+  button(/^Elegir$/).click();
+  assert.match(quickResults.textContent, /Piezas por elegir: 7/);
+  assert.equal(document.activeElement, button(/^Siguiente: Procesador$/), 'tras la última casilla vuelve al primer hueco');
+  document.activeElement.click();
+  assert.equal(quickChipLabel.textContent, 'Procesador');
+  button(/^Elegir$/).click();
+  assert.ok(button(/^Siguiente: Gráfica$/));
+  button(/^Ver mi montaje$/).click();
+  assert.equal(quickResults.hidden, true);
+  assert.equal(document.activeElement, q('#real-slot-cpu'), 'vuelve a la tarjeta de la pieza elegida');
 });
