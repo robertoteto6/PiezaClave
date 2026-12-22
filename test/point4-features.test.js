@@ -191,8 +191,9 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   assert.equal(quickChipLabel.textContent, 'Gráfica');
   assert.equal(document.activeElement, quickInput, 'enfoca el buscador de cabecera');
   assert.equal(quickResults.hidden, false, 'abre resultados filtrados por Gráfica');
-  const cats = [...quickResults.querySelectorAll('.real-quick-cat')].map(el => el.textContent);
-  assert.ok(cats.length > 0 && cats.every(c => c === 'Tarjeta gráfica'), 'solo muestra tarjetas gráficas');
+  const rows = [...quickResults.querySelectorAll('[data-facts]')].map(el => byId.get(el.dataset.facts)?.type);
+  assert.ok(rows.length > 0 && rows.every(type => type === 'gpu'), 'solo muestra tarjetas gráficas');
+  assert.equal(quickResults.querySelector('.real-quick-cat'), null, 'no repite el tipo en cada fila');
   quickChipClear.click();
   assert.equal(quickChip.hidden, true, 'eliminar el chip quita el filtro visual');
   assert.equal(quickResults.hidden, true, 'cierra resultados si el buscador queda vacío');

@@ -14,7 +14,11 @@ En la portada, escribe un importe en **Tengo un presupuesto** y pulsa **Ver PC**
 
 ## Mi presupuesto
 
-Introduce el límite y los importes en euros sin separadores de miles. El valor cero indica que reutilizas la pieza. Un campo vacío queda pendiente. Los importes se conservan por ID de modelo y el límite es común a los montajes de ese navegador. No se incluyen en enlaces ni archivos de montaje. El cálculo excluye los portes y se mantiene separado de las ofertas verificadas. La diferencia entre dos montajes requiere las ocho piezas y sus importes en ambos.
+Escribe cuánto quieres gastar y la web dice cuánto te queda o cuánto te pasas. Cuenta la oferta del día de cada pieza con un envío por tienda, igual que el total de la portada. En **Poner mis precios** puedes escribir otro importe para una pieza (sin separadores de miles) o un cero si ya la tienes: ese importe sustituye a su oferta. Se conservan por ID de modelo en ese navegador, y el límite es común a todos los montajes. No se incluyen en enlaces ni archivos. La diferencia entre dos montajes guardados sigue usando solo importes propios y requiere las ocho piezas en ambos.
+
+## Qué puedes jugar
+
+Bajo el total aparecen dos o tres juegos conocidos con los FPS medios medidos con la gráfica elegida, y **Ver más juegos** abre todas sus pruebas. Si no hay pruebas de esa gráfica, no se enseña nada. Los datos salen de `public/gpu-summary-data.js`, que se genera con `npm run gpu:summary` a partir de `gaming-data.js`: hay que repetirlo al añadir pruebas. La resolución recomendable, que también sale en el buscador, es la más alta en la que alcanza 60 FPS de media en al menos la mitad de los juegos medidos, con un mínimo de ocho.
 
 ## Probar un cambio
 
@@ -22,7 +26,9 @@ Abre **Probar cambio** en una pieza seleccionable del catálogo para ver cómo q
 
 ## Generador gaming por FPS
 
-Abre **Generar PC por juego y FPS**. Elige el juego principal, la resolución y la calidad. Puedes sumar otros dos juegos de la misma campaña, CPU y resolución. Si cambias de perfil, revisa qué juegos siguen seleccionados. Solo se conservan los perfiles compatibles con los mismos ajustes. La vista previa muestra el resultado de cada juego y dispone de enlaces a las pruebas originales.
+Abre **Generar PC por juego y FPS** y elige juego, resolución y FPS. Se usa la prueba de ese juego que mide más gráficas en esa resolución. El resto de controles, incluidos los otros dos modos, está en **Más opciones**.
+
+En **Más opciones** puedes elegir la prueba concreta y la calidad. Puedes sumar otros dos juegos de la misma campaña, CPU y resolución. Si cambias de perfil, revisa qué juegos siguen seleccionados. Solo se conservan los perfiles compatibles con los mismos ajustes. La vista previa muestra el resultado de cada juego y dispone de enlaces a las pruebas originales.
 
 El selector **Gráfica para el montaje** permite probar una GPU concreta y consultar la sugerencia automática al lado. Si esa GPU carece de datos para un nuevo perfil, se recupera la selección automática y aparece un aviso. Las variantes de 8 y 16 GB de la RTX 5060 Ti tienen mediciones y referencias diferentes.
 

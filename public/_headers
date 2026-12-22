@@ -131,6 +131,22 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/gpu-models.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/gpu-summary-data.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/part-facts.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /example-builds.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

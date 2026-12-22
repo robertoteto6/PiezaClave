@@ -5,6 +5,7 @@ import {realProducts,realById,realStarter,realChecks,nominalStorageGb} from './r
 
 import {games} from './gaming-data.js?v=3.49';
 import {campaigns} from './gaming-campaigns.js?v=3.49';
+import {gpuEntry,matchGpu,parseGpuVram} from './gpu-models.js?v=3.49';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
 
@@ -72,50 +73,40 @@ export function makeBuild(cpu,model){
 export const labs={cb:{name:'ComputerBase'},kg:{name:'KitGuru'},ts:{name:'TechSpot'}};
 
 const normalizeText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-const parseGpuChip=text=>{
-  const match=/\b(RTX|GTX|RX|Arc)\s*([AB]?\d{3,4})(?:\s*(XTX|XT|GRE|Ti\s*SUPER|Ti|SUPER))?\b/i.exec(String(text??''));
-  if(!match)return null;
-  const series=match[1].toUpperCase()==='ARC'?'Arc':match[1].toUpperCase();
-  const suffix=(match[3]??'').trim().replace(/\s+/g,' ').toUpperCase().replace(/^TI\b/,'Ti').replace(/\bSUPER\b/,'Super');
-  return [series,match[2].toUpperCase(),suffix].filter(Boolean).join(' ');
-};
-const parseGpuVram=text=>{
-  const match=/\b(\d{1,2})\s*(?:GB|G)\b/i.exec(String(text??''));
-  return match?Number(match[1]):null;
-};
-const cardsByChip=new Map();
-for(const [model,id] of Object.entries(cards)){
-  const chip=parseGpuChip(model);
-  if(!chip)continue;
-  const refPart=parts.get(id);
-  const vram=parseGpuVram(model);
-  const refVram=vram??parseGpuVram(refPart?.summary)??parseGpuVram(refPart?.model);
-  const list=cardsByChip.get(chip)??[];
-  list.push({model,id,vram,refVram});
-  cardsByChip.set(chip,list);
-}
-const cardModelById=new Map(Object.entries(cards).map(([model,id])=>[id,model]));
+const gpuEntries=Object.entries(cards).map(([model,id])=>gpuEntry(model,parts.get(id)??{id}));
 
-// Devuelve la clave de GPU de benchmark correspondiente a una ficha del catálogo
-// solo si chip y VRAM coinciden sin ambigüedad con la referencia de la prueba.
+export const gpuEntryFor=model=>gpuEntries.find(entry=>entry.model===model);
+// Clave de GPU de benchmark de una ficha del catálogo, solo si no hay ambigüedad.
 export function gpuModelForPart(partOrId){
-  const part=typeof partOrId==='string'?parts.get(partOrId):partOrId;
-  if(!part||part.type!=='gpu'||part.browseOnly)return null;
-  if(cardModelById.has(part.id))return cardModelById.get(part.id);
-  const chip=parseGpuChip(part.model);
-  if(!chip)return null;
-  const matches=cardsByChip.get(chip);
-  if(!matches?.length)return null;
-  const vram=parseGpuVram(part.summary)??parseGpuVram(part.model);
-  const vramSensitive=matches.some(item=>item.vram!==null);
-  if(vramSensitive){
-    if(vram===null)return null;
-    return matches.find(item=>item.vram===vram)?.model??null;
+  return matchGpu(typeof partOrId==='string'?parts.get(partOrId):partOrId,gpuEntries)?.model??null;
+}
+
+// La prueba de un juego en una resolución con más gráficas medidas y, a igualdad,
+// la más reciente. Toma el primer perfil sin Ray Tracing; si no hay, el primero.
+export function bestTest(names,resolution){
+  let best=null;
+  for(const [index,game] of games.entries()){
+    if(!names.includes(game.name))continue;
+    const own=[...game.profiles.keys()].filter(i=>game.profiles[i][0]===resolution);
+    if(!own.length)continue;
+    const profile=own.find(i=>!profileHasRayTracing(game.profiles[i][1]))??own[0];
+    const count=game.profiles[profile][2].length,year=gameYear(game);
+    if(!best||count>best.count||(count===best.count&&year>best.year))best={index,profile,count,year,game,rows:game.profiles[profile][2]};
   }
-  if(matches.length!==1)return null;
-  const [match]=matches;
-  if(vram!==null&&match.refVram!==null&&vram!==match.refVram)return null;
-  return match.model;
+  return best;
+}
+// El mismo juego con el título que usó cada medio.
+const sameGame={
+  'Alan Wake II':'Alan Wake 2','Kingdom Come: Deliverance II':'Kingdom Come: Deliverance 2',
+  'Indiana Jones and the Great Circle':'Indiana Jones y el Gran Círculo',
+  'Warhammer 40k: Space Marine 2':'Warhammer 40,000: Space Marine 2'
+};
+// Título único → nombres con los que aparece en las campañas.
+export const gameTitles=new Map();
+for(const {name} of games){
+  const title=sameGame[name]??name,list=gameTitles.get(title)??[];
+  if(!list.includes(name))list.push(name);
+  gameTitles.set(title,list);
 }
 
 export function gpuVendor(model){
