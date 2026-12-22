@@ -137,12 +137,12 @@
               <script>try{if(localStorage.getItem('piezaclave-cover'))document.getElementById('builder-cover').classList.add('compact')}catch(e){}</script>
               <p class="builder-kicker">Configurador de PC gaming</p>
               <h1 id="real-builder-title">Monta tu <span>PC</span></h1>
-              <p class="builder-intro">Compara procesador, tarjeta gráfica, placa base y memoria RAM con fichas de datos oficiales y comprueba la compatibilidad de cada pieza antes de comprar.</p>
               <h2 class="start-ways-title" id="start-ways-title">¿Cómo quieres empezar?</h2>
               <ul class="start-ways" aria-labelledby="start-ways-title">
                 <li class="start-way">
+                  <svg class="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3M3 7.5V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H5.5M16.5 13.5h.01"/></svg>
                   <h3>Tengo un presupuesto</h3>
-                  <p>Un PC completo recomendado, con el porqué de cada pieza.</p>
+                  <p>Te proponemos un PC completo.</p>
                   <ul class="start-budgets" aria-label="Presupuesto aproximado">
                       <li><a href="/guias/pc-gaming-800-euros/">800 €</a></li>
                       <li><a href="/guias/pc-gaming-1000-euros/">1.000 €</a></li>
@@ -152,25 +152,28 @@
                   </ul>
                 </li>
                 <li class="start-way">
+                  <svg class="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.3a2.4 2.4 0 0 1-4.2 1L15 15H9l-2 2.3a2.4 2.4 0 0 1-4.2-1L2.1 13A5 5 0 0 1 7 7zM8 9.5v3M6.5 11h3M15.5 10h.01M17.5 12h.01"/></svg>
                   <h3>Quiero jugar a algo concreto</h3>
-                  <p>Dinos el juego y los FPS que buscas y te decimos qué gráfica los alcanza.</p>
-                  <button type="button" class="button muted" id="cover-tool-fps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 19V5m0 14h18M6 15l5-6 4 3 6-8"/></svg>Elegir juego y FPS</button>
+                  <p>Te decimos qué gráfica necesitas.</p>
+                  <button type="button" class="button muted" id="cover-tool-fps">Elegir juego y FPS<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
                 </li>
                 <li class="start-way" id="start-way-own">
+                  <svg class="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>
                   <h3>Prefiero elegir las piezas</h3>
-                  <p>Empieza en blanco. Te avisamos si algo no encaja.</p>
-                  <button type="button" class="button" id="start-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Montar desde cero</button>
+                  <p>Te avisamos si algo no encaja.</p>
+                  <button type="button" class="button" id="start-empty">Montar desde cero<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
                   <button type="button" class="button muted" id="undo-empty" hidden>Recuperar montaje anterior</button>
                 </li>
               </ul>
-              <div class="build-start">
-                <a class="button muted" href="#real-presets-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Ver ejemplos</a>
-                <button type="button" class="button muted" id="upgrade-open" aria-controls="upgrade" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 19V5m-6 6 6-6 6 6"/></svg>Mejorar mi PC</button>
-              </div>
-              <div class="builder-cover-tools" role="group" aria-label="Herramientas del configurador">
-                <span class="builder-cover-tools-label">Herramientas</span>
-                <button type="button" class="cover-tool-pill" id="cover-tool-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Mis montajes</span></button>
-                <button type="button" class="cover-tool-pill" id="cover-tool-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Exportar o compartir</span></button>
+              <div class="cover-more">
+                <div class="build-start">
+                  <a class="button muted" href="#real-presets-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Ver ejemplos</a>
+                  <button type="button" class="button muted" id="upgrade-open" aria-controls="upgrade" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 19V5m-6 6 6-6 6 6"/></svg>Mejorar mi PC</button>
+                </div>
+                <div class="builder-cover-tools" role="group" aria-label="Herramientas del configurador">
+                  <button type="button" class="cover-tool-pill" id="cover-tool-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Mis montajes</span></button>
+                  <button type="button" class="cover-tool-pill" id="cover-tool-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Exportar o compartir</span></button>
+                </div>
               </div>
             </div>
             <section id="upgrade" hidden aria-labelledby="upgrade-title">
@@ -1082,7 +1085,7 @@
       </dialog>
       <section class="home-seo" aria-labelledby="home-seo-title">
         <h2 id="home-seo-title">Configura tu PC gaming pieza a pieza</h2>
-        <p>En el <a href="#real-builder">configurador de PC</a> eliges las ocho piezas de tu equipo —<a href="/procesadores/">procesador</a>, <a href="/tarjetas-graficas/">tarjeta gráfica</a>, <a href="/placas-base/">placa base</a>, <a href="/memoria-ram/">memoria RAM</a>, <a href="/almacenamiento/">almacenamiento SSD</a>, <a href="/fuentes-de-alimentacion/">fuente de alimentación</a>, <a href="/cajas/">caja</a> y <a href="/disipadores/">refrigeración</a>— a partir de fichas con datos oficiales del fabricante. Puedes comparar hasta tres componentes del mismo tipo y revisar la compatibilidad del montaje: socket y chipset, generación de memoria, formato, espacio en la caja y potencia de la fuente.</p>
+        <p>Compara procesador, tarjeta gráfica, placa base y memoria RAM con fichas de datos oficiales y comprueba la compatibilidad de cada pieza antes de comprar. En el <a href="#real-builder">configurador de PC</a> eliges las ocho piezas de tu equipo —<a href="/procesadores/">procesador</a>, <a href="/tarjetas-graficas/">tarjeta gráfica</a>, <a href="/placas-base/">placa base</a>, <a href="/memoria-ram/">memoria RAM</a>, <a href="/almacenamiento/">almacenamiento SSD</a>, <a href="/fuentes-de-alimentacion/">fuente de alimentación</a>, <a href="/cajas/">caja</a> y <a href="/disipadores/">refrigeración</a>— a partir de fichas con datos oficiales del fabricante. Puedes comparar hasta tres componentes del mismo tipo y revisar la compatibilidad del montaje: socket y chipset, generación de memoria, formato, espacio en la caja y potencia de la fuente.</p>
         <p>Si partes de un presupuesto, las <a href="/guias/">guías de montaje</a> proponen equipos completos orientativos —<a href="/guias/pc-gaming-800-euros/">PC gaming por 800 €</a>, <a href="/guias/pc-gaming-1000-euros/">por 1.000 €</a>, <a href="/guias/pc-gaming-1500-euros/">por 1.500 €</a>, <a href="/guias/pc-gaming-2000-euros/">por 2.000 €</a> y <a href="/guias/pc-gaming-2500-euros/">por 2.500 €</a>— con los precios de tienda del día en cada ficha. Si tu referencia es el monitor, la guía de <a href="/guias/pc-gaming-1440p/">PC gaming para 1440p</a> ordena tres niveles según la resolución, si vas a emitir, la de <a href="/guias/pc-streaming-gaming/">PC para streaming y gaming</a> reparte el gasto entre jugar y retransmitir, y si el ruido te importa, la de <a href="/guias/pc-gaming-silencioso/">PC gaming silencioso</a> ordena los criterios y dos montajes sin cifras de ruido inventadas. Y si tu duda es el rendimiento, los <a href="#gaming">benchmarks de gaming</a> documentan los FPS por juego, resolución y ajustes para elegir gráfica o procesador con los datos de cada campaña de pruebas. Cuando tengas las piezas, la guía de <a href="/guias/como-montar-un-pc-paso-a-paso/">cómo montar un PC paso a paso</a> ordena el montaje, los errores comunes y la primera puesta en marcha.</p>
         <p>Fichas con precio de tienda para las búsquedas más frecuentes: RTX 5080 como <a href="/tarjetas-graficas/gigabyte-5080-gaming-oc/">Gigabyte GeForce RTX 5080 GAMING OC 16G</a>, <a href="/tarjetas-graficas/asus-tuf-5080-o16g/">ASUS TUF Gaming GeForce RTX 5080 16 GB OC</a> y <a href="/tarjetas-graficas/zotac-5080-solid-core-oc/">Zotac Gaming GeForce RTX 5080 SOLID CORE OC 16 GB</a>; placas base como <a href="/placas-base/asrock-b850-steel-legend-wifi/">ASRock B850 Steel Legend WiFi</a>, <a href="/placas-base/asrock-b650-pro-rs/">ASRock B650 Pro RS</a> y <a href="/placas-base/asus-tuf-b850-plus-wifi/">ASUS TUF B850 Plus WiFi</a>; y cajas como <a href="/cajas/nzxt-h5-flow-2024-white/">NZXT H5 Flow 2024 blanca</a>, <a href="/cajas/lianli-lancool-216-black/">Lian Li Lancool 216 negra</a> y <a href="/cajas/fractal-north-xl-black-tg/">Fractal North XL negra TG</a>. Cada ficha detalla la oferta vigente, la tienda, la fecha de observación y el total con envío.</p>
       </section>
