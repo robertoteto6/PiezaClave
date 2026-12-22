@@ -357,7 +357,6 @@
             </div>
             <div class="builder-example">
               <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
-              <p class="example-note" id="example-note" hidden>Lo hemos puesto para que veas cómo funciona. Cambia las piezas que quieras o empieza de otra forma.</p>
             </div>
             <div class="real-builder-health-row">
               <div class="real-builder-health-copy">
@@ -379,21 +378,21 @@
           </dialog>
           <p class="visually-hidden" id="real-builder-parts-hint">Elige una pieza para ver alternativas.</p>
           <ul class="real-build-slots" id="real-build-slots" aria-labelledby="real-builder-parts-title" aria-describedby="real-builder-parts-hint"></ul>
-          <div class="real-secondary-storage" id="real-secondary-storage">
-            <button type="button" class="button muted real-ssd2-add" id="real-ssd2-add" aria-controls="real-parts">
+          <div class="real-secondary-storage" id="real-secondary-storage" hidden>
+            <button type="button" class="button muted real-ssd2-add" id="real-ssd2-add" aria-controls="real-parts" aria-label="Añadir 2.ª unidad de almacenamiento (opcional)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Añadir 2.ª unidad de almacenamiento (opcional)</span>
+              <span>Añadir 2.ª unidad</span>
             </button>
             <div class="real-ssd2-active" id="real-ssd2-active" hidden>
               <div class="real-ssd2-info">
-                <span class="real-slot-top"><span class="part-icon" data-type="ssd" aria-hidden="true"></span><span>2.ª unidad de almacenamiento</span></span>
+                <span class="real-slot-top"><span>2.ª unidad</span></span>
                 <strong class="real-slot-model" id="real-ssd2-model"></strong>
                 <small class="real-slot-price" id="real-ssd2-price" hidden></small>
                 <button type="button" class="real-slot-review" id="real-ssd2-review" hidden><span class="real-slot-status" id="real-slot-status-ssd2"></span></button>
               </div>
               <div class="real-ssd2-actions">
-                <button type="button" class="button muted" id="real-ssd2-change" aria-controls="real-parts">Cambiar</button>
-                <button type="button" class="button muted" id="real-ssd2-remove">Quitar</button>
+                <button type="button" class="button muted" id="real-ssd2-change" aria-controls="real-parts" aria-label="Cambiar 2.ª unidad de almacenamiento">Cambiar</button>
+                <button type="button" class="button muted" id="real-ssd2-remove" aria-label="Quitar 2.ª unidad de almacenamiento">Quitar</button>
               </div>
             </div>
           </div>

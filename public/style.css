@@ -2536,16 +2536,36 @@ body:has(.home-masthead){
 }
 
 /* Segunda unidad, barra de resumen y utilidades en par compacto */
-.home-masthead+main .real-secondary-storage{margin:0 0 12px}
+.home-masthead+main .real-secondary-storage{margin:0;min-width:0}
+/* La 2.ª unidad prolonga la tarjeta del disco: misma casilla, mismo borde. */
+.home-masthead+main .real-build-slots>li:has(.real-secondary-storage) .real-slot{min-height:0}
+.home-masthead+main .real-build-slots>li:has(.real-secondary-storage):not(:has(>.real-slot-review:not([hidden]))) .real-slot{border-end-start-radius:0;border-end-end-radius:0;border-block-end:0}
 .home-masthead+main .real-ssd2-add{
   min-height:44px;
-  border-radius:11px;
-  border:1px dashed #2b3d4f;
-  background:#0c131b;
-  color:#9fb5c9;
-  font-size:.84rem;
-  font-weight:680;
+  padding:6px 10px;
+  border:1px solid #26384a;
+  border-block-start:1px dashed #35506a;
+  border-radius:0 0 14px 14px;
+  background:#0d1620;
+  color:#8fc4ea;
+  font-size:.8rem;
+  font-weight:700;
 }
+.home-masthead+main .real-ssd2-active{
+  display:grid;
+  gap:0;
+  padding:10px 16px 2px;
+  border:1px solid #26384a;
+  border-block-start:1px dashed #35506a;
+  border-radius:0 0 14px 14px;
+  background:#0d1620;
+}
+.home-masthead+main .real-ssd2-active[hidden]{display:none}
+.home-masthead+main .real-ssd2-active :is(.real-slot-model,.real-slot-price){max-width:100%;overflow-wrap:anywhere}
+.home-masthead+main .real-ssd2-active .real-slot-top{min-height:0;padding-right:0}
+.home-masthead+main .real-ssd2-actions{gap:2px 14px}
+.home-masthead+main .real-ssd2-actions .button{min-height:44px;padding:4px 0;border:0;background:none;box-shadow:none;color:#8fc4ea;font-size:.8rem;font-weight:700}
+.home-masthead+main .real-ssd2-actions .button:hover{color:#fff;text-decoration:underline}
 .home-masthead+main .real-ssd2-add:hover{
   border-color:rgba(0,184,255,.55);
   background:#121e2b;
@@ -2743,7 +2763,7 @@ body:has(.home-masthead){
 /* Hoja de impresión limpia para guardar el montaje en PDF */
 @media print{
   :root,body{background:#fff!important;color:#111!important;color-scheme:light}
-  .skip,.top-nav,.start-ways,.start-ways-title,.example-note,.cover-more,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
+  .skip,.top-nav,.start-ways,.start-ways-title,.cover-more,.build-start,.real-quick-search,.real-presets,.real-entry-links,.real-browser,.real-saved,.real-output,.home-seo,.category-nav,footer,#gaming,#upgrade,.real-builder-tools,.real-builder-check,.real-review-heading a,.real-slot-action,.real-ssd2-add,.real-ssd2-actions,.real-summary-actions,.real-issue-actions,dialog{display:none!important}
   .shell{max-width:none;padding:0}
   .masthead{border-bottom:2px solid #111;padding-block:4px;min-height:0}
   .brand-name,.brand-name span,#real-builder-title,h2,h3,h4,strong{color:#111!important}
@@ -2833,7 +2853,7 @@ body:has(.home-masthead){
 .start-way .button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .16s}
 .start-way .button:hover svg{transform:translateX(3px)}
 #start-way-own:not(:has(.button:not([hidden]))){display:none}
-.start-budgets{display:grid;grid-template-columns:repeat(5,auto);gap:6px;padding:0;list-style:none}
+.start-budgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3.3rem,100%),1fr));gap:6px;padding:0;list-style:none}
 .start-budgets a{
   display:flex;
   align-items:center;
@@ -2879,7 +2899,6 @@ body:has(.home-masthead){
 .compact .start-way .button{margin:0}
 .builder-example{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .home-masthead+main .builder-example .real-builder-current{margin:0}
-.example-note{margin:0;color:#b9c9d8;font-size:.84rem;line-height:1.45}
 @container real-workspace (max-width:43rem){
   .start-ways-title{margin-top:4px;font-size:1rem}
   .start-ways{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
@@ -2894,7 +2913,7 @@ body:has(.home-masthead){
   .compact .start-way,.compact .start-way .button{flex:1 1 9rem;width:100%}
 }
 @container real-workspace (max-width:18rem){
-  .start-budgets{grid-template-columns:repeat(3,1fr)}
+  .start-budgets{grid-template-columns:repeat(auto-fit,minmax(min(3.6rem,100%),1fr))}
 }
 @container real-workspace (min-width:43rem){
   .builder-example{grid-column:1/-1;order:1}
@@ -2907,7 +2926,7 @@ body:has(.home-masthead){
   .start-way .button{padding-inline:12px;font-size:.86rem}
   .start-way{grid-template-rows:auto auto 1fr auto}
   .start-way>:is(.button,.start-budgets){margin-top:8px}
-  .start-budgets{grid-template-columns:repeat(3,1fr)}
+  .start-budgets{grid-template-columns:repeat(auto-fit,minmax(min(3.6rem,100%),1fr))}
 }
 
 /* Diseño C: herramientas en portada, recuadro destacado de dinero, cuadros complementarios y catálogo retráctil */

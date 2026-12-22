@@ -6616,9 +6616,9 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
 test('la portada ofrece tres formas de empezar y se recoge con un montaje propio',async ({page})=>{
   await page.route('https://**',route=>route.abort());
   await page.goto(url);
-  const cover=page.locator('#builder-cover'),ways=cover.locator('.start-way'),note=page.locator('#example-note');
+  const cover=page.locator('#builder-cover'),ways=cover.locator('.start-way'),example=page.locator('#real-builder-identity');
   await expect(ways.getByRole('heading')).toHaveText(['Tengo un presupuesto','Quiero jugar a algo concreto','Prefiero elegir las piezas']);
-  await expect(note).toBeVisible();
+  await expect(example).toHaveText(/^Ejemplo activo/);
   const budgets=cover.locator('.start-budgets a');
   await expect(budgets).toHaveCount(5);
   for(const link of await budgets.all()){
@@ -6628,7 +6628,7 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   // Vaciar no recoge la portada: quien está en blanco aún puede cambiar de idea.
   await page.locator('#start-empty').click();
   await page.locator('#start-confirm [value="empty"]').click();
-  await expect(note).toBeHidden();
+  await expect(example).toHaveText(/0 de 8 piezas/);
   await expect(cover).not.toHaveClass(/compact/);
   await openCatalogFromSlot(page,'cpu','click');
   await page.locator('button[data-real-id]').first().click();
@@ -6639,9 +6639,30 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   await expect(page.locator('#start-empty')).toBeVisible();
   await expect(page.locator('#cover-tool-fps')).toBeVisible();
   await usePreset(page,page.locator('[data-real-preset="am4"]'),'click');
-  await expect(note).toBeVisible();
+  await expect(example).toHaveText(/^Ejemplo activo/);
   await expect(budgets.first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+});
+
+test('la segunda unidad se añade, se cambia y se quita dentro de la tarjeta del disco',async ({page})=>{
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url);
+  const cell=page.locator('#real-build-slots>li').filter({has:page.locator('#real-slot-ssd')});
+  const add=cell.locator('#real-ssd2-add'),active=cell.locator('#real-ssd2-active');
+  await expect(add).toHaveText('Añadir 2.ª unidad');
+  const disk=await cell.locator('#real-slot-ssd').boundingBox(),box=await add.boundingBox();
+  expect(Math.abs(box.x-disk.x)).toBeLessThan(2);
+  expect(Math.abs(box.width-disk.width)).toBeLessThan(2);
+  expect(Math.abs(disk.y+disk.height-box.y)).toBeLessThan(2);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await add.click();
+  await page.locator('button[data-real-id]').first().click();
+  await expect(active).toBeVisible();
+  await expect(add).toBeHidden();
+  await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+  await active.getByRole('button',{name:'Quitar 2.ª unidad de almacenamiento'}).click();
+  await expect(add).toBeFocused();
 });
 
 test('la portada carga los recursos propios y muestra las ocho categorías sin solapar los controles',async ({page})=>{
