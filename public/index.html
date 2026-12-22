@@ -398,8 +398,11 @@
           </div>
           <div class="real-builder-footer real-money-highlight">
             <div class="real-money-copy">
-              <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay precios verificados para las piezas de este montaje.</span></p>
-              <p class="real-money-personal" id="real-money-personal" hidden></p>
+              <p class="real-build-price" id="real-build-price" role="status"><strong>Total no disponible.</strong> <span>No hay ofertas ahora para estas piezas.</span></p>
+              <details class="real-price-more" id="real-price-more" hidden>
+                <summary>Ver detalle</summary>
+                <p id="real-price-detail"></p>
+              </details>
             </div>
             <div class="real-builder-tools" role="group" aria-label="Acciones de mi montaje">
               <button type="button" class="real-builder-saved real-shopping-open" id="shopping-open" aria-haspopup="dialog">
@@ -422,33 +425,22 @@
               </a>
             </div>
           </div>
-          <div class="real-kpi-section">
-            <div class="real-kpi-section-head">
-              <span class="real-kpi-section-title">Resumen complementario del montaje</span>
-              <span class="real-kpi-section-hint">Pulsa cualquier cuadro para ver el detalle</span>
-            </div>
-            <div class="real-kpi-strip" id="real-kpi-strip" role="group" aria-label="Resumen complementario del montaje">
-            <button type="button" class="real-kpi-card" id="kpi-compat-btn" data-tone="ok">
-              <span class="real-kpi-head"><span>Compatibilidad</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
-              <strong class="real-kpi-value" id="kpi-compat-value">Comprobando…</strong>
-              <span class="real-kpi-sub" id="kpi-compat-sub">Revisar montaje →</span>
-            </button>
+          <div class="real-kpi-strip" id="real-kpi-strip" role="group" aria-label="Detalles del montaje">
             <button type="button" class="real-kpi-card" id="kpi-clearance-btn" data-tone="ok">
-              <span class="real-kpi-head"><span>Espacio en caja</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <span class="real-kpi-head">Espacio en caja</span>
               <strong class="real-kpi-value" id="kpi-clearance-value">—</strong>
-              <span class="real-kpi-sub" id="kpi-clearance-sub">Ver holguras →</span>
+              <span class="real-kpi-sub" id="kpi-clearance-sub">Ver holguras</span>
             </button>
             <button type="button" class="real-kpi-card" id="kpi-budget-btn" data-tone="ok">
-              <span class="real-kpi-head"><span>Mi presupuesto</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <span class="real-kpi-head">Mi presupuesto</span>
               <strong class="real-kpi-value" id="kpi-budget-value">Sin importes</strong>
-              <span class="real-kpi-sub" id="kpi-budget-sub">Anotar importes →</span>
+              <span class="real-kpi-sub" id="kpi-budget-sub">Anotar importes</span>
             </button>
             <button type="button" class="real-kpi-card" id="kpi-energy-btn" data-tone="ok">
-              <span class="real-kpi-head"><span>Consumo</span><span class="real-kpi-dot" aria-hidden="true"></span></span>
+              <span class="real-kpi-head">Consumo</span>
               <strong class="real-kpi-value" id="kpi-energy-value">—</strong>
-              <span class="real-kpi-sub" id="kpi-energy-sub">Calculadora →</span>
+              <span class="real-kpi-sub" id="kpi-energy-sub">Calculadora</span>
             </button>
-            </div>
           </div>
           <div class="real-utility-row">
             <details id="personal-budget">
@@ -589,7 +581,6 @@
             <div class="real-catalog-head-row">
               <div class="real-catalog-title-group">
                 <h2 id="real-title">Componentes reales</h2>
-                <span class="real-catalog-count-pill" id="real-catalog-count-pill">Catálogo oficial</span>
               </div>
               <div class="real-catalog-head-actions">
                 <button type="button" class="button muted" id="upgrade-back" hidden>Volver a Mejora mi PC</button>
@@ -601,7 +592,6 @@
             </div>
             <p class="real-coverage" id="real-coverage" hidden></p>
             <div class="real-catalog-quick" id="real-catalog-quick" role="group" aria-label="Abrir catálogo por categoría">
-              <span class="real-catalog-quick-label">Abrir en:</span>
               <button type="button" class="real-quick-cat" data-open-cat="">Todas</button>
               <button type="button" class="real-quick-cat" data-open-cat="cpu">CPU</button>
               <button type="button" class="real-quick-cat" data-open-cat="gpu">Gráficas</button>

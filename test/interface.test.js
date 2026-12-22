@@ -39,7 +39,7 @@ test('solo se muestran piezas reales y el total queda sin calcular sin ofertas',
   assert.equal(document.title,'Configurador de PC gaming y comparador de piezas | PiezaClave');
   assert.equal(q('#real-builder h1').textContent,'Monta tu PC');
   assert.equal(document.querySelectorAll('#real-build-slots .real-slot').length,8);
-  assert.match(q('#real-build-price').textContent,/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  assert.match(q('#real-build-price').textContent,/Total no disponible|Total: /);
   assert.equal(document.querySelectorAll('#real-summary .real-price-state').length,8);
   assert.ok([...document.querySelectorAll('.real-price-state')].every(x=>x.textContent.trim().length>0));
   assert.ok(document.querySelectorAll('#real-parts .real-price-state').length>0);

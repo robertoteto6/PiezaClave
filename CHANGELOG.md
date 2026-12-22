@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Lista de compra: si hay piezas sin oferta, «Buscar alternativas con oferta» propone para cada una otra parecida (nunca peor en lo esencial), compatible y con precio. Se marcan las que interesan, se aplican a la vez y se pueden deshacer.
+- Portada: el ejemplo Gaming 1440p · AM5 cambia placa, RAM, caja y refrigeración por piezas parecidas con oferta en tienda. Las fichas no cambian; los otros tres ejemplos y el generador por FPS siguen igual.
+- Total del montaje: pasa a «Total: X €» y «Faltan N piezas»; el desglose se abre con «Ver detalle».
+- Móvil: una barra inferior mantiene a la vista el total y la lista de compra. Se retira cuando el recuadro del total ya se ve, al escribir y con el aviso de cookies.
+- Debajo de las piezas: espacio en caja, presupuesto y consumo quedan en una fila fina. Se retira el cuadro de compatibilidad, que repetía «Revisar», y el acceso al catálogo ocupa menos.
 - Alternativas: al pasar al catálogo justo después de abrir una pieza, el buscador del catálogo ya no puede quedar por debajo de la pantalla. El desplazamiento suave de la cabecera pisaba el salto al catálogo.
 - Portada: pregunta «¿Cómo quieres empezar?» y ofrece tres caminos: por presupuesto (guías de 800 a 2.500 €), por juego y FPS, o eligiendo las piezas desde cero. El nombre del montaje de ejemplo pasa al lado de «Piezas de mi PC». La 2.ª unidad de almacenamiento se añade, se cambia y se quita en la propia tarjeta del disco. Con un montaje propio en marcha, la portada se recoge a sus botones. El texto de presentación pasa al bloque editorial del final para dejar más sitio, y las tarjetas y botones estrenan diseño.
 - Elegir piezas: al pulsar una categoría se ven primero las piezas compatibles con oferta vigente y se puede ordenar por «Más baratas» (total con envío). Tras elegir, el buscador propone la siguiente pieza que falta; con el montaje completo vuelve a la tarjeta de la pieza elegida.

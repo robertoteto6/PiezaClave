@@ -117,8 +117,8 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
 
   // 2. Subtotal del montaje suma las 3 piezas con oferta vigente (189,00 + 319,00 + 49,90 = 557,90 €).
   const buildPrice = document.querySelector('#real-build-price').textContent;
-  assert.match(buildPrice, /Subtotal verificado:\s*557,90\s*€/);
-  assert.match(buildPrice, /Con coste completo:\s*3 de 8 piezas/);
+  assert.match(buildPrice, /^Total: 557,90\s*€ Faltan 5 piezas$/);
+  assert.match(document.querySelector('#real-price-detail').textContent, /^Con precio: 3\. Sin oferta: 5\. .*no es un precio de carrito\.$/);
 
   // 3. Resumen del montaje muestra texto rico por pieza y diálogo PCBox vs Beep.
   const summaryRows = [...document.querySelectorAll('#real-summary .real-summary-row')];

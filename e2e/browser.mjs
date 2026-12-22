@@ -46,7 +46,7 @@ const presetButton=(page,name)=>page.locator('.real-builder-presets').getByRole(
 async function openPresets(page){
   return openModalWith(page,page.locator('.real-builder-presets'),page.locator('.build-start a[href="#real-presets-title"]'));
 }
-const reviewTriggers={compat:'#kpi-compat-btn',clearances:'#kpi-clearance-btn',saved:'#cover-tool-saved',output:'#cover-tool-export'};
+const reviewTriggers={compat:'.real-builder-check',clearances:'#kpi-clearance-btn',saved:'#cover-tool-saved',output:'#cover-tool-export'};
 async function openReview(page,tab='compat'){
   const panel=page.locator('.cart.real-build');
   if(await panel.getAttribute('data-dc-tab')!==tab||!await panel.evaluate(el=>el.classList.contains('dc-modal-open'))){
@@ -218,11 +218,11 @@ test('la vista previa 4K espera a los bloques que faltan sin cambiar el montaje 
   expect(await slots.allTextContents()).toEqual(before);
   await expect.poll(()=>requested.length).toBe(5);
   release();
-  await expect(count).toHaveText('Cambiarían 7 de 8 piezas.');
+  await expect(count).toHaveText('Cambiarían 8 de 8 piezas.');
   await expect(apply).toBeEnabled();
   await expect(apply).not.toHaveAttribute('aria-busy','true');
   const list=preview.getByRole('list',{name:'Piezas que cambiarían'});
-  await expect(list.getByRole('listitem')).toHaveCount(7);
+  await expect(list.getByRole('listitem')).toHaveCount(8);
   await expect(list).toContainText('MSI GeForce RTX 5080 16G GAMING TRIO OC');
   await expect(list).toContainText('Fractal Design North XL Charcoal Black TG');
   expect(await slots.allTextContents()).toEqual(before);
@@ -332,9 +332,9 @@ test('si falla la vista previa 4K muestra el error sin reintentar en bucle y per
   expect(attemptsAfterFailure).toBeLessThanOrEqual(5);
   fail=false;
   await choose.selectOption('sff');
-  await expect(count).toHaveText('Cambiarían 4 de 8 piezas.');
+  await expect(count).toHaveText('Cambiarían 5 de 8 piezas.');
   await choose.selectOption('4k');
-  await expect(count).toHaveText('Cambiarían 7 de 8 piezas.');
+  await expect(count).toHaveText('Cambiarían 8 de 8 piezas.');
   await expect(apply).toBeEnabled();
 });
 
@@ -362,13 +362,13 @@ test('cambiar de ejemplo en la vista previa mientras 4K carga no sobrescribe la 
   await choose.selectOption('4k');
   await expect(count).toHaveText('Cargando ejemplo…');
   await choose.selectOption('sff');
-  await expect(count).toHaveText('Cambiarían 4 de 8 piezas.');
+  await expect(count).toHaveText('Cambiarían 5 de 8 piezas.');
   await expect(apply).toBeEnabled();
   await expect(apply).not.toHaveAttribute('aria-busy','true');
   release();
   await expect.poll(()=>completed.length).toBe(5);
-  await expect(count).toHaveText('Cambiarían 4 de 8 piezas.');
-  await expect(preview.getByRole('list',{name:'Piezas que cambiarían'}).getByRole('listitem')).toHaveCount(4);
+  await expect(count).toHaveText('Cambiarían 5 de 8 piezas.');
+  await expect(preview.getByRole('list',{name:'Piezas que cambiarían'}).getByRole('listitem')).toHaveCount(5);
 });
 
 test('pulsar el ejemplo ya activo mientras 4K carga cancela la aplicación pendiente',async ({page})=>{
@@ -834,7 +834,7 @@ test('en ordenador el total y las acciones del montaje quedan en la misma fila c
     const parts=page.locator('#real-build-slots .real-slot-model');
     await expect(parts).toHaveCount(8);
     const before=await parts.allTextContents();
-    await expect(price).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
+    await expect(price).toContainText(/Total no disponible|Total: /);
     const positions=await page.locator('.real-builder-footer').evaluate(el=>{
       const [price,save,exp]=['#real-build-price','#real-saved-jump','#real-output-jump'].map(s=>el.querySelector(s).getBoundingClientRect());
       return {oneRow:price.right<save.left&&save.right<exp.left&&Math.abs(save.top-exp.top)<1&&
@@ -1699,7 +1699,7 @@ test('volver de la revisión recupera el punto del catálogo y conserva la selec
 });
 
 test('la revisión abierta desde su cuadro se cierra sin cambiar el montaje y conserva el buscador',async ({page})=>{
-  // Antes se abría con el enlace #real-build-title; en el diseño C se abre desde el cuadro «Compatibilidad».
+  // Antes se abría con el enlace #real-build-title; en el diseño C se abre desde «Revisar».
   await page.goto(url+'/#catalogo-real');
   await page.addStyleTag({content:'html {font-size:200% !important}'});
   const catalog=page.getByRole('region',{name:'Componentes reales'});
@@ -1710,7 +1710,7 @@ test('la revisión abierta desde su cuadro se cierra sin cambiar el montaje y co
   await openReview(page,'compat');
   await expect(modalClose(page)).toBeFocused();
   await closeModal(page);
-  await expect(page.locator('#kpi-compat-btn')).toBeFocused();
+  await expect(page.locator('.real-builder-check')).toBeFocused();
   await expect(search).toHaveValue('RTX 5070');
   expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(models);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
@@ -1887,8 +1887,8 @@ test('previsualiza las piezas de un ejemplo sin cargarlo hasta decidir',async ({
   const panel=page.locator('#real-preset-preview');
   const apply=panel.getByRole('button',{name:'Cargar este ejemplo',exact:true});
   await toggle.press('Enter');
-  await expect(panel.getByRole('status')).toHaveText('Cambiarían 4 de 8 piezas.');
-  await expect(panel.getByRole('list',{name:'Piezas que cambiarían'}).getByRole('listitem')).toHaveCount(4);
+  await expect(panel.getByRole('status')).toHaveText('Cambiarían 5 de 8 piezas.');
+  await expect(panel.getByRole('list',{name:'Piezas que cambiarían'}).getByRole('listitem')).toHaveCount(5);
   await expect(panel.locator('#real-preset-preview-checks')).toBeHidden();
   await expect(panel).not.toContainText('Por comprobar:');
   await expect(panel).toContainText('Cooler Master MasterBox NR200');
@@ -1900,7 +1900,7 @@ test('previsualiza las piezas de un ejemplo sin cargarlo hasta decidir',async ({
   await expect(panel.getByRole('status')).toHaveText('Ya usas esta configuración.');
   await expect(apply).toBeDisabled();
   await select.selectOption('am4');
-  await expect(panel.getByRole('status')).toHaveText('Cambiarían 6 de 8 piezas.');
+  await expect(panel.getByRole('status')).toHaveText('Cambiarían 7 de 8 piezas.');
   await expect(panel).not.toContainText('Por comprobar:');
   await panel.getByRole('button',{name:'Cerrar vista previa',exact:true}).press('Enter');
   await expect(toggle).toBeFocused();
@@ -2705,7 +2705,8 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
   const fit=()=>page.evaluate(()=>{
     const root=document.documentElement;
     const clipped=[...document.querySelectorAll('body *')].filter(e=>{
-      if(e.closest('.real-compare-scroll'))return false;
+      // Estas filas se desplazan dentro de su propio recuadro.
+      if(e.closest('.real-compare-scroll,.real-catalog-quick'))return false;
       const rect=e.getBoundingClientRect();
       return rect.right>root.clientWidth+1||(getComputedStyle(e).overflowX==='visible'&&rect.left+e.scrollWidth>root.clientWidth+1);
     }).slice(0,12).map(e=>e.id||e.className||e.tagName);
@@ -3389,14 +3390,14 @@ test('el filtro puede copiar el límite nominal de la caja sin sustituir el mont
   await expect(apply).toBeHidden();
   await type.selectOption('gpu');
   await filterChoice(cable,'8-pin').check();
-  await expect(apply).toContainText('405 mm');
+  await expect(apply).toContainText('368 mm');
   await apply.press('Enter');
-  await expect(length).toHaveValue('405');
+  await expect(length).toHaveValue('368');
   await expect(length).toBeFocused();
   await expect(filterChoice(cable,'8-pin')).toBeChecked();
   await applyPreset(page,'Gaming 1080p · AM4','click');
   await expect(apply).toContainText('360 mm');
-  await expect(length).toHaveValue('405');
+  await expect(length).toHaveValue('368');
   await apply.click();
   await expect(length).toHaveValue('360');
   await expect(presetButton(page,'Gaming 1080p · AM4')).toHaveAttribute('aria-pressed','true');
@@ -3761,9 +3762,9 @@ test('las copias guardadas indican cuántas piezas cambiarían antes de cargarla
   await expect(tower.getByText('En uso',{exact:true})).toBeVisible();
   await expect(tower.getByText(/piezas? distintas?/)).toHaveCount(0);
   await applyPreset(page,'Compacto · Mini-ITX');
-  await expect(tower.getByText('4 piezas distintas',{exact:true})).toBeVisible();
+  await expect(tower.getByText('5 piezas distintas',{exact:true})).toBeVisible();
   const load=tower.getByRole('button',{name:'Cargar montaje real: Mi torre'});
-  await expect(load).toHaveAccessibleDescription('4 piezas distintas');
+  await expect(load).toHaveAccessibleDescription('5 piezas distintas');
   await load.press('Enter');
   await expect(tower.getByText('En uso',{exact:true})).toBeVisible();
   await expect(load).toHaveAccessibleDescription('En uso');
@@ -4376,7 +4377,7 @@ test('mis montajes enlaza directamente al selector de archivos sin cambiar pieza
     name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))
   });
   const preview=page.getByRole('region',{name:'Revisa las piezas del archivo'});
-  await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
+  await expect(preview).toContainText('Cambiarían 5 de 8 piezas');
   await preview.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
   await expect(choose).toBeFocused();
   expect(await slots.allTextContents()).toEqual(before);
@@ -4458,7 +4459,7 @@ test('la revisión abierta con texto ampliado desde la carga deja las comprobaci
     return bounds.top>=bar.bottom&&bounds.top<innerHeight;
   })).toBe(true);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#kpi-compat-btn')).toBeFocused();
+  await expect(page.locator('.real-builder-check')).toBeFocused();
 });
 
 test('cerrar las comprobaciones devuelve al acceso desde el que se abrieron',async ({page})=>{
@@ -4798,18 +4799,18 @@ test('el enlace muestra qué piezas cambiarían sin tocar el montaje a 320 px',a
   const summary=panel.getByRole('status');
   const slots=page.locator('#real-build-slots .real-slot-model');
   const before=await slots.allTextContents();
-  await expect(summary).toHaveText('Cambiarían 4 de 8 piezas.');
+  await expect(summary).toHaveText('Cambiarían 5 de 8 piezas.');
   await panel.getByText('Ver las piezas del enlace',{exact:true}).press('Enter');
   const rows=panel.locator('#real-shared-parts li');
   await expect(rows).toHaveCount(8);
-  await expect(rows.filter({hasText:'MasterBox NR200'})).toContainText('Ahora: Fractal Design Pop Air Black Solid');
-  await expect(rows.filter({hasText:'Sin cambios'})).toHaveCount(4);
+  await expect(rows.filter({hasText:'MasterBox NR200'})).toContainText('Ahora: be quiet! Pure Base 501 DX negra');
+  await expect(rows.filter({hasText:'Sin cambios'})).toHaveCount(3);
   expect(await slots.allTextContents()).toEqual(before);
   await usePreset(page,compact,'press');
   await expect(summary).toHaveText('Las 8 piezas ya coinciden con tu montaje.');
   await expect(rows.filter({hasText:'Sin cambios'})).toHaveCount(8);
   await usePreset(page,tower,'press');
-  await expect(summary).toHaveText('Cambiarían 4 de 8 piezas.');
+  await expect(summary).toHaveText('Cambiarían 5 de 8 piezas.');
   await panel.getByRole('button',{name:'Cerrar enlace'}).press('Enter');
   await expect(panel).toBeHidden();
   expect(await slots.allTextContents()).toEqual(before);
@@ -4869,14 +4870,14 @@ test('las vistas previas permiten ver solo las piezas que cambiarían',async ({p
   await linkFilter.press('Space');
   await expect(linkFilter).toBeChecked();
   await expect(linkFilter).toBeFocused();
-  await expect(linkRows).toHaveCount(4);
+  await expect(linkRows).toHaveCount(5);
   await expect(link.locator('#real-shared-evidence')).toBeVisible();
   expect(await slots.allTextContents()).toEqual(before);
   await usePreset(page,compact,'press');
   await expect(linkRows).toHaveCount(0);
   await expect(link.getByRole('status')).toContainText('Las 8 piezas ya coinciden');
   await usePreset(page,tower,'press');
-  await expect(linkRows).toHaveCount(4);
+  await expect(linkRows).toHaveCount(5);
   await link.getByRole('button',{name:'Cerrar enlace'}).press('Enter');
   await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
   const file=page.getByRole('region',{name:'Revisa las piezas del archivo'});
@@ -4885,7 +4886,7 @@ test('las vistas previas permiten ver solo las piezas que cambiarían',async ({p
   const fileFilter=file.getByRole('checkbox',{name:'Solo piezas que cambiarían'});
   await expect(file.getByRole('listitem')).toHaveCount(8);
   await fileFilter.press('Space');
-  await expect(file.getByRole('listitem')).toHaveCount(4);
+  await expect(file.getByRole('listitem')).toHaveCount(5);
   await expect(file.locator('#real-file-checks')).toBeVisible();
   expect(await slots.allTextContents()).toEqual(before);
   await file.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
@@ -5402,16 +5403,19 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await page.route(/\/price-data\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
   await page.goto(url);
   const price=page.locator('#real-build-price');
-  await expect(price).toContainText('Estimación del montaje: 831,92');
-  await expect(price).toContainText('8 de 8');
-  await expect(price).toContainText('no es un precio de carrito');
+  await expect(price).toContainText('Total: 831,92');
+  await expect(price).toContainText('Montaje completo');
+  await page.locator('#real-price-more summary').click();
+  const detail=page.locator('#real-price-detail');
+  await expect(detail).toContainText('Con precio: 8.');
+  await expect(detail).toContainText('no es un precio de carrito');
   await applyPreset(page,'Gaming 1080p · AM4','click');
-  await expect(price).toContainText('Subtotal verificado: 207,98');
-  await expect(price).toContainText('Sin oferta: 6.');
+  await expect(price).toContainText(/Total: \d/);
+  await expect(detail).toContainText(/Sin oferta: \d\./);
   await openPresets(page);
   await page.getByRole('button',{name:'Recuperar mi montaje anterior'}).click();
   await closeModal(page);
-  await expect(price).toContainText('8 de 8');
+  await expect(price).toContainText('Montaje completo');
 
   await openSummary(page);
   const partStatus=page.locator('#real-summary [data-price-part="'+target+'"]');
@@ -5425,8 +5429,9 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await expect(dialog.getByRole('link')).toHaveCount(1);
   await expect(dialog.getByRole('button',{name:'Cerrar comparación de precios'})).toBeFocused();
   await expect(dialog).toContainText('falta el envío');
-  await expect(price).toContainText('Subtotal verificado: 727,93');
-  await expect(price).toContainText('Con envío por confirmar: 1.');
+  await expect(price).toContainText('Total: 727,93');
+  await expect(price).toContainText('Falta 1 pieza');
+  await expect(detail).toContainText('Con envío por confirmar: 1.');
   await page.keyboard.press('Escape');
   await expect(opener).toBeFocused();
   await expect(partStatus).toContainText('Envío por confirmar');
@@ -5484,16 +5489,16 @@ test('la vista previa de archivo distingue cambios y se actualiza sin cargarlo',
     name:'montaje.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(realPresets.sff))
   });
   const preview=page.getByRole('region',{name:'Revisa las piezas del archivo'});
-  await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
+  await expect(preview).toContainText('Cambiarían 5 de 8 piezas');
   const box=preview.getByRole('listitem').filter({hasText:'MasterBox NR200'});
-  await expect(box).toContainText('Ahora: Fractal Design Pop Air Black Solid');
-  await expect(preview.getByRole('listitem').filter({hasText:'Sin cambios'})).toHaveCount(4);
+  await expect(box).toContainText('Ahora: be quiet! Pure Base 501 DX negra');
+  await expect(preview.getByRole('listitem').filter({hasText:'Sin cambios'})).toHaveCount(3);
   expect(await slots.allTextContents()).toEqual(before);
   await usePreset(page,compact,'press');
   await expect(preview).toContainText('Las 8 piezas ya coinciden con tu montaje');
   await expect(preview.getByRole('listitem').filter({hasText:'Sin cambios'})).toHaveCount(8);
   await usePreset(page,tower,'press');
-  await expect(preview).toContainText('Cambiarían 4 de 8 piezas');
+  await expect(preview).toContainText('Cambiarían 5 de 8 piezas');
   await preview.getByRole('button',{name:'Cancelar',exact:true}).press('Enter');
   await expect(preview).toBeHidden();
   expect(await slots.allTextContents()).toEqual(before);
@@ -6143,11 +6148,11 @@ test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',a
     const preview=page.locator('#real-preset-preview');
     await preview.getByRole('combobox',{name:'Ejemplo para comparar'}).selectOption('sff');
     const list=preview.getByRole('list',{name:'Piezas que cambiarían'});
-    await expect(list.getByRole('listitem')).toHaveCount(4);
+    await expect(list.getByRole('listitem')).toHaveCount(5);
     const box=list.getByRole('listitem').filter({hasText:'Cooler Master MasterBox NR200'});
     const current=box.locator('[data-side=current]'),target=box.locator('[data-side=example]');
     await expect(current.getByText('Tu pieza',{exact:true})).toBeVisible();
-    await expect(current.locator('.real-preset-preview-model')).toHaveText('Fractal Design Pop Air Black Solid');
+    await expect(current.locator('.real-preset-preview-model')).toHaveText('be quiet! Pure Base 501 DX negra');
     await expect(target.getByText('Con el ejemplo',{exact:true})).toBeVisible();
     await expect(target.locator('.real-preset-preview-model')).toContainText('Cooler Master MasterBox NR200');
     const a=await current.boundingBox(),b=await target.boundingBox();
@@ -6708,7 +6713,7 @@ test('el presupuesto personal recuerda cada pieza y separa los importes de las o
   await expect(field('ram')).toHaveAttribute('aria-invalid','true');
   await field('ram').fill('0.02');
   await expect(field('margin')).toContainText('Superas el límite en 0,01');
-  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Total: /);
   await page.reload();
   await expect(field('cpu')).toHaveValue('99,99');
   await usePreset(page,page.locator('[data-real-preset="am4"]'),'click');
@@ -6729,6 +6734,7 @@ test('el presupuesto personal recuerda cada pieza y separa los importes de las o
   await expect(field('comparison')).toContainText('Faltan importes');
   await openBudget(page);
   for(const type of ['board','psu','case','cooler'])await field(type).fill('1');
+  await field('ram').fill('0,02');
   await openReview(page,'saved');
   await expect(field('comparison')).toContainText('B cuesta 4,00');
   await expect(field('comparison')).toContainText('menos que A');
@@ -6798,7 +6804,7 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
   await expect(page.locator('#personal-cpu')).toHaveValue('205,10');
   await page.click('#real-replace-undo');
   await expect(page.locator('#personal-cpu')).toHaveValue('99,90');
-  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Total: /);
 });
 
 test('los enlaces directos abren su ventana al cargar y al cambiar de ancla',async ({page})=>{
@@ -6861,7 +6867,7 @@ test('generador gaming por FPS con comparación, aplicación y deshacer',async (
   expect(await slots.allTextContents()).toEqual(original);
   await page.locator('#game-apply').click();
   await expect(page.locator('#real-build-slots')).toContainText('9800X3D');
-  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Total: /);
   await page.locator('#game-undo').click();
   expect(await slots.allTextContents()).toEqual(original);
 });
@@ -6982,7 +6988,7 @@ test('presupuesto personal filtra montajes y conserva los precios verificados po
   await page.selectOption('#game-target','max');
   await expect(answer).toContainText('GTX 1660 Super');
   await page.locator('#game-apply').click();
-  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Subtotal verificado|Estimación del montaje/);
+  await expect(page.locator('#real-build-price')).toContainText(/Total no disponible|Total: /);
   await page.locator('#game-undo').click();
   await page.fill('#game-limit','875,49');
   await expect(page.locator('#game-apply')).toBeDisabled();
@@ -7196,7 +7202,7 @@ test('pulsar una pieza del grid abre el buscador de cabecera con chip eliminable
 
 test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el foco',async ({page})=>{
   await page.goto(url);
-  const open=page.getByRole('button',{name:'Lista de compra',exact:true});
+  const open=page.locator('#shopping-open');
   await open.click();
   const list=page.locator('#shopping-list');
   await expect(page.locator('#dc-modal-title')).toHaveText('Lista de compra');
@@ -7214,6 +7220,74 @@ test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el
   await expect(list).toBeHidden();
   await expect(page.locator('#real-quick-filter-label')).toHaveText('Placa base');
   await expect(page.locator('#real-quick-search-results .real-quick-item').first()).toBeVisible();
+});
+
+// Ofertas de prueba para las piezas indicadas.
+const testOffers=(ids,now=Date.now())=>ids.map((id,index)=>{
+  const {reference,brand}=realProducts.find(part=>part.id===id);
+  return {productId:id,reference,brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,stock:'in-stock',condition:'new',
+    merchantId:'test-one',merchant:'Tienda A',seller:'Tienda A',url:'https://test-one.example/'+id,
+    priceCents:10000+index*100,shippingCents:0,observedAt:new Date(now-60000).toISOString(),expiresAt:new Date(now+3600000).toISOString()};
+});
+const servePrices=(page,rows)=>page.route(/\/price-data\.js(?:\?[^#]*)?$/,route=>route.fulfill({contentType:'text/javascript',
+  body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
+
+test('la lista de compra propone alternativas con oferta, las aplica a la vez y permite deshacer',async ({page})=>{
+  const am5=realPresets.am5;
+  // Sin oferta quedan la placa y la RAM; las dos tienen una alternativa parecida.
+  await servePrices(page,testOffers([am5.cpu,am5.gpu,am5.ssd,am5.psu,am5.case,am5.cooler,'asus-tuf-b850m-plus-wifi','corsair-vengeance-32-6000-cl36']));
+  await page.goto(url);
+  const slots=page.locator('#real-build-slots .real-slot-model'), original=await slots.allTextContents();
+  await expect(page.locator('#real-build-price')).toContainText('Faltan 2 piezas');
+  await page.locator('#shopping-open').click();
+  const list=page.locator('#shopping-list');
+  await list.getByRole('button',{name:'Buscar alternativas con oferta'}).click();
+  const changes=list.getByRole('checkbox');
+  await expect(changes).toHaveCount(2);
+  await expect(changes.first()).toBeFocused();
+  await expect(list.locator('.shopping-after')).toContainText('828,00');
+  expect(await slots.allTextContents()).toEqual(original);
+  await changes.first().uncheck();
+  await expect(changes.first()).toBeFocused();
+  await expect(list.getByRole('button',{name:'Aplicar 1 cambio',exact:true})).toBeVisible();
+  await changes.first().check();
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await list.getByRole('button',{name:'Aplicar 2 cambios'}).click();
+  await expect(list.locator('.shopping-summary')).toHaveAttribute('data-state','complete');
+  await expect(slots.nth(2)).toContainText('B850M-PLUS WIFI');
+  const undo=list.getByRole('button',{name:'Deshacer',exact:true});
+  await expect(undo).toBeFocused();
+  await undo.click();
+  await expect(list.locator('.shopping-summary')).toHaveAttribute('data-state','partial');
+  expect(await slots.allTextContents()).toEqual(original);
+});
+
+test('en el móvil una barra repite el total y se retira cuando ya se ve o se escribe',async ({page,isMobile})=>{
+  await servePrices(page,testOffers(Object.values(realPresets.am5)));
+  await page.goto(url);
+  const bar=page.locator('.total-bar');
+  if(!isMobile){
+    await expect(page.locator('#real-build-price')).toContainText('Montaje completo');
+    await expect(bar).toBeHidden();
+    return;
+  }
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText('Total: 828,00');
+  await page.locator('#real-build-price').scrollIntoViewIfNeeded();
+  await expect(bar).toBeHidden();
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect(bar).toBeVisible();
+  await page.locator('#real-quick-search-input').tap();
+  await expect(bar).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.locator('#real-quick-search-input').blur();
+  await expect(bar).toBeVisible();
+  const open=bar.getByRole('button',{name:'Lista de compra'});
+  await open.tap();
+  await expect(page.locator('#shopping-list')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('al tocar una pieza en pantalla táctil el buscador no toma el foco ni abre el teclado',async ({page,hasTouch})=>{

@@ -123,7 +123,8 @@ function setupRealCatalog(){
     return [...chunks];
   }
   const missingSelectionChunks=selectionMissingChunks(rawStoredSelection);
-  let chosen=normalizeRealSelection(missingSelectionChunks.length?undefined:rawStoredSelection);
+  // Sin nada guardado, el ejemplo de la portada.
+  let chosen=normalizeRealSelection((missingSelectionChunks.length?null:rawStoredSelection)??realPresets.am5);
   if(missingSelectionChunks.length)pendingStoredSelection=rawStoredSelection;
   let checkCandidate=realCandidateChecker(chosen);
   const refreshCandidateChecker=()=>{checkCandidate=realCandidateChecker(chosen,{slot:replacement.getType()});};
@@ -255,7 +256,7 @@ function setupRealCatalog(){
     }
     return true;
   }
-  const kpiBudgetBtn=$('#kpi-budget-btn'), kpiEnergyBtn=$('#kpi-energy-btn'), moneyPersonal=$('#real-money-personal');
+  const kpiBudgetBtn=$('#kpi-budget-btn'), kpiEnergyBtn=$('#kpi-energy-btn');
   const setKpi=(b,t,v,s)=>{if(!b)return;b.dataset.tone=t;b.querySelector('.real-kpi-value').textContent=v;b.querySelector('.real-kpi-sub').textContent=s;};
   const dcBackdrop=$('#dc-backdrop'), dcBar=$('#dc-modal-bar'), dcTitle=$('#dc-modal-title'), dcClose=$('#dc-modal-close');
   const realBuildPanel=$('.cart.real-build'), realWorkspace=$('#real-workspace'), presetsPanel=$('.real-builder-presets'), upgradePanel=$('#upgrade');
@@ -321,16 +322,12 @@ function setupRealCatalog(){
       const {subtotal,covered,missing,remaining,limit}=budget, over=remaining!==null&&remaining<0;
       setKpi(kpiBudgetBtn,covered?(over?'issue':remaining!==null||!missing?'ok':'pending'):'ok',
         covered?money(subtotal):limit?'Límite '+money(limit):'Sin importes',
-        !covered?'Anotar importes →':over?'Te pasas '+money(-remaining)+' →':remaining!==null?'Margen '+money(remaining)+' →':missing?covered+' de '+(covered+missing)+' anotadas →':'Todas anotadas →');
-      if(moneyPersonal){
-        moneyPersonal.hidden=!covered&&!limit;
-        moneyPersonal.textContent=covered?(missing?'Subtotal':'Total')+' manual (sin portes): '+money(subtotal)+(remaining===null?'':over?' · Supera tu límite en '+money(-remaining):' · Margen '+money(remaining)):limit?'Tu límite: '+money(limit)+' · Sin importes.':'';
-      }
+        over?'Te pasas '+money(-remaining):remaining!==null?'Margen '+money(remaining):'Anotar importes');
     }
     if(kpiEnergyBtn){
       const low=power?.margin!==null&&power?.margin<0;
       setKpi(kpiEnergyBtn,!power?.game?'pending':low?'issue':'ok',power?.game?'~'+power.game+' W':'Sin dato',
-        !power?.game?'Calculadora →':low?'Faltan '+(-power.margin)+' W →':power.recommended?'Fuente ref. '+power.recommended+' W →':'Reposo ~'+power.idle+' W →');
+        low?'Faltan '+(-power.margin)+' W':'Calculadora');
     }
   }
   const budgetView=setupBudget(realById,chosen,syncBudgetEnergyKpis);
@@ -349,6 +346,7 @@ function setupRealCatalog(){
       shopping??=m.createShoppingList({
         partName,eur,getChosen:()=>chosen,makeSlotIcon,offerLink:priceView.offerLink,amazonAction,priceAction,
         // Sin propagar: el clic fuera del buscador lo volvería a cerrar.
+        loadType:ensureCatalogForType,applyBuild:next=>setSelection(next),
         chooseSlot:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);},reviewBuild:()=>openBuildTab('compat',buildTitle)
       });
       shopping.render();
@@ -356,17 +354,16 @@ function setupRealCatalog(){
   };
   $('#shopping-open').hidden=!online;
   $('#shopping-open').addEventListener('click',openShopping);
+  // Barra inferior con el total; en pantallas anchas no se ve.
+  if(online)import('./total-bar.js?v=3.49').then(m=>m.setupTotalBar(openShopping)).catch(()=>{});
   const coverage=$('#real-coverage');
-  const catalogCountPill=$('#real-catalog-count-pill');
   function updateCoverage(){
     if(!isFullCatalogLoaded()){
       coverage.hidden=true;
-      if(catalogCountPill)catalogCountPill.textContent='Catálogo oficial';
       return;
     }
     coverage.textContent=realById.size+' fichas documentadas · '+realBrands.length+' marcas';
     coverage.hidden=false;
-    if(catalogCountPill)catalogCountPill.textContent=realById.size.toLocaleString('es-ES')+' fichas';
   }
   updateCoverage();
   const catalogParams=new URLSearchParams(location.search);
@@ -762,7 +759,6 @@ function setupRealCatalog(){
       filters.reset();
     });
   }
-  $('#kpi-compat-btn')?.addEventListener('click',()=>openBuildTab('compat',buildTitle));
   $('#kpi-clearance-btn')?.addEventListener('click',()=>openBuildTab('clearances'));
   $('#kpi-budget-btn')?.addEventListener('click',()=>openDcModal($('#personal-budget'),'Mi presupuesto','', $('#personal-limit')));
   $('#kpi-energy-btn')?.addEventListener('click',()=>openDcModal($('#energy'),'Consumo eléctrico'));

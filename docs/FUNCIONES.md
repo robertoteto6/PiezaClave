@@ -6,6 +6,8 @@ Manual de uso de las herramientas de [PiezaClave](https://piezaclavepc.es/#real-
 
 Pulsa **Lista de compra** junto al total del montaje. Cada pieza muestra su oferta vigente con menor total, con envío a la península, y el botón a esa tienda. **Comparar precios** aparece si hay más de una. El total suma solo las piezas con total conocido e indica cuántas quedan fuera. La suma cuenta el envío de cada pieza por separado, así que puede cambiar si compras varias en la misma tienda. La compra se hace en cada tienda.
 
+Si faltan ofertas, **Buscar alternativas con oferta** propone una pieza parecida para cada una. Mantiene lo esencial (zócalo, formato, capacidad, chip gráfico, potencia) y comprueba el conjunto. Tú marcas cuáles aplicar y **Deshacer** recupera las anteriores.
+
 ## Mi presupuesto
 
 Introduce el límite y los importes en euros sin separadores de miles. El valor cero indica que reutilizas la pieza. Un campo vacío queda pendiente. Los importes se conservan por ID de modelo y el límite es común a los montajes de ese navegador. No se incluyen en enlaces ni archivos de montaje. El cálculo excluye los portes y se mantiene separado de las ofertas verificadas. La diferencia entre dos montajes requiere las ocho piezas y sus importes en ambos.

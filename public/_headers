@@ -123,6 +123,14 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/priced-alternatives.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/total-bar.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /gaming-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
