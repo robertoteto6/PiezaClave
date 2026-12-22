@@ -14,7 +14,7 @@ El build de Pages documentado es `node scripts/pages-build.mjs`, con salida en `
 
 Desde el 21-12-2026, **fusionar en `main` no publica la web**. En Pages está desactivado **Settings → Build → Branch control → Enable automatic production branch deployments**. Lo fusionado se acumula y sale junto en el siguiente refresco automático: 00:00 y 12:00 UTC (1:00 y 13:00 en Madrid en invierno, 2:00 y 14:00 en verano). Los deploy hooks y los builds lanzados a mano [siguen funcionando](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) con ese ajuste desactivado.
 
-El motivo es la cuota de TradeDoubler: [cada versión de un feed se puede descargar 3 veces en 24 horas](https://dev.tradedoubler.com/products/publisher), y cada build de producción descarga los feeds. Al superarla responde `429 Request Quota exceeded` y el build falla; se recupera al pasar la ventana o cuando la tienda publica una versión nueva del feed. El 21-12-2026 las fusiones seguidas la agotaron y bloquearon la publicación.
+El motivo es la cuota de TradeDoubler: [cada versión de un feed se puede descargar 3 veces en 24 horas](https://dev.tradedoubler.com/products/publisher), y cada build de producción descarga los feeds. Al superarla responde `429 Request Quota exceeded` y esa tienda no se actualiza (ver [Precios](#precios)); se recupera al pasar la ventana o cuando la tienda publica una versión nueva del feed. El 21-12-2026 las fusiones seguidas la agotaron y bloquearon la publicación.
 
 - El refresco usa 2 de las 3 descargas. Queda una para un build manual urgente si el feed no ha cambiado.
 - Tras fusionar, no des el cambio por publicado hasta comprobar en Pages un despliegue correcto posterior con ese SHA o uno que lo incluya.
