@@ -942,8 +942,9 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   await expect(page.locator('#demo-precios, #premontados, .mobile-cart')).toHaveCount(0);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
-  await expect(slots.getByRole('button')).toHaveCount(8);
-  await expect(slots.locator('svg[aria-hidden="true"]')).toHaveCount(8);
+  await expect(slots.locator('.real-slot')).toHaveCount(8);
+  await expect(slots.getByRole('button',{name:/2\.ª unidad/})).toHaveCount(1);
+  await expect(slots.locator('.real-slot svg[aria-hidden="true"]')).toHaveCount(8);
   const grid=await slots.evaluate(el=>{
     const cards=[...el.querySelectorAll('.real-slot')];
     return {columns:cards.filter(card=>card.offsetTop===cards[0].offsetTop).length,
@@ -1757,27 +1758,27 @@ test('la cabecera identifica el ejemplo activo y el montaje personalizado sin ca
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   const label=page.locator('#real-builder-identity');
   const slots=page.locator('#real-build-slots .real-slot-model');
-  await expect(label).toHaveText('Ejemplo activo: Gaming 1440p · AM5.');
+  await expect(label).toHaveText('Ejemplo: Gaming 1440p · AM5');
   await expect(slots).toHaveCount(8);
   const initial=await slots.allTextContents();
   // Con texto al 200% en 320 px la portada del diseño C empuja la cabecera del montaje bajo el pliegue.
   await label.scrollIntoViewIfNeeded();
   await expect(label).toBeInViewport();
   await applyPreset(page,'Compacto · Mini-ITX');
-  await expect(label).toHaveText('Ejemplo activo: Compacto · Mini-ITX.');
+  await expect(label).toHaveText('Ejemplo: Compacto · Mini-ITX');
   await openPresets(page);
   await page.locator('#real-preset-undo').press('Enter');
   await closeModal(page);
-  await expect(label).toHaveText('Ejemplo activo: Gaming 1440p · AM5.');
+  await expect(label).toHaveText('Ejemplo: Gaming 1440p · AM5');
   expect(await slots.allTextContents()).toEqual(initial);
   await openCatalogFromSlot(page,page.getByRole('button',{name:/Cambiar Almacenamiento/}));
   await page.locator('#real-search').fill('MZ-V9P2T0BW');
   await page.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/}).press('Enter');
-  await expect(label).toHaveText('Montaje personalizado.');
+  await expect(label).toHaveText('Mi montaje');
   const custom=await slots.allTextContents();
   expect(custom).not.toEqual(initial);
   await page.reload();
-  await expect(label).toHaveText('Montaje personalizado.');
+  await expect(label).toHaveText('Mi montaje');
   expect(await slots.allTextContents()).toEqual(custom);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
@@ -5619,7 +5620,7 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
     const parts=page.getByRole('list',{name:'Piezas de mi PC'});
     await expect(parts.getByRole('listitem')).toHaveCount(8);
     await expect(page.locator('.real-builder-parts-head')).toHaveText('Piezas de mi PC');
-    await expect(active).toHaveText('Ejemplo activo: Gaming 1440p · AM5.');
+    await expect(active).toHaveText('Ejemplo: Gaming 1440p · AM5');
     await expect(review.locator('[role=status]')).toBeVisible();
     await expect(review.locator('[role=status]')).toHaveAttribute('data-level','ok');
     const box=await link.boundingBox();
@@ -6618,7 +6619,12 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   await page.goto(url);
   const cover=page.locator('#builder-cover'),ways=cover.locator('.start-way'),example=page.locator('#real-builder-identity');
   await expect(ways.getByRole('heading')).toHaveText(['Tengo un presupuesto','Quiero jugar a algo concreto','Prefiero elegir las piezas']);
-  await expect(example).toHaveText(/^Ejemplo activo/);
+  // El nombre del ejemplo comparte línea con el título salvo en 320 px, donde no cabe.
+  if(page.viewportSize().width>320){
+    const title=await page.locator('#real-builder-parts-title').boundingBox(),name=await example.boundingBox();
+    expect(Math.abs(title.y+title.height/2-name.y-name.height/2)).toBeLessThan(6);
+  }
+  await expect(example).toHaveText(/^Ejemplo:/);
   const budgets=cover.locator('.start-budgets a');
   await expect(budgets).toHaveCount(5);
   for(const link of await budgets.all()){
@@ -6639,7 +6645,7 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   await expect(page.locator('#start-empty')).toBeVisible();
   await expect(page.locator('#cover-tool-fps')).toBeVisible();
   await usePreset(page,page.locator('[data-real-preset="am4"]'),'click');
-  await expect(example).toHaveText(/^Ejemplo activo/);
+  await expect(example).toHaveText(/^Ejemplo:/);
   await expect(budgets.first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
 });

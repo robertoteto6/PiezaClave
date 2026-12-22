@@ -590,7 +590,8 @@ function setupRealCatalog(){
     const filled=Object.keys(categories).filter(type=>chosen[type]!==emptySlot).length;
     const extraStorage=hasSecondaryStorage(chosen)?' (+ 2.ª unidad)':'';
     syncEmptyActions(filled);
-    const identity=filled<Object.keys(categories).length?'Montaje personalizado · '+filled+' de '+Object.keys(categories).length+' piezas'+extraStorage:activePreset?'Ejemplo activo: '+activePreset+'.':'Montaje personalizado'+extraStorage+'.';
+    const total=Object.keys(categories).length;
+    const identity=filled===total&&activePreset?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     // Con un montaje propio en marcha, la portada se recoge a sus botones.
     // index.html lee la marca antes de pintar para que no salte al volver.
