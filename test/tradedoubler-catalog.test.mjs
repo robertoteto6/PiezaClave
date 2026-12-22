@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {previewTradeDoubler,normalizeGtin,tdStores} from '../lib/tradedoubler-catalog.mjs';
-import {realChecks,realPresets,realProducts} from '../public/real-catalog.js';
+import {realChecks,realProducts} from '../public/real-catalog.js';
+import {fixedBuilds} from './fixtures/fixed-builds.js';
 import {comparePilot} from '../lib/price-pilot.mjs';
 import {planTradeDoublerCheckout,prepareTradeDoublerFeedSnapshot,prepareTradeDoublerSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 
@@ -237,12 +238,12 @@ test('coverage rejects malformed catalogue and photo candidates',async()=>{
 test('catalogued B760-P II was only added once and flags AM5, DDR4 and a small case',()=>{
   const board='msi-pro-b760-p-ii';
   assert.equal(realProducts.filter(p=>p.id===board).length,1);
-  const bad=realChecks({...realPresets.am4,board});
+  const bad=realChecks({...fixedBuilds.am4,board});
   assert.ok(bad.issues.some(x=>x.includes('sockets distintos')));
   assert.ok(bad.issues.some(x=>x.includes('memoria')));
-  const good=realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board});
+  const good=realChecks({...fixedBuilds.am5,cpu:'intel-core-i5-12600',board});
   assert.ok(!good.issues.some(x=>/socket|memoria|interfaz de este SSD/.test(x)));
-  assert.ok(realChecks({...realPresets.am5,cpu:'intel-core-i5-12600',board,ssd:'intenso-top-m2-sata-256gb'}).issues.some(x=>x.includes('no admite una unidad SATA M.2')));
+  assert.ok(realChecks({...fixedBuilds.am5,cpu:'intel-core-i5-12600',board,ssd:'intenso-top-m2-sata-256gb'}).issues.some(x=>x.includes('no admite una unidad SATA M.2')));
 });
 function sealedBatch(store,asOf='2026-12-15T16:30:00.000Z'){
   const inputSha256=(store==='pcbox'?'1':'2').repeat(64);
@@ -359,9 +360,9 @@ test('new graphics, motherboard and desktop RAM preserve exact compatibility dis
   assert.deepEqual([z.reference,z.ean,z.spec.connector],['ZT-A30500K-10M','4895173626524','6-pin']);
   assert.deepEqual([a.reference,a.ean,a.spec.dimmSlots],['90MB1H60-M0EAY0','4711387466414',2]);
   assert.deepEqual([k.reference,k.spec.memory,k.spec.moduleCount,k.ean],['KVR32N22S8/8','DDR4',1,'0740617296068']);
-  const check=realChecks({...realPresets.am4,board:a.id,ram:k.id,ssd:'intenso-top-m2-sata-256gb'});
+  const check=realChecks({...fixedBuilds.am4,board:a.id,ram:k.id,ssd:'intenso-top-m2-sata-256gb'});
   assert.ok(!check.issues.some(x=>/memoria no coincide|no admite una unidad SATA M.2/.test(x)));
-  assert.ok(realChecks({...realPresets.am5,board:a.id}).issues.some(x=>/socket/.test(x)));
+  assert.ok(realChecks({...fixedBuilds.am5,board:a.id}).issues.some(x=>/socket/.test(x)));
 });
 test('distribution reference for Arc A380 ELF resolves only with manufacturer EAN',()=>{
   const p=make(), row=p.products[0];
@@ -383,11 +384,11 @@ test('exact new ASUS board and Sparkle graphics retain distinct compatibility',(
   assert.equal(realProducts.filter(p=>p.id===board).length,1);
   assert.equal(realProducts.filter(p=>p.id===gpu).length,1);
   assert.equal(realProducts.find(p=>p.id===gpu).spec.connector,'none');
-  const ok=realChecks({...realPresets.am5,board,gpu});
+  const ok=realChecks({...fixedBuilds.am5,board,gpu});
   assert.equal(ok.issues.length,0);
-  assert.ok(realChecks({...realPresets.am4,board,gpu,ssd:'intenso-top-m2-sata-256gb'}).issues
+  assert.ok(realChecks({...fixedBuilds.am4,board,gpu,ssd:'intenso-top-m2-sata-256gb'}).issues
     .some(x=>x.includes('no admite una unidad SATA M.2')));
-  assert.ok(realChecks({...realPresets.am4,board,gpu}).issues.some(x=>x.includes('sockets distintos')));
+  assert.ok(realChecks({...fixedBuilds.am4,board,gpu}).issues.some(x=>x.includes('sockets distintos')));
 });
 
 test('private checkout plan emits only eligible exact offers with blank checkout evidence',()=>{

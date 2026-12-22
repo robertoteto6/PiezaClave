@@ -11,7 +11,7 @@ import {createSavedBuilds} from './saved-builds-view.js?v=3.49';
 import {createComparisonView} from './comparison-view.js?v=3.49';
 import {createCatalogCards} from './catalog-cards-view.js?v=3.49';
 import {createBuildSummary,clearanceEntries,makeSlotIcon,reviewCountLabel} from './build-summary-view.js?v=3.49';
-import {createPresets} from './presets-view.js?v=3.49';
+import {coverExample,exampleFor} from './example-builds.js?v=3.49';
 import {createReplacement} from './replacement-view.js?v=3.49';
 import {createCatalogFilters} from './catalog-filters-view.js?v=3.49';
 import {trackCardFocus} from './card-focus.js?v=3.49';
@@ -19,7 +19,7 @@ const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
 import {
-  previewPartChange,emptySlot,realPresets,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,
+  previewPartChange,emptySlot,realSlotsFor,hasSecondaryStorage,normalizeRealSelection,realChecks,
   realShoppingList,realMarkdownList,realById,realBrands,realCandidateChecker,
   catalogBuildUrl,realBuildParam,parseRealBuildCode,serializeRealBuildCode,parseRealBuildFile,serializeRealBuildFile,
   realBuildFileLimit,realCompareParam,parseRealCompareCode,
@@ -124,7 +124,7 @@ function setupRealCatalog(){
   }
   const missingSelectionChunks=selectionMissingChunks(rawStoredSelection);
   // Sin nada guardado, el ejemplo de la portada.
-  let chosen=normalizeRealSelection((missingSelectionChunks.length?null:rawStoredSelection)??realPresets.am5);
+  let chosen=normalizeRealSelection((missingSelectionChunks.length?null:rawStoredSelection)??coverExample);
   if(missingSelectionChunks.length)pendingStoredSelection=rawStoredSelection;
   let checkCandidate=realCandidateChecker(chosen);
   const refreshCandidateChecker=()=>{checkCandidate=realCandidateChecker(chosen,{slot:replacement.getType()});};
@@ -208,17 +208,17 @@ function setupRealCatalog(){
     }
   });
   function setSelection(next,fromCard=null,fromComparison=false,keepRemoved=false){
-    presets.cancelPending();
+    presets?.cancelPending();
     if(!upgrade.allows(next))return false;
     for(const type of realSlotsFor(chosen,next))if(chosen[type]!==next[type])modifiedSelectionSlots.add(type);
-    if(!hasSecondaryStorage(next)&&Object.values(realPresets).some(preset=>Object.keys(categories).every(type=>next[type]===preset[type])))
+    if(!hasSecondaryStorage(next)&&exampleFor(next))
       for(const type of Object.keys(categories))modifiedSelectionSlots.add(type);
     const focusedId=document.activeElement?.dataset?.realId;
     if(realSlotsFor(chosen,next).some(type=>chosen[type]!==next[type])){
       gamingView?.clearUndo();
       beforeEmpty=null;undoEmpty.hidden=true;summaryUndo.hidden=true;
       if(!keepRemoved){removedStack=[];summaryUndoRemove.hidden=true;}
-      presets.clearUndo();
+      presets?.clearUndo();
       if(previousFileLoad){previousFileLoad=null;fileUndo.hidden=true;fileStatus.textContent='';}
       previousSharedLoad=null;
       sharedUndo.hidden=true;sharedStatus.textContent='';
@@ -321,20 +321,19 @@ function setupRealCatalog(){
     if(budget&&kpiBudgetBtn){
       const {subtotal,covered,missing,remaining,limit}=budget, over=remaining!==null&&remaining<0;
       setKpi(kpiBudgetBtn,covered?(over?'issue':remaining!==null||!missing?'ok':'pending'):'ok',
-        covered?money(subtotal):limit?'Límite '+money(limit):'Sin importes',
-        over?'Te pasas '+money(-remaining):remaining!==null?'Margen '+money(remaining):'Anotar importes');
+        over?'Te pasas '+money(-remaining):covered&&limit&&!missing?'Te sobran '+money(remaining):covered?money(subtotal)+(limit?' de '+money(limit):''):limit?'Límite '+money(limit):'Pon tu presupuesto','');
     }
     if(kpiEnergyBtn){
       const low=power?.margin!==null&&power?.margin<0;
       setKpi(kpiEnergyBtn,!power?.game?'pending':low?'issue':'ok',power?.game?'~'+power.game+' W':'Sin dato',
-        low?'Faltan '+(-power.margin)+' W':'Calculadora');
+        low?'Faltan '+(-power.margin)+' W':'');
     }
   }
   const budgetView=setupBudget(realById,chosen,syncBudgetEnergyKpis);
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const photoView=createPhotoView({online,partName,makeSlotIcon,getGrid:()=>grid});
   const {partPhotos,partPhoto,photoGallery,thumbZoomButton,summaryThumb,cardPhotoArea}=photoView;
-  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,getBuildSlots:()=>buildSlots,onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);}});
+  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,getBuildSlots:()=>buildSlots,onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);}});
   const {showBuildPrices,refreshPrices,schedulePriceRefresh,priceStateNode,priceAction,amazonAction,applySlotPrice}=priceView;
   const upgrade=setupUpgrade(realById,budgetView,partName,()=>chosen,setSelection,makeSlotIcon,()=>gamingMod,loadGamingModule,()=>prefetchCatalog());
   let trialLoad=null, shopping=null;
@@ -352,6 +351,32 @@ function setupRealCatalog(){
       shopping.render();
     }).catch(()=>{$('#shopping-content').textContent='No se pudo cargar la lista. Comprueba tu conexión y vuelve a abrirla.';});
   };
+  // Fuera de la carga inicial: los ejemplos se ven al abrir su ventana.
+  let presets=null, presetsLoad=null;
+  const loadPresets=()=>presetsLoad??=import('./presets-view.js?v=3.49').then(m=>{
+    if(!isActiveView())return;
+    presets=m.createPresets({getChosen:()=>chosen,setSelection,allowsSelection:next=>upgrade.allows(next),ensureCatalogForType,isActiveView,partName,eur});
+    if(activeModal===presetsPanel)presets.opened();
+  }).catch(()=>{presetsLoad=null;if(isActiveView())$('#real-preset-status').textContent='No se pudieron cargar los ejemplos. Comprueba tu conexión.';});
+  const openPresets=()=>{openDcModal(presetsPanel,'Montajes de ejemplo');if(presets)presets.opened();else loadPresets();};
+  // Importe libre de la portada: propone un PC completo con las ofertas de hoy.
+  let budgetStart=null;
+  $('#start-amount').addEventListener('submit',e=>{
+    e.preventDefault();
+    const amount=$('#start-amount-value').value;
+    openDcModal($('#budget-start'),'PC por tu presupuesto');
+    import('./budget-start-view.js?v=3.49').then(m=>{
+      budgetStart??=m.createBudgetStart({partName,eur,makeSlotIcon,loadCatalog:()=>ensureFullCatalog(),usePc:next=>{
+        const previous=chosen;
+        if(!setSelection(next))return false;
+        beforeEmpty=previous;syncEmptyActions();
+        closeDcModal(false);
+        $('#real-builder-parts-title').focus();
+        return true;
+      }});
+      budgetStart.start(amount);
+    }).catch(()=>{$('#budget-start-result').textContent='No se pudo cargar. Comprueba tu conexión y vuelve a intentarlo.';});
+  });
   $('#shopping-open').hidden=!online;
   $('#shopping-open').addEventListener('click',openShopping);
   // Barra inferior con el total; en pantallas anchas no se ve.
@@ -478,7 +503,7 @@ function setupRealCatalog(){
     link.addEventListener('click',e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();setReviewReturn(link===builderReviewLink?link:null);openBuildTab('compat',buildTitle);});
   }
   for(const link of document.querySelectorAll('a[href="#real-presets-title"]')){
-    link.addEventListener('click',e=>{if(!isPlainLinkActivation(e))return;e.preventDefault();openDcModal(presetsPanel,'Montajes de ejemplo');});
+    link.addEventListener('click',e=>{if(!isPlainLinkActivation(e))return;e.preventDefault();openPresets();});
   }
   function finishSharedBuild(){
     sharedPanel.hidden=true;
@@ -583,7 +608,8 @@ function setupRealCatalog(){
     filters.showFitActions();
     comparisonView.show();
     buildSummary.showClearances();
-    const activePreset=presets.markActive();
+    const activePreset=exampleFor(chosen)?.name;
+    presets?.markActive();
     const filled=Object.keys(categories).filter(type=>chosen[type]!==emptySlot).length;
     const extraStorage=hasSecondaryStorage(chosen)?' (+ 2.ª unidad)':'';
     syncEmptyActions(filled);
@@ -595,7 +621,7 @@ function setupRealCatalog(){
     const own=Boolean(filled&&!identity.startsWith('Ejemplo'));
     $('#builder-cover').classList.toggle('compact',own);
     try{localStorage.setItem('piezaclave-cover',own?'compact':'');}catch{/* solo evita un salto visual */}
-    presets.refreshPreview();
+    presets?.refreshPreview();
     savedBuilds.markCurrent();
     const current=realChecks(chosen,{includeIssueDetails:true,includeWarningDetails:true});
     replacement.show(current);
@@ -631,7 +657,7 @@ function setupRealCatalog(){
   let catalogLoadError=false;
   function hydratePendingState(){
     if(pendingStoredSelection&&selectionMissingChunks(pendingStoredSelection).length===0){
-      presets.cancelPending();
+      presets?.cancelPending();
       const restored=normalizeRealSelection(pendingStoredSelection);
       const next={...chosen};
       for(const type of Object.keys(categories))if(!modifiedSelectionSlots.has(type))next[type]=restored[type];
@@ -886,7 +912,7 @@ function setupRealCatalog(){
     if(!setSelection(previousFileLoad))return;
     fileStatus.textContent='Montaje anterior recuperado.';fileChoose.focus();
   });
-  const presets=createPresets({getChosen:()=>chosen,setSelection,allowsSelection:next=>upgrade.allows(next),ensureCatalogForType,isActiveView,partName});
+  loadPresets();
   if(sharedCompare){
     comparisonView.openWith(sharedCompare);
     if(!sharedPart&&!pendingSharedPartId)category.value=realById.get(sharedCompare[0]).type;
@@ -913,7 +939,7 @@ function setupRealCatalog(){
     setCatalogOpen(true);
   }
   // Los enlaces directos a cada ventana la abren al cargar y al cambiar de ancla.
-  const hashModals={'#real-build-title':()=>openBuildTab('compat',buildTitle),'#real-saved-title':()=>openBuildTab('saved'),'#real-output-title':()=>openBuildTab('output'),'#real-presets-title':()=>openDcModal(presetsPanel,'Montajes de ejemplo'),'#energy':()=>openDcModal($('#energy'),'Consumo eléctrico'),'#personal-budget':()=>openDcModal($('#personal-budget'),'Mi presupuesto')};
+  const hashModals={'#real-build-title':()=>openBuildTab('compat',buildTitle),'#real-saved-title':()=>openBuildTab('saved'),'#real-output-title':()=>openBuildTab('output'),'#real-presets-title':()=>openPresets(),'#energy':()=>openDcModal($('#energy'),'Consumo eléctrico'),'#personal-budget':()=>openDcModal($('#personal-budget'),'Mi presupuesto')};
   if(sharedCodes.length)openBuildTab('compat');
   else hashModals[location.hash]?.();
   if(pendingStoredSelection||savedBuilds.hasPending()||budgetView.hasPendingStored||pendingSharedPartId||pendingSharedBuildCode||pendingSharedCompareCode||catalogHashes.has(location.hash)){

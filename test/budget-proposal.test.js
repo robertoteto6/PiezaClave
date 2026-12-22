@@ -1,0 +1,67 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {realProducts,realChecks,loadFullCatalog} from '../public/real-catalog-core.js?v=3.49';
+import {budgetProposal,parseEuros} from '../public/budget-proposal.js';
+import {cheapestBasket,summarizeBuildPrices} from '../public/price-view.js?v=3.49';
+import {fewerStores} from '../public/shopping-list-view.js';
+
+await loadFullCatalog();
+const now=Date.parse('2026-12-22T12:00:00.000Z');
+const offer=(part,priceCents,merchantId='a',shippingCents=590)=>({
+  productId:part.id,reference:part.reference,brand:part.brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,stock:'in-stock',
+  condition:'new',merchantId,merchant:'Tienda '+merchantId,seller:'Tienda '+merchantId,url:'https://tienda.test/'+part.id,
+  priceCents,shippingCents,observedAt:'2026-12-22T00:00:00.000Z',expiresAt:'2026-12-23T00:00:00.000Z'
+});
+// Precios inventados solo para la prueba: por potencia en las gráficas y fijos en el resto.
+const chips=[['Arc A380',20000],['RX 7600',30000],['RTX 5060 Ti',60000],['RTX 5060',40000],['RTX 5070 Ti',120000],['RTX 5070',80000],['RTX 5080',200000]];
+const base={cpu:15000,board:9000,ram:15000,ssd:10000,psu:7000,case:5000,cooler:3000};
+const rows=realProducts.filter(part=>!part.browseOnly).flatMap(part=>{
+  const price=part.type==='gpu'?chips.find(([chip])=>part.model.includes(chip))?.[1]:base[part.type];
+  return price?[offer(part,price)]:[];
+});
+
+test('propone un PC completo dentro del presupuesto, sin avisos y mejor cuanto más se gasta',()=>{
+  let last=0;
+  for(const euros of [900,1100,1300,1800,2600]){
+    const proposal=budgetProposal(euros*100,rows,now);
+    assert.equal(proposal.fits,true,euros);
+    assert.ok(proposal.total<=euros*100);
+    assert.deepEqual(realChecks(proposal.build),{issues:[],warnings:[],count:8});
+    assert.equal(summarizeBuildPrices(proposal.parts,rows,now).subtotal,proposal.total);
+    const gpu=proposal.basket.picks[1].priceCents;
+    assert.ok(gpu>=last,'la gráfica no empeora con más dinero');
+    last=gpu;
+  }
+  assert.ok(last>100000);
+});
+test('si no llega, enseña el más barato y dice que no cabe; sin ofertas no propone nada',()=>{
+  const low=budgetProposal(10000,rows,now);
+  assert.equal(low.fits,false);
+  assert.ok(low.total>10000);
+  assert.equal(budgetProposal(200000,[],now),null);
+  assert.equal(budgetProposal(200000,rows.filter(row=>!row.reference||realProducts.find(p=>p.id===row.productId).type!=='psu'),now),null);
+});
+test('entiende el importe escrito a la española',()=>{
+  assert.deepEqual(['1.200','1200 €','1 200 euros','1.200,50','999'].map(parseEuros),[120000,120000,120000,120050,99900]);
+  assert.deepEqual(['','0','abc','12.34','-5','1.2000'].map(parseEuros),[null,null,null,null,null,null]);
+});
+test('un envío por tienda: el mayor de sus piezas, y junta la compra cuando compensa',()=>{
+  const [a,b]=realProducts.filter(part=>!part.browseOnly);
+  const list=[offer(a,10000,'x',500),offer(b,10000,'x',300),offer(b,9900,'y',590)];
+  const basket=cheapestBasket([a,b],list,now);
+  assert.equal(basket.total,20500);
+  assert.deepEqual([...basket.shipping],[['x',500]]);
+  // Un envío caro en una pieza no obliga a pagarlo si hay otra tienda mejor.
+  assert.equal(cheapestBasket([a,b],[offer(a,10000,'x',0),offer(b,10000,'x',900),offer(b,10100,'y',0)],now).total,20100);
+});
+test('propone menos tiendas solo si cubren lo mismo por un precio parecido',()=>{
+  const [a,b]=realProducts.filter(part=>!part.browseOnly);
+  const near=[offer(a,10000,'x',0),offer(a,10900,'y',0),offer(b,20000,'y',0)];
+  const best=cheapestBasket([a,b],near,now), few=fewerStores([a,b],best,near,now);
+  assert.equal(best.total,30000);
+  assert.deepEqual([few.total,[...few.shipping.keys()]],[30900,['y']]);
+  const far=[offer(a,10000,'x',0),offer(a,14000,'y',0),offer(b,20000,'y',0)];
+  assert.equal(fewerStores([a,b],cheapestBasket([a,b],far,now),far,now),null);
+  const partial=[offer(a,10000,'x',0),offer(b,20000,'y',0)];
+  assert.equal(fewerStores([a,b],cheapestBasket([a,b],partial,now),partial,now),null);
+});

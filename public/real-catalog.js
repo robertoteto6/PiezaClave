@@ -28,7 +28,6 @@ export const realProducts=coreProducts;
 export {
   realCheckedOn,
   realStarter,
-  realPresets,
   realById,
   realBrands,
   emptySlot,

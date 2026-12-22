@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 import * as core from '../public/real-catalog-core.js?v=3.49';
+import {fixedBuilds} from './fixtures/fixed-builds.js';
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 
@@ -38,7 +39,7 @@ test('el núcleo del catálogo parte ligero y con los 3 montajes base válidos',
   assert.equal(core.isImagesLoaded(),false);
   assert.ok(core.realProducts.length<100,'solo piezas base al inicio: '+core.realProducts.length);
   for(const key of ['am5','am4','sff']){
-    const check=core.realChecks(core.realPresets[key]);
+    const check=core.realChecks(fixedBuilds[key]);
     assert.equal(check.count,8,key);
     assert.deepEqual(check.issues,[],key);
   }
@@ -79,7 +80,7 @@ test('loadCatalogForType carga solo el bloque solicitado sin hidratar el resto n
 test('app.js hidrata una selección guardada fuera de base, detecta incompatibilidades y permite búsqueda rápida y restauración',async t=>{
   const dom=initDom(t);
   const stored={
-    ...core.realPresets.am5,
+    ...fixedBuilds.am5,
     board:'asrock-b450m-pro4',
     case:'fractal-mood-light-gray',
     psu:'lianli-edge-eg1000-black',
@@ -103,7 +104,7 @@ test('app.js hidrata una selección guardada fuera de base, detecta incompatibil
   }
   assert.equal(core.realById.get('asus-prime-a520m-r')?.image?.ean,'4711387466414','foto del bloque de placas');
   assert.equal(core.realById.get('asus-tuf-b850m-plus-ii')?.image?.ean,'4711636181853','foto del bloque de placas');
-  assert.ok(core.realBiosEvidence({...core.realPresets.am4,board:'asrock-b450m-pro4'}));
+  assert.ok(core.realBiosEvidence({...fixedBuilds.am4,board:'asrock-b450m-pro4'}));
   assert.match(q('#real-slot-board').textContent,/B450M Pro4/);
   assert.match(q('#real-slot-psu').textContent,/EDGE 1000/);
   assert.match(q('#real-checks').textContent,/Incompatibilidad|no admite|Supera/i);
@@ -117,9 +118,10 @@ test('app.js hidrata una selección guardada fuera de base, detecta incompatibil
   quick.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
   await waitFor(()=>!q('#real-quick-search-results').hidden&&/HYTE|Y60/i.test(q('#real-quick-search-results').textContent));
 
-  q('[data-real-preset="sff"]').click();
-  assert.match(q('#real-slot-psu').textContent,/SF750/);
-  assert.match(q('#real-slot-case').textContent,/NR200/);
+  await waitFor(()=>q('[data-real-preset="pequeno"]'));
+  q('[data-real-preset="pequeno"]').click();
+  await waitFor(()=>/A3-mATX/.test(q('#real-slot-case').textContent));
+  assert.match(q('#real-slot-psu').textContent,/MPB650PSI/);
   q('#real-preset-undo').click();
   assert.match(q('#real-slot-case').textContent,/Mood gris clara/);
 });
@@ -143,11 +145,12 @@ test('dist/PiezaClave.html funciona sin conexión, sin modulepreload ni Icecat y
       return cards.length===1;
     });
     assert.match(d.querySelector('#real-parts').textContent,/Y60/);
+    await waitFor(()=>d.querySelector('[data-real-preset="4k"]'));
     const card4k=d.querySelector('[data-real-preset="4k"]');
     card4k.click();
     await waitFor(()=>card4k.getAttribute('aria-pressed')==='true'&&!card4k.hasAttribute('aria-busy'));
-    assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5080/);
-    assert.equal(d.querySelector('#real-preset-status').textContent,'Ejemplo cargado: Gaming 4K · AM5.');
+    assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5070 Ti/);
+    assert.equal(d.querySelector('#real-preset-status').textContent,'Ejemplo cargado: Jugar en 4K.');
   }finally{
     preview.window.close();
   }

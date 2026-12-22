@@ -85,14 +85,17 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
 
   // KPIs sincronizados: ejemplo, pieza incompatible, restauración y presupuesto separado de precios verificados
   assert.match(q('#kpi-energy-value').textContent,/~\d+ W/);
-  assert.match(q('#kpi-clearance-value').textContent,/\+\d+ mm mín\.|0 mm margen/);
+  assert.match(q('#kpi-clearance-value').textContent,/^Todo cabe$/);
 
   // Cambiar a ejemplo SFF y restaurar
-  q('[data-real-preset="sff"]').click();
-  assert.match(q('#real-slot-case').textContent,/NR200/);
+  await waitFor(()=>q('[data-real-preset="pequeno"]'));
+  q('[data-real-preset="pequeno"]').click();
+  await waitFor(()=>/A3-mATX/.test(q('#real-slot-case').textContent));
   assert.equal(q('#real-builder-health').dataset.level,'ok');
   q('#real-preset-undo').click();
   assert.match(q('#real-slot-case').textContent,/4000D|Lancool|H5|Meshify|Pop|North|H6|H7|O11|216|4000|5000|3000|Focus|Define|Air|Pure Base/i);
+
+  assert.match(q('#kpi-budget-value').textContent,/^Pon tu presupuesto$/);
 
   // Introducir una pieza incompatible desde el catálogo y comprobar KPI en conflicto
   await core.loadCatalogForType('board',{withImages:false});
@@ -115,6 +118,6 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   const cpuInput=q('#personal-cpu');
   cpuInput.value='350';
   cpuInput.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-  assert.match(q('#kpi-budget-value').textContent,/350,00/);
+  assert.match(q('#kpi-budget-value').textContent,/^350,00.*de 1\.?200,00/);
   assert.match(q('#real-build-price').textContent,/Total no disponible|Total: /);
 });

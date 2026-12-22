@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
+// Los ejemplos y sus piezas llegan después de la portada.
+const until=async fn=>{for(let i=0;i<300&&!fn();i++)await new Promise(resolve=>setTimeout(resolve,10));assert.ok(fn(),'carga diferida');};
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 function init(context,url='https://configurador.test/'){
   const dom=new JSDOM(markup,{url});
@@ -180,10 +182,11 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
     hours.dispatchEvent(new preview.window.Event('input',{bubbles:true}));
     const energy=d.querySelector('#energy output');
     assert.match(energy.textContent,/41,52 kWh/);
-    d.querySelector('[data-real-preset="am4"]').click();
-    assert.match(energy.textContent,/28,92 kWh/);
+    await until(()=>d.querySelector('[data-real-preset="empezar"]'));
+    d.querySelector('[data-real-preset="empezar"]').click();
+    await until(()=>/RX 7600/.test(d.querySelector('#real-slot-gpu').textContent));
+    assert.match(energy.textContent,/31,32 kWh/);
     assert.match(d.querySelector('#energy-supply').textContent,/100 W/);
-    assert.match(d.querySelector('#real-slot-gpu').textContent,/RTX 5060/);
     assert.doesNotMatch(html,/Tienda demo|PC Delta|PC Órbita|pc-gaming-es-v2|id="demo-precios"/);
   }finally{preview.window.close();}
 });
@@ -192,7 +195,8 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   init(t);
   await import('../public/app.js?upgrade');
   const q=s=>document.querySelector(s);
-  const preset=q('[data-real-preset="am4"]');
+  await until(()=>q('[data-real-preset="empezar"]'));
+  const preset=q('[data-real-preset="empezar"]');
   const saved=()=>localStorage.getItem('piezaclave-real-v1');
   const original=saved();
   q('#upgrade-open').click();
@@ -204,8 +208,8 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   assert.match(q('#real-slot-gpu').textContent,/5070/);
   lock.click();
   preset.click();
+  await until(()=>/346 W.*\nAhora: 261 W/.test(q('#upgrade-result').textContent));
   assert.equal(saved(),original);
-  assert.match(q('#upgrade-result').textContent,/346 W.*\nAhora: 241 W/);
   assert.match(q('#upgrade-price').textContent,/pendiente/);
   q('#upgrade-close').click();
   assert.match(q('#real-slot-gpu').textContent,/5070/);
@@ -213,7 +217,7 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   q('#upgrade-start').click();
   preset.click();
   q('#upgrade-apply').click();
-  assert.match(saved(),/5060/);
+  assert.match(saved(),/rx7600/);
   q('#upgrade-restore').click();
   assert.match(saved(),/5070/);
   assert.equal(q('#upgrade').hidden,true);

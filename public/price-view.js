@@ -56,15 +56,28 @@ export function priceOrderKeys(parts,rows=publishedPrices,now=Date.now()){
   return keys;
 }
 
-// An estimate from individual deliveries, never an optimized checkout basket.
-export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
-  let covered=0,shippingPending=0,subtotal=0;
-  for(const part of parts){
-    const {ranked,unranked}=pricesFor(part,rows,now);
-    if(ranked.length){covered++;subtotal+=ranked[0].total;}
-    else if(unranked.length)shippingPending++;
+// La cesta más barata con un envío por tienda: el mayor de sus piezas. Prueba
+// cada tope de envío y, dentro de él, compra cada pieza donde cueste menos.
+export function cheapestBasket(parts,rows=publishedPrices,now=Date.now()){
+  const offers=parts.map(part=>pricesFor(part,rows,now).ranked), fees=new Map();
+  for(const o of offers.flat())fees.set(o.merchantId,(fees.get(o.merchantId)??new Set()).add(o.shippingCents));
+  let plans=[new Map()], best=null;
+  for(const [id,costs] of fees)plans=plans.flatMap(plan=>[plan,...[...costs].map(fee=>new Map(plan).set(id,fee))]);
+  for(const plan of plans){
+    const shipping=new Map(), picks=offers.map(list=>list.filter(o=>o.shippingCents<=plan.get(o.merchantId)).sort((a,b)=>a.priceCents-b.priceCents)[0]);
+    if(picks.some((o,i)=>!o&&offers[i].length))continue;
+    let total=0;
+    for(const o of picks.filter(Boolean)){total+=o.priceCents;shipping.set(o.merchantId,Math.max(shipping.get(o.merchantId)??0,o.shippingCents));}
+    for(const fee of shipping.values())total+=fee;
+    if(!best||total<best.total||(total===best.total&&shipping.size<best.shipping.size))best={picks,shipping,total};
   }
-  return {count:parts.length,covered,shippingPending,missing:parts.length-covered-shippingPending,subtotal:covered?subtotal:null};
+  return best;
+}
+// Una estimación: el carrito de cada tienda confirma el importe.
+export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
+  const {picks,total}=cheapestBasket(parts,rows,now), covered=picks.filter(Boolean).length;
+  const shippingPending=parts.filter((part,i)=>!picks[i]&&pricesFor(part,rows,now).unranked.length).length;
+  return {count:parts.length,covered,shippingPending,missing:parts.length-covered-shippingPending,subtotal:covered?total:null};
 }
 
 // Fotos de tienda: deduplicadas por ruta; viven en su oferta y caducan con ella.

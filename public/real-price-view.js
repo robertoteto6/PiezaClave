@@ -85,10 +85,7 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     );
     priceDetail.dataset.state = covered && pending ? 'pending' : '';
     $('#real-price-more').hidden = !covered;
-    setText(
-      $('#real-price-detail'),
-      counts.join(' ') + ' Suma de ofertas por pieza con IVA y envío a la península; no es un precio de carrito.'
-    );
+    setText($('#real-price-detail'), counts.join(' ') + ' Con IVA y un envío por tienda. Cada carrito confirma el importe.');
   }
   function refreshPrices() {
     const chosen = getChosen();

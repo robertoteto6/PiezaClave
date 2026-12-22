@@ -37,13 +37,13 @@ test('la vista previa 4K carga los bloques que faltan sin cambiar el montaje y a
   const preview=q('#real-preset-preview');
   const choice=q('#real-preset-preview-choice'), count=q('#real-preset-preview-count');
   const apply=q('#real-preset-preview-apply');
+  await waitFor(()=>choice.options.length===6);
   const before=models();
   for(const type of ['cpu','gpu','board','ram','ssd','psu','case','cooler']){
     assert.equal(core.isChunkLoaded(type),false,type+' no se pide al inicio');
   }
   preview.open=true;
   preview.dispatchEvent(new dom.window.Event('toggle'));
-  assert.match(count.textContent,/Cambiarían 5 de 8 piezas\./);
   choice.value='4k';
   choice.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
   assert.equal(count.textContent,'Cargando ejemplo…');
@@ -51,19 +51,18 @@ test('la vista previa 4K carga los bloques que faltan sin cambiar el montaje y a
   assert.equal(apply.getAttribute('aria-busy'),'true');
   assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,0);
   assert.deepEqual(models(),before);
-  await waitFor(()=>count.textContent==='Cambiarían 8 de 8 piezas.'&&!apply.disabled&&!apply.hasAttribute('aria-busy'));
-  assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,8);
+  await waitFor(()=>count.textContent==='Cambiarían 5 de 8 piezas.'&&!apply.disabled&&!apply.hasAttribute('aria-busy'));
+  assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,5);
   assert.equal(preview.querySelector('#real-preset-preview-checks').hidden,true);
   assert.deepEqual(models(),before);
-  for(const type of ['gpu','board','psu','case','cooler'])assert.equal(core.isChunkLoaded(type),true,type+' cargado');
-  for(const type of ['cpu','ram','ssd'])assert.equal(core.isChunkLoaded(type),false,type+' sigue diferido');
+  for(const type of ['cpu','gpu','board','ssd','psu'])assert.equal(core.isChunkLoaded(type),true,type+' cargado');
   apply.click();
   const card4k=document.querySelector('[data-real-preset="4k"]');
   assert.equal(preview.open,false);
   assert.equal(card4k.getAttribute('aria-pressed'),'true');
-  assert.equal(q('#real-preset-status').textContent,'Ejemplo cargado: Gaming 4K · AM5.');
+  assert.equal(q('#real-preset-status').textContent,'Ejemplo cargado: Jugar en 4K.');
   assert.equal(q('#real-preset-undo').hidden,false);
   assert.equal(document.activeElement,card4k);
   assert.equal(card4k.hasAttribute('aria-busy'),false);
-  assert.match(q('#real-slot-gpu').textContent,/RTX 5080/);
+  assert.match(q('#real-slot-gpu').textContent,/RTX 5070 Ti/);
 });

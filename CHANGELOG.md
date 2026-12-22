@@ -2,8 +2,13 @@
 
 ## Sin publicar
 
+- Lista de compra: agrupa las piezas por tienda y cuenta un solo envío en cada una, como ya hacían las guías. El total de la portada usa el mismo cálculo. Si comprar en menos tiendas cuesta casi lo mismo, deja elegirlo. Cada pieza ocupa una fila, también en el móvil.
+- Montajes de ejemplo: seis nuevos según lo que quieres hacer (empezar a jugar, un PC pequeño, directos, 1440p, vídeo y 3D, 4K), con todas las piezas con oferta y el precio del día en la tarjeta. Sustituyen a los de AM4, 4K y Mini-ITX.
+- Portada: en «Tengo un presupuesto» se puede escribir cualquier importe y ver un PC completo que cabe en él antes de usarlo.
+- Datos bajo las piezas: dicen «Todo cabe», «Cabe justo» o «No cabe», y «Pon tu presupuesto», en lugar de milímetros e importes vacíos.
+- Rendimiento: los ejemplos salen de la carga inicial de la portada.
 - Lista de compra: si hay piezas sin oferta, «Buscar alternativas con oferta» propone para cada una otra parecida (nunca peor en lo esencial), compatible y con precio. Se marcan las que interesan, se aplican a la vez y se pueden deshacer.
-- Portada: el ejemplo Gaming 1440p · AM5 cambia placa, RAM, caja y refrigeración por piezas parecidas con oferta en tienda. Las fichas no cambian; los otros tres ejemplos y el generador por FPS siguen igual.
+- Portada: el ejemplo Gaming 1440p · AM5 cambia placa, RAM, caja y refrigeración por piezas parecidas con oferta en tienda. Las fichas y el generador por FPS no cambian.
 - Total del montaje: pasa a «Total: X €» y «Faltan N piezas»; el desglose se abre con «Ver detalle».
 - Móvil: una barra inferior mantiene a la vista el total y la lista de compra. Se retira cuando el recuadro del total ya se ve, al escribir y con el aviso de cookies.
 - Debajo de las piezas: espacio en caja, presupuesto y consumo quedan en una fila fina. Se retira el cuadro de compatibilidad, que repetía «Revisar», y el acceso al catálogo ocupa menos.

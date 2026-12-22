@@ -46,7 +46,7 @@ Comprueba en **Vista previa** el orden completo: al cargar, ningún tag de medic
   - `scroll_depth` (`scroll_percent`: 25 / 50 / 75 / 90).
   - `part_removed` (`part_type`, `part_id`).
   - `build_started_empty` (`source`: `start` / `summary`).
-  - `build_preset_applied` (`preset_id`: `am4` / `am5` / `sff`).
+  - `build_preset_applied` (`preset_id`: `empezar` / `pequeno` / `directos` / `am5` / `crear` / `4k`, o `presupuesto` al usar el PC propuesto para un importe libre).
   - `build_saved`, `build_loaded_saved` (`pieces_count`).
   - `build_exported` (`format`: `txt` / `json` / `link` / `compare_link` / `copy_list` / `copy_markdown`, `pieces_count`).
   - `catalog_no_results` (`part_type`, `has_filters`, `source`).

@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {realById,realChecks,loadFullCatalog} from '../public/real-catalog-core.js?v=3.49';
+import {exampleBuilds,exampleFor,coverExample} from '../public/example-builds.js?v=3.49';
+
+await loadFullCatalog();
+
+test('los ejemplos encajan sin avisos y se distinguen por nombre y uso',()=>{
+  for(const {key,name,use,spec,build} of exampleBuilds){
+    assert.deepEqual(realChecks(build),{issues:[],warnings:[],count:8},key);
+    for(const [type,id] of Object.entries(build)){
+      const part=realById.get(id);
+      assert.equal(part?.type,type,key+': '+id);
+      assert.ok(!part.browseOnly,id);
+    }
+    assert.ok(name&&use&&spec,key);
+  }
+  assert.equal(new Set(exampleBuilds.map(({name})=>name)).size,exampleBuilds.length);
+});
+test('la gráfica y la memoria anunciadas en la tarjeta son las del montaje',()=>{
+  for(const {key,spec,build} of exampleBuilds){
+    const chip=spec.match(/^(?:RX|RTX) \d+(?: (?:XT|Ti))?/)?.[0];
+    if(chip)assert.ok(realById.get(build.gpu).model.includes(chip),key+': '+chip);
+    assert.ok(spec.includes(realById.get(build.ram).spec.capacityGb+' GB de RAM'),key);
+    if(spec.includes('2 TB'))assert.equal(realById.get(build.ssd).spec.capacity,'2 TB',key);
+    if(spec.includes('núcleos'))assert.ok(spec.startsWith(realById.get(build.cpu).spec.cores+' núcleos'),key);
+  }
+});
+test('reconoce el ejemplo en uso y deja de hacerlo al cambiar una pieza',()=>{
+  assert.equal(exampleFor(coverExample).key,'am5');
+  assert.equal(exampleFor({...coverExample,cpu:'ryzen-9700x'}),undefined);
+  assert.equal(exampleFor({...coverExample,ssd2:'kingston-nv3-1tb'}),undefined);
+});

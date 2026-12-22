@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
-import {realProducts,realById,realChecks,realPresets} from '../public/real-catalog.js';
+import {realProducts,realById,realChecks,} from '../public/real-catalog.js';
+import {fixedBuilds} from './fixtures/fixed-builds.js';
 
 test('cada prueba de juego enlaza su fuente y genera ocho referencias seleccionables',()=>{
   let total=0;
@@ -99,7 +100,7 @@ test('el presupuesto usa céntimos y no extrapola importes entre montajes',()=>{
 });
 
 test('las mejoras cambian solo una pieza sin conflictos y respetan los bloqueos',()=>{
-  const build=realPresets.am5;
+  const build=fixedBuilds.am5;
   const [profile]=upgradeProfiles(build.gpu);
   for(const [goal,type] of Object.entries({fps:'gpu',power:'gpu',ram:'ram',ssd:'ssd'})){
     const {options}=upgradeSuggestions(build,new Set(),goal,profile);
@@ -185,35 +186,35 @@ test('gpuModelForPart identifica el modelo de prueba respetando VRAM y excluyend
 });
 
 test('adaptGpuBuild conserva las piezas del usuario y ajusta la fuente solo si hace falta',()=>{
-  const sff=adaptGpuBuild(realPresets.sff,'RTX 5070 Ti',{testCpu:'ryzen-9800x3d'});
+  const sff=adaptGpuBuild(fixedBuilds.sff,'RTX 5070 Ti',{testCpu:'ryzen-9800x3d'});
   assert.equal(sff.compatible,true);
   assert.deepEqual(sff.changed,['gpu']);
-  assert.equal(sff.build.psu,realPresets.sff.psu);
-  assert.equal(sff.build.case,realPresets.sff.case);
+  assert.equal(sff.build.psu,fixedBuilds.sff.psu);
+  assert.equal(sff.build.case,fixedBuilds.sff.case);
   assert.equal(sff.sameCpuAsTest,false);
 
-  const highPower=adaptGpuBuild(realPresets.am5,'RTX 5090',{testCpu:'ryzen-9800x3d'});
+  const highPower=adaptGpuBuild(fixedBuilds.am5,'RTX 5090',{testCpu:'ryzen-9800x3d'});
   assert.equal(highPower.compatible,true);
   assert.deepEqual(highPower.changed,['gpu','psu']);
-  assert.equal(highPower.build.cpu,realPresets.am5.cpu);
-  assert.equal(highPower.build.board,realPresets.am5.board);
+  assert.equal(highPower.build.cpu,fixedBuilds.am5.cpu);
+  assert.equal(highPower.build.board,fixedBuilds.am5.board);
   assert.ok(realById.get(highPower.build.psu).spec.watts>=1000);
   assert.deepEqual(realChecks(highPower.build).issues,[]);
 });
 
 test('adaptCpuBuild conserva GPU y periféricos y solo cambia plataforma si cambia el socket',()=>{
-  const sameSocket=adaptCpuBuild(realPresets.am5,'ryzen-9800x3d',{testGpuModel:'RTX 5070'});
+  const sameSocket=adaptCpuBuild(fixedBuilds.am5,'ryzen-9800x3d',{testGpuModel:'RTX 5070'});
   assert.equal(sameSocket.compatible,true);
   assert.equal(sameSocket.platformChange,false);
   assert.deepEqual(sameSocket.changed,['cpu']);
   assert.equal(sameSocket.sameGpuAsTest,true);
 
-  const crossSocket=adaptCpuBuild(realPresets.am5,'ryzen-5800x3d',{testGpuModel:'RTX 5090'});
+  const crossSocket=adaptCpuBuild(fixedBuilds.am5,'ryzen-5800x3d',{testGpuModel:'RTX 5090'});
   assert.equal(crossSocket.compatible,true);
   assert.equal(crossSocket.platformChange,true);
   assert.deepEqual(crossSocket.changed,['cpu','board','ram']);
-  assert.equal(crossSocket.build.gpu,realPresets.am5.gpu);
-  assert.equal(crossSocket.build.case,realPresets.am5.case);
+  assert.equal(crossSocket.build.gpu,fixedBuilds.am5.gpu);
+  assert.equal(crossSocket.build.case,fixedBuilds.am5.case);
   assert.equal(crossSocket.sameGpuAsTest,false);
   assert.deepEqual(realChecks(crossSocket.build).issues,[]);
 });

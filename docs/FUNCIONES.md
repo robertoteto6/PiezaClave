@@ -4,9 +4,13 @@ Manual de uso de las herramientas de [PiezaClave](https://piezaclavepc.es/#real-
 
 ## Lista de compra
 
-Pulsa **Lista de compra** junto al total del montaje. Cada pieza muestra su oferta vigente con menor total, con envío a la península, y el botón a esa tienda. **Comparar precios** aparece si hay más de una. El total suma solo las piezas con total conocido e indica cuántas quedan fuera. La suma cuenta el envío de cada pieza por separado, así que puede cambiar si compras varias en la misma tienda. La compra se hace en cada tienda.
+Pulsa **Lista de compra** junto al total del montaje. Las piezas salen juntas por tienda, cada una con su precio y su botón, y en cada tienda se suma un solo envío: el mayor de sus piezas. El reparto es el más barato con esa regla. Si comprar en menos tiendas cuesta casi lo mismo (hasta 15 € o el 1,5 % más), aparece la opción **En menos tiendas**. **Comparar** se muestra si hay más de una oferta. El total suma solo las piezas con total conocido e indica cuántas quedan fuera; el carrito de cada tienda confirma el importe. La compra se hace en cada tienda.
 
 Si faltan ofertas, **Buscar alternativas con oferta** propone una pieza parecida para cada una. Mantiene lo esencial (zócalo, formato, capacidad, chip gráfico, potencia) y comprueba el conjunto. Tú marcas cuáles aplicar y **Deshacer** recupera las anteriores.
+
+## PC por tu presupuesto
+
+En la portada, escribe un importe en **Tengo un presupuesto** y pulsa **Ver PC**. La propuesta usa solo piezas con oferta vigente que encajan sin avisos: busca la mejor gráfica que cabe en el importe y, con lo que sobra, mejor procesador y más disco (`public/budget-proposal.js`). Si el importe no llega, enseña el PC más barato y cuánto falta. No cambia nada hasta pulsar **Usar este PC**, y **Recuperar montaje anterior** lo deshace. Pantalla, periféricos y Windows van aparte.
 
 ## Mi presupuesto
 
