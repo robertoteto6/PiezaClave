@@ -1,5 +1,11 @@
 # Cambios de PiezaClave
 
+## v3.49 - 22 de diciembre de 2026
+
+- Medición: quien vuelve con la medición ya aceptada la tiene concedida antes de cargar GTM, así que su `page_view` sale con consentimiento y `view_item` deja de perderse. En la primera visita, `view_item`, `tab_session_start` y `consent_banner_shown` esperan a que se acepte y salen una sola vez.
+- Consentimiento: si la CMP de Google toma el control, se borra la elección propia guardada para que no vuelva a conceder medición en la página siguiente.
+- Actualización de versión de recursos (`?v=3.49`) para invalidar la caché inmutable de los módulos JS.
+
 ## v3.48 - 21 de diciembre de 2026
 
 - Precios: si un feed falla (429 de cuota de TradeDoubler u otro error) ya no se reintenta ni se bloquea la web: se conservan las ofertas anteriores vigentes de esa tienda con su fecha y caducidad, leídas del despliegue anterior, y se publica el resto. El build solo falla si no queda ninguna oferta vigente o hay deriva anómala en una tienda descargada bien. Decisión documentada en `docs/DEPLOY.md`.

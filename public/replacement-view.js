@@ -1,7 +1,7 @@
-import {categories, secondaryStorageSlot, slotLabels, slotPartType} from './builder-common.js?v=3.48';
-import {realById} from './real-catalog-core.js?v=3.48';
-import {$, node, setText} from './dom-utils.js?v=3.48';
-import {reviewCountLabel} from './build-summary-view.js?v=3.48';
+import {categories, secondaryStorageSlot, slotLabels, slotPartType} from './builder-common.js?v=3.49';
+import {realById} from './real-catalog-core.js?v=3.49';
+import {$, node, setText} from './dom-utils.js?v=3.49';
+import {reviewCountLabel} from './build-summary-view.js?v=3.49';
 
 // Alternativas: el modo «Cambiar pieza» del catálogo. Recuerda los filtros de
 // cada pieza y los del catálogo general, a dónde volver y el último cambio

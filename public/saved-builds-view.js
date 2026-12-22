@@ -1,4 +1,4 @@
-import {categories, slotLabels, normalizeBuildName, buildNameKey, savedBuildLimit} from './builder-common.js?v=3.48';
+import {categories, slotLabels, normalizeBuildName, buildNameKey, savedBuildLimit} from './builder-common.js?v=3.49';
 import {
   emptySlot,
   realById,
@@ -8,9 +8,9 @@ import {
   serializeRealBuildCode,
   normalizeRealSavedBuilds,
   realBuildDiff
-} from './real-catalog-core.js?v=3.48';
-import {trackEvent} from './analytics.js?v=3.48';
-import {$, node, mkBtn} from './dom-utils.js?v=3.48';
+} from './real-catalog-core.js?v=3.49';
+import {trackEvent} from './analytics.js?v=3.49';
+import {$, node, mkBtn} from './dom-utils.js?v=3.49';
 
 // Mis montajes: copias guardadas en localStorage, renombrar/eliminar, cargar
 // con deshacer y la diferencia entre dos montajes. app.js sigue siendo dueño

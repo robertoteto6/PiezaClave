@@ -1,4 +1,4 @@
-import {categories, secondaryStorageSlot, slotLabels} from './builder-common.js?v=3.48';
+import {categories, secondaryStorageSlot, slotLabels} from './builder-common.js?v=3.49';
 import {
   emptySlot,
   realById,
@@ -7,8 +7,8 @@ import {
   realClearances,
   realClearanceLabel,
   formatRealMm
-} from './real-catalog-core.js?v=3.48';
-import {$, node, mkBtn, extLink, setText} from './dom-utils.js?v=3.48';
+} from './real-catalog-core.js?v=3.49';
+import {$, node, mkBtn, extLink, setText} from './dom-utils.js?v=3.49';
 
 const gpuAxisLabels = {length: 'Longitud', height: 'Altura', thickness: 'Grosor'};
 export function clearanceEntries(selection) {

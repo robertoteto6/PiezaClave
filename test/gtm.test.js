@@ -138,7 +138,24 @@ test('EEE sin UI de CMP de Google: desbloquea el aviso propio solo para medició
   assert.equal(acceptBtn.textContent, 'Aceptar medición', 'no promete aceptar todo en EEE sin CMP');
   assert.equal(adsBox.disabled, true, 'casilla de publicidad deshabilitada sin CMP');
   assert.match(banner.querySelector('p').textContent, /CMP certificada de Google/);
+  // Primera visita: tab_session_start y consent_banner_shown están
+  // encolados, no emitidos con analytics_storage denegado (GTM los
+  // descartaría y no llegarían a GA4).
+  for (const name of ['tab_session_start', 'consent_banner_shown']) {
+    assert.equal(dom.window.dataLayer.some((e) => e?.event === name), false, name + ' encolado antes de elegir');
+  }
+  assert.equal(dom.window.sessionStorage.getItem('piezaclave-analytics-session-v1'), null,
+    'la sesión no se marca hasta emitir tab_session_start: si no, se perdería al aceptar en otra página');
   acceptBtn.click();
+  assert.equal(dom.window.sessionStorage.getItem('piezaclave-analytics-session-v1'), '1');
+  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'page_view'), false,
+    'sin page_view propio: la etiqueta de Google ya lo envía y GA4 lo reprocesa al aceptar');
+  for (const name of ['tab_session_start', 'consent_banner_shown']) {
+    assert.equal(dom.window.dataLayer.filter((e) => e?.event === name).length, 1, name + ' emitido una vez al aceptar medición');
+  }
+  const flushedOrder = dom.window.dataLayer.filter((e) => e?.event).map((e) => e.event);
+  assert.ok(flushedOrder.indexOf('tab_session_start') < flushedOrder.indexOf('consent_choice'),
+    'eventos encolados antes que consent_choice');
   const updates = dom.window.dataLayer.filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update');
   assert.equal(updates.length, 1);
   assert.deepEqual(updates[0][2], {
@@ -148,9 +165,14 @@ test('EEE sin UI de CMP de Google: desbloquea el aviso propio solo para medició
   assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('piezaclave-consent-v1')), {analytics: true, ads: false});
   const choice = dom.window.dataLayer.find((e) => e?.event === 'consent_choice');
   assert.deepEqual(choice, {event: 'consent_choice', choice: 'custom', consent_analytics: true, consent_ads: false});
-  // Reapertura manual funciona sin quedarse muerta.
+  // Reapertura manual funciona sin quedarse muerta y reaplicar la elección
+  // no duplica los eventos de carga ya emitidos.
   dom.window.document.querySelector('[data-consent-reopen]').click();
   assert.equal(banner.hidden, false, 'Privacidad y cookies reabre el aviso propio');
+  acceptBtn.click();
+  for (const name of ['tab_session_start', 'consent_banner_shown']) {
+    assert.equal(dom.window.dataLayer.filter((e) => e?.event === name).length, 1, name + ' sin duplicar al reaplicar');
+  }
 });
 
 test('elección guardada ads:true nunca concede publicidad en EEE ni antes de TCF', async (t) => {
@@ -291,10 +313,27 @@ test('view_item, select_item, price_compare_opened y auxclick; sin generate_lead
   });
   dom.window.dataLayer = [{page_type: 'part', page_path: '/procesadores/' + part.id + '/', part_id: part.id, part_type: part.type}];
   const mod = await import('../public/analytics.js?view-item-test=' + Date.now());
-  // El módulo emite view_item automáticamente al cargar la ficha y lo deduplica.
+  // Primera visita sin medición concedida: view_item (y
+  // tab_session_start) quedan encolados al cargar la ficha, no emitidos con
+  // analytics_storage denegado, y se deduplican en la cola.
   assert.equal(mod.initViewItem(), false, 'view_item solo una vez por ficha');
+  for (const name of ['tab_session_start', 'view_item']) {
+    assert.equal(dom.window.dataLayer.some((e) => e?.event === name), false, name + ' encolado antes del consentimiento');
+  }
+  // Rechazar no descarta la cola ni emite nada; aceptar después (p. ej.
+  // desde «Privacidad y cookies») emite cada evento una sola vez.
+  mod.applyConsentPreferences({analytics: false, ads: false});
+  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'view_item'), false, 'sin view_item al rechazar');
+  mod.applyConsentPreferences({analytics: true, ads: false});
   const viewEvents = dom.window.dataLayer.filter((e) => e?.event === 'view_item');
   assert.deepEqual(viewEvents, [{event: 'view_item', part_id: part.id, part_type: part.type}]);
+  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'page_view'), false, 'sin page_view propio');
+  assert.equal(dom.window.dataLayer.filter((e) => e?.event === 'tab_session_start').length, 1);
+  mod.applyConsentPreferences({analytics: true, ads: false});
+  assert.equal(mod.initViewItem(), false, 'view_item no se reemite al reaplicar');
+  for (const name of ['tab_session_start', 'view_item']) {
+    assert.equal(dom.window.dataLayer.filter((e) => e?.event === name).length, 1, name + ' sin duplicar');
+  }
   // auxclick con botón central en enlace de Amazon emite un único amazon_click.
   mod.initTrackedClicks();
   const amazonLink = dom.window.document.querySelector('[data-analytics-event="amazon_click"]');
@@ -322,6 +361,69 @@ test('view_item, select_item, price_compare_opened y auxclick; sin generate_lead
   assert.ok(!home.match(/<dialog[^>]*id="real-price-dialog"[\s\S]*?<form method="dialog">/), 'sin form method=dialog que dispare form_submit');
   assert.ok(home.includes('id="real-price-close"') && priceView.includes("#real-price-close"));
   assert.ok(!analytics.includes('generate_lead') && !cards.includes('generate_lead') && !priceView.includes('generate_lead'));
+});
+
+test('con la CMP de Google activa: cola emitida una vez, sin page_view propio y sin elección propia guardada', async (t) => {
+  const part = realProducts.find((p) => p.image?.medium) ?? realProducts[0];
+  const keys = ['window', 'document', 'location', 'localStorage', 'sessionStorage', 'setTimeout', 'clearTimeout'];
+  const old = Object.fromEntries(keys.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  t.after(() => {
+    for (const k of keys) if (old[k]) Object.defineProperty(globalThis, k, old[k]); else delete globalThis[k];
+  });
+  for (const [label, stored, status, expectedViews] of [
+    ['cadena guardada que concede medición', null, 1, 1],
+    ['elección propia antigua y CMP que deniega', JSON.stringify({analytics: true, ads: false}), 2, null],
+  ]) {
+    const dom = new JSDOM(partPage(part, '3.49'), {url: 'https://piezaclavepc.es/procesadores/' + part.id + '/'});
+    if (stored) dom.window.localStorage.setItem('piezaclave-consent-v1', stored);
+    dom.window.dataLayer = [{page_type: 'part', part_id: part.id, part_type: part.type}];
+    dom.window.googlefc = {callbackQueue: [], getGoogleConsentModeValues: () => ({analyticsStoragePurposeConsentStatus: status})};
+    dom.window.__tcfapi = (cmd, _v, cb) => {
+      const data = {gdprApplies: true, eventStatus: 'tcloaded', tcString: 'CQ123'};
+      if (cmd === 'addEventListener') { cb(data, true); cb(data, true); }
+    };
+    const globals = {
+      window: dom.window, document: dom.window.document, location: dom.window.location,
+      localStorage: dom.window.localStorage, sessionStorage: dom.window.sessionStorage,
+      setTimeout: () => 1, clearTimeout: () => {},
+    };
+    for (const [k, v] of Object.entries(globals)) Object.defineProperty(globalThis, k, {configurable: true, value: v});
+    const mod = await import('../public/analytics.js?cmp-active-' + Math.random());
+    mod.initConsentBanner();
+    for (const item of dom.window.googlefc.callbackQueue) item?.CONSENT_API_READY?.();
+    const count = (name) => dom.window.dataLayer.filter((e) => e?.event === name).length;
+    assert.equal(count('page_view'), 0, label + ': la etiqueta de Google ya envía page_view');
+    if (expectedViews !== null) assert.equal(count('view_item'), expectedViews, label + ': view_item una vez');
+    assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), null,
+      label + ': el <head> de la próxima página no reaplica una elección propia');
+    dom.window.close();
+  }
+});
+
+test('con medición ya concedida al cargar no se reemiten page_view ni view_item', async (t) => {
+  const part = realProducts.find((p) => p.image?.medium) ?? realProducts[0];
+  const dom = new JSDOM(partPage(part, '3.49'), {url: 'https://piezaclavepc.es/procesadores/' + part.id + '/'});
+  const keys = ['window', 'document', 'location', 'localStorage', 'sessionStorage'];
+  const old = Object.fromEntries(keys.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  dom.window.localStorage.setItem('piezaclave-consent-v1', JSON.stringify({analytics: true, ads: false}));
+  dom.window.dataLayer = [{page_type: 'part', page_path: '/procesadores/' + part.id + '/', part_id: part.id, part_type: part.type}];
+  for (const k of keys) Object.defineProperty(globalThis, k, {configurable: true, value: dom.window[k]});
+  t.after(() => {
+    for (const k of keys) if (old[k]) Object.defineProperty(globalThis, k, old[k]); else delete globalThis[k];
+    dom.window.close();
+  });
+  const mod = await import('../public/analytics.js?granted-at-load=' + Date.now());
+  // El <head> reaplicó analytics concedido antes de GTM: el page_view de
+  // configuración ya cuenta, así que no hay page_view propio; view_item y
+  // tab_session_start salen al cargar, una vez.
+  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'page_view'), false, 'sin page_view propio');
+  assert.deepEqual(dom.window.dataLayer.filter((e) => e?.event === 'view_item'),
+    [{event: 'view_item', part_id: part.id, part_type: part.type}]);
+  assert.equal(dom.window.dataLayer.filter((e) => e?.event === 'tab_session_start').length, 1);
+  mod.applyConsentPreferences({analytics: true, ads: false});
+  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'page_view'), false, 'reaplicar no crea page_view');
+  assert.equal(dom.window.dataLayer.filter((e) => e?.event === 'view_item').length, 1, 'view_item sin duplicar');
+  assert.equal(dom.window.dataLayer.filter((e) => e?.event === 'tab_session_start').length, 1, 'tab_session_start sin duplicar');
 });
 
 test('el registro de errores no incluye mensajes ni trazas', async () => {
@@ -419,10 +521,20 @@ test('portada y estáticas comparten el mismo contrato de consentimiento', async
     'los defaults leen el formato granular y el heredado');
   assert.ok(home.includes(consentSnippet), 'portada: snippet de consentimiento');
   assert.ok(generator.includes(consentSnippet), 'estáticas: el mismo snippet (si cambia uno, cambia el otro)');
+  // El default regional denegado manda sobre el global: sin reaplicar la
+  // elección guardada con un update en el propio <head>, analytics quedaba
+  // denegado hasta 1,5 s después y GTM descartaba view_item. El update
+  // concede solo la medición guardada y no toca los defaults de publicidad.
+  const updateSnippet = `if(pkAnalytics)gtag('consent','update',{analytics_storage:'granted'})`;
   for (const [name, source] of [['portada', home], ['generador', generator]]) {
     assert.ok(source.includes(regionSnippet), name + ': defaults regionales EEE/UK/CH denegados');
     assert.ok(source.indexOf(regionSnippet) < source.indexOf(consentSnippet),
       name + ': el default regional va antes que el global');
+    assert.ok(source.includes(updateSnippet), name + ': update de medición guardada tras los defaults');
+    assert.ok(source.indexOf(consentSnippet) < source.indexOf(updateSnippet),
+      name + ': el update va tras los dos defaults');
+    assert.ok(source.indexOf(updateSnippet) < source.indexOf('googletagmanager.com/gtm.js'),
+      name + ': el update precede a GTM');
   }
   for (const [name, source] of [['portada', home], ['generador', generator]]) {
     assert.ok(source.includes('adsbygoogle.js?client=ca-pub-4781312631766864'), name + ': AdSense directo deliberado');
@@ -440,6 +552,8 @@ test('portada y estáticas comparten el mismo contrato de consentimiento', async
   assert.ok(page.includes('<script type="module" src="/analytics.js?v=3.24"></script>'), 'la ficha carga analytics.js');
   assert.ok(page.indexOf("gtag('consent','default'") < page.indexOf('googletagmanager.com/gtm.js'),
     'la ficha también fija el consentimiento antes de GTM');
+  assert.ok(page.includes(updateSnippet) && page.indexOf(updateSnippet) < page.indexOf('googletagmanager.com/gtm.js'),
+    'la ficha reaplica la medición guardada antes de GTM');
   // Contexto de página en dataLayer antes de GTM (segmentación en GA4/GTM).
   assert.ok(home.includes("dataLayer.push({page_type:'home',page_path:'/'})"), 'portada: page_type home y page_path limpio');
   assert.ok(home.indexOf("page_type:'home'") < home.indexOf('googletagmanager.com/gtm.js'), 'portada: el contexto precede a GTM');
@@ -477,11 +591,14 @@ test('la app solo publica los eventos acordados y sin datos personales', async (
 
 test('impresión del aviso y navegación por anclas conocidas van a dataLayer', async () => {
   const analytics = await read('public/analytics.js');
-  assert.ok(analytics.includes("trackEvent('consent_banner_shown', {source: 'banner'})"), 'denominador del consent rate');
+  assert.ok(analytics.includes("trackOrQueueConsentEvent('consent_banner_shown', {source: 'banner'})"), 'aviso mostrado, encolado hasta conceder medición');
+  assert.ok(!analytics.includes("ConsentEvent('page_view'"), 'sin page_view propio: duplicaría el de la etiqueta de Google');
+  assert.ok(analytics.includes('if (normalized.analytics) flushQueuedConsentEvents();'),
+    'la cola se emite tras conceder medición en applyConsentPreferences');
   assert.ok(analytics.includes("trackEvent('hash_navigation', {source: hash})"), 'evento de navegación por ancla');
   assert.ok(analytics.includes("'gaming-cpu'") && analytics.includes("'real-builder'"), 'anclas conocidas cerradas');
   assert.ok(analytics.includes('KNOWN_HASHES.has(hash)'), 'un hash arbitrario nunca se publica');
-  assert.ok(analytics.includes("trackEvent('tab_session_start', {source: type})"), 'inicio de sesión con tipo de navegación');
+  assert.ok(analytics.includes("trackOrQueueConsentEvent('tab_session_start', {source: type})"), 'inicio de sesión con tipo de navegación, encolado sin consentimiento');
   assert.ok(analytics.includes("sessionStorage.getItem(sessionStorageKey)") && analytics.includes('piezaclave-analytics-session-v1'),
     'tab_session_start solo una vez por sesión de pestaña');
   assert.ok(analytics.includes('window.PiezaClaveAnalytics = Object.freeze('), 'handle de depuración para consola/Preview');

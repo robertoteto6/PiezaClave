@@ -3,6 +3,11 @@
 // El script de <head> fija los defaults de consentimiento antes de que cargue
 // GTM: denegados en EEE/Reino Unido/Suiza (ahí manda la CMP certificada de
 // Google, Privacidad y mensajería) y según la elección guardada en el resto.
+// Como el default regional denegado manda sobre el global, el <head> reaplica
+// enseguida la medición si la elección guardada la concede (solo ese ámbito:
+// la publicidad conserva sus defaults); sin ese update el view_item de la
+// ficha se descartaba y el page_view salía sin consentimiento hasta que este
+// módulo reaplicaba la elección guardada 1,5 s después.
 // Este módulo muestra el banner propio solo cuando la CMP de Google no
 // aplica, para no enseñar dos avisos; si la CMP aplica, ella actualiza los
 // cuatro ámbitos (publicidad y medición) y el botón del pie abre su flujo de
@@ -192,6 +197,45 @@ function readStoredConsent() {
   } catch { return null; }
 }
 
+// Eventos de carga cuyos tags de GTM exigen analytics_storage: emitidos antes
+// de consentir se pierden, así que tab_session_start, consent_banner_shown y
+// view_item se encolan y salen una sola vez cuando se concede la medición en
+// esta misma página. Si ya estaba concedida al cargar (elección guardada,
+// reaplicada en el <head> antes de GTM) salen al momento.
+// page_view no se encola: la etiqueta de Google lo envía siempre, también sin
+// consentimiento, y GA4 lo reprocesa si se acepta en la misma página. Un
+// page_view propio al aceptar contaría la visita dos veces.
+const analyticsGrantedAtLoad = readStoredConsent()?.analytics === true;
+const queuedConsentEvents = [];
+const sentConsentEvents = new Set();
+
+function queueConsentEvent(name, params) {
+  if (sentConsentEvents.has(name) || queuedConsentEvents.some((e) => e.name === name)) return false;
+  queuedConsentEvents.push({name, params});
+  return true;
+}
+
+function emitConsentEvent(name, params) {
+  if (sentConsentEvents.has(name)) return false;
+  sentConsentEvents.add(name);
+  if (name === 'tab_session_start') markSessionStarted();
+  return trackEvent(name, params);
+}
+
+function trackOrQueueConsentEvent(name, params) {
+  return analyticsGrantedAtLoad ? emitConsentEvent(name, params) : queueConsentEvent(name, params);
+}
+
+function flushQueuedConsentEvents() {
+  if (typeof window === 'undefined') return false;
+  let flushed = false;
+  while (queuedConsentEvents.length) {
+    const {name, params} = queuedConsentEvents.shift();
+    flushed = emitConsentEvent(name, params) || flushed;
+  }
+  return flushed;
+}
+
 export function applyConsentPreferences(prefs) {
   // Con la CMP de Google activa, los ámbitos los manda ella: una elección del
   // banner propio no debe pisar sus señales ni conceder publicidad sin la
@@ -207,6 +251,10 @@ export function applyConsentPreferences(prefs) {
       window.gtag('consent', 'update', consentUpdateForPreferences(normalized, {allowAds}));
     }
   } catch { /* el evento de elección sigue registrándose abajo */ }
+  // Tras el update de consentimiento: los eventos de carga encolados ya
+  // pasan el requisito analytics_storage de GTM. Solo una vez por página;
+  // rechazar no los descarta (si luego se acepta desde el pie, se emiten).
+  if (normalized.analytics) flushQueuedConsentEvents();
   trackEvent('consent_choice', {
     choice: normalized.analytics && effectiveAds ? 'accepted'
       : (!normalized.analytics && !effectiveAds ? 'rejected' : 'custom'),
@@ -322,8 +370,9 @@ export function initConsentBanner() {
     }
     ownBannerShown = true;
     banner.hidden = false;
-    // Denominador del consent rate: avisos mostrados, no solo elecciones.
-    trackEvent('consent_banner_shown', {source: 'banner'});
+    // Se encola: emitido antes de elegir, GTM lo descartaría. Solo llega a
+    // GA4 si se acepta, así que no sirve de denominador del consent rate.
+    trackOrQueueConsentEvent('consent_banner_shown', {source: 'banner'});
   };
   const fallbackTimer = setTimeout(() => {
     if (!cmpDetermined) showOwnBannerIfNeeded();
@@ -343,12 +392,19 @@ export function initConsentBanner() {
             cmpDetermined = true;
             clearTimeout(fallbackTimer);
             banner.hidden = true;
+            // Desde aquí manda la CMP: una elección propia anterior no debe
+            // volver a conceder medición en el <head> de la próxima página.
+            try { localStorage.removeItem(consentStorageKey); } catch { /* sin almacenamiento no hay elección previa */ }
             let cmpChoice = null;
             try {
               cmpChoice = consentChoiceFromCmpValues(window.googlefc.getGoogleConsentModeValues?.());
             } catch { /* la medición no debe romper el consentimiento */ }
             if (cmpChoice && (tcData.eventStatus === 'useractioncomplete' || (typeof tcData.tcString === 'string' && tcData.tcString.length > 0))) {
               syncSessionUtms(cmpChoice.consent_analytics);
+              // Misma recuperación que con el aviso propio: si la CMP concede
+              // medición (elección nueva o cadena guardada), los eventos de
+              // carga encolados se emiten una vez, ya con consentimiento.
+              if (cmpChoice.consent_analytics) flushQueuedConsentEvents();
             }
             // Elección hecha en la CMP: mismo evento que el banner propio
             // para no romper el consent_rate. Solo en la acción del usuario,
@@ -426,13 +482,12 @@ export function initTrackedClicks() {
   });
 }
 
-let viewItemSent = false;
 export function initViewItem() {
-  if (viewItemSent) return false;
   const ctx = pageContextFromDataLayer();
   if (ctx.page_type !== 'part' || !ctx.part_id || !ctx.part_type) return false;
-  viewItemSent = true;
-  return trackEvent('view_item', {part_id: ctx.part_id, part_type: ctx.part_type});
+  // Sin medición concedida al cargar se encola y sale al concederla; con
+  // ella concedida sale al momento y no se reemite al reaplicar la elección.
+  return trackOrQueueConsentEvent('view_item', {part_id: ctx.part_id, part_type: ctx.part_type});
 }
 
 // Umbrales oficiales de Core Web Vitals (bueno / necesita mejora / pobre).
@@ -581,19 +636,24 @@ const sessionStorageKey = 'piezaclave-analytics-session-v1';
 
 // Inicio de sesión con su tipo de navegación (navigate/reload/back_forward),
 // una sola vez por sesión de pestaña (sessionStorage): sin la guarda, cada
-// página estática de la misma visita emitiría otro tab_session_start.
+// página estática de la misma visita emitiría otro tab_session_start. La marca
+// se guarda al emitirlo, no al encolarlo: si se acepta en la segunda página,
+// el evento sale en ella en vez de perderse.
+function markSessionStarted() {
+  try { window.sessionStorage.setItem(sessionStorageKey, '1'); } catch { /* sin sessionStorage se emite en cada carga */ }
+}
+
 export function initSessionStart() {
   if (sessionReady || typeof window === 'undefined') return;
   sessionReady = true;
   try {
     if (window.sessionStorage.getItem(sessionStorageKey)) return;
-    window.sessionStorage.setItem(sessionStorageKey, '1');
   } catch { /* sin sessionStorage se emite en cada carga, como antes */ }
   let type = 'navigate';
   try {
     type = window.performance?.getEntriesByType?.('navigation')?.[0]?.type || 'navigate';
   } catch { /* se queda el valor por defecto */ }
-  trackEvent('tab_session_start', {source: type});
+  trackOrQueueConsentEvent('tab_session_start', {source: type});
 }
 
 let errorsReady = false;
