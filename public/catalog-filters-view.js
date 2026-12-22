@@ -678,6 +678,18 @@ export function createCatalogFilters({
     const dock = $('.real-entry-links');
     return (parseFloat(view.getComputedStyle(dock).top) || 0) + dock.getBoundingClientRect().height + 8;
   }
+  // Si aún corre el desplazamiento suave de la cabecera, sus últimos fotogramas
+  // pisan este salto: durante un instante se devuelve la página a su sitio.
+  function jumpBy(view, top) {
+    const target = view.scrollY + top;
+    const settle = () => {
+      const drift = target - view.scrollY;
+      if (Math.abs(drift) > 1) view.scrollBy({top: drift, behavior: 'instant'});
+    };
+    view.scrollBy({top, behavior: 'instant'});
+    view.addEventListener('scroll', settle);
+    view.setTimeout(() => view.removeEventListener('scroll', settle), 150);
+  }
   const replacementPanel = $('#real-replace');
   function focusCatalogSearch({openKeyboard = true} = {}) {
     setCatalogOpen(true);
@@ -695,7 +707,7 @@ export function createCatalogFilters({
     // Touch starts at search so the first cards are closer; keyboard entry keeps the current part in view.
     const start =
       openKeyboard && !replacementPanel.hidden && field.bottom - panel.top <= view.innerHeight - top - gap ? panel.top : label.top;
-    view.scrollBy({top: start - top, behavior: 'instant'});
+    jumpBy(view, start - top);
     target.focus({preventScroll: true});
   }
   backToSearch.addEventListener('click', () => focusCatalogSearch());
@@ -707,7 +719,7 @@ export function createCatalogFilters({
   filterDone.addEventListener('click', () => {
     advanced.open = false;
     const view = document.defaultView;
-    if (view) view.scrollBy({top: results.getBoundingClientRect().top - resultsDockOffset(view), behavior: 'instant'});
+    if (view) jumpBy(view, results.getBoundingClientRect().top - resultsDockOffset(view));
     results.focus({preventScroll: true});
   });
   gpuCaseLimit.addEventListener('click', () => {
@@ -853,7 +865,7 @@ export function createCatalogFilters({
   function focusCatalogPage() {
     const view = document.defaultView;
     if (view && paging.getClientRects().length) {
-      view.scrollBy({top: paging.getBoundingClientRect().top - resultsDockOffset(view), behavior: 'instant'});
+      jumpBy(view, paging.getBoundingClientRect().top - resultsDockOffset(view));
     }
     pageLabel.focus({preventScroll: true});
   }

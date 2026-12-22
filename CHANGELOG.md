@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Alternativas: al pasar al catálogo justo después de abrir una pieza, el buscador del catálogo ya no puede quedar por debajo de la pantalla. El desplazamiento suave de la cabecera pisaba el salto al catálogo.
 - Portada: pregunta «¿Cómo quieres empezar?» y ofrece tres caminos: por presupuesto (guías de 800 a 2.500 €), por juego y FPS, o eligiendo las piezas desde cero. El nombre del montaje de ejemplo pasa al lado de «Piezas de mi PC». La 2.ª unidad de almacenamiento se añade, se cambia y se quita en la propia tarjeta del disco. Con un montaje propio en marcha, la portada se recoge a sus botones. El texto de presentación pasa al bloque editorial del final para dejar más sitio, y las tarjetas y botones estrenan diseño.
 - Elegir piezas: al pulsar una categoría se ven primero las piezas compatibles con oferta vigente y se puede ordenar por «Más baratas» (total con envío). Tras elegir, el buscador propone la siguiente pieza que falta; con el montaje completo vuelve a la tarjeta de la pieza elegida.
 - Lista de compra: reúne la mejor oferta vigente de cada pieza con el enlace a su tienda, el total y lo que no está incluido (sin oferta, envío por confirmar o sin elegir). Se abre desde el recuadro del total y al completar el montaje. Avisa si hay conflictos de compatibilidad.
