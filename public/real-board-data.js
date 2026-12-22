@@ -3060,6 +3060,21 @@ export const connectionSpecs={
   "gigabyte-b560m-ds3h-v2": {"frontUsbC": 0, "maxRamGb": 128},
   "msi-pro-b660m-a-cec-wifi-ddr4-v2": {"frontUsbC": 5, "maxRamGb": 128},
   "msi-h510m-a-pro": {"frontUsbC": 0, "maxRamGb": 64},
+  "asus-prime-h770-plus-d4": {"frontUsbC": 0, "maxRamGb": 128},
+  "msi-b450m-pro-vdh-max": {"frontUsbC": 0, "maxRamGb": 128},
+  "asus-tuf-b550m-plus": {"frontUsbC": 0, "maxRamGb": 128},
+  "gigabyte-b450-aorus-elite-v2": {"frontUsbC": 0, "maxRamGb": 128},
+  "gigabyte-h410m-s2h-r1x": {"frontUsbC": 0, "maxRamGb": 64},
+  "asus-prime-h510m-e": {"frontUsbC": 0, "maxRamGb": 64},
+  "asus-prime-a320m-k": {"frontUsbC": 0, "maxRamGb": 64},
+  "msi-mag-z490-tomahawk": {"frontUsbC": 5, "maxRamGb": 128},
+  "msi-mpg-z490-gaming-plus": {"frontUsbC": 5, "maxRamGb": 128},
+  "asus-tuf-z490-plus-wifi": {"frontUsbC": 10, "maxRamGb": 128},
+  "sapphire-nitro-plus-b850a-wifi-7": {"frontUsbC": 5, "maxRamGb": 256},
+  "sapphire-pure-b850a-wifi-7": {"frontUsbC": 5, "maxRamGb": 256},
+  "biostar-b850m-silver": {"frontUsbC": 10, "maxRamGb": 256},
+  "biostar-b860m-silver": {"frontUsbC": 10, "maxRamGb": 256},
+  "biostar-b860mt-e-pro": {"frontUsbC": 10, "maxRamGb": 256},
 };
 
 // Ranuras compartidas documentadas entre M.2 y SATA.
