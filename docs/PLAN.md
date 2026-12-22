@@ -11,7 +11,7 @@
 - `public/` también sirve las fichas y guías estáticas que genera `scripts/generate-static.mjs` en el build, más `style.css`/`static.css` y `price-data.js` (revalidación obligatoria).
 - `lib/`: normalización y publicación de precios de PCBox, Beep, MediaMarkt y Neobyte/Propelbon, validación de lotes, frescura y exclusión de fotos. `lib/legacy-demo-*.js` y `scripts/price-fixtures.mjs` son casos sintéticos solo para pruebas.
 - `server.mjs`: servidor local con lista cerrada de rutas, compresión, ETag y las mismas cabeceras de seguridad que `public/_headers`.
-- `cloudflare/price-refresh-worker/`: cron cada 12 h que dispara el deploy hook de Pages; `scripts/pages-build.mjs` refresca los feeds y detiene el build si falla, para no publicar precios caducados.
+- `cloudflare/price-refresh-worker/`: cron cada 12 h que dispara el deploy hook de Pages; `scripts/pages-build.mjs` refresca los feeds, conserva las ofertas vigentes de una tienda cuyo feed falle y solo detiene el build si no queda ninguna oferta vigente o hay una caída anómala.
 - `test/` y `e2e/`: pruebas de motor, HTTP, DOM (jsdom), exportación sin servidor y recorrido en Chromium.
 - Calidad: `npm run check` ejecuta sintaxis, ESLint, Prettier (módulos nuevos), comprobaciones de catálogo y pruebas. `npm run test:coverage` exige 95 % de líneas, 90 % de funciones y 90 % de ramas en `lib/` y `real-catalog-core.js`. El workflow de GitHub Actions (Node 22 y 24) está desactivado: la evidencia de `npm run check` queda en cada PR.
 
@@ -28,7 +28,6 @@
 4. **Compra utilizable:** parcial. Montaje guardable sin cuenta, comparación de montajes, revisión de compatibilidad, generador por juego/FPS, guías y presupuesto manual están disponibles.
 
 ## Próximos pasos
-- Actualizar la suite `e2e/` al rediseño modal de la portada (v3.46): hoy muchos recorridos siguen buscando paneles inline (`#gaming`, `#upgrade`, etc.) que ahora se abren como ventanas modales.
 - Vigilancia externa de la frescura de `price-data.js` (alertar si el worker o el deploy hook dejan de ejecutarse antes de que caduquen las 36 h).
 - Añadir premontados verificados y nuevas fuentes solo tras confirmar permiso y emparejamiento exacto.
 - Ampliar Prettier al código denso restante cuando se toque cada archivo, manteniendo las pruebas agnósticas al formato.

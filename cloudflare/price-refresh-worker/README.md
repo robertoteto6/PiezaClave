@@ -8,11 +8,13 @@ horas llama al deploy hook de Cloudflare Pages; el build de Pages
 `public/price-data.js` y genera las páginas estáticas con precios
 frescos. Son 60 builds/mes de los 500 del plan gratuito de Pages.
 
-Si el sync falla o detecta una caída anómala de ofertas, se reintenta
-hasta 3 veces; si sigue sin publicar, el build se detiene con
-`[ALERTA pages-build]` y Cloudflare mantiene el despliegue anterior.
-Un build fallido es, por tanto, una alerta de precios, no un fallo de
-código (ver [DEPLOY.md](../../docs/DEPLOY.md#precios)). Sin las
+Si falla el feed de una tienda (429 de cuota u otro error), no se
+reintenta: se conservan sus ofertas anteriores mientras no caduquen y se
+publica el resto. El build solo se detiene, con `[ALERTA pages-build]`,
+si no queda ninguna oferta vigente o si una tienda descargada bien trae
+una caída anómala de ofertas; entonces Cloudflare mantiene el despliegue
+anterior. Un build fallido es, por tanto, una alerta de precios, no un
+fallo de código (ver [DEPLOY.md](../../docs/DEPLOY.md#precios)). Sin las
 variables de TradeDoubler, el build conserva el `price-data.js`
 versionado.
 
