@@ -1526,3 +1526,15 @@ test('lote 304: 13 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('asus-rog-strix-x670e-a-gaming-wifi').spec.maxRamGb,192);
   assert.equal(byId('gigabyte-x670-aorus-elite-ax-r10').spec.maxRamGb,128);
 });
+
+test('lote 305: 14 altas mainstream con EAN y detalle de placas',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-dual-4060-o8g-evo','4711387473184'],['kingston-fury-renegade-32-6000-cl32','0740617329803'],['pny-cs1030-2tb','0751492641645'],['teamgroup-mp33-1tb','0765441048003'],['adata-ultimate-su650-256gb','4711085931511'],['nox-infinity-iota-black','8436587976001'],['nox-infinity-iota-white','8436587976018'],['mars-gaming-mpb850si-white','8435693109556'],['coolbox-powerline-iii-850w','8436556143038'],['bequiet-light-loop-io-lcd-360-white','4260052193235'],['bequiet-light-loop-io-lcd-240-black','4260052193242'],['bequiet-light-loop-io-lcd-240-white','4260052193259'],['mars-gaming-ml-lcd360-black','8435693106593'],['mars-gaming-ml-lcd360-white','8435693106616']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('gigabyte-b550m-aorus-elite-r10-r12').spec.frontUsbC,0);
+  assert.equal(byId('gigabyte-b550-aorus-pro-v2-r10').spec.frontUsbC,5);
+  assert.equal(byId('asrock-h670-steel-legend').spec.frontUsbC,20);
+  assert.equal(byId('asrock-h670-steel-legend').spec.maxRamGb,undefined);
+  assert.equal(byId('asus-strix-b560-f-wifi').spec.frontUsbC,5);
+  assert.equal(byId('msi-h510m-a-pro').spec.maxRamGb,64);
+});

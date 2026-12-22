@@ -3045,6 +3045,21 @@ export const connectionSpecs={
   "gigabyte-b550-gaming-x-v2-r10-r12": {"frontUsbC": 5, "maxRamGb": 128},
   "asus-rog-strix-b550-e-gaming": {"frontUsbC": 10, "maxRamGb": 128},
   "asrock-b550-pg-velocita": {"frontUsbC": 10, "maxRamGb": 128},
+  "gigabyte-b550m-aorus-elite-r10-r12": {"frontUsbC": 0, "maxRamGb": 128},
+  "gigabyte-b550-aorus-pro-v2-r10": {"frontUsbC": 5, "maxRamGb": 128},
+  "asrock-b550-phantom-gaming-4": {"frontUsbC": 0, "maxRamGb": 128},
+  "asrock-b550m-phantom-gaming-4": {"frontUsbC": 0, "maxRamGb": 128},
+  "asus-prime-h670-plus-d4": {"frontUsbC": 0, "maxRamGb": 128},
+  "asrock-h670-steel-legend": {"frontUsbC": 20},
+  "msi-mag-x570-tomahawk-wifi": {"frontUsbC": 10, "maxRamGb": 128},
+  "gigabyte-x570-aorus-elite-r10": {"frontUsbC": 10, "maxRamGb": 128},
+  "asrock-x570-steel-legend": {"frontUsbC": 0, "maxRamGb": 128},
+  "msi-mpg-x570-gaming-edge-wifi": {"frontUsbC": 0, "maxRamGb": 128},
+  "asus-strix-b560-f-wifi": {"frontUsbC": 5, "maxRamGb": 128},
+  "asrock-b560m-steel-legend": {"frontUsbC": 20, "maxRamGb": 128},
+  "gigabyte-b560m-ds3h-v2": {"frontUsbC": 0, "maxRamGb": 128},
+  "msi-pro-b660m-a-cec-wifi-ddr4-v2": {"frontUsbC": 5, "maxRamGb": 128},
+  "msi-h510m-a-pro": {"frontUsbC": 0, "maxRamGb": 64},
 };
 
 // Ranuras compartidas documentadas entre M.2 y SATA.
