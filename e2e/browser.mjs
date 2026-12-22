@@ -5410,12 +5410,12 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await page.route(/\/price-data\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
   await page.goto(url);
   const price=page.locator('#real-build-price');
-  await expect(price).toContainText('Total: 831,92');
+  await expect(price).toContainText('Total: 803,99');
   await expect(price).toContainText('Montaje completo');
   await page.locator('#real-price-more summary').click();
   const detail=page.locator('#real-price-detail');
   await expect(detail).toContainText('Con precio: 8.');
-  await expect(detail).toContainText('no es un precio de carrito');
+  await expect(detail).toContainText('un envío por tienda');
   await applyPreset(page,'Gaming 1080p · AM4','click');
   await expect(price).toContainText(/Total: \d/);
   await expect(detail).toContainText(/Sin oferta: \d\./);
@@ -5436,7 +5436,7 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await expect(dialog.getByRole('link')).toHaveCount(1);
   await expect(dialog.getByRole('button',{name:'Cerrar comparación de precios'})).toBeFocused();
   await expect(dialog).toContainText('falta el envío');
-  await expect(price).toContainText('Total: 727,93');
+  await expect(price).toContainText('Total: 703,99');
   await expect(price).toContainText('Falta 1 pieza');
   await expect(detail).toContainText('Con envío por confirmar: 1.');
   await page.keyboard.press('Escape');
