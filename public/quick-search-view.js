@@ -340,8 +340,9 @@ export function createQuickSearch({
   quickResults.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !quickResults.hidden) {
       event.preventDefault();
-      closeQuickSearch();
+      // Foco antes de cerrar: con filtro activo, enfocar el buscador cerrado lo reabre.
       quickInput.focus();
+      closeQuickSearch();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const btns = [...quickResults.querySelectorAll('button:not(:disabled),a[href]')];
       const idx = btns.indexOf(document.activeElement);

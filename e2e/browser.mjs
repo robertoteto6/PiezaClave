@@ -7166,6 +7166,9 @@ test('al tocar una pieza en pantalla táctil el buscador no toma el foco ni abre
   await expect(results.locator('.real-quick-item').first()).toBeVisible();
   await expect(page.locator('#real-quick-search-input')).not.toBeFocused();
   await expect(results.getByRole('button',{name:'Con precio primero'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(results).toBeHidden();
   await page.locator('#real-quick-search-input').tap();
+  await expect(results).toBeVisible();
   await expect(page.locator('#real-quick-search-input')).toBeFocused();
 });
