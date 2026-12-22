@@ -245,6 +245,7 @@ function setupRealCatalog(){
       }
     }else showSelection();
     savedBuilds.drawDifference();
+    shopping?.render();
     if(fileSelection)showFilePreview();
     if(sharedBuild&&!sharedPanel.hidden)showSharedDifferences();
     if(fromCard&&chosen[fromCard]&&chosen[fromCard]!==emptySlot){
@@ -682,6 +683,7 @@ function setupRealCatalog(){
     if(focused&&!focused.isConnected)cardFocus.restore();
     upgrade.refresh();
     savedBuilds.drawDifference();
+    shopping?.render();
     if(comparisonView.isOpen())comparisonView.show();
     quickSearch.refreshIfOpen();
   }

@@ -1787,7 +1787,7 @@ test('los ejemplos forman su propio bloque y no se confunden con guardar o expor
   const builder=page.locator('#real-builder');
   const tools=builder.getByRole('group',{name:'Acciones de mi montaje'});
   await expect(tools.getByRole('link')).toHaveCount(2);
-  await expect(tools.getByRole('button')).toHaveCount(0);
+  await expect(tools.getByRole('button')).toHaveText(['Lista de compra']);
   // Diseño C: los ejemplos ya no comparten la portada con guardar/exportar; se abren en su propia ventana.
   await expect(page.locator('.real-builder-presets')).toBeHidden();
   await openPresets(page);
@@ -7151,7 +7151,7 @@ test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el
   await page.locator('#start-empty').click();
   await page.locator('#start-confirm button[value="empty"]').click();
   await open.click();
-  await expect(list.locator('.shopping-pending')).toHaveText('No incluye: 8 piezas por elegir.');
+  await expect(list.locator('.shopping-summary .shopping-pending')).toHaveText('No incluye: 8 piezas por elegir.');
   await list.getByRole('button',{name:'Elegir Placa base',exact:true}).click();
   await expect(list).toBeHidden();
   await expect(page.locator('#real-quick-filter-label')).toHaveText('Placa base');
