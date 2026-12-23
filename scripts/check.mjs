@@ -18,6 +18,8 @@ run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','esli
   'public/gaming-proposal.js',
   'public/price-delta.js',
   'public/upgrade-easy.js',
+  'public/performance-compare.js',
+  'public/compare-summary.js',
   'public/share-view.js',
   'public/budget-start-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js','public/presets-view.js','public/replacement-view.js','public/catalog-filters-view.js','public/card-focus.js']);
 run(['scripts/catalog-coverage.mjs','--check']);

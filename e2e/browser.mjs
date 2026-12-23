@@ -2645,7 +2645,7 @@ test('la comparación distingue los controles de la tabla y los mantiene usables
   const panel=page.getByRole('region',{name:/Comparación técnica/});
   await expect(panel.getByRole('heading')).toBeFocused();
   await expect(panel.locator('#real-compare-differences-label')).toHaveText('Solo diferencias');
-  await expect(panel.getByRole('table')).toHaveAccessibleDescription('No cambia tu montaje. Sin precios ni estimaciones de rendimiento.');
+  await expect(panel.getByRole('table')).toHaveAccessibleDescription('Comparar no cambia tu montaje.');
   const only=panel.getByRole('checkbox',{name:'Solo diferencias de especificación'});
   await only.press('Space');
   await expect(only).toBeChecked();
@@ -7618,7 +7618,7 @@ test('mejorar mi PC propone un cambio dentro del importe, lo pone y lo deshace',
   await expect(idea).toBeVisible();
   await page.locator('[data-upgrade-goal="gpu"]').click();
   await page.locator('[data-upgrade-limit="1000"]').click();
-  await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^\+\d+ % de FPS$/);
+  await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^\+\d+\s% de FPS$/);
   await expect(idea.locator('.upgrade-idea-price')).toHaveText(/^\d{3},\d\d\s€$/);
   await page.locator('[data-upgrade-goal="ram"]').click();
   await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^De \d+ a \d+ GB$/);
@@ -7627,6 +7627,33 @@ test('mejorar mi PC propone un cambio dentro del importe, lo pone y lo deshace',
   await expect.poll(()=>models.allTextContents()).not.toEqual(before);
   await page.locator('#upgrade-undo').click();
   await expect.poll(()=>models.allTextContents()).toEqual(before);
+});
+
+test('mejorar mi PC propone procesador y avisa de que el porcentaje es un máximo',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await page.locator('#upgrade-open').click();
+  await page.locator('[data-upgrade-goal="cpu"]').click();
+  await page.locator('[data-upgrade-limit=""]').click();
+  const idea=page.locator('.upgrade-idea').first();
+  await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^Hasta \+\d+\s% de FPS$/);
+  await expect(idea).toContainText('Con una más sencilla se nota menos.');
+  expect(await fitsWidth(page)).toBe(true);
+  const model=page.locator('#real-slot-cpu .real-slot-model'), before=await model.textContent();
+  await idea.getByRole('button',{name:/^Poner /}).click();
+  await expect(model).not.toHaveText(before);
+});
+
+test('comparar dos piezas dice cuál cuesta más y cuánto rinde, y caben juntas',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url+'?comparar-piezas=1.asus-5060-dual-oc.asus-5070-dual-oc#real-comparison');
+  const panel=page.locator('#real-comparison');
+  await expect(panel.locator('#real-compare-verdict p')).toHaveText(/rinde un \d+\s% (más|menos) en juegos que /);
+  await expect(panel.locator('.real-compare-fps')).toHaveCount(2);
+  await expect(panel.getByRole('row',{name:/^Precio hoy/})).toBeVisible();
+  if(page.viewportSize().width>=375)
+    expect(await panel.locator('.real-compare-scroll').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(2);
+  expect(await fitsWidth(page)).toBe(true);
 });
 
 test('en el móvil el buscador, el tipo y los filtros caben en una barra fina',async ({page,isMobile})=>{

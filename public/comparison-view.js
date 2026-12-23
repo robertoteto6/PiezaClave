@@ -86,25 +86,8 @@ export function createComparisonView({
       /* la comparación funciona también sin cambiar la URL */
     }
   }
-  compareShare.addEventListener('click', async () => {
-    const href = catalogComparisonUrl(compareIds, location.href);
-    if (!href) return;
-    compareShareLink.hidden = true;
-    try {
-      if (!navigator.clipboard?.writeText) throw Error('Sin portapapeles');
-      await navigator.clipboard.writeText(href);
-      if (href === catalogComparisonUrl(compareIds, location.href)) compareShareStatus.textContent = 'Enlace de comparación copiado.';
-      trackEvent('build_exported', {format: 'compare_link', pieces_count: compareIds.length});
-    } catch {
-      if (href !== catalogComparisonUrl(compareIds, location.href)) return;
-      compareShareLink.value = href;
-      compareShareLink.hidden = false;
-      compareShareLink.focus();
-      compareShareLink.select();
-      compareShareStatus.textContent = 'Copia el enlace seleccionado.';
-      trackEvent('build_exported', {format: 'compare_link', pieces_count: compareIds.length});
-    }
-  });
+  const summary = () => import('./compare-summary.js?v=3.49');
+  compareShare.addEventListener('click', () => summary().then(view => view.shareComparison(() => compareIds)));
   function setCompareStatus(message, idle = false) {
     // Keep the live region mounted, including when the tray is visually collapsed.
     compareBar.toggleAttribute('data-idle', idle);
@@ -317,6 +300,10 @@ export function createComparisonView({
     if (data.parts.some(part => part.id === previousColumn)) compareColumn.value = previousColumn;
     compareTable.scrollLeft = scroll;
     updateCompareNav();
+    summary().then(
+      view => view.showCompareSummary(table, data.parts, partName),
+      () => {}
+    );
   }
   function updateCompareNav() {
     const remaining = compareTable.scrollWidth - compareTable.clientWidth;

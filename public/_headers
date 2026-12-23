@@ -163,6 +163,14 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/performance-compare.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/compare-summary.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /upgrade-easy.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

@@ -115,3 +115,54 @@ test('compartir: el mensaje nombra procesador y gráfica, y el enlace de WhatsAp
   navigator.share=async()=>{throw Error();};
   assert.equal(await sharing.share(),false);
 });
+
+test('procesador: solo compara con pruebas en común y las cotas van hacia el lado seguro',async()=>{
+  const {cpuCatalog}=await import('../public/cpu-gaming.js?v=3.49');
+  const {cpuGain,cpuRatio,minCpuGames}=await import('../public/performance-compare.js?v=3.49');
+  const gain=(a,b)=>cpuGain(cpuCatalog,realById.get(a),realById.get(b),realById);
+  const direct=gain('ryzen-9800x3d','ryzen-7800x3d');
+  assert.ok(!direct.bound&&direct.ratio>1&&direct.count>=minCpuGames);
+  assert.ok(Math.abs(cpuRatio(cpuCatalog,'ryzen-7800x3d','ryzen-9800x3d').ratio*direct.ratio-1)<1e-9);
+  // 7600X y 5500 no se midieron juntos: el 7500F, más lento que el 7600X, da el mínimo.
+  const bound=gain('ryzen-7600x','ryzen-5500');
+  assert.ok(bound.bound);
+  assert.deepEqual(bound.via,['ryzen-7500f','ryzen-5500']);
+  assert.equal(gain('ryzen-4500','ryzen-9800x3d'),null);
+  // Las parejas de la cota comparten zócalo y el lento no gana en núcleos ni en frecuencia.
+  for(const [slow,fast] of [['ryzen-5600','ryzen-5600x'],['ryzen-5700x','ryzen-5800x'],['ryzen-5800x','ryzen-5800xt'],['ryzen-7500f','ryzen-7600'],
+    ['ryzen-7600','ryzen-7600x'],['ryzen-7500f','ryzen-7700']]){
+    const [a,b]=[slow,fast].map(id=>realById.get(id).spec);
+    assert.ok(a.socket===b.socket&&a.cores<=b.cores&&a.boostGhz<=b.boostGhz,slow+' '+fast);
+  }
+});
+test('mejorar mi PC: propone procesador con lo que obliga a cambiar y sin conflictos nuevos',async()=>{
+  const {cpuCatalog}=await import('../public/cpu-gaming.js?v=3.49');
+  const ideas=createIdeas(gaming,cpuCatalog), am4={...fixedBuilds.am4,cpu:'ryzen-5500',gpu:'asus-5070-dual-oc'};
+  for(const chosen of [...Object.values(fixedBuilds),am4]){
+    const before=realChecks(chosen), {list}=ideas(chosen,'cpu');
+    for(const idea of list){
+      const after=realChecks(idea.next);
+      assert.ok(after.issues.every(issue=>before.issues.includes(issue))&&after.warnings.every(note=>before.warnings.includes(note)));
+      assert.equal(idea.slots.includes('board'),realById.get(idea.next.cpu).spec.socket!==realById.get(chosen.cpu).spec.socket);
+      assert.ok(idea.score>=1.15);
+    }
+  }
+  const held=ideas(am4,'auto');
+  assert.ok(held.holdsBack&&held.list[0].goal==='cpu','un procesador que frena va primero');
+  assert.ok(ideas(fixedBuilds.am5,'auto').list.every(idea=>idea.goal!=='cpu'),'si no frena, no se propone sin pedirlo');
+});
+test('comparación: la frase usa el precio y las pruebas, y calla lo que no sabe',async()=>{
+  const {verdict,sharedGpuFps}=await import('../public/compare-summary.js?v=3.49');
+  const {cpuCatalog}=await import('../public/cpu-gaming.js?v=3.49');
+  const data={games:gaming.games,cpuCatalog}, name=part=>part.model;
+  const say=(ids,totals)=>verdict(ids.map(id=>realById.get(id)),new Map(ids.map((id,i)=>[id,totals[i]])),name,data).map(line=>line.text);
+  assert.match(say(['asus-5060-dual-oc','asus-5070-dual-oc'],[32000,60000])[0],/^cuesta 280 € más y rinde un \d+\s% más en juegos que /);
+  assert.match(say(['asus-5070-dual-oc','asus-5060-dual-oc'],[undefined,undefined])[0],/^rinde un \d+\s% menos en juegos/);
+  assert.match(say(['ryzen-5500','ryzen-7600x'],[9000,18000])[0],/rinde al menos un \d+\s% más/);
+  assert.match(say(['ryzen-7600x','ryzen-5500'],[9000,18000])[0],/rinde al menos un \d+\s% menos/);
+  assert.match(say(['samsung-990-pro-1tb','samsung-990-pro-2tb'],[10000,16000])[0],/^cuesta 60 € más y tiene 1000 GB más/);
+  assert.deepEqual(say(['ryzen-4500','ryzen-9800x3d'],[undefined,undefined]),[]);
+  const fps=sharedGpuFps(gaming.games,['RTX 5060','RTX 5070']);
+  assert.ok(fps.games.length&&fps.games.every(([,values])=>values.length===2&&values.every(value=>value>0)));
+  assert.equal(sharedGpuFps(gaming.games,['RTX 5070',null]),null);
+});

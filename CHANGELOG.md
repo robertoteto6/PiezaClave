@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- Guías de montaje: empiezan por el total del día, las ocho piezas con foto y precio y el botón «Usar este PC». Las guías de calidad-precio enseñan primero los modelos con su precio. El precio por tienda y el origen de los FPS quedan plegados.
+- Fichas de tarjetas gráficas: tres juegos conocidos con los FPS medidos con ese chip. Si no hay pruebas, no aparece nada.
+- Fichas: a la vista queda lo importante y el resto pasa a «Ver todos los datos». Lo que no está documentado se nombra una sola vez, en lugar de repetir «No especificado». Los datos no cambian.
+- Comparar piezas: una frase con lo que cuesta y lo que rinde cada una frente a la más barata («cuesta 71 € más y rinde al menos un 43 % más»), con el precio del día y los FPS en las mismas pruebas al principio de la tabla. En el móvil caben dos piezas a la vez.
+- Mejorar mi PC: también propone procesador, con la placa, la memoria o el disipador que haga falta cambiar. Si el procesador frena a la gráfica, sale el primero.
+- Rendimiento entre gráficas: cada juego cuenta una vez, con su prueba central, y no cuentan los ajustes por debajo de 30 FPS. Antes, un solo ajuste sin memoria suficiente podía inflar la ventaja.
 - Por juego y FPS: propone un PC equilibrado con las ofertas del día, con el precio de cada pieza y el total arriba. Si la gráfica de la prueba no está a la venta, propone la más barata que rinde más y lo dice. Cada calidad enseña el precio de su PC.
 - Buscador y catálogo: junto al precio de cada pieza se lee cuánto sube o baja el total de tu PC si la eliges, con el envío incluido.
 - Compartir: en el móvil, «Compartir mi PC» abre directamente el menú para enviar el enlace. La ventana ofrece WhatsApp y copiar el enlace; la lista de piezas y el archivo pasan a «Más opciones».
