@@ -145,6 +145,8 @@ export function registerCatalogImages(images,type){
   if(type)loadedChunks.add(imageChunkKey(type));
   else for(const key of catalogChunks)loadedChunks.add(imageChunkKey(key));
 }
+// La foto que va primero la decide photo-covers.js, igual en tarjetas y en fichas.
+const loadImages=(type,data)=>Promise.all([data,import('./photo-covers.js?v=3.49')]).then(([m,c])=>registerCatalogImages(c.withCovers(m.realImages),type));
 const chunkLoaders={
   cpu:()=>import('./real-cpu-data.js?v=3.49').then(m=>registerCatalogChunk('cpu',m.default)),
   gpu:()=>import('./real-gpu-data.js?v=3.49').then(m=>registerCatalogChunk('gpu',m.default)),
@@ -154,14 +156,14 @@ const chunkLoaders={
   psu:()=>import('./real-psu-data.js?v=3.49').then(m=>registerCatalogChunk('psu',m.default)),
   case:()=>import('./real-case-data.js?v=3.49').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
   cooler:()=>import('./real-cooler-data.js?v=3.49').then(m=>registerCatalogChunk('cooler',m.default)),
-  'images:cpu':()=>import('./real-image-cpu-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'cpu')),
-  'images:gpu':()=>import('./real-image-gpu-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'gpu')),
-  'images:board':()=>import('./real-image-board-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'board')),
-  'images:ram':()=>import('./real-image-ram-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'ram')),
-  'images:ssd':()=>import('./real-image-ssd-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'ssd')),
-  'images:psu':()=>import('./real-image-psu-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'psu')),
-  'images:case':()=>import('./real-image-case-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'case')),
-  'images:cooler':()=>import('./real-image-cooler-data.js?v=3.49').then(m=>registerCatalogImages(m.realImages,'cooler'))
+  'images:cpu':()=>loadImages('cpu',import('./real-image-cpu-data.js?v=3.49')),
+  'images:gpu':()=>loadImages('gpu',import('./real-image-gpu-data.js?v=3.49')),
+  'images:board':()=>loadImages('board',import('./real-image-board-data.js?v=3.49')),
+  'images:ram':()=>loadImages('ram',import('./real-image-ram-data.js?v=3.49')),
+  'images:ssd':()=>loadImages('ssd',import('./real-image-ssd-data.js?v=3.49')),
+  'images:psu':()=>loadImages('psu',import('./real-image-psu-data.js?v=3.49')),
+  'images:case':()=>loadImages('case',import('./real-image-case-data.js?v=3.49')),
+  'images:cooler':()=>loadImages('cooler',import('./real-image-cooler-data.js?v=3.49'))
 };
 export const isChunkLoaded=key=>loadedChunks.has(key);
 export const isFullCatalogLoaded=()=>catalogChunks.every(key=>loadedChunks.has(key));

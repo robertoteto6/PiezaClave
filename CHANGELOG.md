@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Fotos: 450 productos (sobre todo gráficas y placas) enseñan primero la pieza sola en lugar de la pieza junto a su caja, en la tarjeta, el resumen, el buscador y la ficha. Las demás fotos siguen en la galería. Lo mismo en 113 gráficas y placas que solo tienen fotos de Neobyte, desde el siguiente refresco de precios. El zoom automático de la tarjeta también centra la pieza, deja de cortar bordes claros y llega a las miniaturas del resumen.
 - Por juego y FPS: propone un PC equilibrado con las ofertas del día, con el precio de cada pieza y el total arriba. Si la gráfica de la prueba no está a la venta, propone la más barata que rinde más y lo dice. Cada calidad enseña el precio de su PC.
 - Buscador y catálogo: junto al precio de cada pieza se lee cuánto sube o baja el total de tu PC si la eliges, con el envío incluido.
 - Compartir: en el móvil, «Compartir mi PC» abre directamente el menú para enviar el enlace. La ventana ofrece WhatsApp y copiar el enlace; la lista de piezas y el archivo pasan a «Más opciones».

@@ -738,17 +738,7 @@ function setupRealCatalog(){
     quickSearch.refreshIfOpen();
   }
   function hydrateVisiblePhotos(){
-    for(const card of grid.querySelectorAll('.real-card[data-part-id]')){
-      const part=realById.get(card.dataset.partId);
-      const area=card.querySelector('.real-card-photo-area');
-      if(part?.image&&area?.dataset.photoState==='empty')area.replaceWith(cardPhotoArea(part));
-    }
-    for(const row of $('#real-summary').querySelectorAll('.real-summary-row[data-part-id]')){
-      if(row.classList.contains('real-summary-row-photo'))continue;
-      const part=realById.get(row.dataset.partId);
-      const btn=part&&summaryThumb(part,row);
-      if(btn){row.classList.add('real-summary-row-photo');row.prepend(btn);}
-    }
+    import('./photo-covers.js?v=3.49').then(m=>m.hydratePhotos({grid,summary:$('#real-summary'),realById,cardPhotoArea,summaryThumb})).catch(()=>{});
     if(comparisonView.isOpen())comparisonView.show();
     quickSearch.refreshIfOpen();
   }
