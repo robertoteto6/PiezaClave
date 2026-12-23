@@ -23,6 +23,7 @@ import {campaigns} from '../public/gaming-campaigns.js';
 import {exampleBuilds} from '../public/example-builds.js';
 import {partFacts} from '../public/part-facts.js';
 import {bandOf, categoryPicks, priceBands} from './category-picks.mjs';
+import {priorityLinks, priorityParts, testedGames} from './internal-links.mjs';
 import {comparisonVerdict, ratioAt, sharedFps} from './comparison-data.mjs';
 import {searchIndex} from './search-index.mjs';
 
@@ -333,7 +334,7 @@ function partFpsHtml(part) {
     note: 'FPS medios medidos con un procesador potente.',
     games: summary.games,
     more: `
-        <a class="button muted" href="/?juegos=${encodeURIComponent(summary.model)}">Ver más juegos</a>`,
+        <a class="button muted" href="/?juegos=${encodeURIComponent(summary.model)}" rel="nofollow">Ver más juegos</a>`,
   });
 }
 
@@ -690,6 +691,24 @@ function partMediaHtml(part, displayName, allPhotos) {
   return `\n        <div class="part-media part-gallery" role="group" aria-label="Fotos de ${esc(displayName)}">${slides}<div class="part-thumbs">${thumbs}</div></div>`;
 }
 
+// Piezas parecidas que sí se pueden comprar hoy. En una ficha sin oferta van
+// arriba, porque es lo que falta; con oferta, debajo de los datos.
+function partAlternativesHtml(part, alternatives, duplicatedIds) {
+  if (!alternatives.length) return '';
+  return `      <section class="static-related">
+        <h2>${relatedHeadingByType[part.type]} con precio</h2>
+        <ul class="part-cards">
+${alternatives.map(({part: other, offer}) => `          <li><a href="${partPath(other)}"><strong>${esc(partDisplayName(other, duplicatedIds.has(other.id)))}</strong><span>${priceEur(offerCents(offer))} ${offer.total === null ? 'más envío' : 'con envío'} en ${esc(offer.merchant)} · ${esc(partFacts(other))}</span></a></li>`).join('\n')}
+        </ul>
+        <p class="part-note">Precios consultados el ${priceDayText(Math.max(...alternatives.map(({offer}) => offer.at)))}. Pueden cambiar en la tienda.</p>
+      </section>
+`;
+}
+const testedText = (part) => {
+  const count = testedGames(part);
+  return count ? `FPS medidos en ${count} ${count === 1 ? 'juego' : 'juegos'}` : partFacts(part);
+};
+
 const ldPrice = (cents) => (cents / 100).toFixed(2);
 
 // Ofertas vigentes de la ficha en datos estructurados: las mismas de «Comparar
@@ -760,7 +779,7 @@ function partLd(part, {displayName, description, plural, path, offers}) {
   };
 }
 
-export function partPage(part, version, {disambiguate = false, related = [], duplicatedIds = new Set(), prices, now = Date.now()} = {}) {
+export function partPage(part, version, {disambiguate = false, related = [], alternatives = [], tested = [], duplicatedIds = new Set(), prices, now = Date.now()} = {}) {
   const displayName = partDisplayName(part, disambiguate);
   const category = categories[part.type];
   const plural = pluralByType.get(part.type);
@@ -799,6 +818,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
             <a class="button part-cta" href="${esc(storeOffer.url)}" target="_blank" rel="${storeOffer.affiliate === true ? 'sponsored ' : ''}noopener noreferrer" data-analytics-event="store_click" data-store="${esc(storeOffer.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${storeOffer.total !== null ? ` data-price-total-cents="${storeOffer.total}"` : ''} aria-label="Comprar en ${esc(storeOffer.merchant)}: ${esc(displayName)}${storeOffer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)">Comprar en ${esc(storeOffer.merchant)}</a>${livePrices.stores > 1 ? `
             <a class="part-compare" href="#precios">Comparar ${livePrices.stores} tiendas</a>` : ''}
           </div>` : '';
+  const alternativesHtml = partAlternativesHtml(part, alternatives, duplicatedIds);
   const actionNote = part.browseOnly
     ? (amazon
       ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
@@ -820,21 +840,22 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
           <h1>${esc(displayName)}</h1>${buyHtml}${part.summary ? `
           <p class="static-summary">${esc(part.summary)}</p>` : ''}
           <div class="static-actions">
-            <a class="button ${storeOffer ? 'muted' : 'part-cta'}" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
+            <a class="button ${storeOffer ? 'muted' : 'part-cta'}" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" rel="nofollow" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
             ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-store="amazon" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
             <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" data-analytics-event="official_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
           </div>
           <p class="part-note">${actionNote}</p>
         </div>
       </section>
-${partFpsHtml(part)}${livePrices.html}${partSpecsHtml(part, displayName, cardRows, detailRows)}${valuePick ? `      <section class="static-editorial part-callout">
+${partFpsHtml(part)}${livePrices.html}${storeOffer ? '' : alternativesHtml}${partSpecsHtml(part, displayName, cardRows, detailRows)}${valuePick ? `      <section class="static-editorial part-callout">
         <h2>Este modelo en la guía calidad precio</h2>
         <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. Contrasta el precio del día entre vecinos en cada ficha antes de decidir: las ofertas de tienda cambian.</p>
       </section>
-` : ''}${editorialLinks.length ? `      <section class="static-related">
+` : ''}${storeOffer ? alternativesHtml : ''}${editorialLinks.length || tested.length ? `      <section class="static-related">
         <h2>Guías y benchmarks</h2>
         <ul class="part-cards">
-${editorialLinks.map(([href, label]) => `          <li><a href="${esc(href)}"><strong>${esc(label)}</strong></a></li>`).join('\n')}
+${[...editorialLinks.map(([href, label]) => `          <li><a href="${esc(href)}"><strong>${esc(label)}</strong></a></li>`),
+    ...tested.map((other) => `          <li><a href="${partPath(other)}"><strong>${esc(partDisplayName(other, duplicatedIds.has(other.id)))}</strong><span>${esc(testedText(other))}</span></a></li>`)].join('\n')}
         </ul>
       </section>
 ` : ''}${related.length ? `      <section class="static-related">
@@ -1757,6 +1778,11 @@ export function valueGuidePage(guide, parts, version, {prices = publishedPrices,
     guideFaqLd(guide),
   ];
   const others = valueGuides.filter((other) => other.slug !== guide.slug);
+  // Ocho modelos más con oferta, repartidos de menos a más precio.
+  const priced = parts.filter((part) => part.type === guide.type && !part.browseOnly && !guide.picks.some(([id]) => id === part.id))
+    .map((part) => ({part, offer: bestOfferOf(part, prices, now)})).filter(({offer}) => offer)
+    .sort((a, b) => offerCents(a.offer) - offerCents(b.offer) || a.part.id.localeCompare(b.part.id));
+  const more = priced.length <= 8 ? priced : Array.from({length: 8}, (_, i) => priced[Math.round(i * (priced.length - 1) / 7)]);
   const ids = new Set(items.map(({part}) => part.id));
   const rows = prices.filter((row) => ids.has(row?.productId));
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
@@ -1775,7 +1801,9 @@ ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <ul>
 ${items.map(({part, tier, why}) => `          <li><strong>${esc(tier)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}</li>`).join('\n')}
         </ul>
-        <h2>Qué mirar antes de comprar</h2>
+${more.length ? `        <h2>Más modelos con precio</h2>
+        <p>De menor a mayor precio: ${more.map(({part}) => `<a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>`).join(', ')}.</p>
+` : ''}        <h2>Qué mirar antes de comprar</h2>
         <ul>
 ${guide.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
@@ -1945,7 +1973,7 @@ function guideBuildHtml(items, {prices, now, buildHref, label = ''}) {
     ? `<strong class="guide-total">${priceEur(best.total)}</strong><span>las ${items.length} piezas, con envío · precios del ${priceDayText(best.observed)}</span>`
     : `<strong class="guide-total">${priced ? `${priced} de ${items.length} piezas con precio` : 'Sin precios ahora'}</strong><span>Ábrelo en el configurador para ver alternativas con oferta.</span>`;
   return `      <section class="guide-build"${label ? ` aria-label="${esc(label)}"` : ' aria-label="El PC de esta guía"'}>
-        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(buildHref)}"${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
+        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(buildHref)}"${buildHref.includes('?') ? ' rel="nofollow"' : ''}${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
 ${guidePartsHtml(items, {prices: rows, now, offerOf})}      </section>
 `;
 }
@@ -3156,10 +3184,11 @@ function comparisonSides(comparison, parts, {prices, now}) {
   return [comparison.a, comparison.b].map((side) => {
     const part = parts.find(({id}) => id === side.partId);
     if (!part) throw Error('Comparativa ' + comparison.slug + ' con pieza fuera del catálogo: ' + side.partId);
-    const best = gpusOfChip(side.bench, parts).map((item) => ({part: item, offer: bestOfferOf(item, prices, now)}))
-      .filter(({offer}) => offer).sort((x, y) => offerCents(x.offer) - offerCents(y.offer) || x.part.id.localeCompare(y.part.id))[0];
+    const priced = gpusOfChip(side.bench, parts).map((item) => ({part: item, offer: bestOfferOf(item, prices, now)}))
+      .filter(({offer}) => offer).sort((x, y) => offerCents(x.offer) - offerCents(y.offer) || x.part.id.localeCompare(y.part.id));
+    const [best] = priced;
     return {
-      ...side, part, shown: best?.part ?? part, offer: best?.offer ?? null, cents: best ? offerCents(best.offer) : null,
+      ...side, part, priced, shown: best?.part ?? part, offer: best?.offer ?? null, cents: best ? offerCents(best.offer) : null,
       vram: gpuSummaryOf(part)?.vram ?? gpuSummaryOf(part)?.refVram, watts: part.spec?.tdpW, brand: /^RX/.test(side.bench) ? 'AMD' : 'NVIDIA',
     };
   });
@@ -3277,6 +3306,11 @@ export function comparisonPage(comparison, parts, version, {prices = publishedPr
     return details.length ? ', ' + details.join(' y ') + ' según su ficha verificada' : ' según su ficha verificada';
   };
   const others = gpuComparisons.filter((other) => other.slug !== comparison.slug);
+  // Las siguientes más baratas de cada chip, además de la que ya sale arriba.
+  const pricedText = (side) => {
+    const more = side.priced.map(({part}) => part).filter((part) => part !== side.shown && part !== side.part).slice(0, 4);
+    return more.length ? ` También con precio: ${more.map((part) => `<a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>`).join(', ')}.` : '';
+  };
   return head({title: comparison.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'comparison', comparison_slug: comparison.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Comparativas', '/comparativas/'], [comparison.a.label + ' vs ' + comparison.b.label]])}
       <p class="static-kicker">Comparativa de tarjetas gráficas</p>
@@ -3291,7 +3325,7 @@ ${stats.resolutions.map(({resolution, profiles, ratio}) => `          <li><stron
         <p>El detalle por juego, con equipo, drivers y método de cada campaña, está en los <a href="/#gaming">benchmarks de gaming</a> de PiezaClave.</p>
         <h2>Modelos de referencia en el catálogo</h2>
         <ul>
-${sides.map((side) => `          <li><strong>${esc(side.label)}:</strong> <a href="${partPath(side.part)}">${esc(partDisplayName(side.part, duplicated.has(side.part.id)))}</a>${powerText(side.part)}.</li>`).join('\n')}
+${sides.map((side) => `          <li><strong>${esc(side.label)}:</strong> <a href="${partPath(side.part)}">${esc(partDisplayName(side.part, duplicated.has(side.part.id)))}</a>${powerText(side.part)}.${pricedText(side)}</li>`).join('\n')}
         </ul>
         <div class="static-actions">
           <a class="button muted" href="/#real-builder">Abrir el configurador</a>
@@ -3645,6 +3679,13 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   for (const alert of guidePriceAlerts({products, prices, now})) warn(alert);
   const duplicatedTitles = duplicatedTitleIds(products);
   const relatedMap = relatedByPartId(products);
+  const rowsById = prices === publishedPrices ? pricesByProduct : Map.groupBy(prices, (row) => row.productId);
+  const offerById = new Map(products.map((part) => [part.id, bestOfferOf(part, rowsById.get(part.id) ?? [], now)]));
+  const priority = priorityParts(products, {
+    hasOffer: (part) => offerById.get(part.id) !== null,
+    hasPhoto: (part) => partPhotos(part, rowsById.get(part.id), now).length > 0,
+  });
+  const links = priorityLinks(products, priority, {related: relatedMap, priceOf: (part) => offerCents(offerById.get(part.id))});
   const byType = new Map(categoryPages.map(([type]) => [type, []]));
   for (const part of products) byType.get(part.type).push(part);
   let pages = 0;
@@ -3658,8 +3699,10 @@ export async function generateStatic({outDir, products = realProducts, today, ve
       const partDir = new URL(part.id + '/', dir);
       await mkdir(partDir, {recursive: true});
       const related = relatedMap.get(part.id) ?? [];
+      const alternatives = links.offers.get(part.id).map((other) => ({part: other, offer: offerById.get(other.id)}))
+        .sort((a, b) => offerCents(a.offer) - offerCents(b.offer));
       await writeFile(new URL('index.html', partDir),
-        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related, duplicatedIds: duplicatedTitles, prices, now}));
+        partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related, alternatives, tested: links.tested.get(part.id), duplicatedIds: duplicatedTitles, prices, now}));
       pages++;
     }
   }

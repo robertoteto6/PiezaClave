@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- Fichas: enseñan hasta cuatro piezas parecidas con precio de hoy; si la pieza no tiene oferta, van antes de los datos. En procesadores y gráficas se añade, si hay una parecida, otra con FPS medidos o muy buscada. Las comparativas y las guías de calidad-precio enlazan más modelos con precio, y la portada, a cuatro fichas muy buscadas.
+- Buscadores: los enlaces que abren la portada con parámetros («Añadir a mi montaje», «Ver más juegos», «Usar este PC») piden a Google que no los siga. Cada ficha le daba una copia más de la portada que rastrear. Funcionan igual al pulsarlos.
 - Datos para Google: las fichas con oferta vigente declaran el precio más bajo y el más alto, cuántas tiendas la venden y cuáles, con los mismos importes de «Comparar precios» (producto con IVA, sin envío). Las fichas sin oferta dejan de declararse como producto, que Google daba por inválido, y pasan a página normal. Sin valoraciones, sin Amazon y sin PVP de lanzamiento.
 - Móvil más rápido: el buscador de la portada ya no congela la página la primera vez que se usa ni se atasca en cada letra, las fichas cargan la foto de 500 píxeles en lugar de la original, la portada usa versiones ligeras de sus dibujos y las listas largas de las categorías se colocan al llegar a ellas. No se quita nada y se ve igual.
 - Precios: cada pieza del montaje enseña su precio sin envío y el envío se suma una sola vez en el total, que indica cuánto es. Antes, la suma de las tarjetas no coincidía con el total.
