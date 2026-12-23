@@ -6514,7 +6514,7 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
     await openCatalogFromSlot(page,'gpu');
-    const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
+    const other=page.locator('#real-replace-switch-toggle');
     // Las dos medidas a la vez: la página se recoloca al abrir el catálogo.
     const [a,b]=await page.evaluate(()=>['#real-replace-switch-toggle','#real-advanced-toggle'].map(id=>document.querySelector(id).getBoundingClientRect().toJSON()));
     if(beside){
