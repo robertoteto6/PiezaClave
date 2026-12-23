@@ -2836,7 +2836,10 @@ test('elige y deshace desde la comparación sin perder el contexto',async ({page
   const alternative=table.getByRole('columnheader',{name:/Samsung 990 PRO 2 TB/});
   const choose=alternative.getByRole('button',{name:/Elegir esta pieza: Samsung 990 PRO 2 TB/});
   await expect(choose).toBeVisible();
-  if(isMobile)await panel.getByRole('button',{name:'Desplazar tabla a la derecha'}).click();
+  // Dos piezas caben juntas salvo en el móvil más estrecho, que conserva los botones.
+  const right=panel.getByRole('button',{name:'Desplazar tabla a la derecha'});
+  if(isMobile&&page.viewportSize().width<375)await right.click();
+  else await expect(right).toBeHidden();
   await choose.focus();
   const scroll=await viewport.evaluate(el=>el.scrollLeft);
   await choose.press('Enter');
