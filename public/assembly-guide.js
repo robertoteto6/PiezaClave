@@ -7,11 +7,11 @@ const buildKey = 'piezaclave-real-v1',
   stepsKey = 'piezaclave-pasos-montaje';
 const labels = {
   cpu: 'Procesador',
-  gpu: 'Gráfica',
+  gpu: 'Tarjeta gráfica',
   board: 'Placa base',
-  ram: 'Memoria',
-  ssd: 'Disco',
-  ssd2: '2.º disco',
+  ram: 'Memoria RAM',
+  ssd: 'Almacenamiento',
+  ssd2: '2.ª unidad',
   psu: 'Fuente',
   case: 'Caja',
   cooler: 'Refrigeración'

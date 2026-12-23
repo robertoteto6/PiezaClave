@@ -6,7 +6,7 @@ import {trackEvent} from './analytics.js?v=3.49';
 
 // Panel de precios: estados por pieza, diálogo de ofertas y refresco cuando
 // caduca una observación. El catálogo pesado queda fuera de este módulo.
-export function createPriceView({online, partName, eur, getChosen, getBuildSlots, onPricesRefreshed}) {
+export function createPriceView({online, partName, eur, getChosen, onPricesRefreshed}) {
   const checkedAt = new Intl.DateTimeFormat('es-ES', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid'});
   const priceHeading = $('#real-build-price strong'),
     priceDetail = $('#real-build-price span');
@@ -31,22 +31,23 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
   }
   function applyPriceAction(button, part, now) {
     const info = priceInfo(part, now);
-    setText(button, info.actionLabel);
+    setText(button, 'Comparar precios');
     const suffix = info.storeCount ? ' (' + info.storeCount + (info.storeCount === 1 ? ' tienda)' : ' tiendas)') : '';
-    button.setAttribute('aria-label', info.actionLabel + ' de ' + partName(part) + suffix);
+    button.setAttribute('aria-label', 'Comparar precios de ' + partName(part) + suffix);
   }
-  function applySlotPrice(element, part, now) {
-    const info = part ? priceInfo(part, now) : null;
-    const visible = Boolean(info && info.state !== 'empty');
-    element.hidden = !visible;
-    setText(element, visible ? info.slotLabel : '');
-    if (visible) {
-      element.dataset.priceSlot = part.id;
-      element.dataset.priceState = info.state;
-    } else {
-      delete element.dataset.priceSlot;
-      delete element.dataset.priceState;
-    }
+  // Sin envío y de la tienda que cuenta en el total, como la lista de compra.
+  function applySlotPrice(element, part, offer, now) {
+    const {state, active, storeCount} = part ? priceInfo(part, now) : {};
+    element.hidden = !storeCount;
+    element.dataset.priceState = state ?? '';
+    setText(
+      element,
+      offer
+        ? formatEur(offer.priceCents) + ' · ' + offer.merchant + (storeCount > 1 ? ' (+' + (storeCount - 1) + ')' : '')
+        : storeCount
+          ? formatEur(Math.min(...active.unranked.map(o => o.priceCents))) + ' + envío'
+          : ''
+    );
   }
   function priceStateNode(part) {
     const element = node('small', '', 'real-price-state');
@@ -56,12 +57,16 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
   }
   function showBuildPrices(now = Date.now()) {
     const chosen = getChosen();
-    const slots = realSlotsFor(chosen);
-    const {count, covered, shippingPending, missing, subtotal} = summarizeBuildPrices(
-      slots.map(type => realById.get(chosen[type])).filter(Boolean),
+    const slots = realSlotsFor(chosen).filter(type => realById.has(chosen[type]));
+    const {count, covered, shippingPending, missing, subtotal, picks, shippingCents} = summarizeBuildPrices(
+      slots.map(type => realById.get(chosen[type])),
       undefined,
       now
     );
+    for (const type of [...Object.keys(categories), secondaryStorageSlot]) {
+      const element = type === secondaryStorageSlot ? $('#real-ssd2-price') : $('#real-slot-' + type + ' .real-slot-price');
+      if (element) applySlotPrice(element, realById.get(chosen[type]), picks[slots.indexOf(type)], now);
+    }
     const empty = Object.keys(categories).filter(type => chosen[type] === emptySlot).length;
     const pending = missing + shippingPending + empty;
     const counts = [
@@ -82,18 +87,14 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
           ? 'Elige tu primera pieza para empezar.'
           : !covered
             ? 'No hay ofertas ahora para estas piezas.'
-            : !pending
-              ? 'Montaje completo'
-              : pending === 1
-                ? 'Falta 1 pieza'
-                : 'Faltan ' + pending + ' piezas'
+            : (!pending ? 'Montaje completo' : pending === 1 ? 'Falta 1 pieza' : 'Faltan ' + pending + ' piezas') +
+              (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
     );
     priceDetail.dataset.state = conflicts ? 'issue' : covered && pending ? 'pending' : '';
     $('#real-price-more').hidden = !covered;
     setText($('#real-price-detail'), counts.join(' ') + ' Con IVA y un envío por tienda. Cada carrito confirma el importe.');
   }
   function refreshPrices() {
-    const chosen = getChosen();
     const now = Date.now();
     showBuildPrices(now);
     for (const element of document.querySelectorAll('[data-price-part]')) {
@@ -102,14 +103,6 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
     for (const button of document.querySelectorAll('[data-price-action]')) {
       applyPriceAction(button, realById.get(button.dataset.priceAction), now);
     }
-    for (const change of getBuildSlots().querySelectorAll('.real-slot')) {
-      const type = change.dataset.type;
-      const part = chosen[type] === emptySlot ? null : realById.get(chosen[type]);
-      const slotPrice = change.querySelector('.real-slot-price');
-      if (slotPrice) applySlotPrice(slotPrice, part, now);
-    }
-    const ssd2Price = $('#real-ssd2-price');
-    if (ssd2Price) applySlotPrice(ssd2Price, realById.get(chosen[secondaryStorageSlot]) ?? null, now);
     if (priceDialog.open && dialogPart) {
       const focused = document.activeElement;
       const link = priceRows.contains(focused) ? focused.closest('a') : null;
@@ -255,5 +248,5 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
       }
     }
   }
-  return {offerLink, showBuildPrices, refreshPrices, schedulePriceRefresh, priceStateNode, priceAction, amazonAction, applySlotPrice};
+  return {offerLink, showBuildPrices, refreshPrices, schedulePriceRefresh, priceStateNode, priceAction, amazonAction};
 }

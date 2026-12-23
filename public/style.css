@@ -1414,7 +1414,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 
 /* Vista previa de una sustitución */
 .real-card .trial-note { color:var(--blue); font-weight:740; }
-.real-card-actions .trial-open { grid-column:1/-1; background:#141b2a; color:var(--blue); border-color:#303f53; }
+.real-card-more .trial-open { grid-column:1/-1; background:#141b2a; color:var(--blue); border-color:#303f53; }
 .real-card-actions .trial-open:hover { background:#202f43; border-color:var(--blue); }
 #change-trial {
   width:min(38rem,calc(100% - 20px)); max-height:calc(100dvh - 24px);
@@ -1494,16 +1494,12 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .part-media{padding:14px;border-radius:10px;background:#f4f7fb}
 .part-media:empty{display:none}
 .part-media .static-photo{width:100%;height:auto;margin:0;border-radius:6px;background:none}
-.part-head,.part-kpis div{min-width:0}
+.part-head{min-width:0}
 .part-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .part-tag{padding:2px 8px;border:1px solid #354759;border-radius:99px;background:#17222d;color:#d7e1e9;font-size:.74rem;font-weight:700}
 .part-tag-warn{border-color:#6b5839;background:#252018;color:var(--warn)}
-.part-kpis,.part-grid,.part-cards{display:grid;gap:8px}
-.part-kpis{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));margin:14px 0 0}
-.part-kpis div{padding:9px 11px;border:1px solid #263646;border-radius:9px;background:#0d151e}
-.part-kpis dt,.part-note{color:var(--sub)}
-.part-kpis dt{font-size:.72rem}
-.part-kpis dd{margin:3px 0 0;font-size:.92rem;font-weight:760;overflow-wrap:anywhere}
+.part-grid,.part-cards{display:grid;gap:8px}
+.part-note{color:var(--sub)}
 .part-cta{background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue));color:var(--ink);font-weight:800}
 .part-cta:hover{background:linear-gradient(90deg,#5ce4ff,var(--brand-cyan));color:var(--ink)}
 .part-amz,a.button.real-amazon-action{background:#241b16;border-color:#8a5b3e;color:#ffe1d4}
@@ -1561,7 +1557,8 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 #game-parts dd:has(.game-part-price){display:flex;justify-content:space-between;gap:12px}
 .game-part-price{flex:none;color:#ffb088;font-variant-numeric:tabular-nums}
 #gaming button{margin:4px 0;min-height:44px;max-width:100%}
-#game-comparison{border-top:1px solid #3b505c}
+#game-comparison,#game-ranking{border-top:1px solid #3b505c}
+#game-ranking>summary{font-size:.95rem;font-weight:650}
 #game-chart{padding-bottom:14px}
 .game-line{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr) 4rem;gap:8px;align-items:center;font-size:.88rem;padding:5px 0}
 .game-line span:nth-child(2){height:9px;background:#7599b3;border-radius:3px}
@@ -2747,7 +2744,7 @@ body:has(.home-masthead){
   .home-masthead+main #gaming>summary strong{font-size:.88rem}
   .home-masthead+main .real-build-slots{gap:8px;margin-bottom:12px}
   .home-masthead+main .real-slot{min-height:112px;padding:11px 11px 10px;gap:5px;border-radius:12px}
-  .home-masthead+main .real-slot-top{min-height:24px;padding-right:34px;gap:6px;font-size:.72rem}
+  .home-masthead+main .real-slot-top{min-height:24px;padding-right:34px;gap:5px;font-size:min(.7rem,3.15vw);letter-spacing:-.02em}
   .home-masthead+main .real-slot-icon{width:21px;height:21px;padding:3px;border-radius:6px}
   .home-masthead+main .real-slot::after{width:34px;right:8px;top:22px;opacity:.88}
   .home-masthead+main .real-slot-model{max-width:100%;font-size:.86rem}
@@ -2920,7 +2917,7 @@ body:has(.home-masthead){
 .compact>.start-ways-title,.compact :is(h3,.start-way p,.start-icon){display:none}
 .compact .start-ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .compact .start-way{display:block;padding:0;border:0;background:none;box-shadow:none}
-.compact .start-way:has(.start-budgets){display:none}
+.builder-cover.compact .start-way>:is(.start-budgets,.start-amount),.builder-cover:not(.compact) #start-budget{display:none}
 .compact .start-way .button{margin:0}
 /* El nombre del montaje acompaña al título de las piezas; baja de línea solo si no cabe. */
 .builder-parts-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:4px;padding-top:12px;border-block-start:1px solid #243240}
@@ -2936,9 +2933,9 @@ body:has(.home-masthead){
   .start-budgets a{font-size:.8rem}
   .builder-parts-row{column-gap:8px}
   .home-masthead+main .builder-parts-row .real-builder-current{gap:6px;padding:5px 9px 5px 8px;font-size:.76rem}
-  .cover-more{display:block;margin:8px 0 -6px}
-  .home-masthead+main .builder-cover .cover-more>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 4px}
-  .home-masthead+main .builder-cover .cover-more :is(.button,.cover-tool-pill){justify-content:flex-start;padding:8px 6px;font-size:.82rem;text-align:start}
+  .cover-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.2rem,100%),1fr));gap:0;margin:10px 0 -4px}
+  .home-masthead+main .builder-cover .cover-more>div{display:contents}
+  .home-masthead+main .builder-cover .cover-more :is(.button,.cover-tool-pill){flex-direction:column;justify-content:center;gap:4px;padding:6px 0;font-size:.78rem;text-align:center}
   .compact .start-way,.compact .start-way .button{flex:1 1 9rem;width:100%}
 }
 @container real-workspace (max-width:18rem){
@@ -3828,6 +3825,21 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .shopping-bought{color:#9de8c5;font-size:.88rem}
 .shopping-item[data-state="bought"] strong{color:var(--sub);text-decoration:line-through}
 .shopping-clash{color:#ffb59e;font-size:.8rem;font-weight:700}
+
+/* El total en su línea, para que el envío quepa debajo */
+.real-build-price strong{display:block}
+
+/* Ficha del catálogo: precio arriba y lo secundario, plegado */
+.real-card .real-price-state{margin:0;font-size:.92rem}
+.real-card-more summary{display:flex;align-items:center;justify-content:center;min-height:44px;color:#9fc6d8;font-size:.8rem;cursor:pointer}
+.real-card-more summary::after{content:"▾";margin-inline-start:6px}
+.real-card-more[open] summary::after{content:"▴"}
+.real-card-more summary:hover{color:#d7e1e9}
+.real-card-more summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Con arreglo a la vista, la revisión no repite el conflicto en su lista
+   (al llegar desde el aviso de una pieza, [data-exact], manda la lista) */
+.real-build:has(>[data-conflict-fix][data-state="issue"]:not([hidden])) #real-checks:not([data-exact])>:is(#real-review-conflicts,.real-check-head),
+.real-build:has([data-exact])>[data-conflict-fix][data-state="issue"]>div:first-child{display:none}
 
 /* iOS amplía la página al tocar un campo con letra menor de 16px */
 @media (pointer:coarse){

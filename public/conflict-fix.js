@@ -214,7 +214,8 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
     drawn = key;
     for (const host of hosts) {
       const inside = host.contains(document.activeElement);
-      // La revisión ya explica el conflicto y ofrece cada pieza: ahí solo va el arreglo.
+      // En la revisión, este recuadro sustituye a la lista de conflictos; sin
+      // arreglo con oferta se queda la lista, que ofrece cada pieza.
       const reviewing = Boolean(host.closest('.real-build'));
       host.hidden = issues.length ? reviewing && !fixes?.length : !undo;
       host.dataset.state = issues.length ? 'issue' : 'done';
@@ -228,7 +229,7 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
           node('strong', issues.length === 1 ? 'Hay una pieza que no encaja' : 'Hay piezas que no encajan'),
           ...issues.map(issue => node('p', issue))
         );
-        host.replaceChildren(...(reviewing ? [] : [text]));
+        host.replaceChildren(text);
         if (fixes?.length) host.append(...fixes.slice(0, 2).map((fix, i) => option(fix, !i)));
         else if (state === 'loading') host.append(node('p', 'Buscando cómo arreglarlo…', 'subtle'));
         else {

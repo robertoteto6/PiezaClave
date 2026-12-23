@@ -187,10 +187,10 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   const quickChipClear = q('#real-quick-filter-clear');
   assert.equal(quickChip.hidden, true, 'sin filtro de componente al inicio');
   q('#real-slot-gpu').click();
-  assert.equal(quickChip.hidden, false, 'muestra el chip de filtro al pulsar Gráfica');
-  assert.equal(quickChipLabel.textContent, 'Gráfica');
+  assert.equal(quickChip.hidden, false, 'muestra el chip de filtro al pulsar Tarjeta gráfica');
+  assert.equal(quickChipLabel.textContent, 'Tarjeta gráfica');
   assert.equal(document.activeElement, quickInput, 'enfoca el buscador de cabecera');
-  assert.equal(quickResults.hidden, false, 'abre resultados filtrados por Gráfica');
+  assert.equal(quickResults.hidden, false, 'abre resultados filtrados por Tarjeta gráfica');
   const rows = [...quickResults.querySelectorAll('[data-facts]')].map(el => byId.get(el.dataset.facts)?.type);
   assert.ok(rows.length > 0 && rows.every(type => type === 'gpu'), 'solo muestra tarjetas gráficas');
   assert.equal(quickResults.querySelector('.real-quick-cat'), null, 'no repite el tipo en cada fila');
@@ -246,7 +246,7 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   document.activeElement.click();
   assert.equal(quickChipLabel.textContent, 'Procesador');
   button(/^Elegir$/).click();
-  assert.ok(button(/^Siguiente: Gráfica$/));
+  assert.ok(button(/^Siguiente: Tarjeta gráfica$/));
   button(/^Ver mi montaje$/).click();
   assert.equal(quickResults.hidden, true);
   assert.equal(document.activeElement, q('#real-slot-cpu'), 'vuelve a la tarjeta de la pieza elegida');

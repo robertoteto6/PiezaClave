@@ -68,7 +68,8 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   assert.equal(q('.cart.real-build').classList.contains('dc-modal-open'),false);
   assert.equal(q('#dc-backdrop').hidden,true);
 
-  q('#cover-tool-export').click();
+  assert.equal(q('#cover-tool-export'),null,'compartir vive solo junto al montaje');
+  q('#real-output-jump').dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true,cancelable:true,button:0}));
   assert.equal(q('#real-output').open,true);
   assert.equal(q('.cart.real-build').dataset.dcTab,'output');
   q('#cover-tool-fps').click();
