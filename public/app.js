@@ -705,13 +705,16 @@ function setupRealCatalog(){
     refreshCandidateChecker();
     const focused=document.activeElement;
     budgetView.render(chosen);
+    // Conserva abierto «Más opciones».
+    const open=[...grid.querySelectorAll('.real-card-more[open]')].map(el=>el.closest('.real-card').dataset.partId);
     filters.show();
+    for(const id of open)grid.querySelector('[data-part-id="'+id+'"] .real-card-more')?.toggleAttribute('open',true);
     if(focused&&!focused.isConnected)cardFocus.restore();
     upgrade.refresh();
     savedBuilds.drawDifference();
     shopping?.render();
     if(comparisonView.isOpen())comparisonView.show();
-    // En otra tarea, para no congelar el móvil.
+    // Aparte: no congela el móvil.
     setTimeout(()=>{if(isActiveView())quickSearch.refreshIfOpen();});
     sharedView?.refresh();
   }
