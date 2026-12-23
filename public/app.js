@@ -138,7 +138,7 @@ function setupRealCatalog(){
   const startEmpty=$('#start-empty'), undoEmpty=$('#undo-empty'), confirmStart=$('#start-confirm');
   const summaryTools=$('#real-summary-tools'), summaryClear=$('#real-summary-clear'), summaryUndo=$('#real-summary-undo');
   const summaryUndoRemove=$('#real-summary-undo-remove');
-  let beforeEmpty=null, emptyTrigger=startEmpty, removedStack=[];
+  let beforeEmpty=null, emptyTrigger=startEmpty, startEvent=null, removedStack=[];
   function syncEmptyActions(filled=Object.values(chosen).filter(id=>id!==emptySlot).length){
     const hasParts=Boolean(filled||hasSecondaryStorage(chosen));
     startEmpty.hidden=!hasParts;
@@ -153,13 +153,23 @@ function setupRealCatalog(){
     confirmStart.returnValue='';
     confirmStart.showModal();
   }
-  startEmpty.addEventListener('click',()=>openEmptyConfirm(startEmpty));
+  startEmpty.addEventListener('click',event=>{
+    startEvent=event;
+    if(!exampleFor(chosen)||pendingStoredSelection)return openEmptyConfirm(startEmpty);
+    // Ejemplo sin tocar: sin preguntar. Al propagarse, el clic cerraría el buscador.
+    event.stopPropagation();
+    emptyTrigger=startEmpty;
+    emptyBuild();
+  });
   summaryClear.addEventListener('click',()=>openEmptyConfirm(summaryClear));
   confirmStart.addEventListener('close',()=>{
     if(confirmStart.returnValue!=='empty'){
       emptyTrigger.focus();
       return;
     }
+    emptyBuild();
+  });
+  function emptyBuild(){
     const previous=chosen;
     if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])))){
       // Con piezas bloqueadas («Conservar»), setSelection ya ha abierto el
@@ -171,7 +181,9 @@ function setupRealCatalog(){
     trackEvent('build_started_empty',{source:emptyTrigger===summaryClear?'summary':'start'});
     syncEmptyActions(0);
     $('#real-slot-cpu').focus();
-  });
+    // Desde la portada se pasa directamente a elegir la primera pieza.
+    if(emptyTrigger===startEmpty)quickSearch.openForSlot('cpu',startEvent);
+  }
   function restoreEmpty(trigger){
     if(!beforeEmpty)return;
     if(setSelection(beforeEmpty)){

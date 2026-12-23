@@ -183,6 +183,12 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .consent-option{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.85rem;line-height:1.45;cursor:pointer}
 .consent-option input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
 .consent-option span{color:#d7e1e9}
+@media (max-width:560px){
+  .consent-banner{gap:8px;padding:12px}
+  .consent-banner p{flex-basis:100%;font-size:.84rem;line-height:1.4}
+  .consent-banner>.consent-actions{flex:1 1 100%;gap:6px}
+  .consent-banner>.consent-actions .button{flex:1 1 auto;padding-inline:8px}
+}
 .static-page:has(.guide-build){max-width:1060px}
 .static-page:has(.guide-build) .static-editorial{max-width:820px}
 .guide-build,.fps-box{margin:16px 0;padding:clamp(12px,2vw,18px);border:1px solid var(--line);border-radius:12px;background:linear-gradient(160deg,#131b25,#0d131b 75%)}

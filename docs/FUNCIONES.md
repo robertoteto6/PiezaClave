@@ -6,6 +6,8 @@ Manual de uso de las herramientas de [PiezaClave](https://piezaclavepc.es/#real-
 
 Pulsa **Lista de compra** junto al total del montaje. Las piezas salen juntas por tienda, cada una con su precio y su botón, y en cada tienda se suma un solo envío: el mayor de sus piezas. El reparto es el más barato con esa regla. Si comprar en menos tiendas cuesta casi lo mismo (hasta 15 € o el 1,5 % más), aparece la opción **En menos tiendas**. **Comparar** se muestra si hay más de una oferta. El total suma solo las piezas con total conocido e indica cuántas quedan fuera; el carrito de cada tienda confirma el importe. La compra se hace en cada tienda.
 
+**Para usarlo también necesitas** recuerda lo que no va en la torre (Windows, pantalla, teclado y ratón) y deja marcar lo que ya tienes. Se guarda en el navegador y no suma nada al total.
+
 Si faltan ofertas, **Buscar alternativas con oferta** propone una pieza parecida para cada una. Mantiene lo esencial (zócalo, formato, capacidad, chip gráfico, potencia) y comprueba el conjunto. Tú marcas cuáles aplicar y **Deshacer** recupera las anteriores.
 
 ## Montar el PC paso a paso

@@ -264,7 +264,36 @@ export function createSavedBuilds({
     realSavedStatus.textContent = 'Montaje anterior recuperado.';
     (savedLoadRow(entry)?.querySelector('.real-saved-load') ?? realSavedName).focus();
   });
+  // Nombre propuesto y cambio de nombre: se cargan al abrir el panel.
+  let names = null,
+    namesLoad = null;
+  const loadNames = () =>
+    (namesLoad ??= import('./build-name.js?v=3.49')
+      .then(
+        m =>
+          (names = m.createBuildNames({
+            input: realSavedName,
+            status: realSavedStatus,
+            getChosen,
+            getSaved: () => realSaved,
+            persist: persistRealSaved,
+            redraw: drawRealSaved,
+            rowOf: savedLoadRow
+          }))
+      )
+      .catch(error => {
+        namesLoad = null;
+        throw error;
+      }));
+  realSavedPanel.addEventListener('toggle', () => {
+    if (realSavedPanel.open)
+      loadNames().then(
+        ({suggest}) => suggest(),
+        () => {}
+      );
+  });
   function markCurrentRealSaved() {
+    names?.suggest();
     if (!realSavedList.children.length) return;
     const currentCode = serializeRealBuildCode(getChosen());
     for (const row of realSavedList.children) {
@@ -277,60 +306,6 @@ export function createSavedBuilds({
       if (status.textContent !== label) status.textContent = label;
     }
   }
-  const renameDialog = $('#real-rename-dialog'),
-    renameName = $('#real-rename-name'),
-    renameError = $('#real-rename-error');
-  let renamingEntry = null;
-  function resetRenameError() {
-    renameName.removeAttribute('aria-invalid');
-    renameError.textContent = '';
-  }
-  function showRenameError(message) {
-    renameName.setAttribute('aria-invalid', 'true');
-    renameError.textContent = message;
-    renameName.focus();
-  }
-  function startRename(entry) {
-    renamingEntry = entry;
-    renameName.value = entry.name;
-    resetRenameError();
-    renameDialog.showModal();
-    renameName.select();
-  }
-  $('#real-rename-cancel').addEventListener('click', () => renameDialog.close());
-  renameDialog.addEventListener('close', () => {
-    if (!renameDialog.open) renamingEntry = null;
-  });
-  renameName.addEventListener('input', resetRenameError);
-  $('#real-rename-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const entry = renamingEntry,
-      name = normalizeBuildName(renameName.value),
-      key = buildNameKey(name);
-    if (!entry || !realSaved.includes(entry)) {
-      renameDialog.close();
-      return;
-    }
-    if (!name) {
-      showRenameError('Escribe un nombre de hasta 40 caracteres.');
-      return;
-    }
-    if (realSaved.some(item => item !== entry && buildNameKey(item.name) === key)) {
-      showRenameError('Ya existe un montaje con ese nombre. Elige otro.');
-      return;
-    }
-    const before = entry.name;
-    renameDialog.close();
-    if (before === name) return;
-    entry.name = name;
-    const saved = persistRealSaved();
-    drawRealSaved({before, after: name});
-    (savedLoadRow(entry)?.querySelector('.real-saved-rename') ?? realSavedName).focus();
-    realSavedStatus.textContent = saved
-      ? 'Montaje renombrado: ' + name + '.'
-      : 'Renombrado solo en esta sesión; no se pudo actualizar el guardado.';
-  });
-
   function drawRealSaved(rename = null) {
     if (diffReturnEntry && !realSaved.includes(diffReturnEntry)) setSavedComparisonReturn(null);
     realSavedCopyLink.hidden = true;
@@ -414,7 +389,12 @@ export function createSavedBuilds({
         );
         copy.hidden = !catalogBuildUrl(state, location.href);
         const renameButton = mkBtn('Renombrar', 'part-jump real-saved-rename', 'Renombrar montaje: ' + entry.name, () =>
-          startRename(entry)
+          loadNames().then(
+            ({rename}) => rename(entry),
+            () => {
+              realSavedStatus.textContent = 'No se pudo cargar. Comprueba tu conexión.';
+            }
+          )
         );
         renameButton.setAttribute('aria-haspopup', 'dialog');
         const remove = mkBtn('Eliminar', 'part-jump', 'Eliminar montaje real: ' + entry.name, () => {
@@ -477,9 +457,8 @@ export function createSavedBuilds({
     }
     realSaved = [{name, code}, ...realSaved];
     const saved = persistRealSaved();
-    drawRealSaved();
     realSavedName.value = '';
-    realSavedName.focus();
+    drawRealSaved();
     trackEvent('build_saved', {pieces_count: Object.values(getChosen()).filter(id => id !== emptySlot).length});
     realSavedStatus.textContent = saved
       ? 'Montaje real guardado: ' + name + '.'

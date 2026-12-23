@@ -138,7 +138,7 @@ test('EEE sin UI de CMP de Google: desbloquea el aviso propio solo para medició
   assert.equal(banner.hidden, false, 'sin UI ni tcString el aviso propio se muestra para no bloquear');
   assert.equal(acceptBtn.textContent, 'Aceptar medición', 'no promete aceptar todo en EEE sin CMP');
   assert.equal(adsBox.disabled, true, 'casilla de publicidad deshabilitada sin CMP');
-  assert.match(banner.querySelector('p').textContent, /CMP certificada de Google/);
+  assert.match(banner.querySelector('p').textContent, /cookies para medir cómo se usa la web\?/);
   // Primera visita: tab_session_start y consent_banner_shown están
   // encolados, no emitidos con analytics_storage denegado (GTM los
   // descartaría y no llegarían a GA4).

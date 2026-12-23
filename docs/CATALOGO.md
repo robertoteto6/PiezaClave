@@ -26,7 +26,7 @@ Abre «Tus piezas» para consultar los modelos y referencias de tu montaje. Pued
 
 ## Guardar varios montajes reales
 
-En «Mis montajes» puedes guardar hasta seis configuraciones por nombre en el navegador. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido. «Comparar montajes reales» permite enfrentar dos guardados, o uno guardado y el actual, sin cargar ninguno. Muestra únicamente variantes de pieza que cambian y los avisos de cada configuración.
+En «Mis montajes» puedes guardar hasta seis configuraciones por nombre en el navegador. El nombre se propone solo (`public/build-name.js`) y se puede cambiar. El botón «Cargar» aplica una de ellas a tu montaje actual; «Enlace» copia esa configuración sin cargarla. No se sincronizan entre dispositivos. Los nombres no se incluyen en el enlace compartido. «Comparar montajes reales» permite enfrentar dos guardados, o uno guardado y el actual, sin cargar ninguno. Muestra únicamente variantes de pieza que cambian y los avisos de cada configuración.
 
 ## Qué se comprueba
 
