@@ -56,7 +56,9 @@ día para MediaMarkt, Beep y PCBox.
   nunca en el sitemap de imágenes.
 - Precios: refresco automático cada 12 h en Cloudflare; validez 36 h;
   comparador con envío, total, fecha de consulta y aviso de afiliación;
-  JSON-LD sin `offers` (no inventamos disponibilidad).
+  JSON-LD con `offers` solo mientras la oferta está vigente y en stock según
+  el feed: mismo precio de producto que la ficha, sin envío, con la URL de
+  la ficha y sin enlace de afiliado. Sin oferta vigente no hay `Product`.
 
 ### MediaMarkt España (programa 270504, feed 24915)
 
