@@ -1,0 +1,46 @@
+import {filterRealParts, realById} from './real-catalog-core.js?v=3.49';
+import {priceOrderKeys} from './price-view.js?v=3.49';
+import {mkBtn, node} from './dom-utils.js?v=3.49';
+import {partFacts} from './part-facts.js?v=3.49';
+import {answer} from './search-intent.js?v=3.49';
+
+export {partFacts};
+
+// Une el catálogo de la portada con la lectura de frases del buscador.
+export function createSearchHelp({partName, onShortcut, close}) {
+  const items = new Map();
+  return {
+    understood(query, type, checker) {
+      const parts = [...realById.values()].filter(part => !type || part.type === type),
+        prices = priceOrderKeys(parts);
+      const list = parts.map(part => {
+        if (!items.has(part.id))
+          items.set(part.id, {part, type: part.type, name: partName(part), reference: part.reference, facts: partFacts(part)});
+        const item = items.get(part.id);
+        item.offer = prices.has(part.id) ? {cents: prices.get(part.id)[1]} : null;
+        return item;
+      });
+      const result = answer(list, query, {
+        type,
+        // Lo que choca con el montaje, al final.
+        rank: ({part}) => (part.browseOnly ? 2 : checker(part.id)?.issues.length ? 1 : 0),
+        plain: text => filterRealParts(text, type, {pricesOf: priceOrderKeys}).map(part => items.get(part.id))
+      });
+      return {...result, parts: result.items.map(({part}) => part)};
+    },
+    shortcutList(hints) {
+      const group = node('div', '', 'search-shortcuts');
+      group.append(
+        ...hints.map(hint => {
+          const button = mkBtn(hint.title, 'search-shortcut', '', () => {
+            close();
+            onShortcut(hint);
+          });
+          button.append(node('small', hint.note));
+          return button;
+        })
+      );
+      return group;
+    }
+  };
+}

@@ -172,7 +172,7 @@ export function createSavedBuilds({
           result.append(group);
         }
         if (!checks.issues.length && !checks.warnings.length)
-          result.append(node('p', 'Sin conflictos en las comprobaciones básicas.', 'subtle compact'));
+          result.append(node('p', 'Todo encaja en lo que comprobamos.', 'subtle compact'));
         return result;
       })
     );
@@ -465,7 +465,24 @@ export function createSavedBuilds({
       : 'Guardado solo para esta sesión: el navegador no permite guardarlo en el dispositivo.';
   });
   drawRealSaved();
+  const isKept = code => realSaved.some(entry => entry.code === code);
   return {
+    // Guarda sin preguntar el montaje que va a sustituirse. False si no hay sitio.
+    canKeep: build => isKept(serializeRealBuildCode(build)) || (!pendingStoredSaved && realSaved.length < savedBuildLimit),
+    async keep(build) {
+      const code = serializeRealBuildCode(build);
+      if (isKept(code)) return true;
+      const {suggestedName} = await import('./build-name.js?v=3.49').catch(() => ({}));
+      if (!code || !suggestedName || pendingStoredSaved || realSaved.length >= savedBuildLimit) return false;
+      const name = suggestedName(
+        build,
+        realSaved.map(entry => entry.name)
+      );
+      realSaved = [{name, code}, ...realSaved];
+      const saved = persistRealSaved();
+      drawRealSaved();
+      return saved;
+    },
     drawDifference: drawRealBuildDifference,
     markCurrent: markCurrentRealSaved,
     hasPending: () => Boolean(pendingStoredSaved),

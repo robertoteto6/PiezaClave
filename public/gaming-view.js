@@ -1951,12 +1951,12 @@ export function createGamingView({
       const [ready,init,repaint]=views[mode];
       if(ready())repaint();else init();
     },
-    // Desde «Qué puedes jugar»: misma resolución y 60 FPS como referencia.
-    openCard(model,resolution){
-      openCardOverviewFor(model);
-      cardTarget.value='60';
-      cardFilters.resolution=resolution;
-      showCard();
+    // Desde el buscador: el juego, con la resolución que ya hubiera.
+    openTitle(title){
+      if(!gpuInit)initGpu();
+      if(![...quickTitle.options].some(option=>option.value===title))return;
+      quickTitle.value=title;
+      applyQuick();
     },
     syncGameButton,
     clearUndo(){

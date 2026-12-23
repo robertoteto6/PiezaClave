@@ -11,16 +11,19 @@ const normalize = value =>
 const compact = value => normalize(value).replace(/[^\p{L}\p{N}]+/gu, '');
 const eur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
 
-let loading = null;
+let loading = null,
+  intents = null;
 // Una fila del índice (scripts/search-index.mjs) como pieza. La oferta caducada no
 // se enseña, ni su foto.
 export function loadParts(now = Date.now()) {
-  loading ??= fetch('/buscador.json')
-    .then(response => {
+  loading ??= Promise.all([
+    fetch('/buscador.json').then(response => {
       if (!response.ok) throw Error('Índice no disponible');
       return response.json();
-    })
-    .then(({types, slugs, thumbs, parts}) =>
+    }),
+    import('./search-intent.js?v=3.49').then(m => (intents = m))
+  ])
+    .then(([{types, slugs, thumbs, parts}]) =>
       parts.map(([id, type, name, reference, facts, thumb, cents, shipped, merchant, expires, storePhoto]) => {
         const offer = cents && expires * 60000 > now ? {cents, shipped: Boolean(shipped), merchant} : null;
         const photo = !thumb || (storePhoto && !offer) ? '' : /^https:/.test(thumb) ? thumb : thumbs + thumb;
@@ -114,6 +117,19 @@ function setUpSearch() {
     item.append(link);
     return item;
   }
+  // PC completo: la portada abre la ventana con el dato puesto.
+  function shortcuts(hints) {
+    const group = node('div', '', 'search-shortcuts');
+    group.append(
+      ...hints.map(hint => {
+        const link = node('a', hint.title, 'search-shortcut');
+        link.href = intents.shortcutHref(hint);
+        link.append(node('small', hint.note));
+        return link;
+      })
+    );
+    return group;
+  }
   async function render() {
     const query = input.value,
       own = ++turn;
@@ -131,14 +147,10 @@ function setUpSearch() {
       return;
     }
     if (own !== turn) return;
-    const found = searchParts(parts, query);
-    if (!found.length) {
-      message('Sin coincidencias para «' + query.trim() + '».');
-      return;
-    }
+    const {items: found, label, hints} = intents.answer(parts, query, {plain: text => searchParts(parts, text)});
     const list = node('ul', '', 'real-quick-list');
     list.append(...found.slice(0, shown).map(row));
-    results.replaceChildren(list);
+    results.replaceChildren(...(label ? [node('p', label, 'subtle search-label')] : []), ...(hints.length ? [shortcuts(hints)] : []), list);
     if (found.length > shown) {
       const more = node('button', 'Ver más (' + (found.length - shown) + ')', 'button muted real-quick-all');
       more.type = 'button';
@@ -150,7 +162,11 @@ function setUpSearch() {
       });
       results.append(more);
     }
-    status.textContent = found.length === 1 ? '1 coincidencia.' : found.length + ' coincidencias.';
+    status.textContent = !found.length
+      ? label || hints.map(({title}) => title).join('. ')
+      : found.length === 1
+        ? '1 coincidencia.'
+        : found.length + ' coincidencias.';
     setOpen(true);
   }
   input.addEventListener('focus', () => {

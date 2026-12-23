@@ -244,7 +244,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <label for="site-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
         <div class="real-quick-search-field">
           <svg class="real-quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="site-search-input" type="search" autocomplete="off" placeholder="Buscar componente (ej. 9800X3D, B650, RM850e)" aria-controls="site-search-results" aria-expanded="false">
+          <input id="site-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results" aria-expanded="false">
         </div>
         <p class="visually-hidden" id="site-search-status" role="status"></p>
         <div class="real-quick-results" id="site-search-results" hidden></div>
@@ -333,7 +333,7 @@ function partFpsHtml(part) {
     note: 'FPS medios medidos con un procesador potente.',
     games: summary.games,
     more: `
-        <a class="button muted" href="/#gaming">Ver más juegos</a>`,
+        <a class="button muted" href="/?juegos=${encodeURIComponent(summary.model)}">Ver más juegos</a>`,
   });
 }
 

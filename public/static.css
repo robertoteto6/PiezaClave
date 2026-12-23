@@ -236,6 +236,11 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .real-quick-name{font-size:.95rem;color:#f4f7fb;overflow-wrap:anywhere}
 .real-quick-all{width:100%;margin-top:10px;min-height:42px;text-align:center}
 .real-quick-empty{margin:4px 2px}
+.search-label{margin:0 2px 8px;color:#b9cddc;font-size:.84rem}
+.search-shortcuts{display:grid;gap:6px;margin-bottom:8px}
+.search-shortcut{display:grid;gap:1px;padding:10px 14px;border:1px solid #35618a;border-radius:11px;background:#10263a;color:#fff;font:inherit;font-weight:750;text-align:start;text-decoration:none;cursor:pointer}
+.search-shortcut small{color:#b9cddc;font-size:.8rem;font-weight:500}
+.search-shortcut:hover{border-color:#4ce2ff}
 .real-quick-sort{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .real-quick-sort-option{min-height:44px;padding:7px 13px;border:1px solid #293e52;border-radius:999px;background:#131e2b;color:#c2def2;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
 .real-quick-sort-option[aria-pressed="true"]{border-color:#4ce2ff;background:#12324a;color:#fff}
