@@ -47,3 +47,11 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Compartir 
 ## Páginas de fichas y categorías
 
 `scripts/generate-static.mjs` genera en el build las páginas de categoría (`/procesadores/`, `/tarjetas-graficas/`, etc.), una ficha por modelo del catálogo (`/<categoría>/<id>/`) y el sitemap. Esas carpetas están en `.gitignore`: para generarlas en local ejecuta `node scripts/generate-static.mjs`. Las rutas heredadas `/componentes/<id>` y `/componentes/<id>/` de las fichas destacadas antiguas se redirigen con un 301 desde `legacyFeaturedIds` en `scripts/generate-static.mjs`; conserva esos ID para no romper enlaces. `npm run check` valida el contenido generado y las redirecciones. El servidor local sirve esas URL sin extensión cuando las páginas están generadas.
+
+### Enlaces internos
+
+`scripts/internal-links.mjs` reparte los enlaces hacia las fichas prioritarias: las que tienen oferta vigente y foto, las que tienen FPS medidos y las de `searchDemand`, la lista de búsquedas con impresiones en Search Console. Cada ficha enlaza a cuatro piezas parecidas con precio y, en procesadores y gráficas, a una con FPS medidos o muy buscada. Al revisar Search Console, actualiza solo `searchDemand`.
+
+Los enlaces que abren la portada con parámetros (`/?pieza=…`, `/?juegos=…`, «Usar este PC») llevan `rel="nofollow"`: sin él, cada ficha daba a Google una copia más de la portada que rastrear.
+
+Para medir los enlaces que recibe cada ficha, genera las páginas y ejecuta `node scripts/link-report.mjs`. Con `--compare <carpeta>` compara con otra versión ya generada.
