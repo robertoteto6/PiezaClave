@@ -76,7 +76,9 @@
 }
   </script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">
+  <!-- En el móvil la torre y los dibujos de las piezas se ven pequeños: versiones ligeras. -->
+  <link rel="preload" href="/torre-movil.webp" as="image" type="image/webp" media="(max-width:700px)">
+  <link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high" media="(min-width:700.1px)">
   <link rel="stylesheet" href="/style.css?v=3.49">
   <!-- Precarga del grafo estático inicial de app.js: sus imports directos y el
        módulo de datos de segundo nivel. El catálogo pesado y los benchmarks

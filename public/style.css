@@ -1473,6 +1473,7 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-actions .button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none}
 .static-photo{display:block;max-inline-size:min(100%,520px);aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#f4f7fb;margin-block:14px}
 .static-evidence{color:var(--sub);font-size:.8rem}
+.static-brand{content-visibility:auto;contain-intrinsic-size:auto 500px}
 .static-brand h3{margin:22px 0 8px;font-size:1.05rem}
 .static-list{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
 .static-list li{break-inside:avoid;padding-block:3px;font-size:.88rem}
@@ -2720,7 +2721,7 @@ body:has(.home-masthead){
   }
   .home-masthead+main .builder-cover::after{
     inset:0 0 auto auto; width:62%; height:72%;
-    background:url("/torre-tematica.svg") 100% 0% / contain no-repeat;
+    background:url("/torre-movil.webp") 100% 0% / contain no-repeat;
     mix-blend-mode:screen; opacity:.5;
     mask-image:radial-gradient(ellipse 80% 62% at 94% 6%,black 0%,transparent 72%);
   }
@@ -2749,7 +2750,7 @@ body:has(.home-masthead){
   .home-masthead+main .real-slot{min-height:112px;padding:11px 11px 10px;gap:5px;border-radius:12px}
   .home-masthead+main .real-slot-top{min-height:24px;padding-right:34px;gap:6px;font-size:.72rem}
   .home-masthead+main .real-slot-icon{width:21px;height:21px;padding:3px;border-radius:6px}
-  .home-masthead+main .real-slot::after{width:34px;right:8px;top:22px;opacity:.88}
+  .home-masthead+main .real-slot::after{width:34px;right:8px;top:22px;opacity:.88;background-image:url("/piezas-movil.webp")}
   .home-masthead+main .real-slot-model{max-width:100%;font-size:.86rem}
   .home-masthead+main .real-slot-price{max-width:100%;font-size:.74rem}
   .home-masthead+main .real-slot-footer{padding-top:4px;font-size:.74rem}

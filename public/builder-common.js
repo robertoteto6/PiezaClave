@@ -12,7 +12,6 @@ export function normalizeBuildName(value){
   return name.length<=40?name:'';
 }
 export const buildNameKey=name=>normalizeBuildName(name).toLocaleLowerCase('es');
-export const noVerifiedPrice='Sin precio verificado';
 
 // Enlaces de afiliado de Amazon (Programa de Afiliados de Amazon EU).
 // Fichas de Amazon.es revisadas por modelo y variante. Si cambia la identidad

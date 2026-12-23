@@ -6,12 +6,10 @@ import {node} from './dom-utils.js?v=3.49';
 // con un envío por tienda. Null si falta la oferta de alguna de las dos.
 export function totalChange(chosen, slot, ids, rows = publishedPrices, now = Date.now()) {
   const slots = realSlotsFor(chosen).filter(type => realById.has(chosen[type])),
-    wanted = new Set([...slots.map(type => chosen[type]), ...ids]),
-    nearby = rows.filter(row => wanted.has(row?.productId)),
     buy = id =>
       cheapestBasket(
         slots.map(type => realById.get(type === slot ? id : chosen[type])),
-        nearby,
+        rows,
         now
       ),
     index = slots.indexOf(slot),

@@ -86,7 +86,12 @@ const indexEntry=p=>({
   ref:compact(p.reference),model:compact(p.model),label:compact(p.brand+' '+p.model),
   text:normalize([p.brand,p.model,p.reference,p.summary,p.year].join(' '))
 });
-const searchIndex=new Map(realProducts.map(p=>[p.id,indexEntry(p)]));
+// Se calcula al buscar: hacerlo al cargar miles de fichas bloqueaba el móvil.
+const searchIndex=new WeakMap();
+function searchEntry(part){
+  if(!searchIndex.has(part))searchIndex.set(part,indexEntry(part));
+  return searchIndex.get(part);
+}
 
 export const typeToCatalogChunk=Object.freeze({
   cpu:'cpu',gpu:'gpu',board:'board',ram:'ram',ssd:'ssd',psu:'psu',case:'case',cooler:'cooler'
@@ -97,7 +102,7 @@ const pendingChunks=new Map();
 let loadedImages=null;
 
 export function registerCatalogParts(items){
-  if(!Array.isArray(items)||!items.length)return;
+  if(!Array.isArray(items)||!items.length)return false;
   chunkGroups.set('extra',[...(chunkGroups.get('extra')??[]),...items]);
   let added=false;
   for(const item of items){
@@ -106,10 +111,10 @@ export function registerCatalogParts(items){
     if(loadedImages?.[item.id])item.image=loadedImages[item.id];
     realProducts.push(item);
     byId.set(item.id,item);
-    searchIndex.set(item.id,indexEntry(item));
     added=true;
   }
   if(added){syncBrands();rebuildCatalogOrder();}
+  return added;
 }
 // Orden canónico estable: base, cpu, gpu, placa, RAM, SSD, fuente, caja, refrigeración y HDD al final,
 // sin depender del orden en que lleguen los bloques diferidos.
@@ -127,8 +132,7 @@ function rebuildCatalogOrder(){
 export function registerCatalogChunk(key,items,evidence,specs={}){
   if(specs.connectionSpecs||specs.sharedSlots)registerConnectionSpecs(specs.connectionSpecs,specs.sharedSlots);
   if(Array.isArray(items))chunkGroups.set(key,items);
-  registerCatalogParts(items);
-  rebuildCatalogOrder();
+  if(!registerCatalogParts(items))rebuildCatalogOrder();
   if(evidence&&typeof evidence==='object')Object.assign(biosEvidence,evidence);
   loadedChunks.add(key);
 }
@@ -701,27 +705,6 @@ export function formatLaunchPrice(launchPrice){
   const amount=new Intl.NumberFormat('es-ES',{style:'currency',currency:launchPrice.currency}).format(launchPrice.amountCents/100);
   return amount+(launchPrice.year?' ('+launchPrice.year+')':'');
 }
-export function powerLineForPart(part){
-  const spec=part.spec??{};
-  if(part.type==='cpu'){
-    const bits=[];
-    if(spec.tdpW)bits.push('TDP '+spec.tdpW+' W');
-    if(spec.cores)bits.push(spec.cores+' núcleos'+(spec.threads?' / '+spec.threads+' hilos':''));
-    if(spec.boostGhz)bits.push('Boost hasta '+String(spec.boostGhz).replace('.',',')+' GHz');
-    return bits.join(' · ')||null;
-  }
-  if(part.type==='gpu'){
-    const bits=[];
-    if(spec.tdpW)bits.push('TDP '+spec.tdpW+' W');
-    if(spec.boostMhz)bits.push('Boost hasta '+spec.boostMhz+' MHz');
-    return bits.join(' · ')||null;
-  }
-  if(part.type==='psu'){
-    const bits=[spec.efficiency,spec.atxVersion?'ATX '+spec.atxVersion:null,spec.modular?({modular:'Modular','semi-modular':'Semi-modular','no modular':'No modular'})[spec.modular]??spec.modular:null].filter(Boolean);
-    return bits.join(' · ')||null;
-  }
-  return null;
-}
 function radiatorConditionText(spec,position){
   const limitText=limit=>{
     if(!limit)return [];
@@ -917,7 +900,6 @@ export const realEras=Object.freeze({
   '2016-2019':[2016,2019],'2020-2022':[2020,2022],'2023-2026':[2023,2026]
 });
 function catalogScore(index,needle,phrase,terms){
-  if(!terms.length)return 0;
   if(needle===index.ref)return 100;
   if(needle===index.model||needle===index.label)return 90;
   if(needle.length>=5&&(index.ref.startsWith(needle)||index.model.startsWith(needle)))return 70;
@@ -974,7 +956,7 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   // Una secuencia numérica del SKU puede coincidir con otra GPU.
   const gpuQuery=/^(?:rtx|gtx|rx)\s*\d{3,4}$/.test(phrase);
   const candidates=realProducts.filter(p=>
-    (!gpuQuery||p.type!=='gpu'||searchIndex.get(p.id).model.includes(needle))&&
+    (!gpuQuery||p.type!=='gpu'||searchEntry(p).model.includes(needle))&&
     (!type||p.type===type)&&(!brand||p.brand===brand)&&(!selectableOnly||!p.browseOnly)&&(!storageMatch||storageMatch(p.spec?.storage))&&
     (minCapacity===null||(nominalStorageGb(p)??0)>=minCapacity)&&
     (minWatts===null||(Number.isFinite(p.spec?.watts)&&p.spec.watts>=minWatts))&&
@@ -997,7 +979,7 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
     (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1]))&&
     (maxLength===null||(Number.isFinite(p.spec?.length)&&p.spec.length<=maxLength))&&
     (connector===null||p.spec?.connector===(connector==='unknown'?undefined:connector)));
-  const matches=candidates.map(part=>({part,score:catalogScore(searchIndex.get(part.id),needle,phrase,terms)})).filter(x=>x.score>=0);
+  const matches=candidates.map(part=>({part,score:terms.length?catalogScore(searchEntry(part),needle,phrase,terms):0})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));
   else if(terms.length){
