@@ -48,7 +48,7 @@ Para cada gráfica probada en todos los perfiles elegidos, el generador toma el 
 
 En **Filtrar por presupuesto** introduce un límite y los importes totales de los PC que quieras comparar, con envío. Solo participan los montajes con un total válido dentro del límite. Se recomienda el más barato que cumple el objetivo. Si ninguno llega o eliges «Máximo», gana el mejor rendimiento y se desempata por menor coste. Los totales personales se vinculan a las ocho piezas exactas, se borran al recargar y quedan separados de las ofertas verificadas. Deja vacío el límite para volver a comparar todas las gráficas.
 
-La propuesta usa el procesador de la prueba, una variante comercial de la GPU, una base AM5 con 32 GB, un disipador NH-D15S y una fuente que cubra los requisitos documentados. Se descartan montajes con conflictos o avisos del motor. El botón de aplicación sustituye las ocho piezas y permite deshacer el cambio.
+La propuesta usa las ofertas del día (`public/gaming-proposal.js`): la gráfica más barata que llega al objetivo y, a su alrededor, un procesador, una RAM y un disco acordes con ella, todo con precio. Si la gráfica de la prueba no está a la venta, busca la más barata que rinde al menos un 5 % más en diez o más pruebas comunes y lo avisa. Sin ofertas cargadas, usa la base AM5 de siempre. Los FPS son los medidos con el procesador de la prueba, que suele ser más potente: con otro pueden bajar, sobre todo con objetivos altos. **Comparar procesadores** conserva su propuesta anterior. Se descartan montajes con conflictos o avisos del motor. El botón de aplicación sustituye las ocho piezas y permite deshacer el cambio.
 
 Al actualizar la tabla conserva fuente, campaña, CPU, fecha y ajustes. Contrasta las variantes de memoria y ambas métricas con el mismo gráfico. Las referencias enlazadas identifican la procedencia. Queda pendiente comprobar los derechos de reutilización comercial de las mediciones antes de publicar. Ejecuta `node --test test/gaming.test.js` y comprueba el recorrido del generador en Chromium.
 
@@ -69,9 +69,19 @@ El catálogo de `public/cpu-gaming.js` reúne 1.340 resultados de 45 modelos de 
 
 Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferencia de FPS con una gráfica concreta no demuestra por sí sola un cuello de botella. El montaje propuesto utiliza variantes del catálogo y sus FPS reales pueden variar. La revisión de los derechos de reutilización comercial sigue pendiente.
 
+## Cuánto cambia el precio y compartir
+
+En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría o bajaría el total de tu PC al ponerla (`public/price-delta.js`), con un envío por tienda. No aparece si falta la oferta de la pieza actual o de la nueva.
+
+**Compartir mi PC** abre en el móvil el menú del sistema para enviar el enlace. En el ordenador, o si el navegador no lo permite, abre una ventana con **WhatsApp** y **Copiar enlace**. La lista de piezas y el archivo están en **Más opciones** (`public/share-view.js`).
+
 ## Mejorar mi PC
 
-Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Usar mi montaje actual**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
+La ventana hace dos preguntas: qué quieres mejorar (lo que más se note, FPS, memoria o espacio) y cuánto quieres gastar. Propone cambios con oferta vigente que caben en ese importe y no añaden conflictos ni avisos (`public/upgrade-easy.js`). El precio incluye el envío y lo que haga falta cambiar a la vez, como una fuente mayor. La mejora de FPS es la media de las pruebas que comparten las dos gráficas. Todavía no propone cambiar de procesador. **Ponerla en mi PC** aplica el cambio y **Deshacer el cambio** lo revierte.
+
+Para decidir pieza a pieza:
+
+Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Más opciones: elegir pieza a pieza → Usar mi montaje actual**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
 
 La propuesta muestra los cambios, conflictos, avisos y consumo estimado. El coste solo suma las piezas nuevas con todos sus importes personales disponibles. **Aplicar mejoras** actualiza la última selección. Puedes recuperar el original hasta cerrar el panel o recargar. Recargar antes de aplicar descarta la propuesta. Los importes personales y las copias guardadas expresamente se conservan por separado.
 

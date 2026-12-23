@@ -24,7 +24,8 @@ export function createQuickSearch({
   search,
   category,
   markFilterTouched,
-  openShopping
+  openShopping,
+  showDeltas
 }) {
   let slotFilter = null;
   let cheapest = false;
@@ -294,6 +295,7 @@ export function createQuickSearch({
       }
       quickResults.append(list);
       fillFacts();
+      showDeltas(quickResults, quickTarget);
       if (matches.length > 8 || (filterType && loaded && matches.length)) {
         quickResults.append(
           mkBtn(

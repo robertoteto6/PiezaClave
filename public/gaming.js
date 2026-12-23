@@ -513,8 +513,11 @@ const isCoolerIssue=issue=>/disipador|refrigeraci[oó]n|socket|altura m[aá]xima
 // Adapta el montaje actual del usuario para la GPU del benchmark conservando el
 // máximo de piezas compatibles y ajustando la fuente solo si la actual no cubre
 // la potencia o conectores necesarios.
-export function adaptGpuBuild(currentBuild,model,{testCpu}={}){
-  const gpu=cards[model], spec=parts.get(gpu)?.spec;
+// `gpu` y `psus` permiten proponer piezas con oferta en lugar de las de referencia.
+export function adaptGpuBuild(currentBuild, model, {testCpu, gpu: offered, psus = []} = {}) {
+  const keeps = currentBuild && gpuModelForPart(currentBuild.gpu) === model;
+  const gpu = keeps ? currentBuild.gpu : (offered ?? cards[model]),
+    spec=parts.get(gpu)?.spec;
   if(!spec||!currentBuild||typeof currentBuild!=='object')return null;
   const next={...currentBuild,gpu};
   const reqWatts=spec.psuRecommended??spec.psuMin??0;
@@ -522,8 +525,8 @@ export function adaptGpuBuild(currentBuild,model,{testCpu}={}){
   const curPsu=parts.get(next.psu)?.spec;
   const needsPsu=!curPsu||curPsu.watts<reqWatts||check.issues.some(isPsuIssue);
   if(needsPsu){
-    const preferred=sources.map(id=>parts.get(id)).filter(Boolean);
-    const preferredIds=new Set(sources);
+    const preferred = [...psus, ...sources.map(id => parts.get(id)).filter(Boolean)];
+    const preferredIds = new Set(preferred.map(part => part.id));
     const others=realProducts
       .filter(p=>p.type==='psu'&&!p.browseOnly&&!preferredIds.has(p.id)&&(p.spec.watts??0)>=reqWatts)
       .sort((a,b)=>(a.spec.watts??0)-(b.spec.watts??0));

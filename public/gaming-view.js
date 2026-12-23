@@ -1,10 +1,12 @@
 // Vista interactiva diferida para «Generar PC por juego y FPS» (GPU, resumen por GPU y CPU).
 // Se importa bajo demanda al abrir el panel para no engordar el grafo inicial.
+import {createGamingProposal} from './gaming-proposal.js?v=3.49';
+import {cheapestBasket} from './price-view.js?v=3.49';
 const slotShort={cpu:'CPU',gpu:'GPU',ssd:'Disco',board:'Placa',ram:'RAM',psu:'Fuente',case:'Caja',cooler:'Refrigeración'};
 
 export function createGamingView({
   realById,categories,getChosen,setSelection,partName,node,extLink,eur,
-  downloadLocalFile,onGamingApplied,onBenchmarkCsvExported,summarizeBuildPrices,setMode,
+  downloadLocalFile,onGamingApplied,onBenchmarkCsvExported,setMode,
   initialParams,$,$$,getGamingMod,getCpuGamingMod
 }){
   const gameTitle=$('#game-title'), gameProfile=$('#game-profile'), gameTarget=$('#game-target');
@@ -43,6 +45,8 @@ export function createGamingView({
   let gpuInit=false, cardInit=false, cpuInit=false, previousBase=0, previousSelection=0;
   let lastViewMode='gpu', urlStateConsumed=false;
 
+  let proposals = null;
+  const proposal = () => (proposals ??= createGamingProposal(getGamingMod()));
   const cpuName=id=>realById.get(id)?.model??id;
   const activeFilterCount=()=>Number(Boolean(filters.query.trim()))+Number(Boolean(filters.resolution))+
     Number(filters.rayTracing!=='all')+Number(filters.recentOnly)+Number(filters.onlyMyGpu);
@@ -92,22 +96,33 @@ export function createGamingView({
     }
   }
 
-  function renderVerifiedPrice(build){
-    verifiedPriceEl.textContent='';
-    if(!build||!summarizeBuildPrices)return;
-    const summary=summarizeBuildPrices(build);
-    if(!summary||(!summary.covered&&!summary.shippingPending))return;
-    if(summary.covered===summary.count){
-      verifiedPriceEl.textContent='Estimación verificada en tienda ('+summary.covered+' de '+summary.count+' piezas, envío incl.): '+eur.format(summary.subtotal/100)+'.';
-    }else if(summary.covered>0){
-      const pending=summary.shippingPending?'; '+summary.shippingPending+' con envío por confirmar':'';
-      verifiedPriceEl.textContent='Precios verificados en tienda: '+summary.covered+' de '+summary.count+' piezas (subtotal parcial: '+eur.format(summary.subtotal/100)+', envío incl.'+pending+').';
-    }else{
-      verifiedPriceEl.textContent='Ofertas en tienda con envío por confirmar en '+summary.shippingPending+' de '+summary.count+' piezas.';
-    }
+  // Total de lo que hay que comprar: el PC entero o solo las piezas que cambian.
+  // Devuelve el precio de cada pieza en esa compra; el envío se cuenta aparte.
+  function renderVerifiedPrice(build, changed) {
+    verifiedPriceEl.replaceChildren();
+    const prices = new Map(),
+      slots = build ? Object.keys(categories).filter(type => realById.has(build[type]) && (!changed || changed.has(type))) : [];
+    if (!slots.length) return prices;
+    const {picks, total} = cheapestBasket(slots.map(type => realById.get(build[type]))),
+      bought = picks.filter(Boolean);
+    if (!bought.length) return prices;
+    slots.forEach((type, i) => prices.set(type, picks[i]?.priceCents ?? null));
+    const pending = slots.length - bought.length,
+      shipping = total - bought.reduce((sum, offer) => sum + offer.priceCents, 0);
+    verifiedPriceEl.append(
+      node('span', changed ? (slots.length === 1 ? 'La pieza nueva cuesta' : 'Las piezas nuevas cuestan') : 'Total del PC'),
+      node('strong', eur.format(total / 100)),
+      node(
+        'span',
+        (pending ? (pending === 1 ? 'Falta 1 pieza sin precio' : 'Faltan ' + pending + ' piezas sin precio') + ' · ' : '') +
+          (shipping ? 'Incluye ' + eur.format(shipping / 100) + ' de envío' : 'Envío gratis')
+      )
+    );
+    verifiedPriceEl.dataset.state = pending ? 'pending' : '';
+    return prices;
   }
 
-  function renderProposal({newBuild,newNotes,adapted,testDisclaimer}){
+  function renderProposal({newBuild, newNotes, adapted, testDisclaimer, instead = null}) {
     const chosen=getChosen();
     const isAdapt=proposalMode==='adapt';
     const active=isAdapt?adapted:{
@@ -125,7 +140,7 @@ export function createGamingView({
     gameStatus.textContent='';
     const partsEl=$('#game-parts');
     partsEl.replaceChildren();
-    renderVerifiedPrice(build);
+    const prices = renderVerifiedPrice(build, isAdapt ? new Set(active?.changed) : null);
     if(!build){
       buildSummary.textContent='';
       $('#game-notes').textContent='Sin montaje compatible para esta combinación.';
@@ -135,11 +150,14 @@ export function createGamingView({
     for(const [type,title] of Object.entries(categories)){
       const label=slotShort[type]??title;
       const dt=node('dt',label);
-      const dd=node('dd',partName(realById.get(build[type])));
-      if(changedSet.has(type)){
+      const dd = node('dd', partName(realById.get(build[type]))),
+        cents = prices.get(type);
+      if (!isAdapt) {
+        if (cents !== undefined) dd.append(' ', node('span', cents === null ? 'Sin oferta' : eur.format(cents / 100), 'game-part-price'));
+      } else if (changedSet.has(type)) {
         dd.className='game-part-changed';
         dd.append(' ',node('span','Cambia','game-part-tag'));
-      }else if(isAdapt){
+      } else {
         dd.className='game-part-kept';
       }
       partsEl.append(dt,dd);
@@ -160,9 +178,17 @@ export function createGamingView({
       const notes=[testDisclaimer,'Revisa la BIOS antes de comprar.',...(active.warnings??[])].filter(Boolean).join(' ');
       $('#game-notes').textContent=notes;
     }else{
-      buildSummary.textContent=changedSet.size
-        ?'Propuesta completa de 8 piezas ('+changedSet.size+(changedSet.size===1?' diferencia':' diferencias')+' frente a tu montaje actual).'
-        :'Propuesta completa de 8 piezas (coincide con tu montaje actual).';
+      buildSummary.textContent = instead
+        ? 'La ' +
+          instead.model +
+          ' no tiene oferta ahora. Va una ' +
+          instead.by +
+          ', un ' +
+          instead.gain +
+          ' % más rápida de media en ' +
+          instead.count +
+          ' pruebas iguales.'
+        : '';
       buildSummary.dataset.state='neutral';
       $('#game-notes').textContent=newNotes;
     }
@@ -214,6 +240,8 @@ export function createGamingView({
   // ---- Tres preguntas: juego, resolución y FPS ----
   // Mueven los mismos controles que «Más opciones», que siguen siendo la fuente.
   const quickTitle=$('#game-quick-title'), quickRes=[...$$('[data-quick-res]')], quickFps=[...$$('[data-quick-fps]')];
+  const quickQuality = $('#game-quick-quality'),
+    quickQualityChips = quickQuality.lastElementChild;
   const quickTest=(title,resolution)=>getGamingMod().bestTest(getGamingMod().gameTitles.get(title)??[],resolution);
   function syncQuick(){
     const {games,gameTitles}=getGamingMod(), game=games[currentGameIndex()];
@@ -228,6 +256,36 @@ export function createGamingView({
       button.title=button.disabled?'Sin pruebas de este juego en '+button.dataset.quickRes:'';
     }
     for(const button of quickFps)button.setAttribute('aria-pressed',String(button.dataset.quickFps===gameTarget.value));
+  }
+  // Otra calidad medida en la misma resolución, con lo que cuesta el PC en cada una.
+  function syncQuickQuality(gameIdx, profileIdx, goal, metric) {
+    const gamingMod = getGamingMod(),
+      {profiles} = gamingMod.games[gameIdx],
+      resolution = profiles[profileIdx][0];
+    const same = profiles
+      .map((_, index) => index)
+      .filter(index => profiles[index][0] === resolution && !gamingMod.profileHasRayTracing(profiles[index][1]));
+    quickQuality.hidden = same.length < 2;
+    if (quickQuality.hidden) return;
+    const focused = quickQualityChips.contains(document.activeElement);
+    quickQualityChips.replaceChildren(
+      ...same.map(index => {
+        const options = gamingMod.gamingPlan(gameIdx, index, goal, metric)?.options ?? [],
+          row = proposal().choose(options, goal, metric);
+        const pc = row && proposal().pc(row.model, goal),
+          covered = pc?.basket.picks.every(Boolean);
+        const chip = node('button', profiles[index][1].split(' · ')[0], 'game-chip');
+        chip.type = 'button';
+        chip.setAttribute('aria-pressed', String(index === profileIdx));
+        if (covered) chip.append(' ', node('small', eur.format(pc.basket.total / 100)));
+        chip.addEventListener('click', () => {
+          gameGpu.value = '';
+          switchToGameProfile(index);
+        });
+        return chip;
+      })
+    );
+    if (focused) quickQualityChips.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
   }
   function applyQuick(resolution=quickRes.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.quickRes){
     const title=quickTitle.value;
@@ -526,7 +584,8 @@ export function createGamingView({
     renderBenchmarkDoc(benchmarkDocumentationFor(pick.results,pick.model));
   }
 
-  function updateCosts(options,metric){
+  const gamingEuros = cents => (cents / 100).toFixed(2).replace('.', ',') + ' €';
+  function updateCosts(options, metric, totals) {
     const {gamingBuildKey,gamingCents}=getGamingMod();
     const signature=JSON.stringify(options.map(row=>[gamingBuildKey(row.build),row[metric]]));
     if(costs.dataset.signature===signature)return;
@@ -537,7 +596,7 @@ export function createGamingView({
       const label=node('label',row.model+' · '+fps(row[metric])+' FPS');
       const input=node('input');
       input.inputMode='decimal';
-      input.placeholder='Total del PC (€)';
+      input.placeholder = totals.has(key) ? gamingEuros(totals.get(key)) : 'Total del PC (€)';
       input.maxLength=10;
       input.value=quotes.get(key)??'';
       input.dataset.build=key;
@@ -774,7 +833,7 @@ export function createGamingView({
     lastViewMode='gpu';
     const gamingMod=getGamingMod();
     if(!gamingMod)return;
-    const {games,gamingPlan,gamingCents,budgetPlan,metricInfo,labs,gpuModelForPart,adaptGpuBuild,compareWithCurrentGpu,frametimeStability}=gamingMod;
+    const {games,gamingPlan,gamingCents,gamingBuildKey,budgetPlan,metricInfo,labs,gpuModelForPart,adaptGpuBuild,compareWithCurrentGpu,frametimeStability}=gamingMod;
     syncCustomGoalVisibility();
     syncMyGpuChip();
     const gameIdx=currentGameIndex(), profileIdx=currentProfileIndex();
@@ -795,18 +854,32 @@ export function createGamingView({
     }
     syncQuick();
     const game=games[gameIdx], goal=resolvedGoal(), metric=gameMetric.value;
+    syncQuickQuality(gameIdx, profileIdx, goal, metric);
     const all=gamingPlan(gameIdx,profileIdx,goal,metric,selectedCompanions());
     const limited=limitInput.value.trim()!=='', limit=gamingCents(limitInput.value);
-    updateCosts(all?.options??[],metric);
-    const totals=new Map([...quotes].map(([key,value])=>[key,gamingCents(value)]));
+    // Cada gráfica, con un PC equilibrado de ofertas del día en lugar del equipo de la prueba.
+    const pcs = new Map();
+    for (const row of all?.options ?? []) {
+      const pc = proposal().pc(row.model, goal);
+      if (pc) {
+        row.build = pc.build;
+        pcs.set(row, pc);
+      }
+    }
+    const best = all && proposal().choose(all.options, goal, metric);
+    if (best) all.pick = best;
+    const totals = new Map();
+    for (const [row, {basket}] of pcs) if (basket.picks.every(Boolean)) totals.set(gamingBuildKey(row.build), basket.total);
+    updateCosts(all?.options ?? [], metric, totals);
+    for (const [key, value] of quotes) if (value.trim()) totals.set(key, gamingCents(value));
     const plan=limited?budgetPlan(all,limit,totals,goal,metric):all;
     const invalid=costs.querySelector('[aria-invalid=true]');
     limitInput.setAttribute('aria-invalid',String(limited&&!limit));
     $('#game-cost-guide').textContent=realById.get(game.cpu).model+' · '+(metric==='average'?'FPS medios':metricInfo(game).lowLabel)+
-      '. Con límite solo se comparan los PC con importe válido. Deja el límite vacío para comparar todas las gráficas.';
+      '. Cada PC cuenta las ofertas del día; si escribes un importe, manda el tuyo. Deja el límite vacío para comparar todas las gráficas.';
     $('#game-budget-status').textContent=(invalid?'Revisa los importes marcados. Usa números positivos con hasta dos decimales. ':'')+
       (!limited?'':!limit?'Introduce un límite positivo con hasta dos decimales.':
-        (plan?.options.length??0)+' de '+(all?.options.length??0)+' montajes con total personal dentro de '+eur.format(limit/100)+'.');
+        (plan?.options.length ?? 0) + ' de ' + (all?.options.length ?? 0) + ' montajes dentro de ' + eur.format(limit / 100) + '.');
     $('#game-budget summary').textContent=limited?'Editar presupuesto':'Filtrar por presupuesto';
 
     const requested=gameGpu.value;
@@ -867,13 +940,14 @@ export function createGamingView({
     if(specLine)answerNodes.push(node('p',specLine,'game-spec-line'));
     answerNodes.push(stats,node('strong',outcome),
       node('p',multi?'Limitado por '+limitingGame.game.name+' ('+fps(limitingGame[metric])+' FPS). Cada cifra muestra el valor más bajo entre los juegos elegidos según '+label+'.':
-        manual?'Resultados de la gráfica elegida.':goal==='max'||!reached?'Mejor resultado entre las gráficas comparadas.':'Resultado más cercano al objetivo entre los que lo alcanzan.'));
+        manual?'Resultados de la gráfica elegida.':goal==='max'||!reached?'Mejor resultado entre las gráficas comparadas.':
+          best?'La forma más barata hoy de alcanzarlo.':'Resultado más cercano al objetivo entre los que lo alcanzan.'));
     answer.replaceChildren(...answerNodes);
     if(limited){
       const reason=manual?'Selección manual.':goal!=='max'&&reached?'El menor coste entre los que alcanzan el objetivo.':'El mayor rendimiento dentro del presupuesto.';
       const desc=[...answer.querySelectorAll('p')].at(-1);
       if(desc)desc.textContent=reason+(multi?' Limitado por '+limitingGame.game.name+' ('+fps(limitingGame[metric])+' FPS).':'');
-      answer.append(node('p','Total personal de '+eur.format(pick.cents/100)+' · Quedan '+eur.format((limit-pick.cents)/100)+'.'));
+      answer.append(node('p', 'Total de ' + eur.format(pick.cents / 100) + ' · Quedan ' + eur.format((limit - pick.cents) / 100) + '.'));
     }
 
     const chosen=getChosen();
@@ -902,15 +976,28 @@ export function createGamingView({
     }
 
     showGameEvidence(pick,lab,metric,goal,currentGpuModel,gameIdx,profileIdx);
-    const adapted=adaptGpuBuild(chosen,pick.model,{testCpu:game.cpu});
+    const pc = pcs.get(pick),
+      instead = pc?.instead ? {...pc.instead, by: pc.model} : null;
+    const adapted = adaptGpuBuild(chosen, pick.model, {
+      testCpu: game.cpu,
+      gpu: pc?.parts.find(part => part.type === 'gpu').id,
+      psus: proposal().pricedPsus()
+    });
     const testDisclaimer=adapted&&adapted.sameCpuAsTest===false
       ?'Tu procesador ('+partName(realById.get(chosen.cpu))+') difiere del de la prueba ('+partName(realById.get(game.cpu))+'); los FPS medidos corresponden al equipo del benchmark.'
       :'Conserva tu configuración actual compatible con la gráfica elegida.';
     renderProposal({
       newBuild:pick.build,
-      newNotes:['Sin conflictos básicos. Revisa la BIOS antes de comprar.',...pick.warnings].join(' '),
+      newNotes: [
+        pc
+          ? 'FPS medidos con un ' + partName(realById.get(game.cpu)) + '; con otro procesador pueden ser algo menores.'
+          : 'Sin conflictos básicos.',
+        'Revisa la BIOS antes de comprar.',
+        ...pick.warnings
+      ].join(' '),
       adapted,
-      testDisclaimer
+      testDisclaimer,
+      instead
     });
 
     const activeProposalBuild=gamingBuild;
@@ -1022,15 +1109,22 @@ export function createGamingView({
     }
 
     const chosen=getChosen();
-    const adapted=adaptGpuBuild(chosen,model,{testCpu:overview.testCpu});
+    const pc = proposal().pc(model, target),
+      instead = pc?.instead ? {...pc.instead, by: pc.model} : null;
+    const adapted = adaptGpuBuild(chosen, model, {
+      testCpu: overview.testCpu,
+      gpu: pc?.parts.find(part => part.type === 'gpu').id,
+      psus: proposal().pricedPsus()
+    });
     const testDisclaimer=adapted&&adapted.sameCpuAsTest===false
       ?'Cada prueba usa el procesador documentado de su campaña (p. ej. '+partName(realById.get(overview.testCpu))+'); tu procesador actual ('+partName(realById.get(chosen.cpu))+') puede dar cifras distintas.'
       :'Conserva tu configuración actual compatible con '+model+'.';
     renderProposal({
-      newBuild:overview.build,
+      newBuild: pc?.build ?? overview.build,
       newNotes:['Sin conflictos básicos. Revisa la BIOS antes de comprar.',...overview.warnings].join(' '),
       adapted,
-      testDisclaimer
+      testDisclaimer,
+      instead
     });
     const activeCardBuild=gamingBuild;
     const activeCardChanged=new Set(activeCardBuild?Object.keys(categories).filter(type=>activeCardBuild[type]!==chosen[type]):[]);
