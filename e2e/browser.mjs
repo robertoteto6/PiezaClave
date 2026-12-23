@@ -1965,7 +1965,9 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
   const checks=page.locator('#real-checks');
   await expect(checks).toHaveAttribute('data-level','issue');
-  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeInViewport();
+  // Lo primero que se ve es el arreglo; debajo, el motivo y cada pieza.
+  await expect(page.locator('.real-build .conflict-fix').getByRole('button').first()).toBeInViewport();
+  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeVisible();
   expect(await checks.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#real-summary'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   const issue=checks.locator('li').filter({hasText:'El procesador y la placa usan sockets distintos.'});
   await expect(issue.getByRole('button',{name:'Ver alternativas de Placa base'})).toBeVisible();

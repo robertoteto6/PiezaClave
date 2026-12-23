@@ -214,7 +214,9 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
     drawn = key;
     for (const host of hosts) {
       const inside = host.contains(document.activeElement);
-      host.hidden = !issues.length && !undo;
+      // La revisión ya explica el conflicto y ofrece cada pieza: ahí solo va el arreglo.
+      const reviewing = Boolean(host.closest('.real-build'));
+      host.hidden = issues.length ? reviewing && !fixes?.length : !undo;
       host.dataset.state = issues.length ? 'issue' : 'done';
       if (undo && !issues.length) {
         const done = node('p', 'Arreglado. ' + reviewCountLabel(issues, warnings) + '.');
@@ -226,12 +228,12 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
           node('strong', issues.length === 1 ? 'Hay una pieza que no encaja' : 'Hay piezas que no encajan'),
           ...issues.map(issue => node('p', issue))
         );
-        host.replaceChildren(text);
+        host.replaceChildren(...(reviewing ? [] : [text]));
         if (fixes?.length) host.append(...fixes.slice(0, 2).map((fix, i) => option(fix, !i)));
         else if (state === 'loading') host.append(node('p', 'Buscando cómo arreglarlo…', 'subtle'));
         else {
           host.append(node('p', 'Ahora no hay ninguna oferta que lo arregle sin empeorar tu PC.', 'subtle'));
-          if (!host.closest('.real-build')) host.append(mkBtn('Elegir yo la pieza', 'button muted', '', review));
+          host.append(mkBtn('Elegir yo la pieza', 'button muted', '', review));
         }
       } else host.replaceChildren();
       if (inside && !host.contains(document.activeElement)) focusIn(host);
