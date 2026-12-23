@@ -1510,6 +1510,15 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await review.press('Enter');
   await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
 });
+test('los campos no bajan de 16px en pantallas táctiles para que iOS no amplíe la página',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de entrada táctil');
+  const small=()=>page.evaluate(()=>[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),select,textarea')]
+    .filter(field=>parseFloat(getComputedStyle(field).fontSize)<16).map(field=>field.id||field.name||field.className));
+  await page.goto(url+'/');
+  expect(await page.locator('#real-quick-search-input').count()).toBe(1);
+  expect(await small()).toEqual([]);
+});
+
 test('el toque abre dos fichas sin enfocar un campo de texto',async ({page,isMobile})=>{
   test.skip(!isMobile,'Comprobación de entrada táctil');
   await page.goto(url+'/#real-builder');

@@ -3828,3 +3828,8 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .shopping-bought{color:#9de8c5;font-size:.88rem}
 .shopping-item[data-state="bought"] strong{color:var(--sub);text-decoration:line-through}
 .shopping-clash{color:#ffb59e;font-size:.8rem;font-weight:700}
+
+/* iOS amplía la página al tocar un campo con letra menor de 16px */
+@media (pointer:coarse){
+  :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea){font-size:max(16px,1rem)!important}
+}

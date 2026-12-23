@@ -326,3 +326,7 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .assembly-part img{flex:none;width:48px;height:48px;padding:3px;border-radius:7px;background:#fff;object-fit:contain}
 .assembly-part small{display:block;color:var(--sub);font-size:.74rem;font-weight:500}
 .assembly-part:hover{text-decoration:underline}
+/* iOS amplía la página al tocar un campo con letra menor de 16px */
+@media (pointer:coarse){
+  :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea){font-size:max(16px,1rem)!important}
+}
