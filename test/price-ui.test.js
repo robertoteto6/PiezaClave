@@ -113,13 +113,13 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   assert.match(cpuSlotPrice.textContent, /189,00\s*€ · PCBox \(\+1\)/);
   const ssdSlotPrice = document.querySelector('#real-slot-ssd .real-slot-price');
   assert.equal(ssdSlotPrice.hidden, false);
-  assert.match(ssdSlotPrice.textContent, /49,90\s*€ · PCBox/);
+  assert.match(ssdSlotPrice.textContent, /46,00\s*€ · PCBox/);
   const ramSlotPrice = document.querySelector('#real-slot-ram .real-slot-price');
   assert.equal(ramSlotPrice.hidden, true);
 
   // 2. Subtotal del montaje suma las 3 piezas con oferta vigente (189,00 + 319,00 + 49,90 = 557,90 €).
   const buildPrice = document.querySelector('#real-build-price').textContent;
-  assert.match(buildPrice, /^Total: 557,90\s*€ Faltan 5 piezas$/);
+  assert.match(buildPrice, /^Total: 557,90\s*€ Faltan 5 piezas · Envío 3,90\s*€$/);
   assert.match(document.querySelector('#real-price-detail').textContent, /^Con precio: 3\. Sin oferta: 5\. .*un envío por tienda.*$/);
 
   // 3. Resumen del montaje muestra texto rico por pieza y diálogo PCBox vs Beep.
@@ -225,6 +225,6 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   assert.ok(item('ram').querySelector('a.real-amazon-action'));
   [...item('ram').querySelectorAll('button')].find((b) => b.textContent === 'Ver alternativas').click();
   assert.equal(list.classList.contains('dc-modal-open'), false);
-  assert.equal(document.querySelector('#real-quick-filter-label').textContent, 'RAM');
+  assert.equal(document.querySelector('#real-quick-filter-label').textContent, 'Memoria RAM');
   assert.equal(document.querySelector('#real-quick-search-results').hidden, false, 'el buscador queda abierto');
 });

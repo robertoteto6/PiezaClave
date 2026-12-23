@@ -1,6 +1,6 @@
 import {categories} from './builder-common.js?v=3.49';
 import {emptySlot, nominalStorageGb, realById, realCandidateChecker, realChecks, realProducts} from './real-catalog-core.js?v=3.49';
-import {cheapestBasket, loadPublishedPrices, publishedPrices} from './price-view.js?v=3.49';
+import {cheapestBasket, loadPublishedPrices, pricesFor, publishedPrices} from './price-view.js?v=3.49';
 import {platformOfCpu, pricedCatalog, graphicsForPlatform} from './budget-proposal.js?v=3.49';
 import {partFacts} from './part-facts.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
@@ -218,7 +218,7 @@ export function createGuidedBuild({
     frame.append(image || icon);
     return frame;
   }
-  function option({part, label, total}) {
+  function option({part, label}) {
     const item = node('li'),
       current = getChosen()[part.type] === part.id,
       button = mkBtn('', 'guided-option', '', () => pick(part)),
@@ -226,7 +226,7 @@ export function createGuidedBuild({
     if (label) copy.append(node('span', label, 'guided-label'));
     copy.append(node('strong', partName(part)), node('small', partFacts(part)));
     button.setAttribute('aria-pressed', String(current));
-    button.append(photo(part), copy, node('b', money(total)));
+    button.append(photo(part), copy, node('b', money(pricesFor(part).ranked[0].priceCents)));
     item.append(button);
     return item;
   }
@@ -273,7 +273,11 @@ export function createGuidedBuild({
       total = node('p'),
       {total: sum, picks} = basket(),
       known = picks.filter(Boolean).length;
-    total.append(node('span', known < picks.length ? label + ', sin lo que no tiene oferta' : label), node('strong', money(sum)));
+    total.append(
+      node('span', known < picks.length ? label + ', sin lo que no tiene oferta' : label),
+      node('strong', money(sum)),
+      node('span', sum ? 'con envío' : '')
+    );
     total.setAttribute('role', 'status');
     bottom.append(total, ...buttons);
     return bottom;

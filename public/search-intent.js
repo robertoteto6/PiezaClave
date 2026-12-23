@@ -19,7 +19,7 @@ const kinds = [
     /\b(?:disipador(?:es)?|refrigeracion(?: liquida)?|refrigerador(?:es)?|ventilador(?:es)?|cooler(?! ?master))\b/
   ],
   ['psu', 'Fuentes de alimentación', /\b(?:fuentes?(?: de alimentacion)?|psus?)\b/],
-  ['ssd', 'Discos', /\b(?:discos?(?: duros?)?|ssds?|hdds?|almacenamiento)\b/],
+  ['ssd', 'Almacenamiento', /\b(?:discos?(?: duros?)?|ssds?|hdds?|almacenamiento)\b/],
   ['case', 'Cajas', /\b(?:cajas?|torres?|semitorres?|chasis)\b/],
   ['ram', 'Memoria RAM', /\b(?:memorias?(?: ram)?|rams?)\b/]
 ];

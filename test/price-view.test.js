@@ -34,17 +34,19 @@ test('rechaza caducidad, precio cero, IVA desconocido, falta de stock, variante 
   assert.deepEqual(pricesFor(part,rows.map(patch=>offer('a',patch)),now),{ranked:[],unranked:[],status:'empty'});
 });
 
+// Las tiendas elegidas se comprueban aparte, en cheapestBasket.
+const costs=(...args)=>{const {picks,...rest}=summarizeBuildPrices(...args);assert.equal(picks.filter(Boolean).length,rest.covered);return rest;};
 test('suma solo costes entregados vigentes y separa una oferta sin portes de la ausencia de oferta',()=>{
   const second={...part,id:'b',reference:'ABC 2 TB'};
   const third={...part,id:'c',reference:'ABC 4 TB'};
   const partial=offer('a',{productId:second.id,reference:second.reference,shippingCents:null,priceCents:7000});
   const entries=[offer('a',{shippingCents:699}),offer('b',{priceCents:10000,shippingCents:10}),partial];
-  assert.deepEqual(summarizeBuildPrices([part,second,third],entries,now),
-    {count:3,covered:1,shippingPending:1,missing:1,subtotal:10010});
-  assert.deepEqual(summarizeBuildPrices([part,second],entries,Date.parse(partial.expiresAt)),
-    {count:2,covered:0,shippingPending:0,missing:2,subtotal:null});
-  assert.deepEqual(summarizeBuildPrices([part,second],entries.concat({...partial,shippingCents:0}),now),
-    {count:2,covered:2,shippingPending:0,missing:0,subtotal:17010});
+  assert.deepEqual(costs([part,second,third],entries,now),
+    {count:3,covered:1,shippingPending:1,missing:1,subtotal:10010,shippingCents:10});
+  assert.deepEqual(costs([part,second],entries,Date.parse(partial.expiresAt)),
+    {count:2,covered:0,shippingPending:0,missing:2,subtotal:null,shippingCents:0});
+  assert.deepEqual(costs([part,second],entries.concat({...partial,shippingCents:0}),now),
+    {count:2,covered:2,shippingPending:0,missing:0,subtotal:17010,shippingCents:10});
 });
 test('programa el siguiente cambio observable y no vuelve a anunciar un precio vencido',()=>{
   const later=offer('b',{observedAt:'2026-12-05T08:40:00.000Z',expiresAt:'2026-12-05T09:10:00.000Z'});
@@ -56,14 +58,12 @@ test('programa el siguiente cambio observable y no vuelve a anunciar un precio v
 test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes',()=>{
   const fmt=c=>(c/100).toFixed(2).replace('.',',')+' €';
   const empty=priceSummary(part,[],now,fmt);
-  assert.deepEqual([empty.state,empty.label,empty.slotLabel,empty.actionLabel],
-    ['empty','Sin precio verificado','','Comparar precios']);
+  assert.deepEqual([empty.state,empty.label],
+    ['empty','Sin precio verificado']);
 
   const pcboxOnly=priceSummary(part,[offer('pcbox',{merchant:'PCBox',priceCents:4600,shippingCents:390})],now,fmt);
   assert.equal(pcboxOnly.state,'one');
   assert.equal(pcboxOnly.label,'49,90 € en PCBox (envío incl.)');
-  assert.equal(pcboxOnly.slotLabel,'49,90 € · PCBox');
-  assert.equal(pcboxOnly.actionLabel,'Comparar precios');
 
   const pcboxWins=priceSummary(part,[
     offer('pcbox',{merchant:'PCBox',merchantGroup:'ticnova',priceCents:4500,shippingCents:390}),
@@ -71,8 +71,6 @@ test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes'
   ],now,fmt);
   assert.equal(pcboxWins.state,'compared');
   assert.equal(pcboxWins.label,'48,90 € en PCBox · Comparar 2 tiendas');
-  assert.equal(pcboxWins.slotLabel,'48,90 € · PCBox (+1)');
-  assert.equal(pcboxWins.actionLabel,'Comparar precios');
 
   const tied=priceSummary(part,[
     offer('pcbox',{merchant:'PCBox',merchantGroup:'ticnova',priceCents:4600,shippingCents:390}),
@@ -80,7 +78,6 @@ test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes'
   ],now,fmt);
   assert.equal(tied.state,'tie');
   assert.equal(tied.label,'49,90 € en Beep y PCBox · Comparar 2 tiendas');
-  assert.equal(tied.slotLabel,'49,90 € · Beep / PCBox');
 
   const threeStores=priceSummary(part,[
     offer('pcbox',{merchant:'PCBox',merchantGroup:'ticnova',priceCents:4600,shippingCents:390}),
@@ -89,13 +86,10 @@ test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes'
   ],now,fmt);
   assert.equal(threeStores.state,'compared');
   assert.equal(threeStores.label,'47,95 € en Coolmod · Comparar 3 tiendas');
-  assert.equal(threeStores.slotLabel,'47,95 € · Coolmod (+2)');
-  assert.equal(threeStores.actionLabel,'Comparar precios');
 
   const pending=priceSummary(part,[offer('pcbox',{merchant:'PCBox',priceCents:4600,shippingCents:null})],now,fmt);
   assert.equal(pending.state,'unranked');
   assert.equal(pending.label,'46,00 € + envío en PCBox · Envío por confirmar');
-  assert.equal(pending.slotLabel,'46,00 € + envío');
 });
 test('galería de tienda: deduplica la misma imagen entre tiendas y caduca con la oferta',async()=>{
   const {feedPhotosFor,feedPhotoFor}=await import('../public/price-view.js');

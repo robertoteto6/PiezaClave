@@ -77,8 +77,7 @@ export function createBuildSummary({
   summaryThumb,
   priceStateNode,
   priceAction,
-  amazonAction,
-  applySlotPrice
+  amazonAction
 }) {
   function showClearances() {
     const chosen = getChosen();
@@ -185,8 +184,7 @@ export function createBuildSummary({
         change.id = slotId(type);
         change.setAttribute('aria-controls', 'real-quick-search-input');
         const head = node('span', '', 'real-slot-top');
-        const shortLabel = {gpu: 'Gráfica', ram: 'RAM', ssd: 'SSD / HDD'}[type] ?? categoryLabel;
-        head.append(makeSlotIcon(type), node('span', shortLabel));
+        head.append(makeSlotIcon(type), node('span', categoryLabel));
         const foot = node('span', '', 'real-slot-footer');
         const arrow = node('span', '', 'real-slot-action');
         arrow.append(
@@ -225,7 +223,6 @@ export function createBuildSummary({
       const empty = chosen[type] === emptySlot;
       change.classList.toggle('is-empty', empty);
       change.querySelector('.real-slot-model').textContent = model;
-      applySlotPrice(change.querySelector('.real-slot-price'), empty ? null : part);
       setText(change.querySelector('.real-slot-change-copy'), empty ? 'Añadir' : 'Cambiar');
       const review = change.nextElementSibling;
       const status = review.firstElementChild;
@@ -272,12 +269,10 @@ export function createBuildSummary({
     const ssd2Add = $('#real-ssd2-add'),
       ssd2Active = $('#real-ssd2-active');
     const ssd2Model = $('#real-ssd2-model'),
-      ssd2Price = $('#real-ssd2-price'),
       ssd2Review = $('#real-ssd2-review'),
       ssd2Status = $('#real-slot-status-ssd2');
     ssd2Add.hidden = Boolean(ssd2Part);
     ssd2Active.hidden = !ssd2Part;
-    if (ssd2Price) applySlotPrice(ssd2Price, ssd2Part ?? null);
     if (ssd2Part) {
       ssd2Model.textContent = partName(ssd2Part);
       const targets = slotReviewTargets.get(secondaryStorageSlot) ?? [];

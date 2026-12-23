@@ -155,6 +155,7 @@
                     <input id="start-amount-value" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="Otro importe" required>
                     <button type="submit" class="button">Ver PC</button>
                   </form>
+                  <button type="button" class="button" id="start-budget">Elegir presupuesto<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
                 </li>
                 <li class="start-way">
                   <svg class="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.3a2.4 2.4 0 0 1-4.2 1L15 15H9l-2 2.3a2.4 2.4 0 0 1-4.2-1L2.1 13A5 5 0 0 1 7 7zM8 9.5v3M6.5 11h3M15.5 10h.01M17.5 12h.01"/></svg>
@@ -177,13 +178,12 @@
                 </div>
                 <div class="builder-cover-tools" role="group" aria-label="Herramientas del configurador">
                   <button type="button" class="cover-tool-pill" id="cover-tool-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Mis montajes</span></button>
-                  <button type="button" class="cover-tool-pill" id="cover-tool-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.8-4M8.4 13.2l6.8 4"/></svg><span>Compartir</span></button>
                 </div>
               </div>
             </div>
             <section id="upgrade" hidden aria-labelledby="upgrade-title">
               <div class="upgrade-head">
-                <h2 id="upgrade-title" tabindex="-1">Mejora mi PC</h2>
+                <h2 id="upgrade-title" tabindex="-1">Mejorar mi PC</h2>
                 <button type="button" class="button muted" id="upgrade-dismiss">Cerrar ✕</button>
               </div>
               <div id="upgrade-easy">
@@ -395,7 +395,7 @@
                   <dl id="game-parts"></dl>
                   <p id="game-notes"></p>
                   <div class="game-apply-actions">
-                    <button type="button" class="button" id="game-apply">Aplicar las 8 piezas</button>
+                    <button type="button" class="button" id="game-apply">Usar este PC</button>
                     <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
                     <button type="button" class="button muted" id="game-share">Copiar enlace</button>
                     <button type="button" class="button muted" id="game-copy-summary">Copiar resumen</button>
@@ -413,11 +413,14 @@
                   </details>
                 </div>
               </div>
-              <section id="game-bars-section" class="game-bars-section" aria-label="Comparativa visual de FPS">
-                <div id="game-bars-head" class="game-bars-head"></div>
-                <div id="game-bars" class="game-bars"></div>
-              </section>
-              <details id="game-comparison"><summary>Comparar dos gráficas y descargar CSV</summary><div id="game-chart"></div></details>
+              <details id="game-ranking">
+                <summary>Comparar gráficas</summary>
+                <section id="game-bars-section" class="game-bars-section" aria-label="Comparativa visual de FPS">
+                  <div id="game-bars-head" class="game-bars-head"></div>
+                  <div id="game-bars" class="game-bars"></div>
+                </section>
+                <details id="game-comparison"><summary>Comparar dos gráficas y descargar CSV</summary><div id="game-chart"></div></details>
+              </details>
             </details>
             <div class="builder-parts-row">
               <div class="real-builder-parts-head">
@@ -485,14 +488,14 @@
               <a class="real-builder-saved" id="real-saved-jump" href="#real-saved-title" aria-labelledby="real-saved-jump-label" aria-describedby="real-saved-jump-hint">
                 <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
                 <span class="real-builder-tool-copy">
-                  <strong id="real-saved-jump-label">Guardar o cargar un montaje</strong>
+                  <strong id="real-saved-jump-label">Guardar</strong>
                   <span class="visually-hidden" id="real-saved-jump-hint">Montajes guardados en este navegador.</span>
                 </span>
               </a>
               <a class="real-builder-saved" id="real-output-jump" href="#real-output-title" aria-labelledby="real-output-jump-label" aria-describedby="real-output-jump-hint">
                 <svg class="real-builder-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.8-4M8.4 13.2l6.8 4"/></svg>
                 <span class="real-builder-tool-copy">
-                  <strong id="real-output-jump-label">Compartir mi PC</strong>
+                  <strong id="real-output-jump-label">Compartir</strong>
                   <span class="visually-hidden" id="real-output-jump-hint">Enlace, WhatsApp, lista de piezas o archivo.</span>
                 </span>
               </a>
@@ -604,7 +607,7 @@
               <ul id="real-preset-preview-parts" aria-label="Piezas que cambiarían" hidden></ul>
               <div id="real-preset-preview-checks" class="real-preset-preview-checks"></div>
               <div class="real-preset-preview-actions">
-                <button type="button" class="button real-preset-preview-primary" id="real-preset-preview-apply">Cargar este ejemplo</button>
+                <button type="button" class="button real-preset-preview-primary" id="real-preset-preview-apply">Usar este PC</button>
                 <button type="button" class="button muted" id="real-preset-preview-close">Cerrar vista previa</button>
               </div>
             </details>
@@ -623,10 +626,10 @@
           <div class="real-catalog-intro">
             <div class="real-catalog-head-row">
               <div class="real-catalog-title-group">
-                <h2 id="real-title">Componentes reales</h2>
+                <h2 id="real-title">Catálogo de piezas</h2>
               </div>
               <div class="real-catalog-head-actions">
-                <button type="button" class="button muted" id="upgrade-back" hidden>Volver a Mejora mi PC</button>
+                <button type="button" class="button muted" id="upgrade-back" hidden>Volver a Mejorar mi PC</button>
                 <button type="button" class="button real-catalog-toggle" id="real-catalog-toggle" aria-expanded="false" aria-controls="real-catalog-browser">
                   <span id="real-catalog-toggle-label">Mostrar catálogo</span>
                   <svg class="real-catalog-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
@@ -636,11 +639,11 @@
             <p class="real-coverage" id="real-coverage" hidden></p>
             <div class="real-catalog-quick" id="real-catalog-quick" role="group" aria-label="Abrir catálogo por categoría">
               <button type="button" class="real-quick-cat" data-open-cat="">Todas</button>
-              <button type="button" class="real-quick-cat" data-open-cat="cpu">CPU</button>
-              <button type="button" class="real-quick-cat" data-open-cat="gpu">Gráficas</button>
-              <button type="button" class="real-quick-cat" data-open-cat="board">Placas</button>
-              <button type="button" class="real-quick-cat" data-open-cat="ram">RAM</button>
-              <button type="button" class="real-quick-cat" data-open-cat="ssd">SSD / HDD</button>
+              <button type="button" class="real-quick-cat" data-open-cat="cpu">Procesadores</button>
+              <button type="button" class="real-quick-cat" data-open-cat="gpu">Tarjetas gráficas</button>
+              <button type="button" class="real-quick-cat" data-open-cat="board">Placas base</button>
+              <button type="button" class="real-quick-cat" data-open-cat="ram">Memoria RAM</button>
+              <button type="button" class="real-quick-cat" data-open-cat="ssd">Almacenamiento</button>
               <button type="button" class="real-quick-cat" data-open-cat="psu">Fuentes</button>
               <button type="button" class="real-quick-cat" data-open-cat="case">Cajas</button>
               <button type="button" class="real-quick-cat" data-open-cat="cooler">Refrigeración</button>
@@ -693,7 +696,7 @@
             </section>
             <div class="real-discovery">
               <h3 class="real-alternatives-heading visually-hidden">Elige una alternativa</h3>
-              <div class="real-filters" role="search" aria-label="Catálogo real">
+              <div class="real-filters" role="search" aria-label="Catálogo de piezas">
                 <label class="real-primary-search" for="real-search">
                   <span id="real-search-visible-label" tabindex="-1">Modelo o referencia</span>
                   <span class="real-search-field">

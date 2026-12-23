@@ -21,7 +21,8 @@ export function createCatalogCards({
   showTrial,
   showSelection
 }) {
-  const expandedFamilies = new Set();
+  const expandedFamilies = new Set(),
+    openMore = new Set();
   function specGridFrom(rows, label) {
     const grid = node('dl', '', 'real-spec-grid');
     grid.setAttribute('aria-label', label);
@@ -71,13 +72,15 @@ export function createCatalogCards({
     const verifyDate = realCheckedOn.split('-').reverse().join('/');
     const evidence = node('div', '', 'real-card-evidence');
     evidence.append(source, node('small', 'Revisada: ' + verifyDate));
-    const actions = node('div', '', 'real-card-actions');
+    const actions = node('div', '', 'real-card-actions'),
+      more = node('details', '', 'real-card-more'),
+      moreActions = node('div', '', 'real-card-actions');
     const compare = mkBtn('Comparar', 'button muted real-compare-toggle', 'Comparar ficha: ' + partName(part), () => {
       if (!comparisonView.restriction(part)) comparisonView.rememberCard(part.id);
       comparisonView.change(part.id, compare);
     });
     compare.dataset.compareId = part.id;
-    card.append(cardPhotoArea(part), meta, title);
+    card.append(cardPhotoArea(part), meta, title, priceStateNode(part));
     if (part.browseOnly) {
       card.append(node('small', 'Solo ficha informativa. No se puede verificar el montaje de esta variante.', 'real-information'));
     } else {
@@ -109,14 +112,19 @@ export function createCatalogCards({
         );
       });
       trial.setAttribute('aria-haspopup', 'dialog');
-      actions.append(trial, select);
+      actions.append(select);
+      moreActions.append(trial);
     }
     card.append(detail);
-    actions.append(compare, priceAction(part, 'comparison'));
+    // Lo demás, plegado; sigue como estaba al repintar la tarjeta.
+    moreActions.append(compare, priceAction(part, 'comparison'));
+    more.open = openMore.has(part.id);
+    more.addEventListener('toggle', () => openMore[more.open ? 'add' : 'delete'](part.id));
+    more.append(node('summary', 'Más opciones'), moreActions, evidence);
     const amazon = amazonAction(part, 'comparison');
     if (amazon) actions.append(amazon);
     const foot = node('div', '', 'real-card-foot');
-    foot.append(actions, priceStateNode(part), evidence);
+    foot.append(actions, more);
     card.append(foot);
     return card;
   }

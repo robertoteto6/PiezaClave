@@ -65,7 +65,7 @@ test('la ficha enseña el precio con envío y la compra antes que los datos', ()
   const part = byId('asus-5070-dual-oc');
   const html = partPage(part, '3.49', {prices: [offerOf(part, 60390)], now});
   assert.ok(html.indexOf('</h1>') < html.indexOf('class="part-buy"'));
-  assert.ok(html.indexOf('class="part-buy"') < html.indexOf('class="part-kpis"'));
+  assert.ok(html.indexOf('class="part-buy"') < html.indexOf('class="static-summary"'));
   const buy = html.slice(html.indexOf('class="part-buy"')).split('</div>')[0];
   assert.match(buy, /603,90/);
   assert.match(buy, /Comprar en Beep/);

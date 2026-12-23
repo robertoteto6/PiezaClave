@@ -2,7 +2,6 @@
 // Se importa bajo demanda al abrir el panel para no engordar el grafo inicial.
 import {createGamingProposal} from './gaming-proposal.js?v=3.49';
 import {cheapestBasket} from './price-view.js?v=3.49';
-const slotShort={cpu:'CPU',gpu:'GPU',ssd:'Disco',board:'Placa',ram:'RAM',psu:'Fuente',case:'Caja',cooler:'Refrigeración'};
 
 export function createGamingView({
   realById,categories,getChosen,setSelection,partName,node,extLink,eur,
@@ -92,7 +91,7 @@ export function createGamingView({
     }else if(proposalMode==='adapt'&&gamingChangedCount>0){
       gameApply.textContent=gamingChangedCount===1?'Aplicar cambio (1 pieza)':'Aplicar cambios ('+gamingChangedCount+' piezas)';
     }else{
-      gameApply.textContent='Aplicar las 8 piezas';
+      gameApply.textContent='Usar este PC';
     }
   }
 
@@ -148,7 +147,7 @@ export function createGamingView({
     }
     const changedSet=new Set(active.changed??[]);
     for(const [type,title] of Object.entries(categories)){
-      const label=slotShort[type]??title;
+      const label=title;
       const dt=node('dt',label);
       const dd = node('dd', partName(realById.get(build[type]))),
         cents = prices.get(type);
@@ -170,9 +169,9 @@ export function createGamingView({
         buildSummary.textContent='Tu montaje actual ya coincide con esta propuesta sin cambiar ninguna pieza.';
         buildSummary.dataset.state='ok';
       }else{
-        const labels=[...changedSet].map(type=>slotShort[type]??type);
+        const labels=[...changedSet].map(type=>categories[type]??type);
         const kept=Object.keys(categories).length-changedSet.size;
-        buildSummary.textContent='Conserva '+kept+' de tus piezas y cambia solo '+labels.join(', ')+'.';
+        buildSummary.textContent='Conserva '+kept+' de tus piezas. Cambia: '+labels.join(', ')+'.';
         buildSummary.dataset.state='ok';
       }
       const notes=[testDisclaimer,'Revisa la BIOS antes de comprar.',...(active.warnings??[])].filter(Boolean).join(' ');
@@ -1016,7 +1015,7 @@ export function createGamingView({
       source:lab.name+' ('+game.date+')',
       url:[...new Set(pick.results.map(r=>r.game.url))].join(' · '),
       proposalLabel:proposalMode==='adapt'?'Adaptar mi PC:':'Propuesta de montaje (8 piezas):',
-      parts:activeProposalBuild?Object.entries(categories).map(([type,t])=>[slotShort[type]??t,partName(realById.get(activeProposalBuild[type])),activeChanged.has(type)]):[]
+      parts:activeProposalBuild?Object.entries(categories).map(([type,t])=>[t,partName(realById.get(activeProposalBuild[type])),activeChanged.has(type)]):[]
     };
 
     renderGpuBars({options,pick,autoPick:plan.pick,manual:Boolean(manual),goal,metric,lowLabel,resolution,multi,profileQuality,currentGpuModel});
@@ -1141,7 +1140,7 @@ export function createGamingView({
       source:'ComputerBase, TechSpot y KitGuru (mediciones por campaña)',
       url:buildShareUrl()??'',
       proposalLabel:proposalMode==='adapt'?'Adaptar mi PC:':'Propuesta de montaje (8 piezas):',
-      parts:activeCardBuild?Object.entries(categories).map(([type,t])=>[slotShort[type]??t,partName(realById.get(activeCardBuild[type])),activeCardChanged.has(type)]):[]
+      parts:activeCardBuild?Object.entries(categories).map(([type,t])=>[t,partName(realById.get(activeCardBuild[type])),activeCardChanged.has(type)]):[]
     };
 
     const metricName=metric==='low'?'métrica baja':'FPS medios';
@@ -1644,7 +1643,7 @@ export function createGamingView({
       source:test.credit,
       url:test.source,
       proposalLabel:proposalMode==='adapt'?'Adaptar mi PC:':'Propuesta de montaje (8 piezas):',
-      parts:activeCpuBuild?Object.entries(categories).map(([type,t])=>[slotShort[type]??t,partName(realById.get(activeCpuBuild[type])),activeCpuChanged.has(type)]):[]
+      parts:activeCpuBuild?Object.entries(categories).map(([type,t])=>[t,partName(realById.get(activeCpuBuild[type])),activeCpuChanged.has(type)]):[]
     };
     renderCpuMyHint(cpuCatalog,cpuGame.selectedIndex,cpuSeries.selectedIndex);
     renderCpuBars({scores,from,to,lowLabel,gameName:game.name,resolution:cpuResolution.value,quality:cpuQuality.value,gpuName:cpuGpu.value});

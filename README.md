@@ -34,11 +34,11 @@ Pulsa **Montar desde cero** para elegir las piezas paso a paso o **Ver ejemplos*
 
 ## Catálogo de modelos reales
 
-**Componentes reales** reúne fichas oficiales por referencia exacta. Las comprobaciones técnicas son básicas y no prometen encaje cuando la ficha no contiene todos los datos.
+**Catálogo de piezas** reúne fichas oficiales por referencia exacta. Las comprobaciones técnicas son básicas y no prometen encaje cuando la ficha no contiene todos los datos.
 
 [Fuentes, referencias, reglas y guía de mantenimiento del catálogo](docs/CATALOGO.md) · [Cobertura por marca y años](docs/COBERTURA-CATALOGO.md)
 
-Para llevar tu montaje de componentes reales a otro navegador, abre **Compartir mi PC → Más opciones → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
+Para llevar tu montaje de componentes reales a otro navegador, abre **Compartir → Más opciones → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
 
 ## Documentación
 
