@@ -1965,7 +1965,9 @@ test('el estado del montaje enlaza a las alternativas de cada pieza incompatible
   await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
   const checks=page.locator('#real-checks');
   await expect(checks).toHaveAttribute('data-level','issue');
-  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeInViewport();
+  // Lo primero que se ve es el arreglo; debajo, el motivo y cada pieza.
+  await expect(page.locator('.real-build .conflict-fix').getByRole('button').first()).toBeInViewport();
+  await expect(checks.getByRole('heading',{name:'Qué corregir primero'})).toBeVisible();
   expect(await checks.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#real-summary'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   const issue=checks.locator('li').filter({hasText:'El procesador y la placa usan sockets distintos.'});
   await expect(issue.getByRole('button',{name:'Ver alternativas de Placa base'})).toBeVisible();
@@ -6641,10 +6643,14 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   const start=page.locator('#start-empty'), slots=page.locator('#real-build-slots .real-slot-model');
   const original=await slots.allTextContents();
   const confirm=page.locator('#start-confirm'),results=page.locator('#real-quick-search-results');
-  // Con el ejemplo sin tocar no pregunta y abre la primera pieza.
+  const guide=page.locator('#guided');
+  // Con el ejemplo sin tocar no pregunta y abre el primer paso.
   await start.click();
   await expect(confirm).toBeHidden();
   await expect(slots).toHaveText(Array(8).fill('Sin elegir'));
+  await expect(guide.getByRole('heading',{name:'Elige el procesador'})).toBeVisible();
+  // Sin ofertas vigentes, quedan todas las piezas del buscador.
+  await guide.getByRole('button',{name:'Ver todas las opciones'}).click();
   await expect(page.locator('#real-quick-filter-label')).toHaveText('Procesador');
   await expect(results.locator('.real-quick-item').first()).toBeVisible();
   await page.keyboard.press('Escape');
@@ -6662,8 +6668,8 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   for(const recover of [true,false]){
     await start.click();
     await page.locator('#start-confirm [value="empty"]').click();
-    await expect(results.locator('.real-quick-item').first()).toBeVisible();
-    await page.keyboard.press('Escape');
+    await expect(guide).toBeVisible();
+    await closeModal(page);
     await expect(slots).toHaveText(Array(8).fill('Sin elegir'));
     await expect(page.locator('#real-builder-health')).toHaveText('Montaje incompleto');
     if(recover){
@@ -6704,7 +6710,7 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   }
   // Vaciar no recoge la portada: quien está en blanco aún puede cambiar de idea.
   await page.locator('#start-empty').click();
-  await page.keyboard.press('Escape');
+  await closeModal(page);
   await expect(example).toHaveText(/0 de 8 piezas/);
   await expect(cover).not.toHaveClass(/compact/);
   await openCatalogFromSlot(page,'cpu','click');
@@ -7836,4 +7842,107 @@ test('las comparativas ponen las dos gráficas a la par sin salirse de la pantal
   expect(a.x+a.width).toBeLessThanOrEqual(b.x);
   expect(await sides.evaluateAll(items=>items.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
   expect(await fitsWidth(page)).toBe(true);
+});
+
+test('un conflicto se arregla con un toque, avisa antes de comprar y se puede deshacer',async ({page,isMobile})=>{
+  const am5=fixedBuilds.am5;
+  await servePrices(page,testOffers([...new Set([...Object.values(am5),...Object.values(fixedBuilds.am4),'ryzen-5800x','kingston-fury-32-3200'])]));
+  await page.goto(url);
+  const slots=page.locator('#real-build-slots .real-slot-model'),fix=page.locator('#build-fix'),price=page.locator('#real-build-price');
+  await expect(price).toContainText('Montaje completo');
+  await expect(fix).toBeHidden();
+  const original=await slots.allTextContents();
+  await page.locator('#real-slot-cpu').click();
+  await page.locator('#real-quick-search-input').fill('Ryzen 7 5800X');
+  await page.getByRole('button',{name:'Elegir AMD Ryzen 7 5800X en Procesador',exact:true}).click();
+  await expect(fix).toBeVisible();
+  await expect(fix).toBeFocused();
+  await expect(fix).toContainText('sockets distintos');
+  await expect(price).toContainText('1 pieza no encaja');
+  if(isMobile)await expect(page.locator('.total-bar').getByRole('button')).toHaveText('Arreglar');
+  // La primera propuesta conserva el procesador; la otra recupera el de antes.
+  const options=fix.locator('.conflict-option');
+  await expect(options).toHaveCount(2);
+  await expect(options.first()).toContainText('Cambiar la placa y la memoria');
+  await expect(options.last()).toContainText('La que tenías antes');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const broken=await slots.allTextContents();
+  await page.locator('#shopping-open').click();
+  const list=page.locator('#shopping-list'),notice=list.locator('.conflict-fix');
+  await expect(notice).toContainText('sockets distintos');
+  await expect(list.locator('.shopping-clash')).toHaveCount(2);
+  await expect(list.locator('.shopping-summary')).toHaveAttribute('data-state','partial');
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await notice.getByRole('button',{name:/^Arreglar: cambiar la placa/}).click();
+  await expect(notice).toContainText('Arreglado.');
+  await expect(list.locator('.shopping-clash')).toHaveCount(0);
+  await expect(price).toContainText('Montaje completo');
+  await notice.getByRole('button',{name:'Deshacer el arreglo'}).click();
+  expect(await slots.allTextContents()).toEqual(broken);
+  await notice.getByRole('button',{name:'Arreglar: cambiar el procesador'}).click();
+  await expect(notice).toContainText('Arreglado.');
+  expect(await slots.allTextContents()).toEqual(original);
+});
+
+test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después',async ({page})=>{
+  await servePrices(page,testOffers([...new Set([...exampleBuilds.map(({build})=>build),...Object.values(fixedBuilds)].flatMap(build=>Object.values(build)))]));
+  await page.goto(url);
+  const slots=page.locator('#real-build-slots .real-slot-model'),guide=page.locator('#guided'),title=page.locator('#dc-modal-title');
+  await page.locator('#start-empty').click();
+  await expect(title).toHaveText('Paso 1 de 8');
+  await expect(guide.locator('.guided-foot')).toContainText('0,00');
+  await guide.locator('.guided-option').first().click();
+  await expect(title).toHaveText('Paso 2 de 8');
+  await expect(guide.getByRole('heading',{name:'Elige la placa base'})).toBeFocused();
+  await expect(guide.locator('.guided-foot')).not.toContainText('Llevas0,00');
+  await expect(slots.first()).not.toHaveText('Sin elegir');
+  // «Ver todas» lleva al buscador y, al elegir, sigue por el paso siguiente.
+  await guide.getByRole('button',{name:'Ver todas las opciones'}).click();
+  await expect(guide).toBeHidden();
+  await page.locator('#real-quick-search-results').getByRole('button',{name:/^Elegir .* en Placa base$/}).first().click();
+  await expect(title).toHaveText('Paso 3 de 8');
+  await guide.getByRole('button',{name:'Volver al paso anterior'}).click();
+  await expect(title).toHaveText('Paso 2 de 8');
+  await guide.getByRole('button',{name:'Dejar la mía'}).click();
+  await guide.getByRole('button',{name:'Saltar'}).click();
+  await expect(title).toHaveText('Paso 4 de 8');
+  expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  // Se cierra a medias y se retoma donde faltaba.
+  await closeModal(page);
+  await page.getByRole('button',{name:'Seguir paso a paso'}).click();
+  await expect(title).toHaveText('Paso 3 de 8');
+  for(let step=3;step<=8;step++){
+    await expect(title).toHaveText('Paso '+step+' de 8');
+    await guide.locator('.guided-option').first().click();
+  }
+  await expect(guide.getByRole('heading',{name:'Tu PC está listo'})).toBeVisible();
+  await expect(page.locator('#real-builder-health')).toHaveText('Todo encaja');
+  await expect(page.locator('#guide-resume')).toBeHidden();
+  await guide.getByRole('button',{name:'Lista de compra'}).click();
+  await expect(page.locator('#shopping-list .shopping-item')).toHaveCount(8);
+});
+
+test('las piezas compradas salen de lo que queda por pagar y se recuerdan',async ({page})=>{
+  const ids=Object.values(fixedBuilds.am5);
+  await servePrices(page,testOffers(ids));
+  await page.goto(url);
+  await page.locator('#shopping-open').click();
+  const list=page.locator('#shopping-list'),total=list.locator('.shopping-total'),bought=list.getByRole('checkbox',{name:/^Comprada: /});
+  await expect(total).toContainText('828,00');
+  await bought.first().click();
+  await expect(list.locator('.shopping-item[data-state="bought"]')).toHaveCount(1);
+  await expect(list.locator('.shopping-summary')).toContainText('Te queda por pagar');
+  await expect(list.locator('.shopping-bought')).toHaveText('Ya has comprado 1 de 8.');
+  await expect(total).toContainText('728,00');
+  await page.reload();
+  await page.locator('#shopping-open').click();
+  await expect(total).toContainText('728,00');
+  for(let count=2;count<=8;count++){
+    await list.locator('.shopping-item:not([data-state="bought"])').getByRole('checkbox').first().click();
+    await expect(list.locator('.shopping-item[data-state="bought"]')).toHaveCount(count);
+  }
+  await expect(total).toHaveText('Ya lo has comprado todo');
+  await bought.first().click();
+  await expect(list.locator('.shopping-bought')).toHaveText('Ya has comprado 7 de 8.');
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });

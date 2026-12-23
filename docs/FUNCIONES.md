@@ -10,6 +10,16 @@ Pulsa **Lista de compra** junto al total del montaje. Las piezas salen juntas po
 
 Si faltan ofertas, **Buscar alternativas con oferta** propone una pieza parecida para cada una. Mantiene lo esencial (zócalo, formato, capacidad, chip gráfico, potencia) y comprueba el conjunto. Tú marcas cuáles aplicar y **Deshacer** recupera las anteriores.
 
+Marca **Comprada** en cada pieza cuando la pidas: pasa al final de la lista y arriba se lee lo que te queda por pagar, calculado solo con las que faltan. La marca se guarda en el navegador por hueco y pieza (`public/bought-parts.js`); si cambias la pieza, deja de contar.
+
+## Arreglar un conflicto
+
+Si una pieza no encaja, aparece un aviso con una o dos propuestas junto a las piezas, en la revisión y en la lista de compra (`public/conflict-fix.js`). Cada propuesta usa ofertas vigentes y deja el PC entero sin conflictos, aunque haya que cambiar hasta tres piezas. Si acabas de elegir el procesador, la gráfica o la caja, la primera propuesta los conserva; otra recupera la pieza que tenías. No cambia por algo peor en lo esencial y evita tocar lo marcado como comprado. **Deshacer** vuelve al montaje anterior.
+
+## Elegir las piezas paso a paso
+
+**Montar desde cero** abre ocho pasos (`public/guided-build.js`). Cada uno enseña hasta tres opciones con oferta que encajan sin avisos con lo elegido, de la más barata a la más cara, y el total que llevas. Puedes saltar un paso, volver atrás o **Ver todas las opciones** en el buscador. Si al volver cambias una pieza, se quitan solo las posteriores que dejan de encajar. **Seguir paso a paso** retoma un montaje incompleto.
+
 ## Montar el PC paso a paso
 
 Al final de la lista de compra, **Cómo montarlo, paso a paso y con tus piezas** abre la guía de montaje. Cada paso enseña las piezas de tu montaje que se usan en él y se marca al terminarlo. Los pasos marcados y el montaje se leen del navegador (`public/assembly-guide.js`); no se envía nada.

@@ -424,6 +424,7 @@
                 <h2 id="real-builder-parts-title" tabindex="-1">Piezas de mi PC</h2>
               </div>
               <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
+              <button type="button" class="button muted" id="guide-resume" hidden>Seguir paso a paso</button>
             </div>
             <div class="shared-done">
               <p id="real-shared-load-status" role="status"></p>
@@ -437,6 +438,7 @@
               <a class="real-builder-check" href="#real-build-title" aria-label="Revisar montaje">Revisar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
             </div>
           </div>
+          <div class="conflict-fix" data-conflict-fix id="build-fix" tabindex="-1" hidden></div>
           <dialog id="start-confirm" aria-labelledby="start-title">
             <form method="dialog">
               <h2 id="start-title">¿Empezar desde cero?</h2>
@@ -917,6 +919,7 @@
               </div>
               <a href="#real-search" id="real-review-return" class="button muted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Volver al catálogo</span></a>
             </div>
+            <div class="conflict-fix" data-conflict-fix hidden></div>
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
             <details class="real-summary-panel" id="real-summary-panel">
               <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1110,6 +1113,7 @@
         <p>Fichas con precio de tienda para las búsquedas más frecuentes: RTX 5080 como <a href="/tarjetas-graficas/gigabyte-5080-gaming-oc/">Gigabyte GeForce RTX 5080 GAMING OC 16G</a>, <a href="/tarjetas-graficas/asus-tuf-5080-o16g/">ASUS TUF Gaming GeForce RTX 5080 16 GB OC</a> y <a href="/tarjetas-graficas/zotac-5080-solid-core-oc/">Zotac Gaming GeForce RTX 5080 SOLID CORE OC 16 GB</a>; placas base como <a href="/placas-base/asrock-b850-steel-legend-wifi/">ASRock B850 Steel Legend WiFi</a>, <a href="/placas-base/asrock-b650-pro-rs/">ASRock B650 Pro RS</a> y <a href="/placas-base/asus-tuf-b850-plus-wifi/">ASUS TUF B850 Plus WiFi</a>; y cajas como <a href="/cajas/nzxt-h5-flow-2024-white/">NZXT H5 Flow 2024 blanca</a>, <a href="/cajas/lianli-lancool-216-black/">Lian Li Lancool 216 negra</a> y <a href="/cajas/fractal-north-xl-black-tg/">Fractal North XL negra TG</a>. Cada ficha detalla la oferta vigente, la tienda, la fecha de observación y el total con envío.</p>
       </section>
       <section id="shopping-list" class="shopping-list" aria-labelledby="dc-modal-title">
+        <div class="conflict-fix" data-conflict-fix hidden></div>
         <div id="shopping-content"><p>Cargando lista...</p></div>
         <p class="subtle compact shopping-note">Compras en cada tienda, no en PiezaClave. El precio, el stock y el envío pueden cambiar en la tienda. Los enlaces marcados como «Enlace de afiliado» y los de Amazon pueden darnos una comisión sin coste adicional para ti.</p>
       </section>
@@ -1120,6 +1124,9 @@
           <button type="submit" class="button">Buscar PC</button>
         </form>
         <div id="budget-start-result" role="status"></div>
+      </section>
+      <section id="guided" class="budget-start guided" aria-labelledby="dc-modal-title">
+        <div id="guided-content"><p class="budget-start-message">Buscando piezas…</p></div>
       </section>
       <section id="shared-pc" class="budget-start" aria-labelledby="dc-modal-title">
         <div id="shared-pc-content" role="status"><p class="budget-start-message">Cargando el PC…</p></div>
