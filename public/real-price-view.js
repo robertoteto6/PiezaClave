@@ -225,7 +225,9 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
         }
         item.append(values);
         const meta = node('div', '', 'real-price-offer-meta');
-        const sourceNote = offer.priceSource === 'feed' ? ' · Feed de tienda' : '';
+        const sourceNote =
+          (offer.priceSource === 'feed' ? ' · Feed de tienda' : '') +
+          (offer.shippingSource ? ' · Envío según las condiciones de la tienda' : '');
         meta.append(node('small', 'En stock' + sourceNote + ' · Consultado: ' + checkedAt.format(offer.at)));
         if (offer.affiliate === true) meta.append(node('small', 'Enlace de afiliado'));
         item.append(meta);

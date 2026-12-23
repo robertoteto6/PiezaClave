@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- MediaMarkt: sus ofertas de más de 49 € cuentan con el envío gratis que publica la tienda, así que entran en el total, la lista de compra, las propuestas y las guías. La oferta indica de dónde sale el envío. Si MediaMarkt pierde ofertas de golpe, el resto de tiendas sigue actualizándose.
 - PC compartido: el enlace abre el PC con el total, las ocho piezas con foto y precio, y «Usar este PC». Si ya tenías uno a medias, se guarda solo en «Mis montajes» y se puede recuperar con un toque. Desde las guías se usa directamente si no hay nada tuyo que perder.
 - Buscador: entiende frases como «gráfica barata», «ram 32 gb», «fuente 750 w», «gráfica por menos de 400 €» o «pc para fortnite», y perdona erratas. Si no hay nada igual, lo dice y enseña lo más parecido o accesos a montar un PC. Funciona igual en la portada y en el resto de páginas.
 - «Ver más juegos» abre la lista de juegos con los FPS medidos con tu gráfica, por resolución y con buscador. También desde las fichas de gráficas.

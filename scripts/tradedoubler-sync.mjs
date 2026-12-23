@@ -56,7 +56,8 @@ export function parseUnlimitedPayload(rawText,store){
 // tienda habilitada. El lote commiteado puede no traer una tienda nueva
 // (Neobyte nació fuera de él): sin mínimos, esa tienda cayendo a 0 o
 // las fotos a 0 pasarían en silencio. MediaMarkt no entra en
-// enabledStores: es opcional y 0 ofertas es su estado legítimo hoy.
+// enabledStores: es opcional y publica muy pocas ofertas, así que una
+// caída suya es un aviso y no para el refresco de las demás tiendas.
 export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores=[],minOffersPerStore=0,expectPhotos=false,unavailableStores=[],degradedStores=[]}={}){
   // Tiendas degradadas (feed no descargado, p. ej. 429 de cuota): sus
   // ofertas anteriores vigentes se conservan tal cual o, si ya caducaron,
@@ -72,14 +73,14 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
   };
   const nextCounts=countByStore(nextRows);
   const prevCounts=countByStore(previousRows);
-  const reasons=[];
+  const reasons=[], warnings=[];
   if(!nextRows.length)reasons.push('no-publishable-offers');
   for(const store of new Set([...Object.keys(tdStores),...Object.keys(propelbonStores),...Object.keys(prevCounts)])){
     if(degraded.has(store))continue;
     const prev=prevCounts[store]??0;
     const curr=nextCounts[store]??0;
     if(prev>=10&&curr<Math.floor(prev*minRatio)){
-      reasons.push(store+'-offer-drop:'+prev+'->'+curr);
+      (tdStores[store]?.required===false?warnings:reasons).push(store+'-offer-drop:'+prev+'->'+curr);
     }
   }
   for(const store of enabledStores){
@@ -95,7 +96,7 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
   else if(degraded.size===0&&prevPhotos>=10&&nextPhotos<Math.floor(prevPhotos*minRatio)){
     reasons.push('feed-photos-drop:'+prevPhotos+'->'+nextPhotos);
   }
-  return {ok:reasons.length===0,reasons,nextCounts,prevCounts,nextPhotos,prevPhotos};
+  return {ok:reasons.length===0,reasons,warnings,nextCounts,prevCounts,nextPhotos,prevPhotos};
 }
 
 // El cuerpo de error de la Products API trae código (p. ej. PF_392: feed que
@@ -570,6 +571,9 @@ async function main(){
   }
   const {rows:_,...summary}=result;
   console.log(JSON.stringify({...summary,output},null,2));
+  if(result.drift.warnings.length){
+    console.warn('[AVISO sync-precios] Caída en una tienda opcional, no bloquea: '+result.drift.warnings.join(', '));
+  }
   if(!result.canPublish){
     console.error('[ALERTA sync-precios] No se publica: '+result.drift.reasons.join(', '));
     // Código 3 = cuota 429 y sin ofertas vigentes que conservar:
