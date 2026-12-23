@@ -8,6 +8,16 @@ Pulsa **Lista de compra** junto al total del montaje. Las piezas salen juntas po
 
 Si faltan ofertas, **Buscar alternativas con oferta** propone una pieza parecida para cada una. Mantiene lo esencial (zócalo, formato, capacidad, chip gráfico, potencia) y comprueba el conjunto. Tú marcas cuáles aplicar y **Deshacer** recupera las anteriores.
 
+## Montar el PC paso a paso
+
+Al final de la lista de compra, **Cómo montarlo, paso a paso y con tus piezas** abre la guía de montaje. Cada paso enseña las piezas de tu montaje que se usan en él y se marca al terminarlo. Los pasos marcados y el montaje se leen del navegador (`public/assembly-guide.js`); no se envía nada.
+
+## Elegir en las páginas de categoría
+
+Cada categoría empieza por hasta ocho modelos con foto y precio con envío, y botones para ver las ofertas por tramo de precio. Los cortes y la selección están en `scripts/category-picks.mjs`: en gráficas, la más barata de cada chip que rinda más que la anterior en nuestras pruebas; en el resto, las piezas de nuestras guías y ejemplos con oferta. Sin ofertas vigentes, la sección no aparece.
+
+El buscador de la cabecera de guías, fichas, categorías y comparativas usa `buscador.json`, que genera `scripts/search-index.mjs` con las páginas y no se guarda en el repositorio.
+
 ## PC por tu presupuesto
 
 En la portada, escribe un importe en **Tengo un presupuesto** y pulsa **Ver PC**. La propuesta usa solo piezas con oferta vigente que encajan sin avisos: busca la mejor gráfica que cabe en el importe y, con lo que sobra, mejor procesador y más disco (`public/budget-proposal.js`). Si el importe no llega, enseña el PC más barato y cuánto falta. No cambia nada hasta pulsar **Usar este PC**, y **Recuperar montaje anterior** lo deshace. Pantalla, periféricos y Windows van aparte.

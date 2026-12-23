@@ -27,6 +27,7 @@ public/og-piezaclave.png
 
 # Generados por scripts/generate-static.mjs y scripts/favicon.mjs en el build
 public/_redirects
+public/buscador.json
 public/favicon.png
 public/favicon.ico
 public/apple-touch-icon.png
