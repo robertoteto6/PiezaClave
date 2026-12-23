@@ -260,6 +260,7 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .real-quick-sort-option small{opacity:.75;font-weight:600}
 .guide-parts li[hidden]{display:none}
 .guide-name small{display:block;margin-top:2px;color:var(--sub);font-size:.8rem;font-weight:500}
+@media(min-width:960px){.shop .guide-parts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .shop-more{width:100%;min-height:44px;margin-top:12px}
 /* Precio y compra al principio de la ficha */
 .part-buy{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 0 16px}
