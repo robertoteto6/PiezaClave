@@ -1037,6 +1037,25 @@ test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen f
   assert.ok(realProducts.some(part=>part.spec?.efficiency));
 });
 
+test('el PVP de lanzamiento en euros de los componentes principales es el oficial del fabricante',()=>{
+  const expected={
+    'samsung-990-pro-1tb':[21199,2022],
+    'samsung-990-pro-2tb':[38799,2022],
+    'fractal-pop-air-solid':[8499,2022],
+    'noctua-nh-u12s-redux':[4990,2021],
+    'noctua-nh-u9s-chromax-black':[6490,2020],
+    'bequiet-pure-base-501-dx-black':[12490,2025],
+    'bequiet-pure-rock-3-black':[3490,2025]
+  };
+  for(const [id,[amountCents,year]] of Object.entries(expected)){
+    const part=realProducts.find(candidate=>candidate.id===id);
+    assert.ok(part,id);
+    assert.equal(part.launchPrice?.currency,'EUR',id);
+    assert.equal(part.launchPrice?.amountCents,amountCents,id);
+    assert.equal(part.launchPrice?.year,year,id);
+  }
+});
+
 test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamiento cuando existen',()=>{
   const rowsByLabel=comparison=>Object.fromEntries(comparison.rows.map(([label,values])=>[label,values]));
   const xeon=rowsByLabel(realComparison(['intel-xeon-w-3275','intel-xeon-w-3265']));
