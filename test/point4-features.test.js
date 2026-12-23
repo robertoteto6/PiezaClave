@@ -98,7 +98,7 @@ test('exportación Markdown para comunidades y texto con 2.ª unidad', () => {
   const md = realMarkdownList(withSsd2);
   assert.match(md, /\| Categoría \| Componente \| Referencia \|/);
   assert.match(md, /\| 2\.ª unidad de almacenamiento \| \[Samsung 990 PRO 2 TB\]\(https:\/\//);
-  assert.match(md, /Sin conflictos en las comprobaciones básicas\./);
+  assert.match(md, /Todo encaja en lo que comprobamos\./);
   assert.match(md, /Sin precios ni disponibilidad de tiendas/);
   assert.doesNotMatch(md, /€/);
 

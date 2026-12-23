@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- PC compartido: el enlace abre el PC con el total, las ocho piezas con foto y precio, y «Usar este PC». Si ya tenías uno a medias, se guarda solo en «Mis montajes» y se puede recuperar con un toque. Desde las guías se usa directamente si no hay nada tuyo que perder.
+- Buscador: entiende frases como «gráfica barata», «ram 32 gb», «fuente 750 w», «gráfica por menos de 400 €» o «pc para fortnite», y perdona erratas. Si no hay nada igual, lo dice y enseña lo más parecido o accesos a montar un PC. Funciona igual en la portada y en el resto de páginas.
+- «Ver más juegos» abre la lista de juegos con los FPS medidos con tu gráfica, por resolución y con buscador. También desde las fichas de gráficas.
+- Compatibilidad: «Todo encaja», «N conflictos» o «N cosas por mirar», con una fila por cada comprobación y sus medidas. Lo que la web no puede comprobar se lee siempre aparte.
 - Aviso de cookies: una sola pregunta corta, con los mismos botones y las mismas opciones. En el móvil ocupa casi la mitad que antes.
 - Montar desde cero: con un ejemplo sin tocar ya no pide confirmación. Se vacía y se abre directamente la lista de procesadores. Si has cambiado alguna pieza, sigue preguntando. «Recuperar montaje anterior» no cambia.
 - Mis montajes: el nombre ya viene escrito («PC de 1.830 € con RTX 5070») y se puede cambiar. El importe solo aparece si todas las piezas tienen precio.

@@ -1,0 +1,320 @@
+// Entiende búsquedas escritas como se habla: «gráfica barata», «ram 32 gb» o
+// «pc para fortnite». Lo usan el buscador de la portada y el de las páginas
+// estáticas. Trabaja con {type, name, reference, facts, offer: {cents} | null} y no
+// carga el catálogo. Lo que no se entiende se busca como texto, nunca se inventa.
+const normalize = value =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+// Tipo de pieza: [tipo, título, palabras].
+const kinds = [
+  ['gpu', 'Tarjetas gráficas', /\b(?:tarjetas? (?:graficas?|de video)|graficas?|gpus?)\b/],
+  ['cpu', 'Procesadores', /\b(?:procesador(?:es)?|cpus?|micros?(?![ -]?atx)|microprocesador(?:es)?)\b/],
+  ['board', 'Placas base', /\b(?:placas?(?: base| madre)?|motherboards?)\b/],
+  [
+    'cooler',
+    'Refrigeración',
+    /\b(?:disipador(?:es)?|refrigeracion(?: liquida)?|refrigerador(?:es)?|ventilador(?:es)?|cooler(?! ?master))\b/
+  ],
+  ['psu', 'Fuentes de alimentación', /\b(?:fuentes?(?: de alimentacion)?|psus?)\b/],
+  ['ssd', 'Discos', /\b(?:discos?(?: duros?)?|ssds?|hdds?|almacenamiento)\b/],
+  ['case', 'Cajas', /\b(?:cajas?|torres?|semitorres?|chasis)\b/],
+  ['ram', 'Memoria RAM', /\b(?:memorias?(?: ram)?|rams?)\b/]
+];
+export const kindTitles = Object.fromEntries(kinds.map(([type, title]) => [type, title]));
+
+// Juegos con pruebas propias: [título de gaming.js, cómo se escribe].
+const games = [
+  ['Fortnite', /\bfortnite\b/],
+  ['Counter-Strike 2', /\b(?:cs ?2|cs ?go|counter[ -]?strike(?: 2)?)\b/],
+  ['Valorant', /\bvalorant\b/],
+  ['PUBG: Battlegrounds', /\bpubg\b/],
+  ['Call of Duty: Black Ops 7', /\b(?:cod|call of duty|black ops)(?: ?7)?\b/],
+  ['Marvel Rivals', /\bmarvel rivals\b/],
+  ['Cyberpunk 2077', /\bcyberpunk(?: 2077)?\b/],
+  ['Battlefield 6', /\b(?:battlefield(?: 6)?|bf ?6)\b/],
+  ['Hogwarts Legacy', /\bhogwarts(?: legacy)?\b/],
+  ['Forza Horizon 5', /\bforza(?: horizon)?(?: 5)?\b/],
+  ['Alan Wake 2', /\balan wake(?: 2)?\b/],
+  ['Black Myth: Wukong', /\b(?:black myth )?wukong\b/],
+  ['Starfield', /\bstarfield\b/],
+  ['Palworld', /\bpalworld\b/],
+  ['ARC Raiders', /\barc raiders\b/],
+  ["Assassin's Creed Shadows", /\bassassin'?s creed(?: shadows)?\b/],
+  ['Borderlands 4', /\bborderlands(?: 4)?\b/],
+  ['F1 25', /\bf1(?: ?25)?\b/],
+  ['Doom: The Dark Ages', /\bdoom\b/],
+  ['Spider-Man 2', /\bspider[ -]?man(?: 2)?\b/]
+];
+export const knownGames = games.map(([title]) => title);
+
+const levels = ['1080p', '1440p', '4K'];
+const levelWords = [
+  [2, /\b(?:4k|uhd|2160p?)\b/],
+  [1, /\b(?:1440p?|2k|qhd|wqhd)\b/],
+  [0, /\b(?:1080p?|full ?hd|fhd)\b/]
+];
+const filler =
+  /^(?:de|del|para|con|un|una|uno|el|la|los|las|lo|mi|y|o|por|en|a|al|que|jugar|juegos?|precios?|comprar|quiero|necesito|busco|euros?|eur|€|buen[oa]?s?|bonit[oa]s?|calidad|relacion|calidad-precio|mhz|mt\/s|ordenador(?:es)?|pcs?)$/;
+// Cómo se dice y cómo aparece en las fichas.
+const am5 = '[abx](?:620|650|840|850|670|870)',
+  am4 = '[abx](?:320|350|370|450|470|520|550|570)',
+  intel = '[hbzq](?:310|360|370|390|410|460|470|490|510|560|570|590|610|660|670|690|760|770|790|810|860|870|890)';
+const wordsFor = {
+  any: {
+    'blanc[oa]s?': 'blanc|white',
+    'negr[oa]s?': 'negr|black',
+    'matx|micro-?atx': 'micro-atx|matx',
+    'itx|mini-?itx': 'mini-itx',
+    'pequen[oa]s?|compact[oa]s?': 'mini-itx|micro-atx',
+    wifi: 'con wifi',
+    'inalambric[oa]s?': 'con wifi',
+    'liquid[oa]s?|aio': 'liquida',
+    hdd: 'disco duro',
+    'mecanic[oa]s?': 'disco duro',
+    nvidia: 'geforce|rtx|gtx'
+  },
+  gpu: {amd: 'radeon|\\brx ', intel: '\\barc '},
+  board: {am5, am4, amd: am5 + '|' + am4, intel, lga1700: '[hbz](?:610|660|670|690|760|770|790)', lga1851: '[hbz](?:810|860|890)'},
+  cpu: {am5: 'ryzen \\d (?:pro )?[789]\\d{3}', am4: 'ryzen \\d (?:pro )?[1-5]\\d{3}'}
+};
+const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Lo corto («5», «oc») solo vale como palabra entera: «ryzen 5» no es «ryzen 7 5700».
+const wordTest = word => new RegExp(word.length < 3 || /^\d+$/.test(word) ? '(?<![a-z0-9])' + escape(word) + '(?![a-z0-9])' : escape(word));
+function testFor(word, type) {
+  for (const table of [wordsFor[type], wordsFor.any])
+    for (const [said, written] of Object.entries(table ?? {})) if (new RegExp('^(?:' + said + ')$').test(word)) return new RegExp(written);
+  return wordTest(word);
+}
+
+const amountOf = text => Number(text.replace(/[. ]/g, '')) * 100;
+
+// Lectura de la frase, o null si solo es texto (un modelo, una referencia).
+export function understand(query, type = '') {
+  let text = ' ' + normalize(query).replace(/[¿?¡!,;:"«»()]/g, ' ') + ' ';
+  const intent = {type, maxCents: 0, cheap: false, best: false, level: -1, tests: [], pc: false, game: '', rest: []};
+  const take = (pattern, found) => {
+    const match = pattern.exec(text);
+    if (!match) return false;
+    text = text.slice(0, match.index) + ' ' + text.slice(match.index + match[0].length);
+    found(match);
+    return true;
+  };
+  let said = false;
+  if (
+    take(
+      /(?:menos de|hasta|maximo(?: de)?|por|<)\s*(\d{1,3}(?:[. ]\d{3})+|\d{2,5})(?!\s*(?:gb|tb|w|mhz|p)\b)\s*(?:€|euros?\b|eur\b)?/,
+      m => (intent.maxCents = amountOf(m[1]))
+    )
+  )
+    said = true;
+  else if (take(/(?<![\d.])(\d{1,3}(?:\.\d{3})+|\d{2,5})\s*(?:€|euros?\b|eur\b)/, m => (intent.maxCents = amountOf(m[1])))) said = true;
+  if (take(/\b(?:mas )?(?:barat[oa]s?|economic[oa]s?|low cost|ofertas?|chollos?)\b/, () => (intent.cheap = true))) said = true;
+  if (take(/\b(?:mejor(?:es)?|(?:mas )?potentes?|gama alta)\b/, () => (intent.best = true))) said = true;
+  for (const [title, pattern] of games) if (!intent.game && take(pattern, () => (intent.game = title))) said = true;
+  if (!type)
+    for (const [kind, , pattern] of kinds) {
+      if (
+        take(pattern, ([word]) => {
+          intent.type = kind;
+          if (/ssd|hdd/.test(word)) intent.tests.push(testFor(word.replace(/s$/, '')));
+          if (/liquida/.test(word)) intent.tests.push(/liquida/);
+        })
+      ) {
+        said = true;
+        break;
+      }
+    }
+  // Capacidad y potencia dicen por sí solas de qué pieza se habla si no hay más texto.
+  let implied = '';
+  take(/\b(\d+)\s*x\s*(\d+)\s*(?:gb)?\b/, ([, a, b]) => {
+    intent.tests.push(new RegExp('\\(' + a + ' × ' + b + '\\)'));
+    implied = 'ram';
+  });
+  take(/\b(\d+(?:[.,]\d+)?)\s*(gb|tb|gigas?|teras?)\b(?: de memoria| de ram)?/, ([, size, unit]) => {
+    let amount = size.replace('.', ','),
+      name = unit[0] === 't' ? 'tb' : 'gb';
+    if (name === 'gb' && amount === '1000') [amount, name] = ['1', 'tb'];
+    if (name === 'gb' && amount === '2000') [amount, name] = ['2', 'tb'];
+    intent.tests.push(new RegExp('(?:^|[^\\d,.])' + amount.replace(',', '[.,]') + ' ' + name + '\\b'));
+    implied ||= name === 'tb' ? 'ssd' : '';
+  });
+  take(/\bddr ?([345])\b/, ([, version]) => {
+    intent.tests.push(new RegExp('ddr' + version));
+    implied = 'ram';
+  });
+  take(/\b(\d{3,4})\s*(?:w|vatios)\b/, ([, watts]) => {
+    intent.tests.push(new RegExp('(?:^|\\D)' + watts + ' ?w\\b'));
+    implied ||= 'psu';
+  });
+  for (const [level, pattern] of levelWords) if (intent.level < 0) take(pattern, () => (intent.level = level));
+  if (/\b(?:pcs?|ordenador(?:es)?|equipo|sobremesa)\b/.test(text)) {
+    intent.pc = !intent.type;
+    text = text.replace(/\bequipo|sobremesa\b/, ' ');
+  }
+  const words = text.split(/\s+/).filter(word => word && !filler.test(word));
+  // «pc 1000»: con un PC, un número suelto es el presupuesto.
+  if (intent.pc && !intent.maxCents && words.length === 1 && /^(?:\d{3,5}|\d{1,2}\.\d{3})$/.test(words[0]))
+    intent.maxCents = amountOf(words.pop());
+  intent.rest = words.length === 1 && /^gam(?:ing|er)$/.test(words[0]) ? [] : words;
+  if (!intent.type && !intent.pc && implied && !intent.rest.length) {
+    intent.type = implied;
+    said = true;
+  }
+  if (intent.pc && !intent.rest.length) said = true;
+  if (!said && intent.level >= 0 && !intent.rest.length) said = true;
+  return said || type ? intent : null;
+}
+
+const textOf = item => (item.plain ??= normalize(item.name + ' ' + item.reference + ' · ' + item.facts));
+const levelOf = item => levels.indexOf(/a (1080p|1440p|4K)$/.exec(item.facts)?.[1]);
+const price = item => item.offer?.cents ?? Infinity;
+
+// Piezas que cumplen todo lo pedido, en el orden que pide la frase. `rank` deja
+// para el final las que no convienen (por ejemplo, las que chocan con el montaje).
+export function matchIntent(items, intent, rank = () => 0) {
+  const {type, maxCents, best, cheap, level} = intent;
+  if (intent.pc || (!type && !cheap && !maxCents && !best) || (!type && !intent.rest.length && !intent.tests.length)) return [];
+  const tests = [...intent.tests, ...intent.rest.map(word => testFor(word, type))],
+    phrase = intent.rest.join(' ');
+  const found = items.filter(
+    item =>
+      (!type || item.type === type) &&
+      (!maxCents || price(item) <= maxCents) &&
+      (level < 0 || item.type !== 'gpu' || levelOf(item) >= level) &&
+      tests.every(test => test.test(textOf(item)))
+  );
+  const down = !cheap && (best || maxCents > 0),
+    byLevel = down && type === 'gpu',
+    keys = new Map(found.map(item => [item, [rank(item), item.offer ? 0 : 1, phrase && textOf(item).includes(phrase) ? 0 : 1]]));
+  return found.sort((a, b) => {
+    const x = keys.get(a),
+      y = keys.get(b);
+    return (
+      x[0] - y[0] ||
+      x[1] - y[1] ||
+      x[2] - y[2] ||
+      (byLevel ? levelOf(b) - levelOf(a) : 0) ||
+      (value => (Number.isFinite(value) ? value : 0))((price(a) - price(b)) * (down && (maxCents || !byLevel) ? -1 : 1))
+    );
+  });
+}
+
+const euros = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0, useGrouping: 'always'});
+function labelOf({type, maxCents, cheap, best, level}) {
+  const byLevel = type === 'gpu' && !cheap && (best || maxCents),
+    order = 'precio de ' + (cheap || !(best || maxCents) ? 'menor a mayor' : 'mayor a menor');
+  return [
+    kindTitles[type] ?? 'Piezas',
+    level >= 0 && type === 'gpu' ? 'para jugar a ' + levels[level] : '',
+    maxCents ? 'hasta ' + euros.format(maxCents / 100) + ' €' : '',
+    byLevel ? 'primero las que llegan a más resolución' : order
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+// Atajos a un PC completo: {kind, title, note, amount | game}.
+export function shortcuts(intent) {
+  const list = [];
+  if (intent?.game) list.push({kind: 'game', game: intent.game, title: 'PC para ' + intent.game, note: 'Elige resolución y FPS'});
+  if (intent && !intent.pc) return list;
+  if (intent?.maxCents)
+    list.push({
+      kind: 'budget',
+      amount: intent.maxCents / 100,
+      title: 'PC por ' + euros.format(intent.maxCents / 100) + ' €',
+      note: 'Con las ofertas de hoy'
+    });
+  if (list.length) return list;
+  return [
+    {kind: 'budget', amount: 0, title: 'PC por tu presupuesto', note: 'Dinos cuánto quieres gastar'},
+    {kind: 'game', game: '', title: 'PC para un juego', note: 'Elige juego, resolución y FPS'},
+    {kind: 'examples', title: 'PC de ejemplo', note: 'Para empezar, directos, 4K…'}
+  ];
+}
+// Los mismos atajos desde una página estática: la portada los abre al llegar.
+export const shortcutHref = ({kind, amount, game}) =>
+  kind === 'budget'
+    ? '/?presupuesto=' + (amount || '')
+    : kind === 'game'
+      ? game
+        ? '/?juego=' + encodeURIComponent(game)
+        : '/#gaming'
+      : '/#real-presets-title';
+
+// ¿Están a una letra de distancia (o dos, si la palabra es larga)?
+function near(a, b) {
+  const limit = a.length > 6 ? 2 : 1;
+  if (Math.abs(a.length - b.length) > limit) return false;
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length] <= limit;
+}
+const spoken =
+  'grafica graficas tarjeta procesador procesadores placa base disipador refrigeracion ventilador fuente alimentacion disco memoria caja torre barata barato baratas baratos ordenador fortnite valorant cyberpunk battlefield liquida'.split(
+    ' '
+  );
+// Corrige las palabras que no salen en ninguna ficha. Los números no se tocan.
+function correct(items, query) {
+  const words = new Set(spoken);
+  for (const item of items) for (const word of textOf(item).match(/[a-z]{4,}/g) ?? []) words.add(word);
+  let changed = false;
+  const fixed = normalize(query)
+    .split(/\s+/)
+    .map(word => {
+      if (!/^[a-z]{4,}$/.test(word) || words.has(word) || filler.test(word)) return word;
+      const close = [...words].find(other => other[0] === word[0] && near(word, other)) ?? [...words].find(other => near(word, other));
+      changed ||= Boolean(close);
+      return close ?? word;
+    })
+    .join(' ');
+  return changed ? fixed : '';
+}
+
+// Respuesta a lo escrito: {items, label, hints}. `plain(texto)` es la búsqueda por
+// modelo o referencia de cada página. Si nada encaja, lo más parecido y atajos.
+export function answer(items, query, {type = '', rank, plain}) {
+  const pool = type ? items.filter(item => item.type === type) : items;
+  const attempt = text => {
+    const intent = understand(text, type),
+      explicit = intent && (!type || intent.cheap || intent.best || intent.maxCents || intent.tests.length || intent.level >= 0),
+      hints = explicit && (intent.game || (intent.pc && !intent.rest.length)) ? shortcuts(intent) : [];
+    if (explicit) {
+      const found = matchIntent(pool, intent, rank);
+      if (found.length) return {items: found, label: labelOf(intent), hints};
+      if (intent.maxCents && intent.type) {
+        const above = matchIntent(pool, {...intent, maxCents: 0, best: false, cheap: true}, rank).filter(item => item.offer);
+        if (above.length)
+          return {items: above, label: 'Nada por menos de ' + euros.format(intent.maxCents / 100) + ' €. Lo más barato:', hints};
+      }
+      if (hints.length) return {items: [], label: '', hints};
+    }
+    const found = plain(text);
+    return found.length ? {items: found, label: '', hints} : null;
+  };
+  const direct = attempt(query);
+  if (direct) return direct;
+  const fixed = correct(pool, query),
+    second = fixed && attempt(fixed);
+  if (second) return {...second, label: 'Resultados de «' + fixed + '»' + (second.label ? ' · ' + second.label : '')};
+  // Lo que comparte más palabras con lo escrito; si solo se conoce el tipo, ese tipo.
+  const intent = understand(fixed || query, type) ?? {rest: normalize(query).split(/\s+/).filter(Boolean), type, tests: []},
+    tests = [...intent.tests, ...intent.rest.filter(word => word.length > 2 && !filler.test(word)).map(word => testFor(word, intent.type))],
+    inType = pool.filter(item => !intent.type || item.type === intent.type),
+    scores = new Map(inType.map(item => [item, tests.filter(test => test.test(textOf(item))).length])),
+    top = Math.max(0, ...scores.values());
+  const pc = !intent.type && /\b(?:pc|ordenador)/.test(normalize(query)),
+    close = !pc && (top || intent.type) ? inType.filter(item => scores.get(item) === top) : [];
+  close.sort((a, b) => (rank?.(a) ?? 0) - (rank?.(b) ?? 0) || !a.offer - !b.offer || (a.offer && b.offer ? price(a) - price(b) : 0));
+  const wanted = '«' + query.trim() + '»';
+  return close.length
+    ? {items: close, label: 'No hay nada igual a ' + wanted + '. Lo más parecido:', hints: []}
+    : {items: [], label: 'No encontramos ' + wanted + '. Prueba por aquí:', hints: shortcuts(null)};
+}

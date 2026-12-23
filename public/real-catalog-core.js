@@ -872,7 +872,7 @@ export function realShoppingList(selection){
     ...(count<realBuildTypes.length?['Montaje incompleto · '+count+' de '+realBuildTypes.length+' piezas.']:[]),
     ...items.flatMap(([slot,p])=>['- '+(slot===secondaryStorageSlot?'2.ª unidad: ':'')+p.brand+' '+p.model+' · '+p.reference,'  '+p.source]),
     '',
-    ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Sin conflictos en las comprobaciones básicas.']),
+    ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Todo encaja en lo que comprobamos.']),
     ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
     ...(bios?['Lista oficial de CPU y BIOS de '+bios.brand+': '+bios.source]:[]),
     '',
@@ -880,7 +880,7 @@ export function realShoppingList(selection){
     ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica (longitud)',psu:'Fuente',cooler:'Refrigeración'}[row.type])+': '+realClearanceLabel(row)),
     ...realClearances(safe,{bottomFan:true}).filter(row=>row.type==='psu'&&row.limitMm!==null)
       .map(row=>'- Fuente con ventilador inferior: '+realClearanceLabel(row)),
-    'Verifica BIOS, QVL, holguras con cables y refrigeración antes de comprar.',
+    'Antes de comprar, mira si la placa necesita actualizar su BIOS para el procesador, si la memoria está en la lista de la placa y si queda sitio para los cables.',
     ''
   ].join('\n');
 }
@@ -903,7 +903,7 @@ export function realMarkdownList(selection){
   if(issues.length){
     lines.push('**Incompatibilidades detectadas:**',...issues.map(issue=>'- '+issue),'');
   }else{
-    lines.push('**Compatibilidad:** Sin conflictos en las comprobaciones básicas.','');
+    lines.push('**Compatibilidad:** Todo encaja en lo que comprobamos.','');
   }
   if(warnings.length){
     lines.push('**Datos por comprobar:**',...warnings.map(note=>'- '+note),'');

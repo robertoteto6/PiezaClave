@@ -123,7 +123,7 @@
             <span class="real-quick-chip-label" id="real-quick-filter-label"></span>
             <button type="button" class="real-quick-chip-clear" id="real-quick-filter-clear" aria-label="Quitar filtro de componente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </span>
-          <input id="real-quick-search-input" type="search" autocomplete="off" placeholder="Buscar componente (ej. 9800X3D, B650, RM850e)" aria-controls="real-quick-search-results" aria-expanded="false">
+          <input id="real-quick-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="real-quick-search-results" aria-expanded="false">
         </div>
         <p class="subtle compact real-quick-status" id="real-quick-search-status" role="status"></p>
         <div class="real-quick-results" id="real-quick-search-results" hidden></div>
@@ -421,9 +421,13 @@
             </details>
             <div class="builder-parts-row">
               <div class="real-builder-parts-head">
-                <h2 id="real-builder-parts-title">Piezas de mi PC</h2>
+                <h2 id="real-builder-parts-title" tabindex="-1">Piezas de mi PC</h2>
               </div>
               <p class="real-builder-current"><strong id="real-builder-identity" class="real-builder-identity" role="status"></strong></p>
+            </div>
+            <div class="shared-done">
+              <p id="real-shared-load-status" role="status"></p>
+              <button type="button" class="button muted" id="real-shared-undo" aria-describedby="real-shared-load-status" hidden>Recuperar el de antes</button>
             </div>
             <div class="real-builder-health-row">
               <div class="real-builder-health-copy">
@@ -913,24 +917,6 @@
               </div>
               <a href="#real-search" id="real-review-return" class="button muted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Volver al catálogo</span></a>
             </div>
-            <div class="real-shared-build" id="real-shared-build" hidden>
-              <p class="subtle" id="real-shared-description"></p>
-              <p id="real-shared-differences" role="status" hidden></p>
-              <details id="real-shared-preview" hidden>
-                <summary>Ver las piezas del enlace</summary>
-                <label class="real-compare-differences">
-                  <input type="checkbox" id="real-shared-difference-filter" aria-controls="real-shared-parts" autocomplete="off"> Solo piezas que cambiarían
-                </label>
-                <ul id="real-shared-parts"></ul>
-                <div id="real-shared-evidence"></div>
-              </details>
-              <div class="real-build-actions">
-                <button type="button" class="button muted" id="real-shared-load" hidden>Cargar montaje del enlace</button>
-                <button type="button" class="button muted" id="real-shared-dismiss">Cerrar enlace</button>
-              </div>
-            </div>
-            <p class="subtle" id="real-shared-load-status" role="status"></p>
-            <button type="button" class="button muted" id="real-shared-undo" aria-describedby="real-shared-load-status" hidden>Deshacer carga del enlace</button>
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
             <details class="real-summary-panel" id="real-summary-panel">
               <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1060,7 +1046,15 @@
               </section>
               </details>
             </details>
-            <p class="subtle">Antes de comprar, confirma la BIOS, la lista de memorias probadas por el fabricante (QVL), la refrigeración y el espacio para cables o radiadores. Esta revisión no es una garantía de compatibilidad.</p>
+            <section class="fit-outside" aria-labelledby="fit-outside-title">
+              <h4 id="fit-outside-title">Lo que no podemos comprobar</h4>
+              <ul role="list">
+                <li><strong>La versión de la placa.</strong> Si el procesador es más nuevo que la placa, puede hacer falta actualizar su BIOS. Pregúntalo en la tienda.</li>
+                <li><strong>La memoria exacta.</strong> Mira si está en la lista de memorias probadas de tu placa, en la web de su marca.</li>
+                <li><strong>Los cables y el aire.</strong> Deja algo de sitio libre dentro de la caja.</li>
+              </ul>
+              <p class="subtle">Comparamos los datos que publican las marcas. No es una garantía.</p>
+            </section>
           </aside>
         </div>
       </section>
@@ -1126,6 +1120,24 @@
           <button type="submit" class="button">Buscar PC</button>
         </form>
         <div id="budget-start-result" role="status"></div>
+      </section>
+      <section id="shared-pc" class="budget-start" aria-labelledby="dc-modal-title">
+        <div id="shared-pc-content" role="status"><p class="budget-start-message">Cargando el PC…</p></div>
+      </section>
+      <section id="my-games" class="budget-start" aria-labelledby="dc-modal-title">
+        <div class="my-games-tools">
+          <div class="my-games-res" role="group" aria-label="Resolución">
+            <button type="button" class="real-quick-sort-option" data-games-res="1080p" aria-pressed="false">1080p</button>
+            <button type="button" class="real-quick-sort-option" data-games-res="1440p" aria-pressed="false">1440p</button>
+            <button type="button" class="real-quick-sort-option" data-games-res="4K" aria-pressed="false">4K</button>
+          </div>
+          <input id="my-games-search" type="search" autocomplete="off" placeholder="Buscar juego" aria-label="Buscar juego">
+        </div>
+        <p class="my-games-status" id="my-games-status" role="status"></p>
+        <ul class="my-games-list" id="my-games-list" role="list"><li>Cargando juegos…</li></ul>
+        <div class="budget-start-actions">
+          <button type="button" class="button muted" id="my-games-find">Buscar un PC para otro juego</button>
+        </div>
       </section>
       <div class="dc-backdrop" id="dc-backdrop" hidden></div>
       <div class="dc-modal-bar" id="dc-modal-bar" hidden>

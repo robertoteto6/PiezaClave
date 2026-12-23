@@ -25,7 +25,8 @@ export function createQuickSearch({
   category,
   markFilterTouched,
   openShopping,
-  showDeltas
+  showDeltas,
+  onShortcut
 }) {
   let slotFilter = null;
   let cheapest = false;
@@ -43,18 +44,25 @@ export function createQuickSearch({
     ({gpu: 'Gráfica', ram: 'RAM', ssd: 'SSD / HDD', psu: 'Fuente'})[type] ?? categories[type] ?? slotLabels[type] ?? type;
   // Los datos cortos de cada pieza llegan aparte y rellenan las filas ya pintadas.
   let partFacts = null,
-    factsLoad = null;
+    factsLoad = null,
+    help = null;
   const fillFacts = () => {
     if (partFacts)
       for (const el of quickResults.querySelectorAll('[data-facts]')) el.textContent = partFacts(realById.get(el.dataset.facts));
-    else
-      factsLoad ??= import('./part-facts.js?v=3.49')
-        .then(m => {
-          partFacts = m.partFacts;
-          fillFacts();
-        })
-        .catch(() => (factsLoad = null));
+    else loadHelp().then(fillFacts, () => {});
   };
+  // Datos cortos y lectura de frases («gráfica barata»): al usar el buscador.
+  const loadHelp = () =>
+    (factsLoad ??= import('./search-help.js?v=3.49')
+      .then(m => {
+        partFacts = m.partFacts;
+        help = m.createSearchHelp({partName, onShortcut, close: closeQuickSearch});
+      })
+      .catch(error => {
+        factsLoad = null;
+        throw error;
+      }));
+  let shown = 8;
   const quickTarget = part => (slotFilter && slotPartType(slotFilter) === part.type ? slotFilter : targetSlotFor(part.type));
   function syncQuickSlotHighlight() {
     for (const slotBtn of getBuildSlots().querySelectorAll('.real-slot')) {
@@ -186,12 +194,24 @@ export function createQuickSearch({
       return;
     }
     if (filterType && !forceOpen && !query && quickResults.hidden) return;
-    const raw = filterRealParts(query, filterType, {pricesOf: priceOrderKeys});
     const checker = realCandidateChecker(getChosen(), {slot: slotFilter || getReplacementType()});
-    const matches = filterType && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
     const loaded = filterType ? isTypeLoaded(filterType) : isFullCatalogLoaded();
+    const reading = loaded && query ? help?.understood(query, filterType, checker) : null,
+      hints = reading?.hints ?? [],
+      asText = !reading?.label;
+    const raw = reading?.parts ?? filterRealParts(query, filterType, {pricesOf: priceOrderKeys});
+    const matches = filterType && asText && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
+    if (query && !help)
+      loadHelp().then(
+        () => quickInput.value.trim() === query && !quickResults.hidden && refreshIfOpen(),
+        () => {}
+      );
     quickResults.replaceChildren();
-    if (!matches.length && !loaded) {
+    if (reading?.label) quickResults.append(node('p', reading.label, 'subtle compact search-label'));
+    if (hints.length) quickResults.append(help.shortcutList(hints));
+    if (!matches.length && hints.length) {
+      // Los atajos ya son la respuesta.
+    } else if (!matches.length && !loaded) {
       if (getCatalogLoadError()) {
         quickResults.append(
           node('p', 'No se pudo cargar el catálogo completo. Comprueba tu conexión.', 'subtle compact real-quick-empty'),
@@ -214,10 +234,10 @@ export function createQuickSearch({
         )
       );
     } else {
-      if (filterType) quickResults.append(sortControls());
+      if (filterType && asText) quickResults.append(sortControls());
       const list = node('ul', '', 'real-quick-list');
       list.setAttribute('role', 'list');
-      for (const part of matches.slice(0, 8)) {
+      for (const part of matches.slice(0, asText ? 8 : shown)) {
         const item = node('li', '', 'real-quick-item'),
           info = node('div', '', 'real-quick-info'),
           top = node('div', '', 'real-quick-meta');
@@ -296,7 +316,18 @@ export function createQuickSearch({
       quickResults.append(list);
       fillFacts();
       showDeltas(quickResults, quickTarget);
-      if (matches.length > 8 || (filterType && loaded && matches.length)) {
+      if (!asText) {
+        // El catálogo no entiende la frase: el resto se ve aquí mismo.
+        if (matches.length > shown)
+          quickResults.append(
+            mkBtn('Ver más (' + (matches.length - shown) + ')', 'button muted real-quick-all', '', () => {
+              const first = shown;
+              shown += 16;
+              renderQuickSearch({forceOpen: true});
+              quickResults.querySelectorAll('.real-quick-item')[first]?.querySelector('button:not(:disabled),a')?.focus();
+            })
+          );
+      } else if (matches.length > 8 || (filterType && loaded && matches.length)) {
         quickResults.append(
           mkBtn(
             'Ver los ' +
@@ -329,13 +360,14 @@ export function createQuickSearch({
     }
     setOpen(true);
     quickStatus.textContent = !matches.length
-      ? quickResults.firstElementChild.textContent
+      ? reading?.label || (hints.length ? hints.map(({title}) => title).join('. ') : quickResults.firstElementChild.textContent)
       : matches.length === 1
         ? '1 coincidencia.'
         : matches.length + ' coincidencias.';
   }
   quickInput.addEventListener('input', () => {
     quickStatus.textContent = '';
+    shown = 8;
     if (slotFilter) prefetchCatalog(slotPartType(slotFilter));
     else if (quickInput.value.trim().length >= 2) prefetchCatalog();
     renderQuickSearch({forceOpen: Boolean(slotFilter)});

@@ -190,6 +190,30 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/search-intent.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/search-help.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/build-file-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/games-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/fit-summary.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/shared-build-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /build-name.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

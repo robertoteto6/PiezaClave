@@ -46,8 +46,13 @@ export function makeSlotIcon(type) {
 }
 export function reviewCountLabel(issues, warnings) {
   if (issues.length) return issues.length === 1 ? '1 conflicto' : issues.length + ' conflictos';
-  if (warnings.length) return warnings.length === 1 ? '1 comprobación pendiente' : warnings.length + ' comprobaciones pendientes';
-  return 'Sin conflictos detectados';
+  if (warnings.length) return warnings.length === 1 ? '1 cosa por mirar' : warnings.length + ' cosas por mirar';
+  return 'Todo encaja';
+}
+export function fitTitle(issues, warnings, incomplete) {
+  if (issues.length) return 'Hay piezas que no encajan';
+  if (warnings.length) return 'Nada choca, pero te falta mirar ' + (warnings.length === 1 ? '1 cosa' : warnings.length + ' cosas');
+  return incomplete ? 'Montaje incompleto' : 'Todo encaja';
 }
 
 // Resumen del montaje: las ranuras de «Piezas de mi PC», el espacio en caja,
@@ -328,6 +333,7 @@ export function createBuildSummary({
     for (const type of types) labels.append(node('span', slotLabels[type]));
     return labels;
   }
+  let reviewed = null;
   function showReview(current) {
     const chosen = getChosen();
     $('#real-summary').replaceChildren(
@@ -379,21 +385,14 @@ export function createBuildSummary({
     const dockState = $('#real-dock-state');
     dockState.dataset.level = health.dataset.level;
     if (dockState.textContent !== summary) dockState.textContent = summary;
-    const label = issues.length
-      ? 'Incompatibilidades detectadas (' + issues.length + ')'
-      : warnings.length
-        ? 'Quedan datos por comprobar.'
-        : incomplete
-          ? 'Montaje incompleto.'
-          : 'Sin conflictos en las comprobaciones básicas.';
-    const status = node('p', label, 'real-check-label');
+    const status = node('p', fitTitle(issues, warnings, incomplete), 'real-check-label');
     const headline = node('div', '', 'real-check-head');
     const icon = node('span', issues.length ? '!' : warnings.length || incomplete ? '?' : '✓', 'real-check-icon');
     icon.setAttribute('aria-hidden', 'true');
     headline.append(icon, status);
     const categoryCount = Object.keys(categories).length;
     if (count < categoryCount) {
-      headline.append(node('span', count + ' de ' + categoryCount + ' categorías seleccionadas.', 'real-check-count'));
+      headline.append(node('span', count + ' de ' + categoryCount + ' piezas elegidas.', 'real-check-count'));
     }
     const list = node('ul', '', 'real-issue-list');
     list.setAttribute('role', 'list');
@@ -453,20 +452,26 @@ export function createBuildSummary({
     }
     if (issues.length)
       addCheckGroup('conflicts', 'Qué corregir primero', list, issues.length === 1 ? '1 conflicto' : issues.length + ' conflictos');
-    if (warnings.length)
-      addCheckGroup(
-        'pending',
-        'Verifica antes de comprar (' + warnings.length + ')',
-        pending,
-        warnings.length === 1 ? '1 comprobación pendiente' : warnings.length + ' comprobaciones pendientes'
-      );
+    if (warnings.length) addCheckGroup('pending', 'Te falta mirar (' + warnings.length + ')', pending, reviewCountLabel([], warnings));
     if (mixed) {
-      status.textContent = 'Corrige los conflictos y revisa lo pendiente.';
       checkGroups.setAttribute('role', 'group');
       checkGroups.setAttribute('aria-label', 'Ir a los resultados de la revisión');
       headline.append(checkGroups);
     }
     checks.replaceChildren(headline, ...sections);
+    reviewed = {chosen, current, headline};
+    if (checks.closest('.dc-modal-open')) showFit();
   }
-  return {showClearances, showBuildSlots, showReview};
+  // Los motivos de «Todo encaja», fila a fila: se piden al abrir la ventana.
+  function showFit() {
+    const {chosen, current, headline} = reviewed;
+    import('./fit-summary.js?v=3.49').then(
+      m => {
+        if (reviewed.headline === headline && !headline.nextElementSibling?.matches('.fit-list'))
+          headline.after(m.fitList(chosen, current));
+      },
+      () => {}
+    );
+  }
+  return {showClearances, showBuildSlots, showReview, showFit};
 }

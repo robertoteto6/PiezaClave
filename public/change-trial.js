@@ -42,7 +42,7 @@ export function setupChangeTrial(budget,partName){
     if(warnings.length)group('pending','Por comprobar después del cambio',warnings);
     if(incomplete)group('pending','Montaje incompleto. Solo se comprueban las piezas elegidas.');
     if(!introduced.length&&!remaining.length&&!warnings.length&&!incomplete)
-      group('good','Sin conflictos en las comprobaciones básicas.');
+      group('good','Todo encaja en lo que comprobamos.');
     const original=budget.amountFor(part.id);
     input.value=editable(original);
     function refresh(){
