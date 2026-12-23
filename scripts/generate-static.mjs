@@ -648,6 +648,7 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
     const meta = [
       'En stock',
       offer.priceSource === 'feed' ? 'Feed de tienda' : '',
+      offer.shippingSource === 'store-terms' ? 'Envío según las condiciones de la tienda' : '',
       'Consultado: ' + staticCheckedAt.format(offer.at),
       offer.affiliate === true ? 'Enlace de afiliado' : ''
     ].filter(Boolean).join(' · ');
@@ -1230,7 +1231,7 @@ export const budgetGuides = [
     ],
     faqs: [
       ['¿Se puede jugar a 1080p con un PC de 800 €?', 'Sí, con ajustes medios en los títulos más exigentes y altos en juegos ligeros o con reescalado. La Arc A380 de 6 GB es una gráfica de entrada: si quieres más margen, la alternativa RX 7600 o la guía de 1.000 € dan el salto.'],
-      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
+      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿Por qué AM4 y DDR4 y no AM5?', 'A los precios observados, AM4 con DDR4 deja más presupuesto para la tarjeta gráfica que una plataforma AM5 con DDR5. Si prevés actualizar el procesador en pocos años, valora las guías de 1.000 € o 1.500 €.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
@@ -1275,7 +1276,7 @@ export const budgetGuides = [
     faqs: [
       ['¿RX 7600 o RTX 5060 en este presupuesto?', 'La RTX 5060 aporta DLSS y suele rendir algo más, pero a los precios observados sube el total por encima de esta guía; la RX 7600 de 8 GB mantiene el montaje cerca de 1.000 €. Compara ambas fichas y el precio del día.'],
       ['¿Por qué AM4 y DDR4 y no AM5?', 'A los precios observados hoy, AM4 con DDR4 deja más margen para la tarjeta gráfica que AM5 con DDR5. La placa A520 de esta guía limita la gráfica y la ranura M.2 a PCIe 3.0; si necesitas PCIe 4.0, valora un Ryzen 5 5600 junto a la alternativa B550M WiFi II. Compara el conjunto completo en el configurador antes de decidir.'],
-      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
+      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
   },
@@ -1320,7 +1321,7 @@ export const budgetGuides = [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y FSR cuando haga falta; a 1080p va muy sobrado y para 4K conviene bajar ajustes o subir de gama.'],
       ['¿RX 9060 XT 16 GB o RTX 5060 Ti 16 GB?', 'Ambas llevan 16 GB: la AMD da FSR abierto y la NVIDIA aporta DLSS y trazado de rayos. A los precios observados la RX 9060 XT cuesta algo menos; revisa benchmarks de tus juegos y el precio del día.'],
       ['¿La placa A520 limita a PCIe 3.0?', 'Sí: la A520 de este montaje limita la gráfica y la ranura M.2 a PCIe 3.0, aunque el Ryzen 5 5600 admite PCIe 4.0. En juegos la diferencia suele ser pequeña, pero si quieres PCIe 4.0 la alternativa B550M WiFi II lo cubre.'],
-      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
+      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Monitor, teclado, ratón y sistema operativo van aparte.'],
     ],
   },
@@ -1365,7 +1366,7 @@ export const budgetGuides = [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y para 4K con DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
       ['¿RTX 5070 o RX 9070?', 'La RTX 5070 destaca en DLSS y trazado de rayos; la RX 9070 ofrece 16 GB de VRAM y FSR. A los precios observados cuestan casi lo mismo: elige por tus juegos y resolución y revisa los benchmarks documentados.'],
       ['¿Por qué AM4 y DDR4 en un equipo de 2.000 €?', 'A los precios observados hoy, AM5 con DDR5 encarece mucho el conjunto; AM4 con 32 GB DDR4 libera presupuesto para la gráfica y el almacenamiento. Compara siempre el conjunto completo en el configurador.'],
-      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
+      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia o 4K, que va aparte.'],
     ],
   },
@@ -1410,7 +1411,7 @@ export const budgetGuides = [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas muy elevadas, y para 4K con ajustes altos usando DLSS en muchos juegos. A 1080p va sobrado salvo en esports a tasas extremas.'],
       ['¿RTX 5070 Ti o RX 9070 XT?', 'La RTX 5070 Ti aporta 16 GB, DLSS y mejor trazado de rayos; la RX 9070 XT ofrece rasterizado alto y FSR. A los precios observados, compara el precio del día y los benchmarks de tus juegos antes de elegir.'],
       ['¿Por qué no AM5 en este presupuesto?', 'A los precios observados hoy, la memoria DDR5 y las placas AM5 se llevan una parte grande del presupuesto; AM4 con 32 GB DDR4 permite destinar más a la RTX 5070 Ti. Compara el conjunto completo en el configurador.'],
-      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
+      ['¿Cómo se calcula el total de la guía?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt y se suma un envío por tienda, no por pieza. El total y la fecha de observación salen de los feeds autorizados; si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿El presupuesto incluye monitor y periféricos?', 'No: es solo la torre. Para aprovecharlo conviene un monitor 1440p de alta frecuencia o 4K, que va aparte.'],
     ],
   },
@@ -1815,6 +1816,7 @@ const authorisedPriceStores = [
   ['pcbox', 'PCBox'],
   ['beep', 'Beep'],
   ['neobyte', 'Neobyte'],
+  ['mediamarkt', 'MediaMarkt'],
 ];
 const priceObservedFormat = new Intl.DateTimeFormat('es-ES', {
   day: '2-digit', month: '2-digit', year: 'numeric',
@@ -1975,12 +1977,15 @@ export function guidePriceSection(parts, {
         ? ' + envío por confirmar'
         : ` + ${priceEur(offer.shippingCents)} de envío = ${priceEur(offer.total)}`;
       return `${esc(offer.merchant)}: ${priceEur(offer.priceCents)}${shipping} (fecha de observación: ${priceObservedText(offer.at)})`;
-    }).join('; ') : 'sin oferta vigente en PCBox, Beep ni Neobyte';
+    }).join('; ') : 'sin oferta vigente en PCBox, Beep, Neobyte ni MediaMarkt';
     return `            <li>${partLink(part)}: ${detail}.</li>`;
   };
   let content;
   if (best) {
-    const storeItems = best.stores.map((store) => {
+    // Una tienda sin ninguna oferta para estas piezas no se nombra.
+    const compared = best.stores.filter((store) => store.count
+      || [...offersByPart.values()].some((offers) => offers.has(store.id)));
+    const storeItems = compared.map((store) => {
       if (!store.count) {
         return `          <li><strong>${esc(store.name)}:</strong> Sin piezas asignadas: sus ofertas vigentes no mejoran el total combinado.</li>`;
       }
@@ -1999,10 +2004,10 @@ ${parts.map(detailItem).join('\n')}
   } else {
     const missing = missingNoOffer.length + missingShipping.length;
     const noOfferHtml = missingNoOffer.length
-      ? `          <p><strong>Sin precio verificado en PCBox, Beep ni Neobyte:</strong> ${missingNoOffer.map(partLink).join(', ')}. No se suma un importe para estas piezas.</p>\n`
+      ? `          <p><strong>Sin precio verificado en PCBox, Beep, Neobyte ni MediaMarkt:</strong> ${missingNoOffer.map(partLink).join(', ')}. No se suma un importe para estas piezas.</p>\n`
       : '';
     const shippingHtml = missingShipping.length
-      ? `          <p><strong>Con precio pero sin envío confirmado en PCBox, Beep ni Neobyte:</strong> ${missingShipping.map(partLink).join(', ')}. No se suma un total sin el envío.</p>\n`
+      ? `          <p><strong>Con precio pero sin envío confirmado en PCBox, Beep, Neobyte ni MediaMarkt:</strong> ${missingShipping.map(partLink).join(', ')}. No se suma un total sin el envío.</p>\n`
       : '';
     content = `          <p><strong>Total no disponible:</strong> faltan ${missing} de ${parts.length} piezas con precio y envío confirmados.</p>
 ${noOfferHtml}${shippingHtml}          <details>
@@ -2014,7 +2019,7 @@ ${parts.map(detailItem).join('\n')}
   }
   return `        <div class="part-prices">
           <h2>${esc(heading)}</h2>
-          <p class="part-prices-note">Total calculado mezclando tiendas: para cada pieza se elige la oferta más barata vigente entre PCBox, Beep y Neobyte (producto nuevo, IVA incluido, España peninsular) y se suma un envío por tienda, no por pieza. Son observaciones puntuales de los feeds autorizados; el precio y el envío válidos son los de la tienda al comprar. Consulta las ofertas vigentes y enlaces de afiliado en la ficha de cada pieza.</p>
+          <p class="part-prices-note">Total calculado mezclando tiendas: para cada pieza se elige la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt (producto nuevo, IVA incluido, España peninsular) y se suma un envío por tienda, no por pieza. Son observaciones puntuales de los feeds autorizados; el precio y el envío válidos son los de la tienda al comprar. Consulta las ofertas vigentes y enlaces de afiliado en la ficha de cada pieza.</p>
 ${content}
         </div>\n`;
 }
@@ -2300,7 +2305,7 @@ export const resolutionGuides = [
       ['¿Merece la pena saltar de 1080p a 1440p?', 'En un monitor de 27 pulgadas la mejora de nitidez se nota mucho en juegos y en texto, a cambio de exigir bastante más a la gráfica. Si tu pantalla es 1080p de alta frecuencia y juegas a esports, la fluidez puede compensar más que la resolución; si renuevas monitor y equipo a la vez, 1440p es hoy el equilibrio entre calidad y exigencia.'],
       ['¿Y si mi monitor es 4K?', 'El nivel alto de esta guía es el punto de partida para 4K con reescalado en muchos títulos, pero no esperes las mismas tasas que a 1440p: hay un 125 % más de píxeles. Para 4K con ajustes altos sin depender tanto del reescalado hay que mirar la gama superior de gráfica y una fuente acorde.'],
       ['¿Cuánto procesador necesito a 1440p?', 'Menos que a 1080p buscando tasas extremas, porque la gráfica limita antes. Un modelo moderno de 6 u 8 núcleos acompaña a los niveles de entrada y equilibrado; el Ryzen 7 5800X del nivel alto se justifica con monitor de alta frecuencia, juegos dependientes de CPU o si además haces streaming.'],
-      ['¿Cómo se calcula el precio de cada nivel?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep y Neobyte y se suma un envío por tienda, no por pieza; cada nivel muestra su total con fecha de observación. Si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
+      ['¿Cómo se calcula el precio de cada nivel?', 'Se elige para cada pieza la oferta más barata vigente entre PCBox, Beep, Neobyte y MediaMarkt y se suma un envío por tienda, no por pieza; cada nivel muestra su total con fecha de observación. Si una pieza no tiene oferta vigente, se indica y no se inventa un importe.'],
       ['¿Los FPS citados son los que dará mi montaje?', 'No exactamente: son las cifras de cada gráfica en el equipo de la campaña citada, con su procesador, memoria, drivers y ajustes concretos, y sin generación de fotogramas. Sirven para comparar niveles entre sí con la misma metodología, no como promesa de un montaje concreto; tu resultado variará con procesador, memoria, drivers y ajustes.'],
     ],
   },

@@ -617,6 +617,7 @@ test('las guías suman el total mezclando tiendas con un envío por tienda, fech
   parts.slice(1).forEach((part, index) => {
     prices.push(offer(part.id, 'beep', 'Beep', 15000 + index * 1000, 590, observedAtBeep, expiresAtBeep));
   });
+  prices.push(offer(parts[1].id, 'neobyte', 'Neobyte', 90000, 590));
   // Una tienda sin programa aprobado no debe aparecer en la guía.
   prices.push(offer(parts[1].id, 'awin', 'TiendaNoAprobada', 1, 0));
   const expectedTotal = pcboxProduct - 10000 + 5000 + 390 + 590;
@@ -636,6 +637,11 @@ test('las guías suman el total mezclando tiendas con un envío por tienda, fech
     `<strong>Beep:</strong> 1 pieza · ${eur.format(50)} de producto + un envío de ${eur.format(5.9)} = ${eur.format(55.9)}. Fecha de observación: 17/12/2026, 16:00.`),
   'envío de Beep una sola vez y fecha propia');
   assert.ok(html.includes('<strong>Neobyte:</strong> Sin piezas asignadas'), 'tienda no usada explicada');
+  assert.ok(!html.includes('<strong>MediaMarkt:</strong>'), 'tienda sin ofertas para estas piezas no se nombra');
+  const withMediaMarkt = guidePage(guide, realProducts, '3.11', {now,
+    prices: [...prices, offer(parts[1].id, 'mediamarkt', 'MediaMarkt', 6000, 0)]});
+  assert.ok(withMediaMarkt.includes(`data-total-cents="${expectedTotal - 11000 + 6000}"`), 'MediaMarkt cuenta en el total');
+  assert.ok(withMediaMarkt.includes('<strong>MediaMarkt:</strong> 1 pieza'), 'y sale en el desglose');
   assert.ok(html.includes('Total del montaje (8 de 8 piezas):'), 'total completo 8/8');
   assert.ok(html.includes('Detalle por pieza y tienda elegida'), 'detalle por pieza');
   assert.ok(html.includes(`<strong>Beep</strong> · ${eur.format(50)} de producto`), 'pieza asignada a Beep');
@@ -646,21 +652,21 @@ test('las guías suman el total mezclando tiendas con un envío por tienda, fech
   const noOffer = prices.filter((row) => row.productId !== lastPart.id);
   const missingHtml = guidePage(guide, realProducts, '3.11', {prices: noOffer, now});
   assert.ok(missingHtml.includes('Total no disponible:</strong> faltan 1 de 8 piezas'));
-  assert.ok(missingHtml.includes(`Sin precio verificado en PCBox, Beep ni Neobyte:</strong> <a href="${partPath(lastPart)}">`),
+  assert.ok(missingHtml.includes(`Sin precio verificado en PCBox, Beep, Neobyte ni MediaMarkt:</strong> <a href="${partPath(lastPart)}">`),
     'pieza sin oferta explicada y enlazada');
   assert.ok(!missingHtml.includes('data-total-cents='), 'sin total inventado con una pieza ausente');
 
   const pendingShipping = prices.map((row) => row.productId === lastPart.id
     ? {...row, shippingCents: null} : row);
   const pendingHtml = guidePage(guide, realProducts, '3.11', {prices: pendingShipping, now});
-  assert.ok(pendingHtml.includes('Con precio pero sin envío confirmado en PCBox, Beep ni Neobyte:'),
+  assert.ok(pendingHtml.includes('Con precio pero sin envío confirmado en PCBox, Beep, Neobyte ni MediaMarkt:'),
     'pieza con envío pendiente explicada');
   assert.ok(!pendingHtml.includes('data-total-cents='), 'sin total sin envío confirmado');
   assert.ok(pendingHtml.includes('+ envío por confirmar'), 'envío pendiente visible');
 
   const emptyHtml = guidePage(guide, realProducts, '3.11', {prices: [], now});
   assert.ok(emptyHtml.includes('Total no disponible:</strong> faltan 8 de 8 piezas'));
-  assert.ok(emptyHtml.includes('Sin precio verificado en PCBox, Beep ni Neobyte:'));
+  assert.ok(emptyHtml.includes('Sin precio verificado en PCBox, Beep, Neobyte ni MediaMarkt:'));
   for (const part of parts) {
     assert.ok(emptyHtml.includes(`<a href="${partPath(part)}">${part.brand} ${part.model}</a>`),
       'pieza enlazada como sin precio ' + part.id);
