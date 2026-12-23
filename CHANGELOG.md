@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- Catálogo: si vuelves a tu pieza nada más abrirlo, la página ya no te devuelve al catálogo.
+- iPhone y iPad: tocar el buscador o un filtro ya no amplía la página ni corta los bordes.
 - Conflictos: cuando una pieza no encaja, la web propone el cambio con su precio y un botón «Arreglar». Cambia todas las piezas que hagan falta para que el PC entero encaje, conserva la que acabas de elegir si se puede y se deshace con un toque. Sale junto a las piezas, en la revisión y en la lista de compra.
 - Con un conflicto, el total dice «1 pieza no encaja» en lugar de «Montaje completo», la barra del móvil ofrece «Arreglar» y la lista de compra señala las piezas afectadas.
 - Montar desde cero: ocho pasos con tres opciones en oferta que encajan entre sí, foto, precio y el total sumando. Se puede saltar un paso, volver atrás, ver todas las piezas y retomarlo con «Seguir paso a paso».

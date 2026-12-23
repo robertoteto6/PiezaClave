@@ -335,9 +335,8 @@ export function createQuickSearch({
       } else if (matches.length > 8 || (filterType && loaded && matches.length)) {
         quickResults.append(
           mkBtn(
-            'Ver los ' +
-              matches.length +
-              (filterType ? ' modelos de ' + quickLabel(filterType).toLowerCase() : ' resultados') +
+            (matches.length === 1 ? 'Ver el modelo' : 'Ver los ' + matches.length + (filterType ? ' modelos' : ' resultados')) +
+              (filterType ? ' de ' + quickLabel(filterType).toLowerCase() : '') +
               ' en el catálogo →',
             'button muted real-quick-all',
             '',

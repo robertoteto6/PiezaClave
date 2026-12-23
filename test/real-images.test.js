@@ -5,6 +5,7 @@ import {JSDOM} from 'jsdom';
 import {realProducts} from '../public/real-catalog.js';
 import {realImages} from '../public/real-image-data.js';
 import {withCover} from '../public/photo-covers.js?v=3.49';
+import {loadPublishedPrices} from '../public/price-view.js?v=3.49';
 import {partPage} from '../scripts/generate-static.mjs';
 
 test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () => {
@@ -307,6 +308,7 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
   search.value = gpuWithoutPhoto.reference;
   search.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
   document.querySelector(`#real-parts button[data-compare-id="${gpuWithoutPhoto.id}"]`).click();
+  dom.window.Element.prototype.scrollIntoView ??= () => {}; // jsdom no desplaza la página
   document.querySelector('#real-compare-jump').click();
   const compareTable = document.querySelector('#real-compare-table');
   const comparePhotoBtn = compareTable.querySelector('.real-compare-photo-btn');
@@ -330,6 +332,12 @@ test('visor mejorado: estado de carga, zoom 2x, galería con teclado, reintento 
   const quickThumb = document.querySelector('#real-quick-search-results .real-quick-thumb');
   assert.ok(quickThumb, 'miniatura en búsqueda rápida');
   assert.equal(quickThumb.getAttribute('aria-hidden'), 'true');
+
+  // El comparador y el buscador cargan módulos y precios aparte: se espera a que
+  // terminen antes de retirar el documento.
+  await import('../public/compare-summary.js?v=3.49');
+  await loadPublishedPrices();
+  await new Promise((resolve) => setTimeout(resolve, 50));
 });
 
 test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida fuera del contador', async (t) => {

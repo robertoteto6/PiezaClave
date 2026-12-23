@@ -1510,6 +1510,15 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   await review.press('Enter');
   await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
 });
+test('los campos no bajan de 16px en pantallas táctiles para que iOS no amplíe la página',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de entrada táctil');
+  const small=()=>page.evaluate(()=>[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),select,textarea')]
+    .filter(field=>parseFloat(getComputedStyle(field).fontSize)<16).map(field=>field.id||field.name||field.className));
+  await page.goto(url+'/');
+  expect(await page.locator('#real-quick-search-input').count()).toBe(1);
+  expect(await small()).toEqual([]);
+});
+
 test('el toque abre dos fichas sin enfocar un campo de texto',async ({page,isMobile})=>{
   test.skip(!isMobile,'Comprobación de entrada táctil');
   await page.goto(url+'/#real-builder');
@@ -2921,7 +2930,9 @@ test('la barra del catálogo devuelve el foco a la pieza que se está cambiando'
   await results.scrollIntoViewIfNeeded();
   const back=dock.getByRole('link',{name:'Volver a mi pieza',exact:true});
   await expect(back).toHaveAttribute('href','#real-slot-ssd');
-  if(isMobile)await back.tap(); else await back.press('Enter');
+  // Al abrir el catálogo la página se recoloca 150 ms: nadie llega a tocar antes,
+  // y el toque automático caería sobre un botón en movimiento.
+  if(isMobile){await page.waitForTimeout(200);await back.tap();} else await back.press('Enter');
   await expect(page).toHaveURL(/#real-slot-ssd$/);
   await expect(storage).toBeFocused();
   await expect(storage).toBeInViewport();
@@ -6503,8 +6514,9 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
     await openCatalogFromSlot(page,'gpu');
-    const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
-    const a=await other.boundingBox(), b=await filters.boundingBox();
+    const other=page.locator('#real-replace-switch-toggle');
+    // Las dos medidas a la vez: la página se recoloca al abrir el catálogo.
+    const [a,b]=await page.evaluate(()=>['#real-replace-switch-toggle','#real-advanced-toggle'].map(id=>document.querySelector(id).getBoundingClientRect().toJSON()));
     if(beside){
       expect(a.y).toBeCloseTo(b.y,0);
       expect(b.x).toBeGreaterThan(a.x+a.width);
