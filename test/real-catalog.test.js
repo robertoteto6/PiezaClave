@@ -1561,3 +1561,13 @@ test('lote 307: 26 altas de tiendas asociadas con EAN',()=>{
   assert.equal(byId('kingston-fury-16-6000-cl30').spec.testedMt,6000);
   assert.equal(byId('fractal-radius-360-rgb-black').spec.radiatorClass,360);
 });
+
+test('lote 308: 21 altas de tiendas asociadas con EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['mars-gaming-mc-3tcorem-black','8435693108146'],['mars-gaming-mc-3tcorem-white','8435693108153'],['nox-hummer-vision-black','8436587974625'],['nox-hummer-astra-black','8436587973956'],['tacens-radix-vii-ag-600s','8435693107545'],['asus-prime-b660m-a-d4-csm','4711081508045'],['asus-prime-h610m-a-csm','4711387293911'],['asus-tuf-gaming-b760m-plus-wifi-ii','4711387461365'],['gigabyte-b760m-e-r10','4719331856052'],['asus-prime-b850-plus-csm','4711387982037'],['msi-pro-b550m-b','4711377428927'],['gigabyte-b550-eagle-wifi6','4719331868406'],['kingston-fury-beast-rgb-32-4800-cl38','0740617328660'],['kingston-fury-renegade-rgb-16-6400-cl32-single','0740617329759'],['kingston-fury-beast-rgb-white-32-5200-cl40-single','0740617333909'],['kingston-fury-renegade-32-6400-cl32-single','0740617339536'],['lexar-eq790-2tb','4895217918103'],['mars-gaming-ml-vision360-black','8435693108658'],['mars-gaming-ml-pro240-black','8435693103882'],['mars-gaming-mcpu33-black','8437023094884'],['nox-hummer-h-400','8436587975288']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('asus-prime-b850-plus-csm').spec.wifi,'Sin Wi-Fi integrado');
+  assert.equal(byId('msi-pro-b550m-b').spec.maxRamGb,64);
+  assert.equal(byId('kingston-fury-beast-rgb-white-32-5200-cl40-single').spec.testedMt,5200);
+  assert.equal(byId('mars-gaming-ml-pro240-black').spec.radiatorClass,240);
+});

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
 import {realImages} from '../public/real-image-data.js?v=3.49';
-import {coverPairs, withCover} from '../public/photo-covers.js?v=3.49';
+import {coverPairs, hydratePhotos, withCover} from '../public/photo-covers.js?v=3.49';
 
 const key = (photo) => photo.src.split('/').at(-1).slice(0, 6);
 const allPhotos = (image) => [{src: image.src, thumb: image.thumb, ...(image.medium ? {medium: image.medium} : {})}, ...(image.gallery ?? [])];
@@ -36,4 +37,25 @@ test('sin portada elegida, o si ya no está en la galería, se respeta el orden 
   assert.equal(key(result), cover);
   assert.equal(result.medium, undefined, 'no hereda la mediana de otra foto');
   assert.deepEqual(result.gallery.map(key), [main, 'ffffff']);
+});
+
+test('al llegar las fotos de Icecat se rellena el hueco y se cambia la de tienda, no la que ya es de Icecat', () => {
+  const card = (id, state, img) => `<div class="real-card" data-part-id="${id}"><div class="real-card-photo-area" data-photo-state="${state}">${img}</div></div>`;
+  const row = (id, btn) => `<div class="real-summary-row" data-part-id="${id}">${btn}</div>`;
+  const shop = '<img data-feed-merchant="Neobyte">';
+  const {window} = new JSDOM(`<main>${card('a', 'empty', '')}${card('a', 'ready', shop)}${card('a', 'ready', '<img>')}${card('b', 'ready', shop)}</main>
+    <aside>${row('a', '')}${row('a', `<button class="real-thumb-btn">${shop}</button>`)}${row('b', `<button class="real-thumb-btn">${shop}</button>`)}</aside>`);
+  const previous = globalThis.document;
+  globalThis.document = window.document;
+  try {
+    const make = (tag, className) => () => Object.assign(window.document.createElement(tag), {className, id: 'nueva'});
+    const cardPhotoArea = make('div', 'real-card-photo-area'), summaryThumb = make('button', 'real-thumb-btn');
+    const grid = window.document.querySelector('main'), summary = window.document.querySelector('aside');
+    hydratePhotos({grid, summary, realById: new Map([['a', {image: {}}], ['b', {}]]), cardPhotoArea, summaryThumb});
+    assert.deepEqual([...grid.children].map((el) => el.firstChild.id), ['nueva', 'nueva', '', '']);
+    assert.deepEqual([...summary.children].map((el) => el.querySelector('button').id), ['nueva', 'nueva', '']);
+    assert.equal(summary.querySelectorAll('button').length, 3, 'sin miniaturas repetidas');
+  } finally {
+    globalThis.document = previous;
+  }
 });

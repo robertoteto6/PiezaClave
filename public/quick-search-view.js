@@ -24,7 +24,8 @@ export function createQuickSearch({
   search,
   category,
   markFilterTouched,
-  openShopping
+  openShopping,
+  showDeltas
 }) {
   let slotFilter = null;
   let cheapest = false;
@@ -185,7 +186,7 @@ export function createQuickSearch({
       return;
     }
     if (filterType && !forceOpen && !query && quickResults.hidden) return;
-    const raw = filterRealParts(query, filterType);
+    const raw = filterRealParts(query, filterType, {pricesOf: priceOrderKeys});
     const checker = realCandidateChecker(getChosen(), {slot: slotFilter || getReplacementType()});
     const matches = filterType && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
     const loaded = filterType ? isTypeLoaded(filterType) : isFullCatalogLoaded();
@@ -294,6 +295,7 @@ export function createQuickSearch({
       }
       quickResults.append(list);
       fillFacts();
+      showDeltas(quickResults, quickTarget);
       if (matches.length > 8 || (filterType && loaded && matches.length)) {
         quickResults.append(
           mkBtn(

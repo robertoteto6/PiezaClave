@@ -48,7 +48,7 @@ Comprueba en **Vista previa** el orden completo: al cargar, ningún tag de medic
   - `build_started_empty` (`source`: `start` / `summary`).
   - `build_preset_applied` (`preset_id`: `empezar` / `pequeno` / `directos` / `am5` / `crear` / `4k`, o `presupuesto` al usar el PC propuesto para un importe libre).
   - `build_saved`, `build_loaded_saved` (`pieces_count`).
-  - `build_exported` (`format`: `txt` / `json` / `link` / `compare_link` / `copy_list` / `copy_markdown`, `pieces_count`).
+  - `build_exported` (`format`: `txt` / `json` / `link` / `compare_link` / `copy_list` / `copy_markdown` / `share` / `whatsapp`, `pieces_count`).
   - `catalog_no_results` (`part_type`, `has_filters`, `source`).
   - `catalog_search` (`part_type`, `query_length`, `results_count`, `source`: modo de compatibilidad) — deduplicado por tramos de longitud; nunca el texto buscado.
   - `part_to_builder` (`part_id`, `part_type`) — desde la ficha estática hacia el configurador.

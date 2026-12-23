@@ -659,7 +659,7 @@ test('el buscador y los filtros se distinguen sin desbordar con texto ampliado',
   })).toBe(true);
 });
 
-test('los filtros activos muestran nombre, valor y contador sin alterar el montaje',async ({page})=>{
+test('los filtros activos muestran nombre, valor y contador sin alterar el montaje',async ({page,isMobile})=>{
   await page.goto(url+'/#catalogo-real');
   const panel=page.locator('#real-active-filters');
   const search=page.locator('#real-search');
@@ -678,10 +678,17 @@ test('los filtros activos muestran nombre, valor y contador sin alterar el monta
     button.offsetHeight>=44&&button.scrollWidth<=button.clientWidth+1&&button.getBoundingClientRect().right<=innerWidth
   )&&document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await query.press('Enter');
-  await expect(category).toBeFocused();
   await expect(panel.locator('#real-active-filters-count')).toHaveText('1');
   await expect(type).toHaveValue('gpu');
-  await category.press('Enter');
+  if(isMobile){
+    // En móvil el tipo ya se lee en su desplegable: no se repite debajo.
+    await expect(type).toBeFocused();
+    await expect(panel).toBeHidden();
+    await type.selectOption('');
+  }else{
+    await expect(category).toBeFocused();
+    await category.press('Enter');
+  }
   await expect(panel).toBeHidden();
   await expect(type).toBeFocused();
   await expect(page.locator('#real-build-slots')).toHaveText(before,{useInnerText:true});
@@ -704,7 +711,6 @@ test('el filtro único de compatibilidad deja más espacio a las fichas móviles
   await page.locator('#real-search').fill('RTX');
   await expect(panel).not.toHaveAttribute('data-single-compatibility');
   await expect(heading).toHaveText('Filtros activos 2');
-  expect((await heading.boundingBox()).height).toBeGreaterThan(1);
   await panel.getByRole('button',{name:'Quitar filtro Búsqueda: RTX',exact:true}).press('Enter');
   await expect(chip).toBeFocused();
   await expect(panel).toHaveAttribute('data-single-compatibility','');
@@ -2139,8 +2145,9 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   await expect(page.locator('#real-checks')).toContainText('Sin conflictos');
   await page.reload();
   await expect(presetButton(page,'Gaming 1080p · AM4')).toHaveAttribute('aria-pressed','true');
-  await page.getByRole('button',{name:'Exportar o compartir'}).click();
-  await expect(page.locator('#dc-modal-title')).toHaveText('Exportar o compartir');
+  await page.getByRole('button',{name:'Compartir',exact:true}).click();
+  await expect(page.locator('#dc-modal-title')).toHaveText('Compartir');
+  await openDetails(page.locator('#real-output-more'));
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'Descargar lista (.txt)'}).click();
   const file=await download;
@@ -3482,6 +3489,9 @@ test('la categoría de alternativas no se quita como un filtro normal',async ({p
   await panel.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
   await expect(panel).toBeHidden();
   await catalog.getByRole('combobox',{name:'Tipo de pieza',exact:true}).selectOption('ssd');
+  // A 320 px el tipo solo se lee en su desplegable; con otro filtro, también debajo.
+  await expect(typeChip).toBeHidden();
+  await search.fill('990 PRO');
   await expect(typeChip).toBeVisible();
   await typeChip.press('Enter');
   await expect(typeChip).toHaveCount(0);
@@ -4347,7 +4357,7 @@ test('los accesos a guardar y exportar abren su ventana y devuelven el foco con 
   async function checkLinks(){
     for(const [start,title,content,back] of [
       ['#real-saved-jump','Mis montajes','#real-saved-name','#real-saved .real-saved-return'],
-      ['#real-output-jump','Exportar o compartir','#real-output','#real-output a[href="#real-output-jump"]']
+      ['#real-output-jump','Compartir','#real-output','#real-output a[href="#real-output-jump"]']
     ]){
       const link=page.locator(start);
       await link.press('Enter');
@@ -4383,8 +4393,8 @@ test('mis montajes enlaza directamente al selector de archivos sin cambiar pieza
   await expect(shortcut).toBeVisible();
   await shortcut.press('Enter');
   const choose=page.getByRole('button',{name:'Abrir archivo de montaje',exact:true});
-  // El acceso cambia la ventana a «Exportar o compartir» con el foco en el selector de archivos.
-  await expect(page.locator('#dc-modal-title')).toHaveText('Exportar o compartir');
+  // El acceso cambia la ventana a «Compartir» con el foco en el selector de archivos.
+  await expect(page.locator('#dc-modal-title')).toHaveText('Compartir');
   await expect(choose).toBeFocused();
   await expect.poll(()=>choose.evaluate(el=>{
     const bar=(document.querySelector('#dc-modal-bar:not([hidden])')??document.querySelector('.real-entry-links')).getBoundingClientRect();
@@ -4413,7 +4423,7 @@ test('el regreso desde un archivo solo aparece si se partió de mis montajes',as
   const before=await slots.allTextContents();
   const output=page.locator('#real-output');
   const back=output.getByRole('link',{name:'Volver a mis montajes',exact:true});
-  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Compartir mi PC',exact:true}).press('Enter');
   await expect(output).toHaveAttribute('open','');
   await expect(back).toBeHidden();
   await closeModal(page);
@@ -4776,7 +4786,7 @@ test('el enlace real se puede revisar sin reemplazar el montaje hasta aceptar',a
   const am5=presetButton(page,'Gaming 1440p · AM5');
   await usePreset(page,mini,'click');
   await openReview(page,'output');
-  await page.getByRole('button',{name:'Copiar enlace de mi montaje real'}).click();
+  await page.getByRole('button',{name:'Copiar enlace'}).click();
   const field=page.getByRole('textbox',{name:'Enlace a mi montaje real'});
   await expect(field).toBeFocused();
   const link=await field.inputValue();
@@ -4899,7 +4909,8 @@ test('las vistas previas permiten ver solo las piezas que cambiarían',async ({p
   await usePreset(page,tower,'press');
   await expect(linkRows).toHaveCount(5);
   await link.getByRole('button',{name:'Cerrar enlace'}).press('Enter');
-  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Compartir mi PC',exact:true}).press('Enter');
+  await openDetails(page.locator('#real-output-more'));
   const file=page.getByRole('region',{name:'Revisa las piezas del archivo'});
   const fixture={name:'compacto.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(fixedBuilds.sff))};
   await page.locator('#real-file-input').setInputFiles(fixture);
@@ -5057,6 +5068,7 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   await catalog.getByRole('searchbox',{name:/Buscar por modelo/}).fill('B450M Pro4');
   await catalog.getByRole('button',{name:'Elegir ASRock B450M Pro4 para el montaje real',exact:true}).click();
   await openReview(page,'output');
+  await openDetails(page.locator('#real-output-more'));
   const copy=page.getByRole('button',{name:'Copiar lista de piezas'});
   await copy.click();
   await expect(page.locator('#real-list-copy-status')).toContainText('Lista de piezas copiada');
@@ -5465,6 +5477,7 @@ test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisa
   const tower=presetButton(page,'Gaming 1080p · AM4');
   await usePreset(page,name,'press');
   await openReview(page,'output');
+  await openDetails(page.locator('#real-output-more'));
   const backup=page.waitForEvent('download');
   await panel.getByRole('button',{name:'Descargar montaje (.json)',exact:true}).press('Enter');
   const download=await backup;
@@ -5504,7 +5517,8 @@ test('la vista previa de archivo distingue cambios y se actualiza sin cargarlo',
   const tower=presetButton(page,'Gaming 1440p · AM5');
   const slots=page.locator('#real-build-slots .real-slot-model');
   const before=await slots.allTextContents();
-  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Compartir mi PC',exact:true}).press('Enter');
+  await openDetails(page.locator('#real-output-more'));
   await page.locator('#real-file-input').setInputFiles({
     name:'montaje.json',mimeType:'application/json',buffer:Buffer.from(serializeRealBuildFile(fixedBuilds.sff))
   });
@@ -5530,12 +5544,14 @@ test('exporta desde el constructor y vuelve al mismo punto',async ({page})=>{
   const catalog=page.getByRole('region',{name:'Componentes reales'});
   const slots=catalog.locator('#real-build-slots .real-slot');
   const before=await slots.allTextContents();
-  const jump=catalog.getByRole('link',{name:'Exportar mi montaje',exact:true});
+  const jump=catalog.getByRole('link',{name:'Compartir mi PC',exact:true});
   const output=page.locator('#real-output');
   await expect(output.locator('#real-file-download')).toBeHidden();
   await jump.press('Enter');
-  await expect(page.locator('#dc-modal-title')).toHaveText('Exportar o compartir');
+  await expect(page.locator('#dc-modal-title')).toHaveText('Compartir');
   await expect(modalClose(page)).toBeFocused();
+  await expect(output.getByRole('button',{name:'Copiar enlace'})).toBeVisible();
+  await openDetails(page.locator('#real-output-more'));
   await expect(output.getByRole('button',{name:'Descargar montaje (.json)'})).toBeVisible();
   await expect(output.getByRole('button',{name:'Copiar lista de piezas'})).toBeVisible();
   await output.getByRole('link',{name:'Volver a mi montaje',exact:true}).press('Enter');
@@ -5568,7 +5584,8 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   await search.fill('100-100001015BOX');
   await catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 7600/}).press('Enter');
   await expect(catalog.locator('#real-builder-health')).toHaveText('Sin conflictos detectados');
-  await catalog.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await catalog.getByRole('link',{name:'Compartir mi PC',exact:true}).press('Enter');
+  await openDetails(page.locator('#real-output-more'));
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'Descargar lista (.txt)',exact:true}).press('Enter');
   const file=await download;
@@ -5583,19 +5600,21 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
 test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
-  const share=page.getByRole('region',{name:'Enlace al configurador'});
+  const share=page.getByRole('region',{name:'Enlace a mi PC'});
   await expect(page.getByRole('button',{name:'Copiar lista de piezas'})).toBeHidden();
   await expect(share).toBeHidden();
   await page.locator(reviewTriggers.output).press('Enter');
   await expect(page.locator('.cart.real-build')).toHaveAttribute('data-dc-tab','output');
-  await expect(page.getByRole('region',{name:'Lista de piezas',exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Lista de piezas',exact:true})).toBeHidden();
   await expect(share).toBeVisible();
+  await openDetails(page.locator('#real-output-more'));
+  await expect(page.getByRole('region',{name:'Lista de piezas',exact:true})).toBeVisible();
   await modalClose(page).press('Enter');
   await expect(share).toBeHidden();
   await applyPreset(page,'Compacto · Mini-ITX','click');
   await openReview(page,'output');
   await expect(share).toBeVisible();
-  await expect(share.getByRole('button',{name:'Copiar enlace de mi montaje real'})).toBeVisible();
+  await expect(share.getByRole('button',{name:'Copiar enlace'})).toBeVisible();
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await openReview(page,'saved');
@@ -5608,17 +5627,18 @@ for(const width of [320,390,1440])test(`formato y acciones de exportación se di
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-  await page.getByRole('link',{name:'Exportar mi montaje',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Compartir mi PC',exact:true}).press('Enter');
   const output=page.locator('#real-output');
   await expect(modalClose(page)).toBeFocused();
+  await openDetails(page.locator('#real-output-more'));
   const options=[
     ['Lista de piezas','.txt / .md',['#real-list-copy','#real-markdown-copy','#real-download','#real-print']],
     ['Archivo del montaje','.json',['#real-file-download','#real-file-choose']],
-    ['Enlace al configurador','URL',['#real-build-copy']]
+    ['Enlace a mi PC',null,['#real-share-whatsapp','#real-build-copy']]
   ];
   for(const [name,format,actions] of options){
     const card=output.getByRole('region',{name,exact:true});
-    await expect(card.locator('.real-output-format')).toHaveText(format);
+    if(format)await expect(card.locator('.real-output-format')).toHaveText(format);
     const outer=await card.boundingBox();
     expect(outer).not.toBeNull();
     for(const id of actions){
@@ -5786,7 +5806,8 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     if(width>=1280&&scale===100){
       expect(head.x+head.width).toBeLessThan(list.x);
       expect(Math.abs(head.y-chip.y)).toBeLessThan(2);
-    }else if(head&&chip)expect(apart(head,chip)).toBe(true);
+    // En pantallas estrechas el rótulo queda solo para lectores de pantalla.
+    }else if(head?.height>1)expect(apart(head,chip)).toBe(true);
     expect(chip.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await query.press('Enter');
@@ -5829,9 +5850,9 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
     await page.goto(url+'/#real-builder');
     const tools=page.getByRole('group',{name:'Acciones de mi montaje'});
     const save=tools.getByRole('link',{name:'Guardar o cargar un montaje',exact:true});
-    const output=tools.getByRole('link',{name:'Exportar mi montaje',exact:true});
+    const output=tools.getByRole('link',{name:'Compartir mi PC',exact:true});
     await expect(save).toHaveAccessibleDescription('Montajes guardados en este navegador.');
-    await expect(output).toHaveAccessibleDescription('Lista de piezas o copia para otro navegador.');
+    await expect(output).toHaveAccessibleDescription('Enlace, WhatsApp, lista de piezas o archivo.');
     expect(await tools.locator('.visually-hidden').evaluateAll(hints=>hints.length===2&&hints.every(hint=>hint.offsetHeight===1))).toBe(true);
     if(width===1440)expect((await save.boundingBox()).y).toBe((await output.boundingBox()).y);
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -5843,7 +5864,7 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
     await expect(modalBackdrop(page)).toBeHidden();
     await expect(save).toBeFocused();
     await output.press('Enter');
-    await expect(page.locator('#dc-modal-title')).toHaveText('Exportar o compartir');
+    await expect(page.locator('#dc-modal-title')).toHaveText('Compartir');
     await expect(modalClose(page)).toBeFocused();
     await page.locator('#real-output a[href="#real-output-jump"]').press('Enter');
     await expect(output).toBeFocused();
@@ -6831,7 +6852,7 @@ test('probar cambio permite cancelar, resolver un conflicto y conservar el presu
 });
 
 test('los enlaces directos abren su ventana al cargar y al cambiar de ancla',async ({page})=>{
-  const windows=[['#real-build-title','Compatibilidad y piezas'],['#real-saved-title','Mis montajes'],['#real-output-title','Exportar o compartir'],['#real-presets-title','Montajes de ejemplo'],['#energy','Consumo eléctrico'],['#personal-budget','Mi presupuesto']];
+  const windows=[['#real-build-title','Compatibilidad y piezas'],['#real-saved-title','Mis montajes'],['#real-output-title','Compartir'],['#real-presets-title','Montajes de ejemplo'],['#energy','Consumo eléctrico'],['#personal-budget','Mi presupuesto']];
   for(const [hash,title] of windows){
     await page.goto(url+'/?enlace='+hash.slice(1)+hash);
     await expect(page.locator('#dc-modal-title')).toHaveText(title);
@@ -7124,6 +7145,7 @@ test('Mejora mi PC compara propuestas y actualiza el consumo sin desbordar la pa
   await page.goto(url);
   const click=id=>page.locator('#'+id).click();
   await click('upgrade-open');
+  await openDetails(page.locator('#upgrade-manual'));
   await click('upgrade-start');
   await page.selectOption('#upgrade-goal','fps');
   const first=page.locator('#upgrade-options button').first();
@@ -7523,4 +7545,103 @@ test('el catálogo enseña cuatro filtros como mucho y despliega los técnicos c
   await technical.locator('summary').click();
   await page.locator('#real-order').selectOption('name');
   await expect(technical).toHaveAttribute('open','');
+});
+
+// Precios inventados para que todo el catálogo esté a la venta en una sola tienda.
+async function routePrices(page){
+  const now=Date.now(), iso=offset=>new Date(now+offset).toISOString();
+  const base={cpu:15000,board:9000,ram:15000,ssd:10000,psu:7000,case:5000,cooler:3000};
+  const chips=[['RTX 5060 Ti',45000],['RTX 5060',32000],['RTX 5070 Ti',95000],['RTX 5070',70000],['RX 9070 XT',80000],['RTX 5080',130000]];
+  const rows=realProducts.filter(part=>!part.browseOnly).flatMap(part=>{
+    const price=part.type==='gpu'?chips.find(([chip])=>part.model.includes(chip))?.[1]:base[part.type];
+    return price?[{productId:part.id,reference:part.reference,brand:part.brand,zone:'ES-PENINSULA',currency:'EUR',vatIncluded:true,
+      stock:'in-stock',condition:'new',merchantId:'test-one',merchant:'Comercio de prueba A',seller:'Vendedor de prueba',
+      url:'https://test-one.example/'+part.id,priceCents:price,shippingCents:500,observedAt:iso(-60000),expiresAt:iso(3600000)}]:[];
+  });
+  await page.route(/\/price-data\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:'export const publishedPrices='+JSON.stringify(rows)+';'}));
+}
+const fitsWidth=page=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+
+test('por juego y FPS propone un PC con precio en todas las piezas y el total a la vista',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await openModalWith(page,page.locator('#gaming'),page.locator('#cover-tool-fps'));
+  await expect(page.locator('#game-verified-price strong')).toHaveText(/\d+,\d\d\s€/);
+  await expect(page.locator('#game-parts .game-part-price')).toHaveCount(8);
+  expect(await fitsWidth(page)).toBe(true);
+  await page.locator('#game-apply').click();
+  await expect(page.locator('#real-build-price')).toContainText('Montaje completo');
+});
+
+test('cada alternativa dice cuánto cambia el total del PC',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await expect(page.locator('#real-build-price')).toContainText('Montaje completo');
+  await page.locator('#real-slot-gpu').click();
+  await page.locator('#real-quick-search input').fill('RTX 5080');
+  const delta=page.locator('#real-quick-search-results .price-delta').first();
+  await expect(delta).toContainText('+600');
+  await expect(delta).toHaveAttribute('data-dir','more');
+  await page.locator('#real-quick-search input').fill('RTX 5060 Ti');
+  await expect(delta).toContainText('−250');
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('compartir abre el menú del móvil con un toque; sin él, ofrece WhatsApp y copiar',async ({page,isMobile})=>{
+  await page.addInitScript(()=>{
+    window.sharedBuilds=[];
+    Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.sharedBuilds.push(data);}});
+  });
+  await page.goto(url);
+  await expect(page.locator('#real-share-whatsapp')).toHaveAttribute('href',/^https:\/\/wa\.me\/\?text=/);
+  const jump=page.locator('#real-output-jump');
+  if(isMobile)await jump.tap();
+  else{
+    await jump.click();
+    await expect(page.locator('#dc-modal-title')).toHaveText('Compartir');
+    await page.locator('#real-share').click();
+  }
+  await expect.poll(()=>page.evaluate(()=>window.sharedBuilds.length)).toBe(1);
+  const [data]=await page.evaluate(()=>window.sharedBuilds);
+  expect(data.url).toContain('montaje-real=');
+  expect(data.text).toContain('RTX 5070');
+  if(isMobile)await expect(modalBackdrop(page)).toBeHidden();
+});
+
+test('mejorar mi PC propone un cambio dentro del importe, lo pone y lo deshace',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  const models=page.locator('#real-build-slots .real-slot-model');
+  const before=await models.allTextContents();
+  await page.locator('#upgrade-open').click();
+  const idea=page.locator('.upgrade-idea').first();
+  await expect(idea).toBeVisible();
+  await page.locator('[data-upgrade-goal="gpu"]').click();
+  await page.locator('[data-upgrade-limit="1000"]').click();
+  await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^\+\d+ % de FPS$/);
+  await expect(idea.locator('.upgrade-idea-price')).toHaveText(/^\d{3},\d\d\s€$/);
+  await page.locator('[data-upgrade-goal="ram"]').click();
+  await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^De \d+ a \d+ GB$/);
+  expect(await fitsWidth(page)).toBe(true);
+  await idea.getByRole('button',{name:/^Poner /}).click();
+  await expect.poll(()=>models.allTextContents()).not.toEqual(before);
+  await page.locator('#upgrade-undo').click();
+  await expect.poll(()=>models.allTextContents()).toEqual(before);
+});
+
+test('en el móvil el buscador, el tipo y los filtros caben en una barra fina',async ({page,isMobile})=>{
+  test.skip(!isMobile,'Comprobación de espacio en móvil');
+  await page.goto(url);
+  await openCatalog(page);
+  const top=selector=>page.locator(selector).evaluate(el=>el.getBoundingClientRect().top);
+  const gap=async()=>await top('#real-parts article:first-child')-await top('.real-filters');
+  await expect.poll(gap).toBeLessThan(270);
+  await page.locator('#real-category').selectOption('gpu');
+  await expect(page.locator('#real-active-filters')).toBeHidden();
+  await expect.poll(gap).toBeLessThan(270);
+  for(const id of ['#real-search','#real-category','#real-advanced-toggle'])
+    expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.locator('#real-search').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  await expect(page.getByRole('combobox',{name:'Tipo de pieza',exact:true})).toBeVisible();
+  expect(await fitsWidth(page)).toBe(true);
 });

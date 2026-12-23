@@ -103,7 +103,9 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   const release = m[1] + '.' + m[2].padStart(2, '0');
   const {loadPublishedPrices} = await import('../public/price-view.js?v=' + release);
   await loadPublishedPrices();
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  // La app pinta los precios tras su propia carga: se espera a verlos, no un turno fijo.
+  for (let i = 0; i < 200 && document.querySelector('#real-slot-cpu .real-slot-price')?.hidden !== false; i++)
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
   // 1. Casillas del montaje («Piezas de mi PC») muestran el mejor precio y tienda.
   const cpuSlotPrice = document.querySelector('#real-slot-cpu .real-slot-price');

@@ -5,14 +5,15 @@ import {realChecks, realSlotsFor} from './real-catalog-core.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 import {$, node} from './dom-utils.js?v=3.49';
 
-export function setupUpgrade(products, budget, partName, current, select, icon, getGaming, loadGaming, prefetchFullCatalog) {
+export function setupUpgrade(products, budget, partName, current, select, icon, getGaming, loadGaming, prefetchFullCatalog, openEasy) {
   const rootDocument = document;
   const isActiveView = () => typeof document !== 'undefined' && document === rootDocument;
   const panel = $('#upgrade'),
     field = name => $('#upgrade-' + name);
   const locks = new Set();
   let original = null,
-    applied = null;
+    applied = null,
+    easy = null;
 
   function reveal(source = 'open') {
     const wasHidden = panel.hidden;
@@ -155,6 +156,10 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
   }
   function refresh() {
     if (panel.hidden) return;
+    // Las dos preguntas son la entrada; pieza a pieza ocupa su sitio al empezar.
+    field('easy').hidden = !!original;
+    if (original) field('manual').open = true;
+    else easy?.render();
     const next = current();
     const types = original ? realSlotsFor(original, next) : Object.keys(categories);
     const changed = types.filter(type => next[type] !== original?.[type]);
@@ -251,6 +256,7 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
     locks.clear();
     panel.hidden = true;
     field('back').hidden = true;
+    field('manual').open = false;
     field('open').setAttribute('aria-expanded', 'false');
     field('open').focus();
   }
@@ -260,6 +266,13 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
     loadGaming().catch(() => {});
     reveal('open');
     refresh();
+    openEasy().then(
+      view => {
+        easy = view;
+        if (!panel.hidden && !original) easy.render();
+      },
+      () => {}
+    );
   };
   field('start').onclick = () => {
     original = {...current()};
@@ -280,7 +293,7 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
     select(saved);
   }
   field('restore').onclick = restore;
-  field('close').onclick = () => (original && !applied ? restore() : close());
+  field('close').onclick = field('dismiss').onclick = () => (original && !applied ? restore() : close());
   $('#personal-budget').addEventListener('input', cost);
   $('#personal-clear').addEventListener('click', cost);
   return {

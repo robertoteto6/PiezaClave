@@ -80,3 +80,25 @@ export function withCover(image) {
 
 export const withCovers = images => Object.fromEntries(Object.entries(images).map(([id, image]) => [id, withCover(image)]));
 export const coverPairs = covers;
+
+// Las fotos de Icecat llegan después de pintar: rellenan los huecos y sustituyen
+// a la foto de tienda provisional, para que la principal sea siempre la misma.
+// Vive aquí porque este módulo ya está cargado cuando hay fotos de Icecat.
+export function hydratePhotos({grid, summary, realById, cardPhotoArea, summaryThumb}) {
+  const provisional = el => !el.contains(document.activeElement) && Boolean(el.querySelector('img[data-feed-merchant]'));
+  for (const card of grid.querySelectorAll('.real-card[data-part-id]')) {
+    const part = realById.get(card.dataset.partId),
+      area = card.querySelector('.real-card-photo-area');
+    if (part?.image && area && (area.dataset.photoState === 'empty' || provisional(area))) area.replaceWith(cardPhotoArea(part));
+  }
+  for (const row of summary.querySelectorAll('.real-summary-row[data-part-id]')) {
+    const old = row.querySelector('.real-thumb-btn'),
+      part = realById.get(row.dataset.partId);
+    if (!part || (old && !(part.image && provisional(old)))) continue;
+    const btn = summaryThumb(part, row);
+    if (!btn) continue;
+    old?.remove();
+    row.classList.add('real-summary-row-photo');
+    row.prepend(btn);
+  }
+}

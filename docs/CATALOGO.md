@@ -10,7 +10,7 @@ La lista en texto reúne referencias exactas, fichas oficiales, avisos, holguras
 
 ## Compartir un montaje real
 
-«Copiar enlace de mi montaje real» incluye las ocho referencias exactas y no adjunta precios, presupuestos ni datos de cuenta. Abrirlo permite revisar las piezas y sus comprobaciones básicas sin sobrescribir el montaje guardado. Solo el botón «Cargar montaje del enlace» aplica la selección en ese navegador. Si falta una pieza, ha cambiado de categoría o no es seleccionable, la aplicación no sustituye nada. El enlace necesita una URL HTTP o HTTPS de PiezaClave; desde el HTML local queda disponible la descarga de la lista.
+«Copiar enlace», en **Compartir mi PC**, incluye las ocho referencias exactas y no adjunta precios, presupuestos ni datos de cuenta. Abrirlo permite revisar las piezas y sus comprobaciones básicas sin sobrescribir el montaje guardado. Solo el botón «Cargar montaje del enlace» aplica la selección en ese navegador. Si falta una pieza, ha cambiado de categoría o no es seleccionable, la aplicación no sustituye nada. El enlace necesita una URL HTTP o HTTPS de PiezaClave; desde el HTML local queda disponible la descarga de la lista.
 
 ## Filtros activos
 

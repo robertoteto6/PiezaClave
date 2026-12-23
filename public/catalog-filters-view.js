@@ -346,6 +346,8 @@ export function createCatalogFilters({
       'data-single-compatibility',
       Boolean(replacing && descriptors.length === 1 && descriptors[0][0] === compatible)
     );
+    // En el móvil, el tipo ya se lee en su desplegable.
+    filterPanel.toggleAttribute('data-only-type', descriptors.length === 1 && descriptors[0][0] === category);
     activeFilterCount.textContent = descriptors.length;
     clear.textContent = replacing ? 'Restablecer filtros de esta pieza' : 'Limpiar filtros';
     clear.hidden = replacing
@@ -369,7 +371,9 @@ export function createCatalogFilters({
           resetPage();
           const remaining = filterChips.querySelectorAll('button');
           const fallback = !advanced.open && advanced.contains(control) ? advancedToggle : partFilterFocus(control);
-          (remaining[Math.min(index, remaining.length - 1)] ?? fallback).focus();
+          const next = remaining[Math.min(index, remaining.length - 1)] ?? fallback;
+          next.focus();
+          if (document.activeElement !== next) category.focus();
         });
         item.append(button);
         return item;

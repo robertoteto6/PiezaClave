@@ -41,11 +41,13 @@ export function pricedCatalog(rows = publishedPrices, now = Date.now()) {
   return byType;
 }
 
-function assemble(gpuRule, platform, ssdGb, priced) {
+const chipFits = (rule, part) => rule.chip.test(part.model.replace(/^(?:.*?)(?=Arc |RTX |RX )/, '')) && memoryOf(part) >= rule.memory;
+
+function assemble(isGpu, platform, ssdGb, priced) {
   let build = Object.fromEntries(['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'].map(type => [type, emptySlot]));
   const parts = {};
   const rules = {
-    gpu: part => gpuRule.chip.test(part.model.replace(/^(?:.*?)(?=Arc |RTX |RX )/, '')) && memoryOf(part) >= gpuRule.memory,
+    gpu: isGpu,
     cpu: part => platform.cpu.test(part.model),
     board: part => part.spec.socket === parts.cpu.spec.socket && platform.board.test(part.model) && part.spec.form !== 'Mini-ITX',
     ram: part =>
@@ -72,6 +74,34 @@ function assemble(gpuRule, platform, ssdGb, priced) {
   return issues.length || warnings.length ? null : {build, parts: Object.keys(build).map(type => parts[type])};
 }
 
+function basketOf(parts, rows, now) {
+  const ids = new Set(parts.map(part => part.id));
+  return cheapestBasket(
+    parts,
+    rows.filter(row => ids.has(row?.productId)),
+    now
+  );
+}
+
+// Gráficas que no están en la tabla: por su consumo.
+const platformsByPower = watts => (watts < 140 ? [0, 0] : watts < 200 ? [0, 1] : watts < 320 ? [2, 4] : [4, 4]);
+
+// PC alrededor de una gráfica concreta. El procesador depende de los FPS que se
+// buscan: para 60 basta uno sencillo; para 240 hace falta uno rápido.
+export function pcForGpu(gpus, fps, priced, rows = publishedPrices, now = Date.now()) {
+  const [{part}] = gpus,
+    [min, max] = graphics.find(rule => chipFits(rule, part))?.platforms ?? platformsByPower(part.spec.tdpW ?? 0),
+    level = fps === 'max' ? max : fps >= 200 ? 4 : fps > 75 ? Math.max(min, 1) : min,
+    // Si una plataforma se queda sin ofertas, la siguiente mejor y luego la anterior.
+    levels = [level, ...[...platforms.keys()].filter(i => i > level), ...[...platforms.keys()].filter(i => i < level).reverse()];
+  for (const size of [1000, 500])
+    for (const i of levels) {
+      const option = assemble(() => true, platforms[i], size, {...priced, gpu: gpus});
+      if (option) return {...option, basket: basketOf(option.parts, rows, now)};
+    }
+  return null;
+}
+
 // Devuelve el mejor montaje que no pasa del límite o, si no llega, el más barato.
 export function budgetProposal(limitCents, rows = publishedPrices, now = Date.now()) {
   const priced = pricedCatalog(rows, now);
@@ -80,14 +110,9 @@ export function budgetProposal(limitCents, rows = publishedPrices, now = Date.no
     for (let level = rule.platforms[1]; level >= rule.platforms[0]; level--)
       for (const size of sizes) {
         if (size < rule.ssd) continue;
-        const option = assemble(rule, platforms[level], size, priced);
+        const option = assemble(part => chipFits(rule, part), platforms[level], size, priced);
         if (!option) continue;
-        const ids = new Set(option.parts.map(part => part.id)),
-          basket = cheapestBasket(
-            option.parts,
-            rows.filter(row => ids.has(row?.productId)),
-            now
-          ),
+        const basket = basketOf(option.parts, rows, now),
           proposal = {...option, basket, total: basket.total, fits: basket.total <= limitCents};
         if (proposal.fits) return proposal;
         if (!cheapest || proposal.total < cheapest.total) cheapest = proposal;
