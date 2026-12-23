@@ -1,8 +1,8 @@
 // Auditoría de datos estructurados: el JSON-LD debe decir lo mismo que el
 // HTML visible (nombre, imagen, GTIN/MPN, fechas, FAQ) con URLs absolutas,
 // sin duplicar entidades y sin inventar ofertas, precios ni reseñas.
-// Product va sin offers/review/aggregateRating a propósito (PiezaClave no
-// vende ni tiene reseñas), así que no opta a product snippet de Google.
+// Google exige offers, review o aggregateRating en cada Product: solo hay Product
+// con oferta vigente; sin ella la ficha se declara WebPage.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -13,7 +13,10 @@ import {
   usageGuides, usageGuidePage, howToGuides, howToGuidePage,
   duplicatedTitleIds, sitemapXml, gpuComparisons,
   guidesUpdatedOn, organizationId, websiteId,
+  comparisonPage, comparisonsIndexPage, privacyPage,
 } from '../scripts/generate-static.mjs';
+import {publishedPrices} from '../public/price-data.js';
+import {pricesFor} from '../public/price-view.js';
 
 const site = 'https://piezaclavepc.es';
 const parseLd = (html) => {
@@ -78,53 +81,113 @@ test('portada: grafo Organization + WebSite + WebApplication coherente', async (
   assertAbsoluteUrls(graph, 'portada');
 });
 
-test('fichas: Product y BreadcrumbList coinciden con el HTML visible en todo el catálogo', () => {
+// Momento en que siguen vigentes las ofertas guardadas en el repositorio.
+const pricesNow = Math.max(...publishedPrices.map((row) => Date.parse(row.observedAt)));
+const eur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
+const visibleOffers = (html) => [...html.matchAll(/<li class="part-offer"[\s\S]+?<\/li>/g)].map(([item]) => ({
+  seller: strip(item.match(/<small>Vendido por ([\s\S]+?)<\/small>/)[1]),
+  price: strip(item.match(/<dt>Producto \(IVA incluido\)<\/dt><dd>([\s\S]+?)<\/dd>/)[1]),
+}));
+
+test('fichas: Product solo con ofertas vigentes e iguales a las visibles; sin oferta, WebPage', () => {
   const duplicated = duplicatedTitleIds(realProducts);
-  const productIds = new Set();
+  const seen = {una: 0, varias: 0, sinOferta: 0, conFoto: 0, sinFoto: 0};
   for (const part of realProducts) {
-    const html = partPage(part, '3.23', {disambiguate: duplicated.has(part.id)});
+    const html = partPage(part, '3.23', {disambiguate: duplicated.has(part.id), prices: publishedPrices, now: pricesNow});
     const ld = parseLd(html);
-    assert.deepEqual(ld.map((item) => item['@type']), ['Product', 'BreadcrumbList'], part.id);
-    const [product, breadcrumb] = ld;
-    assert.equal(product.name, h1(html), part.id + ': name = h1');
-    assert.equal(product.url, site + partPath(part), part.id + ': url canónica');
-    assert.equal(product['@id'], product.url + '#product', part.id + ': @id');
-    assert.ok(!productIds.has(product['@id']), part.id + ': @id único');
-    productIds.add(product['@id']);
-    assert.equal(product.brand.name, part.brand, part.id + ': brand');
-    assert.equal(product.mpn, part.reference, part.id + ': mpn = referencia visible');
-    assert.ok(html.includes('Referencia del fabricante: '), part.id + ': referencia visible');
-    // GTIN: solo si hay EAN, con el tipo según longitud y dígito de control válido.
-    if (part.ean) {
-      const key = part.ean.length === 13 ? 'gtin13' : 'gtin12';
-      assert.equal(product[key], part.ean, part.id + ': ' + key);
-      assert.ok(gtinChecksumOk(part.ean), part.id + ': dígito de control GTIN');
-      assert.ok(html.includes(part.ean), part.id + ': EAN visible en la ficha');
-    } else {
-      assert.equal(product.gtin13, undefined, part.id + ': sin gtin13 sin EAN');
-      assert.equal(product.gtin12, undefined, part.id + ': sin gtin12 sin EAN');
-    }
-    // Imagen: JSON-LD solo puede llevar la foto Icecat; el HTML puede mostrar
-    // además fotos de tienda del feed enlazadas a su oferta, nunca en og:image
-    // ni en los datos estructurados.
-    const icecat = part.image?.src ?? null;
-    assert.equal(product.image, icecat ?? undefined, part.id + ': imagen coherente (solo Icecat)');
-    if (product.image) assert.ok(html.includes(product.image), part.id + ': imagen en el HTML');
-    if (!icecat) assert.ok(!html.includes('<meta property="og:image" content="https://images.icecat.biz'), part.id + ': og:image sin Icecat');
-    // Descripción: el resumen visible, tal cual.
-    assert.equal(product.description, part.summary, part.id + ': description = resumen');
+    const [item, breadcrumb] = ld;
+    const {ranked, unranked} = pricesFor(part, publishedPrices, pricesNow);
+    const count = ranked.length + unranked.length;
+    assert.deepEqual(ld.map((entry) => entry['@type']), [count ? 'Product' : 'WebPage', 'BreadcrumbList'], part.id);
+    assert.equal(item.name, h1(html), part.id + ': name = h1');
+    assert.equal(item.url, site + partPath(part), part.id + ': url canónica');
+    assert.equal(item.description, part.summary, part.id + ': description = resumen');
     assert.equal(strip(html.match(/<p class="static-summary">([\s\S]+?)<\/p>/)[1]),
-      product.description, part.id + ': descripción visible');
-    // Nada inventado para optar a resultados enriquecidos de producto.
-    assert.equal(product.offers, undefined, part.id + ': sin offers');
-    assert.equal(product.review, undefined, part.id + ': sin review');
-    assert.equal(product.aggregateRating, undefined, part.id + ': sin aggregateRating');
+      item.description, part.id + ': descripción visible');
+    const icecat = part.image?.src;
+    assert.ok(html.includes('Referencia del fabricante: '), part.id + ': referencia visible');
+    const raw = JSON.stringify(ld);
+    assert.ok(!/"review"|aggregateRating|amazon/i.test(raw), part.id + ': sin reseñas ni Amazon');
+    assert.ok(!/tradedoubler|propelbon|vteximg|mmsrg|neobyte\.es/.test(raw), part.id + ': sin enlaces de afiliado ni fotos de tienda');
+    if (count) {
+      seen[count > 1 ? 'varias' : 'una']++;
+      seen[icecat ? 'conFoto' : 'sinFoto']++;
+      assert.equal(item['@id'], item.url + '#product', part.id + ': @id');
+      assert.equal(item.brand.name, part.brand, part.id + ': brand');
+      assert.equal(item.mpn, part.reference, part.id + ': mpn = referencia visible');
+      // GTIN: solo si hay EAN, con el tipo según longitud y dígito de control válido.
+      if (part.ean) {
+        const key = part.ean.length === 13 ? 'gtin13' : 'gtin12';
+        assert.equal(item[key], part.ean, part.id + ': ' + key);
+        assert.ok(gtinChecksumOk(part.ean), part.id + ': dígito de control GTIN');
+        assert.ok(html.includes(part.ean), part.id + ': EAN visible en la ficha');
+      } else {
+        assert.equal(item.gtin13 ?? item.gtin12, undefined, part.id + ': sin GTIN sin EAN');
+      }
+      // Solo la foto de Icecat: las de tienda no están autorizadas para esto.
+      assert.equal(item.image, icecat, part.id + ': imagen coherente (solo Icecat)');
+      const {offers} = item;
+      assert.equal(offers['@type'], 'AggregateOffer', part.id);
+      assert.equal(offers.priceCurrency, 'EUR', part.id);
+      assert.equal(offers.offerCount, count, part.id + ': número de tiendas');
+      assert.equal(offers.url, item.url, part.id + ': oferta en la ficha');
+      const amounts = offers.offers.map((offer) => Number(offer.price));
+      assert.ok(amounts.every((amount) => amount > 0), part.id + ': precios positivos');
+      assert.equal(Number(offers.lowPrice), Math.min(...amounts), part.id + ': lowPrice');
+      assert.equal(Number(offers.highPrice), Math.max(...amounts), part.id + ': highPrice');
+      assert.deepEqual(offers.offers.map((offer) => ({seller: offer.seller.name, price: strip(eur.format(offer.price))})),
+        visibleOffers(html), part.id + ': tiendas y precios = «Comparar precios»');
+      assert.ok(html.match(/<title>([^<]+)<\/title>/)[1].includes('precio desde ' + eur.format(offers.lowPrice)),
+        part.id + ': lowPrice = «precio desde» del título');
+      for (const offer of offers.offers) {
+        assert.match(offer.price, /^\d+\.\d\d$/, part.id + ': precio con punto decimal');
+        assert.equal(offer.availability, 'https://schema.org/InStock', part.id);
+        assert.equal(offer.url, item.url, part.id);
+      }
+    } else {
+      seen.sinOferta++;
+      assert.ok(!/"Product"|"offers"|"price"/.test(raw), part.id + ': sin Product ni precio');
+      assert.equal(item.primaryImageOfPage?.url, icecat, part.id + ': imagen (solo Icecat)');
+    }
     const crumbs = breadcrumb.itemListElement;
-    assert.deepEqual(crumbs.map((item) => item.position), [1, 2, 3], part.id + ': posiciones');
+    assert.deepEqual(crumbs.map((entry) => entry.position), [1, 2, 3], part.id + ': posiciones');
     assert.equal(crumbs[0].name, 'Inicio', part.id + ': miga inicial');
-    assert.equal(crumbs.at(-1).name, product.name, part.id + ': última miga = name');
-    assert.equal(crumbs.at(-1).item, product.url, part.id + ': última miga = url');
+    assert.equal(crumbs.at(-1).name, item.name, part.id + ': última miga = name');
+    assert.equal(crumbs.at(-1).item, item.url, part.id + ': última miga = url');
     assertAbsoluteUrls(ld, part.id);
+  }
+  for (const [kind, total] of Object.entries(seen)) assert.ok(total > 0, 'caso cubierto: ' + kind);
+});
+
+test('una oferta caducada deja la ficha sin Product; sin envío confirmado, el precio es el del producto', () => {
+  const part = realProducts.find((item) => item.image?.src && item.ean);
+  const row = {
+    productId: part.id, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA',
+    merchantId: 'pcbox', merchant: 'PCBox', seller: 'PC<Box>', currency: 'EUR', priceCents: 17491, shippingCents: null,
+    vatIncluded: true, stock: 'in-stock', condition: 'new', url: 'https://example.test/a',
+    observedAt: '2026-12-22T00:00:00.000Z', expiresAt: '2026-12-23T12:00:00.000Z',
+  };
+  const typeAt = (at, prices = [row]) => parseLd(partPage(part, '3.23', {prices, now: Date.parse(at)}))[0];
+  const live = typeAt('2026-12-23T11:59:59.000Z');
+  assert.equal(live.offers.lowPrice, '174.91');
+  assert.equal(live.offers.offers[0].seller.name, 'PC<Box>', 'el valor se escapa y se recupera igual');
+  assert.equal(typeAt('2026-12-23T12:00:00.000Z')['@type'], 'WebPage', 'caducada');
+  assert.equal(typeAt('2026-12-23T11:00:00.000Z', [{...row, stock: 'unknown'}])['@type'], 'WebPage', 'sin stock declarado');
+  // El envío nunca se suma al precio del producto.
+  assert.equal(typeAt('2026-12-23T11:00:00.000Z', [{...row, shippingCents: 590}]).offers.lowPrice, '174.91');
+});
+
+test('migas en comparativas, privacidad e índices: terminan en la URL canónica', () => {
+  const pages = [
+    guidesIndexPage('3.23'), comparisonsIndexPage('3.23'), privacyPage('3.23'),
+    ...gpuComparisons.map((comparison) => comparisonPage(comparison, realProducts, '3.23')),
+    ...categoryPages.map(([type]) => categoryPage(type, realProducts.filter((part) => part.type === type), '3.23')),
+  ];
+  for (const html of pages) {
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)[1];
+    const crumbs = parseLd(html).find((item) => item['@type'] === 'BreadcrumbList')?.itemListElement;
+    assert.equal(crumbs?.at(-1).item, canonical, canonical + ': última miga = canónica');
+    assert.equal(crumbs[0].item, site + '/', canonical + ': empieza en Inicio');
   }
 });
 

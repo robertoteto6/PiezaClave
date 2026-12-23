@@ -36,7 +36,7 @@ test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () 
 test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con image', () => {
   const part = realProducts.find((p) => p.image?.medium);
   assert.ok(part, 'alguna ficha con foto');
-  const html = partPage(part, '3.14');
+  const html = partPage(part, '3.14', {prices: []});
   assert.ok(html.includes(`<meta property="og:image" content="${part.image.medium}">`), 'og:image medium Icecat');
   assert.ok(html.includes('<meta property="og:image:width" content="500">'), 'og:image:width');
   assert.ok(html.includes('property="og:image:alt"'), 'og:image:alt');
@@ -49,9 +49,8 @@ test('la ficha estática con foto lleva og:image, twitter:image y JSON-LD con im
   assert.ok(html.includes("this.closest('figure')?.remove()"), 'si el CDN falla, sin hueco roto');
   assert.ok(html.includes('Database Right data-sheet'), 'crédito de Icecat en el pie');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
-  assert.equal(jsonLd.image, part.image.src);
-  assert.equal(jsonLd.offers, undefined, 'sin precio ni disponibilidad inventados');
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'WebPage');
+  assert.equal(jsonLd.primaryImageOfPage.url, part.image.src);
 });
 
 test('la ficha estática sin foto Icecat usa og:image de marca PNG 1200×630', () => {
