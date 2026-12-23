@@ -180,7 +180,7 @@ function setupRealCatalog(){
     syncEmptyActions(0);
     $('#real-slot-cpu').focus();
     // Desde la portada se pasa directamente a elegir la primera pieza.
-    if(emptyTrigger===startEmpty)quickSearch.openForSlot('cpu',startEvent);
+    if(emptyTrigger===startEmpty){if(online)openGuide();else quickSearch.openForSlot('cpu',startEvent);}
   }
   function restoreEmpty(trigger){
     if(!beforeEmpty)return;
@@ -235,6 +235,7 @@ function setupRealCatalog(){
       savedBuilds.clearLoadUndo();
     }
     replacement.recordSwap(next,fromCard,fromComparison);
+    beforePick=chosen;
     chosen=next;
     syncGameButton();
     budgetView.render(chosen);
@@ -363,7 +364,7 @@ function setupRealCatalog(){
         partName,eur,getChosen:()=>chosen,makeSlotIcon,offerLink:priceView.offerLink,amazonAction,priceAction,
         // Sin propagar: el clic fuera del buscador lo volvería a cerrar.
         loadType:ensureCatalogForType,applyBuild:next=>setSelection(next),
-        chooseSlot:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);},reviewBuild:()=>openBuildTab('compat',buildTitle)
+        chooseSlot:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);}
       });
       shopping.render();
     }).catch(()=>showLoadError('#shopping-content'));
@@ -396,10 +397,26 @@ function setupRealCatalog(){
       budgetStart.start(amount);
     }).catch(()=>showLoadError('#budget-start-result'));
   }
+  // Elegir las ocho piezas de una en una, con tres opciones por paso.
+  let guide=null;
+  const guideResume=$('#guide-resume');
+  const showGuide=()=>openDcModal($('#guided'),'Montar desde cero');
+  const openGuide=()=>{showGuide();import('./guided-build.js?v=3.49').then(m=>(guide??=m.createGuidedBuild({
+    partName,eur,partPhoto,makeSlotIcon,getChosen:()=>chosen,setSelection,loadCatalog:()=>ensureFullCatalog(),openShopping,
+    open:showGuide,close:()=>closeDcModal(),
+    seeAll:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);}
+  })).start()).catch(()=>showLoadError('#guided-content'));};
+  guideResume.addEventListener('click',openGuide);
+  // Arreglo de conflictos: se carga con el primero.
+  let fixer=null, beforePick=null;
+  const showFix=broken=>online&&(broken||fixer)?(fixer??=import('./conflict-fix.js?v=3.49').then(m=>m.createConflictFix({
+    partName,eur,getChosen:()=>chosen,getPrevious:()=>beforePick,setSelection,loadCatalog:()=>ensureFullCatalog(),review:openReview
+  }))).then(fix=>fix.render()).catch(()=>{fixer=null;}):null;
+  const openReview=()=>openBuildTab('compat',buildTitle);
   $('#shopping-open').hidden=!online;
   $('#shopping-open').addEventListener('click',openShopping);
   // Barra inferior con el total; en pantallas anchas no se ve.
-  if(online)import('./total-bar.js?v=3.49').then(m=>m.setupTotalBar(openShopping)).catch(()=>{});
+  if(online)import('./total-bar.js?v=3.49').then(m=>m.setupTotalBar(openShopping,openReview)).catch(()=>{});
   let showPlay=null, gamesView=null;
   const openGames=(model,resolution)=>{
     openDcModal($('#my-games'),'Juegos y FPS');
@@ -594,6 +611,7 @@ function setupRealCatalog(){
     const filled=Object.keys(categories).filter(type=>chosen[type]!==emptySlot).length;
     const extraStorage=hasSecondaryStorage(chosen)?' (+ 2.ª unidad)':'';
     syncEmptyActions(filled);
+    guideResume.hidden=!online||filled===8;
     const total=Object.keys(categories).length;
     const identity=filled===total&&activePreset?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
@@ -632,6 +650,7 @@ function setupRealCatalog(){
     showDeltas();
     showPlay?.(realById.get(chosen.gpu));
     buildSummary.showReview(current);
+    showFix(current.issues.length);
   }
   const catalogCards=createCatalogCards({
     online,partName,officialLink,cardPhotoArea,priceAction,amazonAction,priceStateNode,comparisonView,
@@ -803,6 +822,13 @@ function setupRealCatalog(){
     targetSlotFor,getBuildSlots:()=>buildSlots,prefetchCatalog,browseAlternatives:replacement.browse,
     clearCatalogFilters:replacement.clearFilters,resetPage:filters.reset,focusCatalogSearch:filters.focusSearch,search,category,
     markFilterTouched,openShopping,showDeltas,
+    afterPick:slot=>{
+      if(guide?.resume(slot))return true;
+      // Si no encaja, a su arreglo en lugar de a la siguiente pieza.
+      const broken=online&&realChecks(chosen).issues.length;
+      if(broken)showFix(1).then(()=>$('#build-fix').focus());
+      return broken;
+    },
     onShortcut:({kind,amount,game})=>kind==='budget'?openBudget(String(amount||'')):kind==='game'?openGame(game):openPresets()
   });
   function downloadLocalFile(content,mime,name){
@@ -950,14 +976,8 @@ function setupRealCatalog(){
     }
   }
   for(const mode of ['gpu','card','cpu'])$('#'+mode+'-mode').addEventListener('click',()=>setGamingMode(mode));
-  // Los enlaces a benchmarks de las fichas estáticas y de la portada llegan
-  // con #gaming y, para procesadores, ?benchmarks=cpu. El panel es un
-  // <details> cerrado: el hash desplaza hasta su resumen, pero no lo abre,
-  // y ningún código leía el parámetro, así que el enlace no entregaba lo
-  // que promete. Al cargar se aplica el modo enlazado (cpu/gpu) y se abre;
-  // un parámetro válido sin hash también abre, pero con otro hash manda ese
-  // ancla y no se secuestra la navegación. Después, llegar a #gaming solo
-  // abre el panel y conserva el modo que el usuario haya elegido.
+  // Los enlaces de fuera llegan con #gaming y, para procesadores, ?benchmarks=cpu.
+  // El parámetro sin hash también abre el panel; con otro hash manda ese ancla.
   let benchmarksOpenTracked=false;
   function trackBenchmarksOpened(){
     if(benchmarksOpenTracked)return;
@@ -989,8 +1009,6 @@ function setupRealCatalog(){
     });
   }
   document.defaultView?.addEventListener('hashchange',()=>{
-    // El desplazamiento lo hace la navegación por fragmento; abrir el
-    // panel solo despliega contenido bajo el resumen, que no se mueve.
     if(location.hash==='#gaming')openBenchmarks(false);
     else if(location.hash==='#gaming-cpu'){
       if(gamingMode!=='cpu')setGamingMode('cpu');

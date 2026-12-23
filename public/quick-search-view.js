@@ -26,6 +26,7 @@ export function createQuickSearch({
   markFilterTouched,
   openShopping,
   showDeltas,
+  afterPick,
   onShortcut
 }) {
   let slotFilter = null;
@@ -163,6 +164,10 @@ export function createQuickSearch({
     quickInput.value = '';
     setQuickFilter(null);
     quickStatus.textContent = 'Elegido: ' + slotLabels[slot] + ' · ' + partName(part) + '.';
+    if (afterPick(slot)) {
+      closeQuickSearch();
+      return;
+    }
     if (!next && !(completed && online)) {
       showBuild();
       return;

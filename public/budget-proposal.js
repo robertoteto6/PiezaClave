@@ -129,3 +129,15 @@ export function parseEuros(raw) {
   if (!match) return null;
   return Number(match[1].replace(/\D/g, '')) * 100 + Number((match[2] ?? '').padEnd(2, '0')) || null;
 }
+
+// Para montar pieza a pieza: la altura de un procesador (0 a 4) y las gráficas
+// que le corresponden, de más básica a más potente.
+export function platformOfCpu(part) {
+  if (!part) return 2;
+  const level = platforms.findIndex(({cpu}) => cpu.test(part.model)),
+    {threads, boostGhz} = part.spec;
+  if (level >= 0) return level;
+  return /X3D/.test(part.model) || (threads >= 16 && boostGhz >= 5) ? 4 : boostGhz >= 5 ? 3 : boostGhz >= 4.3 ? 1 : 0;
+}
+export const graphicsForPlatform = level =>
+  graphics.filter(({platforms: [min, max]}) => level >= min && level <= max).map(rule => part => chipFits(rule, part));

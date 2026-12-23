@@ -3,7 +3,7 @@ import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
 // Barra inferior del móvil: repite el total de «Monta tu PC» y abre la lista
 // de compra. Se esconde cuando ese recuadro ya está a la vista o estorbaría.
 let bar = null;
-export function setupTotalBar(openShopping) {
+export function setupTotalBar(openShopping, openReview) {
   if (bar) return;
   const money = $('.real-builder-footer'),
     [total, state] = $('#real-build-price').children,
@@ -16,7 +16,10 @@ export function setupTotalBar(openShopping) {
     amount = node('strong'),
     note = node('span');
   copy.append(amount, note);
-  bar.append(copy, mkBtn('Lista de compra', 'button', '', openShopping));
+  // Con piezas que no encajan, lo primero es arreglarlo.
+  const broken = () => state.dataset.state === 'issue',
+    action = mkBtn('Lista de compra', 'button', '', () => (broken() ? openReview : openShopping)());
+  bar.append(copy, action);
   document.body.append(bar);
 
   let moneyVisible = true;
@@ -24,6 +27,7 @@ export function setupTotalBar(openShopping) {
     setText(amount, total.textContent);
     setText(note, state.textContent);
     note.dataset.state = state.dataset.state ?? '';
+    setText(action, broken() ? 'Arreglar' : 'Lista de compra');
     const active = document.activeElement;
     const typing = header.contains(active) || Boolean(active?.matches('textarea,select,input:not([type=checkbox],[type=radio])'));
     bar.hidden = moneyVisible || typing || !consent.hidden;

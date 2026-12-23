@@ -1,5 +1,5 @@
 import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.49';
-import {emptySlot, realById, realSlotsFor} from './real-catalog-core.js?v=3.49';
+import {emptySlot, realById, realChecks, realSlotsFor} from './real-catalog-core.js?v=3.49';
 import {nextPriceChange, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {$, extLink, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
@@ -71,19 +71,24 @@ export function createPriceView({online, partName, eur, getChosen, getBuildSlots
       [empty, 'Por elegir']
     ].flatMap(([amount, label]) => (amount ? [label + ': ' + amount + '.'] : []));
     setText(priceHeading, covered ? 'Total: ' + eur.format(subtotal / 100) : 'Total no disponible.');
+    const conflicts = realChecks(chosen).issues.length;
     setText(
       priceDetail,
-      !count
-        ? 'Elige tu primera pieza para empezar.'
-        : !covered
-          ? 'No hay ofertas ahora para estas piezas.'
-          : !pending
-            ? 'Montaje completo'
-            : pending === 1
-              ? 'Falta 1 pieza'
-              : 'Faltan ' + pending + ' piezas'
+      conflicts
+        ? conflicts > 1
+          ? 'Hay piezas que no encajan'
+          : '1 pieza no encaja'
+        : !count
+          ? 'Elige tu primera pieza para empezar.'
+          : !covered
+            ? 'No hay ofertas ahora para estas piezas.'
+            : !pending
+              ? 'Montaje completo'
+              : pending === 1
+                ? 'Falta 1 pieza'
+                : 'Faltan ' + pending + ' piezas'
     );
-    priceDetail.dataset.state = covered && pending ? 'pending' : '';
+    priceDetail.dataset.state = conflicts ? 'issue' : covered && pending ? 'pending' : '';
     $('#real-price-more').hidden = !covered;
     setText($('#real-price-detail'), counts.join(' ') + ' Con IVA y un envío por tienda. Cada carrito confirma el importe.');
   }
