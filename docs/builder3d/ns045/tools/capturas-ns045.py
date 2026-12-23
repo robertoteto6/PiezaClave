@@ -20,3 +20,7 @@ sheet([(render(f'{S}/aio_pump-72__grafito__v1.0.glb',(0,1),2,False,size=(560,420
 sheet([(render(f'{S}/gpu_3fan-316__grafito__v1.0.glb',(0,1),2,False,size=(760,420),bounds=([-170,-65],[170,65])),'GPU 316'),
  (render(f'{S}/case_air__black__v1.0.glb',(1,2),0,False,size=(560,560),bounds=([90,-260],[300,260])),'CASE AIR lateral')],
  f'{OUT}/gpu-chasis.png','NS045 GPU 316 referencia PCIe / chasis ranuras 20.32')
+sheet([(render(f'{N45}/aio_pump-72__grafito_swivelup__v1.0__ns045exp.glb',(0,1),2,False,size=(560,420),bounds=([-60,-50],[80,50])),'NS045 swivel-up logo +Z'),
+ (render(f'{N45}/pro_atx_am5__v1.0__ns045exp.glb',(0,1),2,False,size=(560,420),bounds=b),'MONTAJE placa pro AM5'),
+ (render(f'{N45}/gpu_3fan-316__grafito__v1.0__ns045exp.glb',(0,1),2,False,size=(760,420),bounds=([-170,-65],[170,65])),'GPU 316 en slot primario 260')],
+ f'{OUT}/montaje-completo.png','NS045 r2 montaje: placa AM5 + GPU primaria + bomba racores arriba (misma escala por panel)')

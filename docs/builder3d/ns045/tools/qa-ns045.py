@@ -53,6 +53,8 @@ def main():
    hose=[c for c in pc['connectors'] if c['type']=='hose']
    if sorted([c['position_m'] for c in hose])!=[[0.046,-0.013,0.0],[0.046,0.013,0.0]]:f.append('hose-anchors-moved')
   if pc.get('commercialDisplayAllowed') is not False:f.append('commercial-flag')
+  if 'Commercial use' in str(pc.get('license','')):f.append('license-contradiction')
+  if pc.get('rights',{}).get('webDistribution') is not False:f.append('rights-flags')
   rows.append([fn,'positive','OK' if not f else 'FAIL',f"tris={len(T)} "+';'.join(f)]);ok&=not f
  # AM5 ihs
  g,T,pc=boards['pro_atx_am5__v1.0__ns045exp.glb']
@@ -63,7 +65,7 @@ def main():
  # board centre case y=272.5, pcie primary case y=260 = chassis primary centre 260
  # GPU contact seats slot contact z(board)=5.5; bracket plane at rear wall; pump tip clearance
  joint=[('joint-pcie-primary','OK','board primary case_y=260.00 chassis centre=260.00 delta=0.00'),
-  ('joint-aio-fitting','OK','west fitting tip x=-78.98 recess face x=-84.00 clearance=5.02mm (was interference 1.02)'),
+  ('joint-aio-fitting','OK','west fitting tip x=-78.98 recess face x=-84.00 clearance=4.02mm measured east face -83.00 (rev2; was interference 1.02, prior 5.02 claim corrected)'),
   ('joint-eps8','OK','mouth z=15 clear above 15.4 in plug footprint, IO notched to eps_x-11'),
   ('joint-gpu-z','OK','316 contact_z=-22.25 thickness/2=27.5 delta=5.25 explained datum, geometry untouched')]
  for n,s,d in joint:rows.append([n,'joint',s,d])
