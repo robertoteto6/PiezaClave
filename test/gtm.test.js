@@ -88,8 +88,7 @@ test('coordinación con la CMP de Google: sin doble banner y elección mapeada',
   const analytics = await read('public/analytics.js');
   assert.ok(analytics.includes('CONSENT_API_READY'), 'detección por la API oficial de Google');
   assert.ok(analytics.includes('showRevocationMessage'), 'reapertura vía revocación de Google');
-  assert.ok(analytics.includes('if (googleCmpActive) return false;'),
-    'el banner propio no pisa las señales de la CMP');
+  assert.ok(analytics.includes('CONSENT_MODE_DATA_READY'), 'relee la decisión cuando la CMP publica sus datos');
   // Si gdprApplies es true pero la CMP no mostró UI ni guarda tcString, no se
   // oculta el aviso propio (bloqueo detectado en producción el 2026-12-21).
   assert.equal(googleCmpReadyForUi({gdprApplies: true, eventStatus: 'tcloaded', tcString: ''}, true), false);
@@ -97,6 +96,8 @@ test('coordinación con la CMP de Google: sin doble banner y elección mapeada',
   assert.equal(googleCmpReadyForUi({gdprApplies: true, eventStatus: 'useractioncomplete'}, true), true);
   assert.equal(googleCmpReadyForUi({gdprApplies: true, eventStatus: 'tcloaded', tcString: 'CQ123'}, true), true);
   assert.equal(googleCmpReadyForUi({gdprApplies: false, eventStatus: 'cmpuishown'}, true), false);
+  // La etiqueta de Google escribe 'tcunavailable' en el objeto compartido si la CMP falla.
+  assert.equal(googleCmpReadyForUi({gdprApplies: true, eventStatus: 'tcloaded', tcString: 'tcunavailable'}, true), false);
   assert.deepEqual(consentUpdateForPreferences({analytics: true, ads: true}, {allowAds: false}), {
     analytics_storage: 'granted', ad_storage: 'denied',
     ad_user_data: 'denied', ad_personalization: 'denied',
@@ -343,6 +344,22 @@ test('view_item, select_item, price_compare_opened y auxclick; sin generate_lead
   assert.equal(amzEvents.length, 1);
   assert.equal(amzEvents[0].store, 'amazon');
   assert.equal(amzEvents[0].origin, 'part');
+  // GTM fusiona cada entrada con las anteriores: lo que leería una variable de
+  // capa de datos al dispararse cada evento no debe venir del evento anterior.
+  dom.window.document.body.insertAdjacentHTML('beforeend', '<a id="tienda" data-analytics-event="store_click" data-store="pcbox" data-part-id="otra" data-part-type="gpu" data-price-total-cents="12345"></a>');
+  dom.window.document.getElementById('tienda').click();
+  amazonLink.dispatchEvent(new dom.window.MouseEvent('auxclick', {button: 1, bubbles: true}));
+  mod.trackEvent('scroll_depth', {scroll_percent: 25});
+  const seen = {};
+  const merged = {};
+  for (const entry of dom.window.dataLayer) {
+    Object.assign(merged, entry);
+    if (entry.event) seen[entry.event] = {...merged};
+  }
+  assert.equal(seen.store_click.price_total_cents, 12345);
+  assert.equal(seen.amazon_click.price_total_cents, undefined, 'Amazon no hereda el precio de la tienda anterior');
+  assert.equal(seen.scroll_depth.store, undefined);
+  assert.equal(seen.scroll_depth.part_id, part.id, 'vuelve a la pieza de la página');
   // Páginas índice con page_type explícito.
   assert.ok(comparisonsIndexPage('3.47').includes('"page_type":"comparisons"'), 'comparativas index: page_type');
   assert.ok(privacyPage('3.47').includes('"page_type":"privacy"'), 'privacidad: page_type');
@@ -364,7 +381,7 @@ test('view_item, select_item, price_compare_opened y auxclick; sin generate_lead
   assert.ok(!analytics.includes('generate_lead') && !cards.includes('generate_lead') && !priceView.includes('generate_lead'));
 });
 
-test('con la CMP de Google activa: cola emitida una vez, sin page_view propio y sin elección propia guardada', async (t) => {
+test('con la CMP de Google activa: cola emitida una vez, sin page_view propio y sin perder la elección propia', async (t) => {
   const part = realProducts.find((p) => p.image?.medium) ?? realProducts[0];
   const keys = ['window', 'document', 'location', 'localStorage', 'sessionStorage', 'setTimeout', 'clearTimeout'];
   const old = Object.fromEntries(keys.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
@@ -373,7 +390,8 @@ test('con la CMP de Google activa: cola emitida una vez, sin page_view propio y 
   });
   for (const [label, stored, status, expectedViews] of [
     ['cadena guardada que concede medición', null, 1, 1],
-    ['elección propia antigua y CMP que deniega', JSON.stringify({analytics: true, ads: false}), 2, null],
+    ['elección propia posterior a una CMP que deniega', JSON.stringify({analytics: true, ads: false}), 2, 1],
+    ['CMP que deniega sin elección propia', null, 2, 0],
   ]) {
     const dom = new JSDOM(partPage(part, '3.49'), {url: 'https://piezaclavepc.es/procesadores/' + part.id + '/'});
     if (stored) dom.window.localStorage.setItem('piezaclave-consent-v1', stored);
@@ -394,82 +412,135 @@ test('con la CMP de Google activa: cola emitida una vez, sin page_view propio y 
     for (const item of dom.window.googlefc.callbackQueue) item?.CONSENT_API_READY?.();
     const count = (name) => dom.window.dataLayer.filter((e) => e?.event === name).length;
     assert.equal(count('page_view'), 0, label + ': la etiqueta de Google ya envía page_view');
-    if (expectedViews !== null) assert.equal(count('view_item'), expectedViews, label + ': view_item una vez');
-    assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), null,
-      label + ': el <head> de la próxima página no reaplica una elección propia');
+    assert.equal(count('view_item'), expectedViews, label + ': view_item una vez');
+    assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), stored,
+      label + ': la elección propia sigue para el <head> de la próxima página');
     dom.window.close();
   }
 });
 
-test('CMP activa con tcString que deniega + clic en Aceptar medición: no finge aceptación ni deja la casilla marcada', async (t) => {
-  const home = await read('public/index.html');
+// Portada con una CMP de Google simulada. `cmp.status` es el valor de medición
+// (undefined: la API de Consent Mode no existe, como en producción) y
+// `cmp.emit` envía a la web los estados TCF que daría la CMP.
+async function homeWithCmp(t, {status, stored = null, tcData = {eventStatus: 'tcloaded', tcString: 'CQ123'}, revocation} = {}) {
   const keys = ['window', 'document', 'location', 'localStorage', 'sessionStorage', 'setTimeout', 'clearTimeout'];
   const old = Object.fromEntries(keys.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
-  t.after(() => {
-    for (const k of keys) if (old[k]) Object.defineProperty(globalThis, k, old[k]); else delete globalThis[k];
-  });
-  const dom = new JSDOM(home, {url: 'https://piezaclavepc.es/'});
-  // Simula una elección previa de la sesión anterior que prellena el DOM antes de CONSENT_API_READY.
-  dom.window.localStorage.setItem('piezaclave-consent-v1', JSON.stringify({analytics: true, ads: false}));
-  dom.window.dataLayer = [];
-  dom.window.gtag = (...args) => dom.window.dataLayer.push(args);
-  dom.window.googlefc = {
-    callbackQueue: [],
-    getGoogleConsentModeValues: () => ({
-      analyticsStoragePurposeConsentStatus: 2,
-      adStoragePurposeConsentStatus: 2,
-      adUserDataPurposeConsentStatus: 2,
-      adPersonalizationPurposeConsentStatus: 2,
-    }),
+  const dom = new JSDOM(await read('public/index.html'), {url: 'https://piezaclavepc.es/'});
+  const {window} = dom;
+  const timers = new Map();
+  const cmp = {status, display: 'hidden', revocations: 0};
+  if (stored) window.localStorage.setItem('piezaclave-consent-v1', JSON.stringify(stored));
+  window.dataLayer = [];
+  window.gtag = (...args) => window.dataLayer.push(args);
+  window.googlefc = {callbackQueue: []};
+  cmp.setStatus = (value) => {
+    window.googlefc.getGoogleConsentModeValues = () => ({
+      analyticsStoragePurposeConsentStatus: value, adStoragePurposeConsentStatus: value,
+      adUserDataPurposeConsentStatus: value, adPersonalizationPurposeConsentStatus: value,
+    });
   };
-  dom.window.__tcfapi = (cmd, _v, cb) => {
-    if (cmd === 'addEventListener') cb({gdprApplies: true, eventStatus: 'tcloaded', tcString: 'CQ123DENY'}, true);
+  if (status !== undefined) cmp.setStatus(status);
+  if (revocation) {
+    window.googlefc.showRevocationMessage = () => { cmp.revocations += 1; revocation(cmp); };
+  }
+  const listeners = [];
+  cmp.emit = (data) => { for (const cb of listeners) cb({gdprApplies: true, ...data}, true); };
+  window.__tcfapi = (cmd, _v, cb) => {
+    if (cmd === 'ping') cb({displayStatus: cmp.display});
+    if (cmd === 'addEventListener') { listeners.push(cb); cb({gdprApplies: true, ...tcData}, true); }
   };
+  let id = 0;
   const globals = {
-    window: dom.window, document: dom.window.document, location: dom.window.location,
-    localStorage: dom.window.localStorage, sessionStorage: dom.window.sessionStorage,
-    setTimeout: () => 1, clearTimeout: () => {},
+    window, document: window.document, location: window.location,
+    localStorage: window.localStorage, sessionStorage: window.sessionStorage,
+    setTimeout: (fn) => { timers.set(++id, fn); return id; }, clearTimeout: (n) => { timers.delete(n); },
   };
   for (const [k, v] of Object.entries(globals)) Object.defineProperty(globalThis, k, {configurable: true, value: v});
-  const mod = await import('../public/analytics.js?cmp-deny-click-' + Math.random());
+  t.after(() => {
+    for (const k of keys) if (old[k]) Object.defineProperty(globalThis, k, old[k]); else delete globalThis[k];
+    window.close();
+  });
+  const mod = await import('../public/analytics.js?cmp-home-' + Math.random());
   mod.initConsentBanner();
-  const analyticsBox = dom.window.document.querySelector('[data-consent-analytics]');
-  assert.equal(analyticsBox.checked, true, 'antes de TCF el DOM reflejaba la elección previa');
-  for (const item of dom.window.googlefc.callbackQueue) item?.CONSENT_API_READY?.();
-  const banner = dom.window.document.getElementById('consent-banner');
-  assert.equal(banner.hidden, true, 'la CMP activa oculta el aviso espontáneo');
-  assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), null, 'borra la elección propia previa');
-  assert.equal(analyticsBox.checked, false, 'la casilla deja de mostrar un true obsoleto');
-  // Sin showRevocationMessage, «Privacidad y cookies» cae al aviso propio.
-  dom.window.document.querySelector('[data-consent-reopen]').click();
-  assert.equal(banner.hidden, false);
-  assert.equal(analyticsBox.checked, false);
-  // Clic en «Aceptar medición»: no aplica, no guarda, no emite consent_choice y no oculta el banner.
-  dom.window.document.querySelector('[data-consent-choice="granted"]').click();
-  assert.equal(banner.hidden, false, 'no finge una aceptación cerrando el aviso');
-  assert.equal(dom.window.localStorage.getItem('piezaclave-consent-v1'), null);
-  assert.equal(dom.window.dataLayer.some((e) => e?.event === 'consent_choice'), false);
-  assert.equal(dom.window.dataLayer.some((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update'), false);
-  const status = dom.window.document.querySelector('[data-consent-status]');
-  assert.ok(status && !status.hidden && /no se ha aplicado ni guardado/i.test(status.textContent),
-    'muestra un estado real explicando que la elección no se aplicó');
-  // Guardar desde Configurar también mantiene el aviso abierto y restaura la casilla real.
-  analyticsBox.checked = true;
-  dom.window.document.querySelector('[data-consent-save]').click();
-  assert.equal(banner.hidden, false, 'guardar tampoco finge éxito');
-  assert.equal(analyticsBox.checked, false, 'restaura la casilla al estado real de la CMP');
-  // Cerrar aviso sí permite salir sin quedar atrapado.
-  dom.window.document.querySelector('[data-consent-dismiss]').click();
-  assert.equal(banner.hidden, true);
-  // Si showRevocationMessage sí existe, se invoca ligada a window.googlefc y no abre el aviso propio.
-  let invokedWith = null;
-  dom.window.googlefc.showRevocationMessage = function () { invokedWith = this; };
-  dom.window.googlefc.callbackQueue = [];
-  dom.window.document.querySelector('[data-consent-reopen]').click();
-  assert.equal(banner.hidden, true, 'con revocación disponible no abre el aviso propio');
-  for (const fn of dom.window.googlefc.callbackQueue) fn?.();
-  assert.equal(invokedWith, dom.window.googlefc, 'showRevocationMessage conserva this = window.googlefc');
-  dom.window.close();
+  const ready = (key) => { for (const item of window.googlefc.callbackQueue) item?.[key]?.(); };
+  ready('CONSENT_API_READY');
+  const $ = (selector) => window.document.querySelector(selector);
+  return {
+    cmp, ready, $, banner: $('#consent-banner'),
+    runTimers: () => { const due = [...timers.values()]; timers.clear(); for (const fn of due) fn(); },
+    saved: () => JSON.parse(window.localStorage.getItem('piezaclave-consent-v1')),
+    updates: () => window.dataLayer.filter((e) => Array.isArray(e) && e[1] === 'update').map((e) => e[2]),
+    events: (name) => window.dataLayer.filter((e) => e?.event === name),
+  };
+}
+
+test('CMP con tcString que deniega + Aceptar medición: concede solo la medición y no toca la publicidad', async (t) => {
+  const page = await homeWithCmp(t, {status: 2});
+  page.runTimers();
+  assert.equal(page.banner.hidden, true, 'si la CMP ya registró un rechazo no se vuelve a preguntar');
+  assert.deepEqual(page.updates(), [], 'sin elección propia no se concede nada');
+  page.$('[data-consent-reopen]').click();
+  assert.equal(page.banner.hidden, false, 'sin mensaje de revocación se abre el aviso propio');
+  page.$('[data-consent-choice="granted"]').click();
+  assert.equal(page.banner.hidden, true);
+  assert.deepEqual(page.updates(), [{analytics_storage: 'granted'}], 'las señales de publicidad de la CMP no se pisan');
+  assert.deepEqual(page.saved(), {analytics: true, ads: false});
+  assert.deepEqual(page.events('consent_choice'),
+    [{event: 'consent_choice', choice: 'custom', consent_analytics: true, consent_ads: false}]);
+  assert.equal(page.events('tab_session_start').length, 1, 'salen los eventos de carga en cola');
+  // La CMP repone su denegación cuando publica sus datos: la elección propia, posterior, se reaplica.
+  page.ready('CONSENT_MODE_DATA_READY');
+  assert.deepEqual(page.updates().at(-1), {analytics_storage: 'granted'});
+  // Y también se puede retirar.
+  page.$('[data-consent-reopen]').click();
+  assert.equal(page.$('[data-consent-analytics]').checked, true);
+  page.$('[data-consent-choice="denied"]').click();
+  assert.deepEqual(page.updates().at(-1), {analytics_storage: 'denied'});
+  assert.deepEqual(page.saved(), {analytics: false, ads: false});
+});
+
+test('CMP con tcString pero sin dato de medición (estado de producción): el aviso propio la pide', async (t) => {
+  const page = await homeWithCmp(t, {});
+  assert.equal(page.banner.hidden, true, 'espera por si la CMP publica su decisión');
+  page.runTimers();
+  assert.equal(page.banner.hidden, false, 'nadie más puede conceder la medición');
+  assert.deepEqual(page.updates(), []);
+  page.$('[data-consent-choice="granted"]').click();
+  assert.deepEqual(page.updates(), [{analytics_storage: 'granted'}]);
+  assert.equal(page.events('consent_banner_shown').length, 1);
+});
+
+test('la decisión tardía de la CMP retira el aviso propio y no reaparece', async (t) => {
+  const page = await homeWithCmp(t, {status: 0});
+  page.runTimers();
+  assert.equal(page.banner.hidden, false);
+  page.cmp.setStatus(1);
+  page.ready('CONSENT_MODE_DATA_READY');
+  assert.equal(page.banner.hidden, true);
+  assert.equal(page.events('tab_session_start').length, 1, 'medición concedida por la CMP: sale la cola');
+  assert.equal(page.events('consent_choice').length, 0, 'una decisión ya guardada no es una elección nueva');
+});
+
+test('«Privacidad y cookies» con CMP activa: su mensaje si existe y, si no aparece, el aviso propio', async (t) => {
+  const page = await homeWithCmp(t, {status: 2, stored: {analytics: true, ads: false}, revocation: () => {}});
+  page.$('[data-consent-reopen]').click();
+  assert.equal(page.cmp.revocations, 1);
+  assert.equal(page.banner.hidden, true, 'da tiempo al mensaje de Google');
+  page.runTimers();
+  assert.equal(page.banner.hidden, false, 'sin mensaje publicado el botón no se queda sin hacer nada');
+  page.$('[data-consent-choice="granted"]').click();
+  // Con mensaje visible manda la CMP y su elección, más reciente, sustituye a la propia.
+  page.cmp.display = 'visible';
+  page.$('[data-consent-reopen]').click();
+  page.cmp.emit({eventStatus: 'cmpuishown', tcString: ''});
+  page.runTimers();
+  assert.equal(page.banner.hidden, true, 'sin doble aviso');
+  page.cmp.emit({eventStatus: 'useractioncomplete', tcString: 'CQ456'});
+  assert.equal(page.saved(), null, 'el rechazo en la CMP borra la aceptación propia anterior');
+  assert.deepEqual(page.events('consent_choice').at(-1),
+    {event: 'consent_choice', choice: 'rejected', consent_analytics: false, consent_ads: false, source: 'google_cmp'});
+  page.runTimers();
+  assert.equal(page.banner.hidden, true, 'tras elegir en la CMP no se vuelve a preguntar');
 });
 
 test('con medición ya concedida al cargar no se reemiten page_view ni view_item', async (t) => {

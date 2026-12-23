@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Medición: «Aceptar medición» funciona también cuando la plataforma de consentimiento de Google está activa sin mensaje publicado; antes el aviso no salía, «Privacidad y cookies» no hacía nada y no se medían los clics. La publicidad sigue igual. Un clic en Amazon ya no se registra con el precio de la tienda pulsada antes.
 - Categorías: empiezan por «Buenas opciones para cada presupuesto», hasta ocho modelos con foto y precio con envío, y botones para ver las ofertas de cada tramo de precio. En gráficas, cada una rinde más que la anterior en nuestras pruebas. La lista completa por marca sigue debajo.
 - Buscador en guías, fichas, categorías y comparativas, como el de la portada, con foto, dos datos y precio. El índice (`buscador.json`) se genera con las páginas y se descarga al usarlo. En el móvil, «Monta tu PC» lleva su texto.
 - Fichas: el precio con el envío incluido y «Comprar en…» van bajo el nombre; el resto de precios sigue más abajo. En el móvil la foto ocupa menos.
