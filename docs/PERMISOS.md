@@ -115,6 +115,10 @@ completar los datos de cobro en el panel; sin ellos no hay pago aunque se venda.
   y `large_default` de PrestaShop, misma foto en menor tamaño): Roberto
   confirma el 2026-12-21 que Propelbon las cubre con el mismo permiso de
   imágenes. Quien pinta la foto cae a la original si la variante falla.
+- En gráficas y placas se publica primero la segunda foto del feed (la
+  pieza sola) y después la de la caja; son las mismas dos fotos. Neobyte
+  no permite la sonda de bordes (sin CORS), así que no llevan zoom
+  automático.
 - Comisión 1,75 % por venta, tope 21 €/conversión.
 - Activado solo Neobyte el 2026-12-18 por orden de Roberto, tras
   auditoría de fotos y ratios extremos. Segunda imagen del feed en la
