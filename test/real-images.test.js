@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 import {realProducts} from '../public/real-catalog.js';
 import {realImages} from '../public/real-image-data.js';
+import {withCover} from '../public/photo-covers.js?v=3.49';
 import {partPage} from '../scripts/generate-static.mjs';
 
 test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () => {
@@ -24,7 +25,7 @@ test('el mapa de fotos solo enlaza fichas del catálogo con URLs de Icecat', () 
         assert.match(url, /^https:\/\/images\.icecat\.biz\//, id + ': ' + url);
       }
     }
-    assert.deepEqual(part.image, image, id + ': foto adjunta a la ficha');
+    assert.deepEqual(part.image, withCover(image), id + ': foto adjunta a la ficha');
     assert.ok(part.ean, id + ': la foto se cruzó por EAN verificado');
     assert.equal(image.ean, part.ean,
       id + ': el EAN de la foto ya no coincide con el de la ficha; regenerar con scripts/update-icecat-images.mjs');
@@ -404,7 +405,7 @@ test('la exportación sin conexión no enlaza imágenes remotas', async () => {
   assert.ok(!html.includes('images.icecat.biz'), 'sin URLs de Icecat en la exportación');
 });
 
-test('auto-encuadre de tarjeta: escala solo con fondo blanco y tope 1,6', async () => {
+test('auto-encuadre de tarjeta: escala y centra solo con fondo blanco y tope 2,4', async () => {
   const {computeFraming} = await import('../public/photo-framing.js');
   const pixels = (w, h, rect, bg = [255, 255, 255]) => {
     const data = new Uint8ClampedArray(w * h * 4);
@@ -418,8 +419,14 @@ test('auto-encuadre de tarjeta: escala solo con fondo blanco y tope 1,6', async 
   };
   // Componente alargado en lienzo cuadrado: escala con tope y origen centrado.
   const wide = computeFraming(pixels(96, 96, [4, 38, 92, 58]), 96, 96, 1);
-  assert.ok(wide && wide.scale > 1.08 && wide.scale <= 1.6, 'escala útil con tope: ' + wide?.scale);
-  assert.match(wide.origin, /^50\.0% 50\.0%$/, 'origen en el centro del componente: ' + wide.origin);
+  assert.ok(wide && wide.scale > 1.08 && wide.scale <= 2.4, 'escala útil con tope: ' + wide?.scale);
+  assert.equal(wide.shift, '0.0% 0.0%', 'ya centrado');
+  // Descentrado: al ampliar se centra y no se sale del hueco.
+  const low = computeFraming(pixels(96, 96, [4, 60, 92, 92]), 96, 96, 1),
+    bottom = 0.5 + (92 / 96 - 0.5) * low.scale + parseFloat(low.shift.split(' ')[1]) / 100;
+  assert.ok(low.scale > 1.08 && bottom <= 1, 'borde inferior dentro: ' + bottom);
+  // Hueco cuadrado (miniatura del resumen): otra escala para la misma foto.
+  assert.ok(computeFraming(pixels(96, 96, [30, 30, 66, 66]), 96, 96, 1, 1).scale > 2);
   // Foto de ambiente (esquinas no blancas): sin encuadre.
   assert.equal(computeFraming(pixels(96, 96, [4, 38, 92, 58], [40, 60, 90]), 96, 96, 1), null);
   // Componente que ya llena el lienzo: sin encuadre.

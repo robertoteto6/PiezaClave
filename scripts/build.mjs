@@ -12,6 +12,7 @@ const [rawTemplate,css,js]=await Promise.all([
       // Las fotos de producto se enlazan desde el CDN de Icecat en la web;
       // la exportación sin conexión no carga recursos remotos.
       builder.onLoad({filter:/[/\\]public[/\\]real-image(?:-[a-z]+)?-data\.js$/},()=>({contents:'export const realImages=Object.freeze({});',loader:'js'}));
+      builder.onLoad({filter:/[/\\]public[/\\]photo-covers\.js$/},()=>({contents:'export const withCovers=images=>images;export const hydratePhotos=()=>{};',loader:'js'}));
     }}]})
 ]);
 const template=rawTemplate.replace(/\r\n/g,'\n');

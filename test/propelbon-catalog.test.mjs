@@ -50,6 +50,20 @@ test('Neobyte: GTIN exacto, sale_price, envío y segunda imagen de galería',()=
   assert.equal(sinFotos.offers[0].imageUrl,undefined);
 });
 
+test('Neobyte: en gráficas y placas va primero la pieza sola, salvo las revisadas que no mejoran',()=>{
+  const photoIds=(type,product_type,over)=>{
+    const {offers}=propelbonOffers([neoRow({product_type,...over})],{store:'neobyte',parts:[{...parts[0],type}],asOf,feedPhotos:true});
+    assert.equal(offers.length,1,type);
+    assert.equal(offers[0].imageUrl,offers[0].imageUrls[0]);
+    return offers[0].imageUrls.map(url=>/\/(\d+)-/.exec(url)[1]);
+  };
+  assert.deepEqual(photoIds('ssd','Discos Duros HDD'),['9158','9159']);
+  assert.deepEqual(photoIds('gpu','Tarjetas Gráficas'),['9159','9158']);
+  assert.deepEqual(photoIds('board','Placas Base'),['9159','9158']);
+  const kept=neoRow().image_link.replace('9158','107953');
+  assert.deepEqual(photoIds('gpu','Tarjetas Gráficas',{image_link:kept}),['107953','9159']);
+});
+
 test('Neobyte: rechaza GTIN inválido, marca distinta, sin stock y enlace ajeno',()=>{
   const rows=[neoRow({id:'A1',gtin:'0763649081724'}),neoRow({id:'A2',brand:'Western Digital'}),
     neoRow({id:'A3',availability:'out_of_stock'}),neoRow({id:'A4',link:'https://example.com/x'})];

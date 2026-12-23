@@ -48,6 +48,9 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/photo-covers.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 /photo-framing.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

@@ -8,6 +8,7 @@ import psuData from './real-psu-data.js?v=3.49';
 import caseData,{connectionSpecs as caseConnectionSpecs} from './real-case-data.js?v=3.49';
 import coolerData from './real-cooler-data.js?v=3.49';
 import {realImages} from './real-image-data.js?v=3.49';
+import {withCovers} from './photo-covers.js?v=3.49';
 import {
   realProducts as coreProducts,
   registerCatalogChunk,
@@ -22,7 +23,7 @@ registerCatalogChunk('ssd',ssdData);
 registerCatalogChunk('psu',psuData);
 registerCatalogChunk('case',caseData,undefined,{connectionSpecs:caseConnectionSpecs});
 registerCatalogChunk('cooler',coolerData);
-registerCatalogImages(realImages);
+registerCatalogImages(withCovers(realImages));
 
 export const realProducts=coreProducts;
 export {
