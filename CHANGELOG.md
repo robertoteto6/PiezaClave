@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Categorías: empiezan por «Buenas opciones para cada presupuesto», hasta ocho modelos con foto y precio con envío, y botones para ver las ofertas de cada tramo de precio. En gráficas, cada una rinde más que la anterior en nuestras pruebas. La lista completa por marca sigue debajo.
+- Buscador en guías, fichas, categorías y comparativas, como el de la portada, con foto, dos datos y precio. El índice (`buscador.json`) se genera con las páginas y se descarga al usarlo. En el móvil, «Monta tu PC» lleva su texto.
+- Fichas: el precio con el envío incluido y «Comprar en…» van bajo el nombre; el resto de precios sigue más abajo. En el móvil la foto ocupa menos.
+- Comparativas: arriba, las dos gráficas con foto, precio, FPS en las mismas pruebas y cuándo elegir cada una. Seis nuevas: RTX 5070 Ti vs RX 9070 XT, RTX 5070 vs RTX 5070 Ti, RX 9070 vs RX 9070 XT, RTX 5060 Ti 16 GB vs RTX 5070, RTX 5060 vs RTX 5060 Ti 16 GB y RTX 5060 vs RTX 4060. Los porcentajes cuentan cada juego una sola vez.
+- Cómo montar un PC: pasos para ir marcando, con las piezas de tu montaje en el paso en que se usan. Se guardan en el navegador. Se abre también desde la lista de compra.
 - Guías de montaje: empiezan por el total del día, las ocho piezas con foto y precio y el botón «Usar este PC». Las guías de calidad-precio enseñan primero los modelos con su precio. El precio por tienda y el origen de los FPS quedan plegados.
 - Fichas de tarjetas gráficas: tres juegos conocidos con los FPS medidos con ese chip. Si no hay pruebas, no aparece nada.
 - Fichas: a la vista queda lo importante y el resto pasa a «Ver todos los datos». Lo que no está documentado se nombra una sola vez, en lugar de repetir «No especificado». Los datos no cambian.

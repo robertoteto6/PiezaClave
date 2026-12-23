@@ -354,6 +354,12 @@ export function createShoppingList({
         );
       });
   }
+  // Las piezas van en el enlace: un ejemplo sin cambios no está guardado.
+  function assemblyLink(chosen) {
+    const link = node('a', 'Cómo montarlo, paso a paso y con tus piezas', 'button muted shopping-assembly');
+    link.href = '/guias/como-montar-un-pc-paso-a-paso/#' + new URLSearchParams(chosen);
+    return link;
+  }
   function render(now = Date.now()) {
     const chosen = getChosen();
     const focused = panel.contains(document.activeElement) ? document.activeElement : null;
@@ -376,7 +382,8 @@ export function createShoppingList({
         conflictNotice(chosen),
         ...storeGroups(items, basket, now),
         missing.length && group('Sin oferta ahora', 'No están en el total', missing),
-        missingSlots.length && group('Por elegir', pieces(missingSlots.length), missingSlots.map(emptyRow))
+        missingSlots.length && group('Por elegir', pieces(missingSlots.length), missingSlots.map(emptyRow)),
+        assemblyLink(chosen)
       ].filter(Boolean)
     );
     if (fixKey) panel.querySelector('[data-fix-key="' + fixKey + '"]')?.focus({preventScroll: true});

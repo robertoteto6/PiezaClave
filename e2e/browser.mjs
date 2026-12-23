@@ -7675,3 +7675,92 @@ test('en el móvil el buscador, el tipo y los filtros caben en una barra fina',a
   await expect(page.getByRole('combobox',{name:'Tipo de pieza',exact:true})).toBeVisible();
   expect(await fitsWidth(page)).toBe(true);
 });
+
+// Páginas estáticas: el buscador no carga el configurador y sus precios caducan con la oferta.
+const searchPart=id=>'/tarjetas-graficas/'+id+'/';
+async function routeSearch(page){
+  const photo='',soon=Math.floor(Date.now()/60000)+60;
+  await page.route('**/buscador.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({
+    types:['cpu','gpu'],slugs:['procesadores','tarjetas-graficas'],thumbs:'https://images.icecat.biz/img/gallery_lows/',
+    parts:[
+      ['asus-5070-dual-oc',1,'ASUS Dual GeForce RTX 5070','DUAL-RTX5070-O12G','12 GB de memoria',photo,60390,1,'Tienda A',soon,0],
+      ['gigabyte-5070-windforce-oc',1,'Gigabyte RTX 5070 WINDFORCE','GV-N5070WF3OC','12 GB de memoria',photo,50000,1,'Tienda B',1,0],
+      ['ryzen-9700x',0,'AMD Ryzen 7 9700X','100-100001404WOF','8 núcleos',photo]
+    ]})}));
+}
+
+test('el buscador de guías y fichas lleva a la ficha y no enseña precios caducados',async ({page,isMobile})=>{
+  test.skip(!existsSync(new URL('../public/guias/index.html',import.meta.url)),'Páginas estáticas sin generar');
+  await routeSearch(page);
+  await page.goto(url+'/guias/');
+  await expect(page.getByRole('link',{name:'Monta tu PC',exact:true}).first()).toBeVisible();
+  const input=page.getByRole('searchbox',{name:/Buscar cualquier componente/}),results=page.locator('#site-search-results');
+  await input.fill('rtx 5070');
+  await expect(results.locator('.real-quick-item')).toHaveCount(2);
+  await expect(results.locator('.real-quick-item').first()).toContainText('603,90 € con envío en Tienda A');
+  await expect(results.locator('.real-quick-item').nth(1)).not.toContainText('€');
+  await page.keyboard.press('ArrowDown');
+  await expect(results.locator('.real-quick-item').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(results).toBeHidden();
+  await expect(input).toBeFocused();
+  await input.fill('100-100001404WOF');
+  await expect(results.locator('.real-quick-item')).toHaveAttribute('href','/procesadores/ryzen-9700x/');
+  if(isMobile)expect(await input.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  expect(await fitsWidth(page)).toBe(true);
+  await input.fill('rtx 5070');
+  await results.locator('.real-quick-item').first().click();
+  await expect(page).toHaveURL(new RegExp(searchPart('asus-5070-dual-oc')+'$'));
+});
+
+test('las ofertas de una categoría se filtran por tramo de precio',async ({page})=>{
+  const {categoryPage}=await import('../scripts/generate-static.mjs');
+  const html=categoryPage('case',realProducts.filter(part=>part.type==='case'),'3.49',{now:Date.parse('2026-12-18T16:00:00Z')});
+  await page.route('**/cajas/',route=>route.fulfill({contentType:'text/html',body:html}));
+  await page.goto(url+'/cajas/');
+  const cards=page.locator('#ofertas li'),visible=cards.filter({visible:true});
+  const picks=await visible.count();
+  expect(picks).toBeGreaterThanOrEqual(3);
+  expect(picks).toBeLessThanOrEqual(8);
+  const cheap=page.locator('#ofertas [data-show="0"]');
+  await cheap.click();
+  await expect(cheap).toHaveAttribute('aria-pressed','true');
+  for(const text of await visible.locator('.guide-price strong').allTextContents())
+    expect(Number(text.replace(/[^\d,]/g,'').replace(',','.'))).toBeLessThanOrEqual(60);
+  await page.locator('#ofertas [data-show="all"]').click();
+  const total=await cards.count();
+  while(await page.locator('#shop-more').isVisible())await page.locator('#shop-more').click();
+  await expect(visible).toHaveCount(total);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('la guía de montaje enseña tus piezas y recuerda los pasos marcados',async ({page})=>{
+  test.skip(!existsSync(new URL('../public/guias/como-montar-un-pc-paso-a-paso/index.html',import.meta.url)),'Páginas estáticas sin generar');
+  await page.goto(url);
+  await page.locator('#shopping-open').click();
+  await page.locator('#shopping-list').getByRole('link',{name:'Cómo montarlo, paso a paso y con tus piezas',exact:true}).click();
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Cómo montar un PC paso a paso');
+  await expect(page.locator('.assembly-part').first()).toBeVisible();
+  await expect(page.locator('.assembly-part')).toHaveCount(await page.locator('[data-types]').evaluateAll(steps=>
+    steps.flatMap(step=>step.dataset.types.split(' ')).filter(type=>type!=='ssd2').length));
+  const total=await page.locator('[data-step]').count();
+  await page.locator('[data-step]').first().check();
+  await expect(page.locator('#assembly-count')).toHaveText('1 de '+total+' pasos');
+  await page.reload();
+  await expect(page.locator('[data-step]').first()).toBeChecked();
+  await page.locator('#assembly-reset').click();
+  await expect(page.locator('#assembly-count')).toHaveText('0 de '+total+' pasos');
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('las comparativas ponen las dos gráficas a la par sin salirse de la pantalla',async ({page})=>{
+  test.skip(!existsSync(new URL('../public/comparativas/index.html',import.meta.url)),'Páginas estáticas sin generar');
+  await page.goto(url+'/comparativas/rtx-5070-ti-vs-rx-9070-xt/');
+  const sides=page.locator('.duel > li');
+  await expect(sides).toHaveCount(2);
+  const [a,b]=await Promise.all([sides.first().boundingBox(),sides.last().boundingBox()]);
+  expect(Math.abs(a.y-b.y)).toBeLessThan(2);
+  expect(a.x+a.width).toBeLessThanOrEqual(b.x);
+  expect(await sides.evaluateAll(items=>items.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
+  expect(await fitsWidth(page)).toBe(true);
+});

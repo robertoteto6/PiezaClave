@@ -24,6 +24,14 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/assembly-guide.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/static-page.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /budget-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

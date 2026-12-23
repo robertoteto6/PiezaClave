@@ -20,6 +20,11 @@ import {slotIconPaths} from '../public/build-summary-view.js';
 import {writeFavicons} from './favicon.mjs';
 import {writeOgImage} from './og-image.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
+import {exampleBuilds} from '../public/example-builds.js';
+import {partFacts} from '../public/part-facts.js';
+import {bandOf, categoryPicks, priceBands} from './category-picks.mjs';
+import {comparisonVerdict, ratioAt, sharedFps} from './comparison-data.mjs';
+import {searchIndex} from './search-index.mjs';
 
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
@@ -71,7 +76,7 @@ const organizationLd = () => ({
 // realCheckedOn (revisión del catálogo): se muestra en la propia guía,
 // alimenta Article.dateModified y el lastmod del sitemap de /guias/.
 // Actualizarla a mano cuando cambie el contenido de una guía.
-export const guidesUpdatedOn = '2026-12-21';
+export const guidesUpdatedOn = '2026-12-23';
 
 // Fecha de la política de privacidad: se muestra en la página y alimenta
 // el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
@@ -158,7 +163,8 @@ const disclosure = 'En calidad de Afiliado de Amazon, obtengo ingresos por las c
 
 const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.';
 
-// Cabecera de las estáticas: sin JS de la app (solo GTM y AdSense, async) y
+// Cabecera de las estáticas: sin JS de la app (solo GTM y AdSense, async, y
+// static-page.js con el buscador, que baja su índice al enfocarlo) y
 // con public/static.css, el subconjunto de style.css que afecta a este HTML,
 // en vez de la hoja completa del configurador. Si la ficha lleva foto, se
 // preconecta con el host de la foto principal (Icecat o la tienda que la
@@ -220,6 +226,7 @@ ${(image ? imageSize : [1200, 630]) ? `
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static.css?v=${version}">
   <script type="module" src="/analytics.js?v=${version}"></script>
+  <script type="module" src="/static-page.js?v=${version}"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -228,13 +235,22 @@ ${(image ? imageSize : [1200, 630]) ? `
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <!-- End Google Tag Manager (noscript) -->
   <div class="shell">
-    <header class="masthead">
+    <header class="masthead static-masthead">
       <a href="/" class="brand" aria-label="PiezaClave, inicio">
         <img class="brand-mark" src="/logo.svg?v=real3" alt="PiezaClave" width="52" height="52">
         <img class="brand-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="230" height="53">
       </a>
+      <div class="real-quick-search home-header-search" id="site-search" role="search" aria-label="Buscador de componentes">
+        <label for="site-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
+        <div class="real-quick-search-field">
+          <svg class="real-quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="site-search-input" type="search" autocomplete="off" placeholder="Buscar componente (ej. 9800X3D, B650, RM850e)" aria-controls="site-search-results" aria-expanded="false">
+        </div>
+        <p class="visually-hidden" id="site-search-status" role="status"></p>
+        <div class="real-quick-results" id="site-search-results" hidden></div>
+      </div>
       <nav class="top-nav" aria-label="Secciones">
-        <a class="top-nav-primary" aria-label="Monta tu PC" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
+        <a class="top-nav-primary" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
         <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo real</a>
       </nav>
     </header>
@@ -657,7 +673,7 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
 ${items}
         </ul>
       </section>\n`;
-  return {summary, html};
+  return {summary, html, offer: offers[0], stores: offers.length};
 }
 
 // Galería de la ficha: Icecat primero y después una foto por tienda
@@ -764,12 +780,19 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
     try { const {origin, protocol} = new URL(photo.src); return protocol === 'https:' ? [origin] : []; }
     catch { return []; }
   }))];
+  const storeOffer = livePrices.offer;
+  const buyHtml = storeOffer ? `
+          <div class="part-buy">
+            <p><strong class="part-price">${esc(priceAmount(storeOffer.total ?? storeOffer.priceCents))}</strong><span>${storeOffer.total === null ? 'más el envío, por confirmar' : storeOffer.shippingCents ? 'con el envío incluido' : 'con envío gratis'}</span></p>
+            <a class="button part-cta" href="${esc(storeOffer.url)}" target="_blank" rel="${storeOffer.affiliate === true ? 'sponsored ' : ''}noopener noreferrer" data-analytics-event="store_click" data-store="${esc(storeOffer.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${storeOffer.total !== null ? ` data-price-total-cents="${storeOffer.total}"` : ''} aria-label="Comprar en ${esc(storeOffer.merchant)}: ${esc(displayName)}${storeOffer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)">Comprar en ${esc(storeOffer.merchant)}</a>${livePrices.stores > 1 ? `
+            <a class="part-compare" href="#precios">Comparar ${livePrices.stores} tiendas</a>` : ''}
+          </div>` : '';
   const actionNote = part.browseOnly
     ? (amazon
       ? 'Ficha solo informativa (no seleccionable en el configurador) · «Ver en Amazon» es enlace de afiliado.'
       : 'Ficha solo informativa (visible en el catálogo, no seleccionable en el configurador).')
-    : livePrices.summary
-      ? `${esc(livePrices.summary.label)} · Los enlaces a tiendas pueden ser de afiliado.`
+    : storeOffer
+      ? `Precio consultado: ${staticCheckedAt.format(storeOffer.at)}. Puede cambiar en la tienda · Los enlaces a tiendas pueden ser de afiliado.`
       : (amazon
         ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
         : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
@@ -782,13 +805,13 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
             <span class="part-tag">${esc(part.year)}</span>` : ''}${part.browseOnly ? `
             <span class="part-tag part-tag-warn">Solo consulta</span>` : ''}
           </div>
-          <h1>${esc(displayName)}</h1>${part.summary ? `
+          <h1>${esc(displayName)}</h1>${buyHtml}${part.summary ? `
           <p class="static-summary">${esc(part.summary)}</p>` : ''}${highlights.length ? `
           <dl class="part-kpis">
 ${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('\n')}
           </dl>` : ''}
           <div class="static-actions">
-            <a class="button part-cta" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
+            <a class="button ${storeOffer ? 'muted' : 'part-cta'}" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
             ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-store="amazon" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
             <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" data-analytics-event="official_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
           </div>
@@ -991,19 +1014,9 @@ export const categoryEditorial = {
   },
 };
 
-function editorialHtml(type, parts) {
+function editorialHtml(type) {
   const ed = categoryEditorial[type];
   if (!ed) return '';
-  const byId = new Map(parts.map((part) => [part.id, part]));
-  const featured = ed.featured.map((id) => byId.get(id)).filter(Boolean);
-  const duplicated = duplicatedTitleIds(parts);
-  const featuredHtml = featured.length ? `
-      <section class="static-editorial">
-        <h2>Modelos populares para empezar</h2>
-        <ul class="static-list">
-          ${featured.map((part) => `<li><a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a></li>`).join('\n          ')}
-        </ul>
-      </section>` : '';
   // Cada categoría con guía «mejor X calidad precio» enlaza a la suya; las
   // demás enlazan al índice de guías, cuyo contenido ya no es solo
   // presupuesto. Los benchmarks solo se enlazan donde aplican (CPU/GPU).
@@ -1044,7 +1057,7 @@ ${ed.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
 ${ed.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
         <p>En el <a href="/#real-builder">configurador de PiezaClave</a> puedes montar el equipo completo y comprobar la compatibilidad entre piezas antes de comprar${benchmarks}.${valueGuideLink}${resolutionGuideLink}${usageGuideLink}${quietGuideLink} Si partes de un presupuesto, mira las <a href="/guias/">guías de montaje por presupuesto, resolución, uso y calidad precio</a>.${type === 'gpu' ? ' Y si dudas entre dos chips rivales, mira las <a href="/comparativas/">comparativas con benchmarks documentados</a>.' : ''}</p>
-      </section>${featuredHtml}
+      </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
 ${ed.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
@@ -1068,27 +1081,62 @@ function faqLd(type) {
   };
 }
 
-// Consultas con impresiones en Search Console (18-12-2026): «rtx 5080 precio
-// españa» y placas/cajas. Sin export por URL, se enlazan fichas con oferta
-// vigente de esos segmentos; no se inventan impresiones por página.
-export const searchConsoleSnapshotDate = '2026-12-18';
-const searchConsoleGpuPattern = /\bRTX\s*5080\b/i;
-export function pricedSearchLinks(type, parts, {prices = publishedPrices, now = Date.now(), limit = 6} = {}) {
-  const active = parts
-    .map((part) => ({part, quote: partPriceQuote(part, {prices, now})}))
-    .filter((item) => item.quote);
-  if (type === 'gpu') {
-    return active.filter(({part}) => searchConsoleGpuPattern.test(part.model))
-      .sort((a, b) => a.quote.priceCents - b.quote.priceCents || a.part.id.localeCompare(b.part.id))
-      .slice(0, limit);
-  }
-  if (type !== 'board' && type !== 'case') return [];
-  const featuredOrder = new Map((categoryEditorial[type]?.featured ?? []).map((id, index) => [id, index]));
-  return active.sort((a, b) => {
-    const fa = featuredOrder.has(a.part.id) ? featuredOrder.get(a.part.id) : Number.POSITIVE_INFINITY;
-    const fb = featuredOrder.has(b.part.id) ? featuredOrder.get(b.part.id) : Number.POSITIVE_INFINITY;
-    return fa - fb || a.quote.priceCents - b.quote.priceCents || a.part.id.localeCompare(b.part.id);
-  }).slice(0, limit);
+// Piezas ya recomendadas en las guías y los ejemplos, con el motivo por el que
+// están ahí. Alimentan las buenas opciones de cada categoría.
+function curatedParts(type) {
+  const list = [];
+  const guide = valueGuideForType(type);
+  if (guide) for (const [id, tier] of guide.picks) list.push([id, tier]);
+  for (const {name, build} of exampleBuilds) list.push([build[type], `En nuestro PC «${name}»`]);
+  for (const {budget, parts} of budgetGuides) for (const [id] of parts) list.push([id, 'En nuestro PC de ' + budget]);
+  return list;
+}
+
+// Oferta que se enseña de una pieza: la de menor total con envío; si ninguna lo
+// confirma, la primera sin él. Los importes nuevos de la web son con envío.
+function bestOfferOf(part, prices, now) {
+  const rows = prices === publishedPrices ? pricesByProduct.get(part.id) ?? [] : prices.filter((row) => row?.productId === part.id);
+  if (!rows.length) return null;
+  const {ranked, unranked} = pricesFor(part, rows, now);
+  return ranked[0] ?? unranked[0] ?? null;
+}
+const offerCents = (offer) => offer.total ?? offer.priceCents;
+
+// Hasta 24 a la vez: static-page.js filtra por precio y enseña más.
+export const categoryPageSize = 24;
+function shopCardHtml({part, offer, label, facts, name, band}, prices, now) {
+  const rows = prices === publishedPrices ? pricesByProduct.get(part.id) ?? [] : prices;
+  const shipping = offer.total === null ? 'más envío' : 'con envío';
+  return `          <li data-band="${band}"${label ? ' data-pick' : ' hidden'}>${guidePhotoHtml(part, rows, now, 'category')}<span class="guide-role">${esc(label ?? '')}</span><a class="guide-name" href="${partPath(part)}">${esc(name)}<small>${esc(facts)}</small></a><a class="guide-price" href="${esc(offer.url)}" target="_blank" rel="${offer.affiliate === true ? 'sponsored ' : ''}noopener noreferrer" ${guideStoreAttrs(part, offer.merchantId, offer.total, 'category')} aria-label="${esc(`${priceAmount(offerCents(offer))} ${shipping} en ${offer.merchant}: ${name}${offer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)`)}"><strong>${priceEur(offerCents(offer))}</strong> <span>${shipping} en ${esc(offer.merchant)}</span></a></li>`;
+}
+function categoryShopHtml(type, parts, duplicated, {prices, now}) {
+  const offers = parts.map((part) => ({part, offer: bestOfferOf(part, prices, now)}))
+    .filter(({offer}) => offer).map((item) => ({...item, cents: offerCents(item.offer)}));
+  if (!offers.length) return '';
+  const picks = new Map(categoryPicks(type, offers, curatedParts(type)).map((item) => [item.part.id, item]));
+  const items = offers.sort((a, b) => a.cents - b.cents || a.part.id.localeCompare(b.part.id)).map((item) => {
+    const {part} = item;
+    const name = partDisplayName(part, duplicated.has(part.id));
+    return {facts: partFacts(part), ...item, ...picks.get(part.id), name, band: bandOf(type, item.cents)};
+  });
+  const chips = priceBands(type).map((text, band) => [String(band), text, items.filter((item) => item.band === band).length]);
+  const chip = (value, text, count, pressed = false) =>
+    `<button type="button" class="real-quick-sort-option" data-show="${value}" aria-pressed="${pressed}">${esc(text)}${count ? ` <small>${count}</small>` : ''}</button>`;
+  return `      <section class="guide-build shop" id="ofertas" data-page="${categoryPageSize}">
+        <h2>Buenas opciones para cada presupuesto</h2>
+        <div class="real-quick-sort" role="group" aria-label="Filtrar por precio">${[
+    picks.size ? chip('pick', 'Recomendadas', 0, true) : '',
+    ...chips.filter(([, , count]) => count).map((args) => chip(...args)),
+    chip('all', 'Todas', items.length),
+  ].join('')}</div>
+        <p class="visually-hidden" role="status" id="shop-status"></p>
+        <ul class="guide-parts">
+${items.map((item) => shopCardHtml(item, prices, now)).join('\n')}
+        </ul>
+        <button type="button" class="button muted shop-more" id="shop-more" hidden>Ver más</button>
+        <p class="part-note">Precio total con envío a la península, consultado el ${priceDayText(Math.max(...items.map(({offer}) => offer.at)))}. Puede cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
+      </section>
+`;
 }
 
 export function categoryPage(type, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
@@ -1108,15 +1156,7 @@ export function categoryPage(type, parts, version, {prices = publishedPrices, no
     isPartOf: {'@id': websiteId},
   };
   const duplicated = duplicatedTitleIds(parts);
-  const priced = pricedSearchLinks(type, parts, {prices, now});
-  const pricedHtml = priced.length ? `
-      <section class="static-editorial">
-        <h2>Fichas con precio de tienda</h2>
-        <p>Ofertas vigentes con precio observado; el importe es el del producto (IVA incluido) y los portes van aparte. Consulta en cada ficha el envío, el total y la fecha de observación.</p>
-        <ul class="static-list">
-          ${priced.map(({part, quote}) => `<li><a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>: desde ${esc(quote.amount)} en ${esc(quote.merchant)} (${esc(quote.date)}).</li>`).join('\n          ')}
-        </ul>
-      </section>` : '';
+  const shopHtml = categoryShopHtml(type, parts, duplicated, {prices, now});
   const byBrand = new Map();
   for (const part of parts) {
     if (!byBrand.has(part.brand)) byBrand.set(part.brand, []);
@@ -1138,8 +1178,8 @@ export function categoryPage(type, parts, version, {prices = publishedPrices, no
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, path]]), faqLd(type)].filter(Boolean), version, pageContext: {page_type: 'category', part_type: type}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural]])}
       <h1>${plural}</h1>
-      <p class="static-summary">${parts.length} modelos documentados con especificaciones verificadas contra la ficha oficial del fabricante. Elige uno para ver su ficha completa o <a href="/#catalogo-real">explora el catálogo</a> para compararlos.</p>
-${pricedHtml}${editorialHtml(type, parts)}
+      <p class="static-summary">${parts.length.toLocaleString('es-ES', {useGrouping: 'always'})} modelos con sus datos comprobados en la web del fabricante. También puedes <a href="/#catalogo-real">compararlos en el catálogo</a>.</p>
+${shopHtml}${editorialHtml(type)}
       <h2 class="static-all">Todos los modelos por marca</h2>
 ${sections}
     </main>
@@ -1857,16 +1897,16 @@ export function guidePriceStatus(parts, {prices = publishedPrices, now = Date.no
 
 // Foto pequeña de una pieza en las guías. Las de tienda van enlazadas a su
 // oferta (docs/PERMISOS.md); sin foto queda el dibujo del tipo de pieza.
-function guidePhotoHtml(part, prices, now) {
+function guidePhotoHtml(part, prices, now, origin = 'guide') {
   const [photo] = partPhotos(part, prices, now);
   if (!photo) return `<span class="guide-photo guide-photo-empty" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${slotIconPaths[part.type]}"/></svg></span>`;
   const link = photo.kind === 'feed'
-    ? `href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${guideStoreAttrs(part, photo.merchantId, photo.priceTotalCents)}`
+    ? `href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${guideStoreAttrs(part, photo.merchantId, photo.priceTotalCents, origin)}`
     : `href="${partPath(part)}"`;
   return `<a class="guide-photo" ${link} tabindex="-1" aria-label="Foto de ${esc(partName(part))}"><img src="${esc(photo.thumb)}" alt="Foto de ${esc(partName(part))}" width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.src='${esc(photo.src)}'"` : ''}></a>`;
 }
-const guideStoreAttrs = (part, store, total) =>
-  `data-analytics-event="store_click" data-store="${esc(store)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="guide"${Number.isFinite(total) ? ` data-price-total-cents="${total}"` : ''}`;
+const guideStoreAttrs = (part, store, total, origin = 'guide') =>
+  `data-analytics-event="store_click" data-store="${esc(store)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="${origin}"${Number.isFinite(total) ? ` data-price-total-cents="${total}"` : ''}`;
 function guidePartsHtml(items, {prices, now, offerOf}) {
   return `        <ul class="guide-parts">
 ${items.map(({part, role, name}) => {
@@ -2657,6 +2697,23 @@ export const howToGuides = [
   },
 ];
 
+const foldedSection = (heading, html) => `        <details class="static-more">
+          <summary><h2>${esc(heading)}</h2></summary>
+${html}        </details>
+`;
+// Qué piezas toca en cada paso del montaje, por orden de `steps`. El arranque no
+// lleva piezas. assembly-guide.js pone las del montaje guardado en este navegador.
+const assemblyTypes = ['case', 'cpu board', 'ram', 'ssd ssd2', 'cooler', 'psu', 'board case', 'psu case', 'gpu', ''];
+function assemblyStepsHtml(steps, offset) {
+  return `        <ol class="assembly-steps">
+${steps.map(([name, text], index) => {
+    const types = offset ? '' : assemblyTypes[index] ?? '';
+    return `          <li${types ? ` data-types="${types}"` : ''}><label><input type="checkbox" data-step="${offset + index}"><strong>${esc(name)}</strong></label><details class="static-more"><summary>Cómo se hace</summary><p>${esc(text)}</p></details></li>`;
+  }).join('\n')}
+        </ol>
+`;
+}
+
 export function howToGuidePage(guide, version) {
   const path = guidePath(guide);
   const description = metaDescription(guide.meta);
@@ -2704,33 +2761,32 @@ export function howToGuidePage(guide, version) {
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía de montaje paso a paso</p>
       <h1>${esc(guide.heading)}</h1>
+      <p class="static-summary">Marca cada paso según lo haces. Se guarda en este navegador y puedes seguir otro día.</p>
+      <section class="guide-build assembly" id="assembly" aria-label="Pasos para montar tu PC">
+        <div class="assembly-head">
+          <p id="assembly-build">Cada paso enseña qué pieza toca. Elige las tuyas en el <a href="/#real-builder">configurador</a> y aparecerán aquí.</p>
+          <p class="assembly-progress"><strong id="assembly-count" role="status">0 de ${guide.steps.length + guide.firstBoot.length} pasos</strong> <button type="button" class="button muted" id="assembly-reset" hidden>Empezar de nuevo</button></p>
+          <progress id="assembly-bar" max="${guide.steps.length + guide.firstBoot.length}" value="0" aria-label="Pasos hechos"></progress>
+        </div>
+${foldedSection('Herramientas y preparación', `        <ul>
+${guide.tools.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
+        </ul>
+`)}        <h2>Orden de montaje recomendado</h2>
+${assemblyStepsHtml(guide.steps, 0)}        <h2>Primera puesta en marcha: BIOS, XMP/EXPO y sistema</h2>
+${assemblyStepsHtml(guide.firstBoot, guide.steps.length)}      </section>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
-        <h2>Antes de montar: elegir piezas compatibles</h2>
-        <p>La mayoría de problemas de un primer montaje no ocurren con el destornillador, sino al comprar: piezas que no encajan entre sí. Estas son las compatibilidades que hay que cerrar antes de pedir nada.</p>
+        <p>El orden de esta guía monta primero lo que se trabaja mejor fuera de la caja y deja la gráfica para el final, cuando ya no estorba. Si tu caja o tu refrigeración líquida piden otra secuencia, el manual de esa pieza manda.</p>
+${foldedSection('Errores comunes al montar un PC', `        <ul>
+${guide.mistakes.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
+        </ul>
+`)}${foldedSection('Antes de montar: elegir piezas compatibles', `        <p>La mayoría de problemas de un primer montaje no ocurren con el destornillador, sino al comprar: piezas que no encajan entre sí. Estas son las compatibilidades que hay que cerrar antes de pedir nada.</p>
         <ul>
 ${guide.compatibility.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
         <p>En el <a href="/#real-builder">configurador de PiezaClave</a> montas el equipo completo y compruebas esas compatibilidades entre piezas antes de comprar. Si partes de cero, las guías por presupuesto proponen montajes completos orientativos —${budgetLinks}— y la guía <a href="${guidePath(resolutionGuides[0])}">«${esc(resolutionGuides[0].heading)}»</a> ordena tres niveles según tu monitor. Para elegir cada pieza por gama y uso, mira las guías calidad precio, como la de <a href="${guidePath(valueGuides[0])}">«${esc(valueGuides[0].heading)}»</a> o la de <a href="${guidePath(valueGuides[1])}">«${esc(valueGuides[1].heading)}»</a>, y el resto en el <a href="/guias/">índice de guías</a>.</p>
         <p>Antes de decidir procesador y gráfica, los <a href="/#gaming">benchmarks de gaming documentados</a> muestran el rendimiento por juego, resolución y ajustes de cada campaña de pruebas, con su equipo diferenciado; para procesadores, la vista <a href="/?benchmarks=cpu#gaming">de benchmarks de CPU</a>. Y cada pieza se puede revisar en su categoría: ${categoryLinks}.</p>
-        <h2>Herramientas y preparación</h2>
-        <ul>
-${guide.tools.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
-        </ul>
-        <h2>Orden de montaje recomendado</h2>
-        <p>Este orden monta primero lo que se trabaja mejor fuera de la caja y deja la gráfica para el final, cuando ya no estorba. Si tu caja o tu refrigeración líquida piden otra secuencia, el manual de esa pieza manda.</p>
-        <ol>
-${guide.steps.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
-        </ol>
-        <h2>Errores comunes al montar un PC</h2>
-        <ul>
-${guide.mistakes.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
-        </ul>
-        <h2>Primera puesta en marcha: BIOS, XMP/EXPO y sistema</h2>
-        <ol>
-${guide.firstBoot.map(([name, text]) => `          <li><strong>${esc(name)}.</strong> ${esc(text)}</li>`).join('\n')}
-        </ol>
-        <div class="static-actions">
+`)}        <div class="static-actions">
           <a class="button muted" href="/#real-builder">Abrir el configurador</a>
           <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
           <a class="button muted" href="/guias/">Ver todas las guías</a>
@@ -2916,6 +2972,7 @@ export const gpuComparisons = [
     slug: 'rtx-5080-vs-rtx-5070-ti',
     a: {bench: 'RTX 5080', label: 'RTX 5080', partId: 'msi-5080-gaming-trio-oc'},
     b: {bench: 'RTX 5070 Ti', label: 'RTX 5070 Ti', partId: 'msi-5070ti-ventus-oc'},
+    resolution: '4K',
     title: 'RTX 5080 vs RTX 5070 Ti: benchmarks | PiezaClave',
     summary: 'RTX 5080 frente a RTX 5070 Ti, ambas de 16 GB con DLSS, con benchmarks documentados',
     meta: 'RTX 5080 vs RTX 5070 Ti con benchmarks de gaming documentados por resolución, consumo y qué mirar al elegir en PiezaClave.',
@@ -2929,12 +2986,111 @@ export const gpuComparisons = [
       ['¿Qué fuente necesita cada una?', 'La ficha de cada modelo indica la fuente recomendada y el conector 16-pin: la RTX 5080 pide más fuente que la RTX 5070 Ti. El configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
   },
+  {
+    slug: 'rtx-5070-ti-vs-rx-9070-xt',
+    a: {bench: 'RTX 5070 Ti', label: 'RTX 5070 Ti', partId: 'msi-5070ti-ventus-oc'},
+    b: {bench: 'RX 9070 XT', label: 'RX 9070 XT', partId: 'gigabyte-rx9070xt-gaming-oc'},
+    title: 'RTX 5070 Ti vs RX 9070 XT: cuál conviene | PiezaClave',
+    summary: 'RTX 5070 Ti frente a RX 9070 XT, las dos con 16 GB, con benchmarks documentados',
+    meta: 'RTX 5070 Ti vs RX 9070 XT: FPS en los mismos juegos, precio de hoy, consumo y qué gráfica elegir según el caso en PiezaClave.',
+    intro: [
+      'La RTX 5070 Ti y la RX 9070 XT llevan 16 GB de memoria y apuntan a lo mismo: jugar a 1440p con todo alto y dar el salto a 4K. En rasterizado van muy cerca, así que deciden el precio, el reescalado (DLSS o FSR) y el trazado de rayos.',
+    ],
+    faqs: [
+      ['¿Cuál rinde más, la RTX 5070 Ti o la RX 9070 XT?', 'La RTX 5070 Ti va por delante en las resoluciones resumidas, pero por poco: la diferencia no llega al 10 % en ninguna. En la mayoría de juegos no la notarás sin un contador de FPS.'],
+      ['¿Compensa pagar más por la RTX 5070 Ti?', 'Por FPS, solo si la diferencia de precio es pequeña. Por funciones, sí si juegas con trazado de rayos o usas DLSS a menudo. Mira arriba lo que cuesta hoy cada una.'],
+      ['¿Tienen la misma memoria?', 'Las dos llevan 16 GB: GDDR7 en la RTX 5070 Ti y GDDR6 en la RX 9070 XT. Ninguna se queda antes sin memoria de vídeo.'],
+    ],
+  },
+  {
+    slug: 'rtx-5070-vs-rtx-5070-ti',
+    a: {bench: 'RTX 5070', label: 'RTX 5070', partId: 'asus-5070-dual-oc'},
+    b: {bench: 'RTX 5070 Ti', label: 'RTX 5070 Ti', partId: 'msi-5070ti-ventus-oc'},
+    title: 'RTX 5070 vs RTX 5070 Ti: cuál conviene | PiezaClave',
+    summary: 'RTX 5070 de 12 GB frente a RTX 5070 Ti de 16 GB, con benchmarks documentados',
+    meta: 'RTX 5070 vs RTX 5070 Ti: FPS en los mismos juegos, precio de hoy, memoria, consumo y cuándo compensa la Ti en PiezaClave.',
+    intro: [
+      'La RTX 5070 Ti sube de 12 a 16 GB de memoria y rinde más, con las mismas funciones (DLSS y trazado de rayos). La pregunta es si lo que aporta vale lo que cuesta de más para tu monitor.',
+    ],
+    faqs: [
+      ['¿Cuánto más rinde la RTX 5070 Ti?', 'Más de un 20 % en todas las resoluciones resumidas, y la ventaja crece a 4K, donde también pesan sus 16 GB de memoria.'],
+      ['¿Me basta la RTX 5070 para 1440p?', 'Para la mayoría de juegos a 1440p, sí. Sus 12 GB se quedan justos en títulos recientes con texturas al máximo y trazado de rayos; si piensas tenerla muchos años, la Ti da más margen.'],
+      ['¿Y para jugar a 4K?', 'La RTX 5070 Ti es la más adecuada de las dos: rinde más y tiene más memoria. La RTX 5070 puede jugar a 4K con DLSS y bajando ajustes.'],
+    ],
+  },
+  {
+    slug: 'rx-9070-vs-rx-9070-xt',
+    a: {bench: 'RX 9070', label: 'RX 9070', partId: 'sapphire-pulse-rx9070'},
+    b: {bench: 'RX 9070 XT', label: 'RX 9070 XT', partId: 'gigabyte-rx9070xt-gaming-oc'},
+    title: 'RX 9070 vs RX 9070 XT: cuál conviene | PiezaClave',
+    summary: 'RX 9070 frente a RX 9070 XT, las dos con 16 GB, con benchmarks documentados',
+    meta: 'RX 9070 vs RX 9070 XT: FPS en los mismos juegos, precio de hoy, consumo y cuándo compensa la XT en PiezaClave.',
+    intro: [
+      'La RX 9070 y la RX 9070 XT comparten 16 GB de memoria y funciones. La XT rinde algo más a cambio de un consumo bastante mayor, así que la decisión depende de la diferencia de precio del día y de tu fuente.',
+    ],
+    faqs: [
+      ['¿Cuánto más rinde la RX 9070 XT?', 'Entre un 10 y un 15 % en las resoluciones resumidas, muy parecido a 1440p y a 4K.'],
+      ['¿Qué consumo tiene cada una?', 'La RX 9070 consume bastante menos, y eso se nota en el calor, en el ruido y en la fuente que necesitas. La ficha de cada modelo indica su consumo y la fuente recomendada.'],
+      ['¿Tienen la misma memoria?', 'Sí, 16 GB GDDR6 en las dos. A 1440p y a 4K ninguna tiene ventaja por memoria.'],
+    ],
+  },
+  {
+    slug: 'rtx-5060-ti-16gb-vs-rtx-5070',
+    a: {bench: 'RTX 5060 Ti 16 GB', label: 'RTX 5060 Ti 16 GB', partId: 'asus-dual-5060ti-o16g'},
+    b: {bench: 'RTX 5070', label: 'RTX 5070', partId: 'asus-5070-dual-oc'},
+    title: 'RTX 5060 Ti 16 GB vs RTX 5070 | PiezaClave',
+    summary: 'RTX 5060 Ti con más memoria frente a RTX 5070 con más potencia, con benchmarks documentados',
+    meta: 'RTX 5060 Ti 16 GB vs RTX 5070: FPS en los mismos juegos, precio de hoy, memoria y cuál conviene según el caso en PiezaClave.',
+    intro: [
+      'Es la duda entre más memoria o más potencia: la RTX 5060 Ti tiene una versión de 16 GB y la RTX 5070 se queda en 12 GB, pero mueve los juegos con bastante más soltura.',
+    ],
+    faqs: [
+      ['¿Cuánto más rinde la RTX 5070?', 'Alrededor de un tercio más en las resoluciones resumidas. Es una diferencia que se nota en cualquier juego exigente.'],
+      ['¿No es mejor tener 16 GB?', 'Ayuda con texturas muy altas o para trabajar con vídeo, 3D o IA. Para jugar, la potencia extra de la RTX 5070 pesa más en casi todos los juegos medidos.'],
+      ['¿Para qué resolución es cada una?', 'La RTX 5060 Ti encaja en 1080p con todo alto y en 1440p con DLSS. La RTX 5070 está pensada para 1440p.'],
+    ],
+  },
+  {
+    slug: 'rtx-5060-vs-rtx-5060-ti-16gb',
+    a: {bench: 'RTX 5060', label: 'RTX 5060', partId: 'asus-5060-dual-oc'},
+    b: {bench: 'RTX 5060 Ti 16 GB', label: 'RTX 5060 Ti 16 GB', partId: 'asus-dual-5060ti-o16g'},
+    resolution: '1080p',
+    title: 'RTX 5060 vs RTX 5060 Ti 16 GB | PiezaClave',
+    summary: 'RTX 5060 de 8 GB frente a RTX 5060 Ti de 16 GB, con benchmarks documentados',
+    meta: 'RTX 5060 vs RTX 5060 Ti 16 GB: FPS en los mismos juegos, precio de hoy, memoria y cuándo compensa la Ti en PiezaClave.',
+    intro: [
+      'La RTX 5060 es la entrada a la serie 50 para jugar a 1080p. La RTX 5060 Ti de 16 GB rinde más y dobla la memoria, que es lo primero que se agota en los juegos recientes.',
+    ],
+    faqs: [
+      ['¿Cuánto más rinde la RTX 5060 Ti de 16 GB?', 'Más de un 20 % a 1080p y algo más a 1440p, donde los 8 GB de la RTX 5060 empiezan a limitar.'],
+      ['¿Bastan 8 GB para jugar a 1080p?', 'Para juegos competitivos y la mayoría de títulos, sí, bajando texturas en los más recientes. Si juegas a lanzamientos exigentes con todo alto, 16 GB evitan tirones.'],
+      ['¿Hay otra RTX 5060 Ti más barata?', 'Sí, la de 8 GB. Rinde parecido mientras no se llena la memoria, pero comparte ese límite con la RTX 5060. Comprueba siempre los GB en la ficha antes de comprar.'],
+    ],
+  },
+  {
+    slug: 'rtx-5060-vs-rtx-4060',
+    a: {bench: 'RTX 5060', label: 'RTX 5060', partId: 'asus-5060-dual-oc'},
+    b: {bench: 'RTX 4060', label: 'RTX 4060', partId: 'asus-dual-4060-o8g'},
+    resolution: '1080p',
+    title: 'RTX 5060 vs RTX 4060: benchmarks | PiezaClave',
+    summary: 'RTX 5060 frente a RTX 4060, las dos con 8 GB, con benchmarks documentados',
+    meta: 'RTX 5060 vs RTX 4060: FPS en los mismos juegos, precio de hoy, consumo y si compensa cambiar de una a otra en PiezaClave.',
+    intro: [
+      'La RTX 5060 sustituye a la RTX 4060 con la misma memoria (8 GB) y más potencia. Interesa tanto a quien compra una nueva como a quien ya tiene la anterior y duda si cambiarla.',
+    ],
+    faqs: [
+      ['¿Cuánto más rinde la RTX 5060?', 'Más de un 20 % a 1080p y a 1440p en los juegos medidos con las dos.'],
+      ['Tengo una RTX 4060, ¿merece la pena cambiar?', 'Por ese salto, normalmente no: sigues con 8 GB de memoria. Si quieres notar el cambio, mira una gráfica con más memoria, como la RTX 5060 Ti de 16 GB o la RX 9060 XT de 16 GB.'],
+      ['¿Tienen la misma memoria?', 'Las dos llevan 8 GB, GDDR7 en la RTX 5060 y GDDR6 en la RTX 4060. En juegos recientes con texturas altas se quedan justas por igual.'],
+    ],
+  },
 ];
 
 export const comparisonPath = (comparison) => '/comparativas/' + comparison.slug + '/';
 
-// Media geométrica del cociente de FPS medios B/A por resolución, solo en
-// perfiles (juego + resolución + ajustes) donde constan ambas GPU.
+// Cociente de FPS medios B/A por resolución, solo en perfiles (juego +
+// resolución + ajustes) donde constan ambas GPU. Cada juego cuenta una vez, con
+// su prueba central, igual que en el resto de la web (performance-compare.js).
 export function comparisonStats(comparison, gamesData = games) {
   const byResolution = new Map();
   let totalProfiles = 0;
@@ -2945,25 +3101,26 @@ export function comparisonStats(comparison, gamesData = games) {
       const rowB = rows.find((row) => row[0] === comparison.b.bench);
       if (!rowA || !rowB) continue;
       totalProfiles++;
+      // Por debajo de 30 FPS en las dos no decide nada (gpuRatio tampoco la cuenta).
+      if (Math.max(rowA[1], rowB[1]) < 30) continue;
       allGames.add(game.name);
-      if (!byResolution.has(resolution)) byResolution.set(resolution, {ratios: [], games: new Set()});
+      if (!byResolution.has(resolution)) byResolution.set(resolution, {count: 0, games: new Set()});
       const entry = byResolution.get(resolution);
-      entry.ratios.push(rowB[1] / rowA[1]);
+      entry.count++;
       entry.games.add(game.name);
     }
   }
-  const geoMean = (values) => Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length);
   const order = ['1080p', '1440p', 'UWQHD', '4K'];
-  // Resoluciones con menos de 5 perfiles comunes no se resumen: un solo
-  // perfil no representa la resolución y daría una cifra engañosa.
+  // Resoluciones con menos de 5 juegos comunes no se resumen: un par de
+  // juegos no representan la resolución y darían una cifra engañosa.
   const resolutions = [...byResolution.entries()]
-    .filter(([, entry]) => entry.ratios.length >= 5)
+    .filter(([, entry]) => entry.games.size >= 5)
     .sort(([x], [y]) => order.indexOf(x) - order.indexOf(y))
-    .map(([resolution, entry]) => ({resolution, profiles: entry.ratios.length, ratio: geoMean(entry.ratios)}));
+    .map(([resolution, entry]) => ({resolution, profiles: entry.count, ratio: ratioAt(resolution, comparison.b.bench, comparison.a.bench).ratio}));
   const shownProfiles = resolutions.reduce((sum, item) => sum + item.profiles, 0);
   const shownGames = new Set();
   for (const entry of byResolution.values()) {
-    if (entry.ratios.length >= 5) for (const name of entry.games) shownGames.add(name);
+    if (entry.games.size >= 5) for (const name of entry.games) shownGames.add(name);
   }
   return {profiles: shownProfiles, totalProfiles, games: shownGames.size, totalGames: allGames.size, resolutions};
 }
@@ -2980,14 +3137,81 @@ function comparisonFaqLd(comparison) {
   };
 }
 
-export function comparisonPage(comparison, parts, version) {
-  const byId = new Map(parts.map((part) => [part.id, part]));
-  const duplicated = duplicatedTitleIds(parts);
-  const sides = [comparison.a, comparison.b].map((side) => {
-    const part = byId.get(side.partId);
+// Las dos gráficas con la oferta más barata de su chip. Sin oferta, la pieza de
+// referencia de la comparativa.
+function comparisonSides(comparison, parts, {prices, now}) {
+  return [comparison.a, comparison.b].map((side) => {
+    const part = parts.find(({id}) => id === side.partId);
     if (!part) throw Error('Comparativa ' + comparison.slug + ' con pieza fuera del catálogo: ' + side.partId);
-    return {...side, part};
+    const best = gpusOfChip(side.bench, parts).map((item) => ({part: item, offer: bestOfferOf(item, prices, now)}))
+      .filter(({offer}) => offer).sort((x, y) => offerCents(x.offer) - offerCents(y.offer) || x.part.id.localeCompare(y.part.id))[0];
+    return {
+      ...side, part, shown: best?.part ?? part, offer: best?.offer ?? null, cents: best ? offerCents(best.offer) : null,
+      vram: gpuSummaryOf(part)?.vram ?? gpuSummaryOf(part)?.refVram, watts: part.spec?.tdpW, brand: /^RX/.test(side.bench) ? 'AMD' : 'NVIDIA',
+    };
   });
+}
+const chipCache = new WeakMap();
+function gpusOfChip(model, parts) {
+  if (!chipCache.has(parts)) {
+    const byChip = new Map();
+    for (const part of parts) {
+      if (part.type !== 'gpu' || part.browseOnly) continue;
+      const chip = gpuSummaryOf(part)?.model;
+      byChip.set(chip, [...(byChip.get(chip) ?? []), part]);
+    }
+    chipCache.set(parts, byChip);
+  }
+  return chipCache.get(parts).get(model) ?? [];
+}
+// En el índice la foto enlaza a la comparativa, así que solo valen las de Icecat: las
+// de tienda tienen que llevar a su oferta (docs/PERMISOS.md).
+const gpuPhotoOf = (part, parts) => {
+  const twin = gpusOfChip(gpuSummaryOf(part)?.model, parts).find(({image}) => image?.thumb);
+  return twin && {thumb: twin.image.thumb};
+};
+const roundEuros = (cents) => Math.round(cents / 100).toLocaleString('es-ES', {useGrouping: 'always'}) + ' €';
+function comparisonDecision(comparison, sides) {
+  const resolution = comparison.resolution ?? '1440p';
+  return {
+    resolution,
+    ...comparisonVerdict(...sides, ratioAt(resolution, comparison.b.bench, comparison.a.bench).ratio, resolution, roundEuros),
+  };
+}
+function comparisonDuelHtml(comparison, sides, {prices, now}) {
+  const {resolution, headline, reasons} = comparisonDecision(comparison, sides);
+  const fps = sharedFps(comparison.a.bench, comparison.b.bench, resolution);
+  const card = (side, index) => {
+    const other = index ? 'a' : 'b';
+    const own = index ? 'b' : 'a';
+    return `          <li>${guidePhotoHtml(side.shown, prices, now, 'comparison')}
+            <h2>${esc(side.label)}</h2>
+            ${side.offer
+    ? `<a class="guide-price" href="${esc(side.offer.url)}" target="_blank" rel="${side.offer.affiliate === true ? 'sponsored ' : ''}noopener noreferrer" ${guideStoreAttrs(side.shown, side.offer.merchantId, side.offer.total, 'comparison')} aria-label="${esc(`Desde ${priceAmount(side.cents)} ${side.offer.total === null ? 'más envío' : 'con envío'} en ${side.offer.merchant}: ${partName(side.shown)}${side.offer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)`)}"><span>Desde</span> <strong>${priceEur(side.cents)}</strong> <span>${side.offer.total === null ? 'más envío' : 'con envío'} en ${esc(side.offer.merchant)}</span></a>`
+    : '<span class="guide-price">Sin oferta ahora</span>'}
+            <a class="guide-name" href="${partPath(side.shown)}">${esc(partName(side.shown))}</a>
+            <dl class="duel-fps">
+${fps.map((row) => `              <div${row[own] > row[other] ? ' data-best' : ''}><dt>${esc(row.game)}</dt><dd>${row[own]} FPS</dd></div>`).join('\n')}
+            </dl>
+            <h3>Elige la ${esc(side.label)} si…</h3>
+            ${reasons[index].length
+    ? `<ul>${reasons[index].map((text) => `<li>${esc(text)}</li>`).join('')}</ul>`
+    : '<p>Hoy no tiene ventaja clara: ni rinde más ni cuesta menos.</p>'}
+          </li>`;
+  };
+  return `      <section class="guide-build duel-box" aria-label="Cuál conviene">
+        <p class="duel-verdict">${esc(headline)}</p>
+        <ul class="duel">
+${sides.map(card).join('\n')}
+        </ul>
+        <p class="part-note">FPS medios a ${esc(resolution)} en la misma prueba, con un procesador potente (${fps.map((row) => esc(row.game + ': ' + row.settings)).join(' · ')}). Se compara la oferta más barata de cada chip; el precio puede cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
+      </section>
+`;
+}
+
+export function comparisonPage(comparison, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
+  const duplicated = duplicatedTitleIds(parts);
+  const sides = comparisonSides(comparison, parts, {prices, now});
   const stats = comparisonStats(comparison);
   if (!stats.profiles) throw Error('Comparativa sin perfiles comunes: ' + comparison.slug);
   const path = comparisonPath(comparison);
@@ -3044,10 +3268,10 @@ export function comparisonPage(comparison, parts, version) {
       ${breadcrumbHtml([['Inicio', '/'], ['Comparativas', '/comparativas/'], [comparison.a.label + ' vs ' + comparison.b.label]])}
       <p class="static-kicker">Comparativa de tarjetas gráficas</p>
       <h1>${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</h1>
-      <section class="static-editorial">
+${comparisonDuelHtml(comparison, sides, {prices, now})}      <section class="static-editorial">
 ${comparison.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>Rendimiento en benchmarks documentados</h2>
-        <p>Media geométrica de los FPS medios en ${profilesSummary} de ${stats.games} juegos, comparando solo el mismo juego, resolución y ajustes. Solo se resumen resoluciones con al menos 5 perfiles comunes.</p>
+        <p>Media geométrica de los FPS medios en ${profilesSummary} de ${stats.games} juegos, comparando solo el mismo juego, resolución y ajustes. Cada juego cuenta una vez, con su prueba central. Solo se resumen resoluciones con al menos 5 juegos comunes.</p>
         <ul>
 ${stats.resolutions.map(({resolution, profiles, ratio}) => `          <li><strong>${esc(resolution)}:</strong> ${pct(ratio)} (${profiles} perfiles).</li>`).join('\n')}
         </ul>
@@ -3076,7 +3300,7 @@ ${others.map((other) => `          <li><a href="${comparisonPath(other)}">${esc(
 ` + foot(version);
 }
 
-export function comparisonsIndexPage(version) {
+export function comparisonsIndexPage(version, {parts = realProducts, prices = publishedPrices, now = Date.now()} = {}) {
   const path = '/comparativas/';
   const title = 'Comparativas de tarjetas gráficas | PiezaClave';
   const description = metaDescription('Comparativas de tarjetas gráficas rivales con benchmarks de gaming documentados por resolución y fichas verificadas en PiezaClave.');
@@ -3108,12 +3332,15 @@ export function comparisonsIndexPage(version) {
   return head({title, description, path, jsonLd, version, pageContext: {page_type: 'comparisons'}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Comparativas']])}
       <h1>Comparativas de tarjetas gráficas</h1>
-      <section class="static-editorial">
-        <p>Chips rivales frente a frente con los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas gráficas aparecen en el mismo juego, resolución y ajustes. Sin precios ni disponibilidad; ajusta tu equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
-        <ul>
-${gpuComparisons.map((comparison) => `          <li><a href="${comparisonPath(comparison)}">${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</a>: ${esc(comparison.summary)}.</li>`).join('\n')}
-        </ul>
-      </section>
+      <p class="static-summary">Las dudas más habituales, resueltas con las mismas pruebas para las dos gráficas y el precio de hoy.</p>
+      <ul class="part-cards duel-list">
+${gpuComparisons.map((comparison) => {
+    const sides = comparisonSides(comparison, parts, {prices, now});
+    const thumbs = sides.map(({shown}) => partPhotos(shown, prices, now).find(({kind}) => kind === 'icecat') ?? gpuPhotoOf(shown, parts));
+    return `        <li><a href="${comparisonPath(comparison)}">${thumbs.every(Boolean) ? `<span class="duel-thumbs" aria-hidden="true">${thumbs.map(({thumb}) => `<img src="${esc(thumb)}" alt="" aria-hidden="true" width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer">`).join('')}</span>` : ''}<strong>${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</strong><em>${esc(comparisonDecision(comparison, sides).headline)}</em></a></li>`;
+  }).join('\n')}
+      </ul>
+      <p class="part-note">Solo cuentan los juegos medidos con las dos gráficas, a la misma resolución y con los mismos ajustes. Ajusta tu equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
     </main>
 ` + foot(version);
 }
@@ -3461,12 +3688,12 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   const comparisonsDir = new URL('comparativas/', outDir);
   await rm(comparisonsDir, {recursive: true, force: true});
   await mkdir(comparisonsDir, {recursive: true});
-  await writeFile(new URL('index.html', comparisonsDir), comparisonsIndexPage(version));
+  await writeFile(new URL('index.html', comparisonsDir), comparisonsIndexPage(version, {parts: products, prices, now}));
   pages++;
   for (const comparison of gpuComparisons) {
     const comparisonDir = new URL(comparison.slug + '/', comparisonsDir);
     await mkdir(comparisonDir, {recursive: true});
-    await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version));
+    await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version, {prices, now}));
     pages++;
   }
   const privacyDir = new URL('privacidad/', outDir);
@@ -3474,6 +3701,11 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   await mkdir(privacyDir, {recursive: true});
   await writeFile(new URL('index.html', privacyDir), privacyPage(version));
   pages++;
+  await writeFile(new URL('buscador.json', outDir), JSON.stringify(searchIndex(products, {
+    nameOf: (part) => partDisplayName(part, duplicatedTitles.has(part.id)),
+    offerOf: (part) => bestOfferOf(part, prices, now),
+    photoOf: (part) => partPhotos(part, prices === publishedPrices ? undefined : prices, now)[0],
+  })));
   await writeFavicons(outDir, writeFile);
   await writeOgImage(outDir, writeFile);
   await writeFile(new URL('sitemap.xml', outDir), sitemapXml(products, today));

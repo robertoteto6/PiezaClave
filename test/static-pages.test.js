@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, categoryEditorial, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, pricedSearchLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
+import {categoryPages, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -77,20 +77,17 @@ test('la generación escribe una página por categoría y ficha', async () => {
   assert.deepEqual(warnings, [], 'sin alertas de guías con el snapshot de producción');
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
-  // Listado completo por marca más los destacados editoriales y las fichas
-  // con precio (que se repiten a propósito), y el enlace a la propia
-  // categoría en la nav inferior.
-  const pricedGpu = pricedSearchLinks('gpu', gpu, {now: guideNow});
-  assert.ok(pricedGpu.length > 0, 'fichas RTX 5080 con precio en la categoría');
+  // Listado completo por marca y el enlace a la propia categoría en la nav
+  // inferior. Las ofertas con foto van aparte, en #ofertas.
   assert.equal(category.match(/<li><a href="\/tarjetas-graficas\//g).length,
-    gpu.length + categoryEditorial.gpu.featured.length + pricedGpu.length + 1);
+    gpu.length + 1);
   const sample = gpu[0];
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 17, '8 categorías, guías, comparativas, privacidad, tres iconos y og:image del build, sitemap y redirecciones');
+  assert.equal(entries.length, 18, '8 categorías, guías, comparativas, privacidad, buscador, tres iconos y og:image del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
   for (const guide of budgetGuides) {
@@ -1278,10 +1275,9 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
     assert.ok(html.includes(escHtml(text)), 'texto visible: ' + text.slice(0, 40));
   }
   for (const [name, text] of [...guide.steps, ...guide.mistakes, ...guide.firstBoot]) {
-    assert.ok(html.includes('<strong>' + escHtml(name) + '.</strong> ' + escHtml(text)),
-      'paso visible: ' + name);
+    assert.ok(html.includes(escHtml(name)) && html.includes(escHtml(text)), 'paso visible: ' + name);
   }
-  assert.ok(html.includes('<ol>'), 'orden de montaje en lista ordenada');
+  assert.ok(html.includes('<ol class="assembly-steps"'), 'orden de montaje en lista ordenada');
   // Enlaces: configurador, benchmarks, guías presupuesto/calidad precio/
   // 1440p en el cuerpo, las 8 categorías y todas las guías en «Otras guías».
   assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
@@ -1330,7 +1326,7 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.equal(gpuComparisons.length, 4);
+  assert.equal(gpuComparisons.length, 10);
   for (const comparison of gpuComparisons) {
     assert.ok(comparison.meta.length <= 155, comparison.slug + ': meta fuente sin truncar');
     assert.ok(comparison.title.length <= 60, comparison.slug + ': título cabe');
@@ -1379,7 +1375,6 @@ test('las comparativas usan benchmarks documentados, sin precios y con FAQ visib
   const index = comparisonsIndexPage('3.11');
   for (const comparison of gpuComparisons) {
     assert.ok(index.includes('href="' + comparisonPath(comparison) + '"'), comparison.slug);
-    assert.ok(index.includes(escHtml(comparison.summary)), comparison.slug + ': resumen en el índice');
   }
 });
 
@@ -1466,23 +1461,18 @@ test('categorías y portada enlazan a fichas con impresiones y precio vigente', 
   const {publishedPrices} = await import('../public/price-data.js');
   const {categoryPage} = await import('../scripts/generate-static.mjs');
   const now = Date.parse('2026-12-18T20:00:00.000Z');
-  for (const type of ['gpu', 'board', 'case']) {
+  for (const [type] of categoryPages) {
     const parts = realProducts.filter((part) => part.type === type);
-    const selected = pricedSearchLinks(type, parts, {prices: publishedPrices, now});
-    assert.ok(selected.length > 0, type + ': fichas con precio');
-    if (type === 'gpu') {
-      assert.ok(selected.every(({part}) => /\bRTX\s*5080\b/i.test(part.model)), 'gpu: solo RTX 5080 de la consulta');
-    }
     const html = categoryPage(type, parts, '3.46', {prices: publishedPrices, now});
-    assert.ok(html.includes('<h2>Fichas con precio de tienda</h2>'), type + ': sección de fichas con precio');
-    for (const {part, quote} of selected) {
-      assert.ok(html.includes(`<a href="${partPath(part)}">`), type + ': enlace a ' + part.id);
-      assert.ok(html.includes(`desde ${quote.amount} en ${quote.merchant} (${quote.date})`), type + ': precio fechado de ' + part.id);
-    }
+    const shop = html.match(/<section class="guide-build shop" id="ofertas"[\s\S]+?<\/section>/)[0];
+    const cards = shop.match(/<li [^>]*>/g);
+    const picks = cards.filter((card) => card.includes('data-pick'));
+    assert.ok(picks.length >= 3 && picks.length <= 8, type + ': recomendadas ' + picks.length);
+    assert.ok(picks.every((card) => !card.includes('hidden')), type + ': las recomendadas se ven sin JS');
+    assert.ok(cards.filter((card) => !card.includes('data-pick')).every((card) => card.includes('hidden')), type + ': el resto, al filtrar');
+    assert.equal(shop.match(/con envío en /g).length >= cards.length, true, type + ': precio total en cada tarjeta');
     // Sin ofertas vigentes no hay sección con precios caducados.
-    const expired = categoryPage(type, parts, '3.46', {prices: [], now});
-    assert.ok(!expired.includes('Fichas con precio de tienda'), type + ': sin sección sin ofertas');
-    assert.deepEqual(pricedSearchLinks(type, parts, {prices: [], now}), []);
+    assert.ok(!categoryPage(type, parts, '3.46', {prices: [], now}).includes('id="ofertas"'), type + ': sin sección sin ofertas');
   }
   const home = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const homeTargets = [
