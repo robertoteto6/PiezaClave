@@ -2806,6 +2806,12 @@ body:has(.home-masthead){
 .consent-option{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:.85rem;line-height:1.45;cursor:pointer}
 .consent-option input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
 .consent-option span{color:#d7e1e9}
+@media (max-width:560px){
+  .consent-banner{gap:8px;padding:12px}
+  .consent-banner p{flex-basis:100%;font-size:.84rem;line-height:1.4}
+  .consent-banner>.consent-actions{flex:1 1 100%;gap:6px}
+  .consent-banner>.consent-actions .button{flex:1 1 auto;padding-inline:8px}
+}
 
 /* Portada: tres formas de empezar */
 .home-masthead+main .builder-cover>:is(.start-ways,.cover-more){max-width:100%}
@@ -3355,6 +3361,14 @@ body.has-dc-modal{
 .shopping-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;font-size:.84rem;text-align:center}
 .shopping-category .button{min-height:24px;padding:0 2px;border:0;background:none;color:var(--blue);font-size:.75rem;font-weight:650;text-decoration:underline;text-underline-offset:2px}
 .shopping-assembly{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;text-align:center}
+.shopping-apart{font-size:.86rem}
+.shopping-extras{min-width:0;margin:14px 0 0;padding:0;border:0}
+.shopping-extras legend{padding:0 2px;font-size:1.02rem;font-weight:700}
+.shopping-extras .subtle{padding:0 2px 6px;font-size:.82rem}
+.shopping-extras-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:8px}
+.shopping-extras label{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border:1px solid #263340;border-radius:12px;background:#0d141c;font-size:.9rem;font-weight:650;cursor:pointer}
+.shopping-extras label:has(:checked){border-color:#3a7a62;background:#14322a;color:#d8f5e6}
+.shopping-extras input{flex:none;inline-size:22px;block-size:22px;margin:0;accent-color:var(--blue)}
 .shopping-list .shopping-note{margin-top:14px;font-size:.78rem}
 .shopping-fix{display:grid;gap:8px;margin-top:10px}
 .shopping-fix h3{margin:4px 0 0;font-size:.95rem}

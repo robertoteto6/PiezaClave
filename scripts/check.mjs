@@ -23,6 +23,7 @@ run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','esli
   'public/static-page.js',
   'public/assembly-guide.js',
   'public/share-view.js',
+  'public/build-name.js',
   'public/budget-start-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js','public/presets-view.js','public/replacement-view.js','public/catalog-filters-view.js','public/card-focus.js']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);

@@ -190,6 +190,10 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/build-name.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /budget-start-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

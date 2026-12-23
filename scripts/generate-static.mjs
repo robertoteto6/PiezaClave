@@ -265,7 +265,7 @@ function foot(version) {
     <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
-    <p><strong>Cookies de medición y publicidad.</strong> Si las aceptas, podremos medir el uso del configurador y mostrar anuncios personalizados. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».</p>
+    <p>¿Nos dejas usar cookies para medir cómo se usa la web y mostrar anuncios personalizados? Puedes cambiarlo en «Privacidad y cookies».</p>
     <div class="consent-actions">
       <button type="button" class="button" data-consent-choice="granted">Aceptar todo</button>
       <button type="button" class="button muted" data-consent-choice="denied">Rechazar</button>

@@ -306,7 +306,7 @@ export function initConsentBanner() {
     if (acceptButton) acceptButton.textContent = allowAds ? defaultAccept : 'Aceptar medición';
     if (introText) {
       introText.textContent = allowAds ? defaultIntro
-        : 'Cookies de medición. En tu región la publicidad personalizada solo se activa mediante la CMP certificada de Google; aquí solo aceptas o rechazas la medición de uso. Tu elección se guarda solo en este navegador y puedes cambiarla cuando quieras desde «Privacidad y cookies».';
+        : '¿Nos dejas usar cookies para medir cómo se usa la web? Puedes cambiarlo en «Privacidad y cookies».';
     }
     if (adsBox) {
       adsBox.disabled = !allowAds;
@@ -314,7 +314,7 @@ export function initConsentBanner() {
     }
     if (adsText) {
       adsText.textContent = allowAds ? defaultAdsText
-        : 'Publicidad personalizada. Desactivada sin la CMP certificada de Google en EEE/UK/CH.';
+        : 'Publicidad personalizada. Desactivada en tu región.';
     }
   }
   const openBanner = () => {

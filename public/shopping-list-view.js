@@ -4,6 +4,10 @@ import {cheapestBasket, loadPublishedPrices, pricesFor, publishedPrices, summari
 import {pricedAlternatives, typesToLoad} from './priced-alternatives.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
+const extras = ['Windows', 'Pantalla', 'Teclado', 'Ratón'],
+  ownedKey = 'piezaclave-ya-lo-tengo';
+const extraInText = name => (name === 'Windows' ? name : name.toLowerCase());
+
 // Diferencia que compensa comprar en menos tiendas: hasta 15 € o el 1,5 %.
 const similarPrice = total => Math.max(1500, total * 0.015);
 
@@ -59,6 +63,12 @@ export function createShoppingList({
   const formatEur = cents => eur.format(cents / 100);
   const pieces = count => count + (count === 1 ? ' pieza' : ' piezas');
 
+  let owned = new Set();
+  try {
+    owned = new Set(JSON.parse(localStorage.getItem(ownedKey)));
+  } catch {
+    /* sin nada guardado */
+  }
   // Propuesta de cambios para las piezas sin oferta y, tras aplicarla, cómo deshacerla.
   let proposal = null,
     undo = null,
@@ -256,6 +266,9 @@ export function createShoppingList({
     if (shippingPending) pending.push(pieces(shippingPending) + ' con el envío por confirmar');
     if (missingSlots.length) pending.push(pieces(missingSlots.length) + ' por elegir');
     if (pending.length) box.append(node('p', 'No incluye: ' + pending.join(', ') + '.', 'shopping-pending'));
+    const needed = extras.filter(name => !owned.has(name));
+    if (needed.length)
+      box.append(node('p', 'Aparte: ' + new Intl.ListFormat('es').format(needed.map(extraInText)) + '.', 'shopping-apart'));
     if (covered) box.append(node('p', 'Con IVA y un envío por tienda. El carrito de cada tienda confirma el importe.', 'subtle compact'));
     return box;
   }
@@ -354,6 +367,31 @@ export function createShoppingList({
         );
       });
   }
+  // Lo que no va dentro de la torre. Solo recuerda lo que ya se tiene: sin
+  // productos ni precios.
+  function extrasBox() {
+    const box = node('fieldset', '', 'shopping-extras'),
+      options = node('div', '', 'shopping-extras-options');
+    for (const name of extras) {
+      const label = node('label'),
+        check = keyed(node('input'), 'extra-' + name);
+      check.type = 'checkbox';
+      check.checked = owned.has(name);
+      check.addEventListener('change', () => {
+        owned[check.checked ? 'add' : 'delete'](name);
+        try {
+          localStorage.setItem(ownedKey, JSON.stringify([...owned]));
+        } catch {
+          /* solo esta visita */
+        }
+        render();
+      });
+      label.append(check, node('span', name));
+      options.append(label);
+    }
+    box.append(node('legend', 'Para usarlo también necesitas'), node('p', 'Marca lo que ya tienes.', 'subtle'), options);
+    return box;
+  }
   // Las piezas van en el enlace: un ejemplo sin cambios no está guardado.
   function assemblyLink(chosen) {
     const link = node('a', 'Cómo montarlo, paso a paso y con tus piezas', 'button muted shopping-assembly');
@@ -383,6 +421,7 @@ export function createShoppingList({
         ...storeGroups(items, basket, now),
         missing.length && group('Sin oferta ahora', 'No están en el total', missing),
         missingSlots.length && group('Por elegir', pieces(missingSlots.length), missingSlots.map(emptyRow)),
+        extrasBox(),
         assemblyLink(chosen)
       ].filter(Boolean)
     );

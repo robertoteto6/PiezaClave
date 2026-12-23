@@ -443,6 +443,8 @@ test('el aviso de cookies permite elegir medición y publicidad por separado y r
   await page.goto(url+'/#real-builder');
   const banner=page.locator('#consent-banner');
   await expect(banner).toBeVisible();
+  // Una frase y tres botones: menos de un tercio de la pantalla más pequeña.
+  expect((await banner.boundingBox()).height).toBeLessThan(page.viewportSize().height/3);
   // Sin elección, el evento del aviso queda en cola: GTM lo descartaría.
   const bannerEvents=()=>page.evaluate(()=>(window.dataLayer||[]).filter(x=>x&&x.event==='consent_banner_shown').length);
   expect(await bannerEvents()).toBe(0);
@@ -6637,17 +6639,35 @@ test('montar desde cero permite cancelar, recuperar y guardar una sola pieza',as
   await page.goto(url);
   const start=page.locator('#start-empty'), slots=page.locator('#real-build-slots .real-slot-model');
   const original=await slots.allTextContents();
+  const confirm=page.locator('#start-confirm'),results=page.locator('#real-quick-search-results');
+  // Con el ejemplo sin tocar no pregunta y abre la primera pieza.
   await start.click();
+  await expect(confirm).toBeHidden();
+  await expect(slots).toHaveText(Array(8).fill('Sin elegir'));
+  await expect(page.locator('#real-quick-filter-label')).toHaveText('Procesador');
+  await expect(results.locator('.real-quick-item').first()).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.locator('#undo-empty').click();
   await expect(slots).toHaveText(original);
+  // Con una pieza cambiada sí pregunta.
+  await openCatalogFromSlot(page,'cpu','click');
+  await page.locator('button[data-real-id]:not([aria-pressed="true"])').first().click();
+  const own=await slots.allTextContents();
+  expect(own).not.toEqual(original);
+  await start.click();
+  await expect(confirm).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(slots).toHaveText(own);
   for(const recover of [true,false]){
     await start.click();
     await page.locator('#start-confirm [value="empty"]').click();
+    await expect(results.locator('.real-quick-item').first()).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(slots).toHaveText(Array(8).fill('Sin elegir'));
     await expect(page.locator('#real-builder-health')).toHaveText('Montaje incompleto');
     if(recover){
       await page.locator('#undo-empty').click();
-      await expect(slots).toHaveText(original);
+      await expect(slots).toHaveText(own);
     }
   }
   await openCatalogFromSlot(page,'cpu','click');
@@ -6683,7 +6703,7 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   }
   // Vaciar no recoge la portada: quien está en blanco aún puede cambiar de idea.
   await page.locator('#start-empty').click();
-  await page.locator('#start-confirm [value="empty"]').click();
+  await page.keyboard.press('Escape');
   await expect(example).toHaveText(/0 de 8 piezas/);
   await expect(cover).not.toHaveClass(/compact/);
   await openCatalogFromSlot(page,'cpu','click');
@@ -7261,13 +7281,54 @@ test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el
   await expect(list).toBeHidden();
   await expect(open).toBeFocused();
   await page.locator('#start-empty').click();
-  await page.locator('#start-confirm button[value="empty"]').click();
+  await page.keyboard.press('Escape');
   await open.click();
   await expect(list.locator('.shopping-summary .shopping-pending')).toHaveText('No incluye: 8 piezas por elegir.');
   await list.getByRole('button',{name:'Elegir Placa base',exact:true}).click();
   await expect(list).toBeHidden();
   await expect(page.locator('#real-quick-filter-label')).toHaveText('Placa base');
   await expect(page.locator('#real-quick-search-results .real-quick-item').first()).toBeVisible();
+});
+
+test('guardar propone un nombre con el precio, lo respeta si se cambia y no lo repite',async ({page})=>{
+  await servePrices(page,testOffers(Object.values(fixedBuilds.am5)));
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url);
+  await page.locator('#cover-tool-saved').click();
+  const name=page.locator('#real-saved-name'),save=page.locator('#real-saved-form button'),rows=page.locator('#real-saved-list>li');
+  await expect(name).toHaveValue('PC de 830 € con RTX 5070');
+  await save.click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('PC de 830 € con RTX 5070');
+  // Ya guardado: no propone otra copia igual.
+  await expect(name).toHaveValue('');
+  await name.fill('El del salón');
+  await save.click();
+  await expect(rows).toHaveCount(2);
+  await rows.first().getByRole('button',{name:'Renombrar montaje: El del salón',exact:true}).click();
+  await page.locator('#real-rename-name').fill('El del despacho');
+  await page.locator('#real-rename-name').press('Enter');
+  await expect(rows.first()).toContainText('El del despacho');
+});
+
+test('la lista de compra recuerda lo que ya se tiene sin cambiar el total',async ({page})=>{
+  await servePrices(page,testOffers(Object.values(fixedBuilds.am5)));
+  await page.route('https://**',route=>route.abort());
+  await page.goto(url);
+  await page.locator('#shopping-open').click();
+  const list=page.locator('#shopping-list'),apart=list.locator('.shopping-apart'),total=list.locator('.shopping-total');
+  await expect(apart).toHaveText('Aparte: Windows, pantalla, teclado y ratón.');
+  const before=await total.textContent();
+  await list.getByRole('checkbox',{name:'Pantalla'}).check();
+  await expect(list.getByRole('checkbox',{name:'Pantalla'})).toBeFocused();
+  await expect(apart).toHaveText('Aparte: Windows, teclado y ratón.');
+  await expect(total).toHaveText(before);
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.reload();
+  await page.locator('#shopping-open').click();
+  await expect(list.getByRole('checkbox',{name:'Pantalla'})).toBeChecked();
+  for(const extra of ['Windows','Teclado','Ratón'])await list.getByRole('checkbox',{name:extra}).check();
+  await expect(apart).toHaveCount(0);
 });
 
 // Ofertas de prueba para las piezas indicadas.
@@ -7290,7 +7351,7 @@ test('la lista de compra propone alternativas con oferta, las aplica a la vez y 
   await page.locator('#shopping-open').click();
   const list=page.locator('#shopping-list');
   await list.getByRole('button',{name:'Buscar alternativas con oferta'}).click();
-  const changes=list.getByRole('checkbox');
+  const changes=list.locator('.shopping-fix').getByRole('checkbox');
   await expect(changes).toHaveCount(2);
   await expect(changes.first()).toBeFocused();
   await expect(list.locator('.shopping-after')).toContainText('828,00');
