@@ -1,0 +1,31 @@
+asset_or_test,kind,result,detail
+aio_pump-72__grafito__lod1__v1.0__ns045exp.glb,positive,OK,tris=3888 
+aio_pump-72__grafito__v1.0__ns045exp.glb,positive,OK,tris=10384 
+aio_pump-72__grafito_swivel__lod1__v1.0__ns045exp.glb,positive,OK,tris=3968 
+aio_pump-72__grafito_swivel__v1.0__ns045exp.glb,positive,OK,tris=10528 
+case_air__black__lod1__v1.0__ns045exp.glb,positive,OK,tris=4700 
+case_air__black__v1.0__ns045exp.glb,positive,OK,tris=15340 
+gpu_2fan-249__grafito__lod1__v1.0__ns045exp.glb,positive,OK,tris=13080 
+gpu_2fan-249__grafito__v1.0__ns045exp.glb,positive,OK,tris=33996 
+gpu_3fan-316__grafito__lod1__v1.0__ns045exp.glb,positive,OK,tris=16272 
+gpu_3fan-316__grafito__v1.0__ns045exp.glb,positive,OK,tris=45552 
+gpu_3fan-330__blanco__lod1__v1.0__ns045exp.glb,positive,OK,tris=16444 
+gpu_3fan-330__blanco__v1.0__ns045exp.glb,positive,OK,tris=45888 
+motherboard_atx__grafito__lod1__v1.0__ns045exp.glb,positive,OK,tris=5774 
+motherboard_atx__grafito__v1.0__ns045exp.glb,positive,OK,tris=22836 
+pf_itx__lod1__v1.0__ns045exp.glb,positive,OK,tris=2525 
+pf_itx__v1.0__ns045exp.glb,positive,OK,tris=10396 
+pf_matx__lod1__v1.0__ns045exp.glb,positive,OK,tris=4685 
+pf_matx__v1.0__ns045exp.glb,positive,OK,tris=16309 
+pro_atx__lod1__v1.0__ns045exp.glb,positive,OK,tris=12660 
+pro_atx__v1.0__ns045exp.glb,positive,OK,tris=16052 
+pro_atx_am5__lod1__v1.0__ns045exp.glb,positive,OK,tris=12660 
+pro_atx_am5__v1.0__ns045exp.glb,positive,OK,tris=16052 
+pro_atx_am5,ihs,OK,"[-0.015, 0.0735, 0.00798]"
+joint-pcie-primary,joint,OK,board primary case_y=260.00 chassis centre=260.00 delta=0.00
+joint-aio-fitting,joint,OK,west fitting tip x=-78.98 recess face x=-84.00 clearance=5.02mm (was interference 1.02)
+joint-eps8,joint,OK,"mouth z=15 clear above 15.4 in plug footprint, IO notched to eps_x-11"
+joint-gpu-z,joint,OK,"316 contact_z=-22.25 thickness/2=27.5 delta=5.25 explained datum, geometry untouched"
+recess-reverted,negative,DETECTED,aio-band-geometry-east-of-recess n=50 xmax=-80.00
+eps-blocked,negative,DETECTED,eps-mouth-blocked n=50
+licencia,negative,DETECTED,commercial-flag
