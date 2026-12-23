@@ -82,7 +82,8 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
     start(amount) {
       input.value = amount;
       setText(result, '');
-      propose();
+      if (amount) propose();
+      else input.focus();
     }
   };
 }

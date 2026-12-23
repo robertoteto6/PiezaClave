@@ -307,14 +307,14 @@ function setupRealCatalog(){
     syncModalScrollPadding();
     p.scrollTop=0;
     document.body?.classList.add('has-dc-modal');
-    // Si el destino está oculto en esta pestaña, el foco va a «Cerrar».
+    // Con el destino oculto, el foco va a «Cerrar».
     const target=focusEl??dcClose;
     target?.focus?.({preventScroll:true});
     if(target!==dcClose&&document.activeElement!==target)dcClose?.focus?.({preventScroll:true});
     else if(target!==dcClose)target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   }
   const tabMeta={compat:['Compatibilidad y piezas'],clearances:['Espacio en caja','#real-clearances'],saved:['Mis montajes','#real-saved'],output:['Compartir','#real-output']};
-  const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);if(tab==='compat')buildSummary.showFit();};
+  const openBuildTab=(tab,focusEl)=>{const [t,sel]=tabMeta[tab];$('#real-checks').toggleAttribute('data-exact',focusEl!==buildTitle);openDcModal(realBuildPanel,t,tab,focusEl,sel?$(sel):null);if(tab==='compat')buildSummary.showFit();};
   dcClose?.addEventListener('click',()=>closeDcModal());
   dcBackdrop?.addEventListener('click',e=>{if(e.target===dcBackdrop)closeDcModal();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('dialog[open]')&&(activeModal||(upgradePanel&&!upgradePanel.hidden))){e.preventDefault();closeDcModal();}});
@@ -342,8 +342,8 @@ function setupRealCatalog(){
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const photoView=createPhotoView({online,partName,makeSlotIcon,getGrid:()=>grid});
   const {partPhotos,partPhoto,photoGallery,thumbZoomButton,summaryThumb,cardPhotoArea}=photoView;
-  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,getBuildSlots:()=>buildSlots,onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);budgetView.refresh();showDeltas();sharedView?.refresh();}});
-  const {showBuildPrices,refreshPrices,schedulePriceRefresh,priceStateNode,priceAction,amazonAction,applySlotPrice}=priceView;
+  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);budgetView.refresh();showDeltas();sharedView?.refresh();}});
+  const {showBuildPrices,refreshPrices,schedulePriceRefresh,priceStateNode,priceAction,amazonAction}=priceView;
   const showLoadError=id=>{$(id).textContent='No se pudo cargar. Comprueba tu conexión y vuelve a abrirlo.';};
   let easyUpgrade=null;
   const openUpgrade=()=>easyUpgrade??=import('./upgrade-easy.js?v=3.49').then(m=>m.createEasyUpgrade({
@@ -380,6 +380,9 @@ function setupRealCatalog(){
   $('#start-amount').addEventListener('submit',e=>{
     e.preventDefault();
     openBudget($('#start-amount-value').value);
+  });
+  for(const link of document.querySelectorAll('.start-budgets a,#start-budget'))link.addEventListener('click',e=>{
+    if(isPlainLinkActivation(e)){e.preventDefault();openBudget(link.href?link.textContent:'');}
   });
   function openBudget(amount){
     openDcModal($('#budget-start'),'PC por tu presupuesto');
@@ -557,7 +560,7 @@ function setupRealCatalog(){
   const realSavedPanel=$('#real-saved');
   const realOutputPanel=$('#real-output');
   const savedFileJump=$('#real-saved-file-jump'), savedFileReturn=$('#real-file-saved-return');
-  for(const [link,tab] of [[$('#real-saved-jump'),'saved'],[$('#real-output-jump'),'output']]){
+  for(const [link,tab] of [[$('#cover-tool-saved'),'saved'],[$('#real-saved-jump'),'saved'],[$('#real-output-jump'),'output']]){
     link.addEventListener('click',async e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();if(tab==='output'){if(sharing?.direct()&&await sharing.share())return;savedFileReturn.hidden=true;}openBuildTab(tab);});
   }
   savedFileJump.addEventListener('click',e=>{prefetchCatalog();if(!isPlainLinkActivation(e))return;e.preventDefault();savedFileReturn.hidden=false;$('#real-output-more').open=true;openBuildTab('output',$('#real-file-choose'));});
@@ -598,7 +601,7 @@ function setupRealCatalog(){
   const buildSummary=createBuildSummary({
     buildSlots,getChosen:()=>chosen,getReplacementType:replacement.getType,getPage:filters.getPage,setSelection,slotId,partName,
     browseAlternatives:replacement.browse,removeSummaryPart,openQuickSearch:(type,event)=>quickSearch.openForSlot(type,event),getSlotFilter:()=>quickSearch.getSlotFilter(),
-    setReviewReturn,openBuildTab,setKpi,officialLink,summaryThumb,priceStateNode,priceAction,amazonAction,applySlotPrice
+    setReviewReturn,openBuildTab,setKpi,officialLink,summaryThumb,priceStateNode,priceAction,amazonAction
   });
   function showSelection(){
     filters.showFitActions();
@@ -613,8 +616,7 @@ function setupRealCatalog(){
     const total=Object.keys(categories).length;
     const identity=filled===total&&activePreset?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
-    // Con un montaje propio en marcha, la portada se recoge a sus botones.
-    // index.html lee la marca antes de pintar para que no salte al volver.
+    // Con un montaje propio la portada se recoge; index.html lee la marca antes de pintar.
     const own=Boolean(filled&&!identity.startsWith('Ejemplo'));
     $('#builder-cover').classList.toggle('compact',own);
     try{localStorage.setItem('piezaclave-cover',own?'compact':'');}catch{/* solo evita un salto visual */}
@@ -966,6 +968,7 @@ function setupRealCatalog(){
       $('#'+name+'-mode').setAttribute('aria-pressed',String(name===mode));
     }
     const isGpu=mode==='gpu';
+    $('#game-ranking').open=!isGpu;
     $('#game-comparison').hidden=$('#game-quick').hidden=!isGpu;
     $('#game-quick-back').hidden=isGpu;
     if(gamingView&&gamingMod&&(mode!=='cpu'||cpuGamingMod)){
@@ -1031,8 +1034,6 @@ function setupRealCatalog(){
     break;
   }
   $('#cover-tool-fps')?.addEventListener('click',()=>openBenchmarks(true));
-  $('#cover-tool-saved')?.addEventListener('click',()=>{prefetchCatalog();openBuildTab('saved');});
-  $('#cover-tool-export')?.addEventListener('click',()=>{prefetchCatalog();savedFileReturn.hidden=true;openBuildTab('output');});
 }
 setupRealCatalog();
 

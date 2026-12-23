@@ -41,8 +41,7 @@ export function createQuickSearch({
     quickChipLabel = $('#real-quick-filter-label'),
     quickChipClear = $('#real-quick-filter-clear');
   const defaultQuickPlaceholder = quickInput.placeholder;
-  const quickLabel = type =>
-    ({gpu: 'Gráfica', ram: 'RAM', ssd: 'SSD / HDD', psu: 'Fuente'})[type] ?? categories[type] ?? slotLabels[type] ?? type;
+  const quickLabel = type => slotLabels[type] ?? type;
   // Los datos cortos de cada pieza llegan aparte y rellenan las filas ya pintadas.
   let partFacts = null,
     factsLoad = null,

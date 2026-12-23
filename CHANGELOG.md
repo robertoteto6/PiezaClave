@@ -3,6 +3,13 @@
 ## Sin publicar
 
 - Móvil más rápido: el buscador de la portada ya no congela la página la primera vez que se usa ni se atasca en cada letra, las fichas cargan la foto de 500 píxeles en lugar de la original, la portada usa versiones ligeras de sus dibujos y las listas largas de las categorías se colocan al llegar a ellas. No se quita nada y se ve igual.
+- Precios: cada pieza del montaje enseña su precio sin envío y el envío se suma una sola vez en el total, que indica cuánto es. Antes, la suma de las tarjetas no coincidía con el total.
+- Presupuesto: los botones de importe y «Otro importe» abren la misma ventana y proponen el mismo PC. «Elegir presupuesto» sigue en la portada cuando ya tienes un montaje propio.
+- Por juego y FPS: a la vista quedan las preguntas, el PC propuesto y sus FPS. La tabla de gráficas pasa a «Comparar gráficas».
+- Conflictos: en «Revisar», el motivo y el arreglo salen una sola vez.
+- Catálogo: el precio va bajo el nombre, con «Elegir» y «Ver en Amazon». Probar, comparar y la ficha oficial pasan a «Más opciones». Las páginas de producto ya no repiten los datos en recuadros.
+- «Guardar» y «Compartir» están solo junto al total; en la portada queda «Mis montajes».
+- Los mismos nombres en toda la web: «Tarjeta gráfica», «Memoria RAM», «Almacenamiento», «Usar este PC», «Catálogo».
 - Catálogo: si vuelves a tu pieza nada más abrirlo, la página ya no te devuelve al catálogo.
 - iPhone y iPad: tocar el buscador o un filtro ya no amplía la página ni corta los bordes.
 - Conflictos: cuando una pieza no encaja, la web propone el cambio con su precio y un botón «Arreglar». Cambia todas las piezas que hagan falta para que el PC entero encaje, conserva la que acabas de elegir si se puede y se deshace con un toque. Sale junto a las piezas, en la revisión y en la lista de compra.

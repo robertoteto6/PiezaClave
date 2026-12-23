@@ -375,7 +375,7 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   assert.equal(q('#game-gpu').value,'RTX 5070 Ti');
   q('#game-build-adapt').click();
   assert.equal(q('#game-build-adapt').getAttribute('aria-pressed'),'true');
-  assert.match(q('#game-build-summary').textContent,/Conserva 7 de tus piezas y cambia solo GPU/);
+  assert.match(q('#game-build-summary').textContent,/Conserva 7 de tus piezas\. Cambia: Tarjeta gráfica\./);
   assert.equal(q('#game-apply').textContent,'Aplicar cambio (1 pieza)');
   const cpuBefore=q('#real-slot-cpu').textContent;
   q('#game-apply').click();
@@ -390,7 +390,7 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   const cpuBar=q('#game-bars .game-bar-row[data-cpu="ryzen-5800x3d"]');
   assert.ok(cpuBar,'barra interactiva de CPU');
   cpuBar.click();
-  assert.match(q('#game-build-summary').textContent,/CPU, Placa, RAM/);
+  assert.match(q('#game-build-summary').textContent,/Procesador, Placa base, Memoria RAM/);
   assert.equal(q('#game-apply').textContent,'Aplicar cambios (3 piezas)');
   const gpuBefore=q('#real-slot-gpu').textContent;
   q('#game-apply').click();

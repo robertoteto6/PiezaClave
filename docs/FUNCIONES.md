@@ -95,7 +95,7 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 
 En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría o bajaría el total de tu PC al ponerla (`public/price-delta.js`), con un envío por tienda. No aparece si falta la oferta de la pieza actual o de la nueva.
 
-**Compartir mi PC** abre en el móvil el menú del sistema para enviar el enlace. En el ordenador, o si el navegador no lo permite, abre una ventana con **WhatsApp** y **Copiar enlace**. La lista de piezas y el archivo están en **Más opciones** (`public/share-view.js`).
+**Compartir** abre en el móvil el menú del sistema para enviar el enlace. En el ordenador, o si el navegador no lo permite, abre una ventana con **WhatsApp** y **Copiar enlace**. La lista de piezas y el archivo están en **Más opciones** (`public/share-view.js`).
 
 ## Mejorar mi PC
 

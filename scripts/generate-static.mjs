@@ -251,7 +251,7 @@ ${(image ? imageSize : [1200, 630]) ? `
       </div>
       <nav class="top-nav" aria-label="Secciones">
         <a class="top-nav-primary" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
-        <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo real</a>
+        <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo</a>
       </nav>
     </header>
 `;
@@ -503,52 +503,6 @@ export function partEditorialLinks(part) {
   return links;
 }
 
-const highlightPriority = {
-  cpu: ['Socket', 'Núcleos', 'TDP', 'Frecuencia boost', 'Hilos'],
-  gpu: ['Memoria', 'TDP/TBP', 'Potencia de fuente publicada', 'Conector de alimentación', 'Frecuencia boost'],
-  board: ['Socket', 'Formato', 'Tipo de memoria', 'Ranuras para SSD NVMe documentadas', 'Wi-Fi integrado documentado', 'Ranuras de RAM'],
-  ram: ['Tipo de memoria', 'Capacidad del kit', 'Velocidad del perfil', 'Latencia CAS del perfil', 'Módulos'],
-  ssd: ['Capacidad nominal', 'Interfaz y formato'],
-  psu: ['Potencia nominal', 'Eficiencia 80 PLUS', 'Versión ATX', 'Modularidad', 'Conectores de gráfica'],
-  case: ['Formatos de placa', 'Longitud máxima de gráfica', 'Altura máxima de refrigeración', 'Formatos de fuente'],
-  cooler: ['Altura de refrigeración de aire de serie', 'Clase nominal de radiador', 'RAM máxima de serie', 'Sockets documentados'],
-};
-
-const highlightShortLabels = {
-  'Potencia de fuente publicada': 'Fuente publicada',
-  'Conector de alimentación': 'Conector',
-  'Ranuras para SSD NVMe documentadas': 'Ranuras NVMe',
-  'Wi-Fi integrado documentado': 'Wi-Fi',
-  'Velocidad del perfil': 'Velocidad',
-  'Latencia CAS del perfil': 'Latencia CAS',
-  'Longitud máxima de gráfica': 'GPU máx.',
-  'Altura máxima de refrigeración': 'Refrigeración máx.',
-  'Altura de refrigeración de aire de serie': 'Altura',
-  'Clase nominal de radiador': 'Radiador',
-  'RAM máxima de serie': 'RAM máx.',
-  'Sockets documentados': 'Sockets',
-};
-
-// Hasta 4 cifras verificadas clave para el resumen rápido del hero de la ficha.
-export function partHighlights(part, cardRows = realCardRows(part)) {
-  const byLabel = new Map(cardRows.filter(([, value]) => value !== null && value !== 'No aplica'));
-  const order = highlightPriority[part.type] ?? [];
-  const chosen = [];
-  const pick = (label) => {
-    if (!byLabel.has(label) || chosen.length >= 4) return;
-    let value = String(byLabel.get(label));
-    if (label === 'Sockets documentados' && value.length > 28 && part.spec?.sockets?.length) {
-      value = `${part.spec.sockets.length} compatibles`;
-    }
-    chosen.push([highlightShortLabels[label] ?? label, value]);
-    byLabel.delete(label);
-  };
-  for (const label of order) pick(label);
-  for (const label of [...byLabel.keys()]) pick(label);
-  if (chosen.length < 3 && part.year) chosen.push(['Lanzamiento', String(part.year)]);
-  return chosen;
-}
-
 // Meta descripción de ficha construida para caber en 155 caracteres sin
 // truncar con «…»: nombre y referencia siempre; del resumen se añaden los
 // fragmentos completos (separados por «·») que quepan junto al cierre, y
@@ -765,7 +719,6 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
   if (part.image?.src) jsonLd.image = part.image.src;
   const cardRows = realCardRows(part);
   const detailRows = realDetailRows(part);
-  const highlights = partHighlights(part, cardRows);
   // Solo las fichas recomendadas en una guía «mejor X calidad precio»
   // enlazan de vuelta a su guía, con su gama en esa selección. Es un
   // enlace contextual distinto de la sección de guías/comparativas/benchmarks:
@@ -810,10 +763,7 @@ export function partPage(part, version, {disambiguate = false, related = [], dup
             <span class="part-tag part-tag-warn">Solo consulta</span>` : ''}
           </div>
           <h1>${esc(displayName)}</h1>${buyHtml}${part.summary ? `
-          <p class="static-summary">${esc(part.summary)}</p>` : ''}${highlights.length ? `
-          <dl class="part-kpis">
-${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('\n')}
-          </dl>` : ''}
+          <p class="static-summary">${esc(part.summary)}</p>` : ''}
           <div class="static-actions">
             <a class="button ${storeOffer ? 'muted' : 'part-cta'}" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
             ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-store="amazon" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}

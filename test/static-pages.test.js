@@ -430,19 +430,20 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   }
 });
 
-test('la ficha estructura hero con KPIs, especificaciones divididas y jerarquía de acciones', async () => {
-  const {partHighlights} = await import('../scripts/generate-static.mjs');
+test('la ficha estructura hero, especificaciones divididas y jerarquía de acciones', async () => {
   const withPhoto = realProducts.find((part) => part.id === 'asus-5070-dual-oc');
   const html = partPage(withPhoto, '3.25');
   assert.ok(html.includes('<section class="part-hero">'), 'hero presente');
   assert.ok(html.includes('class="part-media'), 'contenedor de foto');
-  assert.ok(html.includes('<dl class="part-kpis">'), 'resumen rápido de KPIs');
   assert.ok(html.includes('class="button part-cta"'), 'CTA principal destacada');
   assert.ok(html.includes('class="button part-amz"'), 'CTA secundaria de Amazon diferenciada');
   assert.ok(html.includes('<dl class="real-spec-grid part-spec-main">'), 'lo importante a la vista');
   assert.ok(html.includes('<summary>Ver todos los datos</summary>'), 'el resto, plegado');
   assert.ok(html.includes('<p class="part-note">'), 'nota aclaratoria junto a las acciones');
   const hero = html.match(/<section class="part-hero">([\s\S]+?)<\/section>/)[1];
+  const summary = hero.match(/<p class="static-summary">([^<]+)</)[1];
+  assert.equal(hero.split(summary).length, 2, 'el resumen, una sola vez');
+  assert.ok(!hero.includes('<dl'), 'los datos sueltos van en Especificaciones, no repetidos arriba');
   assert.ok(!hero.includes('Referencia del fabricante'), 'referencia fuera del hero');
   assert.ok(!hero.includes('EAN'), 'EAN fuera del hero');
   assert.ok(html.includes(`<p class="static-evidence">Ficha revisada:`), 'evidencia al pie');
@@ -452,17 +453,6 @@ test('la ficha estructura hero con KPIs, especificaciones divididas y jerarquía
   const infoHtml = partPage(informative, '3.25');
   assert.ok(infoHtml.includes('Solo consulta'), 'etiqueta de solo consulta en fichas informativas');
   assert.ok(infoHtml.includes('Ficha solo informativa'), 'nota de ficha solo informativa');
-
-  // Todas las categorías generan entre 1 y 4 KPIs sin valores nulos ni "No aplica".
-  for (const [type] of categoryPages) {
-    const sample = realProducts.find((part) => part.type === type);
-    const kpis = partHighlights(sample);
-    assert.ok(kpis.length >= 1 && kpis.length <= 4, type + ': KPIs entre 1 y 4');
-    for (const [label, value] of kpis) {
-      assert.ok(label && value && value !== 'No especificado' && value !== 'No aplica',
-        `${type}: KPI válido (${label}=${value})`);
-    }
-  }
 });
 
 test('las guías por presupuesto usan piezas reales compatibles, precios observados y benchmarks documentados', async () => {
