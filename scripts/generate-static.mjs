@@ -709,6 +709,76 @@ const testedText = (part) => {
   return count ? `FPS medidos en ${count} ${count === 1 ? 'juego' : 'juegos'}` : partFacts(part);
 };
 
+const ldPrice = (cents) => (cents / 100).toFixed(2);
+
+// Ofertas vigentes de la ficha en datos estructurados: las mismas de «Comparar
+// precios». El precio es el del producto con IVA, sin envío (la fila «Producto»
+// y el «precio desde» del título). Siempre AggregateOffer, aunque haya una sola
+// tienda: vende la tienda, no PiezaClave, y Google trata un Offer suelto como
+// ficha de vendedor. `url` es la ficha, no el enlace de afiliado. Sin
+// priceValidUntil: las 36 h son nuestra caducidad, no un plazo de la tienda.
+export function partOffersLd(part, {prices = publishedPrices, now = Date.now()} = {}) {
+  const {ranked, unranked} = pricesFor(part, prices, now);
+  const offers = [...ranked, ...unranked];
+  if (!offers.length) return null;
+  const amounts = offers.map((offer) => offer.priceCents);
+  const url = site + partPath(part);
+  return {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'EUR',
+    lowPrice: ldPrice(Math.min(...amounts)),
+    highPrice: ldPrice(Math.max(...amounts)),
+    offerCount: offers.length,
+    url,
+    offers: offers.map((offer) => ({
+      '@type': 'Offer',
+      price: ldPrice(offer.priceCents),
+      priceCurrency: offer.currency,
+      // pricesFor solo deja pasar ofertas que el feed declara nuevas y en stock.
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      url,
+      seller: {'@type': 'Organization', name: offer.seller},
+    })),
+  };
+}
+
+// Google exige offers, review o aggregateRating en todo Product. PiezaClave no
+// tiene reseñas, así que sin oferta vigente la ficha se declara WebPage: ni
+// Product inválido ni precio inventado (el PVP de lanzamiento no es una oferta).
+function partLd(part, {displayName, description, plural, path, offers}) {
+  const url = site + path;
+  const image = part.image?.src;
+  if (!offers) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      name: displayName,
+      description: part.summary ?? description,
+      url,
+      inLanguage: 'es-ES',
+      isPartOf: {'@id': websiteId},
+      ...(image && {primaryImageOfPage: {'@type': 'ImageObject', url: image}}),
+    };
+  }
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': url + '#product',
+    name: displayName,
+    description: part.summary ?? description,
+    category: plural,
+    brand: {'@type': 'Brand', name: part.brand},
+    mpn: part.reference,
+    url,
+    ...(part.ean?.length === 13 && {gtin13: part.ean}),
+    ...(part.ean?.length === 12 && {gtin12: part.ean}),
+    ...(image && {image}),
+    offers,
+  };
+}
+
 export function partPage(part, version, {disambiguate = false, related = [], alternatives = [], tested = [], duplicatedIds = new Set(), prices, now = Date.now()} = {}) {
   const displayName = partDisplayName(part, disambiguate);
   const category = categories[part.type];
@@ -717,25 +787,10 @@ export function partPage(part, version, {disambiguate = false, related = [], alt
   const priceQuote = partPriceQuote(part, {prices: prices ?? pricesByProduct.get(part.id) ?? [], now});
   const title = partTitle(part, {disambiguate, price: priceQuote});
   const description = partMetaDescription(part, {price: priceQuote, disambiguate});
-  // Product sin offers/review/aggregateRating a propósito: PiezaClave no
-  // vende ni publica precio/disponibilidad y no tiene reseñas, así que la
-  // ficha no opta a product snippet de Google; inventar cualquiera de los
-  // tres para optar sería declarar datos falsos. El PVP de lanzamiento
-  // tampoco es una oferta y no se marca como tal.
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': site + path + '#product',
-    name: displayName,
-    description: part.summary ?? description,
-    category: plural,
-    brand: {'@type': 'Brand', name: part.brand},
-    mpn: part.reference,
-    url: site + path,
-  };
-  if (part.ean?.length === 13) jsonLd.gtin13 = part.ean;
-  if (part.ean?.length === 12) jsonLd.gtin12 = part.ean;
-  if (part.image?.src) jsonLd.image = part.image.src;
+  const jsonLd = partLd(part, {
+    displayName, description, plural, path,
+    offers: partOffersLd(part, {prices: prices ?? pricesByProduct.get(part.id) ?? [], now}),
+  });
   const cardRows = realCardRows(part);
   const detailRows = realDetailRows(part);
   // Solo las fichas recomendadas en una guía «mejor X calidad precio»

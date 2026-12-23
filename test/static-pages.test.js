@@ -14,20 +14,18 @@ test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   assert.equal(categoryPages.length, 8);
 });
 
-test('la ficha estática lleva canonical, especificaciones, aviso y datos estructurados sin ofertas', () => {
+test('la ficha estática lleva canonical, especificaciones, aviso y datos estructurados', () => {
   const part = realProducts.find((p) => p.ean?.length === 13);
-  const html = partPage(part, '3.11');
+  const html = partPage(part, '3.11', {prices: []});
   assert.ok(html.includes(`<link rel="canonical" href="https://piezaclavepc.es${partPath(part)}">`), 'canonical');
   assert.ok(html.includes('Programa de Afiliados de Amazon EU'), 'aviso de afiliación');
   assert.ok(html.includes('tag=piezaclave-21'), 'enlace de afiliado con el ID');
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'enlace patrocinado');
   assert.ok(html.includes(`/?pieza=${part.id}#catalogo-real`), 'CTA al configurador');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'Product');
-  assert.ok(jsonLd, 'Product en los datos estructurados');
-  assert.equal(jsonLd.mpn, part.reference);
-  assert.equal(jsonLd.gtin13, part.ean);
-  assert.equal(jsonLd.offers, undefined, 'sin precio ni disponibilidad inventados');
+  const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'WebPage');
+  assert.ok(jsonLd, 'sin oferta vigente, WebPage');
+  assert.ok(!JSON.stringify(parsed).includes('"Product"'), 'sin Product que Google daría por inválido');
 });
 
 test('la ficha estática escapa el contenido del catálogo', () => {
@@ -863,8 +861,8 @@ test('los nombres visibles duplicados se desambiguan con la referencia', async (
   const html = partPage(part, '3.23', {disambiguate: true, duplicatedIds: duplicated});
   assert.ok(html.includes('<h1>' + displayName.replaceAll('&', '&amp;') + '</h1>'), 'h1 desambiguado');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  const product = parsed.find((item) => item['@type'] === 'Product');
-  assert.equal(product.name, displayName, 'Product.name coincide con el h1');
+  const page = parsed.find((item) => item.url === 'https://piezaclavepc.es' + partPath(part));
+  assert.equal(page.name, displayName, 'name coincide con el h1');
   const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
   assert.equal(breadcrumb.itemListElement.at(-1).name, displayName, 'miga final coincide con el h1');
   const category = categoryPage(part.type, realProducts.filter((item) => item.type === part.type), '3.23');
@@ -1406,9 +1404,7 @@ test('fichas con oferta vigente: título y meta con precio desde, tienda y fecha
   assert.ok(description.length <= 155, 'meta ≤155: ' + description.length);
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const product = parsed.find((item) => item['@type'] === 'Product');
-  assert.equal(product.offers, undefined, 'JSON-LD sin offers');
-  assert.ok(!JSON.stringify(product).includes('28900'), 'sin precio en JSON-LD');
-  assert.ok(!JSON.stringify(product).includes('289,00'), 'sin precio visible en JSON-LD');
+  assert.equal(product.offers.lowPrice, '289.00', 'JSON-LD con el mismo «precio desde» del título');
 
   // Al caducar la oferta el título y la meta vuelven al formato base y la
   // sección de precios desaparece; nunca queda un precio viejo.
@@ -1421,7 +1417,7 @@ test('fichas con oferta vigente: título y meta con precio desde, tienda y fecha
   assert.equal(expiredDescription, partMetaDescription(part));
   assert.ok(!expired.includes('class="part-prices"'), 'sección de precios caducada oculta');
   const expiredParsed = JSON.parse(expired.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(expiredParsed.find((item) => item['@type'] === 'Product').offers, undefined, 'JSON-LD sin offers al caducar');
+  assert.ok(!expiredParsed.some((item) => item['@type'] === 'Product'), 'JSON-LD sin Product al caducar');
 });
 
 test('títulos y metas con precio son únicos, caben y solo aparecen con oferta vigente', async () => {
@@ -1505,7 +1501,7 @@ test('sitemap solo con URLs canónicas e indexables', () => {
   ]) assert.equal(isIndexableSitemapUrl(bad), false, 'fuera del sitemap: ' + bad);
 });
 
-test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene JSON-LD sin offers', () => {
+test('la ficha estática muestra la comparativa de precios PCBox/Beep y la declara en JSON-LD', () => {
   const cpu = realProducts.find((p) => p.id === 'ryzen-7800x3d');
   const now = Date.parse('2026-12-15T18:00:00.000Z');
   const samplePrices = [
@@ -1542,7 +1538,8 @@ test('la ficha estática muestra la comparativa de precios PCBox/Beep y mantiene
   assert.ok(html.includes('aria-label="Ver oferta en Beep, enlace de afiliado (abre otra pestaña)">Ver oferta en Beep</a>'), 'enlace Beep');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const product = parsed.find((item) => item['@type'] === 'Product');
-  assert.equal(product.offers, undefined, 'JSON-LD sigue sin offers');
+  assert.deepEqual([product.offers.lowPrice, product.offers.highPrice, product.offers.offerCount], ['331.20', '340.48', 2]);
+  assert.deepEqual(product.offers.offers.map((offer) => offer.seller.name), ['PCBox', 'Beep']);
 
   // Con ofertas caducadas no se muestra la sección de precios.
   const expiredHtml = partPage(cpu, '3.26', {prices: samplePrices, now: Date.parse('2026-12-17T00:00:01.000Z')});
