@@ -155,6 +155,22 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/gaming-proposal.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/price-delta.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/upgrade-easy.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/share-view.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /budget-start-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

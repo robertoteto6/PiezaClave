@@ -38,7 +38,7 @@ Pulsa **Montar desde cero** para elegir las piezas en cualquier orden o **Ver ej
 
 [Fuentes, referencias, reglas y guía de mantenimiento del catálogo](docs/CATALOGO.md) · [Cobertura por marca y años](docs/COBERTURA-CATALOGO.md)
 
-Para llevar tu montaje de componentes reales a otro navegador, abre **Exportar o compartir → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
+Para llevar tu montaje de componentes reales a otro navegador, abre **Compartir mi PC → Más opciones → Archivo del montaje**. El archivo JSON guarda las referencias y permite revisarlas antes de cargarlas. El archivo TXT es solo una lista para leer o enviar.
 
 ## Documentación
 
