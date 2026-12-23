@@ -185,7 +185,7 @@ export function createQuickSearch({
       return;
     }
     if (filterType && !forceOpen && !query && quickResults.hidden) return;
-    const raw = filterRealParts(query, filterType);
+    const raw = filterRealParts(query, filterType, {pricesOf: priceOrderKeys});
     const checker = realCandidateChecker(getChosen(), {slot: slotFilter || getReplacementType()});
     const matches = filterType && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
     const loaded = filterType ? isTypeLoaded(filterType) : isFullCatalogLoaded();

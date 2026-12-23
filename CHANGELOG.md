@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- Buscador: al escribir un modelo, entre los resultados que encajan igual salen primero los que tienen oferta en tienda.
+- Catálogo: «Ver en Amazon» ocupa todo el ancho de la ficha y su texto queda centrado.
 - Por juego y FPS: tres preguntas (juego, resolución y FPS) y el resto de controles en «Más opciones». Cada juego sale una sola vez en la lista.
 - Buscador: cada resultado enseña dos datos útiles (memoria y para qué resolución sirve, núcleos, capacidad…) en lugar de la referencia y del tipo de pieza repetido, con la foto más grande.
 - Qué puedes jugar: bajo el total, juegos conocidos con los FPS medidos con la gráfica elegida.
