@@ -742,7 +742,7 @@ a.real-thumb-btn .real-feed-badge,a.real-compare-photo-btn .real-feed-badge{righ
 .real-card-evidence a,.notice a{color:var(--blue)}
 .real-card-evidence a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
 .real-card-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(5.35rem,calc((100% - 6px)/2)),100%),1fr));gap:6px}
-.real-card-actions .button{min-height:44px;min-width:0;padding:6px;line-height:1.18;font-size:.8rem;white-space:normal;overflow-wrap:anywhere}
+.real-card-actions .button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;min-width:0;padding:6px;line-height:1.18;font-size:.8rem;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:540px){
   .real-card{padding:7px;gap:4px}
   .real-card-specs{padding:5px}
@@ -750,6 +750,7 @@ a.real-thumb-btn .real-feed-badge,a.real-compare-photo-btn .real-feed-badge{righ
   .real-card-actions{grid-template-columns:repeat(auto-fit,minmax(min(max(4.4rem,calc((100% - 6px)/2)),100%),1fr))}
   .real-card-actions .button{padding-inline:4px}
 }
+.real-card-actions .real-amazon-action{grid-column:1/-1}
 .real-card-actions .real-select{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#11162a;font-weight:780}
 .real-card-actions .real-select:hover:not([aria-pressed=true]){background:#a1cef3;color:#101925}
 .real-card-actions .real-select[aria-pressed=true]{background:#202d3f}
