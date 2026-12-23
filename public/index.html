@@ -192,19 +192,20 @@
                   <div role="group" aria-labelledby="upgrade-what">
                     <strong id="upgrade-what">¿Qué quieres mejorar?</strong>
                     <div class="upgrade-chips">
-                      <button type="button" data-upgrade-goal="auto" aria-pressed="true">Lo que más se note</button>
-                      <button type="button" data-upgrade-goal="gpu" aria-pressed="false">Más FPS</button>
-                      <button type="button" data-upgrade-goal="ram" aria-pressed="false">Más memoria</button>
-                      <button type="button" data-upgrade-goal="ssd" aria-pressed="false">Más espacio</button>
+                      <button type="button" data-upgrade-goal="auto" aria-pressed="true" disabled>Lo que más se note</button>
+                      <button type="button" data-upgrade-goal="gpu" aria-pressed="false" disabled>Más FPS</button>
+                      <button type="button" data-upgrade-goal="cpu" aria-pressed="false" disabled>Mejor procesador</button>
+                      <button type="button" data-upgrade-goal="ram" aria-pressed="false" disabled>Más memoria</button>
+                      <button type="button" data-upgrade-goal="ssd" aria-pressed="false" disabled>Más espacio</button>
                     </div>
                   </div>
                   <div role="group" aria-labelledby="upgrade-spend">
                     <strong id="upgrade-spend">¿Cuánto quieres gastar?</strong>
                     <div class="upgrade-chips">
-                      <button type="button" data-upgrade-limit="300" aria-pressed="false">300 €</button>
-                      <button type="button" data-upgrade-limit="600" aria-pressed="true">600 €</button>
-                      <button type="button" data-upgrade-limit="1000" aria-pressed="false">1.000 €</button>
-                      <button type="button" data-upgrade-limit="" aria-pressed="false">Sin límite</button>
+                      <button type="button" data-upgrade-limit="300" aria-pressed="false" disabled>300 €</button>
+                      <button type="button" data-upgrade-limit="600" aria-pressed="true" disabled>600 €</button>
+                      <button type="button" data-upgrade-limit="1000" aria-pressed="false" disabled>1.000 €</button>
+                      <button type="button" data-upgrade-limit="" aria-pressed="false" disabled>Sin límite</button>
                       <input id="upgrade-limit" inputmode="decimal" maxlength="10" placeholder="Otro importe" aria-label="Otro importe en euros">
                     </div>
                   </div>
@@ -868,9 +869,10 @@
               <div class="real-compare-header">
                 <h3 id="real-comparison-title" tabindex="-1">Comparación técnica</h3>
                 <button type="button" class="button muted" id="real-compare-close" aria-describedby="real-compare-close-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Cerrar</span></button>
-                <p class="subtle" id="real-compare-note">No cambia tu montaje. Sin precios ni estimaciones de rendimiento.</p>
+                <p class="subtle" id="real-compare-note">Comparar no cambia tu montaje.</p>
               </div>
               <p class="visually-hidden" id="real-compare-close-note">Conserva las fichas marcadas.</p>
+              <div class="real-compare-verdict" id="real-compare-verdict" aria-live="polite" hidden></div>
               <div class="real-compare-actions" role="group" aria-label="Gestionar fichas comparadas">
                 <button type="button" class="button muted" id="real-compare-share" hidden>Copiar enlace de comparación</button>
                 <button type="button" class="button muted" id="real-compare-clear">Vaciar comparación</button>

@@ -442,8 +442,8 @@ test('la ficha estructura hero con KPIs, especificaciones divididas y jerarquía
   assert.ok(html.includes('<dl class="part-kpis">'), 'resumen rápido de KPIs');
   assert.ok(html.includes('class="button part-cta"'), 'CTA principal destacada');
   assert.ok(html.includes('class="button part-amz"'), 'CTA secundaria de Amazon diferenciada');
-  assert.ok(html.includes('<h3>Especificaciones principales</h3>'), 'bloque de principales');
-  assert.ok(html.includes('<h3>Detalles técnicos</h3>'), 'bloque de detalles técnicos');
+  assert.ok(html.includes('<dl class="real-spec-grid part-spec-main">'), 'lo importante a la vista');
+  assert.ok(html.includes('<summary>Ver todos los datos</summary>'), 'el resto, plegado');
   assert.ok(html.includes('<p class="part-note">'), 'nota aclaratoria junto a las acciones');
   const hero = html.match(/<section class="part-hero">([\s\S]+?)<\/section>/)[1];
   assert.ok(!hero.includes('Referencia del fabricante'), 'referencia fuera del hero');
@@ -1141,7 +1141,7 @@ test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventad
   assert.ok(!/\d+\s*€/.test(html.split('<h2>Otras guías</h2>')[0]), 'ninguna cifra en euros propia');
   // El catálogo no documenta dBA: ni una cifra de ruido ni promesa de
   // silencio de un modelo; la ausencia se declara en el HTML visible.
-  assert.ok(!/\d+(?:[.,]\d+)?\s*dB/i.test(html), 'ninguna cifra de ruido');
+  assert.ok(!/\d+(?:[.,]\d+)?\s*dB/i.test(html.replace(/<[^>]+>/g, ' ')), 'ninguna cifra de ruido');
   for (const phrase of [
     'no documenta el ruido en dBA de forma sistemática',
     'no promete un nivel de ruido',
@@ -1673,4 +1673,43 @@ test('las FAQ de RTX 5070 vs RX 9070 coinciden con los benchmarks y las fichas',
   const amd = realProducts.find((part) => part.id === comparison.b.partId);
   assert.ok(psuFaq.includes(nvidia.spec.psuMin + ' W'), 'fuente de la RTX 5070 según su ficha');
   assert.ok(psuFaq.includes(amd.spec.psuMin + ' W'), 'fuente de la RX 9070 según su ficha');
+});
+
+test('las guías empiezan por el total, el botón y las piezas con foto y precio', async () => {
+  const {guidePage} = await import('../scripts/generate-static.mjs');
+  const now = Date.parse('2026-12-18T16:00:00.000Z');
+  for (const guide of budgetGuides) {
+    const html = guidePage(guide, realProducts, '3.49', {now});
+    const block = html.match(/<section class="guide-build"[\s\S]+?<\/section>/)[0];
+    assert.ok(html.indexOf(block) < html.indexOf('static-editorial'), guide.slug + ': antes que el texto');
+    assert.ok(block.includes('>Usar este PC</a>') && block.includes('href="/?montaje-real='), guide.slug + ': botón');
+    const total = Number(html.match(/data-total-cents="(\d+)"/)[1]);
+    const eur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'}).format(total / 100);
+    assert.ok(block.includes('<strong class="guide-total">' + eur + '</strong>'), guide.slug + ': mismo total que el desglose');
+    assert.equal(block.match(/<li>/g).length, guide.parts.length);
+    assert.equal(block.match(/<a class="guide-price"/g).length, guide.parts.length, guide.slug + ': precio en cada pieza');
+    // Las fotos de tienda solo salen enlazadas a su oferta (docs/PERMISOS.md).
+    for (const [, link, src] of block.matchAll(/<a class="guide-photo" ([^>]*)><img src="([^"]+)"/g))
+      assert.ok(src.startsWith('https://images.icecat.biz/') || link.includes('rel="sponsored noopener noreferrer"'), src);
+    const empty = guidePage(guide, realProducts, '3.49', {prices: [], now}).match(/<section class="guide-build"[\s\S]+?<\/section>/)[0];
+    assert.ok(empty.includes('Sin precios ahora') && !/\d €/.test(empty), guide.slug + ': sin ofertas no inventa precios');
+  }
+});
+
+test('la ficha enseña FPS solo con pruebas de esa gráfica y nombra lo que falta una sola vez', async () => {
+  const {gpuSummaryOf} = await import('../public/part-facts.js');
+  const gpus = realProducts.filter((part) => part.type === 'gpu');
+  const measured = gpus.find((part) => part.id === 'asus-5070-dual-oc');
+  const html = partPage(measured, '3.49', {prices: []});
+  for (const [game, fps] of gpuSummaryOf(measured).games)
+    assert.ok(html.includes(`<span>${game}</span><strong>${fps} FPS</strong>`), game);
+  const unknown = gpus.find((part) => !gpuSummaryOf(part)?.games.length);
+  assert.ok(!partPage(unknown, '3.49', {prices: []}).includes('fps-box'), 'sin pruebas no hay cifras');
+  for (const [type] of categoryPages) {
+    const part = realProducts.find((item) => item.type === type && !item.ean);
+    if (!part) continue;
+    const page = partPage(part, '3.49', {prices: []});
+    assert.ok(!page.includes('No especificado') && !page.includes('<dd>No aplica</dd>'), part.id);
+    assert.match(page, /Sin dato en nuestra ficha: [^<]*EAN/, part.id);
+  }
 });

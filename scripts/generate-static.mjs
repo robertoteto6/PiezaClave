@@ -15,6 +15,8 @@ import {publishedPrices} from '../public/price-data.js';
 import {pricesFor, priceSummary, feedPhotosFor} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
 import {cpuCatalog} from '../public/cpu-gaming.js';
+import {gpuSummaryOf} from '../public/part-facts.js';
+import {slotIconPaths} from '../public/build-summary-view.js';
 import {writeFavicons} from './favicon.mjs';
 import {writeOgImage} from './og-image.mjs';
 import {campaigns} from '../public/gaming-campaigns.js';
@@ -264,10 +266,59 @@ function foot(version) {
 `;
 }
 
+// Solo las filas con dato: lo que falta o no aplica no ayuda a elegir.
+const hasSpec = ([, value]) => value !== null && value !== 'No aplica';
 function specRowsHtml(rows) {
   return rows.map(([label, value]) =>
-    `<div class="real-spec-row"><dt>${esc(label)}</dt><dd${value === null ? ' class="real-spec-missing"' : ''}>${esc(value ?? 'No especificado')}</dd></div>`
+    `<div class="real-spec-row"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`
   ).join('\n          ');
+}
+
+// Ficha corta: lo importante a la vista y el resto en «Ver todos los datos»,
+// donde también se nombra lo que falta en nuestra ficha.
+function partSpecsHtml(part, displayName, cardRows, detailRows) {
+  const main = cardRows.filter(hasSpec);
+  const more = detailRows.filter(hasSpec);
+  const missing = [...cardRows, ...detailRows].filter(([, value]) => value === null).map(([label]) => label);
+  return `      <section class="part-specs">
+        <h2>Especificaciones de ${esc(displayName)}</h2>
+        <div class="real-card-specs">
+          <dl class="real-spec-grid part-spec-main">
+            ${specRowsHtml(main)}
+          </dl>${more.length || missing.length ? `
+          <details class="static-more">
+            <summary>Ver todos los datos</summary>${more.length ? `
+            <dl class="real-spec-grid">
+              ${specRowsHtml(more)}
+            </dl>` : ''}
+            ${part.launchPrice ? '<small class="real-launch-price-note">Precio de salida del fabricante, no una oferta actual.</small>' : ''}${missing.length ? `
+            <p class="part-note">Sin dato en nuestra ficha: ${esc(missing.join(', '))}.</p>` : ''}
+          </details>` : ''}
+        </div>
+      </section>
+`;
+}
+
+// Juegos conocidos con sus FPS, en grande. Las cifras son siempre medidas.
+function fpsBoxHtml({heading, note, games: list, more = ''}) {
+  return `      <section class="fps-box">
+        <div><h2>${esc(heading)}</h2><p>${esc(note)}</p></div>
+        <ul>
+${list.map(([game, fps, settings]) => `          <li><span>${esc(game)}</span><strong>${esc(fps)} FPS</strong>${settings ? `<small>${esc(settings)}</small>` : ''}</li>`).join('\n')}
+        </ul>${more}
+      </section>
+`;
+}
+function partFpsHtml(part) {
+  const summary = gpuSummaryOf(part);
+  if (!summary?.games.length) return '';
+  return fpsBoxHtml({
+    heading: `Cómo va la ${summary.model} en juegos a ${summary.resolution}`,
+    note: 'FPS medios medidos con un procesador potente.',
+    games: summary.games,
+    more: `
+        <a class="button muted" href="/#gaming">Ver más juegos</a>`,
+  });
 }
 
 // Migas de pan estructuradas: ayudan a Google a mostrar la ruta
@@ -744,25 +795,7 @@ ${highlights.map(([label, value]) => `            <div><dt>${esc(label)}</dt><dd
           <p class="part-note">${actionNote}</p>
         </div>
       </section>
-${livePrices.html}      <section class="part-specs">
-        <h2>Especificaciones de ${esc(displayName)}</h2>
-        <div class="part-grid">
-          <div class="real-card-specs">
-            <h3>Especificaciones principales</h3>
-            <dl class="real-spec-grid">
-              ${specRowsHtml(cardRows)}
-            </dl>
-          </div>
-          <div class="real-card-specs">
-            <h3>Detalles técnicos</h3>
-            <dl class="real-spec-grid">
-              ${specRowsHtml(detailRows)}
-            </dl>
-            ${part.launchPrice ? '<small class="real-launch-price-note">Precio de salida del fabricante, no una oferta actual.</small>' : ''}
-          </div>
-        </div>
-      </section>
-${valuePick ? `      <section class="static-editorial part-callout">
+${partFpsHtml(part)}${livePrices.html}${partSpecsHtml(part, displayName, cardRows, detailRows)}${valuePick ? `      <section class="static-editorial part-callout">
         <h2>Este modelo en la guía calidad precio</h2>
         <p>Recomendamos ${esc(displayName)} como «${esc(valuePick.tier)}» en la guía <a href="${guidePath(valuePick.guide)}">${esc(valuePick.guide.heading)}</a>, donde lo comparamos por gama y uso con los modelos vecinos. Contrasta el precio del día entre vecinos en cada ficha antes de decidir: las ofertas de tienda cambian.</p>
       </section>
@@ -1626,7 +1659,7 @@ export function valueGuidePickForPart(part) {
   return null;
 }
 
-export function valueGuidePage(guide, parts, version) {
+export function valueGuidePage(guide, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
   const byId = new Map(parts.map((part) => [part.id, part]));
   const items = guide.picks.map(([id, tier, why]) => {
     const part = byId.get(id);
@@ -1675,10 +1708,18 @@ export function valueGuidePage(guide, parts, version) {
     guideFaqLd(guide),
   ];
   const others = valueGuides.filter((other) => other.slug !== guide.slug);
+  const ids = new Set(items.map(({part}) => part.id));
+  const rows = prices.filter((row) => ids.has(row?.productId));
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía calidad precio</p>
       <h1>${esc(guide.heading)}</h1>
+      <section class="guide-build" aria-label="Modelos recomendados">
+${guidePartsHtml(items.map(({part, tier}) => ({part, role: tier, name: partDisplayName(part, duplicated.has(part.id))})), {
+    prices: rows, now, offerOf: (part) => {
+      const {ranked, unranked} = pricesFor(part, rows, now);
+      return ranked[0] ?? unranked[0];
+    }})}      </section>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>${esc(guide.selectionHeading)}</h2>
@@ -1813,6 +1854,66 @@ export function guidePriceStatus(parts, {prices = publishedPrices, now = Date.no
   }
   return {offersByPart, missingNoOffer, missingShipping, best};
 }
+
+// Foto pequeña de una pieza en las guías. Las de tienda van enlazadas a su
+// oferta (docs/PERMISOS.md); sin foto queda el dibujo del tipo de pieza.
+function guidePhotoHtml(part, prices, now) {
+  const [photo] = partPhotos(part, prices, now);
+  if (!photo) return `<span class="guide-photo guide-photo-empty" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${slotIconPaths[part.type]}"/></svg></span>`;
+  const link = photo.kind === 'feed'
+    ? `href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${guideStoreAttrs(part, photo.merchantId, photo.priceTotalCents)}`
+    : `href="${partPath(part)}"`;
+  return `<a class="guide-photo" ${link} tabindex="-1" aria-label="Foto de ${esc(partName(part))}"><img src="${esc(photo.thumb)}" alt="Foto de ${esc(partName(part))}" width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.src='${esc(photo.src)}'"` : ''}></a>`;
+}
+const guideStoreAttrs = (part, store, total) =>
+  `data-analytics-event="store_click" data-store="${esc(store)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="guide"${Number.isFinite(total) ? ` data-price-total-cents="${total}"` : ''}`;
+function guidePartsHtml(items, {prices, now, offerOf}) {
+  return `        <ul class="guide-parts">
+${items.map(({part, role, name}) => {
+    const offer = offerOf(part);
+    const rel = offer?.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+    return `          <li>${guidePhotoHtml(part, prices, now)}<span class="guide-role">${esc(role)}</span><a class="guide-name" href="${partPath(part)}">${esc(name)}</a>${offer
+      ? `<a class="guide-price" href="${esc(offer.url)}" target="_blank" rel="${rel}" ${guideStoreAttrs(part, offer.merchantId, offer.total)} aria-label="${esc(`${name}: ${priceAmount(offer.priceCents)} en ${offer.merchant}${offer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)`)}"><strong>${priceEur(offer.priceCents)}</strong> en ${esc(offer.merchant)}</a>`
+      : '<span class="guide-price">Sin oferta ahora</span>'}</li>`;
+  }).join('\n')}
+        </ul>
+        <p class="part-note">Los precios pueden cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
+`;
+}
+
+// Lo primero de cada guía: total, botón y las piezas con foto y precio. El
+// total y la tienda de cada pieza son los del desglose por tienda.
+function guideBuildHtml(items, {prices, now, buildHref, label = ''}) {
+  const ids = new Set(items.map(({part}) => part.id));
+  const rows = prices.filter((row) => ids.has(row?.productId));
+  const {offersByPart, best} = guidePriceStatus(items.map(({part}) => part), {prices: rows, now});
+  const chosen = new Map((best?.chosen ?? []).map((offer) => [offer.productId, offer]));
+  const offerOf = (part) => chosen.get(part.id)
+    ?? [...offersByPart.get(part.id).values()].sort((a, b) => a.priceCents - b.priceCents)[0];
+  const priced = items.filter(({part}) => offerOf(part)).length;
+  const headline = best
+    ? `<strong class="guide-total">${priceEur(best.total)}</strong><span>las ${items.length} piezas, con envío · precios del ${priceDayText(best.observed)}</span>`
+    : `<strong class="guide-total">${priced ? `${priced} de ${items.length} piezas con precio` : 'Sin precios ahora'}</strong><span>Ábrelo en el configurador para ver alternativas con oferta.</span>`;
+  return `      <section class="guide-build"${label ? ` aria-label="${esc(label)}"` : ' aria-label="El PC de esta guía"'}>
+        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(buildHref)}"${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
+${guidePartsHtml(items, {prices: rows, now, offerOf})}      </section>
+`;
+}
+function guideFpsHtml(gpu, resolution, benchmarks) {
+  return fpsBoxHtml({
+    heading: `Qué FPS da la ${gpu} a ${resolution}`,
+    note: 'FPS medios medidos con un procesador más potente. Con este PC pueden ser algo menos.',
+    games: benchmarks.map(({game, fps, settings}) => [game, Math.round(fps), settings]),
+  });
+}
+const moreHtml = (summary, html) => html ? `        <details class="static-more">
+          <summary>${esc(summary)}</summary>
+${html}        </details>
+` : '';
+const guideItemHtml = ({part, role, why, alternative}, duplicated) => {
+  const link = (item) => `<a href="${partPath(item)}">${esc(partDisplayName(item, duplicated.has(item.id)))}</a>`;
+  return `          <li><strong>${esc(role)}:</strong> ${link(part)}. ${esc(why)}${alternative ? ` <span class="guide-alt"><strong>Alternativa:</strong> ${link(alternative.part)}. ${esc(alternative.why ?? alternative.text)}</span>` : ''}</li>`;
+};
 
 export function guidePriceSection(parts, {
   prices = publishedPrices,
@@ -2011,18 +2112,14 @@ export function guidePage(guide, parts, version, {prices = publishedPrices, now 
       <p class="static-kicker">Guía de montaje</p>
       <h1>PC gaming por ${esc(guide.budget)}: montaje recomendado</h1>
       <p class="static-summary">${esc(guide.summary)}</p>
-      <section class="static-editorial">
-${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
-        <h2>Componentes recomendados y alternativas</h2>
+${guideBuildHtml(items.map((item) => ({...item, name: partDisplayName(item.part, duplicated.has(item.part.id))})), {prices, now, buildHref})}${guide.benchmarks?.length ? guideFpsHtml(guide.benchmarkGpu, guide.benchmarkResolution ?? '1440p', guide.benchmarks.map((example) => resolutionBenchmark(guide, example))) : ''}      <section class="static-editorial">
+        <h2>Por qué estas piezas y qué puedes cambiar</h2>
         <ul>
-${items.map(({part, role, why, alternative}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}${alternative ? ` <strong>Alternativa:</strong> <a href="${partPath(alternative.part)}">${esc(partDisplayName(alternative.part, duplicated.has(alternative.part.id)))}</a>. ${esc(alternative.why)}` : ''}</li>`).join('\n')}
+${items.map((item) => guideItemHtml(item, duplicated)).join('\n')}
         </ul>
-${guideCategoryLinks(items.map(({part}) => part))}${guideBenchmarkSection(guide, guide.benchmarks)}        <div class="static-actions">
-          <a class="button muted" href="${esc(buildHref)}">Abrir este montaje en el configurador</a>
-          <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
-        </div>
+${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <p>El presupuesto de ${esc(guide.budget)} es orientativo y se refiere solo a la torre: los precios de tienda de cada ficha pueden cambiar, y cada tienda marca los suyos. Antes de comprar, abre el equipo en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad entre piezas y ajustar lo que necesites.</p>
-${guidePriceSection(items.map(({part}) => part), {prices, now})}      </section>
+${moreHtml('Ver el precio por tienda', guidePriceSection(items.map(({part}) => part), {prices, now}))}${moreHtml('De dónde salen estos FPS', guideBenchmarkSection(guide, guide.benchmarks))}${guideCategoryLinks(items.map(({part}) => part))}      </section>
       <section class="static-editorial static-faq">
         <h2>Preguntas frecuentes</h2>
 ${guide.faqs.map(([q, a]) => `        <h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n')}
@@ -2382,18 +2479,21 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
     }
     const selection = guideSelection({slug: guide.slug, parts: build.parts}, parts);
     const buildUrl = catalogBuildUrl(selection, site + '/');
+    const buildHref = buildUrl ? buildUrl.slice(site.length) : '/#real-builder';
+    const benchmarks = build.benchmarks.map((example) => resolutionBenchmark(build, example));
     return {
       ...build,
       items,
+      blockHtml: guideBuildHtml(items.map((item) => ({...item, name: partDisplayName(item.part, duplicated.has(item.part.id))})), {prices, now, buildHref, label: build.name})
+        + guideFpsHtml(build.benchmarkGpu, build.benchmarkResolution ?? '1440p', benchmarks),
       alternative,
       priceHtml: includePrices
         ? guidePriceSection(items.map(({part}) => part), {
           prices, now, heading: `Precio total del montaje con envío (mezclando tiendas): ${build.name}`,
         })
         : '',
-      buildHref: buildUrl ? buildUrl.slice(site.length) : '/#real-builder',
       buildUrl: buildUrl ?? site + '/#real-builder',
-      benchmarks: build.benchmarks.map((example) => resolutionBenchmark(build, example)),
+      benchmarks,
     };
   });
   const path = guidePath(guide);
@@ -2442,6 +2542,15 @@ function buildGuidePage(guide, parts, version, {kicker, criteriaHeading, benchma
       <p class="static-kicker">${esc(kicker)}</p>
       <h1>${esc(h1Text)}</h1>
       <p class="static-summary">${esc(guide.summary)}</p>
+${builds.map((build) => `      <section class="static-editorial">
+        <h2>${esc(build.name)}</h2>
+        <p>${esc(build.why)}</p>
+      </section>
+${build.blockHtml}      <section class="static-editorial">
+${moreHtml('Por qué estas piezas y qué puedes cambiar', `          <ul>
+${build.items.map((item) => guideItemHtml(item, duplicated)).join('\n')}
+          </ul>
+`)}${moreHtml('Ver el precio por tienda', build.priceHtml)}      </section>`).join('\n')}
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>${esc(criteriaHeading)}</h2>
@@ -2449,17 +2558,8 @@ ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
 ${guide.criteria.map((text) => `          <li>${esc(text)}</li>`).join('\n')}
         </ul>
         <h2>Cómo leer las cifras de rendimiento</h2>
-${benchmarkIntro(builds)}${extraNote}
-${builds.map((build) => `        <h2>${esc(build.name)}</h2>
-        <p>${esc(build.why)}</p>
-        <ul>
-${build.items.map(({part, role, why, alternative}) => `          <li><strong>${esc(role)}:</strong> <a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a>. ${esc(why)}${alternative ? ` <strong>Alternativa:</strong> <a href="${partPath(alternative.part)}">${esc(partDisplayName(alternative.part, duplicated.has(alternative.part.id)))}</a>. ${esc(alternative.text)}` : ''}</li>`).join('\n')}
-        </ul>
-        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(build.benchmarkResolution ?? '1440p')} en la campaña «${esc(build.benchmarks[0].campaign.title)}»: ${build.benchmarks.map((bench) => `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`).join('; ')}.</p>
-${build.priceHtml}        <div class="static-actions">
-          <a class="button muted" href="${esc(build.buildHref)}" aria-label="Abrir este montaje en el configurador: ${esc(build.name)}">Abrir este montaje en el configurador</a>
-          <a class="button muted" href="/#gaming">Ver benchmarks de gaming</a>
-        </div>`).join('\n')}
+${benchmarkIntro(builds)}${builds.map((build) => `        <p>Referencia documentada de la ${esc(build.benchmarkGpu)} a ${esc(build.benchmarkResolution ?? '1440p')} en la campaña «${esc(build.benchmarks[0].campaign.title)}»: ${build.benchmarks.map((bench) => `${esc(bench.game)} (${esc(bench.settings)}): ${fpsEs(bench.fps)} FPS medios, ${esc(bench.campaign.lowLabel.toLowerCase())} de ${fpsEs(bench.low)}`).join('; ')}.</p>
+`).join('')}${extraNote}
 ${guideCategoryLinks(builds.flatMap((build) => build.items.map(({part}) => part)))}        <p>Antes de comprar, abre el nivel que encaje con ${esc(closingSubject)} en el <a href="/#real-builder">configurador</a> para comprobar la compatibilidad y ajustar piezas, y compara modelos vecinos en las guías ${closingLinks}. Recuerda: los precios de tienda de cada ficha pueden cambiar; cada tienda marca los suyos y cambian a diario.</p>
       </section>
       <section class="static-editorial static-faq">
@@ -3337,7 +3437,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   for (const guide of valueGuides) {
     const guideDir = new URL(guide.slug + '/', guidesDir);
     await mkdir(guideDir, {recursive: true});
-    await writeFile(new URL('index.html', guideDir), valueGuidePage(guide, products, version));
+    await writeFile(new URL('index.html', guideDir), valueGuidePage(guide, products, version, {prices, now}));
     pages++;
   }
   for (const guide of resolutionGuides) {

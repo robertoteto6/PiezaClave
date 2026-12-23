@@ -1,6 +1,7 @@
 import {realById} from './real-catalog-core.js?v=3.49';
 import {publishedPrices} from './price-view.js?v=3.49';
 import {pcForGpu, pricedCatalog} from './budget-proposal.js?v=3.49';
+import {gpuRatio} from './performance-compare.js?v=3.49';
 
 // «Por juego y FPS» con las ofertas del día: elige la gráfica más barata que
 // llega al objetivo y monta alrededor un PC equilibrado. Los FPS siguen siendo
@@ -34,19 +35,7 @@ export function createGamingProposal({games, gpuModelForPart, gpuCardSpecs}) {
   // mismos ajustes: media geométrica de los cocientes, un voto por prueba.
   function compare(model, reference) {
     const key = model + '|' + reference;
-    if (!ratios.has(key)) {
-      let sum = 0,
-        count = 0;
-      for (const {profiles} of games)
-        for (const [, , results] of profiles) {
-          const own = results.find(([name]) => name === model)?.[1],
-            other = results.find(([name]) => name === reference)?.[1];
-          if (!(own > 0 && other > 0)) continue;
-          sum += Math.log(own / other);
-          count++;
-        }
-      ratios.set(key, {ratio: count ? Math.exp(sum / count) : 0, count});
-    }
+    if (!ratios.has(key)) ratios.set(key, gpuRatio(games, model, reference));
     return ratios.get(key);
   }
 

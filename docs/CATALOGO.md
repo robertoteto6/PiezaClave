@@ -80,6 +80,8 @@ En el ejemplo Mini-ITX, los límites físicos de la NR200 admiten SFX/SFX-L y di
 
 ## Comparación técnica
 
+Arriba, una frase por pieza frente a la más barata: diferencia de precio con envío y de rendimiento en juegos (o de capacidad y potencia en RAM, discos y fuentes). Solo usa pruebas donde se midieron las dos piezas: al menos tres juegos en gráficas y cuatro en procesadores. Entre procesadores sin pruebas comunes puede decir «al menos» gracias a otro más lento de la misma familia; si no, calla. Las filas «Precio hoy» y «Juegos a…» salen de `public/compare-summary.js`.
+
 Marca hasta tres fichas de la misma categoría. La comparación conserva las piezas al buscar, filtrar o cambiar de página, pero es independiente del montaje y no se guarda al recargar. Los datos estructurados se toman del catálogo; un cero publicado no equivale a un campo sin documentar. «Solo diferencias de especificación» oculta filas con el mismo valor documentado en todas las piezas; las fuentes y las comprobaciones permanecen visibles. Las fichas informativas no reciben un resultado de compatibilidad. La fila «Con mi montaje actual» calcula qué introduce cada pieza por separado, no qué pasaría si se cambiaran varias a la vez.
 
 En las cajas, separa los tamaños nominales admitidos de los límites físicos y las condiciones de cada posición. Por ejemplo, ver 280 mm en la fila de radiadores superiores no confirma que quepa cualquier conjunto de ese tamaño. Si una ficha no publica el grosor con ventiladores, no se interpreta como espacio ilimitado. También se muestran las condiciones conocidas para la gráfica.

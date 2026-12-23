@@ -605,6 +605,12 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-compare-scroll table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.86rem}
 .real-compare-scroll table[data-multiple]{min-width:400px}
 .real-compare-scroll table[data-three]{min-width:560px}
+/* Dos piezas caben juntas en un móvil: elegir no obliga a desplazar la tabla. */
+@media(max-width:540px){
+  .real-compare-scroll table[data-multiple]:not([data-three]){min-width:320px}
+  .real-compare-scroll table[data-multiple]:not([data-three]) thead th:first-child{width:100px}
+  .real-compare-scroll table[data-multiple]:not([data-three]) :is(th,td){padding-inline:7px}
+}
 .real-compare-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:4px;padding-top:4px}
 .real-compare-column-label{display:grid;grid-template-columns:minmax(0,1fr);flex:1 0 100%;min-inline-size:0;gap:3px;font-size:.81rem;color:var(--sub)}
 .real-compare-column-label select{width:100%;min-inline-size:0;max-inline-size:100%;min-height:44px;text-overflow:ellipsis}
@@ -3575,3 +3581,48 @@ body.has-dc-modal{
   :is(.real-affiliate-note,.real-discovery #real-compat-filter-status){margin:0;font-size:.72rem;line-height:1.35}
   .real-paging{margin:4px 0;padding-block:0}
 }
+/* Comparación: precio, FPS y una frase para decidir. */
+.real-compare-verdict{display:grid;gap:6px;margin-bottom:10px;padding:12px 14px;border:1px solid #6b4538;border-radius:12px;background:linear-gradient(120deg,#33211c,#171c24)}
+.real-compare-verdict[hidden]{display:none}
+.real-compare-verdict p{margin:0;font-size:1.02rem;line-height:1.4;color:#f4f7fb;overflow-wrap:anywhere}
+.real-compare-verdict small,.real-compare-key small{color:var(--sub);font-size:.78rem}
+.real-compare-key td>:is(strong,small){display:block}
+.real-compare-key td>strong{color:#ffb088;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.real-compare-scroll .real-compare-fps{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.real-compare-fps li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}
+.real-compare-fps span{color:#b9cddc}
+.real-compare-fps strong{color:#7cd8ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Guías y fichas estáticas: PC con foto y precio, FPS y datos plegados (también en static.css). */
+.static-page:has(.guide-build){max-width:1060px}
+.static-page:has(.guide-build) .static-editorial{max-width:820px}
+.guide-build,.fps-box{margin:16px 0;padding:clamp(12px,2vw,18px);border:1px solid var(--line);border-radius:12px;background:linear-gradient(160deg,#131b25,#0d131b 75%)}
+.guide-build-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+.guide-build-head p{display:grid;gap:2px;margin:0;color:var(--sub);font-size:.84rem}
+.guide-total{color:#ffb088;font-size:clamp(1.5rem,4vw,2rem);line-height:1.1}
+.guide-build .part-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;font-size:1rem}
+.guide-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.guide-parts li{display:grid;grid-template-rows:auto auto 1fr auto;gap:3px;min-width:0;padding:10px;border:1px solid #263646;border-radius:10px;background:#0d151e}
+.guide-photo{display:grid;place-items:center;height:116px;margin-bottom:5px;border-radius:8px;background:#fff}
+.guide-photo img{width:100%;height:104px;object-fit:contain}
+.guide-photo-empty{background:#121c25;color:#7e9eb8}
+.guide-photo-empty svg{width:40px;height:40px}
+.guide-role{color:var(--sub);font-size:.76rem}
+.guide-name{color:#eef3f8;font-size:.9rem;font-weight:650;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
+.guide-price{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;color:var(--sub);font-size:.8rem}
+.guide-price strong{color:#ffb088;font-size:1.05rem}
+.guide-name:hover,.guide-price:hover{text-decoration:underline}
+.guide-alt{display:block;color:var(--sub);font-size:.9rem}
+.fps-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:12px 24px}
+.fps-box h2{font-size:1.15rem;letter-spacing:-.02em}
+.fps-box p{margin:4px 0 0;color:var(--sub);font-size:.8rem}
+.fps-box ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.fps-box li{display:grid;grid-template-rows:1fr auto;gap:2px;min-width:0;color:#b9cddc;font-size:.84rem;overflow-wrap:anywhere}
+.fps-box strong{color:#7cd8ff;font-size:1.3rem;white-space:nowrap}
+.fps-box small{color:var(--sub);font-size:.74rem}
+.fps-box .button{display:inline-flex;align-items:center;justify-self:start;min-height:44px}
+.static-more{margin-block:10px}
+.static-more summary{min-height:44px;padding-block:11px;color:var(--blue);font-weight:700;cursor:pointer}
+@media(min-width:781px){.part-spec-main{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}}
+@media(min-width:781px){.part-spec-main .real-spec-row:nth-child(2){border-block-start:0}}
+@media(max-width:780px){.fps-box{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.guide-build .part-cta{width:100%}.guide-parts{grid-template-columns:minmax(0,1fr)}.guide-parts li{grid-template:"a b" auto "a c" 1fr "a d" auto/84px minmax(0,1fr);column-gap:12px}.guide-photo{grid-area:a;height:84px;margin:0}.guide-photo img{height:76px}.guide-price{min-height:32px}}

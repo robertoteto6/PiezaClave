@@ -86,11 +86,14 @@ function basketOf(parts, rows, now) {
 // Gráficas que no están en la tabla: por su consumo.
 const platformsByPower = watts => (watts < 140 ? [0, 0] : watts < 200 ? [0, 1] : watts < 320 ? [2, 4] : [4, 4]);
 
+// Plataformas mínima y máxima que se juntan con una gráfica (0 a 4).
+export const platformsForGpu = part => graphics.find(rule => chipFits(rule, part))?.platforms ?? platformsByPower(part.spec.tdpW ?? 0);
+
 // PC alrededor de una gráfica concreta. El procesador depende de los FPS que se
 // buscan: para 60 basta uno sencillo; para 240 hace falta uno rápido.
 export function pcForGpu(gpus, fps, priced, rows = publishedPrices, now = Date.now()) {
   const [{part}] = gpus,
-    [min, max] = graphics.find(rule => chipFits(rule, part))?.platforms ?? platformsByPower(part.spec.tdpW ?? 0),
+    [min, max] = platformsForGpu(part),
     level = fps === 'max' ? max : fps >= 200 ? 4 : fps > 75 ? Math.max(min, 1) : min,
     // Si una plataforma se queda sin ofertas, la siguiente mejor y luego la anterior.
     levels = [level, ...[...platforms.keys()].filter(i => i > level), ...[...platforms.keys()].filter(i => i < level).reverse()];

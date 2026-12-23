@@ -22,7 +22,7 @@ export function clearanceEntries(selection) {
   }
   return base;
 }
-const slotIconPaths = {
+export const slotIconPaths = {
   cpu: 'M8 3v3m4-3v3m4-3v3M8 18v3m4-3v3m4-3v3M3 8h3m-3 4h3m-3 4h3m12-8h3m-3 4h3m-3 4h3M6 6h12v12H6zM9 9h6v6H9z',
   gpu: 'M3 6h18v11H3zM6 17v2h9v-2m-12-3H1m0-7v10M11 11.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm7 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
   board: 'M4 3h16v18H4zM7 6h6v6H7zm9 0v8M7 16h6m-6 2h10',

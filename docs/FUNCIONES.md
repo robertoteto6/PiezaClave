@@ -77,9 +77,11 @@ En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría 
 
 ## Mejorar mi PC
 
-La ventana hace dos preguntas: qué quieres mejorar (lo que más se note, FPS, memoria o espacio) y cuánto quieres gastar. Propone cambios con oferta vigente que caben en ese importe y no añaden conflictos ni avisos (`public/upgrade-easy.js`). El precio incluye el envío y lo que haga falta cambiar a la vez, como una fuente mayor. La mejora de FPS es la media de las pruebas que comparten las dos gráficas. Todavía no propone cambiar de procesador. **Ponerla en mi PC** aplica el cambio y **Deshacer el cambio** lo revierte.
+La ventana hace dos preguntas: qué quieres mejorar (lo que más se note, FPS, procesador, memoria o espacio) y cuánto quieres gastar. Propone cambios con oferta vigente que caben en ese importe y no añaden conflictos ni avisos (`public/upgrade-easy.js`). El precio incluye el envío y lo que haga falta cambiar a la vez, como una fuente mayor. La mejora de FPS sale de las pruebas que comparten las dos gráficas: un voto por juego, con su prueba central, sin contar los ajustes en que ninguna llega a 30 FPS. **Ponerla en mi PC** aplica el cambio y **Deshacer el cambio** lo revierte.
 
 Para decidir pieza a pieza:
+
+**Mejor procesador** compara con el tuyo a 1080p y con una gráfica muy potente, en al menos cuatro juegos comunes (`public/performance-compare.js`). Por eso dice «Hasta +X %». Si hace falta otra placa, memoria o disipador, entran en la propuesta y en el precio. En «Lo que más se note» solo aparece cuando el procesador frena a tu gráfica.
 
 Elige tus piezas o carga un montaje guardado y pulsa **Mejorar mi PC → Más opciones: elegir pieza a pieza → Usar mi montaje actual**. Marca **Conservar** para bloquear las piezas que quieras reutilizar. Si un ejemplo o archivo sustituye una pieza protegida, se cancela la carga completa. **Cambiar** abre las alternativas de esa categoría.
 

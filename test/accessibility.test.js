@@ -124,9 +124,8 @@ test('la ficha nombra la foto y encabeza las especificaciones sin aria-label en 
   for (const html of [fichaConFoto, fichaSinFoto]) {
     assert.match(html, /<h2>Especificaciones de [^<]+<\/h2>/,
       'encabezado visible de especificaciones para el esquema del documento');
-    assert.ok(html.includes('<h3>Especificaciones principales</h3>'), 'subsección de principales');
-    assert.ok(html.includes('<h3>Detalles técnicos</h3>'), 'subsección de detalles técnicos');
-    assert.ok(html.includes('<dl class="real-spec-grid">'), 'dl sin aria-label ignorado');
+    assert.ok(html.includes('<summary>Ver todos los datos</summary>'), 'el resto de datos, plegado');
+    assert.doesNotMatch(html, /<dl class="real-spec-grid[^>]*aria-label/, 'dl sin aria-label ignorado');
     // Amazon: nombre accesible que empieza por el texto visible y avisa de
     // afiliado y de pestaña nueva.
     assert.match(html,
