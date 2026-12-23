@@ -24,20 +24,39 @@ function validLink(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port;}catch{return false;}
 }
 const order=(a,b)=>a.total-b.total||b.at-a.at||a.merchantId.localeCompare(b.merchantId);
+function checkedRow(row){
+  if(!row||row.zone!=='ES-PENINSULA'||row.currency!=='EUR'||row.vatIncluded!==true||row.stock!=='in-stock'||row.condition!=='new'||
+    !text(row.merchantId,64)||!text(row.merchant,100)||!text(row.seller,100)||!validLink(row.url)||
+    !cents(row.priceCents,1)||!(row.shippingCents===null||cents(row.shippingCents,0)))return null;
+  const at=utc(row.observedAt), expires=utc(row.expiresAt);
+  return at<expires&&expires-at<=7*86400000?{row,at,expires}:null;
+}
+// Ofertas agrupadas por pieza; se guardan si la lista ya no cambia.
+const indexes=new WeakMap();
+function offersById(rows){
+  let index=indexes.get(rows);
+  if(!index){
+    index=new Map();
+    for(const row of rows){
+      const group=index.get(row?.productId);
+      if(group)group.rows.push(row);
+      else index.set(row?.productId,{rows:[row],checked:null});
+    }
+    if(Object.isFrozen(rows))indexes.set(rows,index);
+  }
+  return index;
+}
 export function pricesFor(part,rows=publishedPrices,now=Date.now()){
+  const group=offersById(rows).get(part?.id);
+  const checked=group?group.checked??=group.rows.map(checkedRow).filter(Boolean):[];
   const complete=new Map(), partial=new Map();
-  for(const row of rows){
-    if(!row||row.productId!==part?.id||row.reference!==part.reference||row.brand!==part.brand||
-      row.zone!=='ES-PENINSULA'||row.currency!=='EUR'||row.vatIncluded!==true||row.stock!=='in-stock'||row.condition!=='new'||
-      !text(row.merchantId,64)||!text(row.merchant,100)||!text(row.seller,100)||!validLink(row.url)||
-      !cents(row.priceCents,1)||!(row.shippingCents===null||cents(row.shippingCents,0)))continue;
-    const at=utc(row.observedAt), expires=utc(row.expiresAt);
-    if(!(Number.isFinite(now)&&at<=now&&now<expires&&expires-at<=7*86400000))continue;
+  for(const {row,at,expires} of checked){
+    if(row.reference!==part.reference||row.brand!==part.brand||!(Number.isFinite(now)&&at<=now&&now<expires))continue;
     const total=row.shippingCents===null?null:row.priceCents+row.shippingCents;
     const offer={...row,at,total};
-    const group=total===null?partial:complete;
-    const current=group.get(row.merchantId);
-    if(!current||(total===null?offer.at>current.at:order(offer,current)<0))group.set(row.merchantId,offer);
+    const list=total===null?partial:complete;
+    const current=list.get(row.merchantId);
+    if(!current||(total===null?offer.at>current.at:order(offer,current)<0))list.set(row.merchantId,offer);
   }
   const ranked=[...complete.values()].sort(order);
   const unranked=[...partial.values()].filter(o=>!complete.has(o.merchantId)).sort((a,b)=>a.merchant.localeCompare(b.merchant,'es'));
@@ -46,9 +65,9 @@ export function pricesFor(part,rows=publishedPrices,now=Date.now()){
 
 // Orden por precio: total con envío (0) o envío por confirmar (1); sin oferta, fuera.
 export function priceOrderKeys(parts,rows=publishedPrices,now=Date.now()){
-  const ids=new Set(rows.map(row=>row?.productId)), keys=new Map();
+  const index=offersById(rows), keys=new Map();
   for(const part of parts){
-    if(!ids.has(part.id))continue;
+    if(!index.has(part.id))continue;
     const {ranked,unranked}=pricesFor(part,rows,now);
     if(ranked.length)keys.set(part.id,[0,ranked[0].total]);
     else if(unranked.length)keys.set(part.id,[1,Math.min(...unranked.map(o=>o.priceCents))]);
@@ -83,12 +102,9 @@ export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
 
 // Fotos de tienda: deduplicadas por ruta; viven en su oferta y caducan con ella.
 const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com|www\.neobyte\.es|www\.aussar\.es)\//;
-// Miniatura VTEX (PCBox/Beep): el CDN sirve la misma imagen redimensionada
-// añadiendo -160-160 al id (/arquivos/ids/<id>-160-160/<archivo>), verificado
-// contra el CDN real el 2026-12-17 (160x160, ~10 KB frente a ~933 KB el
-// original de muestra). Tradedoubler autorizó usar las imágenes del feed.
-// Solo miniaturas: la foto principal sigue siendo la original del feed, y
-// quien pinta la miniatura cae a la original si la reducida falla.
+// Miniatura VTEX (PCBox/Beep): la misma imagen con -160-160 tras el id (~10 KB
+// frente a ~933 KB). Tradedoubler autorizó usar las imágenes del feed. Quien
+// pinta la miniatura cae a la original si la reducida falla.
 const vtex=/^https:\/\/(?:pcbox|beepes)\.vteximg\.com\.br\//,presta=/^https:\/\/www\.(?:neobyte|aussar)\.es\//;
 export function feedThumb(src,size=160){
   if(vtex.test(src??''))return src.replace(/\/arquivos\/ids\/(\d+)(?:-\d+-\d+)?\//,'/arquivos/ids/$1-'+size+'-'+size+'/');

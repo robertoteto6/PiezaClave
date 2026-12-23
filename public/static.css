@@ -1,4 +1,4 @@
-/* Subconjunto de public/style.css para páginas estáticas (contrastado por test/performance.test.js). */
+/* Subconjunto de public/style.css para las estáticas (test/performance.test.js). */
 @font-face{font-family:Manrope;
   src:url("/manrope.woff2") format("woff2");
   font-weight:200 800;
@@ -95,6 +95,7 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .static-actions .button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none}
 .static-photo{display:block;max-inline-size:min(100%,520px);aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#f4f7fb;margin-block:14px}
 .static-evidence{color:var(--sub);font-size:.8rem}
+.static-brand{content-visibility:auto;contain-intrinsic-size:auto 500px}
 .static-brand h3{margin:22px 0 8px;font-size:1.05rem}
 .static-list{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
 .static-list li{break-inside:avoid;padding-block:3px;font-size:.88rem}

@@ -61,7 +61,7 @@ test('el servidor entrega el catálogo técnico pero no los datos de prueba',asy
   }
   const common=await fetch(base+'/builder-common.js');
   assert.match(common.headers.get('content-type'),/javascript/);
-  assert.match(await common.text(),/Sin precio verificado/);
+  assert.match(await common.text(),/export const savedBuildLimit/);
   const catalog=await fetch(base+'/real-catalog.js');
   assert.match(catalog.headers.get('content-type'),/javascript/);
   assert.match(await catalog.text(),/export const realProducts/);

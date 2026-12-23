@@ -75,7 +75,8 @@ test('la portada enlaza el favicon como archivo real', async () => {
     assert.ok(!html.includes('favicon.svg'), label + ': sin favicon.svg con WebP embebido en el head');
     assert.doesNotMatch(html, /href="\/(?:favicon\.(?:ico|png)|apple-touch-icon\.png)\?/, label + ': URLs de favicon estables sin ?v=');
   }
-  assert.ok(markup.includes('<link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high">'), 'la portada precarga la torre con colores temáticos');
+  assert.ok(markup.includes('<link rel="preload" href="/torre-tematica.svg" as="image" type="image/svg+xml" fetchpriority="high" media="(min-width:700.1px)">'), 'la portada precarga la torre con colores temáticos');
+  assert.ok(markup.includes('<link rel="preload" href="/torre-movil.webp" as="image" type="image/webp" media="(max-width:700px)">'), 'el móvil precarga solo la torre ligera');
   assert.ok(!markup.includes('data:image/svg+xml'), 'sin favicon en data URI');
   const logo = await read('public/logo.svg');
   assert.ok(logo.includes('data:image/webp;base64,') && !logo.includes('M12 3 21 8'), 'logo con el monograma PC sin fondo');

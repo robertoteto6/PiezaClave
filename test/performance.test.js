@@ -102,7 +102,7 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
   // 520px el navegador descargaba la Icecat completa en vez de la medium.
   assert.ok(pages.fichaConFoto.includes('width="1200" height="900"'), 'dimensiones reservadas');
   assert.ok(pages.fichaConFoto.includes('loading="eager" fetchpriority="high"'), 'foto principal prioritaria');
-  assert.ok(pages.fichaConFoto.includes('sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes acorde al hueco real');
+  assert.ok(pages.fichaConFoto.includes('sizes="(max-width: 780px) and (min-resolution: 2dppx) 160px, (max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes acorde al hueco real');
   assert.ok(pages.fichaConFoto.includes('/img/gallery_lows/') && pages.fichaConFoto.includes(' 200w, '), 'candidato gallery_lows 200w en srcset');
   assert.ok(pages.fichaConFoto.includes(' 500w, ') && pages.fichaConFoto.includes(' 1600w"'), 'candidatos medium y completa en srcset');
 });

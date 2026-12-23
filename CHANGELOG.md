@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Móvil más rápido: el buscador de la portada ya no congela la página la primera vez que se usa ni se atasca en cada letra, las fichas cargan la foto de 500 píxeles en lugar de la original, la portada usa versiones ligeras de sus dibujos y las listas largas de las categorías se colocan al llegar a ellas. No se quita nada y se ve igual.
 - Precios: cada pieza del montaje enseña su precio sin envío y el envío se suma una sola vez en el total, que indica cuánto es. Antes, la suma de las tarjetas no coincidía con el total.
 - Presupuesto: los botones de importe y «Otro importe» abren la misma ventana y proponen el mismo PC. «Elegir presupuesto» sigue en la portada cuando ya tienes un montaje propio.
 - Por juego y FPS: a la vista quedan las preguntas, el PC propuesto y sus FPS. La tabla de gráficas pasa a «Comparar gráficas».

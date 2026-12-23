@@ -47,7 +47,6 @@ export {
   realCandidateChecker,
   realCompareLimit,
   formatLaunchPrice,
-  powerLineForPart,
   realSpecRows,
   realCardRows,
   realDetailRows,

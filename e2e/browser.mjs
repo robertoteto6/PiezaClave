@@ -1492,7 +1492,11 @@ test('la cabecera de montaje deja espacio para las piezas y mantiene visibles lo
   const review=page.getByRole('link',{name:'Revisar montaje',exact:true});
   await expect(health).toHaveText('Todo encaja');
   async function checkLayout(){
-    const a=await page.locator('.real-builder-health-copy').boundingBox(), b=await review.boundingBox();
+    // Las dos a la vez: la página puede desplazarse entre una medida y otra.
+    const [a,b]=await review.evaluate(link=>[document.querySelector('.real-builder-health-copy'),link].map(el=>{
+      const {x,y,width,height}=el.getBoundingClientRect();
+      return {x,y,width,height};
+    }));
     // Diseño C usa una píldora compacta en escritorio: se exige el mínimo WCAG 2.5.8
     // (24 px) con ratón y 44 px en pantallas táctiles.
     const target=isMobile?44:24;
@@ -6803,7 +6807,8 @@ test('la portada carga los recursos propios y muestra las ocho categorías sin s
   });
   await page.goto(url);
   await page.evaluate(()=>document.fonts.ready);
-  for(const path of ['/logo.svg','/logo-wordmark.svg','/piezas.webp','/manrope.woff2'])expect(assets.get(path),path).toBe(200);
+  const drawings=page.viewportSize().width<=375?'/piezas-movil.webp':'/piezas.webp';
+  for(const path of ['/logo.svg','/logo-wordmark.svg',drawings,'/manrope.woff2'])expect(assets.get(path),path).toBe(200);
   const slots=page.locator('.real-slot');
   await expect(slots).toHaveCount(8);
   const positions=await slots.evaluateAll(cards=>cards.map(card=>getComputedStyle(card,'::after').backgroundPosition));

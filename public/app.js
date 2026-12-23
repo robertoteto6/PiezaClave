@@ -170,9 +170,7 @@ function setupRealCatalog(){
   function emptyBuild(){
     const previous=chosen;
     if(!setSelection(Object.fromEntries(Object.keys(categories).map(type=>[type,emptySlot])))){
-      // Con piezas bloqueadas («Conservar»), setSelection ya ha abierto el
-      // panel de mejora y puesto el foco en su título junto al aviso; no
-      // devolverlo al botón que abrió el diálogo o el aviso queda lejos.
+      // Hay piezas en «Conservar»: el foco ya está junto al aviso.
       return;
     }
     beforeEmpty=previous;
@@ -707,13 +705,17 @@ function setupRealCatalog(){
     refreshCandidateChecker();
     const focused=document.activeElement;
     budgetView.render(chosen);
+    // Conserva abierto «Más opciones».
+    const open=[...grid.querySelectorAll('.real-card-more[open]')].map(el=>el.closest('.real-card').dataset.partId);
     filters.show();
+    for(const id of open)grid.querySelector('[data-part-id="'+id+'"] .real-card-more')?.toggleAttribute('open',true);
     if(focused&&!focused.isConnected)cardFocus.restore();
     upgrade.refresh();
     savedBuilds.drawDifference();
     shopping?.render();
     if(comparisonView.isOpen())comparisonView.show();
-    quickSearch.refreshIfOpen();
+    // Aparte: no congela el móvil.
+    setTimeout(()=>{if(isActiveView())quickSearch.refreshIfOpen();});
     sharedView?.refresh();
   }
   function hydrateVisiblePhotos(){

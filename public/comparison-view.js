@@ -306,8 +306,10 @@ export function createComparisonView({
     );
   }
   function updateCompareNav() {
+    compareNav.hidden = comparison.hidden;
+    if (comparison.hidden) return;
     const remaining = compareTable.scrollWidth - compareTable.clientWidth;
-    compareNav.hidden = comparison.hidden || remaining < 2;
+    compareNav.hidden = remaining < 2;
     compareCurrent.hidden = !compareTable.querySelector('thead [data-current-part]');
     if (!compareNav.hidden) {
       const {left, right} = compareViewport();

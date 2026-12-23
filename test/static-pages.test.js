@@ -1584,7 +1584,7 @@ test('la ficha estática muestra galería Icecat + tiendas deduplicada, sin foto
   assert.ok(html.includes('<link rel="dns-prefetch" href="https://pcbox.vteximg.com.br">'), 'dns-prefetch PCBox');
   assert.ok(html.includes('<link rel="dns-prefetch" href="https://assets.mmsrg.com">'), 'dns-prefetch MediaMarkt');
   assert.ok(!html.includes('beepes.vteximg.com.br">'), 'sin dns-prefetch al host deduplicado de Beep');
-  assert.ok(html.includes('sizes="(max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes del hueco real');
+  assert.ok(html.includes('sizes="(max-width: 780px) and (min-resolution: 2dppx) 160px, (max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"'), 'sizes del hueco real');
   // Sin ofertas vigentes caducan las fotos de tienda; queda la galería Icecat.
   const expired = partPage(part, '3.34', {prices, now: Date.parse('2026-12-18T12:00:00.000Z')});
   assert.equal((expired.match(/part-gallery-radio/g) || []).length,

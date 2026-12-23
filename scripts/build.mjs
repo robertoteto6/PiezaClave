@@ -18,7 +18,7 @@ const [rawTemplate,css,js]=await Promise.all([
 const template=rawTemplate.replace(/\r\n/g,'\n');
 // La versión portátil incluye también los recursos visuales y la licencia de la fuente.
 let portableCss=css;
-for(const [file,mime] of [['torre-tematica.svg','image/svg+xml'],['piezas.webp','image/webp'],['manrope.woff2','font/woff2']]){
+for(const [file,mime] of [['torre-tematica.svg','image/svg+xml'],['piezas.webp','image/webp'],['torre-movil.webp','image/webp'],['piezas-movil.webp','image/webp'],['manrope.woff2','font/woff2']]){
   const bytes=await readFile(new URL('public/'+file,root));
   portableCss=portableCss.replaceAll('url("/'+file+'")','url("data:'+mime+';base64,'+bytes.toString('base64')+'")');
 }
@@ -39,6 +39,7 @@ const html=template
   .replaceAll('"/apple-touch-icon.png"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
   .replaceAll('"/logo.svg?v=real3"','"'+brandData['logo.svg']+'"')
   .replaceAll('"/logo-wordmark.svg?v=real3"','"'+brandData['logo-wordmark.svg']+'"')
+  .replace(/ {2}<!-- En el móvil la torre[^\n]*-->\n/,'')
   .replace(/ {2}<!-- Módulos de datos de segundo nivel:[\s\S]*?-->\n/,'')
   .replace(/ {2}<link rel="(?:preload|modulepreload|preconnect)" [^>]+>\n?/g,'')
   .replace(/<a class="part-index-link"[^>]+>[^<]+<\/a>/,'')
