@@ -17,7 +17,7 @@ términos generales.
 |---|---|---|---|---|---|
 | PCBox (Tradedoubler) | ✅ | ✅ | ✅ | ⏳ confirmación pedida | En vivo |
 | Beep (Tradedoubler) | ✅ | ✅ | ✅ | ⏳ confirmación pedida | En vivo |
-| MediaMarkt (Tradedoubler) | ✅ (0 ofertas a 22-12-2026) | ✅ si casa oferta | ✅ | ⏳ confirmación pedida | Integrado, en revisión |
+| MediaMarkt (Tradedoubler) | ✅ | ✅ | ✅ | ⏳ confirmación pedida | En vivo desde 2026-12-22 (10 ofertas a 23-12-2026) |
 | HP Store ES (Tradedoubler) | ❌ | ❌ | ❌ | ❌ | Solicitud pendiente |
 | Neobyte (Propelbon) | ✅ | ✅ | ✅ | ⏳ confirmación pedida | En vivo desde 2026-12-18 |
 | Aussar (Propelbon) | ❌ apagado | ❌ | ❌ | ❌ | Feed roto, no activar |
@@ -67,12 +67,20 @@ día para MediaMarkt, Beep y PCBox.
   filas no se publican como oferta comisionable.
 - El feed conecta desde el 2026-12-17 (el error PF_392 era retraso de
   conexión tras la aceptación, confirmado por Tradedoubler ese día),
-  pero hasta el 2026-12-22 no ha publicado **ninguna oferta**. Ese día se
+  pero hasta el 2026-12-22 no publicó ninguna oferta. Ese día se
   comprobó en mediamarkt.es que la tienda vende directamente 9 SSD del
   catálogo con el mismo EAN (Samsung 990 y 990 PRO, Sandisk Optimus); el
   resto de componentes son de marketplace. El log del build detalla en
   `feedStats.mediamarkt` las fichas que llegan en el feed y se descartan. Identidad solo por GTIN exacto verificado contra el
   título; reacondicionados con EAN interno excluidos.
+- **Envío**: el feed no lo trae. Se aplica el que MediaMarkt publica para
+  sus propios productos en península y Baleares: gratis en pedidos
+  superiores a 49 €. Por debajo solo dice «desde 2,99 €», así que queda
+  «por confirmar». Si el feed declara un envío, manda el feed. La oferta
+  lleva `shippingSource: 'store-terms'` y la web lo indica. Leído el
+  2026-12-23 en
+  https://www.mediamarkt.es/es/service/recogidas-y-env%C3%ADos; si cambia,
+  se actualiza `storeShippingTerms` en `lib/tradedoubler-catalog.mjs`.
 
 ### HP Store España (programa 245745)
 

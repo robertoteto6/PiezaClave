@@ -621,6 +621,33 @@ test('mediamarkt feed shape: ean identifier, mmsrg image, shipping pending, mark
   assert.equal(run(page,'mediamarkt',{feedId}).rejected['marketplace-seller'],1);
 });
 
+test('mediamarkt: envío según sus condiciones publicadas solo por encima de 49 € y si el feed calla',async()=>{
+  const {createHash}=await import('node:crypto');
+  const {mergePriceSnapshots}=await import('../lib/price-snapshot.mjs');
+  const feedId=777005;
+  const dest='https://www.mediamarkt.es/es/product/_disco-ssd-intenso-top-256gb-1234567.html';
+  const productUrl='https://pdt.tradedoubler.com/click?a('+publisherId+')p(270504)product('+feedId+'-mm1)ttid(3)url('+encodeURIComponent(dest)+')';
+  const publish=(value,fields=[],offer={})=>{
+    const page={productHeader:{totalHits:1},products:[{brand:'INTENSO',name:'Intenso Top M.2 SATA 256 GB',
+      identifiers:{mpn:'3832440',ean:4034303025886},fields:[f('stock','4'),...fields],
+      categories:[{tdCategoryName:'Informática > Componentes > Discos SSD'}],
+      offers:[{feedId,productUrl,modified,sourceProductId:'mm1',availability:'in stock',condition:'new',
+        priceHistory:[{date:modified,price:{value,currency:'EUR'}}],...offer}]}]};
+    const r=run(page,'mediamarkt',{feedId});
+    r.inputSha256=createHash('sha256').update(JSON.stringify(page)).digest('hex');
+    r.batchId=tradeDoublerBatchId('mediamarkt',r.asOf,r.inputSha256);
+    const {rows}=prepareTradeDoublerFeedSnapshot([r],{parts:realProducts,publisherId,asOf,enabled:true,requireAllStores:false});
+    const [row]=mergePriceSnapshots([rows],{asOf}).rows;
+    return [row.shippingCents,row.shippingSource];
+  };
+  assert.deepEqual(publish('49.01'),[0,'store-terms'],'superior a 49 €: gratis, con su procedencia');
+  assert.deepEqual(publish('49.00'),[null,undefined],'49 € justos no superan el mínimo');
+  assert.deepEqual(publish('30.00'),[null,undefined],'«desde 2,99 €» no es un importe exacto');
+  assert.deepEqual(publish('80.00',[f('shipping','3.99 EUR')]),[399,undefined],'manda el envío del feed');
+  assert.deepEqual(publish('80.00',[f('shipping','consultar')]),[null,undefined],'un envío ilegible no se sustituye');
+  assert.deepEqual(publish('80.00',[],{shippingCost:'consultar'}),[null,undefined]);
+});
+
 test('feed photos publish only after audit gate and exclusions, tied to the offer',async()=>{
   const {createHash}=await import('node:crypto');
   const batch=(store)=>{
@@ -880,6 +907,16 @@ test('drift: tienda habilitada a cero, bajo mínimo, no disponible y fotos a cer
   const ok=checkSyncDrift([...rows(60),...Array.from({length:60},()=>({merchantId:'neobyte',imageUrl:'https://www.neobyte.es/x.jpg'}))],
     rows(60),{enabledStores:['pcbox','neobyte'],minOffersPerStore:50,expectPhotos:true});
   assert.equal(ok.ok,true);
+});
+
+test('drift: una caída de MediaMarkt avisa pero no para el refresco de las demás',async()=>{
+  const {checkSyncDrift}=await import('../scripts/tradedoubler-sync.mjs');
+  const rows=(merchantId,n)=>Array.from({length:n},()=>({merchantId}));
+  const prev=[...rows('pcbox',60),...rows('mediamarkt',10)];
+  const drop=checkSyncDrift([...rows('pcbox',60),...rows('mediamarkt',3)],prev,{enabledStores:['pcbox'],minOffersPerStore:50});
+  assert.equal(drop.ok,true);
+  assert.deepEqual(drop.warnings,['mediamarkt-offer-drop:10->3']);
+  assert.equal(checkSyncDrift([...rows('pcbox',20),...rows('mediamarkt',10)],prev).ok,false,'PCBox sí bloquea');
 });
 
 test('propelbon: Last-Modified manda en la vigencia y el hash queda en feedStats',async()=>{
