@@ -505,6 +505,12 @@ test('CMP con tcString pero sin dato de medición (estado de producción): el av
   page.runTimers();
   assert.equal(page.banner.hidden, false, 'nadie más puede conceder la medición');
   assert.deepEqual(page.updates(), []);
+  // Un mensaje de Google que llega tarde y no gestiona la medición no la deja sin preguntar.
+  page.cmp.emit({eventStatus: 'cmpuishown', tcString: ''});
+  assert.equal(page.banner.hidden, true, 'sin doble aviso');
+  page.cmp.emit({eventStatus: 'useractioncomplete', tcString: 'CQ456'});
+  page.runTimers();
+  assert.equal(page.banner.hidden, false, 'tras el mensaje de Google se vuelve a ofrecer la medición');
   page.$('[data-consent-choice="granted"]').click();
   assert.deepEqual(page.updates(), [{analytics_storage: 'granted'}]);
   assert.equal(page.events('consent_banner_shown').length, 1);

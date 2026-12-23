@@ -406,7 +406,7 @@ export function initConsentBanner() {
             if (!googleCmpReadyForUi(tcData, success)) return;
             googleCmpActive = true;
             cmpUiVisible = tcData.eventStatus === 'cmpuishown';
-            if (cmpUiVisible) { banner.hidden = true; return; }
+            if (cmpUiVisible) { banner.hidden = true; ownBannerShown = false; return; }
             if (tcData.eventStatus === 'useractioncomplete') {
               googleCmpActionPending = true;
               clearTimeout(fallbackTimer);
