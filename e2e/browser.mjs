@@ -6768,7 +6768,8 @@ test('la portada carga los recursos propios y muestra las ocho categorías sin s
   });
   await page.goto(url);
   await page.evaluate(()=>document.fonts.ready);
-  for(const path of ['/logo.svg','/logo-wordmark.svg','/piezas.webp','/manrope.woff2'])expect(assets.get(path),path).toBe(200);
+  const drawings=page.viewportSize().width<=375?'/piezas-movil.webp':'/piezas.webp';
+  for(const path of ['/logo.svg','/logo-wordmark.svg',drawings,'/manrope.woff2'])expect(assets.get(path),path).toBe(200);
   const slots=page.locator('.real-slot');
   await expect(slots).toHaveCount(8);
   const positions=await slots.evaluateAll(cards=>cards.map(card=>getComputedStyle(card,'::after').backgroundPosition));
