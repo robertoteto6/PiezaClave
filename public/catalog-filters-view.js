@@ -686,7 +686,8 @@ export function createCatalogFilters({
     return (parseFloat(view.getComputedStyle(dock).top) || 0) + dock.getBoundingClientRect().height + 8;
   }
   // Si aún corre el desplazamiento suave de la cabecera, sus últimos fotogramas
-  // pisan este salto: durante un instante se devuelve la página a su sitio.
+  // pisan este salto: durante un instante se devuelve la página a su sitio,
+  // salvo que la persona ya esté yendo a otra parte.
   function jumpBy(view, top) {
     const target = view.scrollY + top;
     const settle = () => {
@@ -694,8 +695,14 @@ export function createCatalogFilters({
       if (Math.abs(drift) > 1) view.scrollBy({top: drift, behavior: 'instant'});
     };
     view.scrollBy({top, behavior: 'instant'});
+    const moves = ['pointerdown', 'wheel', 'keydown', 'hashchange'];
+    const stop = () => {
+      view.removeEventListener('scroll', settle);
+      for (const type of moves) view.removeEventListener(type, stop, true);
+    };
     view.addEventListener('scroll', settle);
-    view.setTimeout(() => view.removeEventListener('scroll', settle), 150);
+    for (const type of moves) view.addEventListener(type, stop, {capture: true, passive: true});
+    view.setTimeout(stop, 150);
   }
   const replacementPanel = $('#real-replace');
   function focusCatalogSearch({openKeyboard = true} = {}) {

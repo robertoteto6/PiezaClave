@@ -2930,7 +2930,9 @@ test('la barra del catálogo devuelve el foco a la pieza que se está cambiando'
   await results.scrollIntoViewIfNeeded();
   const back=dock.getByRole('link',{name:'Volver a mi pieza',exact:true});
   await expect(back).toHaveAttribute('href','#real-slot-ssd');
-  if(isMobile)await back.tap(); else await back.press('Enter');
+  // Al abrir el catálogo la página se recoloca 150 ms: nadie llega a tocar antes,
+  // y el toque automático caería sobre un botón en movimiento.
+  if(isMobile){await page.waitForTimeout(200);await back.tap();} else await back.press('Enter');
   await expect(page).toHaveURL(/#real-slot-ssd$/);
   await expect(storage).toBeFocused();
   await expect(storage).toBeInViewport();
@@ -6513,7 +6515,8 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
     await openCatalogFromSlot(page,'gpu');
     const other=page.locator('#real-replace-switch-toggle'), filters=page.locator('#real-advanced-toggle');
-    const a=await other.boundingBox(), b=await filters.boundingBox();
+    // Las dos medidas a la vez: la página se recoloca al abrir el catálogo.
+    const [a,b]=await page.evaluate(()=>['#real-replace-switch-toggle','#real-advanced-toggle'].map(id=>document.querySelector(id).getBoundingClientRect().toJSON()));
     if(beside){
       expect(a.y).toBeCloseTo(b.y,0);
       expect(b.x).toBeGreaterThan(a.x+a.width);
