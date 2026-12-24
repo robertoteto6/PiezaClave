@@ -349,7 +349,10 @@ export async function syncTradeDoublerFeeds({
         fichasDescartadas:batch.catalogueRejected.slice(0,50),
         fichasNoComparables:batch.observations
           .filter(o=>o.stock!=='in-stock'||o.condition!=='new')
-          .map(o=>({productId:o.productId,stock:o.stock,condition:o.condition})).slice(0,50)
+          .map(o=>({productId:o.productId,stock:o.stock,condition:o.condition})).slice(0,50),
+        // Envíos que el feed declara y no se entienden, tal como llegan.
+        enviosSinLeer:batch.observations.filter(o=>o.unreadShipping)
+          .map(o=>({productId:o.productId,envio:o.unreadShipping})).slice(0,20)
       }:{})
     };
     return batch;

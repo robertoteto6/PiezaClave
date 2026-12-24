@@ -75,10 +75,11 @@ día para MediaMarkt, Beep y PCBox.
   resto de componentes son de marketplace. El log del build detalla en
   `feedStats.mediamarkt` las fichas que llegan en el feed y se descartan. Identidad solo por GTIN exacto verificado contra el
   título; reacondicionados con EAN interno excluidos.
-- **Envío**: el feed no lo trae. Se aplica el que MediaMarkt publica para
+- **Envío**: el feed no da un importe legible (los textos que llegan
+  salen en `feedStats.mediamarkt.enviosSinLeer`). Se aplica el que MediaMarkt publica para
   sus propios productos en península y Baleares: gratis en pedidos
   superiores a 49 €. Por debajo solo dice «desde 2,99 €», así que queda
-  «por confirmar». Si el feed declara un envío, manda el feed. La oferta
+  «por confirmar». Si el feed declara un importe, manda el feed. La oferta
   lleva `shippingSource: 'store-terms'` y la web lo indica. Leído el
   2026-12-23 en
   https://www.mediamarkt.es/es/service/recogidas-y-env%C3%ADos; si cambia,

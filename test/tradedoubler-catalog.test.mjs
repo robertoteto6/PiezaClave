@@ -644,8 +644,13 @@ test('mediamarkt: envío según sus condiciones publicadas solo por encima de 49
   assert.deepEqual(publish('49.00'),[null,undefined],'49 € justos no superan el mínimo');
   assert.deepEqual(publish('30.00'),[null,undefined],'«desde 2,99 €» no es un importe exacto');
   assert.deepEqual(publish('80.00',[f('shipping','3.99 EUR')]),[399,undefined],'manda el envío del feed');
-  assert.deepEqual(publish('80.00',[f('shipping','consultar')]),[null,undefined],'un envío ilegible no se sustituye');
-  assert.deepEqual(publish('80.00',[],{shippingCost:'consultar'}),[null,undefined]);
+  for(const [fields,offer] of [[[f('shipping','ES:::0.00 EUR')]],[[],{shippingCost:{value:'0.00',currency:'EUR'}}],[[],{shippingCost:'Gratis'}]]){
+    assert.deepEqual(publish('80.00',fields,offer),[0,'store-terms'],'texto ilegible sin importe: condiciones de la tienda');
+    assert.deepEqual(publish('30.00',fields,offer),[null,undefined]);
+  }
+  for(const [fields,offer] of [[[f('shipping','ES:::29.00 EUR')]],[[],{shippingCost:{value:'3.99',currency:'EUR'}}],[[f('shipping','0.00 EUR'),f('shipping_cost','3.99 EUR')]]]){
+    assert.deepEqual(publish('80.00',fields,offer),[null,undefined],'un posible porte nunca se da por gratis');
+  }
 });
 
 test('feed photos publish only after audit gate and exclusions, tied to the offer',async()=>{
