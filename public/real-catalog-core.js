@@ -803,10 +803,6 @@ function comparisonField(part,key){
   if(part.type==='ram')return ramSummaryField(part,key);
   return value;
 }
-export function realSpecRows(part){
-  if(!part||!compareFields[part.type])return [];
-  return compareFields[part.type].map(([label,key,unit])=>[label,specCellValue(part,key,unit)]);
-}
 // Filas esenciales de la tarjeta: lo necesario para elegir y comparar a simple
 // vista (compatibilidad, identidad y rendimiento/potencia principales). El resto
 // (dimensiones, EAN, PVP, criterio de la potencia y demás filas secundarias) va
@@ -933,10 +929,11 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   const matches=candidates.map(part=>({part,score:terms.length?catalogScore(searchEntry(part),needle,phrase,terms):0})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));
-  else if(terms.length){
-    // A igual parecido con lo escrito, primero las que tienen oferta vigente, de la más barata a la más cara.
-    const prices=pricesOf?.(matches.map(x=>x.part)), price=x=>prices?.get(x.part.id)??[2,0];
-    matches.sort((a,b)=>b.score-a.score||price(a)[0]-price(b)[0]||price(a)[1]-price(b)[1]);
+  else{
+    // A igual parecido con lo escrito, primero las que tienen oferta vigente. Al buscar
+    // o con «Más baratas», además de menor a mayor precio.
+    const prices=pricesOf?.(matches.map(x=>x.part)), price=x=>prices?.get(x.part.id)??[2,0], cheapest=order==='price';
+    matches.sort((a,b)=>(cheapest?0:b.score-a.score)||price(a)[0]-price(b)[0]||(cheapest||terms.length?price(a)[1]-price(b)[1]:0));
   }
   return matches.map(x=>x.part);
 }
@@ -1014,18 +1011,6 @@ export function catalogComparisonUrl(ids,from){
     return url.href;
   }catch{return null;}
 }
-export function catalogPartUrl(id,from){
-  if(!byId.has(id))return null;
-  try{
-    const url=new URL(from);
-    if(!['http:','https:'].includes(url.protocol))return null;
-    url.search='';
-    url.searchParams.set('pieza',id);
-    url.hash='catalogo-real';
-    return url.href;
-  }catch{return null;}
-}
-
 // Se compara el montaje completo para conservar los conflictos de otras categorías.
 export function previewPartChange(selection,id,current=realChecks(selection),{slot}={}){
   const part=byId.get(id);

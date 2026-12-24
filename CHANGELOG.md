@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Fichas: «Añadir a mi montaje» añade la pieza a tu PC, con «Recuperar el de antes» al lado y el arreglo a la vista si algo no encaja. Antes solo abría el catálogo filtrado.
+- Catálogo: su buscador entiende lo mismo que el de la cabecera («gráfica barata», «disipador am5», «fuente 750w»), pone antes las piezas con oferta y se puede ordenar por «Más baratas primero».
+- Buscador: «placa para i5 12400f», «fuente para rtx 5070» o «caja para rtx 5090» enseñan solo lo que encaja con esa pieza, también en las guías y fichas.
+- Buscador: «wifi» ya no enseña placas sin wifi, «5070ti» se lee como «5070 Ti», «disco duro» busca discos duros, y «am5», «1851», «nvme 4tb» o «atx 3.1 1000w» dan las piezas que tocan. «Barata» siempre va de menor a mayor precio.
+- Guías de 800, 1.000 y 1.500 €: otra placa y otra memoria (y otro SSD en la de 1.500 €) para que el total no pase del presupuesto. El aviso del refresco salta en cuanto una guía se pasa, no a partir del 10 %.
 - Catálogo: la Thermalright Frozen Warframe 240 ARGB blanca deja de enseñar su oferta en la ficha negra; cada color lleva su EAN y su página oficial.
 - Buscador: encuentra piezas por sus características aunque no se lean en la lista: «disipador am5», «fuente modular», «fuente atx 3.1», «ssd pcie 5», «placa ddr5» o «procesador 8 núcleos». «i7» ya no enseña fuentes ni placas con wifi 7.
 - Portada: al buscar un modelo, los resultados con oferta van del más barato al más caro.

@@ -79,7 +79,7 @@ function setupRealCatalog(){
   reviewReturn.addEventListener('click',returnFromReview);
   inlineReviewReturn.addEventListener('click',returnFromReview);
   const filters=createCatalogFilters({
-    grid,search,category,getChosen:()=>chosen,getCheckCandidate:()=>checkCandidate,getReplacementType:()=>replacement.getType(),
+    grid,search,category,partName:part=>partName(part),getChosen:()=>chosen,getCheckCandidate:()=>checkCandidate,getReplacementType:()=>replacement.getType(),
     forgetAlternativeDraft:()=>replacement.forgetDraft(),clearCatalogFilters:()=>replacement.clearFilters(),
     getCatalogLoadError:()=>catalogLoadError,getCards:()=>catalogCards,showSelection,prefetchCatalog:type=>prefetchCatalog(type),
     setCatalogOpen,markFilterTouched,clearSharedPartParam
@@ -132,7 +132,7 @@ function setupRealCatalog(){
     const slot=replacement.getType();
     return slot&&slotPartType(slot)===partType?slot:partType;
   };
-  const copyList=$('#real-list-copy'), copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
+  const copyListStatus=$('#real-list-copy-status'), copyListText=$('#real-list-copy-text');
   const startEmpty=$('#start-empty'), undoEmpty=$('#undo-empty'), confirmStart=$('#start-confirm');
   const summaryTools=$('#real-summary-tools'), summaryClear=$('#real-summary-clear'), summaryUndo=$('#real-summary-undo');
   const summaryUndoRemove=$('#real-summary-undo-remove');
@@ -512,18 +512,32 @@ function setupRealCatalog(){
         code:sharedCodes.length===1?sharedCodes[0]:'',partName,eur,makeSlotIcon,partPhoto,getChosen:()=>chosen,
         loadCatalog:()=>ensureFullCatalog(),canKeep:()=>savedBuilds.canKeep(chosen),close:()=>closeDcModal(),
         usePc:async (next,own)=>{
-          const before=chosen, kept=own&&await savedBuilds.keep(before);
-          if(!setSelection(next))return;
-          closeDcModal(false);
-          previousSharedLoad=before;
-          sharedUndo.hidden=false;
-          sharedStatus.textContent='Ya es tu PC.'+(kept?' El de antes está en «Mis montajes».':'');
-          const title=$('#real-builder-parts-title');
-          title.scrollIntoView?.({block:'start',behavior:'instant'});
-          title.focus({preventScroll:true});
+          const kept=own&&await savedBuilds.keep(chosen);
+          useIncoming(next,'Ya es tu PC.'+(kept?' El de antes está en «Mis montajes».':''));
         }
       });
     }).catch(()=>showLoadError('#shared-pc-content'));
+  }
+  // Lo que llega por enlace pasa a ser tu PC, con el de antes a un clic.
+  function useIncoming(next,message){
+    const before=chosen;
+    if(!setSelection(next))return;
+    closeDcModal(false);
+    previousSharedLoad=before;
+    sharedUndo.hidden=false;
+    sharedStatus.textContent=message;
+    const title=$('#real-builder-parts-title');
+    title.scrollIntoView?.({block:'start',behavior:'instant'});
+    title.focus({preventScroll:true});
+  }
+  // «Añadir a mi montaje» de una ficha.
+  function addPart(id){
+    sharedStatus.textContent='Añadiendo la pieza…';
+    ensureFullCatalog().then(()=>{
+      const part=realById.get(id);
+      if(part&&!part.browseOnly)useIncoming({...chosen,[part.type]:id},partName(part)+' ya está en tu PC.');
+      else sharedStatus.textContent='';
+    }).catch(()=>showLoadError('#real-shared-load-status'));
   }
   // Cerrada la ventana, recargar no la vuelve a abrir.
   function forgetSharedLink(){
@@ -541,22 +555,8 @@ function setupRealCatalog(){
     $('#real-builder-parts-title').focus();
   });
   const trackExport=(format,build=chosen)=>trackEvent('build_exported',{format,pieces_count:Object.values(build).filter(id=>id!==emptySlot).length});
-  async function copyRealBuild(selection,status=buildCopyStatus,field=buildCopyLink){
-    const url=catalogBuildUrl(selection,location.href);
-    if(!url)return;
-    const isCurrent=field===buildCopyLink;
-    field.hidden=true;status.textContent='';
-    try{
-      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
-      await navigator.clipboard.writeText(url);
-      if(!isCurrent||selection===chosen)status.textContent='Enlace del montaje real copiado.';
-    }catch{
-      if(isCurrent&&selection!==chosen)return;
-      field.value=url;field.hidden=false;field.focus();field.select();
-      status.textContent='Copia el enlace seleccionado.';
-    }
-    trackExport('link',selection);
-  }
+  const copyRealBuild=(selection,status=buildCopyStatus,field=buildCopyLink)=>
+    loadOutput().then(output=>output.copyLink(selection,status,field)).catch(()=>{status.textContent='No se pudo cargar. Vuelve a intentarlo.';});
   buildCopy.addEventListener('click',()=>copyRealBuild(chosen));
 
   let sharing=null;
@@ -791,44 +791,17 @@ function setupRealCatalog(){
     url.searchParams.delete('pieza');
     try{history.replaceState(history.state,'',url);}catch{/* vista disponible sin modificar el enlace */}
   }
-  realSavedPanel.addEventListener('toggle',()=>{if(realSavedPanel.open)prefetchCatalog();});
-  realOutputPanel.addEventListener('toggle',()=>{if(realOutputPanel.open){prefetchCatalog();loadTexts().catch(()=>{});}});
+  realSavedPanel.addEventListener('toggle',()=>{if(realSavedPanel.open){prefetchCatalog();loadOutput().catch(()=>{});}});
+  realOutputPanel.addEventListener('toggle',()=>{if(realOutputPanel.open){prefetchCatalog();loadOutput().catch(()=>{});}});
   $('#real-summary-panel').addEventListener('toggle',()=>{if($('#real-summary-panel').open)prefetchCatalog();});
-  // Safari solo deja copiar justo tras pulsar: el módulo se pide al abrir el panel.
-  const loadTexts=()=>import('./build-text.js?v=3.49');
-  async function copyExportText(list,successLabel,format='copy_list'){
-    const selection=chosen;
-    copyListStatus.textContent='';
-    copyListText.hidden=true;
-    const texts=await loadTexts().catch(()=>showLoadError('#real-list-copy-status'));
-    if(!texts||selection!==chosen)return;
-    const content=texts[list](chosen);
-    try{
-      if(!navigator.clipboard?.writeText)throw Error('Sin portapapeles');
-      await navigator.clipboard.writeText(content);
-      if(selection===chosen)copyListStatus.textContent=successLabel;
-      trackEvent('build_exported',{format,pieces_count:Object.values(selection).filter(id=>id!==emptySlot).length});
-    }catch{
-      if(selection!==chosen)return;
-      copyListText.value=content;copyListText.hidden=false;copyListText.focus();copyListText.select();
-      copyListStatus.textContent='Copia el texto seleccionado.';
-      trackEvent('build_exported',{format,pieces_count:Object.values(selection).filter(id=>id!==emptySlot).length});
-    }
-  }
-  copyList.addEventListener('click',()=>copyExportText('realShoppingList','Lista de piezas copiada.'));
-  $('#real-markdown-copy').addEventListener('click',()=>copyExportText('realMarkdownList','Tabla Markdown copiada.','copy_markdown'));
-  $('#real-print').addEventListener('click',()=>{
-    const summaryPanel=$('#real-summary-panel'), clearancesPanel=$('#real-clearances');
-    const wasSummaryOpen=summaryPanel.open, wasClearancesOpen=clearancesPanel.open;
-    summaryPanel.open=true;
-    clearancesPanel.open=true;
-    const restore=()=>{summaryPanel.open=wasSummaryOpen;clearancesPanel.open=wasClearancesOpen;};
-    const view=document.defaultView;
-    if(view?.print){
-      if(view.addEventListener)view.addEventListener('afterprint',restore,{once:true});
-      view.print();
-    }else restore();
-  });
+  // Copiar, imprimir y descargar viven en output-actions.js. Safari solo deja copiar
+  // justo tras pulsar: el módulo se pide al abrir el panel.
+  let outputLoad=null;
+  const loadOutput=()=>outputLoad??=import('./output-actions.js?v=3.49').then(m=>m.createOutputActions({
+    getChosen:()=>chosen,trackExport,status:copyListStatus,field:copyListText
+  })).catch(error=>{outputLoad=null;throw error;});
+  for(const [id,action,status='#real-list-copy-status'] of [['#real-list-copy','copyList'],['#real-markdown-copy','copyMarkdown'],['#real-print','print'],['#real-download','downloadText'],['#real-file-download','downloadFile','#real-file-status']])
+    $(id).addEventListener('click',()=>loadOutput().then(output=>output[action]()).catch(()=>showLoadError(status)));
   const quickSearch=createQuickSearch({
     online,partName,partPhoto,priceStateNode,getChosen:()=>chosen,setSelection,
     getReplacementType:replacement.getType,getCatalogLoadError:()=>catalogLoadError,
@@ -844,25 +817,7 @@ function setupRealCatalog(){
     },
     onShortcut:({kind,amount,game})=>kind==='budget'?openBudget(String(amount||'')):kind==='game'?openGame(game):openPresets()
   });
-  function downloadLocalFile(content,mime,name){
-    const url=URL.createObjectURL(new Blob([content],{type:mime}));
-    const link=node('a');link.href=url;link.download=name;
-    document.body.append(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
-  $('#real-download').addEventListener('click',async()=>{
-    const texts=await loadTexts().catch(()=>showLoadError('#real-list-copy-status'));
-    if(!texts)return;
-    downloadLocalFile(texts.realShoppingList(chosen),'text/plain;charset=utf-8','PiezaClave-componentes-reales.txt');
-    trackExport('txt');
-  });
   const loadFileView=()=>import('./build-file-view.js?v=3.49');
-  $('#real-file-download').addEventListener('click',async()=>{
-    const data=(await loadFileView().catch(()=>showLoadError('#real-file-status')))?.serializeRealBuildFile(chosen);
-    if(!data)return;
-    downloadLocalFile(data,'application/json','PiezaClave-montaje-real.json');
-    trackExport('json');
-  });
   // Abrir un archivo de montaje: se carga al elegirlo.
   let fileView=null;
   const fileInput=$('#real-file-input');
@@ -894,7 +849,7 @@ function setupRealCatalog(){
     let wait=4000, retry=0;
     const showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(rows=>{
       doc.defaultView?.removeEventListener('online',showPrices);
-      if(rows.length&&onPage()){refreshPrices();quickSearch.refreshIfOpen();}
+      if(rows.length&&onPage()){refreshPrices();if(!grid.contains(document.activeElement))filters.show();quickSearch.refreshIfOpen();}
     },()=>{if(onPage()){showBuildPrices();retry=setTimeout(showPrices,wait);wait*=2;}});};
     doc.defaultView?.addEventListener('online',showPrices);
     showPrices();
@@ -948,7 +903,6 @@ function setupRealCatalog(){
   const loadGamingView=()=>gamingViewLoad??=import('./gaming-view.js?v=3.49').then(m=>{
     gamingView=m.createGamingView({
       realById,categories,getChosen:()=>chosen,setSelection,partName,node,extLink,eur,
-      downloadLocalFile,
       onGamingApplied:data=>trackEvent('gaming_build_applied',data),
       onBenchmarkCsvExported:data=>trackEvent('benchmark_csv_exported',data),
       setMode:mode=>setGamingMode(mode),
@@ -1046,7 +1000,7 @@ function setupRealCatalog(){
     link.addEventListener('click',()=>openBenchmarks(false));
   }
   // Enlaces del buscador y de las fichas estáticas a una ventana con su dato.
-  for(const [param,open] of [['presupuesto',openBudget],['juego',openGame],['juegos',openGames]]){
+  for(const [param,open] of [['anadir',addPart],['presupuesto',openBudget],['juego',openGame],['juegos',openGames]]){
     const value=catalogParams.get(param);
     if(value===null||sharedCodes.length)continue;
     const url=new URL(location.href);

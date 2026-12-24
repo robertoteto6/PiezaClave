@@ -845,7 +845,7 @@ export function partPage(part, version, {disambiguate = false, related = [], alt
           <h1>${esc(displayName)}</h1>${buyHtml}${part.summary ? `
           <p class="static-summary">${esc(part.summary)}</p>` : ''}
           <div class="static-actions">
-            <a class="button ${storeOffer ? 'muted' : 'part-cta'}" href="/?pieza=${encodeURIComponent(part.id)}#catalogo-real" rel="nofollow" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
+            <a class="button ${storeOffer ? 'muted' : 'part-cta'}" href="/?${part.browseOnly ? `pieza=${encodeURIComponent(part.id)}#catalogo-real` : `anadir=${encodeURIComponent(part.id)}`}" rel="nofollow" data-analytics-event="part_to_builder" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}: ${esc(displayName)}">${part.browseOnly ? 'Ver en el catálogo' : 'Añadir a mi montaje'}</a>
             ${amazon ? `<a class="button part-amz" href="${esc(amazon)}" target="_blank" rel="sponsored noopener noreferrer" data-analytics-event="amazon_click" data-store="amazon" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part" data-link-kind="${amazonDirect ? 'direct' : 'search'}" aria-label="Ver en Amazon: ${amazonDirect ? esc(displayName) : `buscar ${esc(displayName)}`}, enlace de afiliado (abre otra pestaña)">Ver en Amazon</a>` : ''}
             <a class="button muted" href="${esc(part.source)}" target="_blank" rel="noopener noreferrer" data-analytics-event="official_click" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" aria-label="Ficha oficial de ${esc(displayName)} (abre otra pestaña)">Ficha oficial</a>
           </div>
@@ -1239,8 +1239,8 @@ export const budgetGuides = [
     ],
     parts: [
       ['ryzen-5500', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4, suficiente para acompañar a una gráfica de entrada a 1080p.'],
-      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro puertos SATA; sin WiFi integrado y con la ranura PCIe y M.2 limitadas a PCIe 3.0.'],
-      ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con perfil XMP y 31,2 mm de altura.'],
+      ['asus-prime-a520m-k', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro puertos SATA; sin WiFi integrado y con la ranura PCIe y M.2 limitadas a PCIe 3.0.'],
+      ['silicon-power-xpower-zenith-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con perfil XMP y 38,5 mm de altura.'],
       ['sparkle-arc-a380-elf', 'Tarjeta gráfica', 'Arc A380 de 6 GB, 152,6 mm y sin alimentación auxiliar; para 1080p con XeSS y ajustes contenidos.'],
       ['kingston-nv3-500gb', 'Almacenamiento', 'SSD NVMe Gen4 de 500 GB para sistema y juegos; la alternativa de 1 TB evita desinstalar.'],
       ['mars-gaming-mpb550si-black', 'Fuente de alimentación', '550 W 80 PLUS Bronze no modular, con un terminal PCIe 6+2; suficiente para esta gráfica y futuras GPU de gama media.'],
@@ -1249,8 +1249,8 @@ export const budgetGuides = [
     ],
     alternatives: {
       'ryzen-5500': ['ryzen-5600', 'Zen 3 de seis núcleos y doce hilos en el mismo socket AM4; sube el rendimiento por núcleo y el precio.'],
-      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado para procesadores de más consumo; permite PCIe 4.0 con un procesador compatible.'],
-      'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB y 34 mm de altura: más margen para multitarea.'],
+      'asus-prime-a520m-k': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado para procesadores de más consumo; permite PCIe 4.0 con un procesador compatible.'],
+      'silicon-power-xpower-zenith-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB y 34 mm de altura: más margen para multitarea.'],
       'sparkle-arc-a380-elf': ['gigabyte-rx7600-gaming-oc-8g', 'RX 7600 de 8 GB y 282 mm con un PCIe de 8 pines: más rendimiento a 1080p; comprueba que cabe en la caja.'],
       'kingston-nv3-500gb': ['kingston-nv3-1tb', 'La misma NVMe Gen4 en 1 TB para biblioteca de juegos y grabaciones.'],
       'mars-gaming-mpb550si-black': ['corsair-cx550-eu', '550 W 80 PLUS Bronze no modular con dos conectores PCIe 6+2 en un cable.'],
@@ -1283,8 +1283,8 @@ export const budgetGuides = [
     ],
     parts: [
       ['ryzen-5500', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4; acompaña a la RX 7600 a 1080p sin encarecer el conjunto.'],
-      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
-      ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 31,2 mm de altura.'],
+      ['asus-prime-a520m-k', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
+      ['silicon-power-xpower-zenith-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 38,5 mm de altura.'],
       ['gigabyte-rx7600-gaming-oc-8g', 'Tarjeta gráfica', 'RX 7600 de 8 GB, 282 mm y un PCIe de 8 pines; pensada para 1080p con ajustes altos y 1440p con FSR.'],
       ['kingston-nv3-500gb', 'Almacenamiento', 'SSD NVMe Gen4 de 500 GB; la alternativa de 1 TB da más sitio para juegos.'],
       ['mars-gaming-mpb550si-black', 'Fuente de alimentación', '550 W 80 PLUS Bronze no modular con un terminal PCIe 6+2; cubre la recomendación de la RX 7600.'],
@@ -1293,8 +1293,8 @@ export const budgetGuides = [
     ],
     alternatives: {
       'ryzen-5500': ['ryzen-5600', 'Seis núcleos Zen 3 en AM4 con más rendimiento por núcleo para acompañar a la gráfica.'],
-      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
-      'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para navegador, Discord y juegos a la vez.'],
+      'asus-prime-a520m-k': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
+      'silicon-power-xpower-zenith-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para navegador, Discord y juegos a la vez.'],
       'gigabyte-rx7600-gaming-oc-8g': ['zotac-5060-twin-edge-oc', 'RTX 5060 de 8 GB con DLSS, 220,5 mm y 550 W recomendados; más rendimiento y otra tecnología de reescalado.'],
       'kingston-nv3-500gb': ['kingston-nv3-1tb', 'La misma NVMe Gen4 en 1 TB para biblioteca de juegos y grabaciones.'],
       'mars-gaming-mpb550si-black': ['gigabyte-p650g-pg5', '650 W 80 PLUS Gold ATX 3.1 con conector de 16 pines y un cable PCIe 6+2 (dos terminales).'],
@@ -1327,20 +1327,20 @@ export const budgetGuides = [
     ],
     parts: [
       ['ryzen-5600', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4, con 65 W de TDP y rendimiento suficiente para acompañar a una gráfica de 1440p.'],
-      ['asus-prime-a520m-r', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 NVMe y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
-      ['gskill-aegis-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 31,2 mm de altura.'],
+      ['asus-prime-a520m-k', 'Placa base', 'A520 micro-ATX con DDR4, una ranura M.2 NVMe y cuatro SATA; sin WiFi integrado y con la gráfica y la ranura M.2 limitadas a PCIe 3.0.'],
+      ['silicon-power-xpower-zenith-16-3200', 'Memoria RAM', '16 GB DDR4-3200 en dos módulos de 8 GB con XMP 2.0 y 38,5 mm de altura.'],
       ['gigabyte-rx9060xt-gaming-oc', 'Tarjeta gráfica', 'RX 9060 XT de 16 GB, 281 mm y un PCIe de 8 pines; pensada para 1440p con ajustes altos y FSR.'],
-      ['kingston-nv3-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema, juegos y grabaciones.'],
+      ['lexar-nm610-pro-1tb', 'Almacenamiento', 'SSD NVMe de 1 TB en PCIe 3.0, el máximo que admite la ranura M.2 de esta placa.'],
       ['gigabyte-p650g-pg5', 'Fuente de alimentación', '650 W 80 PLUS Gold ATX 3.1, con conector de 16 pines y un cable PCIe 6+2 (dos terminales).'],
       ['deepcool-cc360-argb-white', 'Caja', 'Caja micro-ATX con tres ventiladores ARGB, GPU hasta 320 mm y fuente ATX hasta 160 mm.'],
       ['deepcool-ag400-g2', 'Refrigeración', 'Torre de 152 mm con cuatro heatpipes y ventilador de 120 mm para el procesador de 65 W.'],
     ],
     alternatives: {
       'ryzen-5600': ['ryzen-5700x', 'Ocho núcleos y dieciséis hilos Zen 3 en AM4; más margen para edición o multitarea.'],
-      'asus-prime-a520m-r': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
-      'gskill-aegis-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para multitarea.'],
+      'asus-prime-a520m-k': ['asus-tuf-b550m-plus-wifi-ii', 'B550 micro-ATX con WiFi 6, dos ranuras M.2 y VRM reforzado; permite PCIe 4.0 con un procesador compatible.'],
+      'silicon-power-xpower-zenith-16-3200': ['kingston-fury-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB: más margen para multitarea.'],
       'gigabyte-rx9060xt-gaming-oc': ['asus-dual-5060ti-o16g', 'RTX 5060 Ti de 16 GB con DLSS; alternativa NVIDIA con la misma VRAM y 550 W recomendados.'],
-      'kingston-nv3-1tb': ['msi-spatium-m450-1tb', 'Otro NVMe Gen4 de 1 TB; compara el precio del día entre ambos.'],
+      'lexar-nm610-pro-1tb': ['kingston-nv3-1tb', 'NVMe Gen4 de 1 TB; en esta placa va a PCIe 3.0, pero lo aprovechas si cambias a una con PCIe 4.0.'],
       'gigabyte-p650g-pg5': ['fsp-vita-gd-750w', '750 W 80 PLUS Gold ATX 3.1 con conector 12V-2x6 y cuatro terminales PCIe 6+2; más margen.'],
       'deepcool-cc360-argb-white': ['montech-x2-plus-black', 'Torre ATX y micro-ATX con tres ventiladores incluidos, GPU hasta 305 mm y fuente hasta 160 mm.'],
       'deepcool-ag400-g2': ['bequiet-pure-rock-3-black', 'Torre de 154 mm con ventilador de 120 mm; un paso más de refrigeración.'],
@@ -1877,7 +1877,7 @@ function activeOffersForPart(part, prices, now) {
   return byStore;
 }
 
-// Rango orientativo admitido para el total de una guía respecto a su presupuesto.
+// Cuánto puede quedarse por debajo de su presupuesto el total de una guía. Por encima, nada.
 export const guideBudgetTolerance = 0.1;
 
 export function guidePriceStatus(parts, {prices = publishedPrices, now = Date.now()} = {}) {
@@ -2085,7 +2085,7 @@ export function guidePriceAlerts({products = realProducts, prices = publishedPri
     const limit = Number(String(budget).replace(/[^\d]/g, '')) * 100;
     if (!limit) return;
     const ratio = best.total / limit;
-    if (ratio < 1 - guideBudgetTolerance || ratio > 1 + guideBudgetTolerance) {
+    if (ratio < 1 - guideBudgetTolerance || ratio > 1) {
       const pct = ((ratio - 1) * 100).toFixed(1).replace('.', ',');
       alerts.push(`[ALERTA guias] ${label}: total ${(best.total / 100).toFixed(2).replace('.', ',')} € fuera del rango de presupuesto ${budget} (${pct} %)`);
     }

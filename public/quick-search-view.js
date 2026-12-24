@@ -249,7 +249,8 @@ export function createQuickSearch({
           active = getChosen()[slot] === part.id;
         // Con el filtro de una pieza, todas las filas dirían lo mismo.
         if (!filterType) top.append(node('span', slotLabels[slot], 'real-quick-cat'));
-        if (!part.browseOnly) {
+        // Con «para i5 12400f» la compatibilidad es con esa pieza, no con el montaje.
+        if (!part.browseOnly && !reading?.target) {
           const level = fitLevel(part, checker);
           const tag = node(
             'span',

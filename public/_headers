@@ -158,6 +158,14 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/fit-for.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/output-actions.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /build-text.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

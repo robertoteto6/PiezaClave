@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl,secondaryStorageSlot,formatLaunchPrice} from '../public/real-catalog.js';
+import {realProducts,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl,secondaryStorageSlot,formatLaunchPrice} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-board-data.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
@@ -967,11 +967,13 @@ test('el enlace de comparación conserva solo referencias válidas del mismo tip
   assert.equal(parseRealCompareCode(['2',...models].join('.')),null);
   assert.equal(parseRealCompareCode('1.'+'a'.repeat(360)),null);
 });
-test('el enlace de una ficha no arrastra el montaje ni admite referencias inventadas',()=>{
-  const url=catalogPartUrl('samsung-990-pro-2tb','https://piezaclave.pages.dev/?budget=1200&gpu=gpu1#montaje');
-  assert.equal(url,'https://piezaclave.pages.dev/?pieza=samsung-990-pro-2tb#catalogo-real');
-  assert.equal(catalogPartUrl('producto-inventado','https://piezaclave.pages.dev/'),null);
-  assert.equal(catalogPartUrl('samsung-990-pro-2tb','file:///dist/PiezaClave.html'),null);
+test('el catálogo pone antes lo que tiene oferta y puede ir de menor a mayor precio',()=>{
+  const keys=new Map([['asus-prime-a520m-r',[0,9000]],['asus-prime-a520m-k',[0,5000]],['msi-z390-a-pro',[1,4000]]]);
+  const ids=order=>filterRealParts('','board',{order,pricesOf:()=>keys}).map(p=>p.id);
+  assert.deepEqual(ids('price').slice(0,3),['asus-prime-a520m-k','asus-prime-a520m-r','msi-z390-a-pro']);
+  const usual=filterRealParts('','board').map(p=>p.id).filter(id=>keys.get(id)?.[0]===0);
+  assert.deepEqual(ids('').slice(0,3),[...usual,'msi-z390-a-pro'],'sin escribir nada se respeta el orden del catálogo');
+  assert.equal(ids('').length,filterRealParts('','board').length);
 });
 test('filtra por marca y época sin incorporar piezas solo informativas al montaje',()=>{
   assert.equal(realBrands.length,new Set(realProducts.map(p=>p.brand)).size);

@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answer, kindTitles, knownGames, shortcutHref, understand} from '../public/search-intent.js';
+import {answer, kindTitles, knownGames, shortcutHref, targetOf, understand} from '../public/search-intent.js';
 import {categories} from '../public/builder-common.js';
 import {gameTitles, bestTest} from '../public/gaming.js';
 import {gamesFor} from '../public/games-view.js';
-import {realChecks} from '../public/real-catalog.js';
+import {realById, realChecks} from '../public/real-catalog.js';
+import {fitsFor} from '../public/fit-for.js';
+import {partFacts, partTags} from '../public/part-facts.js';
 import {fitChecks} from '../public/fit-summary.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
@@ -69,6 +71,60 @@ test('siempre hay respuesta: erratas, precios imposibles y cosas que no vendemos
     assert.ok(found.length || !label || label.includes(query.trim()), query);
   }
   assert.match(ask('caja transparente').label, /^No (hay nada igual|encontramos)/);
+});
+
+test('wifi, zócalos, tarjetas escritas juntas y discos duros salen como se espera', () => {
+  const list = [
+    {...item('board', 'ASUS B650', 'Tamaño ATX · sin wifi', 100), tags: 'AM5 DDR5'},
+    {...item('board', 'MSI B650', 'Tamaño ATX · con wifi', 150), tags: 'AM5 DDR5'},
+    {...item('board', 'Gigabyte Z890', 'Tamaño ATX · con wifi', 250), tags: 'LGA1851 DDR5'},
+    {...item('psu', 'Lian Li 1000', '1000 W · 80 PLUS Gold', 120), tags: 'ATX ATX 3.1 modular'},
+    ...items
+  ];
+  const find = query => answer(list, query, {plain}).items.map(({name}) => name);
+  assert.deepEqual(find('wifi'), ['MSI B650', 'Gigabyte Z890']);
+  assert.deepEqual(find('placa sin wifi'), ['ASUS B650']);
+  assert.deepEqual(find('am5'), ['ASUS B650', 'MSI B650']);
+  assert.deepEqual(find('1851'), ['Gigabyte Z890']);
+  assert.deepEqual(find('atx 3.1 1000w'), ['Lian Li 1000']);
+  assert.deepEqual(find('nvme 1tb'), ['Kingston NV3']);
+  assert.deepEqual(find('disco duro'), ['Toshiba X300']);
+  assert.deepEqual(find('rtx5070ti'), ['PNY GeForce RTX 5070 Ti']);
+  assert.equal(answer(list, 'monitor', {plain}).items.length, 0, 'no se corrige a otra palabra');
+});
+
+test('«grafica amd barata» va de menor a mayor aunque otra lleve AMD en el nombre', () => {
+  const list = [item('gpu', 'XFX AMD Radeon RX 9070', '', 1100), item('gpu', 'ASUS Radeon RX 7600', '', 480)];
+  assert.equal(answer(list, 'grafica amd barata', {plain}).items[0].offer.cents, 48000);
+});
+
+test('«para» otra pieza solo enseña lo que encaja con ella', () => {
+  const list = [...realById.values()].map(part => ({
+    id: part.id,
+    type: part.type,
+    name: part.brand + ' ' + part.model,
+    reference: part.reference,
+    facts: partFacts(part),
+    tags: partTags(part),
+    offer: null
+  }));
+  const parts = query => answer(list, query, {plain: () => [], fits: fitsFor}).items.map(({id}) => realById.get(id));
+  const every = (query, test) => {
+    const found = parts(query);
+    assert.ok(found.length > 10, query + ': ' + found.length);
+    assert.ok(found.every(test), query);
+  };
+  every('placa para i5 12400f', ({type, spec}) => type === 'board' && spec.socket === 'LGA1700');
+  every('placa ddr4 barata para i5 12400f', ({spec}) => spec.socket === 'LGA1700' && spec.memory === 'DDR4');
+  every('disipador para 9800x3d', ({type, spec}) => type === 'cooler' && spec.sockets.includes('AM5'));
+  every('ram para ryzen 5 7600', ({type, spec}) => type === 'ram' && spec.memory === 'DDR5');
+  every('fuente para rtx 5090', ({type, spec}) => type === 'psu' && spec.watts >= 1000);
+  every('caja para rtx 5090', ({type, spec}) => type === 'case' && spec.maxGpu >= 330);
+  // Lo que no nombra una pieza se busca como siempre.
+  for (const query of ['placa para jugar', 'grafica para 1440p', 'pc para fortnite', 'ram para 3200', 'disipador para lga1700', 'rtx 5070'])
+    assert.equal(targetOf(list, query), null, query);
+  const {items: named} = targetOf(list, 'fuente para rtx 5070');
+  assert.ok(named.length > 5 && named.every(({name}) => !/5070 Ti/i.test(name)), 'la RTX 5070 no es la Ti');
 });
 
 test('un PC completo lleva a su ventana, también desde las páginas estáticas', () => {

@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
 import {categoryPages, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
+import {guidePrices} from './fixtures/guide-prices.js';
 
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
@@ -21,7 +22,7 @@ test('la ficha estática lleva canonical, especificaciones, aviso y datos estruc
   assert.ok(html.includes('Programa de Afiliados de Amazon EU'), 'aviso de afiliación');
   assert.ok(html.includes('tag=piezaclave-21'), 'enlace de afiliado con el ID');
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), 'enlace patrocinado');
-  assert.ok(html.includes(`/?pieza=${part.id}#catalogo-real`), 'CTA al configurador');
+  assert.ok(html.includes(`href="/?anadir=${part.id}"`), 'CTA que añade la pieza');
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   const jsonLd = (Array.isArray(parsed) ? parsed : [parsed]).find((item) => item['@type'] === 'WebPage');
   assert.ok(jsonLd, 'sin oferta vigente, WebPage');
@@ -69,7 +70,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const warnings = [];
   const guideNow = Date.parse('2026-12-18T16:00:00.000Z');
   const pages = await generateStatic({
-    outDir, today: '2026-12-12', version: '3.11', now: guideNow, warn: (message) => warnings.push(message),
+    outDir, today: '2026-12-12', version: '3.11', now: guideNow, prices: guidePrices, warn: (message) => warnings.push(message),
   });
   assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
   assert.deepEqual(warnings, [], 'sin alertas de guías con el snapshot de producción');
@@ -458,7 +459,7 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
   const {games} = await import('../public/gaming-data.js');
   const {campaigns} = await import('../public/gaming-campaigns.js');
   const guideNow = Date.parse('2026-12-18T16:00:00.000Z');
-  const {publishedPrices} = await import('../public/price-data.js');
+  const publishedPrices = guidePrices;
   const {pricesFor} = await import('../public/price-view.js');
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -472,7 +473,7 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
     assert.ok(guide.meta.length <= 155, guide.slug + ': meta fuente sin truncar (' + guide.meta.length + ')');
     assert.ok(guide.summary && guide.summary.includes(','), guide.slug + ': resumen completo para /guias/');
     const budgetCents = Number(guide.budget.replace(/[^\d]/g, '')) * 100;
-    const html = guidePage(guide, realProducts, '3.11', {now: guideNow});
+    const html = guidePage(guide, realProducts, '3.11', {now: guideNow, prices: guidePrices});
     assert.ok(html.includes('orientativo'), guide.slug + ': presupuesto orientativo declarado');
     assert.ok(html.includes('<p class="static-summary">' + escHtml(guide.summary) + '</p>'), guide.slug + ': resumen visible');
     assert.ok(html.includes('href="/#real-builder"'), guide.slug + ': CTA al configurador');
@@ -677,7 +678,7 @@ test('el build avisa cuando una guía no llega a 8/8 o se sale del rango de pres
       expiresAt, affiliate: true, priceSource: 'feed', url: 'https://example.test/' + part.id,
     };
   };
-  assert.deepEqual(guidePriceAlerts({now}), [], 'sin avisos con el snapshot de producción');
+  assert.deepEqual(guidePriceAlerts({now, prices: guidePrices}), [], 'sin avisos con el snapshot de producción');
   const incomplete = guidePriceAlerts({prices: [], now});
   assert.ok(incomplete.some((message) =>
     message.includes('[ALERTA guias]') && message.includes('pc-gaming-800-euros') && message.includes('8/8')),
@@ -687,6 +688,8 @@ test('el build avisa cuando una guía no llega a 8/8 o se sale del rango de pres
     message.includes('[ALERTA guias]') && message.includes('pc-gaming-800-euros')
       && message.includes('fuera del rango de presupuesto')),
   'aviso por presupuesto fuera de rango');
+  const over = guidePriceAlerts({prices: guide.parts.map(([id]) => offer(id, 10100)), now});
+  assert.ok(over.some((message) => message.includes('808,00 €')), 'ocho euros por encima también avisan');
   assert.equal(outside.filter((message) => message.includes('rango de presupuesto')).length, 1,
     'solo avisa por presupuesto la guía cuyas piezas están todas cubiertas');
 });
@@ -1666,7 +1669,7 @@ test('las guías empiezan por el total, el botón y las piezas con foto y precio
   const {guidePage} = await import('../scripts/generate-static.mjs');
   const now = Date.parse('2026-12-18T16:00:00.000Z');
   for (const guide of budgetGuides) {
-    const html = guidePage(guide, realProducts, '3.49', {now});
+    const html = guidePage(guide, realProducts, '3.49', {now, prices: guidePrices});
     const block = html.match(/<section class="guide-build"[\s\S]+?<\/section>/)[0];
     assert.ok(html.indexOf(block) < html.indexOf('static-editorial'), guide.slug + ': antes que el texto');
     assert.ok(block.includes('>Usar este PC</a>') && block.includes('href="/?montaje-real='), guide.slug + ': botón');
