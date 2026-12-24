@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl,secondaryStorageSlot} from '../public/real-catalog.js';
+import {realProducts,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,catalogPartUrl,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl,secondaryStorageSlot,formatLaunchPrice} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-board-data.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
@@ -1018,6 +1018,7 @@ test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen f
       assert.ok(Number.isInteger(part.launchPrice.amountCents)&&part.launchPrice.amountCents>0,part.id);
       assert.ok(['EUR','USD'].includes(part.launchPrice.currency),part.id);
       assert.match(part.launchPrice.source,/^https:\/\//,part.id);
+      if(part.launchPrice.region!==undefined)assert.match(part.launchPrice.region,/^[A-Z]{2,3}$/,part.id);
       if(part.launchPrice.year!==undefined)assert.ok(Number.isInteger(part.launchPrice.year)&&part.launchPrice.year>=2000&&part.launchPrice.year<=2030,part.id);
     }
     if(part.ean!==undefined)assert.ok(validEan(part.ean),part.id+' EAN no válido: '+part.ean);
@@ -1038,22 +1039,40 @@ test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen f
 });
 
 test('el PVP de lanzamiento en euros de los componentes principales es el oficial del fabricante',()=>{
+  // Importe, año, región y fuente exacta verificados contra la nota oficial
+  // (o su reproducción fiel) de cada fabricante. La Fractal es el UVP alemán
+  // reproducido por GamesUnit, no un PVP español, y así se acredita.
   const expected={
-    'samsung-990-pro-1tb':[21199,2022],
-    'samsung-990-pro-2tb':[38799,2022],
-    'fractal-pop-air-solid':[8499,2022],
-    'noctua-nh-u12s-redux':[4990,2021],
-    'noctua-nh-u9s-chromax-black':[6490,2020],
-    'bequiet-pure-base-501-dx-black':[12490,2025],
-    'bequiet-pure-rock-3-black':[3490,2025]
+    'samsung-990-pro-1tb':[21199,2022,'ES','https://news.samsung.com/es/samsung-electronics-presenta-la-ssd-990-pro-de-alto-rendimiento-optimizada-para-gaming-y-aplicaciones-creativas'],
+    'samsung-990-pro-2tb':[38799,2022,'ES','https://news.samsung.com/es/samsung-electronics-presenta-la-ssd-990-pro-de-alto-rendimiento-optimizada-para-gaming-y-aplicaciones-creativas'],
+    'fractal-pop-air-solid':[8499,2022,'DE','https://www.gamesunit.de/artikel/openly-expressive-entdecke-die-neue-pop-serie-von-fractal-design-170224.html'],
+    'noctua-nh-u12s-redux':[4990,2021,'EUR','https://noctua.at/en/noctua-presents-redux-line-cpu-cooler-and-second-fan-kit'],
+    'noctua-nh-u9s-chromax-black':[6490,2020,'EUR','https://www.noctua.at/en/news/noctua-expands-chromax-black-line-of-cpu-coolers'],
+    'bequiet-pure-base-501-dx-black':[12490,2025,'EUR','https://www.bequiet.com/en-eu/products/pure-base-501-dx-black'],
+    'bequiet-pure-rock-3-black':[3490,2025,'EUR','https://www.bequiet.com/en-eur/products/pure-rock-3-black']
   };
-  for(const [id,[amountCents,year]] of Object.entries(expected)){
+  for(const [id,[amountCents,year,region,source]] of Object.entries(expected)){
     const part=realProducts.find(candidate=>candidate.id===id);
     assert.ok(part,id);
     assert.equal(part.launchPrice?.currency,'EUR',id);
     assert.equal(part.launchPrice?.amountCents,amountCents,id);
     assert.equal(part.launchPrice?.year,year,id);
+    assert.equal(part.launchPrice?.region,region,id);
+    assert.equal(part.launchPrice?.source,source,id);
   }
+  const fractal=realProducts.find(candidate=>candidate.id==='fractal-pop-air-solid');
+  assert.match(formatLaunchPrice(fractal.launchPrice),/84,99\s€ \(2022\), Alemania/);
+  const samsung=realProducts.find(candidate=>candidate.id==='samsung-990-pro-1tb');
+  assert.match(formatLaunchPrice(samsung.launchPrice),/211,99\s€ \(2022\), España/);
+  // El i9-10900X sí está en el catálogo, como ficha diferida (browseOnly) y
+  // con su PVP de lanzamiento en dólares; no se duplica ni se convierte.
+  const i9=realProducts.find(candidate=>candidate.id==='intel-core-i9-10900x');
+  assert.ok(i9);
+  assert.equal(i9.browseOnly,true);
+  assert.deepEqual(
+    [i9.launchPrice?.amountCents,i9.launchPrice?.currency,i9.launchPrice?.year],
+    [59000,'USD',2019]
+  );
 });
 
 test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamiento cuando existen',()=>{
