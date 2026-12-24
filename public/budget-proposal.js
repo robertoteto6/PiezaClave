@@ -9,9 +9,11 @@ import {cheapestBasket, priceOrderKeys, publishedPrices} from './price-view.js?v
 // Cada gráfica se junta con plataformas de su altura, de la mínima a la máxima.
 const graphics = [
   {chip: /^Arc A380/, memory: 6, platforms: [0, 0], ssd: 500},
+  {chip: /RTX 3050/, memory: 8, platforms: [0, 0], ssd: 500},
   {chip: /^Arc B570/, memory: 10, platforms: [0, 1], ssd: 500},
   {chip: /RX 7600 (?!XT)/, memory: 8, platforms: [0, 1], ssd: 500},
   {chip: /RTX 5060 (?!Ti)/, memory: 8, platforms: [0, 2], ssd: 500},
+  {chip: /RTX 5060 Ti(?!.*16 ?G)/, memory: 8, platforms: [1, 2], ssd: 500},
   {chip: /RX 9060 XT|RTX 5060 Ti/, memory: 16, platforms: [1, 3], ssd: 1000},
   {chip: /RTX 5070 (?!Ti)|RX 9070 (?!XT|GRE)/, memory: 12, platforms: [2, 4], ssd: 1000},
   {chip: /RX 9070 XT/, memory: 16, platforms: [2, 4], ssd: 1000},
@@ -25,6 +27,8 @@ const platforms = [
   {cpu: /^Ryzen 5 (?:7600|9600)/, board: /B[68]50/, ram: 32},
   {cpu: /^Ryzen 7 (?:7800X3D|9700X)/, board: /B[68]50/, ram: 32}
 ];
+// Procesadores que rinden más en juegos, para cuando el presupuesto da de sobra.
+const fasterCpus = [/^Ryzen 7 9800X3D/, /^Ryzen 7 7800X3D/];
 const sizes = [2000, 1000, 500];
 const memoryOf = part => Number(part.summary.match(/^(\d+) GB/)?.[1]);
 const graphicsWatts = part => Math.max(550, part.spec.psuMin ?? 750);
@@ -43,12 +47,12 @@ export function pricedCatalog(rows = publishedPrices, now = Date.now()) {
 
 const chipFits = (rule, part) => rule.chip.test(part.model.replace(/^(?:.*?)(?=Arc |RTX |RX )/, '')) && memoryOf(part) >= rule.memory;
 
-function assemble(isGpu, platform, ssdGb, priced) {
+function assemble(isGpu, platform, ssdGb, priced, cpu = platform.cpu) {
   let build = Object.fromEntries(['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'].map(type => [type, emptySlot]));
   const parts = {};
   const rules = {
     gpu: isGpu,
-    cpu: part => platform.cpu.test(part.model),
+    cpu: part => cpu.test(part.model),
     board: part => part.spec.socket === parts.cpu.spec.socket && platform.board.test(part.model) && part.spec.form !== 'Mini-ITX',
     ram: part =>
       part.spec.memory === parts.board.spec.memory &&
@@ -111,15 +115,16 @@ export function budgetProposal(limitCents, rows = publishedPrices, now = Date.no
   let cheapest = null;
   for (const rule of [...graphics].reverse())
     for (let level = rule.platforms[1]; level >= rule.platforms[0]; level--)
-      for (const size of sizes) {
-        if (size < rule.ssd) continue;
-        const option = assemble(part => chipFits(rule, part), platforms[level], size, priced);
-        if (!option) continue;
-        const basket = basketOf(option.parts, rows, now),
-          proposal = {...option, basket, total: basket.total, fits: basket.total <= limitCents};
-        if (proposal.fits) return proposal;
-        if (!cheapest || proposal.total < cheapest.total) cheapest = proposal;
-      }
+      for (const cpu of level === platforms.length - 1 ? [...fasterCpus, undefined] : [undefined])
+        for (const size of sizes) {
+          if (size < rule.ssd) continue;
+          const option = assemble(part => chipFits(rule, part), platforms[level], size, priced, cpu);
+          if (!option) continue;
+          const basket = basketOf(option.parts, rows, now),
+            proposal = {...option, basket, total: basket.total, fits: basket.total <= limitCents};
+          if (proposal.fits) return proposal;
+          if (!cheapest || proposal.total < cheapest.total) cheapest = proposal;
+        }
   return cheapest;
 }
 

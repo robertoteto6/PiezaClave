@@ -8117,3 +8117,23 @@ test('al volver con un PC propio no se enseña antes el de ejemplo',async ({page
   await expect(page.locator('#real-slot-cpu')).toContainText('13400F');
   await expect(page.locator('#real-builder-identity')).toContainText('Mi montaje');
 });
+
+test('con el teclado, el foco no sale de la ventana abierta',async ({page,isMobile})=>{
+  test.skip(isMobile,'el teclado es cosa del ordenador');
+  await page.goto(url);
+  const inside=()=>page.evaluate(()=>document.querySelector('#dc-backdrop').contains(document.activeElement));
+  for(const [open,title] of [['#cover-tool-saved','Mis montajes'],['#upgrade-open','Mejorar mi PC']]){
+    const opener=page.locator(open);
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog',{name:title})).toBeVisible();
+    await expect.poll(inside).toBe(true);
+    await page.keyboard.press('Shift+Tab');
+    for(let i=0;i<40;i++){
+      await page.keyboard.press('Tab');
+      expect(await inside()).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
+});

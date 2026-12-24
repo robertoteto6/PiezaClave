@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {realProducts,realChecks,loadFullCatalog} from '../public/real-catalog-core.js?v=3.49';
+import {realProducts,realById,realChecks,loadFullCatalog} from '../public/real-catalog-core.js?v=3.49';
 import {budgetProposal,parseEuros} from '../public/budget-proposal.js';
 import {cheapestBasket,summarizeBuildPrices} from '../public/price-view.js?v=3.49';
 import {fewerStores} from '../public/shopping-list-view.js';
@@ -33,6 +33,20 @@ test('propone un PC completo dentro del presupuesto, sin avisos y mejor cuanto m
     last=gpu;
   }
   assert.ok(last>100000);
+});
+test('no se queda en una gráfica mucho peor por no contar con las intermedias, y con margen mejora el procesador',()=>{
+  const cpus=[['Ryzen 7 9800X3D',40000],['Ryzen 7 7800X3D',32000],['Ryzen 7 9700X',30000]];
+  const small=part=>part.type==='gpu'&&/RTX 3050|RTX 5060 Ti/.test(part.model)&&part.summary.startsWith('8 GB');
+  const own=part=>small(part)||part.model.includes('RTX 3050')||cpus.some(([model])=>part.model===model);
+  const list=rows.filter(row=>!own(realById.get(row.productId)));
+  for(const [model,cents] of cpus)list.push(offer(realProducts.find(p=>p.type==='cpu'&&p.model===model),cents));
+  for(const [chip,cents] of [['RTX 3050',26000],['RTX 5060 Ti',46000]])
+    list.push(offer(realProducts.find(p=>small(p)&&!p.browseOnly&&p.model.includes(chip)),cents));
+  const model=(euros,type)=>realById.get(budgetProposal(euros*100,list,now).build[type]).model;
+  assert.match(model(910,'gpu'),/3050/);
+  assert.match(model(1110,'gpu'),/5060 Ti/);
+  assert.match(model(2850,'cpu'),/7800X3D/);
+  assert.match(model(3200,'cpu'),/9800X3D/);
 });
 test('si no llega, enseña el más barato y dice que no cabe; sin ofertas no propone nada',()=>{
   const low=budgetProposal(10000,rows,now);

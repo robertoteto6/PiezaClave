@@ -324,12 +324,15 @@ function setupRealCatalog(){
     new document.defaultView.MutationObserver(()=>{
       const open=!upgradePanel.hidden;
       if(open){if(activeModal)closeDcModal(false);mountIn(upgradePanel);}else mountOut(upgradePanel);
+      dcBackdrop?.setAttribute('aria-labelledby',open?'upgrade-title':'dc-modal-title');
       if(dcBackdrop)dcBackdrop.hidden=!open&&!activeModal;
       document.body?.classList.toggle('has-dc-modal',open||Boolean(activeModal));
       syncBack?.();
+      // Hasta estar en la ventana, el panel no se ve y no podía recibir el foco.
+      if(open&&!upgradePanel.contains(document.activeElement))$('#upgrade-title').focus({preventScroll:true});
     }).observe(upgradePanel,{attributes:true,attributeFilter:['hidden']});
   }
-  if(online)import('./modal-back.js?v=3.49').then(m=>{if(isActiveView())syncBack=m.createModalBack({isOpen:()=>!dcBackdrop.hidden,close:()=>closeDcModal()});}).catch(()=>{});
+  if(online)import('./modal-back.js?v=3.49').then(m=>{if(isActiveView())syncBack=m.createModalBack({box:dcBackdrop,isOpen:()=>!dcBackdrop.hidden,close:()=>closeDcModal()});}).catch(()=>{});
   function syncBudgetEnergyKpis({budget,power}={}){
     if(budget&&kpiBudgetBtn){
       const {subtotal,covered,missing,remaining,limit}=budget, over=remaining<0;
