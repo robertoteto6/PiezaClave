@@ -8006,3 +8006,46 @@ test('las piezas compradas salen de lo que queda por pagar y se recuerdan',async
   await expect(list.locator('.shopping-bought')).toHaveText('Ya has comprado 7 de 8.');
   expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
+
+test('Atrás cierra la ventana abierta en vez de salir de la portada',async ({page})=>{
+  await page.goto(url+'/privacidad/');
+  await page.goto(url);
+  const backdrop=modalBackdrop(page),open=()=>page.locator('#shopping-open').click();
+  await open();
+  await expect(backdrop).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>history.state?.modal)).toBe(true);
+  await page.goBack();
+  await expect(backdrop).toBeHidden();
+  expect(page.url()).toBe(url+'/');
+  // Cerrada con su botón, Atrás vuelve a la página anterior a la primera.
+  await open();
+  await expect.poll(()=>page.evaluate(()=>history.state?.modal)).toBe(true);
+  await closeModal(page);
+  await expect(backdrop).toBeHidden();
+  await expect.poll(()=>page.evaluate(()=>history.state?.modal??null)).toBe(null);
+  await page.goBack();
+  await expect(page).toHaveURL(url+'/privacidad/');
+});
+
+test('los precios se recuperan solos si falla la primera descarga',async ({page})=>{
+  let asked=0;
+  const body='export const publishedPrices='+JSON.stringify(testOffers(Object.values(fixedBuilds.am5)))+';';
+  await page.route(/\/price-data\.js/,route=>asked++?route.fulfill({contentType:'text/javascript',body}):route.abort());
+  await page.goto(url);
+  await expect(page.locator('#real-build-price').getByText('No se pudieron cargar los precios')).toBeVisible();
+  await expect(page.locator('#real-build-price')).toContainText('828,00',{timeout:9000});
+});
+
+test('sin conexión, el arreglo de un conflicto no se pide en bucle y se puede reintentar',async ({page})=>{
+  let asked=0,down=true;
+  await page.route(/\/real-cooler-data\.js/,route=>{asked++;return down?route.abort():route.continue();});
+  await page.addInitScript(build=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(build)),{...fixedBuilds.am5,board:'msi-b550m-pro-vdh-wifi'});
+  await page.goto(url);
+  const retry=page.getByRole('button',{name:'Reintentar'}).first();
+  await expect(retry).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(asked).toBeLessThan(6);
+  down=false;
+  await retry.click();
+  await expect(page.getByText('No se pudo buscar el arreglo')).toHaveCount(0);
+});

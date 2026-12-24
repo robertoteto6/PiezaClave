@@ -122,7 +122,7 @@ export async function showCompareSummary(table, parts, partName) {
     type = parts[0].type,
     data = {};
   const [prices] = await Promise.all([
-    loadPublishedPrices(),
+    loadPublishedPrices().catch(() => undefined),
     type === 'gpu' && import('./gaming-data.js?v=3.49').then(({games}) => (data.games = games)),
     type === 'cpu' && import('./cpu-gaming.js?v=3.49').then(({cpuCatalog}) => (data.cpuCatalog = cpuCatalog))
   ]);

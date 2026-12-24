@@ -1,17 +1,27 @@
 import {categories} from './builder-common.js?v=3.49';
-import {
-  parseRealBuildFile,
-  realBuildFileLimit,
-  realById,
-  realChecks,
-  realSlotsFor,
-  serializeRealBuildCode
-} from './real-catalog-core.js?v=3.49';
+import {parseRealBuildCode, realById, realChecks, realSlotsFor, serializeRealBuildCode} from './real-catalog-core.js?v=3.49';
 import {reviewCountLabel} from './build-summary-view.js?v=3.49';
 import {$, node} from './dom-utils.js?v=3.49';
 
+const format = 'PiezaClave-montaje-real';
+export const realBuildFileLimit = 4096;
+export function serializeRealBuildFile(selection) {
+  const code = serializeRealBuildCode(selection);
+  return code ? JSON.stringify({format, version: 1, code}, null, 2) : null;
+}
+export function parseRealBuildFile(text) {
+  if (typeof text !== 'string' || text.length > realBuildFileLimit) return null;
+  try {
+    const data = JSON.parse(text);
+    return data?.format === format && data.version === 1 ? parseRealBuildCode(data.code) : null;
+  } catch {
+    return null;
+  }
+}
+
 // Abrir un montaje guardado en un archivo: se revisa antes de sustituir el actual
-// y se puede deshacer. Se carga al elegir el primer archivo.
+// y se puede deshacer. Se carga al
+// elegir el primer archivo o al descargar el montaje.
 export function createBuildFile({getChosen, setSelection, partName, incomingBuildEntries, ensureFullCatalog}) {
   const choose = $('#real-file-choose'),
     undo = $('#real-file-undo'),

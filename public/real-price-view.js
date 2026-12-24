@@ -1,6 +1,6 @@
 import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.49';
 import {emptySlot, realById, realChecks, realSlotsFor} from './real-catalog-core.js?v=3.49';
-import {nextPriceChange, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
+import {nextPriceChange, pricesFailed, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {$, extLink, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 
@@ -86,7 +86,9 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
         : !count
           ? 'Elige tu primera pieza para empezar.'
           : !covered
-            ? 'No hay ofertas ahora para estas piezas.'
+            ? pricesFailed
+              ? 'No se pudieron cargar los precios. Lo volvemos a intentar.'
+              : 'No hay ofertas ahora para estas piezas.'
             : (!pending ? 'Montaje completo' : pending === 1 ? 'Falta 1 pieza' : 'Faltan ' + pending + ' piezas') +
               (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
     );

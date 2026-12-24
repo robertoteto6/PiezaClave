@@ -12,6 +12,22 @@ test('al buscar por texto, las piezas con oferta salen antes a igual parecido', 
   assert.deepEqual(sorted.slice(2), plain.filter(p => !offered.includes(p)), 'el resto conserva su orden');
 });
 
+test('las que tienen oferta van de la más barata a la más cara', async () => {
+  await loadFullCatalog();
+  const plain = filterRealParts('rtx 5070');
+  const cents = new Map([[plain[2].id, 90000], [plain[7].id, 60000], [plain[9].id, 75000]]);
+  const pricesOf = () => new Map([...cents].map(([id, value]) => [id, [0, value]]));
+  assert.deepEqual(filterRealParts('rtx 5070', '', {pricesOf}).slice(0, 3), [plain[7], plain[9], plain[2]]);
+});
+
+test('una palabra muy corta no vale en mitad de otra', async () => {
+  await loadFullCatalog();
+  const found = filterRealParts('i7');
+  assert.ok(found.length > 20);
+  assert.deepEqual(found.filter(({type}) => type !== 'cpu').map(({model}) => model).filter(model => /wifi7|iii7/i.test(model)), []);
+  assert.equal(filterRealParts('14600 kf')[0].model, 'Core i5-14600KF');
+});
+
 test('una referencia exacta sigue primero aunque otra pieza tenga oferta', async () => {
   await loadFullCatalog();
   const [first, ...rest] = filterRealParts('ryzen 5 7600');

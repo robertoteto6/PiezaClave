@@ -15,6 +15,9 @@ import {
   registerCatalogImages
 } from './real-catalog-core.js?v=3.49';
 
+export {realMarkdownList,realShoppingList} from './build-text.js?v=3.49';
+export {parseRealBuildFile,realBuildFileLimit,serializeRealBuildFile} from './build-file-view.js?v=3.49';
+
 registerCatalogChunk('cpu',cpuData);
 registerCatalogChunk('gpu',gpuData);
 registerCatalogChunk('board',boardData,boardCpuEvidence,{connectionSpecs:boardConnectionSpecs,sharedSlots:boardSharedSlots});
@@ -51,8 +54,6 @@ export {
   realCardRows,
   realDetailRows,
   realComparison,
-  realShoppingList,
-  realMarkdownList,
   realPageSize,
   realEras,
   nominalStorageGb,
@@ -60,9 +61,6 @@ export {
   realBuildParam,
   parseRealBuildCode,
   serializeRealBuildCode,
-  realBuildFileLimit,
-  serializeRealBuildFile,
-  parseRealBuildFile,
   realBuildDiff,
   normalizeRealSavedBuilds,
   catalogBuildUrl,

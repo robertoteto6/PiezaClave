@@ -1,7 +1,7 @@
 // Índice ligero para el buscador de las páginas estáticas (public/buscador.json):
 // lo mínimo para encontrar una pieza sin descargar el catálogo completo.
 import {categorySlugs} from '../public/builder-common.js';
-import {partFacts} from '../public/part-facts.js';
+import {partFacts, partTags} from '../public/part-facts.js';
 
 export const indexTypes = Object.keys(categorySlugs);
 export const icecatThumbs = 'https://images.icecat.biz/img/gallery_lows/';
@@ -9,11 +9,16 @@ export const icecatThumbs = 'https://images.icecat.biz/img/gallery_lows/';
 // [id, tipo, nombre, referencia, datos, foto, céntimos, con envío (1/0), tienda, caducidad
 // en minutos, foto de tienda (1/0)]. Sin oferta la fila acaba en la foto. Las fotos
 // de Icecat van sin su prefijo; las de tienda se ocultan al caducar la oferta.
+// `tags` son las características buscables que no se ven, sin repetir, y `tagOf`
+// dice cuál lleva cada pieza, en el mismo orden que `parts`.
 export function searchIndex(products, {nameOf, offerOf, photoOf}) {
+  const tags = [...new Set(products.map(partTags))];
   return {
     types: indexTypes,
     slugs: Object.values(categorySlugs),
     thumbs: icecatThumbs,
+    tags,
+    tagOf: products.map((part) => tags.indexOf(partTags(part))),
     parts: products.map((part) => {
       const offer = offerOf(part);
       const photo = photoOf(part);

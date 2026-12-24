@@ -1,7 +1,7 @@
 import {filterRealParts, realById} from './real-catalog-core.js?v=3.49';
 import {priceOrderKeys} from './price-view.js?v=3.49';
 import {mkBtn, node} from './dom-utils.js?v=3.49';
-import {partFacts} from './part-facts.js?v=3.49';
+import {partFacts, partTags} from './part-facts.js?v=3.49';
 import {answer} from './search-intent.js?v=3.49';
 
 export {partFacts};
@@ -15,7 +15,14 @@ export function createSearchHelp({partName, onShortcut, close}) {
         prices = priceOrderKeys(parts);
       const list = parts.map(part => {
         if (!items.has(part.id))
-          items.set(part.id, {part, type: part.type, name: partName(part), reference: part.reference, facts: partFacts(part)});
+          items.set(part.id, {
+            part,
+            type: part.type,
+            name: partName(part),
+            reference: part.reference,
+            facts: partFacts(part),
+            tags: partTags(part)
+          });
         const item = items.get(part.id);
         item.offer = prices.has(part.id) ? {cents: prices.get(part.id)[1]} : null;
         return item;

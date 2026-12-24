@@ -81,7 +81,7 @@ export function createComparisonView({
     if (!url.searchParams.has(realCompareParam)) return;
     url.searchParams.delete(realCompareParam);
     try {
-      history.replaceState(null, '', url);
+      history.replaceState(history.state, '', url);
     } catch {
       /* la comparación funciona también sin cambiar la URL */
     }
