@@ -2,7 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import {realProducts,realSpecRows,realCardRows,realDetailRows,realComparison} from '../public/real-catalog.js';
+import {realProducts,realCardRows,realDetailRows,realComparison} from '../public/real-catalog.js';
+
+// Todas las filas de una ficha, en el orden de la comparación.
+const realSpecRows=part=>realComparison([part.id]).rows.slice(2).map(([label,[value]])=>[label,value]);
 import {categories,categorySlugs} from '../public/builder-common.js';
 
 // Lista fija de características por categoría. Es el contrato: si cambia la lista,

@@ -9,6 +9,7 @@ import {
   formatRealMm,
   isTypeLoaded
 } from './real-catalog-core.js?v=3.49';
+import {priceOrderKeys} from './price-view.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 import {$, node} from './dom-utils.js?v=3.49';
 
@@ -19,6 +20,7 @@ export function createCatalogFilters({
   grid,
   search,
   category,
+  partName,
   getChosen,
   getCheckCandidate,
   getReplacementType,
@@ -181,6 +183,26 @@ export function createCatalogFilters({
     compatible = $('#real-compatible'),
     order = $('#real-order');
   let page = 1;
+  // Lee frases («gráfica barata») igual que el buscador de la cabecera.
+  let help = null,
+    helpLoad = null;
+  function readSearch() {
+    const query = search.value.trim();
+    if (!query) return null;
+    if (help) {
+      const read = help.understood(query, category.value, getCheckCandidate());
+      return read.label && !read.loose ? read : null;
+    }
+    helpLoad ??= import('./search-help.js?v=3.49')
+      .then(m => {
+        help = m.createSearchHelp({partName});
+        showParts();
+      })
+      .catch(() => {
+        helpLoad = null;
+      });
+    return null;
+  }
   function syncBrandOptions() {
     const current = brand.value;
     const all = node('option', 'Todas las marcas');
@@ -470,6 +492,7 @@ export function createCatalogFilters({
       era: era.value,
       selectableOnly: selectable.checked,
       order: order.value,
+      pricesOf: priceOrderKeys,
       storage: storage.value,
       minStorageGb: storageCapacity.value ? Number(storageCapacity.value) : undefined,
       psuForm: psuForm.value,
@@ -493,7 +516,15 @@ export function createCatalogFilters({
       maxAirHeight: coolerHeight.valueAsNumber,
       radiatorSize: Number(radiatorSize.value)
     };
-    const found = filterRealParts(search.value, category.value, filters);
+    const reading = readSearch();
+    const findParts = patch => {
+      const parts = filterRealParts(reading ? '' : search.value, category.value, {...filters, ...patch});
+      if (!reading) return parts;
+      const [list, other] = order.value ? [parts, reading.parts] : [reading.parts, parts];
+      const kept = new Set(other);
+      return list.filter(part => kept.has(part));
+    };
+    const found = findParts();
     const mode = compatible.value;
     const passes = part => {
       if (!mode) return true;
@@ -569,7 +600,7 @@ export function createCatalogFilters({
       if (!coolerHeight.value && !radiatorSize.value) recoveryChoices.push([coolingKind, 'tipo de refrigeración', {coolingKind: ''}]);
       for (const [field, label, patch] of recoveryChoices) {
         if (!field.value) continue;
-        const count = filterRealParts(search.value, category.value, {...filters, ...patch}).filter(passes).length;
+        const count = findParts(patch).filter(passes).length;
         if (!count) continue;
         emptyTechnicalField = field;
         result = 'No hay modelos con estos filtros.';
@@ -599,9 +630,7 @@ export function createCatalogFilters({
           actionLabel = 'Ver también fichas excluidas';
         }
       } else if (search.value.trim()) {
-        const narrower = ['brand', 'era'].find(
-          key => filters[key] && filterRealParts(search.value, category.value, {...filters, [key]: ''}).some(passes)
-        );
+        const narrower = ['brand', 'era'].find(key => filters[key] && findParts({[key]: ''}).some(passes));
         if (narrower) {
           const label = narrower === 'brand' ? 'marca' : 'año';
           result = 'No hay modelos con estos filtros.';
@@ -656,6 +685,7 @@ export function createCatalogFilters({
       results.replaceChildren(node('strong', result, 'real-empty-title'), ' ', node('span', emptyDetail, 'real-empty-detail'));
     } else if (matches.length) {
       results.replaceChildren(result, node('span', matches.length === 1 ? ' documentado.' : ' documentados.', 'visually-hidden'));
+      if (reading && !order.value) results.append(node('span', reading.label, 'real-results-reading'));
     } else {
       results.textContent = result;
     }

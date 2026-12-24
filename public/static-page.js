@@ -63,7 +63,8 @@ export function searchParts(parts, query) {
     part.index ??= {
       ref: compact(part.reference),
       label: compact(part.name),
-      text: normalize(part.name + ' ' + part.reference + ' ' + part.facts)
+      // «wifi» no busca las que dicen «sin wifi».
+      text: normalize(part.name + ' ' + part.reference + ' ' + part.facts.replace('sin wifi', ''))
     };
     const {ref, label, text} = part.index;
     if (gpuQuery && part.type === 'gpu' && !label.includes(needle)) return -1;
@@ -160,7 +161,19 @@ function setUpSearch() {
       return;
     }
     if (own !== turn) return;
-    const {items: found, label, hints} = intents.answer(parts, query, {plain: text => searchParts(parts, text)});
+    // «placa para i5 12400f»: la compatibilidad se comprueba con el catálogo, que solo se pide aquí.
+    const target = intents.targetOf(parts, query);
+    let fits;
+    if (target)
+      try {
+        const module = await import('./fit-for.js?v=3.49');
+        await module.loadFit([target.type, target.items[0].type]);
+        fits = module.fitsFor;
+      } catch {
+        // Sin catálogo queda la búsqueda por texto.
+      }
+    if (own !== turn) return;
+    const {items: found, label, hints} = intents.answer(parts, query, {fits, plain: text => searchParts(parts, text)});
     const list = node('ul', '', 'real-quick-list');
     list.append(...found.slice(0, shown).map(row));
     results.replaceChildren(...(label ? [node('p', label, 'subtle search-label')] : []), ...(hints.length ? [shortcuts(hints)] : []), list);

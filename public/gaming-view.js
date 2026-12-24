@@ -1,11 +1,12 @@
 // Vista interactiva diferida para «Generar PC por juego y FPS» (GPU, resumen por GPU y CPU).
 // Se importa bajo demanda al abrir el panel para no engordar el grafo inicial.
 import {createGamingProposal} from './gaming-proposal.js?v=3.49';
+import {downloadLocalFile} from './output-actions.js?v=3.49';
 import {cheapestBasket} from './price-view.js?v=3.49';
 
 export function createGamingView({
   realById,categories,getChosen,setSelection,partName,node,extLink,eur,
-  downloadLocalFile,onGamingApplied,onBenchmarkCsvExported,setMode,
+  onGamingApplied,onBenchmarkCsvExported,setMode,
   initialParams,$,$$,getGamingMod,getCpuGamingMod
 }){
   const gameTitle=$('#game-title'), gameProfile=$('#game-profile'), gameTarget=$('#game-target');

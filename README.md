@@ -52,6 +52,6 @@ Para llevar tu montaje de componentes reales a otro navegador, abre **Compartir 
 
 `scripts/internal-links.mjs` reparte los enlaces hacia las fichas prioritarias: las que tienen oferta vigente y foto, las que tienen FPS medidos y las de `searchDemand`, la lista de búsquedas con impresiones en Search Console. Cada ficha enlaza a cuatro piezas parecidas con precio y, en procesadores y gráficas, a una con FPS medidos o muy buscada. Al revisar Search Console, actualiza solo `searchDemand`.
 
-Los enlaces que abren la portada con parámetros (`/?pieza=…`, `/?juegos=…`, «Usar este PC») llevan `rel="nofollow"`: sin él, cada ficha daba a Google una copia más de la portada que rastrear.
+Los enlaces que abren la portada con parámetros (`/?anadir=…`, `/?pieza=…`, `/?juegos=…`, «Usar este PC») llevan `rel="nofollow"`: sin él, cada ficha daba a Google una copia más de la portada que rastrear.
 
 Para medir los enlaces que recibe cada ficha, genera las páginas y ejecuta `node scripts/link-report.mjs`. Con `--compare <carpeta>` compara con otra versión ya generada.

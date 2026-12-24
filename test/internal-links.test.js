@@ -93,7 +93,7 @@ test('las páginas generadas enlazan a las fichas prioritarias y no abren direcc
   const read = (path) => readFile(path === '/' ? new URL('../public/index.html', import.meta.url) : join(dir, path, 'index.html'), 'utf8');
   await writeFile(join(dir, 'index.html'), await read('/'));
   const counted = await countInbound(dir);
-  // Cada ficha llegó a abrir su propia /?pieza=…, copia de la portada para Google.
+  // Cada ficha llegó a abrir su propia portada con parámetros, copia de la portada para Google.
   assert.deepEqual([...counted.parameters], ['/?benchmarks=cpu']);
   const generated = new Set(counted.paths);
   for (const target of counted.inbound.keys()) {
@@ -112,7 +112,7 @@ test('las páginas generadas enlazan a las fichas prioritarias y no abren direcc
   assert.match(section, /€ con envío en /);
   assert.match(section, /Precios consultados el \d{2}\/\d{2}\/\d{4}/);
   assert.ok(without.indexOf(section) < without.indexOf('class="part-specs'), 'sin oferta propia, antes de los datos');
-  assert.match(without, /href="\/\?pieza=amd-ryzen-5-5500x3d#catalogo-real" rel="nofollow"/);
+  assert.match(without, /href="\/\?anadir=amd-ryzen-5-5500x3d" rel="nofollow"/);
   const withOffer = await read(partPath(realProducts.find((part) => part.type === 'cpu' && priority.get(part.id) === 'offer')));
   assert.ok(withOffer.indexOf('procesadores con precio</h2>') > withOffer.indexOf('class="part-specs'), 'con oferta propia, después');
 

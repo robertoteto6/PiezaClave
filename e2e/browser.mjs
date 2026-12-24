@@ -2505,6 +2505,41 @@ test('el montaje distingue una incompatibilidad de un cable de GPU por comprobar
   await catalog.getByRole('button',{name:/Elegir Seasonic VERTEX GX 750 W/}).click();
   await expect(page.locator('#real-checks')).toContainText('Todo encaja');
 });
+test('«Añadir a mi montaje» pone la pieza en el PC y se puede recuperar el de antes',async ({page})=>{
+  await page.goto(url+'/disipadores/arctic-freezer36-co/');
+  await page.getByRole('link',{name:/^Añadir a mi montaje/}).click();
+  const slot=page.locator('#real-slot-cooler');
+  await expect(slot).toContainText('Freezer 36 CO');
+  const status=page.locator('#real-shared-load-status');
+  await expect(status).toHaveText('ARCTIC Freezer 36 CO ya está en tu PC.');
+  await expect(status).toBeInViewport();
+  await expect(page).not.toHaveURL(/anadir=/);
+  await page.reload();
+  await expect(slot).toContainText('Freezer 36 CO');
+  await expect(status).toHaveText('');
+  await page.goto(url+'/?anadir=intel-core-i5-12400f');
+  await expect(page.locator('#build-fix')).toContainText('sockets distintos');
+  await page.locator('#real-shared-undo').click();
+  await expect(page.locator('#real-slot-cpu')).not.toContainText('12400F');
+});
+test('el buscador del catálogo entiende frases y compatibilidad, y se puede ordenar por precio',async ({page})=>{
+  await page.goto(url+'/#catalogo-real');
+  const search=page.locator('#real-search'), results=page.locator('#real-results');
+  await search.fill('disipador am5');
+  await expect(results).toContainText('Refrigeración · precio de menor a mayor');
+  await search.fill('placa para i5 12400f');
+  await expect(results).toContainText('Placas base para «i5 12400f»');
+  await expect(page.locator('#real-parts article').first()).toContainText('LGA1700');
+  await search.fill('zzzzqq');
+  await expect(results).toContainText('No hay modelos que coincidan.');
+  await search.fill('placa am5');
+  await page.locator('#real-order').evaluate(select=>{
+    select.closest('details').open=true;
+  });
+  await page.locator('#real-order').selectOption('price');
+  await expect(results).toContainText('modelos');
+  await expect(results).not.toContainText('menor a mayor');
+});
 test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referencias sin guiones',async ({page})=>{
   await page.goto(url+'/?pieza=samsung-990-pro-2tb#catalogo-real');
   const catalog=page.getByRole('region',{name:'Catálogo de piezas'});
