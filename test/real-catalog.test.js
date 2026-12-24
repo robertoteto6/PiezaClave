@@ -1611,3 +1611,13 @@ test('lote 308: 21 altas de tiendas asociadas con EAN',()=>{
   assert.equal(byId('kingston-fury-beast-rgb-white-32-5200-cl40-single').spec.testedMt,5200);
   assert.equal(byId('mars-gaming-ml-pro240-black').spec.radiatorClass,240);
 });
+
+test('Frozen Warframe 240 ARGB: EAN y fuente por color',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  // La oferta blanca de Neobyte casaba con la negra: el EAN europeo de la
+  // blanca estaba en la ficha negra y la blanca llevaba otro código.
+  assert.equal(byId('thermalright-frozen-warframe-240-argb-black').ean,'0814256017039');
+  assert.equal(byId('thermalright-frozen-warframe-240-argb-white').ean,'0814256017046');
+  assert.equal(byId('thermalright-frozen-warframe-240-argb-white').source,
+    'https://www.thermalright.com/product/frozen-warframe-240-white-argb/');
+});
