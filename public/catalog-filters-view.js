@@ -196,7 +196,8 @@ export function createCatalogFilters({
     helpLoad ??= import('./search-help.js?v=3.49')
       .then(m => {
         help = m.createSearchHelp({partName});
-        showParts();
+        // Un modelo o una referencia ya están bien: no se repinta lo que se está mirando.
+        if (readSearch()) showParts();
       })
       .catch(() => {
         helpLoad = null;
