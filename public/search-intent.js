@@ -9,7 +9,7 @@ const normalize = value =>
     .toLowerCase();
 
 // «rtx5070ti» se escribe junto, pero en las fichas va separado.
-const spaced = query =>
+export const spaced = query =>
   String(query ?? '')
     .replace(/(?<=^|\s)(rtx|gtx|rx)(?=\d{3,4}(?:ti|super|xtx?|gre)?(?:\s|$))/gi, '$1 ')
     .replace(/(?<=(?:^|\s)\d{4})(ti|super|xtx?|gre)(?=\s|$)/gi, ' $1');
@@ -116,6 +116,10 @@ function testFor(word, type) {
   return wordTest(word);
 }
 
+// ¿Es una característica con otra forma de escribirse: «blanca», «nvidia», «am5»?
+const isTrait = (word, type) =>
+  [wordsFor[type], wordsFor.any].some(table => Object.keys(table ?? {}).some(said => new RegExp('^(?:' + said + ')$').test(word)));
+
 const amountOf = text => Number(text.replace(/[. ]/g, '')) * 100;
 
 // Lectura de la frase, o null si solo es texto (un modelo, una referencia).
@@ -153,16 +157,19 @@ export function understand(query, type = '') {
   if (take(/\b(?:mas )?(?:barat[oa]s?|economic[oa]s?|low cost|ofertas?|chollos?)\b/, () => (intent.cheap = true))) said = true;
   if (take(/\b(?:mejor(?:es)?|(?:mas )?potentes?|gama alta)\b/, () => (intent.best = true))) said = true;
   for (const [title, pattern] of games) if (!intent.game && take(pattern, () => (intent.game = title))) said = true;
-  // Dentro de una categoría, repetir su nombre no añade nada: «gráfica barata» en gráficas.
-  if (type) take(kinds.find(([kind]) => kind === type)[2], () => {});
+  const named = ([word]) => {
+    if (/ssd|hdd/.test(word)) intent.tests.push(testFor(word.replace(/s$/, '')));
+    if (/duro/.test(word) && !/\b(?:ssd|nvme|solido|m\.2)\b/.test(text)) intent.tests.push(/disco duro/);
+    if (/liquida/.test(word)) intent.tests.push(/liquida/);
+  };
+  // Dentro de una categoría su nombre sobra: «gráfica barata» en gráficas.
+  if (type) take(kinds.find(([kind]) => kind === type)[2], named);
   else
     for (const [kind, , pattern] of kinds) {
       if (
-        take(pattern, ([word]) => {
+        take(pattern, match => {
           intent.type = kind;
-          if (/ssd|hdd/.test(word)) intent.tests.push(testFor(word.replace(/s$/, '')));
-          if (/duro/.test(word) && !/\b(?:ssd|nvme|solido|m\.2)\b/.test(text)) intent.tests.push(/disco duro/);
-          if (/liquida/.test(word)) intent.tests.push(/liquida/);
+          named(match);
         })
       ) {
         said = true;
@@ -200,7 +207,7 @@ export function understand(query, type = '') {
       intent.tests.push(new RegExp('atx ' + version.replace('.', '\\.')));
       implied ||= 'psu';
     });
-  if (!intent.type)
+  if (!intent.type || intent.type === 'ssd')
     take(/\bnvme\b/, () => {
       intent.tests.push(/nvme/);
       implied = 'ssd';
@@ -219,7 +226,8 @@ export function understand(query, type = '') {
   intent.rest = words.length === 1 && /^gam(?:ing|er)$/.test(words[0]) ? [] : words;
   // Un zócalo o el wifi, sin más, hablan de la placa.
   if (!intent.type && !intent.pc && words.length === 1 && /^(?:am[45]|lga\d{4}|1851|(?:sin-)?wifi)$/.test(words[0])) implied = 'board';
-  if (!intent.type && !intent.pc && implied && (implied === 'board' || !intent.rest.length)) {
+  if (!intent.type && !intent.pc && words.join() === 'nvidia') implied = 'gpu';
+  if (!intent.type && !intent.pc && implied && intent.rest.every(word => isTrait(word, implied))) {
     intent.type = implied;
     said = true;
   }
@@ -338,6 +346,12 @@ function correct(items, query) {
   return changed ? fixed : '';
 }
 
+// Lo que encaja, lo que tiene oferta y de menor a mayor precio.
+function byPrice(items, rank = () => 0) {
+  const ranks = new Map(items.map(item => [item, rank(item)]));
+  return items.sort((a, b) => ranks.get(a) - ranks.get(b) || !a.offer - !b.offer || (a.offer && b.offer ? price(a) - price(b) : 0));
+}
+
 // Con qué se comprueba cada pieza, por orden: «fuente para» habla de la gráfica.
 const goesWith = {
   board: ['cpu', 'case', 'ram', 'cooler'],
@@ -406,7 +420,15 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
   }
   const attempt = text => {
     const intent = understand(text, type),
-      explicit = intent && (!type || intent.cheap || intent.best || intent.maxCents || intent.tests.length || intent.level >= 0),
+      explicit =
+        intent &&
+        (!type ||
+          intent.cheap ||
+          intent.best ||
+          intent.maxCents ||
+          intent.tests.length ||
+          intent.level >= 0 ||
+          intent.rest.some(word => isTrait(word, type))),
       hints = explicit && (intent.game || (intent.pc && !intent.rest.length)) ? shortcuts(intent) : [];
     if (explicit) {
       const found = matchIntent(pool, intent, rank);
@@ -419,7 +441,14 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
       if (hints.length) return {items: [], label: '', hints};
     }
     const found = plain(text);
-    return found.length ? {items: found, label: '', hints} : null;
+    if (found.length) return {items: found, label: '', hints};
+    // «rtx 5070 blanca»: sin decir la pieza, los colores también se traducen («White»).
+    const words = normalize(text)
+        .split(/\s+/)
+        .filter(word => word && !filler.test(word)),
+      tests = words.map(word => testFor(word, type)),
+      alike = words.some(word => isTrait(word, type)) ? pool.filter(item => tests.every(test => test.test(textOf(item)))) : [];
+    return alike.length ? {items: byPrice(alike, rank), label: labelOf({cheap: true, type}), hints} : null;
   };
   const direct = attempt(query);
   if (direct) return direct;
@@ -434,7 +463,7 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
     top = Math.max(0, ...scores.values());
   const pc = !intent.type && /\b(?:pc|ordenador)/.test(normalize(query)),
     close = !pc && (top || intent.type) ? inType.filter(item => scores.get(item) === top) : [];
-  close.sort((a, b) => (rank?.(a) ?? 0) - (rank?.(b) ?? 0) || !a.offer - !b.offer || (a.offer && b.offer ? price(a) - price(b) : 0));
+  byPrice(close, rank);
   const wanted = '«' + written.trim() + '»';
   return close.length
     ? {items: close, label: 'No hay nada igual a ' + wanted + '. Lo más parecido:', hints: [], loose: true}

@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Buscador, al cambiar una pieza: «para i5 12400f» o «para rtx 5090» enseñan solo lo que encaja con esa pieza. Antes proponía lo más barato de la categoría.
+- Buscador: «nvidia» enseña todas las GeForce y «amd», dentro de gráficas, todas las Radeon, con las que tienen oferta primero. «rtx 5070 blanca» encuentra las blancas, y dentro de almacenamiento «disco duro» y «nvme» dan lo que dicen.
+- Catálogo: «5070ti» y «rtx5070» se leen separados, como en la cabecera, y salen antes las que tienen oferta.
 - Fichas: «Añadir a mi montaje» añade la pieza a tu PC, con «Recuperar el de antes» al lado y el arreglo a la vista si algo no encaja. Antes solo abría el catálogo filtrado.
 - Catálogo: su buscador entiende lo mismo que el de la cabecera («gráfica barata», «disipador am5», «fuente 750w»), pone antes las piezas con oferta y se puede ordenar por «Más baratas primero».
 - Buscador: «placa para i5 12400f», «fuente para rtx 5070» o «caja para rtx 5090» enseñan solo lo que encaja con esa pieza, también en las guías y fichas.

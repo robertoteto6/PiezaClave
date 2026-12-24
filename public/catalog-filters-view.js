@@ -191,12 +191,12 @@ export function createCatalogFilters({
     if (!query) return null;
     if (help) {
       const read = help.understood(query, category.value, getCheckCandidate());
-      return read.label && !read.loose ? read : null;
+      return read.changed ? read : null;
     }
     helpLoad ??= import('./search-help.js?v=3.49')
       .then(m => {
-        help = m.createSearchHelp({partName});
-        // Un modelo o una referencia ya están bien: no se repinta lo que se está mirando.
+        help = m.createSearchHelp({partName, prefetchCatalog});
+        // Un modelo ya está bien: no se repinta lo que se mira.
         if (readSearch()) showParts();
       })
       .catch(() => {
@@ -686,7 +686,7 @@ export function createCatalogFilters({
       results.replaceChildren(node('strong', result, 'real-empty-title'), ' ', node('span', emptyDetail, 'real-empty-detail'));
     } else if (matches.length) {
       results.replaceChildren(result, node('span', matches.length === 1 ? ' documentado.' : ' documentados.', 'visually-hidden'));
-      if (reading && !order.value) results.append(node('span', reading.label, 'real-results-reading'));
+      if (reading?.label && !order.value) results.append(node('span', reading.label, 'real-results-reading'));
     } else {
       results.textContent = result;
     }
