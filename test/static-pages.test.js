@@ -788,7 +788,7 @@ test('las guías calidad precio usan modelos reales por gama, sin precios y con 
   }
 });
 
-test('solo las fichas recomendadas enlazan de vuelta a su guía calidad precio', async () => {
+test('las fichas enlazan a la guía calidad precio de su categoría y solo las recomendadas dicen que salen en ella', async () => {
   const {valueGuidePickForPart, guidePath} = await import('../scripts/generate-static.mjs');
   const escHtml = (value) => String(value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -812,15 +812,19 @@ test('solo las fichas recomendadas enlazan de vuelta a su guía calidad precio',
         id + ': sección sin cifras en euros');
     }
   }
-  // Una ficha no recomendada de cada categoría con guía no lleva la
-  // sección ni enlaza a ninguna guía calidad precio.
+  // Una ficha no recomendada enlaza una vez a la guía de su categoría, sin
+  // la sección que dice que el modelo sale en ella.
   for (const guide of valueGuides) {
     const other = realProducts.find((part) => part.type === guide.type && !pickIds.has(part.id));
     assert.equal(valueGuidePickForPart(other), null, other.id + ': sin guía asignada');
     const html = partPage(other, '3.11');
     assert.ok(!html.includes('Este modelo en la guía calidad precio'), other.id + ': sin sección');
-    assert.ok(!html.includes('href="/guias/mejor-'), other.id + ': sin enlace a guías calidad precio');
+    assert.deepEqual(html.match(/href="\/guias\/mejor-[^"]*"/g), [`href="${guidePath(guide)}"`], other.id + ': solo la guía de su categoría');
   }
+  // Todas las fichas llevan a la guía de montaje, también sin guía de su categoría.
+  const ssd = partPage(realProducts.find((part) => part.type === 'ssd'), '3.11');
+  assert.ok(ssd.includes('href="/guias/como-montar-un-pc-paso-a-paso/"'));
+  assert.ok(!ssd.includes('href="/guias/mejor-'));
 });
 
 test('la meta de cada ficha cabe en 155 sin truncar y es única', async () => {

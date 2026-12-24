@@ -800,6 +800,12 @@ export function partPage(part, version, {disambiguate = false, related = [], alt
   // las fichas de grupos pequeños completan la lista con otras marcas.
   const valuePick = valueGuidePickForPart(part);
   const editorialLinks = partEditorialLinks(part);
+  // Las demás enlazan la guía de su categoría sin decir que salen en ella.
+  const typeGuide = valuePick ? null : valueGuideForType(part.type);
+  const assemblyLink = `<a href="${guidePath(howToGuides[0])}">cómo montar un PC paso a paso</a>`;
+  const guidesText = typeGuide
+    ? `¿Dudas entre varios modelos? Mira la guía <a href="${guidePath(typeGuide)}">«${esc(typeGuide.heading)}»</a> o ${assemblyLink}.`
+    : `Si ya tienes las piezas, mira ${assemblyLink}.`;
   const amazon = amazonAffiliateUrl(part);
   const amazonDirect = amazon?.includes('/dp/');
   const verifyDate = realCheckedOn.split('-').reverse().join('/');
@@ -863,7 +869,8 @@ ${[...editorialLinks.map(([href, label]) => `          <li><a href="${esc(href)}
 ${related.map((rel) => `          <li><a href="${partPath(rel)}"><strong>${esc(partDisplayName(rel, duplicatedIds.has(rel.id)))}</strong>${rel.summary ? `<span>${esc(rel.summary)}</span>` : ''}</a></li>`).join('\n')}
         </ul>
       </section>
-` : ''}      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante. Referencia del fabricante: ${esc(part.reference)}.</p>
+` : ''}      <p>${guidesText}</p>
+      <p class="static-evidence">Ficha revisada: ${verifyDate}. Datos verificados contra la documentación oficial del fabricante. Referencia del fabricante: ${esc(part.reference)}.</p>
     </main>
 ` + foot(version);
 }
