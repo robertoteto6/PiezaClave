@@ -212,9 +212,9 @@ Integración en código:
   PCBox/Beep. `TRADEDOUBLER_MEDIAMARKT=0` lo desactiva.
 - Parser adaptado al formato documentado: `identifiers.ean` entero,
   `identifiers.mpn`, imágenes `assets.mmsrg.com`, destino
-  `mediamarkt.es/es/product/....html`, envío ausente = gratis por encima
-  de 49 € según las condiciones de la tienda y «por confirmar» por debajo
-  (desde el 23-12-2026, ver [PERMISOS](PERMISOS.md)), y vendedor marketplace declarado rechazado.
+  `mediamarkt.es/es/product/....html`, envío en `shippingCost` como
+  `ES:::0.00 EUR` (ver [PERMISOS](PERMISOS.md)); ausente o ilegible = «por
+  confirmar», y vendedor marketplace declarado rechazado.
 - Sin mención a grupos para MediaMarkt; PCBox/Beep siguen como dos tiendas.
 
 Fotos de feed (autorizadas por escrito por Publisher.ES el 2026-12-16

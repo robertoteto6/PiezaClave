@@ -603,7 +603,6 @@ function partPricesSection(part, {prices, now = Date.now()} = {}) {
     const meta = [
       'En stock',
       offer.priceSource === 'feed' ? 'Feed de tienda' : '',
-      offer.shippingSource === 'store-terms' ? 'Envío según las condiciones de la tienda' : '',
       'Consultado: ' + staticCheckedAt.format(offer.at),
       offer.affiliate === true ? 'Enlace de afiliado' : ''
     ].filter(Boolean).join(' · ');

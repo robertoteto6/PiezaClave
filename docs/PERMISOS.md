@@ -75,14 +75,13 @@ día para MediaMarkt, Beep y PCBox.
   resto de componentes son de marketplace. El log del build detalla en
   `feedStats.mediamarkt` las fichas que llegan en el feed y se descartan. Identidad solo por GTIN exacto verificado contra el
   título; reacondicionados con EAN interno excluidos.
-- **Envío**: el feed no lo trae. Se aplica el que MediaMarkt publica para
-  sus propios productos en península y Baleares: gratis en pedidos
-  superiores a 49 €. Por debajo solo dice «desde 2,99 €», así que queda
-  «por confirmar». Si el feed declara un envío, manda el feed. La oferta
-  lleva `shippingSource: 'store-terms'` y la web lo indica. Leído el
-  2026-12-23 en
-  https://www.mediamarkt.es/es/service/recogidas-y-env%C3%ADos; si cambia,
-  se actualiza `storeShippingTerms` en `lib/tradedoubler-catalog.mjs`.
+- **Envío**: el feed lo declara por producto en `offers[].shippingCost`
+  como `ES:::0.00 EUR` (a veces sin espacio), comprobado el 2026-12-24 en
+  la vista previa del panel: 0 € en los 10 productos publicados. No se
+  deduce de la regla «gratis desde 49 €» de su web, porque el feed trae
+  portes en artículos más caros (voluminosos y reacondicionados). Lo que
+  no se entienda queda «por confirmar» y sale en
+  `feedStats.mediamarkt.enviosSinLeer`.
 
 ### HP Store España (programa 245745)
 
