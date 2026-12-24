@@ -38,3 +38,18 @@ export function partFacts(part) {
   const text = (part?.spec && facts[part.type]?.(part.spec, part).filter(Boolean).join(' · ')) || '';
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+// Características por las que se busca y que no caben en la línea de datos.
+const tags = {
+  cpu: ({socket}) => [socket],
+  board: ({socket, memory}) => [socket, memory],
+  ram: ({cas}) => [cas && 'CL' + cas],
+  ssd: (spec, part) => [/\bPCIe \d\.\d/.exec(part.summary)?.[0]],
+  psu: ({form, atxVersion, modular}) => [
+    form,
+    atxVersion && 'ATX ' + atxVersion,
+    {'no modular': 'no-modular', 'semi-modular': 'semimodular'}[modular] ?? modular
+  ],
+  cooler: ({sockets}) => sockets ?? []
+};
+export const partTags = part => (part?.spec && tags[part.type]?.(part.spec, part).filter(Boolean).join(' ')) || '';

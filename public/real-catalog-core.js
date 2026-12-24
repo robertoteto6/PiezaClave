@@ -1,5 +1,5 @@
 // Núcleo del catálogo de modelos documentados con soporte de carga diferida.
-import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotLabels,slotPartType} from './builder-common.js?v=3.49';
+import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotPartType} from './builder-common.js?v=3.49';
 export {secondaryStorageSlot};
 export const realCheckedOn='2026-12-22';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
@@ -844,70 +844,19 @@ export function realComparison(ids){
   ];
   return {type,parts,rows};
 }
-export function realShoppingList(selection){
-  const safe=normalizeRealSelection(selection);
-  const slots=realSlotsFor(safe);
-  const items=slots.map(slot=>[slot,byId.get(safe[slot])]).filter(([,part])=>Boolean(part));
-  const {issues,warnings,count}=realChecks(safe);
-  const bios=realBiosEvidence(safe);
-  return [
-    'PiezaClave · Lista de componentes reales',
-    'Sin precios ni disponibilidad de tiendas.',
-    '',
-    ...(count<realBuildTypes.length?['Montaje incompleto · '+count+' de '+realBuildTypes.length+' piezas.']:[]),
-    ...items.flatMap(([slot,p])=>['- '+(slot===secondaryStorageSlot?'2.ª unidad: ':'')+p.brand+' '+p.model+' · '+p.reference,'  '+p.source]),
-    '',
-    ...(issues.length?['Incompatibilidades detectadas:',...issues.map(issue=>'- '+issue)]:['Todo encaja en lo que comprobamos.']),
-    ...(warnings.length?['Datos por comprobar:',...warnings.map(note=>'- '+note)]:[]),
-    ...(bios?['Lista oficial de CPU y BIOS de '+bios.brand+': '+bios.source]:[]),
-    '',
-    'Espacio nominal en la caja:',
-    ...realClearances(safe).map(row=>'- '+({gpu:'Tarjeta gráfica (longitud)',psu:'Fuente',cooler:'Refrigeración'}[row.type])+': '+realClearanceLabel(row)),
-    ...realClearances(safe,{bottomFan:true}).filter(row=>row.type==='psu'&&row.limitMm!==null)
-      .map(row=>'- Fuente con ventilador inferior: '+realClearanceLabel(row)),
-    'Antes de comprar, mira si la placa necesita actualizar su BIOS para el procesador, si la memoria está en la lista de la placa y si queda sitio para los cables.',
-    ''
-  ].join('\n');
-}
-const mdCell=value=>String(value).replace(/[|\\]/g,ch=>'\\'+ch);
-export function realMarkdownList(selection){
-  const safe=normalizeRealSelection(selection);
-  const slots=realSlotsFor(safe);
-  const rows=slots.map(slot=>[slot,byId.get(safe[slot])]).filter(([,part])=>Boolean(part));
-  const {issues,warnings,count}=realChecks(safe);
-  const bios=realBiosEvidence(safe);
-  const lines=[
-    '### Montaje de PC · PiezaClave',
-    '',
-    ...(count<realBuildTypes.length?['*Montaje incompleto: '+count+' de '+realBuildTypes.length+' piezas principales.*','']:[]),
-    '| Categoría | Componente | Referencia |',
-    '| --- | --- | --- |',
-    ...rows.map(([slot,p])=>'| '+mdCell(slotLabels[slot])+' | ['+mdCell(p.brand+' '+p.model)+']('+p.source+') | `'+mdCell(p.reference)+'` |'),
-    ''
-  ];
-  if(issues.length){
-    lines.push('**Incompatibilidades detectadas:**',...issues.map(issue=>'- '+issue),'');
-  }else{
-    lines.push('**Compatibilidad:** Todo encaja en lo que comprobamos.','');
-  }
-  if(warnings.length){
-    lines.push('**Datos por comprobar:**',...warnings.map(note=>'- '+note),'');
-  }
-  if(bios)lines.push('Lista oficial de CPU y BIOS ('+bios.brand+'): '+bios.source,'');
-  lines.push('*Sin precios ni disponibilidad de tiendas. Generado con PiezaClave.*','');
-  return lines.join('\n');
-}
 export const realPageSize=12;
 export const realEras=Object.freeze({
   '2016-2019':[2016,2019],'2020-2022':[2020,2022],'2023-2026':[2023,2026]
 });
+// Lo muy corto no vale en mitad de una palabra: «i7» no es «WIFI7».
+const hasTerm=(text,term)=>/^[a-z0-9]{1,2}$/.test(term)?RegExp('(?:^|[^a-z])'+term).test(text):text.includes(term);
 function catalogScore(index,needle,phrase,terms){
   if(needle===index.ref)return 100;
   if(needle===index.model||needle===index.label)return 90;
   if(needle.length>=5&&(index.ref.startsWith(needle)||index.model.startsWith(needle)))return 70;
-  if(index.text.includes(phrase))return 50;
+  if(hasTerm(index.text,phrase))return 50;
   if(needle.length>=5&&(index.ref.includes(needle)||index.model.includes(needle)||index.label.includes(needle)))return 40;
-  return terms.every(term=>index.text.includes(term)||(term.length>=5&&(index.ref.includes(term)||index.model.includes(term))))?20:-1;
+  return terms.every(term=>hasTerm(index.text,term)||(term.length>=5&&(index.ref.includes(term)||index.model.includes(term))))?20:-1;
 }
 const orderByName=(a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'es',{numeric:true});
 const storageFilters={
@@ -985,9 +934,9 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));
   else if(terms.length){
-    // A igual parecido con lo escrito, primero las que tienen oferta vigente.
-    const prices=pricesOf?.(matches.map(x=>x.part)), tier=x=>prices?.get(x.part.id)?.[0]??2;
-    matches.sort((a,b)=>b.score-a.score||tier(a)-tier(b));
+    // A igual parecido con lo escrito, primero las que tienen oferta vigente, de la más barata a la más cara.
+    const prices=pricesOf?.(matches.map(x=>x.part)), price=x=>prices?.get(x.part.id)??[2,0];
+    matches.sort((a,b)=>b.score-a.score||price(a)[0]-price(b)[0]||price(a)[1]-price(b)[1]);
   }
   return matches.map(x=>x.part);
 }
@@ -1009,20 +958,6 @@ export function serializeRealBuildCode(selection){
   const secondary=hasSecondaryStorage(selection);
   const code=[secondary?'2':'1',...(secondary?realBuildSlots:realBuildTypes).map(slot=>selection?.[slot]??'')].join('.');
   return parseRealBuildCode(code)?code:null;
-}
-const realBuildFileFormat='PiezaClave-montaje-real';
-export const realBuildFileLimit=4096;
-export function serializeRealBuildFile(selection){
-  const code=serializeRealBuildCode(selection);
-  return code?JSON.stringify({format:realBuildFileFormat,version:1,code},null,2):null;
-}
-export function parseRealBuildFile(text){
-  if(typeof text!=='string'||text.length>realBuildFileLimit)return null;
-  try{
-    const data=JSON.parse(text);
-    if(data?.format!==realBuildFileFormat||data.version!==1)return null;
-    return parseRealBuildCode(data.code);
-  }catch{return null;}
 }
 export function realBuildDiff(first,second){
   const a=parseRealBuildCode(serializeRealBuildCode(first));

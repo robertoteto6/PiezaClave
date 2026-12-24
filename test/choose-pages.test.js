@@ -9,6 +9,7 @@ import {categorySlugs} from '../public/builder-common.js';
 import {bandOf, categoryPicks, gpuPicks, priceBands} from '../scripts/category-picks.mjs';
 import {comparisonVerdict, ratioAt, sharedFps} from '../scripts/comparison-data.mjs';
 import {searchIndex} from '../scripts/search-index.mjs';
+import {answer} from '../public/search-intent.js';
 import {comparisonPage, gpuComparisons, howToGuidePage, howToGuides, partPage, partPath} from '../scripts/generate-static.mjs';
 import {searchParts} from '../public/static-page.js';
 import {stepNote} from '../public/assembly-guide.js';
@@ -59,6 +60,37 @@ test('el buscador encuentra por nombre y referencia, primero lo que tiene precio
   assert.deepEqual([found[0].id, found[0].offer.cents], ['gigabyte-rx9070xt-gaming-oc', 70000]);
   assert.equal(searchParts(parts, byId('asus-5070-dual-oc').reference)[0].id, 'asus-5070-dual-oc');
   assert.equal(searchParts(parts, 'zzzzqq').length, 0);
+});
+
+test('las páginas estáticas encuentran piezas por lo que son, aunque no se lea en la fila', () => {
+  const index = searchIndex(realProducts, {nameOf: (part) => part.brand + ' ' + part.model, offerOf: () => null, photoOf: () => null});
+  assert.equal(index.tagOf.length, index.parts.length);
+  const parts = index.parts.map(([id, type, name, reference, facts], i) => ({
+    id, name, reference, facts, type: index.types[type], tags: index.tags[index.tagOf[i]], offer: null,
+  }));
+  const count = (query) => {
+    const {items, label} = answer(parts, query, {plain: (text) => searchParts(parts, text)});
+    assert.doesNotMatch(label, /^No /, query);
+    return items.map(({id}) => byId(id));
+  };
+  const all = (query, type, test) => {
+    const found = count(query);
+    assert.ok(found.length > 10, query + ': ' + found.length);
+    assert.deepEqual(found.filter((part) => part.type !== type || !test(part.spec, part)).map(({id}) => id), [], query);
+    const missing = realProducts.filter((part) => part.type === type && part.spec && test(part.spec, part) && !found.includes(part));
+    assert.deepEqual(missing.map(({id}) => id), [], query);
+  };
+  all('disipador am5', 'cooler', ({sockets}) => sockets?.includes('AM5'));
+  all('disipador lga 1700', 'cooler', ({sockets}) => sockets?.includes('LGA1700'));
+  all('fuente modular', 'psu', ({modular}) => modular === 'modular');
+  all('fuente no modular', 'psu', ({modular}) => modular === 'no modular');
+  all('fuente atx 3.1', 'psu', ({atxVersion}) => atxVersion === '3.1');
+  all('ssd pcie 5', 'ssd', (spec, {summary}) => /PCIe 5/.test(summary));
+  all('placa ddr5', 'board', ({memory}) => memory === 'DDR5');
+  all('procesador lga1700', 'cpu', ({socket}) => socket === 'LGA1700');
+  all('procesador 8 nucleos', 'cpu', ({cores}) => cores === 8);
+  all('caja atx', 'case', ({forms}) => forms.includes('ATX'));
+  assert.ok(!searchParts(parts, 'i7').some(({name}) => /wifi7|iii7/i.test(name)));
 });
 
 test('la ficha enseña el precio con envío y la compra antes que los datos', () => {

@@ -232,13 +232,20 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
         host.replaceChildren(text);
         if (fixes?.length) host.append(...fixes.slice(0, 2).map((fix, i) => option(fix, !i)));
         else if (state === 'loading') host.append(node('p', 'Buscando cómo arreglarlo…', 'subtle'));
-        else {
+        else if (state === 'failed') {
+          host.append(node('p', 'No se pudo buscar el arreglo. Comprueba tu conexión.', 'subtle'));
+          host.append(mkBtn('Reintentar', 'button', '', retry), mkBtn('Elegir yo la pieza', 'button muted', '', review));
+        } else {
           host.append(node('p', 'Ahora no hay ninguna oferta que lo arregle sin empeorar tu PC.', 'subtle'));
           host.append(mkBtn('Elegir yo la pieza', 'button muted', '', review));
         }
       } else host.replaceChildren();
       if (inside && !host.contains(document.activeElement)) focusIn(host);
     }
+  }
+  function retry() {
+    state = 'idle';
+    render();
   }
   function search() {
     const chosen = getChosen(),
@@ -260,6 +267,7 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
       restoring = false;
       fixes = null;
       last = chosen;
+      if (state === 'failed') state = 'idle';
     }
     if (undo && !same(undo.next, chosen)) undo = null;
     if (!realChecks(chosen).issues.length) {
@@ -269,14 +277,19 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
     }
     if (state !== 'ready') {
       if (state === 'loading') return;
+      // Sin conexión no se insiste solo: lo pide «Reintentar» u otro cambio de pieza.
+      if (state === 'failed') {
+        draw();
+        return;
+      }
       state = 'loading';
       draw();
       try {
         await Promise.all([loadCatalog(), loadPublishedPrices()]);
+        state = 'ready';
       } catch {
-        state = 'idle';
+        state = 'failed';
       }
-      state = state === 'loading' ? 'ready' : 'failed';
       return render();
     }
     if (!fixes) search();

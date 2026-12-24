@@ -23,11 +23,21 @@ export function loadParts(now = Date.now()) {
     }),
     import('./search-intent.js?v=3.49').then(m => (intents = m))
   ])
-    .then(([{types, slugs, thumbs, parts}]) =>
-      parts.map(([id, type, name, reference, facts, thumb, cents, shipped, merchant, expires, storePhoto]) => {
+    .then(([{types, slugs, thumbs, parts, tags, tagOf}]) =>
+      parts.map(([id, type, name, reference, facts, thumb, cents, shipped, merchant, expires, storePhoto], index) => {
         const offer = cents && expires * 60000 > now ? {cents, shipped: Boolean(shipped), merchant} : null;
         const photo = !thumb || (storePhoto && !offer) ? '' : /^https:/.test(thumb) ? thumb : thumbs + thumb;
-        return {id, type: types[type], href: '/' + slugs[type] + '/' + id + '/', name, reference, facts, photo, offer};
+        return {
+          id,
+          type: types[type],
+          href: '/' + slugs[type] + '/' + id + '/',
+          name,
+          reference,
+          facts,
+          tags: tags?.[tagOf[index]],
+          photo,
+          offer
+        };
       })
     )
     .catch(error => {
@@ -36,6 +46,9 @@ export function loadParts(now = Date.now()) {
     });
   return loading;
 }
+
+// Lo muy corto no vale en mitad de una palabra: «i7» no es «WIFI7».
+const has = (text, term) => (/^[a-z0-9]{1,2}$/.test(term) ? RegExp('(?:^|[^a-z])' + term).test(text) : text.includes(term));
 
 // Mismo criterio que el buscador de la portada (catalogScore): parecido, con
 // oferta y, a igualdad, la más barata.
@@ -57,9 +70,9 @@ export function searchParts(parts, query) {
     if (needle === ref) return 100;
     if (needle === label) return 90;
     if (needle.length >= 5 && ref.startsWith(needle)) return 70;
-    if (text.includes(phrase)) return 50;
+    if (has(text, phrase)) return 50;
     if (needle.length >= 5 && (ref.includes(needle) || label.includes(needle))) return 40;
-    return terms.every(term => text.includes(term) || (term.length >= 5 && (ref.includes(term) || label.includes(term)))) ? 20 : -1;
+    return terms.every(term => has(text, term) || (term.length >= 5 && (ref.includes(term) || label.includes(term)))) ? 20 : -1;
   };
   return parts
     .map(part => ({part, score: score(part)}))

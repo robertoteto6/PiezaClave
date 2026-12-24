@@ -14,7 +14,7 @@ for(const dir of ['public','lib','test','scripts']){
 }
 run(['--check','server.mjs']);
 run(['node_modules/eslint/bin/eslint.js','.']);
-run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','eslint.config.mjs','public/dom-utils.js','public/upgrade-view.js','public/real-photo-view.js','public/real-price-view.js','public/quick-search-view.js','public/shopping-list-view.js','public/conflict-fix.js','public/guided-build.js','public/bought-parts.js','public/priced-alternatives.js','public/total-bar.js','public/gpu-models.js','public/part-facts.js','public/play-view.js','public/example-builds.js','public/budget-proposal.js',
+run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','eslint.config.mjs','public/dom-utils.js','public/upgrade-view.js','public/real-photo-view.js','public/real-price-view.js','public/quick-search-view.js','public/shopping-list-view.js','public/conflict-fix.js','public/guided-build.js','public/bought-parts.js','public/priced-alternatives.js','public/total-bar.js','public/modal-back.js','public/gpu-models.js','public/part-facts.js','public/play-view.js','public/example-builds.js','public/budget-proposal.js',
   'public/gaming-proposal.js',
   'public/price-delta.js',
   'public/upgrade-easy.js',

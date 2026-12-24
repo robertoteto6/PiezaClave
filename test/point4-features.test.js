@@ -214,7 +214,7 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
 
   // 3. Exportación Markdown (fallback sin portapapeles en JSDOM)
   q('#real-markdown-copy').click();
-  await new Promise(r => setTimeout(r, 0));
+  for (let i = 0; i < 100 && q('#real-list-copy-text').hidden; i++) await new Promise(r => setTimeout(r, 10));
   assert.equal(q('#real-list-copy-text').hidden, false);
   assert.match(q('#real-list-copy-text').value, /\| 2\.ª unidad de almacenamiento \|/);
 

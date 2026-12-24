@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- Buscador: encuentra piezas por sus características aunque no se lean en la lista: «disipador am5», «fuente modular», «fuente atx 3.1», «ssd pcie 5», «placa ddr5» o «procesador 8 núcleos». «i7» ya no enseña fuentes ni placas con wifi 7.
+- Portada: al buscar un modelo, los resultados con oferta van del más barato al más caro.
+- Botón Atrás: con una ventana abierta la cierra en lugar de salir de la página.
+- Precios: si falla la descarga se vuelve a intentar sola y la web lo dice, en lugar de dar por hecho que no hay ofertas.
+- Conflictos: si no se puede buscar el arreglo, sale «Reintentar» en lugar de repetir la descarga sin parar.
+- Presupuesto: acepta importes como «1200.50» y «1500eur».
 - PVP de lanzamiento: cuando el precio oficial en euros es de un país concreto se dice cuál (Samsung España; la Fractal Pop Air Solid, UVP de Alemania), para no darlo por español. El resto de precios en euros de ese lote son genéricos en euros del fabricante.
 - PVP de lanzamiento: los Samsung 990 PRO de 1 y 2 TB enseñan su precio oficial en euros de Samsung España (211,99 € y 387,99 €, 2022) en lugar del de dólares, y la caja Fractal Pop Air Solid (84,99 €, 2022) y las refrigeraciones Noctua NH-U12S redux (49,90 €, 2021) y NH-U9S chromax.black (64,90 €, 2020) estrenan el suyo. Sin convertir moneda: donde el fabricante no publicó precio en euros, se queda el de dólares o ninguno.
 

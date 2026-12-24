@@ -122,7 +122,7 @@ export function createSharedBuild({code, partName, eur, makeSlotIcon, partPhoto,
     failed = false;
     render();
     try {
-      await Promise.all([loadCatalog(), loadPublishedPrices()]);
+      await Promise.all([loadCatalog(), loadPublishedPrices().catch(() => {})]);
     } catch {
       failed = true;
     }

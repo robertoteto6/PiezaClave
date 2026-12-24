@@ -1,6 +1,6 @@
 // Entiende búsquedas escritas como se habla: «gráfica barata», «ram 32 gb» o
 // «pc para fortnite». Lo usan el buscador de la portada y el de las páginas
-// estáticas. Trabaja con {type, name, reference, facts, offer: {cents} | null} y no
+// estáticas. Trabaja con {type, name, reference, facts, tags, offer: {cents} | null} y no
 // carga el catálogo. Lo que no se entiende se busca como texto, nunca se inventa.
 const normalize = value =>
   String(value ?? '')
@@ -77,8 +77,28 @@ const wordsFor = {
     nvidia: 'geforce|rtx|gtx'
   },
   gpu: {amd: 'radeon|\\brx ', intel: '\\barc '},
-  board: {am5, am4, amd: am5 + '|' + am4, intel, lga1700: '[hbz](?:610|660|670|690|760|770|790)', lga1851: '[hbz](?:810|860|890)'},
-  cpu: {am5: 'ryzen \\d (?:pro )?[789]\\d{3}', am4: 'ryzen \\d (?:pro )?[1-5]\\d{3}'}
+  board: {
+    am5: am5 + '|am5',
+    am4: am4 + '|am4',
+    amd: am5 + '|' + am4,
+    intel,
+    '(?:lga)?1700': 'lga1700|[hbz](?:610|660|670|690|760|770|790)',
+    '(?:lga)?1851': 'lga1851|[hbz](?:810|860|890)',
+    '(?:lga)?1200': 'lga1200',
+    atx: '(?<!micro[- ]|m|e-)atx'
+  },
+  cpu: {am5: 'ryzen \\d (?:pro )?[789]\\d{3}|am5', am4: 'ryzen \\d (?:pro )?[1-5]\\d{3}|am4'},
+  cooler: {
+    amd: 'am[45]',
+    intel: 'lga',
+    '(?:lga)?1700': 'lga1700',
+    '(?:lga)?1851': 'lga1851',
+    '(?:lga)?1200': 'lga1200',
+    '(?:lga)?1151': 'lga1151'
+  },
+  psu: {modular: '(?<!no-|semi-?)modular'},
+  // La ficha dice la placa más grande que cabe.
+  case: {atx: '(?<!micro[- ]|m)atx'}
 };
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Lo corto («5», «oc») solo vale como palabra entera: «ryzen 5» no es «ryzen 7 5700».
@@ -93,7 +113,17 @@ const amountOf = text => Number(text.replace(/[. ]/g, '')) * 100;
 
 // Lectura de la frase, o null si solo es texto (un modelo, una referencia).
 export function understand(query, type = '') {
-  let text = ' ' + normalize(query).replace(/[¿?¡!,;:"«»()]/g, ' ') + ' ';
+  // «mini itx», «lga 1700» o «no modular» son una sola característica.
+  let text =
+    ' ' +
+    normalize(query)
+      .replace(/[¿?¡!,;:"«»()]/g, ' ')
+      .replace(/\b(mini|micro|e) (atx|itx)\b/g, '$1-$2')
+      .replace(/\b(lga|cl) (\d{2,4})\b/g, '$1$2')
+      .replace(/\bno modular/g, 'no-modular')
+      .replace(/\bsemi[ -]modular/g, 'semimodular')
+      .replace(/\b(?:full|totalmente) modular/g, 'modular') +
+    ' ';
   const intent = {type, maxCents: 0, cheap: false, best: false, level: -1, tests: [], pc: false, game: '', rest: []};
   const take = (pattern, found) => {
     const match = pattern.exec(text);
@@ -149,6 +179,12 @@ export function understand(query, type = '') {
     intent.tests.push(new RegExp('(?:^|\\D)' + watts + ' ?w\\b'));
     implied ||= 'psu';
   });
+  take(/\b(\d+) ?(?:nucleos|cores)\b/, ([, cores]) => {
+    intent.tests.push(new RegExp('(?:^|\\D)' + cores + ' nucleos'));
+    implied ||= 'cpu';
+  });
+  if (intent.type === 'ssd')
+    take(/\b(?:pci-?e|gen) ?(?:gen ?)?(\d)(?:\.0)?(?![.\d])/, ([, version]) => intent.tests.push(new RegExp('pcie ' + version)));
   for (const [level, pattern] of levelWords) if (intent.level < 0) take(pattern, () => (intent.level = level));
   if (/\b(?:pcs?|ordenador(?:es)?|equipo|sobremesa)\b/.test(text)) {
     intent.pc = !intent.type;
@@ -168,7 +204,7 @@ export function understand(query, type = '') {
   return said || type ? intent : null;
 }
 
-const textOf = item => (item.plain ??= normalize(item.name + ' ' + item.reference + ' · ' + item.facts));
+const textOf = item => (item.plain ??= normalize(item.name + ' ' + item.reference + ' · ' + item.facts + ' · ' + (item.tags ?? '')));
 const levelOf = item => levels.indexOf(/a (1080p|1440p|4K)$/.exec(item.facts)?.[1]);
 const price = item => item.offer?.cents ?? Infinity;
 

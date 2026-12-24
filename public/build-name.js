@@ -45,7 +45,7 @@ export function createBuildNames({input, status, getChosen, getSaved, persist, r
           );
     input.value = last;
   };
-  loadPublishedPrices().then(suggest);
+  loadPublishedPrices().then(suggest, suggest);
   const renameDialog = $('#real-rename-dialog'),
     renameName = $('#real-rename-name'),
     renameError = $('#real-rename-error');

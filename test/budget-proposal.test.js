@@ -42,8 +42,8 @@ test('si no llega, enseña el más barato y dice que no cabe; sin ofertas no pro
   assert.equal(budgetProposal(200000,rows.filter(row=>!row.reference||realProducts.find(p=>p.id===row.productId).type!=='psu'),now),null);
 });
 test('entiende el importe escrito a la española',()=>{
-  assert.deepEqual(['1.200','1200 €','1 200 euros','1.200,50','999'].map(parseEuros),[120000,120000,120000,120050,99900]);
-  assert.deepEqual(['','0','abc','12.34','-5','1.2000'].map(parseEuros),[null,null,null,null,null,null]);
+  assert.deepEqual(['1.200','1200 €','1 200 euros','1.200,50','999','1200.50','1,200.50','1500eur','1500 EUR'].map(parseEuros),[120000,120000,120000,120050,99900,120050,120050,150000,150000]);
+  assert.deepEqual(['','0','abc','12.34.5','-5','1.2000','1.200,500'].map(parseEuros),[null,null,null,null,null,null,null]);
 });
 test('un envío por tienda: el mayor de sus piezas, y junta la compra cuando compensa',()=>{
   const [a,b]=realProducts.filter(part=>!part.browseOnly);
