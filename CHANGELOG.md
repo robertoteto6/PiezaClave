@@ -4,6 +4,7 @@
 
 - PVP de lanzamiento: los Samsung 990 PRO de 1 y 2 TB enseñan su precio oficial en euros de Samsung España (211,99 € y 387,99 €, 2022) en lugar del de dólares, y la caja Fractal Pop Air Solid (84,99 €, 2022) y las refrigeraciones Noctua NH-U12S redux (49,90 €, 2021) y NH-U9S chromax.black (64,90 €, 2020) estrenan el suyo. Sin convertir moneda: donde el fabricante no publicó precio en euros, se queda el de dólares o ninguno.
 
+- Fichas: cada una enlaza a la guía de calidad-precio de su categoría y a cómo montar un PC paso a paso.
 - Fichas: enseñan hasta cuatro piezas parecidas con precio de hoy; si la pieza no tiene oferta, van antes de los datos. En procesadores y gráficas se añade, si hay una parecida, otra con FPS medidos o muy buscada. Las comparativas y las guías de calidad-precio enlazan más modelos con precio, y la portada, a cuatro fichas muy buscadas.
 - Buscadores: los enlaces que abren la portada con parámetros («Añadir a mi montaje», «Ver más juegos», «Usar este PC») piden a Google que no los siga. Cada ficha le daba una copia más de la portada que rastrear. Funcionan igual al pulsarlos.
 - Datos para Google: las fichas con oferta vigente declaran el precio más bajo y el más alto, cuántas tiendas la venden y cuáles, con los mismos importes de «Comparar precios» (producto con IVA, sin envío). Las fichas sin oferta dejan de declararse como producto, que Google daba por inválido, y pasan a página normal. Sin valoraciones, sin Amazon y sin PVP de lanzamiento.
@@ -21,7 +22,7 @@
 - Con un conflicto, el total dice «1 pieza no encaja» en lugar de «Montaje completo», la barra del móvil ofrece «Arreglar» y la lista de compra señala las piezas afectadas.
 - Montar desde cero: ocho pasos con tres opciones en oferta que encajan entre sí, foto, precio y el total sumando. Se puede saltar un paso, volver atrás, ver todas las piezas y retomarlo con «Seguir paso a paso».
 - Lista de compra: cada pieza se puede marcar como «Comprada» y arriba se lee lo que queda por pagar. Se recuerda en el navegador.
-- MediaMarkt: sus ofertas de más de 49 € cuentan con el envío gratis que publica la tienda, así que entran en el total, la lista de compra, las propuestas y las guías. La oferta indica de dónde sale el envío. Si MediaMarkt pierde ofertas de golpe, el resto de tiendas sigue actualizándose.
+- MediaMarkt: sus ofertas cuentan con el envío que declara la tienda (gratis en las 10 actuales), así que entran en el total, la lista de compra, las propuestas y las guías. Si MediaMarkt pierde ofertas de golpe, el resto de tiendas sigue actualizándose.
 - PC compartido: el enlace abre el PC con el total, las ocho piezas con foto y precio, y «Usar este PC». Si ya tenías uno a medias, se guarda solo en «Mis montajes» y se puede recuperar con un toque. Desde las guías se usa directamente si no hay nada tuyo que perder.
 - Buscador: entiende frases como «gráfica barata», «ram 32 gb», «fuente 750 w», «gráfica por menos de 400 €» o «pc para fortnite», y perdona erratas. Si no hay nada igual, lo dice y enseña lo más parecido o accesos a montar un PC. Funciona igual en la portada y en el resto de páginas.
 - «Ver más juegos» abre la lista de juegos con los FPS medidos con tu gráfica, por resolución y con buscador. También desde las fichas de gráficas.
