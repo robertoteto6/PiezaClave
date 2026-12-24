@@ -561,7 +561,7 @@ test('feed publication exports validated PCBox and Beep offers ready to compare 
 });
 
 test('automated feed sync downloads, validates drift and never leaks token in errors',async()=>{
-  const {buildFeedUrl,checkSyncDrift,parseUnlimitedPayload,syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
+  const {buildFeedUrl,parseUnlimitedPayload,syncTradeDoublerFeeds}=await import('../scripts/tradedoubler-sync.mjs');
   const fakeToken='a'.repeat(40);
   assert.equal(buildFeedUrl(50247,fakeToken),'https://api.tradedoubler.com/1.0/productsUnlimited.json;fid=50247?token='+fakeToken);
   assert.throws(()=>buildFeedUrl(50247,'short'),/Token/);
@@ -582,12 +582,26 @@ test('automated feed sync downloads, validates drift and never leaks token in er
   assert.equal(res.fichasComparablesVariasTiendas,1);
   assert.deepEqual(res.porTienda,{pcbox:1,beep:1});
 
-  // Caída anómala > 30% respecto al lote previo retiene el lote anterior.
-  const prevRows=Array.from({length:20},()=>({merchantId:'pcbox'}));
-  assert.equal(checkSyncDrift(res.rows,prevRows).ok,false);
-  const retained=await syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,previousRows:prevRows,fetchImpl:mockFetch});
-  assert.equal(retained.canPublish,false);
-  assert.equal(retained.status,'degraded-retain-previous');
+  // Caída anómala > 30 %: se publica lo que llega y se completa con lo anterior vigente.
+  const shop=res.rows.find(r=>r.merchantId==='pcbox');
+  const others=realProducts.filter(p=>!p.browseOnly&&p.id!==shop.productId).slice(0,19);
+  const previousRows=[shop.productId,...others.map(p=>p.id)].map((productId,i)=>{
+    const part=realProducts.find(p=>p.id===productId);
+    return {...shop,productId,brand:part.brand,reference:part.reference,priceCents:i?shop.priceCents:shop.priceCents+100};
+  });
+  const sync=rows=>syncTradeDoublerFeeds({token:fakeToken,publisherId,asOf,maxAgeHours:36,previousRows:rows,fetchImpl:mockFetch});
+  const partial=await sync(previousRows);
+  assert.equal(partial.canPublish,true);
+  assert.deepEqual(partial.drift.warnings,['pcbox-offer-drop:20->1']);
+  assert.deepEqual({...partial.ofertasCompletadas},{pcbox:19});
+  assert.deepEqual(partial.porTienda,{pcbox:20,beep:1});
+  assert.equal(partial.rows.find(r=>r.merchantId==='pcbox'&&r.productId===shop.productId).priceCents,shop.priceCents,'manda el precio de hoy');
+  assert.ok(partial.rows.every(r=>r.merchantId!=='pcbox'||r.expiresAt===shop.expiresAt),'la caducidad no se alarga');
+  // Con lo anterior ya caducado la tienda se queda en lo que tiene, sin parar la web.
+  const old=ms=>new Date(Date.parse(ms)-48*3600000).toISOString();
+  const later=await sync(previousRows.map(r=>({...r,observedAt:old(r.observedAt),expiresAt:old(r.expiresAt)})));
+  assert.equal(later.canPublish,true);
+  assert.deepEqual(later.porTienda,{pcbox:1,beep:1});
 
   // Error de red en todas las tiendas y sin lote anterior vigente:
   // no publica nada y el motivo nunca filtra el token.
@@ -891,35 +905,39 @@ test('propelbon: Accept */* y cuerpo gzip o en claro según magic bytes',async()
     /Propelbon devolvió HTTP 406 para Neobyte\./);
 });
 
-test('drift: tienda habilitada a cero, bajo mínimo, no disponible y fotos a cero',async()=>{
+test('drift: tienda a cero, bajo mínimo o sin fotos avisa; no disponible o sin ofertas detiene',async()=>{
   const {checkSyncDrift}=await import('../scripts/tradedoubler-sync.mjs');
   const rows=n=>Array.from({length:n},()=>({merchantId:'pcbox',imageUrl:'https://pcbox.vteximg.com.br/x.jpg'}));
-  // Baseline commiteada sin Neobyte: caer a 0 ya no pasa en silencio.
+  // Una tienda no bloquea la web, pero caer a 0 no pasa en silencio.
   const zero=checkSyncDrift(rows(60),rows(60),{enabledStores:['pcbox','neobyte'],minOffersPerStore:50,expectPhotos:true});
-  assert.equal(zero.ok,false);
-  assert.ok(zero.reasons.includes('neobyte-zero-offers'));
+  assert.equal(zero.ok,true);
+  assert.ok(zero.warnings.includes('neobyte-zero-offers'));
   const low=checkSyncDrift([...rows(60),{merchantId:'neobyte'}],rows(60),
     {enabledStores:['pcbox','neobyte'],minOffersPerStore:50});
-  assert.ok(low.reasons.some(r=>r.startsWith('neobyte-below-minimum')));
+  assert.ok(low.warnings.some(r=>r.startsWith('neobyte-below-minimum')));
   const down=checkSyncDrift(rows(60),rows(60),
     {enabledStores:['pcbox','neobyte'],unavailableStores:['neobyte']});
   assert.ok(down.reasons.includes('neobyte-unavailable'));
   const noPhotos=checkSyncDrift(rows(60).map(({merchantId})=>({merchantId})),rows(60),
     {enabledStores:['pcbox'],expectPhotos:true});
-  assert.ok(noPhotos.reasons.includes('feed-photos-zero'));
+  assert.ok(noPhotos.warnings.includes('feed-photos-zero'));
   const ok=checkSyncDrift([...rows(60),...Array.from({length:60},()=>({merchantId:'neobyte',imageUrl:'https://www.neobyte.es/x.jpg'}))],
     rows(60),{enabledStores:['pcbox','neobyte'],minOffersPerStore:50,expectPhotos:true});
   assert.equal(ok.ok,true);
+  assert.deepEqual(ok.warnings,[]);
+  assert.deepEqual(checkSyncDrift([],rows(60)).reasons,['no-publishable-offers']);
 });
 
-test('drift: una caída de MediaMarkt avisa pero no para el refresco de las demás',async()=>{
+test('drift: la caída de una tienda avisa pero no para el refresco de las demás',async()=>{
   const {checkSyncDrift}=await import('../scripts/tradedoubler-sync.mjs');
   const rows=(merchantId,n)=>Array.from({length:n},()=>({merchantId}));
   const prev=[...rows('pcbox',60),...rows('mediamarkt',10)];
   const drop=checkSyncDrift([...rows('pcbox',60),...rows('mediamarkt',3)],prev,{enabledStores:['pcbox'],minOffersPerStore:50});
   assert.equal(drop.ok,true);
   assert.deepEqual(drop.warnings,['mediamarkt-offer-drop:10->3']);
-  assert.equal(checkSyncDrift([...rows('pcbox',20),...rows('mediamarkt',10)],prev).ok,false,'PCBox sí bloquea');
+  const pcbox=checkSyncDrift([...rows('pcbox',20),...rows('mediamarkt',10)],prev);
+  assert.equal(pcbox.ok,true);
+  assert.deepEqual(pcbox.warnings,['pcbox-offer-drop:60->20']);
 });
 
 test('propelbon: Last-Modified manda en la vigencia y el hash queda en feedStats',async()=>{

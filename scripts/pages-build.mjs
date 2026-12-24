@@ -11,9 +11,9 @@
 //
 // Si un feed falla (p. ej. 429 de cuota de TradeDoubler), el sync
 // conserva las ofertas anteriores vigentes de esa tienda, con su fecha
-// y caducidad, y publica el resto: una tienda no bloquea la web. Solo
-// falla si no queda ninguna oferta vigente (código 3 si fue cuota) o
-// hay deriva anómala en una tienda descargada bien (código 2); en esos
+// y caducidad, y publica el resto: una tienda no bloquea la web. Lo
+// mismo si una tienda pierde de golpe muchas ofertas. Solo falla si no
+// queda ninguna oferta vigente (código 2, o 3 si fue cuota); en esos
 // casos NO se reintenta, porque cada reintento vuelve a descargar los
 // feeds y gasta cuota. Solo se reintenta un error de lanzamiento/red
 // (código 1). Si el build falla, Cloudflare mantiene el despliegue
@@ -72,7 +72,7 @@ export function runPagesBuild({env=process.env,spawn=defaultSpawn,log=console.lo
         warn('[pages-build] Error lanzando el sync de precios: '+(err?.message??err));
       }
       if(status===0)break;
-      // 2 = deriva/sin publicar y 3 = cuota 429 sin ofertas vigentes:
+      // 2 = sin ofertas publicables y 3 = cuota 429 sin ofertas vigentes:
       // reintentar descargaría los feeds otra vez y gastaría cuota.
       if(status!==1)break;
       if(attempt<SYNC_ATTEMPTS){

@@ -52,17 +52,14 @@ export function parseUnlimitedPayload(rawText,store){
   return {pages:splitUnlimitedFeed(parsed,expected),total:expected};
 }
 
-// Drift: caída relativa contra el lote previo Y mínimos absolutos por
-// tienda habilitada. El lote commiteado puede no traer una tienda nueva
-// (Neobyte nació fuera de él): sin mínimos, esa tienda cayendo a 0 o
-// las fotos a 0 pasarían en silencio. MediaMarkt no entra en
-// enabledStores: es opcional y publica muy pocas ofertas, así que una
-// caída suya es un aviso y no para el refresco de las demás tiendas.
+// Deriva: caída relativa contra el lote anterior y mínimos absolutos por tienda
+// habilitada. Una tienda no bloquea la web: antes, si una perdía más del 30 % de
+// sus ofertas, no se publicaba nada, el lote de referencia no cambiaba nunca y a
+// las 36 h la web se quedaba sin precios. Ahora se avisa en el log y se publica;
+// keepDroppedStores() cubre el hueco mientras las ofertas anteriores no caducan.
+// Solo se detiene si no queda ninguna oferta publicable.
 export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores=[],minOffersPerStore=0,expectPhotos=false,unavailableStores=[],degradedStores=[]}={}){
-  // Tiendas degradadas (feed no descargado, p. ej. 429 de cuota): sus
-  // ofertas anteriores vigentes se conservan tal cual o, si ya caducaron,
-  // la tienda sale del lote. No bloquean el despliegue del resto; el
-  // control de deriva sigue aplicando a las tiendas descargadas bien.
+  // Las degradadas (feed no descargado) ya llevan su propio aviso.
   const degraded=new Set(degradedStores);
   const countByStore=rows=>{
     const counts=Object.create(null);
@@ -80,23 +77,41 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
     const prev=prevCounts[store]??0;
     const curr=nextCounts[store]??0;
     if(prev>=10&&curr<Math.floor(prev*minRatio)){
-      (tdStores[store]?.required===false?warnings:reasons).push(store+'-offer-drop:'+prev+'->'+curr);
+      warnings.push(store+'-offer-drop:'+prev+'->'+curr);
     }
   }
   for(const store of enabledStores){
     if(degraded.has(store))continue;
     const curr=nextCounts[store]??0;
-    if(curr===0)reasons.push(store+'-zero-offers');
-    else if(curr<minOffersPerStore)reasons.push(store+'-below-minimum:'+curr+'<'+minOffersPerStore);
+    if(curr===0)warnings.push(store+'-zero-offers');
+    else if(curr<minOffersPerStore)warnings.push(store+'-below-minimum:'+curr+'<'+minOffersPerStore);
   }
   for(const store of unavailableStores)reasons.push(store+'-unavailable');
   const countPhotos=rows=>rows.filter(r=>r&&r.imageUrl).length;
   const nextPhotos=countPhotos(nextRows),prevPhotos=countPhotos(previousRows);
-  if(expectPhotos&&nextPhotos===0&&degraded.size===0)reasons.push('feed-photos-zero');
+  if(expectPhotos&&nextPhotos===0&&degraded.size===0)warnings.push('feed-photos-zero');
   else if(degraded.size===0&&prevPhotos>=10&&nextPhotos<Math.floor(prevPhotos*minRatio)){
-    reasons.push('feed-photos-drop:'+prevPhotos+'->'+nextPhotos);
+    warnings.push('feed-photos-drop:'+prevPhotos+'->'+nextPhotos);
   }
   return {ok:reasons.length===0,reasons,warnings,nextCounts,prevCounts,nextPhotos,prevPhotos};
+}
+
+// Tiendas descargadas bien que pierden de golpe más del 30 % de sus ofertas. No
+// se sabe si es un feed a medias o una retirada real, así que lo nuevo manda y las
+// ofertas anteriores que faltan se conservan con su fecha y su caducidad: si la
+// caída es real, desaparecen solas en 36 h como mucho.
+export function keepDroppedStores(nextRows,previousRows,{asOf,minRatio=0.7,degradedStores=[]}={}){
+  const valid=mergePriceSnapshots([previousRows],{asOf}).rows;
+  const count=(rows,store)=>rows.filter(r=>r.merchantId===store).length;
+  const present=new Set(nextRows.map(r=>r.merchantId+' '+r.productId)), kept=Object.create(null), extra=[];
+  for(const store of new Set(valid.map(r=>r.merchantId))){
+    const prev=count(valid,store);
+    if(degradedStores.includes(store)||prev<10||count(nextRows,store)>=Math.floor(prev*minRatio))continue;
+    const missing=valid.filter(r=>r.merchantId===store&&!present.has(store+' '+r.productId));
+    kept[store]=missing.length;
+    extra.push(...missing);
+  }
+  return {rows:extra.length?mergePriceSnapshots([nextRows,extra],{asOf}).rows:nextRows,kept};
 }
 
 // El cuerpo de error de la Products API trae código (p. ej. PF_392: feed que
@@ -419,20 +434,22 @@ export async function syncTradeDoublerFeeds({
     ...Object.entries(tdStores).filter(([,cfg])=>cfg.required).map(([s])=>s),
     ...propelbonEnabledStores(env)
   ];
+  // El aviso compara lo que ha llegado hoy, antes de completar con lo anterior.
   const drift=checkSyncDrift(merged.rows,previousRows,{
     enabledStores,minOffersPerStore,degradedStores,
     expectPhotos:feedPhotos||(propelbonEnabledStores(env).length>0&&env.PROPELBON_FEED_PHOTOS==='1')
   });
+  const {rows,kept:ofertasCompletadas}=keepDroppedStores(merged.rows,previousRows,{asOf,degradedStores});
   const byMerchant=Object.create(null), byProduct=new Map();
-  for(const row of merged.rows){
+  for(const row of rows){
     byMerchant[row.merchantId]=(byMerchant[row.merchantId]??0)+1;
     byProduct.set(row.productId,(byProduct.get(row.productId)??0)+1);
   }
   const multiStoreProducts=[...byProduct.values()].filter(n=>n>=2).length;
-  const earliestExpiresAt=merged.rows.length
-    ?merged.rows.reduce((min,r)=>r.expiresAt<min?r.expiresAt:min,merged.rows[0].expiresAt)
+  const earliestExpiresAt=rows.length
+    ?rows.reduce((min,r)=>r.expiresAt<min?r.expiresAt:min,rows[0].expiresAt)
     :null;
-  const canPublish=merged.rows.length>0&&(drift.ok||force);
+  const canPublish=rows.length>0&&(drift.ok||force);
   return {
     asOf,
     status:canPublish?(degradedStores.length?'degraded-retained-previous':'ready-for-publication')
@@ -441,15 +458,16 @@ export async function syncTradeDoublerFeeds({
     quotaExceeded,
     tiendasDegradadas:[...degradedStores],
     ofertasConservadas:{...retainedByStore},
-    rows:merged.rows,
+    ofertasCompletadas:{...ofertasCompletadas},
+    rows,
     feedStats,
-    ofertas:merged.rows.length,
+    ofertas:rows.length,
     fichasConPrecio:byProduct.size,
     fichasComparablesVariasTiendas:multiStoreProducts,
     porTienda:{...byMerchant},
     descartesFeed:td.rejections,
-    fotosPublicadas:merged.rows.filter(r=>r.imageUrl).length,
-    fichasConFotoFeed:new Set(merged.rows.filter(r=>r.imageUrl).map(r=>r.productId)).size,
+    fotosPublicadas:rows.filter(r=>r.imageUrl).length,
+    fichasConFotoFeed:new Set(rows.filter(r=>r.imageUrl).map(r=>r.productId)).size,
     // Auditoría visual previa: candidatas exactas (sin token) para revisar
     // escritorio/móvil y descartar en lib/feed-photo-exclusions.mjs.
     fotoCandidatas:[...batches.flatMap(b=>b.photoReview.map(x=>({productId:x.productId,merchantId:x.merchantId,imageUrl:x.imageUrl}))),...propelbonPhotoCandidates],
@@ -553,7 +571,7 @@ async function main(){
     mediamarktFeedId:/^\d{1,12}$/.test(mmFeedRaw)?Number(mmFeedRaw):null,
     feedPhotos:process.env.TRADEDOUBLER_FEED_PHOTOS==='1',
     // En producción cada tienda habilitada debe traer un mínimo real
-    // (PCBox/Beep ~278, Neobyte ~950): caer a 0 o casi retiene el lote.
+    // (PCBox/Beep ~278, Neobyte ~950): por debajo, aviso en el log.
     minOffersPerStore:minOffersPerStore??(writePublic?50:0)
   });
   let output=null;
@@ -575,7 +593,8 @@ async function main(){
   const {rows:_,...summary}=result;
   console.log(JSON.stringify({...summary,output},null,2));
   if(result.drift.warnings.length){
-    console.warn('[AVISO sync-precios] Caída en una tienda opcional, no bloquea: '+result.drift.warnings.join(', '));
+    console.warn('[AVISO sync-precios] Caída de ofertas o fotos, no bloquea: '+result.drift.warnings.join(', ')+
+      '. Ofertas anteriores vigentes conservadas: '+(Object.entries(result.ofertasCompletadas).map(([s,n])=>s+' '+n).join(', ')||'ninguna')+'.');
   }
   if(!result.canPublish){
     console.error('[ALERTA sync-precios] No se publica: '+result.drift.reasons.join(', '));
