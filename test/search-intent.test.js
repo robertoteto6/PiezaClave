@@ -9,6 +9,7 @@ import {fitsFor} from '../public/fit-for.js';
 import {partFacts, partTags} from '../public/part-facts.js';
 import {fitChecks} from '../public/fit-summary.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
+import {searchParts} from '../public/static-page.js';
 
 const item = (type, name, facts, euros) => ({
   type,
@@ -125,6 +126,37 @@ test('«para» otra pieza solo enseña lo que encaja con ella', () => {
     assert.equal(targetOf(list, query), null, query);
   const {items: named} = targetOf(list, 'fuente para rtx 5070');
   assert.ok(named.length > 5 && named.every(({name}) => !/5070 Ti/i.test(name)), 'la RTX 5070 no es la Ti');
+});
+
+test('las marcas, los colores y el tipo de disco se entienden sin decir la pieza', () => {
+  const list = [...realById.values()].map((part, i) => ({
+    id: part.id,
+    type: part.type,
+    name: part.brand + ' ' + part.model,
+    reference: part.reference,
+    facts: partFacts(part),
+    tags: partTags(part),
+    offer: i % 3 ? null : {cents: 10000 + i}
+  }));
+  const find = (query, type = '') => {
+    const pool = list.filter(item => !type || item.type === type),
+      read = answer(pool, query, {type, plain: text => searchParts(pool, text)});
+    assert.ok(read.items.length && !read.loose, query);
+    // Primero, lo que tiene oferta.
+    const offers = read.items.map(({offer}) => Boolean(offer));
+    assert.ok(offers.lastIndexOf(true) < (offers.indexOf(false) + 1 || Infinity), query);
+    return read.items;
+  };
+  const cards = list.filter(({type}) => type === 'gpu');
+  for (const type of ['', 'gpu']) {
+    const found = find('nvidia', type);
+    assert.ok(found.every(item => item.type === 'gpu'));
+    assert.ok(found.length > cards.length / 2, 'todas las GeForce, no solo las que llevan NVIDIA en el nombre');
+  }
+  assert.ok(find('amd', 'gpu').every(({name}) => /\bRX\b|Radeon/i.test(name)));
+  assert.ok(find('rtx 5070 blanca').every(({name}) => /5070.*(?:white|blanc)|(?:white|blanc).*5070/i.test(name)));
+  assert.ok(find('disco duro', 'ssd').every(({id}) => /disco duro/i.test(partTags(realById.get(id)) + partFacts(realById.get(id)))));
+  assert.ok(find('nvme', 'ssd').every(({id}) => !/no nvme/i.test(partTags(realById.get(id)) + partFacts(realById.get(id)))));
 });
 
 test('un PC completo lleva a su ventana, también desde las páginas estáticas', () => {

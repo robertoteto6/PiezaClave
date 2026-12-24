@@ -56,7 +56,7 @@ export function createQuickSearch({
     (factsLoad ??= import('./search-help.js?v=3.49')
       .then(m => {
         partFacts = m.partFacts;
-        help = m.createSearchHelp({partName, onShortcut, close: closeQuickSearch});
+        help = m.createSearchHelp({partName, onShortcut, close: closeQuickSearch, prefetchCatalog});
       })
       .catch(error => {
         factsLoad = null;
@@ -215,12 +215,12 @@ export function createQuickSearch({
     if (hints.length) quickResults.append(help.shortcutList(hints));
     if (!matches.length && hints.length) {
       // Los atajos ya son la respuesta.
-    } else if (!matches.length && !loaded) {
+    } else if (!matches.length && (!loaded || reading?.loading)) {
       if (getCatalogLoadError()) {
         quickResults.append(
           node('p', 'No se pudo cargar el catálogo completo. Comprueba tu conexión.', 'subtle compact real-quick-empty'),
           mkBtn('Reintentar carga', 'button muted', '', () => {
-            prefetchCatalog(filterType);
+            prefetchCatalog(loaded ? '' : filterType);
             renderQuickSearch({forceOpen: true});
             quickInput.focus();
           })
@@ -247,9 +247,9 @@ export function createQuickSearch({
           top = node('div', '', 'real-quick-meta');
         const slot = quickTarget(part),
           active = getChosen()[slot] === part.id;
-        // Con el filtro de una pieza, todas las filas dirían lo mismo.
+        // Con filtro, todas las filas dirían lo mismo.
         if (!filterType) top.append(node('span', slotLabels[slot], 'real-quick-cat'));
-        // Con «para i5 12400f» la compatibilidad es con esa pieza, no con el montaje.
+        // Con «para i5 12400f» se compara con esa pieza, no con el montaje.
         if (!part.browseOnly && !reading?.target) {
           const level = fitLevel(part, checker);
           const tag = node(

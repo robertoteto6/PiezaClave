@@ -1,17 +1,27 @@
-import {filterRealParts, realById} from './real-catalog-core.js?v=3.49';
+import {filterRealParts, isFullCatalogLoaded, realById} from './real-catalog-core.js?v=3.49';
 import {priceOrderKeys} from './price-view.js?v=3.49';
 import {mkBtn, node} from './dom-utils.js?v=3.49';
 import {partFacts, partTags} from './part-facts.js?v=3.49';
 import {fitsFor} from './fit-for.js?v=3.49';
-import {answer} from './search-intent.js?v=3.49';
+import {answer, spaced} from './search-intent.js?v=3.49';
 
 export {partFacts};
 
 // Une el catálogo de la portada con la lectura de frases del buscador.
-export function createSearchHelp({partName, onShortcut, close}) {
+export function createSearchHelp({partName, onShortcut, close, prefetchCatalog}) {
   const items = new Map();
+  let asked = '';
   return {
     understood(query, type, checker) {
+      // Al cambiar una pieza solo está cargado su tipo, y la nombrada es de otro.
+      if (type && !isFullCatalogLoaded() && /\b(?:para|con)\s.*\d{3}/i.test(query)) {
+        // Una vez por búsqueda: si falla, se ofrece reintentar en lugar de insistir.
+        if (asked !== query) {
+          asked = query;
+          prefetchCatalog();
+        }
+        return {parts: [], label: '', hints: [], loading: true};
+      }
       // «para i5 12400f»: la pieza nombrada puede ser de otro tipo.
       const parts = [...realById.values()].filter(part => !type || part.type === type || /para|con/i.test(query)),
         prices = priceOrderKeys(parts);
@@ -37,7 +47,8 @@ export function createSearchHelp({partName, onShortcut, close}) {
         rank: ({part}) => (part.browseOnly ? 2 : checker(part.id)?.issues.length ? 1 : 0),
         plain: text => filterRealParts(text, type, {pricesOf: priceOrderKeys}).map(part => items.get(part.id))
       });
-      return {...result, parts: result.items.map(({part}) => part)};
+      // `changed`: la lista responde a la búsqueda, pero no es el texto tal cual.
+      return {...result, changed: !result.loose && (result.label || spaced(query) !== query), parts: result.items.map(({part}) => part)};
     },
     shortcutList(hints) {
       const group = node('div', '', 'search-shortcuts');
