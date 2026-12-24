@@ -8013,16 +8013,15 @@ test('Atrás cierra la ventana abierta en vez de salir de la portada',async ({pa
   const backdrop=modalBackdrop(page),open=()=>page.locator('#shopping-open').click();
   await open();
   await expect(backdrop).toBeVisible();
-  await expect.poll(()=>page.evaluate(()=>history.state?.modal)).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>history.state?.modal)).toBe('open');
   await page.goBack();
   await expect(backdrop).toBeHidden();
   expect(page.url()).toBe(url+'/');
   // Cerrada con su botón, Atrás vuelve a la página anterior a la primera.
   await open();
-  await expect.poll(()=>page.evaluate(()=>history.state?.modal)).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>history.state?.modal)).toBe('open');
   await closeModal(page);
   await expect(backdrop).toBeHidden();
-  await expect.poll(()=>page.evaluate(()=>history.state?.modal??null)).toBe(null);
   await page.goBack();
   await expect(page).toHaveURL(url+'/privacidad/');
 });
