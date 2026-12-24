@@ -218,6 +218,14 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/build-difference.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tab-sync.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /search-intent.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

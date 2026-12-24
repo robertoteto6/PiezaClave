@@ -1,23 +1,26 @@
 // Publica únicamente observaciones validadas y autorizadas. No incluye fixtures.
 // Los precios se cargan de forma diferida para no engordar el grafo inicial.
 export let publishedPrices=Object.freeze([]);
-let loaded=false, loading=null, tries=0;
+let loadedAt=null, loading=null, tries=0;
 // Con la última descarga fallida no se sabe si hay ofertas.
 export let pricesFailed=false;
+export let pricesPending=true;
 
 // Si falla la descarga se rechaza y la siguiente llamada lo vuelve a intentar.
 export async function loadPublishedPrices(){
-  if(loaded)return publishedPrices;
+  // Con la página abierta mucho tiempo se piden los del último refresco.
+  if(loadedAt!==null&&Date.now()-loadedAt<6*3600000)return publishedPrices;
   if(!loading){
     // Algunos navegadores recuerdan el fallo: cada reintento usa otra dirección.
     const retryUrl='./price-data.js?v=3.49&r='+tries;
     loading=(tries++?import(retryUrl):import('./price-data.js?v=3.49'))
       .then(mod=>{
         if(Array.isArray(mod?.publishedPrices))publishedPrices=Object.freeze(mod.publishedPrices);
-        loaded=true;pricesFailed=false;
+        loadedAt=Date.now();pricesFailed=pricesPending=false;
+        loading=null;
         return publishedPrices;
       })
-      .catch(error=>{loading=null;pricesFailed=true;throw error;});
+      .catch(error=>{loading=null;pricesFailed=true;pricesPending=false;throw error;});
   }
   return loading;
 }

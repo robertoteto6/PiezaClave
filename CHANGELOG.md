@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Con la web abierta en dos pestañas, lo que guardas o cambias en una ya no borra lo de la otra: «Mis montajes», las piezas de tu PC y las marcas de «Comprada».
+- Portada: mientras llegan los precios dice «Total: calculando…» en lugar de «No hay ofertas ahora». Si vuelves con tu PC, ya no enseña antes el de ejemplo ni da saltos.
+- Una pestaña abierta durante horas vuelve a pedir los precios al mirarla o cuando caducan, sin tener que recargar.
 - Buscador, al cambiar una pieza: «para i5 12400f» o «para rtx 5090» enseñan solo lo que encaja con esa pieza. Antes proponía lo más barato de la categoría.
 - Buscador: «nvidia» enseña todas las GeForce y «amd», dentro de gráficas, todas las Radeon, con las que tienen oferta primero. «rtx 5070 blanca» encuentra las blancas, y dentro de almacenamiento «disco duro» y «nvme» dan lo que dicen.
 - Catálogo: «5070ti» y «rtx5070» se leen separados, como en la cabecera, y salen antes las que tienen oferta.
