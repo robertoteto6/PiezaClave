@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- PVP de lanzamiento: los Samsung 990 PRO de 1 y 2 TB enseñan su precio oficial en euros de Samsung España (211,99 € y 387,99 €, 2022) en lugar del de dólares, y la caja Fractal Pop Air Solid (84,99 €, 2022) y las refrigeraciones Noctua NH-U12S redux (49,90 €, 2021) y NH-U9S chromax.black (64,90 €, 2020) estrenan el suyo. Sin convertir moneda: donde el fabricante no publicó precio en euros, se queda el de dólares o ninguno.
+
 - Fichas: cada una enlaza a la guía de calidad-precio de su categoría y a cómo montar un PC paso a paso.
 - Fichas: enseñan hasta cuatro piezas parecidas con precio de hoy; si la pieza no tiene oferta, van antes de los datos. En procesadores y gráficas se añade, si hay una parecida, otra con FPS medidos o muy buscada. Las comparativas y las guías de calidad-precio enlazan más modelos con precio, y la portada, a cuatro fichas muy buscadas.
 - Buscadores: los enlaces que abren la portada con parámetros («Añadir a mi montaje», «Ver más juegos», «Usar este PC») piden a Google que no los siga. Cada ficha le daba una copia más de la portada que rastrear. Funcionan igual al pulsarlos.
