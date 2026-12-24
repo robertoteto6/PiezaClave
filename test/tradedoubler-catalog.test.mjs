@@ -621,7 +621,7 @@ test('mediamarkt feed shape: ean identifier, mmsrg image, shipping pending, mark
   assert.equal(run(page,'mediamarkt',{feedId}).rejected['marketplace-seller'],1);
 });
 
-test('mediamarkt: envío según sus condiciones publicadas solo por encima de 49 € y si el feed calla',async()=>{
+test('mediamarkt: publica el envío que declara el feed y no lo deduce del precio',async()=>{
   const {createHash}=await import('node:crypto');
   const {mergePriceSnapshots}=await import('../lib/price-snapshot.mjs');
   const feedId=777005;
@@ -638,19 +638,17 @@ test('mediamarkt: envío según sus condiciones publicadas solo por encima de 49
     r.batchId=tradeDoublerBatchId('mediamarkt',r.asOf,r.inputSha256);
     const {rows}=prepareTradeDoublerFeedSnapshot([r],{parts:realProducts,publisherId,asOf,enabled:true,requireAllStores:false});
     const [row]=mergePriceSnapshots([rows],{asOf}).rows;
-    return [row.shippingCents,row.shippingSource];
+    return [row.shippingCents,r.observations[0].unreadShipping];
   };
-  assert.deepEqual(publish('49.01'),[0,'store-terms'],'superior a 49 €: gratis, con su procedencia');
-  assert.deepEqual(publish('49.00'),[null,undefined],'49 € justos no superan el mínimo');
-  assert.deepEqual(publish('30.00'),[null,undefined],'«desde 2,99 €» no es un importe exacto');
-  assert.deepEqual(publish('80.00',[f('shipping','3.99 EUR')]),[399,undefined],'manda el envío del feed');
-  for(const [fields,offer] of [[[f('shipping','ES:::0.00 EUR')]],[[],{shippingCost:{value:'0.00',currency:'EUR'}}],[[],{shippingCost:'Gratis'}]]){
-    assert.deepEqual(publish('80.00',fields,offer),[0,'store-terms'],'texto ilegible sin importe: condiciones de la tienda');
-    assert.deepEqual(publish('30.00',fields,offer),[null,undefined]);
+  // Formatos reales del feed 24915, vistos en el panel el 24-12-2026.
+  assert.deepEqual(publish('207.0',[],{shippingCost:'ES:::0.00 EUR'}),[0,undefined]);
+  assert.deepEqual(publish('30.0',[],{shippingCost:'ES:::2.99EUR'}),[299,undefined]);
+  assert.deepEqual(publish('207.0',[],{shippingCost:'ES:::29.00EUR'}),[2900,undefined],'más de 49 € no implica envío gratis');
+  assert.deepEqual(publish('80.0'),[null,undefined],'sin dato: por confirmar');
+  for(const raw of ['consultar','FR:::0.00 EUR','ES:::0.00 USD']){
+    assert.deepEqual(publish('80.0',[],{shippingCost:raw}),[null,['shippingCost='+raw]],'ilegible: por confirmar y al log');
   }
-  for(const [fields,offer] of [[[f('shipping','ES:::29.00 EUR')]],[[],{shippingCost:{value:'3.99',currency:'EUR'}}],[[f('shipping','0.00 EUR'),f('shipping_cost','3.99 EUR')]]]){
-    assert.deepEqual(publish('80.00',fields,offer),[null,undefined],'un posible porte nunca se da por gratis');
-  }
+  assert.deepEqual(publish('80.0',[f('shipping','3.99 EUR')],{shippingCost:'ES:::0.00 EUR'})[0],null,'contradictorio: por confirmar');
 });
 
 test('feed photos publish only after audit gate and exclusions, tied to the offer',async()=>{
