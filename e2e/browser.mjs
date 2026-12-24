@@ -8083,3 +8083,37 @@ test('sin conexión, el arreglo de un conflicto no se pide en bucle y se puede r
   await retry.click();
   await expect(page.getByText('No se pudo buscar el arreglo')).toHaveCount(0);
 });
+
+test('dos pestañas abiertas no se borran los montajes ni las piezas',async ({page,context})=>{
+  const other=await context.newPage();
+  for(const tab of [page,other])await tab.goto(url+'/#real-saved-title');
+  const save=async(tab,name)=>{
+    await tab.bringToFront();
+    await tab.locator('#real-saved-name').fill(name);
+    await tab.locator('#real-saved-name').press('Enter');
+    await expect(tab.locator('#real-saved-list')).toContainText(name);
+  };
+  await save(page,'Desde la primera');
+  await expect(other.locator('#real-saved-list')).toContainText('Desde la primera');
+  await save(other,'Desde la segunda');
+  await expect(page.locator('#real-saved-list .saved-build-row')).toHaveCount(2);
+  await other.goto(url+'/?anadir=arctic-freezer36-co');
+  await expect(page.locator('#real-slot-cooler')).toContainText('Freezer 36 CO');
+});
+
+test('al volver con un PC propio no se enseña antes el de ejemplo',async ({page})=>{
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route(/\/real-cpu-data\.js/,async route=>{await held;await route.continue();});
+  await page.addInitScript(()=>{
+    localStorage.setItem('piezaclave-cover','compact');
+    localStorage.setItem('piezaclave-real-v1',JSON.stringify({cpu:'intel-core-i5-13400f',gpu:'-',board:'-',ram:'-',ssd:'-',psu:'-',case:'-',cooler:'-'}));
+  });
+  await page.goto(url);
+  await expect(page.locator('#real-builder-identity')).toHaveText('Cargando tu PC…');
+  await expect(page.locator('#real-slot-cpu')).toBeHidden();
+  await expect(page.locator('#real-build-price')).toContainText('calculando');
+  release();
+  await expect(page.locator('#real-slot-cpu')).toContainText('13400F');
+  await expect(page.locator('#real-builder-identity')).toContainText('Mi montaje');
+});

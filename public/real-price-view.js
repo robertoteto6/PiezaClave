@@ -1,12 +1,12 @@
 import {amazonAffiliateUrl, categories, secondaryStorageSlot} from './builder-common.js?v=3.49';
 import {emptySlot, realById, realChecks, realSlotsFor} from './real-catalog-core.js?v=3.49';
-import {nextPriceChange, pricesFailed, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
+import {nextPriceChange, pricesFailed, pricesPending, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {$, extLink, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 
 // Panel de precios: estados por pieza, diálogo de ofertas y refresco cuando
 // caduca una observación. El catálogo pesado queda fuera de este módulo.
-export function createPriceView({online, partName, eur, getChosen, onPricesRefreshed}) {
+export function createPriceView({online, partName, eur, getChosen, onPricesRefreshed, onPricesExpired}) {
   const checkedAt = new Intl.DateTimeFormat('es-ES', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid'});
   const priceHeading = $('#real-build-price strong'),
     priceDetail = $('#real-build-price span');
@@ -75,25 +75,29 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
       [shippingPending, 'Con envío por confirmar'],
       [empty, 'Por elegir']
     ].flatMap(([amount, label]) => (amount ? [label + ': ' + amount + '.'] : []));
-    setText(priceHeading, covered ? 'Total: ' + eur.format(subtotal / 100) : 'Total no disponible.');
-    const conflicts = realChecks(chosen).issues.length;
+    // Hasta que llegan los precios no se sabe si hay ofertas.
+    const waiting = online && count > 0 && (pricesPending || $('#real-builder').hasAttribute('data-restoring'));
+    setText(priceHeading, waiting ? 'Total: calculando…' : covered ? 'Total: ' + eur.format(subtotal / 100) : 'Total no disponible.');
+    const conflicts = waiting ? 0 : realChecks(chosen).issues.length;
     setText(
       priceDetail,
       conflicts
         ? conflicts > 1
           ? 'Hay piezas que no encajan'
           : '1 pieza no encaja'
-        : !count
-          ? 'Elige tu primera pieza para empezar.'
-          : !covered
-            ? pricesFailed
-              ? 'No se pudieron cargar los precios. Lo volvemos a intentar.'
-              : 'No hay ofertas ahora para estas piezas.'
-            : (!pending ? 'Montaje completo' : pending === 1 ? 'Falta 1 pieza' : 'Faltan ' + pending + ' piezas') +
-              (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
+        : waiting
+          ? 'Buscando las ofertas de hoy.'
+          : !count
+            ? 'Elige tu primera pieza para empezar.'
+            : !covered
+              ? pricesFailed
+                ? 'No se pudieron cargar los precios. Lo volvemos a intentar.'
+                : 'No hay ofertas ahora para estas piezas.'
+              : (!pending ? 'Montaje completo' : pending === 1 ? 'Falta 1 pieza' : 'Faltan ' + pending + ' piezas') +
+                (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
     );
-    priceDetail.dataset.state = conflicts ? 'issue' : covered && pending ? 'pending' : '';
-    $('#real-price-more').hidden = !covered;
+    priceDetail.dataset.state = conflicts ? 'issue' : covered && pending && !waiting ? 'pending' : '';
+    $('#real-price-more').hidden = !covered || waiting;
     setText($('#real-price-detail'), counts.join(' ') + ' Con IVA y un envío por tienda. Cada carrito confirma el importe.');
   }
   function refreshPrices() {
@@ -123,7 +127,11 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
       next = nextPriceChange(undefined, now);
     if (!win) return;
     if (priceTimer !== null) win.clearTimeout(priceTimer);
-    priceTimer = next === null ? null : win.setTimeout(refreshPrices, Math.max(1, next - now));
+    const expire = () => {
+      refreshPrices();
+      onPricesExpired?.();
+    };
+    priceTimer = next === null ? null : win.setTimeout(expire, Math.max(1, next - now));
   }
   function priceAction(part, origin = 'builder') {
     const button = node('button', '', 'button muted real-price-action');

@@ -53,7 +53,7 @@ test('el servidor entrega el catálogo técnico pero no los datos de prueba',asy
   assert.equal(home.status,200);
   const markup=await home.text();
   assert.match(markup,/Monta tu PC/);
-  assert.match(markup,/Total no disponible/);
+  assert.match(markup,/Total: calculando/);
   assert.doesNotMatch(markup,/Modo demo|Tienda demo|PC Delta|id="premontados"/);
   for(const name of ['catalog','engine','build-state','lib/legacy-demo-catalog','lib/legacy-demo-engine','lib/legacy-demo-build-state']){
     const retired=await fetch(base+'/'+name+'.js');

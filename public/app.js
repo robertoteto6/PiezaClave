@@ -346,7 +346,7 @@ function setupRealCatalog(){
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const photoView=createPhotoView({online,partName,makeSlotIcon,getGrid:()=>grid});
   const {partPhotos,partPhoto,photoGallery,thumbZoomButton,summaryThumb,cardPhotoArea}=photoView;
-  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);budgetView.refresh();showDeltas();sharedView?.refresh();}});
+  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,onPricesExpired:()=>showPrices(),onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);budgetView.refresh();showDeltas();sharedView?.refresh();}});
   const {showBuildPrices,refreshPrices,schedulePriceRefresh,priceStateNode,priceAction,amazonAction}=priceView;
   const showLoadError=id=>{$(id).textContent='No se pudo cargar. Comprueba tu conexión y vuelve a abrirlo.';};
   let easyUpgrade=null;
@@ -607,7 +607,10 @@ function setupRealCatalog(){
     browseAlternatives:replacement.browse,removeSummaryPart,openQuickSearch:(type,event)=>quickSearch.openForSlot(type,event),getSlotFilter:()=>quickSearch.getSlotFilter(),
     setReviewReturn,openBuildTab,setKpi,officialLink,summaryThumb,priceStateNode,priceAction,amazonAction
   });
+  const restoring=()=>Boolean(pendingStoredSelection&&!catalogLoadError);
   function showSelection(){
+    // Hasta tener las piezas guardadas, lo que hay es el ejemplo de la portada.
+    $('#real-builder').toggleAttribute('data-restoring',restoring());
     filters.showFitActions();
     comparisonView.show();
     buildSummary.showClearances();
@@ -618,7 +621,7 @@ function setupRealCatalog(){
     syncEmptyActions(filled);
     guideResume.hidden=!online||filled===8;
     const total=Object.keys(categories).length;
-    const identity=filled===total&&activePreset?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
+    const identity=restoring()?'Cargando tu PC…':filled===total&&activePreset?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     // Con un montaje propio la portada se recoge; index.html lee la marca antes de pintar.
     const own=Boolean(filled&&!identity.startsWith('Ejemplo'));
@@ -841,13 +844,15 @@ function setupRealCatalog(){
   }else if(compareCodes.length&&!pendingSharedCompareCode){
     comparisonView.setStatus('No se ha podido abrir este enlace de comparación. Puedes elegir nuevas fichas.');
   }
+  let showPrices=()=>{};
   schedulePriceRefresh();
   if(online){
+    import('./tab-sync.js?v=3.49').then(m=>{if(isActiveView())m.syncTabs({buildKey:realKey,savedKey:'piezaclave-real-builds-v1',getChosen:()=>chosen,setSelection,savedBuilds,isBusy:()=>pendingStoredSelection||upgrade.drafting||savedBuilds.hasPending()});}).catch(()=>{});
     const onPage=()=>isActiveView()&&doc.defaultView&&$('#real-price-offers')?.isConnected;
     import('./price-delta.js?v=3.49').then(m=>{deltas=m.showPriceDeltas;if(onPage())showDeltas();}).catch(()=>{});
     // Tras un corte se vuelve a pedir: al recuperar la conexión y cada vez más espaciado.
     let wait=4000, retry=0;
-    const showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(rows=>{
+    showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(rows=>{
       doc.defaultView?.removeEventListener('online',showPrices);
       if(rows.length&&onPage()){refreshPrices();if(!grid.contains(document.activeElement))filters.show();quickSearch.refreshIfOpen();}
     },()=>{if(onPage()){showBuildPrices();retry=setTimeout(showPrices,wait);wait*=2;}});};
@@ -856,7 +861,7 @@ function setupRealCatalog(){
   }
   alignLinkedReview();
   document.defaultView?.addEventListener('hashchange',alignLinkedReview);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshPrices();showPrices();}});
   const catalogHashes=new Set(['#catalogo-real','#real-comparison','#real-build-title','#real-saved-title','#real-output-title','#real-search','#real-summary-title']);
   const openCatalogHashes=new Set(['#catalogo-real','#real-comparison','#real-search']);
   if(sharedPart||pendingSharedPartId||sharedCompare||pendingSharedCompareCode||openCatalogHashes.has(location.hash)){
