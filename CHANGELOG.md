@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Catálogo: la Thermalright Frozen Warframe 240 ARGB blanca deja de enseñar su oferta en la ficha negra; cada color lleva su EAN y su página oficial.
 - Buscador: encuentra piezas por sus características aunque no se lean en la lista: «disipador am5», «fuente modular», «fuente atx 3.1», «ssd pcie 5», «placa ddr5» o «procesador 8 núcleos». «i7» ya no enseña fuentes ni placas con wifi 7.
 - Portada: al buscar un modelo, los resultados con oferta van del más barato al más caro.
 - Botón Atrás: con una ventana abierta la cierra en lugar de salir de la página.
