@@ -1694,3 +1694,9 @@ test('lote 317: 13 altas con oferta directa afiliada y EAN',()=>{
   const entries=[['asus-rog-strix-b760-g-gaming-wifi','4711387120002'],['asus-pro-h610m-c-d4-csm','4711081699132'],['gigabyte-b760m-aorus-elite-wifi6e-gen5','4719331872069'],['gigabyte-b550-x-eagle-wifi6e','4719331883331'],['msi-b760-gaming-plus-wifi-ddr4','4711377247900'],['asrock-h810m-h','4711581490833'],['kingston-valueram-48-5600-cl46','0740617336771'],['kingston-fury-beast-32-6000-cl30-single','0740617343410'],['kingston-fury-beast-16-6000-cl30-single','0740617343038'],['corsair-vengeance-rgb-8-5200-cl40','0840440422679'],['asus-rog-ryujin-iii-240-argb','4711387048177'],['fsp-ae36-b-black','4711498481559'],['phanteks-glacier-one-360d30-x2-white','0886523003922']];
   for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
 });
+
+test('lote 318: 6 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['kingston-fury-renegade-rgb-48-6400-cl32-single','0740617338669'],['cooler-master-masterframe-500-mesh-silver','4719512160329'],['sharkoon-ak6-rgb-white','4044951041701'],['antec-cx-m2-argb-black','0761345103336'],['corsair-air-5400-rs-r-argb-white','0840440406563'],['lian-li-sx1000p-white','4718466021144']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
