@@ -189,6 +189,15 @@
                 <button type="button" class="button muted" id="upgrade-dismiss">Cerrar ✕</button>
               </div>
               <div id="upgrade-easy">
+                <div class="upgrade-own" id="upgrade-own" role="group" aria-labelledby="upgrade-own-title" hidden>
+                  <strong id="upgrade-own-title">¿Qué PC tienes?</strong>
+                  <label for="upgrade-own-gpu">Tarjeta gráfica <span id="upgrade-own-gpu-state" role="status"></span></label>
+                  <input id="upgrade-own-gpu" list="upgrade-own-gpu-list" autocomplete="off" maxlength="40" placeholder="Ej. GTX 1060">
+                  <datalist id="upgrade-own-gpu-list"></datalist>
+                  <label for="upgrade-own-cpu">Procesador <span id="upgrade-own-cpu-state" role="status"></span></label>
+                  <input id="upgrade-own-cpu" list="upgrade-own-cpu-list" autocomplete="off" maxlength="40" placeholder="Ej. Ryzen 5 3600">
+                  <datalist id="upgrade-own-cpu-list"></datalist>
+                </div>
                 <p class="upgrade-mine"><span id="upgrade-mine"></span> <button type="button" class="game-inline-reset" id="upgrade-parts">Cambiar piezas</button></p>
                 <div class="upgrade-ask">
                   <div role="group" aria-labelledby="upgrade-what">
@@ -271,6 +280,7 @@
                   <span id="game-quick-quality-label">Calidad gráfica</span>
                   <div></div>
                 </div>
+                <p id="game-quick-tip" class="game-quick-tip" hidden></p>
               </div>
               <button type="button" class="button muted game-quick-back" id="game-quick-back" hidden>← Elegir juego y FPS</button>
               <details class="game-advanced" id="game-advanced">
@@ -757,6 +767,12 @@
                     </label>
                     <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
                     <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="price">Más baratas primero</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
+                    <label for="real-max-price">Precio máximo (€)
+                      <input id="real-max-price" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 500">
+                    </label>
+                    <label for="real-gpu-vram" id="real-gpu-vram-filter" hidden>Memoria de la gráfica
+                      <select id="real-gpu-vram"><option value="">Cualquiera</option><option value="8">8 GB o más</option><option value="12">12 GB o más</option><option value="16">16 GB o más</option></select>
+                    </label>
                     <label for="real-compatible" id="real-compatibility-filter">Compatibilidad con mi montaje
                       <select id="real-compatible" aria-describedby="real-compatible-note">
                         <option value="">Todas las fichas</option>
@@ -956,12 +972,11 @@
               <p class="subtle compact" id="real-saved-status" role="status"></p>
               <input id="real-saved-copy-link" type="url" aria-label="Enlace al montaje guardado" readonly hidden>
               <div id="real-saved-undo-home"><button type="button" class="button muted" id="real-saved-undo" hidden>Deshacer carga</button></div>
-              <a class="real-compare-saved-link" href="#real-build-difference" id="real-compare-saved-link" hidden>Comparar configuraciones guardadas</a>
               <a class="real-file-from-saved" id="real-saved-file-jump" href="#real-file-choose">Recuperar desde un archivo</a>
               <a class="real-saved-return" href="#real-saved-jump">Volver a Monta tu PC</a>
             </details>
             <details class="real-saved real-build-difference" id="real-build-difference" hidden>
-              <summary id="real-build-difference-title">Comparar montajes reales</summary>
+              <summary id="real-build-difference-title">Comparar montajes</summary>
               <div class="real-diff-intro">
                 <button type="button" class="button muted" id="real-diff-return" aria-controls="real-saved" aria-label="Volver a mis montajes">Mis montajes</button>
                 <p class="subtle compact">No cambia tu montaje.</p>

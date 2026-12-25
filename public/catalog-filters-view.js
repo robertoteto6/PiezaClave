@@ -63,6 +63,7 @@ export function createCatalogFilters({
     'cooling-kind': {'': 'Cualquiera', liquid: 'Líquida AIO'},
     'radiator-size': {'': 'Cualquiera'},
     'case-board': {'': 'Cualquiera'},
+    'gpu-vram': {'': 'Cualquiera'},
     'gpu-connector': {'': 'Cualquiera', none: 'Sin cable', unknown: 'No documentado'},
     compatible: {'': 'Todas', warn: 'Sin conflictos', strict: 'Sin conflictos ni avisos'}
   };
@@ -173,10 +174,14 @@ export function createCatalogFilters({
     caseBuildFit = $('#real-case-build-fit');
   const caseFilterElements = ['#real-case-board-filter', '#real-case-gpu-filter', '#real-case-filter-note'].map($);
   const gpuLength = $('#real-gpu-length'),
-    gpuConnector = $('#real-gpu-connector');
+    gpuConnector = $('#real-gpu-connector'),
+    gpuVram = $('#real-gpu-vram'),
+    maxPrice = $('#real-max-price');
   const gpuCaseAction = $('#real-gpu-case-action'),
     gpuCaseLimit = $('#real-gpu-case-limit');
-  const gpuFilterElements = ['#real-gpu-length-filter', '#real-gpu-connector-filter', '#real-gpu-filter-note'].map($);
+  const gpuFilterElements = ['#real-gpu-vram-filter', '#real-gpu-length-filter', '#real-gpu-connector-filter', '#real-gpu-filter-note'].map(
+    $
+  );
   const brand = $('#real-brand'),
     era = $('#real-era'),
     selectable = $('#real-selectable'),
@@ -257,7 +262,9 @@ export function createCatalogFilters({
     coolerHeight,
     radiatorSize,
     gpuLength,
-    gpuConnector
+    gpuConnector,
+    gpuVram,
+    maxPrice
   ];
   const catalogFilterFields = [search, ...technicalFilterFields, brand, era, compatible, order];
   let emptyTechnicalField = null;
@@ -352,6 +359,8 @@ export function createCatalogFilters({
       [caseBoard, 'Placa admitida', opt(caseBoard)],
       [caseGpu, 'Hueco mínimo para gráfica', mm(caseGpu)],
       [gpuConnector, 'Conector', opt(gpuConnector)],
+      [gpuVram, 'Memoria', opt(gpuVram)],
+      [maxPrice, 'Precio', maxPrice.value && 'Hasta ' + maxPrice.value + ' €'],
       [brand, 'Marca', opt(brand)],
       [era, 'Año', opt(era)],
       [compatible, 'Compatibilidad', opt(compatible)],
@@ -486,6 +495,7 @@ export function createCatalogFilters({
     if (!isGpu) {
       gpuLength.value = '';
       gpuConnector.value = '';
+      gpuVram.value = '';
     }
     syncPartFilterChoices();
     const filters = {
@@ -503,6 +513,8 @@ export function createCatalogFilters({
       casePsuLimit: psuLimits,
       gpuMaxLength: gpuLength.valueAsNumber,
       gpuConnector: gpuConnector.value,
+      minVram: Number(gpuVram.value),
+      maxPrice: maxPrice.valueAsNumber,
       caseBoardForm: caseBoard.value,
       caseMinGpuRoom: caseGpu.valueAsNumber,
       boardSocket: boardSocket.value,
@@ -585,6 +597,8 @@ export function createCatalogFilters({
         [psuCase, 'ajuste a mi caja', {casePsuMode: ''}],
         [gpuLength, 'longitud máxima', {gpuMaxLength: undefined}],
         [gpuConnector, 'conector', {gpuConnector: ''}],
+        [gpuVram, 'memoria', {minVram: 0}],
+        [maxPrice, 'precio máximo', {maxPrice: 0}],
         [caseBoard, 'placa admitida', {caseBoardForm: ''}],
         [caseGpu, 'hueco para gráfica', {caseMinGpuRoom: undefined}],
         [boardSocket, 'socket de placa', {boardSocket: ''}],
@@ -851,7 +865,7 @@ export function createCatalogFilters({
     resetPage();
     ramHeight.focus();
   });
-  for (const input of [search, gpuLength, caseGpu, coolerHeight, ramHeight, psuLength])
+  for (const input of [search, maxPrice, gpuLength, caseGpu, coolerHeight, ramHeight, psuLength])
     input.addEventListener('input', () => {
       if (input !== search) {
         resetPage();

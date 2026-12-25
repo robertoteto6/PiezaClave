@@ -1,6 +1,7 @@
 import {slotLabels} from './builder-common.js?v=3.49';
 import {loadPublishedPrices} from './price-view.js?v=3.49';
 import {budgetProposal, parseEuros} from './budget-proposal.js?v=3.49';
+import {gpuSummaryOf} from './part-facts.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 
@@ -22,6 +23,21 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
     copy.append(node('small', slotLabels[part.type]), node('strong', partName(part)));
     item.append(makeSlotIcon(part.type), copy, node('b', money(offer.priceCents)));
     return item;
+  }
+  // A qué se puede jugar: los FPS medidos con esa gráfica. Sin pruebas no sale.
+  function games(gpu) {
+    const summary = gpuSummaryOf(gpu);
+    if (!summary?.games.length) return [];
+    const box = node('section', '', 'budget-start-games'),
+      list = node('ul', '', 'real-play-games');
+    list.setAttribute('role', 'list');
+    for (const [game, fps] of summary.games) {
+      const item = node('li');
+      item.append(node('span', game), node('strong', fps + ' FPS'));
+      list.append(item);
+    }
+    box.append(node('h3', 'Para jugar a ' + summary.resolution), list, node('small', 'FPS medidos con un procesador potente.'));
+    return [box];
   }
   function show(limit, {build, parts, basket, total, fits}) {
     const head = node('div', '', 'budget-start-head'),
@@ -47,7 +63,7 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
       }),
       node('span', 'Pantalla, teclado, ratón y Windows van aparte.', 'subtle')
     );
-    result.replaceChildren(head, list, actions);
+    result.replaceChildren(head, ...games(parts.find(part => part.type === 'gpu')), list, actions);
   }
   async function propose() {
     const limit = parseEuros(input.value),

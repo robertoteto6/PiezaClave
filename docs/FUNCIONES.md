@@ -32,7 +32,7 @@ El buscador de la cabecera de guías, fichas, categorías y comparativas usa `bu
 
 ## PC por tu presupuesto
 
-En la portada, escribe un importe en **Tengo un presupuesto** y pulsa **Ver PC**. La propuesta usa solo piezas con oferta vigente que encajan sin avisos: busca la mejor gráfica que cabe en el importe y, con lo que sobra, mejor procesador y más disco (`public/budget-proposal.js`). Si el importe no llega, enseña el PC más barato y cuánto falta. No cambia nada hasta pulsar **Usar este PC**, y **Recuperar montaje anterior** lo deshace. Pantalla, periféricos y Windows van aparte.
+En la portada, escribe un importe en **Tengo un presupuesto** y pulsa **Ver PC**. La propuesta usa solo piezas con oferta vigente que encajan sin avisos: busca la mejor gráfica que cabe en el importe y, con lo que sobra, mejor procesador y más disco (`public/budget-proposal.js`). Si el importe no llega, enseña el PC más barato y cuánto falta. Antes de aceptar enseña los FPS medios de dos o tres juegos con esa gráfica. No cambia nada hasta pulsar **Usar este PC**, y **Recuperar montaje anterior** lo deshace. Pantalla, periféricos y Windows van aparte.
 
 ## Mi presupuesto
 
@@ -48,7 +48,7 @@ Abre **Probar cambio** en una pieza seleccionable del catálogo para ver cómo q
 
 ## Generador gaming por FPS
 
-Abre **Generar PC por juego y FPS** y elige juego, resolución y FPS. Se usa la prueba de ese juego que mide más gráficas en esa resolución. El resto de controles, incluidos los otros dos modos, está en **Más opciones**.
+Abre **Generar PC por juego y FPS** y elige juego, resolución y FPS. Se usa la prueba de ese juego que mide más gráficas en esa resolución. Empieza por la calidad más alta cuyo PC no cuesta más de un 25 % sobre el de la calidad más barata que llega al objetivo; la que elijas tú se mantiene al cambiar los FPS. Si con 120 FPS el PC cuesta la mitad o menos que con más, lo dice y ofrece verlo. El resto de controles, incluidos los otros dos modos, está en **Más opciones**.
 
 En **Más opciones** puedes elegir la prueba concreta y la calidad. Puedes sumar otros dos juegos de la misma campaña, CPU y resolución. Si cambias de perfil, revisa qué juegos siguen seleccionados. Solo se conservan los perfiles compatibles con los mismos ajustes. La vista previa muestra el resultado de cada juego y dispone de enlaces a las pruebas originales.
 
@@ -93,13 +93,17 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 
 ## Cuánto cambia el precio y compartir
 
-En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría o bajaría el total de tu PC al ponerla (`public/price-delta.js`), con un envío por tienda. No aparece si falta la oferta de la pieza actual o de la nueva.
+En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría o bajaría el total de tu PC al ponerla (`public/price-delta.js`), con un envío por tienda. No aparece si falta la oferta de la pieza actual o de la nueva. En las gráficas sale al lado cuánto cambian los FPS, calculado con los juegos en los que se han medido las dos; con menos de cinco no se enseña.
+
+**Mis montajes** dice lo que cuesta hoy cada copia y cuánto ha subido o bajado desde el primer total que vio este navegador. Con piezas sin oferta, dice cuántas faltan y no compara. **Comparar** en una copia la pone frente a tu montaje; allí puedes elegir otras dos.
+
+**Más baratas primero**, **Precio máximo** (con envío) y, en gráficas, **Memoria de la gráfica** acotan el catálogo.
 
 **Compartir** abre en el móvil el menú del sistema para enviar el enlace. En el ordenador, o si el navegador no lo permite, abre una ventana con **WhatsApp** y **Copiar enlace**. La lista de piezas y el archivo están en **Más opciones** (`public/share-view.js`).
 
 ## Mejorar mi PC
 
-La ventana hace dos preguntas: qué quieres mejorar (lo que más se note, FPS, procesador, memoria o espacio) y cuánto quieres gastar. Propone cambios con oferta vigente que caben en ese importe y no añaden conflictos ni avisos (`public/upgrade-easy.js`). El precio incluye el envío y lo que haga falta cambiar a la vez, como una fuente mayor. La mejora de FPS sale de las pruebas que comparten las dos gráficas: un voto por juego, con su prueba central, sin contar los ajustes en que ninguna llega a 30 FPS. **Ponerla en mi PC** aplica el cambio y **Deshacer el cambio** lo revierte.
+Escribe qué gráfica y qué procesador tienes; si ya has montado tu PC en la web, se usa ese. Un ejemplo de la web no se toma por tuyo. Después hay dos preguntas: qué quieres mejorar (lo que más se note, FPS, procesador, memoria o espacio) y cuánto quieres gastar. Propone cambios con oferta vigente que caben en ese importe y no añaden conflictos ni avisos (`public/upgrade-easy.js`). El precio incluye el envío y lo que haga falta cambiar a la vez, como una fuente mayor. La mejora de FPS sale de las pruebas que comparten las dos gráficas: un voto por juego, con su prueba central, sin contar los ajustes en que ninguna llega a 30 FPS. Si tu gráfica no está en esas pruebas (GTX 10 o RTX 20, por ejemplo), propone por importe y enseña los FPS de la nueva, sin porcentaje. Si no sabe qué fuente tienes, dice cuántos vatios pide el cambio. **Ponerla en mi PC** aplica el cambio y **Deshacer el cambio** lo revierte.
 
 Para decidir pieza a pieza:
 

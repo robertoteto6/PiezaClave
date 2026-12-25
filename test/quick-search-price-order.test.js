@@ -35,3 +35,15 @@ test('una referencia exacta sigue primero aunque otra pieza tenga oferta', async
   assert.equal(first.model, 'Ryzen 5 7600');
   assert.equal(filterRealParts('ryzen 5 7600', '', {pricesOf})[0], first);
 });
+
+test('gráficas: el precio máximo cuenta el envío, exige oferta y se suma a la memoria', async () => {
+  await loadFullCatalog();
+  const gpus = filterRealParts('', 'gpu'), [a, b, c] = gpus.filter(part => /^16 GB/.test(part.summary));
+  const pricesOf = () => new Map([[a.id, [0, 50000]], [b.id, [0, 50001]], [c.id, [1, 40000]]]);
+  assert.deepEqual(new Set(filterRealParts('', 'gpu', {pricesOf, maxPrice: 500}).map(part => part.id)), new Set([a.id, c.id]));
+  assert.equal(filterRealParts('', 'gpu', {pricesOf, maxPrice: NaN}).length, gpus.length);
+  const big = filterRealParts('', 'gpu', {minVram: 16});
+  assert.ok(big.length > 0 && big.length < gpus.length);
+  assert.ok(big.every(part => Number(/^\d+/.exec(part.summary)[0]) >= 16));
+  assert.equal(filterRealParts('', 'cpu', {minVram: 16}).length, filterRealParts('', 'cpu').length);
+});

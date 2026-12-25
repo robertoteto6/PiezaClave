@@ -2,7 +2,8 @@
 // para enseñarlas en la portada sin descargar gaming-data.js. Uso: npm run gpu:summary
 import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {bestTest,gameTitles,gpuModels,gpuEntryFor} from '../public/gaming.js';
+import {bestTest,games,gameTitles,gpuModels,gpuEntryFor} from '../public/gaming.js';
+import {gpuRatio} from '../public/performance-compare.js';
 
 const resolutions=['4K','1440p','1080p'];
 // Juegos conocidos, en el orden en que se enseñan.
@@ -31,9 +32,21 @@ export function gpuSummary(){
     return [model,id,refVram,level,games.length>1?resolution:null,games.length>1?games:[]];
   });
 }
+// Rendimiento de cada gráfica frente a las anteriores de la lista, en milésimas.
+// Con menos de cinco juegos comunes, 0: no se afirma nada.
+const minGames=5;
+export function gpuRatios(){
+  const models=gpuModels();
+  return models.map((model,i)=>models.slice(0,i).map(other=>{
+    const {ratio,games:count}=gpuRatio(games,model,other);
+    return count>=minGames?Math.round(ratio*1000):0;
+  }));
+}
 export const gpuSummaryModule=()=>'// Generado por scripts/generate-gpu-summary.mjs a partir de gaming-data.js. No editar a mano.\n'+
   '// [modelo, ficha de referencia, GB, resolución recomendable, resolución de la muestra, [juego, FPS medios]]\n'+
-  'export const gpuSummaryRows=[\n'+gpuSummary().map(row=>'  '+JSON.stringify(row)).join(',\n')+'\n];\n';
+  'export const gpuSummaryRows=[\n'+gpuSummary().map(row=>'  '+JSON.stringify(row)).join(',\n')+'\n];\n'+
+  '// Rendimiento frente a cada modelo anterior, en milésimas. 0: menos de cinco juegos medidos con los dos.\n'+
+  'export const gpuRatioRows=[\n'+gpuRatios().map(row=>'  '+JSON.stringify(row)).join(',\n')+'\n];\n';
 
 if(import.meta.url===pathToFileURL(process.argv[1]??'').href)
   await writeFile(new URL('../public/gpu-summary-data.js',import.meta.url),gpuSummaryModule());

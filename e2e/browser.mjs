@@ -1811,7 +1811,7 @@ test('guardar y recuperar una variante desde Monta tu PC conserva los filtros',a
   await closeModal(page);
   await openReview(page,'saved');
   await expect(search).toHaveValue('RTX 5070');
-  await expect(saved.getByRole('link',{name:'Comparar configuraciones guardadas'})).toBeVisible();
+  await expect(saved.getByRole('button',{name:/^Comparar con mi montaje actual/}).first()).toBeVisible();
 });
 test('la cabecera identifica el ejemplo activo y el montaje personalizado sin cambiar las piezas',async ({page},testInfo)=>{
   if(testInfo.project.name==='movil-estrecho')await page.setViewportSize({width:320,height:590});
@@ -3935,7 +3935,7 @@ test('los selectores A y B y el botón invertir se recorren juntos con teclado',
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto para la sala');
   await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await applyPreset(page,'Gaming 1080p · AM4');
-  await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).press('Enter');
+  await saved.getByRole('button',{name:/^Comparar con mi montaje actual/}).first().press('Enter');
   const group=page.getByRole('group',{name:'Montajes que se comparan'});
   const a=group.getByRole('combobox',{name:'Montaje A (base)',exact:true}), b=group.getByRole('combobox',{name:'Montaje B',exact:true}), swap=group.getByRole('button',{name:'Invertir A y B',exact:true});
   await a.selectOption('current');
@@ -3963,7 +3963,7 @@ test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Compacto para la sala');
   await saved.getByRole('button',{name:'Guardar copia'}).press('Enter');
   await applyPreset(page,'Gaming 1080p · AM4');
-  await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).press('Enter');
+  await saved.getByRole('button',{name:/^Comparar con mi montaje actual/}).first().press('Enter');
   const diff=page.locator('#real-build-difference');
   await diff.getByRole('combobox',{name:'Montaje A (base)'}).selectOption('saved:compacto para la sala');
   await diff.getByRole('combobox',{name:'Montaje B',exact:true}).selectOption('current');
@@ -4070,7 +4070,7 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await save('PC compacto');
   await usePreset(page,am4,'click');
   await save('Equipo AM4');
-  await saved.getByRole('link',{name:'Comparar configuraciones guardadas'}).click();
+  await saved.getByRole('button',{name:/^Comparar con mi montaje actual/}).first().click();
   const a=diff.getByRole('combobox',{name:'Montaje A (base)'});
   const b=diff.getByRole('combobox',{name:'Montaje B',exact:true});
   await a.selectOption('saved:pc compacto');
@@ -4103,7 +4103,7 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await page.reload();
   await expect(mini).toHaveAttribute('aria-pressed','true');
   await openReview(page,'saved');
-  await diff.getByText('Comparar montajes reales',{exact:true}).click();
+  await saved.getByRole('button',{name:/^Comparar con mi montaje actual/}).first().click();
   await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
@@ -4269,7 +4269,7 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('la comparación general vuelve al mismo enlace sin perder las opciones',async ({page})=>{
+test('elegir otras copias al comparar no toca el montaje y se vuelve a la copia de la que se salió',async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4287,13 +4287,13 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   await usePreset(page,tower,'press');
   await name.fill('Torre');
   await save.press('Enter');
-  const entry=saved.getByRole('link',{name:'Comparar configuraciones guardadas',exact:true});
+  const entry=saved.getByRole('button',{name:'Comparar con mi montaje actual: Compacto',exact:true});
   await entry.press('Enter');
   await diff.locator('#real-diff-base').selectOption('saved:torre');
   await diff.locator('#real-diff-target').selectOption('saved:compacto');
-  const back=diff.getByRole('button',{name:'Volver a mis montajes',exact:true});
+  const back=diff.getByRole('button',{name:'Volver a la copia guardada',exact:true});
   await expect(back).toBeVisible();
-  await expect(back).toHaveText('Mis montajes');
+  await expect(back).toHaveText('Copia guardada');
   await expect(diff.getByText('No cambia tu montaje.',{exact:true})).toBeVisible();
   const before=await catalog.locator('#real-build-slots .real-slot-model').allTextContents();
   expect(before).toHaveLength(8);
@@ -4307,7 +4307,7 @@ test('la comparación general vuelve al mismo enlace sin perder las opciones',as
   })).toBe(true);
   await entry.press('Enter');
   await expect(diff.locator('#real-build-difference-title')).toBeFocused();
-  await expect(diff.locator('#real-diff-base')).toHaveValue('saved:torre');
+  await expect(diff.locator('#real-diff-base')).toHaveValue('current');
   await expect(diff.locator('#real-diff-target')).toHaveValue('saved:compacto');
   await expect(diff.locator('#real-diff-summary')).toContainText('7 de 8');
   await expect(tower).toHaveAttribute('aria-pressed','true');
@@ -6888,7 +6888,7 @@ test('el presupuesto personal recuerda cada pieza y separa los importes de las o
   await page.fill('#real-saved-name','Base');
   await page.press('#real-saved-name','Enter');
   await usePreset(page,page.locator('[data-real-preset="sff"]'),'click');
-  if(await page.locator('#real-build-difference').getAttribute('open')===null)await page.click('#real-build-difference-title');
+  await page.getByRole('button',{name:'Comparar con mi montaje actual: Base',exact:true}).click();
   await expect(page.locator('#real-diff-target')).toHaveValue('saved:base');
   await expect(field('comparison')).toBeVisible();
   await expect(field('comparison')).toContainText('Faltan importes');
@@ -7700,7 +7700,7 @@ test('mi presupuesto usa las ofertas sin escribir precios y admite los propios',
   await expect(kpi).toHaveText(/^Te pasas/);
 });
 
-test('el catálogo enseña cuatro filtros como mucho y despliega los técnicos cuando hay uno activo',async ({page})=>{
+test('el catálogo enseña cinco filtros como mucho y despliega los técnicos cuando hay uno activo',async ({page})=>{
   await page.goto(url+'/#catalogo-real');
   await openDetails(page.locator('#real-advanced'));
   const technical=page.locator('#real-technical');
@@ -7708,8 +7708,8 @@ test('el catálogo enseña cuatro filtros como mucho y despliega los técnicos c
     await page.locator('#real-category').selectOption(type);
     await expect(technical).not.toHaveAttribute('open','');
     const visible=await page.locator('.real-advanced-fields').evaluate(el=>[...el.children].filter(child=>child.matches('label,.real-filter-choices')&&child.offsetHeight).length);
-    expect(visible,type).toBeGreaterThanOrEqual(3);
-    expect(visible,type).toBeLessThanOrEqual(4);
+    expect(visible,type).toBeGreaterThanOrEqual(4);
+    expect(visible,type).toBeLessThanOrEqual(5);
   }
   await page.locator('#real-category').selectOption('gpu');
   await openDetails(technical);
@@ -7784,6 +7784,11 @@ test('mejorar mi PC propone un cambio dentro del importe, lo pone y lo deshace',
   await routePrices(page);
   await page.goto(url);
   const models=page.locator('#real-build-slots .real-slot-model');
+  // Con un montaje propio; un ejemplo no cuenta como el PC de quien entra.
+  await page.locator('#real-slot-cpu').click();
+  await page.locator('#real-quick-search input').fill('Ryzen 7 7700X');
+  await page.locator('#real-quick-search-results').getByRole('button',{name:/^Elegir/}).first().click();
+  await expect(page.locator('#real-builder-identity')).toHaveText('Mi montaje');
   const before=await models.allTextContents();
   await page.locator('#upgrade-open').click();
   const idea=page.locator('.upgrade-idea').first();
@@ -7805,6 +7810,8 @@ test('mejorar mi PC propone procesador y avisa de que el porcentaje es un máxim
   await routePrices(page);
   await page.goto(url);
   await page.locator('#upgrade-open').click();
+  await page.locator('#upgrade-own-gpu').fill('RTX 5070');
+  await page.locator('#upgrade-own-cpu').fill('Ryzen 5 7600');
   await page.locator('[data-upgrade-goal="cpu"]').click();
   await page.locator('[data-upgrade-limit=""]').click();
   const idea=page.locator('.upgrade-idea').first();
@@ -8136,4 +8143,119 @@ test('con el teclado, el foco no sale de la ventana abierta',async ({page,isMobi
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
+});
+
+test('por juego y FPS empieza por la calidad que no dispara el precio y respeta la elegida a mano',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await openModalWith(page,page.locator('#gaming'),page.locator('#cover-tool-fps'));
+  const chips=page.locator('#game-quick-quality .game-chip'), chosen=page.locator('#game-quick-quality [aria-pressed=true]');
+  const euros=async locator=>Number((await locator.locator('small').textContent()).replace(/[^\d,]/g,'').replace(',','.'));
+  for(const [game,resolution] of [['Fortnite','1080p'],['Battlefield 6','1440p']]){
+    await page.locator('#game-quick-title').selectOption(game);
+    await page.locator('[data-quick-res="'+resolution+'"]').click();
+    await page.locator('[data-quick-fps="120"]').click();
+    await expect(chips).toHaveCount(2);
+    const cheapest=Math.min(await euros(chips.nth(0)),await euros(chips.nth(1)));
+    expect(await euros(chosen)).toBeLessThanOrEqual(cheapest*1.25);
+  }
+  await chips.nth(0).click();
+  const picked=await chosen.evaluate(el=>el.firstChild.textContent);
+  await page.locator('[data-quick-fps="144"]').click();
+  await expect(chosen).toContainText(picked);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('el PC por presupuesto dice a qué se puede jugar antes de usarlo',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await page.locator('#start-amount-value').fill('1500');
+  await page.locator('#start-amount-value').press('Enter');
+  const games=page.locator('.budget-start-games');
+  await expect(games.getByRole('heading')).toHaveText(/^Para jugar a (?:1080p|1440p|4K)$/);
+  expect(await games.getByRole('listitem').count()).toBeGreaterThan(1);
+  await expect(games.getByRole('listitem').first()).toHaveText(/\d+ FPS$/);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('cambiar de gráfica enseña el cambio de FPS junto al de precio',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await expect(page.locator('#real-build-price')).toContainText('Montaje completo');
+  await page.locator('#real-slot-gpu').click();
+  const search=page.locator('#real-quick-search input'), fps=page.locator('#real-quick-search-results .fps-delta').first();
+  await search.fill('RTX 5080');
+  await expect(fps).toContainText(/^\+\d+\s% FPS/);
+  await search.fill('RTX 5060 Ti');
+  await expect(fps).toContainText(/^−\d+\s% FPS/);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('mejorar mi PC pregunta qué PC tienes y no toma el ejemplo por tuyo ni toca el montaje',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  const identity=page.locator('#real-builder-identity'), before=await identity.textContent();
+  await page.locator('#upgrade-open').click();
+  const gpu=page.locator('#upgrade-own-gpu'), idea=page.locator('.upgrade-idea').first();
+  await expect(gpu).toBeVisible();
+  await expect(page.locator('.upgrade-mine')).toBeHidden();
+  await expect(page.locator('#upgrade-ideas')).toContainText('Escribe tu gráfica');
+  await gpu.fill('rtx 2060');
+  await page.locator('#upgrade-own-cpu').fill('ryzen 5 3600');
+  await expect(page.locator('#upgrade-own-gpu-state')).toHaveText('✓ RTX 2060');
+  await expect(page.locator('#upgrade-own-cpu-state')).toHaveText('✓ Ryzen 5 3600');
+  await page.locator('[data-upgrade-goal="gpu"]').click();
+  await expect(idea.locator('.upgrade-idea-gain')).toHaveText(/^\d+ FPS en /);
+  await expect(identity).toHaveText(before);
+  expect(await fitsWidth(page)).toBe(true);
+  await idea.getByRole('button',{name:/^Poner /}).click();
+  await expect(identity).toHaveText(/^Mi montaje · 2 de 8 piezas/);
+  await page.locator('#upgrade-undo').click();
+  await expect(identity).toHaveText(before);
+});
+
+test('las copias guardadas enseñan el total de hoy y cuánto ha cambiado',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await openReview(page,'saved');
+  const saved=page.locator('#real-saved'), price=saved.locator('.real-saved-price');
+  await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Mi copia');
+  await saved.getByRole('button',{name:'Guardar copia'}).click();
+  await expect(price).toHaveText(/^Hoy [\d.]+ €$/);
+  await page.evaluate(()=>{
+    const key='piezaclave-precio-guardado', first=JSON.parse(localStorage.getItem(key));
+    for(const entry of Object.values(first))entry.total+=4000;
+    localStorage.setItem(key,JSON.stringify(first));
+  });
+  await page.reload();
+  await openReview(page,'saved');
+  await expect(price).toContainText('Baja 40 € desde el ');
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('el catálogo de gráficas se acota por precio máximo y memoria',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url+'/#catalogo-real');
+  await openDetails(page.locator('#real-advanced'));
+  await page.locator('#real-category').selectOption('gpu');
+  const all=await page.locator('#real-results').textContent();
+  await page.locator('#real-max-price').fill('500');
+  await expect(page.locator('#real-results')).not.toHaveText(all);
+  await page.locator('#real-gpu-vram-filter').getByRole('radio',{name:'16 GB+',exact:true}).check();
+  const cards=page.locator('.real-card');
+  await expect(cards.first()).toContainText('RTX 5060 Ti');
+  for(const text of await cards.allTextContents())expect(text).toMatch(/RTX 5060 Ti/);
+  await page.locator('#real-category').selectOption('cpu');
+  await expect(page.locator('#real-gpu-vram-filter')).toBeHidden();
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('recuperar el montaje anterior queda separado de montar desde cero',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await page.locator('#start-amount-value').fill('1500');
+  await page.locator('#start-amount-value').press('Enter');
+  await page.getByRole('button',{name:'Usar este PC',exact:true}).click();
+  const [first,second]=await Promise.all(['#start-empty','#undo-empty'].map(id=>page.locator(id).boundingBox()));
+  expect(second.y-first.y-first.height).toBeGreaterThanOrEqual(6);
 });
