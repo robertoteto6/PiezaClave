@@ -8,7 +8,7 @@ import {
 
 // Con la web abierta en dos pestañas, cada una guardaba su copia entera y borraba
 // lo que se hubiera hecho en la otra. Aquí se recoge lo que otra pestaña guarda.
-export function syncTabs({buildKey, savedKey, getChosen, setSelection, isBusy, savedBuilds}) {
+export function syncTabs({stored = {}, buildKey, savedKey, getChosen, setSelection, isBusy, savedBuilds}) {
   const read = key => {
     try {
       return localStorage.getItem(key);
@@ -17,7 +17,7 @@ export function syncTabs({buildKey, savedKey, getChosen, setSelection, isBusy, s
     }
   };
   // Solo cuenta lo que cambia desde ahora: si guardar falla, manda lo que hay en pantalla.
-  const known = new Map([buildKey, savedKey].map(key => [key, read(key)]));
+  const known = new Map([buildKey, savedKey].map(key => [key, stored[key] === undefined ? read(key) : stored[key]]));
   const same = (a, b) => realSlotsFor(a, b).every(slot => a[slot] === b[slot]);
   const adopt = {
     [buildKey](value) {
@@ -61,5 +61,6 @@ export function syncTabs({buildKey, savedKey, getChosen, setSelection, isBusy, s
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) check();
   });
+  check();
   return check;
 }
