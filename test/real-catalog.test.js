@@ -1654,3 +1654,13 @@ test('lote 311: 35 altas con oferta directa Neobyte y EAN',()=>{
   assert.equal(byId('gigabyte-x870-aorus-elite-x3d-ice').spec.socket,'AM5');
   assert.equal(byId('gigabyte-x870e-aorus-elite-x3d-ice').ean,undefined);
 });
+
+test('lote 312: 40 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-prime-a620am-a-csm','4711636234405'],['gigabyte-b840m-h','4719331877880'],['gigabyte-b840m-gaming-plus-wifi6e','4719331879815'],['gigabyte-b550m-ds3h-r2','4719331870454'],['msi-pro-b840-s-evo-wifi6e','4711377404167'],['gigabyte-h610m-d3w-ddr4','4719331865245'],['gigabyte-h610m-d3w','4719331877804'],['asus-prime-b850m-a-csm','4711636054720'],['msi-b840m-gaming-plus-wifi6e','4711377361811'],['corsair-vengeance-16-5200-cl40','0840006670162'],['adata-premier-8-4800-cl40','4711085936417'],['kingston-valueram-8-5600-cl46','0740617332841'],['lexar-ns100-256gb','0843367116195'],['lexar-ns100-512gb','0843367116201'],['goodram-cx400-gen2-256gb','5908267923443'],['goodram-cx400-gen2-512gb','5908267923450'],['adata-ultimate-su630-240gb','4713218469175'],['lexar-nq100-512gb','0843367140015'],['teamgroup-mp33-pro-1tb','0765441052437'],['mars-gaming-mc-2000-black','8435693103998'],['mars-gaming-mc51-black','4711099470389'],['mars-gaming-mc-revmax-black','8435693115281'],['mars-gaming-mc-3tcorelcd-white','8435693113133'],['mars-gaming-mpb850psid-black','8435693115915'],['mars-gaming-mpb650psid-black','8435693115403'],['mars-gaming-mpb1000psi-black','8435693110163'],['mars-gaming-mpb650sim-black','8435693112679'],['nox-urano-pro-550-bronze','8436587975561'],['nox-urano-pro-750-bronze','8436587975547'],['nox-urano-pro-white-650w','8436587976049'],['mars-gaming-ml-visionpro360-black','8435693110712'],['mars-gaming-ml-visionpro240-black','8435693110675'],['mars-gaming-ml-visionii360-white','8435693112532'],['mars-gaming-ml-two360-black','8435693111979'],['mars-gaming-ml-two120-black','8435693111894'],['mars-gaming-ml-two120-white','8435693111917'],['mars-gaming-mcpu-lcdpro-black','8435693112860'],['jonsbo-tg-360-argb-black','6970620552996'],['jonsbo-tg-360-argb-white','6970620553009'],['montech-hyperflow-argb-240-black','4710562740820']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  const gx750=realProducts.find(part=>part.ean==='4711173878575');
+  const gx1000=realProducts.find(part=>part.ean==='4711173878551');
+  assert.equal(gx750.spec.watts,750);
+  assert.equal(gx1000.spec.watts,1000);
+});
