@@ -5,7 +5,7 @@ import {syncTabs} from '../public/tab-sync.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
 // Una pestaña con su copia en memoria; `store` es el navegador, común a todas.
-async function tab(t, {busy = false} = {}) {
+async function tab(t, {busy = false, stored, chosen = fixedBuilds.am5} = {}) {
   await loadFullCatalog({withImages: false});
   const store = new Map([['build', JSON.stringify(fixedBuilds.am5)]]),
     before = {};
@@ -20,8 +20,9 @@ async function tab(t, {busy = false} = {}) {
   t.after(() => {
     for (const [name, old] of Object.entries(before)) old ? Object.defineProperty(globalThis, name, old) : delete globalThis[name];
   });
-  const state = {chosen: fixedBuilds.am5, saved: [], busy};
+  const state = {chosen, saved: [], busy};
   const check = syncTabs({
+    stored,
     buildKey: 'build',
     savedKey: 'saved',
     getChosen: () => state.chosen,
@@ -67,4 +68,10 @@ test('lo que no es un montaje no cambia nada', async t => {
   await check();
   assert.equal(state.chosen, fixedBuilds.am5);
   assert.deepEqual(state.saved, []);
+});
+
+test('recoge también lo que cambió mientras se cargaba el módulo', async t => {
+  const {state} = await tab(t, {chosen: fixedBuilds.am4, stored: {build: JSON.stringify(fixedBuilds.am4), saved: null}});
+  await new Promise(resolve => setTimeout(resolve));
+  assert.deepEqual(state.chosen, fixedBuilds.am5);
 });
