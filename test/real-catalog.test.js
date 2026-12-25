@@ -1632,3 +1632,17 @@ test('lote 309: 22 altas de tiendas asociadas con EAN',()=>{
   assert.equal(byId('mars-gaming-mcpubk-black').spec.height,129);
   assert.equal(byId('mars-gaming-mc-t800-black').spec.maxGpu,300);
 });
+
+test('lote 310: 22 altas de tiendas asociadas con EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['msi-z890-gaming-wifi','4711377291545'],['asus-tuf-gaming-a620-pro-wifi','4711387206812'],['asrock-b850m-x-r20','4711581490758'],['asus-prime-h610m-e-csm','4711387259795'],['asus-prime-h610m-d','4711387339893'],['msi-pro-h610m-e','4711377125147'],['asrock-h610m-h2-m2-d5','4710483943775'],['corsair-vengeance-rgb-white-64-5200-cl40','0840006664673'],['corsair-vengeance-rgb-32-5600-cl40','0840006600213'],['corsair-vengeance-64-6000-cl30-xmp','0840006672456'],['goodram-px700-2tb','5908267965054'],['mars-gaming-mc-vault-black','8435693107941'],['mars-gaming-mc-vault-white','8435693107958'],['mars-gaming-mc-air-black','8435693107989'],['mars-gaming-mc-air-white','8435693107996'],['mars-gaming-mc-3c-white','8435693107682'],['nox-hummer-astra-neo-white','8436587974878'],['mars-gaming-mc-view-black','8435693103905'],['unykach-aquastorm-360-black','6974560220939'],['unykach-aquastorm-white-360','6974560221202'],['hiditec-c40-pro','8436545693889'],['asus-tuf-gaming-lc-120-argb','4711081233077']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('msi-z890-gaming-wifi').spec.maxRamGb,256);
+  assert.equal(byId('asrock-b850m-x-r20').spec.wifi,'Sin Wi-Fi integrado');
+  assert.equal(byId('corsair-vengeance-64-6000-cl30-xmp').spec.testedMt,6000);
+  assert.equal(byId('goodram-px700-2tb').spec.capacity,'2 TB');
+  assert.equal(byId('mars-gaming-mc-vault-black').spec.maxGpu,358);
+  assert.equal(byId('hiditec-c40-pro').spec.height,164.5);
+  assert.ok(!byId('unykach-aquastorm-360-black').spec.sockets.includes('LGA1851'));
+  assert.ok(byId('unykach-aquastorm-white-360').spec.sockets.includes('LGA1851'));
+});
