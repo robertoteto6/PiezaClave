@@ -1621,3 +1621,14 @@ test('Frozen Warframe 240 ARGB: EAN y fuente por color',()=>{
   assert.equal(byId('thermalright-frozen-warframe-240-argb-white').source,
     'https://www.thermalright.com/product/frozen-warframe-240-white-argb/');
 });
+
+test('lote 309: 22 altas de tiendas asociadas con EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-tuf-gaming-b760m-btf-wifi','4711387324547'],['asus-prime-h610m-a-wifi','4711387301777'],['asus-prime-h610m-k-d4','4711081565499'],['asrock-b760m-h2-m2','4710483944215'],['asus-prime-h610m-r-d4','4711081758372'],['gigabyte-b760m-d3hp-ddr4','4719331862848'],['kingston-fury-beast-rgb-32-5200-cl40','0740617328561'],['kingston-fury-beast-rgb-white-32-5200-cl40-kit','0740617333862'],['kingston-fury-beast-rgb-32-5600-cl36-single','0740617331936'],['corsair-vengeance-rgb-64-5200-cl40-expo','0840006600121'],['corsair-vengeance-48-5600-cl40','0840006665021'],['gskill-trident-z5-rgb-silver-32-6000-cl40','4713294230676'],['goodram-px700-1tb','5908267965047'],['mars-gaming-mc-ipro-black','8435693105282'],['mars-gaming-mc-volt-white','8435693108573'],['mars-gaming-mc-t800-black','8435693115151'],['mars-gaming-mc-t800-white','8435693115168'],['mars-gaming-mcpubk-black','8437023608913'],['corsair-icue-h150i-elite-capellix-xt-black','0840006683490'],['corsair-icue-h100i-elite-capellix-xt-black','0840006683476'],['coolermaster-masterliquid-240l-core-argb-black','4719512137680'],['arctic-freezer34-esports-duo-grey-white','4895213702218']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('asrock-b760m-h2-m2').spec.maxRamGb,128);
+  assert.equal(byId('kingston-fury-beast-rgb-32-5600-cl36-single').spec.testedMt,5600);
+  assert.equal(byId('goodram-px700-1tb').brand,'GOODRAM');
+  assert.equal(byId('mars-gaming-mcpubk-black').spec.height,129);
+  assert.equal(byId('mars-gaming-mc-t800-black').spec.maxGpu,300);
+});
