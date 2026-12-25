@@ -1700,3 +1700,9 @@ test('lote 318: 6 altas con oferta directa afiliada y EAN',()=>{
   const entries=[['kingston-fury-renegade-rgb-48-6400-cl32-single','0740617338669'],['cooler-master-masterframe-500-mesh-silver','4719512160329'],['sharkoon-ak6-rgb-white','4044951041701'],['antec-cx-m2-argb-black','0761345103336'],['corsair-air-5400-rs-r-argb-white','0840440406563'],['lian-li-sx1000p-white','4718466021144']];
   for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
 });
+
+test('lote 319: 2 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-z890-aorus-master-ai-top','4719331866006'],['arctic-xtender-black-mirror-glass','4895265000577']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
