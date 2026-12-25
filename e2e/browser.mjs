@@ -8108,6 +8108,20 @@ test('dos pestañas abiertas no se borran los montajes ni las piezas',async ({pa
   await expect(page.locator('#real-slot-cooler')).toContainText('Freezer 36 CO');
 });
 
+test('no se pierde lo guardado en otra pestaña mientras esta se carga',async ({page,context})=>{
+  const other=await context.newPage();
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await other.route(/\/tab-sync\.js/,async route=>{await held;await route.continue();});
+  for(const tab of [page,other])await tab.goto(url+'/#real-saved-title');
+  await page.bringToFront();
+  await page.locator('#real-saved-name').fill('Desde la primera');
+  await page.locator('#real-saved-name').press('Enter');
+  await expect(page.locator('#real-saved-list')).toContainText('Desde la primera');
+  release();
+  await expect(other.locator('#real-saved-list')).toContainText('Desde la primera');
+});
+
 test('al volver con un PC propio no se enseña antes el de ejemplo',async ({page})=>{
   let release;
   const held=new Promise(resolve=>{release=resolve;});

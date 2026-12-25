@@ -850,7 +850,10 @@ function setupRealCatalog(){
   let showPrices=()=>{};
   schedulePriceRefresh();
   if(online){
-    import('./tab-sync.js?v=3.49').then(m=>{if(isActiveView())m.syncTabs({buildKey:realKey,savedKey:'piezaclave-real-builds-v1',getChosen:()=>chosen,setSelection,savedBuilds,isBusy:()=>pendingStoredSelection||upgrade.drafting||savedBuilds.hasPending()});}).catch(()=>{});
+    // Lo guardado al empezar: otra pestaña puede cambiarlo mientras llega el módulo.
+    const savedKey='piezaclave-real-builds-v1', stored={};
+    try{for(const key of [realKey,savedKey])stored[key]=localStorage.getItem(key);}catch{/* sin almacenamiento */}
+    import('./tab-sync.js?v=3.49').then(m=>{if(isActiveView())m.syncTabs({stored,buildKey:realKey,savedKey,getChosen:()=>chosen,setSelection,savedBuilds,isBusy:()=>pendingStoredSelection||upgrade.drafting||savedBuilds.hasPending()});}).catch(()=>{});
     const onPage=()=>isActiveView()&&doc.defaultView&&$('#real-price-offers')?.isConnected;
     import('./price-delta.js?v=3.49').then(m=>{deltas=m.showPriceDeltas;if(onPage())showDeltas();}).catch(()=>{});
     // Tras un corte se vuelve a pedir: al recuperar la conexión y cada vez más espaciado.
