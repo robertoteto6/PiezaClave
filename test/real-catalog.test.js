@@ -1712,3 +1712,5 @@ test('lote 320: 4 altas con oferta directa afiliada y EAN',()=>{
   const entries=[['corsair-5000t-lx-rgb-white','0840440487746'],['coolermaster-v4-alpha-3dhp-black','4719512158838'],['coolermaster-hyper-612-apex-black','4719512154946'],['coolermaster-hyper-212-spectrum-v3','4719512132128']];
   for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
 });
+
+test('lote 321: 5 altas con oferta directa afiliada y EAN',()=>{const byId=id=>realProducts.find(part=>part.id===id);for(const [id,ean] of [['sparkle-a310-eco','4711342290368'],['sparkle-a310-omni-view','4711342290801'],['corsair-frame-4000d-lcd-rs-argb-white','0840440408031'],['corsair-air-5400-lx-r-rgb-white','0840440406587'],['coolermaster-mwe-bronze-650-v3-230v','4719512145227']]){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}});
