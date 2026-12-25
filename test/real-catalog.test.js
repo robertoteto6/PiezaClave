@@ -1646,3 +1646,11 @@ test('lote 310: 22 altas de tiendas asociadas con EAN',()=>{
   assert.ok(!byId('unykach-aquastorm-360-black').spec.sockets.includes('LGA1851'));
   assert.ok(byId('unykach-aquastorm-white-360').spec.sockets.includes('LGA1851'));
 });
+
+test('lote 311: 35 altas con oferta directa Neobyte y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-prime-h610m-k','4711387336328'],['asrock-h610m-hdv-m2-r20','4710483939860'],['gigabyte-x870-aorus-elite-x3d-ice','4719331876678'],['asrock-h610m-hvs-m2-d5-gen5','4711581492448'],['asrock-a620am-p','4711581495111'],['asrock-a620am-hvs','4711581490802'],['asrock-b760m-hdv-m2-d4','4710483942020'],['asrock-h610m-h2-m2','4710483946929'],['kingston-fury-beast-rgb-32-6000-cl36','0740617345902'],['corsair-vengeance-rgb-32-6400-cl36','0840006666073'],['kingston-valueram-32-5600-cl46','0740617352481'],['lexar-ddr5-udimm-16-5600-cl46','0843367132782'],['samsung-990-2tb','8806099020705'],['lexar-ns100-1tb','0843367117222'],['goodram-cx400-gen2-1tb','5908267923467'],['teamgroup-nv5000-1tb','4711430808550'],['adata-ultimate-su630-480gb','4713218469182'],['mars-gaming-mc-volt-black','8435693108566'],['mars-gaming-mc-lcd-white','8435693105527'],['mars-gaming-mc100-black','8437023094396'],['nox-hummer-ether-black','8436587975936'],['mars-gaming-mc-mirage-white','8435693112587'],['tacens-aerom-black','8435693108122'],['tacens-radix-vii-ag-800s','8435693107583'],['mars-gaming-mpb750psid-black','8435693115908'],['mars-gaming-mpb750sim-black','8435693110040'],['mars-gaming-ml-lcdpro240-black','8435693112396'],['mars-gaming-ml-lcdpro240-white','8435693112419'],['mars-gaming-ml-arc360-black','8435693115458'],['mars-gaming-ml-arc360-white','8435693115465'],['mars-gaming-ml-visionii240-black','8435693112471'],['mars-gaming-ml-two240-black','8435693111931'],['mars-gaming-ml-proii240-black','8435693112297'],['mars-gaming-ml-proii120-black','8435693112259'],['deepcool-lt360-vision-argb-white','6933412730163']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+  assert.equal(byId('gigabyte-x870-aorus-elite-x3d-ice').spec.socket,'AM5');
+  assert.equal(byId('gigabyte-x870e-aorus-elite-x3d-ice').ean,undefined);
+});
