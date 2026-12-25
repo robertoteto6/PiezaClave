@@ -1706,3 +1706,9 @@ test('lote 319: 2 altas con oferta directa afiliada y EAN',()=>{
   const entries=[['gigabyte-z890-aorus-master-ai-top','4719331866006'],['arctic-xtender-black-mirror-glass','4895265000577']];
   for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
 });
+
+test('lote 320: 4 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['corsair-5000t-lx-rgb-white','0840440487746'],['coolermaster-v4-alpha-3dhp-black','4719512158838'],['coolermaster-hyper-612-apex-black','4719512154946'],['coolermaster-hyper-212-spectrum-v3','4719512132128']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
