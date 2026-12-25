@@ -5,7 +5,6 @@ import {$, node} from './dom-utils.js?v=3.49';
 // Qué cambia entre dos montajes guardados, o entre uno guardado y el actual.
 export function createBuildDifference({
   diffPanel,
-  diffLink,
   realSavedPanel,
   getChosen,
   getSaved,
@@ -173,11 +172,9 @@ export function createBuildDifference({
   }
   function show(entry) {
     setSavedComparisonReturn(entry);
-    if (entry) {
-      diffBase.value = 'current';
-      diffTarget.value = 'saved:' + buildNameKey(entry.name);
-      draw();
-    }
+    diffBase.value = 'current';
+    diffTarget.value = 'saved:' + buildNameKey(entry.name);
+    draw();
     diffPanel.open = true;
     focusSavedDifferenceAnchor(diffHeading);
   }
@@ -189,7 +186,11 @@ export function createBuildDifference({
   diffReturn.addEventListener('click', () => {
     realSavedPanel.open = true;
     const rowAction = diffReturnEntry && savedLoadRow(diffReturnEntry)?.querySelector('.real-saved-compare');
-    focusSavedDifferenceAnchor(rowAction || (diffLink.hidden ? $('#real-saved-title') : diffLink));
+    focusSavedDifferenceAnchor(rowAction || $('#real-saved-title'));
+  });
+  // Plegada no se ve: el foco vuelve a la copia de la que salió.
+  diffPanel.addEventListener('toggle', () => {
+    if (!diffPanel.open && realSavedPanel.open && [diffHeading, document.body].includes(document.activeElement)) diffReturn.click();
   });
   update();
   return {update, draw, show};

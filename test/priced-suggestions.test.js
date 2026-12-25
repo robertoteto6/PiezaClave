@@ -166,3 +166,42 @@ test('comparación: la frase usa el precio y las pruebas, y calla lo que no sabe
   assert.ok(fps.games.length&&fps.games.every(([,values])=>values.length===2&&values.every(value=>value>0)));
   assert.equal(sharedGpuFps(gaming.games,['RTX 5070',null]),null);
 });
+
+test('mejorar mi PC: reconoce el PC que se escribe y no compara lo que no se ha medido',async()=>{
+  const {findOption,ownedOptions}=await import('../public/upgrade-easy.js?v=3.49');
+  const owned=ownedOptions(gaming), found=(slot,text)=>findOption(text,owned[slot])?.label;
+  assert.equal(found('gpu','gtx 1060 6gb'),'GTX 1060');
+  assert.equal(found('gpu','RTX2080Ti'),'RTX 2080 Ti');
+  assert.equal(found('gpu','rtx 4060 ti'),'RTX 4060 Ti 8 GB','sin decir la memoria, la menor');
+  assert.equal(found('gpu','4060 ti 16 gb'),'RTX 4060 Ti 16 GB','también sin escribir RTX');
+  assert.equal(found('gpu','rtx 4060 ti 16'),'RTX 4060 Ti 16 GB');
+  assert.equal(found('cpu','3600'),'Ryzen 5 3600');
+  assert.equal(found('cpu','i5 12400f'),'Core i5-12400F');
+  assert.equal(found('cpu','zz'),undefined);
+  const ideas=createIdeas(gaming), empty=Object.fromEntries(Object.keys(realStarter).map(slot=>[slot,core.emptySlot]));
+  const old={...empty,gpu:owned.gpu.find(({label})=>label==='GTX 1060').id};
+  const [idea]=ideas(old,'gpu',60000).list;
+  assert.match(idea.gain,/^\d+ FPS en /);
+  assert.doesNotMatch(idea.gain+idea.detail,/%/);
+  assert.match(idea.detail,/Pide una fuente de \d+ W/);
+  assert.deepEqual(idea.slots,['gpu'],'sin saber la fuente no se añade otra');
+  // Nunca a peor: con una RTX 2080 Ti no vale una gráfica de entrada.
+  for(const {offers,parts} of ideas(empty,'gpu',Infinity,Date.now(),'RTX 2080 Ti').list){
+    assert.ok(offers.length);
+    assert.doesNotMatch(parts[0].model,/RTX 5060(?! Ti)|RX 7600/);
+  }
+  assert.equal(ideas(empty,'gpu',Infinity).list.length,0,'sin gráfica no se propone nada');
+});
+test('cambiar de gráfica: el rendimiento sale de cinco juegos comunes o no sale',async()=>{
+  const {gpuChange}=await import('../public/part-facts.js?v=3.49');
+  const {gpuRatio}=await import('../public/performance-compare.js?v=3.49');
+  const byModel=new Map(parts.filter(part=>part.type==='gpu').map(part=>[gaming.gpuModelForPart(part),part]));
+  byModel.delete(null);
+  let shown=0;
+  for(const [a,partA] of byModel)for(const [b,partB] of byModel){
+    const change=gpuChange(partA,partB), {ratio,games}=gpuRatio(gaming.games,a,b);
+    if(a===b||games<5)assert.equal(change,null,a+' / '+b);
+    else{shown++;assert.ok(Math.abs(change/ratio-1)<.01,a+' / '+b);}
+  }
+  assert.ok(shown>500);
+});

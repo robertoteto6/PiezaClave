@@ -1,5 +1,5 @@
 import {matchGpu, parseGpuChip, parseGpuVram} from './gpu-models.js?v=3.49';
-import {gpuSummaryRows} from './gpu-summary-data.js?v=3.49';
+import {gpuRatioRows, gpuSummaryRows} from './gpu-summary-data.js?v=3.49';
 
 // Datos cortos para elegir sin saber de hardware. Se carga al abrir el buscador.
 const entries = gpuSummaryRows.map(([model, id, refVram, level, resolution, games]) => {
@@ -7,6 +7,15 @@ const entries = gpuSummaryRows.map(([model, id, refVram, level, resolution, game
   return {model, id, chip: parseGpuChip(model), vram, refVram: vram ?? refVram, level, resolution, games};
 });
 export const gpuSummaryOf = part => matchGpu(part, entries);
+
+// Cuánto rinde una gráfica frente a otra en juegos (1,2 = un 20 % más). Null si
+// es el mismo modelo o no hay cinco juegos medidos con las dos.
+export function gpuChange(part, reference) {
+  const [own, other] = [part, reference].map(gpu => entries.indexOf(gpuSummaryOf(gpu)));
+  if (own < 0 || other < 0 || own === other) return null;
+  const ratio = gpuRatioRows[Math.max(own, other)][Math.min(own, other)] / 1000;
+  return ratio ? (own > other ? ratio : 1 / ratio) : null;
+}
 
 const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
 const sizes = {'E-ATX': 'E-ATX', ATX: 'ATX', mATX: 'Micro-ATX', 'Mini-ITX': 'Mini-ITX'};

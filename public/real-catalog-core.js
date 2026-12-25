@@ -872,7 +872,7 @@ export function nominalStorageGb(part){
   const amount=Number(parsed[1].replace(',','.'))*(parsed[2].toUpperCase()==='TB'?1000:1);
   return Number.isFinite(amount)&&amount>0?amount:null;
 }
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules,maxPsuLength,casePsuMode,casePsuLimit,pricesOf}={}){
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules,maxPsuLength,casePsuMode,casePsuLimit,pricesOf,minVram,maxPrice}={}){
   const validBoardForms=['E-ATX','ATX','mATX','Mini-ITX'];
   const formats=type==='board'&&Array.isArray(boardForms)?boardForms.filter(form=>validBoardForms.includes(form)):[];
   const socket=type==='board'&&['AM4','AM5','LGA1151','LGA1200','LGA1700','LGA1851'].includes(boardSocket)?boardSocket:null;
@@ -925,8 +925,11 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
     (minGpuRoom===null||(Number.isFinite(p.spec?.maxGpu)&&p.spec.maxGpu>=minGpuRoom))&&
     (era==='unknown'?!p.year:!bounds||(p.year>=bounds[0]&&p.year<=bounds[1]))&&
     (maxLength===null||(Number.isFinite(p.spec?.length)&&p.spec.length<=maxLength))&&
-    (connector===null||p.spec?.connector===(connector==='unknown'?undefined:connector)));
-  const matches=candidates.map(part=>({part,score:terms.length?catalogScore(searchEntry(part),needle,phrase,terms):0})).filter(x=>x.score>=0);
+    (connector===null||p.spec?.connector===(connector==='unknown'?undefined:connector))&&
+    (type!=='gpu'||!minVram||Number(/^(\d+) GB/.exec(p.summary)?.[1])>=minVram));
+  // El precio cuenta el envío, como en la ficha. Sin oferta no se sabe: fuera.
+  const costs=maxPrice>0?pricesOf?.(candidates):null, inBudget=costs?candidates.filter(({id})=>costs.has(id)&&costs.get(id)[1]<=maxPrice*100):candidates;
+  const matches=inBudget.map(part=>({part,score:terms.length?catalogScore(searchEntry(part),needle,phrase,terms):0})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));
   else{

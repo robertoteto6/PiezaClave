@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- Generar PC por juego y FPS: empieza por una calidad que no dispara el precio en lugar de la más alta. Battlefield 6 a 1440p y 144 FPS pasa de 10.119 a 1.919 € con los precios del 25 de diciembre. La calidad que elijas se respeta.
+- PC por tu presupuesto: enseña los FPS de varios juegos antes de «Usar este PC».
+- Al cambiar de gráfica, junto a la diferencia de precio sale cuánto cambian los FPS.
+- Mejorar mi PC: pregunta qué gráfica y procesador tienes, y ya no toma el ejemplo de la portada por tu PC. Con gráficas sin pruebas, como la GTX 1060 o la RTX 2070, propone por importe y dice los FPS de la nueva.
+- Mis montajes: cada copia dice lo que cuesta hoy y cuánto ha cambiado. Queda un solo botón para comparar.
+- Catálogo: filtros de precio máximo y, en gráficas, de memoria.
+- Portada: «Recuperar montaje anterior» ya no sale pegado a «Montar desde cero».
 - Con dos pestañas abiertas, tampoco se pierde lo que guardas en una mientras la otra termina de cargar.
 - Presupuesto: con unos 900 € propone una RTX 3050 de 8 GB en lugar de una Arc A380, y entre 1.200 y 1.450 €, una RTX 5060 Ti de 8 GB. Desde unos 2.450 €, si cabe, pone un Ryzen 7 9800X3D o 7800X3D.
 - Con el teclado, el foco ya no se escapa a la página que queda detrás de una ventana abierta, y los lectores de pantalla la anuncian. «Mejorar mi PC» recibe el foco al abrirse.

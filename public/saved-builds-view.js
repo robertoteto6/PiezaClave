@@ -45,8 +45,7 @@ export function createSavedBuilds({
     pendingStoredSaved = rawStoredSaved;
   }
   let realSaved = pendingStoredSaved ? [] : normalizeRealSavedBuilds(rawStoredSaved);
-  const diffPanel = $('#real-build-difference'),
-    diffLink = $('#real-compare-saved-link');
+  const diffPanel = $('#real-build-difference');
   // La comparación entre dos montajes se carga al abrir el panel.
   let difference = null,
     differenceLoad = null;
@@ -56,7 +55,6 @@ export function createSavedBuilds({
         m =>
           (difference = m.createBuildDifference({
             diffPanel,
-            diffLink,
             realSavedPanel,
             getChosen,
             getSaved: () => realSaved,
@@ -77,10 +75,6 @@ export function createSavedBuilds({
         realSavedStatus.textContent = 'No se pudo cargar. Comprueba tu conexión.';
       }
     );
-  diffLink.addEventListener('click', event => {
-    event.preventDefault();
-    showSavedComparison(null);
-  });
   for (const panel of [realSavedPanel, diffPanel])
     panel.addEventListener('toggle', () => {
       if (panel.open) loadDifference().catch(() => {});
@@ -146,12 +140,12 @@ export function createSavedBuilds({
   realSavedPanel.addEventListener('toggle', () => {
     if (realSavedPanel.open)
       loadNames().then(
-        ({suggest}) => suggest(),
+        ({refresh}) => refresh(),
         () => {}
       );
   });
   function markCurrentRealSaved() {
-    names?.suggest();
+    names?.refresh();
     if (!realSavedList.children.length) return;
     const currentCode = serializeRealBuildCode(getChosen());
     for (const row of realSavedList.children) {
@@ -277,7 +271,7 @@ export function createSavedBuilds({
     );
     markCurrentRealSaved();
     syncSavedLoadUndo();
-    diffPanel.hidden = diffLink.hidden = realSaved.length === 0;
+    diffPanel.hidden = realSaved.length === 0;
     difference?.update(rename);
   }
   realSavedForm.addEventListener('submit', async event => {

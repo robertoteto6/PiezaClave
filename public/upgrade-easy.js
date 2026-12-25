@@ -1,9 +1,12 @@
-import {secondaryStorageSlot, slotLabels} from './builder-common.js?v=3.49';
-import {hasSecondaryStorage, nominalStorageGb, realById, realChecks} from './real-catalog-core.js?v=3.49';
+import {categories, secondaryStorageSlot, slotLabels} from './builder-common.js?v=3.49';
+import {emptySlot, hasSecondaryStorage, nominalStorageGb, realById, realChecks, realProducts} from './real-catalog-core.js?v=3.49';
 import {cheapestBasket, pricesFor, publishedPrices} from './price-view.js?v=3.49';
 import {parseEuros, platformsForGpu} from './budget-proposal.js?v=3.49';
 import {createGamingProposal} from './gaming-proposal.js?v=3.49';
 import {cpuGain} from './performance-compare.js?v=3.49';
+import {exampleFor} from './example-builds.js?v=3.49';
+import {parseGpuChip} from './gpu-models.js?v=3.49';
+import {gpuSummaryOf} from './part-facts.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
 
@@ -16,6 +19,84 @@ const minGain = 1.15,
 const platformCpus = ['ryzen-5500', 'ryzen-5600x', 'ryzen-5700x', 'ryzen-7600x', 'ryzen-7800x3d'];
 const mainstreamBoard = /B[5-8][56]0|X[5-8]70|Z[6-8]90/;
 const kilo = gb => (gb >= 1000 ? new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1}).format(gb / 1000) + ' TB' : gb + ' GB');
+
+// Gráficas sin pruebas nuestras: una medida que rinde igual o más. Solo sirve para
+// no proponer un cambio a peor; la comparación con la suya no se enseña.
+const ceilings = {
+  'GTX 1660 Super': [
+    'GTX 1050',
+    'GTX 1050 Ti',
+    'GTX 1060',
+    'GTX 1630',
+    'GTX 1650',
+    'GTX 1660',
+    'GTX 1660 Ti',
+    'RX 550',
+    'RX 560',
+    'RX 570',
+    'RX 580',
+    'RX 590',
+    'RX 5500 XT',
+    'RX 6400',
+    'Arc A310'
+  ],
+  'RX 6700 XT': [
+    'GTX 1070',
+    'GTX 1070 Ti',
+    'GTX 1080',
+    'RTX 2060',
+    'RTX 2060 Super',
+    'RTX 2070',
+    'RX 5600 XT',
+    'RX 5700',
+    'RX 5700 XT',
+    'RX 6600 XT',
+    'RX 6700',
+    'Arc A580'
+  ],
+  'RTX 4060 Ti 8 GB': ['GTX 1080 Ti', 'RTX 2070 Super', 'RTX 2080', 'RTX 2080 Super'],
+  'RTX 3080': ['RTX 2080 Ti', 'RTX 3070 Ti'],
+  'RTX 3090': ['RTX 3080 Ti'],
+  'RTX 4080': ['RTX 3090 Ti'],
+  'RTX 4070 Ti Super': ['RTX 4070 Ti'],
+  'RX 7900 XT': ['RX 6900 XT', 'RX 6950 XT']
+};
+// La gráfica que más pruebas comparte con las demás: ordena las que no coinciden.
+const hub = 'RX 7600';
+
+const plain = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+// «i5 12400f», «3600» o «gtx 1060 6gb»: la opción que nombran, si solo hay una.
+export function findOption(text, options) {
+  const wanted = plain(text);
+  if (wanted.length < 3) return null;
+  const exact = options.find(({label}) => plain(label) === wanted);
+  if (exact) return exact;
+  const chip = parseGpuChip(text),
+    byChip = chip ? options.filter(({label}) => parseGpuChip(label) === chip) : [],
+    word = options.filter(({label}) => plain(label.split(/[\s-]/).at(-1)) === wanted),
+    list = byChip.length ? byChip : word.length ? word : options.filter(({label}) => plain(label).endsWith(wanted));
+  return list.length === 1 ? list[0] : (byChip.find(({label}) => plain(label).startsWith(wanted)) ?? null);
+}
+// Gráficas por chip y procesadores de sobremesa, para decir qué PC se tiene.
+export function ownedOptions(gaming) {
+  const parts = realProducts.filter(part => !part.browseOnly),
+    gpus = new Map(
+      gaming.gpuModels().flatMap(model => {
+        const id = gaming.gpuCardSpecs(model)?.id;
+        return realById.has(id) ? [[model, id]] : [];
+      })
+    ),
+    measured = new Set([...gpus.keys()].map(parseGpuChip)),
+    list = map => [...map].map(([label, id]) => ({label, id})).sort((a, b) => a.label.localeCompare(b.label, 'es', {numeric: true}));
+  for (const part of parts) {
+    const chip = part.type === 'gpu' ? parseGpuChip(part.model) : null;
+    if (chip && !measured.has(chip) && !gpus.has(chip)) gpus.set(chip, part.id);
+  }
+  // Las que ya no están en el catálogo se reconocen por su chip, sin ficha.
+  for (const chip of Object.values(ceilings).flat()) if (!gpus.has(chip)) gpus.set(chip, emptySlot);
+  const cpus = parts.filter(part => part.type === 'cpu' && !/Xeon|Threadripper/.test(part.model));
+  return {gpu: list(gpus), cpu: list(new Map(cpus.map(part => [part.model, part.id])))};
+}
 
 export function createIdeas(gaming, cpuCatalog = []) {
   const market = createGamingProposal(gaming);
@@ -32,30 +113,65 @@ export function createIdeas(gaming, cpuCatalog = []) {
     return basket.picks.every(Boolean) ? {slots, parts, offers: basket.picks, total: basket.total} : null;
   }
 
-  function gpuIdeas(chosen, now) {
-    const current = gaming.gpuModelForPart(chosen.gpu);
-    if (!current) return [];
+  const power = model => (model === hub ? 1 : market.compare(model, hub).ratio);
+  // Lo que se sabe de cambiar a otra gráfica: cuánto mejora la actual si hay
+  // pruebas con las dos; si no, los FPS de la nueva, siempre que sea más rápida.
+  function gpuGain(model, part, own, ceiling) {
+    if (own) {
+      const {ratio, count, games} = market.compare(model, own);
+      if (count >= minTests && games >= minGames)
+        return ratio < minGain
+          ? null
+          : {
+              score: ratio,
+              gain: '+' + Math.round((ratio - 1) * 100) + '\u00a0% de FPS',
+              detail: 'De media en ' + count + ' pruebas de juegos con las dos gráficas.'
+            };
+    }
+    const summary = gpuSummaryOf(part),
+      ratio = ceiling && power(ceiling) ? power(model) / power(ceiling) : 0;
+    if (ratio < minGain || !summary?.games.length) return null;
+    const [[game, fps], ...rest] = summary.games;
+    return {
+      score: ratio,
+      gain: fps + ' FPS en ' + game,
+      detail:
+        'Medido a ' +
+        summary.resolution +
+        (rest.length ? '. También ' + new Intl.ListFormat('es').format(rest.map(([name, value]) => value + ' en ' + name)) : '') +
+        '. Es más rápida que la tuya, pero no hay pruebas con las dos para decir cuánto.'
+    };
+  }
+  function gpuIdeas(chosen, now, oldChip) {
+    const own = gaming.gpuModelForPart(chosen.gpu),
+      chip = parseGpuChip(realById.get(chosen.gpu)?.model) ?? oldChip,
+      ceiling = own ?? Object.keys(ceilings).find(model => ceilings[model].includes(chip));
+    if (!ceiling) return [];
     const before = realChecks(chosen),
       psus = market.pricedPsus(now),
       ideas = [];
     for (const [model, offers] of market.onSale(now)) {
-      const {ratio, count, games} = market.compare(model, current);
-      if (ratio < minGain || count < minTests || games < minGames) continue;
+      const gain = gpuGain(model, offers[0].part, own, ceiling);
+      if (!gain) continue;
       // La más barata puede no caber en la caja o pedir otra fuente: se prueban varias.
       let cheapest = null;
       for (const {part} of offers.slice(0, 5)) {
         const adapted = gaming.adaptGpuBuild(chosen, model, {gpu: part.id, psus});
-        if (!adapted || !clean(before, adapted.build)) continue;
-        const buy = purchase(chosen, adapted.build, now);
+        if (!adapted) continue;
+        // Sin saber su fuente no se añade otra: se dice cuánta potencia pide.
+        const blind = !realById.has(chosen.psu),
+          next = blind ? {...adapted.build, psu: emptySlot} : adapted.build,
+          watts = part.spec.psuRecommended ?? part.spec.psuMin;
+        if (!clean(before, next)) continue;
+        const buy = purchase(chosen, next, now);
         if (!buy || (cheapest && cheapest.total <= buy.total)) continue;
         cheapest = {
           goal: 'gpu',
           slot: 'gpu',
-          next: adapted.build,
+          next,
           ...buy,
-          score: ratio,
-          gain: '+' + Math.round((ratio - 1) * 100) + '\u00a0% de FPS',
-          detail: 'De media en ' + count + ' pruebas de juegos con las dos gráficas.'
+          ...gain,
+          detail: gain.detail + (blind && watts ? ' Pide una fuente de ' + watts + ' W: mira la tuya.' : '')
         };
         if (buy.slots.length === 1) break;
       }
@@ -86,7 +202,7 @@ export function createIdeas(gaming, cpuCatalog = []) {
             .map(({part}) => ({...next, cooler: part.id}))
             .find(option => clean(before, option)) ?? null);
     const next = {...chosen, cpu: cpu.id};
-    if (realById.get(chosen.board)?.spec.socket === cpu.spec.socket) return withCooler(next);
+    if ((realById.get(chosen.board) ?? realById.get(chosen.cpu))?.spec.socket === cpu.spec.socket) return withCooler(next);
     const ram = realById.get(chosen.ram)?.spec,
       boards = (priced.board ?? []).filter(({part}) => part.spec.socket === cpu.spec.socket && mainstreamBoard.test(part.model));
     for (const {part: board} of boards.slice(0, 8)) {
@@ -134,7 +250,8 @@ export function createIdeas(gaming, cpuCatalog = []) {
           gain.count +
           ' juegos con una gráfica muy potente' +
           (gain.bound ? ' (' + tested + ' frente a ' + reference + ')' : '') +
-          '. Con una más sencilla se nota menos.'
+          '. Con una más sencilla se nota menos.' +
+          (!realById.has(chosen.board) && !buy.slots.includes('board') ? ' Mira en la web de tu placa que lo admite.' : '')
       });
     }
     return ideas;
@@ -213,12 +330,13 @@ export function createIdeas(gaming, cpuCatalog = []) {
     return affordable.filter(idea => idea.score >= top * 0.97).sort((a, b) => a.total - b.total)[0];
   }
 
-  return function ideas(chosen, goal, limit = Infinity, now = Date.now()) {
+  // `oldChip`: la gráfica que se tiene, si ya no está en el catálogo.
+  return function ideas(chosen, goal, limit = Infinity, now = Date.now(), oldChip = null) {
     const all = {gpu: gpuIdeas, cpu: cpuIdeas, ram: ramIdeas, ssd: ssdIdeas},
       holdsBack = cpuHoldsBack(chosen),
       // Sin preguntar por él, el procesador solo se propone si frena a la gráfica.
       goals = goal === 'auto' ? Object.keys(all).filter(key => key !== 'cpu' || holdsBack) : [goal],
-      found = Object.fromEntries(goals.map(key => [key, all[key](chosen, now)])),
+      found = Object.fromEntries(goals.map(key => [key, all[key](chosen, now, oldChip)])),
       ram = realById.get(chosen.ram)?.spec.capacityGb ?? 0,
       disk = nominalStorageGb(realById.get(chosen.ssd) ?? {}) ?? 0;
     let list;
@@ -261,10 +379,19 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     goals = [...document.querySelectorAll('[data-upgrade-goal]')],
     limits = [...document.querySelectorAll('[data-upgrade-limit]')];
   const money = cents => eur.format(cents / 100);
+  const ask = $('#upgrade-own'),
+    fields = {cpu: $('#upgrade-own-cpu'), gpu: $('#upgrade-own-gpu')};
   let goal = 'auto',
     limit = 60000,
     previous = null,
-    ideas = null;
+    ideas = null,
+    owned = null,
+    // Lo que se ha dicho aquí del PC propio, sin tocar el montaje.
+    told = {},
+    oldChip = null;
+  // Un ejemplo de la portada no es el PC de nadie.
+  const known = () => ['cpu', 'gpu'].some(slot => realById.has(getChosen()[slot])) && !exampleFor(getChosen());
+  const mine = () => (known() ? getChosen() : {...Object.fromEntries(Object.keys(categories).map(slot => [slot, emptySlot])), ...told});
   box.replaceChildren(node('p', 'Buscando mejoras…'));
 
   function card(idea) {
@@ -315,27 +442,30 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
   }
 
   function render() {
-    const chosen = getChosen(),
+    const chosen = mine(),
       cpu = realById.get(chosen.cpu),
       gpu = realById.get(chosen.gpu),
       parts = ['cpu', 'gpu', 'ram', 'ssd'].map(slot => realById.get(chosen[slot])).filter(Boolean);
-    setText(
-      $('#upgrade-mine'),
-      parts.length ? 'Tu PC: ' + parts.map(part => part.model).join(' · ') : 'Aún no has elegido las piezas de tu PC.'
-    );
+    ask.hidden = known();
+    $('.upgrade-mine').hidden = !ask.hidden;
+    setText($('#upgrade-mine'), 'Tu PC: ' + parts.map(part => part.model).join(' · '));
     for (const chip of goals) chip.setAttribute('aria-pressed', String(chip.dataset.upgradeGoal === goal));
     for (const chip of limits)
       chip.setAttribute('aria-pressed', String(!input.value && Number(chip.dataset.upgradeLimit || Infinity) * 100 === limit));
     undo.hidden = !previous;
-    if (!parts.length) {
-      box.replaceChildren();
+    if (!parts.length && (known() || !oldChip)) {
+      box.replaceChildren(...(ideas ? [node('p', 'Escribe tu gráfica, tu procesador o los dos y te proponemos mejoras.')] : []));
       return;
     }
     // Los botones responden mientras llegan las pruebas y los precios.
     if (!ideas) return;
-    const {list, next, measured, holdsBack} = ideas(chosen, goal, limit);
+    const {list, next, measured, holdsBack} = ideas(chosen, goal, limit, undefined, known() ? null : oldChip);
     box.replaceChildren(...list.map(card));
-    if (goal === 'gpu' && !measured.gpu)
+    if (['ram', 'ssd'].includes(goal) && !realById.has(chosen[goal]))
+      box.append(
+        node('p', 'Para esto necesitamos saber ' + (goal === 'ram' ? 'tu memoria' : 'tu disco') + '. Elígela en «Piezas de mi PC».')
+      );
+    else if (goal === 'gpu' && !measured.gpu && !list.length && !next)
       box.append(
         node('p', gpu ? 'No hay pruebas de juegos con tu ' + gpu.model + ' para compararla.' : 'Elige primero tu tarjeta gráfica.')
       );
@@ -351,7 +481,15 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
         ),
         card(next)
       );
-    } else if (!list.length) box.append(node('p', 'Ahora no hay ofertas que mejoren esto en tu PC.'));
+    } else if (!list.length)
+      box.append(
+        node(
+          'p',
+          goal === 'auto' && !gpu && !oldChip
+            ? 'Con tu gráfica también podemos decirte qué se nota más.'
+            : 'Ahora no hay ofertas que mejoren esto en tu PC.'
+        )
+      );
     // Con una gráfica sencilla, otro procesador apenas sube los FPS.
     if (goal === 'cpu' && list.length && gpu && !holdsBack && platformsForGpu(gpu)[1] < 4)
       box.prepend(node('p', 'Con tu ' + gpu.model + ', en juegos se nota más cambiar la gráfica que el procesador.'));
@@ -378,6 +516,14 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
       render();
     }
   });
+  for (const [slot, field] of Object.entries(fields))
+    field.addEventListener('input', () => {
+      const match = owned && findOption(field.value, owned[slot]);
+      told = {...told, [slot]: match?.id ?? emptySlot};
+      if (slot === 'gpu') oldChip = match?.id === emptySlot ? match.label : null;
+      setText($('#upgrade-own-' + slot + '-state'), match ? '✓ ' + match.label : '');
+      render();
+    });
   undo.addEventListener('click', () => {
     const before = previous;
     previous = null;
@@ -391,5 +537,14 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
   });
   const [gaming, {cpuCatalog}] = await Promise.all([load(), import('./cpu-gaming.js?v=3.49')]);
   ideas = createIdeas(gaming, cpuCatalog);
+  owned = ownedOptions(gaming);
+  for (const [slot, options] of Object.entries(owned))
+    $('#upgrade-own-' + slot + '-list').replaceChildren(
+      ...options.map(({label}) => {
+        const option = node('option');
+        option.value = label;
+        return option;
+      })
+    );
   return {render};
 }

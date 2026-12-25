@@ -257,28 +257,59 @@ export function createGamingView({
     }
     for(const button of quickFps)button.setAttribute('aria-pressed',String(button.dataset.quickFps===gameTarget.value));
   }
+  // Calidades medidas en la misma resolución, sin trazado de rayos.
+  function sameResolution(gameIdx, profileIdx) {
+    const {games, profileHasRayTracing} = getGamingMod(),
+      {profiles} = games[gameIdx];
+    return [...profiles.keys()].filter(
+      index => profiles[index][0] === profiles[profileIdx][0] && !profileHasRayTracing(profiles[index][1])
+    );
+  }
+  // Lo que cuesta el PC para una prueba y si llega al objetivo. Null sin oferta en todo.
+  function costOf(gameIdx, profileIdx, goal, metric) {
+    const options = getGamingMod().gamingPlan(gameIdx, profileIdx, goal, metric)?.options ?? [],
+      row = proposal().choose(options, goal, metric),
+      pc = row && proposal().pc(row.model, goal);
+    return pc?.basket.picks.every(Boolean) ? {total: pc.basket.total, reached: goal === 'max' || row[metric] >= goal} : null;
+  }
+  // La calidad con la que se empieza: la primera (la más alta) si no encarece el PC
+  // más de un cuarto frente a la más barata que llega al objetivo.
+  function sensibleProfile(gameIdx, profileIdx) {
+    const goal = resolvedGoal(),
+      metric = gameMetric.value;
+    if (goal === 'max') return profileIdx;
+    const costs = sameResolution(gameIdx, profileIdx).map(index => ({index, ...costOf(gameIdx, index, goal, metric)}));
+    const reaching = costs.filter(({reached}) => reached),
+      cheapest = Math.min(...reaching.map(({total}) => total));
+    return reaching.find(({total}) => total <= cheapest * 1.25)?.index ?? profileIdx;
+  }
+  // Vuelve a elegir la calidad, salvo que se haya elegido a mano.
+  let qualityPicked = false;
+  gameProfile.addEventListener('change', () => (qualityPicked = true));
+  function chooseQuality() {
+    const gameIdx = currentGameIndex(),
+      profileIdx = currentProfileIndex();
+    if (qualityPicked || gameIdx < 0 || profileIdx < 0 || getGamingMod().profileHasRayTracing(getGamingMod().games[gameIdx].profiles[profileIdx][1])) return;
+    const next = String(sensibleProfile(gameIdx, profileIdx));
+    if ([...gameProfile.options].some(option => option.value === next)) gameProfile.value = next;
+  }
   // Otra calidad medida en la misma resolución, con lo que cuesta el PC en cada una.
   function syncQuickQuality(gameIdx, profileIdx, goal, metric) {
-    const gamingMod = getGamingMod(),
-      {profiles} = gamingMod.games[gameIdx],
-      resolution = profiles[profileIdx][0];
-    const same = profiles
-      .map((_, index) => index)
-      .filter(index => profiles[index][0] === resolution && !gamingMod.profileHasRayTracing(profiles[index][1]));
+    const {profiles} = getGamingMod().games[gameIdx],
+      same = sameResolution(gameIdx, profileIdx);
+    syncQuickTip(gameIdx, profileIdx, goal, metric);
     quickQuality.hidden = same.length < 2;
     if (quickQuality.hidden) return;
     const focused = quickQualityChips.contains(document.activeElement);
     quickQualityChips.replaceChildren(
       ...same.map(index => {
-        const options = gamingMod.gamingPlan(gameIdx, index, goal, metric)?.options ?? [],
-          row = proposal().choose(options, goal, metric);
-        const pc = row && proposal().pc(row.model, goal),
-          covered = pc?.basket.picks.every(Boolean);
+        const cost = costOf(gameIdx, index, goal, metric);
         const chip = node('button', profiles[index][1].split(' · ')[0], 'game-chip');
         chip.type = 'button';
         chip.setAttribute('aria-pressed', String(index === profileIdx));
-        if (covered) chip.append(' ', node('small', eur.format(pc.basket.total / 100)));
+        if (cost) chip.append(' ', node('small', eur.format(cost.total / 100)));
         chip.addEventListener('click', () => {
+          qualityPicked = true;
           gameGpu.value = '';
           switchToGameProfile(index);
         });
@@ -286,6 +317,23 @@ export function createGamingView({
       })
     );
     if (focused) quickQualityChips.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
+  }
+  // Si unos FPS menos dejan el PC en la mitad o menos, se dice.
+  const quickTip = $('#game-quick-tip');
+  function syncQuickTip(gameIdx, profileIdx, goal, metric) {
+    const lower = quickFps[quickFps.findIndex(button => button.dataset.quickFps === String(goal)) - 1]?.dataset.quickFps,
+      now = lower && costOf(gameIdx, profileIdx, goal, metric),
+      less = now && costOf(gameIdx, profileIdx, Number(lower), metric);
+    quickTip.hidden = !less?.reached || less.total * 2 > now.total;
+    if (quickTip.hidden) return;
+    const change = node('button', 'Ver el de ' + lower + ' FPS', 'game-inline-reset');
+    change.type = 'button';
+    change.addEventListener('click', () => {
+      const target = quickFps.find(button => button.dataset.quickFps === lower);
+      target.click();
+      target.focus();
+    });
+    quickTip.replaceChildren('Con ' + lower + ' FPS el PC cuesta ' + eur.format(less.total / 100) + '. ', change);
   }
   function applyQuick(resolution=quickRes.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.quickRes){
     const title=quickTitle.value;
@@ -299,11 +347,18 @@ export function createGamingView({
     gameTitle.value=String(test.index);
     updateGameProfiles();
     gameProfile.value=String(test.profile);
+    qualityPicked=false;
+    chooseQuality();
     updateCompanions();
   }
   quickTitle.addEventListener('change',()=>applyQuick());
   for(const button of quickRes)button.addEventListener('click',()=>applyQuick(button.dataset.quickRes));
-  for(const button of quickFps)button.addEventListener('click',()=>{gameTarget.value=button.dataset.quickFps;showGame();});
+  for(const button of quickFps)button.addEventListener('click',()=>{
+    gameTarget.value=button.dataset.quickFps;
+    if(selectedCompanions().length)return showGame();
+    chooseQuality();
+    updateCompanions();
+  });
   $('#game-quick-back').addEventListener('click',()=>{setMode?.('gpu');quickTitle.focus();});
 
   function openGameFromCard(gameIndex,profileIndex,model){
@@ -1933,7 +1988,7 @@ export function createGamingView({
     if(gpuInit||!getGamingMod())return;
     gpuInit=true;
     applyGameFilters(false);
-    applyInitialUrlState('gpu');
+    if(!applyInitialUrlState('gpu')&&currentGameIndex()>=0){chooseQuality();updateCompanions();}
   }
 
   function initCpu(){
