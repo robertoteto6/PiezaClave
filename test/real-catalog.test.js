@@ -1664,3 +1664,58 @@ test('lote 312: 40 altas con oferta directa afiliada y EAN',()=>{
   assert.equal(gx750.spec.watts,750);
   assert.equal(gx1000.spec.watts,1000);
 });
+
+test('lote 313: 44 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-prime-b840m-a-csm','4711387797204'],['gigabyte-b650m-aorus-elite','4719331849818'],['gigabyte-b760-gaming-x-ddr4-gen5','4719331873448'],['gigabyte-h610m-s2h-v2','4719331859817'],['gigabyte-b550m-gaming-x-wifi6','4719331870096'],['msi-pro-a620am-b-evo','4711377397216'],['asus-prime-b650m-a-ii-csm','4711387025543'],['msi-pro-h810m-e','4711377424028'],['gigabyte-b450m-d3hp','4719331884246'],['gigabyte-b850m-d3hp','4719331867058'],['gigabyte-h810m-s2h','4719331869168'],['msi-pro-b550-s','4711377471282'],['kingston-fury-beast-rgb-white-32-5600-cl36-single','0740617333510'],['adata-premier-32-4800-cl40','4711085936479'],['kingston-fury-beast-16-3600-cl18-single','0740617319767'],['apacer-as350x-256','4712389918864'],['apacer-as350x-512','4712389918871'],['apacer-as350x-1tb','4712389918888'],['apacer-as2280p4-1tb','4712389918253'],['apacer-as2280q4x-512','4712389920201'],['pny-cs2230-500','0751492756264'],['lexar-nm610-pro-500','0843367128730'],['pny-cs900-500','0751492629957'],['mars-gaming-mc-geo-white','8435693107972'],['mars-gaming-mc-rev-black','8435693109365'],['mars-gaming-mc-rev-white','8435693109372'],['mars-gaming-mc-onyx-black','8435693113935'],['mars-gaming-mc-kx-black','8435693102557'],['mars-gaming-mc777-white','8437023094488'],['mars-gaming-mc-fusion-white','8435693108177'],['mars-gaming-mpb850sim-black','8435693110088'],['mars-gaming-mpb1000sim-white','8435693110149'],['mars-gaming-mpb1000si-black','8435693110637'],['nox-urano-pro-white-750w','8436587976032'],['mars-gaming-ml-two360-white','8435693111993'],['mars-gaming-ml-lcdpro360-white','8435693112457'],['mars-gaming-ml-visionpro360-white','8435693110736'],['mars-gaming-ml-visionii240-white','8435693112495'],['montech-hyperflow-argb-360-white','4710562743821'],['montech-lightflow-argb-360-white','4710562749571'],['deepcool-le360-v2-white','6933412729303'],['zalman-zet5-white','8800263650545'],['zalman-alpha2-a36-black','8809213764981'],['zalman-alpha2-se-a36-white','8800263650897']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 314: 40 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-b760m-gaming-x-wifi6e-gen5','4719331872953'],['gigabyte-z790-d-ax','4719331860592'],['asus-prime-z790m-plus','4711387025741'],['gigabyte-z790-eagle-ax','4719331860998'],['gigabyte-b760-gaming-x-wifi6e-gen5','4719331871673'],['gigabyte-b760-gaming-x-gen5','4719331872120'],['asus-prime-b760m-a-csm','4711387140710'],['asus-prime-b860m-a-csm','4711387819869'],['asus-prime-b760m-r-d4','4711387423769'],['gigabyte-b760m-ds3h-gen5','4719331872793'],['adata-premier-16-4800-cl40','4711085936448'],['patriot-signature-32-3200-cl22','0814914027158'],['corsair-vengeance-lpx-white-16-3200-cl16','0840006643326'],['corsair-vengeance-grey-16-6000-cl38','0840440439158'],['patriot-viper-venom-16-6000-cl36','4711378432992'],['lexar-udimm-8-3200','0843367123797'],['adata-premier-16-3200-cl22','4711085931443'],['adata-xpg-gammix-d35-8-3200','4711085942791'],['lexar-nq100-1tb','0843367140022'],['intenso-top-sata-256gb','4034303016693'],['intenso-top-sata-512gb','4034303017546'],['intenso-top-sata-2tb','4034303032280'],['sharkoon-mk6-rgb-black','4044951041794'],['sharkoon-tg4-rgb-black','4044951026685'],['corsair-3500x-rs-r-argb-black','0840440407096'],['corsair-3200d-rs-black','0840440414643'],['nox-hummer-signal-argb-white','8436587975967'],['tacens-anima-apiii750','8435693103257'],['tacens-anima-apiii850','8435693107279'],['zalman-teramax-ii-se-750w','8800263650439'],['montech-lightflow-argb-240-white','4710562746846'],['montech-hyperflow-digital-240-black','4710562742794'],['jonsbo-th-240-black','6970620554396'],['deepcool-lm360-black','6933412729471'],['asus-max-gaming-lc-360-argb-lcd-white','4711636155533'],['cougar-poseidon-vistek-argb-240-black','4710483779947'],['xpg-levante-ii-360-argb-white','4711085949899'],['fsp-ae24-b-black','4711498481535'],['corsair-nautilus-360-rs-lcd-black','0840440400356'],['corsair-icue-h100i-elite-capellix-xt-white','0840006683513']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 315: 31 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-z790-eagle','4719331860981'],['gigabyte-b760-ds3h-gen5','4719331872892'],['gigabyte-b760-ds3h-ddr4','4719331850746'],['asus-prime-b760m-plus','4711387469910'],['asrock-b760m-pro-rs','4710483942723'],['asrock-b760m-steel-legend-wifi','4710483941795'],['asus-prime-b660-plus-d4','4711081523017'],['asrock-b650-pg-lightning','4710483940910'],['gigabyte-b760m-h-ddr4','4719331854645'],['gigabyte-h610m-k-v2','4719331860134'],['gigabyte-h610m-h-v2','4719331859985'],['asus-prime-h610m-d-d4','4711081540489'],['asus-prime-h610m-e-d4-csm','4711081514800'],['lexar-udimm-32-3200','0843367123810'],['kingston-valueram-16-5600-cl46','0740617332827'],['kingston-fury-beast-16-5200-cl40-single','0740617324372'],['kingston-fury-beast-16-5600-cl36-single','0740617330809'],['kingston-fury-beast-rgb-16-6000-cl30-single','0740617342956'],['intenso-top-sata-128gb','4034303016679'],['nox-infinity-zeta-black','8436587974212'],['nox-hummer-tgm-black','8436532169502'],['nox-hummer-vault','8436587971778'],['asus-max-gaming-lc-360-argb-lcd-black','4711636154529'],['asus-rog-ryuo-iii-240-argb','4711081927617'],['phanteks-glacier-one-360m25g2-black','0886523703242'],['cougar-poseidon-vistek-argb-360-white','4710483779954'],['cougar-poseidon-vistek-pro-argb-240-black','4710483779701'],['deepcool-le360-v2-black','6933412729228'],['deepcool-lt360-white','6933412728924'],['xpg-levante-ii-360-argb-black','4711085949882'],['antec-vortex-view-360-argb-lcd-black','0761345400640']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 316: 21 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['msi-mag-z790-tomahawk-wifi','4711377025492'],['msi-z790-gaming-plus-wifi','4711377134712'],['asrock-b860-pro-rs-wifi','4711581490239'],['gigabyte-z890-aorus-elite-x-ice','4719331864989'],['gigabyte-z890-eagle-wifi7-plus','4719331880842'],['asus-prime-b860-plus-csm','4711387814857'],['gigabyte-z890-d-plus','4719331880644'],['kingston-fury-64-5600-cl36','0740617331745'],['kingston-valueram-64-6400-cl52','0740617348170'],['kingston-fury-rgb-32-6000-cl36','0740617331899'],['mars-gaming-mc51-white','4711099470396'],['abysm-danube-sava-h500-white','6974560223275'],['mars-gaming-mc-f-black','8435693103271'],['corsair-3500x-lx-r-rgb-black','0840440407119'],['corsair-air-5400-rs-r-argb-black','0840440406556'],['nox-hummer-aero-white','8436587975981'],['coolbox-infinite-liquid240-argb-white','8436624420146'],['noctua-nl-lc1-24','9010018000542'],['phanteks-glacier-one-360d30-x2-black','0886523003915'],['coolermaster-masterliquid-atmos-ii-360-pixel-led-black','4719512159637'],['msi-mag-coreliquid-240r-v2-white','4719072901004']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 317: 13 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['asus-rog-strix-b760-g-gaming-wifi','4711387120002'],['asus-pro-h610m-c-d4-csm','4711081699132'],['gigabyte-b760m-aorus-elite-wifi6e-gen5','4719331872069'],['gigabyte-b550-x-eagle-wifi6e','4719331883331'],['msi-b760-gaming-plus-wifi-ddr4','4711377247900'],['asrock-h810m-h','4711581490833'],['kingston-valueram-48-5600-cl46','0740617336771'],['kingston-fury-beast-32-6000-cl30-single','0740617343410'],['kingston-fury-beast-16-6000-cl30-single','0740617343038'],['corsair-vengeance-rgb-8-5200-cl40','0840440422679'],['asus-rog-ryujin-iii-240-argb','4711387048177'],['fsp-ae36-b-black','4711498481559'],['phanteks-glacier-one-360d30-x2-white','0886523003922']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 318: 6 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['kingston-fury-renegade-rgb-48-6400-cl32-single','0740617338669'],['cooler-master-masterframe-500-mesh-silver','4719512160329'],['sharkoon-ak6-rgb-white','4044951041701'],['antec-cx-m2-argb-black','0761345103336'],['corsair-air-5400-rs-r-argb-white','0840440406563'],['lian-li-sx1000p-white','4718466021144']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 319: 2 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['gigabyte-z890-aorus-master-ai-top','4719331866006'],['arctic-xtender-black-mirror-glass','4895265000577']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 320: 4 altas con oferta directa afiliada y EAN',()=>{
+  const byId=id=>realProducts.find(part=>part.id===id);
+  const entries=[['corsair-5000t-lx-rgb-white','0840440487746'],['coolermaster-v4-alpha-3dhp-black','4719512158838'],['coolermaster-hyper-612-apex-black','4719512154946'],['coolermaster-hyper-212-spectrum-v3','4719512132128']];
+  for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
+});
+
+test('lote 321: 5 altas con oferta directa afiliada y EAN',()=>{const byId=id=>realProducts.find(part=>part.id===id);for(const [id,ean] of [['sparkle-a310-eco','4711342290368'],['sparkle-a310-omni-view','4711342290801'],['corsair-frame-4000d-lcd-rs-argb-white','0840440408031'],['corsair-air-5400-lx-r-rgb-white','0840440406587'],['coolermaster-mwe-bronze-650-v3-230v','4719512145227']]){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}});
+
+test('lote 322: 4 altas con oferta directa afiliada y EAN',()=>{const byId=id=>realProducts.find(part=>part.id===id);for(const [id,ean] of [["cooler-master-elite-481-wood-white", "4719512160824"], ["cooler-master-masterframe-360-panorama-black", "4719512163412"], ["cooler-master-masterframe-360-stage-lcd-black", "4719512163436"], ["cougar-atlas-750w-atx31", "4711649770198"]]){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}});
+
+test('lote 323: 1 alta con oferta directa afiliada y EAN',()=>{const part=realProducts.find(p=>p.id==='lian-li-sx1200p-black');assert.ok(part);assert.equal(part.ean,'4718466021229');});
+test('lote 324: 4 altas con oferta directa afiliada y EAN',()=>{const entries=[['gigabyte-5080-windforce-oc-v2-sff','4719331357375'],['phanteks-glacier-one-420d30-x2-white','0886523003960'],['corsair-3200d-rs-white','0840440414650'],['gigabyte-gp-p650ss','4719331554095']];for(const [id,ean] of entries){const part=realProducts.find(p=>p.id===id);assert.ok(part,id);assert.equal(part.ean,ean,id);}});
