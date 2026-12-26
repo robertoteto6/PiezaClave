@@ -240,11 +240,18 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   assert.equal(quickResults.hidden, false, 'ordenar no cierra los resultados');
   assert.equal(document.activeElement, button(/^Más baratas$/), 'el foco sigue en el orden elegido');
   assert.equal(document.activeElement.getAttribute('aria-pressed'), 'true');
+  assert.match(quickResults.querySelector('.real-quick-sort-note')?.textContent ?? '', /ofertas vigentes|Cargando precios/i, 'explica si no hay ofertas para ordenar por precio');
   button(/^Elegir$/).click();
   assert.match(quickResults.textContent, /Piezas por elegir: 7/);
   assert.equal(document.activeElement, button(/^Siguiente: Procesador$/), 'tras la última casilla vuelve al primer hueco');
   document.activeElement.click();
   assert.equal(quickChipLabel.textContent, 'Procesador');
+  quickInput.value = 'Core i5';
+  quickInput.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+  const cpuItems = [...quickResults.querySelectorAll('[data-facts]')].map(el => byId.get(el.dataset.facts));
+  assert.ok(cpuItems.length > 0 && cpuItems.every(part => !part.browseOnly), 'las CPU seleccionables aparecen antes que las solo informativas');
+  quickInput.value = '';
+  quickInput.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
   button(/^Elegir$/).click();
   assert.ok(button(/^Siguiente: Tarjeta gráfica$/));
   button(/^Ver mi montaje$/).click();

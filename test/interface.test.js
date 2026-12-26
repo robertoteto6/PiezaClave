@@ -200,7 +200,10 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   const saved=()=>localStorage.getItem('piezaclave-real-v1');
   const original=saved();
   q('#upgrade-open').click();
+  assert.equal(q('#upgrade-close').hidden,true,'sin borrador no duplica el botón Cerrar');
   q('#upgrade-start').click();
+  assert.equal(q('#upgrade-close').hidden,false,'con borrador muestra Descartar propuesta');
+  assert.equal(q('#upgrade-close').textContent,'Descartar propuesta');
   const lock=q('#upgrade-rows input');
   lock.click();
   preset.click();
@@ -212,9 +215,13 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   assert.equal(saved(),original);
   assert.match(q('#upgrade-price').textContent,/pendiente/);
   q('#upgrade-close').click();
+  assert.equal(q('#upgrade').hidden,true);
   assert.match(q('#real-slot-gpu').textContent,/5070/);
   q('#upgrade-open').click();
+  assert.equal(q('#upgrade-close').hidden,true,'sin borrador no duplica el botón Cerrar');
   q('#upgrade-start').click();
+  assert.equal(q('#upgrade-close').hidden,false,'con borrador muestra Descartar propuesta');
+  assert.equal(q('#upgrade-close').textContent,'Descartar propuesta');
   preset.click();
   q('#upgrade-apply').click();
   assert.match(saved(),/rx7600/);
@@ -228,7 +235,10 @@ test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',
   await import('../public/app.js?recommend');
   const q=s=>document.querySelector(s);
   q('#upgrade-open').click();
+  assert.equal(q('#upgrade-close').hidden,true,'sin borrador no duplica el botón Cerrar');
   q('#upgrade-start').click();
+  assert.equal(q('#upgrade-close').hidden,false,'con borrador muestra Descartar propuesta');
+  assert.equal(q('#upgrade-close').textContent,'Descartar propuesta');
   const goal=q('#upgrade-goal');
   goal.value='fps';
   goal.dispatchEvent(new dom.window.Event('change'));
@@ -241,6 +251,7 @@ test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',
   q('#upgrade-options button').click();
   assert.match(q('#upgrade-result').textContent,/Cambios: 1 /);
   q('#upgrade-close').click();
+  assert.equal(q('#upgrade').hidden,true);
   assert.match(q('#real-slot-gpu').textContent,/5070/);
 });
 

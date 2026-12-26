@@ -172,7 +172,9 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
     field('apply').hidden = !original || !!applied;
     field('apply').disabled = !changed.length || !used.length;
     field('restore').hidden = !applied;
-    field('close').textContent = original && !applied ? 'Descartar propuesta' : 'Cerrar';
+    const drafting = Boolean(original && !applied);
+    field('close').hidden = !drafting;
+    field('close').textContent = drafting ? 'Descartar propuesta' : 'Cerrar';
     field('guide').textContent = !original
       ? 'Elige tus piezas o carga un montaje guardado. Usa esa selección como punto de partida para comparar mejoras.'
       : applied

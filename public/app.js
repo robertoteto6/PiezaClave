@@ -645,6 +645,8 @@ function setupRealCatalog(){
     for(const button of grid.querySelectorAll('button[data-real-id]')){
       const part=realById.get(button.dataset.realId), slot=targetSlotFor(part.type), active=chosen[slot]===part.id;
       button.setAttribute('aria-pressed',String(active));
+      button.textContent=active?'Elegida':'Elegir';
+      button.setAttribute('aria-label',(active?'Elegida: ':'Elegir ')+partName(part)+(active?' (en tu montaje)':' para el montaje real'));
       const {issues:added,warnings:pending}=checkCandidate(part.id);
       const card=button.closest('.real-card');
       const badge=card.querySelector('.real-candidate-badge');
