@@ -5527,7 +5527,7 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await expect(detail).toContainText('Con precio: 8.');
   await expect(detail).toContainText('un envío por tienda');
   await applyPreset(page,'Gaming 1080p · AM4','click');
-  await expect(price).toContainText(/Total: \d/);
+  await expect(price).toContainText(/Subtotal: \d/);
   await expect(detail).toContainText(/Sin oferta: \d\./);
   await openPresets(page);
   await page.getByRole('button',{name:'Recuperar mi montaje anterior'}).click();
@@ -5546,8 +5546,8 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
   await expect(dialog.getByRole('link')).toHaveCount(1);
   await expect(dialog.getByRole('button',{name:'Cerrar comparación de precios'})).toBeFocused();
   await expect(dialog).toContainText('falta el envío');
-  await expect(price).toContainText('Total: 703,99');
-  await expect(price).toContainText('Falta 1 pieza');
+  await expect(price).toContainText('Subtotal: 703,99');
+  await expect(price).toContainText('1 con envío por confirmar');
   await expect(detail).toContainText('Con envío por confirmar: 1.');
   await page.keyboard.press('Escape');
   await expect(opener).toBeFocused();
@@ -7370,6 +7370,35 @@ test('pulsar una pieza del grid abre el buscador de cabecera con chip eliminable
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('el selector deja a mano el catálogo y permite volver a la pieza sin cambiarla',async ({page,hasTouch})=>{
+  await page.goto(url);
+  const slot=page.locator('#real-slot-gpu'),input=page.locator('#real-quick-search-input');
+  const current=await slot.locator('.real-slot-model').innerText();
+  if(hasTouch)await slot.tap();
+  else await slot.press('Enter');
+  const results=page.locator('#real-quick-search-results'),footer=results.locator('.real-quick-footer');
+  const back=footer.getByRole('button',{name:'Volver a mi PC'}),all=footer.getByRole('button',{name:/Ver catálogo/});
+  await expect(all).toBeInViewport({ratio:1});
+  await expect(input).toBeInViewport({ratio:1});
+  const last=results.locator('.real-quick-item').last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(back).toBeInViewport({ratio:1});
+  const box=await last.boundingBox();
+  expect(box.y+box.height).toBeLessThanOrEqual((await footer.boundingBox()).y);
+  await input.fill('5060');
+  await expect(results.locator('.real-quick-item').first()).toBeInViewport({ratio:1});
+  await back.click();
+  await expect(results).toBeHidden();
+  await expect(input).toHaveValue('');
+  await expect(page.locator('#real-quick-filter-chip')).toBeHidden();
+  await expect(slot).toBeFocused();
+  await expect(slot.locator('.real-slot-model')).toHaveText(current);
+  await slot.press('Enter');
+  await all.press('Tab');
+  await expect(results).toBeHidden();
+  await expect(input).toHaveAttribute('aria-expanded','false');
+});
+
 test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el foco',async ({page})=>{
   await page.goto(url);
   const open=page.locator('#shopping-open');
@@ -7390,6 +7419,9 @@ test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el
   await expect(list).toBeHidden();
   await expect(page.locator('#real-quick-filter-label')).toHaveText('Placa base');
   await expect(page.locator('#real-quick-search-results .real-quick-item').first()).toBeVisible();
+  await page.getByRole('button',{name:'Volver a la lista',exact:true}).click();
+  await expect(list).toBeVisible();
+  await expect(list.locator('.shopping-pending')).toContainText('8 piezas por elegir');
 });
 
 test('guardar propone un nombre con el precio, lo respeta si se cambia y no lo repite',async ({page})=>{
@@ -7449,7 +7481,7 @@ test('la lista de compra propone alternativas con oferta, las aplica a la vez y 
   await servePrices(page,testOffers([am5.cpu,am5.gpu,am5.ssd,am5.psu,am5.case,am5.cooler,'asus-tuf-b850m-plus-wifi','corsair-vengeance-32-6000-cl36']));
   await page.goto(url);
   const slots=page.locator('#real-build-slots .real-slot-model'), original=await slots.allTextContents();
-  await expect(page.locator('#real-build-price')).toContainText('Faltan 2 piezas');
+  await expect(page.locator('#real-build-price')).toContainText('2 piezas sin precio');
   await page.locator('#shopping-open').click();
   const list=page.locator('#shopping-list');
   await list.getByRole('button',{name:'Buscar alternativas con oferta'}).click();
@@ -7484,6 +7516,7 @@ test('en el móvil una barra repite el total y se retira cuando ya se ve o se es
   }
   await expect(bar).toBeVisible();
   await expect(bar).toContainText('Total: 828,00');
+  await expect(bar).toContainText('Ejemplo · Montaje completo');
   await page.locator('#real-build-price').scrollIntoViewIfNeeded();
   await expect(bar).toBeHidden();
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
@@ -7498,6 +7531,11 @@ test('en el móvil una barra repite el total y se retira cuando ya se ve o se es
   await expect(page.locator('#shopping-list')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  await expect(bar).toBeVisible();
+  const copy=bar.locator('p');
+  expect(apart(await copy.boundingBox(),await open.boundingBox())).toBe(true);
+  expect(await copy.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -7514,6 +7552,11 @@ test('al tocar una pieza en pantalla táctil el buscador no toma el foco ni abre
   await page.locator('#real-quick-search-input').tap();
   await expect(results).toBeVisible();
   await expect(page.locator('#real-quick-search-input')).toBeFocused();
+  // Algunos navegadores envían el clic de ratón tras el toque.
+  const slot=page.locator('#real-slot-cpu');
+  await slot.dispatchEvent('pointerdown',{pointerType:'touch'});
+  await slot.dispatchEvent('click',{detail:1,pointerType:'mouse'});
+  await expect(results.getByRole('button',{name:'Con precio primero'})).toBeFocused();
 });
 
 test('los ejemplos publicados se cuentan por uso, enseñan su precio y se aplican enteros',async ({page})=>{
@@ -7996,15 +8039,20 @@ test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después
   const slots=page.locator('#real-build-slots .real-slot-model'),guide=page.locator('#guided'),title=page.locator('#dc-modal-title');
   await page.locator('#start-empty').click();
   await expect(title).toHaveText('Paso 1 de 8');
-  await expect(guide.locator('.guided-foot')).toContainText('0,00');
+  await expect(guide.locator('.guided-foot')).toContainText('0 de 8 piezas elegidas');
+  await expect(guide.locator('.guided-foot')).not.toContainText('€');
   await guide.locator('.guided-option').first().click();
   await expect(title).toHaveText('Paso 2 de 8');
   await expect(guide.getByRole('heading',{name:'Elige la placa base'})).toBeFocused();
-  await expect(guide.locator('.guided-foot')).not.toContainText('Llevas0,00');
+  await expect(guide.locator('.guided-foot')).toContainText('Subtotal con envío');
   await expect(slots.first()).not.toHaveText('Sin elegir');
   // «Ver todas» lleva al buscador y, al elegir, sigue por el paso siguiente.
   await guide.getByRole('button',{name:'Ver todas las opciones'}).click();
   await expect(guide).toBeHidden();
+  await page.getByRole('button',{name:'Volver al paso 2'}).click();
+  await expect(guide.getByRole('heading',{name:'Elige la placa base'})).toBeFocused();
+  await expect(guide.getByRole('progressbar')).toHaveJSProperty('value',1);
+  await guide.getByRole('button',{name:'Ver todas las opciones'}).click();
   await page.locator('#real-quick-search-results').getByRole('button',{name:/^Elegir .* en Placa base$/}).first().click();
   await expect(title).toHaveText('Paso 3 de 8');
   await guide.getByRole('button',{name:'Volver al paso anterior'}).click();
@@ -8013,6 +8061,13 @@ test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después
   await guide.getByRole('button',{name:'Saltar'}).click();
   await expect(title).toHaveText('Paso 4 de 8');
   expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  // El pie fijo no puede tapar el botón al llegar con Tab.
+  for(const option of await guide.locator('.guided-option,.guided-all').all()){
+    await page.keyboard.press('Tab');
+    await expect(option).toBeFocused();
+    const box=await option.boundingBox();
+    expect(box.y+box.height).toBeLessThanOrEqual((await guide.locator('.guided-foot').boundingBox()).y+1);
+  }
   // Se cierra a medias y se retoma donde faltaba.
   await closeModal(page);
   await page.getByRole('button',{name:'Seguir paso a paso'}).click();
@@ -8022,10 +8077,117 @@ test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después
     await guide.locator('.guided-option').first().click();
   }
   await expect(guide.getByRole('heading',{name:'Tu PC está listo'})).toBeVisible();
+  const total=guide.locator('.guided-foot strong'),actions=guide.locator('.guided-actions');
+  await expect(total).toBeInViewport({ratio:1});
+  expect(apart(await total.boundingBox(),await actions.boundingBox())).toBe(true);
+  await expect(guide.locator('.guided-foot p')).toContainText('Total con envío');
+  await expect(page.locator('#real-build-price strong')).toContainText(await total.textContent());
   await expect(page.locator('#real-builder-health')).toHaveText('Todo encaja');
   await expect(page.locator('#guide-resume')).toBeHidden();
   await guide.getByRole('button',{name:'Lista de compra'}).click();
   await expect(page.locator('#shopping-list .shopping-item')).toHaveCount(8);
+});
+
+test('sin ofertas se puede elegir en la guía y un conflicto lleva al aviso antes de seguir',async ({page,isMobile})=>{
+  await servePrices(page,[]);
+  await page.goto(url);
+  const price=page.locator('#real-build-price'),guide=page.locator('#guided'),results=page.locator('#real-quick-search-results');
+  await expect(price).toContainText('8 piezas sin precio');
+  await page.locator('#start-empty').click();
+  await expect(guide).toContainText('Sin sugerencias con precio y envío confirmados');
+  await expect(guide).not.toContainText('€');
+  if(isMobile){
+    await closeModal(page);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await page.locator('.total-bar').getByRole('button',{name:'Elegir piezas'}).tap();
+  }
+  await guide.locator('.guided-all').click();
+  await results.getByRole('button',{name:'Elegir AMD Ryzen 5 7600 en Procesador',exact:true}).click();
+  await expect(guide.getByRole('heading',{name:'Elige la placa base'})).toBeVisible();
+  await expect(guide.locator('.guided-foot')).toContainText('1 pieza sin precio');
+  await expect(guide.locator('.guided-foot')).not.toContainText('€');
+  await expect(price).toContainText('7 por elegir · 1 pieza sin precio');
+  await guide.locator('.guided-all').click();
+  await page.locator('#real-quick-search-input').fill('MSI B550M PRO-VDH WIFI');
+  const conflict=results.locator('.real-quick-item').filter({hasText:'MSI B550M PRO-VDH WIFI'}).first();
+  await expect(conflict).toContainText('Conflicto');
+  await conflict.getByRole('button',{name:/^Elegir/}).click();
+  await expect(guide).toBeHidden();
+  await expect(page.locator('#build-fix')).toBeFocused();
+  await expect(page.locator('#build-fix')).toContainText('sockets distintos');
+  await expect(price).toContainText('1 pieza no encaja');
+});
+
+test('si falla la descarga de precios se puede explorar y salir del paso con Escape',async ({page})=>{
+  await page.route(/\/price-data\.js/,route=>route.abort());
+  await page.goto(url);
+  await expect(page.locator('#real-build-price')).toContainText('No se pudieron cargar los precios');
+  await page.locator('#start-empty').click();
+  const guide=page.locator('#guided'),results=page.locator('#real-quick-search-results');
+  await expect(guide).toContainText('No se pudieron cargar los precios');
+  await guide.locator('.guided-all').press('Enter');
+  await expect(results.locator('.real-quick-back')).toHaveText('Volver al paso 1');
+  await page.keyboard.press('Escape');
+  await expect(results).toBeHidden();
+  await page.keyboard.press('ArrowDown');
+  await expect(results.locator('.real-quick-back')).toHaveText('Volver a mi PC');
+  await results.getByRole('button',{name:'Elegir AMD Ryzen 5 7600 en Procesador',exact:true}).press('Enter');
+  await expect(results.locator('.real-quick-next')).toContainText('Siguiente: Tarjeta gráfica');
+  await expect(guide).toBeHidden();
+});
+
+test('la guía lleva a revisar medidas pendientes aunque estén elegidas las ocho piezas',async ({page})=>{
+  await servePrices(page,[]);
+  await page.addInitScript(saved=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(saved)),{...fixedBuilds.sff,gpu:'-'});
+  await page.goto(url);
+  const guide=page.locator('#guided');
+  await page.locator('#guide-resume').click();
+  await guide.locator('.guided-all').click();
+  await page.locator('#real-quick-search-input').fill(pendingGpu.query);
+  await page.locator('#real-quick-search-results').getByRole('button',{name:pendingGpu.choose}).click();
+  await expect(guide.getByRole('heading',{name:'Revisa tu PC'})).toBeVisible();
+  await expect(guide.getByRole('progressbar')).toHaveJSProperty('value',8);
+  await guide.getByRole('button',{name:'Revisar compatibilidad'}).click();
+  await expect(page.locator('.cart.real-build')).toHaveAttribute('data-dc-tab','compat');
+});
+
+test('la guía suma la segunda unidad, agrupa portes y distingue precio, envío y huecos',async ({page})=>{
+  const build={...fixedBuilds.am5,board:'-',ssd2:'samsung-990-pro-2tb'};
+  const rows=testOffers([build.cpu,build.ssd2,build.gpu]);
+  rows[0].shippingCents=rows[1].shippingCents=590;
+  rows[2].shippingCents=null;
+  await servePrices(page,rows);
+  await page.addInitScript(saved=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(saved)),build);
+  await page.goto(url);
+  const price=page.locator('#real-build-price'),guide=page.locator('#guided');
+  await expect(price).toContainText('Subtotal: 206,90 €');
+  await expect(price).toContainText('1 por elegir · 5 piezas sin precio · 1 con envío por confirmar · Envío 5,90 €');
+  await page.locator('#guide-resume').click();
+  await expect(guide.locator('.guided-foot strong')).toHaveText('206,90 €');
+  await expect(guide.locator('.guided-foot')).toContainText('5 piezas sin precio · 1 con envío por confirmar');
+  await expect(guide.getByRole('progressbar')).toHaveJSProperty('value',7);
+  await guide.getByRole('button',{name:'Saltar'}).click();
+  await expect(guide.getByRole('progressbar')).toHaveJSProperty('value',7);
+  await expect(guide.getByRole('heading',{name:'Te falta 1 pieza'})).toBeVisible();
+  expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});
+
+test('al caducar una sugerencia abierta desaparece su precio y se mantiene el paso',async ({page})=>{
+  const now=Date.now();
+  await page.clock.install({time:new Date(now)});
+  const [cpu]=testOffers(['ryzen-7600'],now);
+  await servePrices(page,[{...cpu,shippingCents:590,expiresAt:new Date(now+60000).toISOString()}]);
+  await page.goto(url);
+  await page.locator('#start-empty').click();
+  const guide=page.locator('#guided'),all=guide.locator('.guided-all');
+  await expect(guide.locator('.guided-cost b')).toHaveText('100,00 €');
+  await expect(guide.locator('.guided-cost small')).toHaveText('Envío 5,90 €');
+  await all.focus();
+  await page.clock.fastForward(61000);
+  await expect(guide.locator('.guided-option')).toHaveCount(0);
+  await expect(guide).not.toContainText('€');
+  await expect(all).toBeFocused();
+  await expect(page.locator('#dc-modal-title')).toHaveText('Paso 1 de 8');
 });
 
 test('las piezas compradas salen de lo que queda por pagar y se recuerdan',async ({page})=>{

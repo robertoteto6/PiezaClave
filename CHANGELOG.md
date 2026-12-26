@@ -8,6 +8,8 @@
 - Mejorar mi PC: pregunta qué gráfica y procesador tienes, y ya no toma el ejemplo de la portada por tu PC. Con gráficas sin pruebas, como la GTX 1060 o la RTX 2070, propone por importe y dice los FPS de la nueva.
 - Mis montajes: cada copia dice lo que cuesta hoy y cuánto ha cambiado. Queda un solo botón para comparar.
 - Catálogo: filtros de precio máximo y, en gráficas, de memoria.
+- Desde el buscador puedes volver a tu PC, al paso que estabas siguiendo o a la lista de compra sin cambiar la pieza. En móvil, los accesos quedan a la vista al recorrer los resultados.
+- El subtotal distingue las piezas pendientes de elegir, las que no tienen precio y las que tienen el envío por confirmar. La guía permite seguir en el catálogo aunque no haya ofertas y avisa si faltan datos de compatibilidad.
 - Portada: «Recuperar montaje anterior» ya no sale pegado a «Montar desde cero».
 - Con dos pestañas abiertas, tampoco se pierde lo que guardas en una mientras la otra termina de cargar.
 - Presupuesto: con unos 900 € propone una RTX 3050 de 8 GB en lugar de una Arc A380, y entre 1.200 y 1.450 €, una RTX 5060 Ti de 8 GB. Desde unos 2.450 €, si cabe, pone un Ryzen 7 9800X3D o 7800X3D.

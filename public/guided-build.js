@@ -1,6 +1,15 @@
 import {categories} from './builder-common.js?v=3.49';
-import {emptySlot, nominalStorageGb, realById, realCandidateChecker, realChecks, realProducts} from './real-catalog-core.js?v=3.49';
-import {cheapestBasket, loadPublishedPrices, pricesFor, publishedPrices} from './price-view.js?v=3.49';
+import {
+  emptySlot,
+  nominalStorageGb,
+  realById,
+  realCandidateChecker,
+  realChecks,
+  realProducts,
+  realSlotsFor
+} from './real-catalog-core.js?v=3.49';
+import {loadPublishedPrices, pricesFailed, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
+import {priceGaps} from './real-price-view.js?v=3.49';
 import {platformOfCpu, pricedCatalog, graphicsForPlatform} from './budget-proposal.js?v=3.49';
 import {partFacts} from './part-facts.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
@@ -192,6 +201,7 @@ export function createGuidedBuild({
   loadCatalog,
   seeAll,
   openShopping,
+  openReview,
   open,
   close
 }) {
@@ -199,9 +209,9 @@ export function createGuidedBuild({
     title = $('#dc-modal-title'),
     money = cents => eur.format(cents / 100);
   let step = 0,
+    priceTime = 0,
     ready = false,
     failed = false,
-    waiting = '',
     skipped = new Set(),
     note = '';
   const firstEmpty = (from = 0) => {
@@ -226,7 +236,14 @@ export function createGuidedBuild({
     if (label) copy.append(node('span', label, 'guided-label'));
     copy.append(node('strong', partName(part)), node('small', partFacts(part)));
     button.setAttribute('aria-pressed', String(current));
-    button.append(photo(part), copy, node('b', money(pricesFor(part).ranked[0].priceCents)));
+    const offer = pricesFor(part, undefined, priceTime).ranked[0],
+      cost = node('span', '', 'guided-cost');
+    cost.append(
+      node('b', money(offer.priceCents)),
+      node('small', offer.shippingCents ? 'Envío ' + money(offer.shippingCents) : 'Envío gratis')
+    );
+    button.dataset.partId = part.id;
+    button.append(photo(part), copy, cost);
     item.append(button);
     return item;
   }
@@ -245,21 +262,16 @@ export function createGuidedBuild({
     $('#guided').scrollTop = 0;
     box.querySelector('h3')?.focus({preventScroll: true});
   }
-  function basket() {
-    const chosen = getChosen();
-    return cheapestBasket(
-      slots.filter(slot => filled(chosen, slot)).map(slot => realById.get(chosen[slot])),
-      publishedPrices
-    );
-  }
   function head(text, detail) {
     const top = node('div', '', 'guided-head'),
       heading = node('h3', text),
-      bar = node('progress');
+      bar = node('progress'),
+      chosen = getChosen();
     heading.tabIndex = -1;
     bar.max = slots.length;
-    bar.value = step;
-    bar.setAttribute('aria-hidden', 'true');
+    bar.value = slots.filter(slot => filled(chosen, slot)).length;
+    bar.setAttribute('aria-label', 'Piezas elegidas');
+    bar.setAttribute('aria-valuetext', bar.value + ' de ' + slots.length);
     top.append(bar, heading, node('p', detail));
     if (note) {
       const status = node('p', note, 'guided-note');
@@ -268,18 +280,30 @@ export function createGuidedBuild({
     }
     return top;
   }
-  function foot(label, ...buttons) {
+  function foot(...buttons) {
     const bottom = node('div', '', 'guided-foot'),
       total = node('p'),
-      {total: sum, picks} = basket(),
-      known = picks.filter(Boolean).length;
-    total.append(
-      node('span', known < picks.length ? label + ', sin lo que no tiene oferta' : label),
-      node('strong', money(sum)),
-      node('span', sum ? 'con envío' : '')
-    );
+      actions = node('div', '', 'guided-actions'),
+      chosen = getChosen(),
+      summary = summarizeBuildPrices(
+        realSlotsFor(chosen)
+          .map(slot => realById.get(chosen[slot]))
+          .filter(Boolean),
+        undefined,
+        priceTime
+      ),
+      gaps = priceGaps(summary),
+      partial = gaps || slots.some(slot => !filled(chosen, slot));
+    if (!summary.count) total.append(node('span', '0 de ' + slots.length + ' piezas elegidas'));
+    else if (!summary.covered)
+      total.append(node('span', 'Total no disponible'), node('span', pricesFailed ? 'Error al cargar los precios' : gaps));
+    else {
+      total.append(node('span', partial ? 'Subtotal con envío' : 'Total con envío'), node('strong', money(summary.subtotal)));
+      if (gaps) total.append(node('span', gaps));
+    }
     total.setAttribute('role', 'status');
-    bottom.append(total, ...buttons);
+    actions.append(...buttons);
+    bottom.append(total, actions);
     return bottom;
   }
   const back = () => mkBtn('Atrás', 'button muted', 'Volver al paso anterior', () => go(step - 1));
@@ -287,7 +311,8 @@ export function createGuidedBuild({
   function finish() {
     const chosen = getChosen(),
       left = slots.filter(slot => !filled(chosen, slot)),
-      {issues} = realChecks(chosen),
+      {issues, warnings} = realChecks(chosen),
+      review = issues.length || warnings.length,
       list = node('ul', '', 'guided-left');
     list.setAttribute('role', 'list');
     for (const slot of left) {
@@ -304,15 +329,24 @@ export function createGuidedBuild({
     }
     box.replaceChildren(
       head(
-        left.length ? 'Te ' + (left.length === 1 ? 'falta 1 pieza' : 'faltan ' + left.length + ' piezas') : 'Tu PC está listo',
+        left.length
+          ? 'Te ' + (left.length === 1 ? 'falta 1 pieza' : 'faltan ' + left.length + ' piezas')
+          : review
+            ? 'Revisa tu PC'
+            : 'Tu PC está listo',
         issues.length
-          ? 'Hay piezas que no encajan. Ciérralo para arreglarlo.'
-          : left.length
-            ? 'Puedes elegirlas ahora o más tarde.'
-            : 'Las ocho piezas encajan entre sí.'
+          ? 'Hay piezas que no encajan.'
+          : warnings.length
+            ? 'Quedan datos de compatibilidad por comprobar.'
+            : left.length
+              ? 'Puedes elegirlas ahora o más tarde.'
+              : 'Las ocho piezas encajan entre sí.'
       ),
       ...(left.length ? [list] : []),
-      foot('Total', mkBtn('Ver mi PC', 'button muted', '', close), mkBtn('Lista de compra', 'button', '', openShopping))
+      foot(
+        mkBtn('Ver mi PC', 'button muted', '', close),
+        review ? mkBtn('Revisar compatibilidad', 'button', '', openReview) : mkBtn('Lista de compra', 'button', '', openShopping)
+      )
     );
   }
   function render() {
@@ -323,11 +357,13 @@ export function createGuidedBuild({
       if (failed) box.append(mkBtn('Reintentar', 'button', '', load));
       return;
     }
+    // La lista, las etiquetas y el subtotal se comprueban en el mismo instante.
+    priceTime = Date.now();
     setText(title, step < slots.length ? 'Paso ' + (step + 1) + ' de ' + slots.length : 'Montar desde cero');
     if (step === slots.length) return finish();
     const {slot, title: text, why} = guideSteps[step],
       chosen = getChosen(),
-      options = stepOptions(chosen, step, pricedCatalog()),
+      options = stepOptions(chosen, step, pricedCatalog(undefined, priceTime)),
       list = node('ul', '', 'guided-options');
     list.setAttribute('role', 'list');
     list.append(...options.map(option));
@@ -337,41 +373,61 @@ export function createGuidedBuild({
       go(filled(chosen, slot) ? step + 1 : firstEmpty(step + 1));
     });
     box.replaceChildren(
-      head(text, options.length ? why : 'Ahora no hay ofertas que encajen con lo que llevas.'),
+      head(
+        text,
+        options.length
+          ? why
+          : pricesFailed
+            ? 'No se pudieron cargar los precios. Puedes elegir una pieza del catálogo.'
+            : 'Sin sugerencias con precio y envío confirmados. Puedes elegir una pieza del catálogo.'
+      ),
       ...(options.length ? [list] : []),
-      mkBtn('Ver todas las opciones', 'button muted guided-all', '', event => {
-        waiting = slot;
-        seeAll(slot, event);
+      mkBtn('Ver todas las opciones', options.length ? 'button muted guided-all' : 'button guided-all', '', event => {
+        seeAll(slot, event, {
+          backLabel: 'Volver al paso ' + (step + 1),
+          back() {
+            open();
+            go(step);
+          },
+          picked() {
+            skipped.delete(slot);
+            note = '';
+            open();
+            go(firstEmpty(step + 1));
+          }
+        });
       }),
-      foot('Llevas', ...(step ? [back()] : []), skip)
+      foot(...(step ? [back()] : []), skip)
     );
   }
   async function load() {
     failed = false;
     render();
     try {
-      await Promise.all([loadCatalog(), loadPublishedPrices()]);
+      // Si falla solo el precio, «Ver todas las opciones» sigue disponible.
+      await Promise.all([loadCatalog(), loadPublishedPrices().catch(() => {})]);
       ready = true;
     } catch {
       failed = true;
     }
+    if (!box.closest('.dc-modal-open')) return;
     if (ready) go(firstEmpty());
     else render();
   }
   return {
+    refreshPrices() {
+      if (!ready || !box.closest('.dc-modal-open')) return;
+      const active = document.activeElement,
+        restore = box.contains(active),
+        key = el => el.dataset.partId || el.getAttribute('aria-label') || el.textContent;
+      render();
+      if (restore) ([...box.querySelectorAll('button')].find(button => key(button) === key(active)) ?? box.querySelector('h3')).focus();
+    },
     start() {
       skipped = new Set();
-      note = waiting = '';
+      note = '';
       if (ready) go(firstEmpty());
       else load();
-    },
-    // De vuelta de «Ver todas»: sigue por la siguiente. Falso si no venía de aquí.
-    resume(slot) {
-      if (slot !== waiting) return false;
-      note = waiting = '';
-      open();
-      go(firstEmpty(slots.indexOf(slot) + 1));
-      return true;
     }
   };
 }
