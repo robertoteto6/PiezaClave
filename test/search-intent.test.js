@@ -189,3 +189,12 @@ test('la revisión solo da por bueno lo que ha comparado', () => {
   // Sin la otra pieza no hay nada que comparar.
   assert.deepEqual(rows({...fixedBuilds.am5, board: '-', gpu: '-'}), {case: 'ok', cooler: 'ok'});
 });
+
+test('el tipo ya elegido no convierte cualquier texto en una coincidencia', () => {
+  const cpus = items.filter(item => item.type === 'cpu');
+  const read = query => answer(cpus, query, {type: 'cpu', plain: text => searchParts(cpus, text)});
+  assert.deepEqual(read('rtx 5070').items, []);
+  assert.equal(read('ryzen 99999').loose, true);
+  assert.equal(read('procesador').items.length, cpus.length);
+  assert.equal(read('ryzen 5 7600').items[0].name, 'AMD Ryzen 5 7600');
+});

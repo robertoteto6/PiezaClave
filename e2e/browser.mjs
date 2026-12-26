@@ -8456,3 +8456,86 @@ test('recuperar el montaje anterior queda separado de montar desde cero',async (
   const [first,second]=await Promise.all(['#start-empty','#undo-empty'].map(id=>page.locator(id).boundingBox()));
   expect(second.y-first.y-first.height).toBeGreaterThanOrEqual(6);
 });
+
+test('el buscador explica los conflictos y avisos antes de elegir y conserva el montaje',async ({page})=>{
+  await servePrices(page,[]);
+  await page.goto(url);
+  const slot=page.locator('#real-slot-board'),input=page.locator('#real-quick-search-input');
+  const current=await slot.locator('.real-slot-model').innerText();
+  await slot.click();
+  const results=page.locator('#real-quick-search-results');
+  await input.fill('MSI B550M PRO-VDH WIFI');
+  const board=results.locator('.real-quick-item').filter({hasText:'MSI B550M PRO-VDH WIFI'}).first();
+  const pick=board.getByRole('button',{name:/^Elegir/});
+  await expect(pick).toHaveAccessibleDescription(/sockets distintos/);
+  await expect(board.locator('.real-quick-note > span')).toBeVisible();
+  await board.locator('summary').press('Enter');
+  await expect(board.getByText(/generación DDR/)).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(pick).toBeFocused();
+  await input.fill('ROG STRIX B650E-F GAMING WIFI');
+  const pending=results.locator('.real-quick-item').filter({hasText:'ROG STRIX B650E-F GAMING WIFI'}).first();
+  await expect(pending.locator('.real-quick-badge')).toHaveText('Con avisos');
+  await expect(pending.getByRole('button',{name:/^Elegir/})).toHaveAccessibleDescription(/BIOS/);
+  expect(await fitsWidth(page)).toBe(true);
+  await results.locator('.real-quick-back').click();
+  await expect(slot.locator('.real-slot-model')).toHaveText(current);
+});
+
+test('una búsqueda sin coincidencias permite conservar el tipo o buscar en todas las categorías',async ({page})=>{
+  await page.goto(url);
+  const slot=page.locator('#real-slot-cpu'),input=page.locator('#real-quick-search-input');
+  await slot.click();
+  const results=page.locator('#real-quick-search-results');
+  await input.fill('rtx 5070');
+  await expect(results.getByText(/Sin coincidencias en Procesador/)).toBeVisible();
+  await expect(results.locator('.real-quick-item')).toHaveCount(0);
+  await results.getByRole('button',{name:'Borrar búsqueda'}).click();
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  await expect(page.locator('#real-quick-filter-label')).toHaveText('Procesador');
+  await expect(results.locator('.real-quick-item').first()).toContainText('Ryzen');
+  await input.fill('rtx 5070');
+  await results.getByRole('button',{name:'Buscar en todas las categorías'}).click();
+  await expect(input).toHaveValue('rtx 5070');
+  await expect(page.locator('#real-quick-filter-chip')).toBeHidden();
+  await expect(results.locator('.real-quick-item').first()).toContainText('RTX 5070');
+  await expect(slot.locator('.real-slot-model')).toContainText('Ryzen');
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('el límite de precio separa envío incluido, pendiente y modelos sin oferta',async ({page})=>{
+  const [complete,partial]=testOffers([fixedBuilds.am5.gpu,fixedBuilds.am4.gpu]);
+  await servePrices(page,[{...complete,shippingCents:349},{...partial,shippingCents:null}]);
+  await page.goto(url+'/#catalogo-real');
+  await openDetails(page.locator('#real-advanced'));
+  const category=page.locator('#real-category'),price=page.locator('#real-max-price'),results=page.locator('#real-results');
+  await category.selectOption('gpu');
+  await price.fill('100');
+  await expect(results).toContainText(/103,49\s€ con envío incluido/);
+  await expect(results).toContainText(/101,00\s€ más envío por confirmar/);
+  await price.fill('101');
+  await expect(results).toContainText('1 modelo');
+  await category.selectOption('cpu');
+  await expect(results).toContainText('Sin ofertas vigentes');
+  await page.locator('#real-empty-action').click();
+  await expect(price).toHaveValue('');
+  await expect(category).toHaveValue('cpu');
+  await expect(page.locator('#real-parts article').first()).toBeVisible();
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('el filtro espera los precios y distingue un fallo de descarga de un límite bajo',async ({page})=>{
+  let release;
+  const wait=new Promise(resolve=>{release=resolve;});
+  await page.route(/\/price-data\.js/,async route=>{await wait;await route.abort();});
+  await page.goto(url+'/#catalogo-real',{waitUntil:'domcontentloaded'});
+  await openDetails(page.locator('#real-advanced'));
+  await page.locator('#real-category').selectOption('cpu');
+  const price=page.locator('#real-max-price'),results=page.locator('#real-results');
+  await price.fill('100');
+  try{await expect(results).toContainText('Cargando precios');}finally{release();}
+  await expect(results).toContainText('No se pudieron cargar los precios');
+  await expect(price).toHaveValue('100');
+  await expect(page.locator('#real-empty-action')).toContainText('Quitar precio máximo');
+});

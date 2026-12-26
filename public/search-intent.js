@@ -461,6 +461,8 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
     inType = pool.filter(item => !intent.type || item.type === intent.type),
     scores = new Map(inType.map(item => [item, tests.filter(test => test.test(textOf(item))).length])),
     top = Math.max(0, ...scores.values());
+  // El tipo del hueco no es una coincidencia con lo escrito («RTX 5070» en Procesador).
+  if (type && !top && (intent.rest.length || tests.length || intent.maxCents)) return {items: [], label: '', hints: []};
   const pc = !intent.type && /\b(?:pc|ordenador)/.test(normalize(query)),
     close = !pc && (top || intent.type) ? inType.filter(item => scores.get(item) === top) : [];
   byPrice(close, rank);

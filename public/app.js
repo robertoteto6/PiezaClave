@@ -79,6 +79,7 @@ function setupRealCatalog(){
   reviewReturn.addEventListener('click',returnFromReview);
   inlineReviewReturn.addEventListener('click',returnFromReview);
   const filters=createCatalogFilters({
+    online,eur,
     grid,search,category,partName:part=>partName(part),getChosen:()=>chosen,getCheckCandidate:()=>checkCandidate,getReplacementType:()=>replacement.getType(),
     forgetAlternativeDraft:()=>replacement.forgetDraft(),clearCatalogFilters:()=>replacement.clearFilters(),
     getCatalogLoadError:()=>catalogLoadError,getCards:()=>catalogCards,showSelection,prefetchCatalog:type=>prefetchCatalog(type),
@@ -866,7 +867,7 @@ function setupRealCatalog(){
     showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(()=>{
       doc.defaultView?.removeEventListener('online',showPrices);
       if(onPage()){refreshPrices();if(!grid.contains(document.activeElement))filters.show();quickSearch.refreshIfOpen();}
-    },()=>{if(onPage()){showBuildPrices();retry=setTimeout(showPrices,wait);wait*=2;}});};
+    },()=>{if(onPage()){showBuildPrices();filters.refreshPriceError();retry=setTimeout(showPrices,wait);wait*=2;}});};
     doc.defaultView?.addEventListener('online',showPrices);
     showPrices();
   }

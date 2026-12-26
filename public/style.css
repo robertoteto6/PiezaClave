@@ -441,6 +441,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-results-reading{display:block;color:#a7b5c5;font-size:.86rem;font-weight:500}
 .real-discovery .real-results-bar[data-empty]{justify-content:flex-start;align-items:stretch;gap:8px;padding:clamp(9px,1.5vw,14px);border:1px solid #425769;border-inline-start:3px solid var(--blue);border-radius:9px;background:#101a23}
 .real-results-bar[data-empty] #real-results{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+.real-results-bar[data-empty] .family-switch{display:none}
 .real-empty-title{display:block;color:#eaf1f3;font-size:1.04rem;line-height:1.25}
 .real-empty-detail{display:block;margin-block-start:5px;color:var(--sub);font-size:.86rem;font-weight:450;line-height:1.45}
 .real-results-bar[data-empty] .button{max-inline-size:100%;overflow-wrap:anywhere}
@@ -1953,6 +1954,12 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .real-quick-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 11px;font-size:.82rem}
 .real-quick-all{width:100%;margin-top:10px;min-height:42px;text-align:center}
 .real-quick-empty{margin:4px 2px}
+.real-quick-recover{margin-top:12px}
+.real-quick-recover .button{flex:auto;overflow-wrap:anywhere}
+.real-quick-note{margin-top:5px;font-size:.82rem;line-height:1.45;color:#ffd89b}
+.real-quick-note[data-level="issue"]{color:#ffb4b9}
+.real-quick-note summary{width:fit-content;padding-block:12px;cursor:pointer;font-weight:700;color:#b9cddc}
+.real-quick-note p{margin:0 0 6px;color:#e0eaf0}
 .search-label{margin:0 2px 8px;color:#b9cddc;font-size:.84rem}
 .search-shortcuts{display:grid;gap:6px;margin-bottom:8px}
 .search-shortcut{display:grid;gap:1px;padding:10px 14px;border:1px solid #35618a;border-radius:11px;background:#10263a;color:#fff;font:inherit;font-weight:750;text-align:start;text-decoration:none;cursor:pointer}
@@ -3188,7 +3195,7 @@ body:has(.home-masthead){
   scrollbar-width:none;
 }
 .real-catalog-quick[hidden]{display:none!important}
-.real-quick-cat{
+button.real-quick-cat{
   flex:none;
   min-height:34px;
   padding:5px 12px;
@@ -3200,7 +3207,7 @@ body:has(.home-masthead){
   font-weight:680;
   transition:border-color .16s,background .16s,color .16s;
 }
-.real-quick-cat:hover,.real-quick-cat:focus-visible{
+button.real-quick-cat:hover,button.real-quick-cat:focus-visible{
   border-color:var(--blue);
   background:#152536;
   color:#fff;

@@ -17,6 +17,8 @@ import {$, node} from './dom-utils.js?v=3.49';
 // montaje, paginación y resultados. app.js guarda la selección, carga el
 // catálogo y decide qué ficha llega por enlace.
 export function createCatalogFilters({
+  online,
+  eur,
   grid,
   search,
   category,
@@ -177,6 +179,7 @@ export function createCatalogFilters({
     gpuConnector = $('#real-gpu-connector'),
     gpuVram = $('#real-gpu-vram'),
     maxPrice = $('#real-max-price');
+  maxPrice.closest('label').hidden = !online;
   const gpuCaseAction = $('#real-gpu-case-action'),
     gpuCaseLimit = $('#real-gpu-case-limit');
   const gpuFilterElements = ['#real-gpu-vram-filter', '#real-gpu-length-filter', '#real-gpu-connector-filter', '#real-gpu-filter-note'].map(
@@ -198,16 +201,19 @@ export function createCatalogFilters({
       const read = help.understood(query, category.value, getCheckCandidate());
       return read.changed ? read : null;
     }
+    loadHelp();
+    return null;
+  }
+  function loadHelp() {
     helpLoad ??= import('./search-help.js?v=3.49')
       .then(m => {
         help = m.createSearchHelp({partName, prefetchCatalog});
         // Un modelo ya está bien: no se repinta lo que se mira.
-        if (readSearch()) showParts();
+        if (!grid.childElementCount || readSearch()) showParts();
       })
       .catch(() => {
         helpLoad = null;
       });
-    return null;
   }
   function syncBrandOptions() {
     const current = brand.value;
@@ -242,7 +248,7 @@ export function createCatalogFilters({
     filterChips = $('#real-filter-chips'),
     activeFilterCount = $('#real-active-filters-count');
   const defaultAlternativeCompatibility = 'warn';
-  const technicalFilterFields = [
+  const fields = {
     storage,
     storageCapacity,
     psuForm,
@@ -265,7 +271,8 @@ export function createCatalogFilters({
     gpuConnector,
     gpuVram,
     maxPrice
-  ];
+  };
+  const technicalFilterFields = Object.values(fields);
   const catalogFilterFields = [search, ...technicalFilterFields, brand, era, compatible, order];
   let emptyTechnicalField = null;
   const cleanTechnical = $('#real-filter-clear-technical'),
@@ -587,88 +594,28 @@ export function createCatalogFilters({
       } else {
         result = 'Cargando catálogo...';
       }
+    } else if (!matches.length && help) {
+      ({result, emptyDetail, action, actionLabel, emptyTechnicalField} = help.catalogRecovery({
+        fields,
+        found,
+        mode,
+        check: getCheckCandidate(),
+        findParts,
+        passes,
+        filters,
+        query: search.value.trim(),
+        replacing: isReplacing(),
+        eur
+      }));
     } else if (!matches.length) {
-      const recoveryChoices = [
-        [storage, 'interfaz', {storage: ''}],
-        [storageCapacity, 'capacidad', {minStorageGb: undefined}],
-        [psuForm, 'formato de fuente', {psuForm: ''}],
-        [psuWatts, 'potencia nominal', {minPsuWatts: undefined}],
-        [psuLength, 'longitud de fuente', {maxPsuLength: undefined}],
-        [psuCase, 'ajuste a mi caja', {casePsuMode: ''}],
-        [gpuLength, 'longitud máxima', {gpuMaxLength: undefined}],
-        [gpuConnector, 'conector', {gpuConnector: ''}],
-        [gpuVram, 'memoria', {minVram: 0}],
-        [maxPrice, 'precio máximo', {maxPrice: 0}],
-        [caseBoard, 'placa admitida', {caseBoardForm: ''}],
-        [caseGpu, 'hueco para gráfica', {caseMinGpuRoom: undefined}],
-        [boardSocket, 'socket de placa', {boardSocket: ''}],
-        [boardMemory, 'memoria de placa', {boardMemory: ''}],
-        [boardForm, 'formato de placa', {boardForms: []}],
-        [ramGeneration, 'generación de RAM', {ramGeneration: ''}],
-        [ramCapacity, 'capacidad de RAM', {minRamGb: undefined}],
-        [ramModules, 'módulos de RAM', {ramModuleCount: undefined, maxRamModules: undefined}],
-        [ramHeight, 'altura de RAM', {maxRamHeight: undefined}],
-        [coolerHeight, 'altura de la refrigeración', {maxAirHeight: undefined}],
-        [radiatorSize, 'tamaño del radiador', {radiatorSize: undefined}]
-      ];
-      // Do not suggest clearing the cooling type if that would also reset a size constraint.
-      if (!coolerHeight.value && !radiatorSize.value) recoveryChoices.push([coolingKind, 'tipo de refrigeración', {coolingKind: ''}]);
-      for (const [field, label, patch] of recoveryChoices) {
-        if (!field.value) continue;
-        const count = findParts(patch).filter(passes).length;
-        if (!count) continue;
-        emptyTechnicalField = field;
-        result = 'No hay modelos con estos filtros.';
-        emptyDetail = 'Conserva la búsqueda, los demás filtros y tu montaje.';
-        action = 'technical';
-        actionLabel = 'Quitar ' + label + ' · ' + count + (count === 1 ? ' modelo' : ' modelos');
-        break;
-      }
-      if (emptyTechnicalField) {
-        // The tailored action above recovers matches without widening compatibility.
-      } else if (mode && found.length) {
-        const recoverable = mode === 'strict' ? found.filter(part => getCheckCandidate()(part.id)?.issues.length === 0).length : 0;
-        result = 'No hay modelos que pasen el filtro de compatibilidad.';
-        if (recoverable) {
-          emptyDetail =
-            recoverable === 1
-              ? 'Una ficha no tiene conflictos detectados, pero quedan datos por comprobar.'
-              : recoverable + ' fichas no tienen conflictos detectados, pero quedan datos por comprobar.';
-          action = 'warn';
-          actionLabel = 'Mostrar fichas con avisos';
-        } else {
-          emptyDetail =
-            found.length === 1
-              ? 'Puedes consultar la ficha excluida y sus avisos.'
-              : 'Puedes consultar las ' + found.length + ' fichas excluidas y sus avisos.';
-          action = 'all';
-          actionLabel = 'Ver también fichas excluidas';
-        }
-      } else if (search.value.trim()) {
-        const narrower = ['brand', 'era'].find(key => filters[key] && findParts({[key]: ''}).some(passes));
-        if (narrower) {
-          const label = narrower === 'brand' ? 'marca' : 'año';
-          result = 'No hay modelos con estos filtros.';
-          emptyDetail = 'Quitar el filtro de ' + label + ' recupera resultados sin borrar tu búsqueda.';
-          action = narrower;
-          actionLabel = 'Quitar solo el filtro de ' + label;
-        } else {
-          result = 'No hay modelos que coincidan.';
-          emptyDetail = 'Edita el nombre o la referencia, o borra la búsqueda sin quitar los filtros.';
-          action = 'query';
-          actionLabel = 'Borrar solo la búsqueda';
-        }
-      } else {
-        result = 'No hay modelos con estos filtros.';
-        emptyDetail = isReplacing()
-          ? 'Quita un filtro activo o restablece los filtros de esta pieza.'
-          : 'Quita un filtro activo o limpia todos para ampliar los resultados.';
-      }
+      // Si la ayuda tarda o falla, los filtros activos se pueden quitar igualmente.
+      result = 'No hay modelos con estos filtros.';
+      loadHelp();
     }
     emptyAction.hidden = !action;
     emptyAction.dataset.action = action;
     emptyAction.textContent = actionLabel;
-    if (!waitingForCatalog && !matches.length) {
+    if (!waitingForCatalog && !matches.length && help) {
       const signature = [category.value, Boolean(search.value.trim()), mode, action || '', Boolean(emptyDetail)].join('|');
       if (signature !== lastEmptyAnalytics) {
         lastEmptyAnalytics = signature;
@@ -942,6 +889,9 @@ export function createCatalogFilters({
     advanced,
     getPage: () => page,
     show: showParts,
+    refreshPriceError: () => {
+      if (emptyTechnicalField === maxPrice) showParts();
+    },
     reset: resetPage,
     showFitActions,
     syncBrands: syncBrandOptions,
