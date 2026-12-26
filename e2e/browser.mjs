@@ -2180,7 +2180,10 @@ test('catálogo real: ficha oficial, búsqueda por SKU, incompatibilidad, preset
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
   await expect(catalog.getByRole('article')).toHaveCount(1);
-  await expect(catalog.getByRole('article')).not.toContainText('€');
+  const disk=catalog.getByRole('article');
+  await expect(disk.locator('.real-price-state')).toHaveText('Sin precio verificado');
+  await expect(specValue(disk,'PVP oficial de lanzamiento')).toContainText('387,99 €');
+  await expect(disk.locator('.real-launch-price-note')).toContainText('no una oferta actual');
   await search.fill('100-100000927BOX');
   const alternate=catalog.getByRole('button',{name:/Elegir AMD Ryzen 5 5600/});
   await expect(alternate).toHaveAccessibleDescription(/sockets distintos/);
@@ -5481,8 +5484,9 @@ test('el catálogo y el montaje no presentan precios ni tiendas inventadas',asyn
   await expect(page.locator('#real-build-price')).toContainText('Total no disponible');
   await expect(page.locator('#real-build-price')).not.toContainText('€');
   await expect(page.locator('#parts, #demo-precios, #premontados, #budget, .mobile-cart')).toHaveCount(0);
-  // Los accesos «PC gaming por 800 €» son presupuestos orientativos, no precios: solo se vigilan importes con céntimos.
-  await expect(page.locator('main')).not.toContainText(/Tienda demo|PC Delta|PC Órbita|\d,\d\d\s*€/);
+  // El PVP histórico de la ficha no es una oferta. El resto de importes con céntimos sí se vigila.
+  const content=await page.locator('main').textContent();
+  expect(content.replace(/PVP oficial de lanzamiento[\d.]+,\d\d\s*€/g,'')).not.toMatch(/Tienda demo|PC Delta|PC Órbita|\d,\d\d\s*€/);
   await openCatalog(page);
   const search=page.locator('#real-search');
   await search.fill('MZ-V9P2T0BW');
