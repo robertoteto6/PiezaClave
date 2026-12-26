@@ -349,7 +349,7 @@ function setupRealCatalog(){
   const partName=part=>part?part.brand+' '+part.model:'Sin elegir';
   const photoView=createPhotoView({online,partName,makeSlotIcon,getGrid:()=>grid});
   const {partPhotos,partPhoto,photoGallery,thumbZoomButton,summaryThumb,cardPhotoArea}=photoView;
-  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,onPricesExpired:()=>showPrices(),onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);budgetView.refresh();showDeltas();sharedView?.refresh();}});
+  const priceView=createPriceView({online,partName,eur,getChosen:()=>chosen,onPricesExpired:()=>showPrices(),onPricesRefreshed:now=>{photoView.refreshDecayed(now);shopping?.render(now);presets?.showPrices(now);budgetView.refresh();showDeltas();sharedView?.refresh();guide?.refreshPrices();}});
   const {showBuildPrices,refreshPrices,schedulePriceRefresh,priceStateNode,priceAction,amazonAction}=priceView;
   const showLoadError=id=>{$(id).textContent='No se pudo cargar. Comprueba tu conexión y vuelve a abrirlo.';};
   let easyUpgrade=null;
@@ -362,16 +362,20 @@ function setupRealCatalog(){
   const showDeltas=(root=grid,slotFor=part=>targetSlotFor(part.type))=>deltas?.(root,chosen,slotFor);
   const showTrial=(...args)=>(trialLoad??=import('./change-trial.js?v=3.49').then(m=>m.setupChangeTrial(budgetView,partName))
     .catch(error=>{trialLoad=null;throw error;})).then(show=>show(...args));
-  const openShopping=()=>{
+  const openShopping=({focusSlot}={})=>{
     openDcModal($('#shopping-list'),'Lista de compra');
     import('./shopping-list-view.js?v=3.49').then(m=>{
       shopping??=m.createShoppingList({
         partName,eur,getChosen:()=>chosen,makeSlotIcon,offerLink:priceView.offerLink,amazonAction,priceAction,
         // Sin propagar: el clic fuera del buscador lo volvería a cerrar.
         loadType:ensureCatalogForType,applyBuild:next=>setSelection(next),
-        chooseSlot:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);}
+        chooseSlot:(slot,event)=>{
+          event.stopPropagation();closeDcModal(false);
+          quickSearch.openForSlot(slot,event,{backLabel:'Volver a la lista',back:()=>openShopping({focusSlot:slot})});
+        }
       });
       shopping.render();
+      if(focusSlot)$('#shopping-list [data-slot="'+focusSlot+'"] .shopping-actions button')?.focus();
     }).catch(()=>showLoadError('#shopping-content'));
   };
   // Fuera de la carga inicial: los ejemplos se ven al abrir su ventana.
@@ -410,9 +414,9 @@ function setupRealCatalog(){
   const guideResume=$('#guide-resume');
   const showGuide=()=>openDcModal($('#guided'),'Montar desde cero');
   const openGuide=()=>{showGuide();import('./guided-build.js?v=3.49').then(m=>(guide??=m.createGuidedBuild({
-    partName,eur,partPhoto,makeSlotIcon,getChosen:()=>chosen,setSelection,loadCatalog:()=>ensureFullCatalog(),openShopping,
+    partName,eur,partPhoto,makeSlotIcon,getChosen:()=>chosen,setSelection,loadCatalog:()=>ensureFullCatalog(),openShopping,openReview,
     open:showGuide,close:()=>closeDcModal(),
-    seeAll:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event);}
+    seeAll:(slot,event,origin)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event,origin);}
   })).start()).catch(()=>showLoadError('#guided-content'));};
   guideResume.addEventListener('click',openGuide);
   // Arreglo de conflictos: se carga con el primero.
@@ -424,7 +428,7 @@ function setupRealCatalog(){
   $('#shopping-open').hidden=!online;
   $('#shopping-open').addEventListener('click',openShopping);
   // Barra inferior con el total; en pantallas anchas no se ve.
-  if(online)import('./total-bar.js?v=3.49').then(m=>m.setupTotalBar(openShopping,openReview)).catch(()=>{});
+  if(online)import('./total-bar.js?v=3.49').then(m=>m.setupTotalBar(openShopping,openReview,openGuide)).catch(()=>{});
   let showPlay=null, gamesView=null;
   const openGames=(model,resolution)=>{
     openDcModal($('#my-games'),'Juegos y FPS');
@@ -624,10 +628,12 @@ function setupRealCatalog(){
     syncEmptyActions(filled);
     guideResume.hidden=!online||filled===8;
     const total=Object.keys(categories).length;
-    const identity=restoring()?'Cargando tu PC…':filled===total&&activePreset?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
+    const example=Boolean(!restoring()&&filled===total&&activePreset);
+    builderIdentity.toggleAttribute('data-example',example);
+    const identity=restoring()?'Cargando tu PC…':example?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     // Con un montaje propio la portada se recoge; index.html lee la marca antes de pintar.
-    const own=Boolean(filled&&!identity.startsWith('Ejemplo'));
+    const own=Boolean(filled&&!example);
     $('#builder-cover').classList.toggle('compact',own);
     try{localStorage.setItem('piezaclave-cover',own?'compact':'');}catch{/* solo evita un salto visual */}
     presets?.refreshPreview();
@@ -811,11 +817,10 @@ function setupRealCatalog(){
   const quickSearch=createQuickSearch({
     online,partName,partPhoto,priceStateNode,getChosen:()=>chosen,setSelection,
     getReplacementType:replacement.getType,getCatalogLoadError:()=>catalogLoadError,
-    targetSlotFor,getBuildSlots:()=>buildSlots,prefetchCatalog,browseAlternatives:replacement.browse,
+    targetSlotFor,slotId,getBuildSlots:()=>buildSlots,prefetchCatalog,browseAlternatives:replacement.browse,
     clearCatalogFilters:replacement.clearFilters,resetPage:filters.reset,focusCatalogSearch:filters.focusSearch,search,category,
     markFilterTouched,openShopping,showDeltas,
-    afterPick:slot=>{
-      if(guide?.resume(slot))return true;
+    afterPick:()=>{
       // Si no encaja, a su arreglo en lugar de a la siguiente pieza.
       const broken=online&&realChecks(chosen).issues.length;
       if(broken)showFix(1).then(()=>$('#build-fix').focus());
@@ -858,9 +863,9 @@ function setupRealCatalog(){
     import('./price-delta.js?v=3.49').then(m=>{deltas=m.showPriceDeltas;if(onPage())showDeltas();}).catch(()=>{});
     // Tras un corte se vuelve a pedir: al recuperar la conexión y cada vez más espaciado.
     let wait=4000, retry=0;
-    showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(rows=>{
+    showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(()=>{
       doc.defaultView?.removeEventListener('online',showPrices);
-      if(rows.length&&onPage()){refreshPrices();if(!grid.contains(document.activeElement))filters.show();quickSearch.refreshIfOpen();}
+      if(onPage()){refreshPrices();if(!grid.contains(document.activeElement))filters.show();quickSearch.refreshIfOpen();}
     },()=>{if(onPage()){showBuildPrices();retry=setTimeout(showPrices,wait);wait*=2;}});};
     doc.defaultView?.addEventListener('online',showPrices);
     showPrices();

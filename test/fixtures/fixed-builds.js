@@ -3,7 +3,7 @@
 // con sus medidas, sus conectores y sus fichas diferidas.
 import {readFileSync} from 'node:fs';
 import {coverExample} from '../../public/example-builds.js';
-import {realStarter} from '../../public/real-catalog-core.js';
+import {realStarter} from '../../public/real-catalog-core.js?v=3.49';
 
 export const fixedBuilds={
   am5:coverExample,
