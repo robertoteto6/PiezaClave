@@ -801,9 +801,9 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
   await expect(card.locator('h3')).toContainText('ASUS Dual GeForce RTX 5070');
   await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
-  await expect(card.getByRole('button',{name:/Elegir ASUS Dual GeForce RTX 5070/})).toHaveAttribute('aria-pressed','true');
+  await expect(card.getByRole('button',{name:/Elegida: ASUS Dual GeForce RTX 5070/})).toHaveAttribute('aria-pressed','true');
   // Cerrada, la tarjeta enseña el precio y dos botones; el resto está en «Más opciones».
-  await expect(card.locator('.real-card-actions:not(.real-card-more *)').locator('button,a')).toHaveText(['Elegir',/Ver en Amazon/]);
+  await expect(card.locator('.real-card-actions:not(.real-card-more *)').locator('button,a')).toHaveText(['Elegida',/Ver en Amazon/]);
   await expect(card.locator('.real-compare-toggle')).toBeHidden();
   await openDetails(card.locator('.real-card-more'));
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});

@@ -338,7 +338,10 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     issues.push(message);
     if(issueDetails)issueDetails.push({message,types:types.filter(type=>piece(type)),...(clearance?{clearance}:{})});
   }
-  if(cpu&&board&&cpu.socket!==board.socket)addIssue(["cpu","board"],'El procesador y la placa usan sockets distintos.');
+  if(cpu&&board&&cpu.socket!==board.socket){
+    const detail=cpu.socket&&board.socket?' El procesador usa '+cpu.socket+' y la placa '+board.socket+'.':'';
+    addIssue(["cpu","board"],'El procesador y la placa usan sockets distintos.'+detail);
+  }
   if(cpu&&board&&cpu.socket===board.socket&&cpu.platform&&board.platform&&board.platform!=='intel-10-only'&&cpu.platform!==board.platform)
     addIssue(["cpu","board"],'El chipset de la placa no corresponde a la generación del procesador.');
   if(cpu&&board&&cpu.socket===board.socket&&board.platform==='intel-10-only'){
@@ -381,7 +384,10 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
       addIssue(["ram","cpu","board"],'G.Skill declara que esta referencia de RAM no es compatible con Intel Core Ultra 100/200 ni con chipsets Intel de la serie 800.');
   }
   if(ram&&board){
-    if(ram.memory!==board.memory)addIssue(["ram","board"],'La memoria no coincide con la generación DDR de la placa.');
+    if(ram.memory!==board.memory){
+      const detail=ram.memory&&board.memory?' La memoria es '+ram.memory+' y la placa usa '+board.memory+'.':'';
+      addIssue(["ram","board"],'La memoria no coincide con la generación DDR de la placa.'+detail);
+    }
     else if(Number.isInteger(board.maxRamGb)&&ram.capacityGb>board.maxRamGb)
       addIssue(["ram","board"],'El kit de '+ram.capacityGb+' GB supera los '+board.maxRamGb+' GB de RAM que admite la placa.');
     else if(board.maxRamBios&&ram.capacityGb===board.maxRamGb)

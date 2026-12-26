@@ -1,6 +1,6 @@
 import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.49';
 import {emptySlot, filterRealParts, isFullCatalogLoaded, isTypeLoaded, realById, realCandidateChecker} from './real-catalog-core.js?v=3.49';
-import {priceOrderKeys} from './price-view.js?v=3.49';
+import {priceOrderKeys, pricesFailed, pricesPending} from './price-view.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
@@ -169,7 +169,7 @@ export function createQuickSearch({
       return x[0] - y[0] || x[1] - y[1] || (cheapest ? x[2] - y[2] : 0);
     });
   }
-  function sortControls() {
+  function sortControls(note = '') {
     const group = node('div', '', 'real-quick-sort');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Ordenar piezas');
@@ -183,6 +183,7 @@ export function createQuickSearch({
       button.setAttribute('aria-pressed', String(cheapest === mode));
       group.append(button);
     }
+    if (note) group.append(node('small', note, 'real-quick-sort-note'));
     return group;
   }
   function returnWithoutPicking() {
@@ -251,7 +252,24 @@ export function createQuickSearch({
       hints = reading?.hints ?? [],
       asText = !reading?.label;
     const raw = reading?.parts ?? filterRealParts(query, filterType, {pricesOf: priceOrderKeys});
-    const matches = filterType && asText && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
+    const cleanRef = value => value.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const needleRef = query ? cleanRef(query) : '';
+    const isExactRef = part => Boolean(needleRef) && cleanRef(part.reference) === needleRef;
+    const matches =
+      filterType && asText
+        ? !query || cheapest
+          ? sortForSlot(raw, checker)
+          : [...raw].sort((a, b) => Number(Boolean(a.browseOnly && !isExactRef(a))) - Number(Boolean(b.browseOnly && !isExactRef(b))))
+        : raw;
+    const hasOffers = filterType && asText && matches.length > 1 ? priceOrderKeys(raw).size > 0 : true;
+    const sortNote =
+      !hasOffers && cheapest
+        ? pricesPending
+          ? 'Cargando precios para ordenar.'
+          : pricesFailed
+            ? 'No se pudieron cargar los precios.'
+            : 'Sin ofertas vigentes para ordenar por precio.'
+        : '';
     if (query && !help)
       loadHelp().then(
         () => quickInput.value.trim() === query && !quickResults.hidden && refreshIfOpen(),
@@ -301,7 +319,7 @@ export function createQuickSearch({
         body.append(actions);
       }
     } else {
-      if (filterType && asText && matches.length > 1) body.append(sortControls());
+      if (filterType && asText && matches.length > 1) body.append(sortControls(sortNote));
       const list = node('ul', '', 'real-quick-list');
       list.setAttribute('role', 'list');
       for (const part of matches.slice(0, asText ? 8 : shown)) {
@@ -426,9 +444,7 @@ export function createQuickSearch({
     setOpen(true);
     quickStatus.textContent = !matches.length
       ? reading?.label || (hints.length ? hints.map(({title}) => title).join('. ') : body.firstElementChild.textContent)
-      : matches.length === 1
-        ? '1 coincidencia.'
-        : matches.length + ' coincidencias.';
+      : (matches.length === 1 ? '1 coincidencia.' : matches.length + ' coincidencias.') + (sortNote ? ' ' + sortNote : '');
   }
   quickInput.addEventListener('input', () => {
     quickStatus.textContent = '';

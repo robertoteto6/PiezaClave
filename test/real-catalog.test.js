@@ -555,8 +555,8 @@ test('lote 288: altas del feed con EAN, ficha oficial y specs de su categoría',
 
 test('los montajes de referencia pasan los controles; mezclar plataformas o una fuente insuficiente avisa',()=>{
   for(const preset of [fixedBuilds.am4,fixedBuilds.am5,fixedBuilds['4k'],fixedBuilds.sff])assert.deepEqual(realChecks(preset),{issues:[],warnings:[],count:8});
-  assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/sockets distintos/);
-  assert.match(realChecks({...realStarter,ram:'kingston-fury-16-3200'}).issues.join(' '),/generación DDR/);
+  assert.match(realChecks({...realStarter,cpu:'ryzen-5600'}).issues.join(' '),/sockets distintos.*AM4.*AM5/);
+  assert.match(realChecks({...realStarter,ram:'kingston-fury-16-3200'}).issues.join(' '),/generación DDR.*DDR4.*DDR5/);
   assert.match(realChecks({...realStarter,psu:'corsair-rm650e-2025'}).issues.join(' '),/recomendación de ASUS/);
   assert.deepEqual(realChecks({cpu:'asus-5070-dual-oc'}),{issues:[],warnings:[],count:0});
 });
