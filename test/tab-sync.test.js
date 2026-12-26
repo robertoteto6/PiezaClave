@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadFullCatalog, serializeRealBuildCode} from '../public/real-catalog-core.js';
+import {loadFullCatalog, serializeRealBuildCode} from '../public/real-catalog-core.js?v=3.49';
 import {syncTabs} from '../public/tab-sync.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
