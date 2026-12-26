@@ -36,6 +36,7 @@ export function createQuickSearch({
   let cheapest = false;
   let showingNext = false;
   const sortedBy = '.real-quick-sort [aria-pressed="true"]';
+  const quickControls = 'button:not(:disabled),a[href],summary';
   const quickBox = $('#real-quick-search'),
     quickInput = $('#real-quick-search-input'),
     quickResults = $('#real-quick-search-results'),
@@ -134,6 +135,24 @@ export function createQuickSearch({
     if (getChosen()[quickTarget(part)] === part.id) return 'current';
     const review = checker(part.id);
     return review?.issues.length ? 'issue' : review?.warnings.length ? 'pending' : 'ok';
+  }
+  function fitNote(part, checker) {
+    const {issues, warnings} = checker(part.id);
+    const [first, ...others] = [...issues, ...warnings];
+    const note = node('div', '', 'real-quick-note');
+    note.dataset.level = issues.length ? 'issue' : 'pending';
+    const reason = node('span', first);
+    reason.id = 'quick-reason-' + part.id;
+    note.append(reason);
+    if (others.length) {
+      const details = node('details');
+      const summary = node('summary', others.length === 1 ? 'Otro motivo' : 'Otros ' + others.length + ' motivos');
+      summary.id = 'quick-more-' + part.id;
+      details.append(summary);
+      for (const message of others) details.append(node('p', message));
+      note.append(details);
+    }
+    return note;
   }
   // La pieza actual primero; después, compatibilidad, oferta vigente y precio.
   function sortForSlot(parts, checker) {
@@ -268,8 +287,21 @@ export function createQuickSearch({
           'subtle compact real-quick-empty'
         )
       );
+      if (filterType && query) {
+        const actions = node('div', '', 'real-quick-actions real-quick-recover');
+        if (query.length >= 2) actions.append(mkBtn('Buscar en todas las categorías', 'button', '', clearQuickFilter));
+        actions.append(
+          mkBtn('Borrar búsqueda', 'button muted', '', () => {
+            quickInput.value = '';
+            shown = 8;
+            renderQuickSearch({forceOpen: true});
+            quickInput.focus();
+          })
+        );
+        body.append(actions);
+      }
     } else {
-      if (filterType && asText) body.append(sortControls());
+      if (filterType && asText && matches.length > 1) body.append(sortControls());
       const list = node('ul', '', 'real-quick-list');
       list.setAttribute('role', 'list');
       for (const part of matches.slice(0, asText ? 8 : shown)) {
@@ -281,6 +313,7 @@ export function createQuickSearch({
         // Con filtro, todas las filas dirían lo mismo.
         if (!filterType) top.append(node('span', slotLabels[slot], 'real-quick-cat'));
         // Con «para i5 12400f» se compara con esa pieza, no con el montaje.
+        let note;
         if (!part.browseOnly && !reading?.target) {
           const level = fitLevel(part, checker);
           const tag = node(
@@ -290,10 +323,12 @@ export function createQuickSearch({
           );
           tag.dataset.level = level;
           top.append(tag);
+          if (level === 'issue' || level === 'pending') note = fitNote(part, checker);
         }
         const facts = node('small', '', 'real-quick-facts');
         facts.dataset.facts = part.id;
         info.append(node('strong', partName(part), 'real-quick-name'), facts, top, priceStateNode(part));
+        if (note) info.append(note);
         const actions = node('div', '', 'real-quick-actions');
         if (!part.browseOnly) {
           const pick = mkBtn(
@@ -307,6 +342,7 @@ export function createQuickSearch({
             }
           );
           pick.disabled = active;
+          if (note) pick.setAttribute('aria-describedby', 'quick-reason-' + part.id);
           actions.append(pick);
         }
         if (online) {
@@ -365,7 +401,7 @@ export function createQuickSearch({
           );
       } else if (matches.length > 8 || (filterType && loaded && matches.length)) {
         footer.append(
-          mkBtn('Ver catálogo (' + matches.length + ')', 'button muted real-quick-all', '', event => {
+          mkBtn(filterType ? 'Ver catálogo' : 'Ver catálogo (' + matches.length + ')', 'button muted real-quick-all', '', event => {
             closeQuickSearch();
             if (slotFilter) {
               const target = slotFilter;
@@ -413,7 +449,7 @@ export function createQuickSearch({
     } else if (event.key === 'ArrowDown' && (!quickResults.hidden || slotFilter || quickInput.value.trim().length >= 2)) {
       event.preventDefault();
       if (quickResults.hidden) renderQuickSearch({forceOpen: true});
-      quickResults.querySelector('button:not(:disabled),a[href]')?.focus();
+      quickResults.querySelector(quickControls)?.focus();
     } else if (event.key === 'Backspace' && slotFilter && !quickInput.value) {
       event.preventDefault();
       clearQuickFilter();
@@ -426,7 +462,7 @@ export function createQuickSearch({
       quickInput.focus();
       closeQuickSearch();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const btns = [...quickResults.querySelectorAll('button:not(:disabled),a[href]')];
+      const btns = [...quickResults.querySelectorAll(quickControls)];
       const idx = btns.indexOf(document.activeElement);
       if (idx < 0) return;
       event.preventDefault();
@@ -446,9 +482,14 @@ export function createQuickSearch({
     if (quickResults.hidden || showingNext) return;
     const focused = document.activeElement,
       inside = quickResults.contains(focused),
+      expanded = [...quickResults.querySelectorAll('details[open] summary')].map(summary => summary.id),
       same = [sortedBy, '.real-quick-all', '.real-quick-back'].find(selector => focused?.matches(selector)),
       offset = quickResults.firstElementChild?.scrollTop ?? 0;
     renderQuickSearch();
+    for (const id of expanded) {
+      const details = document.getElementById(id)?.closest('details');
+      if (details) details.open = true;
+    }
     if (offset && quickResults.firstElementChild) quickResults.firstElementChild.scrollTop = offset;
     if (!inside) return;
     // Las ofertas pueden llegar cuando ya se está recorriendo la lista con el teclado.
@@ -456,7 +497,7 @@ export function createQuickSearch({
     const target = same
       ? quickResults.querySelector(same)
       : label && [...quickResults.querySelectorAll('[aria-label]')].find(el => el.getAttribute('aria-label') === label);
-    (target || quickInput).focus();
+    (target || document.getElementById(focused.id) || quickInput).focus();
   }
   return {refreshIfOpen, closeQuickSearch, openForSlot: openQuickSearchForSlot, getSlotFilter: () => slotFilter};
 }

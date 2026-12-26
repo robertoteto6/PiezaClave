@@ -928,7 +928,10 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
     (connector===null||p.spec?.connector===(connector==='unknown'?undefined:connector))&&
     (type!=='gpu'||!minVram||Number(/^(\d+) GB/.exec(p.summary)?.[1])>=minVram));
   // El precio cuenta el envío, como en la ficha. Sin oferta no se sabe: fuera.
-  const costs=maxPrice>0?pricesOf?.(candidates):null, inBudget=costs?candidates.filter(({id})=>costs.has(id)&&costs.get(id)[1]<=maxPrice*100):candidates;
+  // 300,03 × 100 puede quedar por debajo de 30003. Si se escriben fracciones
+  // de céntimo, el límite nunca se redondea hacia arriba.
+  const rounded=Math.round(maxPrice*100), maxCents=rounded/100>maxPrice?rounded-1:rounded;
+  const costs=maxPrice>0?pricesOf?.(candidates):null, inBudget=costs?candidates.filter(({id})=>costs.has(id)&&costs.get(id)[1]<=maxCents):candidates;
   const matches=inBudget.map(part=>({part,score:terms.length?catalogScore(searchEntry(part),needle,phrase,terms):0})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));

@@ -47,3 +47,13 @@ test('gráficas: el precio máximo cuenta el envío, exige oferta y se suma a la
   assert.ok(big.every(part => Number(/^\d+/.exec(part.summary)[0]) >= 16));
   assert.equal(filterRealParts('', 'cpu', {minVram: 16}).length, filterRealParts('', 'cpu').length);
 });
+
+test('el límite incluye el precio exacto en céntimos sin admitir un céntimo más', async () => {
+  await loadFullCatalog();
+  const [a, b] = filterRealParts('', 'gpu');
+  const pricesOf = () => new Map([[a.id, [0, 30003]], [b.id, [0, 30004]]]);
+  const upTo = maxPrice => filterRealParts('', 'gpu', {pricesOf, maxPrice});
+  assert.deepEqual(upTo(300.03), [a]);
+  assert.deepEqual(upTo(300.029), []);
+  assert.deepEqual(upTo(300.02), []);
+});
