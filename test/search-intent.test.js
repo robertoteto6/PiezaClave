@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answer, kindTitles, knownGames, shortcutHref, targetOf, understand} from '../public/search-intent.js';
+import {
+  answer,
+  comparisonHref,
+  comparisonPairs,
+  guideSlugs,
+  kindTitles,
+  knownGames,
+  shortcutHref,
+  targetOf,
+  understand
+} from '../public/search-intent.js';
 import {categories} from '../public/builder-common.js';
 import {gameTitles, bestTest} from '../public/gaming.js';
 import {gamesFor} from '../public/games-view.js';
@@ -188,4 +198,56 @@ test('la revisión solo da por bueno lo que ha comparado', () => {
   assert.equal(rows({...fixedBuilds.am5, cpu: fixedBuilds.am4.cpu}).cpu, 'issue');
   // Sin la otra pieza no hay nada que comparar.
   assert.deepEqual(rows({...fixedBuilds.am5, board: '-', gpu: '-'}), {case: 'ok', cooler: 'ok'});
+});
+
+test('las comparaciones llevan a su página y enseñan las dos gráficas', () => {
+  const found = ask('rtx 5070 ti vs 5070');
+  assert.equal(shortcutHref(found.hints[0]), '/comparativas/rtx-5070-vs-rtx-5070-ti/');
+  assert.deepEqual(
+    found.items.map(({name}) => name),
+    ['PNY GeForce RTX 5070 Ti', 'ASUS GeForce RTX 5070']
+  );
+  for (const query of ['RTX 5070 o RX 9070 XT', 'comparar rtx5070 y rx 9070 xt', '9070xt vs 5070'])
+    assert.equal(ask(query).hints[0].href, '/comparativas/rtx-5070-vs-rx-9070-xt/', query);
+  // Sin página propia, las dos gráficas y el índice.
+  assert.equal(ask('rtx 5070 vs rx 7600').hints[0].href, '/comparativas/');
+  assert.equal(ask('rtx 5070 vs rx 7600').items.length, 2);
+  // Un solo modelo, u otra cosa detrás, no es una comparación.
+  assert.deepEqual(ask('rtx 5070 ti').hints, []);
+  assert.deepEqual(ask('ram 6000 y 32gb').hints, []);
+});
+
+test('lo que no es una pieza se dice, sin colar piezas parecidas', () => {
+  for (const query of ['pantalla', 'monitor 144hz', 'teclado gaming', 'Windows 11', 'pasta térmica', 'auriculares']) {
+    const {items: found, label, hints} = ask(query);
+    assert.equal(found.length, 0, query);
+    assert.match(label, /va aparte/, query);
+    assert.equal(hints.length, 3, query);
+  }
+  // Con el nombre de la pieza sí es una pieza.
+  assert.doesNotMatch(ask('disipador con pantalla').label, /va aparte/);
+  for (const query of ['minecraft', 'gta 6', 'gráfica para minecraft']) assert.match(ask(query).label, /Aún no tenemos FPS/, query);
+});
+
+test('las preguntas de consejo y de montaje llevan a su guía', () => {
+  assert.deepEqual(
+    [ask('qué gráfica me compro').items.length, ask('qué gráfica me compro').hints[0].href],
+    [0, '/guias/' + guideSlugs.gpu + '/']
+  );
+  assert.equal(ask('mejor procesador').hints[0].href, '/guias/' + guideSlugs.cpu + '/');
+  assert.ok(ask('mejor procesador').items.length);
+  assert.equal(ask('como montar un pc').hints[0].href, '/guias/como-montar-un-pc-paso-a-paso/');
+  assert.equal(ask('guías').hints[0].href, '/guias/');
+  assert.equal(ask('pc gamer 1000').hints[0].amount, 1000);
+  // Del ruido no hay datos: se avisa y se busca el resto.
+  assert.deepEqual(names('gráfica silenciosa para 4k'), ['PNY GeForce RTX 5070 Ti']);
+  assert.match(ask('fuente silenciosa').label, /sin datos de ruido/);
+});
+
+test('las páginas a las que manda el buscador existen', async () => {
+  const {gpuComparisons, comparisonPath, howToGuides, usageGuides, valueGuides} = await import('../scripts/generate-static.mjs');
+  assert.deepEqual(comparisonPairs.map(comparisonHref).sort(), gpuComparisons.map(comparisonPath).sort());
+  for (const [type, slug] of Object.entries(guideSlugs)) assert.equal(valueGuides.find(guide => guide.slug === slug)?.type, type);
+  assert.ok(howToGuides.some(({slug}) => slug === 'como-montar-un-pc-paso-a-paso'));
+  assert.ok(usageGuides.some(({slug}) => slug === 'pc-gaming-silencioso'));
 });

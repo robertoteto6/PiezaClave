@@ -278,7 +278,7 @@ test('índice de guías: ItemList = enlaces visibles, en el mismo orden', () => 
   const [collection] = ld;
   assert.equal(collection.name, h1(html), 'name = h1');
   assert.equal(collection.isPartOf['@id'], websiteId, 'isPartOf WebSite');
-  const visible = [...html.matchAll(/<li><a href="(\/guias\/[^"]+)">([^<]+)<\/a>/g)]
+  const visible = [...html.matchAll(/<li><a href="(\/guias\/[^"]+)">(?:<span class="duel-thumbs"[^]*?<\/span>)?<strong>([^<]+)<\/strong>/g)]
     .map((match) => [unesc(match[2]), site + match[1]]);
   const listed = collection.mainEntity.itemListElement
     .map((item) => [item.name, item.url]);

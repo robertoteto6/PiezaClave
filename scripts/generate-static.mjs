@@ -26,6 +26,7 @@ import {bandOf, categoryPicks, priceBands} from './category-picks.mjs';
 import {priorityLinks, priorityParts, testedGames} from './internal-links.mjs';
 import {comparisonVerdict, ratioAt, sharedFps} from './comparison-data.mjs';
 import {searchIndex} from './search-index.mjs';
+import {pricedCandidates} from '../public/priced-alternatives.js';
 
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
@@ -254,6 +255,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <a class="top-nav-primary" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
         <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo</a>
       </nav>
+      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a></nav>
     </header>
 `;
 }
@@ -1735,6 +1737,23 @@ export function valueGuidePickForPart(part) {
   return null;
 }
 
+// Para cada recomendada sin oferta, la parecida más barata que sí la tiene (mismas
+// reglas que la lista de compra: nunca peor en lo esencial), o null. No se repiten.
+export function guideStandIns(picks, {prices = publishedPrices, now = Date.now()} = {}) {
+  const used = new Set(picks.map(({id}) => id));
+  return picks.map((part) => {
+    if (guideOfferOf(part, prices, now)) return null;
+    const found = pricedCandidates(part, {}, prices, now).find((item) => !used.has(item.part.id));
+    if (!found) return null;
+    used.add(found.part.id);
+    return found.part;
+  });
+}
+function guideOfferOf(part, prices, now) {
+  const {ranked, unranked} = pricesFor(part, prices, now);
+  return ranked[0] ?? unranked[0];
+}
+
 export function valueGuidePage(guide, parts, version, {prices = publishedPrices, now = Date.now()} = {}) {
   const byId = new Map(parts.map((part) => [part.id, part]));
   const items = guide.picks.map(([id, tier, why]) => {
@@ -1789,18 +1808,19 @@ export function valueGuidePage(guide, parts, version, {prices = publishedPrices,
     .map((part) => ({part, offer: bestOfferOf(part, prices, now)})).filter(({offer}) => offer)
     .sort((a, b) => offerCents(a.offer) - offerCents(b.offer) || a.part.id.localeCompare(b.part.id));
   const more = priced.length <= 8 ? priced : Array.from({length: 8}, (_, i) => priced[Math.round(i * (priced.length - 1) / 7)]);
-  const ids = new Set(items.map(({part}) => part.id));
+  const nameOf = (part) => partDisplayName(part, duplicated.has(part.id));
+  const standIns = guideStandIns(items.map(({part}) => part), {prices, now});
+  const ids = new Set([...items.map(({part}) => part), ...standIns].map((part) => part?.id));
   const rows = prices.filter((row) => ids.has(row?.productId));
   return head({title: guide.title, description, path, jsonLd, version, ogType: 'article', pageContext: {page_type: 'guide', guide_slug: guide.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías', '/guias/'], [guide.heading]])}
       <p class="static-kicker">Guía calidad precio</p>
       <h1>${esc(guide.heading)}</h1>
       <section class="guide-build" aria-label="Modelos recomendados">
-${guidePartsHtml(items.map(({part, tier}) => ({part, role: tier, name: partDisplayName(part, duplicated.has(part.id))})), {
-    prices: rows, now, offerOf: (part) => {
-      const {ranked, unranked} = pricesFor(part, rows, now);
-      return ranked[0] ?? unranked[0];
-    }})}      </section>
+${guidePartsHtml(items.map(({part, tier}, i) => ({
+    part, role: tier, name: nameOf(part),
+    standIn: standIns[i] && {part: standIns[i], name: nameOf(standIns[i]), offer: guideOfferOf(standIns[i], rows, now)},
+  })), {prices: rows, now, offerOf: (part) => guideOfferOf(part, rows, now)})}      </section>
       <section class="static-editorial">
 ${guide.intro.map((text) => `        <p>${esc(text)}</p>`).join('\n')}
         <h2>${esc(guide.selectionHeading)}</h2>
@@ -1951,14 +1971,21 @@ function guidePhotoHtml(part, prices, now, origin = 'guide') {
 }
 const guideStoreAttrs = (part, store, total, origin = 'guide') =>
   `data-analytics-event="store_click" data-store="${esc(store)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="${origin}"${Number.isFinite(total) ? ` data-price-total-cents="${total}"` : ''}`;
+// Precio de una pieza en su tienda, con enlace. Es el de su ficha, sin envío.
+function guidePriceHtml(part, name, offer) {
+  const rel = offer.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+  return `<a class="guide-price" href="${esc(offer.url)}" target="_blank" rel="${rel}" ${guideStoreAttrs(part, offer.merchantId, offer.total)} aria-label="${esc(`${name}: ${priceAmount(offer.priceCents)} en ${offer.merchant}${offer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)`)}"><strong>${priceEur(offer.priceCents)}</strong> en ${esc(offer.merchant)}</a>`;
+}
+// `standIn`: una parecida con oferta, {part, name, offer}, para la que hoy no la tiene.
 function guidePartsHtml(items, {prices, now, offerOf}) {
   return `        <ul class="guide-parts">
-${items.map(({part, role, name}) => {
+${items.map(({part, role, name, standIn}) => {
     const offer = offerOf(part);
-    const rel = offer?.affiliate === true ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
     return `          <li>${guidePhotoHtml(part, prices, now)}<span class="guide-role">${esc(role)}</span><a class="guide-name" href="${partPath(part)}">${esc(name)}</a>${offer
-      ? `<a class="guide-price" href="${esc(offer.url)}" target="_blank" rel="${rel}" ${guideStoreAttrs(part, offer.merchantId, offer.total)} aria-label="${esc(`${name}: ${priceAmount(offer.priceCents)} en ${offer.merchant}${offer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)`)}"><strong>${priceEur(offer.priceCents)}</strong> en ${esc(offer.merchant)}</a>`
-      : '<span class="guide-price">Sin oferta ahora</span>'}</li>`;
+      ? guidePriceHtml(part, name, offer)
+      : `<span class="guide-price">Sin oferta ahora</span>${standIn
+        ? `<div class="guide-alt"><p>Pieza parecida con precio</p>${guidePhotoHtml(standIn.part, prices, now)}<a class="guide-name" href="${partPath(standIn.part)}">${esc(standIn.name)}</a>${guidePriceHtml(standIn.part, standIn.name, standIn.offer)}</div>`
+        : ''}`}</li>`;
   }).join('\n')}
         </ul>
         <p class="part-note">Los precios pueden cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
@@ -2890,30 +2917,67 @@ export function usageGuidePage(guide, parts, version, {prices = publishedPrices,
   });
 }
 
-export function guidesIndexPage(version) {
+// Tarjeta de una guía en el índice. La foto enlaza a la guía, así que solo valen las
+// de Icecat, como en las comparativas.
+function guideCardHtml(guide, name, {parts, about, price}) {
+  const thumbs = parts.map((part) => part.image?.thumb ?? (part.type === 'gpu' ? gpuPhotoOf(part, realProducts)?.thumb : null)).filter(Boolean).slice(0, 2)
+    .map((thumb) => `<img src="${esc(thumb)}" alt="" aria-hidden="true" width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer">`);
+  // Sin foto que se pueda usar queda el dibujo de la pieza, como en las guías.
+  for (const {type} of parts.slice(thumbs.length, 2)) thumbs.push(`<i class="guide-photo guide-photo-empty"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${slotIconPaths[type]}"/></svg></i>`);
+  return `          <li><a href="${guidePath(guide)}">${thumbs.length ? `<span class="duel-thumbs" aria-hidden="true">${thumbs.join('')}</span>` : ''}<strong>${esc(name)}</strong><span>${esc(about)}</span>${price ? `<em>${esc(price)}</em>` : ''}</a></li>`;
+}
+
+export function guidesIndexPage(version, {parts = realProducts, prices = publishedPrices, now = Date.now()} = {}) {
   const path = '/guias/';
   const title = 'Guías para montar tu PC y elegir piezas | PiezaClave';
   const description = metaDescription('Guías PC gaming para montar un PC paso a paso y elegir por presupuesto, resolución, uso y calidad precio: 1440p, streaming, silencioso.');
   const guideItems = [
-    ...howToGuides.map((guide) => [guide.heading, guidePath(guide)]),
     ...budgetGuides.map((guide) => ['PC gaming por ' + guide.budget, guidePath(guide)]),
     ...resolutionGuides.map((guide) => [guide.heading, guidePath(guide)]),
     ...usageGuides.map((guide) => [guide.heading, guidePath(guide)]),
     ...valueGuides.map((guide) => [guide.heading, guidePath(guide)]),
+    ...howToGuides.map((guide) => [guide.heading, guidePath(guide)]),
   ];
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const rowsOf = (list) => {
+    const ids = new Set(list.map(({id}) => id));
+    return prices.filter((row) => ids.has(row?.productId));
+  };
+  const totalOf = (list) => guidePriceStatus(list, {prices: rowsOf(list), now}).best?.total ?? null;
+  const faces = (list) => ['gpu', 'case', 'cooler', 'board'].flatMap((type) => list.filter((part) => part.type === type));
+  const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const pcCard = (guide, name, builds) => {
+    const lists = builds.map((build) => build.parts.map(([id]) => byId.get(id)));
+    const totals = lists.map(totalOf).filter(Boolean);
+    return guideCardHtml(guide, name, {
+      parts: faces(lists[0]), about: capital(guide.summary),
+      price: totals.length ? (lists.length > 1 ? 'Desde ' : '') + priceAmount(Math.min(...totals)) + ' con envío' : '',
+    });
+  };
+  const valueCard = (guide) => {
+    const picks = guide.picks.map(([id]) => byId.get(id));
+    const cents = [...picks, ...guideStandIns(picks, {prices, now})]
+      .map((part) => part && guideOfferOf(part, prices, now)?.priceCents).filter(Boolean);
+    return guideCardHtml(guide, guide.heading, {
+      parts: picks, about: capital(guide.summary), price: cents.length ? 'Desde ' + priceAmount(Math.min(...cents)) : '',
+    });
+  };
+  const cards = (list) => `        <ul class="part-cards duel-list">
+${list.join('\n')}
+        </ul>`;
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       '@id': site + path,
-      name: 'Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio',
+      name: 'Guías de PC gaming',
       description,
       url: site + path,
       inLanguage: 'es-ES',
       isPartOf: {'@id': websiteId},
       mainEntity: {
         '@type': 'ItemList',
-        name: 'Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio',
+        name: 'Guías de PC gaming',
         numberOfItems: guideItems.length,
         itemListOrder: 'https://schema.org/ItemListOrderAscending',
         itemListElement: guideItems.map(([name, guideUrl], index) => ({
@@ -2928,30 +2992,19 @@ export function guidesIndexPage(version) {
   ];
   return head({title, description, path, jsonLd, version, pageContext: {page_type: 'guides'}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Guías']])}
-      <h1>Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio</h1>
-      <section class="static-editorial">
-        <p>Cómo montar el equipo paso a paso, montajes recomendados según tu presupuesto orientativo, tu resolución o tu uso (como emitir en directo o jugar con poco ruido) y selección de componentes por gama, siempre con modelos reales del catálogo enlazados a su ficha verificada. Los precios de tienda de cada ficha pueden cambiar: los marca cada tienda y cambian a diario. Usa las guías para repartir el gasto y ajusta el equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
-        <h2>Montar tu PC paso a paso</h2>
-        <ul>
-${howToGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
-        </ul>
+      <h1>Guías de PC gaming</h1>
+      <p class="static-summary">Un PC completo para tu presupuesto o tu pantalla, la mejor pieza de cada tipo y cómo montarlo.</p>
+      <section class="guide-index">
         <h2>PC gaming por presupuesto</h2>
-        <ul>
-${budgetGuides.map((guide) => `          <li><a href="${guidePath(guide)}">PC gaming por ${esc(guide.budget)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
-        </ul>
-        <h2>PC gaming por resolución</h2>
-        <ul>
-${resolutionGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
-        </ul>
-        <h2>PC gaming por uso</h2>
-        <ul>
-${usageGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
-        </ul>
+${cards(budgetGuides.map((guide) => pcCard(guide, 'PC gaming por ' + guide.budget, [guide])))}
+        <h2>PC gaming por resolución y por uso</h2>
+${cards([...resolutionGuides, ...usageGuides].map((guide) => pcCard(guide, guide.heading, guide.builds)))}
         <h2>Mejor componente calidad precio</h2>
-        <ul>
-${valueGuides.map((guide) => `          <li><a href="${guidePath(guide)}">${esc(guide.heading)}</a>: ${esc(guide.summary)}.</li>`).join('\n')}
-        </ul>
+${cards(valueGuides.map(valueCard))}
+        <h2>Montar tu PC paso a paso</h2>
+${cards(howToGuides.map((guide) => guideCardHtml(guide, guide.heading, {parts: [], about: capital(guide.summary), price: ''})))}
       </section>
+      <p class="part-note">Precios de hoy, que pueden cambiar en la tienda. Ajusta tu equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
     </main>
 ` + foot(version);
 }

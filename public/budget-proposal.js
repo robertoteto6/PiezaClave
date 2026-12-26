@@ -136,7 +136,8 @@ export function parseEuros(raw) {
 }
 
 // Para montar pieza a pieza: la altura de un procesador (0 a 4) y las gráficas
-// que le corresponden, de más básica a más potente.
+// que le corresponden, de más básica a más potente. Entran también las del escalón
+// anterior: con un procesador medio o alto, una gráfica más barata sigue teniendo sentido.
 export function platformOfCpu(part) {
   if (!part) return 2;
   const level = platforms.findIndex(({cpu}) => cpu.test(part.model)),
@@ -145,4 +146,4 @@ export function platformOfCpu(part) {
   return /X3D/.test(part.model) || (threads >= 16 && boostGhz >= 5) ? 4 : boostGhz >= 5 ? 3 : boostGhz >= 4.3 ? 1 : 0;
 }
 export const graphicsForPlatform = level =>
-  graphics.filter(({platforms: [min, max]}) => level >= min && level <= max).map(rule => part => chipFits(rule, part));
+  graphics.filter(({platforms: [min, max]}) => level >= min && level <= max + (level > 1)).map(rule => part => chipFits(rule, part));
