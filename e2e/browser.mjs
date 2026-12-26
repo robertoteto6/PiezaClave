@@ -7422,6 +7422,23 @@ test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el
   await page.getByRole('button',{name:'Volver a la lista',exact:true}).click();
   await expect(list).toBeVisible();
   await expect(list.locator('.shopping-pending')).toContainText('8 piezas por elegir');
+  await expect(list.getByRole('button',{name:'Elegir Placa base',exact:true})).toBeFocused();
+});
+
+test('al volver a la lista se conserva el foco en la segunda unidad de almacenamiento',async ({page})=>{
+  await servePrices(page,[]);
+  await page.addInitScript(saved=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(saved)),{...fixedBuilds.am5,ssd2:'samsung-990-pro-2tb'});
+  await page.goto(url);
+  const disk=page.locator('#real-ssd2-change');
+  await expect(disk).toBeVisible();
+  await page.locator('#shopping-open').click();
+  const alternatives=page.locator('#shopping-list [data-slot="ssd2"]').getByRole('button',{name:/Ver alternativas para/});
+  await alternatives.press('Enter');
+  await page.getByRole('button',{name:'Volver a la lista',exact:true}).press('Enter');
+  await expect(alternatives).toBeFocused();
+  await expect(alternatives).toBeInViewport({ratio:1});
+  await closeModal(page);
+  await expect(disk).toBeFocused();
 });
 
 test('guardar propone un nombre con el precio, lo respeta si se cambia y no lo repite',async ({page})=>{

@@ -362,16 +362,20 @@ function setupRealCatalog(){
   const showDeltas=(root=grid,slotFor=part=>targetSlotFor(part.type))=>deltas?.(root,chosen,slotFor);
   const showTrial=(...args)=>(trialLoad??=import('./change-trial.js?v=3.49').then(m=>m.setupChangeTrial(budgetView,partName))
     .catch(error=>{trialLoad=null;throw error;})).then(show=>show(...args));
-  const openShopping=()=>{
+  const openShopping=({focusSlot}={})=>{
     openDcModal($('#shopping-list'),'Lista de compra');
     import('./shopping-list-view.js?v=3.49').then(m=>{
       shopping??=m.createShoppingList({
         partName,eur,getChosen:()=>chosen,makeSlotIcon,offerLink:priceView.offerLink,amazonAction,priceAction,
         // Sin propagar: el clic fuera del buscador lo volvería a cerrar.
         loadType:ensureCatalogForType,applyBuild:next=>setSelection(next),
-        chooseSlot:(slot,event)=>{event.stopPropagation();closeDcModal(false);quickSearch.openForSlot(slot,event,{backLabel:'Volver a la lista',back:openShopping});}
+        chooseSlot:(slot,event)=>{
+          event.stopPropagation();closeDcModal(false);
+          quickSearch.openForSlot(slot,event,{backLabel:'Volver a la lista',back:()=>openShopping({focusSlot:slot})});
+        }
       });
       shopping.render();
+      if(focusSlot)$('#shopping-list [data-slot="'+focusSlot+'"] .shopping-actions button')?.focus();
     }).catch(()=>showLoadError('#shopping-content'));
   };
   // Fuera de la carga inicial: los ejemplos se ven al abrir su ventana.
@@ -813,7 +817,7 @@ function setupRealCatalog(){
   const quickSearch=createQuickSearch({
     online,partName,partPhoto,priceStateNode,getChosen:()=>chosen,setSelection,
     getReplacementType:replacement.getType,getCatalogLoadError:()=>catalogLoadError,
-    targetSlotFor,getBuildSlots:()=>buildSlots,prefetchCatalog,browseAlternatives:replacement.browse,
+    targetSlotFor,slotId,getBuildSlots:()=>buildSlots,prefetchCatalog,browseAlternatives:replacement.browse,
     clearCatalogFilters:replacement.clearFilters,resetPage:filters.reset,focusCatalogSearch:filters.focusSearch,search,category,
     markFilterTouched,openShopping,showDeltas,
     afterPick:()=>{

@@ -15,6 +15,7 @@ export function createQuickSearch({
   getReplacementType,
   getCatalogLoadError,
   targetSlotFor,
+  slotId,
   getBuildSlots,
   prefetchCatalog,
   browseAlternatives,
@@ -167,7 +168,7 @@ export function createQuickSearch({
   }
   function returnWithoutPicking() {
     const back = origin?.back,
-      slot = document.getElementById('real-slot-' + slotFilter);
+      slot = document.getElementById(slotId(slotFilter));
     closeQuickSearch();
     quickInput.value = quickStatus.textContent = '';
     setQuickFilter(null);
@@ -182,7 +183,7 @@ export function createQuickSearch({
       next = empty.find(type => slots.indexOf(type) > slots.indexOf(slotPartType(slot))) ?? empty[0];
     const showBuild = () => {
       closeQuickSearch();
-      (document.getElementById('real-slot-' + slot) ?? quickInput).focus();
+      (document.getElementById(slotId(slot)) ?? quickInput).focus();
     };
     quickInput.value = '';
     setQuickFilter(null);
