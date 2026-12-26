@@ -1716,3 +1716,5 @@ test('lote 320: 4 altas con oferta directa afiliada y EAN',()=>{
 test('lote 321: 5 altas con oferta directa afiliada y EAN',()=>{const byId=id=>realProducts.find(part=>part.id===id);for(const [id,ean] of [['sparkle-a310-eco','4711342290368'],['sparkle-a310-omni-view','4711342290801'],['corsair-frame-4000d-lcd-rs-argb-white','0840440408031'],['corsair-air-5400-lx-r-rgb-white','0840440406587'],['coolermaster-mwe-bronze-650-v3-230v','4719512145227']]){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}});
 
 test('lote 322: 4 altas con oferta directa afiliada y EAN',()=>{const byId=id=>realProducts.find(part=>part.id===id);for(const [id,ean] of [["cooler-master-elite-481-wood-white", "4719512160824"], ["cooler-master-masterframe-360-panorama-black", "4719512163412"], ["cooler-master-masterframe-360-stage-lcd-black", "4719512163436"], ["cougar-atlas-750w-atx31", "4711649770198"]]){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}});
+
+test('lote 323: 1 alta con oferta directa afiliada y EAN',()=>{const part=realProducts.find(p=>p.id==='lian-li-sx1200p-black');assert.ok(part);assert.equal(part.ean,'4718466021229');});
