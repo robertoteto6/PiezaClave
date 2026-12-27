@@ -279,7 +279,7 @@ test('cada categoría lleva editorial, FAQ visible y FAQPage coincidente', async
     assert.ok(html.includes('href="/#real-builder"'), type);
     assert.ok(html.includes('href="/#catalogo-real"'), type);
     if (type === 'cpu') {
-      assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), type + ': enlace a benchmarks CPU');
+      assert.ok(html.includes('href="/#gaming-cpu"'), type + ': enlace a benchmarks CPU');
     } else if (type === 'gpu') {
       assert.ok(html.includes('href="/#gaming"'), type + ': enlace a benchmarks GPU');
     }
@@ -343,7 +343,7 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   const cpu = realProducts.find((part) => part.id === 'ryzen-5500');
   const cpuHtml = partPage(cpu, '3.11');
   assert.ok(cpuHtml.includes('<h2>Guías y benchmarks</h2>'));
-  assert.ok(cpuHtml.includes('href="/?benchmarks=cpu#gaming"'), 'benchmarks CPU');
+  assert.ok(cpuHtml.includes('href="/#gaming-cpu"'), 'benchmarks CPU');
   const cpuGuides = budgetGuides.filter((guide) => guide.parts.some(([id]) => id === cpu.id));
   assert.ok(cpuGuides.length > 0, 'CPU en al menos una guía');
   for (const guide of cpuGuides) assert.ok(cpuHtml.includes(`href="${guidePath(guide)}"`), guide.slug);
@@ -418,7 +418,7 @@ test('la ficha enlaza a benchmarks, comparativas de GPU y guías donde forma par
   for (const part of realProducts) {
     const links = partEditorialLinks(part);
     assert.equal(new Set(links.map(([href]) => href)).size, links.length, part.id + ': sin enlaces duplicados');
-    if (part.type === 'cpu') assert.ok(links.some(([href]) => href === '/?benchmarks=cpu#gaming'), part.id);
+    if (part.type === 'cpu') assert.ok(links.some(([href]) => href === '/#gaming-cpu'), part.id);
     if (part.type === 'gpu') assert.ok(links.some(([href]) => href === '/#gaming'), part.id);
     for (const [href] of links) {
       if (href.startsWith('/comparativas/')) {
@@ -479,7 +479,7 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
     assert.ok(html.includes('href="/#real-builder"'), guide.slug + ': CTA al configurador');
     assert.ok(html.includes('href="/#catalogo-real"'), guide.slug + ': enlace al catálogo real');
     assert.ok(html.includes('href="/#gaming"'), guide.slug + ': enlace a benchmarks');
-    assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), guide.slug + ': enlace a benchmarks de CPU');
+    assert.ok(html.includes('href="/#gaming-cpu"'), guide.slug + ': enlace a benchmarks de CPU');
     assert.ok(html.includes('<meta property="og:type" content="article">'), guide.slug + ': og:type article');
     const buildHref = html.match(/href="(\/\?montaje-real=[^"]+)"/)?.[1];
     assert.ok(buildHref, guide.slug + ': enlace precargado al configurador');
@@ -736,7 +736,7 @@ test('las guías calidad precio usan modelos reales por gama, sin precios y con 
     assert.ok(html.includes('href="/#catalogo-real"'), guide.slug + ': enlace al catálogo');
     assert.ok(html.includes('href="' + categoryPath(guide.type) + '"'), guide.slug + ': enlace a su categoría');
     if (guide.type === 'cpu' || guide.type === 'gpu') {
-      assert.ok(html.includes(guide.type === 'cpu' ? 'href="/?benchmarks=cpu#gaming"' : 'href="/#gaming"'),
+      assert.ok(html.includes(guide.type === 'cpu' ? 'href="/#gaming-cpu"' : 'href="/#gaming"'),
         guide.slug + ': enlace a benchmarks');
     } else {
       // Fuera de CPU/GPU los benchmarks de gaming no miden la pieza: la
@@ -883,8 +883,8 @@ test('CollectionPage se llama como el h1 visible de categoría y guías', async 
     const html = categoryPage(type, realProducts.filter((part) => part.type === type), '3.23');
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
     const collection = parsed.find((item) => item['@type'] === 'CollectionPage');
-    assert.equal(collection.name, plural, type);
-    assert.ok(html.includes('<h1>' + plural + '</h1>'), type + ': h1');
+    assert.ok(html.includes('<h1>' + collection.name + '</h1>'), type + ': name = h1 con intención');
+    assert.ok(collection.name.startsWith(plural) || collection.name.startsWith('SSD'), type + ': h1 parte del plural');
   }
   const guides = guidesIndexPage('3.23');
   const parsedGuides = JSON.parse(guides.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
@@ -919,7 +919,7 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
   assert.ok(html.includes('href="/#gaming"'), 'enlace a benchmarks');
   assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
   assert.ok(html.includes('href="/#catalogo-real"'), 'enlace al catálogo');
-  assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), 'enlace a benchmarks de CPU');
+  assert.ok(html.includes('href="/#gaming-cpu"'), 'enlace a benchmarks de CPU');
   // La campaña citada se nombra con su equipo: las cifras no se presentan
   // como promesa del montaje exacto.
   const campaign = campaigns['cb-parcours-2026'];
@@ -1001,7 +1001,8 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
     assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
   }
   const list = parsed.find((item) => item['@type'] === 'ItemList');
-  assert.equal(list.itemListElement.length, guide.builds.length);
+  assert.equal(list.itemListElement.length, new Set(guide.builds.flatMap((b) => b.parts.map(([id]) => id))).size, 'ItemList = piezas canónicas únicas');
+  assert.ok(list.itemListElement.every((item) => !item.url.includes('?')), 'ItemList sin URLs con query');
   assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
   const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
@@ -1104,7 +1105,8 @@ test('la guía de streaming monta dos niveles compatibles con NVENC declarado y 
     assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
   }
   const list = parsed.find((item) => item['@type'] === 'ItemList');
-  assert.equal(list.itemListElement.length, guide.builds.length);
+  assert.equal(list.itemListElement.length, new Set(guide.builds.flatMap((b) => b.parts.map(([id]) => id))).size, 'ItemList = piezas canónicas únicas');
+  assert.ok(list.itemListElement.every((item) => !item.url.includes('?')), 'ItemList sin URLs con query');
   assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
   const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
@@ -1219,7 +1221,8 @@ test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventad
     assert.ok(faqSection.includes(`<p>${escHtml(a)}</p>`), 'respuesta visible de ' + q);
   }
   const list = parsed.find((item) => item['@type'] === 'ItemList');
-  assert.equal(list.itemListElement.length, guide.builds.length);
+  assert.equal(list.itemListElement.length, new Set(guide.builds.flatMap((b) => b.parts.map(([id]) => id))).size, 'ItemList = piezas canónicas únicas');
+  assert.ok(list.itemListElement.every((item) => !item.url.includes('?')), 'ItemList sin URLs con query');
   assert.ok(!JSON.stringify(parsed).includes('offers'), 'sin ofertas inventadas');
   const meta = html.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(meta.length <= 155 && !meta.endsWith('…'), 'meta completa (' + meta.length + ')');
@@ -1283,7 +1286,7 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
   // 1440p en el cuerpo, las 8 categorías y todas las guías en «Otras guías».
   assert.ok(html.includes('href="/#real-builder"'), 'CTA al configurador');
   assert.ok(html.includes('href="/#gaming"'), 'enlace a benchmarks');
-  assert.ok(html.includes('href="/?benchmarks=cpu#gaming"'), 'enlace a benchmarks CPU');
+  assert.ok(html.includes('href="/#gaming-cpu"'), 'enlace a benchmarks CPU');
   for (const other of [...budgetGuides, ...resolutionGuides, ...usageGuides, ...valueGuides]) {
     assert.ok(html.includes('href="' + guidePath(other) + '"'), 'enlace a ' + other.slug);
   }
@@ -1406,7 +1409,8 @@ test('fichas con oferta vigente: título y meta con precio desde, tienda y fecha
   const html = partPage(part, '3.46', {prices, now});
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
-  assert.ok(title.includes(`precio desde ${quote.amount} en Beep (18/12/2026)`), 'título con precio, tienda y fecha: ' + title);
+  assert.ok(title.includes(`— ${quote.amount} en Beep`), 'título con precio y tienda: ' + title);
+  assert.ok(!title.includes('18/12/2026'), 'la fecha queda en la meta, no en el título');
   assert.ok(description.includes(`Precio desde ${quote.amount} en Beep (18/12/2026).`), 'meta con precio, tienda y fecha');
   assert.ok(description.length <= 155, 'meta ≤155: ' + description.length);
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
@@ -1446,11 +1450,11 @@ test('títulos y metas con precio son únicos, caben y solo aparecen con oferta 
     assert.ok(meta.length <= 155 && !meta.endsWith('…'), part.id + ': meta ≤155 (' + meta.length + ') ' + meta);
     if (quote) {
       priced++;
-      assert.ok(title.includes(`precio desde ${quote.amount} en ${quote.merchant} (${quote.date})`), part.id + ': título con precio');
+      assert.ok(title.includes(`— ${quote.amount} en ${quote.merchant}`), part.id + ': título con precio');
       assert.ok(meta.includes(`Precio desde ${quote.amount} en ${quote.merchant} (${quote.date}).`), part.id + ': meta con precio');
       if (title.endsWith(' | PiezaClave')) assert.ok(title.length <= 60, part.id + ': sufijo cabe');
     } else {
-      assert.ok(!title.includes('precio desde') && !meta.includes('Precio desde'), part.id + ': sin precio sin oferta');
+      assert.ok(!/— [\d.,]+ € en /.test(title) && !meta.includes('Precio desde'), part.id + ': sin precio sin oferta');
     }
   }
   assert.ok(priced > 100, 'hay fichas con oferta vigente en el snapshot: ' + priced);
