@@ -256,7 +256,9 @@ test('el grafo estático inicial no incluye catálogo pesado ni benchmarks y pes
   // solo por el formato de Prettier. Partíamos de 110,7 KB antes de separar el
   // resumen del montaje. El catálogo pesado y los benchmarks siguen fuera del
   // grafo inicial; la lista de arriba lo garantiza.
-  assert.ok(transferBytes < 118_000, 'grafo estático inicial < 118 KB en gzip (actual: ' + transferBytes + ' B)');
+  // 118,5 KB: +48 B gzip por datos verificados en PR #505 (real-catalog-core y
+  // example-builds) y +6 B en build-summary-view (PR #506).
+  assert.ok(transferBytes < 118_500, 'grafo estático inicial < 118,5 KB en gzip (actual: ' + transferBytes + ' B)');
 });
 
 test('la exportación sin conexión no conserva resource hints', async () => {
