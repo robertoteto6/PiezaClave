@@ -360,15 +360,15 @@ test('los kits Kingston tienen altura y perfiles por referencia exacta',()=>{
   const models=[
     ["kingston-fury-16-3200","KF432C16BBK2/16","DDR4",16,3200,16,34,["XMP 2.0"]],
     ["kingston-fury-32-6000","KF560C36BBEK2-32","DDR5",32,6000,36,34.9,["EXPO","XMP 3.0"]],
-    ["kingston-fury-32-3200","KF432C16BBK2/32","DDR4",32,3200,16,34,["XMP 2.0"]],
-    ["kingston-fury-32-5600","KF556C40BBK2-32","DDR5",32,5600,40,34.9,["XMP 3.0"]],
-    ["kingston-fury-64-6000","KF560C36BBEK2-64","DDR5",64,6000,36,34.9,["EXPO","XMP 3.0"]],
-    ["kingston-fury-32-3600","KF436C18BBK2/32","DDR4",32,3600,18,34,["XMP 2.0"]]
+    ["kingston-fury-32-3200","KF432C16BBK2/32","DDR4",32,3200,16,34,["XMP 2.0"],{timings:"16-20-20",voltageV:1.35,warranty:"Limitada de por vida"}],
+    ["kingston-fury-32-5600","KF556C40BBK2-32","DDR5",32,5600,40,34.9,["XMP 3.0"],{timings:"40-40-40",voltageV:1.25,warranty:"Limitada de por vida"}],
+    ["kingston-fury-64-6000","KF560C36BBEK2-64","DDR5",64,6000,36,34.9,["EXPO","XMP 3.0"],{warranty:"Limitada de por vida",voltageV:1.35,timings:"36-38-38"}],
+    ["kingston-fury-32-3600","KF436C18BBK2/32","DDR4",32,3600,18,34,["XMP 2.0"],{timings:"18-22-22",voltageV:1.35,warranty:"Limitada de por vida"}]
   ];
-  for(const [id,reference,memory,capacityGb,testedMt,cas,heightMm,profiles] of models){
+  for(const [id,reference,memory,capacityGb,testedMt,cas,heightMm,profiles,extra={}] of models){
     const p=realProducts.find(part=>part.id===id);
     assert.equal(p.reference,reference);
-    assert.deepEqual(p.spec,{memory,capacityGb,moduleCount:2,testedMt,cas,heightMm,profiles});
+    assert.deepEqual(p.spec,{memory,capacityGb,moduleCount:2,testedMt,cas,heightMm,profiles,...extra});
     assert.equal(new URL(p.source).hostname,'www.kingston.com');
     assert.doesNotMatch(realChecks({ram:id,cooler:'noctua-nh-l12sx77'}).warnings.join(' '),/Confirma la altura de los módulos RAM|no cabe con el ventilador/);
     assert.match(realChecks({ram:id,cooler:'noctua-nh-d15-g2'}).warnings.join(' '),/no cabe con el ventilador de serie.*retirar el ventilador frontal/);
@@ -1550,7 +1550,7 @@ test('lote 303: 15 altas mainstream con EAN y detalle de placas',()=>{
   for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
   assert.equal(byId('asrock-b860m-h2').spec.frontUsbC,5);
   assert.equal(byId('asrock-b860m-cw').spec.frontUsbC,10);
-  assert.equal(byId('asrock-b860m-cw').spec.maxRamGb,undefined);
+  assert.equal(byId('asrock-b860m-cw').spec.maxRamGb,256);
   assert.equal(byId('gigabyte-x870-aorus-stealth-ice').spec.frontUsbC,20);
   assert.equal(byId('asus-proart-z890-creator-wifi').spec.maxRamGb,256);
   assert.equal(byId('asrock-a620am-pro-rs').spec.maxRamGb,256);
