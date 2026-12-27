@@ -253,7 +253,7 @@ export function createBuildSummary({
         currentSlot = replacing || type === getSlotFilter();
       const page = getPage();
       const resumePage = replacing && page > 1;
-      setText(change.querySelector('.real-slot-resume-copy'), resumePage ? 'Ver pág. ' + page : 'Ver alternativas');
+      setText(change.querySelector('.real-slot-resume-copy'), resumePage ? 'Ver pág. ' + page : empty ? 'Elegir' : 'Ver alternativas');
       if (currentSlot) change.setAttribute('aria-current', 'true');
       else change.removeAttribute('aria-current');
       change.setAttribute(

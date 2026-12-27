@@ -2137,6 +2137,12 @@ body:has(.home-masthead){
   opacity:.35;
   transition:opacity .16s,background .16s,border-color .16s;
 }
+.home-header-search .real-quick-thumb:not([data-loaded="1"]){
+  background:linear-gradient(105deg,#16212e 25%,#65a7f326 50%,#16212e 75%);
+  background-size:220% 100%;
+  opacity:.72;
+  animation:real-photo-shimmer 1.4s ease-in-out infinite;
+}
 .home-header-search .real-quick-thumb[data-loaded="1"]{
   background:#f2f6fa;
   border-color:transparent;
@@ -2884,7 +2890,7 @@ body:has(.home-masthead){
   transition:filter .16s;
 }
 .start-way .button[hidden]{display:none}
-.start-way .button:hover{filter:brightness(1.1)}
+.start-way .button:is(:hover,:focus-visible),.start-way .button.muted:is(:hover,:focus-visible){background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 82%,#fff),var(--tone));color:var(--ink);filter:brightness(1.1)}
 .start-way .button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .16s}
 .start-way .button:hover svg{transform:translateX(3px)}
 #start-way-own:not(:has(.button:not([hidden]))){display:none}
@@ -2963,7 +2969,8 @@ body:has(.home-masthead){
   .start-way p{font-size:.82rem}
   .start-way>:is(.button,.start-budgets){margin-top:8px}
   .start-way .button,.start-budgets a{min-height:44px}
-  .cover-more{margin-top:6px}
+  .cover-more{gap:4px;margin-top:6px}
+  .home-masthead+main .builder-cover .cover-more :is(.button,.cover-tool-pill){padding-inline:2px;font-size:.72rem;line-height:1.2}
 }
 /* Si los cinco presupuestos no caben en una fila, se reparten en dos. */
 @container real-workspace (min-width:16rem) and (max-width:20.5rem){
@@ -3145,8 +3152,13 @@ body:has(.home-masthead){
   display:none;
 }
 .home-masthead+main .real-entry-links{
-  position:static;
+  position:sticky;
+  top:0;
+  z-index:4;
   margin:12px 0;
+}
+@media (min-width:701px){
+  .home-masthead+main .real-entry-links{top:8px}
 }
 
 /* Catálogo oficial retráctil a ancho completo */
@@ -3297,6 +3309,9 @@ body.has-dc-modal{
   /* El mismo relleno que el resto de ventanas, para que la barra no desborde. */
   padding-inline:20px;
 }
+.home-masthead+main .dc-backdrop>#gaming.dc-modal-open{
+  border-inline-start:1px solid #30455a;
+}
 .dc-backdrop>#upgrade:not([hidden]){
   padding:20px;
 }
@@ -3307,6 +3322,11 @@ body.has-dc-modal{
   white-space:nowrap;
   /* Sin pasar del ancho de su campo: en rejillas estrechas se solapaba con el siguiente. */
   min-width:min(11rem,100%);
+}
+.home-masthead+main .dc-backdrop>.real-builder-presets.dc-modal-open{
+  margin-top:0;
+  padding-top:0;
+  border-top:0;
 }
 .dc-backdrop>.real-builder-presets.dc-modal-open>h2{
   display:none!important;
@@ -3350,7 +3370,7 @@ body.has-dc-modal{
   color:#f4f7fb;
 }
 .dc-modal-close{
-  min-height:38px;
+  min-height:44px;
   padding:6px 14px;
   border-radius:10px;
   font-size:.82rem;
@@ -3451,6 +3471,8 @@ body.has-dc-modal{
   .shopping-info strong{display:-webkit-box;overflow:hidden;font-size:.86rem;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .shopping-item:is([data-state="missing"],[data-state="empty"]) .shopping-actions{justify-content:flex-start}
   .shopping-item[data-state="missing"]{grid-template-columns:minmax(0,1fr)}
+  .shopping-item[data-state="missing"] .shopping-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+  .shopping-item[data-state="missing"] .shopping-check{grid-column:1/-1;justify-self:start;min-height:44px}
   .shopping-actions .button{padding-inline:11px}
 }
 .budget-start:not(.dc-modal-open){display:none}
@@ -3567,7 +3589,7 @@ body.has-dc-modal{
   .home-masthead+main .cart.real-build:not(.dc-modal-open){display:block!important;position:static!important}
 }
 
-@media (prefers-reduced-motion:reduce){.real-card-photo,.real-photo-frame img{transition:none}}
+@media (prefers-reduced-motion:reduce){.real-card-photo,.real-photo-frame img{transition:none}.home-header-search .real-quick-thumb:not([data-loaded="1"]){animation:none}}
 @media (orientation:landscape) and (max-height:500px){.real-photo-thumbs{display:none}}
 
 /* Por juego y FPS: tres preguntas a la vista y el resto en «Más opciones». */
@@ -3602,7 +3624,7 @@ body.has-dc-modal{
 #game-quick-quality[hidden],.game-quick-tip[hidden]{display:none}
 .game-quick-tip{grid-column:1/-1;margin:0;color:var(--sub);font-size:.88rem}
 #game-quick-quality small{margin-left:4px;font-size:.8rem;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
-@media(min-width:760px){#game-quick-quality{grid-column:1/-1;justify-self:start;min-width:min(100%,24rem)}}
+@media(min-width:760px){#game-quick-quality{grid-column:1/-1;justify-self:start;min-width:0;width:fit-content}#game-quick-quality .game-chip{min-width:5.5rem;padding-inline:14px}}
 
 /* Cuánto cambia el total del PC con esa pieza. */
 .price-delta{display:inline-block;justify-self:start;align-self:flex-start;width:fit-content;padding:2px 8px;border-radius:999px;background:#1b2631;color:#c9d6e0;font-size:.8rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -3632,8 +3654,9 @@ body.has-dc-modal{
 .upgrade-ask{display:grid;gap:14px}
 .upgrade-ask strong{display:block;margin-bottom:6px;font-size:.9rem}
 .upgrade-chips{display:flex;flex-wrap:wrap;gap:6px}
-.upgrade-chips>*{min-height:44px;padding:8px 14px;border:1px solid #2b4254;border-radius:10px;background:#0f1a24;color:#dbe7ef;font:inherit;font-size:.88rem;font-weight:650}
+.upgrade-chips>*{min-height:44px;padding:8px 11px;border:1px solid #2b4254;border-radius:10px;background:#0f1a24;color:#dbe7ef;font:inherit;font-size:.84rem;font-weight:650}
 .upgrade-chips>button{cursor:pointer}
+.upgrade-chips>button:disabled{opacity:.45;cursor:not-allowed}
 .upgrade-chips>button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#06111d}
 .upgrade-chips>input{flex:1 1 8rem;min-width:0;max-width:11rem;font-weight:500;font-size:1rem}
 @media (max-width:560px){.upgrade-chips>input{max-width:none}}
@@ -3903,7 +3926,8 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .guided-left li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 8px 6px 12px;border:1px solid #263340;border-radius:12px;background:#0d141c}
 .guided-left .real-slot-icon{width:22px;height:22px;color:#8fb4d3}
 .guided-left .button{min-height:44px}
-#guide-resume{min-height:44px}
+#guide-resume{min-height:44px;border-color:rgba(0,192,255,.45);background:rgba(0,176,255,.1);color:#a9e6ff}
+#guide-resume:hover,#guide-resume:focus-visible{border-color:var(--blue);background:rgba(0,176,255,.18);color:#fff}
 #guide-resume[hidden]{display:none}
 @media (max-width:560px){
   .guided-option{grid-template-columns:52px minmax(0,1fr);gap:4px 10px;padding:10px}
@@ -3954,4 +3978,10 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 /* iOS amplía la página al tocar un campo con letra menor de 16px */
 @media (pointer:coarse){
   :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea){font-size:max(16px,1rem)!important}
+  #gaming .game-chip,#gaming .game-proposal-mode .game-chip{min-height:44px}
+  .real-spec-details summary{display:flex;align-items:center;min-height:44px}
 }
+
+/* Pulido UX: objetivos de 44 px y aviso de filtros legible */
+#real-replace-all,#upgrade-back,.real-preset-preview select{min-height:44px}
+.real-discovery #real-compat-filter-status:not([hidden]){justify-self:start;padding:3px 9px;border:1px solid #30455a;border-radius:999px;background:#121d27;color:#b9cddc;font-size:.76rem;line-height:1.35}
