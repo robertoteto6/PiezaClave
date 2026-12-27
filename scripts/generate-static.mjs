@@ -2322,7 +2322,7 @@ export const resolutionGuides = [
         ],
         parts: [
           ['ryzen-5800x', 'Procesador', 'Ocho núcleos y dieciséis hilos Zen 3 en AM4 con 105 W de TDP; margen para jugar y multitarea.'],
-          ['asrock-b550-phantom-gaming-4', 'Placa base', 'B550 ATX con dos ranuras M.2 NVMe, seis SATA y cuatro ranuras DDR4; sin WiFi integrado.'],
+          ['asrock-b550-pg-velocita', 'Placa base', 'B550 ATX con dos ranuras M.2 NVMe, seis SATA, cuatro ranuras DDR4 y USB-C frontal de 10 Gbit/s; sin WiFi integrado.'],
           ['kingston-fury-32-3200', 'Memoria RAM', '32 GB DDR4-3200 en dos módulos de 16 GB con perfil XMP 2.0 y 34 mm de altura.'],
           ['pny-5070ti-triple-fan-oc', 'Tarjeta gráfica', 'RTX 5070 Ti de 16 GB, 299,5 mm y conector de 16 pines; para 1440p a tasas altas y 4K con DLSS.'],
           ['kingston-nv3-1tb', 'Almacenamiento', 'SSD NVMe Gen4 de 1 TB para sistema, juegos y grabaciones.'],
@@ -2332,7 +2332,7 @@ export const resolutionGuides = [
         ],
         alternatives: {
           'ryzen-5800x': ['ryzen-5700x', 'Ocho núcleos y dieciséis hilos Zen 3 con 65 W de TDP y precio algo menor; más fácil de refrigerar.'],
-          'asrock-b550-phantom-gaming-4': ['asus-prime-b550-plus', 'B550 ATX con seis SATA y dos ranuras M.2; sin WiFi integrado.'],
+          'asrock-b550-pg-velocita': ['msi-mag-b550m-mortar-wifi', 'B550 micro-ATX con dos ranuras M.2, cuatro SATA y WiFi integrado; su USB-C frontal es de 5 Gbit/s.'],
           'kingston-fury-32-3200': ['gskill-aegis-32-3200', '32 GB DDR4-3200 en dos módulos de 16 GB con 31,2 mm de altura y XMP 2.0.'],
           'pny-5070ti-triple-fan-oc': ['gigabyte-rx9070-gaming-oc', 'RX 9070 de 16 GB con FSR y dos conectores PCIe de 8 pines; alternativa más económica con recomendación de 750 W.'],
           'kingston-nv3-1tb': ['kingston-nv3-2tb', '2 TB NVMe Gen4 para una biblioteca amplia y grabaciones.'],

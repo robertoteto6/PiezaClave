@@ -11,7 +11,7 @@ test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendi
     ['length',249,330,81],['height',126,156,30],['thickness',50.6,60,9.4]
   ]);
   assert.equal(gpuRows(fixedBuilds.am5).length,1);
-  const pending=gpuRows({...base,gpu:'zotac-3060-twin-edge-12'}).find(row=>row.dimension==='height');
+  const pending=gpuRows({...base,gpu:'galax-5060-black-lp-8gb'}).find(row=>row.dimension==='height');
   assert.equal(pending.limitMm,156);
   assert.equal(pending.sizeMm,null);
   assert.equal(pending.marginMm,null);
@@ -23,7 +23,7 @@ test('los atajos de espacio tienen una medida específica y no se añaden a un c
   const base=fixedBuilds.sff, review=selection=>realChecks(selection,{includeIssueDetails:true,includeWarningDetails:true});
   const warned=review({...fixedBuilds.am5,case:'msi-mag-forge-320r-airflow-black'});
   assert.equal(warned.warningDetails.find(({clearance})=>clearance==='gpu-length')?.clearanceAction,'Ver medidas de la gráfica');
-  const pending=review({...base,gpu:'zotac-3060-twin-edge-12'});
+  const pending=review({...base,gpu:'galax-5060-black-lp-8gb'});
   assert.equal(pending.warningDetails.find(({message})=>message.includes('medidas pendientes'))?.clearance,'gpu-height');
   const mismatch=review({...base,gpu:'sapphire-pulse-rx9070xt',cpu:fixedBuilds.am4.cpu});
   assert.equal(mismatch.issueDetails.find(({message})=>message.includes('grosor'))?.clearance,'gpu-thickness');
@@ -460,7 +460,7 @@ test('comparación técnica: conserva variantes, unidades y huecos documentales'
   assert.deepEqual(rows.get('Longitud'),['228 mm','249 mm']);
   assert.deepEqual(rows.get('Potencia de fuente publicada'),['550 W','750 W']);
   assert.deepEqual(rows.get('Referencia'),['DUAL-RTX5060-O8G','DUAL-RTX5070-O12G']);
-  assert.deepEqual(rows.get('Año de lanzamiento'),['2025',null]);
+  assert.deepEqual(rows.get('Año de lanzamiento'),['2025','2025']);
   const only=realProducts.find(p=>p.type==='psu'&&p.browseOnly);
   assert.ok(only);
   const sourceRows=new Map(realComparison(['corsair-rm750e-2025',only.id]).rows);
@@ -752,8 +752,8 @@ test('el ejemplo compacto no muestra avisos y distingue formato de fuente y gros
   assert.equal(realClearances(xt).find(row=>row.type==='gpu').marginMm,10);
   assert.deepEqual(realChecks(xt).issues,['La gráfica supera el límite de grosor de la caja.']);
   assert.deepEqual(realChecks({...sff,gpu:'sapphire-pulse-rx9070'}).issues,[]);
-  assert.match(realChecks({...sff,gpu:'zotac-3060-twin-edge-12'}).warnings.join(' '),/altura y grosor/);
-  assert.doesNotMatch(realChecks({...sff,gpu:'zotac-3060-twin-edge-12'}).warnings.join(' '),/conector de alimentación juntos/);
+  assert.match(realChecks({...sff,gpu:'galax-5060-black-lp-8gb'}).warnings.join(' '),/altura y grosor/);
+  assert.doesNotMatch(realChecks({...sff,gpu:'galax-5060-black-lp-8gb'}).warnings.join(' '),/conector de alimentación juntos/);
   assert.deepEqual(realCandidateChecker(sff)('asus-5060-dual-oc'),{issues:[],warnings:[],passes:true});
   assert.equal(realCandidateChecker(sff)('sapphire-pulse-rx9070xt').passes,false);
   const forge={...sff,case:'msi-mag-forge-320r-airflow-black',psu:'corsair-rm750e-2025'};
@@ -1030,8 +1030,8 @@ test('los campos nuevos opcionales (PVP de lanzamiento, EAN y potencia) tienen f
     if(spec.boostMhz!==undefined)assert.ok(typeof spec.boostMhz==='number'&&spec.boostMhz>0,part.id);
     if(spec.threads!==undefined)assert.ok(Number.isInteger(spec.threads)&&spec.threads>0,part.id);
     if(spec.cores!==undefined)assert.ok(Number.isInteger(spec.cores)&&spec.cores>0,part.id);
-    if(spec.efficiency!==undefined)assert.ok(['80 PLUS','80 PLUS Bronze','80 PLUS Silver','80 PLUS Gold','80 PLUS Platinum','80 PLUS Titanium'].includes(spec.efficiency),part.id);
-    if(spec.atxVersion!==undefined)assert.ok(['2.31','2.32','2.4','2.41','2.52','3.0','3.1'].includes(spec.atxVersion),part.id);
+    if(spec.efficiency!==undefined)assert.ok(['80 PLUS','80 PLUS Bronze','80 PLUS Silver','80 PLUS Gold','80 PLUS Platinum','80 PLUS Titanium','Cybenetics Gold','Cybenetics Platinum'].includes(spec.efficiency),part.id);
+    if(spec.atxVersion!==undefined)assert.ok(['2.3','2.31','2.32','2.4','2.41','2.52','2.53','3.0','3.1'].includes(spec.atxVersion),part.id);
     if(spec.modular!==undefined)assert.ok(['modular','semi-modular','no modular'].includes(spec.modular),part.id);
   }
   assert.ok(realProducts.some(part=>part.launchPrice));
@@ -1086,7 +1086,7 @@ test('la comparación muestra núcleos, hilos, TDP, boost, EAN y PVP de lanzamie
   assert.deepEqual(xeon['Frecuencia boost'],['4,6 GHz','4,6 GHz']);
   assert.deepEqual(xeon['EAN'],[null,null]);
   const cases=rowsByLabel(realComparison(['hyte-y60-white','fractal-define-7-compact-white-solid']));
-  assert.deepEqual(cases['PVP oficial de lanzamiento'],['199,99\u00A0US$ (2022)',null]);
+  assert.deepEqual(cases['PVP oficial de lanzamiento'],['199,99\u00A0US$ (2022)','109,99\u00A0€ (2020), Alemania']);
   assert.deepEqual(cases['EAN'],['1220000350380','7340172702764']);
   const psus=rowsByLabel(realComparison(['coolermaster-gx-iii-gold-1050-atx31-white','msi-mag-a750gn-pcie5']));
   assert.deepEqual(psus['Eficiencia 80 PLUS'],['80 PLUS Gold','80 PLUS Gold']);
@@ -1128,11 +1128,11 @@ test('USB-C frontal distingue ausencia, límite, datos pendientes y conexión si
   assert.match(absent.warnings[0],/no tiene conector interno/);
   assert.match(check(realStarter.board).warnings[0],/20 Gbit.*10 Gbit/);
   assert.match(check(fixedBuilds.am4.board).warnings[0],/5 Gbit/);
-  assert.match(check('asus-z270f').warnings[0],/Confirma/);
+  assert.match(check('gigabyte-b860-aorus-elite-wifi7').warnings[0],/Confirma/);
   assert.deepEqual(check('msi-mag-b850-tomahawk-max-wifi').warnings,[]);
   assert.deepEqual(realChecks({board:realStarter.board,case:'corsair-4000d-airflow-black'}).warnings,[]);
   assert.deepEqual(realCandidateChecker({board:realStarter.board})(box).warnings,check(realStarter.board).warnings);
-  const rows=new Map(realComparison(['msi-b450-tomahawk-max',realStarter.board,'asus-z270f']).rows);
+  const rows=new Map(realComparison(['msi-b450-tomahawk-max',realStarter.board,'gigabyte-b860-aorus-elite-wifi7']).rows);
   assert.deepEqual(rows.get('Conector USB-C frontal'),['Sin conector','10 Gbit/s',null]);
 });
 
@@ -1561,7 +1561,7 @@ test('lote 304: 13 altas mainstream con EAN y detalle de placas',()=>{
   const entries=[['msi-4060-ventus-2x-white-oc','4711377129480'],['crucial-e100-480gb','0649528946133'],['crucial-e100-2tb','0649528946164'],['teamgroup-cx2-256gb','0765441051928'],['nox-hummer-anvil-black','8436587976308'],['nox-hummer-anvil-white','8436587976315'],['corsair-3000d-airflow-white','0840006610632'],['mars-gaming-mpb850si-black','8435693109549'],['arctic-freezer-36-s','4895265000966'],['arctic-freezer-36-s-black','4895265000980'],['arctic-freezer-36-s-a-rgb-white','4895265001017'],['corsair-nautilus-ii-360-rs-lcd-black','0840440426509'],['corsair-nautilus-ii-360-rs-lcd-white','0840440426516']];
   for(const [id,ean] of entries){const part=byId(id);assert.ok(part,id);assert.equal(part.ean,ean,id);}
   assert.equal(byId('nzxt-n7-b850-white').spec.frontUsbC,20);
-  assert.equal(byId('nzxt-n7-b850-white').spec.maxRamGb,undefined);
+  assert.equal(byId('nzxt-n7-b850-white').spec.maxRamGb,192);
   assert.equal(byId('asus-tuf-h770-pro-wifi').spec.frontUsbC,5);
   assert.equal(byId('asus-tuf-b550-plus-wifi-ii').spec.frontUsbC,0);
   assert.equal(byId('asus-rog-strix-x670e-a-gaming-wifi').spec.maxRamGb,192);
@@ -1575,7 +1575,7 @@ test('lote 305: 14 altas mainstream con EAN y detalle de placas',()=>{
   assert.equal(byId('gigabyte-b550m-aorus-elite-r10-r12').spec.frontUsbC,0);
   assert.equal(byId('gigabyte-b550-aorus-pro-v2-r10').spec.frontUsbC,5);
   assert.equal(byId('asrock-h670-steel-legend').spec.frontUsbC,20);
-  assert.equal(byId('asrock-h670-steel-legend').spec.maxRamGb,undefined);
+  assert.equal(byId('asrock-h670-steel-legend').spec.maxRamGb,128);
   assert.equal(byId('asus-strix-b560-f-wifi').spec.frontUsbC,5);
   assert.equal(byId('msi-h510m-a-pro').spec.maxRamGb,64);
 });

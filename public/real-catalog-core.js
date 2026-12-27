@@ -6,14 +6,14 @@ const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
 const samsung=model=>'https://www.samsung.com/es/support/model/'+model+'/';
-const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack,ean])=>
+const desktopHdd=(brand,family,source,variants)=>variants.map(([reference,capacity,pack,ean,year])=>
   part(brand.toLowerCase()+'-'+reference.toLowerCase(),'ssd',brand,family+' '+capacity+' TB'+(pack?' '+pack:''),reference,source,
-    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB',undefined,ean?{ean}:{}));
+    {storage:'SATA 3.5',capacity:capacity+' TB'},'HDD de 3,5 pulgadas · SATA 6 Gb/s · '+capacity+' TB',year,ean?{ean}:{}));
 const x300=desktopHdd('Toshiba','X300','https://www.toshiba-storage.com/products/toshiba-internal-hard-drives-x300/',[
-  ['HDWR62AUZSVA',20,'Bulk'],['HDWR51JUZSVA',18,'Bulk'],['HDWR51GUZSVA',16,'Bulk'],
+  ['HDWR62AUZSVA',20,'Bulk'],['HDWR51JUZSVA',18,'Bulk',undefined,2021],['HDWR51GUZSVA',16,'Bulk','4260557512838'],
   ['HDWR51EEZSTA',14,'Retail'],['HDWR51EUZSVA',14,'Bulk'],['HDWR51CEZSTA',12,'Retail'],['HDWR51CUZSVA',12,'Bulk'],
-  ['HDWR71AEZSTA',10,'Retail'],['HDWR71AUZSVA',10,'Bulk'],['HDWR780EZSTA',8,'Retail'],['HDWR780UZSVA',8,'Bulk'],
-  ['HDWR760EZSTA',6,'Retail'],['HDWR760UZSVA',6,'Bulk'],['HDWR740EZSTA',4,'Retail'],['HDWR740UZSVA',4,'Bulk']
+  ['HDWR71AEZSTA',10,'Retail'],['HDWR71AUZSVA',10,'Bulk','4260557512784'],['HDWR780EZSTA',8,'Retail'],['HDWR780UZSVA',8,'Bulk','4260557512869'],
+  ['HDWR760EZSTA',6,'Retail'],['HDWR760UZSVA',6,'Bulk','4260557512876'],['HDWR740EZSTA',4,'Retail'],['HDWR740UZSVA',4,'Bulk','4260557512883']
 ]);
 const barracuda=[
   ...desktopHdd('Seagate','BarraCuda','https://www.seagate.com/www-content/datasheets/pdfs/3-5-barracudaDS1900-14-2007US-en_US.pdf',[
@@ -31,7 +31,7 @@ export const realProducts=[
   part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024},ean:'0730143315593'}),
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022},ean:'0730143314190'}),
   part('asus-5060-dual-oc','gpu','ASUS','Dual GeForce RTX 5060 8 GB OC','DUAL-RTX5060-O8G',asus('dual-rtx5060-o8g'),{length:228,height:123,thickness:50,psuMin:550,connector:'8-pin',tdpW:145,boostMhz:2550},'8 GB GDDR7 · 228 mm · 1 × PCIe de 8 pines · ASUS recomienda 550 W',2025,{ean:'4711636057899'}),
-  part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin',tdpW:250,boostMhz:2542},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W',undefined,{ean:'4711636046213'}),
+  part('asus-5070-dual-oc','gpu','ASUS','Dual GeForce RTX 5070 12 GB OC','DUAL-RTX5070-O12G',asus('dual-rtx5070-o12g'),{length:249,height:126,thickness:50.6,psuMin:750,connector:'16-pin',tdpW:250,boostMhz:2542},'12 GB GDDR7 · 249 mm · 1 × 16 pines · ASUS recomienda 750 W',2025,{ean:'4711636046213'}),
   part('msi-pro-b650m-a-wifi','board','MSI','PRO B650M-A WIFI','PRO B650M-A WIFI','https://es.msi.com/Motherboard/PRO-B650M-A-WIFI/Specification',{socket:'AM5',memory:'DDR5',form:'mATX',storage:['NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[],dimmSlots:4,wifi:'Wi-Fi 6E',nvmeSlots:2},'AM5 · micro-ATX · DDR5 · 2 ranuras M.2 PCIe 4.0 ×4 (2260/2280)',2022,{ean:'0824142301043'}),
   part('msi-b550m-pro-vdh-wifi','board','MSI','B550M PRO-VDH WIFI','B550M PRO-VDH WIFI','https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification',{socket:'AM4',memory:'DDR4',form:'mATX',storage:['NVMe 2242','NVMe 2260','NVMe 2280'],sataPorts:4,sataM2Sizes:[2242,2260,2280],dimmSlots:4,wifi:'Wi-Fi 5',nvmeSlots:2},'AM4 · micro-ATX · DDR4 · M.2 NVMe 2242/2260/2280',2020,{ean:'4719072733698'}),
   part('kingston-fury-16-3200','ram','Kingston','FURY Beast 16 GB DDR4-3200','KF432C16BBK2/16','https://www.kingston.com/datasheets/KF432C16BBK2_16.pdf',{memory:'DDR4',capacityGb:16,moduleCount:2,testedMt:3200,cas:16,heightMm:34,profiles:["XMP 2.0"]},'2 × 8 GB · DDR4 · perfil de 3200 MT/s CL16 · XMP 2.0 · 34 mm',undefined,{ean:'0740617319903'}),
