@@ -81,8 +81,12 @@ test('la ficha muestra la lista fija de características con el dato que falta c
   assert.ok(y60.card.querySelector('.real-price-state').textContent.trim().length>0);
   const fractal=await specRowsFor('FD-C-DEF7C-05');
   assert.equal(fractal.detailRows.get('EAN'),'7340172702764');
-  assert.equal(fractal.detailRows.get('PVP oficial de lanzamiento'),'No especificado');
-  assert.equal(fractal.card.querySelector('.real-launch-price-note'),null);
+  assert.equal(fractal.detailRows.get('PVP oficial de lanzamiento'),'109,99\u00A0€ (2020), Alemania');
+  assert.match(fractal.card.querySelector('.real-spec-details .real-launch-price-note').textContent,/Precio de salida del fabricante, no una oferta actual\./);
+  const q300l=await specRowsFor('MCB-Q300L-KANN-S00');
+  assert.equal(q300l.detailRows.get('EAN'),'4719512065488');
+  assert.equal(q300l.detailRows.get('PVP oficial de lanzamiento'),'No especificado');
+  assert.equal(q300l.card.querySelector('.real-launch-price-note'),null);
   const xeon=await specRowsFor('W-3275');
   assert.equal(xeon.cardRows.get('TDP'),'205 W');
   assert.equal(xeon.cardRows.get('Núcleos'),'28');
