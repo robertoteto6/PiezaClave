@@ -808,7 +808,7 @@ test('la misma referencia GTX 1650 D6 OC tiene medidas y cables distintos por re
     const gpu=realProducts.find(p=>p.id===id);
     assert.ok(gpu&&!gpu.browseOnly);
     assert.equal(gpu.reference,'GV-N1656OC-4GD rev. '+revision+'.0');
-    assert.deepEqual(gpu.spec,{length,height,thickness,connector,psuMin:300,tdpW:75,boostMhz:revision===4?1620:1635});
+    assert.deepEqual(gpu.spec,{length,height,thickness,connector,psuMin:300,displayOutputs:'1x DisplayPort 1.4, 1x HDMI 2.0b, 1x DVI-D',tdpW:75,boostMhz:revision===4?1620:1635});
     assert.equal(gpuPowerEvidence(gpu.spec.connector,noCable),revision===1?'ok':'mismatch');
     assert.equal(gpuPowerEvidence(gpu.spec.connector,onlySix),revision<4?'ok':'mismatch');
     assert.equal(normalizeRealSelection({gpu:id}).gpu,id);
