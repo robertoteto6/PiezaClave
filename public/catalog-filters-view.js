@@ -108,6 +108,17 @@ export function createCatalogFilters({
     label.replaceWith(group);
     partFilterChoices.set(select, {entries, shortLabels});
   }
+  const searchPlaceholders = {
+    '': 'Ej. RTX 5070',
+    cpu: 'Ej. Ryzen 7 9700X',
+    gpu: 'Ej. RTX 5070',
+    board: 'Ej. B850',
+    ram: 'Ej. DDR5 32 GB',
+    ssd: 'Ej. 990 PRO',
+    psu: 'Ej. RM750e',
+    case: 'Ej. Pure Base',
+    cooler: 'Ej. Pure Rock'
+  };
   function syncPartFilterChoices() {
     for (const {entries, shortLabels} of partFilterChoices.values()) {
       for (const {option, radio, copy} of entries) {
@@ -504,6 +515,7 @@ export function createCatalogFilters({
       gpuConnector.value = '';
       gpuVram.value = '';
     }
+    search.placeholder = searchPlaceholders[category.value] ?? searchPlaceholders[''];
     syncPartFilterChoices();
     const filters = {
       brand: brand.value,

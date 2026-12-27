@@ -400,7 +400,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-dock-short{display:none}
 .real-entry-links a:hover{border-color:var(--blue);color:var(--blue)}
 .real-entry-links .real-dock-review{background:#243141;color:var(--blue);border-color:#475e72}
-.real-layout :is(a,button,input,select,summary,[tabindex]){scroll-margin-block-start:82px}
+.real-layout :is(a,button,input,select,summary,[tabindex],.real-discovery,.real-card,.real-replace){scroll-margin-block-start:84px}
 .real-layout .real-build{position:static;top:80px}
 @container real-workspace (min-width:49rem){.real-layout .real-build{position:sticky}}
 /* Long open panels must be able to scroll past the height of the sidebar. */
@@ -415,7 +415,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
   .real-dock-state{line-height:1.16;font-weight:650}
   .real-dock-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
   .real-entry-links a{font-size:.76rem;line-height:1.15;padding-inline:4px}
-  .real-layout :is(a,button,input,select,summary,[tabindex]){scroll-margin-block-start:max(110px,5rem)}
+  .real-layout :is(a,button,input,select,summary,[tabindex],.real-discovery,.real-card,.real-replace){scroll-margin-block-start:max(110px,5rem)}
 }
 @media(max-width:700px){
   @container real-workspace (min-width:17rem){
@@ -522,6 +522,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-filters .real-check-filter input{width:auto;min-height:auto;accent-color:var(--blue)}
 .real-results-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .real-results-context{display:grid;min-inline-size:0;gap:9px}
+.real-results-context>:is(#real-compat-filter-status,.real-affiliate-note){grid-column:1/-1}
 @container real-browser (min-width:37rem){
   .real-results-context:not(:has(.real-results-bar[data-empty],#real-clear:not([hidden]))):has(.real-active-filters[data-single-compatibility]){
     grid-template-columns:minmax(0,1fr) minmax(0,max-content);align-items:center;
@@ -764,8 +765,8 @@ a.real-thumb-btn .real-feed-badge,a.real-compare-photo-btn .real-feed-badge{righ
 .real-card-actions .real-select{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#11162a;font-weight:780}
 .real-card-actions .real-select:hover:not([aria-pressed=true]){background:#a1cef3;color:#101925}
 .real-card-actions .real-select[aria-pressed=true]{background:#153127;border-color:#3a7a62;color:#9de8c5}
-.real-card:has(.real-candidate-badge[data-level="issue"]) .real-select:not([aria-pressed=true]){background:#2d1f1d;border-color:#9e6252;color:#ffd0c2}
-.real-card:has(.real-candidate-badge[data-level="issue"]) .real-select:not([aria-pressed=true]):hover{background:#3c2724;border-color:#c97b68;color:#fff}
+.real-card:has(.real-candidate-badge[data-level="issue"]) .real-select:not([aria-pressed=true]){background:#3b2022;border-color:#c96f6b;color:#ffe2de;font-weight:780}
+.real-card:has(.real-candidate-badge[data-level="issue"]) .real-select:not([aria-pressed=true]):hover{background:#4d282b;border-color:#e48f88;color:#fff}
 .real-card-actions .button:focus-visible,.real-card-evidence a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .real-card:has(.real-select[aria-pressed="true"]){border-color:#3a7a62;background:linear-gradient(145deg,#13221d,#141e27 68%)}
 .real-build h3{margin-top:0}.real-build details{margin-top:10px}.real-build ul{padding-left:19px}
@@ -2166,6 +2167,14 @@ body:has(.home-masthead){
   background:linear-gradient(135deg,#5ce8ff,#26bfff);
   color:var(--ink);
 }
+.home-header-search .real-quick-actions .button:disabled{
+  background:#153127;
+  border-color:#3a7a62;
+  color:#9de8c5;
+  opacity:1;
+  cursor:default;
+}
+#real-quick-search-results:not([hidden]) .real-quick-actions .button:disabled::before{content:"✓" / "";margin-inline-end:5px}
 .home-header-search .real-quick-item:has(.real-quick-badge[data-level="issue"]) .real-quick-actions .button:not(.muted){
   background:#2d1f1d;
   border-color:#9e6252;
@@ -2445,7 +2454,7 @@ body:has(.home-masthead){
 }
 
 /* Tarjetas de las 8 piezas: superficie refinada, paleta de marca y jerarquía escaneable */
-.home-masthead+main .real-build-slots{gap:12px;margin-bottom:14px;align-items:start}
+.home-masthead+main .real-build-slots{gap:12px;margin-bottom:14px;align-items:stretch}
 .home-masthead+main .real-slot{
   --slot-icon:#38d9ff;
   --slot-tile:rgba(0,212,255,.12);
@@ -2553,7 +2562,7 @@ body:has(.home-masthead){
   padding:5px 11px;
   text-decoration:none;
 }
-.home-masthead+main .real-slot-review::after{
+.home-masthead+main .real-slot-review:not([hidden])::after{
   content:"→";
   color:#ffb59e;
   font-weight:700;
@@ -2981,12 +2990,12 @@ body:has(.home-masthead){
 @container real-workspace (min-width:43rem){
   /* La torre asoma por detrás de las tarjetas. */
   .home-masthead+main .builder-cover:not(.compact)::after{inset:8px 4% auto auto;width:32%;height:auto;aspect-ratio:1.9}
-  /* Los importes ocupan la línea del subtítulo: las tres tarjetas miden lo mismo, sin huecos. */
+  /* Los importes ocupan la línea del subtítulo en chips compactos: las tres tarjetas miden lo mismo, sin huecos. */
   .start-way:has(.start-budgets)>p{display:none}
-  .start-way>.start-budgets{display:flex;flex-wrap:wrap;grid-column:auto;gap:0 9px;margin:0 0 0 -2px}
-  .start-budgets a{min-height:24px;padding:0 2px;border:0;border-radius:4px;background:none;font-size:.82rem;font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--tone) 55%,transparent);text-underline-offset:3px}
+  .start-way>.start-budgets{display:flex;flex-wrap:wrap;grid-column:auto;gap:3px;margin:2px 0 0}
+  .start-budgets a{min-height:26px;padding:3px 4px;border:0;border-radius:6px;background:color-mix(in srgb,var(--tone) 14%,#0c141d);font-size:.71rem;font-weight:760;letter-spacing:-.025em;line-height:1.15;text-decoration:none}
   /* En pantallas táctiles la zona pulsable llega a 44 px sin que crezca la tarjeta. */
-  @media(pointer:coarse){.start-budgets a{min-height:44px;margin-block:-10px}}
+  @media(pointer:coarse){.start-budgets a{min-height:44px;margin-block:-9px;border-color:transparent;background:none;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--tone) 55%,transparent);text-underline-offset:3px}}
   .start-way .start-amount{margin-top:16px}
   .start-amount :is(input,.button){min-height:48px}
 }
@@ -2996,7 +3005,9 @@ body:has(.home-masthead){
   .start-way .button{padding-inline:12px;font-size:.86rem}
   .start-way{grid-template-rows:auto auto 1fr auto}
   .start-way>:is(.button,.start-amount){margin-top:8px}
-  .start-way>.start-budgets{gap:0 6px}
+  .start-way>.start-budgets{gap:4px}
+  .start-budgets a{padding:2px 5px;font-size:.72rem}
+  @media(pointer:coarse){.start-budgets a{min-height:44px;margin-block:-9px}}
   .start-amount input{padding-inline:9px;font-size:.9rem}
   .start-way .start-amount .button{padding-inline:9px}
 }
@@ -3982,6 +3993,20 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
   .real-spec-details summary{display:flex;align-items:center;min-height:44px}
 }
 
-/* Pulido UX: objetivos de 44 px y aviso de filtros legible */
+/* Pulido UX: objetivos de 44 px, aviso de filtros, foco de modal y cabecera móvil compacta */
 #real-replace-all,#upgrade-back,.real-preset-preview select{min-height:44px}
+#upgrade-title:focus-visible{outline:2px solid rgba(0,192,255,.55);outline-offset:4px;border-radius:6px}
 .real-discovery #real-compat-filter-status:not([hidden]){justify-self:start;padding:3px 9px;border:1px solid #30455a;border-radius:999px;background:#121d27;color:#b9cddc;font-size:.76rem;line-height:1.35}
+@container real-browser (min-width:37rem){
+  .real-results-context:not(:has(.real-results-bar[data-empty],#real-clear:not([hidden]))):has(.real-active-filters[data-single-compatibility]) #real-compat-filter-status:not([hidden]){justify-self:end}
+}
+@media (max-width:700px){
+  .home-masthead+main .real-builder-check{min-height:44px}
+}
+@media (max-width:540px){
+  .real-replace{padding:8px 10px;margin-bottom:8px}
+  .real-replace-title{margin-bottom:5px;font-size:.95rem}
+  .real-replace-current{gap:4px 8px;padding:6px 8px}
+  .real-replace-actions{gap:4px 8px;margin-top:2px}
+  .real-replace-actions .button{padding:6px 10px;font-size:.79rem}
+}

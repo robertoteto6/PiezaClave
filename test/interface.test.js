@@ -580,3 +580,25 @@ test('generador de FPS: desglose de perfiles, impacto RT, filtro VRAM, multi-jue
   assert.equal(q('#card-target').value,'100');
   assert.ok(q('#card-target option[data-custom-goal]'));
 });
+
+test('el buscador del catálogo adapta el placeholder y sitúa el recuento oculto junto a los filtros activos',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?ux-placeholder-and-compat-status');
+  const q=s=>document.querySelector(s);
+  const status=q('#real-compat-filter-status');
+  const note=q('#real-affiliate-note');
+  const activeFilters=q('#real-active-filters');
+  assert.equal(status.parentElement,q('.real-results-context'));
+  assert.ok(activeFilters.compareDocumentPosition(status)&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(status.compareDocumentPosition(note)&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+
+  const category=q('#real-category');
+  const search=q('#real-search');
+  assert.equal(search.placeholder,'Ej. RTX 5070');
+  q('#real-catalog-toggle').click();
+  for(const [type,expected] of [['cpu','Ej. Ryzen 7 9700X'],['board','Ej. B850'],['ram','Ej. DDR5 32 GB'],['ssd','Ej. 990 PRO'],['psu','Ej. RM750e'],['case','Ej. Pure Base'],['cooler','Ej. Pure Rock'],['','Ej. RTX 5070']]){
+    category.value=type;
+    category.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+    assert.equal(search.placeholder,expected,type||'all');
+  }
+});
