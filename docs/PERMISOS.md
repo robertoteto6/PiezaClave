@@ -157,9 +157,13 @@ completar los datos de cobro en el panel; sin ellos no hay pago aunque se venda.
   oficial (Creators API, exige 10 ventas cualificadas en 30 días), con
   fecha/hora y aviso de cambio.
 - **Historial y alertas de precios: prohibidos** por las Políticas del
-  Programa («su Sitio no deberá contar con funciones de seguimiento
-  y/o alertas de precios» salvo acuerdo expreso de Amazon). Amazon
-  queda fuera de serie histórica, gráfica y alertas, sin excepción.
+  Programa, Requisitos de Participación 6(y), salvo acuerdo de Amazon:
+  «su Sitio no deberá tener funcionalidad de seguimiento de precios
+  y/o de alertas de precio» (revisado el 2026-12-28). La cláusula habla
+  del **Sitio entero**, no solo de los precios de Amazon: tampoco se
+  siguen en la web los de otras tiendas. Por eso «Mis montajes» no dice
+  cuánto ha subido o bajado cada copia, y los historiales y alertas en
+  estudio necesitan antes ese acuerdo, aunque el feed los permita.
 - Sin acceso automatizado a la cuenta de afiliados: Amazon lo bloquea
   para agentes de IA; la revisión la hace Roberto en persona.
 
