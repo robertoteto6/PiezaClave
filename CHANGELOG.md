@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Fotos: 451 piezas más tienen foto de catálogo (1.796 en total). En 92 de ellas, la que se ve primero es la de la pieza sola y no la de su caja.
+- Fotos más grandes: la pieza llena su hueco también en el buscador, las guías, las comparativas y las fichas, sobre el mismo fondo gris muy claro.
+- Visor de fotos: en móvil ocupa toda la pantalla, se amplía pellizcando o tocando el punto que quieres ver y la foto sigue al dedo. Las fichas también lo abren, y su galería se pasa deslizando.
 - PC por tu presupuesto: vuelve a proponer equipos con placas A520, las más baratas, y les pone un SSD de su misma velocidad (PCIe 3.0). Desde que las fichas recogen ese dato, las descartaba y no llegaba a los presupuestos ajustados.
 - Guías por presupuesto y para 1440p: avisan cuando el USB-C frontal de la caja no se puede conectar a la placa.
 - Al cambiar una pieza, el buscador explica qué no encaja y qué debes comprobar antes de elegir. Si la búsqueda no coincide con nada de esa categoría, puedes buscar en todas sin volver a escribir.

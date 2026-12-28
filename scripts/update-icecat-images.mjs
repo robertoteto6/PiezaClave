@@ -37,10 +37,13 @@ export const MAX_GALLERY_PHOTOS = 8;
 
 // Marcas con cobertura confirmada en Open Icecat (piloto 2026-12-13).
 // Consultar solo estas evita miles de peticiones condenadas a 403; si una
-// marca nueva empieza a patrocinar, se añade aquí tras comprobarlo.
+// marca nueva empieza a patrocinar, se añade aquí tras comprobarlo. Las dos
+// últimas líneas salen de probar todas las marcas del catálogo el 2026-12-28.
 export const SPONSOR_BRANDS = new Set([
   'ASUS', 'Gigabyte', 'MSI', 'Kingston', 'be quiet!', 'Samsung', 'ADATA',
-  'XPG', 'ARCTIC', 'Seagate', 'Cougar', 'FSP', 'Acer', 'DeepCool'
+  'XPG', 'ARCTIC', 'Seagate', 'Cougar', 'FSP', 'Acer', 'DeepCool',
+  'Mars Gaming', 'Lexar', 'AeroCool', 'UNYKAch', 'Intenso', 'Tacens', 'Abysm',
+  'GOODRAM', 'KLEVV', 'CoolBox', 'Hiditec'
 ]);
 
 // Alias marca catálogo -> marcas Icecat aceptadas para la misma ficha.

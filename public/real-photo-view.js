@@ -1,7 +1,8 @@
 import {categories, partPagePath} from './builder-common.js?v=3.49';
 import {realById} from './real-catalog-core.js?v=3.49';
 import {feedPhotosFor, pricesFor} from './price-view.js?v=3.49';
-import {$, node, mkBtn, extLink} from './dom-utils.js?v=3.49';
+import {$, node, extLink} from './dom-utils.js?v=3.49';
+import {openPhotoViewer} from './photo-viewer.js?v=3.49';
 
 // Galería y visor de fotos: foto Icecat primero y después una por tienda.
 // Se crea una vez por vista y comparte el estado de fotos fallidas.
@@ -10,7 +11,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
   // por tienda (deduplicadas en feedPhotosFor), cada una con su fuente.
   const failedPhotos = new Set();
   const photoRebuilders = new WeakMap();
-  let photoDialogRefresh = null;
+  let viewer = null;
   const photoKey = (part, photo) => part.id + photo.src;
   const markPhotoFailed = (part, photo) => failedPhotos.add(photoKey(part, photo));
   function partPhotos(part, includeFailed = false) {
@@ -51,6 +52,17 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     img.setAttribute('decoding', 'async');
     img.setAttribute('referrerpolicy', 'no-referrer');
     let retried;
+    // La pieza llena su hueco en todas las fotos pequeñas. El módulo va aparte:
+    // no entra en el grafo inicial y sin él la foto se ve entera.
+    const framePhoto = photo => {
+      img.removeAttribute('data-frame');
+      import('./photo-framing.js?v=3.49')
+        .then(async mod => {
+          const frame = await mod.frameFor(photo.src, photo.thumb);
+          if (queue[0] === photo) mod.applyFrame(img, frame);
+        })
+        .catch(() => {});
+    };
     const apply = photo => {
       const feed = photo.kind === 'feed' ? photo : null;
       if (feed) {
@@ -64,9 +76,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       }
       img.removeAttribute('srcset');
       img.removeAttribute('sizes');
-      img.style.removeProperty('--photo-scale');
-      img.style.removeProperty('--photo-shift');
-      delete img.dataset.framed;
+      framePhoto(photo);
       if (photo.medium && className === 'real-card-photo') {
         img.sizes = '(max-width: 540px) 44vw, (max-width: 900px) 30vw, 280px';
         img.srcset = (photo.thumb || photo.src) + ' 200w, ' + photo.medium + ' 500w';
@@ -97,12 +107,6 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       apply(queue[0]);
       onChange?.();
     });
-    // Auto-encuadre en tarjeta y resumen, en diferido: el módulo no entra
-    // en el grafo inicial y sin CORS la foto queda como estaba.
-    if (className === 'real-card-photo' || className === 'real-summary-thumb')
-      img.addEventListener('load', () => {
-        import('./photo-framing.js?v=3.49').then(mod => mod.frameCardPhoto(img)).catch(() => {});
-      });
     apply(queue[0]);
     return img;
   }
@@ -180,6 +184,7 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
     if (!thumb) return null;
     const photos = partPhotos(part);
     const register = el => {
+      el.classList.add('photo-tile');
       el.dataset.photoPart = part.id;
       el.dataset.feedPhoto = photos
         .filter(f => f.kind === 'feed')
@@ -222,297 +227,54 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
         ? [{part: initialPart, photo: fallbackPhoto, previewSrc: initialPreview?.currentSrc || initialPreview?.src || fallbackPhoto.thumb}]
         : [];
     if (!items.length) return;
-    let index = Math.max(
-        0,
-        items.findIndex(item => item.part.id === initialPart.id)
-      ),
-      full = null;
+    const index = Math.max(
+      0,
+      items.findIndex(item => item.part.id === initialPart.id)
+    );
     if (initialPreview?.src && initialPreview.src === items[index].photo.src)
       items[index] = {...items[index], previewSrc: initialPreview.src};
-    const dialog = node('dialog', '', 'real-photo-dialog'),
-      title = node('h2', partName(initialPart));
-    title.id = 'real-photo-title';
-    dialog.setAttribute('aria-labelledby', title.id);
-    const controls = node('div', '', 'real-photo-controls');
-    const zoomBtn = mkBtn('Ampliar 2×', 'button muted real-photo-zoom-toggle');
-    zoomBtn.setAttribute('aria-pressed', 'false');
-    controls.append(
-      zoomBtn,
-      mkBtn('Cerrar', 'button muted', '', () => dialog.close())
-    );
-    // Conserva la vista previa mientras llega el original o si falla.
-    const stage = node('div', '', 'real-photo-stage'),
-      frame = node('div', '', 'real-photo-frame');
-    const status = node('span', '', 'real-photo-status');
-    status.setAttribute('role', 'status');
-    status.hidden = true;
-    const live = node('span', '', 'visually-hidden');
-    live.setAttribute('role', 'status');
-    live.setAttribute('aria-live', 'polite');
-    stage.append(frame, status);
-    const setZoomed = on => {
-      frame.dataset.zoomed = on ? 'true' : 'false';
-      zoomBtn.setAttribute('aria-pressed', String(on));
-      zoomBtn.textContent = on ? 'Ajustar' : 'Ampliar 2×';
-      if (!on) {
-        frame.style.removeProperty('--zoom-x');
-        frame.style.removeProperty('--zoom-y');
-      }
-    };
-    const toggleZoom = () => setZoomed(frame.dataset.zoomed !== 'true');
-    zoomBtn.addEventListener('click', toggleZoom);
-    let suppressClick;
-    frame.addEventListener('click', () => {
-      if (suppressClick) suppressClick = false;
-      else toggleZoom();
+    viewer = openPhotoViewer({
+      items,
+      index,
+      strip: items.every(item => item.part.id === initialPart.id),
+      describe: ({part, photo}) => ({
+        name: partName(part),
+        meta: part.reference + ' · ' + categories[part.type] + ' · ' + photo.source
+      }),
+      links: ({part, photo}) => photoLinks(part, photo, origin),
+      onFail: ({part, photo}) => markPhotoFailed(part, photo),
+      onClose: () => (viewer = null)
     });
-    const panTo = e => {
-      const r = frame.getBoundingClientRect();
-      if (!r.width) return;
-      frame.style.setProperty('--zoom-x', Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)).toFixed(1) + '%');
-      frame.style.setProperty('--zoom-y', Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)).toFixed(1) + '%');
-    };
-    let gesture;
-    frame.addEventListener('pointerdown', e => {
-      gesture = {id: e.pointerId, x: e.clientX, y: e.clientY, zoomed: frame.dataset.zoomed === 'true', moved: false};
-    });
-    frame.addEventListener('pointermove', e => {
-      if (!gesture || gesture.id !== e.pointerId) {
-        if (frame.dataset.zoomed === 'true') panTo(e);
-        return;
-      }
-      if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) > 8) gesture.moved = true;
-      if (frame.dataset.zoomed === 'true') panTo(e);
-    });
-    const endGesture = e => {
-      if (!gesture || gesture.id !== e.pointerId) return;
-      const dx = e.clientX - gesture.x,
-        dy = e.clientY - gesture.y,
-        {zoomed: wasZoomed, moved} = gesture;
-      gesture = null;
-      if (e.type === 'pointercancel') return;
-      if (wasZoomed) {
-        if (moved) suppressClick = true;
-        return;
-      }
-      if (items.length > 1 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        suppressClick = true;
-        showSlide(index + (dx < 0 ? 1 : -1));
-      }
-    };
-    frame.addEventListener('pointerup', endGesture);
-    frame.addEventListener('pointercancel', endGesture);
-    const nav = items.length > 1 ? node('div', '', 'real-photo-nav') : null;
-    const counter = nav ? node('span', '', 'real-photo-counter') : null;
-    // La región viva ya anuncia la posición: el contador es solo visual.
-    if (counter) counter.setAttribute('aria-hidden', 'true');
-    if (nav)
-      nav.append(
-        mkBtn('‹ Anterior', 'button muted', 'Foto anterior', () => showSlide(index - 1)),
-        counter,
-        mkBtn('Siguiente ›', 'button muted', 'Foto siguiente', () => showSlide(index + 1))
+  }
+  function photoLinks(part, photo, origin) {
+    const links = [];
+    if (online) {
+      const a = node('a', 'Ver ficha');
+      a.href = partPagePath(part);
+      a.dataset.analyticsEvent = 'select_item';
+      a.dataset.partId = part.id;
+      a.dataset.partType = part.type;
+      a.dataset.origin = origin;
+      a.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
+      links.push(a);
+    }
+    if (photo.kind === 'feed' && photo.url)
+      links.push(
+        markStoreClick(
+          extLink(
+            'Ver oferta en ' + photo.merchant,
+            photo.url,
+            'Ver oferta de ' + partName(part) + ' en ' + photo.merchant + ', enlace de afiliado',
+            '',
+            'sponsored noopener noreferrer'
+          ),
+          part,
+          photo,
+          origin
+        )
       );
-    // Miniaturas diferidas: solo se cargan al abrir el visor.
-    const thumbs = items.length > 1 && items.every(item => item.part.id === initialPart.id) ? node('div', '', 'real-photo-thumbs') : null;
-    const thumbBtns = [];
-    if (thumbs) {
-      thumbs.setAttribute('role', 'group');
-      thumbs.setAttribute('aria-label', 'Fotos de ' + partName(initialPart));
-      items.forEach((item, i) => {
-        const btn = node('button', '', 'real-photo-thumb');
-        btn.type = 'button';
-        btn.setAttribute(
-          'aria-label',
-          'Foto ' + (i + 1) + ' de ' + items.length + ': ' + partName(item.part) + ' (' + item.photo.source + ')'
-        );
-        const img = node('img');
-        img.src = item.photo.thumb;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.referrerPolicy = 'no-referrer';
-        // Miniatura reducida (VTEX) que falla: cae a la foto original.
-        img.addEventListener('error', () => {
-          if (item.photo.src && img.src !== item.photo.src) img.src = item.photo.src;
-          else dropItem(item);
-        });
-        btn.append(img);
-        btn.addEventListener('click', () => showSlide(i));
-        thumbBtns.push(btn);
-        thumbs.append(btn);
-      });
-    }
-    const foot = node('div', '', 'real-photo-foot'),
-      meta = node('small'),
-      links = node('div', '', 'real-photo-links');
-    foot.append(meta, links);
-    function dropItem(item, failed = true) {
-      const at = items.indexOf(item);
-      if (at < 0) return;
-      if (failed) markPhotoFailed(item.part, item.photo);
-      items = items.filter(x => x !== item);
-      thumbBtns[at]?.remove();
-      thumbBtns.splice(at, 1);
-      if (nav) nav.hidden = items.length < 2;
-      if (thumbs) thumbs.hidden = nav?.hidden;
-      if (!items.length) {
-        dialog.close();
-        return;
-      }
-      if (at === index) showSlide(Math.min(index, items.length - 1));
-      else {
-        if (at < index) index--;
-        if (counter) counter.textContent = index + 1 + ' / ' + items.length;
-        thumbBtns.forEach((btn, i) => {
-          if (i === index) btn.setAttribute('aria-current', 'true');
-          else btn.removeAttribute('aria-current');
-          btn.setAttribute('aria-label', 'Foto ' + (i + 1) + ' de ' + items.length + ': ' + items[i].photo.source);
-        });
-      }
-    }
-    function showSlide(target, loadNow = true) {
-      if (full && !full.complete) full.src = '';
-      full = null;
-      index = (target + items.length) % items.length;
-      const {part, photo, preview, previewSrc} = items[index];
-      title.textContent = partName(part);
-      setZoomed(false);
-      const small = preview ? preview.cloneNode(false) : node('img');
-      small.className = '';
-      small.removeAttribute('srcset');
-      small.removeAttribute('sizes');
-      small.src = previewSrc || photo.thumb;
-      small.alt = 'Foto de ' + partName(part) + ' (' + photo.source + ')';
-      small.loading = 'eager';
-      small.referrerPolicy = 'no-referrer';
-      small.addEventListener(
-        'error',
-        () => {
-          small.dataset.broken = '1';
-          // Una vista previa rota no descarta la foto si aún puede cargar la completa.
-          if (photo.src && photo.src !== small.src) return;
-          if (!(full?.complete && full.naturalWidth > 0) && items[index]?.photo === photo) dropItem(items[index]);
-        },
-        {once: true}
-      );
-      frame.replaceChildren(small);
-      status.hidden = true;
-      status.textContent = '';
-      if (photo.src && photo.src !== small.src) {
-        full = node('img');
-        full.alt = 'Foto de ' + partName(part) + ' (' + photo.source + ')';
-        full.referrerPolicy = 'no-referrer';
-        full.decoding = 'async';
-        status.textContent = 'Cargando alta resolución…';
-        status.hidden = false;
-        const req = full;
-        req.addEventListener(
-          'load',
-          () => {
-            if (dialog.isConnected && full === req) {
-              frame.replaceChildren(req);
-              status.hidden = true;
-              status.textContent = '';
-            }
-          },
-          {once: true}
-        );
-        req.addEventListener(
-          'error',
-          () => {
-            if (dialog.isConnected && full === req) {
-              if (small.dataset.broken && items[index]?.photo === photo) dropItem(items[index]);
-              else {
-                status.textContent = 'Vista previa';
-                status.hidden = false;
-              }
-            }
-          },
-          {once: true}
-        );
-        if (loadNow) req.src = photo.src;
-      }
-      if (counter) counter.textContent = index + 1 + ' / ' + items.length;
-      live.textContent = 'Foto ' + (index + 1) + ' de ' + items.length + ': ' + partName(part) + ' (' + photo.source + ')';
-      thumbBtns.forEach((btn, i) => {
-        if (i === index) {
-          btn.setAttribute('aria-current', 'true');
-          // Solo desplaza la tira de miniaturas, no la página ni el diálogo.
-          btn.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
-        } else btn.removeAttribute('aria-current');
-      });
-      meta.textContent = part.reference + ' · ' + categories[part.type] + ' · ' + photo.source;
-      links.replaceChildren();
-      if (online) {
-        const a = node('a', 'Ver ficha');
-        a.href = partPagePath(part);
-        a.dataset.analyticsEvent = 'select_item';
-        a.dataset.partId = part.id;
-        a.dataset.partType = part.type;
-        a.dataset.origin = origin;
-        a.setAttribute('aria-label', 'Ver ficha técnica de ' + partName(part));
-        links.append(a);
-      }
-      if (photo.kind === 'feed' && photo.url)
-        links.append(
-          markStoreClick(
-            extLink(
-              'Ver oferta en ' + photo.merchant,
-              photo.url,
-              'Ver oferta de ' + partName(part) + ' en ' + photo.merchant + ', enlace de afiliado',
-              '',
-              'sponsored noopener noreferrer'
-            ),
-            part,
-            photo,
-            origin
-          )
-        );
-      else if (photo.src) links.append(extLink('Imagen original', photo.src, 'Imagen original de ' + partName(part)));
-    }
-    showSlide(index, false);
-    dialog.append(title, controls, stage, ...(thumbs ? [thumbs] : []), ...(nav ? [nav] : []), foot, live);
-    // Al caducar una oferta con el visor abierto, su foto y enlace salen.
-    photoDialogRefresh = now => {
-      let dropped = false;
-      for (const item of [...items]) {
-        if (item.photo.kind !== 'feed') continue;
-        const alive = feedPhotosFor(item.part, undefined, now).some(
-          f => f.merchantId === item.photo.merchantId && f.url === item.photo.url
-        );
-        if (!alive) {
-          dropped = true;
-          dropItem(item, false);
-        }
-      }
-      if (dropped && items.length) showSlide(index);
-    };
-    dialog.addEventListener(
-      'close',
-      () => {
-        photoDialogRefresh = null;
-        if (full && !full.complete) full.src = '';
-        dialog.remove();
-      },
-      {once: true}
-    );
-    dialog.addEventListener('click', e => {
-      if (e.target === dialog) dialog.close();
-    });
-    if (items.length > 1)
-      dialog.addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          showSlide(index - 1);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          showSlide(index + 1);
-        }
-      });
-    document.body.append(dialog);
-    dialog.showModal();
-    zoomBtn.focus({preventScroll: true});
-    if (full) full.src = items[index].photo.src;
+    else if (photo.src) links.push(extLink('Imagen original', photo.src, 'Imagen original de ' + partName(part)));
+    return links;
   }
   function cardPhotoArea(part, origin = 'comparison') {
     const area = node('div', '', 'real-card-photo-area');
@@ -532,10 +294,10 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
         .join(',');
       if (photo.dataset.feedUrl && photos.length < 2) {
         photo.alt = 'Foto de ' + partName(part) + ' en ' + photo.dataset.feedMerchant;
-        area.replaceChildren(feedLink(part, photo, 'real-photo-feed-link', origin));
+        area.replaceChildren(feedLink(part, photo, 'real-photo-feed-link photo-tile', origin));
         return;
       }
-      const zoom = node('button', '', 'real-photo-zoom'),
+      const zoom = node('button', '', 'real-photo-zoom photo-tile'),
         icon = node('span', photos.length > 1 ? photos.length + ' fotos' : '⤢');
       zoom.type = 'button';
       zoom.setAttribute('aria-label', (photos.length > 1 ? 'Ver ' + photos.length + ' fotos de ' : 'Ampliar foto de ') + partName(part));
@@ -603,7 +365,11 @@ export function createPhotoView({online, partName, makeSlotIcon, getGrid}) {
       else el.remove();
       if (hadFocus) (fresh ?? el.parentElement)?.querySelector?.('button,a')?.focus({preventScroll: true});
     }
-    photoDialogRefresh?.(now);
+    // Al caducar una oferta con el visor abierto, su foto y enlace salen.
+    viewer?.keep(
+      ({part, photo}) =>
+        photo.kind !== 'feed' || feedPhotosFor(part, undefined, now).some(f => f.merchantId === photo.merchantId && f.url === photo.url)
+    );
   }
   return {partPhotos, partPhoto, photoGallery, ownPhotoGallery, thumbZoomButton, summaryThumb, enlargePhoto, cardPhotoArea, refreshDecayed};
 }

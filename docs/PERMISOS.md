@@ -215,15 +215,20 @@ la tienda.
   `public/photo-covers.js` pone delante otra foto de la misma galería
   Icecat. Es solo el orden: misma fuente, licencia y crédito. og:image,
   JSON-LD y sitemap usan esa misma portada.
-- **Auto-encuadre en tarjeta y resumen** (desde el 2026-12-18): las fotos
-  con fondo blanco se escalan y centran por CSS (tope 2,4, detección de
-  bordes en el navegador) para que el componente no se vea pequeño en el
-  lienzo de origen. Es solo escala de
-  presentación sobre el hotlink autorizado, como el zoom del visor:
-  no se descarga, recorta ni republica ningún binario, y el visor y
-  la ficha muestran la foto intacta. Aplica igual a Icecat y a las
-  fotos de feed de programas aprobados; si el CDN no permite la
-  sonda de bordes, la foto se muestra sin escalar.
+- **Encuadre de la pieza** (desde el 2026-12-18; medido de antemano desde
+  el 2026-12-28): las fotos con fondo blanco se escalan y centran por CSS
+  (tope 2,4) para que el componente no se vea pequeño en su lienzo.
+  `scripts/measure-photos.mjs` abre una vez la miniatura de cada foto y
+  guarda en `public/photo-framing.js` solo las medidas del borde, nunca la
+  imagen; una foto nueva sin medir se mide en el navegador. Es escala de
+  presentación sobre el hotlink autorizado: no se recorta ni republica
+  ningún binario. Se aplica en tarjetas, buscador, guías, comparativas y
+  portada de la ficha; **el visor muestra la foto intacta**. Vale para
+  Icecat y para las fotos de feed de programas aprobados. Neobyte no deja
+  leer sus fotos: no se miden y salen enteras.
+- **Fotos de tienda que solo enseñan la caja** (desde el 2026-12-28): la
+  lista `boxedPhotos` de `public/price-view.js`, revisada a mano, las pone
+  detrás de las de la pieza. Es solo el orden: siguen ligadas a su oferta.
 
 ## Google AdSense y consentimiento (CMP)
 

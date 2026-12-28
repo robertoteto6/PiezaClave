@@ -62,6 +62,9 @@ https://:project.pages.dev/*
 /photo-framing.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+/photo-viewer.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 /real-photo-view.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

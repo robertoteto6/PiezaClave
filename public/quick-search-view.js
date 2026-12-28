@@ -384,21 +384,20 @@ export function createQuickSearch({
               focusCatalogSearch({openKeyboard: false});
             })
           );
-        const thumb = partPhoto(part, 'real-quick-thumb', () => item.classList.remove('real-quick-item-photo'));
+        const tile = node('span', '', 'real-quick-frame photo-tile');
+        const thumb = partPhoto(part, 'real-quick-thumb', () => {
+          tile.remove();
+          item.classList.remove('real-quick-item-photo');
+        });
         if (thumb) {
           thumb.alt = '';
           thumb.setAttribute('aria-hidden', 'true');
-          if (thumb.complete && thumb.naturalWidth > 0) thumb.dataset.loaded = '1';
-          else
-            thumb.addEventListener(
-              'load',
-              () => {
-                thumb.dataset.loaded = '1';
-              },
-              {once: true}
-            );
+          const loaded = () => (tile.dataset.loaded = '1');
+          if (thumb.complete && thumb.naturalWidth > 0) loaded();
+          else thumb.addEventListener('load', loaded, {once: true});
           item.classList.add('real-quick-item-photo');
-          item.append(thumb);
+          tile.append(thumb);
+          item.append(tile);
         }
         item.append(info, actions);
         list.append(item);

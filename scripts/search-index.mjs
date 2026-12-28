@@ -2,6 +2,7 @@
 // lo mínimo para encontrar una pieza sin descargar el catálogo completo.
 import {categorySlugs} from '../public/builder-common.js';
 import {partFacts, partTags} from '../public/part-facts.js';
+import {frameCode} from '../public/photo-framing.js';
 
 export const indexTypes = Object.keys(categorySlugs);
 export const icecatThumbs = 'https://images.icecat.biz/img/gallery_lows/';
@@ -22,7 +23,9 @@ export function searchIndex(products, {nameOf, offerOf, photoOf}) {
     parts: products.map((part) => {
       const offer = offerOf(part);
       const photo = photoOf(part);
-      const thumb = photo?.thumb ?? '';
+      // Tras la almohadilla, el encuadre de la foto (photo-framing.js).
+      const code = frameCode(photo?.src);
+      const thumb = photo ? photo.thumb + (code ? '#' + code : '') : '';
       const row = [part.id, indexTypes.indexOf(part.type), nameOf(part), part.reference, partFacts(part),
         thumb.startsWith(icecatThumbs) ? thumb.slice(icecatThumbs.length) : thumb];
       if (offer) row.push(offer.total ?? offer.priceCents, offer.total === null ? 0 : 1, offer.merchant,

@@ -223,8 +223,14 @@ export function createGuidedBuild({
   function photo(part) {
     const frame = node('span', '', 'guided-frame'),
       icon = makeSlotIcon(part.type),
-      image = partPhoto(part, 'guided-photo', () => frame.replaceChildren(icon));
-    if (image) image.alt = '';
+      image = partPhoto(part, 'guided-photo', () => {
+        frame.classList.remove('photo-tile');
+        frame.replaceChildren(icon);
+      });
+    if (image) {
+      image.alt = '';
+      frame.classList.add('photo-tile');
+    }
     frame.append(image || icon);
     return frame;
   }

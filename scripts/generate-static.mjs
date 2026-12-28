@@ -26,6 +26,8 @@ import {bandOf, categoryPicks, priceBands} from './category-picks.mjs';
 import {priorityLinks, priorityParts, testedGames} from './internal-links.mjs';
 import {comparisonVerdict, ratioAt, sharedFps} from './comparison-data.mjs';
 import {searchIndex} from './search-index.mjs';
+import {frameOf, framedWidth} from '../public/photo-framing.js';
+import {frameStyle} from '../public/dom-utils.js';
 
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
@@ -692,6 +694,14 @@ function partPhotos(part, prices, now) {
 // static.css y style.css resaltan la miniatura activa hasta la foto 12:
 // 8 de Icecat como máximo más una por tienda podrían pasar de ahí.
 export const maxStaticPhotos = 12;
+const frameAttrs = (frame) => frame ? ` data-frame style="${frameStyle(frame)}"` : '';
+// Foto pequeña que llena su hueco: `width` y `height` son los px del hueco en
+// escritorio y `mobile` su lado en el móvil, para pedir la de 200 o la de 500 px.
+function tilePhotoHtml(photo, alt, {width, height, mobile}) {
+  const frame = frameOf(photo.src);
+  const sizes = mobile ? `(max-width:560px) ${framedWidth(frame, mobile, mobile)}px,${framedWidth(frame, width, height)}px` : `${framedWidth(frame, width, height)}px`;
+  return `<img src="${esc(photo.thumb)}"${photo.medium && photo.medium !== photo.thumb ? ` srcset="${esc(photo.thumb)} 200w,${esc(photo.medium)} 500w" sizes="${sizes}"` : ''} alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'} width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${frameAttrs(frame)}${photo.src && photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${esc(photo.src)}'"` : ''}>`;
+}
 function partMediaHtml(part, displayName, allPhotos) {
   const photos = allPhotos.slice(0, maxStaticPhotos);
   if (!photos.length) return '';
@@ -704,11 +714,11 @@ function partMediaHtml(part, displayName, allPhotos) {
   // En móviles de 2x y 3x se declara un hueco menor que el real (el ancho visible
   // lo pone el CSS): por densidad pedirían la completa, a veces de más de 1 MB, y la de
   // 500px ya cubre de sobra esos 270-390px. Con 160px la eligen Chrome y Safari.
-  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 780px) and (min-resolution: 2dppx) 160px, (max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.closest('figure')?.remove()}else{this.dataset.fb=1;this.removeAttribute('srcset');this.src='${esc(photo.src)}'}">`;
+  const img = (photo, eager) => `<img class="static-photo" src="${esc(photo.medium ?? photo.src)}"${photo.medium ? ` srcset="${photo.thumb && photo.thumb !== photo.medium && photo.thumb !== photo.src ? `${esc(photo.thumb)} 200w, ` : ''}${esc(photo.medium)} 500w, ${esc(photo.src)} 1600w" sizes="(max-width: 780px) and (min-resolution: 2dppx) 160px, (max-width: 400px) calc(100vw - 92px), (max-width: 492px) calc(92vw - 60px), (max-width: 780px) 392px, 352px"` : ''} alt="Foto de ${esc(displayName)} (${esc(photo.source)})" width="1200" height="900" data-full="${esc(photo.src)}"${frameAttrs(frameOf(photo.src))} loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.closest('figure')?.remove()}else{this.dataset.fb=1;this.removeAttribute('srcset');this.src='${esc(photo.src)}'}">`;
   const storeAttrs = (photo) => `data-analytics-event="store_click" data-store="${esc(photo.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${photo.priceTotalCents !== null && photo.priceTotalCents !== undefined ? ` data-price-total-cents="${photo.priceTotalCents}"` : ''}`;
   const figure = (photo, eager) => photo.kind === 'feed'
-    ? `<figure class="part-figure"><a href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · Enlace de afiliado</figcaption></figure>`
-    : `<figure class="part-figure">${img(photo, eager)}<figcaption>Foto: Icecat</figcaption></figure>`;
+    ? `<figure class="part-figure" data-source="${esc(photo.source)}"><a class="photo-tile" href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${storeAttrs(photo)} aria-label="Ver oferta de ${esc(displayName)} en ${esc(photo.merchant)}, enlace de afiliado (abre otra pestaña)">${img(photo, eager)}</a><figcaption>Foto: ${esc(photo.merchant)} · Enlace de afiliado</figcaption></figure>`
+    : `<figure class="part-figure" data-source="Icecat"><span class="photo-tile">${img(photo, eager)}</span><figcaption>Foto: Icecat</figcaption></figure>`;
   if (photos.length === 1) return `\n        <div class="part-media">${figure(photos[0], true)}</div>`;
   const name = 'fotos-' + part.id;
   const slides = photos.map((photo, i) =>
@@ -1983,7 +1993,7 @@ function guidePhotoHtml(part, prices, now, origin = 'guide') {
   const link = photo.kind === 'feed'
     ? `href="${esc(photo.url)}" target="_blank" rel="sponsored noopener noreferrer" ${guideStoreAttrs(part, photo.merchantId, photo.priceTotalCents, origin)}`
     : `href="${partPath(part)}"`;
-  return `<a class="guide-photo" ${link} tabindex="-1" aria-label="Foto de ${esc(partName(part))}"><img src="${esc(photo.thumb)}" alt="Foto de ${esc(partName(part))}" width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.src='${esc(photo.src)}'"` : ''}></a>`;
+  return `<a class="guide-photo photo-tile" ${link} tabindex="-1" aria-label="Foto de ${esc(partName(part))}">${tilePhotoHtml(photo, 'Foto de ' + partName(part), {width: 250, height: 166, mobile: 96})}</a>`;
 }
 const guideStoreAttrs = (part, store, total, origin = 'guide') =>
   `data-analytics-event="store_click" data-store="${esc(store)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="${origin}"${Number.isFinite(total) ? ` data-price-total-cents="${total}"` : ''}`;
@@ -3286,7 +3296,7 @@ function gpusOfChip(model, parts) {
 // de tienda tienen que llevar a su oferta (docs/PERMISOS.md).
 const gpuPhotoOf = (part, parts) => {
   const twin = gpusOfChip(gpuSummaryOf(part)?.model, parts).find(({image}) => image?.thumb);
-  return twin && {thumb: twin.image.thumb};
+  return twin?.image;
 };
 const roundEuros = (cents) => Math.round(cents / 100).toLocaleString('es-ES', {useGrouping: 'always'}) + ' €';
 function comparisonDecision(comparison, sides) {
@@ -3462,7 +3472,7 @@ export function comparisonsIndexPage(version, {parts = realProducts, prices = pu
 ${gpuComparisons.map((comparison) => {
     const sides = comparisonSides(comparison, parts, {prices, now});
     const thumbs = sides.map(({shown}) => partPhotos(shown, prices, now).find(({kind}) => kind === 'icecat') ?? gpuPhotoOf(shown, parts));
-    return `        <li><a href="${comparisonPath(comparison)}">${thumbs.every(Boolean) ? `<span class="duel-thumbs" aria-hidden="true">${thumbs.map(({thumb}) => `<img src="${esc(thumb)}" alt="" aria-hidden="true" width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer">`).join('')}</span>` : ''}<strong>${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</strong><em>${esc(comparisonDecision(comparison, sides).headline)}</em></a></li>`;
+    return `        <li><a href="${comparisonPath(comparison)}">${thumbs.every(Boolean) ? `<span class="duel-thumbs" aria-hidden="true">${thumbs.map((photo) => `<span class="photo-tile">${tilePhotoHtml(photo, '', {width: 160, height: 120})}</span>`).join('')}</span>` : ''}<strong>${esc(comparison.a.label)} vs ${esc(comparison.b.label)}</strong><em>${esc(comparisonDecision(comparison, sides).headline)}</em></a></li>`;
   }).join('\n')}
       </ul>
       <p class="part-note">Solo cuentan los juegos medidos con las dos gráficas, a la misma resolución y con los mismos ajustes. Ajusta tu equipo en el <a href="/#real-builder">configurador</a> comprobando la compatibilidad.</p>
