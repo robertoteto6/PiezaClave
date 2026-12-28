@@ -97,6 +97,30 @@ bloquea las demás tiendas y queda en `feedStats` del log.
    descartados quedan en `feedStats.<tienda>.extremePriceDroppedIds`
    del log del build para revisión.
 
+## Incidente 28-12-2026 y rotación de la clave de exportación
+
+La URL de exportación guardada en Cloudflare el 18-12 dejó de valer
+(HTTP 401) tras unos 8-9 días de uso; el programa y el feed 4657 nunca
+estuvieron caídos. Neobyte se conservó 36 h y cayó a 0 en el refresco
+de las 01:00 del 28-12 (total 1.150 ofertas) sin aviso externo.
+Actualizar el secreto con la URL vigente del panel y desplegar a mano
+recuperó Neobyte el mismo día (1.478 ofertas, total 2.628).
+
+- No consta si la clave caduca periódicamente o fue una rotación
+  puntual: consulta a Propelbon (Jacob González) preparada el
+  28-12-2026, pendiente de envío y respuesta. Hasta saberlo, asumir que puede volver a pasar
+  en un plazo parecido y vigilar la alerta de tienda degradada
+  ([DEPLOY.md](DEPLOY.md#alerta-externa-de-tienda-degradada)).
+- **Runbook de rotación** (probado el 28-12): panel Propelbon →
+  Product data feeds → feed 4657 → API export → copiar la URL vigente
+  → Cloudflare Pages `piezaclave` → Settings → Variables and secrets
+  (Production) → actualizar el secreto `PROPELBON_NEOBYTE_FEED_URL`
+  (confirmar `PROPELBON_NEOBYTE=1`) → despliegue manual → comprobar en
+  el log `feedStats.neobyte` sin 401 y ofertas por tienda, y una ficha
+  con oferta Neobyte en producción. La URL nunca va al repo ni al chat.
+- Registrar aquí cada rotación: 18-12-2026 (alta), 28-12-2026
+  (tras el 401).
+
 ## Vigencia y feed congelado
 
 La vigencia de las ofertas Propelbon cuenta desde el `Last-Modified` de

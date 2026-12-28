@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {maxAgeHours,refreshDecision,runPagesBuild} from '../scripts/pages-build.mjs';
-import worker,{triggerDeployHook} from '../cloudflare/price-refresh-worker/src/index.js';
+import worker,{checkPropelbonFeed,triggerDeployHook} from '../cloudflare/price-refresh-worker/src/index.js';
 
 const fullEnv={TRADEDOUBLER_TOKEN:'token-de-prueba',TRADEDOUBLER_PUBLISHER_ID:'3513511'};
 
@@ -71,6 +71,25 @@ test('el Worker despertador hace POST al deploy hook y exige secreto https',asyn
   await assert.rejects(()=>triggerDeployHook(
     {PAGES_DEPLOY_HOOK_URL:'https://ejemplo.test/hook'},
     async()=>({ok:false,status:500})),/HTTP 500/);
+});
+
+test('healthcheck Propelbon: sin secretos no hace nada; 401 avisa sin filtrar la URL',async()=>{
+  assert.equal(await checkPropelbonFeed({},async()=>{throw Error('no debe llamar');}),'skipped');
+  const env={PROPELBON_NEOBYTE_FEED_URL:'https://api.example/feed?clave=secreta',
+    STORE_ALERT_WEBHOOK_URL:'https://hooks.example/x'};
+  const ok=await checkPropelbonFeed(env,async()=>({ok:true,status:200,body:{cancel:async()=>{}}}));
+  assert.equal(ok,'ok');
+  const seen=[];
+  const alerted=await checkPropelbonFeed(env,async(url,opts)=>{
+    seen.push([url,opts]);
+    return url.includes('api.example')
+      ?{ok:false,status:401,body:{cancel:async()=>{}}}
+      :{ok:true,status:204};
+  });
+  assert.equal(alerted,'alerted');
+  const body=JSON.parse(seen[1][1].body);
+  assert.match(body.text,/HTTP 401/);
+  assert.doesNotMatch(seen[1][1].body,/secreta|api\.example/);
 });
 
 test('el Worker no expone endpoint público',async()=>{

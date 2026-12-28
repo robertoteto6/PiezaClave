@@ -20,6 +20,7 @@ import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/traded
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
 import {realProducts} from '../public/real-catalog.js';
 import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
+import {sendStoreAlert} from './store-alert.mjs';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
 const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds';
@@ -81,10 +82,13 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
     }
   }
   for(const store of enabledStores){
-    if(degraded.has(store))continue;
     const curr=nextCounts[store]??0;
+    // Una degradada que llega a 0 es la desaparición de la tienda
+    // (Neobyte, 28-12-2026): avisa aunque ya llevara aviso de degradada.
     if(curr===0)warnings.push(store+'-zero-offers');
-    else if(curr<minOffersPerStore)warnings.push(store+'-below-minimum:'+curr+'<'+minOffersPerStore);
+    else if(!degraded.has(store)&&curr<minOffersPerStore){
+      warnings.push(store+'-below-minimum:'+curr+'<'+minOffersPerStore);
+    }
   }
   for(const store of unavailableStores)reasons.push(store+'-unavailable');
   const countPhotos=rows=>rows.filter(r=>r&&r.imageUrl).length;
@@ -592,6 +596,19 @@ async function main(){
   }
   const {rows:_,...summary}=result;
   console.log(JSON.stringify({...summary,output},null,2));
+  // Aviso externo en el primer fallo de feed y cuando una degradada
+  // llega a 0 (scripts/store-alert.mjs). Sin STORE_ALERT_WEBHOOK_URL no
+  // se envía nada; un fallo del canal no cambia el código de salida.
+  const alertResult=await sendStoreAlert(result);
+  if(alertResult.status==='sent'){
+    console.warn('[AVISO sync-precios] Alerta externa de tiendas enviada.');
+  }else if(alertResult.status==='not-configured'){
+    console.warn('[AVISO sync-precios] Tienda degradada sin alerta externa: '+
+      'falta STORE_ALERT_WEBHOOK_URL en Pages Production (ver docs/DEPLOY.md).');
+  }else if(alertResult.status!=='no-alert'){
+    console.warn('[AVISO sync-precios] No se pudo enviar la alerta externa ('+
+      alertResult.status+').');
+  }
   if(result.drift.warnings.length){
     console.warn('[AVISO sync-precios] Caída de ofertas o fotos, no bloquea: '+result.drift.warnings.join(', ')+
       '. Ofertas anteriores vigentes conservadas: '+(Object.entries(result.ofertasCompletadas).map(([s,n])=>s+' '+n).join(', ')||'ninguna')+'.');

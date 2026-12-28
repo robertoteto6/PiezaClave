@@ -1,7 +1,7 @@
 # Refresco de precios cada 12 horas sin depender del Mac
 
 Diseño: este Worker (plan gratuito) solo hace de despertador. Cada 12
-horas llama al deploy hook de Cloudflare Pages; el build de Pages
+horas (00:00 y 12:00 UTC) llama al deploy hook de Cloudflare Pages; el build de Pages
 (`node scripts/pages-build.mjs`) descarga los feeds de TradeDoubler
 (PCBox, Beep y MediaMarkt) y, si están activados, los de Propelbon
 (Neobyte; ver [PROPELBON.md](../../docs/PROPELBON.md)), regenera
@@ -59,8 +59,25 @@ npx wrangler secret put PAGES_DEPLOY_HOOK_URL
 ```
 
 Alternativa sin terminal: Workers & Pages → Create → Worker, pegar
-`src/index.js`, añadir el cron `0 */12 * * *` en Settings → Triggers
+`src/index.js`, añadir el cron `0 */6 * * *` en Settings → Triggers
 y el secreto `PAGES_DEPLOY_HOOK_URL` en Settings → Variables.
+
+## Alerta de tienda degradada y healthcheck (opcional)
+
+El sync avisa fuera del log si un feed falla o una tienda llega a 0,
+mediante el secreto `STORE_ALERT_WEBHOOK_URL` en Pages Production
+(webhook JSON tipo Slack/Discord; ver
+[DEPLOY.md](../../docs/DEPLOY.md#alerta-externa-de-tienda-degradada)).
+Sin esa variable no se envía ninguna alerta.
+
+Este Worker corre cada 6 horas: a las 06:00 y 18:00 UTC comprueba que
+la URL de exportación de Propelbon (Neobyte) sigue respondiendo y avisa
+por el mismo webhook si devuelve error (p. ej. 401 por clave caducada,
+incidente del 28-12-2026). Para activarlo, añadir al Worker los
+secretos `PROPELBON_NEOBYTE_FEED_URL` (la misma URL de exportación que
+en Pages) y `STORE_ALERT_WEBHOOK_URL`, y redesplegar el Worker con el
+cron `0 */6 * * *`. Sin esos secretos la comprobación no hace nada y el
+refresco de las 00:00/12:00 UTC no cambia.
 
 ## Verificación del primer refresco
 

@@ -938,6 +938,17 @@ test('drift: la caída de una tienda avisa pero no para el refresco de las demá
   const pcbox=checkSyncDrift([...rows('pcbox',20),...rows('mediamarkt',10)],prev);
   assert.equal(pcbox.ok,true);
   assert.deepEqual(pcbox.warnings,['pcbox-offer-drop:60->20']);
+  // Degradada con ofertas conservadas: sin aviso de caída ni de mínimo.
+  const retained=checkSyncDrift([...rows('pcbox',60),...rows('neobyte',10)],
+    [...rows('pcbox',60),...rows('neobyte',60)],
+    {enabledStores:['pcbox','neobyte'],minOffersPerStore:50,degradedStores:['neobyte']});
+  assert.deepEqual(retained.warnings,[]);
+  // Degradada que llega a 0 (Neobyte 28-12-2026): avisa la desaparición.
+  const gone=checkSyncDrift(rows('pcbox',60),
+    [...rows('pcbox',60),...rows('neobyte',60)],
+    {enabledStores:['pcbox','neobyte'],minOffersPerStore:50,degradedStores:['neobyte']});
+  assert.equal(gone.ok,true);
+  assert.deepEqual(gone.warnings,['neobyte-zero-offers']);
 });
 
 test('propelbon: Last-Modified manda en la vigencia y el hash queda en feedStats',async()=>{
