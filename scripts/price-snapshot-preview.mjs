@@ -11,7 +11,7 @@ async function main(){
   const prices=preparePriceSnapshot(rows,{sourcePolicy:new Map(Object.entries(config)),asOf});
   if(!prices.length)throw Error('No hay ofertas autorizadas y vigentes para revisar. No se generó un archivo.');
   await mkdir(new URL('../local-data/',import.meta.url),{recursive:true});
-  await writeFile(new URL('../local-data/precios-para-revisar.js',import.meta.url),snapshotModule(prices),{flag:'wx'});
+  await writeFile(new URL('../local-data/precios-para-revisar.js',import.meta.url),snapshotModule(prices,{compact:false}),{flag:'wx'});
   console.log('Ofertas para revisar: '+prices.length+'. Archivo: local-data/precios-para-revisar.js. No se publicó ni se modificó la web.');
 }
 main().catch(e=>{console.error(e.code==='EEXIST'?'Ya existe una revisión anterior. Renómbrala antes de generar otro lote.':e.message);process.exitCode=1;});

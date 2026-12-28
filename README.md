@@ -8,6 +8,12 @@ La web se sirve desde `public/`. La portada utiliza `torre.webp` y la tipografí
 
 La verificación de Google Search Console se mantiene de forma centralizada por registro DNS `TXT` sobre la propiedad de dominio `piezaclavepc.es` (sin metaetiquetas `google-site-verification` en el HTML; los accesos de colaboradores se gestionan en **Search Console → Configuración → Usuarios y permisos**). Además, `public/_headers` envía `X-Robots-Tag: noindex` en `https://:project.pages.dev/*` para evitar que Google indexe el espejo de Cloudflare Pages como contenido duplicado.
 
+## Instalar PiezaClave en el iPhone
+
+Abre [PiezaClave](https://piezaclavepc.es/) en Safari, pulsa **Compartir → Añadir a pantalla de inicio** y confirma con **Añadir**. Si aparece **Abrir como app web**, déjalo activado. El icono abre el configurador en una ventana independiente. Para llevarte un montaje de Safari a la app, puedes exportarlo como JSON e importarlo desde **Compartir → Más opciones → Archivo del montaje**.
+
+La instalación requiere la web alojada por HTTPS. El configurador necesita conexión. Si falla la red al abrir una página, la app ofrece **Reintentar** y conserva la dirección solicitada. El service worker no guarda copias de precios ni del catálogo. El HTML portátil se genera por separado.
+
 ## Probar
 
 - **Versión portátil sin servidor:** `npm run build` genera `dist/PiezaClave.html` (no se versiona en Git). Ábrelo en un navegador de escritorio; no incluye precios comerciales ni analítica. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.

@@ -141,6 +141,19 @@ async function openCatalog(page){
   if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded','true');
 }
+test('la PWA permite reintentar la misma URL sin servir precios sin conexión',async ({page,context})=>{
+  await page.goto(url+'/');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  const target=url+'/?prueba=pwa#real-builder';
+  await context.setOffline(true);
+  await page.goto(target);
+  await expect(page.getByRole('heading',{name:'Sin conexión'})).toBeVisible();
+  expect(await page.evaluate(() => fetch('/price-data.js').then(() => true, () => false))).toBe(false);
+  await context.setOffline(false);
+  await page.getByRole('button',{name:'Reintentar'}).click();
+  await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
+  await expect(page).toHaveURL(target);
+});
 test('el catálogo y los benchmarks cargan de forma diferida con módulos versionados',async ({page})=>{
   const requested=[];
   await page.route(/\.js(?:\?[^#]*)?$/,route=>{

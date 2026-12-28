@@ -49,3 +49,5 @@ El antiguo programador de macOS (LaunchAgent `es.piezaclavepc.prices`) ya no for
 ## Volver atrás
 
 Identifica el último despliegue verificado y los precios que contenía. Para un incidente de producción, un responsable autorizado elige el rollback de Pages al despliegue anterior si está disponible (Workers & Pages → proyecto → Deployments → menú del despliegue → Rollback), verifica la web y registra el resultado. El rollback restaura el despliegue completo, incluido su `public/price-data.js`: comprueba que las ofertas siguen frescas (≤36 h) y no mantengas la versión si reincorpora datos caducados. Si se revierte código, usa una PR de reversión; no reescribas `main`. Si el problema es el feed, no reactives datos caducados y confirma cómo quedó el refresco antes de cerrar.
+
+`price-data.js` se escribe en el formato ligero de `lib/price-pack.mjs`, y el build lee tanto ese como la lista directa anterior. Si se revierte el código a una versión que no lo conoce, su primer build no podrá leer el lote publicado y no conservará las ofertas de una tienda cuyo feed falle ese día.
