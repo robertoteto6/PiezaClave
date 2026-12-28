@@ -18,6 +18,7 @@ import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubl
 import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
+import {unpackPrices} from '../lib/price-pack.mjs';
 import {realProducts} from '../public/real-catalog.js';
 import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
 
@@ -151,10 +152,15 @@ export function isQuotaError(err){
 export function parsePublishedPricesModule(text){
   if(typeof text!=='string'||text.length>20*1024*1024)return null;
   const start=text.indexOf('export const publishedPrices');
-  const open=text.indexOf('[',start),close=text.lastIndexOf(']');
-  if(start<0||open<0||close<=open)return null;
+  if(start<0)return null;
+  // Formato ligero, o la lista directa de los despliegues anteriores.
+  const mark='Object.freeze(unpackPrices(\n', packed=text.indexOf(mark,start);
+  const open=packed<0?text.indexOf('[',start):packed+mark.length;
+  const close=packed<0?text.lastIndexOf(']')+1:text.indexOf('\n));',open);
+  if(open<0||close<=open)return null;
   try{
-    const rows=JSON.parse(text.slice(open,close+1));
+    const data=JSON.parse(text.slice(open,close));
+    const rows=packed<0?data:unpackPrices(data);
     return Array.isArray(rows)?rows:null;
   }catch{return null;}
 }
@@ -579,7 +585,7 @@ async function main(){
     const header=writePublic
       ?'// Ofertas vigentes generadas desde feeds validados el '+result.asOf+'. Confirmar precio y envío en tienda.'
       :'// Lote para revisión generado el '+result.asOf+': no publicar sin verificar permisos, enlaces y vigencia.';
-    const mod=snapshotModule(result.rows,{header});
+    const mod=snapshotModule(result.rows,{header,compact:writePublic});
     if(writePublic){
       await writeAtomic(fileURLToPath(publicPriceUrl),mod);
       output='public/price-data.js';
