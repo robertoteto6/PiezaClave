@@ -1705,7 +1705,14 @@ test('las páginas de confianza existen, enlazan desde el pie y están registrad
     assert.ok(afiliacion.includes(texto), 'afiliación: ' + texto);
   }
   assert.ok(trustPage(trustPages[1], '3.49').includes('mailto:robertomunozpl10@gmail.com'), 'contacto con correo');
-  assert.ok(trustPage(trustPages[4], '3.49').includes('data-consent-reopen'), 'cookies permite reabrir el consentimiento');
+  const cookies = trustPage(trustPages[4], '3.49');
+  const cookiesBody = cookies.match(/<section class="static-editorial">([\s\S]+?)<\/section>/)[1];
+  assert.ok(cookiesBody.includes('data-consent-reopen'), 'cookies permite reabrir el consentimiento desde el contenido, no solo el pie');
+  for (const texto of ['_ga', '__gads', '__gpi', 'IDE', '13 meses', 'almacenamiento de sesión']) {
+    assert.ok(cookiesBody.includes(texto), 'cookies detalla ' + texto);
+  }
+  assert.ok(afiliacion.includes('envío por confirmar'), 'afiliación explica ofertas sin envío declarado');
+  assert.ok(sobre.includes('páginas estáticas cuando estas se regeneran'), 'sobre matiza caducidad en estáticas');
 });
 
 test('las FAQ de RTX 5070 vs RX 9070 coinciden con los benchmarks y las fichas', async () => {
