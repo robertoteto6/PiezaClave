@@ -85,6 +85,9 @@ export const guidesUpdatedOn = '2026-12-27';
 // Fecha de la política de privacidad: se muestra en la página y alimenta
 // el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
 export const privacyUpdatedOn = '2026-12-17';
+// Fecha de las páginas de confianza (sobre, contacto, aviso legal,
+// afiliación y cookies): alimenta su lastmod en el sitemap.
+export const trustUpdatedOn = '2026-12-28';
 const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
@@ -283,7 +286,7 @@ function foot(version) {
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
     .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul>${nav}</ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/sobre-nosotros/">Sobre PiezaClave</a><a class="consent-reopen" href="/contacto/">Contacto</a><a class="consent-reopen" href="/aviso-legal/">Aviso legal</a><a class="consent-reopen" href="/afiliacion/">Afiliación</a><a class="consent-reopen" href="/cookies/">Cookies</a><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
     <p>¿Nos dejas usar cookies para medir cómo se usa la web y mostrar anuncios personalizados? Puedes cambiarlo en «Privacidad y cookies».</p>
@@ -3593,6 +3596,152 @@ export function privacyPage(version) {
 ` + foot(version);
 }
 
+// Páginas de confianza: quién mantiene PiezaClave, cómo trabaja, cómo se
+// financia y cómo contactar. Contenido editorial propio, sin datos
+// personales más allá de los ya públicos en la política de privacidad.
+export const trustPages = [
+  {
+    slug: 'sobre-nosotros',
+    name: 'Sobre PiezaClave',
+    title: 'Sobre PiezaClave: qué es y cómo trabaja',
+    description: 'Qué es PiezaClave, cómo verifica compatibilidad, benchmarks y precios, y cómo se financia sin vender posiciones.',
+    body: `
+        <p><strong>PiezaClave</strong> es un configurador y comparador de PC gaming para España. Sirve para montar un equipo pieza a pieza comprobando que todo encaja, ver qué rendimiento cabe esperar en juegos y comparar el precio de cada componente en varias tiendas antes de comprar.</p>
+        <h2>Qué puedes hacer aquí</h2>
+        <ul>
+          <li><a href="/#real-builder">Montar tu PC</a> eligiendo procesador, gráfica, placa, memoria, almacenamiento, fuente, caja y refrigeración, con avisos de compatibilidad en cada paso.</li>
+          <li>Consultar el <a href="/#catalogo-real">catálogo</a> con fichas de especificaciones, fotos y ofertas vigentes de las tiendas del comparador.</li>
+          <li>Leer las <a href="/guias/">guías por presupuesto</a> y las <a href="/comparativas/">comparativas</a>, con montajes completos y su total calculado con precios observados.</li>
+          <li>Comprobar los <a href="/#gaming">benchmarks de gaming</a> por procesador y tarjeta gráfica antes de decidir.</li>
+        </ul>
+        <h2>Cómo verificamos los datos</h2>
+        <p>Las especificaciones de cada ficha salen de la documentación oficial del fabricante para ese modelo y variante exactos. Cuando un dato no consta en una fuente oficial, la ficha lo deja como no especificado en vez de inferirlo de un modelo parecido. El precio de salida que muestran algunas fichas es el PVP oficial de lanzamiento cuando el fabricante lo publicó; nunca es una oferta actual.</p>
+        <h2>Cómo comprobamos la compatibilidad</h2>
+        <p>El configurador cruza las especificaciones de las piezas elegidas: socket y chipset, tipo y velocidad de memoria, formato de placa y caja, longitud de la gráfica, altura del disipador o tamaño del radiador, conectores y potencia de la fuente, y carriles y enlaces para el almacenamiento. Si algo no encaja o queda justo, lo avisa antes de que compres. Es una ayuda de comprobación, no una garantía absoluta: la última palabra la tienen las especificaciones del fabricante y la tienda donde compres.</p>
+        <h2>Cómo tratamos los benchmarks</h2>
+        <p>Los FPS que mostramos proceden de campañas de medición documentadas, con el equipo, la resolución, los ajustes y la métrica de cada prueba. Solo comparamos cifras medidas en las mismas condiciones; lo no publicado se marca como no documentado y nunca se inventa ni se estima una cifra de rendimiento.</p>
+        <h2>Cómo tratamos los precios</h2>
+        <p>Los precios del comparador vienen de los feeds autorizados de las tiendas participantes y se refrescan periódicamente. Cada oferta muestra su fecha de comprobación y el envío aparte cuando la tienda lo declara, porque el total es lo que pagas. Las ofertas caducan: si una deja de estar vigente, desaparece en vez de seguir anunciándose. El precio y la disponibilidad definitivos son siempre los de la tienda al completar la compra.</p>
+        <h2>Cómo se financia PiezaClave</h2>
+        <p>PiezaClave se financia con enlaces de afiliado y, cuando está activa, publicidad. Si compras a través de un enlace de afiliado, la tienda puede pagarnos una comisión sin coste adicional para ti. Esa comisión no compra posiciones: el orden de las ofertas y las recomendaciones de las guías se deciden por precio, compatibilidad y rendimiento documentado, no por quién pague más. Lo explicamos con detalle en la página de <a href="/afiliacion/">afiliación y transparencia</a>.</p>
+        <h2>Quién lo mantiene</h2>
+        <p>PiezaClave es un proyecto independiente mantenido por <strong>Roberto Muñoz Plaza</strong>. No somos una tienda, no vendemos componentes y no cobramos a los fabricantes por aparecer en el catálogo. Si ves un dato erróneo o una oferta que no coincide, escríbenos desde la página de <a href="/contacto/">contacto</a> y lo revisamos.</p>`,
+  },
+  {
+    slug: 'contacto',
+    name: 'Contacto',
+    title: 'Contacto | PiezaClave',
+    description: 'Cómo contactar con PiezaClave para corregir datos, ofertas o guías, y qué información ayuda a revisar tu caso.',
+    body: `
+        <p>La forma de contactar con PiezaClave es el correo electrónico: <a href="mailto:robertomunozpl10@gmail.com">robertomunozpl10@gmail.com</a>. No hay cuentas de usuario ni formularios: tu montaje se guarda solo en tu navegador, como explica la <a href="/privacidad/">política de privacidad</a>.</p>
+        <h2>Para qué escribirnos</h2>
+        <ul>
+          <li><strong>Un dato erróneo en una ficha:</strong> dinos el componente, el dato que ves y, si la tienes, la fuente oficial del fabricante que lo corrige.</li>
+          <li><strong>Una oferta que no coincide:</strong> incluye el enlace de la ficha y la tienda; los precios se refrescan desde los feeds de cada tienda y pueden cambiar entre comprobaciones.</li>
+          <li><strong>Una incompatibilidad que no avisamos:</strong> comparte tu montaje y qué piezas chocan; nos ayuda a mejorar las comprobaciones.</li>
+          <li><strong>Guías y benchmarks:</strong> dudas, correcciones o juegos y resoluciones que te gustaría ver medidos.</li>
+          <li><strong>Tiendas y fabricantes:</strong> propuestas de afiliación, feeds de producto o correcciones de catálogo.</li>
+          <li><strong>Privacidad:</strong> ejercicio de derechos sobre tus datos, según la <a href="/privacidad/">política de privacidad</a>.</li>
+        </ul>
+        <h2>Qué no podemos hacer</h2>
+        <p>PiezaClave no vende componentes ni gestiona pedidos, envíos, devoluciones o garantías: eso lo hace siempre la tienda donde compres, aunque llegaras a ella desde un enlace nuestro. Para cualquier incidencia con una compra, contacta directamente con esa tienda con tu número de pedido.</p>
+        <h2>Antes de escribir</h2>
+        <p>Si tu duda es qué montar con tu presupuesto, empieza por las <a href="/guias/">guías por presupuesto</a>; si es si dos piezas encajan, pruébalas en el <a href="/#real-builder">configurador</a>, que avisa de los conflictos conocidos. Y si aun así queda algo sin resolver, escríbenos: leemos todos los correos, aunque la respuesta puede tardar unos días.</p>`,
+  },
+  {
+    slug: 'aviso-legal',
+    name: 'Aviso legal',
+    title: 'Aviso legal | PiezaClave',
+    description: 'Titular de PiezaClave, condiciones de uso del configurador y comparador, y límites de la información publicada.',
+    body: `
+        <h2>Titular del sitio</h2>
+        <p><strong>piezaclavepc.es</strong> (PiezaClave) es un proyecto independiente cuyo titular es <strong>Roberto Muñoz Plaza</strong>. Puedes contactar con el titular en <a href="mailto:robertomunozpl10@gmail.com">robertomunozpl10@gmail.com</a>. El tratamiento de datos personales se describe en la <a href="/privacidad/">política de privacidad</a> y el uso de cookies en la página de <a href="/cookies/">cookies</a>.</p>
+        <h2>Qué es PiezaClave y qué no es</h2>
+        <p>PiezaClave es una herramienta informativa: un configurador que comprueba compatibilidades conocidas entre componentes, un catálogo con especificaciones de fabricante, benchmarks documentados y un comparador de ofertas de tiendas terceras. PiezaClave no es una tienda, no vende productos, no procesa pagos y no forma parte de ningún fabricante ni de las tiendas enlazadas. La compra, el envío, la devolución y la garantía se rigen siempre por las condiciones de la tienda donde compres.</p>
+        <h2>Información, precios y disponibilidad</h2>
+        <p>Trabajamos para que especificaciones, compatibilidades, benchmarks y precios sean correctos y estén actualizados, pero la información se ofrece tal cual, sin garantía de exactitud absoluta. Las especificaciones proceden de la documentación oficial de cada fabricante y pueden variar por revisión o región; los precios y la disponibilidad proceden de los feeds de las tiendas, llevan fecha de comprobación y pueden cambiar o agotarse en cualquier momento. Antes de comprar, confirma en la tienda el modelo exacto, el precio final con envío e impuestos y la disponibilidad. Si detectas un error, avísanos desde <a href="/contacto/">contacto</a>.</p>
+        <h2>Enlaces a terceros y afiliación</h2>
+        <p>El sitio enlaza a tiendas y a páginas de fabricantes. Algunos enlaces son de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti, como se explica en <a href="/afiliacion/">afiliación y transparencia</a>. No controlamos el contenido ni las condiciones de los sitios enlazados y no respondemos de ellos.</p>
+        <h2>Propiedad intelectual</h2>
+        <p>Los textos, guías, comparativas, la selección y ordenación del catálogo y el diseño de PiezaClave pertenecen a su titular. Las marcas, nombres de producto y logotipos citados pertenecen a sus respectivos propietarios y se usan solo para identificar los componentes. Las imágenes de producto proceden de Icecat y de los feeds autorizados de las tiendas, enlazadas a su oferta. No está permitida la reproducción masiva del contenido ni la extracción automatizada del catálogo sin autorización.</p>
+        <h2>Uso del sitio</h2>
+        <p>El uso de PiezaClave es gratuito y personal. No debes usarlo para dañar el sitio, interferir en su funcionamiento, extraer datos de forma masiva o suplantar a terceros. Podemos modificar, suspender o retirar contenidos y funciones en cualquier momento para mantener o mejorar el servicio.</p>
+        <h2>Publicidad</h2>
+        <p>El sitio puede mostrar publicidad de Google AdSense para financiarse, gestionada según tu consentimiento como describe la <a href="/privacidad/">política de privacidad</a>. Los anuncios son responsabilidad de sus anunciantes y no implican recomendación de PiezaClave.</p>
+        <h2>Legislación aplicable</h2>
+        <p>Este aviso se rige por la legislación española. Si alguna cláusula resultara inválida, el resto seguirá vigente. Podemos actualizar este aviso cuando cambie el servicio o la normativa; la fecha de la página indica la última revisión.</p>`,
+  },
+  {
+    slug: 'afiliacion',
+    name: 'Afiliación y transparencia',
+    title: 'Afiliación y transparencia | PiezaClave',
+    description: 'Cómo gana dinero PiezaClave con enlaces de afiliado y publicidad, y por qué eso no altera precios ni recomendaciones.',
+    body: `
+        <p>PiezaClave es gratuito para ti. Se financia de dos maneras: <strong>enlaces de afiliado</strong> a las tiendas del comparador y, cuando está activa, <strong>publicidad</strong> de Google AdSense. Esta página explica cómo funciona cada una y qué no compran.</p>
+        <h2>Enlaces de afiliado</h2>
+        <p>Cuando pulsas un enlace de compra marcado como de afiliado y completas una compra en la tienda, esa tienda o su red de afiliación nos paga una comisión. Para ti el precio es el mismo que si hubieras entrado directamente: la comisión sale del margen de la tienda, no de un recargo. Participamos, entre otros, en el Programa de Afiliados de Amazon EU (Amazon.es) y en programas de tiendas del comparador a través de redes como TradeDoubler y Propelbon. En calidad de Afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
+        <h2>Lo que la afiliación no cambia</h2>
+        <ul>
+          <li><strong>El orden de las ofertas:</strong> se ordenan por precio y coste total con envío, no por la comisión que pague cada tienda.</li>
+          <li><strong>Las recomendaciones:</strong> las guías eligen piezas por compatibilidad, rendimiento documentado y precio observado. Ningún fabricante ni tienda paga por aparecer recomendado.</li>
+          <li><strong>Los benchmarks:</strong> las cifras son mediciones documentadas por campaña; nadie puede comprar un resultado mejor.</li>
+          <li><strong>El catálogo:</strong> una ficha existe porque el componente existe y está verificado, tenga o no oferta afiliada.</li>
+        </ul>
+        <h2>Precios y ofertas</h2>
+        <p>Los precios proceden de los feeds autorizados de cada tienda, se refrescan periódicamente y muestran su fecha de comprobación y el envío aparte cuando la tienda lo declara. En Amazon no mostramos precios, stock ni disponibilidad: solo el enlace, porque así lo exigen sus normas para afiliados. El precio definitivo es siempre el de la tienda al pagar.</p>
+        <h2>Publicidad</h2>
+        <p>Los anuncios de Google AdSense se muestran según tu consentimiento de cookies, que puedes cambiar en «Privacidad y cookies» en el pie de página. La publicidad está separada del contenido editorial: un anuncio no es una recomendación de PiezaClave y no influye en guías, comparativas ni en el orden de ofertas.</p>
+        <h2>Tu compra es con la tienda</h2>
+        <p>Aunque llegues desde PiezaClave, compras a la tienda: ella cobra, envía y responde de devoluciones y garantía. Si algo va mal con un pedido, reclama a la tienda con tu número de pedido; nosotros no tenemos acceso a tus datos de compra ni de pago.</p>
+        <p>Si crees que una oferta, una guía o una recomendación no cumple lo que aquí prometemos, escríbenos desde <a href="/contacto/">contacto</a>.</p>`,
+  },
+  {
+    slug: 'cookies',
+    name: 'Cookies',
+    title: 'Cookies | PiezaClave',
+    description: 'Qué cookies y almacenamiento local usa PiezaClave, para qué, y cómo cambiar o retirar tu consentimiento.',
+    body: `
+        <p>Esta página resume las cookies y el almacenamiento local de <strong>piezaclavepc.es</strong>. El detalle completo del tratamiento de datos está en la <a href="/privacidad/">política de privacidad</a>.</p>
+        <h2>Técnico y necesario</h2>
+        <p>Tu elección de consentimiento, tu montaje en curso, los montajes guardados, tu presupuesto personal y tus preferencias de vista se guardan en el almacenamiento local de tu navegador. Es imprescindible para que el configurador recuerde tu trabajo, no se envía a un servidor nuestro y no requiere consentimiento. Si borras los datos del sitio en tu navegador, perderás el montaje guardado.</p>
+        <h2>Medición</h2>
+        <p>Google Analytics 4, cargado mediante Google Tag Manager, usa cookies para medir de forma agregada cómo se usa el sitio. Solo se activan si aceptas la medición en el aviso de consentimiento; por defecto están denegadas.</p>
+        <h2>Publicidad</h2>
+        <p>Google AdSense y sus socios pueden usar cookies e identificadores para mostrar anuncios personalizados o no personalizados, limitar su frecuencia y medir su rendimiento. La publicidad personalizada solo se activa con tu consentimiento; sin él pueden mostrarse anuncios no personalizados con identificadores limitados.</p>
+        <h2>Afiliación</h2>
+        <p>Al pulsar un enlace de afiliado, la red o la tienda de destino puede instalar sus propias cookies para atribuir la compra y calcular la comisión, según sus propias políticas. Esas cookies las gestiona la tienda, no PiezaClave, como explica la página de <a href="/afiliacion/">afiliación y transparencia</a>.</p>
+        <h2>Cambiar tu elección</h2>
+        <p>Puedes cambiar o retirar tu consentimiento en cualquier momento desde «Privacidad y cookies» en el pie de página, o con este botón: <button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button>. También puedes borrar o bloquear cookies y almacenamiento local desde los ajustes de tu navegador; el configurador seguirá funcionando.</p>`,
+  },
+];
+
+export function trustPage(page, version) {
+  const path = '/' + page.slug + '/';
+  const updatedVisible = trustUpdatedOn.split('-').reverse().join('/');
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': page.slug === 'contacto' ? 'ContactPage' : page.slug === 'sobre-nosotros' ? 'AboutPage' : 'WebPage',
+      '@id': site + path,
+      name: page.name,
+      description: page.description,
+      url: site + path,
+      inLanguage: 'es-ES',
+      dateModified: trustUpdatedOn,
+      isPartOf: {'@id': websiteId},
+    },
+    breadcrumbLd([['Inicio', '/'], [page.name, path]]),
+  ];
+  return head({title: page.title, description: page.description, path, jsonLd, version, pageContext: {page_type: page.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], [page.name]])}
+      <h1>${esc(page.name)}</h1>
+      <section class="static-editorial">
+        <p>Última actualización: ${updatedVisible}.</p>${page.body}
+      </section>
+    </main>
+` + foot(version);
+}
+
 // Solo entran en el sitemap URLs canónicas e indexables: sin query, hash,
 // rutas heredadas que redirigen ni duplicados.
 export function isIndexableSitemapUrl(loc) {
@@ -3617,6 +3766,7 @@ export function sitemapXml(products, today) {
     [site + '/comparativas/', guidesUpdatedOn, '0.9'],
     ...gpuComparisons.map((comparison) => [site + comparisonPath(comparison), guidesUpdatedOn, '0.9']),
     [site + '/privacidad/', privacyUpdatedOn, '0.3'],
+    ...trustPages.map((page) => [site + '/' + page.slug + '/', trustUpdatedOn, '0.3']),
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6', part]),
   ];
   const seen = new Set();
@@ -3900,6 +4050,13 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   await mkdir(privacyDir, {recursive: true});
   await writeFile(new URL('index.html', privacyDir), privacyPage(version));
   pages++;
+  for (const page of trustPages) {
+    const dir = new URL(page.slug + '/', outDir);
+    await rm(dir, {recursive: true, force: true});
+    await mkdir(dir, {recursive: true});
+    await writeFile(new URL('index.html', dir), trustPage(page, version));
+    pages++;
+  }
   await writeFile(new URL('buscador.json', outDir), JSON.stringify(searchIndex(products, {
     nameOf: (part) => partDisplayName(part, duplicatedTitles.has(part.id)),
     offerOf: (part) => bestOfferOf(part, prices, now),

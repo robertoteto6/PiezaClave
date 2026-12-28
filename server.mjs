@@ -17,7 +17,7 @@ const resources = new Map([
 ]);
 // Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
 // desde public/ cuando existen (en producción las genera el build).
-const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias|comparativas|privacidad)(?:\/[a-z0-9-]+)?\/$/;
+const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias|comparativas|privacidad|sobre-nosotros|contacto|aviso-legal|afiliacion|cookies)(?:\/[a-z0-9-]+)?\/$/;
 
 const cacheControlFor=type=>!/^(?:image|font)\//.test(type)
   ?'public, max-age=0, must-revalidate'

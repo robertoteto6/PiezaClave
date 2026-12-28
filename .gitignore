@@ -23,6 +23,11 @@ public/disipadores/
 public/guias/
 public/comparativas/
 public/privacidad/
+public/sobre-nosotros/
+public/contacto/
+public/aviso-legal/
+public/afiliacion/
+public/cookies/
 public/og-piezaclave.png
 
 # Generados por scripts/generate-static.mjs y scripts/favicon.mjs en el build

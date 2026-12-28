@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catalog.js';
-import {categoryPages, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
+import {categoryPages, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn, trustPages, trustPage, trustUpdatedOn} from '../scripts/generate-static.mjs';
 import {guidePrices} from './fixtures/guide-prices.js';
 
 // Sin conflictos. Solo se admiten avisos de velocidad o de USB-C frontal, y solo si
@@ -59,7 +59,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + trustPages.length + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -92,7 +92,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const pages = await generateStatic({
     outDir, today: '2026-12-12', version: '3.11', now: guideNow, prices: guidePrices, warn: (message) => warnings.push(message),
   });
-  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + trustPages.length + realProducts.length);
   assert.deepEqual(warnings, [], 'sin alertas de guías con el snapshot de producción');
   const gpu = realProducts.filter((p) => p.type === 'gpu');
   const category = await readFile(join(dir, 'tarjetas-graficas', 'index.html'), 'utf8');
@@ -104,9 +104,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + trustPages.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 18, '8 categorías, guías, comparativas, privacidad, buscador, tres iconos y og:image del build, sitemap y redirecciones');
+  assert.equal(entries.length, 18 + trustPages.length, '8 categorías, guías, comparativas, privacidad, páginas de confianza, buscador, tres iconos y og:image del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('<h1>Guías de PC gaming</h1>'));
   for (const guide of budgetGuides) {
@@ -1659,7 +1659,7 @@ test('la política de privacidad existe, enlaza desde el pie y está registrada 
   const index = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.ok(index.includes('href="/privacidad/">Política de privacidad</a>'), 'enlace en el pie de portada');
   const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
-  assert.match(server, /\|privacidad\)/, 'server.mjs reconoce /privacidad/');
+  assert.match(server, /\|privacidad\|/, 'server.mjs reconoce /privacidad/');
   const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
   assert.ok(gitignore.includes('public/privacidad/'), '.gitignore cubre lo generado');
   const xml = sitemapXml(realProducts, '2026-12-17');
@@ -1667,6 +1667,45 @@ test('la política de privacidad existe, enlaza desde el pie y está registrada 
   const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   assert.ok(parsed.some((item) => item['@type'] === 'WebPage'), 'WebPage en JSON-LD');
   assert.ok(parsed.some((item) => item['@type'] === 'BreadcrumbList'), 'BreadcrumbList en JSON-LD');
+});
+
+test('las páginas de confianza existen, enlazan desde el pie y están registradas en todas partes', async () => {
+  assert.deepEqual(trustPages.map((page) => page.slug),
+    ['sobre-nosotros', 'contacto', 'aviso-legal', 'afiliacion', 'cookies']);
+  const index = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const server = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
+  const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
+  const xml = sitemapXml(realProducts, '2026-12-28');
+  for (const page of trustPages) {
+    const html = trustPage(page, '3.49');
+    assert.ok(html.includes('<h1>' + page.name + '</h1>'), page.slug + ' h1');
+    assert.equal((html.match(/<h1>/g) ?? []).length, 1, page.slug + ' un solo h1');
+    assert.ok(html.includes('<link rel="canonical" href="https://piezaclavepc.es/' + page.slug + '/">'), page.slug + ' canonical');
+    const description = html.match(/name="description" content="(.*?)"/)[1];
+    assert.ok(description.length <= 155, page.slug + ' descripción ≤155: ' + description.length);
+    assert.ok(html.includes('href="/' + page.slug + '/">' + page.name.replace(' y transparencia', '') + '</a>')
+      || html.includes('href="/' + page.slug + '/">'), page.slug + ' enlace en el pie estático');
+    assert.ok(index.includes('href="/' + page.slug + '/">'), page.slug + ' enlace en el pie de portada');
+    assert.ok(server.includes(page.slug), page.slug + ' en server.mjs');
+    assert.ok(gitignore.includes('public/' + page.slug + '/'), page.slug + ' en .gitignore');
+    assert.ok(xml.includes('<loc>https://piezaclavepc.es/' + page.slug + '/</loc><lastmod>' + trustUpdatedOn + '</lastmod>'),
+      page.slug + ' en el sitemap con su lastmod');
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    assert.ok(parsed.some((item) => ['WebPage', 'AboutPage', 'ContactPage'].includes(item['@type'])), page.slug + ' JSON-LD');
+    assert.ok(parsed.some((item) => item['@type'] === 'BreadcrumbList'), page.slug + ' BreadcrumbList');
+    // Sin datos personales más allá de los ya públicos en privacidad.
+    assert.ok(!/\b\d{8}[A-Z]\b/.test(html), page.slug + ' sin DNI/NIF');
+  }
+  const sobre = trustPage(trustPages[0], '3.49');
+  for (const texto of ['compatibilidad', 'benchmarks', 'feeds autorizados', 'no compra posiciones', 'Roberto Muñoz Plaza']) {
+    assert.ok(sobre.toLowerCase().includes(texto.toLowerCase()), 'sobre: ' + texto);
+  }
+  const afiliacion = trustPage(trustPages[3], '3.49');
+  for (const texto of ['sin coste adicional', 'orden de las ofertas', 'Amazon', 'AdSense']) {
+    assert.ok(afiliacion.includes(texto), 'afiliación: ' + texto);
+  }
+  assert.ok(trustPage(trustPages[1], '3.49').includes('mailto:robertomunozpl10@gmail.com'), 'contacto con correo');
+  assert.ok(trustPage(trustPages[4], '3.49').includes('data-consent-reopen'), 'cookies permite reabrir el consentimiento');
 });
 
 test('las FAQ de RTX 5070 vs RX 9070 coinciden con los benchmarks y las fichas', async () => {
