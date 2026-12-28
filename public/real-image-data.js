@@ -21,7 +21,7 @@
 //          (500 px, tarjetas; puede faltar en datos anteriores a su uso)
 // El EAN es el usado para obtener la foto; un test lo contrasta con el EAN
 // actual de la ficha para detectar fotos desactualizadas si un lote lo cambia.
-// Generado el 2026-12-17.
+// Generado el 2026-12-28.
 // Bloque combinado para Node: el navegador carga las fotos por tipo.
 
 import {realImages as cpuImages} from './real-image-cpu-data.js?v=3.49';

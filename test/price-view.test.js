@@ -114,6 +114,15 @@ test('galería de tienda: deduplica la misma imagen entre tiendas y caduca con l
   // Con foto Icecat en la ficha, las de tienda siguen disponibles.
   assert.equal(feedPhotosFor({...part,image:{src:'https://images.icecat.biz/x.jpg'}},rows,now).length,2);
 });
+test('galería de tienda: la foto que solo enseña la caja va detrás de las de la pieza',async()=>{
+  const {feedPhotosFor}=await import('../public/price-view.js');
+  const boxed='https://pcbox.vteximg.com.br/arquivos/ids/3073440/caja.jpg?v=1', piece='https://pcbox.vteximg.com.br/arquivos/ids/124/pieza.jpg?v=1';
+  const order=imageUrls=>feedPhotosFor(part,[offer('pcbox',{merchant:'PCBox',imageUrl:imageUrls[0],imageUrls})],now).map(p=>p.src);
+  assert.deepEqual(order([boxed,piece]),[piece,boxed]);
+  assert.deepEqual(order([piece,boxed]),[piece,boxed]);
+  // Si no hay otra, se enseña igual: solo cambia el orden.
+  assert.deepEqual(order([boxed]),[boxed]);
+});
 test('el orden por precio usa el total con envío, separa el envío por confirmar y omite piezas sin oferta',()=>{
   const other={...part,id:'q'}, none={...part,id:'r'}, stale={...part,id:'s'};
   const rows=[

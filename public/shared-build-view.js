@@ -32,8 +32,16 @@ export function createSharedBuild({code, partName, eur, makeSlotIcon, partPhoto,
       copy = node('span', '', 'budget-start-part'),
       icon = makeSlotIcon(part?.type ?? slot),
       frame = node('span', '', 'shared-pc-frame'),
-      photo = part && partPhoto(part, 'shared-pc-photo', () => frame.replaceChildren(icon));
-    if (photo) photo.alt = '';
+      photo =
+        part &&
+        partPhoto(part, 'shared-pc-photo', () => {
+          frame.classList.remove('photo-tile');
+          frame.replaceChildren(icon);
+        });
+    if (photo) {
+      photo.alt = '';
+      frame.classList.add('photo-tile');
+    }
     frame.append(photo || icon);
     copy.append(node('small', slotLabels[slot]), node('strong', partName(part)));
     if (part) copy.append(node('small', partFacts(part)));

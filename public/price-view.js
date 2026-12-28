@@ -123,6 +123,15 @@ export function feedMedium(src){
   if(vtex.test(src??''))return feedThumb(src,500);
   return presta.test(src??'')?src.replace(/-(?:thickbox|large|medium|home)_default\//,'-large_default/'):src;
 }
+// Fotos de tienda con el embalaje, un premio pegado o el folleto, revisadas a mano
+// el 2026-12-28 (n: Neobyte, v: PCBox y Beep). Van detrás de las que enseñan la pieza
+// sola; si la pieza no tiene otra, se quedan.
+const boxedPhotos=new Set(('v4094861 n119314 n173041 n233643 n233452 n233694 n233345 n233458 n273470 n273518 n242507 n242517 n242436 n242455 n182441 n236437 '
+  +'n177419 n145240 n285336 n177397 n236430 n177408 n120078 n182866 n182873 n164049 n164048 n164044 n120091 n252944 n252932 n121127 v3073440').split(' '));
+const showsBox=({src})=>{
+  const [,id]=/\/(\d+)[-/]/.exec(src)??[];
+  return boxedPhotos.has((vtex.test(src)?'v':'n')+id);
+};
 export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
   if(!part)return [];
   const {ranked,unranked}=pricesFor(part,rows,now);
@@ -137,7 +146,7 @@ export function feedPhotosFor(part,rows=publishedPrices,now=Date.now()){
       photos.push({src,thumb:feedThumb(src),medium:feedMedium(src),merchant:offer.merchant,merchantId:offer.merchantId,url:offer.url});
     }
   }
-  return photos;
+  return [...photos.filter(photo=>!showsBox(photo)),...photos.filter(showsBox)];
 }
 
 export function feedPhotoFor(part,rows=publishedPrices,now=Date.now()){

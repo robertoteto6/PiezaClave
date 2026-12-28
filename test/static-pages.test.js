@@ -1700,7 +1700,7 @@ test('las guías empiezan por el total, el botón y las piezas con foto y precio
     assert.equal(block.match(/<li>/g).length, guide.parts.length);
     assert.equal(block.match(/<a class="guide-price"/g).length, guide.parts.length, guide.slug + ': precio en cada pieza');
     // Las fotos de tienda solo salen enlazadas a su oferta (docs/PERMISOS.md).
-    for (const [, link, src] of block.matchAll(/<a class="guide-photo" ([^>]*)><img src="([^"]+)"/g))
+    for (const [, link, src] of block.matchAll(/<a class="guide-photo photo-tile" ([^>]*)><img src="([^"]+)"/g))
       assert.ok(src.startsWith('https://images.icecat.biz/') || link.includes('rel="sponsored noopener noreferrer"'), src);
     const empty = guidePage(guide, realProducts, '3.49', {prices: [], now}).match(/<section class="guide-build"[\s\S]+?<\/section>/)[0];
     assert.ok(empty.includes('Sin precios ahora') && !/\d €/.test(empty), guide.slug + ': sin ofertas no inventa precios');
