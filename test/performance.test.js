@@ -109,7 +109,7 @@ test('las estáticas cargan static.css y ningún JS de la app', async () => {
 
 test('static.css es el subconjunto fiel de style.css que usan las estáticas', async () => {
   const [staticCss, fullCss] = await Promise.all([read('public/static.css'), read('public/style.css')]);
-  assert.ok(Buffer.byteLength(staticCss) < 36000, 'static.css acotado: ' + Buffer.byteLength(staticCss)); // 36 KB (8 KB en gzip) desde el buscador, las ofertas por precio, las comparativas, los pasos de montaje y el visor de fotos
+  assert.ok(Buffer.byteLength(staticCss) < 37000, 'static.css acotado: ' + Buffer.byteLength(staticCss)); // 37 KB (8 KB en gzip) desde el buscador, las ofertas por precio, las comparativas, los pasos de montaje, las parecidas con precio de las guías y el visor de fotos
   assert.ok(Buffer.byteLength(staticCss) < Buffer.byteLength(fullCss) / 7, 'mucho menor que style.css');
   const full = cssRules(fullCss);
   // Equivalencias al recortar listas de selectores compartidas con la app.

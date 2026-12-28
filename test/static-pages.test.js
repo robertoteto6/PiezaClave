@@ -108,7 +108,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const entries = await readdir(dir);
   assert.equal(entries.length, 18, '8 categorías, guías, comparativas, privacidad, buscador, tres iconos y og:image del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
-  assert.ok(guidesIndex.includes('Guías de PC gaming: montar un PC, presupuesto, resolución, uso y calidad precio'));
+  assert.ok(guidesIndex.includes('<h1>Guías de PC gaming</h1>'));
   for (const guide of budgetGuides) {
     const guideHtml = await readFile(join(dir, 'guias', guide.slug, 'index.html'), 'utf8');
     assert.ok(guideHtml.includes(guide.budget), guide.slug);
@@ -588,7 +588,7 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
   assert.ok(index.includes('href="/#real-builder"'), 'índice enlaza al configurador');
   for (const guide of budgetGuides) {
     assert.ok(index.includes('href="' + guidePath(guide) + '"'), guide.slug);
-    assert.ok(index.includes(escHtml(guide.summary)), guide.slug + ': resumen completo en el índice');
+    assert.ok(index.toLowerCase().includes(escHtml(guide.summary).toLowerCase()), guide.slug + ': resumen completo en el índice');
   }
 });
 
@@ -806,7 +806,7 @@ test('las guías calidad precio usan modelos reales por gama, sin precios y con 
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'índice: meta completa (' + indexMeta.length + ')');
   for (const guide of valueGuides) {
     assert.ok(index.includes('href="' + guidePath(guide) + '"'), guide.slug + ' en el índice');
-    assert.ok(index.includes(escHtml(guide.summary)), guide.slug + ': resumen completo en el índice');
+    assert.ok(index.toLowerCase().includes(escHtml(guide.summary).toLowerCase()), guide.slug + ': resumen completo en el índice');
   }
 });
 
@@ -1027,7 +1027,7 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
     .includes('<loc>https://piezaclavepc.es/guias/pc-gaming-1440p/</loc>'), 'en el sitemap');
   const index = guidesIndexPage('3.23');
   assert.ok(index.includes('href="/guias/pc-gaming-1440p/"'), 'en el índice de guías');
-  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  assert.ok(index.toLowerCase().includes(escHtml(guide.summary).toLowerCase()), 'resumen completo en el índice');
   const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
 });
@@ -1131,7 +1131,7 @@ test('la guía de streaming monta dos niveles compatibles con NVENC declarado y 
     .includes('<loc>https://piezaclavepc.es/guias/pc-streaming-gaming/</loc>'), 'en el sitemap');
   const index = guidesIndexPage('3.23');
   assert.ok(index.includes('href="/guias/pc-streaming-gaming/"'), 'en el índice de guías');
-  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  assert.ok(index.toLowerCase().includes(escHtml(guide.summary).toLowerCase()), 'resumen completo en el índice');
   const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
 });
@@ -1247,7 +1247,7 @@ test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventad
     .includes('<loc>https://piezaclavepc.es/guias/pc-gaming-silencioso/</loc>'), 'en el sitemap');
   const index = guidesIndexPage('3.23');
   assert.ok(index.includes('href="/guias/pc-gaming-silencioso/"'), 'en el índice de guías');
-  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  assert.ok(index.toLowerCase().includes(escHtml(guide.summary).toLowerCase()), 'resumen completo en el índice');
   const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
 });
@@ -1336,7 +1336,7 @@ test('la guía de montaje paso a paso enlaza guías, categorías y benchmarks si
     'en el sitemap');
   const index = guidesIndexPage('3.23');
   assert.ok(index.includes('href="/guias/como-montar-un-pc-paso-a-paso/"'), 'en el índice de guías');
-  assert.ok(index.includes(escHtml(guide.summary)), 'resumen completo en el índice');
+  assert.ok(index.toLowerCase().includes(escHtml(guide.summary).toLowerCase()), 'resumen completo en el índice');
   const indexMeta = index.match(/<meta name="description" content="([^"]+)">/)[1];
   assert.ok(indexMeta.length <= 155 && !indexMeta.endsWith('…'), 'meta del índice completa');
 });
@@ -1723,4 +1723,25 @@ test('la ficha enseña FPS solo con pruebas de esa gráfica y nombra lo que falt
     assert.ok(!page.includes('No especificado') && !page.includes('<dd>No aplica</dd>'), part.id);
     assert.match(page, /Sin dato en nuestra ficha: [^<]*EAN/, part.id);
   }
+});
+
+test('las guías «mejor X» dan una parecida con precio para lo que hoy no tiene oferta', async () => {
+  const {valueGuidePage} = await import('../scripts/generate-static.mjs');
+  const now = Date.parse('2026-12-26T10:00:00Z');
+  const offer = (productId, priceCents) => {
+    const part = realProducts.find(({id}) => id === productId);
+    return {
+      productId, brand: part.brand, reference: part.reference, zone: 'ES-PENINSULA', merchantId: 'neobyte', merchant: 'Neobyte', seller: 'Neobyte',
+      currency: 'EUR', priceCents, shippingCents: 590, vatIncluded: true, stock: 'in-stock', condition: 'new', affiliate: true, priceSource: 'feed',
+      url: 'https://www.neobyte.es/pieza.html', observedAt: new Date(now - 3600000).toISOString(), expiresAt: new Date(now + 3600000).toISOString(),
+    };
+  };
+  const guide = valueGuides.find(({type}) => type === 'gpu');
+  const prices = [offer('gigabyte-rx9070-gaming-oc', 99900)];
+  const html = valueGuidePage(guide, realProducts, '3.49', {prices, now});
+  const card = html.match(/<li>(?:(?!<\/li>)[\s\S])*sapphire-pulse-rx9070\/"[\s\S]*?<\/li>/)[0];
+  assert.ok(card.includes('Sin oferta ahora') && card.includes('Pieza parecida con precio'), 'la recomendada sigue siendo la recomendada');
+  assert.ok(card.includes('/tarjetas-graficas/gigabyte-rx9070-gaming-oc/') && card.includes('999,00'));
+  assert.equal(html.match(/class="guide-alt"/g).length, 1, 'sin parecida con oferta no se inventa ninguna');
+  assert.ok(!valueGuidePage(guide, realProducts, '3.49', {prices: [], now}).includes('guide-alt'));
 });

@@ -62,8 +62,132 @@ const levelWords = [
   [1, /\b(?:1440p?|2k|qhd|wqhd)\b/],
   [0, /\b(?:1080p?|full ?hd|fhd)\b/]
 ];
+// Páginas propias que contestan mejor que una lista de piezas.
+export const guideSlugs = {
+  gpu: 'mejor-tarjeta-grafica-calidad-precio',
+  cpu: 'mejor-procesador-calidad-precio',
+  board: 'mejor-placa-base-calidad-precio',
+  ram: 'mejor-memoria-ram-calidad-precio',
+  case: 'mejor-caja-pc-calidad-precio',
+  cooler: 'mejor-disipador-cpu-calidad-precio',
+  psu: 'mejor-fuente-de-alimentacion-calidad-precio'
+};
+// Las de scripts/generate-static.mjs (lo vigila test/search-intent.test.js).
+export const comparisonPairs = [
+  ['RTX 5070', 'RX 9070 XT'],
+  ['RTX 5070', 'RX 9070'],
+  ['RTX 5060 Ti 16 GB', 'RX 9060 XT 16 GB'],
+  ['RTX 5080', 'RTX 5070 Ti'],
+  ['RTX 5070 Ti', 'RX 9070 XT'],
+  ['RTX 5070', 'RTX 5070 Ti'],
+  ['RX 9070', 'RX 9070 XT'],
+  ['RTX 5060 Ti 16 GB', 'RTX 5070'],
+  ['RTX 5060', 'RTX 5060 Ti 16 GB'],
+  ['RTX 5060', 'RTX 4060']
+];
+const page = (href, title, note) => ({kind: 'page', href, title, note});
+export const comparisonHref = ([a, b]) =>
+  '/comparativas/' +
+  [a, b]
+    .map(name =>
+      name
+        .toLowerCase()
+        .replace(/(\d) gb/, '$1gb')
+        .replace(/ /g, '-')
+    )
+    .join('-vs-') +
+  '/';
+const howTo = () => page('/guias/como-montar-un-pc-paso-a-paso/', 'Cómo montar un PC paso a paso', 'Herramientas, orden y primer arranque');
+const allGuides = () => page('/guias/', 'Guías de PC gaming', 'Por presupuesto, por uso y la mejor pieza de cada tipo');
+const allComparisons = () => page('/comparativas/', 'Comparativas de gráficas', 'FPS y precio de una frente a otra');
+const quietGuide = () => page('/guias/pc-gaming-silencioso/', 'PC gaming silencioso', 'Qué mirar para que haga menos ruido');
+
+// «rtx 5070 vs rx 9070»: los dos modelos, o null.
+const versus = /\s(?:vs\.?|versus|contra|frente a|o|y|con)\s/;
+function modelsOf(query) {
+  const text = ' ' + normalize(spaced(query)).replace(/[¿?¡!,;:"«»()]/g, ' ') + ' ',
+    said = /\s(?:vs\.?|versus|contra|frente a|o)\s|\b(?:compar\w*|diferencias?)\b/.test(text);
+  if (!said || !versus.test(text)) return null;
+  const found = [
+    ...text.matchAll(/(?<![a-z0-9])(rtx|gtx|rx)? ?(\d{4})(?: (ti|super|xtx?|gre))?(?: (super))?(?: (\d{1,2}) ?gb?)?(?![a-z0-9])/g)
+  ];
+  if (found.length !== 2) return null;
+  return found.map(([, brand, digits, suffix = '', extra = '', gb = '']) => ({
+    // Sin marca: las RX son 5000 a 9000 acabadas en 00, 50 o 70 con XT, y las 90xx.
+    brand: brand ?? (/^90|xt|gre/.test(digits + suffix) ? 'rx' : 'rtx'),
+    chip: [digits, suffix, extra].filter(Boolean).join(' '),
+    gb
+  }));
+}
+const chipName = ({brand, chip}) =>
+  (brand + ' ' + chip)
+    .toUpperCase()
+    .replace(/ TI\b/, ' Ti')
+    .replace(/ SUPER\b/, ' SUPER');
+function comparisonAnswer(items, query, type) {
+  if (type && type !== 'gpu') return null;
+  const models = modelsOf(query);
+  if (!models) return null;
+  const names = models.map(chipName),
+    fits = (pair, [a, b]) =>
+      [a, b].every(
+        (model, i) =>
+          pair[i].replace(/ \d+ GB$/, '') === names[models.indexOf(model)] &&
+          (!model.gb || !/GB$/.test(pair[i]) || pair[i].endsWith(' ' + model.gb + ' GB'))
+      ),
+    pair = comparisonPairs.find(option => fits(option, models) || fits(option, [models[1], models[0]]));
+  const lists = models.map(({brand, chip, gb}) => {
+    const test = new RegExp('\\b' + brand + ' ?' + chip.replace(/ /g, ' ?') + '(?! ?(?:ti|super|xtx?|gre)\\b)(?![a-z0-9])');
+    return byPrice(
+      items.filter(item => item.type === 'gpu' && test.test(normalize(item.name)) && (!gb || textOf(item).includes(gb + ' gb')))
+    );
+  });
+  if (!pair && !lists.every(list => list.length)) return null;
+  // Una de cada, por turnos: así se ven las dos sin bajar.
+  const mixed = [];
+  for (let i = 0; i < Math.max(...lists.map(({length}) => length)); i++) for (const list of lists) if (list[i]) mixed.push(list[i]);
+  return {
+    items: mixed,
+    label: names.join(' y '),
+    hints: [pair ? page(comparisonHref(pair), pair.join(' vs '), 'Cuál da más FPS y cuánto cuesta cada una hoy') : allComparisons()]
+  };
+}
+
+// Lo que no es una de las ocho piezas, y juegos conocidos de los que no hay pruebas.
+const elsewhere =
+  /^(?:(?:monitor|pantalla|teclado|raton|auricular|altavoz|altavoce|silla|webcam|microfono|alfombrilla|portatil|portatile|consola|impresora)(?:e?s)?|windows(?: \d+)?|pasta termica|tarjeta de (?:red|sonido)(?: wifi)?)(?: (?:gaming|gamer|pc|barat[oa]|4k|\d+ ?(?:hz|pulgadas)|para (?:pc|jugar)))*$/;
+const untested =
+  /\b(?:minecraft|gta ?(?:6|5|vi|v)?|roblox|league of legends|lol|apex(?: legends)?|overwatch(?: 2)?|rocket league|elden ring|warzone|diablo(?: (?:4|iv))?|world of warcraft|wow|los sims(?: 4)?|sims(?: 4)?)(?![a-z0-9])/;
+function pageAnswer(query, type) {
+  if (type) return null;
+  const text = normalize(query)
+      .replace(/[¿?¡!,;:"«»()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+    said = '«' + query.trim() + '»';
+  if (elsewhere.test(text))
+    return {items: [], label: 'Aquí solo hay piezas para montar el PC: ' + said + ' va aparte.', hints: shortcuts(null)};
+  if (
+    /^(?:como )?(?:montar|monto|armar|construir|ensamblar)(?: (?:un|mi))?(?: (?:pc|ordenador))?(?: (?:gaming|gamer|paso a paso|por piezas))*$/.test(
+      text
+    )
+  )
+    return {items: [], label: '', hints: [howTo(), ...shortcuts(null)]};
+  if (/^guias?\b/.test(text)) return {items: [], label: '', hints: [allGuides(), howTo()]};
+  if (/^comparativas?$/.test(text)) return {items: [], label: '', hints: [allComparisons()]};
+  if (/^(?:pc|ordenador|equipo)(?: (?:gaming|gamer))? silencioso$/.test(text)) return {items: [], label: '', hints: [quietGuide()]};
+  const game = untested.exec(text);
+  if (game && !kinds.some(([kind, , pattern]) => kind !== 'gpu' && pattern.test(text)))
+    return {
+      items: [],
+      label: 'Aún no tenemos FPS medidos de «' + game[0].trim() + '». Prueba con otro juego o por presupuesto:',
+      hints: shortcuts(null)
+    };
+  return null;
+}
+
 const filler =
-  /^(?:de|del|para|con|un|una|uno|el|la|los|las|lo|mi|y|o|por|en|a|al|que|jugar|juegos?|precios?|comprar|quiero|necesito|busco|euros?|eur|€|buen[oa]?s?|bonit[oa]s?|calidad|relacion|calidad-precio|mhz|mt\/s|ordenador(?:es)?|pcs?)$/;
+  /^(?:de|del|para|con|un|una|uno|el|la|los|las|lo|mi|y|o|por|en|a|al|que|jugar|juegos?|precios?|comprar|quiero|necesito|busco|euros?|eur|€|buen[oa]?s?|bonit[oa]s?|calidad|relacion|calidad-precio|mhz|mt\/s|ordenador(?:es)?|pcs?|cual|me|te|compro|compra|elegir|elijo|pongo|recomiendas?|recomendad[oa]s?|recomendacion(?:es)?)$/;
 // Cómo se dice y cómo aparece en las fichas.
 const am5 = '[abx](?:620|650|840|850|670|870)',
   am4 = '[abx](?:320|350|370|450|470|520|550|570)',
@@ -137,7 +261,19 @@ export function understand(query, type = '') {
       .replace(/\bsemi[ -]modular/g, 'semimodular')
       .replace(/\b(?:full|totalmente) modular/g, 'modular') +
     ' ';
-  const intent = {type, maxCents: 0, cheap: false, best: false, level: -1, tests: [], pc: false, game: '', rest: []};
+  const intent = {
+    type,
+    maxCents: 0,
+    cheap: false,
+    best: false,
+    level: -1,
+    tests: [],
+    pc: false,
+    game: '',
+    quiet: false,
+    advice: false,
+    rest: []
+  };
   const take = (pattern, found) => {
     const match = pattern.exec(text);
     if (!match) return false;
@@ -146,6 +282,9 @@ export function understand(query, type = '') {
     return true;
   };
   let said = false;
+  // Ninguna ficha dice cuánto ruido hace: se quita de la búsqueda y se avisa.
+  take(/\b(?:mas )?silencios[oa]s?\b/, () => (intent.quiet = true));
+  intent.advice = /\b(?:que|cual)\b.*\b(?:compro|elijo|elegir|pongo|recomiendas?)\b|\brecomend/.test(text);
   if (
     take(
       /(?:menos de|hasta|maximo(?: de)?|por|<)\s*(\d{1,3}(?:[. ]\d{3})+|\d{2,5})(?!\s*(?:gb|tb|w|mhz|p)\b)\s*(?:€|euros?\b|eur\b)?/,
@@ -220,6 +359,8 @@ export function understand(query, type = '') {
     text = text.replace(/\bequipo|sobremesa\b/, ' ');
   }
   const words = text.split(/\s+/).filter(word => word && !filler.test(word));
+  // «pc gamer 1000»: lo de jugar ya se sabe.
+  if (intent.pc && words.length > 1 && /^gam(?:ing|er)$/.test(words[0])) words.shift();
   // «pc 1000»: con un PC, un número suelto es el presupuesto.
   if (intent.pc && !intent.maxCents && words.length === 1 && /^(?:\d{3,5}|\d{1,2}\.\d{3})$/.test(words[0]))
     intent.maxCents = amountOf(words.pop());
@@ -271,20 +412,21 @@ export function matchIntent(items, intent, rank = () => 0) {
 }
 
 const euros = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0, useGrouping: 'always'});
-function labelOf({type, maxCents, cheap, best, level}) {
+function labelOf({type, maxCents, cheap, best, level, quiet}) {
   const byLevel = type === 'gpu' && !cheap && (best || maxCents),
     order = 'precio de ' + (cheap || !(best || maxCents) ? 'menor a mayor' : 'mayor a menor');
   return [
     kindTitles[type] ?? 'Piezas',
     level >= 0 && type === 'gpu' ? 'para jugar a ' + levels[level] : '',
     maxCents ? 'hasta ' + euros.format(maxCents / 100) + ' €' : '',
-    byLevel ? 'primero las que llegan a más resolución' : order
+    byLevel ? 'primero las que llegan a más resolución' : order,
+    quiet ? 'sin datos de ruido' : ''
   ]
     .filter(Boolean)
     .join(' · ');
 }
 
-// Atajos a un PC completo: {kind, title, note, amount | game}.
+// Atajos a un PC completo o a una página: {kind, title, note, amount | game | href}.
 export function shortcuts(intent) {
   const list = [];
   if (intent?.game) list.push({kind: 'game', game: intent.game, title: 'PC para ' + intent.game, note: 'Elige resolución y FPS'});
@@ -304,14 +446,15 @@ export function shortcuts(intent) {
   ];
 }
 // Los mismos atajos desde una página estática: la portada los abre al llegar.
-export const shortcutHref = ({kind, amount, game}) =>
-  kind === 'budget'
+export const shortcutHref = ({kind, amount, game, href}) =>
+  href ??
+  (kind === 'budget'
     ? '/?presupuesto=' + (amount || '')
     : kind === 'game'
       ? game
         ? '/?juego=' + encodeURIComponent(game)
         : '/#gaming'
-      : '/#real-presets-title';
+      : '/#real-presets-title');
 
 // ¿Están a una letra de distancia (o dos, si la palabra es larga)?
 function near(a, b) {
@@ -406,6 +549,8 @@ export function targetOf(items, query, type = '') {
 // las nombradas: 0 bien, 1 con avisos, 2 no. Si nada encaja, lo más parecido y atajos.
 export function answer(items, written, {type = '', rank, plain, fits}) {
   const query = spaced(written);
+  const own = pageAnswer(written, type) ?? comparisonAnswer(items, query, type);
+  if (own) return own;
   const pool = type ? items.filter(item => item.type === type) : items;
   const target = fits && targetOf(items, query, type),
     fit = target && fits(target.items.map(({id}) => id));
@@ -430,6 +575,20 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
           intent.level >= 0 ||
           intent.rest.some(word => isTrait(word, type))),
       hints = explicit && (intent.game || (intent.pc && !intent.rest.length)) ? shortcuts(intent) : [];
+    if (explicit && !type && intent.type) {
+      if (intent.quiet) hints.push(quietGuide());
+      else if ((intent.best || intent.advice) && guideSlugs[intent.type] && !intent.rest.length)
+        hints.push(
+          page(
+            '/guias/' + guideSlugs[intent.type] + '/',
+            'Cuál elegir: guía calidad precio',
+            kindTitles[intent.type] + ' recomendadas según tu uso'
+          )
+        );
+      // «Qué gráfica me compro» pide consejo: la más barata de la lista no lo es.
+      if (intent.advice && hints.length && !intent.maxCents && intent.level < 0 && !intent.tests.length)
+        return {items: [], label: '', hints: [...hints, ...shortcuts(null)]};
+    }
     if (explicit) {
       const found = matchIntent(pool, intent, rank);
       if (found.length) return {items: found, label: labelOf(intent), hints};

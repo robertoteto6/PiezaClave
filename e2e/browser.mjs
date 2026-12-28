@@ -4966,7 +4966,7 @@ test('el buscador entiende frases y siempre ofrece algo',async ({page})=>{
   await input.fill('ram 32 gb');
   await expect(results.locator('.real-quick-facts').first()).toHaveText(/^32 GB/);
   await input.fill('teclado');
-  await expect(results.locator('.search-label')).toContainText('No encontramos «teclado»');
+  await expect(results.locator('.search-label')).toContainText('«teclado» va aparte');
   await expect(results.locator('.search-shortcut')).toHaveCount(3);
   expect(await fitsWidth(page)).toBe(true);
   await input.fill('pc para fortnite');
@@ -6308,7 +6308,7 @@ test('la cabecera integra el buscador y el chip de filtro eliminable al ampliar 
     if(width<780)expect(s.y).toBeGreaterThanOrEqual(c.y+c.height);
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
-    await brand.focus(); await page.keyboard.press('Tab'); await expect(searchBox).toBeFocused();
+    await page.locator('header .site-links a').last().focus(); await page.keyboard.press('Tab'); await expect(searchBox).toBeFocused();
     await page.locator('#real-slot-gpu').click();
     await expect(page.locator('#real-quick-filter-chip')).toBeVisible();
     await expect(page.locator('#real-quick-filter-label')).toHaveText('Tarjeta gráfica');
@@ -8077,6 +8077,7 @@ test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después
   await guide.getByRole('button',{name:'Dejar la mía'}).click();
   await guide.getByRole('button',{name:'Saltar'}).click();
   await expect(title).toHaveText('Paso 4 de 8');
+  await expect(guide.locator('.guided-frames').first()).toContainText(' FPS en ');
   expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   // El pie fijo no puede tapar el botón al llegar con Tab.
   for(const option of await guide.locator('.guided-option,.guided-all').all()){
@@ -8455,6 +8456,21 @@ test('recuperar el montaje anterior queda separado de montar desde cero',async (
   await page.getByRole('button',{name:'Usar este PC',exact:true}).click();
   const [first,second]=await Promise.all(['#start-empty','#undo-empty'].map(id=>page.locator(id).boundingBox()));
   expect(second.y-first.y-first.height).toBeGreaterThanOrEqual(6);
+});
+
+test('guías y comparativas se abren desde la cabecera y el buscador lleva a la comparativa',async ({page})=>{
+  await page.goto(url);
+  const links=page.locator('header .site-links');
+  await expect(links.getByRole('link',{name:'Comparativas'})).toBeVisible();
+  await page.locator('#real-quick-search-input').fill('rtx 5070 vs rx 9070');
+  await expect(page.locator('#real-quick-search-results a.search-shortcut')).toHaveAttribute('href','/comparativas/rtx-5070-vs-rx-9070/');
+  await page.locator('#real-quick-search-input').fill('pantalla');
+  await expect(page.locator('#real-quick-search-results .search-label')).toContainText('va aparte');
+  await expect(page.locator('#real-quick-search-results .real-quick-item')).toHaveCount(0);
+  await links.getByRole('link',{name:'Guías'}).click();
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Guías de PC gaming');
+  await expect(page.locator('.guide-index .duel-list a').first()).toBeVisible();
+  await expect(page.locator('header .site-links a').first()).toBeVisible();
 });
 
 test('el buscador explica los conflictos y avisos antes de elegir y conserva el montaje',async ({page})=>{

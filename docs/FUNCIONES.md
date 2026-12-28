@@ -20,7 +20,7 @@ Si una pieza no encaja, aparece un aviso con una o dos propuestas junto a las pi
 
 ## Elegir las piezas paso a paso
 
-**Montar desde cero** abre ocho pasos (`public/guided-build.js`). Cada uno enseña hasta tres opciones con oferta que encajan sin avisos con lo elegido, de la más barata a la más cara, y el total que llevas. Puedes saltar un paso, volver atrás o **Ver todas las opciones** en el buscador. Si al volver cambias una pieza, se quitan solo las posteriores que dejan de encajar. **Seguir paso a paso** retoma un montaje incompleto.
+**Montar desde cero** abre ocho pasos (`public/guided-build.js`). Cada uno enseña hasta tres opciones con oferta que encajan sin avisos con lo elegido, de la más barata a la más cara, y el total que llevas. Puedes saltar un paso, volver atrás o **Ver todas las opciones** en el buscador. Si al volver cambias una pieza, se quitan solo las posteriores que dejan de encajar. **Seguir paso a paso** retoma un montaje incompleto. En el paso de la gráfica cada una lleva sus FPS en el mismo juego y la misma prueba (`sharedGame` en `public/games-view.js`), y con un procesador medio o alto entra también una gráfica del escalón anterior.
 
 La barra de progreso cuenta las piezas elegidas. Cada sugerencia muestra el precio y el envío por separado. Sin ofertas con envío confirmado puedes abrir **Ver todas las opciones** igualmente. El buscador permite volver al mismo paso sin cambiar nada. Si eliges una pieza que no encaja, verás el conflicto antes de seguir. Si has elegido todas las piezas pero faltan datos por comprobar, pulsa **Revisar compatibilidad**.
 
@@ -33,6 +33,10 @@ Al final de la lista de compra, **Cómo montarlo, paso a paso y con tus piezas**
 Cada categoría empieza por hasta ocho modelos con foto y precio con envío, y botones para ver las ofertas por tramo de precio. Los cortes y la selección están en `scripts/category-picks.mjs`: en gráficas, la más barata de cada chip que rinda más que la anterior en nuestras pruebas; en el resto, las piezas de nuestras guías y ejemplos con oferta. Sin ofertas vigentes, la sección no aparece.
 
 El buscador de la cabecera de guías, fichas, categorías y comparativas usa `buscador.json`, que genera `scripts/search-index.mjs` con las páginas y no se guarda en el repositorio.
+
+Los dos buscadores leen la frase con `public/search-intent.js`. Una comparación («rtx 5070 vs rx 9070») lleva a su página si existe (`comparisonPairs`, que una prueba compara con las comparativas publicadas); una petición de consejo («qué gráfica me compro»), a su guía. Lo que no es una pieza («monitor», «windows») y los juegos sin pruebas («minecraft») se dicen tal cual, sin enseñar piezas parecidas.
+
+En las guías «Mejor…», una pieza recomendada sin oferta enseña debajo una parecida que sí la tiene (`guideStandIns` en `scripts/generate-static.mjs`, con las reglas de `public/priced-alternatives.js`). La recomendación no cambia.
 
 ## PC por tu presupuesto
 

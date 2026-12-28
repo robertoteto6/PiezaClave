@@ -282,7 +282,7 @@ export function framedWidth(frame, width, height) {
   const {x0, y0, x1, y1, ratio} = frame ?? {x0: 0, y0: 0, x1: 1, y1: 1, ratio: 1};
   return Math.round(
     frame
-      ? Math.min((0.92 * width) / (x1 - x0), (0.92 * height * ratio) / (y1 - y0), 2.4 * width, 2.4 * height * ratio)
+      ? Math.min((0.96 * width) / (x1 - x0), (0.96 * height * ratio) / (y1 - y0), 2.4 * width, 2.4 * height * ratio)
       : Math.min(width, height * ratio)
   );
 }

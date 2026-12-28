@@ -11,7 +11,7 @@ import {
 import {loadPublishedPrices, pricesFailed, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {priceGaps} from './real-price-view.js?v=3.49';
 import {platformOfCpu, pricedCatalog, graphicsForPlatform} from './budget-proposal.js?v=3.49';
-import {partFacts} from './part-facts.js?v=3.49';
+import {gpuSummaryOf, partFacts} from './part-facts.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
 
 // «Montar desde cero», pieza a pieza: tres opciones con oferta que encajan con
@@ -234,6 +234,20 @@ export function createGuidedBuild({
     frame.append(image || icon);
     return frame;
   }
+  // FPS de las tres gráficas en la misma prueba. Llegan aparte: sin ellos se elige igual.
+  async function addFrames(list, options) {
+    const models = options.map(({part}) => gpuSummaryOf(part)?.model);
+    if (models.length < 2 || !models.every(Boolean)) return;
+    try {
+      const [gaming, {sharedGame}] = await Promise.all([import('./gaming.js?v=3.49'), import('./games-view.js?v=3.49')]),
+        found = sharedGame(gaming, models);
+      if (!found) return;
+      for (const [i, copy] of [...list.querySelectorAll('.guided-copy')].entries())
+        if (found.fps[i]) copy.append(node('small', found.fps[i] + ' FPS en ' + found.title + ' a ' + found.resolution, 'guided-frames'));
+    } catch {
+      // Sin conexión no hay cifras.
+    }
+  }
   function option({part, label}) {
     const item = node('li'),
       current = getChosen()[part.type] === part.id,
@@ -373,6 +387,7 @@ export function createGuidedBuild({
       list = node('ul', '', 'guided-options');
     list.setAttribute('role', 'list');
     list.append(...options.map(option));
+    if (slot === 'gpu') addFrames(list, options);
     const skip = mkBtn(filled(chosen, slot) ? 'Dejar la mía' : 'Saltar', 'button muted', '', () => {
       if (!filled(chosen, slot)) skipped.add(slot);
       note = '';
