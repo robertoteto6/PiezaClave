@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- Móvil: en las fichas, el nombre, el precio y «Comprar» salen antes que la foto. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
+- Móvil: en las fichas salen nombre y datos clave, la foto con las miniaturas al lado y, debajo, precio y «Comprar» en la misma fila. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
 - Precios: el buscador y las fichas enseñan cada pieza sin envío y el envío al lado, igual que «Mi PC». Las ofertas se siguen ordenando por coste total.
 - Guías «Mejor…»: cada pieza recomendada que hoy no tiene oferta enseña debajo una parecida que sí, con foto, precio y tienda. El 26 de diciembre faltaba precio en 27 de 49.
 - Buscador: «rtx 5070 vs rx 9070» lleva a su comparativa y enseña las dos; «qué gráfica me compro» y «mejor procesador», a su guía; «montar pc», al paso a paso. «Pantalla», «teclado» o «windows» dicen que van aparte en lugar de enseñar disipadores. De «minecraft» o «gta 6» dice que no hay FPS medidos.
