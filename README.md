@@ -20,7 +20,7 @@ Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chro
 
 La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, estados de precio y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado actualmente (comprueba su estado en Actions).
 
-> **Aviso:** desde el rediseño modal de la portada (v3.46) parte de los recorridos de `e2e/` aún buscan paneles que ya se abren como ventanas modales. Hasta actualizar la suite, un fallo en esos recorridos no indica por sí solo una regresión; consulta los [próximos pasos](docs/PLAN.md#próximos-pasos).
+> Dos recorridos fallan de vez en cuando al ejecutar la suite completa en paralelo: la segunda unidad de disco y la vuelta al catálogo desde una ficha. Si falla uno, repítelo solo (`npm run test:browser -- -g "segunda unidad"`) antes de tratarlo como regresión.
 
 ## Qué puedes hacer
 
