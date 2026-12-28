@@ -153,7 +153,7 @@ test('la comparación conserva las filas aunque ningún valor esté documentado'
   assert.deepEqual(xeon.get('EAN'),[null,null]);
   assert.deepEqual(xeon.get('Núcleos'),['28','24']);
   const sinAño=new Map(realComparison(['msi-5080-ventus-3x-black','asus-5070-dual-oc']).rows);
-  assert.deepEqual(sinAño.get('Año de lanzamiento'),[null,null]);
+  assert.deepEqual(sinAño.get('Año de lanzamiento'),[null,'2025']);
 });
 
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');

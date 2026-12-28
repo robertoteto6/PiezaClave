@@ -1,6 +1,6 @@
 import {categories, secondaryStorageSlot, slotLabels} from './builder-common.js?v=3.49';
 import {emptySlot, hasSecondaryStorage, nominalStorageGb, realById, realChecks, realProducts} from './real-catalog-core.js?v=3.49';
-import {cheapestBasket, pricesFor, publishedPrices} from './price-view.js?v=3.49';
+import {cheapestBasket, nextPriceChange, pricesFailed, pricesFor, pricesPending, publishedPrices} from './price-view.js?v=3.49';
 import {parseEuros, platformsForGpu} from './budget-proposal.js?v=3.49';
 import {createGamingProposal} from './gaming-proposal.js?v=3.49';
 import {cpuGain} from './performance-compare.js?v=3.49';
@@ -487,7 +487,13 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
           'p',
           goal === 'auto' && !gpu && !oldChip
             ? 'Con tu gráfica también podemos decirte qué se nota más.'
-            : 'Ahora no hay ofertas que mejoren esto en tu PC.'
+            : pricesPending
+              ? 'Buscando ofertas vigentes…'
+              : pricesFailed
+                ? 'No se pudieron cargar las ofertas vigentes. Comprueba tu conexión y vuelve a abrirlo.'
+                : nextPriceChange() === null
+                  ? 'Ahora mismo no hay ofertas vigentes para proponer mejoras con precio. Puedes comparar piezas en «Más opciones: elegir pieza a pieza».'
+                  : 'Ahora no hay ofertas que mejoren esto en tu PC.'
         )
       );
     // Con una gráfica sencilla, otro procesador apenas sube los FPS.

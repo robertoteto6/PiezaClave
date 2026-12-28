@@ -4,6 +4,8 @@ Manual de uso de las herramientas de [PiezaClave](https://piezaclavepc.es/#real-
 
 ## Lista de compra
 
+El configurador muestra **Subtotal** si faltan piezas por elegir, precios o gastos de envío. Indica cuántas piezas hay en cada situación. Si ninguna tiene un importe con envío confirmado, se lee **Total no disponible**. En móvil, la barra inferior también indica si estás viendo un ejemplo.
+
 Pulsa **Lista de compra** junto al total del montaje. Las piezas salen juntas por tienda, cada una con su precio y su botón, y en cada tienda se suma un solo envío: el mayor de sus piezas. El reparto es el más barato con esa regla. Si comprar en menos tiendas cuesta casi lo mismo (hasta 15 € o el 1,5 % más), aparece la opción **En menos tiendas**. **Comparar** se muestra si hay más de una oferta. El total suma solo las piezas con total conocido e indica cuántas quedan fuera; el carrito de cada tienda confirma el importe. La compra se hace en cada tienda.
 
 **Para usarlo también necesitas** recuerda lo que no va en la torre (Windows, pantalla, teclado y ratón) y deja marcar lo que ya tienes. Se guarda en el navegador y no suma nada al total.
@@ -19,6 +21,8 @@ Si una pieza no encaja, aparece un aviso con una o dos propuestas junto a las pi
 ## Elegir las piezas paso a paso
 
 **Montar desde cero** abre ocho pasos (`public/guided-build.js`). Cada uno enseña hasta tres opciones con oferta que encajan sin avisos con lo elegido, de la más barata a la más cara, y el total que llevas. Puedes saltar un paso, volver atrás o **Ver todas las opciones** en el buscador. Si al volver cambias una pieza, se quitan solo las posteriores que dejan de encajar. **Seguir paso a paso** retoma un montaje incompleto. En el paso de la gráfica cada una lleva sus FPS en el mismo juego y la misma prueba (`sharedGame` en `public/games-view.js`), y con un procesador medio o alto entra también una gráfica del escalón anterior.
+
+La barra de progreso cuenta las piezas elegidas. Cada sugerencia muestra el precio y el envío por separado. Sin ofertas con envío confirmado puedes abrir **Ver todas las opciones** igualmente. El buscador permite volver al mismo paso sin cambiar nada. Si eliges una pieza que no encaja, verás el conflicto antes de seguir. Si has elegido todas las piezas pero faltan datos por comprobar, pulsa **Revisar compatibilidad**.
 
 ## Montar el PC paso a paso
 

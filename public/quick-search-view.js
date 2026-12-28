@@ -1,6 +1,6 @@
 import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.49';
 import {emptySlot, filterRealParts, isFullCatalogLoaded, isTypeLoaded, realById, realCandidateChecker} from './real-catalog-core.js?v=3.49';
-import {priceOrderKeys} from './price-view.js?v=3.49';
+import {priceOrderKeys, pricesFailed, pricesPending} from './price-view.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
@@ -15,6 +15,7 @@ export function createQuickSearch({
   getReplacementType,
   getCatalogLoadError,
   targetSlotFor,
+  slotId,
   getBuildSlots,
   prefetchCatalog,
   browseAlternatives,
@@ -30,9 +31,12 @@ export function createQuickSearch({
   onShortcut
 }) {
   let slotFilter = null;
+  // Solo esta apertura puede devolver al paso o a la lista que la originó.
+  let origin = null;
   let cheapest = false;
   let showingNext = false;
   const sortedBy = '.real-quick-sort [aria-pressed="true"]';
+  const quickControls = 'button:not(:disabled),a[href],summary';
   const quickBox = $('#real-quick-search'),
     quickInput = $('#real-quick-search-input'),
     quickResults = $('#real-quick-search-results'),
@@ -76,7 +80,10 @@ export function createQuickSearch({
     quickResults.hidden = !open;
     quickInput.setAttribute('aria-expanded', String(open));
   }
-  const closeQuickSearch = () => setOpen(false);
+  const closeQuickSearch = () => {
+    origin = null;
+    setOpen(false);
+  };
   function setQuickFilter(type, {focus = false, scroll = false, open = false} = {}) {
     slotFilter = type || null;
     const partType = slotFilter ? slotPartType(slotFilter) : '';
@@ -86,23 +93,34 @@ export function createQuickSearch({
     quickChip.hidden = !partType;
     quickChipClear.setAttribute('aria-label', label ? 'Quitar filtro de ' + label : 'Quitar filtro de componente');
     quickBox.classList.toggle('has-filter', Boolean(partType));
-    quickInput.placeholder = label ? 'Buscar ' + label.toLowerCase() + ' (modelo o referencia)' : defaultQuickPlaceholder;
+    quickInput.placeholder = label ? 'Buscar…' : defaultQuickPlaceholder;
     syncQuickSlotHighlight();
     if (partType) prefetchCatalog(partType);
-    if (scroll) quickBox.scrollIntoView?.({behavior: 'smooth', block: 'start'});
-    if (focus) quickInput.focus({preventScroll: scroll});
+    if (scroll) quickBox.scrollIntoView?.({behavior: 'instant', block: 'start'});
     if (open) renderQuickSearch({forceOpen: true});
+    if (focus) quickInput.focus({preventScroll: scroll});
   }
-  // Al tocar en pantalla, el foco va a la lista: en el buscador abriría el
-  // teclado y taparía las piezas.
-  function openQuickSearchForSlot(type, event) {
-    if (slotFilter !== type) quickInput.value = '';
+  // WebKit puede emitir el clic como ratón tras un toque. Se recuerda el botón
+  // de ese gesto sin confundirlo con Enter (detail 0) o un ratón de verdad.
+  let tapped = null;
+  document.addEventListener(
+    'pointerdown',
+    event => {
+      tapped = event.pointerType === 'touch' ? event.target.closest?.('button') : null;
+    },
+    true
+  );
+  function openQuickSearchForSlot(type, event, from = null) {
+    origin = from;
+    if (slotFilter !== type || from) quickInput.value = '';
+    shown = 8;
     quickStatus.textContent = '';
-    const touch = event?.pointerType === 'touch';
+    const touch = event?.pointerType === 'touch' || (tapped && event?.detail > 0 && event.currentTarget === tapped);
     setQuickFilter(type, {focus: !touch, scroll: true, open: true});
-    if (touch) (quickResults.querySelector(sortedBy) ?? document.activeElement).focus({preventScroll: true});
+    if (touch) (quickResults.querySelector(sortedBy) ?? quickResults.querySelector('.real-quick-back'))?.focus({preventScroll: true});
   }
   function clearQuickFilter() {
+    origin = null;
     setQuickFilter(null, {focus: true});
     if (quickInput.value.trim().length >= 2) {
       prefetchCatalog();
@@ -117,6 +135,24 @@ export function createQuickSearch({
     if (getChosen()[quickTarget(part)] === part.id) return 'current';
     const review = checker(part.id);
     return review?.issues.length ? 'issue' : review?.warnings.length ? 'pending' : 'ok';
+  }
+  function fitNote(part, checker) {
+    const {issues, warnings} = checker(part.id);
+    const [first, ...others] = [...issues, ...warnings];
+    const note = node('div', '', 'real-quick-note');
+    note.dataset.level = issues.length ? 'issue' : 'pending';
+    const reason = node('span', first);
+    reason.id = 'quick-reason-' + part.id;
+    note.append(reason);
+    if (others.length) {
+      const details = node('details');
+      const summary = node('summary', others.length === 1 ? 'Otro motivo' : 'Otros ' + others.length + ' motivos');
+      summary.id = 'quick-more-' + part.id;
+      details.append(summary);
+      for (const message of others) details.append(node('p', message));
+      note.append(details);
+    }
+    return note;
   }
   // La pieza actual primero; después, compatibilidad, oferta vigente y precio.
   function sortForSlot(parts, checker) {
@@ -133,7 +169,7 @@ export function createQuickSearch({
       return x[0] - y[0] || x[1] - y[1] || (cheapest ? x[2] - y[2] : 0);
     });
   }
-  function sortControls() {
+  function sortControls(note = '') {
     const group = node('div', '', 'real-quick-sort');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Ordenar piezas');
@@ -142,13 +178,22 @@ export function createQuickSearch({
       const button = mkBtn(label, 'real-quick-sort-option', '', () => {
         cheapest = mode;
         renderQuickSearch({forceOpen: true});
-        quickResults.scrollTop = 0;
         quickResults.querySelector(sortedBy).focus();
       });
       button.setAttribute('aria-pressed', String(cheapest === mode));
       group.append(button);
     }
+    if (note) group.append(node('small', note, 'real-quick-sort-note'));
     return group;
+  }
+  function returnWithoutPicking() {
+    const back = origin?.back,
+      slot = document.getElementById(slotId(slotFilter));
+    closeQuickSearch();
+    quickInput.value = quickStatus.textContent = '';
+    setQuickFilter(null);
+    slot?.focus();
+    back?.();
   }
   // Con huecos libres se ofrece el siguiente; al completar el montaje, la lista de
   // compra; al cambiar una pieza de un montaje completo se vuelve a su tarjeta.
@@ -158,14 +203,17 @@ export function createQuickSearch({
       next = empty.find(type => slots.indexOf(type) > slots.indexOf(slotPartType(slot))) ?? empty[0];
     const showBuild = () => {
       closeQuickSearch();
-      (document.getElementById('real-slot-' + slot) ?? quickInput).focus();
+      (document.getElementById(slotId(slot)) ?? quickInput).focus();
     };
     quickInput.value = '';
     setQuickFilter(null);
     quickStatus.textContent = 'Elegido: ' + slotLabels[slot] + ' · ' + partName(part) + '.';
-    if (afterPick(slot)) {
-      closeQuickSearch();
-      return;
+    const broken = afterPick(),
+      picked = origin?.picked;
+    if (broken) return closeQuickSearch();
+    if (picked) {
+      showBuild();
+      return picked();
     }
     if (!next && !(completed && online)) {
       showBuild();
@@ -204,20 +252,40 @@ export function createQuickSearch({
       hints = reading?.hints ?? [],
       asText = !reading?.label;
     const raw = reading?.parts ?? filterRealParts(query, filterType, {pricesOf: priceOrderKeys});
-    const matches = filterType && asText && (!query || cheapest) ? sortForSlot(raw, checker) : raw;
+    const cleanRef = value => value.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const needleRef = query ? cleanRef(query) : '';
+    const isExactRef = part => Boolean(needleRef) && cleanRef(part.reference) === needleRef;
+    const matches =
+      filterType && asText
+        ? !query || cheapest
+          ? sortForSlot(raw, checker)
+          : [...raw].sort((a, b) => Number(Boolean(a.browseOnly && !isExactRef(a))) - Number(Boolean(b.browseOnly && !isExactRef(b))))
+        : raw;
+    const hasOffers = filterType && asText && matches.length > 1 ? priceOrderKeys(raw).size > 0 : true;
+    const sortNote =
+      !hasOffers && cheapest
+        ? pricesPending
+          ? 'Cargando precios para ordenar.'
+          : pricesFailed
+            ? 'No se pudieron cargar los precios.'
+            : 'Sin ofertas vigentes para ordenar por precio.'
+        : '';
     if (query && !help)
       loadHelp().then(
         () => quickInput.value.trim() === query && !quickResults.hidden && refreshIfOpen(),
         () => {}
       );
-    quickResults.replaceChildren();
-    if (reading?.label) quickResults.append(node('p', reading.label, 'subtle compact search-label'));
-    if (hints.length) quickResults.append(help.shortcutList(hints));
+    const body = node('div', '', 'real-quick-body'),
+      footer = node('div', '', 'real-quick-footer');
+    quickResults.replaceChildren(body);
+    if (filterType) footer.append(mkBtn(origin?.backLabel ?? 'Volver a mi PC', 'button muted real-quick-back', '', returnWithoutPicking));
+    if (reading?.label) body.append(node('p', reading.label, 'subtle compact search-label'));
+    if (hints.length) body.append(help.shortcutList(hints));
     if (!matches.length && hints.length) {
       // Los atajos ya son la respuesta.
     } else if (!matches.length && (!loaded || reading?.loading)) {
       if (getCatalogLoadError()) {
-        quickResults.append(
+        body.append(
           node('p', 'No se pudo cargar el catálogo completo. Comprueba tu conexión.', 'subtle compact real-quick-empty'),
           mkBtn('Reintentar carga', 'button muted', '', () => {
             prefetchCatalog(loaded ? '' : filterType);
@@ -225,10 +293,10 @@ export function createQuickSearch({
             quickInput.focus();
           })
         );
-      } else quickResults.append(node('p', 'Cargando catálogo...', 'subtle compact real-quick-empty'));
+      } else body.append(node('p', 'Cargando catálogo...', 'subtle compact real-quick-empty'));
     } else if (!matches.length) {
       const label = filterType ? quickLabel(filterType) : '';
-      quickResults.append(
+      body.append(
         node(
           'p',
           query
@@ -237,8 +305,21 @@ export function createQuickSearch({
           'subtle compact real-quick-empty'
         )
       );
+      if (filterType && query) {
+        const actions = node('div', '', 'real-quick-actions real-quick-recover');
+        if (query.length >= 2) actions.append(mkBtn('Buscar en todas las categorías', 'button', '', clearQuickFilter));
+        actions.append(
+          mkBtn('Borrar búsqueda', 'button muted', '', () => {
+            quickInput.value = '';
+            shown = 8;
+            renderQuickSearch({forceOpen: true});
+            quickInput.focus();
+          })
+        );
+        body.append(actions);
+      }
     } else {
-      if (filterType && asText) quickResults.append(sortControls());
+      if (filterType && asText && matches.length > 1) body.append(sortControls(sortNote));
       const list = node('ul', '', 'real-quick-list');
       list.setAttribute('role', 'list');
       for (const part of matches.slice(0, asText ? 8 : shown)) {
@@ -250,6 +331,7 @@ export function createQuickSearch({
         // Con filtro, todas las filas dirían lo mismo.
         if (!filterType) top.append(node('span', slotLabels[slot], 'real-quick-cat'));
         // Con «para i5 12400f» se compara con esa pieza, no con el montaje.
+        let note;
         if (!part.browseOnly && !reading?.target) {
           const level = fitLevel(part, checker);
           const tag = node(
@@ -259,10 +341,12 @@ export function createQuickSearch({
           );
           tag.dataset.level = level;
           top.append(tag);
+          if (level === 'issue' || level === 'pending') note = fitNote(part, checker);
         }
         const facts = node('small', '', 'real-quick-facts');
         facts.dataset.facts = part.id;
         info.append(node('strong', partName(part), 'real-quick-name'), facts, top, priceStateNode(part));
+        if (note) info.append(note);
         const actions = node('div', '', 'real-quick-actions');
         if (!part.browseOnly) {
           const pick = mkBtn(
@@ -276,6 +360,7 @@ export function createQuickSearch({
             }
           );
           pick.disabled = active;
+          if (note) pick.setAttribute('aria-describedby', 'quick-reason-' + part.id);
           actions.append(pick);
         }
         if (online) {
@@ -318,13 +403,13 @@ export function createQuickSearch({
         item.append(info, actions);
         list.append(item);
       }
-      quickResults.append(list);
+      body.append(list);
       fillFacts();
       showDeltas(quickResults, quickTarget);
       if (!asText) {
         // El catálogo no entiende la frase: el resto se ve aquí mismo.
         if (matches.length > shown)
-          quickResults.append(
+          footer.append(
             mkBtn('Ver más (' + (matches.length - shown) + ')', 'button muted real-quick-all', '', () => {
               const first = shown;
               shown += 16;
@@ -333,41 +418,33 @@ export function createQuickSearch({
             })
           );
       } else if (matches.length > 8 || (filterType && loaded && matches.length)) {
-        quickResults.append(
-          mkBtn(
-            (matches.length === 1 ? 'Ver el modelo' : 'Ver los ' + matches.length + (filterType ? ' modelos' : ' resultados')) +
-              (filterType ? ' de ' + quickLabel(filterType).toLowerCase() : '') +
-              ' en el catálogo →',
-            'button muted real-quick-all',
-            '',
-            event => {
-              closeQuickSearch();
-              if (slotFilter) {
-                const target = slotFilter;
-                setQuickFilter(null);
-                browseAlternatives(target, event);
-                if (query) {
-                  search.value = query;
-                  resetPage();
-                }
-              } else {
-                clearCatalogFilters();
-                markFilterTouched();
+        footer.append(
+          mkBtn(filterType ? 'Ver catálogo' : 'Ver catálogo (' + matches.length + ')', 'button muted real-quick-all', '', event => {
+            closeQuickSearch();
+            if (slotFilter) {
+              const target = slotFilter;
+              setQuickFilter(null);
+              browseAlternatives(target, event);
+              if (query) {
                 search.value = query;
                 resetPage();
-                focusCatalogSearch({openKeyboard: false});
               }
+            } else {
+              clearCatalogFilters();
+              markFilterTouched();
+              search.value = query;
+              resetPage();
+              focusCatalogSearch({openKeyboard: false});
             }
-          )
+          })
         );
       }
     }
+    if (footer.childElementCount) quickResults.append(footer);
     setOpen(true);
     quickStatus.textContent = !matches.length
-      ? reading?.label || (hints.length ? hints.map(({title}) => title).join('. ') : quickResults.firstElementChild.textContent)
-      : matches.length === 1
-        ? '1 coincidencia.'
-        : matches.length + ' coincidencias.';
+      ? reading?.label || (hints.length ? hints.map(({title}) => title).join('. ') : body.firstElementChild.textContent)
+      : (matches.length === 1 ? '1 coincidencia.' : matches.length + ' coincidencias.') + (sortNote ? ' ' + sortNote : '');
   }
   quickInput.addEventListener('input', () => {
     quickStatus.textContent = '';
@@ -378,16 +455,17 @@ export function createQuickSearch({
   });
   for (const ev of ['focus', 'click'])
     quickInput.addEventListener(ev, () => {
-      if (slotFilter && quickResults.hidden) renderQuickSearch({forceOpen: true});
+      if (quickResults.hidden && (slotFilter || quickInput.value.trim().length >= 2)) renderQuickSearch({forceOpen: true});
     });
   quickChipClear.addEventListener('click', clearQuickFilter);
   quickInput.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !quickResults.hidden) {
       event.preventDefault();
       closeQuickSearch();
-    } else if (event.key === 'ArrowDown' && !quickResults.hidden) {
+    } else if (event.key === 'ArrowDown' && (!quickResults.hidden || slotFilter || quickInput.value.trim().length >= 2)) {
       event.preventDefault();
-      quickResults.querySelector('button:not(:disabled),a[href]')?.focus();
+      if (quickResults.hidden) renderQuickSearch({forceOpen: true});
+      quickResults.querySelector(quickControls)?.focus();
     } else if (event.key === 'Backspace' && slotFilter && !quickInput.value) {
       event.preventDefault();
       clearQuickFilter();
@@ -400,13 +478,16 @@ export function createQuickSearch({
       quickInput.focus();
       closeQuickSearch();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const btns = [...quickResults.querySelectorAll('button:not(:disabled),a[href]')];
+      const btns = [...quickResults.querySelectorAll(quickControls)];
       const idx = btns.indexOf(document.activeElement);
       if (idx < 0) return;
       event.preventDefault();
       if (event.key === 'ArrowUp' && idx === 0) quickInput.focus();
       else btns[Math.min(btns.length - 1, Math.max(0, idx + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
     }
+  });
+  quickBox.addEventListener('focusout', event => {
+    if (event.relatedTarget && !quickBox.contains(event.relatedTarget)) closeQuickSearch();
   });
   document.addEventListener('click', event => {
     // composedPath incluye botones ya retirados de la página.
@@ -417,9 +498,22 @@ export function createQuickSearch({
     if (quickResults.hidden || showingNext) return;
     const focused = document.activeElement,
       inside = quickResults.contains(focused),
-      same = [sortedBy, '.real-quick-all'].find(selector => focused?.matches(selector));
+      expanded = [...quickResults.querySelectorAll('details[open] summary')].map(summary => summary.id),
+      same = [sortedBy, '.real-quick-all', '.real-quick-back'].find(selector => focused?.matches(selector)),
+      offset = quickResults.firstElementChild?.scrollTop ?? 0;
     renderQuickSearch();
-    if (inside) ((same && quickResults.querySelector(same)) ?? quickInput).focus({preventScroll: true});
+    for (const id of expanded) {
+      const details = document.getElementById(id)?.closest('details');
+      if (details) details.open = true;
+    }
+    if (offset && quickResults.firstElementChild) quickResults.firstElementChild.scrollTop = offset;
+    if (!inside) return;
+    // Las ofertas pueden llegar cuando ya se está recorriendo la lista con el teclado.
+    const label = focused.getAttribute('aria-label');
+    const target = same
+      ? quickResults.querySelector(same)
+      : label && [...quickResults.querySelectorAll('[aria-label]')].find(el => el.getAttribute('aria-label') === label);
+    (target || document.getElementById(focused.id) || quickInput).focus();
   }
   return {refreshIfOpen, closeQuickSearch, openForSlot: openQuickSearchForSlot, getSlotFilter: () => slotFilter};
 }

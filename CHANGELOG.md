@@ -7,12 +7,18 @@
 - Montar desde cero: las tres gráficas enseñan sus FPS en el mismo juego. Con un procesador medio o alto entra también una gráfica más barata: con un Ryzen 5 7600X, desde 581 € en lugar de 885.
 - Página de guías: tarjetas con foto, piezas y precio de hoy en lugar de una lista de enlaces.
 - Cabecera: «Guías» y «Comparativas», en la portada y en el resto de páginas, también en el móvil.
+- PC por tu presupuesto: vuelve a proponer equipos con placas A520, las más baratas, y les pone un SSD de su misma velocidad (PCIe 3.0). Desde que las fichas recogen ese dato, las descartaba y no llegaba a los presupuestos ajustados.
+- Guías por presupuesto y para 1440p: avisan cuando el USB-C frontal de la caja no se puede conectar a la placa.
+- Al cambiar una pieza, el buscador explica qué no encaja y qué debes comprobar antes de elegir. Si la búsqueda no coincide con nada de esa categoría, puedes buscar en todas sin volver a escribir.
+- El filtro de precio máximo incluye las ofertas que cuestan justo el límite. Si se queda sin resultados, distingue entre precios pendientes, fallos de carga, modelos sin oferta y precios por encima del límite. Separa los importes con envío incluido de los que tienen portes por confirmar.
 - Generar PC por juego y FPS: empieza por una calidad que no dispara el precio en lugar de la más alta. Battlefield 6 a 1440p y 144 FPS pasa de 10.119 a 1.919 € con los precios del 25 de diciembre. La calidad que elijas se respeta.
 - PC por tu presupuesto: enseña los FPS de varios juegos antes de «Usar este PC».
 - Al cambiar de gráfica, junto a la diferencia de precio sale cuánto cambian los FPS.
 - Mejorar mi PC: pregunta qué gráfica y procesador tienes, y ya no toma el ejemplo de la portada por tu PC. Con gráficas sin pruebas, como la GTX 1060 o la RTX 2070, propone por importe y dice los FPS de la nueva.
 - Mis montajes: cada copia dice lo que cuesta hoy y cuánto ha cambiado. Queda un solo botón para comparar.
 - Catálogo: filtros de precio máximo y, en gráficas, de memoria.
+- Desde el buscador puedes volver a tu PC, al paso que estabas siguiendo o a la lista de compra sin cambiar la pieza. En móvil, los accesos quedan a la vista al recorrer los resultados.
+- El subtotal distingue las piezas pendientes de elegir, las que no tienen precio y las que tienen el envío por confirmar. La guía permite seguir en el catálogo aunque no haya ofertas y avisa si faltan datos de compatibilidad.
 - Portada: «Recuperar montaje anterior» ya no sale pegado a «Montar desde cero».
 - Con dos pestañas abiertas, tampoco se pierde lo que guardas en una mientras la otra termina de cargar.
 - Presupuesto: con unos 900 € propone una RTX 3050 de 8 GB en lugar de una Arc A380, y entre 1.200 y 1.450 €, una RTX 5060 Ti de 8 GB. Desde unos 2.450 €, si cabe, pone un Ryzen 7 9800X3D o 7800X3D.

@@ -8,9 +8,12 @@ const later = [
   ['silicon-power-xpower-zenith-16-3200', 'pcbox', 'PCBox', 13492, 0],
   ['lexar-nm610-pro-1tb', 'neobyte', 'Neobyte', 12890, 590]
 ];
+// Precio inventado, solo para probar la guía completa: esta placa nunca ha tenido
+// oferta en las copias guardadas. En la web sale «Sin oferta ahora».
+const synthetic = [['asrock-b550-pg-velocita', 'neobyte', 'Neobyte', 12000, 590]];
 export const guidePrices = [
   ...publishedPrices,
-  ...later.map(([productId, merchantId, merchant, priceCents, shippingCents]) => {
+  ...[...later, ...synthetic].map(([productId, merchantId, merchant, priceCents, shippingCents]) => {
     const {brand, reference} = realProducts.find(({id}) => id === productId);
     return {
       productId, brand, reference, zone: 'ES-PENINSULA', merchantId, merchant, seller: merchant, currency: 'EUR',

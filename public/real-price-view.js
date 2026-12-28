@@ -4,6 +4,17 @@ import {nextPriceChange, pricesFailed, pricesPending, priceSummary, pricesFor, s
 import {$, extLink, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 
+// Una pieza sin oferta ya está elegida. No se cuenta como un hueco libre.
+export function priceGaps({missing, shippingPending}, empty = 0) {
+  return [
+    empty && empty + ' por elegir',
+    missing && missing + (missing === 1 ? ' pieza' : ' piezas') + ' sin precio',
+    shippingPending && shippingPending + ' con envío por confirmar'
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 // Panel de precios: estados por pieza, diálogo de ofertas y refresco cuando
 // caduca una observación. El catálogo pesado queda fuera de este módulo.
 export function createPriceView({online, partName, eur, getChosen, onPricesRefreshed, onPricesExpired}) {
@@ -58,17 +69,18 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
   function showBuildPrices(now = Date.now()) {
     const chosen = getChosen();
     const slots = realSlotsFor(chosen).filter(type => realById.has(chosen[type]));
-    const {count, covered, shippingPending, missing, subtotal, picks, shippingCents} = summarizeBuildPrices(
+    const summary = summarizeBuildPrices(
       slots.map(type => realById.get(chosen[type])),
       undefined,
       now
     );
+    const {count, covered, shippingPending, missing, subtotal, picks, shippingCents} = summary;
     for (const type of [...Object.keys(categories), secondaryStorageSlot]) {
       const element = type === secondaryStorageSlot ? $('#real-ssd2-price') : $('#real-slot-' + type + ' .real-slot-price');
       if (element) applySlotPrice(element, realById.get(chosen[type]), picks[slots.indexOf(type)], now);
     }
     const empty = Object.keys(categories).filter(type => chosen[type] === emptySlot).length;
-    const pending = missing + shippingPending + empty;
+    const pending = priceGaps(summary, empty);
     const counts = [
       [covered, 'Con precio'],
       [missing, 'Sin oferta'],
@@ -77,7 +89,8 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
     ].flatMap(([amount, label]) => (amount ? [label + ': ' + amount + '.'] : []));
     // Hasta que llegan los precios no se sabe si hay ofertas.
     const waiting = online && count > 0 && (pricesPending || $('#real-builder').hasAttribute('data-restoring'));
-    setText(priceHeading, waiting ? 'Total: calculando…' : covered ? 'Total: ' + eur.format(subtotal / 100) : 'Total no disponible.');
+    const amount = covered ? (pending ? 'Subtotal: ' : 'Total: ') + formatEur(subtotal) : 'Total no disponible.';
+    setText(priceHeading, waiting ? 'Total: calculando…' : !count ? 'Montaje vacío' : amount);
     const conflicts = waiting ? 0 : realChecks(chosen).issues.length;
     setText(
       priceDetail,
@@ -88,15 +101,12 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
         : waiting
           ? 'Buscando las ofertas de hoy.'
           : !count
-            ? 'Elige tu primera pieza para empezar.'
-            : !covered
-              ? pricesFailed
-                ? 'No se pudieron cargar los precios. Lo volvemos a intentar.'
-                : 'No hay ofertas ahora para estas piezas.'
-              : (!pending ? 'Montaje completo' : pending === 1 ? 'Falta 1 pieza' : 'Faltan ' + pending + ' piezas') +
-                (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
+            ? 'Elige tu primera pieza.'
+            : !covered && pricesFailed
+              ? 'No se pudieron cargar los precios. Lo volvemos a intentar.'
+              : (pending || 'Montaje completo') + (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
     );
-    priceDetail.dataset.state = conflicts ? 'issue' : covered && pending && !waiting ? 'pending' : '';
+    priceDetail.dataset.state = conflicts ? 'issue' : !count ? 'empty' : covered && pending && !waiting ? 'pending' : '';
     $('#real-price-more').hidden = !covered || waiting;
     setText($('#real-price-detail'), counts.join(' ') + ' Con IVA y un envío por tienda. Cada carrito confirma el importe.');
   }

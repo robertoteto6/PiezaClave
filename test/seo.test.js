@@ -304,3 +304,70 @@ test('la página 404 sigue sin indexar y enlaza al configurador, categorías y g
     assert.ok(markup.includes(`href="${href}"`), 'enlace 404 ' + href);
   }
 });
+
+test('guías y categorías diferencian intención y enlazan en contexto', async () => {
+  const g = await import('../scripts/generate-static.mjs');
+  const {realProducts} = await import('../public/real-catalog.js');
+  // Presupuesto: título/meta/summary con resolución y sección de sacrificios
+  // con enlace contextual al escalón vecino; FAQ sin repetir la misma
+  // pregunta en las cinco guías.
+  const faqQuestions = g.budgetGuides.flatMap((guide) => guide.faqs.map(([q]) => q));
+  assert.ok(!faqQuestions.includes('¿El presupuesto incluye monitor y periféricos?'),
+    'la FAQ repetida en las cinco guías se sustituye por una propia de cada escalón');
+  assert.ok(new Set(faqQuestions).size >= 16, 'FAQ mayoritariamente únicas por escalón');
+  for (const guide of g.budgetGuides) {
+    assert.match(guide.title, /para (1080p|1440p)/, guide.slug + ': título con resolución');
+    assert.ok(guide.title.length <= 60 && guide.meta.length <= 155, guide.slug + ': title/meta sin truncar');
+    assert.match(guide.summary, /solo la torre/, guide.slug + ': summary aclara que es solo la torre');
+    const html = g.guidePage(guide, realProducts, '3.49', {prices: []});
+    assert.ok(html.includes('Qué ganas y qué sacrificas en este escalón'), guide.slug + ': sección de sacrificios');
+    assert.ok(html.includes('href="/guias/mejor-tarjeta-grafica-calidad-precio/"')
+      || html.includes('href="/guias/mejor-procesador-calidad-precio/"')
+      || html.includes('href="/guias/pc-gaming-1440p/"'), guide.slug + ': enlace contextual a otra guía');
+  }
+  // Calidad precio y cómo montar: el summary se ve bajo el H1 y la meta no
+  // lleva la muletilla defensiva.
+  for (const guide of g.valueGuides) {
+    assert.doesNotMatch(guide.meta, /sin precios inventados/, guide.slug);
+    const html = g.valueGuidePage(guide, realProducts, '3.49', {prices: []});
+    assert.ok(html.includes(`<p class="static-summary">${guide.summary}.</p>`), guide.slug + ': summary visible');
+  }
+  const howTo = g.howToGuidePage(g.howToGuides[0], '3.49');
+  assert.ok(howTo.includes(g.howToGuides[0].summary), 'cómo montar: summary visible');
+  // Categorías: H1 con intención, H2 con la pieza y anclas a las secciones.
+  for (const [type] of g.categoryPages) {
+    const html = g.categoryPage(type, realProducts.filter((p) => p.type === type), '3.49', {prices: []});
+    assert.match(html, /<h1>[^<]*(PC gaming|para procesador)<\/h1>/, type + ': H1 con intención');
+    assert.ok(html.includes('href="#que-mirar"') && html.includes('id="que-mirar"'), type + ': ancla qué mirar');
+    assert.ok(html.includes('href="#todos-los-modelos"') && html.includes('id="todos-los-modelos"'), type + ': ancla modelos');
+  }
+  const ssd = g.categoryPage('ssd', realProducts.filter((p) => p.type === 'ssd'), '3.49', {prices: []});
+  assert.ok(ssd.includes('href="/guias/como-montar-un-pc-paso-a-paso/"'), 'SSD enlaza a cómo montar');
+  // Índice de guías: presupuesto antes que cómo montar y tabla de decisión.
+  const index = g.guidesIndexPage('3.49');
+  assert.ok(index.indexOf('<h2>¿Qué guía te toca') < index.indexOf('<h2>PC gaming por presupuesto</h2>'), 'índice: decisión primero');
+  assert.ok(index.indexOf('<h2>PC gaming por presupuesto</h2>') < index.indexOf('<h2>Montar tu PC paso a paso</h2>'), 'índice: presupuesto antes que cómo montar');
+  // Títulos de ficha: el sufijo de categoría no empuja el modelo fuera.
+  const dup = g.duplicatedTitleIds(realProducts);
+  const longTitles = realProducts.filter((part) =>
+    g.partTitle(part, {disambiguate: dup.has(part.id)}).length > 60);
+  assert.ok(longTitles.length <= 100, 'títulos >60 solo por nombre largo o desambiguación: ' + longTitles.length);
+});
+
+test('metas de ficha priorizan specs y enlaces CPU sin query', async () => {
+  const g = await import('../scripts/generate-static.mjs');
+  const {realProducts} = await import('../public/real-catalog.js');
+  const dup = g.duplicatedTitleIds(realProducts);
+  let sinSegmento = 0;
+  for (const part of realProducts) {
+    const meta = g.partMetaDescription(part, {disambiguate: dup.has(part.id)});
+    assert.ok(meta.length <= 155, part.id + ': meta ≤155');
+    const segments = String(part.summary ?? '').split(' · ').filter(Boolean);
+    if (segments.length && !segments.some((x) => meta.includes(x.replace(/[\s,;:]+$/, '')))) sinSegmento++;
+  }
+  assert.ok(sinSegmento <= 5, 'fichas sin specs en la meta: ' + sinSegmento);
+  const cpu = realProducts.find((p) => p.id === 'amd-ryzen-5-5500x3d');
+  const html = g.partPage(cpu, realProducts, '3.49', {prices: []});
+  assert.ok(html.includes('href="/#gaming-cpu"'), 'benchmarks CPU sin query');
+  assert.ok(!html.includes('?benchmarks=cpu'), 'sin enlace follow con parámetros');
+});

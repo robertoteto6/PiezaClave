@@ -35,7 +35,7 @@ export const exampleBuilds = [
     'M5 11h14v9H5zM8 20v1m8-1v1M8.5 15.5h3m4 0h.01M12 3v5m-2.5-2.5L12 8l2.5-2.5',
     'ryzen-5600x',
     'gigabyte-rx9060xt-gaming-oc',
-    'gigabyte-b550m-k',
+    'msi-b550m-pro-vdh-wifi',
     'gskill-aegis-16-3200',
     'kingston-nv3-1tb',
     'mars-gaming-mpb650psi-black',

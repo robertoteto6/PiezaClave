@@ -106,7 +106,11 @@ test('diseño C: catálogo retráctil, accesos de portada y cuadros KPI compleme
   search.value='B450M Pro4';
   search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
   await waitFor(()=>document.querySelector('button[data-real-id="asrock-b450m-pro4"]'));
-  document.querySelector('button[data-real-id="asrock-b450m-pro4"]').click();
+  const boardBtn=document.querySelector('button[data-real-id="asrock-b450m-pro4"]');
+  assert.equal(boardBtn.textContent,'Elegir');
+  boardBtn.click();
+  assert.equal(boardBtn.textContent,'Elegida');
+  assert.equal(boardBtn.getAttribute('aria-pressed'),'true');
   assert.equal(q('#real-builder-health').dataset.level,'issue');
   assert.match(q('#real-builder-health').textContent,/conflicto/i);
 

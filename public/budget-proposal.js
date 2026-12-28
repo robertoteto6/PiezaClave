@@ -32,6 +32,11 @@ const fasterCpus = [/^Ryzen 7 9800X3D/, /^Ryzen 7 7800X3D/];
 const sizes = [2000, 1000, 500];
 const memoryOf = part => Number(part.summary.match(/^(\d+) GB/)?.[1]);
 const graphicsWatts = part => Math.max(550, part.spec.psuMin ?? 750);
+// Placas con todas sus ranuras M.2 en PCIe 3.0, como las A520.
+const onlyGen3 = part => {
+  const gens = [...(part.spec.nvmeLinks ?? []).join(' ').matchAll(/PCIe\s*(\d+)\.0/gi)].map(([, gen]) => Number(gen));
+  return gens.length > 0 && Math.max(...gens) <= 3;
+};
 const includedFans = part => /(?:^|\D)[2-9] ventiladores/.test(part.summary);
 
 export function pricedCatalog(rows = publishedPrices, now = Date.now()) {
@@ -47,19 +52,32 @@ export function pricedCatalog(rows = publishedPrices, now = Date.now()) {
 
 const chipFits = (rule, part) => rule.chip.test(part.model.replace(/^(?:.*?)(?=Arc |RTX |RX )/, '')) && memoryOf(part) >= rule.memory;
 
+// La placa más barata puede ser PCIe 3.0 y no tener un SSD de su velocidad con
+// oferta: entonces se prueba con las que admiten PCIe 4.0.
 function assemble(isGpu, platform, ssdGb, priced, cpu = platform.cpu) {
+  return (
+    assembleWith(() => true, isGpu, platform, ssdGb, priced, cpu) ??
+    assembleWith(part => !onlyGen3(part), isGpu, platform, ssdGb, priced, cpu)
+  );
+}
+
+function assembleWith(isBoard, isGpu, platform, ssdGb, priced, cpu) {
   let build = Object.fromEntries(['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'].map(type => [type, emptySlot]));
   const parts = {};
   const rules = {
     gpu: isGpu,
     cpu: part => cpu.test(part.model),
-    board: part => part.spec.socket === parts.cpu.spec.socket && platform.board.test(part.model) && part.spec.form !== 'Mini-ITX',
+    board: part =>
+      part.spec.socket === parts.cpu.spec.socket && platform.board.test(part.model) && part.spec.form !== 'Mini-ITX' && isBoard(part),
     ram: part =>
       part.spec.memory === parts.board.spec.memory &&
       part.spec.moduleCount === 2 &&
       part.spec.capacityGb === platform.ram &&
       part.spec.testedMt >= (part.spec.memory === 'DDR5' ? 5600 : 3200),
-    ssd: part => part.spec.storage === 'NVMe 2280' && /PCIe [45]/.test(part.summary) && nominalStorageGb(part) >= ssdGb,
+    ssd: part =>
+      part.spec.storage === 'NVMe 2280' &&
+      (onlyGen3(parts.board) ? /PCIe [345]/ : /PCIe [45]/).test(part.summary) &&
+      nominalStorageGb(part) >= ssdGb,
     psu: part =>
       part.spec.form === 'ATX' &&
       part.spec.watts >= graphicsWatts(parts.gpu) &&

@@ -200,7 +200,10 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   const saved=()=>localStorage.getItem('piezaclave-real-v1');
   const original=saved();
   q('#upgrade-open').click();
+  assert.equal(q('#upgrade-close').hidden,true,'sin borrador no duplica el botón Cerrar');
   q('#upgrade-start').click();
+  assert.equal(q('#upgrade-close').hidden,false,'con borrador muestra Descartar propuesta');
+  assert.equal(q('#upgrade-close').textContent,'Descartar propuesta');
   const lock=q('#upgrade-rows input');
   lock.click();
   preset.click();
@@ -212,9 +215,13 @@ test('Mejora mi PC bloquea sustituciones, compara sin sobrescribir y permite rec
   assert.equal(saved(),original);
   assert.match(q('#upgrade-price').textContent,/pendiente/);
   q('#upgrade-close').click();
+  assert.equal(q('#upgrade').hidden,true);
   assert.match(q('#real-slot-gpu').textContent,/5070/);
   q('#upgrade-open').click();
+  assert.equal(q('#upgrade-close').hidden,true,'sin borrador no duplica el botón Cerrar');
   q('#upgrade-start').click();
+  assert.equal(q('#upgrade-close').hidden,false,'con borrador muestra Descartar propuesta');
+  assert.equal(q('#upgrade-close').textContent,'Descartar propuesta');
   preset.click();
   q('#upgrade-apply').click();
   assert.match(saved(),/rx7600/);
@@ -228,7 +235,10 @@ test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',
   await import('../public/app.js?recommend');
   const q=s=>document.querySelector(s);
   q('#upgrade-open').click();
+  assert.equal(q('#upgrade-close').hidden,true,'sin borrador no duplica el botón Cerrar');
   q('#upgrade-start').click();
+  assert.equal(q('#upgrade-close').hidden,false,'con borrador muestra Descartar propuesta');
+  assert.equal(q('#upgrade-close').textContent,'Descartar propuesta');
   const goal=q('#upgrade-goal');
   goal.value='fps';
   goal.dispatchEvent(new dom.window.Event('change'));
@@ -241,6 +251,7 @@ test('probar una sugerencia respeta el bloqueo y permite descartar el borrador',
   q('#upgrade-options button').click();
   assert.match(q('#upgrade-result').textContent,/Cambios: 1 /);
   q('#upgrade-close').click();
+  assert.equal(q('#upgrade').hidden,true);
   assert.match(q('#real-slot-gpu').textContent,/5070/);
 });
 
@@ -568,4 +579,26 @@ test('generador de FPS: desglose de perfiles, impacto RT, filtro VRAM, multi-jue
   q('.game-open-card').click();
   assert.equal(q('#card-target').value,'100');
   assert.ok(q('#card-target option[data-custom-goal]'));
+});
+
+test('el buscador del catálogo adapta el placeholder y sitúa el recuento oculto junto a los filtros activos',async t=>{
+  const dom=init(t);
+  await import('../public/app.js?ux-placeholder-and-compat-status');
+  const q=s=>document.querySelector(s);
+  const status=q('#real-compat-filter-status');
+  const note=q('#real-affiliate-note');
+  const activeFilters=q('#real-active-filters');
+  assert.equal(status.parentElement,q('.real-results-context'));
+  assert.ok(activeFilters.compareDocumentPosition(status)&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(status.compareDocumentPosition(note)&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+
+  const category=q('#real-category');
+  const search=q('#real-search');
+  assert.equal(search.placeholder,'Ej. RTX 5070');
+  q('#real-catalog-toggle').click();
+  for(const [type,expected] of [['cpu','Ej. Ryzen 7 9700X'],['board','Ej. B850'],['ram','Ej. DDR5 32 GB'],['ssd','Ej. 990 PRO'],['psu','Ej. RM750e'],['case','Ej. Pure Base'],['cooler','Ej. Pure Rock'],['','Ej. RTX 5070']]){
+    category.value=type;
+    category.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+    assert.equal(search.placeholder,expected,type||'all');
+  }
 });
