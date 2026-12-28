@@ -405,6 +405,50 @@ test('visor: swipe horizontal sin activar zoom, explorar ampliada y foto fallida
   dialog.close();
 });
 
+test('visor: pellizcar amplía hasta 4×, tocar amplía en ese punto y la oferta caducada retira su foto', async (t) => {
+  const dom = init(t);
+  const DialogProto = dom.window.HTMLDialogElement.prototype;
+  DialogProto.showModal ??= function () { this.setAttribute('open', ''); };
+  DialogProto.close ??= function () {
+    this.removeAttribute('open');
+    this.dispatchEvent(new dom.window.Event('close'));
+  };
+  const {openPhotoViewer} = await import('../public/photo-viewer.js?v=3.49');
+  const items = ['a', 'b', 'c'].map((id) => ({photo: {src: 'https://images.icecat.biz/' + id + '.jpg', thumb: 'https://images.icecat.biz/' + id + '_t.jpg', source: 'Icecat'}}));
+  const viewer = openPhotoViewer({items, strip: true, describe: ({photo}) => ({name: 'Pieza', meta: 'Foto: ' + photo.source})});
+  const dialog = document.querySelector('.real-photo-dialog'), frame = dialog.querySelector('.real-photo-frame');
+  frame.getBoundingClientRect = () => ({left: 0, top: 0, width: 400, height: 400});
+  const fire = (type, x, y, pointerId = 1) => {
+    const e = new dom.window.Event(type, {bubbles: true});
+    Object.assign(e, {pointerId, clientX: x, clientY: y, pointerType: 'touch'});
+    frame.dispatchEvent(e);
+  };
+  const zoom = () => Number(frame.style.getPropertyValue('--zoom') || 1);
+  fire('pointerdown', 150, 200, 1);
+  fire('pointerdown', 250, 200, 2);
+  fire('pointermove', 350, 200, 2);
+  assert.equal(zoom(), 2, 'separar los dedos al doble amplía 2×');
+  fire('pointermove', 1150, 200, 2);
+  assert.equal(zoom(), 4, 'tope 4×');
+  fire('pointerup', 1150, 200, 2);
+  fire('pointerup', 150, 200, 1);
+  fire('click', 150, 200);
+  assert.equal(zoom(), 4, 'el clic que sigue al pellizco no deshace la ampliación');
+  assert.equal(dialog.querySelector('.real-photo-counter').textContent, '1 / 3', 'pellizcar no cambia de foto');
+  fire('pointerdown', 100, 300);
+  fire('pointerup', 100, 300);
+  fire('click', 100, 300);
+  assert.equal(zoom(), 1, 'un toque la vuelve a ajustar');
+  fire('click', 100, 300);
+  assert.equal(zoom(), 2);
+  assert.equal(frame.style.getPropertyValue('--zoom-x'), '25.0%', 'amplía donde se toca');
+  assert.equal(frame.style.getPropertyValue('--zoom-y'), '75.0%');
+  viewer.keep((item) => item !== items[0]);
+  assert.equal(dialog.querySelector('.real-photo-counter').textContent, '1 / 2', 'la foto sin oferta vigente desaparece');
+  assert.equal(dialog.querySelectorAll('.real-photo-thumb').length, 2);
+  dialog.close();
+});
+
 test('la exportación sin conexión no enlaza imágenes remotas', async () => {
   const {execFileSync} = await import('node:child_process');
   execFileSync(process.execPath, ['scripts/build.mjs'], {cwd: new URL('../', import.meta.url)});
@@ -412,8 +456,9 @@ test('la exportación sin conexión no enlaza imágenes remotas', async () => {
   assert.ok(!html.includes('images.icecat.biz'), 'sin URLs de Icecat en la exportación');
 });
 
-test('auto-encuadre de tarjeta: escala y centra solo con fondo blanco y tope 2,4', async () => {
-  const {computeFraming} = await import('../public/photo-framing.js');
+test('encuadre: mide la pieza sobre fondo blanco y la tabla se lee igual en la app y en las páginas', async () => {
+  const {encodeFrame, frameCode, framedWidth, frameFor, frameOf, measureFrame, photoKey} = await import('../public/photo-framing.js');
+  const {decodeFrame, frameStyle} = await import('../public/dom-utils.js');
   const pixels = (w, h, rect, bg = [255, 255, 255]) => {
     const data = new Uint8ClampedArray(w * h * 4);
     for (let y = 0; y < h; y++)
@@ -424,25 +469,75 @@ test('auto-encuadre de tarjeta: escala y centra solo con fondo blanco y tope 2,4
       }
     return data;
   };
-  // Componente alargado en lienzo cuadrado: escala con tope y origen centrado.
-  const wide = computeFraming(pixels(96, 96, [4, 38, 92, 58]), 96, 96, 1);
-  assert.ok(wide && wide.scale > 1.08 && wide.scale <= 2.4, 'escala útil con tope: ' + wide?.scale);
-  assert.equal(wide.shift, '0.0% 0.0%', 'ya centrado');
-  // Descentrado: al ampliar se centra y no se sale del hueco.
-  const low = computeFraming(pixels(96, 96, [4, 60, 92, 92]), 96, 96, 1),
-    bottom = 0.5 + (92 / 96 - 0.5) * low.scale + parseFloat(low.shift.split(' ')[1]) / 100;
-  assert.ok(low.scale > 1.08 && bottom <= 1, 'borde inferior dentro: ' + bottom);
-  // Hueco cuadrado (miniatura del resumen): otra escala para la misma foto.
-  assert.ok(computeFraming(pixels(96, 96, [30, 30, 66, 66]), 96, 96, 1, 1).scale > 2);
-  // Foto de ambiente (esquinas no blancas): sin encuadre.
-  assert.equal(computeFraming(pixels(96, 96, [4, 38, 92, 58], [40, 60, 90]), 96, 96, 1), null);
-  // Componente que ya llena el lienzo: sin encuadre.
-  assert.equal(computeFraming(pixels(96, 96, [2, 2, 94, 94]), 96, 96, 1), null);
-  // Casi todo blanco: sin encuadre.
-  assert.equal(computeFraming(pixels(96, 96, null), 96, 96, 1), null);
+  const wide = measureFrame(pixels(96, 96, [6, 36, 90, 60]), 96, 96, 1);
+  assert.deepEqual(wide, {x0: 0.0625, y0: 0.375, x1: 0.9375, y1: 0.625, ratio: 1});
+  // Foto de ambiente (esquinas no blancas) o casi vacía: sin encuadre.
+  assert.equal(measureFrame(pixels(96, 96, [4, 38, 92, 58], [40, 60, 90]), 96, 96, 1), null);
+  assert.equal(measureFrame(pixels(96, 96, null), 96, 96, 1), null);
+  // Al guardarlo se redondea hacia fuera: la pieza nunca se corta.
+  for (const frame of [wide, {x0: 0.013, y0: 0.21, x1: 0.987, y1: 0.744, ratio: 1.6}]) {
+    const saved = decodeFrame(encodeFrame(frame));
+    assert.ok(saved.x0 <= frame.x0 && saved.y0 <= frame.y0 && saved.x1 >= frame.x1 && saved.y1 >= frame.y1);
+    assert.ok(Math.abs(saved.ratio / frame.ratio - 1) < 0.03);
+  }
+  // Una pieza alargada gana ancho en un hueco apaisado, con tope 2,4.
+  assert.equal(framedWidth(null, 240, 160), 160);
+  assert.ok(framedWidth(wide, 240, 160) > 250);
+  assert.equal(framedWidth({...wide, x0: 0.45, x1: 0.55, y0: 0.45, y1: 0.55}, 100, 100), 240);
+  assert.match(frameStyle(wide), /^--w:0\.875;--h:0\.25;--x:0\.5;--y:0\.5;--r:1$/);
+  // La misma foto en cualquier tamaño de tienda tiene la misma clave; Neobyte no se mide.
+  assert.equal(photoKey('https://pcbox.vteximg.com.br/arquivos/ids/2959884/a.jpg?v=1'), photoKey('https://beepes.vteximg.com.br/arquivos/ids/2959884-160-160/a.jpg'));
+  assert.equal(photoKey('https://www.neobyte.es/136631-thickbox_default/a.jpg'), null);
+  assert.equal(await frameFor('https://www.neobyte.es/136631-thickbox_default/a.jpg'), null);
+  // Casi todas las portadas de Icecat están medidas (scripts/measure-photos.mjs).
+  const covers = realProducts.filter((p) => p.image);
+  const measured = covers.filter((p) => frameCode(p.image.src) !== undefined);
+  assert.ok(measured.length > covers.length * 0.9, 'portadas medidas: ' + measured.length + ' de ' + covers.length);
+  for (const {id, image} of measured) {
+    const frame = frameOf(image.src);
+    if (frame) assert.ok(frame.x1 > frame.x0 && frame.y1 > frame.y0, id);
+  }
   const css = await readFile(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.real-photo-zoom,.real-photo-feed-link{position:absolute;inset:0;width:100%;height:100%;padding:2.5%'), 'padding de tarjeta 2,5 %');
-  assert.ok(css.includes('transform:scale(var(--photo-scale,1))'), 'escala de encuadre en tarjeta');
+  for (const name of ['w', 'h', 'x', 'y', 'r']) assert.ok(css.includes('var(--' + name + ')'), 'style.css usa --' + name);
+});
+
+test('ficha: deslizar salta la foto que no cargó, el visor la omite y sin fotos no queda botón', async (t) => {
+  const dom = init(t);
+  dom.window.HTMLDialogElement.prototype.showModal ??= function () { this.setAttribute('open', ''); };
+  const {setUpPhotos} = await import('../public/static-page.js?v=3.49');
+  const slide = (i) => `<input class="part-gallery-radio" type="radio" name="f" id="f-${i}"${i ? '' : ' checked'}><figure class="part-figure" data-source="Icecat"><span class="photo-tile"><img class="static-photo" src="https://images.icecat.biz/${i}_m.jpg" data-full="https://images.icecat.biz/${i}.jpg"></span></figure>`;
+  const thumb = (i) => `<label class="part-thumb" for="f-${i}"><img src="https://images.icecat.biz/${i}_t.jpg"></label>`;
+  document.body.innerHTML = `<h1>Pieza</h1><div class="part-media">${[0, 1, 2].map(slide).join('')}<div class="part-thumbs">${[0, 1, 2].map(thumb).join('')}</div></div>`;
+  const media = document.querySelector('.part-media');
+  setUpPhotos(media);
+  const zoom = media.querySelector('.part-zoom');
+  assert.equal(zoom.getAttribute('aria-label'), 'Ver las 3 fotos en grande');
+  const touch = (type, x, more) => {
+    const e = new dom.window.Event(type, {bubbles: true});
+    Object.assign(e, {pointerType: 'touch', isPrimary: true, clientX: x, clientY: 100}, more);
+    media.querySelector('.static-photo').dispatchEvent(e);
+  };
+  const shown = () => media.querySelector('.part-gallery-radio:checked').id;
+  // Dos dedos amplían la página: no pasan de foto.
+  touch('pointerdown', 200);
+  touch('pointerdown', 260, {isPrimary: false});
+  touch('pointerup', 100);
+  assert.equal(shown(), 'f-0', 'pellizcar no desliza');
+  media.querySelectorAll('.part-figure')[1].remove();
+  touch('pointerdown', 200);
+  touch('pointerup', 100);
+  assert.equal(shown(), 'f-2', 'salta la foto rota');
+  zoom.click();
+  await new Promise((done) => setTimeout(done, 50));
+  assert.equal(document.querySelector('.real-photo-counter').textContent, '2 / 2', 'el visor abre la que se veía y omite la rota');
+  const last = media.querySelectorAll('.part-figure');
+  last[0].remove();
+  const broken = last[1].querySelector('img');
+  broken.addEventListener('error', () => last[1].remove());
+  broken.dispatchEvent(new dom.window.Event('error'));
+  await new Promise((done) => setTimeout(done, 5));
+  assert.equal(media.querySelector('.part-zoom'), null);
 });
 
 test('la galería estática no supera las fotos que el CSS sabe resaltar', async () => {

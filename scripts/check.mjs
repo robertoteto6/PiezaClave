@@ -14,7 +14,7 @@ for(const dir of ['public','lib','test','scripts']){
 }
 run(['--check','server.mjs']);
 run(['node_modules/eslint/bin/eslint.js','.']);
-run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','eslint.config.mjs','public/dom-utils.js','public/upgrade-view.js','public/real-photo-view.js','public/real-price-view.js','public/quick-search-view.js','public/shopping-list-view.js','public/conflict-fix.js','public/guided-build.js','public/bought-parts.js','public/priced-alternatives.js','public/total-bar.js','public/modal-back.js','public/fit-for.js','public/output-actions.js','public/gpu-models.js','public/part-facts.js','public/play-view.js','public/example-builds.js','public/budget-proposal.js',
+run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','eslint.config.mjs','public/dom-utils.js','public/upgrade-view.js','public/real-photo-view.js','public/photo-viewer.js','public/photo-framing.js','public/real-price-view.js','public/quick-search-view.js','public/shopping-list-view.js','public/conflict-fix.js','public/guided-build.js','public/bought-parts.js','public/priced-alternatives.js','public/total-bar.js','public/modal-back.js','public/fit-for.js','public/output-actions.js','public/gpu-models.js','public/part-facts.js','public/play-view.js','public/example-builds.js','public/budget-proposal.js',
   'public/gaming-proposal.js',
   'public/price-delta.js',
   'public/upgrade-easy.js',
@@ -24,7 +24,7 @@ run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','esli
   'public/assembly-guide.js',
   'public/share-view.js','public/build-difference.js','public/tab-sync.js','public/shared-build-view.js','public/fit-summary.js','public/games-view.js','public/search-intent.js','public/search-help.js','public/build-file-view.js',
   'public/build-name.js',
-  'public/budget-start-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js','public/presets-view.js','public/replacement-view.js','public/catalog-filters-view.js','public/card-focus.js','public/catalog-return.js']);
+  'public/budget-start-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js','public/presets-view.js','public/replacement-view.js','public/catalog-filters-view.js','public/card-focus.js']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);
 run(['--test']);
