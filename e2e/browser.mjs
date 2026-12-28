@@ -8492,7 +8492,7 @@ test('los FPS dicen con qué calidad se midieron',async ({page})=>{
   expect(await fitsWidth(page)).toBe(true);
 });
 
-test('las copias guardadas enseñan el total de hoy y cuánto ha cambiado',async ({page})=>{
+test('las copias guardadas enseñan el total de hoy, sin decir si ha subido o bajado',async ({page})=>{
   await routePrices(page);
   await page.goto(url);
   await openReview(page,'saved');
@@ -8500,14 +8500,9 @@ test('las copias guardadas enseñan el total de hoy y cuánto ha cambiado',async
   await saved.getByRole('textbox',{name:'Nombre del montaje'}).fill('Mi copia');
   await saved.getByRole('button',{name:'Guardar copia'}).click();
   await expect(price).toHaveText(/^Hoy [\d.]+ €$/);
-  await page.evaluate(()=>{
-    const key='piezaclave-precio-guardado', first=JSON.parse(localStorage.getItem(key));
-    for(const entry of Object.values(first))entry.total+=4000;
-    localStorage.setItem(key,JSON.stringify(first));
-  });
   await page.reload();
   await openReview(page,'saved');
-  await expect(price).toContainText('Baja 40 € desde el ');
+  await expect(price).toHaveText(/^Hoy [\d.]+ €$/);
   expect(await fitsWidth(page)).toBe(true);
 });
 

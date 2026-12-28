@@ -103,7 +103,7 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 
 En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría o bajaría el total de tu PC al ponerla (`public/price-delta.js`), con un envío por tienda. No aparece si falta la oferta de la pieza actual o de la nueva. En las gráficas sale al lado cuánto cambian los FPS, calculado con los juegos en los que se han medido las dos; con menos de cinco no se enseña.
 
-**Mis montajes** dice lo que cuesta hoy cada copia y cuánto ha subido o bajado desde el primer total que vio este navegador. Con piezas sin oferta, dice cuántas faltan y no compara. **Comparar** en una copia la pone frente a tu montaje; allí puedes elegir otras dos.
+**Mis montajes** dice lo que cuesta hoy cada copia. Con piezas sin oferta, dice cuántas faltan. No dice si ha subido o bajado: las normas de Amazon Afiliados no lo permiten ([PERMISOS.md](PERMISOS.md#amazon-afiliados)). **Comparar** en una copia la pone frente a tu montaje; allí puedes elegir otras dos.
 
 **Más baratas primero**, **Precio máximo** (con envío) y, en gráficas, **Memoria de la gráfica** acotan el catálogo.
 

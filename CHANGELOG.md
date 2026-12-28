@@ -23,7 +23,7 @@
 - PC por tu presupuesto: enseña los FPS de varios juegos antes de «Usar este PC».
 - Al cambiar de gráfica, junto a la diferencia de precio sale cuánto cambian los FPS.
 - Mejorar mi PC: pregunta qué gráfica y procesador tienes, y ya no toma el ejemplo de la portada por tu PC. Con gráficas sin pruebas, como la GTX 1060 o la RTX 2070, propone por importe y dice los FPS de la nueva.
-- Mis montajes: cada copia dice lo que cuesta hoy y cuánto ha cambiado. Queda un solo botón para comparar.
+- Mis montajes: cada copia dice lo que cuesta hoy. Ya no dice cuánto ha subido o bajado, porque las normas de Amazon Afiliados no permiten seguir precios en el sitio. Queda un solo botón para comparar.
 - Catálogo: filtros de precio máximo y, en gráficas, de memoria.
 - Desde el buscador puedes volver a tu PC, al paso que estabas siguiendo o a la lista de compra sin cambiar la pieza. En móvil, los accesos quedan a la vista al recorrer los resultados.
 - El subtotal distingue las piezas pendientes de elegir, las que no tienen precio y las que tienen el envío por confirmar. La guía permite seguir en el catálogo aunque no haya ofertas y avisa si faltan datos de compatibilidad.

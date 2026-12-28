@@ -26,11 +26,9 @@ export function suggestedName(chosen, taken = [], rows = undefined, now = Date.n
   return name;
 }
 
-// Total de hoy de cada copia y lo que ha cambiado desde la primera vez que se vio
-// aquí (al guardarla). Se compara solo con las ocho piezas con precio.
-const priceKey = 'piezaclave-precio-guardado';
-const day = new Intl.DateTimeFormat('es-ES', {day: 'numeric', month: 'long'});
-export function savedPrice(code, first, now = Date.now(), rows = undefined) {
+// Total de hoy de cada copia. No se compara con el de otro día: las normas de
+// Amazon Afiliados no permiten seguir precios en el sitio (docs/PERMISOS.md).
+export function savedPrice(code, now = Date.now(), rows = undefined) {
   const build = parseRealBuildCode(code),
     parts = build
       ? realSlotsFor(build)
@@ -42,48 +40,21 @@ export function savedPrice(code, first, now = Date.now(), rows = undefined) {
     missing = picks.filter(pick => !pick).length;
   if (missing === parts.length) return null;
   const text = 'Hoy ' + euros.format(total / 100) + ' €';
-  if (missing) return {text: text + ' · ' + (missing === 1 ? 'falta el precio de 1 pieza' : 'falta el precio de ' + missing + ' piezas')};
-  const change = first ? Math.round((total - first.total) / 100) : 0;
-  return {
-    total,
-    dir: change < 0 ? 'less' : change > 0 ? 'more' : 'same',
-    text,
-    change: change ? (change < 0 ? 'Baja ' : 'Sube ') + euros.format(Math.abs(change)) + ' € desde el ' + day.format(first.at) : ''
-  };
+  if (!missing) return text;
+  return text + ' · ' + (missing === 1 ? 'falta el precio de 1 pieza' : 'falta el precio de ' + missing + ' piezas');
 }
 function showSavedPrices(saved, rowOf) {
   if (!saved.length) return;
   loadPublishedPrices().then(
     () => {
-      let stored = {};
-      try {
-        stored = JSON.parse(localStorage.getItem(priceKey)) ?? {};
-      } catch {
-        /* sin almacenamiento no hay con qué comparar */
-      }
-      const kept = {};
       for (const entry of saved) {
-        const own = stored[entry.code],
-          first = Number.isFinite(own?.total) && Number.isFinite(own?.at) ? own : null,
-          price = savedPrice(entry.code, first),
+        const price = savedPrice(entry.code),
           row = rowOf(entry);
-        if (first) kept[entry.code] = first;
-        else if (price?.total) kept[entry.code] = {total: price.total, at: Date.now()};
         if (!row) continue;
         const line = row.querySelector('.real-saved-price') ?? node('p', '', 'real-saved-price');
         line.hidden = !price;
-        line.replaceChildren(node('strong', price?.text ?? ''));
-        if (price?.change) {
-          const change = node('span', price.change, 'price-delta');
-          change.dataset.dir = price.dir;
-          line.append(change);
-        }
+        line.replaceChildren(node('strong', price ?? ''));
         if (!line.isConnected) row.querySelector('.real-saved-identity').after(line);
-      }
-      try {
-        localStorage.setItem(priceKey, JSON.stringify(kept));
-      } catch {
-        /* solo esta sesión */
       }
     },
     () => {}
