@@ -216,7 +216,7 @@ export function createCatalogFilters({
     return null;
   }
   function loadHelp() {
-    helpLoad ??= import('./search-help.js?v=3.49')
+    return (helpLoad ??= import('./search-help.js?v=3.49')
       .then(m => {
         help = m.createSearchHelp({partName, prefetchCatalog});
         // Un modelo ya está bien: no se repinta lo que se mira.
@@ -224,7 +224,7 @@ export function createCatalogFilters({
       })
       .catch(() => {
         helpLoad = null;
-      });
+      }));
   }
   function syncBrandOptions() {
     const current = brand.value;
@@ -900,6 +900,7 @@ export function createCatalogFilters({
   return {
     advanced,
     getPage: () => page,
+    loadHelp,
     show: showParts,
     refreshPriceError: () => {
       if (emptyTechnicalField === maxPrice) showParts();

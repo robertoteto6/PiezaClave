@@ -48,11 +48,11 @@ export function gpuPicks(offers) {
     picks.push(item);
   }
   return picks.map(({summary, ratio: _ratio, ...item}) => {
-    const [game, fps] = summary.games.find(([name]) => name === 'Cyberpunk 2077') ?? summary.games[0];
+    const [game, fps, quality] = summary.games.find(([name]) => name === 'Cyberpunk 2077') ?? summary.games[0];
     return {
       ...item,
       label: summary.level ? 'Para jugar a ' + summary.level : 'Para empezar a ' + summary.resolution,
-      facts: `${summary.vram ?? summary.refVram} GB · ${game}: ${fps} FPS a ${summary.resolution}`,
+      facts: `${summary.vram ?? summary.refVram} GB · ${game}: ${fps} FPS a ${summary.resolution} (${quality.split(' · ')[0]})`,
     };
   });
 }

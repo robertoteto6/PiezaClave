@@ -292,6 +292,11 @@ export function createReplacement({
   }
   return {
     getType: () => replacementType,
+    // Al volver a la página se sigue cambiando la misma pieza.
+    resume: type => {
+      replacementType = type;
+      refreshCandidateChecker();
+    },
     getLastSwap: () => lastSwap,
     recordSwap,
     show: showReplacement,

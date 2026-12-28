@@ -102,6 +102,10 @@ https://:project.pages.dev/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+/catalog-return.js*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /card-focus.js*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

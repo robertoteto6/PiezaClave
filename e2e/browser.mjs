@@ -8407,9 +8407,89 @@ test('mejorar mi PC pregunta qué PC tienes y no toma el ejemplo por tuyo ni toc
   await expect(identity).toHaveText(before);
   expect(await fitsWidth(page)).toBe(true);
   await idea.getByRole('button',{name:/^Poner /}).click();
-  await expect(identity).toHaveText(/^Mi montaje · 2 de 8 piezas/);
+  await expect(identity).toHaveText('Tu PC con la mejora');
   await page.locator('#upgrade-undo').click();
   await expect(identity).toHaveText(before);
+});
+
+test('tras poner una mejora se confirma y solo se compra lo nuevo',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await page.locator('#upgrade-open').click();
+  await page.locator('#upgrade-own-gpu').fill('rtx 2060');
+  await page.locator('#upgrade-own-cpu').fill('ryzen 5 3600');
+  await page.locator('[data-upgrade-goal="gpu"]').click();
+  const box=page.locator('#upgrade-ideas');
+  await box.getByRole('button',{name:/^Poner /}).first().click();
+  await expect(box.getByRole('heading',{name:'Hecho: ya está en tu PC'})).toBeFocused();
+  await expect(box.locator('.upgrade-idea')).toHaveCount(1);
+  await expect(box.getByRole('link',{name:/^Ver oferta en /})).toHaveText(/^Comprar en /);
+  await expect(page.locator('.upgrade-ask')).toBeHidden();
+  expect(await fitsWidth(page)).toBe(true);
+  await box.getByRole('button',{name:'Buscar otra mejora'}).click();
+  await expect(page.locator('.upgrade-ask')).toBeVisible();
+  await page.locator('#upgrade-dismiss').click();
+  const total=page.locator('#real-build-price');
+  const check=async()=>{
+    await expect(total).toContainText(/^\s*Total: .*€/);
+    await expect(total).toContainText('Solo lo nuevo');
+    await expect(total).not.toContainText(/por elegir|sin precio/);
+    await expect(page.locator('#real-slot-cpu')).toContainText('Ya lo tienes');
+    await expect(page.locator('#real-slot-board')).toContainText('Ya lo tienes');
+    await expect(page.locator('#real-builder-health')).toHaveText('Falta comprobar el resto');
+  };
+  await check();
+  await page.reload();
+  await check();
+  await page.locator('#shopping-open').click();
+  await expect(page.locator('#shopping-list .shopping-item')).toHaveCount(1);
+  await expect(page.locator('#shopping-list')).toContainText('Total de lo nuevo');
+  // Empezar otro PC olvida que lo demás ya se tenía.
+  await page.keyboard.press('Escape');
+  await page.locator('#start-empty').click();
+  await page.locator('#start-confirm button[value="empty"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#real-slot-board')).toContainText('Sin elegir');
+});
+
+test('al volver de una ficha el catálogo sigue abierto, en su página y en la misma tarjeta',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await page.locator('#real-catalog-toggle').click();
+  await page.locator('#real-category').selectOption('gpu');
+  const label=page.locator('#real-page-label'), toggle=page.locator('#real-catalog-toggle');
+  await expect(label).toHaveText(/^Página 1 de \d{2,}$/);
+  await page.locator('#real-order').evaluate(select=>{select.value=[...select.options].at(-1).value;select.dispatchEvent(new Event('change',{bubbles:true}));});
+  const order=await page.locator('#real-order').inputValue();
+  await page.locator('#real-next').click();
+  await expect(label).toHaveText(/^Página 2 de/);
+  const text=await label.textContent(), card=page.locator('.real-card').nth(5), id=await card.getAttribute('data-part-id');
+  // Al pasar página, la web sujeta su posición un instante.
+  await page.waitForTimeout(300);
+  await card.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
+  const top=(await card.boundingBox()).y;
+  await page.evaluate(()=>{location.href='/404.html';});
+  await page.waitForURL(/404/);
+  await page.goBack();
+  await expect(label).toHaveText(text);
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('#real-category')).toHaveValue('gpu');
+  await expect(page.locator('#real-order')).toHaveValue(order);
+  const same=page.locator('.real-card[data-part-id="'+id+'"]');
+  await expect.poll(async()=>Math.abs((await same.boundingBox()).y-top)).toBeLessThan(4);
+  // Una visita nueva empieza con el catálogo cerrado.
+  await page.goto(url);
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+});
+
+test('los FPS dicen con qué calidad se midieron',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  const games=page.locator('#real-play .real-play-games li');
+  await expect(games.first()).toBeVisible();
+  for(const game of await games.all())await expect(game.locator('small')).toHaveText(/\S/);
+  await expect(page.locator('#real-play')).not.toContainText('Overkill');
+  expect(await fitsWidth(page)).toBe(true);
 });
 
 test('las copias guardadas enseñan el total de hoy y cuánto ha cambiado',async ({page})=>{

@@ -6,6 +6,7 @@ import {createGamingProposal} from './gaming-proposal.js?v=3.49';
 import {cpuGain} from './performance-compare.js?v=3.49';
 import {exampleFor} from './example-builds.js?v=3.49';
 import {parseGpuChip} from './gpu-models.js?v=3.49';
+import {readOwnPc, rememberOwnPc, ownSlots} from './bought-parts.js?v=3.49';
 import {gpuSummaryOf} from './part-facts.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
@@ -131,14 +132,19 @@ export function createIdeas(gaming, cpuCatalog = []) {
     const summary = gpuSummaryOf(part),
       ratio = ceiling && power(ceiling) ? power(model) / power(ceiling) : 0;
     if (ratio < minGain || !summary?.games.length) return null;
-    const [[game, fps], ...rest] = summary.games;
+    const [[game, fps, quality], ...rest] = summary.games;
     return {
       score: ratio,
       gain: fps + ' FPS en ' + game,
       detail:
         'Medido a ' +
         summary.resolution +
-        (rest.length ? '. También ' + new Intl.ListFormat('es').format(rest.map(([name, value]) => value + ' en ' + name)) : '') +
+        ', ' +
+        quality +
+        (rest.length
+          ? '. También ' +
+            new Intl.ListFormat('es').format(rest.map(([name, value, settings]) => value + ' en ' + name + ' (' + settings + ')'))
+          : '') +
         '. Es más rápida que la tuya, pero no hay pruebas con las dos para decir cuánto.'
     };
   }
@@ -383,7 +389,9 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     fields = {cpu: $('#upgrade-own-cpu'), gpu: $('#upgrade-own-gpu')};
   let goal = 'auto',
     limit = 60000,
+    // Montaje de antes y lo recién aplicado: {before, ownPc} y {idea}.
     previous = null,
+    done = null,
     ideas = null,
     owned = null,
     // Lo que se ha dicho aquí del PC propio, sin tocar el montaje.
@@ -395,7 +403,7 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
   box.replaceChildren(node('p', 'Buscando mejoras…'));
 
   function card(idea) {
-    const {slot, slots, parts, offers, total, gain, detail, next} = idea,
+    const {slot, slots, parts, total, gain, detail, next} = idea,
       main = slots.indexOf(slot),
       item = node('article', '', 'upgrade-idea'),
       name = node('strong', partName(parts[main])),
@@ -420,24 +428,69 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     );
     actions.append(
       mkBtn('Ponerla en mi PC', 'button', 'Poner ' + partName(parts[main]) + ' en mi PC', () => {
-        const before = {...getChosen()};
-        previous = before;
+        const ownPc = readOwnPc(),
+          // Lo que se ha escrito aquí es de quien pregunta; un montaje puede estar por comprar.
+          upgrading = !known() || ownSlots(getChosen()).size > 0;
+        previous = {before: {...getChosen()}, ownPc};
+        done = idea;
+        if (upgrading) {
+          const base = known() ? ownPc : {own: told, added: {}};
+          rememberOwnPc({
+            own: Object.fromEntries(Object.entries(base.own).filter(([key, id]) => id !== emptySlot && next[key] === id)),
+            added: {...base.added, ...Object.fromEntries(slots.map(key => [key, next[key]]))}
+          });
+        }
         if (!setSelection(next)) {
-          previous = null;
+          previous = done = null;
+          rememberOwnPc(ownPc);
           return;
         }
         trackEvent('upgrade_applied', {changes_count: slots.length});
-        undo.hidden = false;
-        undo.focus();
+        render();
+        box.querySelector('h3')?.focus();
       }),
-      ...parts.map((part, i) => {
-        const offer = pricesFor(part).ranked.find(({merchantId}) => merchantId === offers[i].merchantId) ?? offers[i];
-        const link = offerLink(part, offer);
-        if (parts.length > 1) link.textContent = slotLabels[slots[i]] + ' en ' + offer.merchant;
-        return link;
-      })
+      ...links(idea)
     );
     item.append(actions);
+    return item;
+  }
+  function links({slots, parts, offers}) {
+    return parts.map((part, i) => {
+      const offer = pricesFor(part).ranked.find(({merchantId}) => merchantId === offers[i].merchantId) ?? offers[i];
+      const link = offerLink(part, offer);
+      if (parts.length > 1) link.textContent = slotLabels[slots[i]] + ' en ' + offer.merchant;
+      return link;
+    });
+  }
+  // Tras ponerla: lo que se ha hecho y dónde comprarlo, sin proponer otra encima.
+  function doneCard(idea) {
+    const item = node('article', '', 'upgrade-idea upgrade-done'),
+      title = node('h3', 'Hecho: ya está en tu PC'),
+      actions = node('div', '', 'upgrade-idea-actions'),
+      buy = links(idea);
+    title.tabIndex = -1;
+    for (const link of buy) link.classList.remove('muted');
+    if (buy.length === 1) buy[0].textContent = 'Comprar en ' + idea.offers[0].merchant;
+    actions.append(
+      ...buy,
+      mkBtn('Ver mi PC', 'button muted', '', () => {
+        $('#upgrade-dismiss').click();
+        $('#real-builder-parts-title').scrollIntoView({block: 'start'});
+        $('#real-slot-' + idea.parts[idea.slots.indexOf(idea.slot)].type).focus({preventScroll: true});
+      }),
+      mkBtn('Buscar otra mejora', 'button muted', '', () => {
+        done = null;
+        render();
+        goals.find(chip => chip.dataset.upgradeGoal === goal).focus();
+      })
+    );
+    item.append(
+      title,
+      node('strong', new Intl.ListFormat('es').format(idea.parts.map(partName))),
+      node('span', idea.gain, 'upgrade-idea-gain'),
+      node('span', money(idea.total), 'upgrade-idea-price'),
+      actions
+    );
     return item;
   }
 
@@ -446,6 +499,14 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
       cpu = realById.get(chosen.cpu),
       gpu = realById.get(chosen.gpu),
       parts = ['cpu', 'gpu', 'ram', 'ssd'].map(slot => realById.get(chosen[slot])).filter(Boolean);
+    if (done && Object.keys(done.next).some(slot => done.next[slot] !== getChosen()[slot])) done = null;
+    $('.upgrade-ask').hidden = Boolean(done);
+    if (done) {
+      ask.hidden = $('.upgrade-mine').hidden = true;
+      undo.hidden = !previous;
+      box.replaceChildren(doneCard(done));
+      return;
+    }
     ask.hidden = known();
     $('.upgrade-mine').hidden = !ask.hidden;
     setText($('#upgrade-mine'), 'Tu PC: ' + parts.map(part => part.model).join(' · '));
@@ -531,11 +592,16 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
       render();
     });
   undo.addEventListener('click', () => {
-    const before = previous;
-    previous = null;
-    if (before) setSelection(before);
+    const last = previous;
+    previous = done = null;
+    if (last) {
+      rememberOwnPc(last.ownPc);
+      setSelection(last.before);
+    }
     $('#upgrade-title').focus();
   });
+  // Al volver a abrirlo se empieza de nuevo.
+  $('#upgrade-dismiss').addEventListener('click', () => (done = null));
   $('#upgrade-parts').addEventListener('click', () => {
     $('#upgrade-close').click();
     $('#real-builder-parts-title').scrollIntoView({block: 'start'});

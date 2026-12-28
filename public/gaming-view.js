@@ -242,7 +242,7 @@ export function createGamingView({
   const quickTitle=$('#game-quick-title'), quickRes=[...$$('[data-quick-res]')], quickFps=[...$$('[data-quick-fps]')];
   const quickQuality = $('#game-quick-quality'),
     quickQualityChips = quickQuality.lastElementChild;
-  const quickTest=(title,resolution)=>getGamingMod().bestTest(getGamingMod().gameTitles.get(title)??[],resolution);
+  const quickTest=(title,resolution)=>getGamingMod().bestTest(getGamingMod().gameTitles.get(title)??[],resolution,true);
   function syncQuick(){
     const {games,gameTitles}=getGamingMod(), game=games[currentGameIndex()];
     if(!game)return;

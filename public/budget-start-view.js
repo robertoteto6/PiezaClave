@@ -31,9 +31,9 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
     const box = node('section', '', 'budget-start-games'),
       list = node('ul', '', 'real-play-games');
     list.setAttribute('role', 'list');
-    for (const [game, fps] of summary.games) {
+    for (const [game, fps, quality] of summary.games) {
       const item = node('li');
-      item.append(node('span', game), node('strong', fps + ' FPS'));
+      item.append(node('span', game), node('strong', fps + ' FPS'), node('small', quality));
       list.append(item);
     }
     box.append(node('h3', 'Para jugar a ' + summary.resolution), list, node('small', 'FPS medidos con un procesador potente.'));

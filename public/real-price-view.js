@@ -3,6 +3,7 @@ import {emptySlot, realById, realChecks, realSlotsFor} from './real-catalog-core
 import {nextPriceChange, pricesFailed, pricesPending, priceSummary, pricesFor, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {$, extLink, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
+import {ownSlots} from './bought-parts.js?v=3.49';
 
 // Una pieza sin oferta ya está elegida. No se cuenta como un hueco libre.
 export function priceGaps({missing, shippingPending}, empty = 0) {
@@ -68,7 +69,9 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
   }
   function showBuildPrices(now = Date.now()) {
     const chosen = getChosen();
-    const slots = realSlotsFor(chosen).filter(type => realById.has(chosen[type]));
+    // En una mejora solo cuentan las piezas nuevas.
+    const own = ownSlots(chosen),
+      slots = realSlotsFor(chosen).filter(type => realById.has(chosen[type]) && !own.has(type));
     const summary = summarizeBuildPrices(
       slots.map(type => realById.get(chosen[type])),
       undefined,
@@ -77,9 +80,14 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
     const {count, covered, shippingPending, missing, subtotal, picks, shippingCents} = summary;
     for (const type of [...Object.keys(categories), secondaryStorageSlot]) {
       const element = type === secondaryStorageSlot ? $('#real-ssd2-price') : $('#real-slot-' + type + ' .real-slot-price');
-      if (element) applySlotPrice(element, realById.get(chosen[type]), picks[slots.indexOf(type)], now);
+      if (!element) continue;
+      applySlotPrice(element, own.has(type) ? null : realById.get(chosen[type]), picks[slots.indexOf(type)], now);
+      if (own.has(type) && chosen[type] !== emptySlot) {
+        element.hidden = false;
+        setText(element, 'Ya lo tienes');
+      }
     }
-    const empty = Object.keys(categories).filter(type => chosen[type] === emptySlot).length;
+    const empty = Object.keys(categories).filter(type => chosen[type] === emptySlot && !own.has(type)).length;
     const pending = priceGaps(summary, empty);
     const counts = [
       [covered, 'Con precio'],
@@ -104,7 +112,8 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
             ? 'Elige tu primera pieza.'
             : !covered && pricesFailed
               ? 'No se pudieron cargar los precios. Lo volvemos a intentar.'
-              : (pending || 'Montaje completo') + (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
+              : (pending || (own.size ? 'Solo lo nuevo' : 'Montaje completo')) +
+                (shippingCents ? ' · Envío ' + formatEur(shippingCents) : '')
     );
     priceDetail.dataset.state = conflicts ? 'issue' : !count ? 'empty' : covered && pending && !waiting ? 'pending' : '';
     $('#real-price-more').hidden = !covered || waiting;

@@ -15,6 +15,8 @@ import {coverExample,exampleFor} from './example-builds.js?v=3.49';
 import {createReplacement} from './replacement-view.js?v=3.49';
 import {createCatalogFilters} from './catalog-filters-view.js?v=3.49';
 import {trackCardFocus} from './card-focus.js?v=3.49';
+import {createCatalogReturn} from './catalog-return.js?v=3.49';
+import {ownSlots} from './bought-parts.js?v=3.49';
 const analyticsStartedAt=Date.now();
 let firstPartSelectedTracked=false;
 
@@ -627,11 +629,12 @@ function setupRealCatalog(){
     const filled=Object.keys(categories).filter(type=>chosen[type]!==emptySlot).length;
     const extraStorage=hasSecondaryStorage(chosen)?' (+ 2.ª unidad)':'';
     syncEmptyActions(filled);
-    guideResume.hidden=!online||filled===8;
+    const upgrading=ownSlots(chosen).size>0;
+    guideResume.hidden=!online||filled===8||upgrading;
     const total=Object.keys(categories).length;
     const example=Boolean(!restoring()&&filled===total&&activePreset);
     builderIdentity.toggleAttribute('data-example',example);
-    const identity=restoring()?'Cargando tu PC…':example?'Ejemplo: '+activePreset:'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
+    const identity=restoring()?'Cargando tu PC…':example?'Ejemplo: '+activePreset:upgrading?'Tu PC con la mejora':'Mi montaje'+(filled<total?' · '+filled+' de '+total+' piezas':'')+extraStorage;
     if(builderIdentity.textContent!==identity)builderIdentity.textContent=identity;
     // Con un montaje propio la portada se recoge; index.html lee la marca antes de pintar.
     const own=Boolean(filled&&!example);
@@ -881,6 +884,10 @@ function setupRealCatalog(){
   if(sharedPart||pendingSharedPartId||sharedCompare||pendingSharedCompareCode||openCatalogHashes.has(location.hash)){
     setCatalogOpen(true);
   }
+  createCatalogReturn({
+    grid,category,filters,replacement,isOpen:isCatalogOpen,setOpen:setCatalogOpen,markFilterTouched,
+    load:(type,searching)=>Promise.all([ensureCatalogForType(type),loadPublishedPrices().catch(()=>{}),searching&&filters.loadHelp()])
+  })();
   // Los enlaces directos a cada ventana la abren al cargar y al cambiar de ancla.
   const hashModals={'#real-build-title':()=>openBuildTab('compat',buildTitle),'#real-saved-title':()=>openBuildTab('saved'),'#real-output-title':()=>openBuildTab('output'),'#real-presets-title':()=>openPresets(),'#energy':()=>openDcModal($('#energy'),'Consumo eléctrico'),'#personal-budget':()=>openDcModal($('#personal-budget'),'Mi presupuesto')};
   if(sharedCodes.length)openShared();
