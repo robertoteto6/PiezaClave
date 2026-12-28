@@ -8372,7 +8372,7 @@ test('el PC por presupuesto dice a qué se puede jugar antes de usarlo',async ({
   const games=page.locator('.budget-start-games');
   await expect(games.getByRole('heading')).toHaveText(/^Para jugar a (?:1080p|1440p|4K)$/);
   expect(await games.getByRole('listitem').count()).toBeGreaterThan(1);
-  await expect(games.getByRole('listitem').first()).toHaveText(/\d+ FPS$/);
+  await expect(games.getByRole('listitem').first()).toHaveText(/\d+ FPS\S.*$/);
   expect(await fitsWidth(page)).toBe(true);
 });
 
