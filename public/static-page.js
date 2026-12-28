@@ -24,8 +24,8 @@ export function loadParts(now = Date.now()) {
     import('./search-intent.js?v=3.49').then(m => (intents = m))
   ])
     .then(([{types, slugs, thumbs, parts, tags, tagOf}]) =>
-      parts.map(([id, type, name, reference, facts, thumb, cents, shipped, merchant, expires, storePhoto], index) => {
-        const offer = cents && expires * 60000 > now ? {cents, shipped: Boolean(shipped), merchant} : null;
+      parts.map(([id, type, name, reference, facts, thumb, cents, shipped, merchant, expires, storePhoto, shipping], index) => {
+        const offer = cents && expires * 60000 > now ? {cents, shipped: Boolean(shipped), shipping: shipping ?? 0, merchant} : null;
         const photo = !thumb || (storePhoto && !offer) ? '' : /^https:/.test(thumb) ? thumb : thumbs + thumb;
         return {
           id,
@@ -90,6 +90,8 @@ function setUpSearch() {
     pageSize = 8;
   let shown = pageSize,
     turn = 0;
+  // En el móvil el campo comparte fila con «Monta tu PC» y el ejemplo no cabe.
+  if (window.matchMedia?.('(max-width:660px)').matches) input.placeholder = 'Busca piezas';
   const setOpen = open => {
     results.hidden = !open;
     input.setAttribute('aria-expanded', String(open));
@@ -99,6 +101,12 @@ function setUpSearch() {
     status.textContent = text;
     setOpen(true);
   };
+  // Sin envío y con el envío al lado, como en la portada; `cents` es el total y ordena.
+  function offerText({cents, shipped, shipping, merchant}) {
+    const price = eur.format((cents - shipping) / 100);
+    if (!shipped) return price + ' + envío en ' + merchant;
+    return shipping ? price + ' + ' + eur.format(shipping / 100) + ' envío en ' + merchant : price + ' en ' + merchant + ' (envío gratis)';
+  }
   function row(part) {
     const item = node('li'),
       link = node('a', '', 'real-quick-item'),
@@ -119,14 +127,7 @@ function setUpSearch() {
       link.append(photo);
     }
     info.append(node('strong', part.name, 'real-quick-name'), node('small', part.facts, 'real-quick-facts'));
-    if (part.offer)
-      info.append(
-        node(
-          'span',
-          eur.format(part.offer.cents / 100) + (part.offer.shipped ? ' con envío' : ' más envío') + ' en ' + part.offer.merchant,
-          'search-price'
-        )
-      );
+    if (part.offer) info.append(node('span', offerText(part.offer), 'search-price'));
     link.append(info);
     item.append(link);
     return item;

@@ -174,27 +174,32 @@ export function priceSummary(part,rows=publishedPrices,now=Date.now(),formatMone
       storeCount,best:null,active};
   }
   const best=ranked[0];
-  const amount=formatMoney(best.total);
+  // El importe de una pieza va sin envío y el envío al lado, como en «Mi PC».
+  const amount=formatMoney(best.priceCents);
+  const shipping=best.shippingCents?' + '+formatMoney(best.shippingCents)+' envío':'';
+  const free=best.shippingCents?'':' (envío gratis)';
   const tied=ranked.filter(o=>o.total===best.total);
   if(ranked.length===1){
     const extra=unranked.length?' · +'+unranked.length+' por confirmar':'';
     return {
       state:'one',
-      label:amount+' en '+best.merchant+' (envío incl.)'+extra,
+      label:amount+shipping+' en '+best.merchant+free+extra,
       storeCount,best,active
     };
   }
   if(tied.length>1){
     const shops=tied.length===2?tied[0].merchant+' y '+tied[1].merchant:tied.length+' tiendas';
+    // Mismo total repartido de otra forma: solo el total es común a todas.
+    const same=tied.every(o=>o.priceCents===best.priceCents);
     return {
       state:status,
-      label:amount+' en '+shops+' · Comparar '+storeCount+' tiendas',
+      label:(same?amount+shipping+' en '+shops+free:formatMoney(best.total)+' con envío en '+shops)+' · Comparar '+storeCount+' tiendas',
       storeCount,best,active
     };
   }
   return {
     state:status,
-    label:amount+' en '+best.merchant+' · Comparar '+storeCount+' tiendas',
+    label:amount+shipping+' en '+best.merchant+free+' · Comparar '+storeCount+' tiendas',
     storeCount,best,active
   };
 }
