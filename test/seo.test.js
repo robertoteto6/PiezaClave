@@ -88,6 +88,35 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(markup.includes('og:image:width" content="1200"'), 'og ancho');
 });
 
+test('la portada y las páginas generadas instalan la misma PWA desde la raíz', async t => {
+  const {guidesIndexPage} = await import('../scripts/generate-static.mjs');
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/manifest.webmanifest');
+  assert.match(response.headers.get('content-type'), /^application\/manifest\+json/);
+  const manifest = await response.json();
+  assert.equal(manifest.name, 'PiezaClave');
+  assert.equal(manifest.display, 'standalone');
+  for (const key of ['id', 'start_url', 'scope']) assert.equal(manifest[key], '/');
+  const home = await read('public/index.html');
+  const version = home.match(/src="\/app\.js\?v=([\d.]+)"/)[1];
+  for (const html of [home, guidesIndexPage(version)]) {
+    assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest">'));
+    assert.ok(html.includes('<meta name="apple-mobile-web-app-capable" content="yes">'));
+    assert.ok(html.includes('<meta name="apple-mobile-web-app-title" content="' + manifest.short_name + '">'));
+    assert.ok(html.includes('src="/pwa.js?v=' + version + '"'));
+  }
+  for (const size of [180, 192, 512]) {
+    const src = size === 180 ? '/apple-touch-icon.png' : manifest.icons.find(icon => icon.sizes === size + 'x' + size).src;
+    const icon = await fetch(base + src);
+    assert.match(icon.headers.get('content-type'), /^image\/png/);
+    const bytes = Buffer.from(await icon.arrayBuffer());
+    assert.equal(bytes.readUInt32BE(16), size, src);
+    assert.equal(bytes.readUInt32BE(20), size, src);
+  }
+});
+
 test('el build genera favicon PNG e ICO válidos para buscadores', async () => {
   const {writeFile} = await import('node:fs/promises');
   const dir = await mkdtemp(tmpdir() + '/piezaclave-favicon-');

@@ -36,6 +36,7 @@ const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/ {2}<script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
+  .replace(/ {2}<!-- PWA -->[\s\S]*?<!-- \/PWA -->\n/,'')
   .replaceAll('"/favicon.ico"','"data:image/x-icon;base64,'+faviconIcoBase64.replace(/\s/g,'')+'"')
   .replaceAll('"/favicon.png"','"data:image/png;base64,'+faviconPng192Base64.replace(/\s/g,'')+'"')
   .replaceAll('"/apple-touch-icon.png"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
