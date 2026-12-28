@@ -1141,13 +1141,17 @@ test('la interfaz del SSD y la ranura determinan qué conexión queda inactiva',
   for(const [board,onSata,onNvme] of [
     ['msi-b450-tomahawk-max',/SATA5 y SATA6/,/SATA5 y SATA6/],
     ['msi-x370-gaming-pro-carbon',/M2_2.*SATA3/,/M2_2.*PCI_E6/],
+    // Sin conexiones que se desactiven: solo queda el aviso de velocidad de sus ranuras PCIe 3.0.
     ['msi-z390-a-pro',/SATA2/,null]
   ]){
     const check=ssd=>realChecks({board,ssd});
     assert.deepEqual(check(sata).issues,[]);
     assert.match(check(sata).warnings[0],onSata);
     if(onNvme)assert.match(check(nvme).warnings[0],onNvme);
-    else assert.deepEqual(check(nvme).warnings,[]);
+    else{
+      assert.equal(check(nvme).warnings.length,1);
+      assert.match(check(nvme).warnings[0],/^El SSD es PCIe 4\.0.*máximo PCIe 3\.0 documentado/);
+    }
     assert.doesNotMatch(check('western-digital-blue-sa510-1tb').warnings.join(' '),/desactiva/);
   }
 });

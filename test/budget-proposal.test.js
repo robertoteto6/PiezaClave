@@ -34,6 +34,22 @@ test('propone un PC completo dentro del presupuesto, sin avisos y mejor cuanto m
   }
   assert.ok(last>100000);
 });
+test('una placa PCIe 3.0 va con un SSD de su velocidad y, si no hay ninguno con oferta, se elige otra placa',()=>{
+  const typed=type=>rows.filter(row=>realById.get(row.productId).type===type);
+  const a520=typed('board').filter(row=>/A520/.test(realById.get(row.productId).model)).map(row=>({...row,priceCents:6000}));
+  const cheaper=[...rows.filter(row=>!a520.some(({productId})=>productId===row.productId)),...a520];
+  const gen3=row=>/PCIe 3/.test(realById.get(row.productId).summary);
+  const low=budgetProposal(90000,cheaper,now);
+  assert.equal(low.fits,true);
+  assert.match(realById.get(low.build.board).model,/A520/);
+  assert.match(realById.get(low.build.ssd).summary,/PCIe 3/);
+  const noGen3=cheaper.filter(row=>realById.get(row.productId).type!=='ssd'||!gen3(row));
+  const other=budgetProposal(90000,noGen3,now);
+  assert.equal(other.fits,true);
+  assert.match(realById.get(other.build.board).model,/B550/);
+  assert.match(realById.get(other.build.ssd).summary,/PCIe [45]/);
+  for(const {build} of [low,other])assert.deepEqual(realChecks(build),{issues:[],warnings:[],count:8});
+});
 test('no se queda en una gráfica mucho peor por no contar con las intermedias, y con margen mejora el procesador',()=>{
   const cpus=[['Ryzen 7 9800X3D',40000],['Ryzen 7 7800X3D',32000],['Ryzen 7 9700X',30000]];
   const small=part=>part.type==='gpu'&&/RTX 3050|RTX 5060 Ti/.test(part.model)&&part.summary.startsWith('8 GB');

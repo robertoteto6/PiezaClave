@@ -8,6 +8,26 @@ import {realProducts, realChecks, parseRealBuildCode} from '../public/real-catal
 import {categoryPages, budgetGuides, valueGuides, resolutionGuides, usageGuides, howToGuides, gpuComparisons, partPath, categoryPath, partPage, partTitle, partMetaDescription, partPriceQuote, partEditorialLinks, sitemapXml, isIndexableSitemapUrl, redirectsFile, legacyFeaturedIds, generateStatic, privacyPage, privacyUpdatedOn} from '../scripts/generate-static.mjs';
 import {guidePrices} from './fixtures/guide-prices.js';
 
+// Sin conflictos. Solo se admiten avisos de velocidad o de USB-C frontal, y solo si
+// la guía los explica en el texto de una de las piezas que monta.
+const explainedWarnings = [
+  [/^El SSD es PCIe 4\.0, .*máximo PCIe 3\.0 documentado/, /limitadas a PCIe 3\.0/],
+  [/^La placa no tiene conector interno USB-C frontal/, /USB-C frontal queda sin servicio/],
+  [/^El USB-C frontal de la caja admite 10 Gbit\/s/, /USB-C frontal es de 5 Gbit\/s/],
+];
+function assertGuideChecks({parts, alternatives = {}}, selection, message) {
+  const {issues, warnings, count} = realChecks(selection);
+  assert.deepEqual({issues, count}, {issues: [], count: 8}, message);
+  const text = Object.values(selection)
+    .map((id) => parts.find(([own]) => own === id)?.[2] ?? Object.values(alternatives).find(([own]) => own === id)?.[1] ?? '')
+    .join(' ');
+  for (const warning of warnings) {
+    const rule = explainedWarnings.find(([pattern]) => pattern.test(warning));
+    assert.ok(rule, message + ': ' + warning);
+    assert.match(text, rule[1], message + ': la guía no explica «' + warning + '»');
+  }
+}
+
 test('cada ficha tiene una URL única y segura bajo su categoría', () => {
   const paths = realProducts.map(partPath);
   assert.equal(new Set(paths).size, realProducts.length);
@@ -488,8 +508,7 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
     assert.ok(parsedBuild, guide.slug + ': código de montaje válido');
     const selection = guideSelection(guide, realProducts);
     assert.deepEqual(parsedBuild, selection, guide.slug + ': montaje precargado coincide');
-    const checks = realChecks(selection);
-    assert.deepEqual(checks, {issues: [], warnings: [], count: 8}, guide.slug + ': realChecks a cero sin avisos');
+    assertGuideChecks(guide, selection, guide.slug + ': montaje compatible');
     for (const [id, role, why] of guide.parts) {
       const part = realProducts.find((item) => item.id === id);
       assert.ok(part, guide.slug + ': pieza existe ' + id);
@@ -509,8 +528,8 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
       assert.ok(altLive.ranked.length > 0 || altLive.unranked.length > 0, guide.slug + ': alternativa con precio vivo ' + alt[0]);
       assert.ok(html.includes('href="' + partPath(altPart) + '"'), guide.slug + ': enlace a alternativa ' + alt[0]);
       assert.ok(html.includes(escHtml(alt[1])), guide.slug + ': justificación de alternativa ' + id);
-      assert.deepEqual(realChecks({...selection, [part.type]: altPart.id}),
-        {issues: [], warnings: [], count: 8}, guide.slug + ': alternativa compatible ' + alt[0]);
+      const swapped = {...selection, [part.type]: altPart.id};
+      assertGuideChecks(guide, swapped, guide.slug + ': alternativa compatible ' + alt[0]);
     }
     // Benchmarks documentados: la campaña citada y cada cifra visible coinciden con gaming-data.
     assert.ok(guide.benchmarkCampaign && guide.benchmarkResolution && guide.benchmarkGpu && guide.benchmarks?.length,
@@ -907,7 +926,7 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
   assert.ok(guide.summary && guide.summary.includes(','), 'resumen propio para /guias/');
   assert.ok(guide.title.length <= 60, 'título ' + guide.title.length);
   assert.equal(guide.builds.length, 3);
-  const html = resolutionGuidePage(guide, realProducts, '3.23', {now: guideNow});
+  const html = resolutionGuidePage(guide, realProducts, '3.23', {now: guideNow, prices: guidePrices});
   assert.ok(html.includes('<h1>PC gaming para 1440p: montajes recomendados</h1>'), 'h1');
   assert.ok(html.includes('<p class="static-summary">' + escHtml(guide.summary) + '</p>'), 'resumen visible');
   assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type article');
@@ -933,9 +952,7 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
     const code = new URL('https://piezaclavepc.es' + buildHrefs[index]).searchParams.get('montaje-real');
     const selection = guideSelection({slug: guide.slug, parts: build.parts}, realProducts);
     assert.deepEqual(parseRealBuildCode(code), selection, build.name + ': montaje precargado coincide');
-    const checks = realChecks(selection);
-    assert.deepEqual(checks, {issues: [], warnings: [], count: 8},
-      build.name + ': realChecks sin issues ni warnings');
+    assertGuideChecks(build, selection, build.name + ': montaje compatible');
     for (const [id, role, why] of build.parts) {
       const part = realProducts.find((item) => item.id === id);
       assert.ok(part, build.name + ': pieza existe ' + id);
@@ -951,8 +968,8 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
       assert.equal(altPart.type, part.type, build.name + ': alternativa de la misma categoría ' + id);
       assert.ok(html.includes('href="' + partPath(altPart) + '"'), build.name + ': enlace a la alternativa ' + alt[0]);
       assert.ok(html.includes(escHtml(alt[1])), build.name + ': alternativa justificada ' + alt[0]);
-      assert.deepEqual(realChecks({...selection, [part.type]: altPart.id}),
-        {issues: [], warnings: [], count: 8}, build.name + ': alternativa compatible ' + alt[0]);
+      const swapped = {...selection, [part.type]: altPart.id};
+      assertGuideChecks(build, swapped, build.name + ': alternativa compatible ' + alt[0]);
     }
     assert.ok(html.includes('<h2>Precio total del montaje con envío (mezclando tiendas): ' + escHtml(build.name) + '</h2>'),
       build.name + ': sección de precios del nivel');
