@@ -861,7 +861,7 @@ export function partPage(part, version, {disambiguate = false, related = [], alt
   const storeOffer = livePrices.offer;
   const buyHtml = storeOffer ? `
           <div class="part-buy">
-            <p><strong class="part-price">${esc(priceAmount(storeOffer.total ?? storeOffer.priceCents))}</strong><span>${storeOffer.total === null ? 'más el envío, por confirmar' : storeOffer.shippingCents ? 'con el envío incluido' : 'con envío gratis'}</span></p>
+            <p><strong class="part-price">${esc(priceAmount(storeOffer.priceCents))}</strong><span>${storeOffer.total === null ? 'más el envío, por confirmar' : storeOffer.shippingCents ? `+ ${esc(priceAmount(storeOffer.shippingCents))} de envío · ${esc(priceAmount(storeOffer.total))} en total` : 'envío gratis'}</span></p>
             <a class="button part-cta" href="${esc(storeOffer.url)}" target="_blank" rel="${storeOffer.affiliate === true ? 'sponsored ' : ''}noopener noreferrer" data-analytics-event="store_click" data-store="${esc(storeOffer.merchantId)}" data-part-id="${esc(part.id)}" data-part-type="${esc(part.type)}" data-origin="part"${storeOffer.total !== null ? ` data-price-total-cents="${storeOffer.total}"` : ''} aria-label="Comprar en ${esc(storeOffer.merchant)}: ${esc(displayName)}${storeOffer.affiliate === true ? ', enlace de afiliado' : ''} (abre otra pestaña)">Comprar en ${esc(storeOffer.merchant)}</a>${livePrices.stores > 1 ? `
             <a class="part-compare" href="#precios">Comparar ${livePrices.stores} tiendas</a>` : ''}
           </div>` : '';

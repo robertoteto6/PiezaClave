@@ -5536,7 +5536,7 @@ test('el coste del montaje se actualiza al cambiar piezas y caducar una oferta c
 
   await openSummary(page);
   const partStatus=page.locator('#real-summary [data-price-part="'+target+'"]');
-  await expect(partStatus).toContainText('103,99');
+  await expect(partStatus).toContainText(/100,00\s€ \+ 3,99\s€ envío/);
   const opener=partStatus.locator('xpath=../..').getByRole('button',{name:/Comparar precios/});
   await opener.click();
   const dialog=page.getByRole('dialog',{name:'Comparar precios',exact:true});
@@ -7937,7 +7937,7 @@ test('el buscador de guías y fichas lleva a la ficha y no enseña precios caduc
   const input=page.getByRole('searchbox',{name:/Buscar cualquier componente/}),results=page.locator('#site-search-results');
   await input.fill('rtx 5070');
   await expect(results.locator('.real-quick-item')).toHaveCount(2);
-  await expect(results.locator('.real-quick-item').first()).toContainText('603,90 € con envío en Tienda A');
+  await expect(results.locator('.real-quick-item').first()).toContainText('603,90 € en Tienda A (envío gratis)');
   await expect(results.locator('.real-quick-item').nth(1)).not.toContainText('€');
   await page.keyboard.press('ArrowDown');
   await expect(results.locator('.real-quick-item').first()).toBeFocused();

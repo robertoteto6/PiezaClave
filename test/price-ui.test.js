@@ -125,7 +125,7 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   // 3. Resumen del montaje muestra texto rico por pieza y diálogo PCBox vs Beep.
   const summaryRows = [...document.querySelectorAll('#real-summary .real-summary-row')];
   const cpuRow = summaryRows.find((row) => row.textContent.includes(cpu.reference));
-  assert.match(cpuRow.querySelector('.real-price-state').textContent, /189,00\s*€ en PCBox · Comparar 2 tiendas/);
+  assert.match(cpuRow.querySelector('.real-price-state').textContent, /189,00\s*€ en PCBox \(envío gratis\) · Comparar 2 tiendas/);
   const cpuPriceBtn = cpuRow.querySelector('.real-price-action');
   assert.equal(cpuPriceBtn.textContent, 'Comparar precios');
   assert.match(cpuPriceBtn.getAttribute('aria-label'), /\(2 tiendas\)$/);
@@ -173,7 +173,7 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
 
   // 4. GPU con empate PCBox/Beep y tercera tienda futura.
   const gpuRow = summaryRows.find((row) => row.textContent.includes(gpu.reference));
-  assert.match(gpuRow.querySelector('.real-price-state').textContent, /319,00\s*€ en Beep y PCBox · Comparar 3 tiendas/);
+  assert.match(gpuRow.querySelector('.real-price-state').textContent, /319,00\s*€ en Beep y PCBox \(envío gratis\) · Comparar 3 tiendas/);
   gpuRow.querySelector('.real-price-action').click();
   const gpuOffers = [...document.querySelectorAll('#real-price-offers .real-price-offer')];
   assert.equal(gpuOffers.length, 3);
@@ -191,7 +191,7 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   const cpuCard = [...document.querySelectorAll('#real-parts .real-card')]
     .find((card) => card.dataset.reference === cpu.reference);
   assert.ok(cpuCard, 'tarjeta de CPU encontrada');
-  assert.match(cpuCard.querySelector('.real-price-state').textContent, /189,00\s*€ en PCBox · Comparar 2 tiendas/);
+  assert.match(cpuCard.querySelector('.real-price-state').textContent, /189,00\s*€ en PCBox \(envío gratis\) · Comparar 2 tiendas/);
   assert.equal(cpuCard.querySelector('.real-price-state').dataset.priceState, 'compared');
   assert.equal(cpuCard.querySelector('.real-price-action').textContent, 'Comparar precios');
   assert.match(cpuCard.querySelector('.real-price-action').getAttribute('aria-label'), /\(2 tiendas\)$/);

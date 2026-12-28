@@ -63,21 +63,21 @@ test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes'
 
   const pcboxOnly=priceSummary(part,[offer('pcbox',{merchant:'PCBox',priceCents:4600,shippingCents:390})],now,fmt);
   assert.equal(pcboxOnly.state,'one');
-  assert.equal(pcboxOnly.label,'49,90 € en PCBox (envío incl.)');
+  assert.equal(pcboxOnly.label,'46,00 € + 3,90 € envío en PCBox');
 
   const pcboxWins=priceSummary(part,[
     offer('pcbox',{merchant:'PCBox',merchantGroup:'ticnova',priceCents:4500,shippingCents:390}),
     offer('beep',{merchant:'Beep',merchantGroup:'ticnova',priceCents:4700,shippingCents:390})
   ],now,fmt);
   assert.equal(pcboxWins.state,'compared');
-  assert.equal(pcboxWins.label,'48,90 € en PCBox · Comparar 2 tiendas');
+  assert.equal(pcboxWins.label,'45,00 € + 3,90 € envío en PCBox · Comparar 2 tiendas');
 
   const tied=priceSummary(part,[
     offer('pcbox',{merchant:'PCBox',merchantGroup:'ticnova',priceCents:4600,shippingCents:390}),
     offer('beep',{merchant:'Beep',merchantGroup:'ticnova',priceCents:4600,shippingCents:390})
   ],now,fmt);
   assert.equal(tied.state,'tie');
-  assert.equal(tied.label,'49,90 € en Beep y PCBox · Comparar 2 tiendas');
+  assert.equal(tied.label,'46,00 € + 3,90 € envío en Beep y PCBox · Comparar 2 tiendas');
 
   const threeStores=priceSummary(part,[
     offer('pcbox',{merchant:'PCBox',merchantGroup:'ticnova',priceCents:4600,shippingCents:390}),
@@ -85,7 +85,7 @@ test('resume mejor precio, tienda, empates y futuras tiendas sin simular portes'
     offer('coolmod',{merchant:'Coolmod',priceCents:4400,shippingCents:395})
   ],now,fmt);
   assert.equal(threeStores.state,'compared');
-  assert.equal(threeStores.label,'47,95 € en Coolmod · Comparar 3 tiendas');
+  assert.equal(threeStores.label,'44,00 € + 3,95 € envío en Coolmod · Comparar 3 tiendas');
 
   const pending=priceSummary(part,[offer('pcbox',{merchant:'PCBox',priceCents:4600,shippingCents:null})],now,fmt);
   assert.equal(pending.state,'unranked');

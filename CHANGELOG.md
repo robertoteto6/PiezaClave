@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- Móvil: en las fichas salen nombre y datos clave, la foto con las miniaturas al lado y, debajo, precio y «Comprar» en la misma fila. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
+- Precios: el buscador y las fichas enseñan cada pieza sin envío y el envío al lado, igual que «Mi PC». Las ofertas se siguen ordenando por coste total.
 - Catálogo: al volver con Atrás desde una ficha sigue abierto, con sus filtros, en la misma página y a la misma altura. Antes se cerraba y volvía a la primera página.
 - FPS: la portada, «PC por tu presupuesto», «Montar desde cero», «Mejorar mi PC» y las fichas dicen con qué calidad gráfica se midió cada juego. Battlefield 6 se enseña en Alto en lugar de en «Overkill», su ajuste máximo; las resoluciones recomendadas no cambian.
 - Mejorar mi PC: al poner una pieza lo confirma y enlaza la compra, sin proponer otra encima. Si has escrito qué PC tienes, el total y la lista de compra cuentan solo lo nuevo, y el resto sale como «Ya lo tienes».

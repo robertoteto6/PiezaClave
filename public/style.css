@@ -2824,8 +2824,8 @@ body:has(.home-masthead){
 .consent-option input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
 .consent-option span{color:#d7e1e9}
 @media (max-width:560px){
-  .consent-banner{gap:8px;padding:12px}
-  .consent-banner p{flex-basis:100%;font-size:.84rem;line-height:1.4}
+  .consent-banner{inset-inline:8px;bottom:8px;width:calc(100% - 16px);gap:6px;padding:8px 10px}
+  .consent-banner p{flex-basis:100%;font-size:.76rem;line-height:1.35}
   .consent-banner>.consent-actions{flex:1 1 100%;gap:6px}
   .consent-banner>.consent-actions .button{flex:1 1 auto;padding-inline:8px}
 }
@@ -4025,3 +4025,7 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 @media(max-width:780px){.home-masthead .site-links{gap:0;margin:0 0 0 auto;font-size:.84rem}.home-masthead .site-links a{padding-inline:6px}}
 @media(max-width:400px){.home-masthead .brand-wordmark{max-width:33vw}}
 @media(max-width:380px){.home-masthead .brand-wordmark{max-width:27vw}.home-masthead .site-links{font-size:.78rem}.home-masthead .site-links a{padding-inline:4px}}
+/* Móvil: ficha con la compra antes de la foto y cabecera en dos filas (igual que static.css) */
+@media(max-width:560px){.part-buy .button{flex:1 1 auto;padding-inline:12px}.part-hero{gap:8px;margin-top:0;padding:12px}.part-figure .photo-tile{aspect-ratio:auto;height:170px}.part-head{display:contents}.part-head>*,.part-head h1{margin:0}.part-media,.part-buy{order:1}.part-head>:is(.static-summary,.static-actions,.part-note){order:2}.part-gallery>.part-zoom{right:68px}.part-gallery{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:8px;align-items:center}.part-thumbs{grid-column:2;flex-direction:column;max-height:196px;margin:0;gap:4px}.part-thumb{width:auto}.part-thumb img{height:36px}.part-thumb span{font-size:.62rem}.part-buy{gap:0 12px}.part-buy p{flex:1 1 7rem}}
+@media(max-width:660px){.static-masthead{position:relative}.static-masthead .site-links{order:1;flex:0 0 auto;margin:0}.static-masthead .home-header-search{order:2;position:static;flex:1 1 calc(100% - 11rem)}.static-masthead .top-nav{order:3}}
+@media(max-width:355px){.static-masthead .brand-wordmark{display:none}}
