@@ -278,6 +278,8 @@ test('la exportación sin conexión no conserva resource hints', async () => {
   assert.ok(!html.includes('src="/logo.svg'), 'sin logo de cabecera externo en la portátil');
   assert.ok(!html.includes('src="/logo-wordmark.svg'), 'sin wordmark externo en la portátil');
   assert.ok(html.includes('data:image/svg+xml;base64,'), 'logo de cabecera incrustado en la portátil');
+  assert.doesNotMatch(html, /href="\/(?:sobre-nosotros|contacto|aviso-legal|afiliacion|cookies|privacidad)\/"/, 'sin enlaces de confianza rotos en file:///');
+  assert.ok(html.includes('href="https://piezaclavepc.es/sobre-nosotros/"'), 'confianza enlaza a la web en la portátil');
 });
 
 test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revalidan el HTML', async () => {
