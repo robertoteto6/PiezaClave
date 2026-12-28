@@ -241,6 +241,14 @@ ${(image ? imageSize : [1200, 630]) ? `
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PiezaClave">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script defer src="/pwa.js?v=${version}"></script>
+  <!-- /PWA -->
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
