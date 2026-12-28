@@ -32,13 +32,10 @@ test('no repite un nombre ya guardado y cabe en el límite', () => {
     if (type === 'gpu') assert.ok(name({...coverExample, gpu: id}, ['Otro']).length <= 36, id);
 });
 
-test('una copia guardada dice su total de hoy y lo que cambió, solo con las ocho piezas con precio', () => {
-  const code = serializeRealBuildCode(coverExample), total = 8 * 22_812;
-  const price = (first, rows = all) => savedPrice(code, first, now, rows);
-  assert.deepEqual(price(null), {total, dir: 'same', text: 'Hoy 1.825 €', change: ''});
-  const at = Date.UTC(2026, 11, 22, 12);
-  assert.equal(price({total: total + 3500, at}).change, 'Baja 35 € desde el 22 de diciembre');
-  assert.equal(price({total: total - 1000, at}).change, 'Sube 10 € desde el 22 de diciembre');
-  assert.deepEqual(price({total, at}, all.slice(1)), {text: 'Hoy 1.597 € · falta el precio de 1 pieza'});
-  assert.equal(price(null, []), null);
+test('una copia guardada dice su total de hoy, sin compararlo con otro día', () => {
+  const code = serializeRealBuildCode(coverExample);
+  const price = (rows = all) => savedPrice(code, now, rows);
+  assert.equal(price(), 'Hoy 1.825 €');
+  assert.equal(price(all.slice(1)), 'Hoy 1.597 € · falta el precio de 1 pieza');
+  assert.equal(price([]), null);
 });

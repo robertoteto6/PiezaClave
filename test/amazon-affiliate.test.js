@@ -88,3 +88,9 @@ test('no hay ASIN huérfanos en builder-common.js', async () => {
     assert.ok(keys.has(key), `ASIN huérfano ${asin} para ${key}`);
   }
 });
+
+test('ninguna fuente de ficha lleva a Amazon: ese enlace saldría sin identificador de afiliado', async () => {
+  const {realProducts}=await import('../public/real-catalog.js');
+  const amazon=realProducts.filter(p=>/^https?:\/\/([^/]+\.)?(amazon\.[a-z.]+|amzn\.[a-z]+)\//i.test(p.source??''));
+  assert.deepEqual(amazon.map(p=>p.id),[]);
+});
