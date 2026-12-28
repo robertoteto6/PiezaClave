@@ -7,10 +7,11 @@ import {gpuRatio} from '../public/performance-compare.js';
 import {gpuSummaryOf} from '../public/part-facts.js';
 import {parseGpuChip, parseGpuVram} from '../public/gpu-models.js';
 
-// Búsquedas con impresiones y casi sin clics en Search Console (8 a 21-12-2026).
+// Búsquedas con impresiones y casi sin clics en Search Console (8 a 25-12-2026:
+// 5500X3D 132 impresiones/2 clics en su página, 9800X3D 54/0, 5600X 27/0).
 // Actualizar con cada revisión: `parts` son ids y `chips`, modelos de gráfica.
 export const searchDemand = {
-  parts: ['amd-ryzen-5-5500x3d', 'ryzen-9800x3d'],
+  parts: ['amd-ryzen-5-5500x3d', 'ryzen-9800x3d', 'ryzen-5600x'],
   chips: ['RTX 2060', 'GTX 1660 Super'],
 };
 // Con menos juegos medidos una ficha no aporta una comparación útil.

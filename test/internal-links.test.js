@@ -94,7 +94,7 @@ test('las páginas generadas enlazan a las fichas prioritarias y no abren direcc
   await writeFile(join(dir, 'index.html'), await read('/'));
   const counted = await countInbound(dir);
   // Cada ficha llegó a abrir su propia portada con parámetros, copia de la portada para Google.
-  assert.deepEqual([...counted.parameters], ['/?benchmarks=cpu']);
+  assert.deepEqual([...counted.parameters], []);
   const generated = new Set(counted.paths);
   for (const target of counted.inbound.keys()) {
     if (target.endsWith('/')) assert.ok(generated.has(target), 'enlace interno roto: ' + target);

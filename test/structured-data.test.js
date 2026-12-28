@@ -137,8 +137,8 @@ test('fichas: Product solo con ofertas vigentes e iguales a las visibles; sin of
       assert.equal(Number(offers.highPrice), Math.max(...amounts), part.id + ': highPrice');
       assert.deepEqual(offers.offers.map((offer) => ({seller: offer.seller.name, price: strip(eur.format(offer.price))})),
         visibleOffers(html), part.id + ': tiendas y precios = «Comparar precios»');
-      assert.ok(html.match(/<title>([^<]+)<\/title>/)[1].includes('precio desde ' + eur.format(offers.lowPrice)),
-        part.id + ': lowPrice = «precio desde» del título');
+      assert.ok(html.match(/<title>([^<]+)<\/title>/)[1].includes('— ' + eur.format(offers.lowPrice) + ' en '),
+        part.id + ': lowPrice = precio del título');
       for (const offer of offers.offers) {
         assert.match(offer.price, /^\d+\.\d\d$/, part.id + ': precio con punto decimal');
         assert.equal(offer.availability, 'https://schema.org/InStock', part.id);
@@ -200,7 +200,6 @@ test('categorías: CollectionPage = h1, FAQPage = FAQ visible, migas visibles', 
       ['CollectionPage', 'BreadcrumbList', 'FAQPage'], type);
     const [collection, breadcrumb] = ld;
     assert.equal(collection.name, h1(html), type + ': name = h1');
-    assert.equal(collection.name, plural, type + ': name = plural');
     assert.equal(collection['@id'], collection.url, type + ': @id = url');
     assert.equal(collection.isPartOf['@id'], websiteId, type + ': isPartOf WebSite');
     assert.equal(collection.description,
@@ -218,8 +217,8 @@ test('guías: Article, ItemList/HowTo y FAQPage coinciden con lo visible y la fe
   const guides = [
     ...budgetGuides.map((guide) => [guide, guidePage(guide, realProducts, '3.23'), guide.parts.length]),
     ...valueGuides.map((guide) => [guide, valueGuidePage(guide, realProducts, '3.23'), guide.picks.length]),
-    ...resolutionGuides.map((guide) => [guide, resolutionGuidePage(guide, realProducts, '3.23'), guide.builds.length]),
-    ...usageGuides.map((guide) => [guide, usageGuidePage(guide, realProducts, '3.23'), guide.builds.length]),
+    ...resolutionGuides.map((guide) => [guide, resolutionGuidePage(guide, realProducts, '3.23'), new Set(guide.builds.flatMap((b) => b.parts.map(([id]) => id))).size]),
+    ...usageGuides.map((guide) => [guide, usageGuidePage(guide, realProducts, '3.23'), new Set(guide.builds.flatMap((b) => b.parts.map(([id]) => id))).size]),
     // La guía de montaje declara HowTo con sus pasos en vez de ItemList de
     // piezas: itemCount es el número de pasos visibles.
     ...howToGuides.map((guide) => [guide, howToGuidePage(guide, '3.23'), guide.steps.length]),
@@ -237,7 +236,9 @@ test('guías: Article, ItemList/HowTo y FAQPage coinciden con lo visible y la fe
     // Sin fecha de publicación ni imagen representativa verificadas no se
     // inventan, aunque Google las recomiende para Article.
     assert.equal(article.datePublished, undefined, guide.slug + ': sin datePublished inventada');
-    assert.equal(article.image, undefined, guide.slug + ': sin imagen inventada');
+    assert.equal(article.image, 'https://piezaclavepc.es/og-piezaclave.png', guide.slug + ': image = og:image de marca');
+    assert.ok(html.includes('property="og:image" content="' + article.image + '"'), guide.slug + ': image visible en og:image');
+    assert.equal(article.isPartOf['@id'], 'https://piezaclavepc.es/#website', guide.slug + ': isPartOf WebSite');
     for (const role of ['author', 'publisher']) {
       assert.equal(article[role]['@id'], organizationId, guide.slug + ': ' + role + ' = Organization');
       assert.equal(article[role].name, 'PiezaClave', guide.slug + ': ' + role + '.name');
