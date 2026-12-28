@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mergePriceSnapshots,preparePriceSnapshot,snapshotModule} from '../lib/price-snapshot.mjs';
 import {offer,asOf,pilotIds} from '../scripts/price-fixtures.mjs';
 import {pricesFor} from '../public/price-view.js';
+import {parsePublishedPricesModule} from '../scripts/tradedoubler-sync.mjs';
 import {realProducts} from '../public/real-catalog.js';
 
 const [id]=pilotIds;
@@ -84,4 +85,28 @@ test('mergePriceSnapshots combina múltiples tiendas, deduplica y filtra caducad
   const mod=snapshotModule(merged.rows,{header:'Ofertas vigentes de prueba'});
   const imported=await import('data:text/javascript,'+encodeURIComponent(mod));
   assert.deepEqual(imported.publishedPrices,merged.rows);
+});
+
+test('el formato ligero devuelve cada oferta igual y el siguiente refresco la lee',async()=>{
+  const base={productId:'pieza-a',brand:'Marca',reference:'REF-A',zone:'ES-PENINSULA',merchantId:'a',merchant:'Tienda </script>',
+    seller:'Tienda',currency:'EUR',priceCents:10000,shippingCents:590,vatIncluded:true,stock:'in-stock',condition:'new',
+    observedAt:'2026-12-28T00:22:59.057Z',expiresAt:'2026-12-29T12:22:59.057Z',affiliate:true,url:'https://a.example/1'};
+  const photo='https://www.neobyte.es/1-large_default/a.jpg',other='https://www.neobyte.es/2-large_default/a.jpg';
+  const rows=[
+    base,
+    {...base,merchantId:'b',shippingCents:null,merchantGroup:'grupo',priceSource:'feed',imageUrl:photo},
+    {...base,productId:'pieza-b',reference:'REF-B',imageUrl:photo,imageUrls:[photo,other]},
+    // Formas que no se pueden abreviar: fechas sin milisegundos y fotos sueltas.
+    {...base,productId:'pieza-c',observedAt:'2026-12-28T00:00:00Z',expiresAt:'2026-12-29T00:00:00Z',imageUrls:[other]},
+    {...base,productId:'pieza-d',expiresAt:'2026-12-29T00:00:00Z',imageUrl:photo,imageUrls:[other,photo]}
+  ];
+  const mod=snapshotModule(rows);
+  assert.doesNotMatch(mod,/<script|<\/script>/);
+  const imported=await import('data:text/javascript,'+encodeURIComponent(mod));
+  assert.deepEqual(imported.publishedPrices,rows);
+  assert.ok(Object.isFrozen(imported.publishedPrices));
+  assert.deepEqual(parsePublishedPricesModule(mod),rows);
+  assert.deepEqual(parsePublishedPricesModule(snapshotModule(rows,{compact:false})),rows);
+  assert.deepEqual(parsePublishedPricesModule(snapshotModule([])),[]);
+  assert.equal(parsePublishedPricesModule(mod.slice(0,mod.indexOf('\n));'))),null);
 });
