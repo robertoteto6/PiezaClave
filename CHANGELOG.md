@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Catálogo: al volver con Atrás desde una ficha sigue abierto, con sus filtros, en la misma página y a la misma altura. Antes se cerraba y volvía a la primera página.
+- FPS: la portada, «PC por tu presupuesto», «Montar desde cero», «Mejorar mi PC» y las fichas dicen con qué calidad gráfica se midió cada juego. Battlefield 6 se enseña en Alto en lugar de en «Overkill», su ajuste máximo; las resoluciones recomendadas no cambian.
+- Mejorar mi PC: al poner una pieza lo confirma y enlaza la compra, sin proponer otra encima. Si has escrito qué PC tienes, el total y la lista de compra cuentan solo lo nuevo, y el resto sale como «Ya lo tienes».
 - Fotos: 451 piezas más tienen foto de catálogo (1.796 en total). En 92 de ellas, la que se ve primero es la de la pieza sola y no la de su caja.
 - Fotos más grandes: la pieza llena su hueco también en el buscador, las guías, las comparativas y las fichas, sobre el mismo fondo gris muy claro.
 - Visor de fotos: en móvil ocupa toda la pantalla, se amplía pellizcando o tocando el punto que quieres ver y la foto sigue al dedo. Las fichas también lo abren, y su galería se pasa deslizando.

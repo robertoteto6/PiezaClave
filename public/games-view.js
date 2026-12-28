@@ -22,28 +22,29 @@ const plain = text =>
     .toLowerCase();
 
 // Juegos de una gráfica en una resolución: los conocidos primero y el resto por nombre.
-export function gamesFor({gameTitles, bestTest}, model, resolution) {
+export function gamesFor({gameTitles, bestTest, qualityLabel}, model, resolution) {
   return [...gameTitles]
     .flatMap(([title, names]) => {
       const test = bestTest(names, resolution),
         fps = test?.rows.find(([name]) => name === model)?.[1];
-      return fps ? [{title, fps: Math.round(fps), quality: test.game.profiles[test.profile][1]}] : [];
+      return fps ? [{title, fps: Math.round(fps), quality: qualityLabel(test.game.profiles[test.profile][1])}] : [];
     })
     .sort((a, b) => place(a.title) - place(b.title) || a.title.localeCompare(b.title, 'es'));
 }
 
 // El juego más conocido medido con estas gráficas en la misma prueba, para
-// compararlas: {title, resolution, fps: [...]} o null. Van de menos a más potentes:
+// compararlas: {title, resolution, quality, fps: [...]} o null. Van de menos a más potentes:
 // no vale un juego que diga lo contrario. Si no hay uno con todas, el que más tenga
 // (dos como poco) y null en las demás. Antes 1440p, que las separa mejor.
-export function sharedGame({gameTitles, bestTest}, models) {
+export function sharedGame({gameTitles, bestTest, qualityLabel}, models) {
   const found = ['1440p', '1080p', '4K'].flatMap(resolution =>
     [...gameTitles].flatMap(([title, names]) => {
-      const rows = bestTest(names, resolution)?.rows ?? [],
+      const test = bestTest(names, resolution),
+        rows = test?.rows ?? [],
         fps = models.map(model => Math.round(rows.find(([name]) => name === model)?.[1] ?? 0) || null),
         known = fps.filter(Boolean);
       return known.length > 1 && known.every((value, i) => !i || value > known[i - 1])
-        ? [{title, resolution, fps, count: known.length}]
+        ? [{title, resolution, quality: qualityLabel(test.game.profiles[test.profile][1]), fps, count: known.length}]
         : [];
     })
   );

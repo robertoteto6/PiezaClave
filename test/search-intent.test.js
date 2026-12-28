@@ -12,7 +12,7 @@ import {
   understand
 } from '../public/search-intent.js';
 import {categories} from '../public/builder-common.js';
-import {gameTitles, bestTest} from '../public/gaming.js';
+import {gameTitles, bestTest, qualityLabel} from '../public/gaming.js';
 import {gamesFor} from '../public/games-view.js';
 import {realById, realChecks} from '../public/real-catalog.js';
 import {fitsFor} from '../public/fit-for.js';
@@ -180,12 +180,12 @@ test('un PC completo lleva a su ventana, también desde las páginas estáticas'
 });
 
 test('la lista de juegos solo trae pruebas de esa gráfica, con los conocidos primero', () => {
-  const list = gamesFor({gameTitles, bestTest}, 'RTX 5070', '1440p');
+  const list = gamesFor({gameTitles, bestTest, qualityLabel}, 'RTX 5070', '1440p');
   assert.ok(list.length > 20);
   assert.ok(knownGames.includes(list[0].title), list[0].title);
   for (const {title, fps} of list)
     assert.equal(fps, Math.round(bestTest(gameTitles.get(title), '1440p').rows.find(([model]) => model === 'RTX 5070')[1]), title);
-  assert.deepEqual(gamesFor({gameTitles, bestTest}, 'No existe', '1440p'), []);
+  assert.deepEqual(gamesFor({gameTitles, bestTest, qualityLabel}, 'No existe', '1440p'), []);
 });
 
 test('la revisión solo da por bueno lo que ha comparado', () => {

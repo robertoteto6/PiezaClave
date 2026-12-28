@@ -25,6 +25,11 @@ test('cada cifra del resumen existe en una prueba publicada',()=>{
 test('la prueba de un juego es la que mide más gráficas en esa resolución',()=>{
   const battlefield=bestTest(gameTitles.get('Battlefield 6'),'1440p');
   assert.equal(battlefield.count,41);
+  // Se enseña la calidad alta, no la máxima que casi nadie usa; el nivel recomendado sí sale de la exigente.
+  const quality=test=>test.game.profiles[test.profile][1];
+  assert.match(quality(battlefield),/^High/);
+  assert.match(quality(bestTest(gameTitles.get('Battlefield 6'),'1440p',true)),/^Overkill/);
+  for(const [model,,,,,sample] of gpuSummary())for(const [title,,label] of sample)assert.ok(label&&!/^(?:High|Overkill)/.test(label),model+' '+title);
   assert.equal(bestTest(gameTitles.get('Valorant'),'1080p'),null);
   const titles=[...gameTitles.keys()];
   assert.ok(titles.includes('Alan Wake 2')&&!titles.includes('Alan Wake II'));

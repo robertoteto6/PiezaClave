@@ -83,13 +83,18 @@ export function gpuModelForPart(partOrId){
 
 // La prueba de un juego en una resolución con más gráficas medidas y, a igualdad,
 // la más reciente. Toma el primer perfil sin Ray Tracing; si no hay, el primero.
-export function bestTest(names,resolution){
+// La calidad con la que se midió, con el mismo nombre en toda la web.
+export const qualityLabel=text=>text.replace(/^High\b/,'Alto');
+// El ajuste «Overkill» casi nadie lo usa: si la misma campaña midió otro, se enseña ese.
+// Con `strict` se queda: la resolución recomendada se decide con la prueba exigente.
+export function bestTest(names,resolution,strict=false){
   let best=null;
   for(const [index,game] of games.entries()){
     if(!names.includes(game.name))continue;
     const own=[...game.profiles.keys()].filter(i=>game.profiles[i][0]===resolution);
     if(!own.length)continue;
-    const profile=own.find(i=>!profileHasRayTracing(game.profiles[i][1]))??own[0];
+    const plain=own.filter(i=>!profileHasRayTracing(game.profiles[i][1]));
+    const profile=plain.find(i=>strict||!/^Overkill\b/.test(game.profiles[i][1]))??plain[0]??own[0];
     const count=game.profiles[profile][2].length,year=gameYear(game);
     if(!best||count>best.count||(count===best.count&&year>best.year))best={index,profile,count,year,game,rows:game.profiles[profile][2]};
   }

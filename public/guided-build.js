@@ -243,7 +243,10 @@ export function createGuidedBuild({
         found = sharedGame(gaming, models);
       if (!found) return;
       for (const [i, copy] of [...list.querySelectorAll('.guided-copy')].entries())
-        if (found.fps[i]) copy.append(node('small', found.fps[i] + ' FPS en ' + found.title + ' a ' + found.resolution, 'guided-frames'));
+        if (found.fps[i])
+          copy.append(
+            node('small', found.fps[i] + ' FPS en ' + found.title + ' a ' + found.resolution + ' (' + found.quality + ')', 'guided-frames')
+          );
     } catch {
       // Sin conexión no hay cifras.
     }

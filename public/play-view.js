@@ -15,9 +15,9 @@ export function createPlay(openGames) {
     const head = node('p', '', 'real-play-head'),
       list = node('ul', '', 'real-play-games');
     head.append(node('strong', 'Tu ' + model + ' a ' + summary.resolution), node('span', 'FPS medidos con un procesador potente'));
-    for (const [game, fps] of summary.games) {
+    for (const [game, fps, quality] of summary.games) {
       const item = node('li');
-      item.append(node('span', game), node('strong', fps + ' FPS'));
+      item.append(node('span', game), node('strong', fps + ' FPS'), node('small', quality));
       list.append(item);
     }
     box.replaceChildren(
