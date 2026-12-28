@@ -32,6 +32,25 @@ export function gamesFor({gameTitles, bestTest}, model, resolution) {
     .sort((a, b) => place(a.title) - place(b.title) || a.title.localeCompare(b.title, 'es'));
 }
 
+// El juego más conocido medido con estas gráficas en la misma prueba, para
+// compararlas: {title, resolution, fps: [...]} o null. Van de menos a más potentes:
+// no vale un juego que diga lo contrario. Si no hay uno con todas, el que más tenga
+// (dos como poco) y null en las demás. Antes 1440p, que las separa mejor.
+export function sharedGame({gameTitles, bestTest}, models) {
+  const found = ['1440p', '1080p', '4K'].flatMap(resolution =>
+    [...gameTitles].flatMap(([title, names]) => {
+      const rows = bestTest(names, resolution)?.rows ?? [],
+        fps = models.map(model => Math.round(rows.find(([name]) => name === model)?.[1] ?? 0) || null),
+        known = fps.filter(Boolean);
+      return known.length > 1 && known.every((value, i) => !i || value > known[i - 1])
+        ? [{title, resolution, fps, count: known.length}]
+        : [];
+    })
+  );
+  // A igualdad se conserva el orden: antes 1440p.
+  return found.sort((a, b) => b.count - a.count || place(a.title) - place(b.title))[0] ?? null;
+}
+
 export function createGames({gaming, findPc}) {
   const list = $('#my-games-list'),
     search = $('#my-games-search'),

@@ -42,3 +42,18 @@ test('sin ofertas que encajen no inventa opciones',()=>{
   assert.deepEqual(stepOptions({...empty,cpu:'ryzen-7800x3d'},stepOf('board'),am4Only),[]);
   assert.ok(realById.has('ryzen-7800x3d'));
 });
+
+test('con un procesador equilibrado la primera gráfica no es ya de gama alta',()=>{
+  const cheap=[['asus-5060-dual-oc',58000],['gigabyte-rx9060xt-gaming-oc',88000],['asus-5070-dual-oc',99000]].map(([id,total])=>({part:realById.get(id),total}));
+  const options=stepOptions({...empty,cpu:'ryzen-7600x'},stepOf('gpu'),{...priced,gpu:cheap});
+  assert.deepEqual(options.map(({label,part})=>[label,part.id]),[['Económica','asus-5060-dual-oc'],['Equilibrada','gigabyte-rx9060xt-gaming-oc'],['La más potente','asus-5070-dual-oc']]);
+});
+
+test('los FPS de las gráficas del paso salen de la misma prueba y no contradicen el orden',async()=>{
+  const gaming=await import('../public/gaming.js?v=3.49'),{sharedGame}=await import('../public/games-view.js?v=3.49');
+  const models=['RTX 5060','RTX 5070','RTX 5070 Ti'],found=sharedGame(gaming,models);
+  const {rows}=gaming.bestTest(gaming.gameTitles.get(found.title),found.resolution);
+  assert.deepEqual(found.fps,models.map(model=>Math.round(rows.find(([name])=>name===model)[1])));
+  assert.deepEqual(found.fps,[...found.fps].sort((a,b)=>a-b));
+  assert.equal(sharedGame(gaming,['RTX 5070','Modelo inventado']),null);
+});

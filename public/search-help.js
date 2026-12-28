@@ -55,10 +55,13 @@ export function createSearchHelp({partName, onShortcut, close, prefetchCatalog})
       const group = node('div', '', 'search-shortcuts');
       group.append(
         ...hints.map(hint => {
-          const button = mkBtn(hint.title, 'search-shortcut', '', () => {
-            close();
-            onShortcut(hint);
-          });
+          const button = hint.href
+            ? node('a', hint.title, 'search-shortcut')
+            : mkBtn(hint.title, 'search-shortcut', '', () => {
+                close();
+                onShortcut(hint);
+              });
+          if (hint.href) button.href = hint.href;
           button.append(node('small', hint.note));
           return button;
         })

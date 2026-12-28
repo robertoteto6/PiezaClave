@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Guías «Mejor…»: cada pieza recomendada que hoy no tiene oferta enseña debajo una parecida que sí, con foto, precio y tienda. El 26 de diciembre faltaba precio en 27 de 49.
+- Buscador: «rtx 5070 vs rx 9070» lleva a su comparativa y enseña las dos; «qué gráfica me compro» y «mejor procesador», a su guía; «montar pc», al paso a paso. «Pantalla», «teclado» o «windows» dicen que van aparte en lugar de enseñar disipadores. De «minecraft» o «gta 6» dice que no hay FPS medidos.
+- Montar desde cero: las tres gráficas enseñan sus FPS en el mismo juego. Con un procesador medio o alto entra también una gráfica más barata: con un Ryzen 5 7600X, desde 581 € en lugar de 885.
+- Página de guías: tarjetas con foto, piezas y precio de hoy en lugar de una lista de enlaces.
+- Cabecera: «Guías» y «Comparativas», en la portada y en el resto de páginas, también en el móvil.
 - PC por tu presupuesto: vuelve a proponer equipos con placas A520, las más baratas, y les pone un SSD de su misma velocidad (PCIe 3.0). Desde que las fichas recogen ese dato, las descartaba y no llegaba a los presupuestos ajustados.
 - Guías por presupuesto y para 1440p: avisan cuando el USB-C frontal de la caja no se puede conectar a la placa.
 - Al cambiar una pieza, el buscador explica qué no encaja y qué debes comprobar antes de elegir. Si la búsqueda no coincide con nada de esa categoría, puedes buscar en todas sin volver a escribir.

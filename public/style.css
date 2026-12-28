@@ -3923,6 +3923,7 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .guided-copy{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
 .guided-copy strong{font-size:.94rem;line-height:1.28}
 .guided-copy small{margin:0;color:var(--sub);font-size:.8rem;line-height:1.35}
+.guided-copy .guided-frames{color:#a9e6c1;font-weight:650}
 .guided-label{color:#7cd8ff;font-size:.78rem;font-weight:750}
 .guided-cost{display:grid;justify-items:end;gap:2px}
 .guided-cost b{color:#ffad72;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -4010,3 +4011,21 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
   .real-replace-actions{gap:4px 8px;margin-top:2px}
   .real-replace-actions .button{padding:6px 10px;font-size:.79rem}
 }
+/* Guías: parecida con precio. Cabecera: guías y comparativas */
+.guide-alt{grid-column:1/-1;display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 10px;margin-top:4px;padding-top:8px;border-top:1px solid #263646}
+.guide-alt p{grid-column:1/-1;margin:0 0 4px;color:#7cd8ff;font-size:.76rem;font-weight:700}
+.guide-alt .guide-photo{grid-area:2/1/span 2;height:48px;margin:0}
+.guide-alt .guide-photo img{height:42px}
+.guide-alt .guide-price{min-height:28px}
+.site-links{display:flex;gap:4px;font-size:.88rem;font-weight:680}
+.site-links a{display:grid;place-items:center;min-height:44px;padding-inline:8px;color:var(--sub);text-decoration:none}
+.site-links a:hover{color:var(--blue)}
+@media(max-width:1000px){.static-masthead .site-links{order:4;flex:1 0 100%;margin-block:-6px -4px}.static-masthead .site-links a:first-child{padding-left:2px}}
+.guide-index h2{margin:26px 0 10px;font-size:1.15rem}
+.duel-list .guide-photo{grid-area:auto;height:84px;margin:0}
+#site-search-input{font-family:inherit}
+@media(min-width:1001px) and (max-width:1150px){.static-masthead .home-header-search{flex-basis:10rem}}
+.home-masthead .site-links{margin-right:auto}
+@media(max-width:780px){.home-masthead .site-links{gap:0;margin:0 0 0 auto;font-size:.84rem}.home-masthead .site-links a{padding-inline:6px}}
+@media(max-width:400px){.home-masthead .brand-wordmark{max-width:33vw}}
+@media(max-width:380px){.home-masthead .brand-wordmark{max-width:27vw}.home-masthead .site-links{font-size:.78rem}.home-masthead .site-links a{padding-inline:4px}}

@@ -327,3 +327,16 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 @media (pointer:coarse){
   :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea){font-size:max(16px,1rem)!important}
 }
+.guide-alt{grid-column:1/-1;display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 10px;margin-top:4px;padding-top:8px;border-top:1px solid #263646}
+.guide-alt p{grid-column:1/-1;margin:0 0 4px;color:#7cd8ff;font-size:.76rem;font-weight:700}
+.guide-alt .guide-photo{grid-area:2/1/span 2;height:48px;margin:0}
+.guide-alt .guide-photo img{height:42px}
+.guide-alt .guide-price{min-height:28px}
+.site-links{display:flex;gap:4px;font-size:.88rem;font-weight:680}
+.site-links a{display:grid;place-items:center;min-height:44px;padding-inline:8px;color:var(--sub);text-decoration:none}
+.site-links a:hover{color:var(--blue)}
+@media(max-width:1000px){.static-masthead .site-links{order:4;flex:1 0 100%;margin-block:-6px -4px}.static-masthead .site-links a:first-child{padding-left:2px}}
+.guide-index h2{margin:26px 0 10px;font-size:1.15rem}
+.duel-list .guide-photo{grid-area:auto;height:84px;margin:0}
+#site-search-input{font-family:inherit}
+@media(min-width:1001px) and (max-width:1150px){.static-masthead .home-header-search{flex-basis:10rem}}
