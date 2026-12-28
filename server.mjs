@@ -3,7 +3,11 @@ import {readFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {brotliCompressSync,gzipSync,constants} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
+import {icons} from './scripts/favicon.mjs';
 const resources = new Map([
+  ['/manifest.webmanifest',['manifest.webmanifest','application/manifest+json']],
+  ['/icon-512.png',['icon-512.png','image/png']],
+  ['/pwa.js',['pwa.js','text/javascript']], ['/sw.js',['sw.js','text/javascript']],
   ['/logo-fondo.svg',['logo-fondo.svg','image/svg+xml']], ['/torre.webp',['torre.webp','image/webp']], ['/torre-tematica.svg',['torre-tematica.svg','image/svg+xml']], ['/piezas.webp',['piezas.webp','image/webp']], ['/piezas-movil.webp',['piezas-movil.webp','image/webp']], ['/torre-movil.webp',['torre-movil.webp','image/webp']],
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
@@ -27,10 +31,12 @@ const fileCache=new Map();
 
 async function loadPublic(file){
   const url=new URL('./public/'+file,import.meta.url);
-  const info=await stat(url);
+  // npm start también sirve los iconos en un checkout sin build de Pages.
+  const icon=icons.get(file);
+  const info=icon?{mtimeMs:0,size:icon.length}:await stat(url);
   const cached=fileCache.get(file);
   if(cached&&cached.mtimeMs===info.mtimeMs&&cached.size===info.size)return cached;
-  const body=await readFile(url);
+  const body=icon??await readFile(url);
   const entry={
     body,mtimeMs:info.mtimeMs,size:info.size,
     etag:'"'+createHash('sha1').update(body).digest('base64url')+'"',
