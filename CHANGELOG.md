@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- PC por tu presupuesto: vuelve a proponer equipos con placas A520, las más baratas, y les pone un SSD de su misma velocidad (PCIe 3.0). Desde que las fichas recogen ese dato, las descartaba y no llegaba a los presupuestos ajustados.
+- Guías por presupuesto y para 1440p: avisan cuando el USB-C frontal de la caja no se puede conectar a la placa.
 - Al cambiar una pieza, el buscador explica qué no encaja y qué debes comprobar antes de elegir. Si la búsqueda no coincide con nada de esa categoría, puedes buscar en todas sin volver a escribir.
 - El filtro de precio máximo incluye las ofertas que cuestan justo el límite. Si se queda sin resultados, distingue entre precios pendientes, fallos de carga, modelos sin oferta y precios por encima del límite. Separa los importes con envío incluido de los que tienen portes por confirmar.
 - Generar PC por juego y FPS: empieza por una calidad que no dispara el precio en lugar de la más alta. Battlefield 6 a 1440p y 144 FPS pasa de 10.119 a 1.919 € con los precios del 25 de diciembre. La calidad que elijas se respeta.
