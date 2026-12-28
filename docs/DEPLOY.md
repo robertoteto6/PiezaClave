@@ -25,6 +25,8 @@ El motivo es la cuota de TradeDoubler: [cada versión de un feed se puede descar
 
 `public/_headers` pide que el navegador guarde los JS y CSS y los revalide en cada visita (`max-age=0, must-revalidate`). No los marques como `immutable`: el catálogo se publica varias veces con la misma `?v=`, y quien ya los tuviera seguiría viendo los antiguos.
 
+Esa cabecera sale de la regla general `/*`: un JS o CSS nuevo no necesita la suya. Solo las imágenes y la fuente llevan regla propia, porque se guardan un año. Cloudflare Pages admite [100 reglas](https://developers.cloudflare.com/pages/configuration/headers/) en total, contando las que empiezan por `https://`.
+
 La Cache Rule «JS/CSS revalidar siempre» de Cloudflare debe tener **Browser TTL → Respect origin**. Con «Bypass cache» Cloudflare añade `no-store` y el navegador vuelve a descargarlo todo en cada visita. No borres la regla sin más: el dominio alarga a 4 horas la caché de archivos como `robots.txt`, y lo mismo podría pasar con `price-data.js`. Cambia la regla solo después de publicar estas cabeceras.
 
 ## Precios

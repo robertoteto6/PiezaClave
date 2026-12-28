@@ -282,10 +282,15 @@ test('la exportación sin conexión no conserva resource hints', async () => {
 test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revalidan el HTML', async () => {
   const headers = (await read('public/_headers')).replace(/\r\n/g, '\n');
   assert.match(headers, /^\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate\n {2}X-Content-Type-Options: nosniff\n/m);
-  const immutable = [...headers.matchAll(/^(\/[^\n*]+)\*\n {2}! Cache-Control\n {2}Cache-Control: public, max-age=31536000, immutable$/gm)]
-    .map((match) => match[1]).sort();
-  const revalidated = [...headers.matchAll(/^(\/[^\n*]+)\*\n {2}! Cache-Control\n {2}Cache-Control: public, max-age=0, must-revalidate$/gm)]
-    .map((match) => match[1]).sort();
+  // Una regla por bloque: la ruta y sus cabeceras. También cuentan las que empiezan por https://.
+  const rules = headers.split('\n').filter((line) => /^(?:\/|https:\/\/)/.test(line));
+  const cached = [...headers.matchAll(/^(\/[^\n]+)\n((?: {2}[^\n]*\n?)+)/gm)]
+    .filter(([, path, body]) => path !== '/*' && /Cache-Control/i.test(body));
+  const immutable = cached.map(([, path, body]) => {
+    assert.match(body, /^ {2}! Cache-Control\n {2}Cache-Control: public, max-age=31536000, immutable\n?$/, path);
+    assert.match(path, /^\/[^*]+\*$/, path);
+    return path.slice(0, -1);
+  }).sort();
   const entries = await readdir(new URL('../public/', import.meta.url), {withFileTypes: true});
   // favicon.png, favicon.ico y apple-touch-icon.png los genera el build
   // (scripts/favicon.mjs) y no se versionan, pero sus reglas también cuentan.
@@ -297,9 +302,8 @@ test('las cabeceras de Cloudflare Pages cachean los recursos estáticos y revali
     ...generated
   ])].sort();
   const isCode = (name) => /\.(?:js|css)$/.test(name);
-  assert.deepEqual(revalidated, assets.filter(isCode), 'JS y CSS se revalidan: cambian entre publicaciones con la misma ?v=');
-  assert.deepEqual(immutable, assets.filter((name) => !isCode(name)), 'cada imagen o fuente inmutable tiene su regla y no sobra ninguna');
-  assert.ok([...headers.matchAll(/^\/[^\n]*$/gm)].length <= 100, 'límite de reglas de Cloudflare Pages');
+  assert.deepEqual(immutable, assets.filter((name) => !isCode(name)), 'solo las imágenes y fuentes tienen regla propia; JS y CSS se revalidan con la de /*');
+  assert.ok(rules.length <= 100, 'límite de reglas de Cloudflare Pages');
   assert.ok(!immutable.includes('/index.html') && !immutable.includes('/404.html'), 'el HTML no es inmutable');
 });
 
