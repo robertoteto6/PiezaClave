@@ -2,7 +2,7 @@ import {nominalStorageGb, realById, realChecks, realProducts, realSlotsFor} from
 import {cheapestBasket, loadPublishedPrices, priceOrderKeys, publishedPrices} from './price-view.js?v=3.49';
 import {distance} from './priced-alternatives.js?v=3.49';
 import {reviewCountLabel} from './build-summary-view.js?v=3.49';
-import {isBought} from './bought-parts.js?v=3.49';
+import {isBought, ownSlots} from './bought-parts.js?v=3.49';
 import {mkBtn, node} from './dom-utils.js?v=3.49';
 
 // Arreglo de un conflicto con piezas en oferta. Una propuesta solo vale si deja
@@ -249,7 +249,8 @@ export function createConflictFix({partName, eur, loadCatalog, getChosen, getPre
   }
   function search() {
     const chosen = getChosen(),
-      options = {keep, before, fixed: realSlotsFor(chosen).filter(slot => isBought(slot, chosen[slot]))};
+      own = ownSlots(chosen),
+      options = {keep, before, fixed: realSlotsFor(chosen).filter(slot => own.has(slot) || isBought(slot, chosen[slot]))};
     fixes = conflictFixes(chosen, options);
     // Lo ya comprado solo se toca si no hay otra salida.
     if (!fixes.length && options.fixed.length) fixes = conflictFixes(chosen, {keep, before});

@@ -4,6 +4,12 @@
 
 - Móvil: en las fichas salen nombre y datos clave, la foto con las miniaturas al lado y, debajo, precio y «Comprar» en la misma fila. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
 - Precios: el buscador y las fichas enseñan cada pieza sin envío y el envío al lado, igual que «Mi PC». Las ofertas se siguen ordenando por coste total.
+- Catálogo: al volver con Atrás desde una ficha sigue abierto, con sus filtros, en la misma página y a la misma altura. Antes se cerraba y volvía a la primera página.
+- FPS: la portada, «PC por tu presupuesto», «Montar desde cero», «Mejorar mi PC» y las fichas dicen con qué calidad gráfica se midió cada juego. Battlefield 6 se enseña en Alto en lugar de en «Overkill», su ajuste máximo; las resoluciones recomendadas no cambian.
+- Mejorar mi PC: al poner una pieza lo confirma y enlaza la compra, sin proponer otra encima. Si has escrito qué PC tienes, el total y la lista de compra cuentan solo lo nuevo, y el resto sale como «Ya lo tienes».
+- Fotos: 451 piezas más tienen foto de catálogo (1.796 en total). En 92 de ellas, la que se ve primero es la de la pieza sola y no la de su caja.
+- Fotos más grandes: la pieza llena su hueco también en el buscador, las guías, las comparativas y las fichas, sobre el mismo fondo gris muy claro.
+- Visor de fotos: en móvil ocupa toda la pantalla, se amplía pellizcando o tocando el punto que quieres ver y la foto sigue al dedo. Las fichas también lo abren, y su galería se pasa deslizando.
 - Guías «Mejor…»: cada pieza recomendada que hoy no tiene oferta enseña debajo una parecida que sí, con foto, precio y tienda. El 26 de diciembre faltaba precio en 27 de 49.
 - Buscador: «rtx 5070 vs rx 9070» lleva a su comparativa y enseña las dos; «qué gráfica me compro» y «mejor procesador», a su guía; «montar pc», al paso a paso. «Pantalla», «teclado» o «windows» dicen que van aparte en lugar de enseñar disipadores. De «minecraft» o «gta 6» dice que no hay FPS medidos.
 - Montar desde cero: las tres gráficas enseñan sus FPS en el mismo juego. Con un procesador medio o alto entra también una gráfica más barata: con un Ryzen 5 7600X, desde 581 € en lugar de 885.

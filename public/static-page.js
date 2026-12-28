@@ -1,7 +1,7 @@
 // Páginas estáticas (guías, fichas, categorías y comparativas): buscador de la
 // cabecera y filtro por precio de las categorías. Sin nada del configurador: el
 // índice del buscador se descarga al usarlo.
-import {$, node} from './dom-utils.js?v=3.49';
+import {$, node, mkBtn, extLink, decodeFrame, frameStyle} from './dom-utils.js?v=3.49';
 
 const normalize = value =>
   value
@@ -117,14 +117,20 @@ function setUpSearch() {
     link.dataset.partType = part.type;
     link.dataset.origin = 'quick_search';
     if (part.photo) {
-      const photo = node('img', '', 'real-quick-thumb');
+      const tile = node('span', '', 'real-quick-frame photo-tile'),
+        photo = node('img', '', 'real-quick-thumb'),
+        [src, frame] = part.photo.split('#');
       photo.alt = '';
-      photo.dataset.loaded = '1';
-      photo.width = photo.height = 64;
+      tile.dataset.loaded = '1';
       photo.referrerPolicy = 'no-referrer';
-      photo.addEventListener('error', () => photo.remove());
-      photo.src = part.photo;
-      link.append(photo);
+      photo.addEventListener('error', () => tile.remove());
+      if (frame) {
+        photo.dataset.frame = '';
+        photo.style.cssText = frameStyle(decodeFrame(frame));
+      }
+      photo.src = src;
+      tile.append(photo);
+      link.append(tile);
     }
     info.append(node('strong', part.name, 'real-quick-name'), node('small', part.facts, 'real-quick-facts'));
     if (part.offer) info.append(node('span', offerText(part.offer), 'search-price'));
@@ -263,9 +269,102 @@ function setUpShop(shop) {
   });
 }
 
+// Fotos de la ficha: el visor a pantalla completa y, con el dedo, pasar de una a
+// otra. Sin JS siguen funcionando las miniaturas.
+export function setUpPhotos(media) {
+  const radios = [...media.querySelectorAll('.part-gallery-radio')],
+    title = $('h1').textContent;
+  // La foto que no carga quita su figura de la página, pero no su botón de radio.
+  const slides = () =>
+    radios.length
+      ? radios.map(radio => ({radio, figure: radio.nextElementSibling})).filter(({figure}) => figure?.matches('.part-figure'))
+      : [...media.querySelectorAll('.part-figure')].map(figure => ({figure}));
+  const thumbOf = ({radio}) => radio && media.querySelector(`.part-thumb[for="${radio.id}"]`);
+  const photoOf = slide => {
+    const img = slide.figure.querySelector('img');
+    return {
+      store: slide.figure.querySelector('a'),
+      photo: {
+        src: img.dataset.full,
+        thumb: thumbOf(slide)?.querySelector('img').src || img.currentSrc || img.src,
+        source: slide.figure.dataset.source
+      },
+      previewSrc: img.complete && img.naturalWidth ? img.currentSrc : ''
+    };
+  };
+  const open = async () => {
+    const {openPhotoViewer} = await import('./photo-viewer.js?v=3.49');
+    const shown = slides();
+    if (!shown.length) return;
+    openPhotoViewer({
+      items: shown.map(photoOf),
+      index: Math.max(
+        0,
+        shown.findIndex(({radio}) => radio?.checked)
+      ),
+      strip: true,
+      describe: ({photo}) => ({name: title, meta: 'Foto: ' + photo.source}),
+      links: ({store, photo}) => {
+        if (!store) return [extLink('Imagen original', photo.src, 'Imagen original de ' + title)];
+        // El mismo enlace de la ficha, con su medición y su aviso de afiliado.
+        const link = store.cloneNode(false);
+        link.textContent = 'Ver oferta en ' + photo.source;
+        link.removeAttribute('class');
+        return [link];
+      }
+    });
+  };
+  const count = slides().length;
+  if (!count) return;
+  const zoom = mkBtn('⤢', 'part-zoom', count > 1 ? 'Ver las ' + count + ' fotos en grande' : 'Ver la foto en grande', open);
+  zoom.setAttribute('aria-haspopup', 'dialog');
+  media.append(zoom);
+  // Sin ninguna foto que enseñar, el botón sobra. La figura se quita al terminar el evento.
+  media.addEventListener('error', () => setTimeout(() => slides().length || zoom.remove()), true);
+  let start = null,
+    swiped = false;
+  media.addEventListener('click', event => {
+    if (swiped) {
+      swiped = false;
+      event.preventDefault();
+    } else if (event.target.matches('.static-photo') && !event.target.closest('a')) open();
+  });
+  if (radios.length < 2) return;
+  media.addEventListener('pointerdown', event => {
+    swiped = false;
+    // Con un segundo dedo es un pellizco para ampliar la página, no un deslizamiento.
+    if (event.isPrimary === false) {
+      start = null;
+      return;
+    }
+    start = event.pointerType === 'touch' && event.target.closest('.part-figure') ? {x: event.clientX, y: event.clientY} : null;
+  });
+  media.addEventListener('pointerup', event => {
+    if (!start) return;
+    const dx = event.clientX - start.x,
+      dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped = true;
+    const shown = slides(),
+      at = shown.findIndex(({radio}) => radio.checked),
+      next = shown[(at + (dx < 0 ? 1 : -1) + shown.length) % shown.length];
+    if (!next) return;
+    next.radio.checked = true;
+    const strip = media.querySelector('.part-thumbs'),
+      thumb = thumbOf(next);
+    strip.scrollLeft = thumb.offsetLeft - strip.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
+    // En móvil las miniaturas van en columna.
+    strip.scrollTop = thumb.offsetTop - strip.offsetTop - (strip.clientHeight - thumb.offsetHeight) / 2;
+  });
+  media.addEventListener('pointercancel', () => (start = null));
+}
+
 if (typeof document !== 'undefined' && $('#site-search')) {
   setUpSearch();
   const shop = $('#ofertas');
   if (shop) setUpShop(shop);
+  const media = $('.part-media');
+  if (media) setUpPhotos(media);
   if ($('#assembly')) import('./assembly-guide.js?v=3.49').catch(() => {});
 }

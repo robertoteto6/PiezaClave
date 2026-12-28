@@ -223,8 +223,14 @@ export function createGuidedBuild({
   function photo(part) {
     const frame = node('span', '', 'guided-frame'),
       icon = makeSlotIcon(part.type),
-      image = partPhoto(part, 'guided-photo', () => frame.replaceChildren(icon));
-    if (image) image.alt = '';
+      image = partPhoto(part, 'guided-photo', () => {
+        frame.classList.remove('photo-tile');
+        frame.replaceChildren(icon);
+      });
+    if (image) {
+      image.alt = '';
+      frame.classList.add('photo-tile');
+    }
     frame.append(image || icon);
     return frame;
   }
@@ -237,7 +243,10 @@ export function createGuidedBuild({
         found = sharedGame(gaming, models);
       if (!found) return;
       for (const [i, copy] of [...list.querySelectorAll('.guided-copy')].entries())
-        if (found.fps[i]) copy.append(node('small', found.fps[i] + ' FPS en ' + found.title + ' a ' + found.resolution, 'guided-frames'));
+        if (found.fps[i])
+          copy.append(
+            node('small', found.fps[i] + ' FPS en ' + found.title + ' a ' + found.resolution + ' (' + found.quality + ')', 'guided-frames')
+          );
     } catch {
       // Sin conexión no hay cifras.
     }

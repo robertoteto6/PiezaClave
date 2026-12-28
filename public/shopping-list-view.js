@@ -2,7 +2,7 @@ import {categories, slotLabels, slotPartType} from './builder-common.js?v=3.49';
 import {emptySlot, realById, realChecks, realSlotsFor} from './real-catalog-core.js?v=3.49';
 import {cheapestBasket, loadPublishedPrices, pricesFor, publishedPrices, summarizeBuildPrices} from './price-view.js?v=3.49';
 import {pricedAlternatives, typesToLoad} from './priced-alternatives.js?v=3.49';
-import {isBought, setBought} from './bought-parts.js?v=3.49';
+import {isBought, ownSlots, setBought} from './bought-parts.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
 const extras = ['Windows', 'Pantalla', 'Teclado', 'Ratón'],
@@ -86,7 +86,11 @@ export function createShoppingList({
   };
   const withoutOffer = (chosen, now) =>
     realSlotsFor(chosen).filter(
-      slot => realById.has(chosen[slot]) && !isBought(slot, chosen[slot]) && !hasOffer(realById.get(chosen[slot]), now)
+      slot =>
+        realById.has(chosen[slot]) &&
+        !isBought(slot, chosen[slot]) &&
+        !ownSlots(chosen).has(slot) &&
+        !hasOffer(realById.get(chosen[slot]), now)
     );
 
   async function findAlternatives() {
@@ -254,7 +258,7 @@ export function createShoppingList({
     }
     return group;
   }
-  function summary(parts, missingSlots, basket, bought, now) {
+  function summary(parts, missingSlots, basket, bought, now, upgrading) {
     const {count, covered, shippingPending, missing} = summarizeBuildPrices(parts, undefined, now);
     const box = node('div', '', 'shopping-summary');
     if (bought && !count && !missingSlots.length) {
@@ -265,7 +269,7 @@ export function createShoppingList({
     const complete = covered > 0 && covered === count && !missingSlots.length;
     box.dataset.state = complete && !realChecks(getChosen()).issues.length ? 'complete' : 'partial';
     box.append(
-      node('span', bought ? 'Te queda por pagar' : complete ? 'Total del montaje' : 'Total parcial'),
+      node('span', bought ? 'Te queda por pagar' : complete ? (upgrading ? 'Total de lo nuevo' : 'Total del montaje') : 'Total parcial'),
       node('strong', covered ? formatEur(basket.total) : 'Sin precios disponibles', 'shopping-total')
     );
     if (bought)
@@ -275,7 +279,7 @@ export function createShoppingList({
     if (shippingPending) pending.push(pieces(shippingPending) + ' con el envío por confirmar');
     if (missingSlots.length) pending.push(pieces(missingSlots.length) + ' por elegir');
     if (pending.length) box.append(node('p', 'No incluye: ' + pending.join(', ') + '.', 'shopping-pending'));
-    const needed = extras.filter(name => !owned.has(name));
+    const needed = upgrading ? [] : extras.filter(name => !owned.has(name));
     if (needed.length)
       box.append(node('p', 'Aparte: ' + new Intl.ListFormat('es').format(needed.map(extraInText)) + '.', 'shopping-apart'));
     if (covered) box.append(node('p', 'Con IVA y un envío por tienda. El carrito de cada tienda confirma el importe.', 'subtle compact'));
@@ -417,12 +421,15 @@ export function createShoppingList({
     return link;
   }
   function render(now = Date.now()) {
-    const chosen = getChosen();
+    const chosen = getChosen(),
+      own = ownSlots(chosen);
     const focused = panel.contains(document.activeElement) ? document.activeElement : null;
     const fixKey = focused?.dataset.fixKey;
     const slot = focused?.closest('.shopping-item')?.dataset.slot;
-    const missingSlots = Object.keys(categories).filter(type => chosen[type] === emptySlot);
-    const all = realSlotsFor(chosen).flatMap(type => (realById.has(chosen[type]) ? [{slot: type, part: realById.get(chosen[type])}] : [])),
+    const missingSlots = Object.keys(categories).filter(type => chosen[type] === emptySlot && !own.has(type));
+    const all = realSlotsFor(chosen).flatMap(type =>
+        realById.has(chosen[type]) && !own.has(type) ? [{slot: type, part: realById.get(chosen[type])}] : []
+      ),
       bought = all.filter(({slot: type, part}) => isBought(type, part.id)),
       items = all.filter(item => !bought.includes(item));
     clashing = new Set(realChecks(chosen, {includeIssueDetails: true}).issueDetails.flatMap(({types}) => types));
@@ -433,7 +440,7 @@ export function createShoppingList({
     const missing = items.filter(({part}) => !hasOffer(part, now)).map(({slot: type, part}) => missingRow(type, part));
     $('#shopping-content').replaceChildren(
       ...[
-        summary(parts, missingSlots, basket, bought.length, now),
+        summary(parts, missingSlots, basket, bought.length, now, own.size > 0),
         few && storeChoice(best, few),
         fixBox(chosen, now),
         ...storeGroups(items, basket, now),
@@ -445,7 +452,8 @@ export function createShoppingList({
             pieces(bought.length),
             bought.map(({slot: type, part}) => boughtRow(type, part))
           ),
-        extrasBox(),
+        own.size > 0 && node('p', 'Solo lo nuevo: el resto de tu PC ya lo tienes.', 'subtle'),
+        !own.size && extrasBox(),
         assemblyLink(chosen)
       ].filter(Boolean)
     );

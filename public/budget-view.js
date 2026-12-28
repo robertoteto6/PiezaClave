@@ -1,5 +1,6 @@
 import {categories,slotLabels} from './builder-common.js?v=3.49';
 import {pricesFor,summarizeBuildPrices} from './price-view.js?v=3.49';
+import {ownSlots} from './bought-parts.js?v=3.49';
 import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.49';
 
 const key='piezaclave-presupuesto-v1';
@@ -36,9 +37,10 @@ export function setupBudget(products,initial,onUpdate){
   }
   // Tus importes mandan; el resto usa la oferta del día, como el total de la portada.
   function update(){
-    const own=estimate(selection,budget), rest=Object.values(selection).filter(id=>!budget.amounts.has(id));
+    const own=estimate(selection,budget), have=ownSlots(selection),
+      rest=Object.keys(selection).filter(slot=>!have.has(slot)).map(slot=>selection[slot]).filter(id=>!budget.amounts.has(id));
     const offers=summarizeBuildPrices(rest.map(id=>products.get(id)).filter(Boolean));
-    const subtotal=own.subtotal+(offers.subtotal??0), covered=own.covered+offers.covered, missing=own.missing-offers.covered;
+    const subtotal=own.subtotal+(offers.subtotal??0), covered=own.covered+offers.covered, missing=Math.max(0,own.missing-offers.covered-have.size);
     const remaining=budget.limit===null?null:budget.limit-subtotal;
     const status=remaining===null?'':remaining<0?'Te pasas '+money(-remaining):'Te quedan '+money(remaining);
     const label=!covered?'Sin precios ahora':(missing?'Llevas ':'Total: ')+money(subtotal);

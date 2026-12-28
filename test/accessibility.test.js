@@ -162,7 +162,8 @@ test('la home y la 404 comparten lang, foco visible y landmarks correctos', asyn
   const compact = (code) => code.replace(/\s+/g, '');
   const photoCode = compact(photo);
   assert.ok(photoCode.includes(compact("img.alt='Foto de '+partName(part)")), 'alt de foto en tarjeta');
-  assert.ok(photoCode.includes(compact("full.alt='Foto de '+partName(part)")), 'alt de foto ampliada');
+  const viewerCode = compact(await read('public/photo-viewer.js'));
+  assert.ok(viewerCode.includes(compact("alt='Foto de '+info.name")) && viewerCode.includes('full.alt=alt;'), 'alt de foto ampliada');
   assert.ok(photoCode.includes(compact("photo.alt='';")), 'sin alt duplicado dentro del botón');
   assert.ok(photoCode.includes(compact("mark.setAttribute('aria-hidden','true')")), 'placeholder decorativo');
   assert.ok(compact(price).includes(compact("'Ver en Amazon: '")), 'Amazon en la app con label in name');

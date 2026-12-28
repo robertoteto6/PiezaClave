@@ -9,6 +9,7 @@ import {
   formatRealMm
 } from './real-catalog-core.js?v=3.49';
 import {$, node, mkBtn, extLink, setText} from './dom-utils.js?v=3.49';
+import {ownSlots} from './bought-parts.js?v=3.49';
 
 const gpuAxisLabels = {length: 'Longitud', height: 'Altura', thickness: 'Grosor'};
 export function clearanceEntries(selection) {
@@ -216,14 +217,15 @@ export function createBuildSummary({
         buildSlots.append(item);
       }
     }
+    const own = ownSlots(chosen);
     for (const change of buildSlots.querySelectorAll('.real-slot')) {
       const type = change.dataset.type;
       const part = realById.get(chosen[type]);
-      const model = partName(part);
       const empty = chosen[type] === emptySlot;
+      const model = empty && own.has(type) ? 'Ya lo tienes' : partName(part);
       change.classList.toggle('is-empty', empty);
       change.querySelector('.real-slot-model').textContent = model;
-      setText(change.querySelector('.real-slot-change-copy'), empty ? 'Añadir' : 'Cambiar');
+      setText(change.querySelector('.real-slot-change-copy'), empty && !own.has(type) ? 'Añadir' : 'Cambiar');
       const review = change.nextElementSibling;
       const status = review.firstElementChild;
       const targets = slotReviewTargets.get(type) ?? [];
@@ -258,7 +260,7 @@ export function createBuildSummary({
       else change.removeAttribute('aria-current');
       change.setAttribute(
         'aria-label',
-        (empty ? 'Añadir ' : 'Cambiar ') +
+        (empty && !own.has(type) ? 'Añadir ' : 'Cambiar ') +
           categories[type] +
           ': ' +
           model +
@@ -374,13 +376,16 @@ export function createBuildSummary({
     const {issues, warnings, count} = current;
     const health = $('#real-builder-health');
     const incomplete = count < Object.keys(categories).length;
-    const summary = incomplete && !issues.length && !warnings.length ? 'Montaje incompleto' : reviewCountLabel(issues, warnings);
+    const clean = !issues.length && !warnings.length;
+    // En una mejora no falta comprar nada, pero no sabemos si encaja con lo que no se ha dicho.
+    const unknown = clean && incomplete && ownSlots(chosen).size ? 'Falta comprobar el resto' : '';
+    const summary = unknown || (incomplete && clean ? 'Montaje incompleto' : reviewCountLabel(issues, warnings));
     health.dataset.level = issues.length ? 'issue' : warnings.length || incomplete ? 'pending' : 'ok';
     if (health.textContent !== summary) health.textContent = summary;
     const dockState = $('#real-dock-state');
     dockState.dataset.level = health.dataset.level;
     if (dockState.textContent !== summary) dockState.textContent = summary;
-    const status = node('p', fitTitle(issues, warnings, incomplete), 'real-check-label');
+    const status = node('p', unknown || fitTitle(issues, warnings, incomplete), 'real-check-label');
     const headline = node('div', '', 'real-check-head');
     const icon = node('span', issues.length ? '!' : warnings.length || incomplete ? '?' : '✓', 'real-check-icon');
     icon.setAttribute('aria-hidden', 'true');

@@ -1,6 +1,7 @@
 import {categories, partPagePath, slotLabels, slotPartType} from './builder-common.js?v=3.49';
 import {emptySlot, filterRealParts, isFullCatalogLoaded, isTypeLoaded, realById, realCandidateChecker} from './real-catalog-core.js?v=3.49';
 import {priceOrderKeys, pricesFailed, pricesPending} from './price-view.js?v=3.49';
+import {ownSlots} from './bought-parts.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
@@ -199,7 +200,8 @@ export function createQuickSearch({
   // compra; al cambiar una pieza de un montaje completo se vuelve a su tarjeta.
   function finishPick(part, slot, completed) {
     const slots = Object.keys(categories),
-      empty = slots.filter(type => getChosen()[type] === emptySlot),
+      own = ownSlots(getChosen()),
+      empty = slots.filter(type => getChosen()[type] === emptySlot && !own.has(type)),
       next = empty.find(type => slots.indexOf(type) > slots.indexOf(slotPartType(slot))) ?? empty[0];
     const showBuild = () => {
       closeQuickSearch();
@@ -384,21 +386,20 @@ export function createQuickSearch({
               focusCatalogSearch({openKeyboard: false});
             })
           );
-        const thumb = partPhoto(part, 'real-quick-thumb', () => item.classList.remove('real-quick-item-photo'));
+        const tile = node('span', '', 'real-quick-frame photo-tile');
+        const thumb = partPhoto(part, 'real-quick-thumb', () => {
+          tile.remove();
+          item.classList.remove('real-quick-item-photo');
+        });
         if (thumb) {
           thumb.alt = '';
           thumb.setAttribute('aria-hidden', 'true');
-          if (thumb.complete && thumb.naturalWidth > 0) thumb.dataset.loaded = '1';
-          else
-            thumb.addEventListener(
-              'load',
-              () => {
-                thumb.dataset.loaded = '1';
-              },
-              {once: true}
-            );
+          const loaded = () => (tile.dataset.loaded = '1');
+          if (thumb.complete && thumb.naturalWidth > 0) loaded();
+          else thumb.addEventListener('load', loaded, {once: true});
           item.classList.add('real-quick-item-photo');
-          item.append(thumb);
+          tile.append(thumb);
+          item.append(tile);
         }
         item.append(info, actions);
         list.append(item);
