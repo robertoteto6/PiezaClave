@@ -947,10 +947,10 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('RTX 5070');
   await expect(catalog.locator('#real-results')).toContainText('modelos documentados');
-  // Diseño C: la barra de accesos ya no es fija; queda encima del catálogo, sin desbordar.
+  // La barra de accesos se queda fija al recorrer los resultados, sin desbordar.
   await expect(dock).toBeVisible();
   await expect(dock.locator('#real-dock-state')).toHaveText(await catalog.locator('#real-builder-health').innerText());
-  expect(await dock.evaluate(el=>getComputedStyle(el).position)).toBe('static');
+  expect(await dock.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
   const geometry=await dock.evaluate(el=>({width:el.scrollWidth,client:el.clientWidth}));
   expect(geometry.width).toBeLessThanOrEqual(geometry.client+1);
   if(isMobile){
@@ -1755,7 +1755,7 @@ test('volver de la revisión recupera el punto del catálogo y conserva la selec
   const catalog=page.getByRole('region',{name:'Catálogo de piezas'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
-  const card=catalog.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  const card=catalog.getByRole('button',{name:/Elegi(r|da:) Samsung 990 PRO 2 TB/});
   await card.press('Enter');
   await card.focus();
   const original=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
@@ -2572,7 +2572,7 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   await expect(catalog.getByRole('article').first()).toContainText('990 PRO 2 TB');
   const card=catalog.getByRole('article').first();
   const source=card.getByRole('link',{name:/Ficha oficial de Samsung 990 PRO 2 TB/});
-  const select=card.getByRole('button',{name:/Elegir Samsung 990 PRO 2 TB/});
+  const select=card.getByRole('button',{name:/Elegi(r|da:) Samsung 990 PRO 2 TB/});
   const compare=await cardAction(card,{name:/Comparar ficha: Samsung 990 PRO 2 TB/});
   await expect(card.getByRole('button',{name:/Copiar enlace/i})).toHaveCount(0);
   await expect(source).toHaveAttribute('href',/^https:\/\//);
@@ -2607,7 +2607,7 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await expect(page.locator('#real-compat-filter-status')).toContainText('1 ficha oculta');
   await expect(page.locator('#real-checks')).toContainText('Todo encaja');
   await search.fill('VERTEX GX ATX 3.1 750 W');
-  const psu=catalog.getByRole('button',{name:/Elegir Seasonic VERTEX GX 750 W/});
+  const psu=catalog.getByRole('button',{name:/Elegi(r|da:) Seasonic VERTEX GX 750 W/});
   await psu.focus();
   await psu.press('Enter');
   await expect(psu).toBeFocused();
@@ -5933,7 +5933,7 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     expect(await category.evaluate(el=>el.offsetWidth)).toBeLessThanOrEqual(1);
     await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
-    expect((await card.getByRole('button',{name:/Elegir ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await card.getByRole('button',{name:/Elegi(r|da:) ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.locator('#real-replace-all').press('Enter');
     await search.fill('DUAL-RTX5070-O12G');
