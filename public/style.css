@@ -487,7 +487,7 @@ select{background:#18232c;border:1px solid #5a6874;color:#f3f3ee;border-radius:7
 .real-filter-footer .button{min-block-size:44px;max-inline-size:100%;padding-inline:1em;white-space:normal;overflow-wrap:anywhere;text-align:center}
 #real-filter-clear-technical[hidden]{display:none}
 #real-filter-done{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em}
-.real-filter-done-count{padding:1px .5em;border-radius:999px;background:#1a2c3b;color:#d9ecf6;font-size:.81em;font-variant-numeric:tabular-nums}
+.real-filter-done-count{font-size:.95em;font-variant-numeric:tabular-nums}
 @media(max-width:540px){.real-filter-footer .button{inline-size:100%}}
 .real-advanced-fields>label{align-self:start}
 .real-advanced-fields label{color:#e0eaf0;flex-basis:max(173px,11rem);overflow-wrap:anywhere}
@@ -1479,6 +1479,13 @@ footer span:first-child { font-weight:800; color:var(--blue); }
 .static-actions .button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none}
 .static-photo{display:block;max-inline-size:min(100%,520px);aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#f4f7fb;margin-block:14px}
 .static-evidence{color:var(--sub);font-size:.8rem}
+#model-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+#model-filters :is(input,select){flex:1 1 190px;min-width:0;font:inherit;background:var(--card);border:1px solid #455666;border-radius:9px;padding:10px}
+#model-filters>*{min-height:44px}
+#model-count{display:grid;align-items:center;color:var(--sub);font-size:.88rem}
+.static-brand .static-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:4px;columns:auto}
+.static-brand a{display:flex;align-items:center;min-height:44px;background:var(--card);padding:8px 12px;border-radius:8px;overflow-wrap:anywhere}
+.static-brand a:hover{background:var(--muted)}
 .static-brand{content-visibility:auto;contain-intrinsic-size:auto 500px}
 .static-brand h3{margin:22px 0 8px;font-size:1.05rem}
 .static-list{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}

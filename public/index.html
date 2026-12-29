@@ -136,7 +136,7 @@
             <span class="real-quick-chip-label" id="real-quick-filter-label"></span>
             <button type="button" class="real-quick-chip-clear" id="real-quick-filter-clear" aria-label="Quitar filtro de componente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </span>
-          <input id="real-quick-search-input" type="search" autocomplete="off" placeholder="Busca piezas, p. ej. RTX 5070" aria-controls="real-quick-search-results" aria-expanded="false">
+          <input id="real-quick-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca piezas, p. ej. RTX 5070" aria-controls="real-quick-search-results">
         </div>
         <p class="visually-hidden" id="real-quick-search-status" role="status"></p>
         <div class="real-quick-results" id="real-quick-search-results" hidden></div>
@@ -724,7 +724,7 @@
                   <span id="real-search-visible-label" tabindex="-1">Modelo o referencia</span>
                   <span class="real-search-field">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-                    <input id="real-search" type="search" aria-label="Buscar por modelo o referencia" placeholder="Ej. RTX 5070">
+                    <input id="real-search" type="search" enterkeyhint="search" aria-label="Buscar por modelo o referencia" placeholder="Ej. RTX 5070">
                   </span>
                 </label>
                 <label for="real-category" id="real-category-filter"><span class="real-bar-label">Tipo de pieza</span><select id="real-category"><option value="">Todas las categorías</option></select></label>
@@ -778,6 +778,13 @@
                     </label>
                     <label for="real-brand">Marca<select id="real-brand"><option value="">Todas las marcas</option></select></label>
                     <label for="real-order">Ordenar<select id="real-order"><option value="">Mejor coincidencia</option><option value="price">Más baratas primero</option><option value="newest">Más recientes primero</option><option value="name">Marca y modelo</option></select></label>
+                    <label for="real-offer">Ofertas
+                      <select id="real-offer">
+                        <option value="">Todos los modelos</option>
+                        <option value="any">Con oferta vigente</option>
+                        <option value="shipped">Con envío confirmado</option>
+                      </select>
+                    </label>
                     <label for="real-max-price">Precio máximo (€)
                       <input id="real-max-price" type="number" min="1" step="any" inputmode="decimal" placeholder="Ej. 500">
                     </label>
@@ -873,7 +880,7 @@
                     </details>
                     <div class="real-filter-footer">
                       <button type="button" class="button muted" id="real-filter-clear-technical" hidden>Quitar filtros técnicos</button>
-                      <button type="button" class="button" id="real-filter-done" aria-controls="real-results real-parts">Ver resultados <span id="real-filter-done-count" class="real-filter-done-count" aria-hidden="true"></span></button>
+                      <button type="button" class="button" id="real-filter-done" aria-controls="real-results real-parts">Ver resultados <span id="real-filter-done-count" class="real-filter-done-count"></span></button>
                     </div>
                   </div>
                 </details>

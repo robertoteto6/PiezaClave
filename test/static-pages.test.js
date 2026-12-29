@@ -892,8 +892,10 @@ test('los nombres visibles duplicados se desambiguan con la referencia', async (
   const breadcrumb = parsed.find((item) => item['@type'] === 'BreadcrumbList');
   assert.equal(breadcrumb.itemListElement.at(-1).name, displayName, 'miga final coincide con el h1');
   const category = categoryPage(part.type, realProducts.filter((item) => item.type === part.type), '3.23');
-  assert.ok(category.includes('href="' + partPath(part) + '">' + displayName.replaceAll('&', '&amp;') + '</a>'),
-    'el enlace de categoría desambigua el texto');
+  const {JSDOM} = await import('jsdom');
+  const link = JSDOM.fragment(category).querySelector('.static-brand a[href="' + partPath(part) + '"]');
+  assert.equal(link.textContent, displayName, 'el enlace de categoría desambigua el texto');
+  assert.equal(link.dataset.ref, part.reference, 'la búsqueda de categoría conserva la referencia');
 });
 
 test('CollectionPage se llama como el h1 visible de categoría y guías', async () => {

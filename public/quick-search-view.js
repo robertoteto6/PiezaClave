@@ -79,7 +79,6 @@ export function createQuickSearch({
   function setOpen(open, next = false) {
     showingNext = next;
     quickResults.hidden = !open;
-    quickInput.setAttribute('aria-expanded', String(open));
   }
   const closeQuickSearch = () => {
     origin = null;
@@ -354,7 +353,7 @@ export function createQuickSearch({
           const pick = mkBtn(
             active ? 'Elegida' : 'Elegir',
             'button' + (active ? ' muted' : ''),
-            'Elegir ' + partName(part) + ' en ' + slotLabels[slot],
+            (active ? 'Elegida ' : 'Elegir ') + partName(part) + ' en ' + slotLabels[slot],
             () => {
               const completed = getChosen()[slot] === emptySlot;
               if (!setSelection({...getChosen(), [slot]: part.id}, slot)) return;
@@ -376,7 +375,7 @@ export function createQuickSearch({
           actions.append(details);
         } else
           actions.append(
-            mkBtn('Ver ficha', 'button muted', 'Ver ' + partName(part) + ' en el catálogo', () => {
+            mkBtn('Ver ficha', 'button muted', 'Ver ficha de ' + partName(part) + ' en el catálogo', () => {
               clearCatalogFilters();
               markFilterTouched();
               search.value = part.reference;
@@ -408,7 +407,7 @@ export function createQuickSearch({
       fillFacts();
       showDeltas(quickResults, quickTarget);
       if (!asText) {
-        // El catálogo no entiende la frase: el resto se ve aquí mismo.
+        // Permite ampliar las sugerencias sin salir del buscador.
         if (matches.length > shown)
           footer.append(
             mkBtn('Ver más (' + (matches.length - shown) + ')', 'button muted real-quick-all', '', () => {
@@ -418,26 +417,15 @@ export function createQuickSearch({
               quickResults.querySelectorAll('.real-quick-item')[first]?.querySelector('button:not(:disabled),a')?.focus();
             })
           );
-      } else if (matches.length > 8 || (filterType && loaded && matches.length)) {
+      }
+      if (!reading?.loose && (loaded || matches.length > 8)) {
         footer.append(
-          mkBtn(filterType ? 'Ver catálogo' : 'Ver catálogo (' + matches.length + ')', 'button muted real-quick-all', '', event => {
-            closeQuickSearch();
-            if (slotFilter) {
-              const target = slotFilter;
-              setQuickFilter(null);
-              browseAlternatives(target, event);
-              if (query) {
-                search.value = query;
-                resetPage();
-              }
-            } else {
-              clearCatalogFilters();
-              markFilterTouched();
-              search.value = query;
-              resetPage();
-              focusCatalogSearch({openKeyboard: false});
-            }
-          })
+          mkBtn(
+            filterType ? 'Ver catálogo' : 'Ver catálogo (' + matches.length + ')',
+            'button muted real-quick-all real-quick-catalog',
+            '',
+            event => openCatalog(query, event)
+          )
         );
       }
     }
@@ -446,6 +434,24 @@ export function createQuickSearch({
     quickStatus.textContent = !matches.length
       ? reading?.label || (hints.length ? hints.map(({title}) => title).join('. ') : body.firstElementChild.textContent)
       : (matches.length === 1 ? '1 coincidencia.' : matches.length + ' coincidencias.') + (sortNote ? ' ' + sortNote : '');
+  }
+  function openCatalog(query, event) {
+    closeQuickSearch();
+    if (slotFilter) {
+      const target = slotFilter;
+      setQuickFilter(null);
+      browseAlternatives(target, event);
+      if (query) {
+        search.value = query;
+        resetPage();
+      }
+    } else {
+      clearCatalogFilters();
+      markFilterTouched();
+      search.value = query;
+      resetPage();
+      focusCatalogSearch({openKeyboard: false});
+    }
   }
   quickInput.addEventListener('input', () => {
     quickStatus.textContent = '';
@@ -460,7 +466,12 @@ export function createQuickSearch({
     });
   quickChipClear.addEventListener('click', clearQuickFilter);
   quickInput.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !quickResults.hidden) {
+    if (event.key === 'Enter' && !event.isComposing && !quickResults.hidden && quickInput.value.trim()) {
+      // Intro abre la lista, nunca elige una pieza por el usuario.
+      event.preventDefault();
+      const loading = slotFilter ? !isTypeLoaded(slotPartType(slotFilter)) : !isFullCatalogLoaded();
+      if (loading || quickResults.querySelector('.real-quick-catalog')) openCatalog(quickInput.value.trim(), event);
+    } else if (event.key === 'Escape' && !quickResults.hidden) {
       event.preventDefault();
       closeQuickSearch();
     } else if (event.key === 'ArrowDown' && (!quickResults.hidden || slotFilter || quickInput.value.trim().length >= 2)) {
@@ -500,7 +511,7 @@ export function createQuickSearch({
     const focused = document.activeElement,
       inside = quickResults.contains(focused),
       expanded = [...quickResults.querySelectorAll('details[open] summary')].map(summary => summary.id),
-      same = [sortedBy, '.real-quick-all', '.real-quick-back'].find(selector => focused?.matches(selector)),
+      same = [sortedBy, '.real-quick-catalog', '.real-quick-all', '.real-quick-back'].find(selector => focused?.matches(selector)),
       offset = quickResults.firstElementChild?.scrollTop ?? 0;
     renderQuickSearch();
     for (const id of expanded) {

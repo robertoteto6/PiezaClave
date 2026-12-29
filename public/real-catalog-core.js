@@ -878,7 +878,7 @@ export function nominalStorageGb(part){
   const amount=Number(parsed[1].replace(',','.'))*(parsed[2].toUpperCase()==='TB'?1000:1);
   return Number.isFinite(amount)&&amount>0?amount:null;
 }
-export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules,maxPsuLength,casePsuMode,casePsuLimit,pricesOf,minVram,maxPrice}={}){
+export function filterRealParts(query,type='',{brand='',era='',selectableOnly=false,order='',storage='',minStorageGb,minPsuWatts,psuForm,gpuMaxLength,gpuConnector,caseBoardForm,caseMinGpuRoom,coolingKind,maxAirHeight,radiatorSize,boardSocket,boardMemory,boardForms,ramGeneration,minRamGb,maxRamHeight,ramModuleCount,maxRamModules,maxPsuLength,casePsuMode,casePsuLimit,pricesOf,minVram,maxPrice,offer}={}){
   const validBoardForms=['E-ATX','ATX','mATX','Mini-ITX'];
   const formats=type==='board'&&Array.isArray(boardForms)?boardForms.filter(form=>validBoardForms.includes(form)):[];
   const socket=type==='board'&&['AM4','AM5','LGA1151','LGA1200','LGA1700','LGA1851'].includes(boardSocket)?boardSocket:null;
@@ -937,14 +937,19 @@ export function filterRealParts(query,type='',{brand='',era='',selectableOnly=fa
   // 300,03 × 100 puede quedar por debajo de 30003. Si se escriben fracciones
   // de céntimo, el límite nunca se redondea hacia arriba.
   const rounded=Math.round(maxPrice*100), maxCents=rounded/100>maxPrice?rounded-1:rounded;
-  const costs=maxPrice>0?pricesOf?.(candidates):null, inBudget=costs?candidates.filter(({id})=>costs.has(id)&&costs.get(id)[1]<=maxCents):candidates;
+  const needsOffer=offer==='any'||offer==='shipped';
+  const costs=maxPrice>0||needsOffer?pricesOf?.(candidates):null;
+  const inBudget=costs?candidates.filter(({id})=>{
+    const price=costs.get(id);
+    return price&&(offer!=='shipped'||price[0]===0)&&(!(maxPrice>0)||price[1]<=maxCents);
+  }):needsOffer?[]:candidates;
   const matches=inBudget.map(part=>({part,score:terms.length?catalogScore(searchEntry(part),needle,phrase,terms):0})).filter(x=>x.score>=0);
   if(order==='newest')matches.sort((a,b)=>(b.part.year??0)-(a.part.year??0)||orderByName(a.part,b.part));
   else if(order==='name')matches.sort((a,b)=>orderByName(a.part,b.part));
   else{
     // A igual parecido con lo escrito, primero las que tienen oferta vigente. Al buscar
     // o con «Más baratas», además de menor a mayor precio.
-    const prices=pricesOf?.(matches.map(x=>x.part)), price=x=>prices?.get(x.part.id)??[2,0], cheapest=order==='price';
+    const prices=costs??pricesOf?.(matches.map(x=>x.part)), price=x=>prices?.get(x.part.id)??[2,0], cheapest=order==='price';
     matches.sort((a,b)=>(cheapest?0:b.score-a.score)||price(a)[0]-price(b)[0]||(cheapest||terms.length?price(a)[1]-price(b)[1]:0));
   }
   return matches.map(x=>x.part);

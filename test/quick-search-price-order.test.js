@@ -57,3 +57,15 @@ test('el límite incluye el precio exacto en céntimos sin admitir un céntimo m
   assert.deepEqual(upTo(300.029), []);
   assert.deepEqual(upTo(300.02), []);
 });
+
+test('el filtro de ofertas distingue portes pendientes y respeta el precio máximo', async () => {
+  await loadFullCatalog();
+  const [a, b, c] = filterRealParts('', 'gpu');
+  const pricesOf = () => new Map([[a.id, [0, 50000]], [b.id, [0, 50001]], [c.id, [1, 40000]]]);
+  const find = (offer, maxPrice) => filterRealParts('', 'gpu', {pricesOf, offer, maxPrice});
+  assert.deepEqual(find('any'), [a, b, c]);
+  assert.deepEqual(find('shipped'), [a, b]);
+  assert.deepEqual(find('shipped', 500), [a]);
+  assert.deepEqual(find('any', 450), [c]);
+  assert.deepEqual(filterRealParts('', 'gpu', {offer: 'any'}), []);
+});
