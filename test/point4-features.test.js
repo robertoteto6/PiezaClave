@@ -168,18 +168,19 @@ test('interfaz: búsqueda global rápida, 2.ª unidad opcional, copia Markdown y
   // 1. Búsqueda global rápida
   const quickInput = q('#real-quick-search-input');
   const quickResults = q('#real-quick-search-results');
-  quickInput.value = '9700X';
+  // La portada ya lleva el 9700X: se elige el 7600.
+  quickInput.value = 'Ryzen 5 7600';
   quickInput.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
   assert.equal(quickResults.hidden, false, 'muestra desplegable de resultados rápidos');
-  assert.match(quickResults.textContent, /Ryzen 7 9700X/);
-  const detailsLink = [...quickResults.querySelectorAll('a')].find(a => a.textContent === 'Ver ficha' && /9700X/.test(a.getAttribute('aria-label')));
+  assert.match(quickResults.textContent, /Ryzen 5 7600(?!X)/);
+  const detailsLink = [...quickResults.querySelectorAll('a')].find(a => a.textContent === 'Ver ficha' && /7600(?!X)/.test(a.getAttribute('aria-label')));
   assert.ok(detailsLink, 'enlace directo a la ficha del componente en la búsqueda rápida');
-  assert.equal(detailsLink.getAttribute('href'), '/procesadores/ryzen-9700x/');
-  const pickBtn = [...quickResults.querySelectorAll('button')].find(b => b.textContent === 'Elegir' && /9700X/.test(b.getAttribute('aria-label')));
+  assert.equal(detailsLink.getAttribute('href'), '/procesadores/ryzen-7600/');
+  const pickBtn = [...quickResults.querySelectorAll('button')].find(b => b.textContent === 'Elegir' && /7600(?!X)/.test(b.getAttribute('aria-label')));
   assert.ok(pickBtn, 'botón Elegir directo en búsqueda rápida');
   pickBtn.click();
   assert.equal(quickResults.hidden, true, 'cierra desplegable tras elegir');
-  assert.match(q('#real-slot-cpu').textContent, /Ryzen 7 9700X/);
+  assert.match(q('#real-slot-cpu').textContent, /Ryzen 5 7600(?!X)/);
 
   // 1b. Pulsar una tarjeta del grid lleva al buscador con chip visible y eliminable
   const quickChip = q('#real-quick-filter-chip');

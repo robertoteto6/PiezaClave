@@ -2080,7 +2080,7 @@ ${html}        </details>
 ` : '';
 const guideItemHtml = ({part, role, why, alternative}, duplicated) => {
   const link = (item) => `<a href="${partPath(item)}">${esc(partDisplayName(item, duplicated.has(item.id)))}</a>`;
-  return `          <li><strong>${esc(role)}:</strong> ${link(part)}. ${esc(why)}${alternative ? ` <span class="guide-alt"><strong>Alternativa:</strong> ${link(alternative.part)}. ${esc(alternative.why ?? alternative.text)}</span>` : ''}</li>`;
+  return `          <li><strong>${esc(role)}:</strong> ${link(part)}. ${esc(why)}${alternative ? ` <span class="guide-swap"><strong>Alternativa:</strong> ${link(alternative.part)}. ${esc(alternative.why ?? alternative.text)}</span>` : ''}</li>`;
 };
 
 export function guidePriceSection(parts, {
@@ -2183,6 +2183,17 @@ export function guidePriceAlerts({products = realProducts, prices = publishedPri
     }
   }
   return alerts;
+}
+
+// Un ejemplo de la portada con una pieza sin oferta enseña el total a medias.
+export function examplePriceAlerts({products = realProducts, prices = publishedPrices, now = Date.now()} = {}) {
+  const byId = new Map(products.map((part) => [part.id, part]));
+  return exampleBuilds.flatMap(({name, build}) => {
+    const parts = Object.values(build).map((id) => byId.get(id)).filter(Boolean);
+    const {missingNoOffer, missingShipping} = guidePriceStatus(parts, {prices, now});
+    const missing = [...missingNoOffer, ...missingShipping].map((part) => part.id);
+    return missing.length ? [`[ALERTA ejemplos] «${name}»: sin total completo (faltan ${missing.join(', ')})`] : [];
+  });
 }
 
 function guideCategoryLinks(parts) {
@@ -3977,7 +3988,8 @@ export async function generateStatic({outDir, products = realProducts, today, ve
       throw Error('Categoría sin página estática para ' + part.id + ': ' + part.type);
     }
   }
-  for (const alert of guidePriceAlerts({products, prices, now})) warn(alert);
+  const priceInput = {products, prices, now};
+  for (const alert of [...guidePriceAlerts(priceInput), ...examplePriceAlerts(priceInput)]) warn(alert);
   const duplicatedTitles = duplicatedTitleIds(products);
   const relatedMap = relatedByPartId(products);
   const rowsById = prices === publishedPrices ? pricesByProduct : Map.groupBy(prices, (row) => row.productId);

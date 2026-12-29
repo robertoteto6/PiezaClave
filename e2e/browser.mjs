@@ -7992,6 +7992,15 @@ test('las ofertas de una categoría se filtran por tramo de precio',async ({page
   expect(await fitsWidth(page)).toBe(true);
 });
 
+test('la alternativa de cada pieza de una guía se lee a todo el ancho',async ({page})=>{
+  test.skip(!existsSync(new URL('../public/guias/pc-gaming-1000-euros/index.html',import.meta.url)),'Páginas estáticas sin generar');
+  await page.goto(url+'/guias/pc-gaming-1000-euros/');
+  const shares=await page.locator('.guide-swap').evaluateAll(notes=>
+    notes.map(note=>note.getBoundingClientRect().width/note.closest('li').getBoundingClientRect().width));
+  expect(shares.length).toBeGreaterThan(0);
+  expect(Math.min(...shares)).toBeGreaterThan(.95);
+});
+
 test('la guía de montaje enseña tus piezas y recuerda los pasos marcados',async ({page})=>{
   test.skip(!existsSync(new URL('../public/guias/como-montar-un-pc-paso-a-paso/index.html',import.meta.url)),'Páginas estáticas sin generar');
   await page.goto(url);
@@ -8411,6 +8420,10 @@ test('mejorar mi PC pregunta qué PC tienes y no toma el ejemplo por tuyo ni toc
   await expect(gpu).toBeVisible();
   await expect(page.locator('.upgrade-mine')).toBeHidden();
   await expect(page.locator('#upgrade-ideas')).toContainText('Escribe tu gráfica');
+  // Lo que no se reconoce se dice, en lugar de quedarse callado.
+  await gpu.fill('la del instituto');
+  await gpu.blur();
+  await expect(page.locator('#upgrade-own-gpu-state')).toHaveText('No lo reconocemos: elige uno de la lista');
   await gpu.fill('rtx 2060');
   await page.locator('#upgrade-own-cpu').fill('ryzen 5 3600');
   await expect(page.locator('#upgrade-own-gpu-state')).toHaveText('✓ RTX 2060');

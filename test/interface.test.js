@@ -76,7 +76,7 @@ test('desde Tus piezas se puede cancelar, vaciar y recuperar el montaje',async t
   clear.click();
   assert.equal(dialog.open,true);
   closeDialog('');
-  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-summary').textContent,/Ryzen 7 9700X/);
   assert.equal(document.activeElement,clear);
   clear.click();
   closeDialog('empty');
@@ -97,7 +97,7 @@ test('desde Tus piezas se puede cancelar, vaciar y recuperar el montaje',async t
   assert.equal(clear.hidden,false);
   assert.equal(q('#start-empty').hidden,false);
   assert.equal(undo.hidden,true);
-  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-summary').textContent,/Ryzen 7 9700X/);
   assert.equal(document.activeElement,clear);
 });
 
@@ -114,7 +114,7 @@ test('desde Tus piezas se puede quitar una pieza y recuperarla',async t=>{
   assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
   const saved=JSON.parse(localStorage.getItem('piezaclave-real-v1'));
   assert.equal(saved.gpu,'-');
-  assert.equal(saved.cpu,'ryzen-7600');
+  assert.equal(saved.cpu,'ryzen-9700x');
   assert.equal(q('#real-summary-clear').hidden,false);
   assert.equal(q('#real-summary-undo-remove').hidden,false);
   assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/,
@@ -123,9 +123,9 @@ test('desde Tus piezas se puede quitar una pieza y recuperarla',async t=>{
   // Se pueden deshacer varias eliminaciones consecutivas, en orden inverso.
   q('#real-summary-remove-cpu').click();
   assert.match(q('#real-builder-identity').textContent,/6 de 8 piezas/);
-  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*Ryzen 5 7600/);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*Ryzen 7 9700X/);
   q('#real-summary-undo-remove').click();
-  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-summary').textContent,/Ryzen 7 9700X/);
   assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
   assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/);
   q('#real-summary-undo-remove').click();

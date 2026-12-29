@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Guías: la «Alternativa» de cada pieza se lee a todo el ancho. Salía estrujada en la rejilla de las piezas parecidas.
+- Portada: los ejemplos «Jugar en 1440p» (Ryzen 7 9700X) y «Un PC pequeño» (Gigabyte B550M GAMING X WIFI6) cambian una pieza sin oferta por otra con ella, y vuelven a enseñar su total. Si una pieza de «Mi PC» no tiene oferta, su casilla dice «Sin oferta ahora».
+- Mejorar mi PC: reconoce más formas de escribir tu PC («ryzen 3600», «nvidia 1060 6gb») y, si no entiende lo escrito, pide elegirlo de la lista en lugar de callarse.
 - La web descarga menos al abrirse: el fichero de precios ocupa la mitad en el teléfono (de 2,2 a 1,1 MB con las ofertas del 28 de diciembre) y algo menos en la descarga. Las ofertas son las mismas.
 - Móvil: en las fichas salen nombre y datos clave, la foto con las miniaturas al lado y, debajo, precio y «Comprar» en la misma fila. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
 - Precios: el buscador y las fichas enseñan cada pieza sin envío y el envío al lado, igual que «Mi PC». Las ofertas se siguen ordenando por coste total.

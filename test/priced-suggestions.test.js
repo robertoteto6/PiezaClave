@@ -178,6 +178,16 @@ test('mejorar mi PC: reconoce el PC que se escribe y no compara lo que no se ha 
   assert.equal(found('cpu','3600'),'Ryzen 5 3600');
   assert.equal(found('cpu','i5 12400f'),'Core i5-12400F');
   assert.equal(found('cpu','zz'),undefined);
+  // Con marca y memoria, o sin la gama: nombran la misma pieza.
+  assert.equal(found('gpu','nvidia 1060 6gb'),'GTX 1060');
+  assert.equal(found('gpu','geforce 3060 12 gb'),'RTX 3060');
+  assert.equal(found('gpu','nvidia 4060 ti 16gb'),'RTX 4060 Ti 16 GB');
+  assert.equal(found('gpu','nvidia 4060 ti'),'RTX 4060 Ti 8 GB');
+  assert.equal(found('gpu','radeon 9070xt'),'RX 9070 XT');
+  assert.equal(found('cpu','ryzen 3600'),'Ryzen 5 3600');
+  assert.equal(found('cpu','amd ryzen 7600x'),'Ryzen 5 7600X');
+  // Lo que no nombra un modelo sigue sin adivinarse.
+  for(const text of ['i7','ryzen 5','ryzen 360','1060 ti super'])assert.equal(found(text.startsWith('1')?'gpu':'cpu',text),undefined,text);
   const ideas=createIdeas(gaming), empty=Object.fromEntries(Object.keys(realStarter).map(slot=>[slot,core.emptySlot]));
   const old={...empty,gpu:owned.gpu.find(({label})=>label==='GTX 1060').id};
   const [idea]=ideas(old,'gpu',60000).list;
