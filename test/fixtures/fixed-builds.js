@@ -2,11 +2,10 @@
 // cambian según lo que haya en tienda; estos no, así que las pruebas pueden contar
 // con sus medidas, sus conectores y sus fichas diferidas.
 import {readFileSync} from 'node:fs';
-import {coverExample} from '../../public/example-builds.js';
 import {realStarter} from '../../public/real-catalog-core.js?v=3.49';
 
 export const fixedBuilds={
-  am5:coverExample,
+  am5:{...realStarter,board:'msi-pro-b850m-p-wifi',ram:'corsair-vengeance-grey-32-6000-cl38',case:'bequiet-pure-base-501-dx-black',cooler:'bequiet-pure-rock-3-black'},
   am4:{...realStarter,cpu:'ryzen-5600',gpu:'asus-5060-dual-oc',board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-16-3200',psu:'corsair-rm650e-2025',case:'coolermaster-q300l'},
   '4k':{...realStarter,cpu:'ryzen-9700x',gpu:'msi-5080-gaming-trio-oc',board:'msi-mag-x870-tomahawk-wifi',ssd:'samsung-990-pro-2tb',psu:'corsair-rm850e-2025',case:'fractal-north-xl-black-tg',cooler:'bequiet-dark-rock-pro-5'},
   sff:{...realStarter,board:'msi-mpg-b650i-edge-wifi',psu:'corsair-sf750-atx31',case:'coolermaster-nr200-black',cooler:'noctua-nh-u9s-chromax-black'}
