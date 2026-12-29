@@ -1,7 +1,8 @@
 import {realSlotsFor} from './real-catalog-core.js?v=3.49';
 
 // Montajes de ejemplo, contados por lo que se quiere hacer con el PC. Todas sus
-// piezas tenían oferta en tienda y encajaban sin avisos el 22-12-2026.
+// piezas tenían oferta en tienda y encajaban sin avisos el 29-12-2026.
+// El build avisa con [ALERTA ejemplos] si alguna se queda sin oferta.
 const slots = ['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'];
 const example = (key, name, use, spec, icon, ...ids) => ({
   key,
@@ -35,7 +36,7 @@ export const exampleBuilds = [
     'M5 11h14v9H5zM8 20v1m8-1v1M8.5 15.5h3m4 0h.01M12 3v5m-2.5-2.5L12 8l2.5-2.5',
     'ryzen-5600x',
     'gigabyte-rx9060xt-gaming-oc',
-    'msi-b550m-pro-vdh-wifi',
+    'gigabyte-b550m-gaming-x-wifi6',
     'gskill-aegis-16-3200',
     'kingston-nv3-1tb',
     'mars-gaming-mpb650psi-black',
@@ -63,7 +64,7 @@ export const exampleBuilds = [
     'Juegos exigentes en un monitor 2K',
     'RTX 5070 · 32 GB de RAM',
     'M3 5h18v11H3zM9 20h6m-3-4v4',
-    'ryzen-7600',
+    'ryzen-9700x',
     'asus-5070-dual-oc',
     'msi-pro-b850m-p-wifi',
     'corsair-vengeance-grey-32-6000-cl38',

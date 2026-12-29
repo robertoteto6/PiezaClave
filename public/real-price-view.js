@@ -50,7 +50,9 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
   // Sin envío y de la tienda que cuenta en el total, como la lista de compra.
   function applySlotPrice(element, part, offer, now) {
     const {state, active, storeCount} = part ? priceInfo(part, now) : {};
-    element.hidden = !storeCount;
+    // Con los precios ya cargados, una pieza sin oferta lo dice en su casilla.
+    const unsold = Boolean(part) && !storeCount && online && !pricesPending && !pricesFailed;
+    element.hidden = !storeCount && !unsold;
     element.dataset.priceState = state ?? '';
     setText(
       element,
@@ -58,7 +60,9 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
         ? formatEur(offer.priceCents) + ' · ' + offer.merchant + (storeCount > 1 ? ' (+' + (storeCount - 1) + ')' : '')
         : storeCount
           ? formatEur(Math.min(...active.unranked.map(o => o.priceCents))) + ' + envío'
-          : ''
+          : unsold
+            ? 'Sin oferta ahora'
+            : ''
     );
   }
   function priceStateNode(part) {

@@ -21,7 +21,7 @@ test('el nombre propuesto lleva el total redondeado y la gráfica', () => {
 test('sin todas las piezas o sin todos los precios no inventa un importe', () => {
   assert.equal(name(coverExample, [], all.slice(1)), 'PC con RTX 5070');
   assert.equal(name({...coverExample, case: emptySlot}), 'PC con RTX 5070');
-  assert.equal(name({...coverExample, gpu: emptySlot}), 'PC con Ryzen 5 7600');
+  assert.equal(name({...coverExample, gpu: emptySlot}), 'PC con Ryzen 7 9700X');
   assert.equal(name(Object.fromEntries(Object.keys(coverExample).map(slot => [slot, emptySlot]))), 'Mi PC');
 });
 

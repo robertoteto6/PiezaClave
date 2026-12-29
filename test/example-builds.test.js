@@ -26,8 +26,21 @@ test('la gráfica y la memoria anunciadas en la tarjeta son las del montaje',()=
     if(spec.includes('núcleos'))assert.ok(spec.startsWith(realById.get(build.cpu).spec.cores+' núcleos'),key);
   }
 });
+test('el build avisa cuando un ejemplo se queda sin una oferta',async ()=>{
+  const {examplePriceAlerts}=await import('../scripts/generate-static.mjs');
+  const now=Date.parse('2026-12-29T10:00:00Z'), missing=coverExample.cpu;
+  const offers=[...new Set(exampleBuilds.flatMap(({build})=>Object.values(build)))].map(id=>{
+    const part=realById.get(id);
+    return {productId:id,brand:part.brand,reference:part.reference,zone:'ES-PENINSULA',merchantId:'neobyte',merchant:'Neobyte',seller:'Neobyte',
+      currency:'EUR',priceCents:10000,shippingCents:590,vatIncluded:true,stock:'in-stock',condition:'new',affiliate:true,priceSource:'feed',
+      url:'https://www.neobyte.es/'+id+'.html',observedAt:new Date(now-3600000).toISOString(),expiresAt:new Date(now+3600000).toISOString()};
+  });
+  assert.deepEqual(examplePriceAlerts({prices:offers,now}),[]);
+  const alerts=examplePriceAlerts({prices:offers.filter(({productId})=>productId!==missing),now});
+  assert.deepEqual(alerts,['[ALERTA ejemplos] «Jugar en 1440p»: sin total completo (faltan '+missing+')']);
+});
 test('reconoce el ejemplo en uso y deja de hacerlo al cambiar una pieza',()=>{
   assert.equal(exampleFor(coverExample).key,'am5');
-  assert.equal(exampleFor({...coverExample,cpu:'ryzen-9700x'}),undefined);
+  assert.equal(exampleFor({...coverExample,cpu:'ryzen-7600'}),undefined);
   assert.equal(exampleFor({...coverExample,ssd2:'kingston-nv3-1tb'}),undefined);
 });

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import {realProducts, realStarter} from '../public/real-catalog.js';
+import {realProducts} from '../public/real-catalog.js';
+import {coverExample} from '../public/example-builds.js';
 
 const nowIso = new Date().toISOString();
 const expiresIso = new Date(Date.now() + 24 * 3600000).toISOString();
-const cpu = realProducts.find((p) => p.id === realStarter.cpu);
-const gpu = realProducts.find((p) => p.id === realStarter.gpu);
-const ssd = realProducts.find((p) => p.id === realStarter.ssd);
+const cpu = realProducts.find((p) => p.id === coverExample.cpu);
+const gpu = realProducts.find((p) => p.id === coverExample.gpu);
+const ssd = realProducts.find((p) => p.id === coverExample.ssd);
 
 const syntheticPrices = [
   // CPU: PCBox más barato que Beep
@@ -115,7 +116,8 @@ test('la interfaz muestra precios de PCBox, compara con Beep y futuras tiendas y
   assert.equal(ssdSlotPrice.hidden, false);
   assert.match(ssdSlotPrice.textContent, /46,00\s*€ · PCBox/);
   const ramSlotPrice = document.querySelector('#real-slot-ram .real-slot-price');
-  assert.equal(ramSlotPrice.hidden, true);
+  assert.equal(ramSlotPrice.hidden, false);
+  assert.equal(ramSlotPrice.textContent, 'Sin oferta ahora', 'la casilla dice qué pieza falta en el total');
 
   // 2. Subtotal del montaje suma las 3 piezas con oferta vigente (189,00 + 319,00 + 49,90 = 557,90 €).
   const buildPrice = document.querySelector('#real-build-price').textContent;

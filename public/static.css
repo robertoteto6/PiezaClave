@@ -208,7 +208,7 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .guide-price{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;color:var(--sub);font-size:.8rem}
 .guide-price strong{color:#ffb088;font-size:1.05rem}
 .guide-name:hover,.guide-price:hover{text-decoration:underline}
-.guide-alt{display:block;color:var(--sub);font-size:.9rem}
+.guide-swap{display:block;color:var(--sub);font-size:.9rem}
 .fps-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:12px 24px}
 .fps-box h2{font-size:1.15rem;letter-spacing:-.02em}
 .fps-box p{margin:4px 0 0;color:var(--sub);font-size:.8rem}

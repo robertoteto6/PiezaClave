@@ -3647,6 +3647,7 @@ body.has-dc-modal{
 .upgrade-own strong{font-size:.9rem}
 .upgrade-own label{margin-top:6px;color:var(--sub);font-size:.86rem}
 .upgrade-own label span{color:#7fe3bf;font-weight:700}
+.upgrade-own label span.is-unknown{color:var(--warn)}
 .upgrade-own input{width:100%;min-width:0;min-height:48px;padding:8px 14px;border:1px solid #3c5268;border-radius:10px;background:#0a1118;color:#f5f9fd;font-size:1rem}
 @media(min-width:760px){
   .upgrade-own{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(3,auto)}
@@ -3742,7 +3743,7 @@ body.has-dc-modal{
 .guide-price{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;color:var(--sub);font-size:.8rem}
 .guide-price strong{color:#ffb088;font-size:1.05rem}
 .guide-name:hover,.guide-price:hover{text-decoration:underline}
-.guide-alt{display:block;color:var(--sub);font-size:.9rem}
+.guide-swap{display:block;color:var(--sub);font-size:.9rem}
 .fps-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:12px 24px}
 .fps-box h2{font-size:1.15rem;letter-spacing:-.02em}
 .fps-box p{margin:4px 0 0;color:var(--sub);font-size:.8rem}
