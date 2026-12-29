@@ -11,13 +11,13 @@ Cada ficha tiene referencia, fuente oficial y, cuando se ha documentado, año de
 | Sección | Total | Montaje | Solo ficha | 2016-2019 | 2020-2022 | 2023-2026 | Sin año | Marcas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Procesadores | 605 | 425 | 180 | 194 | 202 | 209 | 0 | AMD, Intel |
-| Tarjetas gráficas | 1318 | 1229 | 89 | 62 | 114 | 1136 | 6 | Acer, AMD, ASRock, ASUS, Biostar, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
-| Placas base | 605 | 602 | 3 | 25 | 81 | 337 | 162 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
-| Memoria RAM | 673 | 673 | 0 | 25 | 55 | 137 | 454 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, KLEVV, Lexar, Patriot, Silicon Power, TeamGroup |
-| Almacenamiento | 597 | 597 | 0 | 58 | 160 | 271 | 108 | ADATA, Apacer, Corsair, Crucial, Gigabyte, GOODRAM, Intenso, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
-| Fuentes | 628 | 620 | 8 | 8 | 54 | 377 | 189 | Abysm, AeroCool, ASRock, ASUS, be quiet!, CoolBox, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Hiditec, Lian Li, Mars Gaming, Montech, MSI, NOX, NZXT, Phanteks, Seasonic, SilverStone, Super Flower, Tacens, Thermaltake, UNYKAch, XPG, Zalman |
-| Cajas | 818 | 811 | 7 | 18 | 150 | 453 | 197 | Abysm, AeroCool, Antec, ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, InWin, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, NOX, NZXT, Phanteks, Sharkoon, Tacens, Thermaltake, TRYX, UNYKAch, Zalman |
-| Disipadores | 1036 | 1034 | 2 | 17 | 96 | 586 | 330 | Abysm, AeroCool, Antec, ARCTIC, ASUS, be quiet!, CoolBox, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Fractal Design, FSP, Gigabyte, Hiditec, ID-COOLING, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, Noctua, Nox, NZXT, Phanteks, Scythe, Thermalright, Thermaltake, TRYX, UNYKAch, XPG, Zalman |
+| Tarjetas gráficas | 1319 | 1230 | 89 | 62 | 114 | 1137 | 6 | Acer, AMD, ASRock, ASUS, Biostar, Colorful, CROWXIS, Gainward, GALAX, Gigabyte, GUNNIR, INNO3D, Intel, KFA2, KUROUTOSHIKOU, Leadtek, Manli, MSI, NVIDIA, ONIX, Palit, PNY, PowerColor, Sapphire, Sparkle, VASTARMOR, XFX, Yeston, Zotac |
+| Placas base | 607 | 603 | 4 | 25 | 81 | 338 | 163 | ASRock, ASUS, Biostar, Gigabyte, MSI, NZXT, Sapphire |
+| Memoria RAM | 679 | 679 | 0 | 25 | 55 | 137 | 460 | ADATA, Corsair, Crucial, G.Skill, Gigabyte, Kingston, KLEVV, Lexar, Patriot, Silicon Power, TeamGroup |
+| Almacenamiento | 598 | 598 | 0 | 58 | 160 | 271 | 109 | ADATA, Apacer, Corsair, Crucial, Gigabyte, GOODRAM, Intenso, Kingston, KIOXIA, Lexar, MSI, Patriot, PNY, Sabrent, Samsung, Sandisk, Seagate, SK hynix, Solidigm, TeamGroup, Toshiba, Western Digital |
+| Fuentes | 637 | 629 | 8 | 8 | 54 | 377 | 198 | Abysm, AeroCool, Antec, ASRock, ASUS, be quiet!, CoolBox, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Enermax, Fractal Design, FSP, Gigabyte, Hiditec, Lian Li, Mars Gaming, Montech, MSI, NOX, NZXT, Phanteks, Seasonic, Sharkoon, SilverStone, Super Flower, Tacens, Thermaltake, UNYKAch, XPG, Zalman |
+| Cajas | 852 | 845 | 7 | 18 | 150 | 455 | 229 | Abysm, AeroCool, Antec, ARCTIC, ASUS, be quiet!, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Fractal Design, Gigabyte, HAVN, HYTE, InWin, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, NOX, NZXT, Phanteks, Sharkoon, Tacens, Thermaltake, TRYX, UNYKAch, Zalman |
+| Disipadores | 1039 | 1037 | 2 | 17 | 96 | 586 | 333 | Abysm, AeroCool, Antec, ARCTIC, ASUS, be quiet!, CoolBox, Cooler Master, Corsair, Cougar, DeepCool, ENDORFY, Fractal Design, FSP, Gigabyte, Hiditec, ID-COOLING, Jonsbo, Lian Li, Mars Gaming, Montech, MSI, Nfortec, Noctua, Nox, NZXT, Phanteks, Scythe, Thermalright, Thermaltake, TRYX, UNYKAch, XPG, Zalman |
 
 <!-- coverage:end -->
 
