@@ -18,9 +18,9 @@ import {previewTradeDoubler,splitUnlimitedFeed,tdStores} from '../lib/tradedoubl
 import {feedPhotoExclusions} from '../lib/feed-photo-exclusions.mjs';
 import {prepareTradeDoublerFeedSnapshot,tradeDoublerBatchId} from '../lib/tradedoubler-publication.mjs';
 import {mergePriceSnapshots,snapshotModule} from '../lib/price-snapshot.mjs';
-import {unpackPrices} from '../lib/price-pack.mjs';
 import {realProducts} from '../public/real-catalog.js';
 import {dropExtremePropelbonOffers,parseCsv,propelbonEnabledStores,propelbonOffers,propelbonStores} from '../lib/propelbon-catalog.mjs';
+import {awinEnabledStores,awinOffers,awinStores} from '../lib/awin-catalog.mjs';
 
 const API_BASE='https://api.tradedoubler.com/1.0/productsUnlimited.json';
 const FEEDS_API='https://api.tradedoubler.com/1.0/productFeeds';
@@ -73,7 +73,7 @@ export function checkSyncDrift(nextRows,previousRows,{minRatio=0.7,enabledStores
   const prevCounts=countByStore(previousRows);
   const reasons=[], warnings=[];
   if(!nextRows.length)reasons.push('no-publishable-offers');
-  for(const store of new Set([...Object.keys(tdStores),...Object.keys(propelbonStores),...Object.keys(prevCounts)])){
+  for(const store of new Set([...Object.keys(tdStores),...Object.keys(propelbonStores),...Object.keys(awinStores),...Object.keys(prevCounts)])){
     if(degraded.has(store))continue;
     const prev=prevCounts[store]??0;
     const curr=nextCounts[store]??0;
@@ -152,15 +152,10 @@ export function isQuotaError(err){
 export function parsePublishedPricesModule(text){
   if(typeof text!=='string'||text.length>20*1024*1024)return null;
   const start=text.indexOf('export const publishedPrices');
-  if(start<0)return null;
-  // Formato ligero, o la lista directa de los despliegues anteriores.
-  const mark='Object.freeze(unpackPrices(\n', packed=text.indexOf(mark,start);
-  const open=packed<0?text.indexOf('[',start):packed+mark.length;
-  const close=packed<0?text.lastIndexOf(']')+1:text.indexOf('\n));',open);
-  if(open<0||close<=open)return null;
+  const open=text.indexOf('[',start),close=text.lastIndexOf(']');
+  if(start<0||open<0||close<=open)return null;
   try{
-    const data=JSON.parse(text.slice(open,close));
-    const rows=packed<0?data:unpackPrices(data);
+    const rows=JSON.parse(text.slice(open,close+1));
     return Array.isArray(rows)?rows:null;
   }catch{return null;}
 }
@@ -308,6 +303,39 @@ export async function fetchPropelbonOffers(store,{env=process.env,parts=realProd
   return result;
 }
 
+// Awin Legacy (Zona Épica) apagado por defecto: solo se descarga si su
+// variable AWIN_<TIENDA>=1 y la URL secreta del feed están en el entorno.
+// La URL lleva la data feed key: nunca se expone en logs. Un fallo suyo
+// no bloquea el resto, como MediaMarkt/Propelbon.
+export async function fetchAwinOffers(store,{env=process.env,parts=realProducts,asOf,maxAgeHours=36,feedPhotos=false,fetchImpl=fetch}={}){
+  const cfg=awinStores[store];
+  const url=(env[cfg.envUrl]??'').trim();
+  if(!url.startsWith('https://'))throw Error('Falta la URL del feed de '+cfg.label+'.');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
+  let text,lastModified=null;
+  try{
+    const res=await fetchImpl(url,{headers:{'Accept':'*/*','User-Agent':'PiezaClave/1.0 (+https://piezaclavepc.es)'},signal:controller.signal});
+    if(!res.ok)throw Error('Awin devolvió HTTP '+res.status+' para '+cfg.label+'.');
+    const lm=res.headers?.get?.('last-modified');
+    const lmMs=lm?Date.parse(lm):NaN;
+    if(Number.isFinite(lmMs))lastModified=new Date(lmMs).toISOString();
+    text=await readPropelbonFeedText(res,cfg.label);
+  }catch(err){
+    if(err?.name==='AbortError')throw Error('Tiempo de espera agotado descargando '+cfg.label+'.');
+    const known=err?.message?.startsWith('Awin devolvió')||err?.message?.startsWith('El feed de ');
+    throw Error(known?err.message:'Error de red descargando '+cfg.label+'.');
+  }finally{clearTimeout(timer);}
+  if(Buffer.byteLength(text,'utf8')>MAX_FEED_BYTES)throw Error('El feed de '+cfg.label+' supera el límite permitido.');
+  const rows=parseCsv(text.replace(/^\uFEFF/,''));
+  if(!rows.length)throw Error('El feed de '+cfg.label+' no devolvió productos.');
+  const result=awinOffers(rows,{store,parts,asOf,maxAgeHours,feedPhotos,
+    photoExclusions:feedPhotoExclusions,feedObservedAt:lastModified});
+  result.feedSha256=createHash('sha256').update(text).digest('hex');
+  result.feedLastModified=lastModified;
+  return result;
+}
+
 export async function syncTradeDoublerFeeds({
   token,
   publisherId,
@@ -435,10 +463,28 @@ export async function syncTradeDoublerFeeds({
       retainPrevious(store,err);
     }
   }
-  const merged=mergePriceSnapshots([td.rows,...retainedLists,...propelbonLists,...extraLists],{asOf});
+  const awinLists=[];
+  for(const store of awinEnabledStores(env)){
+    try{
+      const result=await fetchAwinOffers(store,{env,parts,asOf,maxAgeHours,
+        feedPhotos:env.AWIN_FEED_PHOTOS==='1',fetchImpl});
+      const sane=dropExtremePropelbonOffers(result.offers,
+        [...td.rows,...extraReference,...propelbonLists.flat(),...awinLists.flat()]);
+      awinLists.push(sane.offers);
+      feedStats[store]={advertiser:awinStores[store].advertiser,total:result.total,
+        scanned:result.scanned,observations:sane.offers.length,
+        feedSha256:result.feedSha256,feedLastModified:result.feedLastModified,
+        rejected:{...result.rejected,...(sane.dropped?{'extreme-price-vs-other-stores':sane.dropped}:{})},
+        ...(sane.droppedIds.length?{extremePriceDroppedIds:sane.droppedIds}:{})};
+    }catch(err){
+      retainPrevious(store,err);
+    }
+  }
+  const merged=mergePriceSnapshots([td.rows,...retainedLists,...propelbonLists,...awinLists,...extraLists],{asOf});
   const enabledStores=[
     ...Object.entries(tdStores).filter(([,cfg])=>cfg.required).map(([s])=>s),
-    ...propelbonEnabledStores(env)
+    ...propelbonEnabledStores(env),
+    ...awinEnabledStores(env)
   ];
   // El aviso compara lo que ha llegado hoy, antes de completar con lo anterior.
   const drift=checkSyncDrift(merged.rows,previousRows,{
@@ -585,7 +631,7 @@ async function main(){
     const header=writePublic
       ?'// Ofertas vigentes generadas desde feeds validados el '+result.asOf+'. Confirmar precio y envío en tienda.'
       :'// Lote para revisión generado el '+result.asOf+': no publicar sin verificar permisos, enlaces y vigencia.';
-    const mod=snapshotModule(result.rows,{header,compact:writePublic});
+    const mod=snapshotModule(result.rows,{header});
     if(writePublic){
       await writeAtomic(fileURLToPath(publicPriceUrl),mod);
       output='public/price-data.js';

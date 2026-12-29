@@ -6,7 +6,7 @@ sin programa aprobado y permiso claro para ese uso concreto** (precio,
 foto, enlace e historial son permisos distintos). Si un estado cambia,
 se actualiza este documento en el mismo PR que aplica el cambio.
 
-Última revisión: 2026-12-21. Esto no es asesoramiento jurídico: es el
+Última revisión: 2026-12-29. Esto no es asesoramiento jurídico: es el
 registro interno de autorizaciones y términos revisados. Las condiciones
 específicas de cada programa (panel de la red) prevalecen sobre los
 términos generales.
@@ -22,7 +22,8 @@ términos generales.
 | Neobyte (Propelbon) | ✅ | ✅ | ✅ | ⏳ confirmación pedida | En vivo desde 2026-12-18 |
 | Aussar (Propelbon) | ❌ apagado | ❌ | ❌ | ❌ | Feed roto, no activar |
 | Amazon Afiliados | ❌ sin precios/stock | ❌ | ✅ | ❌ prohibido | En vivo, solo enlaces |
-| Awin (PcComponentes, Coolmod…) | ❌ | ❌ | ❌ | ❌ | 0 aprobados |
+| Zona Épica (Awin) | ⏳ apagada | ⏳ apagada | ⏳ apagada | ❌ | Aprobada 2026-12-29, feed sin activar |
+| Awin (PcComponentes, Coolmod…) | ❌ | ❌ | ❌ | ❌ | Sin aprobar |
 | Open Icecat | — | ✅ | — | — | En vivo |
 | Google AdSense | — | — | — | — | Revisión en curso |
 
@@ -157,22 +158,33 @@ completar los datos de cobro en el panel; sin ellos no hay pago aunque se venda.
   oficial (Creators API, exige 10 ventas cualificadas en 30 días), con
   fecha/hora y aviso de cambio.
 - **Historial y alertas de precios: prohibidos** por las Políticas del
-  Programa, Requisitos de Participación 6(y), salvo acuerdo de Amazon:
-  «su Sitio no deberá tener funcionalidad de seguimiento de precios
-  y/o de alertas de precio» (revisado el 2026-12-28). La cláusula habla
-  del **Sitio entero**, no solo de los precios de Amazon: tampoco se
-  siguen en la web los de otras tiendas. Por eso «Mis montajes» no dice
-  cuánto ha subido o bajado cada copia, y los historiales y alertas en
-  estudio necesitan antes ese acuerdo, aunque el feed los permita.
+  Programa («su Sitio no deberá contar con funciones de seguimiento
+  y/o alertas de precios» salvo acuerdo expreso de Amazon). Amazon
+  queda fuera de serie histórica, gráfica y alertas, sin excepción.
 - Sin acceso automatizado a la cuenta de afiliados: Amazon lo bloquea
   para agentes de IA; la revisión la hace Roberto en persona.
 
 ## Awin
 
 Publisher PiezaClavePc (3177885), registrado el 2026-12-05. Perfil
-completado el 2026-12-14. **0 programas aprobados: nada de Awin se
-publica** (ni precios, ni fotos, ni enlaces) hasta que un programa
-apruebe, y entonces solo ligado a promocionar esa tienda.
+completado el 2026-12-14.
+
+### Zona Épica
+
+- **Aprobada el 2026-12-29** (aid 132138, primer programa Awin
+  aprobado): 3 % default / 5 % Ofertas TOP, cookie 30 días,
+  comparadores permitidos, feed de 812 productos. Envío gratis a
+  España peninsular según su programa; el envío publicado saldrá del
+  `delivery_cost` del feed, nunca asumido.
+- Integración preparada y **apagada por defecto**: solo se descarga
+  con `AWIN_ZONAEPICA=1` y la URL secreta del feed
+  (`AWIN_ZONAEPICA_FEED_URL`, lleva la data feed key dentro) en
+  Cloudflare; fotos solo con `AWIN_FEED_PHOTOS=1`, ligadas a la oferta.
+- Su surtido es sobre todo portátiles, móviles, tablets y consolas,
+  fuera del catálogo de componentes: **antes de activarla hay que
+  cruzar el feed real** y ver en `feedStats.zonaepica` cuántas fichas
+  casan por GTIN/MPN exacto. Si casa cero o casi cero, no se activa.
+- Sin historial ni alertas de precios de Zona Épica.
 
 | Programa | Estado | Fecha / re-solicitud |
 |---|---|---|
@@ -180,8 +192,11 @@ apruebe, y entonces solo ligado a promocionar esa tienda.
 | MSI Spain | Rechazado | Re-solicitar desde 2027-01-10 |
 | Reichelt elektronik ES | Rechazado 2026-12-15 | El programa en España se cierra; no es un rechazo a PiezaClave |
 | PcComponentes ES | Rechazado 2026-12-18 | Motivo estratégico: no aceptan nuevos afiliados en España; re-solicitar desde **2027-01-18** |
+| Zona Épica | Aprobada 2026-12-29 | Feed sin activar, ver arriba |
 | Powerplanet | Pendiente | — |
-| GAME ES | Pendiente | — |
+| GAME ES | Rechazado 2026-12-22 | «El espacio no complementa la marca del anunciante» |
+| alternate ES | Pendiente | — |
+| Fnac ES | Rechazado 2026-12-28 | «Aún no colabora con este tipo de publisher» |
 | Caseking | Pendiente | — |
 
 Comisiones publicadas al aprobar (referencia): PcComponentes 1,5 % en

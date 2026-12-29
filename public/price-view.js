@@ -109,7 +109,7 @@ export function summarizeBuildPrices(parts,rows=publishedPrices,now=Date.now()){
 }
 
 // Fotos de tienda: deduplicadas por ruta; viven en su oferta y caducan con ella.
-const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com|www\.neobyte\.es|www\.aussar\.es)\//;
+const feedImageHost=/^https:\/\/(?:pcbox\.vteximg\.com\.br|beepes\.vteximg\.com\.br|assets\.mmsrg\.com|www\.neobyte\.es|www\.aussar\.es|(?:www\.)?zonaepica\.com)\//;
 // Miniatura VTEX (PCBox/Beep): la misma imagen con -160-160 tras el id (~10 KB
 // frente a ~933 KB). Tradedoubler autorizó usar las imágenes del feed. Quien
 // pinta la miniatura cae a la original si la reducida falla.

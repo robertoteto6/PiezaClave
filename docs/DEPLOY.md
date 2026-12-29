@@ -31,7 +31,7 @@ La Cache Rule «JS/CSS revalidar siempre» de Cloudflare debe tener **Browser TT
 
 ## Precios
 
-La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. Sin variables de TradeDoubler, el build conserva el `price-data.js` versionado. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
+La única vía de refresco automático es el [Worker de Cloudflare](../cloudflare/price-refresh-worker/README.md): cada 12 horas inicia un build de Pages mediante un deploy hook, si está configurado. Sin variables de TradeDoubler, el build conserva el `price-data.js` versionado. Zona Épica (Awin) va apagada por defecto: solo se descarga con `AWIN_ZONAEPICA=1` y el secreto `AWIN_ZONAEPICA_FEED_URL` en Pages Production (fotos con `AWIN_FEED_PHOTOS=1`); no activarla hasta cruzar el feed real y ver ofertas en `feedStats.zonaepica`. Los feeds privados, credenciales y URL de deploy hook van solo en el entorno autorizado, nunca en Git ni en el frontend.
 
 ### Feed caído o 429: conservar con fecha, desplegar el resto
 
@@ -49,5 +49,3 @@ El antiguo programador de macOS (LaunchAgent `es.piezaclavepc.prices`) ya no for
 ## Volver atrás
 
 Identifica el último despliegue verificado y los precios que contenía. Para un incidente de producción, un responsable autorizado elige el rollback de Pages al despliegue anterior si está disponible (Workers & Pages → proyecto → Deployments → menú del despliegue → Rollback), verifica la web y registra el resultado. El rollback restaura el despliegue completo, incluido su `public/price-data.js`: comprueba que las ofertas siguen frescas (≤36 h) y no mantengas la versión si reincorpora datos caducados. Si se revierte código, usa una PR de reversión; no reescribas `main`. Si el problema es el feed, no reactives datos caducados y confirma cómo quedó el refresco antes de cerrar.
-
-`price-data.js` se escribe en el formato ligero de `lib/price-pack.mjs`, y el build lee tanto ese como la lista directa anterior. Si se revierte el código a una versión que no lo conoce, su primer build no podrá leer el lote publicado y no conservará las ofertas de una tienda cuyo feed falle ese día.
