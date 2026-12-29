@@ -1,7 +1,7 @@
 import {categories,slotLabels} from './builder-common.js?v=3.49';
 import {pricesFor,summarizeBuildPrices} from './price-view.js?v=3.49';
 import {ownSlots} from './bought-parts.js?v=3.49';
-import {buildPower,monthlyEnergy,previewAmount,parseAmount,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.49';
+import {buildPower,monthlyEnergy,previewAmount,parseAmount,parseEuros,readBudget,estimate,compareEstimates} from './personal-budget.js?v=3.49';
 
 const key='piezaclave-presupuesto-v1';
 const currency=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
@@ -88,8 +88,8 @@ export function setupBudget(products,initial,onUpdate){
   function bind(input,id,error){
     input.setAttribute('aria-describedby',error.id);
     input.oninput=()=>{
-      const amount=parseAmount(input.value);
-      const invalid=Number.isNaN(amount)||(!id&&amount===0);
+      const amount=id?parseAmount(input.value):parseEuros(input.value);
+      const invalid=id?Number.isNaN(amount):Boolean(input.value.trim()&&amount===null);
       error.hidden=!invalid;
       input.setAttribute('aria-invalid',String(invalid));
       if(!id)budget.limit=invalid?null:amount;
@@ -102,7 +102,15 @@ export function setupBudget(products,initial,onUpdate){
       if(error.hidden)input.value=editable(id?budget.amounts.get(id):budget.limit);
     };
   }
-  bind(limit,null,view.querySelector('#personal-limit-error'));
+  const limitError=view.querySelector('#personal-limit-error');
+  bind(limit,null,limitError);
+  function setLimit(cents){
+    budget.limit=cents;
+    limit.value=editable(cents);
+    limit.removeAttribute('aria-invalid');
+    limitError.hidden=true;
+    save();
+  }
   function render(next){
     selection=next;
     renderEnergy(next);
@@ -170,7 +178,7 @@ export function setupBudget(products,initial,onUpdate){
     save();
     syncAmountInputs(id,null);
   }
-  return {render,refresh:update,compare,preview,applyAmount,hydrate,get hasPendingStored(){return pendingAmounts.length>0;},amountFor:id=>budget.amounts.get(id)??null};
+  return {get limit(){return budget.limit;},setLimit,render,refresh:update,compare,preview,applyAmount,hydrate,get hasPendingStored(){return pendingAmounts.length>0;},amountFor:id=>budget.amounts.get(id)??null};
 }
 
 function setupEnergy(products,onPower){

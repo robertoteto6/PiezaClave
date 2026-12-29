@@ -7,11 +7,13 @@ import {trackEvent} from './analytics.js?v=3.49';
 
 // «Tengo un presupuesto» con un importe libre: enseña el PC que sale por ese
 // dinero antes de tocar el montaje. Se carga al pedir la primera propuesta.
-export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, usePc}) {
+export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, getLimit, openPresets, usePc}) {
   const form = $('#budget-start-form'),
     input = $('#budget-start-amount'),
     result = $('#budget-start-result');
   const money = cents => eur.format(cents / 100);
+  const number = new Intl.NumberFormat('es-ES', {useGrouping: 'always'});
+  const amount = cents => number.format(cents / 100);
   let request = 0;
 
   function message(text) {
@@ -56,14 +58,26 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
       item.append(node('span', 'Envío'), node('b', money(shipping)));
       list.append(item);
     }
+    const previous = getLimit();
+    const remember = node('input');
+    remember.type = 'checkbox';
+    remember.checked = previous === null;
+    const choice = node('label', '', 'budget-start-limit');
+    choice.append(
+      remember,
+      previous === null
+        ? 'Guardar ' + amount(limit) + ' € como mi límite'
+        : 'Cambiar mi límite de ' + amount(previous) + ' € a ' + amount(limit) + ' €'
+    );
+    choice.hidden = previous === limit;
     const actions = node('div', '', 'budget-start-actions');
     actions.append(
       mkBtn('Usar este PC', 'button', '', () => {
-        if (usePc(build)) trackEvent('build_preset_applied', {preset_id: 'presupuesto'});
+        if (usePc(build, remember.checked ? limit : null)) trackEvent('build_preset_applied', {preset_id: 'presupuesto'});
       }),
       node('span', 'Pantalla, teclado, ratón y Windows van aparte.', 'subtle')
     );
-    result.replaceChildren(head, ...games(parts.find(part => part.type === 'gpu')), list, actions);
+    result.replaceChildren(head, choice, ...games(parts.find(part => part.type === 'gpu')), list, actions);
   }
   async function propose() {
     const limit = parseEuros(input.value),
@@ -74,7 +88,7 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
       input.focus();
       return;
     }
-    input.value = new Intl.NumberFormat('es-ES', {useGrouping: 'always'}).format(limit / 100);
+    input.value = amount(limit);
     message('Buscando piezas…');
     result.setAttribute('aria-busy', 'true');
     let proposal = null,
@@ -88,17 +102,31 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
     if (current !== request) return;
     result.removeAttribute('aria-busy');
     if (proposal) show(limit, proposal);
-    else message(failed ? 'No se pudo cargar el catálogo. Inténtalo de nuevo.' : 'Ahora no hay ofertas suficientes para completar un PC.');
+    else if (failed) message('No se pudo cargar el catálogo. Inténtalo de nuevo.');
+    else {
+      message('Ahora no hay ofertas suficientes para calcular un PC completo. Puedes explorar montajes de ejemplo sin cambiar tus piezas.');
+      result.append(mkBtn('Ver ejemplos', 'button muted budget-start-message', '', openPresets));
+    }
   }
+  // Una edición invalida tanto la propuesta visible como una respuesta en vuelo.
+  function resetResult() {
+    request++;
+    result.removeAttribute('aria-busy');
+    setText(result, '');
+  }
+  input.addEventListener('input', resetResult);
   form.addEventListener('submit', event => {
     event.preventDefault();
     propose();
   });
   return {
-    start(amount) {
-      input.value = amount;
-      setText(result, '');
-      if (amount) propose();
+    start(initial) {
+      input.disabled = false;
+      form.querySelector('button').disabled = false;
+      input.removeAttribute('aria-invalid');
+      input.value = initial;
+      resetResult();
+      if (initial) propose();
       else input.focus();
     }
   };

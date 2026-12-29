@@ -7420,6 +7420,7 @@ test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el
   await expect(page.locator('#dc-modal-title')).toHaveText('Lista de compra');
   await expect(list.locator('.shopping-item')).toHaveCount(8);
   await expect(list.locator('.shopping-total')).toBeVisible();
+  expect(await list.locator('.shopping-info strong').evaluateAll(names=>names.every(el=>el.scrollHeight<=el.clientHeight+1))).toBe(true);
   expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
@@ -7624,6 +7625,7 @@ test('un presupuesto libre propone un PC que cabe en él y solo se aplica al ped
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   expect(await slots.allTextContents()).toEqual(original);
   await panel.getByLabel('¿Cuánto quieres gastar?').fill('100');
+  await expect(panel.getByRole('button',{name:'Usar este PC'})).toHaveCount(0);
   await panel.getByRole('button',{name:'Buscar PC'}).click();
   await expect(panel.locator('.budget-start-head')).toContainText('no llega');
   await panel.getByLabel('¿Cuánto quieres gastar?').fill('mucho');
@@ -8642,4 +8644,95 @@ test('el filtro espera los precios y distingue un fallo de descarga de un límit
   await expect(results).toContainText('No se pudieron cargar los precios');
   await expect(price).toHaveValue('100');
   await expect(page.locator('#real-empty-action')).toContainText('Quitar precio máximo');
+});
+
+test('el consentimiento pendiente deja usar el presupuesto y reaparece al cerrar sin elegir cookies',async ({page})=>{
+  await routePrices(page);
+  await page.addInitScript(()=>localStorage.removeItem('piezaclave-consent-v1'));
+  await page.goto(url);
+  const banner=page.locator('#consent-banner');
+  await expect(banner).toBeVisible();
+  await page.locator('#start-amount-value').fill('1.500');
+  await page.locator('#start-amount-value').press('Enter');
+  const use=page.locator('#budget-start-result').getByRole('button',{name:'Usar este PC'});
+  await expect(use).toBeVisible();
+  await expect(banner).toBeHidden();
+  await use.click({trial:true});
+  await closeModal(page);
+  await expect(banner).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('piezaclave-consent-v1'))).toBeNull();
+});
+
+test('aplicar el PC guarda el límite y deshacer recupera el anterior sin pisar ediciones',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  const limit=page.locator('#personal-limit'), remember=page.locator('.budget-start-limit input');
+  const apply=page.locator('#budget-start-result .budget-start-actions button');
+  const open=async()=>{
+    await page.locator('#start-budget:visible,.start-budgets a:visible').first().click();
+    await page.locator('#budget-start-amount').fill('1.500,00');
+    await page.locator('#budget-start-amount').press('Enter');
+    await expect(apply).toBeVisible();
+  };
+  await open();
+  await expect(remember).toBeChecked();
+  await expect(limit).toHaveValue('');
+  await apply.click();
+  await expect(limit).toHaveValue('1500,00');
+  await page.locator('#undo-empty').click();
+  await expect(limit).toHaveValue('');
+  await page.locator('#kpi-budget-btn').click();
+  await limit.fill('1.200');
+  await limit.blur();
+  await expect(limit).toHaveValue('1200,00');
+  await closeModal(page);
+  await open();
+  await expect(remember).not.toBeChecked();
+  await apply.click();
+  await expect(limit).toHaveValue('1200,00');
+  await page.locator('#undo-empty').click();
+  await open();
+  await remember.check();
+  await apply.click();
+  await expect(limit).toHaveValue('1500,00');
+  await page.locator('#kpi-budget-btn').click();
+  await limit.fill('1.350,50');
+  await closeModal(page);
+  await page.locator('#undo-empty').click();
+  await page.reload();
+  await expect(limit).toHaveValue('1350,50');
+});
+
+test('el resultado de FPS precede al precio y cambia con el objetivo',async ({page})=>{
+  await routePrices(page);
+  await page.goto(url);
+  await openModalWith(page,page.locator('#gaming'),page.locator('#cover-tool-fps'));
+  await page.locator('#game-quick-title').selectOption({label:'Cyberpunk 2077'});
+  await page.locator('[data-quick-res="4K"]').click();
+  await page.locator('[data-quick-fps="240"]').click();
+  const summary=page.locator('#game-goal-summary');
+  await expect(summary).toContainText('No se alcanzan los 240 FPS');
+  await expect(summary).toContainText('4K');
+  await expect(page.locator('#game-apply')).toHaveAccessibleDescription(/No se alcanzan los 240 FPS/);
+  expect(await summary.evaluate(el=>['game-verified-price','game-apply'].every(id=>
+    el.getBoundingClientRect().bottom<=document.getElementById(id).getBoundingClientRect().top))).toBe(true);
+  await page.locator('[data-quick-fps="60"]').click();
+  await expect(summary).toContainText('Objetivo de 60 FPS alcanzado');
+  await page.locator('[data-quick-fps="max"]').click();
+  await expect(summary).toContainText(/Mayor rendimiento medido|del máximo/);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('sin ofertas el presupuesto permite explorar ejemplos sin aplicar un PC ni guardar un límite',async ({page})=>{
+  await servePrices(page,[]);
+  await page.goto(url);
+  const slots=page.locator('#real-build-slots .real-slot-model'), before=await slots.allTextContents();
+  await page.locator('.start-budgets a').first().click();
+  const result=page.locator('#budget-start-result');
+  await expect(result).toContainText('no hay ofertas suficientes');
+  await result.getByRole('button',{name:'Ver ejemplos'}).click();
+  await expect(page.locator('.real-builder-presets')).toBeVisible();
+  await closeModal(page);
+  await expect(page.locator('#personal-limit')).toHaveValue('');
+  expect(await slots.allTextContents()).toEqual(before);
 });

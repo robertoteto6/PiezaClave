@@ -175,7 +175,7 @@ function setupRealCatalog(){
       // Hay piezas en «Conservar»: el foco ya está junto al aviso.
       return;
     }
-    beforeEmpty=previous;
+    beforeEmpty={selection:previous};
     trackEvent('build_started_empty',{source:emptyTrigger===summaryClear?'summary':'start'});
     syncEmptyActions(0);
     $('#real-slot-cpu').focus();
@@ -184,7 +184,11 @@ function setupRealCatalog(){
   }
   function restoreEmpty(trigger){
     if(!beforeEmpty)return;
-    if(setSelection(beforeEmpty)){
+    const {selection,limitChange}=beforeEmpty;
+    if(setSelection(selection)){
+      beforeEmpty=null;
+      // Una edición manual posterior tiene prioridad sobre deshacer la propuesta.
+      if(limitChange&&budgetView.limit===limitChange.next)budgetView.setLimit(limitChange.previous);
       syncEmptyActions();
       trigger.focus();
     }
@@ -400,10 +404,14 @@ function setupRealCatalog(){
   function openBudget(amount){
     openDcModal($('#budget-start'),'PC por tu presupuesto');
     import('./budget-start-view.js?v=3.49').then(m=>{
-      budgetStart??=m.createBudgetStart({partName,eur,makeSlotIcon,loadCatalog:()=>ensureFullCatalog(),usePc:next=>{
-        const previous=chosen;
+      if(activeModal!==$('#budget-start'))return;
+      budgetStart??=m.createBudgetStart({partName,eur,makeSlotIcon,openPresets,loadCatalog:()=>ensureFullCatalog(),getLimit:()=>budgetView.limit,usePc:(next,limit)=>{
+        const selection=chosen;
+        const limitChange=limit!==null&&limit!==budgetView.limit?{previous:budgetView.limit,next:limit}:null;
         if(!setSelection(next))return false;
-        beforeEmpty=previous;syncEmptyActions();
+        if(limitChange)budgetView.setLimit(limit);
+        beforeEmpty={selection,limitChange};
+        syncEmptyActions();
         closeDcModal(false);
         $('#real-builder-parts-title').focus();
         return true;

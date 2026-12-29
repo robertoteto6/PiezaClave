@@ -414,11 +414,12 @@
                     </div>
                   </div>
                   <p id="game-build-summary" class="game-build-summary"></p>
+                  <div id="game-goal-summary" hidden></div>
                   <p id="game-verified-price" class="game-verified-price"></p>
                   <dl id="game-parts"></dl>
                   <p id="game-notes"></p>
                   <div class="game-apply-actions">
-                    <button type="button" class="button" id="game-apply">Usar este PC</button>
+                    <button type="button" class="button" id="game-apply" aria-describedby="game-goal-summary">Usar este PC</button>
                     <button type="button" class="button muted" id="game-undo" hidden>Deshacer cambio</button>
                     <button type="button" class="button muted" id="game-share">Copiar enlace</button>
                     <button type="button" class="button muted" id="game-copy-summary">Copiar resumen</button>
@@ -553,7 +554,7 @@
               <div class="budget-dashboard">
                 <label for="personal-limit">Quiero gastar como máximo (€)
                   <input id="personal-limit" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 1500">
-                  <span class="budget-error" id="personal-limit-error" hidden>Usa un límite positivo de hasta seis cifras y dos decimales, sin separadores de miles.</span>
+                  <span class="budget-error" id="personal-limit-error" hidden>Escribe un límite positivo de hasta seis cifras y dos decimales, por ejemplo 1.500,50.</span>
                 </label>
                 <div role="status" aria-atomic="true">
                   <strong id="personal-total"></strong>
@@ -1151,8 +1152,8 @@
       <section id="budget-start" class="budget-start" aria-labelledby="dc-modal-title">
         <form id="budget-start-form" class="budget-start-form">
           <label for="budget-start-amount">¿Cuánto quieres gastar?</label>
-          <div><input id="budget-start-amount" inputmode="decimal" autocomplete="off" maxlength="12" required><span aria-hidden="true">€</span></div>
-          <button type="submit" class="button">Buscar PC</button>
+          <div><input id="budget-start-amount" disabled inputmode="decimal" autocomplete="off" maxlength="12" required><span aria-hidden="true">€</span></div>
+          <button type="submit" class="button" disabled>Buscar PC</button>
         </form>
         <div id="budget-start-result" role="status"></div>
       </section>
