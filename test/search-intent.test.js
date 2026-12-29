@@ -260,3 +260,12 @@ test('el tipo ya elegido no convierte cualquier texto en una coincidencia', () =
   assert.equal(read('procesador').items.length, cpus.length);
   assert.equal(read('ryzen 5 7600').items[0].name, 'AMD Ryzen 5 7600');
 });
+
+test('«gráfica barata para 1080p» enseña primero las que valen para empezar, no solo las recomendadas', () => {
+  const card = (id, euros) => item('gpu', realById.get(id).model, partFacts(realById.get(id)), euros);
+  const list = [card('asus-5070-dual-oc', 600), card('asus-dual-rtx3050-o8g', 380), card('asrock-a380-challenger-itx', 150)];
+  assert.deepEqual(
+    answer(list, 'gráfica barata para 1080p', {plain}).items.map(({offer}) => offer.cents),
+    [38000, 60000]
+  );
+});

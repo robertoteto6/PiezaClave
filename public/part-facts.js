@@ -8,6 +8,15 @@ const entries = gpuSummaryRows.map(([model, id, refVram, level, resolution, game
 });
 export const gpuSummaryOf = part => matchGpu(part, entries);
 
+// Qué se puede anunciar de una gráfica. «jugar»: la resolución recomendable (ocho
+// juegos medidos o más). Sin ella, «empezar» solo si todos los juegos que se
+// enseñan llegan a 60 FPS de media. Null: no se anuncia ninguna resolución.
+export function gpuPlayable(part) {
+  const summary = gpuSummaryOf(part);
+  if (summary?.level) return {verb: 'jugar', resolution: summary.level};
+  return summary?.games.length && summary.games.every(([, fps]) => fps >= 60) ? {verb: 'empezar', resolution: summary.resolution} : null;
+}
+
 // Cuánto rinde una gráfica frente a otra en juegos (1,2 = un 20 % más). Null si
 // es el mismo modelo o no hay cinco juegos medidos con las dos.
 export function gpuChange(part, reference) {
@@ -23,8 +32,8 @@ const facts = {
   cpu: ({cores, boostGhz}) => [cores && cores + ' núcleos', boostGhz && 'hasta ' + number.format(boostGhz) + ' GHz'],
   gpu: (spec, part) => {
     const vram = parseGpuVram(part.summary) ?? parseGpuVram(part.model);
-    const level = gpuSummaryOf(part)?.level;
-    return [vram && vram + ' GB de memoria', level && 'para jugar a ' + level];
+    const playable = gpuPlayable(part);
+    return [vram && vram + ' GB de memoria', playable && 'para ' + playable.verb + ' a ' + playable.resolution];
   },
   board: ({form, wifi}) => ['tamaño ' + (sizes[form] ?? form), wifi && (/^sin/i.test(wifi) ? 'sin wifi' : 'con wifi')],
   ram: ({capacityGb, moduleCount, memory, testedMt}) => [

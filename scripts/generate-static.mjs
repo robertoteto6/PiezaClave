@@ -28,7 +28,8 @@ import {comparisonVerdict, ratioAt, sharedFps} from './comparison-data.mjs';
 import {searchIndex} from './search-index.mjs';
 import {frameOf, framedWidth} from '../public/photo-framing.js';
 import {frameStyle} from '../public/dom-utils.js';
-import {pricedCandidates} from '../public/priced-alternatives.js';
+import {pricedAlternatives, pricedCandidates} from '../public/priced-alternatives.js';
+import {realChecks} from '../public/real-catalog-core.js?v=3.49';
 
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
@@ -2040,31 +2041,61 @@ ${items.map(({part, role, name, standIn}) => {
     const offer = offerOf(part);
     return `          <li>${guidePhotoHtml(part, prices, now)}<span class="guide-role">${esc(role)}</span><a class="guide-name" href="${partPath(part)}">${esc(name)}</a>${offer
       ? guidePriceHtml(part, name, offer)
-      : `<span class="guide-price">Sin oferta ahora</span>${standIn
-        ? `<div class="guide-alt"><p>Pieza parecida con precio</p>${guidePhotoHtml(standIn.part, prices, now)}<a class="guide-name" href="${partPath(standIn.part)}">${esc(standIn.name)}</a>${guidePriceHtml(standIn.part, standIn.name, standIn.offer)}</div>`
-        : ''}`}</li>`;
+      : '<span class="guide-price">Sin oferta ahora</span>'}${standIn
+      ? `<div class="guide-alt"><p>Pieza parecida con precio</p>${guidePhotoHtml(standIn.part, prices, now)}<a class="guide-name" href="${partPath(standIn.part)}">${esc(standIn.name)}</a>${guidePriceHtml(standIn.part, standIn.name, standIn.offer)}</div>`
+      : ''}</li>`;
   }).join('\n')}
         </ul>
         <p class="part-note">Los precios pueden cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
 `;
 }
 
+// Total de un montaje de guía. Si alguna pieza no tiene precio con envío, se suma
+// en su lugar una parecida que sí lo tiene y encaja igual de bien con el resto
+// (mismas reglas que la lista de compra). Sin una para cada hueco, no hay total.
+export function guideBuildStatus(parts, {prices = publishedPrices, now = Date.now()} = {}) {
+  const own = guidePriceStatus(parts, {prices, now});
+  const result = {own, best: own.best, standIns: new Map(), selection: null};
+  if (own.best) return result;
+  const original = Object.fromEntries(parts.map((part) => [part.type, part.id]));
+  const missing = [...own.missingNoOffer, ...own.missingShipping].map((part) => part.type);
+  const {found, unresolved, next} = pricedAlternatives(original, missing, prices, now);
+  if (unresolved.length || !found.length) return result;
+  const before = realChecks(original), after = realChecks(next);
+  if (['issues', 'warnings'].some((kind) => after[kind].some((text) => !before[kind].includes(text)))) return result;
+  const standIns = new Map(found.map(({from, to}) => [from.id, to]));
+  const {best} = guidePriceStatus(parts.map((part) => standIns.get(part.id) ?? part), {prices, now});
+  return best ? {own, best, standIns, selection: next} : result;
+}
+
 // Lo primero de cada guía: total, botón y las piezas con foto y precio. El
 // total y la tienda de cada pieza son los del desglose por tienda.
 function guideBuildHtml(items, {prices, now, buildHref, label = ''}) {
-  const ids = new Set(items.map(({part}) => part.id));
+  const {own, best, standIns, selection} = guideBuildStatus(items.map(({part}) => part), {prices, now});
+  const ids = new Set([...items.map(({part}) => part), ...standIns.values()].map((part) => part.id));
   const rows = prices.filter((row) => ids.has(row?.productId));
-  const {offersByPart, best} = guidePriceStatus(items.map(({part}) => part), {prices: rows, now});
   const chosen = new Map((best?.chosen ?? []).map((offer) => [offer.productId, offer]));
   const offerOf = (part) => chosen.get(part.id)
-    ?? [...offersByPart.get(part.id).values()].sort((a, b) => a.priceCents - b.priceCents)[0];
+    ?? [...own.offersByPart.get(part.id).values()].sort((a, b) => a.priceCents - b.priceCents)[0];
   const priced = items.filter(({part}) => offerOf(part)).length;
+  const swapped = standIns.size === 1
+    ? ' · incluye 1 pieza parecida porque la recomendada no tiene precio ahora'
+    : standIns.size ? ` · incluye ${standIns.size} piezas parecidas porque las recomendadas no tienen precio ahora` : '';
   const headline = best
-    ? `<strong class="guide-total">${priceEur(best.total)}</strong><span>las ${items.length} piezas, con envío · precios del ${priceDayText(best.observed)}</span>`
+    ? `<strong class="guide-total">${priceEur(best.total)}</strong><span>las ${items.length} piezas, con envío · precios del ${priceDayText(best.observed)}${swapped}</span>`
     : `<strong class="guide-total">${priced ? `${priced} de ${items.length} piezas con precio` : 'Sin precios ahora'}</strong><span>Ábrelo en el configurador para ver alternativas con oferta.</span>`;
+  // El botón carga las mismas piezas que suma el total.
+  const swappedUrl = selection && catalogBuildUrl(selection, site + '/');
+  const href = swappedUrl ? swappedUrl.slice(site.length) : buildHref;
+  const duplicated = duplicatedTitleIds(realProducts);
+  const withStandIns = items.map((item) => {
+    const part = standIns.get(item.part.id);
+    if (!part) return item;
+    return {...item, standIn: {part, name: partDisplayName(part, duplicated.has(part.id)), offer: chosen.get(part.id)}};
+  });
   return `      <section class="guide-build"${label ? ` aria-label="${esc(label)}"` : ' aria-label="El PC de esta guía"'}>
-        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(buildHref)}"${buildHref.includes('?') ? ' rel="nofollow"' : ''}${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
-${guidePartsHtml(items, {prices: rows, now, offerOf})}      </section>
+        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(href)}"${href.includes('?') ? ' rel="nofollow"' : ''}${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
+${guidePartsHtml(withStandIns, {prices: rows, now, offerOf})}      </section>
 `;
 }
 function guideFpsHtml(gpu, resolution, benchmarks) {
@@ -2135,7 +2166,11 @@ ${parts.map(detailItem).join('\n')}
     const shippingHtml = missingShipping.length
       ? `          <p><strong>Con precio pero sin envío confirmado en PCBox, Beep, Neobyte ni MediaMarkt:</strong> ${missingShipping.map(partLink).join(', ')}. No se suma un total sin el envío.</p>\n`
       : '';
-    content = `          <p><strong>Total no disponible:</strong> faltan ${missing} de ${parts.length} piezas con precio y envío confirmados.</p>
+    // Que no contradiga al total que encabeza la guía.
+    const swapped = guideBuildStatus(parts, {prices, now}).standIns.size
+      ? ' El total que encabeza la guía cuenta en su lugar con piezas parecidas.'
+      : '';
+    content = `          <p><strong>Total no disponible:</strong> faltan ${missing} de ${parts.length} piezas con precio y envío confirmados.${swapped}</p>
 ${noOfferHtml}${shippingHtml}          <details>
             <summary>Detalle por pieza y ofertas vigentes</summary>
             <ul>
@@ -3034,19 +3069,17 @@ export function guidesIndexPage(version, {parts = realProducts, prices = publish
     ...howToGuides.map((guide) => [guide.heading, guidePath(guide)]),
   ];
   const byId = new Map(parts.map((part) => [part.id, part]));
-  const rowsOf = (list) => {
-    const ids = new Set(list.map(({id}) => id));
-    return prices.filter((row) => ids.has(row?.productId));
-  };
-  const totalOf = (list) => guidePriceStatus(list, {prices: rowsOf(list), now}).best?.total ?? null;
   const faces = (list) => ['gpu', 'case', 'cooler', 'board'].flatMap((type) => list.filter((part) => part.type === type));
   const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const pcCard = (guide, name, builds) => {
     const lists = builds.map((build) => build.parts.map(([id]) => byId.get(id)));
-    const totals = lists.map(totalOf).filter(Boolean);
+    // El mismo total que abre la guía; en las de varios montajes, el más barato.
+    const [cheapest] = lists.map((list) => guideBuildStatus(list, {prices, now}))
+      .filter(({best}) => best).sort((a, b) => a.best.total - b.best.total);
     return guideCardHtml(guide, name, {
       parts: faces(lists[0]), about: capital(guide.summary),
-      price: totals.length ? (lists.length > 1 ? 'Desde ' : '') + priceAmount(Math.min(...totals)) + ' con envío' : '',
+      price: cheapest ? (lists.length > 1 ? 'Desde ' : '') + priceAmount(cheapest.best.total) + ' con envío'
+        + (cheapest.standIns.size ? ', con piezas parecidas' : '') : '',
     });
   };
   const valueCard = (guide) => {

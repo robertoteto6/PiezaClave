@@ -2,6 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
+import {coverExample} from '../public/example-builds.js?v=3.49';
+import {testCover} from './fixtures/fixed-builds.js';
+Object.assign(coverExample,testCover);
 // Los ejemplos y sus piezas llegan después de la portada.
 const until=async fn=>{for(let i=0;i<300&&!fn();i++)await new Promise(resolve=>setTimeout(resolve,10));assert.ok(fn(),'carga diferida');};
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
@@ -181,7 +184,7 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
     hours.value='4';
     hours.dispatchEvent(new preview.window.Event('input',{bubbles:true}));
     const energy=d.querySelector('#energy output');
-    assert.match(energy.textContent,/41,52 kWh/);
+    assert.match(energy.textContent,/51,48 kWh/);
     await until(()=>d.querySelector('[data-real-preset="empezar"]'));
     d.querySelector('[data-real-preset="empezar"]').click();
     await until(()=>/RX 7600/.test(d.querySelector('#real-slot-gpu').textContent));
