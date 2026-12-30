@@ -8698,15 +8698,21 @@ test('al cambiar una pieza con el dedo, la lista llega hasta abajo de la pantall
   const box=await results.boundingBox(),viewport=page.viewportSize();
   expect(box.y+box.height).toBeLessThanOrEqual(viewport.height);
   expect(box.height).toBeGreaterThan(viewport.height*0.75);
-  // La altura no depende del foco: mover el foco dentro de la lista no desplaza sus botones.
+  // La altura no depende del foco: moverlo dentro de la lista no desplaza sus botones.
+  // Se mide dentro de la lista, porque enfocar puede desplazar la página entera.
   const all=results.locator('.real-quick-all');
-  const place=await all.boundingBox();
+  const layout=()=>results.evaluate(list=>({
+    height:list.getBoundingClientRect().height,
+    button:Math.round(list.querySelector('.real-quick-all').getBoundingClientRect().y-list.getBoundingClientRect().y)
+  }));
+  const opened=await layout();
   await all.focus();
-  expect(await all.boundingBox()).toEqual(place);
+  expect(await layout()).toEqual(opened);
+  // Con el buscador enfocado sale el teclado: altura normal, también estable.
   await page.locator('#real-quick-search-input').tap();
-  const typing=await all.boundingBox();
+  const typing=await layout();
   await all.focus();
-  expect(await all.boundingBox()).toEqual(typing);
+  expect(await layout()).toEqual(typing);
 });
 
 test('una foto que no carga en las guías deja «Sin foto»',async ({page})=>{
