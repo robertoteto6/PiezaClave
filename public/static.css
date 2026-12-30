@@ -23,9 +23,7 @@ a{color:inherit}
 .masthead{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;min-height:68px;padding-block:8px;border-bottom:1px solid var(--line)}
 .masthead::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:var(--brand-gradient);opacity:.85}
 .brand{display:inline-flex;min-height:44px;max-inline-size:100%;gap:8px;align-items:center;text-decoration:none;font-size:clamp(.94rem,2vw,1.2rem);font-weight:850;letter-spacing:-.045em;line-height:1.12}
-.brand-name{min-width:0;overflow-wrap:anywhere}
-.brand-name span{color:var(--accent)}
-.brand-mark{display:block;flex:none;width:52px;height:52px;border-radius:22%}.brand-name{color:#e8eef4}.brand-name span{color:#ff7a1a}.footer-brand{display:inline-flex;gap:8px;align-items:center;font-weight:800;color:#e8eef4}.footer-brand span{color:#ff7a1a}.footer-brand img{border-radius:22%}
+.brand-mark{display:block;flex:none;width:52px;height:52px;border-radius:22%}.footer-brand{display:inline-flex;gap:8px;align-items:center;font-weight:800;color:#e8eef4}.footer-brand span{color:#ff7a1a}.footer-brand img{border-radius:22%}
 .top-nav{display:flex;flex-wrap:wrap;max-inline-size:100%;gap:6px;font-size:.83rem;font-weight:680}
 .top-nav a{display:grid;place-items:center;min-width:0;min-height:44px;padding:6px 12px;border:1px solid #435361;border-radius:8px;background:#1a2530;color:#e8eff5;text-decoration:none;text-align:center;line-height:1.18;overflow-wrap:anywhere}
 .top-nav a:hover{background:#293845;border-color:#7893a3}
@@ -56,7 +54,6 @@ footer .affiliate-disclosure{flex:1 1 100%;line-height:1.45}
 .masthead{min-height:72px; border:0;}
 .brand{font-size:1.43rem; font-weight:800; gap:10px;}
 .brand-mark{border:none; border-radius:11px; background:transparent; padding:0;}
-.brand-name span{color:var(--blue);}
 .top-nav a,.top-nav a.top-nav-primary{display:flex; justify-content:center; gap:8px; padding-inline:16px;
   color:var(--sub); background:transparent; border-color:transparent;}
 .top-nav a.top-nav-primary,.top-nav a:hover,.top-nav a.top-nav-primary:hover{background:#101b28; color:var(--blue); border-color:#202e43;}
@@ -95,6 +92,13 @@ footer span:first-child{font-weight:800; color:var(--blue);}
 .static-actions .button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none}
 .static-photo{display:block;max-inline-size:min(100%,520px);aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#f4f7fb;margin-block:14px}
 .static-evidence{color:var(--sub);font-size:.8rem}
+#model-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+#model-filters :is(input,select){flex:1 1 190px;min-width:0;font:inherit;background:var(--card);border:1px solid #455666;border-radius:9px;padding:10px}
+#model-filters>*{min-height:44px}
+#model-count{display:grid;align-items:center;color:var(--sub);font-size:.88rem}
+.static-brand .static-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:4px;columns:auto}
+.static-brand a{display:flex;align-items:center;min-height:44px;background:var(--card);padding:8px 12px;border-radius:8px;overflow-wrap:anywhere}
+.static-brand a:hover{background:var(--muted)}
 .static-brand{content-visibility:auto;contain-intrinsic-size:auto 500px}
 .static-brand h3{margin:22px 0 8px;font-size:1.05rem}
 .static-list{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
@@ -361,8 +365,6 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 @media(orientation:landscape) and (max-height:500px){.real-photo-thumbs{display:none}.real-photo-frame{height:calc(96dvh - 130px)}}
 @media(prefers-reduced-motion:reduce){.real-photo-frame img{transition:none}}
 
-/* Fotos de producto: fondo claro suave (el blanco de la foto se funde con él) y, con
-   el encuadre de photo-framing.js, la pieza a todo el hueco sin cortarla. */
 :where(.photo-tile){position:relative}
 .photo-tile{overflow:hidden;isolation:isolate;container-type:size;background:linear-gradient(160deg,#f6f8fa,#dfe6ed)}
 .photo-tile img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}

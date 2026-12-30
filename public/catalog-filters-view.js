@@ -189,7 +189,9 @@ export function createCatalogFilters({
   const gpuLength = $('#real-gpu-length'),
     gpuConnector = $('#real-gpu-connector'),
     gpuVram = $('#real-gpu-vram'),
+    offer = $('#real-offer'),
     maxPrice = $('#real-max-price');
+  offer.closest('label').hidden = !online;
   maxPrice.closest('label').hidden = !online;
   const gpuCaseAction = $('#real-gpu-case-action'),
     gpuCaseLimit = $('#real-gpu-case-limit');
@@ -284,7 +286,7 @@ export function createCatalogFilters({
     maxPrice
   };
   const technicalFilterFields = Object.values(fields);
-  const catalogFilterFields = [search, ...technicalFilterFields, brand, era, compatible, order];
+  const catalogFilterFields = [search, ...technicalFilterFields, brand, era, compatible, order, offer];
   let emptyTechnicalField = null;
   const cleanTechnical = $('#real-filter-clear-technical'),
     filterDone = $('#real-filter-done'),
@@ -296,7 +298,7 @@ export function createCatalogFilters({
     page = draft.page;
     advanced.open = draft.advancedOpen;
     catalogFilterFields.forEach((field, index) => {
-      field.value = draft.values[index];
+      field.value = draft.values[index] ?? '';
     });
     selectable.checked = draft.selectable;
   }
@@ -378,6 +380,7 @@ export function createCatalogFilters({
       [caseGpu, 'Hueco mínimo para gráfica', mm(caseGpu)],
       [gpuConnector, 'Conector', opt(gpuConnector)],
       [gpuVram, 'Memoria', opt(gpuVram)],
+      [offer, 'Ofertas', opt(offer)],
       [maxPrice, 'Precio', maxPrice.value && 'Hasta ' + maxPrice.value + ' €'],
       [brand, 'Marca', opt(brand)],
       [era, 'Año', opt(era)],
@@ -410,7 +413,7 @@ export function createCatalogFilters({
         button.type = 'button';
         button.setAttribute('aria-label', 'Quitar filtro ' + label + ': ' + value);
         const text = node('span', '', 'real-filter-chip-copy');
-        text.append(node('span', label, 'real-filter-chip-label'), node('span', value, 'real-filter-chip-value'));
+        text.append(node('span', label + ': ', 'real-filter-chip-label'), node('span', value, 'real-filter-chip-value'));
         const cross = node('span', '×', 'real-filter-chip-remove');
         cross.setAttribute('aria-hidden', 'true');
         button.append(text, cross);
@@ -533,6 +536,7 @@ export function createCatalogFilters({
       gpuMaxLength: gpuLength.valueAsNumber,
       gpuConnector: gpuConnector.value,
       minVram: Number(gpuVram.value),
+      offer: offer.value,
       maxPrice: maxPrice.valueAsNumber,
       caseBoardForm: caseBoard.value,
       caseMinGpuRoom: caseGpu.valueAsNumber,
@@ -565,8 +569,7 @@ export function createCatalogFilters({
       return mode === 'strict' ? evidence.passes : evidence.issues.length === 0;
     };
     const matches = mode ? found.filter(passes) : found;
-    filterDoneCount.textContent = matches.length;
-    filterDone.setAttribute('aria-label', 'Ver resultados (' + matches.length + (matches.length === 1 ? ' modelo)' : ' modelos)'));
+    filterDoneCount.textContent = '(' + matches.length + (matches.length === 1 ? ' modelo)' : ' modelos)');
     const info = $('#real-compat-filter-status');
     const hiddenCount = found.length - matches.length;
     const pending = mode === 'warn' ? matches.filter(part => getCheckCandidate()(part.id).warnings.length).length : 0;
@@ -734,11 +737,17 @@ export function createCatalogFilters({
     resetPage();
     filterDone.focus();
   });
-  filterDone.addEventListener('click', () => {
+  function goToResults() {
     advanced.open = false;
     const view = document.defaultView;
     if (view) jumpBy(view, results.getBoundingClientRect().top - resultsDockOffset(view));
     results.focus({preventScroll: true});
+  }
+  filterDone.addEventListener('click', goToResults);
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    goToResults();
   });
   gpuCaseLimit.addEventListener('click', () => {
     const limit = category.value === 'gpu' ? caseGpuLimit() : null;
@@ -772,6 +781,11 @@ export function createCatalogFilters({
       emptyTechnicalField.value = '';
       resetPage();
       results.focus({preventScroll: true});
+    } else if (action === 'offer' || action === 'prices') {
+      if (action === 'prices') maxPrice.value = '';
+      offer.value = '';
+      resetPage();
+      results.focus();
     } else if (action === 'query') {
       markFilterTouched();
       search.value = '';
@@ -856,6 +870,7 @@ export function createCatalogFilters({
     brand,
     era,
     selectable,
+    offer,
     compatible,
     order
   ])
@@ -903,7 +918,7 @@ export function createCatalogFilters({
     loadHelp,
     show: showParts,
     refreshPriceError: () => {
-      if (emptyTechnicalField === maxPrice) showParts();
+      if (emptyTechnicalField === maxPrice || offer.value) showParts();
     },
     reset: resetPage,
     showFitActions,

@@ -94,7 +94,10 @@ function setUpSearch() {
   if (window.matchMedia?.('(max-width:660px)').matches) input.placeholder = 'Busca piezas';
   const setOpen = open => {
     results.hidden = !open;
-    input.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      turn++;
+      status.textContent = '';
+    }
   };
   const message = text => {
     results.replaceChildren(node('p', text, 'subtle real-quick-empty'));
@@ -159,7 +162,7 @@ function setUpSearch() {
       setOpen(false);
       return;
     }
-    if (!loading) message('Buscando…');
+    if (results.hidden) message('Buscando…');
     let parts;
     try {
       parts = await loadParts();
@@ -171,7 +174,8 @@ function setUpSearch() {
     // «placa para i5 12400f»: la compatibilidad se comprueba con el catálogo, que solo se pide aquí.
     const target = intents.targetOf(parts, query);
     let fits;
-    if (target)
+    if (target) {
+      if (results.querySelector('a,button')) message('Buscando…');
       try {
         const module = await import('./fit-for.js?v=3.49');
         await module.loadFit([target.type, target.items[0].type]);
@@ -179,6 +183,7 @@ function setUpSearch() {
       } catch {
         // Sin catálogo queda la búsqueda por texto.
       }
+    }
     if (own !== turn) return;
     const {items: found, label, hints} = intents.answer(parts, query, {fits, plain: text => searchParts(parts, text)});
     const list = node('ul', '', 'real-quick-list');
@@ -212,7 +217,7 @@ function setUpSearch() {
     render();
   });
   box.addEventListener('keydown', event => {
-    if (results.hidden) return;
+    if (results.hidden || event.isComposing) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       input.focus();
@@ -235,6 +240,107 @@ function setUpSearch() {
   box.addEventListener('focusout', event => {
     if (event.relatedTarget && !box.contains(event.relatedTarget)) setOpen(false);
   });
+}
+
+// Se filtra el HTML de esta categoría sin descargar el índice de toda la web.
+// Sin JS todos los enlaces siguen disponibles.
+function setUpDirectory(panel) {
+  const input = $('#model-query'),
+    brand = $('#model-brand'),
+    clear = $('#model-clear'),
+    status = $('#model-count'),
+    more = $('#model-more');
+  const step = 24;
+  let limit = step;
+  const groups = [...document.querySelectorAll('.static-brand')].map(section => {
+    const name = section.querySelector('h3').textContent;
+    const rows = [...section.querySelectorAll('.static-list a')].map(link => {
+      const text = normalize(link.textContent),
+        ref = compact(link.dataset.ref);
+      return {link, text, label: compact(text), ref};
+    });
+    const option = node('option', name + ' (' + rows.length + ')');
+    option.value = name;
+    brand.append(option);
+    return {section, name, rows};
+  });
+  const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
+  function render() {
+    const phrase = normalize(input.value).trim(),
+      needle = compact(phrase);
+    const terms = phrase.split(/\s+/).filter(Boolean);
+    const matches = [];
+    function matchesQuery({text, label, ref}) {
+      if (!phrase) return true;
+      if (!needle) return false;
+      if (ref === needle || (needle.length >= 4 && (label.includes(needle) || ref.includes(needle)))) return true;
+      return terms.every(term => has(text, term) || (term.length >= 4 && ref.includes(term)));
+    }
+    for (const {section, name, rows} of groups) {
+      const allowed = !brand.value || brand.value === name;
+      const before = matches.length;
+      for (const row of rows) {
+        const match = allowed && matchesQuery(row);
+        const hidden = !match || matches.length >= limit;
+        if (match) matches.push(row.link);
+        const item = row.link.parentElement;
+        if (item.hidden !== hidden) item.hidden = hidden;
+      }
+      section.hidden = before === matches.length || before >= limit;
+    }
+    const count = matches.length,
+      remaining = count - limit;
+    status.textContent = !count
+      ? 'Sin coincidencias. Cambia la marca o el texto.'
+      : count === 1
+        ? '1 modelo'
+        : remaining > 0
+          ? limit + ' de ' + count + ' modelos'
+          : count + ' modelos';
+    clear.hidden = !input.value && !brand.value;
+    more.hidden = remaining <= 0;
+    more.textContent = 'Ver ' + Math.min(step, Math.max(0, remaining)) + ' más';
+    return matches;
+  }
+  function filter() {
+    limit = step;
+    render();
+  }
+  input.addEventListener('input', filter);
+  brand.addEventListener('change', filter);
+  clear.addEventListener('click', () => {
+    input.value = brand.value = '';
+    filter();
+    input.focus();
+  });
+  more.addEventListener('click', () => {
+    const first = limit;
+    limit += step;
+    render()[first]?.focus();
+  });
+  input.addEventListener('keydown', event => {
+    if (!event.isComposing && ['ArrowDown', 'Enter'].includes(event.key)) {
+      event.preventDefault();
+      $('.static-brand:not([hidden]) li:not([hidden]) a')?.focus();
+    }
+  });
+  // Al volver de la ficha se reconstruye el tramo visible antes de que el
+  // navegador restablezca el desplazamiento. No se guarda la consulta en la URL.
+  window.addEventListener('pagehide', () => {
+    try {
+      history.replaceState({...history.state, directory: {query: input.value, brand: brand.value, limit}}, '');
+    } catch {
+      /* sin acceso al historial */
+    }
+  });
+  const saved = history.state?.directory;
+  if (saved && typeof saved.query === 'string') {
+    input.value = saved.query;
+    brand.value = saved.brand;
+    if (Number.isInteger(saved.limit)) limit = Math.max(step, Math.min(total, saved.limit));
+  }
+  panel.hidden = false;
+  render();
 }
 
 // Botones de precio de una categoría: «Recomendadas», un tramo o todas.
@@ -362,6 +468,8 @@ export function setUpPhotos(media) {
 
 if (typeof document !== 'undefined' && $('#site-search')) {
   setUpSearch();
+  const directory = $('#model-filters');
+  if (directory) setUpDirectory(directory);
   const shop = $('#ofertas');
   if (shop) setUpShop(shop);
   const media = $('.part-media');

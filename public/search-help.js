@@ -130,6 +130,30 @@ function catalogRecovery({fields, found, mode, check, findParts, passes, filters
     actionLabel = 'Quitar ' + label + ' · ' + count + (count === 1 ? ' modelo' : ' modelos');
     return {result, emptyDetail, action, actionLabel, emptyTechnicalField: field};
   }
+  if (filters.offer && !found.length) {
+    let count = findParts({offer: ''}).filter(passes).length;
+    // Si hay un límite, quitar solo «Ofertas» sigue exigiendo precio.
+    const both = !count && filters.maxPrice > 0;
+    if (both) count = findParts({offer: '', maxPrice: 0}).filter(passes).length;
+    if (count) {
+      result = pricesPending
+        ? 'Cargando precios…'
+        : pricesFailed
+          ? 'No se pudieron cargar los precios.'
+          : filters.offer === 'shipped'
+            ? 'Sin ofertas con envío confirmado.'
+            : 'Sin ofertas vigentes para estos modelos.';
+      emptyDetail = 'Puedes consultar las fichas sin cambiar los demás filtros.';
+      return {
+        result,
+        emptyDetail,
+        action: both ? 'prices' : 'offer',
+        actionLabel:
+          (both ? 'Quitar ofertas y precio máximo' : 'Quitar filtro de ofertas') + ' · ' + count + (count === 1 ? ' modelo' : ' modelos'),
+        emptyTechnicalField: null
+      };
+    }
+  }
   if (mode && found.length) {
     const recoverable = mode === 'strict' ? found.filter(part => check(part.id)?.issues.length === 0).length : 0;
     result = 'No hay modelos que pasen el filtro de compatibilidad.';

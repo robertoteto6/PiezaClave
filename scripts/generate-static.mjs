@@ -276,7 +276,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <label for="site-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
         <div class="real-quick-search-field">
           <svg class="real-quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="site-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results" aria-expanded="false">
+          <input id="site-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results">
         </div>
         <p class="visually-hidden" id="site-search-status" role="status"></p>
         <div class="real-quick-results" id="site-search-results" hidden></div>
@@ -1258,7 +1258,7 @@ export function categoryPage(type, parts, version, {prices = publishedPrices, no
   const sections = brands.map((brand) => {
     const items = byBrand.get(brand)
       .sort((a, b) => a.model.localeCompare(b.model, 'es'))
-      .map((part) => `<li><a href="${partPath(part)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a></li>`)
+      .map((part) => `<li><a href="${partPath(part)}" data-ref="${esc(part.reference)}">${esc(partDisplayName(part, duplicated.has(part.id)))}</a></li>`)
       .join('\n          ');
     return `      <section class="static-brand">
         <h3>${esc(brand)}</h3>
@@ -1271,10 +1271,17 @@ export function categoryPage(type, parts, version, {prices = publishedPrices, no
       ${breadcrumbHtml([['Inicio', '/'], [plural]])}
       <h1>${esc(categoryH1ByType[type] ?? plural)}</h1>
       <p class="static-summary">${parts.length.toLocaleString('es-ES', {useGrouping: 'always'})} modelos con sus datos comprobados en la web del fabricante. También puedes <a href="/#catalogo-real">compararlos en el catálogo</a>.</p>
-      <p class="static-summary">${valueGuideForType(type) ? `<a href="${guidePath(valueGuideForType(type))}">Guía calidad precio</a> · ` : ''}<a href="#que-mirar">Qué mirar al elegir</a> · <a href="#preguntas-frecuentes">Preguntas frecuentes</a> · <a href="#todos-los-modelos">Todos los modelos</a></p>
+      <p class="static-summary">${valueGuideForType(type) ? `<a href="${guidePath(valueGuideForType(type))}">Guía calidad precio</a> · ` : ''}<a href="#que-mirar">Qué mirar al elegir</a> · <a href="#preguntas-frecuentes">Preguntas frecuentes</a> · <a href="#todos-los-modelos">Buscar entre todos los modelos</a></p>
 ${shopHtml}${editorialHtml(type)}
       <h2 class="static-all" id="todos-los-modelos">Todos los modelos por marca</h2>
+      <div id="model-filters" role="search" aria-label="Filtrar esta categoría" hidden>
+        <input type="search" enterkeyhint="search" id="model-query" autocomplete="off" placeholder="Modelo o referencia" aria-label="Modelo o referencia de esta categoría">
+        <select id="model-brand" aria-label="Marca"><option value="">Todas las marcas</option></select>
+        <button id="model-clear" type="button" class="button muted" hidden>Limpiar filtros</button>
+        <span id="model-count" role="status"></span>
+      </div>
 ${sections}
+      <button id="model-more" class="button muted shop-more" type="button" hidden>Ver más modelos</button>
     </main>
 ` + foot(version);
 }

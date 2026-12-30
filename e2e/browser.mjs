@@ -700,7 +700,7 @@ test('los filtros activos muestran nombre, valor y contador sin alterar el monta
   await expect(panel.locator('#real-active-filters-count')).toHaveText('2');
   const query=panel.getByRole('button',{name:'Quitar filtro Búsqueda: RTX 5070'});
   const category=panel.getByRole('button',{name:/Quitar filtro Tipo:/});
-  await expect(query.locator('.real-filter-chip-label')).toHaveText('Búsqueda');
+  await expect(query.locator('.real-filter-chip-label')).toHaveText('Búsqueda:');
   await expect(query.locator('.real-filter-chip-value')).toHaveText('RTX 5070');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
   expect(await panel.evaluate(el=>[...el.querySelectorAll('button')].every(button=>
@@ -7409,7 +7409,7 @@ test('el selector deja a mano el catálogo y permite volver a la pieza sin cambi
   await slot.press('Enter');
   await all.press('Tab');
   await expect(results).toBeHidden();
-  await expect(input).toHaveAttribute('aria-expanded','false');
+  await expect(input).toHaveAttribute('aria-controls','real-quick-search-results');
 });
 
 test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el foco',async ({page})=>{
@@ -8655,4 +8655,78 @@ test('el filtro espera los precios y distingue un fallo de descarga de un límit
   await expect(results).toContainText('No se pudieron cargar los precios');
   await expect(price).toHaveValue('100');
   await expect(page.locator('#real-empty-action')).toContainText('Quitar precio máximo');
+});
+
+test('el directorio filtra por referencia y marca y conserva la lista al volver',async ({page})=>{
+  const {categoryPage}=await import('../scripts/generate-static.mjs');
+  const html=categoryPage('cpu',realProducts.filter(part=>part.type==='cpu'),'3.49');
+  await page.route('**/procesadores/',route=>route.fulfill({contentType:'text/html',body:html}));
+  await page.goto(url+'/procesadores/#todos-los-modelos');
+  const input=page.locator('#model-query'),brand=page.locator('#model-brand'),links=page.locator('.static-brand li:visible a');
+  await expect(links).toHaveCount(24);
+  await brand.selectOption('AMD');
+  await input.fill('100100001404WOF');
+  await expect(links).toHaveCount(1);
+  await expect(links).toHaveAttribute('href','/procesadores/ryzen-9700x/');
+  await input.press('Enter');
+  await expect(links).toBeFocused();
+  await brand.selectOption('Intel');
+  await expect(page.locator('#model-count')).toContainText('Sin coincidencias');
+  await page.locator('#model-clear').click();
+  await expect(input).toBeFocused();
+  await expect(brand).toHaveValue('');
+  await brand.selectOption('AMD');
+  await input.fill('ryzen');
+  await page.locator('#model-more').click();
+  await expect(links).toHaveCount(48);
+  await expect(links.nth(24)).toBeFocused();
+  expect(await fitsWidth(page)).toBe(true);
+  await links.nth(24).click();
+  await page.goBack();
+  await expect(input).toHaveValue('ryzen');
+  await expect(brand).toHaveValue('AMD');
+  await expect(links).toHaveCount(48);
+});
+
+test('Intro pasa de una búsqueda por capacidad al catálogo sin elegir piezas',async ({page})=>{
+  await page.goto(url);
+  const input=page.locator('#real-quick-search-input'),search=page.locator('#real-search'),slot=page.locator('#real-slot-ram .real-slot-model');
+  await expect(slot).toBeVisible();
+  const current=await slot.textContent();
+  await input.fill('ram 32 gb');
+  await expect(page.locator('#real-quick-search-results .search-label')).toBeVisible();
+  await input.press('Enter');
+  await expect(search).toHaveValue('ram 32 gb');
+  await expect(page.locator('#real-parts article').first()).toContainText('32 GB');
+  await search.press('Enter');
+  await expect(page.locator('#real-results')).toBeFocused();
+  await expect(slot).toHaveText(current);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
+test('el filtro de ofertas distingue envío confirmado y se quita sin perder la categoría',async ({page})=>{
+  const [complete,partial]=testOffers([fixedBuilds.am5.gpu,fixedBuilds.am4.gpu]);
+  await servePrices(page,[{...complete,shippingCents:349},{...partial,shippingCents:null}]);
+  await page.goto(url+'/#catalogo-real');
+  await openDetails(page.locator('#real-advanced'));
+  const category=page.locator('#real-category'),offer=page.locator('#real-offer'),cards=page.locator('#real-parts article');
+  await category.selectOption('gpu');
+  await offer.selectOption('any');
+  await expect(cards).toHaveCount(2);
+  await offer.selectOption('shipped');
+  await expect(cards).toHaveCount(1);
+  await category.selectOption('cpu');
+  await expect(page.locator('#real-results')).toContainText('Sin ofertas con envío confirmado');
+  await page.locator('#real-empty-action').click();
+  await expect(offer).toHaveValue('');
+  await expect(category).toHaveValue('cpu');
+  await offer.selectOption('any');
+  await page.locator('#real-max-price').fill('500');
+  await expect(page.locator('#real-empty-action')).toContainText('Quitar ofertas y precio máximo');
+  await page.locator('#real-empty-action').click();
+  await expect(page.locator('#real-max-price')).toHaveValue('');
+  await expect(offer).toHaveValue('');
+  await expect(category).toHaveValue('cpu');
+  await expect(cards.first()).toBeVisible();
+  expect(await fitsWidth(page)).toBe(true);
 });
