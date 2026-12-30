@@ -4,7 +4,7 @@
 import {realProducts,realById,realStarter,realChecks,nominalStorageGb} from './real-catalog.js?v=3.49';
 
 import {games} from './gaming-data.js?v=3.49';
-import {campaigns} from './gaming-campaigns.js?v=3.49';
+import {campaigns,labs} from './gaming-campaigns.js?v=3.49';
 import {gpuEntry,matchGpu,parseGpuVram} from './gpu-models.js?v=3.49';
 export {games,campaigns};
 export const gpuModels=()=>Object.keys(cards);
@@ -70,7 +70,7 @@ export function makeBuild(cpu,model){
   return null;
 }
 
-export const labs={cb:{name:'ComputerBase'},kg:{name:'KitGuru'},ts:{name:'TechSpot'}};
+export {labs};
 
 const normalizeText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const gpuEntries=Object.entries(cards).map(([model,id])=>gpuEntry(model,parts.get(id)??{id}));

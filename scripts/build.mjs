@@ -56,7 +56,7 @@ const html=template
   .replace(/<button type="button" class="consent-reopen"[^>]*>Privacidad y cookies<\/button>/,'')
   // Las páginas de confianza viven en la web: en file:/// una ruta absoluta
   // apuntaría a la raíz del disco, así que se enlaza su URL canónica.
-  .replace(/href="\/(sobre-nosotros|contacto|aviso-legal|afiliacion|cookies|privacidad)\/"/g,'href="https://piezaclavepc.es/$1/"')
+  .replace(/href="\/(sobre-nosotros|contacto|aviso-legal|afiliacion|cookies|privacidad|cuello-de-botella)\/"/g,'href="https://piezaclavepc.es/$1/"')
   .replace(cssTag,()=>'<style>'+portableCss+'</style>')
   .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');

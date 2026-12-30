@@ -1,3 +1,4 @@
+export const labs={cb:{name:'ComputerBase'},kg:{name:'KitGuru'},ts:{name:'TechSpot'}};
 // Documentación publicada por cada medio para cada campaña de benchmarks.
 // Solo se recoge lo que la fuente publica: un campo ausente significa que el
 // medio no lo documenta en esa campaña y la interfaz lo muestra como

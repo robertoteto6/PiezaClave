@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Calculadora de cuello de botella en `/cuello-de-botella/`: con tu gráfica y tu procesador dice cuál pone el límite, juego por juego y con los FPS medidos, y enlaza las mejoras con precio. La portada avisa junto a los FPS cuando lo que has elegido tiene cuello de botella.
 - Presupuesto: si la gráfica que sale no llega a 60 FPS en todos los juegos probados, ya no pone «Para jugar a 1080p», sino «Gráfica justa para 1080p» con el aviso. Con menos de ocho juegos medidos y todos por encima de 60 FPS dice «Para empezar».
 - Buscador: «gráfica barata para 1080p» incluye las que sirven para empezar (RTX 3050, RTX 3060, RX 7600…), que antes quedaban fuera por tener pocos juegos medidos.
 - Guías por presupuesto y por uso: cuando una pieza recomendada no tiene oferta, el total usa una parecida compatible, lo dice junto al importe y «Usar este PC» carga esas mismas piezas.

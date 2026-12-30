@@ -420,9 +420,12 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     owned = null,
     // Lo que se ha dicho aquí del PC propio, sin tocar el montaje.
     told = {},
-    oldChip = null;
+    oldChip = null,
+    // Las piezas vienen de un enlace: mandan sobre el montaje hasta aplicar o cerrar.
+    linked = false;
   // Un ejemplo de la portada no es el PC de nadie.
-  const known = () => ['cpu', 'gpu'].some(slot => realById.has(getChosen()[slot])) && !exampleFor(getChosen());
+  const hasBuild = () => ['cpu', 'gpu'].some(slot => realById.has(getChosen()[slot])) && !exampleFor(getChosen());
+  const known = () => !linked && hasBuild();
   const mine = () => (known() ? getChosen() : {...Object.fromEntries(Object.keys(categories).map(slot => [slot, emptySlot])), ...told});
   box.replaceChildren(node('p', 'Buscando mejoras…'));
 
@@ -464,7 +467,10 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
             added: {...base.added, ...Object.fromEntries(slots.map(key => [key, next[key]]))}
           });
         }
+        const fromLink = linked;
+        linked = false;
         if (!setSelection(next)) {
+          linked = fromLink;
           previous = done = null;
           rememberOwnPc(ownPc);
           return;
@@ -581,6 +587,8 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
                   : 'Ahora no hay ofertas que mejoren esto en tu PC.'
         )
       );
+    if (linked && hasBuild())
+      box.prepend(node('p', 'Estas propuestas son para las piezas de arriba. Si pones una, sustituye a tu montaje y puedes deshacerlo.'));
     // Con una gráfica sencilla, otro procesador apenas sube los FPS.
     if (goal === 'cpu' && list.length && gpu && !holdsBack && platformsForGpu(gpu)[1] < 4)
       box.prepend(node('p', 'Con tu ' + gpu.model + ', en juegos se nota más cambiar la gráfica que el procesador.'));
@@ -616,23 +624,37 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     state.classList.add('is-unknown');
     setText(state, 'No lo reconocemos: elige uno de la lista');
   }
+  function typed(slot) {
+    const match = owned && findOption(fields[slot].value, owned[slot]);
+    told = {...told, [slot]: match?.id ?? emptySlot};
+    if (slot === 'gpu') oldChip = match?.id === emptySlot ? match.label : null;
+    const state = $('#upgrade-own-' + slot + '-state');
+    state.classList.remove('is-unknown');
+    setText(state, match ? '✓ ' + match.label : '');
+    clearTimeout(later[slot]);
+    later[slot] = setTimeout(sayUnknown, 1200, slot);
+    render();
+  }
   for (const [slot, field] of Object.entries(fields)) {
-    field.addEventListener('input', () => {
-      const match = owned && findOption(field.value, owned[slot]);
-      told = {...told, [slot]: match?.id ?? emptySlot};
-      if (slot === 'gpu') oldChip = match?.id === emptySlot ? match.label : null;
-      const state = $('#upgrade-own-' + slot + '-state');
-      state.classList.remove('is-unknown');
-      setText(state, match ? '✓ ' + match.label : '');
-      clearTimeout(later[slot]);
-      later[slot] = setTimeout(sayUnknown, 1200, slot);
-      render();
-    });
+    field.addEventListener('input', () => typed(slot));
     field.addEventListener('change', () => sayUnknown(slot));
+  }
+  // Las dos piezas por las que se pregunta desde la calculadora.
+  function askAbout({goal: wanted, ...ids}) {
+    const labels = Object.entries(ids).map(([slot, id]) => [slot, owned[slot]?.find(option => option.id === id)?.label]);
+    if (!labels.some(([, label]) => label)) return;
+    linked = true;
+    done = null;
+    if (goals.some(chip => chip.dataset.upgradeGoal === wanted)) goal = wanted;
+    for (const [slot, label] of labels) {
+      fields[slot].value = label ?? '';
+      typed(slot);
+    }
   }
   undo.addEventListener('click', () => {
     const last = previous;
     previous = done = null;
+    linked = false;
     if (last) {
       rememberOwnPc(last.ownPc);
       setSelection(last.before);
@@ -640,7 +662,10 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     $('#upgrade-title').focus();
   });
   // Al volver a abrirlo se empieza de nuevo.
-  $('#upgrade-dismiss').addEventListener('click', () => (done = null));
+  $('#upgrade-dismiss').addEventListener('click', () => {
+    done = null;
+    linked = false;
+  });
   $('#upgrade-parts').addEventListener('click', () => {
     $('#upgrade-close').click();
     $('#real-builder-parts-title').scrollIntoView({block: 'start'});
@@ -657,5 +682,5 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
         return option;
       })
     );
-  return {render};
+  return {render, ask: askAbout};
 }

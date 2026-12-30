@@ -263,19 +263,21 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
     field('open').focus();
   }
   field('back').onclick = () => reveal('back');
-  field('open').onclick = () => {
+  function open(source) {
     prefetchFullCatalog();
     loadGaming().catch(() => {});
-    reveal('open');
+    reveal(source);
     refresh();
-    openEasy().then(
+    return openEasy().then(
       view => {
         easy = view;
         if (!panel.hidden && !original) easy.render();
+        return view;
       },
-      () => {}
+      () => null
     );
-  };
+  }
+  field('open').onclick = () => open('open');
   field('start').onclick = () => {
     original = {...current()};
     refresh();
@@ -301,6 +303,7 @@ export function setupUpgrade(products, budget, partName, current, select, icon, 
   return {
     allows,
     refresh,
+    ask: link => open('link').then(view => view?.ask(link)),
     get drafting() {
       return !!original && !applied;
     }
