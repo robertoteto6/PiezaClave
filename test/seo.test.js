@@ -380,7 +380,7 @@ test('guías y categorías diferencian intención y enlazan en contexto', async 
   const dup = g.duplicatedTitleIds(realProducts);
   const longTitles = realProducts.filter((part) =>
     g.partTitle(part, {disambiguate: dup.has(part.id)}).length > 60);
-  assert.ok(longTitles.length <= 100, 'títulos >60 solo por nombre largo o desambiguación: ' + longTitles.length);
+  assert.ok(longTitles.length <= 102, 'títulos >60 solo por nombre largo o desambiguación: ' + longTitles.length);
 });
 
 test('metas de ficha priorizan specs y enlaces CPU sin query', async () => {

@@ -1305,6 +1305,7 @@ const gpuBoardVariants=gpuBoardRows.map(([id,brand,model,reference,year,length,p
 ));
 
 export default [
+  {"id":"gigabyte-gt-1030-low-profile-d4-2g","type":"gpu","brand":"Gigabyte","model":"GeForce GT 1030 Low Profile D4 2G","reference":"GV-N1030D4-2GL","source":"https://www.aorus.com/in/graphics-cards/GV-N1030D4-2GL/specification","spec":{"length":149.9,"height":68.9,"thickness":14.7,"psuMin":300,"connector":"none","tdpW":30,"boostMhz":1417,"vramGb":2,"memoryType":"DDR4","memoryBusBits":64,"maxResolution":"4096×2160","multiDisplay":2,"displayOutputs":"1× HDMI 2.0b · 1× DVI-D"},"summary":"2 GB DDR4 · 149,9 mm · Low Profile · Gigabyte recomienda 300 W","ean":"4719331303280"},
   ...gpuBoardVariants,
   ...family('NVIDIA','GeForce ','Blackwell',nvidia,[
     // Lote 122: TGP y boost de chip de la tabla oficial NVIDIA (compare); antes «No especificado».
