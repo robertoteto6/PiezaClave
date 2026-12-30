@@ -179,6 +179,16 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js']){
     expect(hasPath(path)).toBe(true);
   }
+  // Los complementos de especificaciones van con el arranque, en un solo módulo.
+  expect(requested.filter(entry=>entry.path==='/catalog-spec-overlays.js')).toHaveLength(1);
+  const fields=await page.evaluate(async revision=>{
+    const {realById}=await import('/real-catalog-core.js?v='+revision);
+    return {
+      chipset:realById.get('msi-pro-b650m-a-wifi').spec.chipset,
+      ean:realById.get('msi-b850m-gaming-wifi6e').ean
+    };
+  },version);
+  expect(fields).toEqual({chipset:'B650',ean:'4711377399807'});
   expect(hasPath('/cpu-gaming.js')).toBe(false);
   await openGaming(page);
   await expect(page.locator('#gaming')).toHaveAttribute('open','');
