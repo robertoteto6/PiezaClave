@@ -140,5 +140,16 @@ export const campaigns={
     os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
     lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
     metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Badass y Medium a resolución nativa'
+  },
+  'ts-doom-dark-ages-2025-05-10':{
+    lab:'ts',title:'Doom: The Dark Ages — benchmark de 36 GPU de TechSpot',date:'10 de mayo de 2025',
+    url:'https://www.techspot.com/review/2984-doom-dark-ages-benchmark/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A23 · ReBAR',
+    ram:'32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96',
+    gpuVariants:'36 modelos por nombre y VRAM; variante de ensamblador no publicada. RX 6950 XT se excluye de las filas: solo tiene ficha informativa en el catálogo',
+    drivers:'Nvidia GeForce Game Ready 576.31 · AMD Radeon Adrenalin 25.5.1 · driver Intel Arc no publicado',
+    os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
+    lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Ultra Nightmare y Medium con TAA nativo, sin reescalado ni frame generation; RT siempre activo por el motor'
   }
 };
