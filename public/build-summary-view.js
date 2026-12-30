@@ -89,6 +89,8 @@ export function createBuildSummary({
     gpuGroup.append(node('strong', 'Tarjeta gráfica', 'real-clearance-part-title'), gpuAxes);
     const others = [];
     const entries = clearanceEntries(chosen);
+    const picked = type => chosen[type] !== emptySlot;
+    const measurable = row => picked('case') && picked(row.type);
     for (const row of entries) {
       const isGpu = row.type === 'gpu';
       const li = node('li', '', 'real-clearance-row');
@@ -100,15 +102,19 @@ export function createBuildSummary({
       const size = row.sizeMm === null ? 'tamaño no documentado' : formatRealMm(row.sizeMm) + ' de pieza';
       li.append(
         node('strong', isGpu ? gpuAxisLabels[row.dimension ?? 'length'] : row.label),
-        node('span', realClearanceLabel(row), 'real-clearance-label')
+        node(
+          'span',
+          measurable(row) ? realClearanceLabel(row) : picked('case') ? 'Pieza sin elegir' : 'Caja sin elegir',
+          'real-clearance-label'
+        )
       );
-      if (row.status !== 'radiador') li.append(node('small', size + ' · ' + limit, 'subtle'));
+      if (row.status !== 'radiador' && measurable(row)) li.append(node('small', size + ' · ' + limit, 'subtle'));
       li.dataset.clearance =
         row.status === 'formato' || row.marginMm < 0
           ? 'conflicto'
           : row.marginMm === 0
             ? 'sin-margen'
-            : row.status === 'no-documentado'
+            : row.status === 'no-documentado' && measurable(row)
               ? 'pendiente'
               : row.status === 'radiador'
                 ? 'orientacion'
@@ -121,12 +127,13 @@ export function createBuildSummary({
     if (kpiC) {
       const bad = entries.some(r => r.status === 'formato' || (r.marginMm !== null && r.marginMm < 0));
       const margins = entries.map(r => r.marginMm).filter(Number.isFinite);
-      const unknown = entries.some(r => r.status === 'no-documentado');
+      const unknown = entries.some(r => r.status === 'no-documentado' && measurable(r));
+      const unpicked = !picked('case') ? 'Elige la caja' : entries.every(r => picked(r.type)) ? '' : 'Faltan piezas';
       const tight = Math.min(...margins) <= 5;
       setKpi(
         kpiC,
         bad ? 'issue' : unknown || tight ? 'pending' : 'ok',
-        bad ? 'No cabe' : unknown ? 'Falta una medida' : tight ? 'Cabe justo' : entries.length ? 'Todo cabe' : 'Sin piezas',
+        bad ? 'No cabe' : unknown ? 'Falta una medida' : tight ? 'Cabe justo' : unpicked || 'Todo cabe',
         bad ? 'Ver conflicto' : ''
       );
     }
@@ -258,14 +265,10 @@ export function createBuildSummary({
       setText(change.querySelector('.real-slot-resume-copy'), resumePage ? 'Ver pág. ' + page : empty ? 'Elegir' : 'Ver alternativas');
       if (currentSlot) change.setAttribute('aria-current', 'true');
       else change.removeAttribute('aria-current');
-      change.setAttribute(
-        'aria-label',
-        (empty && !own.has(type) ? 'Añadir ' : 'Cambiar ') +
-          categories[type] +
-          ': ' +
-          model +
-          (resumePage ? ' · Ver página ' + page + ' de alternativas' : replacing ? ' · Ver alternativas' : '')
-      );
+      // El precio llega después: price-view lo intercala entre el nombre y la acción.
+      change.dataset.labelName = (empty && !own.has(type) ? 'Añadir ' : 'Cambiar ') + categories[type] + ': ' + model;
+      change.dataset.labelAction = resumePage ? ' · Ver página ' + page + ' de alternativas' : replacing ? ' · Ver alternativas' : '';
+      change.setAttribute('aria-label', change.dataset.labelName + change.dataset.labelAction);
     }
     const ssd2Part = realById.get(chosen[secondaryStorageSlot]);
     const ssd2Add = $('#real-ssd2-add'),
