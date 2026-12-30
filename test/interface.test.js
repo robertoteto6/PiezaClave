@@ -369,12 +369,12 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   const search=q('#game-search');
   search.value='cyberpunk';
   search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-  assert.equal(q('#game-title').options.length,2,'filtra por nombre de juego');
+  assert.equal(q('#game-title').options.length,3,'filtra por nombre de juego');
   assert.equal(q('#game-filters-clear').hidden,false);
   q('[data-game-res="4K"]').click();
   assert.ok([...q('#game-profile').options].every(opt=>opt.dataset.resolution==='4K'),'solo perfiles 4K');
   q('#game-filters-clear').click();
-  assert.equal(q('#game-title').options.length,61,'restaura las 61 pruebas');
+  assert.equal(q('#game-title').options.length,85,'restaura las 85 pruebas');
 
   // Resalta la GPU actual del usuario (RTX 5070 en el preset AM5) en una campaña que la incluye.
   q('#game-recent').click();
@@ -446,7 +446,7 @@ test('generador de FPS: filtro Con mi GPU, FPS personalizados, filtros de gráfi
   assert.match(q('#game-answer').textContent,/Objetivo de 110 FPS/);
   q('#game-my-gpu').click();
   assert.equal(q('#game-my-gpu').getAttribute('aria-pressed'),'true');
-  assert.ok(q('#game-title').options.length<61&&q('#game-title').options.length>20);
+  assert.ok(q('#game-title').options.length<85&&q('#game-title').options.length>20);
 
   // Copiar enlace genera una URL con los parámetros exactos.
   q('#game-share').click();
