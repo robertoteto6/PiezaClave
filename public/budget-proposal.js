@@ -146,12 +146,7 @@ export function budgetProposal(limitCents, rows = publishedPrices, now = Date.no
   return cheapest;
 }
 
-// «1.200», «1200 €», «1500eur», «1.200,50» o «1200.50»: en céntimos, o null si no es un importe.
-export function parseEuros(raw) {
-  const match = /^(\d{1,3}(?:([., ])\d{3})(?:\2\d{3})*|\d{1,6})(?:[.,](\d{1,2}))?$/.exec(raw.replace(/€|euros?|eur/i, '').trim());
-  if (!match) return null;
-  return Number(match[1].replace(/\D/g, '')) * 100 + Number((match[3] ?? '').padEnd(2, '0')) || null;
-}
+export {parseEuros} from './personal-budget.js?v=3.49';
 
 // Para montar pieza a pieza: la altura de un procesador (0 a 4) y las gráficas
 // que le corresponden, de más básica a más potente. Entran también las del escalón

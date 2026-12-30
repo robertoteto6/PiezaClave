@@ -8,6 +8,16 @@ export function parseAmount(raw){
   return Number(match[1])*100+Number((match[2]??'').padEnd(2,'0'));
 }
 
+// El límite se escribe igual en la portada y en Mi presupuesto. Las cantidades
+// de energía y los precios unitarios mantienen su formato sin millares.
+export function parseEuros(raw){
+  const text=raw.trim().replace(/\s*(?:€|euros?|eur)$/i,'').trim();
+  const match=/^(\d{1,3})([., ])(\d{3})(?:([.,])(\d{1,2}))?$/.exec(text);
+  if(match&&match[2]===match[4])return null;
+  const amount=parseAmount(match?match[1]+match[3]+(match[5]?','+match[5]:''):text);
+  return amount||null;
+}
+
 export function readBudget(data,products){
   const amounts=new Map();
   if(Array.isArray(data?.amounts)){

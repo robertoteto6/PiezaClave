@@ -140,6 +140,9 @@ export function createGamingView({
     gameStatus.textContent='';
     const partsEl=$('#game-parts');
     partsEl.replaceChildren();
+    const goalSummary=$('#game-goal-summary');
+    goalSummary.hidden=true;
+    goalSummary.replaceChildren();
     const prices = renderVerifiedPrice(build, isAdapt ? new Set(active?.changed) : null);
     if(!build){
       buildSummary.textContent='';
@@ -1054,6 +1057,19 @@ export function createGamingView({
       testDisclaimer,
       instead
     });
+
+    if(gamingBuild){
+      // La medición pertenece a la gráfica probada, incluso si se ofrece otra.
+      const summary=$('#game-goal-summary');
+      const profile=limitingGame?.profile??game.profiles[profileIdx];
+      const detail=[pick.model,limitingGame?.game.name,profile[0],gamingMod.qualityForModel(profile[1],pick.model)].filter(Boolean);
+      summary.dataset.reached=String(reached);
+      summary.replaceChildren(
+        node('strong',fps(pick[metric])+' FPS · '+(goal==='max'?outcome:reached?'Objetivo de '+goal+' FPS alcanzado':'No se alcanzan los '+goal+' FPS')),
+        node('small',label+' en la prueba · '+detail.join(' · '))
+      );
+      summary.hidden=false;
+    }
 
     const activeProposalBuild=gamingBuild;
     const activeChanged=new Set(activeProposalBuild?Object.keys(categories).filter(type=>activeProposalBuild[type]!==chosen[type]):[]);
