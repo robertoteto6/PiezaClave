@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs';
 import {test, expect} from '@playwright/test';
 import {savedBuildLimit} from '../public/builder-common.js';
 import {server} from '../server.mjs';
+import {bottleneckPage} from '../scripts/generate-static.mjs';
 import {realProducts,realPageSize,realBrands,serializeRealBuildFile,catalogBuildUrl} from '../public/real-catalog.js';
 import {exampleBuilds} from '../public/example-builds.js';
 import {fixedBuilds,fixedExamplesModule} from '../test/fixtures/fixed-builds.js';
@@ -8446,6 +8447,21 @@ test('mejorar mi PC pregunta qué PC tienes y no toma el ejemplo por tuyo ni toc
   await expect(identity).toHaveText('Tu PC con la mejora');
   await page.locator('#upgrade-undo').click();
   await expect(identity).toHaveText(before);
+});
+
+test('la calculadora de cuello de botella da el veredicto y lleva a las mejoras de esas piezas',async ({page})=>{
+  await routePrices(page);
+  // La página se genera en el build: aquí se sirve recién generada.
+  await page.route(/\/cuello-de-botella\//,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:bottleneckPage('3.49')}));
+  await page.goto(url+'/cuello-de-botella/?cpu=ryzen-5500&gpu=RTX+4090&res=1440p');
+  await expect(page.locator('.bottleneck-verdict h2')).toContainText('el procesador frena');
+  await expect(page.locator('.bottleneck-games li').first()).toContainText('FPS');
+  expect(await fitsWidth(page)).toBe(true);
+  await page.getByRole('link',{name:'Ver mejoras con precio'}).click();
+  await expect(page.locator('#upgrade-own-cpu')).toHaveValue('Ryzen 5 5500');
+  await expect(page.locator('#upgrade-own-gpu')).toHaveValue('RTX 4090');
+  await expect(page.locator('[data-upgrade-goal="cpu"]')).toHaveAttribute('aria-pressed','true');
+  expect(new URL(page.url()).search).toBe('');
 });
 
 test('tras poner una mejora se confirma y solo se compra lo nuevo',async ({page})=>{

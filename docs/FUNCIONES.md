@@ -88,7 +88,7 @@ En **Generar PC por juego y FPS**, elige **Comparar procesadores**. Selecciona e
 
 Cuando hay varias combinaciones, **Efecto del cambio de CPU** muestra los porcentajes de la media y la métrica de fluidez de cada prueba por gráfica y resolución. Pulsa una casilla para consultar sus FPS y el montaje. El CSV incluye ambas CPU, los resultados y el equipo de prueba para todas las combinaciones de la serie y calidad elegidas.
 
-El catálogo de `public/cpu-gaming.js` reúne 1.340 resultados de 45 modelos de CPU en 19 juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
+El catálogo de `public/cpu-gaming-data.js` reúne 1.340 resultados de 45 modelos de CPU en 19 juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
 
 - Rainbow Six Siege X, Kingdom Come: Deliverance II, Marvel Rivals y Warhammer 40,000: Space Marine 2 tienen dos series separadas de TechSpot de agosto de 2025, una de [Ryzen](https://www.techspot.com/review/3021-ryzen-5800x3d-cpu-gpu-scaling/) y otra de [Core Ultra y Ryzen](https://www.techspot.com/review/3026-core-ultra-7-vs-ryzen-5-cpu-gpu-scaling/).
 - [Fortnite](https://www.techspot.com/review/2931-amd-ryzen-9800x3d-vs-intel-core-14900k/) y [Counter-Strike 2](https://www.techspot.com/review/2915-amd-ryzen-7-9800x3d/) usan pruebas de TechSpot de 2024 a 1080p con RTX 4090.
@@ -98,6 +98,14 @@ El catálogo de `public/cpu-gaming.js` reúne 1.340 resultados de 45 modelos de 
 - Arc Raiders, Assetto Corsa Competizione, Baldur's Gate 3, Battlefield 6, Borderlands 4, Cyberpunk 2077: Phantom Liberty, Horizon Zero Dawn Remastered, Mafia: The Old Country, Spider-Man 2 y The Last of Us Part II Remastered tienen dos series de TechSpot: [todos los Ryzen X3D](https://www.techspot.com/review/3111-every-ryzen-x3d-cpu/) y [CPU económicas de AM4 e Intel](https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/).
 
 Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferencia de FPS con una gráfica concreta no demuestra por sí sola un cuello de botella. El montaje propuesto utiliza variantes del catálogo y sus FPS reales pueden variar. La revisión de los derechos de reutilización comercial sigue pendiente.
+
+## Calculadora de cuello de botella
+
+`/cuello-de-botella/` compara, por juego y resolución, los FPS que permite el procesador (prueba con una gráfica muy potente) con los que da la gráfica (prueba con un procesador potente). No hay porcentaje: con menos de un 15 % de diferencia van parejos y con menos de tres juegos en común no hay veredicto. Las dos cifras vienen de pruebas distintas, así que se enseñan los ajustes y la fuente de cada una. A 1080p casi nunca hay tres juegos con las dos piezas; la página empieza en 1440p.
+
+El motor es `public/bottleneck.js`. Se avisa de cuello de botella si el procesador frena en más de la mitad de los juegos, o si la gráfica se queda muy corta (el procesador permite el triple, fuera de 4K). Que mande la gráfica es lo normal y no se avisa.
+
+La portada usa el mismo motor bajo los FPS de la gráfica, salvo con un montaje de ejemplo sin cambios, que no es una elección y no descarga las pruebas al entrar. Si el panel enseña 4K pero el procesador frena a 1440p, el aviso lo dice con su resolución. «Revisar montaje» enlaza la calculadora con las piezas puestas, y **Ver mejoras con precio** abre «Mejorar mi PC» con esas dos piezas sin cambiar el montaje hasta poner una.
 
 ## Cuánto cambia el precio y compartir
 

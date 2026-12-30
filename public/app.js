@@ -450,7 +450,7 @@ function setupRealCatalog(){
   import('./play-view.js?v=3.49').then(m=>{
     if(!isActiveView())return;
     showPlay=m.createPlay(openGames);
-    showPlay(realById.get(chosen.gpu));
+    showPlay(realById.get(chosen.gpu),realById.get(chosen.cpu),exampleFor(chosen));
   }).catch(()=>{});
   const coverage=$('#real-coverage');
   function updateCoverage(){
@@ -671,7 +671,7 @@ function setupRealCatalog(){
     }
     showBuildPrices();
     showDeltas();
-    showPlay?.(realById.get(chosen.gpu));
+    showPlay?.(realById.get(chosen.gpu),realById.get(chosen.cpu),exampleFor(chosen));
     buildSummary.showReview(current);
     showFix(current.issues.length);
   }
@@ -893,6 +893,11 @@ function setupRealCatalog(){
   const hashModals={'#real-build-title':()=>openBuildTab('compat',buildTitle),'#real-saved-title':()=>openBuildTab('saved'),'#real-output-title':()=>openBuildTab('output'),'#real-presets-title':()=>openPresets(),'#energy':()=>openDcModal($('#energy'),'Consumo eléctrico'),'#personal-budget':()=>openDcModal($('#personal-budget'),'Mi presupuesto')};
   if(sharedCodes.length)openShared();
   else hashModals[location.hash]?.();
+  // Desde la calculadora de cuello de botella se llega preguntando por dos piezas.
+  if(catalogParams.has('mejorar')){
+    upgrade.ask({goal:catalogParams.get('mejorar'),cpu:catalogParams.get('mi-cpu'),gpu:catalogParams.get('mi-gpu')});
+    history.replaceState(null,'',location.pathname+location.hash);
+  }
   if(pendingStoredSelection||savedBuilds.hasPending()||budgetView.hasPendingStored||pendingSharedPartId||pendingSharedCompareCode||catalogHashes.has(location.hash)){
     prefetchCatalog();
   }

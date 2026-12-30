@@ -65,7 +65,7 @@ const siblings = [
 ];
 // La versión F o KF de un procesador Intel es la misma sin gráfica integrada:
 // sirve su prueba si coinciden núcleos, hilos y frecuencia.
-function twin(part, partById) {
+export function twin(part, partById) {
   if (part.brand !== 'Intel') return null;
   const other = partById.get(part.id.endsWith('f') ? part.id.slice(0, -1) : part.id + 'f');
   return other && ['cores', 'threads', 'boostGhz'].every(key => part.spec[key] && part.spec[key] === other.spec[key]) ? other.id : null;

@@ -59,7 +59,7 @@ test('la ficha estática escapa el contenido del catálogo', () => {
 test('el sitemap generado incluye home, categorías y todas las fichas', () => {
   const xml = sitemapXml(realProducts, '2026-12-12');
   const locs = xml.match(/<loc>/g).length;
-  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + trustPages.length + realProducts.length);
+  assert.equal(locs, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + 1 + trustPages.length + realProducts.length);
   assert.ok(xml.includes('<loc>https://piezaclavepc.es/tarjetas-graficas/</loc>'));
   assert.ok(xml.includes(`<loc>https://piezaclavepc.es${partPath(realProducts[0])}</loc>`));
 });
@@ -92,7 +92,7 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const pages = await generateStatic({
     outDir, today: '2026-12-12', version: '3.11', now: guideNow, prices: guidePrices, warn: (message) => warnings.push(message),
   });
-  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + trustPages.length + realProducts.length);
+  assert.equal(pages, 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + 1 + trustPages.length + realProducts.length);
   // La fixture solo lleva precios de las guías: los ejemplos se prueban aparte.
   assert.deepEqual(warnings.filter((message) => message.includes('[ALERTA guias]')), [], 'sin alertas de guías con el snapshot de producción');
   const gpu = realProducts.filter((p) => p.type === 'gpu');
@@ -105,9 +105,9 @@ test('la generación escribe una página por categoría y ficha', async () => {
   const ficha = await readFile(join(dir, 'tarjetas-graficas', sample.id, 'index.html'), 'utf8');
   assert.ok(ficha.includes(sample.brand + ' ' + sample.model.replaceAll('&', '&amp;')));
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + trustPages.length + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + 1 + trustPages.length + realProducts.length);
   const entries = await readdir(dir);
-  assert.equal(entries.length, 18 + trustPages.length, '8 categorías, guías, comparativas, privacidad, páginas de confianza, buscador, tres iconos y og:image del build, sitemap y redirecciones');
+  assert.equal(entries.length, 19 + trustPages.length, '8 categorías, guías, comparativas, calculadora, privacidad, páginas de confianza, buscador, tres iconos y og:image del build, sitemap y redirecciones');
   const guidesIndex = await readFile(join(dir, 'guias', 'index.html'), 'utf8');
   assert.ok(guidesIndex.includes('<h1>Guías de PC gaming</h1>'));
   for (const guide of budgetGuides) {

@@ -30,6 +30,9 @@ import {frameOf, framedWidth} from '../public/photo-framing.js';
 import {frameStyle} from '../public/dom-utils.js';
 import {pricedAlternatives, pricedCandidates} from '../public/priced-alternatives.js';
 import {realChecks} from '../public/real-catalog-core.js?v=3.49';
+import {gpuCardSpecs, gpuModelForPart, gpuModels, labs} from '../public/gaming.js?v=3.49';
+import {twin} from '../public/performance-compare.js?v=3.49';
+import {bottleneckData, resolutions, testedProcessors} from '../public/bottleneck.js?v=3.49';
 
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
@@ -196,7 +199,7 @@ const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 20
 // hace dns-prefetch a los demás hosts de la galería; sin foto no se abre
 // ninguna de esas conexiones.
 const brandOgImage = site + '/og-piezaclave.png';
-function head({title, description, path, jsonLd, version, image, imageAlt, imageSize, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}}) {
+function head({title, description, path, jsonLd, version, image, imageAlt, imageSize, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}, stylesheet = ''}) {
   // Sin foto Icecat, og:image de marca PNG 1200×630 (Facebook/X no aceptan SVG);
   // nunca una foto de tienda.
   const ogImage = image || brandOgImage;
@@ -256,7 +259,8 @@ ${(image ? imageSize : [1200, 630]) ? `
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static.css?v=${version}">
+  <link rel="stylesheet" href="/static.css?v=${version}">${stylesheet && `
+  <link rel="stylesheet" href="${stylesheet}?v=${version}">`}
   <script type="module" src="/analytics.js?v=${version}"></script>
   <script type="module" src="/static-page.js?v=${version}"></script>
 </head>
@@ -285,7 +289,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <a class="top-nav-primary" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
         <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo</a>
       </nav>
-      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a></nav>
+      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a><a href="/cuello-de-botella/">Cuello de botella</a></nav>
     </header>
 `;
 }
@@ -293,7 +297,7 @@ ${(image ? imageSize : [1200, 630]) ? `
 function foot(version) {
   const nav = categoryPages
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
-    .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
+    .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/cuello-de-botella/">Cuello de botella</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul>${nav}</ul></nav>
     <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/sobre-nosotros/">Sobre PiezaClave</a><a class="consent-reopen" href="/contacto/">Contacto</a><a class="consent-reopen" href="/aviso-legal/">Aviso legal</a><a class="consent-reopen" href="/afiliacion/">Afiliación</a><a class="consent-reopen" href="/cookies/">Cookies</a><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
@@ -3799,6 +3803,76 @@ export function trustPage(page, version) {
 ` + foot(version);
 }
 
+export const bottleneckPath = '/cuello-de-botella/';
+const bottleneckUpdatedOn = '2026-12-30';
+
+// Lo que necesita la calculadora va en la propia página: solo las pruebas de
+// los juegos medidos con procesador y gráfica.
+export function bottleneckPageData(parts = realProducts) {
+  const models = gpuModels(),
+    cpus = testedProcessors(parts, cpuCatalog, twin).sort((a, b) => a.name.localeCompare(b.name, 'es', {numeric: true}));
+  return {
+    ...bottleneckData({cpuCatalog, games, labs, cpus, gpus: models}),
+    cpus,
+    gpus: Object.fromEntries(models.sort((a, b) => a.localeCompare(b, 'es', {numeric: true})).map((model) => [model, gpuCardSpecs(model).id])),
+    gpuParts: Object.fromEntries(parts.filter((part) => part.type === 'gpu').map((part) => [part.id, gpuModelForPart(part)]).filter(([, model]) => model)),
+  };
+}
+
+export function bottleneckPage(version, {parts = realProducts} = {}) {
+  const path = bottleneckPath;
+  const title = 'Calculadora de cuello de botella CPU y GPU | PiezaClave';
+  const description = metaDescription('Comprueba si tu procesador frena a tu tarjeta gráfica con FPS medidos en juegos a 1080p, 1440p y 4K, sin porcentajes inventados.');
+  const data = bottleneckPageData(parts);
+  const faq = [
+    ['¿Qué es un cuello de botella?', 'Una pieza que impide que otra rinda lo que puede. En juegos, lo habitual es que mande la gráfica. El problema es que el procesador la frene, o que la gráfica se quede muy corta para el resto del equipo.'],
+    ['¿Por qué no dais un porcentaje?', 'El límite cambia con el juego, la resolución y los ajustes, así que una cifra única no describe tu PC. Enseñamos los FPS medidos de cada juego para que veas cuándo importa.'],
+    ['¿Cómo se calcula?', 'Por cada juego se comparan los FPS que permitió tu procesador en una prueba con una gráfica muy potente con los que dio tu gráfica en una prueba con un procesador potente. Con menos de un 15 % de diferencia se consideran parejos, porque son pruebas distintas.'],
+    ['¿Por qué falta mi resolución o mi pieza?', 'Solo cuentan los juegos medidos con las dos piezas. A 1080p hay menos pruebas que a 1440p. Si no hay al menos tres juegos, no damos veredicto.'],
+  ];
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': site + path,
+      name: title.replace(' | PiezaClave', ''),
+      description,
+      url: site + path,
+      inLanguage: 'es-ES',
+      isPartOf: {'@id': websiteId},
+    },
+    breadcrumbLd([['Inicio', '/'], ['Cuello de botella', path]]),
+  ];
+  const options = (rows) => rows.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
+  return head({title, description, path, jsonLd, version, pageContext: {page_type: 'bottleneck'}, stylesheet: '/bottleneck.css'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Cuello de botella']])}
+      <h1>Calculadora de cuello de botella</h1>
+      <p class="static-summary">Elige tu gráfica y tu procesador: comparamos los FPS medidos que permite cada uno, juego por juego.</p>
+      <form class="bottleneck-form" onsubmit="return false">
+        <label>Tarjeta gráfica
+          <select id="bottleneck-gpu" disabled><option value="">Elige tu gráfica</option>${options(Object.keys(data.gpus).map((model) => [model, model]))}</select>
+        </label>
+        <label>Procesador
+          <select id="bottleneck-cpu" disabled><option value="">Elige tu procesador</option>${options(data.cpus.map((cpu) => [cpu.id, cpu.name]))}</select>
+        </label>
+        <fieldset>
+          <legend>Resolución</legend>
+${resolutions.map((resolution) => `          <label><input type="radio" name="bottleneck-resolution" value="${resolution}"${resolution === '1440p' ? ' checked' : ''} disabled> ${resolution}</label>`).join('\n')}
+        </fieldset>
+      </form>
+      <noscript><p>La calculadora necesita JavaScript.</p></noscript>
+      <div id="bottleneck-result" aria-live="polite"></div>
+      <section class="static-editorial">
+        <h2>Cómo leer el resultado</h2>
+${faq.map(([question, answer]) => `        <h3>${esc(question)}</h3>\n        <p>${esc(answer)}</p>`).join('\n')}
+        <p>Los FPS son de las pruebas enlazadas en cada juego, con sus ajustes y su equipo: en tu PC pueden variar. Consulta también los <a href="/#gaming">benchmarks de gaming</a> y las <a href="/comparativas/">comparativas de gráficas</a>.</p>
+      </section>
+      <script type="application/json" id="bottleneck-data">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
+      <script type="module" src="/bottleneck-page.js?v=${version}"></script>
+    </main>
+` + foot(version);
+}
+
 // Solo entran en el sitemap URLs canónicas e indexables: sin query, hash,
 // rutas heredadas que redirigen ni duplicados.
 export function isIndexableSitemapUrl(loc) {
@@ -3822,6 +3896,7 @@ export function sitemapXml(products, today) {
     ...usageGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
     [site + '/comparativas/', guidesUpdatedOn, '0.9'],
     ...gpuComparisons.map((comparison) => [site + comparisonPath(comparison), guidesUpdatedOn, '0.9']),
+    [site + bottleneckPath, bottleneckUpdatedOn, '0.9'],
     [site + '/privacidad/', privacyUpdatedOn, '0.3'],
     ...trustPages.map((page) => [site + '/' + page.slug + '/', trustUpdatedOn, '0.3']),
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6', part]),
@@ -4103,6 +4178,11 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version, {prices, now}));
     pages++;
   }
+  const bottleneckDir = new URL('cuello-de-botella/', outDir);
+  await rm(bottleneckDir, {recursive: true, force: true});
+  await mkdir(bottleneckDir, {recursive: true});
+  await writeFile(new URL('index.html', bottleneckDir), bottleneckPage(version, {parts: products}));
+  pages++;
   const privacyDir = new URL('privacidad/', outDir);
   await rm(privacyDir, {recursive: true, force: true});
   await mkdir(privacyDir, {recursive: true});

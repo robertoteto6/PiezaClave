@@ -13,7 +13,7 @@ import {categorySlugs, partPagePath} from '../public/builder-common.js';
 import {priorityParts} from './internal-links.mjs';
 import {trustPages} from './generate-static.mjs';
 
-const sections = [...Object.values(categorySlugs), 'guias', 'comparativas', 'privacidad', ...trustPages.map((page) => page.slug)];
+const sections = [...Object.values(categorySlugs), 'guias', 'comparativas', 'cuello-de-botella', 'privacidad', ...trustPages.map((page) => page.slug)];
 const partSections = new Set(Object.values(categorySlugs));
 
 export function pageKind(path) {
