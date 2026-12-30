@@ -105,7 +105,7 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 
 El motor es `public/bottleneck.js`. Se avisa de cuello de botella si el procesador frena en más de la mitad de los juegos, o si la gráfica se queda muy corta (el procesador permite el triple, fuera de 4K). Que mande la gráfica es lo normal y no se avisa.
 
-La portada usa el mismo motor bajo los FPS de la gráfica. Si el panel enseña 4K pero el procesador frena a 1440p, el aviso lo dice con su resolución. «Revisar montaje» enlaza la calculadora con las piezas puestas, y **Ver mejoras con precio** abre «Mejorar mi PC» con esas dos piezas sin cambiar el montaje hasta poner una.
+La portada usa el mismo motor bajo los FPS de la gráfica, salvo con un montaje de ejemplo sin cambios, que no es una elección y no descarga las pruebas al entrar. Si el panel enseña 4K pero el procesador frena a 1440p, el aviso lo dice con su resolución. «Revisar montaje» enlaza la calculadora con las piezas puestas, y **Ver mejoras con precio** abre «Mejorar mi PC» con esas dos piezas sin cambiar el montaje hasta poner una.
 
 ## Cuánto cambia el precio y compartir
 

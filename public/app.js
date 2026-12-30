@@ -448,7 +448,7 @@ function setupRealCatalog(){
   import('./play-view.js?v=3.49').then(m=>{
     if(!isActiveView())return;
     showPlay=m.createPlay(openGames);
-    showPlay(realById.get(chosen.gpu),realById.get(chosen.cpu));
+    showPlay(realById.get(chosen.gpu),realById.get(chosen.cpu),exampleFor(chosen));
   }).catch(()=>{});
   const coverage=$('#real-coverage');
   function updateCoverage(){
@@ -669,7 +669,7 @@ function setupRealCatalog(){
     }
     showBuildPrices();
     showDeltas();
-    showPlay?.(realById.get(chosen.gpu),realById.get(chosen.cpu));
+    showPlay?.(realById.get(chosen.gpu),realById.get(chosen.cpu),exampleFor(chosen));
     buildSummary.showReview(current);
     showFix(current.issues.length);
   }

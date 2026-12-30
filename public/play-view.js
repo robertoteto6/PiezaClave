@@ -64,7 +64,9 @@ export function createPlay(openGames) {
     warning.append(node('strong', found.title), node('p', found.text), more);
     warning.hidden = false;
   }
-  return function show(part, cpu) {
+  // Un ejemplo de la web no es una elección: sin aviso, y al entrar no se bajan
+  // las pruebas.
+  return function show(part, cpu, example) {
     if (review) review.href = pageUrl(new URLSearchParams(Object.entries({cpu: cpu?.id, gpu: part?.id}).filter(([, id]) => id)));
     const summary = gpuSummaryOf(part),
       model = summary?.games.length ? summary.model : null;
@@ -86,6 +88,6 @@ export function createPlay(openGames) {
         warning
       );
     }
-    return warn(part, model ? cpu : null, model, summary?.resolution);
+    return warn(part, model && !example ? cpu : null, model, summary?.resolution);
   };
 }
