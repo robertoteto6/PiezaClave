@@ -343,7 +343,9 @@ function setupRealCatalog(){
     }
     if(kpiEnergyBtn){
       const low=power?.margin!==null&&power?.margin<0;
-      setKpi(kpiEnergyBtn,!power?.game?'pending':low?'issue':'ok',power?.game?'~'+power.game+' W':'Sin dato',
+      const unpicked=chosen.cpu===emptySlot||chosen.gpu===emptySlot;
+      setKpi(kpiEnergyBtn,!power?.game?(unpicked?'ok':'pending'):low?'issue':'ok',
+        power?.game?'~'+power.game+' W':unpicked?'Faltan piezas':'Sin dato',
         low?'Faltan '+(-power.margin)+' W':'');
     }
   }
@@ -1037,4 +1039,5 @@ function setupRealCatalog(){
   $('#cover-tool-fps')?.addEventListener('click',()=>openBenchmarks(true));
 }
 setupRealCatalog();
+document.documentElement.dataset.appReady='true';
 

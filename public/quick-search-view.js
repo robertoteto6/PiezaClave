@@ -79,7 +79,6 @@ export function createQuickSearch({
   function setOpen(open, next = false) {
     showingNext = next;
     quickResults.hidden = !open;
-    quickInput.setAttribute('aria-expanded', String(open));
   }
   const closeQuickSearch = () => {
     origin = null;
