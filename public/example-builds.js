@@ -1,8 +1,7 @@
 import {realSlotsFor} from './real-catalog-core.js?v=3.49';
 
 // Montajes de ejemplo, contados por lo que se quiere hacer con el PC. Todas sus
-// piezas tenían oferta en tienda el 29-12-2026. El motor conserva
-// los avisos de compatibilidad parcial, incluido el USB-C frontal.
+// piezas tenían oferta en tienda y encajaban sin avisos el 30-12-2026.
 // El build avisa con [ALERTA ejemplos] si alguna se queda sin oferta.
 const slots = ['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'];
 const example = (key, name, use, spec, icon, ...ids) => ({
@@ -56,7 +55,7 @@ export const exampleBuilds = [
     'kingston-fury-32-3200',
     'kingston-nv3-1tb',
     'mars-gaming-mpb650psi-black',
-    'bequiet-pure-base-501-dx-black',
+    'fractal-pop-air-rgb-black-tg',
     'arctic-freezer36-co'
   ),
   example(
@@ -82,7 +81,7 @@ export const exampleBuilds = [
     'M3 7h11v10H3zM14 11l7-4v10l-7-4M7 7V4m4 3V4',
     'ryzen-9900x',
     'asus-5070-dual-oc',
-    'msi-b850-gaming-plus-wifi',
+    'msi-b850-gaming-plus-wifi6e',
     'corsair-vengeance-grey-32-6000-cl38',
     'kingston-nv3-2tb',
     'mars-gaming-mpb850psi-black',
@@ -97,7 +96,7 @@ export const exampleBuilds = [
     'M2 4h20v13H2zM7 21h10M9.5 8v3h3M12.5 8v5M16 8v5m3-5-3 2.5 3 2.5',
     'ryzen-7800x3d',
     'pny-5070ti-triple-fan-oc',
-    'msi-b850-gaming-plus-wifi',
+    'msi-b850-gaming-plus-wifi6e',
     'corsair-vengeance-grey-32-6000-cl38',
     'kingston-nv3-2tb',
     'mars-gaming-mpb850psi-black',

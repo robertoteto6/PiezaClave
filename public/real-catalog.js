@@ -9,12 +9,10 @@ import caseData,{connectionSpecs as caseConnectionSpecs} from './real-case-data.
 import coolerData from './real-cooler-data.js?v=3.49';
 import {realImages} from './real-image-data.js?v=3.49';
 import {withCovers} from './photo-covers.js?v=3.49';
-import {applyCatalogSpecOverlays} from './catalog-spec-overlays.js?v=3.49';
 import {
   realProducts as coreProducts,
   registerCatalogChunk,
-  registerCatalogImages,
-  registerCatalogSpecOverlays
+  registerCatalogImages
 } from './real-catalog-core.js?v=3.49';
 
 export {realMarkdownList,realShoppingList} from './build-text.js?v=3.49';
@@ -30,7 +28,6 @@ registerCatalogChunk('case',caseData,undefined,{connectionSpecs:caseConnectionSp
 registerCatalogChunk('cooler',coolerData);
 registerCatalogImages(withCovers(realImages));
 
-registerCatalogSpecOverlays(applyCatalogSpecOverlays);
 export const realProducts=coreProducts;
 export {
   realCheckedOn,

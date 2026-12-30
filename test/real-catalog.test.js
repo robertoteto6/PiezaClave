@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {realProducts,realStarter,realChecks,normalizeRealSelection,filterRealParts,realShoppingList,realBrands,realEras,gpuPowerEvidence,realCandidateChecker,realComparison,realPsuCaseLimits,realClearances,realClearanceLabel,catalogBuildUrl,parseRealBuildCode,realBuildParam,serializeRealBuildCode,normalizeRealSavedBuilds,realBuildDiff,serializeRealBuildFile,parseRealBuildFile,realBuildFileLimit,realBiosEvidence,realCompareParam,parseRealCompareCode,catalogComparisonUrl,secondaryStorageSlot,formatLaunchPrice} from '../public/real-catalog.js';
 import {boardCpuEvidence} from '../public/real-board-data.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
+import {applyCatalogSpecFields} from '../public/real-catalog-core.js?v=3.49';
+import {mergeSpecOverlays,sources} from '../scripts/catalog-spec-overlays.mjs';
 
 test('la holgura ampliada de GPU separa longitud, altura, grosor y medidas pendientes',()=>{
   const base=fixedBuilds.sff, gpuRows=selection=>realClearances(selection,{gpuDimensions:true}).filter(row=>row.type==='gpu');
@@ -365,10 +367,15 @@ test('los kits Kingston tienen altura y perfiles por referencia exacta',()=>{
     ["kingston-fury-64-6000","KF560C36BBEK2-64","DDR5",64,6000,36,34.9,["EXPO","XMP 3.0"],{warranty:"Limitada de por vida",voltageV:1.35,timings:"36-38-38",rgb:false,ecc:false,registered:false,chipBrand:"SK hynix"}],
     ["kingston-fury-32-3600","KF436C18BBK2/32","DDR4",32,3600,18,34,["XMP 2.0"],{timings:"18-22-22",voltageV:1.35,warranty:"Limitada de por vida",rgb:false}]
   ];
+  // La web solo recibe los campos que usa: el resto se comprueba sobre la ficha
+  // combinada con las fuentes completas de data/spec-overlays/.
+  const researched=mergeSpecOverlays(sources);
   for(const [id,reference,memory,capacityGb,testedMt,cas,heightMm,profiles,extra={}] of models){
     const p=realProducts.find(part=>part.id===id);
     assert.equal(p.reference,reference);
-    assert.deepEqual(p.spec,{memory,capacityGb,moduleCount:2,testedMt,cas,heightMm,profiles,...extra});
+    const complete=structuredClone(p);
+    applyCatalogSpecFields(complete,researched[id]);
+    assert.deepEqual(complete.spec,{memory,capacityGb,moduleCount:2,testedMt,cas,heightMm,profiles,...extra});
     assert.equal(new URL(p.source).hostname,'www.kingston.com');
     assert.doesNotMatch(realChecks({ram:id,cooler:'noctua-nh-l12sx77'}).warnings.join(' '),/Confirma la altura de los módulos RAM|no cabe con el ventilador/);
     assert.match(realChecks({ram:id,cooler:'noctua-nh-d15-g2'}).warnings.join(' '),/no cabe con el ventilador de serie.*retirar el ventilador frontal/);

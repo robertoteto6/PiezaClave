@@ -4,42 +4,33 @@ Consulta [la cobertura por marcas y años](COBERTURA-CATALOGO.md) para el invent
 
 Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. Las ofertas de tienda se guardan aparte, en `public/price-data.js`, y se vinculan a la ficha por referencia exacta (ver [el piloto de precios](PILOTO-PRECIOS.md) y [PERMISOS.md](PERMISOS.md)).
 
-## Carga de especificaciones enriquecidas
+## Complementos de especificaciones
 
-El catálogo completo (`public/real-catalog.js`) y el configurador diferido
-(`public/real-catalog-core.js`) usan el mismo aplicador
-(`public/catalog-spec-overlays.js`). Los archivos de complemento se cargan
-una sola vez, junto con el primer bloque de componentes solicitado, sin
-pedir las demás categorías ni sus imágenes. La portada carga solo el subconjunto
-generado de sus 54 fichas iniciales (`catalog-base-spec-overlays.js`, unos
-20 kB sin comprimir). Así se incluyen desde el arranque sus 598 campos que
-antes faltaban sin descargar los complementos globales. Una vez disponibles,
-los complementos se aplican también a las fichas base ya presentes y a las
-que se registren después.
+Las especificaciones investigadas después de dar de alta las fichas viven en
+`data/spec-overlays/`. Esas fuentes guardan todos los campos, pero no se
+publican. `scripts/catalog-spec-overlays.mjs` genera a partir de ellas
+`public/catalog-spec-overlays.js` solo con los campos que la web muestra o
+comprueba (`servedKeys`), unos 43 kB sin comprimir. El catálogo inicial lo
+importa al arrancar, así que las fichas base y las diferidas reciben los
+mismos datos y abrir una categoría no descarga nada más.
 
 Se conservan los valores explícitos de las fichas, incluso `false`, `0` y
-`null`; solo se rellenan los ausentes (`undefined`). Los campos de metadatos
-con prefijo `__` se aplican a la ficha, no a `spec`. Si dos complementos
-aportan un campo ausente, prevalece el posterior. Para añadir otro
-complemento, registra su importación y precedencia en el aplicador común,
-no únicamente en la fachada completa. Ejecuta
-`node scripts/catalog-base-overlay.mjs --write` para regenerar el subconjunto
-inicial; `npm run check` comprueba que esté sincronizado.
+`null`; solo se rellenan los ausentes (`undefined`). Las claves con prefijo
+`__` se aplican a la ficha, no a `spec`. Si dos fuentes aportan un campo,
+gana la que va después en `sources`.
 
-Al recuperar estos datos se muestran avisos anteriormente ausentes en los
-ejemplos con Pure Base 501 DX (USB-C frontal de 10 Gbit/s): la
-[ASRock B550 Phantom Gaming 4](https://www.asrock.com/mb/AMD/B550%20Phantom%20Gaming%204/index.es.asp)
-no tiene el conector interno USB-C y la
-[MSI B850 GAMING PLUS WIFI](https://download.msi.com/archive/mnu_exe/mb/B850GAMINGPLUSWIFI_English.pdf#page=43)
-tiene uno de 5 Gbit/s. Se conservan los avisos, no se cambian las piezas de
-los montajes ni se ocultan las limitaciones. Fuente de la caja:
-[Pure Base 501 DX Black](https://www.bequiet.com/es/case/5753).
+Para añadir una fuente, guárdala en `data/spec-overlays/`, apúntala en
+`sources` y regenera. Para mostrar o comprobar un campo nuevo, añádelo a
+`servedKeys` y regenera:
 
-Prueba de regresión: `node --test test/catalog-spec-overlays.test.js`.
-Contrasta la hidratación por categorías, precedencia, metadatos y equivalencia
-de todas las fichas sin imágenes con una carga completa en un proceso
-independiente. La equivalencia de datos no demuestra por sí misma su
-exactitud factual ni la compatibilidad física.
+```bash
+node scripts/catalog-spec-overlays.mjs --write
+```
+
+`npm run check` comprueba que el módulo publicado esté al día, y
+`test/catalog-spec-overlays.test.js` falla si la aplicación lee un campo que
+no se envía. Eso no demuestra la exactitud factual de los valores ni la
+compatibilidad física.
 
 ## Copiar o descargar la lista de piezas
 

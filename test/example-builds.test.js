@@ -5,17 +5,9 @@ import {exampleBuilds,exampleFor,coverExample} from '../public/example-builds.js
 
 await loadFullCatalog();
 
-test('los ejemplos encajan sin conflictos y conservan los avisos USB-C documentados',()=>{
+test('los ejemplos encajan sin avisos y se distinguen por nombre y uso',()=>{
   for(const {key,name,use,spec,build} of exampleBuilds){
-    // Las fichas enriquecidas hacen visibles condiciones reales que antes faltaban.
-    const warnings=build.case==='bequiet-pure-base-501-dx-black'
-      ? build.board==='asrock-b550-phantom-gaming-4'
-        ? ['La placa no tiene conector interno USB-C frontal. El puerto USB-C de la caja quedará sin servicio salvo que añadas un adaptador compatible.']
-        : build.board==='msi-b850-gaming-plus-wifi'
-          ? ['El USB-C frontal de la caja admite 10 Gbit/s, pero el conector de la placa limita la velocidad a 5 Gbit/s.']
-          : []
-      : [];
-    assert.deepEqual(realChecks(build),{issues:[],warnings,count:8},key);
+    assert.deepEqual(realChecks(build),{issues:[],warnings:[],count:8},key);
     for(const [type,id] of Object.entries(build)){
       const part=realById.get(id);
       assert.equal(part?.type,type,key+': '+id);

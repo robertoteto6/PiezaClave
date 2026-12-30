@@ -168,8 +168,6 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   const app=new URL(await page.locator('script[type=module]').getAttribute('src'),url);
   const version=app.searchParams.get('v');
   const hasPath=path=>requested.some(entry=>entry.path===path);
-  const complements=['/catalog-spec-overlays.js','/real-spec-overlay-2026-12-29.js','/real-spec-overlay-2026-12-29-tarde.js'];
-  for(const path of complements)expect(hasPath(path)).toBe(false);
   expect(new Set(requested.map(entry=>entry.revision))).toEqual(new Set([version]));
   for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js','/gaming.js','/gaming-data.js','/gaming-campaigns.js','/cpu-gaming.js']){
     expect(hasPath(path)).toBe(false);
@@ -180,17 +178,16 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js']){
     expect(hasPath(path)).toBe(true);
   }
-  for(const path of complements)expect(requested.filter(entry=>entry.path===path)).toHaveLength(1);
+  // Los complementos de especificaciones van con el arranque, en un solo módulo.
+  expect(requested.filter(entry=>entry.path==='/catalog-spec-overlays.js')).toHaveLength(1);
   const fields=await page.evaluate(async revision=>{
     const {realById}=await import('/real-catalog-core.js?v='+revision);
     return {
       chipset:realById.get('msi-pro-b650m-a-wifi').spec.chipset,
-      bluetooth:realById.get('msi-pro-b650m-a-wifi').spec.bluetooth,
-      ean:realById.get('msi-b850m-gaming-wifi6e').ean,
-      codename:realById.get('ryzen-7600').spec.codename
+      ean:realById.get('msi-b850m-gaming-wifi6e').ean
     };
   },version);
-  expect(fields).toEqual({chipset:'B650',bluetooth:'Bluetooth 5.3',ean:'4711377399807',codename:'Raphael AM5'});
+  expect(fields).toEqual({chipset:'B650',ean:'4711377399807'});
   expect(hasPath('/cpu-gaming.js')).toBe(false);
   await openGaming(page);
   await expect(page.locator('#gaming')).toHaveAttribute('open','');
@@ -201,21 +198,6 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
     expect(hasPath(path)).toBe(true);
   }
   expect(new Set(requested.map(entry=>entry.revision))).toEqual(new Set([version]));
-});
-
-test('si falla el complemento técnico no se da por cargada la categoría',async ({page})=>{
-  await page.route('**/real-spec-overlay-2026-12-29-tarde.js*',route=>route.abort());
-  await page.goto(url+'/');
-  await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
-  const state=await page.evaluate(async ()=>{
-    const version=new URL(document.querySelector('script[type=module]').src).searchParams.get('v');
-    const core=await import('/real-catalog-core.js?v='+version);
-    let rejected=false;
-    try{await core.loadCatalogForType('cpu',{withImages:false});}
-    catch{rejected=true;}
-    return {rejected,cpu:core.isChunkLoaded('cpu'),full:core.isFullCatalogLoaded()};
-  });
-  expect(state).toEqual({rejected:true,cpu:false,full:false});
 });
 
 test('el ejemplo 4K carga solo los bloques que faltan y se puede deshacer',async ({page})=>{
