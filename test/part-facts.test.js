@@ -50,3 +50,18 @@ test('todas las piezas tienen datos cortos y legibles',()=>{
   assert.equal(facts('asus-5070-dual-oc'),'12 GB de memoria · para jugar a 1440p');
   assert.equal(facts('seagate-st24000dm001'),'24 TB · disco duro');
 });
+
+test('sin resolución recomendada, solo se anuncia «para empezar» si todos los juegos llegan a 60 FPS', async () => {
+  const {gpuPlayable} = await import('../public/part-facts.js');
+  const of = id => gpuPlayable(realProducts.find(part => part.id === id));
+  assert.deepEqual(of('asus-5070-dual-oc'), {verb: 'jugar', resolution: '1440p'});
+  // Menos de ocho juegos medidos: no se recomienda, pero tampoco es cara «la más barata».
+  assert.deepEqual(of('asus-dual-rtx3050-o8g'), {verb: 'empezar', resolution: '1080p'});
+  // La A380 da 29 FPS en Fortnite y la 5050 48 en Battlefield 6: no se anuncian.
+  assert.equal(of('asrock-a380-challenger-itx'), null);
+  assert.equal(of('asus-dual-5050-o8g'), null);
+  for (const part of realProducts) {
+    if (part.type !== 'gpu' || gpuPlayable(part)?.verb !== 'empezar') continue;
+    assert.ok(gpuSummaryOf(part).games.every(([, fps]) => fps >= 60), part.id);
+  }
+});

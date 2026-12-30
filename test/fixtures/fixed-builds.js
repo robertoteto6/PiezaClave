@@ -10,6 +10,9 @@ export const fixedBuilds={
   '4k':{...realStarter,cpu:'ryzen-9700x',gpu:'msi-5080-gaming-trio-oc',board:'msi-mag-x870-tomahawk-wifi',ssd:'samsung-990-pro-2tb',psu:'corsair-rm850e-2025',case:'fractal-north-xl-black-tg',cooler:'bequiet-dark-rock-pro-5'},
   sff:{...realStarter,board:'msi-mpg-b650i-edge-wifi',psu:'corsair-sf750-atx31',case:'coolermaster-nr200-black',cooler:'noctua-nh-u9s-chromax-black'}
 };
+// La portada que dan por hecha las pruebas de la primera visita. La publicada cambia con
+// las ofertas: estas pruebas la sustituyen con Object.assign(coverExample,testCover).
+export const testCover={cpu:'ryzen-9700x',gpu:'asus-5070-dual-oc',board:'msi-pro-b850m-p-wifi',ram:'corsair-vengeance-grey-32-6000-cl38',ssd:'samsung-990-pro-1tb',psu:'corsair-rm750e-2025',case:'bequiet-pure-base-501-dx-black',cooler:'bequiet-pure-rock-3-black'};
 const examples=[
   ['am4','Gaming 1080p · AM4','Para 1080p','RTX 5060 · 16 GB DDR4'],
   ['am5','Gaming 1440p · AM5','Para 1440p','RTX 5070 · 32 GB DDR5'],

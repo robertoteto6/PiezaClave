@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- Presupuesto: si la gráfica que sale no llega a 60 FPS en todos los juegos probados, ya no pone «Para jugar a 1080p», sino «Gráfica justa para 1080p» con el aviso. Con menos de ocho juegos medidos y todos por encima de 60 FPS dice «Para empezar».
+- Buscador: «gráfica barata para 1080p» incluye las que sirven para empezar (RTX 3050, RTX 3060, RX 7600…), que antes quedaban fuera por tener pocos juegos medidos.
+- Guías por presupuesto y por uso: cuando una pieza recomendada no tiene oferta, el total usa una parecida compatible, lo dice junto al importe y «Usar este PC» carga esas mismas piezas.
+- Portada: «Jugar en 1440p» pasa a RX 9070 XT, Ryzen 5 7600X y 16 GB de RAM. Con los precios del 29 de diciembre cuesta 407 € menos (2.117 € en lugar de 2.524) y rinde más en las pruebas (152 FPS en Battlefield 6 en lugar de 124).
 - Guías: la «Alternativa» de cada pieza se lee a todo el ancho. Salía estrujada en la rejilla de las piezas parecidas.
 - Portada: los ejemplos «Jugar en 1440p» (Ryzen 7 9700X) y «Un PC pequeño» (Gigabyte B550M GAMING X WIFI6) cambian una pieza sin oferta por otra con ella, y vuelven a enseñar su total. Si una pieza de «Mi PC» no tiene oferta, su casilla dice «Sin oferta ahora».
 - Mejorar mi PC: reconoce más formas de escribir tu PC («ryzen 3600», «nvidia 1060 6gb») y, si no entiende lo escrito, pide elegirlo de la lista en lugar de callarse.

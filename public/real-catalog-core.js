@@ -1,6 +1,7 @@
 // Núcleo del catálogo de modelos documentados con soporte de carga diferida.
 import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotPartType} from './builder-common.js?v=3.49';
 export {secondaryStorageSlot};
+import coverParts from './cover-parts.js?v=3.49';
 export const realCheckedOn='2026-12-30';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -27,6 +28,7 @@ const barracuda=[
   ])
 ];
 export const realProducts=[
+  ...coverParts,
   part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023,{cores:6,threads:12,tdpW:65,boostGhz:5.1,launchPrice:{amountCents:22900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2023-1-4-amd-extends-its-leadership-with-the-introduction-o.html',year:2023},ean:'0730143314572'}),
   part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024},ean:'0730143315593'}),
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022},ean:'0730143314190'}),

@@ -1792,3 +1792,36 @@ test('las guías «mejor X» dan una parecida con precio para lo que hoy no tien
   assert.equal(html.match(/class="guide-alt"/g).length, 1, 'sin parecida con oferta no se inventa ninguna');
   assert.ok(!valueGuidePage(guide, realProducts, '3.49', {prices: [], now}).includes('guide-alt'));
 });
+
+test('si una pieza de la guía se queda sin oferta, el total usa una parecida y lo dice', async () => {
+  const {guidePage, guideBuildStatus} = await import('../scripts/generate-static.mjs');
+  const now = Date.parse('2026-12-18T16:00:00.000Z');
+  const guide = budgetGuides.find(({slug}) => slug === 'pc-gaming-800-euros');
+  const ids = guide.parts.map(([id]) => id);
+  const ram = ids.find((id) => realProducts.find((part) => part.id === id).type === 'ram');
+  const prices = guidePrices.filter(({productId}) => productId !== ram);
+  const parts = ids.map((id) => realProducts.find((part) => part.id === id));
+  const {standIns, selection, best} = guideBuildStatus(parts, {prices, now});
+  assert.deepEqual([...standIns.keys()], [ram]);
+  // La sustitución no añade avisos a los que ya tenía el montaje recomendado.
+  assert.deepEqual(realChecks(selection), realChecks(Object.fromEntries(parts.map((part) => [part.type, part.id]))));
+  const html = guidePage(guide, realProducts, '3.49', {now, prices});
+  const block = html.match(/<section class="guide-build"[\s\S]+?<\/section>/)[0];
+  const eur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'}).format(best.total / 100);
+  assert.ok(block.includes('<strong class="guide-total">' + eur + '</strong>'));
+  assert.ok(block.includes('incluye 1 pieza parecida porque la recomendada no tiene precio ahora'));
+  assert.ok(block.includes('Sin oferta ahora') && block.includes('Pieza parecida con precio'));
+  assert.ok(html.includes('El total que encabeza la guía cuenta en su lugar con piezas parecidas.'), 'el desglose no lo contradice');
+  assert.equal(block.match(/<a class="guide-price"/g).length, guide.parts.length);
+  // El botón carga las piezas que suma el total, no la que no se puede comprar.
+  const swapped = standIns.get(ram).id;
+  const link = block.match(/href="\/\?montaje-real=([^"#]+)/)[1];
+  assert.equal(parseRealBuildCode(decodeURIComponent(link)).ram, swapped);
+  // Sin ninguna memoria con precio no hay parecida: ni total ni cambio de enlace.
+  const none = guideBuildStatus(parts, {
+    prices: prices.filter(({productId}) => realProducts.find((part) => part.id === productId)?.type !== 'ram'),
+    now,
+  });
+  assert.equal(none.best, null);
+  assert.equal(none.selection, null);
+});

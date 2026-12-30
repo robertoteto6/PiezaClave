@@ -44,3 +44,19 @@ test('reconoce el ejemplo en uso y deja de hacerlo al cambiar una pieza',()=>{
   assert.equal(exampleFor({...coverExample,cpu:'ryzen-7600'}),undefined);
   assert.equal(exampleFor({...coverExample,ssd2:'kingston-nv3-1tb'}),undefined);
 });
+
+test('las piezas de portada copiadas al catálogo inicial son idénticas a las de su bloque', async () => {
+  // Se comparan los ficheros recién cargados: el catálogo completo añade después la foto
+  // y los datos verificados al objeto que esté en uso, que es la copia.
+  const {default: coverParts} = await import('../public/cover-parts.js?ficha');
+  for (const copy of coverParts) {
+    const {default: chunk} = await import('../public/real-' + copy.type + '-data.js?ficha');
+    assert.deepEqual(copy, chunk.find(part => part.id === copy.id), copy.id);
+  }
+});
+
+test('la portada está entera en el catálogo inicial y sin avisos antes de descargar nada más', async () => {
+  const core = await import('../public/real-catalog-core.js?portada-inicial');
+  assert.deepEqual(core.normalizeRealSelection(coverExample), {...coverExample});
+  assert.deepEqual(core.realChecks(coverExample), {issues: [], warnings: [], count: 8});
+});

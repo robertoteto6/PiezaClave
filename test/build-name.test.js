@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {emptySlot, realById, serializeRealBuildCode} from '../public/real-catalog.js';
 import {coverExample} from '../public/example-builds.js?v=3.49';
 import {savedPrice, suggestedName} from '../public/build-name.js?v=3.49';
+import {testCover} from './fixtures/fixed-builds.js';
+
+Object.assign(coverExample, testCover);
 
 const now = Date.now();
 const offers = ids => ids.map(id => {
