@@ -64,13 +64,13 @@ El selector **Gráfica para el montaje** permite probar una GPU concreta y consu
 
 En **Comparar FPS de las gráficas**, elige una referencia. La diferencia se calcula como FPS del montaje menos FPS de referencia y el porcentaje usa la referencia como denominador. Con varios juegos, cada índice es 100 veces la media geométrica de los cocientes por juego. Un índice de 110 indica una ventaja relativa del 10 %. El objetivo sigue usando el peor resultado. **Descargar CSV** exporta las gráficas que pasan los filtros, con una fila por juego y gráfica, ajustes, CPU y fuente. El archivo usa UTF-8, comas entre campos y punto decimal.
 
-Las 3.364 filas de `public/gaming-data.js` cubren 57 juegos distintos (61 entradas por campaña) y 213 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
+Las 4.619 filas de `public/gaming-data.js` cubren 67 juegos distintos (85 entradas por campaña) y 290 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
 
 | Medio | Resultados | Métrica de fluidez |
 | --- | ---: | --- |
 | ComputerBase | 2.718 | Percentil (percentil 1 en el parcours 2026; sin definir en campañas anteriores) |
-| TechSpot | 586 | 1% low |
-| KitGuru | 60 | 1% low |
+| TechSpot | 1.031 | 1% low |
+| KitGuru | 870 | 1% low |
 
 En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a julio de 2026. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
 
@@ -103,7 +103,7 @@ Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferen
 
 En el buscador y en el catálogo, cada pieza con oferta indica cuánto subiría o bajaría el total de tu PC al ponerla (`public/price-delta.js`), con un envío por tienda. No aparece si falta la oferta de la pieza actual o de la nueva. En las gráficas sale al lado cuánto cambian los FPS, calculado con los juegos en los que se han medido las dos; con menos de cinco no se enseña.
 
-**Mis montajes** dice lo que cuesta hoy cada copia. Con piezas sin oferta, dice cuántas faltan. No dice si ha subido o bajado: las normas de Amazon Afiliados no lo permiten ([PERMISOS.md](PERMISOS.md#amazon-afiliados)). **Comparar** en una copia la pone frente a tu montaje; allí puedes elegir otras dos.
+**Mis montajes** dice lo que cuesta hoy cada copia y cuánto ha subido o bajado desde el primer total que vio este navegador. Con piezas sin oferta, dice cuántas faltan y no compara. **Comparar** en una copia la pone frente a tu montaje; allí puedes elegir otras dos.
 
 **Más baratas primero**, **Precio máximo** (con envío) y, en gráficas, **Memoria de la gráfica** acotan el catálogo.
 

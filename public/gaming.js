@@ -104,7 +104,8 @@ export function bestTest(names,resolution,strict=false){
 const sameGame={
   'Alan Wake II':'Alan Wake 2','Kingdom Come: Deliverance II':'Kingdom Come: Deliverance 2',
   'Indiana Jones and the Great Circle':'Indiana Jones y el Gran Círculo',
-  'Warhammer 40k: Space Marine 2':'Warhammer 40,000: Space Marine 2'
+  'Warhammer 40k: Space Marine 2':'Warhammer 40,000: Space Marine 2',
+  'S.T.A.L.K.E.R. 2: Heart of Chornobyl':'Stalker 2: Heart of Chornobyl'
 };
 // Título único → nombres con los que aparece en las campañas.
 export const gameTitles=new Map();
@@ -194,17 +195,18 @@ export function filterGames({query='',resolution='',rayTracing='all',recentOnly=
   const needle=normalizeText(query);
   const latestByName=new Map();
   if(recentOnly){
-    for(const game of games){
+    for(const [index,game] of games.entries()){
       const key=normalizeText(game.name);
-      const year=gameYear(game);
-      if(year>(latestByName.get(key)??0))latestByName.set(key,year);
+      const month=Number(/^(\d{2})\//.exec(String(game.date??''))?.[1]??0);
+      const score=gameYear(game)*10000+month*100+game.profiles.reduce((sum,profile)=>sum+profile[2].length,0)/1000;
+      if(score>(latestByName.get(key)?.score??0))latestByName.set(key,{index,score});
     }
   }
   const results=[];
   for(const [index,game] of games.entries()){
     if(recentOnly){
       const year=gameYear(game);
-      if(year<2025||year!==latestByName.get(normalizeText(game.name)))continue;
+      if(year<2025||latestByName.get(normalizeText(game.name))?.index!==index)continue;
     }
     if(needle){
       const labName=labs[game.lab]?.name??'';
