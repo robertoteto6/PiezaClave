@@ -7409,7 +7409,7 @@ test('el selector deja a mano el catálogo y permite volver a la pieza sin cambi
   await slot.press('Enter');
   await all.press('Tab');
   await expect(results).toBeHidden();
-  await expect(input).toHaveAttribute('aria-expanded','false');
+  await expect(input).not.toHaveAttribute('aria-expanded');
 });
 
 test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el foco',async ({page})=>{
@@ -8655,4 +8655,74 @@ test('el filtro espera los precios y distingue un fallo de descarga de un límit
   await expect(results).toContainText('No se pudieron cargar los precios');
   await expect(price).toHaveValue('100');
   await expect(page.locator('#real-empty-action')).toContainText('Quitar precio máximo');
+});
+
+for(const [name,pattern] of [['app.js',/\/app\.js(?:\?[^#]*)?$/],['un módulo del que depende',/\/dom-utils\.js(?:\?[^#]*)?$/]]){
+  test('si no llega '+name+', la portada lo dice y «Recargar» la recupera',async ({page})=>{
+    await page.route(pattern,route=>route.abort());
+    await page.goto(url);
+    const alert=page.locator('#load-error');
+    await expect(alert).toContainText('El configurador no ha cargado');
+    await expect(page.locator('#real-build-price')).toHaveText('Total no disponible.');
+    await page.unroute(pattern);
+    await alert.getByRole('button',{name:'Recargar'}).click();
+    await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
+    await expect(alert).toBeHidden();
+  });
+}
+
+test('cada casilla dice su precio y un montaje a medias no anuncia datos que faltan',async ({page})=>{
+  await servePrices(page,testOffers(Object.values(fixedBuilds.am5)));
+  await page.goto(url);
+  await expect(page.locator('#load-error')).toBeHidden();
+  const cpu=page.locator('#real-slot-cpu');
+  const price=await cpu.locator('.real-slot-price').textContent();
+  expect(price).toMatch(/€/);
+  await expect(cpu).toHaveAccessibleName(new RegExp('Cambiar Procesador: .+ · '+price.replace(/[.()+]/g,'\\$&')));
+  await page.locator('#start-empty').click();
+  await expect(page.locator('#guided')).toBeVisible();
+  await page.locator('#dc-modal-close').click();
+  await expect(cpu).toHaveAccessibleName('Añadir Procesador: Sin elegir');
+  await expect(page.locator('#kpi-clearance-value')).toHaveText('Elige la caja');
+  await expect(page.locator('#kpi-clearance-btn')).toHaveAttribute('data-tone','ok');
+  await expect(page.locator('#kpi-energy-value')).toHaveText('Faltan piezas');
+  await expect(page.locator('#kpi-energy-btn')).toHaveAttribute('data-tone','ok');
+});
+
+test('al cambiar una pieza con el dedo, la lista llega hasta abajo de la pantalla',async ({page,isMobile})=>{
+  test.skip(!isMobile,'solo en móvil');
+  await page.goto(url);
+  await page.locator('#real-slot-gpu').tap();
+  const results=page.locator('#real-quick-search-results');
+  await expect(results).toBeVisible();
+  const box=await results.boundingBox(),viewport=page.viewportSize();
+  expect(box.y+box.height).toBeLessThanOrEqual(viewport.height);
+  expect(box.height).toBeGreaterThan(viewport.height*0.75);
+  // La altura no depende del foco: moverlo dentro de la lista no desplaza sus botones.
+  // Se mide dentro de la lista, porque enfocar puede desplazar la página entera.
+  const all=results.locator('.real-quick-all');
+  const layout=()=>results.evaluate(list=>({
+    height:list.getBoundingClientRect().height,
+    button:Math.round(list.querySelector('.real-quick-all').getBoundingClientRect().y-list.getBoundingClientRect().y)
+  }));
+  const opened=await layout();
+  await all.focus();
+  expect(await layout()).toEqual(opened);
+  // Con el buscador enfocado sale el teclado: altura normal, también estable.
+  await page.locator('#real-quick-search-input').tap();
+  const typing=await layout();
+  await all.focus();
+  expect(await layout()).toEqual(typing);
+});
+
+test('una foto que no carga en las guías deja «Sin foto»',async ({page})=>{
+  await page.goto(url);
+  const {guidesIndexPage}=await import('../scripts/generate-static.mjs');
+  const [tile]=guidesIndexPage('3.49').match(/<span class="photo-tile"><img [^>]+><\/span>/);
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort());
+  await page.setContent('<link rel="stylesheet" href="'+url+'/static.css">'+tile.replace('loading="lazy"','loading="eager"'));
+  const img=page.locator('.photo-tile img');
+  await expect(img).toHaveAttribute('data-failed','');
+  await expect(img).toBeHidden();
+  expect(await page.locator('.photo-tile').evaluate(el=>getComputedStyle(el,'::after').content)).toBe('"Sin foto"');
 });
