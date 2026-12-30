@@ -2,6 +2,8 @@
 import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotPartType} from './builder-common.js?v=3.49';
 export {secondaryStorageSlot};
 import coverParts from './cover-parts.js?v=3.49';
+import {baseCatalogSpecOverlay} from './catalog-base-spec-overlays.js?v=3.49';
+import {applyCatalogSpecFields} from './catalog-spec-overlay-fields.js?v=3.49';
 export const realCheckedOn='2026-12-30';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -90,6 +92,28 @@ const indexEntry=p=>({
 });
 // Se calcula al buscar: hacerlo al cargar miles de fichas bloqueaba el móvil.
 const searchIndex=new WeakMap();
+// Los complementos de especificaciones se registran una sola vez. No se
+// importan al arrancar: se solicitan junto al primer bloque de componentes.
+// La fachada síncrona registra la misma función después de sus bloques.
+let applySpecOverlay=null;
+let pendingSpecOverlays=null;
+function enrichCatalogPart(part){
+  if(applySpecOverlay?.(part))searchIndex.delete(part);
+}
+export function registerCatalogSpecOverlays(apply){
+  if(applySpecOverlay===apply)return;
+  applySpecOverlay=apply;
+  for(const part of realProducts)enrichCatalogPart(part);
+}
+function loadSpecOverlays(){
+  if(applySpecOverlay)return Promise.resolve();
+  if(pendingSpecOverlays)return pendingSpecOverlays;
+  pendingSpecOverlays=import('./catalog-spec-overlays.js?v=3.49')
+    .then(({applyCatalogSpecOverlays})=>registerCatalogSpecOverlays(applyCatalogSpecOverlays))
+    .finally(()=>{pendingSpecOverlays=null;});
+  return pendingSpecOverlays;
+}
+
 function searchEntry(part){
   if(!searchIndex.has(part))searchIndex.set(part,indexEntry(part));
   return searchIndex.get(part);
@@ -110,6 +134,7 @@ export function registerCatalogParts(items){
   for(const item of items){
     if(!item||byId.has(item.id))continue;
     applyConnectionSpecs(item);
+    enrichCatalogPart(item);
     if(loadedImages?.[item.id])item.image=loadedImages[item.id];
     realProducts.push(item);
     byId.set(item.id,item);
@@ -139,6 +164,9 @@ export function registerCatalogChunk(key,items,evidence,specs={}){
   loadedChunks.add(key);
 }
 registerCatalogChunk('hdd',[...x300,...barracuda]);
+// Las fichas de portada y los HDD iniciales también reciben sus complementos
+// sin pedir los dos archivos grandes ni bloques de categorías.
+for(const part of realProducts)applyCatalogSpecFields(part,baseCatalogSpecOverlay[part.id]);
 const imageChunkKey=type=>'images:'+type;
 export function registerCatalogImages(images,type){
   if(!images||typeof images!=='object')return;
@@ -153,15 +181,19 @@ export function registerCatalogImages(images,type){
 }
 // La foto que va primero la decide photo-covers.js, igual en tarjetas y en fichas.
 const loadImages=(type,data)=>Promise.all([data,import('./photo-covers.js?v=3.49')]).then(([m,c])=>registerCatalogImages(c.withCovers(m.realImages),type));
+// Esperar tanto la categoría como sus complementos antes de marcarla cargada.
+// Si falla una importación, loadCatalogChunk conserva la posibilidad de reintentar.
+const loadParts=(type,data)=>Promise.all([data,loadSpecOverlays()]).then(([m])=>
+  registerCatalogChunk(type,m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots}));
 const chunkLoaders={
-  cpu:()=>import('./real-cpu-data.js?v=3.49').then(m=>registerCatalogChunk('cpu',m.default)),
-  gpu:()=>import('./real-gpu-data.js?v=3.49').then(m=>registerCatalogChunk('gpu',m.default)),
-  board:()=>import('./real-board-data.js?v=3.49').then(m=>registerCatalogChunk('board',m.default,m.boardCpuEvidence,{connectionSpecs:m.connectionSpecs,sharedSlots:m.sharedSlots})),
-  ram:()=>import('./real-ram-data.js?v=3.49').then(m=>registerCatalogChunk('ram',m.default)),
-  ssd:()=>import('./real-ssd-data.js?v=3.49').then(m=>registerCatalogChunk('ssd',m.default)),
-  psu:()=>import('./real-psu-data.js?v=3.49').then(m=>registerCatalogChunk('psu',m.default)),
-  case:()=>import('./real-case-data.js?v=3.49').then(m=>registerCatalogChunk('case',m.default,undefined,{connectionSpecs:m.connectionSpecs})),
-  cooler:()=>import('./real-cooler-data.js?v=3.49').then(m=>registerCatalogChunk('cooler',m.default)),
+  cpu:()=>loadParts('cpu',import('./real-cpu-data.js?v=3.49')),
+  gpu:()=>loadParts('gpu',import('./real-gpu-data.js?v=3.49')),
+  board:()=>loadParts('board',import('./real-board-data.js?v=3.49')),
+  ram:()=>loadParts('ram',import('./real-ram-data.js?v=3.49')),
+  ssd:()=>loadParts('ssd',import('./real-ssd-data.js?v=3.49')),
+  psu:()=>loadParts('psu',import('./real-psu-data.js?v=3.49')),
+  case:()=>loadParts('case',import('./real-case-data.js?v=3.49')),
+  cooler:()=>loadParts('cooler',import('./real-cooler-data.js?v=3.49')),
   'images:cpu':()=>loadImages('cpu',import('./real-image-cpu-data.js?v=3.49')),
   'images:gpu':()=>loadImages('gpu',import('./real-image-gpu-data.js?v=3.49')),
   'images:board':()=>loadImages('board',import('./real-image-board-data.js?v=3.49')),

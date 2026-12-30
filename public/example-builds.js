@@ -1,7 +1,8 @@
 import {realSlotsFor} from './real-catalog-core.js?v=3.49';
 
 // Montajes de ejemplo, contados por lo que se quiere hacer con el PC. Todas sus
-// piezas tenían oferta en tienda y encajaban sin avisos el 29-12-2026.
+// piezas tenían oferta en tienda el 29-12-2026. El motor conserva
+// los avisos de compatibilidad parcial, incluido el USB-C frontal.
 // El build avisa con [ALERTA ejemplos] si alguna se queda sin oferta.
 const slots = ['cpu', 'gpu', 'board', 'ram', 'ssd', 'psu', 'case', 'cooler'];
 const example = (key, name, use, spec, icon, ...ids) => ({

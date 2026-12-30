@@ -60,7 +60,7 @@ test('el ejemplo 4K carga solo los bloques que faltan, se aplica al terminar y p
   for(const type of ['cpu','gpu','board','ssd','psu'])assert.equal(core.isChunkLoaded(type),true,type+' cargado');
   for(const type of ['ram','case','cooler'])assert.equal(core.isChunkLoaded(type),false,type+' sigue diferido');
   assert.equal(q('#real-preset-undo').hidden,false);
-  assert.deepEqual(core.realChecks(exampleBuilds.find(({key})=>key==='4k').build),{issues:[],warnings:[],count:8});
+  assert.deepEqual(core.realChecks(exampleBuilds.find(({key})=>key==='4k').build),{issues:[],warnings:['El USB-C frontal de la caja admite 10 Gbit/s, pero el conector de la placa limita la velocidad a 5 Gbit/s.'],count:8});
   q('#real-preset-undo').click();
   assert.equal(q('#real-preset-status').textContent,'Montaje anterior recuperado.');
   assert.equal(am5.getAttribute('aria-pressed'),'true');

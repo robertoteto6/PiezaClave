@@ -53,7 +53,8 @@ test('la vista previa 4K carga los bloques que faltan sin cambiar el montaje y a
   assert.deepEqual(models(),before);
   await waitFor(()=>count.textContent==='Cambiarían 6 de 8 piezas.'&&!apply.disabled&&!apply.hasAttribute('aria-busy'));
   assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,6);
-  assert.equal(preview.querySelector('#real-preset-preview-checks').hidden,true);
+  assert.equal(preview.querySelector('#real-preset-preview-checks').hidden,false);
+  assert.match(preview.querySelector('#real-preset-preview-checks').textContent,/USB-C frontal de la caja admite 10 Gbit\/s.*limita la velocidad a 5 Gbit\/s/);
   assert.deepEqual(models(),before);
   for(const type of ['cpu','gpu','board','ssd','psu'])assert.equal(core.isChunkLoaded(type),true,type+' cargado');
   apply.click();
