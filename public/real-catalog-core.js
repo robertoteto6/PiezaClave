@@ -2,6 +2,7 @@
 import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotPartType} from './builder-common.js?v=3.49';
 export {secondaryStorageSlot};
 import coverParts from './cover-parts.js?v=3.49';
+import {catalogSpecOverlays} from './catalog-spec-overlays.js?v=3.49';
 export const realCheckedOn='2026-12-30';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
@@ -68,6 +69,18 @@ function applyConnectionSpecs(part){
   if(extra||slots)part.spec={...part.spec,...extra,...slots};
 }
 for(const part of realProducts)applyConnectionSpecs(part);
+// Los complementos de especificaciones solo rellenan campos ausentes: nunca
+// sustituyen un dato de la ficha. Las claves con __ van a la ficha, no a spec.
+export function applyCatalogSpecFields(part,fields){
+  for(const [key,value] of Object.entries(fields??{})){
+    const metadata=key.startsWith('__');
+    const target=metadata?part:(part.spec??={});
+    const field=metadata?key.slice(2):key;
+    if(target[field]===undefined)target[field]=value;
+  }
+}
+const applySpecOverlay=part=>applyCatalogSpecFields(part,catalogSpecOverlays[part.id]);
+for(const part of realProducts)applySpecOverlay(part);
 export function registerConnectionSpecs(specs,slots){
   if(specs)Object.assign(connectionSpecs,specs);
   if(slots)Object.assign(sharedSlots,slots);
@@ -110,6 +123,7 @@ export function registerCatalogParts(items){
   for(const item of items){
     if(!item||byId.has(item.id))continue;
     applyConnectionSpecs(item);
+    applySpecOverlay(item);
     if(loadedImages?.[item.id])item.image=loadedImages[item.id];
     realProducts.push(item);
     byId.set(item.id,item);

@@ -9,8 +9,6 @@ import caseData,{connectionSpecs as caseConnectionSpecs} from './real-case-data.
 import coolerData from './real-cooler-data.js?v=3.49';
 import {realImages} from './real-image-data.js?v=3.49';
 import {withCovers} from './photo-covers.js?v=3.49';
-import {specOverlay20261229} from './real-spec-overlay-2026-12-29.js?v=3.49';
-import {specOverlay20261229Tarde} from './real-spec-overlay-2026-12-29-tarde.js?v=3.49';
 import {
   realProducts as coreProducts,
   registerCatalogChunk,
@@ -30,7 +28,6 @@ registerCatalogChunk('case',caseData,undefined,{connectionSpecs:caseConnectionSp
 registerCatalogChunk('cooler',coolerData);
 registerCatalogImages(withCovers(realImages));
 
-for(const p of coreProducts){const o={...specOverlay20261229[p.id],...specOverlay20261229Tarde[p.id]};if(o){p.spec=p.spec||{};for(const [k,v] of Object.entries(o)){if(k.startsWith('__')){if(p[k.slice(2)]===undefined)p[k.slice(2)]=v;}else if(p.spec[k]===undefined)p.spec[k]=v;}}}
 export const realProducts=coreProducts;
 export {
   realCheckedOn,

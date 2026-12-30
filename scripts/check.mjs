@@ -25,6 +25,7 @@ run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','esli
   'public/share-view.js','public/build-difference.js','public/tab-sync.js','public/shared-build-view.js','public/fit-summary.js','public/games-view.js','public/search-intent.js','public/search-help.js','public/build-file-view.js',
   'public/build-name.js',
   'public/budget-start-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js','public/presets-view.js','public/replacement-view.js','public/catalog-filters-view.js','public/card-focus.js']);
+run(['scripts/catalog-spec-overlays.mjs']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);
 run(['--test']);
