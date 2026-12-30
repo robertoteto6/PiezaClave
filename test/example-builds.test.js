@@ -46,14 +46,12 @@ test('reconoce el ejemplo en uso y deja de hacerlo al cambiar una pieza',()=>{
 });
 
 test('las piezas de portada copiadas al catálogo inicial son idénticas a las de su bloque', async () => {
-  const {default: coverParts} = await import('../public/cover-parts.js?v=3.49');
+  // Se comparan los ficheros recién cargados: el catálogo completo añade después la foto
+  // y los datos verificados al objeto que esté en uso, que es la copia.
+  const {default: coverParts} = await import('../public/cover-parts.js?ficha');
   for (const copy of coverParts) {
-    const {default: chunk} = await import('../public/real-' + copy.type + '-data.js?v=3.49');
-    const original = chunk.find(part => part.id === copy.id);
-    assert.ok(original, copy.id);
-    // La foto se añade al cargar el catálogo completo; no forma parte de la ficha.
-    const data = ({image: _photo, ...rest}) => rest;
-    assert.deepEqual(data(copy), data(original), copy.id);
+    const {default: chunk} = await import('../public/real-' + copy.type + '-data.js?ficha');
+    assert.deepEqual(copy, chunk.find(part => part.id === copy.id), copy.id);
   }
 });
 
