@@ -4038,3 +4038,16 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 .real-play-warning .button{grid-column:2;grid-row:1/span 2;display:inline-flex;align-items:center}
 @media(max-width:640px){.real-play-warning{grid-template-columns:minmax(0,1fr)}.real-play-warning .button{grid-column:1;grid-row:auto;justify-content:center;margin-top:6px}}
 .real-bottleneck-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-block:8px}
+
+/* Aviso cuando los módulos no llegan y el configurador se queda sin arrancar. */
+.load-error{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px;padding:14px 16px;border:1px solid #9e6252;border-radius:12px;background:#2d1f1d;color:#ffe2de}
+.load-error[hidden]{display:none}
+.load-error p{margin:0;flex:1 1 16rem}
+.load-error strong{display:block}
+.load-error .button{width:auto;margin:0;min-height:44px}
+/* Al cambiar una pieza con el dedo no sale el teclado: la lista puede usar toda la pantalla. */
+@media(max-width:600px){
+  .home-header-search.is-tall.has-filter #real-quick-search-results{max-height:calc(100dvh - 130px)}
+}
+.photo-tile img[data-failed]{visibility:hidden}
+.photo-tile:has(img[data-failed])::after{content:"Sin foto";position:absolute;inset:0;display:grid;place-items:center;color:#4a5b6c;font-size:.75rem;text-align:center}

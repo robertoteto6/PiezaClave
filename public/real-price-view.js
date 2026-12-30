@@ -90,6 +90,12 @@ export function createPriceView({online, partName, eur, getChosen, onPricesRefre
         element.hidden = false;
         setText(element, 'Ya lo tienes');
       }
+      const slot = element.closest('.real-slot');
+      if (slot) {
+        // El nombre accesible sustituye al texto de la casilla: sin esto no se oye el precio.
+        const price = element.hidden || element.textContent === 'Ya lo tienes' ? '' : ' · ' + element.textContent;
+        slot.setAttribute('aria-label', slot.dataset.labelName + price + slot.dataset.labelAction);
+      }
     }
     const empty = Object.keys(categories).filter(type => chosen[type] === emptySlot && !own.has(type)).length;
     const pending = priceGaps(summary, empty);

@@ -381,3 +381,5 @@ a.real-quick-item{flex-wrap:nowrap;justify-content:flex-start;color:inherit;text
 @media(min-width:1001px) and (max-width:1150px){.static-masthead .home-header-search{flex-basis:10rem}}
 @media(max-width:660px){.static-masthead{position:relative}.static-masthead .site-links{order:1;flex:0 0 auto;margin:0}.static-masthead .home-header-search{order:2;position:static;flex:1 1 calc(100% - 11rem)}.static-masthead .top-nav{order:3}}
 @media(max-width:355px){.static-masthead .brand-wordmark{display:none}}
+.photo-tile img[data-failed]{visibility:hidden}
+.photo-tile:has(img[data-failed])::after{content:"Sin foto";position:absolute;inset:0;display:grid;place-items:center;color:#4a5b6c;font-size:.75rem;text-align:center}

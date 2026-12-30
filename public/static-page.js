@@ -94,7 +94,6 @@ function setUpSearch() {
   if (window.matchMedia?.('(max-width:660px)').matches) input.placeholder = 'Busca piezas';
   const setOpen = open => {
     results.hidden = !open;
-    input.setAttribute('aria-expanded', String(open));
   };
   const message = text => {
     results.replaceChildren(node('p', text, 'subtle real-quick-empty'));

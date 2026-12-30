@@ -280,7 +280,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <label for="site-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
         <div class="real-quick-search-field">
           <svg class="real-quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="site-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results" aria-expanded="false">
+          <input id="site-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results">
         </div>
         <p class="visually-hidden" id="site-search-status" role="status"></p>
         <div class="real-quick-results" id="site-search-results" hidden></div>
@@ -718,7 +718,12 @@ const frameAttrs = (frame) => frame ? ` data-frame style="${frameStyle(frame)}"`
 function tilePhotoHtml(photo, alt, {width, height, mobile}) {
   const frame = frameOf(photo.src);
   const sizes = mobile ? `(max-width:560px) ${framedWidth(frame, mobile, mobile)}px,${framedWidth(frame, width, height)}px` : `${framedWidth(frame, width, height)}px`;
-  return `<img src="${esc(photo.thumb)}"${photo.medium && photo.medium !== photo.thumb ? ` srcset="${esc(photo.thumb)} 200w,${esc(photo.medium)} 500w" sizes="${sizes}"` : ''} alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'} width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${frameAttrs(frame)}${photo.src && photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${esc(photo.src)}'"` : ''}>`;
+  // Si la miniatura falla se prueba la original y, si tampoco llega, queda «Sin foto».
+  const failed = "this.dataset.failed=''";
+  const onError = photo.src && photo.thumb !== photo.src
+    ? `if(this.dataset.fb){${failed}}else{this.dataset.fb=1;this.removeAttribute('srcset');this.src='${esc(photo.src)}'}`
+    : failed;
+  return `<img src="${esc(photo.thumb)}"${photo.medium && photo.medium !== photo.thumb ? ` srcset="${esc(photo.thumb)} 200w,${esc(photo.medium)} 500w" sizes="${sizes}"` : ''} alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'} width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${frameAttrs(frame)} onerror="${onError}">`;
 }
 function partMediaHtml(part, displayName, allPhotos) {
   const photos = allPhotos.slice(0, maxStaticPhotos);

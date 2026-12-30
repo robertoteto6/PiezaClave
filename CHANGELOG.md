@@ -3,6 +3,11 @@
 ## Sin publicar
 
 - Calculadora de cuello de botella en `/cuello-de-botella/`: con tu gráfica y tu procesador dice cuál pone el límite, juego por juego y con los FPS medidos, y enlaza las mejoras con precio. La portada avisa junto a los FPS cuando lo que has elegido tiene cuello de botella.
+- Si algún archivo de la web no llega y el configurador no arranca, ahora lo dice y ofrece «Recargar». Antes se quedaba en «Total: calculando…» con los botones sin responder.
+- Lectores de pantalla: cada casilla de «Mi PC» dice también su precio y tienda, y los buscadores ya no declaran un estado que un cuadro de búsqueda no admite.
+- Montaje a medias: «En la caja» y «Consumo jugando» dicen «Faltan piezas» o «Elige la caja» en lugar de «Falta una medida» y «Sin dato» en color de aviso.
+- Móvil: al cambiar una pieza, la lista de opciones llega hasta abajo de la pantalla.
+- Guías, categorías y comparativas: una foto que no carga deja «Sin foto» en lugar del texto alternativo sobre una caja blanca.
 - Presupuesto: si la gráfica que sale no llega a 60 FPS en todos los juegos probados, ya no pone «Para jugar a 1080p», sino «Gráfica justa para 1080p» con el aviso. Con menos de ocho juegos medidos y todos por encima de 60 FPS dice «Para empezar».
 - Buscador: «gráfica barata para 1080p» incluye las que sirven para empezar (RTX 3050, RTX 3060, RX 7600…), que antes quedaban fuera por tener pocos juegos medidos.
 - Guías por presupuesto y por uso: cuando una pieza recomendada no tiene oferta, el total usa una parecida compatible, lo dice junto al importe y «Usar este PC» carga esas mismas piezas.
