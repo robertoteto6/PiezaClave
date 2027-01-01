@@ -7,7 +7,8 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,282);
+  assert.equal(fixes.length,301);
+  const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
     assert.ok(part,entry.id);
@@ -15,6 +16,10 @@ test('correcciones de auditoría llegan al catálogo diferido sin cambiar identi
     const field=entry.field.replace(/^spec\./,'');
     assert.equal(new URL(entry.source).protocol,'https:',entry.id);
     if(entry.ean)assert.equal(part.ean,entry.ean,entry.id+' EAN');
+    if(entry.change==='documentary'){
+      assert.deepEqual(specOverlay20261229[entry.id][field],entry.after,entry.id+' documental '+field);
+      continue;
+    }
     if(entry.change==='remove')assert.equal(Object.hasOwn(object,field),false,entry.id+' '+field);
     else assert.deepEqual(object[field],entry.after,entry.id+' '+field);
   }
@@ -125,4 +130,25 @@ test('Ryzen AI 400 declara ECC condicionado y distingue el número de carriles n
       assert.equal(p.spec.pcieVersion,'4.0');
     }
   }
+});
+
+test('Xeon W conserva memoria máxima por SKU y las frecuencias y cachés verificadas',async ()=>{
+  await loadFullCatalog({withImages:false});
+  const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
+  const spec=model=>realById.get('intel-xeon-'+model).spec;
+  for(const model of ['w3-2423','w3-2425','w3-2435','w3-2525','w3-2535']){
+    assert.equal(spec(model).memorySupport,'DDR5-4400');
+    assert.equal(specOverlay20261229['intel-xeon-'+model].maxMemoryMt,4400);
+  }
+  assert.equal(spec('w5-2445').memorySupport,'DDR5-4800');
+  assert.equal(spec('w-2223').memorySupport,'DDR4-2666');
+  assert.equal(specOverlay20261229['intel-xeon-w-2223'].maxMemoryMt,2666);
+  assert.equal(spec('w-2225').memorySupport,'DDR4-2933');
+  for(const model of ['w-2102','w-2104'])assert.equal(spec(model).memorySupport,'DDR4-2400');
+  assert.equal(spec('w-2102').cacheL3Mb,8.25);
+  assert.equal(spec('w-2102').baseGhz,2.9);
+  assert.equal(spec('w-2175').baseGhz,2.5);
+  assert.equal(spec('w-2175').cacheL3Mb,19.25);
+  assert.equal(spec('w-3223').cacheL3Mb,16.5);
+  assert.equal(spec('w-3375').baseGhz,2.5);
 });
