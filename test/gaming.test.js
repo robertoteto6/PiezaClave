@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2440,off:3961,unknown:1990});
+  assert.deepEqual(counts,{required:896,on:2440,off:4036,unknown:1915});
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -418,6 +418,17 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
   assert.ok(uncertain.length);
   assert.equal(filterGames({query:'Dragon Age: The Veilguard TechSpot 06/2025',rayTracing:'off'}).length,0);
   assert.equal(filterGames({query:'Dragon Age: The Veilguard TechSpot 06/2025',rayTracing:'on'}).length,0);
+});
+
+test('ComputerBase Valorant UE5 y Hunt 1896: RT explícitamente no disponible en la fuente',()=>{
+  for(const [campaign,count] of [['cb-valorant-2025-08-05',30],['cb-hunt-2024-08',45]]){
+    const game=games.find(g=>g.campaign===campaign);
+    assert.equal(game.profiles.reduce((sum,p)=>sum+p[2].length,0),count);
+    assert.ok(game.profiles.every(profileHasNoRayTracing));
+    const off=filterGames({query:game.name,rayTracing:'off'}).find(x=>x.game.campaign===campaign);
+    assert.deepEqual(off.profiles,game.profiles.map((_,i)=>i));
+    assert.ok(!filterGames({query:game.name,rayTracing:'on'}).some(x=>x.game.campaign===campaign));
+  }
 });
 
 test('la campaña reciente nunca oculta juegos que cumplen los filtros combinados',()=>{
