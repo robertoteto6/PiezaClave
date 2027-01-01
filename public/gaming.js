@@ -642,15 +642,15 @@ export function metricInfo(game){
 // con varios métodos documentados («DLSS 4.5/FSR 3.1/XeSS 2», «DLSS/FSR»,
 // «DLSS/TSR»). Si el método del fabricante no consta, se conserva el texto.
 export function qualityForModel(quality,model){
-  const vendor=/^(RTX|GTX)/.test(model??'')?'DLSS':/^RX/.test(model??'')?'FSR':/^Arc/.test(model??'')?'XeSS':null;
+  const vendor=/^RTX/.test(model??'')?'DLSS':/^GTX/.test(model??'')?'TSR':/^RX/.test(model??'')?'FSR':/^Arc/.test(model??'')?'XeSS':null;
   if(!vendor)return quality;
   return quality.replace(/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?(?:\/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?)+/g,group=>{
     const options=group.split('/');
-    // DLSS es imposible fuera de Nvidia: en Arc sin XeSS/TSR documentados
+    // DLSS requiere GeForce RTX; GTX no dispone de DLSS. En Arc sin XeSS/TSR documentados
     // solo queda FSR de los métodos del perfil.
     return options.find(option=>option.startsWith(vendor))
       ??options.find(option=>option.startsWith('TSR'))
-      ??(vendor==='XeSS'?options.find(option=>option.startsWith('FSR')):undefined)??group;
+      ??(['XeSS','TSR'].includes(vendor)?options.find(option=>option.startsWith('FSR')):undefined)??group;
   });
 }
 

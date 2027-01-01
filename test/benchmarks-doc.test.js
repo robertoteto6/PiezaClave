@@ -146,6 +146,8 @@ test('el reescalado mostrado es el del fabricante de la GPU elegida',()=>{
   assert.equal(qualityForModel(quality,'Arc B580'),'Muy alto · XeSS 2 Calidad');
   assert.equal(qualityForModel('Ultra · DLSS/FSR Calidad','RX 7800 XT'),'Ultra · FSR Calidad');
   assert.equal(qualityForModel('Alto · DLSS/TSR Calidad','Arc A750'),'Alto · TSR Calidad');
+  assert.equal(qualityForModel('Alto · DLSS/TSR Calidad','GTX 1660 Super'),'Alto · TSR Calidad');
+  assert.equal(qualityForModel('Medio · DLSS/TSR Calidad','GTX 1650 Super'),'Medio · TSR Calidad');
   assert.equal(qualityForModel('Alto · FSR nativo · DX12','RTX 4060'),'Alto · FSR nativo · DX12');
   // Ningún perfil real muestra métodos de otro fabricante tras adaptar.
   for(const game of games)for(const [,q,rows] of game.profiles)for(const [model] of rows){
@@ -153,6 +155,6 @@ test('el reescalado mostrado es el del fabricante de la GPU elegida',()=>{
     const shown=qualityForModel(q,model);
     if(model.startsWith('RTX'))assert.doesNotMatch(shown,/FSR|XeSS/,game.name+' '+model);
     if(model.startsWith('RX'))assert.doesNotMatch(shown,/DLSS|XeSS/,game.name+' '+model);
-    if(model.startsWith('Arc'))assert.doesNotMatch(shown,/DLSS/,game.name+' '+model);
+    if(model.startsWith('Arc')||model.startsWith('GTX'))assert.doesNotMatch(shown,/DLSS/,game.name+' '+model);
   }
 });

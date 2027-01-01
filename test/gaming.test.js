@@ -481,3 +481,8 @@ test('Indiana Jones separa los perfiles de texturas reducidas de la prueba norma
   assert.deepEqual(new Set(reduced[2].map(r=>r[0])),new Set(['RTX 4060','RX 7600']));
   assert.ok(newer.profiles.filter(p=>p!==reduced).every(p=>!p[2].some(r=>['RTX 4060','RX 7600'].includes(r[0]))));
 });
+
+test('Fortnite 1080p Alto: la media de RTX 4070 Ti Super coincide con la gráfica original',()=>{
+  const game=games.find(g=>g.campaign==='cb-fortnite-2024-04-19');
+  assert.deepEqual(game.profiles[0][2].find(r=>r[0]==='RTX 4070 Ti Super'),['RTX 4070 Ti Super',156.1,111.1]);
+});
