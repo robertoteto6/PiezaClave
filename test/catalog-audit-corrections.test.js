@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,268);
+  assert.equal(fixes.length,269);
   for(const entry of fixes){
     const part=realById.get(entry.id);
     assert.ok(part,entry.id);
@@ -95,4 +95,13 @@ test('Celeron G5905 y variantes T/E/TE conservan caché, frecuencia gráfica y m
     assert.equal(specOverlay20261229['intel-celeron-'+model].ddr4MaxMt,2400);
   }
   assert.equal(spec('g5900').memorySupport,'DDR4-2666');
+});
+
+test('Threadripper 3990X distingue carriles nativos de CPU de los de la plataforma TRX40',async ()=>{
+  await loadFullCatalog({withImages:false});
+  const cpu=realById.get('amd-ryzen-threadripper-3990x');
+  assert.equal(cpu.spec.pcieLanes,64);
+  assert.equal(cpu.spec.pcieVersion,'4.0');
+  assert.equal(cpu.spec.memoryChannels,4);
+  assert.equal(cpu.browseOnly,true);
 });

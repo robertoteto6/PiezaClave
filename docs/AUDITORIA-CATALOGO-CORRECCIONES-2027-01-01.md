@@ -40,3 +40,9 @@ Base de esta continuación: `d1967525bfc13d03d8aa2ac2c62d55fd3fcecb32`. La prime
 Ocho errores adicionales, constatados en las fichas Intel ARK exactas (enlaces por fila en JSON): G5905/G5905T tienen 4 MB de caché compartida y no 2; G5905T/G5900T/G5900E/G5900TE tienen 1000 MHz gráficos máximos y no 1050; G5900E/TE soportan DDR4-2400 y no DDR4-2666. Se corrigen cuatro duplicados documentales de velocidad de memoria en la capa histórica, sin contarlos como errores nuevos. Sin cambios en los SKU no T de escritorio que sí alcanzan 1050 MHz. La frecuencia base se conserva como valor histórico de boost en procesadores sin Turbo Boost (no certifica turbo).
 
 Totales: 189 errores históricos detectados, 169 corregidos en main, 18 en esta PR y dos L2 pendientes. Registro acumulado 268 cambios efectivos. No se toca main, producción, precios ni benchmarks.
+
+## Continuación corte 76 (1 de enero)
+
+Threadripper 3990X: [especificaciones AMD exactas](https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-threadripper/ryzen-threadripper-3000-series/amd-ryzen-threadripper-3990x.html) distinguen 64 carriles nativos totales, 56 utilizables y 16 adicionales utilizables procedentes de TRX40. Se corrige el campo de CPU de 88 (plataforma) a 64; no implica que 64 sean utilizables. Las fichas actuales 3960X y 3970X omiten el número de carriles nativos; el anuncio de 2019 especifica 88 totales/72 utilizables de CPU + chipset, por lo que conservamos la ambigüedad documentada y no extrapolamos. Threadripper PRO 7000/9000 tiene 148 totales, 144 utilizables y 128 Gen5: el escalar 128 indica Gen5, no el total; requiere aclaración del esquema, no un cambio numérico sin contexto. Los límites de RAM de TRX50/WRX90 son de plataforma, no de cualquier placa.
+
+Total: 190 errores históricos detectados, 169 corregidos en main, 19 preparados en esta rama, dos L2 pendientes. 269 entradas efectivas acumuladas. No se toca main ni producción.
