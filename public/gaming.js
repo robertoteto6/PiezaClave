@@ -196,21 +196,9 @@ export function gameYear(game){
 
 export function filterGames({query='',resolution='',rayTracing='all',recentOnly=false,gpuModel=''}={}){
   const needle=normalizeText(query);
-  const latestByName=new Map();
-  if(recentOnly){
-    for(const [index,game] of games.entries()){
-      const key=normalizeText(game.name);
-      const month=Number(/^(\d{2})\//.exec(String(game.date??''))?.[1]??0);
-      const score=gameYear(game)*10000+month*100+game.profiles.reduce((sum,profile)=>sum+profile[2].length,0)/1000;
-      if(score>(latestByName.get(key)?.score??0))latestByName.set(key,{index,score});
-    }
-  }
-  const results=[];
+  const candidates=[];
   for(const [index,game] of games.entries()){
-    if(recentOnly){
-      const year=gameYear(game);
-      if(year<2025||latestByName.get(normalizeText(game.name))?.index!==index)continue;
-    }
+    if(recentOnly&&gameYear(game)<2025)continue;
     if(needle){
       const labName=labs[game.lab]?.name??'';
       if(!normalizeText(game.name+' '+labName+' '+game.date).includes(needle))continue;
@@ -223,9 +211,21 @@ export function filterGames({query='',resolution='',rayTracing='all',recentOnly=
       if(gpuModel&&!rows.some(([model])=>model===gpuModel))continue;
       profiles.push(position);
     }
-    if(profiles.length)results.push({index,game,profiles});
+    if(profiles.length)candidates.push({index,game,profiles});
   }
-  return results;
+  if(!recentOnly)return candidates;
+  // La campaña reciente se elige entre las que cumplen el resto de filtros:
+  // si la más nueva no tiene la resolución/RT/GPU pedida, no debe ocultar
+  // una campaña reciente anterior que sí la tiene.
+  const latestByName=new Map();
+  for(const candidate of candidates){
+    const {index,game}=candidate;
+    const key=normalizeText(game.name);
+    const month=Number(/^(\d{2})\//.exec(String(game.date??''))?.[1]??0);
+    const score=gameYear(game)*10000+month*100+game.profiles.reduce((sum,profile)=>sum+profile[2].length,0)/1000;
+    if(score>(latestByName.get(key)?.score??0))latestByName.set(key,{index,score});
+  }
+  return candidates.filter(({index,game})=>latestByName.get(normalizeText(game.name))?.index===index);
 }
 
 // Compara la GPU seleccionada/recomendada frente a la GPU actual del montaje

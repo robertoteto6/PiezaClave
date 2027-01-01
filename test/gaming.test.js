@@ -173,6 +173,15 @@ test('filterGames busca por texto y combina resolución, Ray Tracing y campañas
   assert.equal(new Set(recentNames).size,recentNames.length,'sin duplicados de campañas antiguas en recientes');
   const hogwarts=recent.find(item=>item.game.name==='Hogwarts Legacy');
   assert.equal(hogwarts.game.date,'2026');
+  // La campaña reciente más nueva de Ragnarök no tiene 4K; con ese filtro
+  // debe aparecer la campaña reciente anterior que sí lo midió.
+  const recentRagnarok4k=filterGames({query:'ragnarok',resolution:'4K',recentOnly:true});
+  assert.equal(recentRagnarok4k.length,1);
+  assert.equal(recentRagnarok4k[0].game.name,'God of War: Ragnarök');
+  assert.ok(recentRagnarok4k[0].profiles.length>0);
+  for(const pos of recentRagnarok4k[0].profiles){
+    assert.equal(recentRagnarok4k[0].game.profiles[pos][0],'4K');
+  }
   assert.deepEqual(filterGames({query:'juego-inexistente-xyz'}),[]);
 });
 
