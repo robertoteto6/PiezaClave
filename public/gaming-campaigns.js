@@ -120,7 +120,7 @@ export const campaigns={
     metric:'FPS medios y percentil 1 (Perzentil-FPS) en 1440p, UWQHD y 4K, raster y ray tracing; sin 1080p ni frame generation. DLSS 4.0 preset K (no 4.5); FSR 4.1/3.1 según GPU y juego, FSR 2 en Alan Wake 2. XeSS Ultra Calidad o nativo donde se usa; modos y calidad visual no intercambiables. DLSS/FSR Ray Reconstruction donde está disponible y beneficia, excepto Crimson Desert. Los ratings de media geométrica del artículo no se incorporan como juego'
   },
   'ts-battlefield6-2025-10-09':{
-    lab:'ts',title:'Battlefield 6 — benchmark de 43 GPU de TechSpot',date:'9 de octubre de 2025',
+    lab:'ts',title:'Battlefield 6 — benchmark de 43 GPU de TechSpot',date:'10 de octubre de 2025',
     url:'https://www.techspot.com/review/3042-battlefield-6-benchmark/',
     cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A64 · ReBAR',
     ram:'32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96',
@@ -128,7 +128,7 @@ export const campaigns={
     drivers:'Nvidia GeForce Game Ready 581.42 · AMD Radeon Adrenalin 25.9.2 · Intel Arc 32.0.101.8136',
     os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
     lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
-    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Overkill y High con TAA nativo'
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Overkill y High con TAA nativo; sin RT por hardware en la versión de lanzamiento'
   },
   'ts-borderlands4-2025-09-14':{
     lab:'ts',title:'Borderlands 4 — benchmark de GPU de TechSpot',date:'14 de septiembre de 2025',

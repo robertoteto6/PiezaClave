@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:4099,unknown:1850});
+  assert.deepEqual(counts,{required:896,on:2438,off:4345,unknown:1604});
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -516,4 +516,14 @@ test('Pragmata: percentil exacto de RTX 4090 y exclusión de resultados con erro
     assert.ok(!gpuPerformanceOverview(gpu,{query:'Pragmata',resolution:'1440p'}).rows.some(x=>x.game===game));
   }
   assert.match(game.doc.settings,/errores gráficos de VRAM/);
+});
+
+test('Battlefield 6 al lanzamiento: TechSpot contrasta TAA nativo sin RT por hardware',()=>{
+  const game=games.find(g=>g.campaign==='ts-battlefield6-2025-10-09');
+  assert.equal(game.profiles.length,6);
+  assert.equal(game.profiles.reduce((s,p)=>s+p[2].length,0),246);
+  assert.ok(game.profiles.every(profileHasNoRayTracing));
+  const rows=filterGames({query:'Battlefield 6',rayTracing:'off'});
+  assert.ok(rows.some(x=>x.game===game));
+  assert.deepEqual(game.profiles[0][2][0],['RTX 5090',238,155]);
 });
