@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,304);
+  assert.equal(fixes.length,308);
   const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
@@ -156,4 +156,11 @@ test('Xeon W conserva memoria máxima por SKU y las frecuencias y cachés verifi
 test('Xeon W con sufijo T y TE conservan sus propios máximos de iGPU',async ()=>{
   await loadFullCatalog({withImages:false});
   for(const [id,mhz] of [['intel-xeon-w-1390t',1200],['intel-xeon-w-1250te',1150],['intel-xeon-w-1270te',1150],['intel-xeon-w-1390',1300],['intel-xeon-w-1250e',1200],['intel-xeon-w-1270e',1200]]) assert.equal(realById.get(id).spec.igpuClockMhz,mhz,id);
+});
+
+test('Xeon E-2100 y Core i5-11400T preservan la frecuencia base y gráfica por variante',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const [id,base] of [['intel-xeon-e-2134',3.5],['intel-xeon-e-2144g',3.6],['intel-core-i5-11400t',1.3],['intel-core-i5-11400',2.6]]) assert.equal(realById.get(id).spec.baseGhz,base,id);
+  assert.equal(realById.get('intel-core-i5-11400t').spec.igpuClockMhz,1200);
+  assert.equal(realById.get('intel-core-i5-11400').spec.igpuClockMhz,1300);
 });
