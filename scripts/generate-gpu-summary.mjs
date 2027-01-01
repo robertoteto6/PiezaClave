@@ -2,7 +2,7 @@
 // para enseñarlas en la portada sin descargar gaming-data.js. Uso: npm run gpu:summary
 import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {bestTest,games,gameTitles,gpuModels,gpuEntryFor,qualityLabel} from '../public/gaming.js';
+import {bestTest,games,gameTitles,gpuModels,gpuEntryFor,qualityLabel,qualityForModel} from '../public/gaming.js';
 import {gpuRatio} from '../public/performance-compare.js';
 
 const resolutions=['4K','1440p','1080p'];
@@ -24,7 +24,7 @@ export function gpuSummary(){
     const {id,refVram}=gpuEntryFor(model), level=levelOf(model);
     const sample=resolution=>known.flatMap(title=>{
       const test=bestTest(gameTitles.get(title),resolution), fps=fpsIn(test,model);
-      return fps?[[title,Math.round(fps),qualityLabel(test.game.profiles[test.profile][1])]]:[];
+      return fps?[[title,Math.round(fps),qualityLabel(qualityForModel(test.game.profiles[test.profile][1],model))]]:[];
     }).slice(0,3);
     // Sin nivel, la resolución más baja con al menos dos juegos conocidos.
     const resolution=level??[...resolutions].reverse().find(value=>sample(value).length>1)??null;

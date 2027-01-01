@@ -30,7 +30,7 @@ import {frameOf, framedWidth} from '../public/photo-framing.js';
 import {frameStyle} from '../public/dom-utils.js';
 import {pricedAlternatives, pricedCandidates} from '../public/priced-alternatives.js';
 import {realChecks} from '../public/real-catalog-core.js?v=3.49';
-import {gpuCardSpecs, gpuModelForPart, gpuModels, labs} from '../public/gaming.js?v=3.49';
+import {gpuCardSpecs, gpuModelForPart, gpuModels, labs, qualityForModel} from '../public/gaming.js?v=3.49';
 import {twin} from '../public/performance-compare.js?v=3.49';
 import {bottleneckData, resolutions, testedProcessors} from '../public/bottleneck.js?v=3.49';
 
@@ -1415,8 +1415,8 @@ export const budgetGuides = [
     benchmarkResolution: '1440p',
     benchmarkGpu: 'RX 9060 XT 16 GB',
     benchmarks: [
-      ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-      ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+      ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+      ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y FSR cuando haga falta; a 1080p va muy sobrado y para 4K conviene bajar ajustes o subir de gama.'],
@@ -1460,8 +1460,8 @@ export const budgetGuides = [
     benchmarkResolution: '1440p',
     benchmarkGpu: 'RTX 5070',
     benchmarks: [
-      ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-      ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+      ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+      ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas elevadas, y para 4K con DLSS en muchos juegos. A 1080p va muy sobrado salvo que busques tasas extremas en esports.'],
@@ -1505,8 +1505,8 @@ export const budgetGuides = [
     benchmarkResolution: '1440p',
     benchmarkGpu: 'RTX 5070 Ti',
     benchmarks: [
-      ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-      ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+      ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+      ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
     ],
     faqs: [
       ['¿Para qué resolución es este montaje?', 'Está pensado para 1440p con ajustes altos y tasas muy elevadas, y para 4K con ajustes altos usando DLSS en muchos juegos. A 1080p va sobrado salvo en esports a tasas extremas.'],
@@ -2420,8 +2420,8 @@ export const resolutionGuides = [
         why: 'Para un monitor 1440p de 60-100 Hz o para jugar con ajustes medios-altos apoyándote en FSR cuando el título aprieta. La RX 7600 de 8 GB es la opción de entrada con precio vivo; asume bajar texturas en los juegos que piden más de 8 GB.',
         benchmarkGpu: 'RX 7600',
         benchmarks: [
-          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+          ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+          ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
         ],
         parts: [
           ['ryzen-5600', 'Procesador', 'Seis núcleos y doce hilos Zen 3 en AM4, suficiente para acompañar a la RX 7600 a 1440p con 65 W de TDP.'],
@@ -2449,8 +2449,8 @@ export const resolutionGuides = [
         why: 'El nivel pensado para un monitor 1440p de 144 Hz o más con ajustes altos: la RX 9060 XT de 16 GB aporta VRAM y FSR, con un Ryzen 7 5700X y 32 GB DDR4. Es el equilibrio entre memoria, rendimiento y precio observado; si prefieres DLSS, la alternativa RTX 5060 Ti 16 GB es directa.',
         benchmarkGpu: 'RX 9060 XT 16 GB',
         benchmarks: [
-          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+          ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+          ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
         ],
         parts: [
           ['ryzen-5700x', 'Procesador', 'Ocho núcleos y dieciséis hilos Zen 3 en AM4 con 65 W de TDP; margen para juegos y multitarea.'],
@@ -2478,8 +2478,8 @@ export const resolutionGuides = [
         why: 'Para exprimir un monitor 1440p de alta frecuencia con ajustes altos y tener margen si mañana cambias a 4K con DLSS. La RTX 5070 Ti suma 16 GB de VRAM y el Ryzen 7 5800X acompaña cuando el juego también aprovecha la CPU.',
         benchmarkGpu: 'RTX 5070 Ti',
         benchmarks: [
-          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+          ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+          ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
         ],
         parts: [
           ['ryzen-5800x', 'Procesador', 'Ocho núcleos y dieciséis hilos Zen 3 en AM4 con 105 W de TDP; margen para jugar y multitarea.'],
@@ -2579,8 +2579,8 @@ export const usageGuides = [
         benchmarkResolution: '1440p',
         benchmarkGpu: 'RTX 5070',
         benchmarks: [
-          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+          ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+          ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
         ],
         parts: [
           ['ryzen-9700x', 'Procesador', 'Ocho núcleos Zen 5 en AM5 con TDP de 65 W: margen para streaming, edición y multitarea sin disparar consumo.'],
@@ -2636,8 +2636,8 @@ export const usageGuides = [
         benchmarkResolution: '1440p',
         benchmarkGpu: 'RX 9060 XT 16 GB',
         benchmarks: [
-          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+          ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+          ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
         ],
         parts: [
           ['ryzen-7600', 'Procesador', 'Seis núcleos Zen 4 con TDP de 65 W según su ficha: poco calor que evacuar para una torre de aire.'],
@@ -2657,8 +2657,8 @@ export const usageGuides = [
         benchmarkResolution: '1440p',
         benchmarkGpu: 'RX 9070',
         benchmarks: [
-          ['Cyberpunk 2077', 'Muy alto · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'],
-          ['Alan Wake 2', 'Alto · DLSS 4.5/FSR 2/XeSS 2 Calidad'],
+          ['Cyberpunk 2077', 'Ultra · DLSS 4.0 Calidad/FSR 4.1 Calidad/FSR 3.1 Calidad/XeSS Ultra Calidad'],
+          ['Alan Wake 2', 'Detalles máximos · DLSS 4.0 Calidad/FSR 2 Calidad'],
         ],
         parts: [
           ['ryzen-9700x', 'Procesador', 'Ocho núcleos Zen 5 con TDP de 65 W según su ficha: más núcleos sin más calor declarado que el nivel contenido.'],
@@ -2696,7 +2696,7 @@ export function resolutionBenchmark(build, [gameName, settings]) {
   if (!campaign || !row) {
     throw Error('Benchmark ' + resolution + ' sin dato documentado: ' + gameName + ' · ' + settings + ' · ' + build.benchmarkGpu);
   }
-  return {campaign, resolution, game: gameName, settings, gpu: row[0], fps: row[1], low: row[2]};
+  return {campaign, resolution, game: gameName, settings: qualityForModel(settings, row[0]), gpu: row[0], fps: row[1], low: row[2]};
 }
 
 const fpsEs = (value) => value.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});

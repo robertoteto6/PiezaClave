@@ -84,7 +84,7 @@ test('parcours ComputerBase 2026: campaña documentada, sin Arc Pro B70 ni cuelg
   const parcours=games.filter(g=>g.campaign==='cb-parcours-2026');
   assert.equal(parcours.length,23);
   assert.equal(parcours.flatMap(g=>g.profiles).length,109);
-  assert.equal(parcours.flatMap(g=>g.profiles.flatMap(p=>p[2])).length,1329);
+  assert.equal(parcours.flatMap(g=>g.profiles.flatMap(p=>p[2])).length,1325);
   const campaign=campaigns['cb-parcours-2026'];
   assert.match(campaign.date,/17 de julio de 2026/);
   assert.match(campaign.gpuVariants,/Arc Pro B70/);
@@ -157,4 +157,49 @@ test('el reescalado mostrado es el del fabricante de la GPU elegida',()=>{
     if(model.startsWith('RX'))assert.doesNotMatch(shown,/DLSS|XeSS/,game.name+' '+model);
     if(model.startsWith('Arc')||model.startsWith('GTX'))assert.doesNotMatch(shown,/DLSS/,game.name+' '+model);
   }
+});
+
+test('ComputerBase RTX 5060 distingue el modo DLSS/FSR a resolución nativa del TAA nativo',()=>{
+  const names=['Call of Duty: Black Ops 6','Spider-Man 2','Ghost of Tsushima','God of War: Ragnarök','Horizon Forbidden West','Stalker 2: Heart of Chornobyl','Frostpunk 2','Satisfactory'];
+  const campaign=games.filter(g=>g.campaign==='cb-rtx5060-2025-06-02');
+  let count=0;
+  for(const name of names){
+    const game=campaign.find(g=>g.name===name);
+    const profile=game.profiles.find(p=>p[0]==='1440p'&&p[3]==='off');
+    assert.match(profile[1],/DLSS\/FSR nativo$/);
+    assert.match(qualityForModel(profile[1],'RTX 5070'),/DLSS nativo$/);
+    assert.match(qualityForModel(profile[1],'RX 9070 XT'),/FSR nativo$/);
+    count+=profile[2].length;
+  }
+  assert.equal(count,207);
+  const f1=campaign.find(g=>g.name==='F1 24');
+  assert.match(f1.profiles.find(p=>p[0]==='1440p'&&p[3]==='off')[1],/TAA nativo$/);
+});
+
+test('ComputerBase 2026 usa DLSS 4.0, FSR por familia y XeSS según título, no DLSS 4.5',()=>{
+  const campaign=games.filter(g=>g.campaign==='cb-parcours-2026');
+  const q=(name,model,index=0)=>qualityForModel(campaign.find(g=>g.name===name).profiles[index][1],model);
+  assert.equal(q('Alan Wake 2','RTX 5090'),'Detalles máximos · DLSS 4.0 Calidad');
+  assert.equal(q('Alan Wake 2','Arc B580'),'Detalles máximos · FSR 2 Calidad');
+  assert.equal(q('Alan Wake 2','RX 9070 XT'),'Detalles máximos · FSR 2 Calidad');
+  assert.match(q('Alan Wake 2','RTX 5090',1),/RT bajo/);
+  assert.match(q('Anno 117: Pax Romana','RX 9070 XT'),/FSR 4\.1 Calidad$/);
+  assert.match(q('Anno 117: Pax Romana','RX 7800 XT'),/FSR 3\.1 Calidad$/);
+  assert.match(q('Anno 117: Pax Romana','Arc B580'),/XeSS Ultra Calidad$/);
+  assert.match(q('ARC Raiders','Arc B580'),/XeSS Nativo$/);
+  assert.match(q('Doom: The Dark Ages','RX 9070 XT'),/FSR 3\.1 Nativo$/);
+  assert.match(q('Pragmata','Arc B580'),/FSR 3\.1 Calidad$/);
+  assert.match(q('Resident Evil Requiem','Arc B580'),/FSR 3\.1 Calidad$/);
+  assert.match(q('Indiana Jones and the Great Circle','Arc B580'),/FSR 3\.1 Nativo$/);
+  assert.match(q('Kingdom Come: Deliverance 2','RTX 5090'),/^Ultra · DLSS 4\.0 Nativo$/);
+  let rows=0;
+  for(const game of campaign)for(const profile of game.profiles){
+    assert.doesNotMatch(profile[1],/DLSS 4\.5/);
+    for(const [model] of profile[2]){
+      const shown=qualityForModel(profile[1],model);
+      assert.doesNotMatch(shown,/\//,game.name+' '+model);
+      rows++;
+    }
+  }
+  assert.equal(rows,1325);
 });
