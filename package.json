@@ -11,6 +11,7 @@
     "prices:pilot:preview": "node scripts/price-snapshot-preview.mjs",
     "prices:pilot:report": "node scripts/price-pilot-report.mjs",
     "test": "node --test",
+    "test:pr": "node scripts/test-pr.mjs",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.mjs\" --test-coverage-include=\"public/real-catalog-core.js\" --test-coverage-lines=95 --test-coverage-functions=90 --test-coverage-branches=90",
     "lint": "eslint .",
     "gpu:summary": "node scripts/generate-gpu-summary.mjs",

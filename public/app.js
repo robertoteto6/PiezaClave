@@ -870,7 +870,12 @@ function setupRealCatalog(){
     let wait=4000, retry=0;
     showPrices=()=>{clearTimeout(retry);loadPublishedPrices().then(()=>{
       doc.defaultView?.removeEventListener('online',showPrices);
-      if(onPage()){refreshPrices();if(!grid.contains(document.activeElement))filters.show();quickSearch.refreshIfOpen();}
+      if(onPage()){
+        // Repintar cambia los botones: quien tuviera el foco en uno lo conserva.
+        const focused=document.activeElement;
+        refreshPrices();if(!grid.contains(focused))filters.show();quickSearch.refreshIfOpen();
+        if(focused&&!focused.isConnected)cardFocus.restore();
+      }
     },()=>{if(onPage()){showBuildPrices();filters.refreshPriceError();retry=setTimeout(showPrices,wait);wait*=2;}});};
     doc.defaultView?.addEventListener('online',showPrices);
     showPrices();

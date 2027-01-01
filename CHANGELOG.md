@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Teclado y lectores de pantalla: si los precios tardaban en llegar, el foco de «Tus piezas» se perdía al actualizarse la lista. Ahora se mantiene en el mismo botón.
 - Móvil: en las fichas salen nombre y datos clave, la foto con las miniaturas al lado y, debajo, precio y «Comprar» en la misma fila. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
 - Precios: el buscador y las fichas enseñan cada pieza sin envío y el envío al lado, igual que «Mi PC». Las ofertas se siguen ordenando por coste total.
 - Catálogo: al volver con Atrás desde una ficha sigue abierto, con sus filtros, en la misma página y a la misma altura. Antes se cerraba y volvía a la primera página.
