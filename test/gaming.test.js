@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:4585,unknown:1364});
+  assert.deepEqual(counts,{required:896,on:2438,off:4725,unknown:1224});
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -536,4 +536,18 @@ test('Borderlands 4 al lanzamiento: TechSpot contrasta TSR nativo sin RT por har
   assert.ok(filterGames({query:'Borderlands 4',rayTracing:'off'}).some(x=>x.game===game));
   assert.deepEqual(game.profiles[0][2][0],['RTX 5090',101,87]);
   assert.match(game.doc.settings,/Lumen por software/);
+});
+
+test('RTX 5070 TechSpot: ausencia de RT por hardware no equivale a ausencia de Lumen software',()=>{
+  const campaign=games.filter(g=>g.campaign==='ts-rtx5070-2025-03-04');
+  const off=['Marvel Rivals','S.T.A.L.K.E.R. 2: Heart of Chornobyl','Counter-Strike 2','The Last of Us Part I','Starfield'];
+  let count=0;
+  for(const name of off){
+    const game=campaign.find(g=>g.name===name);
+    assert.ok(game.profiles.every(profileHasNoRayTracing),name);
+    count+=game.profiles.reduce((n,p)=>n+p[2].length,0);
+    if(name==='Marvel Rivals'||name.startsWith('S.T.A.L.K.E.R.'))assert.ok(game.profiles.every(p=>p[1].includes('Lumen software')));
+  }
+  assert.equal(count,140);
+  assert.ok(campaign.find(x=>x.name==='Hogwarts Legacy').profiles.every(p=>profileRtMode(p)==='unknown'));
 });
