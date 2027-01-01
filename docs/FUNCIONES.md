@@ -64,13 +64,13 @@ El selector **Gráfica para el montaje** permite probar una GPU concreta y consu
 
 En **Comparar FPS de las gráficas**, elige una referencia. La diferencia se calcula como FPS del montaje menos FPS de referencia y el porcentaje usa la referencia como denominador. Con varios juegos, cada índice es 100 veces la media geométrica de los cocientes por juego. Un índice de 110 indica una ventaja relativa del 10 %. El objetivo sigue usando el peor resultado. **Descargar CSV** exporta las gráficas que pasan los filtros, con una fila por juego y gráfica, ajustes, CPU y fuente. El archivo usa UTF-8, comas entre campos y punto decimal.
 
-Las 4.619 filas de `public/gaming-data.js` cubren 67 juegos distintos (85 entradas por campaña) y 290 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
+Las 9.287 filas de `public/gaming-data.js` cubren 70 juegos distintos (160 entradas por campaña) y 507 perfiles. Cada fila cuenta una combinación de prueba, juego, resolución, ajustes y modelo de GPU. La media y la métrica de fluidez pertenecen a la misma fila.
 
 | Medio | Resultados | Métrica de fluidez |
 | --- | ---: | --- |
 | ComputerBase | 2.718 | Percentil (percentil 1 en el parcours 2026; sin definir en campañas anteriores) |
-| TechSpot | 1.031 | 1% low |
-| KitGuru | 870 | 1% low |
+| TechSpot | 2.957 | 1% low |
+| KitGuru | 3.612 | 1% low |
 
 En los perfiles con varios métodos de reescalado se indica el empleado para la gráfica seleccionada. Comparar DLSS con FSR o TSR puede implicar diferencias de calidad visual. La aplicación conserva ambos términos y separa las campañas por medio, fecha y procesador. Los datos son históricos, de abril de 2024 a julio de 2026. El panel de método identifica el equipo de referencia. Los FPS pertenecen a esas pruebas. La memoria, la variante de GPU, los parches y los controladores pueden cambiar el resultado del montaje propuesto.
 
@@ -88,14 +88,15 @@ En **Generar PC por juego y FPS**, elige **Comparar procesadores**. Selecciona e
 
 Cuando hay varias combinaciones, **Efecto del cambio de CPU** muestra los porcentajes de la media y la métrica de fluidez de cada prueba por gráfica y resolución. Pulsa una casilla para consultar sus FPS y el montaje. El CSV incluye ambas CPU, los resultados y el equipo de prueba para todas las combinaciones de la serie y calidad elegidas.
 
-El catálogo de `public/cpu-gaming-data.js` reúne 1.340 resultados de 45 modelos de CPU en 19 juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
+El catálogo de `public/cpu-gaming-data.js` reúne 1.691 resultados de 56 modelos de CPU en 19 juegos. La cobertura varía por prueba y hay modelos que se repiten entre comparativas.
 
 - Rainbow Six Siege X, Kingdom Come: Deliverance II, Marvel Rivals y Warhammer 40,000: Space Marine 2 tienen dos series separadas de TechSpot de agosto de 2025, una de [Ryzen](https://www.techspot.com/review/3021-ryzen-5800x3d-cpu-gpu-scaling/) y otra de [Core Ultra y Ryzen](https://www.techspot.com/review/3026-core-ultra-7-vs-ryzen-5-cpu-gpu-scaling/).
 - [Fortnite](https://www.techspot.com/review/2931-amd-ryzen-9800x3d-vs-intel-core-14900k/) y [Counter-Strike 2](https://www.techspot.com/review/2915-amd-ryzen-7-9800x3d/) usan pruebas de TechSpot de 2024 a 1080p con RTX 4090.
 - [Valorant](https://chimolog.co/bto-valorant-specs/) usa la prueba de Chimolog de diciembre de 2025 en el campo de entrenamiento con bots. Una partida real puede dar resultados distintos.
 - [Warzone](https://www.techspot.com/review/2287-ryzen-5800x-vs-core-11700k-vs-ryzen-2700x/) corresponde a la versión original de julio de 2021. Sus cifras solo sirven como referencia histórica.
 - [Anno 117: Pax Romana](https://www.computerbase.de/artikel/gaming/anno-117-cpu-benchmarks.95017/) usa la prueba de ComputerBase a 720p para medir el techo de la CPU.
-- Arc Raiders, Assetto Corsa Competizione, Baldur's Gate 3, Battlefield 6, Borderlands 4, Cyberpunk 2077: Phantom Liberty, Horizon Zero Dawn Remastered, Mafia: The Old Country, Spider-Man 2 y The Last of Us Part II Remastered tienen dos series de TechSpot: [todos los Ryzen X3D](https://www.techspot.com/review/3111-every-ryzen-x3d-cpu/) y [CPU económicas de AM4 e Intel](https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/).
+- Arc Raiders, Assetto Corsa Competizione, Baldur's Gate 3, Battlefield 6, Borderlands 4, Cyberpunk 2077: Phantom Liberty, Horizon Zero Dawn Remastered, Mafia: The Old Country, Spider-Man 2 y The Last of Us Part II Remastered tienen tres series de TechSpot a 1080p con RTX 5090: [todos los Ryzen X3D](https://www.techspot.com/review/3111-every-ryzen-x3d-cpu/), [CPU económicas de AM4 e Intel](https://www.techspot.com/review/3079-amd-ryzen-am4-5600x-5700x-5800xt-revisit/) y la [review del Ryzen 5 5500X3D](https://www.techspot.com/review/3109-amd-ryzen-5500x3d/) de abril de 2026, que añade 9600X, 14600K, 3800X y 2700X en los mismos 14 juegos.
+- Battlefield 6 tiene además la serie de [33 CPU en multijugador con bots](https://www.techspot.com/review/3043-battlefield-6-cpu-benchmark/) de TechSpot (octubre de 2025): partida con Portal Builder en Empire State, presets Low, High y Overkill con TAA nativo y media de 3 pasadas. Es otra escena y no se mezcla con las series anteriores; el 7800X3D no se midió en ella.
 
 Al cambiar de plataforma también puede cambiar la memoria. Una pequeña diferencia de FPS con una gráfica concreta no demuestra por sí sola un cuello de botella. El montaje propuesto utiliza variantes del catálogo y sus FPS reales pueden variar. La revisión de los derechos de reutilización comercial sigue pendiente.
 

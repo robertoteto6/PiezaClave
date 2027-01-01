@@ -23,7 +23,7 @@ test('cada prueba de juego enlaza su fuente y genera ocho referencias selecciona
       }
     }
   }
-  assert.equal(total,4619);
+  assert.equal(total,9287);
 });
 
 test('la media y el percentil 1 cambian la propuesta y se distingue un objetivo inalcanzable',()=>{
@@ -57,9 +57,9 @@ test('la peor prueba determina la recomendación de tres juegos, sin mezclar cam
 
 test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=>{
   const keys=new Set(), totals={};
-  assert.equal(games.length,85);
-  assert.equal(new Set(games.map(game=>game.name)).size,67);
-  assert.equal(games.flatMap(game=>game.profiles).length,290);
+  assert.equal(games.length,160);
+  assert.equal(new Set(games.map(game=>game.name)).size,70);
+  assert.equal(games.flatMap(game=>game.profiles).length,507);
   for(const game of games){
     for(const [resolution,quality,rows] of game.profiles){
       for(const [gpu,average,low] of rows){
@@ -71,7 +71,7 @@ test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=
       }
     }
   }
-  assert.deepEqual(totals,{cb:2718,ts:1031,kg:870});
+  assert.deepEqual(totals,{cb:2718,ts:2957,kg:3612});
 });
 
 test('la gráfica de 8 GB y la de 16 GB mantienen referencias y resultados distintos',()=>{
@@ -155,7 +155,7 @@ test('filterGames busca por texto y combina resolución, Ray Tracing y campañas
   assert.equal(profileHasRayTracing('Ultra · Nativo'),false);
 
   const ragnarok=filterGames({query:'ragnarok'});
-  assert.equal(ragnarok.length,1);
+  assert.equal(ragnarok.length,3);
   assert.equal(ragnarok[0].game.name,'God of War: Ragnarök');
 
   const uhdRt=filterGames({resolution:'4K',rayTracing:'on'});

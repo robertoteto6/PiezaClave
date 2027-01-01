@@ -151,5 +151,51 @@ export const campaigns={
     os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
     lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
     metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Ultra Nightmare y Medium con TAA nativo, sin reescalado ni frame generation; RT siempre activo por el motor'
-  }
+  },
+  'ts-rx9060xt-2025-06-04':{
+    lab:'ts',title:'Radeon RX 9060 XT 16 GB — review de TechSpot (18 juegos + RT)',date:'4 de junio de 2025',
+    url:'https://www.techspot.com/review/2996-amd-radeon-9060-xt/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A23 · ReBAR',
+    ram:'G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96 (capacidad no publicada)',
+    gpuVariants:'20 modelos raster y 16 RT por nombre y VRAM según los gráficos (la tabla de equipo de la review lista otro conjunto, RTX 4070–5090 y RX 7700 XT–9070 XT: discrepancia de la fuente); RX 9060 XT 16 GB ASRock Steel Legend, variante del resto no publicada. Sin RX 9060 XT 8 GB en esta campaña',
+    drivers:'Nvidia GeForce Game Ready 572.60 · AMD Radeon Adrenalin 24.12.1 / 24.30.31.03 (sin asignación por GPU en la fuente)',
+    os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente MSI MPG A1000G 1000 W · SSD MSI Spatium M470 1 TB',
+    lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas en la review). 18 juegos raster a 1080p y 1440p, sin 4K, y 7 juegos RT a 1080p y 1440p con escalado Calidad salvo Spider-Man Remastered, cuyo gráfico no menciona escalado'
+  },
+  'ts-rtx5060ti16-2025-04-16':{
+    lab:'ts',title:'GeForce RTX 5060 Ti 16 GB — review de TechSpot (16 juegos + RT)',date:'16 de abril de 2025',
+    url:'https://www.techspot.com/review/2979-nvidia-geforce-rtx-5060-ti-16gb/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A23 · ReBAR',
+    ram:'G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96 (capacidad no publicada)',
+    gpuVariants:'22 modelos raster y 19 RT por nombre y VRAM; la review tenía tres RTX 5060 Ti 16 GB (MSI Ventus, Asus TUF Gaming y Gigabyte Gaming OC) y no dice cuál generó los FPS; variante del resto no publicada. Sin RTX 5060 ni RTX 5060 Ti 8 GB en esta campaña',
+    drivers:'Nvidia GeForce Game Ready 572.83 · AMD Radeon Adrenalin 25.3.2',
+    os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente MSI MPG A1000G 1000 W · SSD MSI Spatium M470 1 TB',
+    lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas en la review). 16 juegos raster a 1440p y 4K, sin 1080p, y 7 juegos RT a 1440p y 4K con escalado Calidad'
+  },
+  'kg-rx9070xt-2025-03-05':{
+    lab:'kg',title:'AMD RX 9070 XT — review de KitGuru (ASRock Taichi)',date:'5 de marzo de 2025 (actualizada el 28 de marzo de 2025)',
+    url:'https://www.kitguru.net/components/graphic-cards/dominic-moass/amd-rx-9070-xt-review-ft-asrock/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi (BIOS no publicada)',
+    ram:'64 GB (2×32) Kingston Fury Beast DDR5-6000 CL30 (resto de latencias no publicado)',
+    gpuVariants:'ASRock RX 9070 XT Taichi 16 GB con BIOS Quiet a relojes de referencia y Sapphire RX 9070 Pulse 16 GB; resto como en la review de la RTX 5070 (FE en la mayoría de Nvidia; MSI Ventus 3X en 5070 Ti y 4070 Ti Super; Gigabyte Gaming en 4070 Ti; Sapphire Nitro+ 7900 GRE y Pulse 7700 XT), todas a relojes de referencia: el OC de fábrica se deshace',
+    drivers:'AMD Adrenalin 24.12.1 (serie 9070: 24.30.31.03 de prensa) · Nvidia 566.14 (no serie 50), 571.86 (5090), 572.02 (5080), 572.43 (5070 Ti), 572.50 de prensa (5070)',
+    os:'Windows 11 23H2 · ReBAR en gráficas compatibles',
+    lowLabel:'1% low',metricDescription:'KitGuru publica la media de las medias y el 1% low (percentil 99) con FrameView, en 3 pasadas por juego.',
+    metric:'Media de las medias y 1% low (percentil 99) con FrameView, 3 pasadas por juego',
+    passes:'3 pasadas por juego',captureTool:'FrameView'
+  },
+  'kg-rx9060xt-2025-06-04':{
+    lab:'kg',title:'Radeon RX 9060 XT 16 GB — review de KitGuru (12 juegos + RT)',date:'4 de junio de 2025',
+    url:'https://www.kitguru.net/components/graphic-cards/dominic-moass/amd-rx-9060-xt-16gb-review-ft-asus/all/1/',
+    cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi (BIOS no publicada)',
+    ram:'64 GB (2×32) Kingston Fury Beast DDR5-6000 CL30 (resto de latencias no publicado)',
+    gpuVariants:'Variantes explícitas (ASUS RX 9060 XT Prime 16 GB; Palit RTX 5060 Ti Dual 8 GB e Infinity 3 16 GB; FE en RTX 5070, 4070 Super, 4070, 4060 Ti 8 GB, 3070 y 3060 Ti; resto según lista de la review), todas a relojes de referencia: el OC de fábrica se deshace',
+    drivers:'AMD Adrenalin 25.3.1 (RX 9060 XT con 25.10.09.01 de prensa) · Nvidia 572.70 (RTX 5060 Ti 8/16 GB con 575.94 de prensa) · Intel Arc 101.6651',
+    os:'Windows 11 23H2 · ReBAR en gráficas compatibles · SSD Kingston NV3 4 TB · caja MSI MPG Gungnir 300R Airflow · fuente MSI MEG Ai1300P',
+    lowLabel:'1% low',metricDescription:'KitGuru publica la media de las medias y el 1% low (percentil 99) con FrameView, en 3 pasadas por juego.',
+    metric:'Media de las medias y 1% low (percentil 99) con FrameView, 3 pasadas por juego. 12 juegos raster y 8 RT a 1080p, 1440p y 4K',
+    passes:'3 pasadas por juego',captureTool:'FrameView'
+  },
 };

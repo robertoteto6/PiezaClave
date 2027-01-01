@@ -369,15 +369,20 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   const search=q('#game-search');
   search.value='cyberpunk';
   search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-  assert.equal(q('#game-title').options.length,3,'filtra por nombre de juego');
+  assert.equal(q('#game-title').options.length,7,'filtra por nombre de juego');
   assert.equal(q('#game-filters-clear').hidden,false);
   q('[data-game-res="4K"]').click();
   assert.ok([...q('#game-profile').options].every(opt=>opt.dataset.resolution==='4K'),'solo perfiles 4K');
   q('#game-filters-clear').click();
-  assert.equal(q('#game-title').options.length,85,'restaura las 85 pruebas');
+  assert.equal(q('#game-title').options.length,160,'restaura las 160 pruebas');
 
   // Resalta la GPU actual del usuario (RTX 5070 en el preset AM5) en una campaña que la incluye.
+  // Al activar recientes, Phantom Liberty pasa a su campaña RX 9060 XT y la selección
+  // cae a la primera reciente (Valorant, sin RTX 5070): se elige Marvel Rivals, que la mide.
   q('#game-recent').click();
+  const recentTitle=[...q('#game-title').options].find(opt=>opt.textContent.startsWith('Marvel Rivals'));
+  q('#game-title').value=recentTitle.value;
+  q('#game-title').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
   const currentBar=q('#game-bars .game-current');
   assert.ok(currentBar,'destaca la GPU actual en la gráfica');
   assert.match(currentBar.textContent,/Tu GPU/);
@@ -446,7 +451,7 @@ test('generador de FPS: filtro Con mi GPU, FPS personalizados, filtros de gráfi
   assert.match(q('#game-answer').textContent,/Objetivo de 110 FPS/);
   q('#game-my-gpu').click();
   assert.equal(q('#game-my-gpu').getAttribute('aria-pressed'),'true');
-  assert.ok(q('#game-title').options.length<85&&q('#game-title').options.length>20);
+  assert.ok(q('#game-title').options.length<160&&q('#game-title').options.length>20);
 
   // Copiar enlace genera una URL con los parámetros exactos.
   q('#game-share').click();

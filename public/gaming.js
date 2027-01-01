@@ -42,15 +42,18 @@ const cards={
   'RTX 4060 Ti 16 GB':'gigabyte-4060ti-gaming-oc-16g','RX 6800':'amd-rx-6800-reference',
   'RX 6750 XT':'sapphire-pulse-rx6750xt','Arc B570':'asrock-b570-challenger-oc',
   'RX 9060 XT 8 GB':'gigabyte-rx9060xt-gaming-oc-8g','RTX 3090':'msi-3090-ventus-3x-oc',
-  'RTX 4080':'gigabyte-4080-gaming-oc','RTX 3070':'asus-dual-3070-o8g'
+  'RTX 4080':'gigabyte-4080-gaming-oc','RTX 3070':'asus-dual-3070-o8g',
+  'RTX 4070 Ti':'gigabyte-4070ti-gaming-oc','RTX 3080 Ti':'gigabyte-3080ti-gaming-oc','RTX 3070 Ti':'gigabyte-3070ti-gaming-oc'
 };
 const parts=realById;
 const sources=['corsair-rm750e-2025','corsair-rm850x-2024','corsair-rm1000x-2024'];
 
 export const cpuSocket=id=>parts.get(id)?.spec.socket;
+// AM4 con X570: B550 no garantiza soporte de Ryzen 1000/2000 (aviso de
+// realChecks) y los 2700X/2600 medidos en benchmarks quedarían sin montaje.
 const platforms={
   AM5:{board:realStarter.board,ram:realStarter.ram},
-  AM4:{board:'msi-b550m-pro-vdh-wifi',ram:'kingston-fury-32-3600'},
+  AM4:{board:'msi-mag-x570-tomahawk-wifi',ram:'kingston-fury-32-3600'},
   LGA1200:{board:'asus-strix-b560-f-wifi',ram:'kingston-fury-32-3200'},
   LGA1700:{board:'msi-z790-a-wifi-ddr5',ram:realStarter.ram},
   LGA1851:{board:'gigabyte-z890-aorus-elite-wifi7',ram:realStarter.ram}

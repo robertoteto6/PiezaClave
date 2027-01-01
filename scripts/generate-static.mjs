@@ -3192,7 +3192,7 @@ export const gpuComparisons = [
       'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
     ],
     faqs: [
-      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K, seguida de cerca por UWQHD. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
       ['¿Importan los 16 GB de VRAM de la RX 9070?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
       ['¿Qué fuente necesita cada una?', 'Según sus fichas verificadas, la ASUS Dual RTX 5070 OC usa un conector de 16 pines (12V-2x6) y ASUS recomienda una fuente de 750 W; la Sapphire PULSE RX 9070 usa dos conectores PCIe de 8 pines y Sapphire recomienda 650 W. Otros modelos pueden pedir otra fuente: el configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
