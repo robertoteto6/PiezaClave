@@ -68,3 +68,9 @@ Contraste de 58 Xeon W, 53 fichas ARK exactas y comparación oficial de los cinc
 Dos discrepancias oficiales quedan pendientes: ARK W3-2423 actual muestra 120 W base y 144 W turbo, mientras la [guía de lanzamiento](https://cdrdv2-public.intel.com/751438/Intel%20Xeon_W-3400_and_Xeon_W-2400_QuickRefGuide.pdf#page=3) indica 110 W base, sin MTP; evitar certificar los 132 W de la capa histórica. W-2175 ARK muestra 19 MB en tabla y 19,25 MB en el título; [folleto Intel p.6](https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf#page=6) indica 19,25 MB. No se degrada ese valor. Las demás cifras inequívocas tienen enlace exacto por fila. No se confirma L2 calculado sin evidencia documental.
 
 Total: 216 errores históricos detectados, 169 corregidos en main, 45 preparados aquí y dos L2 pendientes. 301 entradas acumuladas, 295 efectivas y seis duplicados exclusivamente documentales (la carga diferida no sirve esos campos para estos Xeon). No se toca main, producción ni benchmarks.
+
+## Continuación corte 80 (1 de enero)
+
+Tras fusionarse #540 y #542, main contiene 214 de 216 errores históricos corregidos. Este lote contrasta 30 fichas Intel exactas W-1200/W-1300 y E-2300: 511 campos, 133 confirmados, 369 condicionados, seis parciales y tres errores. W-1390T tiene máximo gráfico 1200 MHz (no 1300); W-1250TE y W-1270TE 1150 MHz (no 1200). No se altera la frecuencia de los modelos E o sin sufijo. Las seis nomenclaturas UHD 630/P630 de las variantes embebidas quedan parciales; no se extrapola identidad de gráficos. PCIe CPU W-1200 Gen3 x16 y W-1300/E-2300 Gen4 x20, ECC condicionado a placa y memoria. No se acredita caché L2 por cálculo.
+
+Total histórico: 219 errores, 214 ya corregidos en main, tres preparados aquí y dos L2 sin resolver. Registro acumulado 304 entradas, 298 efectivas y seis exclusivamente documentales. No se modifican benchmarks, motor de compatibilidad ni producción.
