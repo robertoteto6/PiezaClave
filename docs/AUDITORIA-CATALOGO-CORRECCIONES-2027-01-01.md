@@ -52,3 +52,11 @@ Total: 190 errores históricos detectados, 169 corregidos en main, 19 preparados
 Tres frecuencias base AMD PRO confirmadas tanto por la ficha exacta como por el anuncio de lanzamiento: Ryzen 5 PRO 7645, 3.7 → 3.8 GHz; Ryzen 5 PRO 4650GE, 3.1 → 3.3 GHz; Ryzen 3 PRO 4350GE, 3.2 → 3.5 GHz. Sin alterar el boost ni las variantes G no GE. En 33 Intel Alder/Raptor Lake, ECC depende de placa, chipset y memoria compatibles; las fichas AMD antiguas que omiten ECC o carriles totales no acreditan el dato por sí solas.
 
 Total: 193 errores históricos detectados, 169 corregidos en main, 22 preparados aquí, dos L2 pendientes. 272 entradas efectivas acumuladas. No se toca main, producción ni benchmarks.
+
+## Continuación corte 78 (1 de enero)
+
+AMD Ryzen AI 400 de escritorio: las seis fichas 435G/GE, 440G/GE y 450G/GE no PRO declaran ECC sí, condicionado al soporte de la placa; antes afirmaban false. Las cuatro fichas 435G/GE, incluidas las PRO, declaran 14 carriles PCIe nativos/10 utilizables, no 16; las 440/450 mantienen 16/12. Las fichas exactas en EN y ES coinciden. El registro recoge cada fuente y distingue DDR5 ECC de sistema de on-die ECC. No modificar compatibilidad sin validar placa.
+
+Core Ultra 9 285KF: no se encuentra SKU exacto en [listado oficial](https://www.intel.com/content/www/us/en/products/details/processors/core-ultra/series-2/products.html) ni en [documentación de lanzamiento](https://download.intel.com/newsroom/2024/client-computing/Intel-Core-Ultra-200S-Series-Presentation.pdf#page=10). El 285K sí existe. Se bloquean 16 campos en el registro de auditoría por identidad sin acreditar, no se declara que el SKU nunca se fabricó; pendiente comprobar referencia comercial y decidir su retirada del selector. No se extrapolan especificaciones del 285K.
+
+Total: 203 errores históricos detectados, 169 corregidos en main, 32 preparados aquí y dos L2 pendientes. 282 entradas efectivas acumuladas. No se toca main, producción ni benchmarks.

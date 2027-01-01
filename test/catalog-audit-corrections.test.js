@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,272);
+  assert.equal(fixes.length,282);
   for(const entry of fixes){
     const part=realById.get(entry.id);
     assert.ok(part,entry.id);
@@ -112,5 +112,17 @@ test('Ryzen PRO conserva frecuencia de base exacta por SKU y no confunde G con G
     const p=realById.get('amd-ryzen-'+id);
     assert.equal(p.spec.baseGhz,base);
     assert.equal(p.spec.boostGhz,boost);
+  }
+});
+
+test('Ryzen AI 400 declara ECC condicionado y distingue el número de carriles nativos por SKU',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const [tier,model] of [['5','435'],['5','440'],['7','450']]){
+    for(const pro of ['','pro-'])for(const suffix of ['g','ge']){
+      const p=realById.get('amd-ryzen-ai-'+tier+'-'+pro+model+suffix);
+      assert.equal(p.spec.eccSupport,true);
+      assert.equal(p.spec.pcieLanes,model==='435'?14:16);
+      assert.equal(p.spec.pcieVersion,'4.0');
+    }
   }
 });
