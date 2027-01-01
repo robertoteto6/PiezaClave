@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,benchmarkTitle,profileRtMode,profileHasRayTracing,profileHasNoRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,benchmarkTitle,benchmarkDocumentation,profileRtMode,profileHasRayTracing,profileHasNoRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
 import {realProducts,realById,realChecks,} from '../public/real-catalog.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
@@ -550,4 +550,20 @@ test('RTX 5070 TechSpot: ausencia de RT por hardware no equivale a ausencia de L
   }
   assert.equal(count,140);
   assert.ok(campaign.find(x=>x.name==='Hogwarts Legacy').profiles.every(p=>profileRtMode(p)==='unknown'));
+});
+
+test('RTX 5070 TechSpot: documenta el límite CPU, el fallo 4K y las dos métricas de Indiana Jones',()=>{
+  const campaign=games.filter(g=>g.campaign==='ts-rtx5070-2025-03-04');
+  const rt=campaign.flatMap(g=>g.profiles.filter(profileHasRayTracing));
+  assert.equal(rt.reduce((sum,p)=>sum+p[2].length,0),191);
+  const spider=campaign.find(g=>g.name==="Marvel's Spider-Man Remastered");
+  assert.match(benchmarkDocumentation(spider,spider.profiles[0],'RTX 5070').find(([key])=>key==='Ajustes y advertencias')[1],/límite de CPU a 1440p/);
+  const indy=campaign.find(g=>g.name==='Indiana Jones and the Great Circle');
+  assert.deepEqual(indy.profiles[0][2].find(row=>row[0]==='RTX 5070'),['RTX 5070',13,7]);
+  assert.equal(indy.profiles[1][2].length,9);
+  for(const name of ['RTX 5070','RTX 4070 Ti','RTX 4070 Super','RTX 4070','RTX 3070'])assert.ok(!indy.profiles[1][2].some(row=>row[0]===name),name);
+  assert.match(benchmarkDocumentation(indy,indy.profiles[1],'RTX 5070').find(([key])=>key==='Ajustes y advertencias')[1],/a 4K el juego no arranca/);
+  assert.match(indy.doc.settings,/excluye este juego de su media RT/);
+  const cp=campaign.find(g=>g.name==='Cyberpunk 2077: Phantom Liberty');
+  assert.match(cp.doc.settings,/Raster:.*perfiles RT Ultra/);
 });
