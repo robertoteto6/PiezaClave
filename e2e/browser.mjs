@@ -140,6 +140,13 @@ async function openSummary(page){
 // Desde que las fichas muestran filas de datos en lugar del resumen en una línea,
 // se localiza la tarjeta por su identificador y se lee el valor de una fila.
 const partCard=(scope,id)=>scope.locator('#real-parts article:has([data-compare-id="'+id+'"])');
+// La caja de un elemento visible. Si la vista se repinta justo al medirlo, boundingBox()
+// devuelve null: se vuelve a medir en lugar de fallar al leer sus lados.
+async function boxOf(locator){
+  let box=null;
+  await expect.poll(async ()=>Boolean(box=await locator.boundingBox())).toBe(true);
+  return box;
+}
 // Dos cajas no se pisan: una queda a la izquierda o encima de la otra.
 const apart=(a,b)=>a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1;
 const specValue=(card,label)=>card.locator('dt').filter({hasText:new RegExp('^'+label+'$')}).locator('xpath=following-sibling::dd[1]');
@@ -472,7 +479,7 @@ test('el aviso de cookies permite elegir medición y publicidad por separado y r
   const banner=page.locator('#consent-banner');
   await expect(banner).toBeVisible();
   // Una frase y tres botones: menos de un tercio de la pantalla más pequeña.
-  expect((await banner.boundingBox()).height).toBeLessThan(page.viewportSize().height/3);
+  expect((await boxOf(banner)).height).toBeLessThan(page.viewportSize().height/3);
   // Sin elección, el evento del aviso queda en cola: GTM lo descartaría.
   const bannerEvents=()=>page.evaluate(()=>(window.dataLayer||[]).filter(x=>x&&x.event==='consent_banner_shown').length);
   expect(await bannerEvents()).toBe(0);
@@ -502,7 +509,7 @@ test('el contador une intervalo y total y se actualiza al navegar o buscar',asyn
   await expect(status).toHaveAttribute('role','status');
   const suffix=status.locator('.visually-hidden');
   await expect(suffix).toHaveText('documentados.');
-  expect((await suffix.boundingBox()).height).toBeLessThanOrEqual(1);
+  expect((await boxOf(suffix)).height).toBeLessThanOrEqual(1);
   await page.locator('#real-next').press('Enter');
   await expect(status).toHaveText((realPageSize+1)+'–'+(realPageSize*2)+' de '+realProducts.length+' modelos documentados.');
   await page.locator('#real-search').fill('MZ-V9P2T0BW');
@@ -735,7 +742,7 @@ test('el filtro único de compatibilidad deja más espacio a las fichas móviles
   const chip=panel.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)',exact:true});
   await expect(panel).toHaveAttribute('data-single-compatibility','');
   await expect(heading).toHaveText('Filtros activos 1');
-  expect((await heading.boundingBox()).height).toBe(1);
+  expect((await boxOf(heading)).height).toBe(1);
   await expect.poll(async()=>(await chip.boundingBox())?.height??0).toBeGreaterThanOrEqual(44);
   await expect(page.locator('#real-compat-filter-status')).toContainText('fichas ocultas');
   await page.locator('#real-search').fill('RTX');
@@ -981,7 +988,7 @@ test('la barra del montaje conserva sus dos accesos sin tapar la revisión con l
   await expect(backward.locator(isMobile?'.real-dock-short':'.real-dock-label')).toBeVisible();
   expect(await dock.evaluate(el=>({height:el.offsetHeight,links:[...el.querySelectorAll('a')].every(a=>a.offsetHeight>=44&&a.scrollWidth<=a.clientWidth+1),fits:el.scrollWidth<=el.clientWidth+1}))).toMatchObject({height:expect.any(Number),links:true,fits:true});
   if(isMobile){
-    expect((await dock.boundingBox()).height).toBeLessThanOrEqual(125);
+    expect((await boxOf(dock)).height).toBeLessThanOrEqual(125);
     expect(await dock.evaluate(el=>getComputedStyle(el).flexDirection)).toBe('column');
   }
   await review.press('Enter');
@@ -999,7 +1006,7 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await expect(builder).toBeVisible();
   await expect(headerSearch.getByRole('searchbox')).toBeVisible();
   await expect(page.locator('.hero, .top-nav')).toHaveCount(0);
-  expect((await builder.boundingBox()).y).toBeLessThan(isMobile?240:190);
+  expect((await boxOf(builder)).y).toBeLessThan(isMobile?240:190);
   const catalog=page.getByRole('region',{name:'Catálogo de piezas'});
   await expect(page.locator('#demo-precios, #premontados, .mobile-cart')).toHaveCount(0);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
@@ -1091,7 +1098,7 @@ for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true
     await order.selectOption('name');
     const done=page.getByRole('button',{name:/^Ver resultados/});
     await expect(done).toBeVisible();
-    expect((await done.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(done)).height).toBeGreaterThanOrEqual(44);
     await done.press('Enter');
     const results=page.locator('#real-results');
     await expect(results).toBeFocused();
@@ -1173,7 +1180,7 @@ for(const [width,scale] of [[1440,100],[320,200]]){
     await expect(results).toHaveText(/No hay modelos con estos filtros/);
     const recover=page.getByRole('button',{name:`Quitar longitud máxima · ${expected} ${expected===1?'modelo':'modelos'}`,exact:true});
     await expect(recover).toBeVisible();
-    expect((await recover.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(recover)).height).toBeGreaterThanOrEqual(44);
     if(isMobile)await recover.tap();else await recover.press('Enter');
     await expect(results).toBeFocused();
     await expect(results).toContainText(new RegExp(`${expected} modelos?`));
@@ -1243,7 +1250,7 @@ test('el selector de otra pieza se distingue de los filtros con letra ampliada',
   await expect(filters).toHaveAccessibleName('Filtros avanzados 1 activo');
   const hiddenLabel=filters.locator('.visually-hidden');
   await expect(hiddenLabel).toHaveText('avanzados');
-  expect((await hiddenLabel.boundingBox()).height).toBeLessThanOrEqual(1);
+  expect((await boxOf(hiddenLabel)).height).toBeLessThanOrEqual(1);
   await search.press('Tab');
   await expect(toggle).toBeFocused();
   await toggle.press('Enter');
@@ -1280,8 +1287,8 @@ test('muestra un solo selector de pieza y recupera el filtro al salir de alterna
   await expect(target).toHaveCount(0);
   await openPieceJump(page);
   await expect(target).toBeVisible();
-  expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  expect((await page.getByRole('button',{name:'Ver alternativas',exact:true}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(target)).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(page.getByRole('button',{name:'Ver alternativas',exact:true}))).height).toBeGreaterThanOrEqual(44);
   await search.fill('RTX 5070');
   const toggle=page.locator('#real-replace-switch-toggle');
   await search.press('Tab');
@@ -3097,7 +3104,7 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   const current=catalog.getByRole('button',{name:'Comparar pieza actual'});
   const note=catalog.locator('#real-replace-compare-note');
   const check=current.locator('.real-current-compare-check');
-  expect((await current.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(current)).height).toBeGreaterThanOrEqual(44);
   await expect(note).toHaveClass(/visually-hidden/);
   await expect(current).toHaveAccessibleDescription('Añádela sin cambiar tu montaje.');
   await expect(check).toBeHidden();
@@ -4062,7 +4069,7 @@ for(const [width,scale,stack] of [[320,100,true],[390,200,true],[1280,100,false]
     else if(stack===false){expect(ra.y).toBe(rb.y);expect(rb.x).toBeGreaterThanOrEqual(ra.x+ra.width);}
     await a.locator('summary').press('Tab');
     await expect(b.locator('summary')).toBeFocused();
-    expect((await b.locator('summary').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(b.locator('summary'))).height).toBeGreaterThanOrEqual(44);
     await b.locator('summary').press('Enter');
     await expect(b.getByRole('heading',{name:'Avisos pendientes'})).toBeVisible();
     await expect(a).not.toHaveAttribute('open');
@@ -5776,7 +5783,7 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
     expect(box.height).toBeGreaterThanOrEqual(32);
     expect(box.height).toBeLessThan(56);
     await expect(link).toHaveText('Revisar');
-    if(width<540)expect((await active.boundingBox()).y).toBeLessThan((await review.boundingBox()).y);
+    if(width<540)expect((await boxOf(active)).y).toBeLessThan((await boxOf(review)).y);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await link.press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
@@ -5800,13 +5807,13 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
     await expect(current.locator('.real-current-part')).toContainText('RTX 5070');
     await expect(current.getByRole('button',{name:'Comparar pieza actual',exact:true})).toBeVisible();
     await expect(step).toHaveCount(1);
-    expect((await step.boundingBox()).height).toBeLessThanOrEqual(1);
+    expect((await boxOf(step)).height).toBeLessThanOrEqual(1);
     await expect(search).toBeFocused();
     await expect(search).toHaveAccessibleName('Buscar por modelo o referencia');
     await expect(search).toHaveAccessibleDescription(/Cambiar pieza: Tarjeta gráfica.*RTX 5070/);
     const visibleSearchLabel=page.locator('#real-search-visible-label');
     await expect(visibleSearchLabel).toHaveText('Modelo o referencia');
-    expect((await visibleSearchLabel.boundingBox()).y).toBeGreaterThan((await current.boundingBox()).y);
+    expect((await boxOf(visibleSearchLabel)).y).toBeGreaterThan((await boxOf(current)).y);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await current.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
     await expect(step).toHaveCount(0);
@@ -5873,13 +5880,13 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     await expect(other).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#real-replace-switch')).toHaveAttribute('open','');
-    expect((await other.boundingBox()).width).toBeGreaterThan((await form.boundingBox()).width-4);
+    expect((await boxOf(other)).width).toBeGreaterThan((await boxOf(form)).width-4);
     await other.press('Enter');
     await page.keyboard.press('Tab');
     await expect(filters).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#real-advanced')).toHaveAttribute('open','');
-    expect((await filters.boundingBox()).width).toBeGreaterThan((await form.boundingBox()).width-4);
+    expect((await boxOf(filters)).width).toBeGreaterThan((await boxOf(form)).width-4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await filters.press('Enter');
     await expect(search).toHaveValue('RTX');
@@ -5940,7 +5947,7 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     expect(await category.evaluate(el=>el.offsetWidth)).toBeLessThanOrEqual(1);
     await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
-    expect((await pickButton(card,'ASUS Dual').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(pickButton(card,'ASUS Dual'))).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.locator('#real-replace-all').press('Enter');
     await search.fill('DUAL-RTX5070-O12G');
@@ -5959,9 +5966,9 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
     await expect(save).toHaveAccessibleDescription('Montajes guardados en este navegador.');
     await expect(output).toHaveAccessibleDescription('Enlace, WhatsApp, lista de piezas o archivo.');
     expect(await tools.locator('.visually-hidden').evaluateAll(hints=>hints.length===2&&hints.every(hint=>hint.offsetHeight===1))).toBe(true);
-    if(width===1440)expect((await save.boundingBox()).y).toBe((await output.boundingBox()).y);
+    if(width===1440)expect((await boxOf(save)).y).toBe((await boxOf(output)).y);
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-    if(width<540)expect((await output.boundingBox()).y).toBeGreaterThan((await save.boundingBox()).y);
+    if(width<540)expect((await boxOf(output)).y).toBeGreaterThan((await boxOf(save)).y);
     await save.press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Mis montajes');
     await expect(modalClose(page)).toBeFocused();
@@ -5987,13 +5994,13 @@ test('las medidas distinguen el resultado y los datos de referencia con texto am
   const measuresList=panel.getByRole('list',{name:'Medidas de la caja',exact:true});
   await expect(measuresList).toHaveAccessibleDescription('Márgenes nominales. Comprueba cables, ventiladores y radiadores antes de comprar.');
   const calculation=panel.getByText('Margen = límite publicado de la caja menos la medida de la pieza. Si falta un dato, no se calcula.',{exact:true});
-  expect((await measuresList.boundingBox()).y).toBeLessThan((await calculation.boundingBox()).y);
+  expect((await boxOf(measuresList)).y).toBeLessThan((await boxOf(calculation)).y);
   const thickness=panel.locator('#real-clearance-gpu-thickness');
   const label=thickness.locator('.real-clearance-label');
   const measures=thickness.locator('small');
   await expect(label).toHaveText('9,4 mm de margen nominal');
   await expect(measures).toHaveText('50,6 mm de pieza · 60 mm de límite');
-  expect((await label.boundingBox()).y).toBeLessThan((await measures.boundingBox()).y);
+  expect((await boxOf(label)).y).toBeLessThan((await boxOf(measures)).y);
   const fittingColor=await label.evaluate(el=>getComputedStyle(el).backgroundColor);
   const search=page.locator('#real-search');
   await closeModal(page);
@@ -6067,7 +6074,7 @@ for(const width of [320,390,1440])test(`la revisión muestra el resultado sin pr
   const results=review.getByRole('region',{name:'Resultado de la revisión',exact:true});
   await expect(results).toContainText('Todo encaja');
   await expect(results).toBeInViewport();
-  expect((await modalClose(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(modalClose(page))).height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   await page.keyboard.press('Escape');
   await expect(modalBackdrop(page)).toBeHidden();
@@ -6091,7 +6098,7 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   await expect(status).toBeEmpty();
   await expect(jump).toBeHidden();
   await expect(tray).toHaveAttribute('data-idle','');
-  expect((await tray.boundingBox()).height).toBeLessThanOrEqual(1);
+  expect((await boxOf(tray)).height).toBeLessThanOrEqual(1);
   const cardOffset=()=>button.evaluate(el=>el.closest('article').getBoundingClientRect().top + scrollY);
   const beforeOffset=await cardOffset();
   const buttonPosition=()=>button.evaluate(el=>el.getBoundingClientRect().top);
@@ -6108,7 +6115,7 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   await expect(jump).toHaveAttribute('aria-expanded','false');
   await expect(tray).not.toHaveAttribute('data-idle','');
   expect(await cardOffset()).toBeGreaterThan(beforeOffset+44);
-  expect((await jump.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(jump)).height).toBeGreaterThanOrEqual(44);
   await jump.press('Enter');
   await expect(page.locator('#real-comparison-title')).toBeFocused();
   await page.getByRole('button',{name:'Vaciar comparación',exact:true}).press('Enter');
@@ -6136,11 +6143,11 @@ test('el catálogo lleva directo a la búsqueda y las alternativas conservan su 
     await expect(catalog).toBeVisible();
     await expect(discovery.getByRole('heading')).toHaveCount(0);
     await expect(discovery.locator(':scope > :not([hidden]):visible').first()).toHaveAttribute('role','search');
-    expect((await catalog.boundingBox()).y).toBeLessThan((await search.boundingBox()).y);
+    expect((await boxOf(catalog)).y).toBeLessThan((await boxOf(search)).y);
     await openCatalogFromSlot(page,'gpu');
     await expect(discovery.getByRole('heading')).toHaveCount(1);
     await expect(alternative).toHaveCount(1);
-    expect((await alternative.boundingBox()).height).toBeLessThanOrEqual(1);
+    expect((await boxOf(alternative)).height).toBeLessThanOrEqual(1);
     await expect(search).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
@@ -6276,7 +6283,7 @@ test('la vista previa distingue comparar, cerrar y aplicar aun con texto ampliad
   await close.press('Enter');
   await expect(toggle).toBeFocused();
   const firstExample=presetButton(page,'Gaming 1080p · AM4');
-  expect((await toggle.boundingBox()).y).toBeLessThan((await firstExample.boundingBox()).y);
+  expect((await boxOf(toggle)).y).toBeLessThan((await boxOf(firstExample)).y);
   await page.keyboard.press('Tab');
   await expect(firstExample).toBeFocused();
   expect(await models.allTextContents()).toEqual(before);
@@ -6409,7 +6416,7 @@ for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,200]]){
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
     expect(before).toHaveLength(8);
-    expect((await trigger.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(trigger)).height).toBeGreaterThanOrEqual(44);
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Espacio en caja');
@@ -6638,7 +6645,7 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     // El título enlaza a la ficha como texto (excepción de enlace en línea); el resto son controles táctiles.
     expect(await cards.first().evaluate(el=>[...el.querySelectorAll('button,a')].filter(c=>c.offsetParent&&!c.matches('.part-link')).every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1))).toBe(true);
     await other.press('Enter');
-    expect((await other.boundingBox()).width).toBeGreaterThanOrEqual((await page.locator('.real-filters').boundingBox()).width-4);
+    expect((await boxOf(other)).width).toBeGreaterThanOrEqual((await boxOf(page.locator('.real-filters'))).width-4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });
 }
@@ -6747,7 +6754,7 @@ for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,fal
     await search.fill('piezaclave-prueba-sin-coincidencias-305');
     await expect(bar).toHaveAttribute('data-empty','');
     await expect(page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true})).toBeVisible();
-    expect((await bar.boundingBox()).y).toBeLessThan((await page.locator('#real-active-filters').boundingBox()).y);
+    expect((await boxOf(bar)).y).toBeLessThan((await boxOf(page.locator('#real-active-filters'))).y);
     await page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true}).press('Enter');
     await chip.press('Enter');
     await expect(active).toBeHidden();
@@ -6825,7 +6832,7 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   for(const link of await budgets.all()){
     expect((await page.request.get(url+await link.getAttribute('href'))).status()).toBe(200);
     // Con ratón son enlaces de texto; al tacto conservan 44 px.
-    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(isMobile?44:24);
+    expect((await boxOf(link)).height).toBeGreaterThanOrEqual(isMobile?44:24);
   }
   // Los importes abren la misma ventana que escribir una cantidad.
   await expect(page.locator('#start-budget')).toBeHidden();
@@ -7427,7 +7434,7 @@ test('el selector deja a mano el catálogo y permite volver a la pieza sin cambi
   await last.scrollIntoViewIfNeeded();
   await expect(back).toBeInViewport({ratio:1});
   const box=await last.boundingBox();
-  expect(box.y+box.height).toBeLessThanOrEqual((await footer.boundingBox()).y);
+  expect(box.y+box.height).toBeLessThanOrEqual((await boxOf(footer)).y);
   await input.fill('5060');
   await expect(results.locator('.real-quick-item').first()).toBeInViewport({ratio:1});
   await back.click();
@@ -7694,7 +7701,7 @@ test('la lista de compra junta las piezas por tienda, cuenta un envío y ofrece 
   await expect(list.locator('.shopping-total')).toContainText('833,00');
   expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   if(isMobile)for(const row of await list.locator('.shopping-item').all())
-    expect((await row.boundingBox()).height).toBeLessThan(110);
+    expect((await boxOf(row)).height).toBeLessThan(110);
 });
 
 test('las tres tarjetas de la portada miden lo mismo y no dejan huecos',async ({page,isMobile})=>{
@@ -7721,7 +7728,7 @@ test('en una tableta táctil los importes de la portada se pulsan bien y no agra
     await page.route('https://**',route=>route.abort());
     await page.goto(url);
     const cards=page.locator('#builder-cover .start-way');
-    for(const link of await cards.locator('.start-budgets a').all())expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for(const link of await cards.locator('.start-budgets a').all())expect((await boxOf(link)).height).toBeGreaterThanOrEqual(44);
     const gaps=await cards.evaluateAll(els=>els.map(el=>{
       const [above,last]=[...el.children].filter(child=>child.offsetHeight).slice(-2).map(child=>child.getBoundingClientRect());
       return last.top-above.bottom;
@@ -7752,7 +7759,7 @@ test('por juego y FPS basta con tres preguntas y el resto queda en «Más opcion
   await quick.getByLabel('Juego').selectOption('Valorant');
   await expect(quick.getByRole('button',{name:'1080p'})).toBeDisabled();
   await expect(answer.locator('h3')).toContainText('1440p');
-  for(const button of await quick.getByRole('button').all())expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for(const button of await quick.getByRole('button').all())expect((await boxOf(button)).height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 
@@ -7801,8 +7808,8 @@ test('mi presupuesto usa las ofertas sin escribir precios y admite los propios',
   await expect(total).toHaveText(/^Te pasas/);
   expect(await page.locator('#personal-budget').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   // En móvil el campo y el nombre de la pieza conservan sitio para leerse.
-  expect((await page.locator('#personal-rows strong').first().boundingBox()).height).toBeLessThan(40);
-  expect((await total.boundingBox()).height).toBeLessThan(70);
+  expect((await boxOf(page.locator('#personal-rows strong').first())).height).toBeLessThan(40);
+  expect((await boxOf(total)).height).toBeLessThan(70);
   await closeModal(page);
   await expect(kpi).toHaveText(/^Te pasas/);
 });
@@ -7953,7 +7960,7 @@ test('en el móvil el buscador, el tipo y los filtros caben en una barra fina',a
   await expect(page.locator('#real-active-filters')).toBeHidden();
   await expect.poll(gap).toBeLessThan(270);
   for(const id of ['#real-search','#real-category','#real-advanced-toggle'])
-    expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(page.locator(id))).height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('#real-search').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   await expect(page.getByRole('combobox',{name:'Tipo de pieza',exact:true})).toBeVisible();
   expect(await fitsWidth(page)).toBe(true);
@@ -8127,7 +8134,7 @@ test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después
     await page.keyboard.press('Tab');
     await expect(option).toBeFocused();
     const box=await option.boundingBox();
-    expect(box.y+box.height).toBeLessThanOrEqual((await guide.locator('.guided-foot').boundingBox()).y+1);
+    expect(box.y+box.height).toBeLessThanOrEqual((await boxOf(guide.locator('.guided-foot'))).y+1);
   }
   // Se cierra a medias y se retoma donde faltaba.
   await closeModal(page);
@@ -8512,9 +8519,9 @@ test('al volver de una ficha el catálogo sigue abierto, en su página y en la m
   let top;
   await expect(async ()=>{
     await card.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
-    top=(await card.boundingBox()).y;
+    top=(await boxOf(card)).y;
     await page.waitForTimeout(500);
-    expect((await card.boundingBox()).y).toBe(top);
+    expect((await boxOf(card)).y).toBe(top);
   }).toPass();
   await page.evaluate(()=>{location.href='/404.html';});
   await page.waitForURL(/404/);
@@ -8526,7 +8533,7 @@ test('al volver de una ficha el catálogo sigue abierto, en su página y en la m
   await expect(page.locator('#real-category')).toHaveValue('gpu');
   await expect(page.locator('#real-order')).toHaveValue(order);
   const same=page.locator('.real-card[data-part-id="'+id+'"]');
-  await expect.poll(async()=>Math.abs((await same.boundingBox()).y-top)).toBeLessThan(4);
+  await expect.poll(async()=>Math.abs((await boxOf(same)).y-top)).toBeLessThan(4);
   // Una visita nueva empieza con el catálogo cerrado.
   await page.goto(url);
   await expect(toggle).toHaveAttribute('aria-expanded','false');
