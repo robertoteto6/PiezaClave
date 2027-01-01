@@ -162,6 +162,14 @@ test('la portada, el changelog, el paquete y el lockfile llevan la misma versió
       }
     }
     assert.ok(imports>=9,'módulos del catálogo, el configurador y el comparador');
+    // Un test que importe el catálogo sin ?v= carga una segunda copia del módulo y
+    // la cobertura solo cuenta esa: test:coverage cae del 98 % al 25 % en él.
+    const tests=new URL('./',import.meta.url);
+    for(const name of (await readdir(tests,{recursive:true})).filter(name=>/\.m?js$/.test(name))){
+      const code=await readFile(new URL(name,tests),'utf8');
+      for(const [,query] of code.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*)['"][./]+\/public\/real-catalog-core\.js([^'"]*)['"]/g))
+        assert.equal(query,'?v='+version,'test/'+name+' debe importar real-catalog-core.js?v='+version);
+    }
   }finally{dom.window.close();}
 });
 
