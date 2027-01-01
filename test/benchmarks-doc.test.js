@@ -84,7 +84,7 @@ test('parcours ComputerBase 2026: campaña documentada, sin Arc Pro B70 ni cuelg
   const parcours=games.filter(g=>g.campaign==='cb-parcours-2026');
   assert.equal(parcours.length,23);
   assert.equal(parcours.flatMap(g=>g.profiles).length,109);
-  assert.equal(parcours.flatMap(g=>g.profiles.flatMap(p=>p[2])).length,1329);
+  assert.equal(parcours.flatMap(g=>g.profiles.flatMap(p=>p[2])).length,1325);
   const campaign=campaigns['cb-parcours-2026'];
   assert.match(campaign.date,/17 de julio de 2026/);
   assert.match(campaign.gpuVariants,/Arc Pro B70/);
@@ -201,5 +201,5 @@ test('ComputerBase 2026 usa DLSS 4.0, FSR por familia y XeSS según título, no 
       rows++;
     }
   }
-  assert.equal(rows,1329);
+  assert.equal(rows,1325);
 });

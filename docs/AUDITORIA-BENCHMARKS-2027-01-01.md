@@ -61,6 +61,31 @@ Contraste de media y percentil 1 de 566 filas existentes (sin modificar FPS), co
 - Las guías y resúmenes GPU presentan la tecnología correspondiente al modelo medido; los enlaces exactos de las guías se adaptan al nuevo perfil. Regresión verifica explícitamente la selección por familia, fallback Intel y modos nativos. Se conserva la identidad de todos los pares media/percentil y los estados RT. No se incorporan filas ni se autorizan derechos.
 - Total acumulado: **1.719 GPU +54 CPU =1.773 mediciones** contrastadas individualmente. 581 pares nuevos sin discrepancia numérica. El resto requiere contraste independiente.
 
+## Séptimo contraste — cierre de la auditoría de ComputerBase (1 de enero)
+
+Contraste individual de las dos métricas de los resultados restantes de la campaña 2026, por modelo exacto (incluidas las variantes de VRAM), QHD/UWQHD/4K y modo raster/RT.
+
+- [Parte 2](https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4): Battlefield 6 37/37, Borderlands 4 37/37, Call of Duty: Black Ops 7 74/74, Crimson Desert 37/37 (185).
+- [Parte 3](https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5): Cyberpunk 2077 74/74, Death Stranding 2 74/74, Doom: The Dark Ages 37/37, F1 25 74/74 (259).
+- [Parte 4](https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6): Hogwarts Legacy 74/74, Kingdom Come 37/37, Mafia 37/37 (148 nuevas; Indiana Jones 34 ya había sido contrastado).
+- [Parte 5](https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-7): Pragmata 73/74 (una corrección de percentil 1), Resident Evil Requiem 74/74, Star Wars Outlaws 37/37 y Oblivion Remastered 74/74 (259).
+- [Parte 6](https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8): The Last of Us Part II 37/37, The Outer Worlds 2 74/74, Warhammer 40k Space Marine 2 37/37 (148).
+
+Los 999 pares nuevos se contrastaron: 998 coinciden y uno se corrige. En Pragmata QHD raster, RTX 4090, la media 166,9 FPS es correcta y el percentil 1 pasa de 151,3 a 145,3 FPS (gráfico original, líneas 151–153). No se cambia ninguna media válida.
+
+**Mediciones no aptas, conservadas aquí para trazabilidad, no en el conjunto activo:** la fuente señala errores gráficos por 8GB de VRAM para RTX 4060 y RX 7600 a 2560×1440, tanto raster como RT. Las cuatro cifras coincidían con la fuente, pero no son rendimiento de imagen válida y no deben alimentar recomendaciones, índices, objetivos de FPS, guías ni CSV comercial. Se excluyen del dataset de uso, no se confunden con un problema general de la GPU a otras resoluciones.
+
+| GPU | Perfil (1440p) | Media | Percentil 1 | Motivo |
+| --- | --- | ---: | ---: | --- |
+| RTX 4060 | Raster | 62.3 | 53.7 | Errores gráficos por VRAM |
+| RX 7600 | Raster | 51.6 | 42.8 | Errores gráficos por VRAM |
+| RTX 4060 | RT | 42.9 | 37.4 | Errores gráficos por VRAM |
+| RX 7600 | RT | 38.8 | 33.6 | Errores gráficos por VRAM |
+
+La fuente advierte del reescalado de inferior calidad visual en algunas tarjetas que usan FSR antiguo; la corrección del sexto contraste mantiene el método real, no presume equivalencia de calidad. Arc Pro B70 permanece excluida como antes. La caída de FPS por VRAM de Doom se conserva porque no hay identificación de un render inválido equivalente; tampoco se inventan mediciones de otras resoluciones.
+
+**Cobertura:** se ha contrastado la totalidad de las 2.718 filas originales ComputerBase en las ocho campañas; 2.714 permanecen activas (+54 CPU Chimolog contrastadas = 2.768 mediciones activas verificadas). El histórico contrastado incluye las cuatro excluidas (2.772 mediciones). El dataset activo total pasa de 9.287 a 9.283 GPU; 510 perfiles, mismos índices, estados RT 896 obligatorio, 2.438 activo, 4.099 desactivado, 1.850 desconocido. Las cuatro filas quedan en este registro y no se reemplazan por estimaciones. El resumen de 53 GPU conserva muestras y recomendaciones de resolución; 22 ratios cambian exclusivamente en pares con RTX 4060 o RX 7600 (máximo 12 milésimas), por la exclusión de resultados de render inválido. No se declaran verificadas las restantes 2.957 TechSpot ni 3.612 KitGuru.
+
 ## Siguientes controles y permisos
 
 - No declarar los FPS totalmente verificados. Priorizar contrastes fuente a fuente: tabla donde exista, gráfico original para las otras campañas. Para cada resultado conservar medio, URL, fecha, GPU, resolución, ajustes, media, métrica baja y estado del contraste; dejar pendientes discrepancias no resolubles y cambios de versión de juego/driver. No añadir nuevas filas hasta resolver derechos.

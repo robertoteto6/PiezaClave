@@ -23,7 +23,7 @@ test('cada prueba de juego enlaza su fuente y genera ocho referencias selecciona
       }
     }
   }
-  assert.equal(total,9287);
+  assert.equal(total,9283);
 });
 
 test('la media y el percentil 1 cambian la propuesta y se distingue un objetivo inalcanzable',()=>{
@@ -72,7 +72,7 @@ test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=
       }
     }
   }
-  assert.deepEqual(totals,{cb:2718,ts:2957,kg:3612});
+  assert.deepEqual(totals,{cb:2714,ts:2957,kg:3612});
 });
 
 test('la gráfica de 8 GB y la de 16 GB mantienen referencias y resultados distintos',()=>{
@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2440,off:4101,unknown:1850});
+  assert.deepEqual(counts,{required:896,on:2438,off:4099,unknown:1850});
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -496,4 +496,24 @@ test('Indiana Jones separa los perfiles de texturas reducidas de la prueba norma
 test('Fortnite 1080p Alto: la media de RTX 4070 Ti Super coincide con la gráfica original',()=>{
   const game=games.find(g=>g.campaign==='cb-fortnite-2024-04-19');
   assert.deepEqual(game.profiles[0][2].find(r=>r[0]==='RTX 4070 Ti Super'),['RTX 4070 Ti Super',156.1,111.1]);
+});
+
+test('Pragmata: percentil exacto de RTX 4090 y exclusión de resultados con errores gráficos',()=>{
+  const game=games.find(g=>g.campaign==='cb-parcours-2026'&&g.name==='Pragmata');
+  const index=games.indexOf(game);
+  const qhd=game.profiles.filter(p=>p[0]==='1440p');
+  assert.equal(qhd.length,2);
+  assert.deepEqual(qhd[0][2].find(r=>r[0]==='RTX 4090'),['RTX 4090',166.9,145.3]);
+  for(const p of qhd){
+    assert.equal(p[2].length,13);
+    for(const gpu of ['RTX 4060','RX 7600'])assert.ok(!p[2].some(r=>r[0]===gpu));
+    const plan=gamingPlan(index,game.profiles.indexOf(p),60,'average');
+    assert.ok(plan);
+    assert.ok(plan.options.every(r=>!['RTX 4060','RX 7600'].includes(r.model)));
+  }
+  for(const gpu of ['RTX 4060','RX 7600']){
+    assert.ok(!filterGames({query:'Pragmata',resolution:'1440p',gpuModel:gpu}).some(x=>x.game===game));
+    assert.ok(!gpuPerformanceOverview(gpu,{query:'Pragmata',resolution:'1440p'}).rows.some(x=>x.game===game));
+  }
+  assert.match(game.doc.settings,/errores gráficos de VRAM/);
 });
